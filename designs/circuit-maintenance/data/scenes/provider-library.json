@@ -143,10 +143,19 @@
         },
         {
           "id": "scaffold",
-          "say": "Then we scaffold the circuit that exposes it. The scaffold writes its first expressions for it. They're the request to the port and what selects each outcome, and the circuit is drawn from them.",
+          "say": "Then we scaffold the circuit that exposes it, and its feature spec comes first. It's written from the port's own contract. It names the series, the call and every way the port ends. The first expressions are scaffolded from that spec, with a proposed service level.",
           "do": [
             {
               "click": "finding:pv-port-no-circuit"
+            },
+            {
+              "wait": 1200
+            },
+            {
+              "hover": "feature-gherkin"
+            },
+            {
+              "wait": 1500
             },
             {
               "click": "ok"
@@ -155,43 +164,93 @@
           "sej": [
             {
               "source": "compute-internal-rate-of-return",
-              "scaffold": {
+              "feature": {
                 "id": "compute-internal-rate-of-return",
-                "given": [
-                  {
-                    "name": "values",
-                    "type": "array",
-                    "schema": {
-                      "items": {
-                        "type": "number"
+                "title": "Internal rate of return through NumPy Financial",
+                "status": "proposed-for-review",
+                "story": {
+                  "as": "a capability in the estate",
+                  "want": "Compute the internal rate of return of one series of cash flows, the first an outlay, with numpy_financial.irr",
+                  "soThat": "The rate a series of cash flows earns is computed the same way every time"
+                },
+                "purpose": "internal-rate-of-return.v1 COMPUTED with the rate, or NOT_COMPUTED",
+                "input": {
+                  "contract": "compute-internal-rate-of-return-request.v1",
+                  "fields": [
+                    {
+                      "name": "values",
+                      "type": "array",
+                      "schema": {
+                        "items": {
+                          "type": "number"
+                        },
+                        "description": "values, as internal rate of return takes it"
                       },
-                      "description": "values, as internal rate of return takes it"
+                      "says": "values, as internal rate of return takes it"
                     }
-                  }
-                ],
-                "calls": [
-                  {
-                    "name": "irr",
-                    "provider": "numpy-financial-irr",
-                    "takes": [
-                      "values"
-                    ]
-                  }
-                ],
+                  ]
+                },
+                "event": {
+                  "id": "compute-internal-rate-of-return-requested",
+                  "responsibility": "irr is called on numpy-financial-irr with what the port takes"
+                },
                 "outcomes": [
                   {
                     "id": "COMPUTED",
-                    "step": "irr",
-                    "path": "status",
-                    "is": "COMPUTED",
-                    "classification": "success"
+                    "classification": "success",
+                    "says": "Internal rate of return ends COMPUTED",
+                    "decidedBy": {
+                      "step": "irr",
+                      "path": "status",
+                      "is": "COMPUTED"
+                    }
                   },
                   {
                     "id": "NOT_COMPUTED",
+                    "classification": "failure",
+                    "says": "Internal rate of return ends NOT_COMPUTED",
+                    "decidedBy": {
+                      "step": "irr",
+                      "path": "status",
+                      "is": "NOT_COMPUTED"
+                    }
+                  }
+                ],
+                "outcomeContract": "internal-rate-of-return.v1",
+                "providers": [
+                  {
+                    "id": "numpy-financial-irr",
                     "step": "irr",
-                    "path": "status",
-                    "is": "NOT_COMPUTED",
-                    "classification": "failure"
+                    "kind": "platform",
+                    "takes": [
+                      "values"
+                    ],
+                    "spec": null,
+                    "says": "Internal rate of return, as NumPy Financial offers it"
+                  }
+                ],
+                "scenarios": [
+                  {
+                    "id": "a-rate-from-a-short-series",
+                    "title": "A rate from a short series",
+                    "given": [
+                      "NumPy Financial as declared, signed in as it says"
+                    ],
+                    "when": [
+                      "irr is called with {\"values\":[-100,50,60]}"
+                    ],
+                    "then": [
+                      "The rate is about 6.39 percent"
+                    ]
+                  }
+                ],
+                "levels": [
+                  {
+                    "id": "call",
+                    "sli": "p95 time of the irr call, from the call to its answer",
+                    "slo": "under 2 s",
+                    "baseline": "proposed",
+                    "measures": "step:irr"
                   }
                 ]
               }
@@ -277,6 +336,21 @@
           ]
         },
         {
+          "id": "spec-link",
+          "say": "Click the computed outcome, and its selection opens beside the line of the spec it comes from. That's the link from what the port says it ends with to the expression that decides it.",
+          "do": [
+            {
+              "click": "variant:COMPUTED"
+            },
+            {
+              "wait": 1500
+            },
+            {
+              "hover": "reveal-spec"
+            }
+          ]
+        },
+        {
           "id": "run",
           "say": "Running the new circuit with the same series ends computed.",
           "do": [
@@ -289,6 +363,150 @@
             },
             {
               "click": "run:go"
+            }
+          ]
+        },
+        {
+          "id": "contracts",
+          "say": "Before we test it, the source takes in the call's contracts. The request is held to what the port takes, and the answer to the one its kept run returned.",
+          "do": [
+            {
+              "click": "provider:numpy-financial-irr"
+            },
+            {
+              "wait": 600
+            },
+            {
+              "click": "act:take-contracts"
+            },
+            {
+              "wait": 900
+            }
+          ],
+          "sej": [
+            {
+              "source": "compute-internal-rate-of-return",
+              "provider": {
+                "id": "numpy-financial-irr",
+                "request": {
+                  "type": "object",
+                  "required": [
+                    "values"
+                  ],
+                  "properties": {
+                    "values": {
+                      "type": "array",
+                      "items": {
+                        "type": "number"
+                      }
+                    }
+                  }
+                },
+                "answer": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "rate"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string"
+                    },
+                    "rate": {
+                      "type": "number"
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "fx-irr",
+          "say": "A fixture tests the circuit with nothing computed. It gives the scenario's series and a mocked answer of 6.39 percent. It proves the spec's scenario, so its name goes into that scenario.",
+          "do": [
+            {
+              "click": "top:run"
+            },
+            {
+              "wait": 600
+            },
+            {
+              "click": "fx:add"
+            },
+            {
+              "wait": 500
+            },
+            {
+              "type": "input:label",
+              "text": "A short series"
+            },
+            {
+              "type": "input:fx-given",
+              "text": "{\"values\":[-100,50,60]}"
+            },
+            {
+              "type": "input:fx-answers",
+              "text": "{\"irr\":{\"status\":\"COMPUTED\",\"rate\":0.0639}}"
+            },
+            {
+              "type": "input:fx-outcome",
+              "text": "COMPUTED"
+            },
+            {
+              "click": "opt:fx-proves:a-rate-from-a-short-series"
+            },
+            {
+              "click": "ok"
+            },
+            {
+              "wait": 700
+            }
+          ],
+          "sej": [
+            {
+              "source": "compute-internal-rate-of-return",
+              "example": {
+                "label": "A short series",
+                "given": {
+                  "values": [
+                    -100,
+                    50,
+                    60
+                  ]
+                },
+                "answers": {
+                  "irr": {
+                    "status": "COMPUTED",
+                    "rate": 0.0639
+                  }
+                },
+                "expect": {
+                  "outcome": "COMPUTED"
+                }
+              }
+            },
+            {
+              "source": "compute-internal-rate-of-return",
+              "change": "/feature/scenarios/0/fixtures",
+              "to": [
+                "A short series"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "fx-run",
+          "say": "Now we run the fixtures. The request is held to the port's contract and the mocked answer to its own. The run ends computed, just as the fixture expects.",
+          "do": [
+            {
+              "click": "fx:run"
+            },
+            {
+              "wait": 2600
+            },
+            {
+              "hover": "fixture"
             }
           ]
         },

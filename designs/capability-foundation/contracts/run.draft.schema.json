@@ -195,6 +195,26 @@
               }
             }
           },
+          "spec": {
+            "type": "array",
+            "minItems": 1,
+            "description": "The feature specs this work begins from or changes, each before (null when the work begins it) and after: a feature spec (circuit maintenance's feature-spec contract) or an SEJ source that carries one, each a reference to where it's kept ({\"$ref\": \"designs/<file>.feature\"} or {\"$ref\": \"designs/<file>.json\"}), resolved when the data loads. The strip draws the spec lines and the telemetry the work changed.",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["before", "after"],
+              "properties": {
+                "before": { "anyOf": [{ "type": "null" }, { "type": "object" }] },
+                "after": { "type": "object" }
+              }
+            }
+          },
+          "fixtures": {
+            "type": "array",
+            "minItems": 1,
+            "description": "The SEJ sources whose fixtures this work runs virtually, each by reference to where it's kept, resolved when the data loads: every example run with every provider mocked (circuit maintenance's fixtureRunOf), each payload held to its provider's contract.",
+            "items": { "type": "object", "required": ["id", "examples"] }
+          },
           "resolution": {
             "type": "object",
             "additionalProperties": false,

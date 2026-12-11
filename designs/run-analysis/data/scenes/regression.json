@@ -147,7 +147,7 @@
         },
         {
           "id": "bind",
-          "say": "Change one thing, the model operation 3 is bound to. No expression changes, only the provider of that step, and the new model arrives through its port into the step's slot. The settings mark that binding overridden, and the request shows exactly what goes to admission.",
+          "say": "Change one thing, the model operation 3 is bound to. Only that step's provider changes, and the new model arrives through its port into the slot. Its feature spec changes with it, so the providers table now names the new model and the spec it's held to.",
           "do": [
             {
               "choose": "nr:bind:operation.3",
@@ -158,7 +158,7 @@
         },
         {
           "id": "run",
-          "say": "Submit it and let it execute. It finishes in about twelve seconds, against nearly thirty-three for the run it was forked from.",
+          "say": "Before anything is admitted, the fork runs on the slow run's fixture, with every provider mocked by the status that run testified. Then submit it and let it execute. It finishes in about twelve seconds, against nearly thirty-three for the run it was forked from.",
           "do": [
             {
               "click": "nr:submit"

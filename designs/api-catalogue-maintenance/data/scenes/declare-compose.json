@@ -223,7 +223,97 @@
             }
           }
         }
-      ]
+      ],
+      "feature": {
+        "id": "author-capability",
+        "title": "author-capability authors one declaration whole, and the estate stores it as given",
+        "status": "proposed-for-review",
+        "story": {
+          "as": "a person or an agent authoring a capability",
+          "want": "its declaration compiled and composed whole, then stored against its expected digest",
+          "soThat": "the estate keeps exactly what the catalogue composed"
+        },
+        "purpose": "Author one declaration whole in the API catalogue, and have the estate store it as given.",
+        "input": {
+          "contract": "author-capability-request.v1",
+          "fields": [
+            {
+              "name": "declaration",
+              "type": "object"
+            },
+            {
+              "name": "expectedDigest",
+              "type": "string"
+            }
+          ]
+        },
+        "event": {
+          "id": "author-capability-requested",
+          "responsibility": "the declaration is composed whole, its digest minted and its completeness checked, then stored through the one persistence contract"
+        },
+        "outcomes": [
+          {
+            "id": "AUTHORED",
+            "classification": "success",
+            "says": "Stored as given, under its digest."
+          },
+          {
+            "id": "UNCHANGED",
+            "classification": "success",
+            "says": "The same declaration is already stored under that digest."
+          },
+          {
+            "id": "INCOMPLETE",
+            "classification": "failure",
+            "says": "The declaration names no valid id, so nothing is stored."
+          },
+          {
+            "id": "STALE_DIGEST",
+            "classification": "failure",
+            "says": "The digest expected is not the one stored, so nothing is written."
+          }
+        ],
+        "outcomeContract": "author-capability-result.v1",
+        "providers": [
+          {
+            "id": "compose-declaration",
+            "step": "compose",
+            "kind": "capability",
+            "spec": "compose-declaration",
+            "takes": [
+              "source"
+            ],
+            "says": "the declaration compiled and composed whole"
+          },
+          {
+            "id": "store-declaration",
+            "step": "store",
+            "kind": "capability",
+            "spec": null,
+            "says": "the declaration stored as given, against its expected digest"
+          }
+        ],
+        "scenarios": [
+          {
+            "id": "authored",
+            "title": "A whole declaration is stored",
+            "given": [
+              "an example declaration with no digest expected yet"
+            ],
+            "when": [
+              "it is composed and stored"
+            ],
+            "then": [
+              "it ends AUTHORED"
+            ],
+            "status": "proposed-for-review",
+            "fixtures": [
+              "An example declaration"
+            ]
+          }
+        ],
+        "levels": []
+      }
     }
   },
   "chapters": [
@@ -257,7 +347,7 @@
       "beats": [
         {
           "id": "open",
-          "say": "Author the capability opens its editor. The contract comes first, because the expressions read it.",
+          "say": "Author the capability opens its editor on its feature spec, because the circuit is scaffolded from it.",
           "do": [
             {
               "click": "act:declare"
@@ -265,436 +355,553 @@
           ]
         },
         {
-          "id": "name",
-          "say": "Its name is the target the command already calls, so we type it, and naming it creates the capability with no expression yet. It's given the source of one capability, each field with its schema. It answers composed, incomplete or not compiled.",
+          "id": "spec",
+          "say": "Paste its spec as Gherkin and resolve it. Its source input, the call to the platform's compiler and all three outcomes land on the circuit, scaffolded from the spec. The request carries the source the compiler takes, and the outcomes are left to write.",
           "do": [
             {
-              "type": "input:cap",
-              "text": "compose-declaration"
+              "paste": "input:spec",
+              "text": "@capability:compose-declaration @status:proposed-for-review\nFeature: Compose a declaration whole\n  As the catalogue's authoring command\n  I want a capability's SEJ compiled and its declaration composed whole\n  So that what the estate stores is complete, and named by its digest\n\n  Compile a capability's SEJ against the kernels' operators, compose its declaration whole, mint its digest over the canonical JSON and check every outcome has a selection.\n\n  Background:\n    Given the input compose-declaration-request.v1\n      | field  | type   | what it is                                                                      | schema                                                                                                                                                                                                                                                                                          |\n      | source | object | The capability's SEJ source: its id, revision, given fields, steps and outcomes | {\"type\":\"object\",\"required\":[\"id\",\"revision\",\"given\",\"steps\",\"outcomes\"],\"properties\":{\"id\":{\"type\":\"string\",\"pattern\":\"^[a-z][a-z0-9-]*$\"},\"revision\":{\"type\":\"integer\",\"minimum\":1},\"given\":{\"type\":\"array\"},\"steps\":{\"type\":\"array\",\"minItems\":1},\"outcomes\":{\"type\":\"array\",\"minItems\":1}}} |\n    When the source is compiled, its operators and selections checked, and the declaration composed with its digest\n    Then it ends at one of its outcomes in compose-declaration-result.v1\n      | outcome      | classification | what it means                                                                                      | decided by |\n      | NOT_COMPILED | failure        | An operator in the SEJ is not one the kernels evaluate.                                            |            |\n      | INCOMPLETE   | failure        | An outcome has no selection, so nothing could ever select it.                                      |            |\n      | COMPOSED     | success        | It compiled and every outcome has a selection: the declaration is composed whole, with its digest. |            |\n    And it calls its providers\n      | step    | provider                                         | kind     | takes  | spec | what it is asked for                                                      |\n      | compile | sda-semantic-execution-graph-compilation-port.v1 | platform | source |      | the source compiled into its execution graph, with every operator it uses |\n\n  @scenario:composed @status:proposed-for-review\n  Scenario: A source with every outcome selected is composed whole\n    Given the capital intensity source, each outcome with its selection\n    When it is compiled and composed\n    Then its declaration carries its digest\n    And it ends COMPOSED\n\n    Examples: the fixtures that prove it\n      | fixture                             |\n      | The capital intensity source, whole |\n\n  @scenario:incomplete @status:proposed-for-review\n  Scenario: An outcome with no selection leaves it incomplete\n    Given the same source with its heavy outcome left unselected\n    When it is compiled and composed\n    Then it ends INCOMPLETE\n\n    Examples: the fixtures that prove it\n      | fixture                                 |\n      | The same source, one outcome unselected |\n\n  @scenario:not-compiled @status:proposed-for-review\n  Scenario: An operator the kernels don't evaluate stops it\n    Given the source written with round, which the kernels don't evaluate\n    When it is compiled\n    Then it ends NOT_COMPILED\n\n    Examples: the fixtures that prove it\n      | fixture                |\n      | The source that rounds |\n"
+            },
+            {
+              "click": "decl:resolve"
             }
           ],
           "sej": [
             {
               "source": "compose-declaration",
-              "create": {
+              "feature": {
                 "id": "compose-declaration",
-                "given": [
-                  {
-                    "name": "source",
-                    "type": "object",
-                    "schema": {
+                "title": "Compose a declaration whole",
+                "story": {
+                  "as": "the catalogue's authoring command",
+                  "want": "a capability's SEJ compiled and its declaration composed whole",
+                  "soThat": "what the estate stores is complete, and named by its digest"
+                },
+                "input": {
+                  "contract": "compose-declaration-request.v1",
+                  "fields": [
+                    {
+                      "name": "source",
                       "type": "object",
-                      "required": [
-                        "id",
-                        "revision",
-                        "given",
-                        "steps",
-                        "outcomes"
-                      ],
-                      "properties": {
-                        "id": {
-                          "type": "string",
-                          "pattern": "^[a-z][a-z0-9-]*$"
-                        },
-                        "revision": {
-                          "type": "integer",
-                          "minimum": 1
-                        },
-                        "given": {
-                          "type": "array"
-                        },
-                        "steps": {
-                          "type": "array",
-                          "minItems": 1
-                        },
-                        "outcomes": {
-                          "type": "array",
-                          "minItems": 1
+                      "says": "The capability's SEJ source: its id, revision, given fields, steps and outcomes",
+                      "schema": {
+                        "type": "object",
+                        "required": [
+                          "id",
+                          "revision",
+                          "given",
+                          "steps",
+                          "outcomes"
+                        ],
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "pattern": "^[a-z][a-z0-9-]*$"
+                          },
+                          "revision": {
+                            "type": "integer",
+                            "minimum": 1
+                          },
+                          "given": {
+                            "type": "array"
+                          },
+                          "steps": {
+                            "type": "array",
+                            "minItems": 1
+                          },
+                          "outcomes": {
+                            "type": "array",
+                            "minItems": 1
+                          }
                         }
                       }
                     }
+                  ]
+                },
+                "event": {
+                  "id": "compose-declaration-requested",
+                  "responsibility": "the source is compiled, its operators and selections checked, and the declaration composed with its digest"
+                },
+                "outcomes": [
+                  {
+                    "id": "NOT_COMPILED",
+                    "classification": "failure",
+                    "says": "An operator in the SEJ is not one the kernels evaluate."
+                  },
+                  {
+                    "id": "INCOMPLETE",
+                    "classification": "failure",
+                    "says": "An outcome has no selection, so nothing could ever select it."
+                  },
+                  {
+                    "id": "COMPOSED",
+                    "classification": "success",
+                    "says": "It compiled and every outcome has a selection: the declaration is composed whole, with its digest."
                   }
                 ],
-                "steps": [],
-                "outcomes": [],
-                "examples": [
+                "providers": [
                   {
-                    "label": "circuit-maintenance/sej#declaration",
-                    "given": {
-                      "source": {
-                        "id": "assess-capital-intensity",
-                        "revision": 2,
-                        "given": [
-                          {
-                            "name": "ticker",
-                            "schema": {
-                              "type": "string",
-                              "pattern": "^[A-Z][A-Z.]{0,9}$"
-                            }
-                          }
-                        ],
-                        "steps": [
-                          {
-                            "name": "read-statements",
-                            "provider": "read-yahoo-financial-statements",
-                            "request": {
-                              "op": "object",
-                              "fields": {
-                                "ticker": {
-                                  "op": "path",
-                                  "path": "ticker"
-                                }
-                              }
-                            }
-                          },
-                          {
-                            "name": "work-share",
-                            "expression": {
-                              "op": "let",
-                              "bindings": {
-                                "cfo": {
-                                  "op": "path",
-                                  "path": "read-statements.cashFlow.operatingCashFlow.0"
-                                },
-                                "capex": {
-                                  "op": "subtract",
-                                  "left": {
-                                    "op": "literal",
-                                    "value": 0
-                                  },
-                                  "right": {
-                                    "op": "path",
-                                    "path": "read-statements.cashFlow.capitalExpenditure.0"
-                                  }
-                                }
-                              },
-                              "value": {
-                                "op": "divide",
-                                "left": {
-                                  "op": "multiply",
-                                  "left": {
-                                    "op": "path",
-                                    "from": "capex",
-                                    "path": ""
-                                  },
-                                  "right": {
-                                    "op": "literal",
-                                    "value": 10000
-                                  }
-                                },
-                                "right": {
-                                  "op": "path",
-                                  "from": "cfo",
-                                  "path": ""
-                                }
-                              }
-                            }
-                          }
-                        ],
-                        "outcomes": [
-                          {
-                            "id": "CAPITAL_LIGHT",
-                            "when": {
-                              "op": "greater-than",
-                              "left": {
-                                "op": "literal",
-                                "value": 4000
-                              },
-                              "right": {
-                                "op": "path",
-                                "path": "work-share"
-                              }
-                            }
-                          },
-                          {
-                            "id": "CAPITAL_HEAVY",
-                            "when": {
-                              "op": "greater-than",
-                              "left": {
-                                "op": "path",
-                                "path": "work-share"
-                              },
-                              "right": {
-                                "op": "literal",
-                                "value": 3999
-                              }
-                            }
-                          }
-                        ]
-                      }
-                    },
-                    "answers": {
-                      "compile": {
-                        "operators": [
-                          "object",
-                          "path",
-                          "let",
-                          "subtract",
-                          "literal",
-                          "divide",
-                          "multiply",
-                          "greater-than"
-                        ],
-                        "graph": {
-                          "steps": 2,
-                          "outcomes": 2
-                        }
-                      }
-                    },
-                    "expect": {
-                      "outcome": "COMPOSED"
-                    }
+                    "step": "compile",
+                    "id": "sda-semantic-execution-graph-compilation-port.v1",
+                    "kind": "platform",
+                    "takes": [
+                      "source"
+                    ],
+                    "spec": null,
+                    "says": "the source compiled into its execution graph, with every operator it uses"
+                  }
+                ],
+                "scenarios": [
+                  {
+                    "id": "composed",
+                    "title": "A source with every outcome selected is composed whole",
+                    "status": "proposed-for-review",
+                    "given": [
+                      "the capital intensity source, each outcome with its selection"
+                    ],
+                    "when": [
+                      "it is compiled and composed"
+                    ],
+                    "then": [
+                      "its declaration carries its digest",
+                      "it ends COMPOSED"
+                    ],
+                    "fixtures": [
+                      "The capital intensity source, whole"
+                    ]
                   },
                   {
-                    "label": "circuit-maintenance/sej#gap",
-                    "given": {
-                      "source": {
-                        "id": "assess-capital-intensity",
-                        "revision": 2,
-                        "given": [
-                          {
-                            "name": "ticker",
-                            "schema": {
-                              "type": "string",
-                              "pattern": "^[A-Z][A-Z.]{0,9}$"
-                            }
-                          }
-                        ],
-                        "steps": [
-                          {
-                            "name": "read-statements",
-                            "provider": "read-yahoo-financial-statements",
-                            "request": {
-                              "op": "object",
-                              "fields": {
-                                "ticker": {
-                                  "op": "path",
-                                  "path": "ticker"
-                                }
-                              }
-                            }
-                          },
-                          {
-                            "name": "work-share",
-                            "expression": {
-                              "op": "let",
-                              "bindings": {
-                                "cfo": {
-                                  "op": "path",
-                                  "path": "read-statements.cashFlow.operatingCashFlow.0"
-                                },
-                                "capex": {
-                                  "op": "subtract",
-                                  "left": {
-                                    "op": "literal",
-                                    "value": 0
-                                  },
-                                  "right": {
-                                    "op": "path",
-                                    "path": "read-statements.cashFlow.capitalExpenditure.0"
-                                  }
-                                }
-                              },
-                              "value": {
-                                "op": "divide",
-                                "left": {
-                                  "op": "multiply",
-                                  "left": {
-                                    "op": "path",
-                                    "from": "capex",
-                                    "path": ""
-                                  },
-                                  "right": {
-                                    "op": "literal",
-                                    "value": 10000
-                                  }
-                                },
-                                "right": {
-                                  "op": "path",
-                                  "from": "cfo",
-                                  "path": ""
-                                }
-                              }
-                            }
-                          }
-                        ],
-                        "outcomes": [
-                          {
-                            "id": "CAPITAL_LIGHT",
-                            "when": {
-                              "op": "greater-than",
-                              "left": {
-                                "op": "literal",
-                                "value": 4000
-                              },
-                              "right": {
-                                "op": "path",
-                                "path": "work-share"
-                              }
-                            }
-                          },
-                          {
-                            "id": "CAPITAL_HEAVY"
-                          }
-                        ]
-                      }
-                    },
-                    "answers": {
-                      "compile": {
-                        "operators": [
-                          "object",
-                          "path",
-                          "let",
-                          "subtract",
-                          "literal",
-                          "divide",
-                          "multiply",
-                          "greater-than"
-                        ],
-                        "graph": {
-                          "steps": 2,
-                          "outcomes": 2
-                        }
-                      }
-                    },
-                    "expect": {
-                      "outcome": "INCOMPLETE"
-                    }
+                    "id": "incomplete",
+                    "title": "An outcome with no selection leaves it incomplete",
+                    "status": "proposed-for-review",
+                    "given": [
+                      "the same source with its heavy outcome left unselected"
+                    ],
+                    "when": [
+                      "it is compiled and composed"
+                    ],
+                    "then": [
+                      "it ends INCOMPLETE"
+                    ],
+                    "fixtures": [
+                      "The same source, one outcome unselected"
+                    ]
                   },
                   {
-                    "label": "circuit-maintenance/sej#declaration",
-                    "given": {
-                      "source": {
-                        "id": "assess-capital-intensity",
-                        "revision": 2,
-                        "given": [
-                          {
-                            "name": "ticker",
-                            "schema": {
-                              "type": "string",
-                              "pattern": "^[A-Z][A-Z.]{0,9}$"
-                            }
-                          }
-                        ],
-                        "steps": [
-                          {
-                            "name": "read-statements",
-                            "provider": "read-yahoo-financial-statements",
-                            "request": {
-                              "op": "object",
-                              "fields": {
-                                "ticker": {
-                                  "op": "path",
-                                  "path": "ticker"
-                                }
-                              }
-                            }
-                          },
-                          {
-                            "name": "work-share",
-                            "expression": {
-                              "op": "round",
-                              "value": {
-                                "op": "let",
-                                "bindings": {
-                                  "cfo": {
-                                    "op": "path",
-                                    "path": "read-statements.cashFlow.operatingCashFlow.0"
-                                  },
-                                  "capex": {
-                                    "op": "subtract",
-                                    "left": {
-                                      "op": "literal",
-                                      "value": 0
-                                    },
-                                    "right": {
-                                      "op": "path",
-                                      "path": "read-statements.cashFlow.capitalExpenditure.0"
-                                    }
-                                  }
-                                },
-                                "value": {
-                                  "op": "divide",
-                                  "left": {
-                                    "op": "multiply",
-                                    "left": {
-                                      "op": "path",
-                                      "from": "capex",
-                                      "path": ""
-                                    },
-                                    "right": {
-                                      "op": "literal",
-                                      "value": 10000
-                                    }
-                                  },
-                                  "right": {
-                                    "op": "path",
-                                    "from": "cfo",
-                                    "path": ""
-                                  }
-                                }
-                              }
-                            }
-                          }
-                        ],
-                        "outcomes": [
-                          {
-                            "id": "CAPITAL_LIGHT",
-                            "when": {
-                              "op": "greater-than",
-                              "left": {
-                                "op": "literal",
-                                "value": 4000
-                              },
-                              "right": {
-                                "op": "path",
-                                "path": "work-share"
-                              }
-                            }
-                          },
-                          {
-                            "id": "CAPITAL_HEAVY",
-                            "when": {
-                              "op": "greater-than",
-                              "left": {
-                                "op": "path",
-                                "path": "work-share"
-                              },
-                              "right": {
-                                "op": "literal",
-                                "value": 3999
-                              }
-                            }
-                          }
-                        ]
-                      }
-                    },
-                    "answers": {
-                      "compile": {
-                        "operators": [
-                          "object",
-                          "path",
-                          "round",
-                          "let",
-                          "subtract",
-                          "literal",
-                          "divide",
-                          "multiply",
-                          "greater-than"
-                        ],
-                        "graph": {
-                          "steps": 2,
-                          "outcomes": 2
+                    "id": "not-compiled",
+                    "title": "An operator the kernels don't evaluate stops it",
+                    "status": "proposed-for-review",
+                    "given": [
+                      "the source written with round, which the kernels don't evaluate"
+                    ],
+                    "when": [
+                      "it is compiled"
+                    ],
+                    "then": [
+                      "it ends NOT_COMPILED"
+                    ],
+                    "fixtures": [
+                      "The source that rounds"
+                    ]
+                  }
+                ],
+                "levels": [],
+                "status": "proposed-for-review",
+                "outcomeContract": "compose-declaration-result.v1",
+                "purpose": "Compile a capability's SEJ against the kernels' operators, compose its declaration whole, mint its digest over the canonical JSON and check every outcome has a selection."
+              }
+            },
+            {
+              "source": "compose-declaration",
+              "example": {
+                "label": "The capital intensity source, whole",
+                "given": {
+                  "source": {
+                    "id": "assess-capital-intensity",
+                    "revision": 2,
+                    "given": [
+                      {
+                        "name": "ticker",
+                        "schema": {
+                          "type": "string",
+                          "pattern": "^[A-Z][A-Z.]{0,9}$"
                         }
                       }
-                    },
-                    "expect": {
-                      "outcome": "NOT_COMPILED"
+                    ],
+                    "steps": [
+                      {
+                        "name": "read-statements",
+                        "provider": "read-yahoo-financial-statements",
+                        "request": {
+                          "op": "object",
+                          "fields": {
+                            "ticker": {
+                              "op": "path",
+                              "path": "ticker"
+                            }
+                          }
+                        }
+                      },
+                      {
+                        "name": "work-share",
+                        "expression": {
+                          "op": "let",
+                          "bindings": {
+                            "cfo": {
+                              "op": "path",
+                              "path": "read-statements.cashFlow.operatingCashFlow.0"
+                            },
+                            "capex": {
+                              "op": "subtract",
+                              "left": {
+                                "op": "literal",
+                                "value": 0
+                              },
+                              "right": {
+                                "op": "path",
+                                "path": "read-statements.cashFlow.capitalExpenditure.0"
+                              }
+                            }
+                          },
+                          "value": {
+                            "op": "divide",
+                            "left": {
+                              "op": "multiply",
+                              "left": {
+                                "op": "path",
+                                "from": "capex",
+                                "path": ""
+                              },
+                              "right": {
+                                "op": "literal",
+                                "value": 10000
+                              }
+                            },
+                            "right": {
+                              "op": "path",
+                              "from": "cfo",
+                              "path": ""
+                            }
+                          }
+                        }
+                      }
+                    ],
+                    "outcomes": [
+                      {
+                        "id": "CAPITAL_LIGHT",
+                        "when": {
+                          "op": "greater-than",
+                          "left": {
+                            "op": "literal",
+                            "value": 4000
+                          },
+                          "right": {
+                            "op": "path",
+                            "path": "work-share"
+                          }
+                        }
+                      },
+                      {
+                        "id": "CAPITAL_HEAVY",
+                        "when": {
+                          "op": "greater-than",
+                          "left": {
+                            "op": "path",
+                            "path": "work-share"
+                          },
+                          "right": {
+                            "op": "literal",
+                            "value": 3999
+                          }
+                        }
+                      }
+                    ]
+                  }
+                },
+                "answers": {
+                  "compile": {
+                    "operators": [
+                      "object",
+                      "path",
+                      "let",
+                      "subtract",
+                      "literal",
+                      "divide",
+                      "multiply",
+                      "greater-than"
+                    ],
+                    "graph": {
+                      "steps": 2,
+                      "outcomes": 2
                     }
                   }
-                ]
-              },
-              "note": "Naming it creates the capability with its inputs and the fixtures it comes with, and no expression yet."
+                },
+                "expect": {
+                  "outcome": "COMPOSED"
+                }
+              }
+            },
+            {
+              "source": "compose-declaration",
+              "example": {
+                "label": "The same source, one outcome unselected",
+                "given": {
+                  "source": {
+                    "id": "assess-capital-intensity",
+                    "revision": 2,
+                    "given": [
+                      {
+                        "name": "ticker",
+                        "schema": {
+                          "type": "string",
+                          "pattern": "^[A-Z][A-Z.]{0,9}$"
+                        }
+                      }
+                    ],
+                    "steps": [
+                      {
+                        "name": "read-statements",
+                        "provider": "read-yahoo-financial-statements",
+                        "request": {
+                          "op": "object",
+                          "fields": {
+                            "ticker": {
+                              "op": "path",
+                              "path": "ticker"
+                            }
+                          }
+                        }
+                      },
+                      {
+                        "name": "work-share",
+                        "expression": {
+                          "op": "let",
+                          "bindings": {
+                            "cfo": {
+                              "op": "path",
+                              "path": "read-statements.cashFlow.operatingCashFlow.0"
+                            },
+                            "capex": {
+                              "op": "subtract",
+                              "left": {
+                                "op": "literal",
+                                "value": 0
+                              },
+                              "right": {
+                                "op": "path",
+                                "path": "read-statements.cashFlow.capitalExpenditure.0"
+                              }
+                            }
+                          },
+                          "value": {
+                            "op": "divide",
+                            "left": {
+                              "op": "multiply",
+                              "left": {
+                                "op": "path",
+                                "from": "capex",
+                                "path": ""
+                              },
+                              "right": {
+                                "op": "literal",
+                                "value": 10000
+                              }
+                            },
+                            "right": {
+                              "op": "path",
+                              "from": "cfo",
+                              "path": ""
+                            }
+                          }
+                        }
+                      }
+                    ],
+                    "outcomes": [
+                      {
+                        "id": "CAPITAL_LIGHT",
+                        "when": {
+                          "op": "greater-than",
+                          "left": {
+                            "op": "literal",
+                            "value": 4000
+                          },
+                          "right": {
+                            "op": "path",
+                            "path": "work-share"
+                          }
+                        }
+                      },
+                      {
+                        "id": "CAPITAL_HEAVY"
+                      }
+                    ]
+                  }
+                },
+                "answers": {
+                  "compile": {
+                    "operators": [
+                      "object",
+                      "path",
+                      "let",
+                      "subtract",
+                      "literal",
+                      "divide",
+                      "multiply",
+                      "greater-than"
+                    ],
+                    "graph": {
+                      "steps": 2,
+                      "outcomes": 2
+                    }
+                  }
+                },
+                "expect": {
+                  "outcome": "INCOMPLETE"
+                }
+              }
+            },
+            {
+              "source": "compose-declaration",
+              "example": {
+                "label": "The source that rounds",
+                "given": {
+                  "source": {
+                    "id": "assess-capital-intensity",
+                    "revision": 2,
+                    "given": [
+                      {
+                        "name": "ticker",
+                        "schema": {
+                          "type": "string",
+                          "pattern": "^[A-Z][A-Z.]{0,9}$"
+                        }
+                      }
+                    ],
+                    "steps": [
+                      {
+                        "name": "read-statements",
+                        "provider": "read-yahoo-financial-statements",
+                        "request": {
+                          "op": "object",
+                          "fields": {
+                            "ticker": {
+                              "op": "path",
+                              "path": "ticker"
+                            }
+                          }
+                        }
+                      },
+                      {
+                        "name": "work-share",
+                        "expression": {
+                          "op": "round",
+                          "value": {
+                            "op": "let",
+                            "bindings": {
+                              "cfo": {
+                                "op": "path",
+                                "path": "read-statements.cashFlow.operatingCashFlow.0"
+                              },
+                              "capex": {
+                                "op": "subtract",
+                                "left": {
+                                  "op": "literal",
+                                  "value": 0
+                                },
+                                "right": {
+                                  "op": "path",
+                                  "path": "read-statements.cashFlow.capitalExpenditure.0"
+                                }
+                              }
+                            },
+                            "value": {
+                              "op": "divide",
+                              "left": {
+                                "op": "multiply",
+                                "left": {
+                                  "op": "path",
+                                  "from": "capex",
+                                  "path": ""
+                                },
+                                "right": {
+                                  "op": "literal",
+                                  "value": 10000
+                                }
+                              },
+                              "right": {
+                                "op": "path",
+                                "from": "cfo",
+                                "path": ""
+                              }
+                            }
+                          }
+                        }
+                      }
+                    ],
+                    "outcomes": [
+                      {
+                        "id": "CAPITAL_LIGHT",
+                        "when": {
+                          "op": "greater-than",
+                          "left": {
+                            "op": "literal",
+                            "value": 4000
+                          },
+                          "right": {
+                            "op": "path",
+                            "path": "work-share"
+                          }
+                        }
+                      },
+                      {
+                        "id": "CAPITAL_HEAVY",
+                        "when": {
+                          "op": "greater-than",
+                          "left": {
+                            "op": "path",
+                            "path": "work-share"
+                          },
+                          "right": {
+                            "op": "literal",
+                            "value": 3999
+                          }
+                        }
+                      }
+                    ]
+                  }
+                },
+                "answers": {
+                  "compile": {
+                    "operators": [
+                      "object",
+                      "path",
+                      "round",
+                      "let",
+                      "subtract",
+                      "literal",
+                      "divide",
+                      "multiply",
+                      "greater-than"
+                    ],
+                    "graph": {
+                      "steps": 2,
+                      "outcomes": 2
+                    }
+                  }
+                },
+                "expect": {
+                  "outcome": "NOT_COMPILED"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "spec-reveal",
+          "say": "Click the compile step. Its piece of the spec opens beside its expression, so you can see the provider it names and the request it was scaffolded with.",
+          "do": [
+            {
+              "click": "operation:compile"
             }
           ]
         }
@@ -706,7 +913,7 @@
       "beats": [
         {
           "id": "compile",
-          "say": "Now the first expression. Writing the request to the platform's compiler puts the compile step on the circuit, with the source it reads wired in. The request lands on a transformation slot, and the call on an invocation slot to its provider.",
+          "say": "Now the first expression. Pasting the request to the platform's compiler changes the call the spec scaffolded, so the step stays on its invocation slot, reading the source it was given.",
           "do": [
             {
               "click": "decl:tab:write"
@@ -1160,7 +1367,7 @@
       "beats": [
         {
           "id": "checks",
-          "say": "Nothing is staged yet, so every check runs first and shows its result. The operators, providers and contracts hold. So do the selections, the fixtures and the digest.",
+          "say": "Nothing is staged yet, so every check runs first and shows its result. The spec and its expressions agree, and the operators, providers and contracts hold. So do the selections, the fixtures and the digest.",
           "do": [
             {
               "click": "decl:tab:checks"

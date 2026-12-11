@@ -80,7 +80,63 @@
             }
           }
         }
-      ]
+      ],
+      "feature": {
+        "id": "run-code-on-examples",
+        "title": "run-code-on-examples answers run-in-sandbox to its caller, as an API response",
+        "status": "proposed-for-review",
+        "story": {
+          "as": "a caller of the API catalogue",
+          "want": "run-in-sandbox answered through run-code-on-examples",
+          "soThat": "its answer comes back as an API response"
+        },
+        "purpose": "Answer run-in-sandbox to the caller, as an API response.",
+        "input": {
+          "contract": "run-code-on-examples-request.v1",
+          "fields": []
+        },
+        "event": {
+          "id": "run-code-on-examples-requested",
+          "responsibility": "the request is handed to run-in-sandbox whole, and its answer returned"
+        },
+        "outcomes": [
+          {
+            "id": "RETURNED",
+            "classification": "success",
+            "says": "The answer of run-in-sandbox, returned with status 200."
+          }
+        ],
+        "outcomeContract": "run-code-on-examples-result.v1",
+        "providers": [
+          {
+            "id": "run-in-sandbox",
+            "step": "call",
+            "kind": "capability",
+            "spec": "run-in-sandbox",
+            "says": "the request, answered"
+          }
+        ],
+        "scenarios": [
+          {
+            "id": "returned",
+            "title": "The request is answered",
+            "given": [
+              "an example request"
+            ],
+            "when": [
+              "it is handed to run-in-sandbox"
+            ],
+            "then": [
+              "it ends RETURNED"
+            ],
+            "status": "proposed-for-review",
+            "fixtures": [
+              "An example request"
+            ]
+          }
+        ],
+        "levels": []
+      }
     }
   },
   "chapters": [
@@ -277,8 +333,8 @@
                   },
                   {
                     "id": "contract-caught",
-                    "status": "proposed-for-review",
                     "title": "A contract the port can't take is caught before it runs",
+                    "status": "proposed-for-review",
                     "given": [
                       "a request or an answer that breaks the port's contract"
                     ],

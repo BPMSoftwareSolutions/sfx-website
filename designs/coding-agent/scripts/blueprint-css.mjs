@@ -17,8 +17,8 @@ const DESIGN = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const FROM = path.join(DESIGN, '../circuit-maintenance/styles/circuit.css');
 const OUT = path.join(DESIGN, 'styles/blueprint.css');
 const SCOPE = '.ca-bp';
-/** The heading circuit.css opens its transformation strip's rules with; they run to the next comment. */
-const STRIP = '/* The transformation strip';
+/** The headings circuit.css opens its transformation strip's rules with, its fixture runs', its spec lines' and its linked reveal's; each runs to the next comment. */
+const STRIPS = ['/* The transformation strip', '/* A fixture run', '/* What a step did to the feature spec', "/* A part's spec beside its SEJ"];
 
 /** The rules of a stretch of CSS, each `{ head, body }`, an at-rule's body kept whole. @param {string} css */
 function rulesOf(css) {
@@ -58,11 +58,10 @@ export function blueprintCss() {
     `${SCOPE} {\n  ${tokens.join(';\n  ')};\n}`,
     ...tones.map((r) => `${scoped(r.head)} { ${r.body} }`),
   ];
-  const s0 = src.indexOf(STRIP);
-  if (s0 < 0) throw new Error('circuit.css has no transformation strip');
-  const s1 = src.indexOf('*/', s0) + 2, strip = src.slice(s1, src.indexOf('/*', s1));
+  const strip = STRIPS.map((h) => { const s0 = src.indexOf(h); if (s0 < 0) throw new Error(`circuit.css has no ${h}`); const s1 = src.indexOf('*/', s0) + 2; return src.slice(s1, src.indexOf('/*', s1)); }).join('\n');
   for (const r of [...rulesOf(section), ...rulesOf(strip)]) {
     if (r.head.startsWith('@keyframes')) { lines.push(`@keyframes ca-bp-${r.head.split(/\s+/)[1]} { ${r.body} }`); continue; }
+    if (r.head.startsWith('@media')) { lines.push(`${r.head} { ${rulesOf(r.body).map((x) => `${scoped(x.head)} { ${x.body} }`).join(' ')} }`); continue; }
     const head = r.head.split(',').map((s) => `${SCOPE} ${s.trim()}`).join(', ');
     lines.push(`${head} { ${renamed(r.body)} }`);
   }

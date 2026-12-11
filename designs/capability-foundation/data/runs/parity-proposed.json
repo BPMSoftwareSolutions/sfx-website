@@ -475,6 +475,20 @@
             "$ref": "designs/api-catalogue-maintenance/data/sej/open-pull-request.json#/outcomes/2/when"
           }
         }
+      ],
+      "spec": [
+        {
+          "before": null,
+          "after": {
+            "$ref": "designs/api-catalogue-maintenance/data/sej/show-behavioral-parity.json"
+          }
+        },
+        {
+          "before": null,
+          "after": {
+            "$ref": "designs/api-catalogue-maintenance/data/sej/open-pull-request.json"
+          }
+        }
       ]
     },
     {
@@ -682,7 +696,15 @@
     {
       "key": "fixtures",
       "word": "Check the command’s fixture",
-      "observed": "The command that proposes a repository change returns its declared outcome on generation 55."
+      "observed": "The command that proposes a repository change returns its declared outcome on generation 55.",
+      "fixtures": [
+        {
+          "$ref": "designs/api-catalogue-maintenance/data/sej/show-behavioral-parity.json"
+        },
+        {
+          "$ref": "designs/api-catalogue-maintenance/data/sej/open-pull-request.json"
+        }
+      ]
     },
     {
       "key": "close",

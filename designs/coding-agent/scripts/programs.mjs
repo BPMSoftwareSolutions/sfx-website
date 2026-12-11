@@ -177,5 +177,5 @@ export function programsOf(sources) {
 export function cmDrawing() {
   const read = (/** @type {string} */ p) => JSON.parse(fs.readFileSync(path.join(DESIGN, '../circuit-maintenance', p), 'utf8'));
   const look = read('data/look.json'), surface = read('data/surface.json'), models = read('data/models.json');
-  return { authoring: { namespace: read('data/authoring.json').namespace }, kinds: read('data/kinds.json'), surface: { circuit: surface.circuit }, look: { layout: look.layout, art: look.art, estate: look.estate }, models: { providers: models.providers }, sej: read('data/sej.json'), kernel: { sej: { operators: read('data/kernel.json').sej.operators } }, strip: surface.panels.strip };
+  return { authoring: { namespace: read('data/authoring.json').namespace }, kinds: read('data/kinds.json'), surface: { circuit: surface.circuit }, look: { layout: look.layout, art: look.art, estate: look.estate }, models: { providers: models.providers }, sej: read('data/sej.json'), kernel: { sej: { operators: read('data/kernel.json').sej.operators } }, strip: surface.panels.strip, panels: { feature: surface.panels.feature, fixture: surface.panels.fixture } };
 }

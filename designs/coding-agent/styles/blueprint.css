@@ -167,3 +167,42 @@
 .ca-bp .strip-answers ul { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 4px; font-size: 12px; }
 .ca-bp .strip-answers li { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
 .ca-bp .strip-answers li > span { color: var(--ink3); }
+.ca-bp .fx-run { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; background: var(--bg2); margin: 8px 0 12px; display: grid; gap: 8px; }
+.ca-bp .fx-run[data-holds="false"] { border-color: color-mix(in srgb, var(--red) 55%, var(--line)); }
+.ca-bp .fx-run h3 { margin: 0; font-size: 13px; display: flex; align-items: center; gap: 7px; color: var(--ink); }
+.ca-bp .fx-run .ic { width: 14px; height: 14px; flex: none; }
+.ca-bp .fx-run small { display: flex; align-items: center; gap: 5px; color: var(--ink3); font-size: 11px; margin-bottom: 3px; }
+.ca-bp .fx-json { display: block; font-size: 12px; white-space: pre-wrap; word-break: break-word; max-height: 132px; overflow: auto; padding: 5px 7px; border-radius: 7px; background: var(--bg); }
+.ca-bp .fx-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.ca-bp .fx-step { border-left: 3px solid var(--line2); padding-left: 10px; display: grid; gap: 6px; }
+.ca-bp .fx-head { display: flex; align-items: center; gap: 7px; font-size: 12.5px; flex-wrap: wrap; }
+.ca-bp .fx-to { color: var(--ink2); font-family: var(--mono, monospace); font-size: 11.5px; }
+.ca-bp .fx-to::before { content: '→ '; color: var(--ink3); }
+.ca-bp .fx-tag { font-size: 11px; color: var(--violet, var(--blue)); border: 1px solid currentColor; border-radius: 999px; padding: 0 7px; }
+.ca-bp .fx-call { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 8px; }
+.ca-bp .fx-item { grid-column: 1 / -1; }
+.ca-bp .fx-req { border-left: 3px solid var(--blue); padding-left: 8px; }
+.ca-bp .fx-ans { border-left: 3px dashed var(--amber); padding-left: 8px; }
+.ca-bp .fx-val { border-left: 3px solid var(--green); padding-left: 8px; }
+.ca-bp .fx-check { display: inline-flex; align-items: center; gap: 5px; margin-top: 4px; font-size: 11.5px; }
+.ca-bp .fx-ok { color: var(--green); }
+.ca-bp .fx-bad { color: var(--red); }
+.ca-bp .fx-none { color: var(--ink3); }
+.ca-bp .fx-stop { margin: 0; font-size: 12px; color: var(--red); display: flex; align-items: center; gap: 6px; }
+.ca-bp .fx-end { margin: 0; font-size: 12.5px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.ca-bp .strip-spec ul, .ca-bp .strip-tel ul { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 3px; font-size: 12px; }
+.ca-bp .strip-spec small, .ca-bp .strip-tel small { display: block; color: var(--ink3); font-size: 11px; }
+.ca-bp .spec-add { border-left: 3px solid var(--green); padding-left: 8px; }
+.ca-bp .spec-del { border-left: 3px solid var(--red); padding-left: 8px; opacity: 0.85; }
+.ca-bp .spec-del code { text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--red) 60%, transparent); }
+.ca-bp .lk-reveal { display: grid; grid-template-columns: minmax(260px, 1fr) auto minmax(300px, 1.3fr); gap: 12px; align-items: start; }
+.ca-bp .lk-spec { border: 1px solid color-mix(in srgb, var(--violet, var(--blue)) 45%, var(--line)); border-radius: 12px; padding: 10px 12px; background: var(--bg2); display: grid; gap: 6px; }
+.ca-bp .lk-spec small { display: flex; align-items: center; gap: 6px; color: var(--ink3); font-size: 11px; }
+.ca-bp .lk-spec .ic, .ca-bp .lk-arrow .ic { width: 14px; height: 14px; }
+.ca-bp .lk-says { margin: 0; font-size: 12.5px; color: var(--ink); }
+.ca-bp .lk-gherkin { margin: 0; font-size: 12px; white-space: pre-wrap; word-break: break-word; padding: 6px 8px; border-radius: 8px; background: var(--bg); }
+.ca-bp .lk-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; font-size: 12px; }
+.ca-bp .lk-list li { display: flex; gap: 6px; align-items: baseline; }
+.ca-bp .lk-own { justify-self: start; display: inline-flex; align-items: center; gap: 6px; font-size: 12px; border: 1px solid var(--line2); border-radius: 8px; padding: 3px 9px; background: var(--panel); color: var(--ink); cursor: pointer; }
+.ca-bp .lk-arrow { display: grid; justify-items: center; gap: 4px; padding-top: 28px; color: var(--violet, var(--blue)); font-size: 10.5px; text-align: center; max-width: 72px; }
+@media (max-width: 900px) { .ca-bp .lk-reveal { grid-template-columns: 1fr; } .ca-bp .lk-arrow { padding-top: 0; } }

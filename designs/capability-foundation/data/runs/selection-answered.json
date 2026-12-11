@@ -376,6 +376,20 @@
             "$ref": "designs/api-catalogue-maintenance/data/sej/select-capability-for-objective.json#/outcomes/2/when"
           }
         }
+      ],
+      "spec": [
+        {
+          "before": null,
+          "after": {
+            "$ref": "designs/api-catalogue-maintenance/data/sej/select-capability-for-objective.json"
+          }
+        },
+        {
+          "before": null,
+          "after": {
+            "$ref": "designs/api-catalogue-maintenance/data/sej/establish-fulfillment.json"
+          }
+        }
       ]
     },
     {
@@ -558,7 +572,15 @@
       "key": "observe",
       "word": "Read the answer back",
       "observed": "The answer is in the conversation and each part opens onto its passage.",
-      "source": "coding-agent/question#source"
+      "source": "coding-agent/question#source",
+      "fixtures": [
+        {
+          "$ref": "designs/api-catalogue-maintenance/data/sej/select-capability-for-objective.json"
+        },
+        {
+          "$ref": "designs/api-catalogue-maintenance/data/sej/establish-fulfillment.json"
+        }
+      ]
     },
     {
       "key": "close",

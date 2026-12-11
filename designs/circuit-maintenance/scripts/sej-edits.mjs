@@ -1,7 +1,8 @@
 // @ts-check
 /**
  * Writes each beat's `sej` edits (contracts/sej-edit.draft.schema.json) into the scenes that author capabilities, from what the beat's own
- * actions make: a scaffold beat (a provider's, or a new capability's) a `scaffold` edit, a typed step a `step` edit with exactly the expression saved, a typed selection an `outcome`
+ * actions make: a capability that begins with its feature spec (pasted, written from a port's contract, or by the agent) a `feature` edit, one named
+ * without a spec a `scaffold` edit, a typed step a `step` edit with exactly the expression saved, a typed selection an `outcome`
  * edit, a changed expression a `change` at the pointer that differs, a call to a capability (one the scene wrote, or one the catalogue has) a `step` and then a `bind`. The scene's
  * starting world (`sejWorld`) is empty. scripts/check.mjs then holds the engine's sources after every beat equal to applySejEdits of the edits.
  *
@@ -17,7 +18,6 @@ const imp = (/** @type {string} */ p) => import(pathToFileURL(path.join(DESIGN, 
 const { beatsOf, act } = await imp('js/scene.js');
 const { initial, sourceOfWritten, newScaffoldOf } = await imp('js/app.js');
 const { live, roleAt } = await imp('js/model.js');
-const P = await imp('js/providers.js');
 const { applySejEdits } = await imp('js/from-sej.js');
 const { featureOfSource } = await imp('js/feature.js');
 const D = bundle();
@@ -144,11 +144,6 @@ if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) 
       for (const a of b.do) {
         const S0 = S;
         S = act(S0, a, D);
-        if (a.click === 'ok' && S0.editor?.id === 'pv-scaffold') {
-          const p = P.partsOf(S0, D).ports.find((/** @type {any} */ x) => `port:${x.id}` === S0.sel);
-          const cap = String(S0.form.id).trim();
-          if (p) { const { open, ...spec } = { ...P.scaffoldSpecOf(D, p, cap), open: 0 }; specs.set(cap, spec); }
-        }
         // A new capability is scaffolded from what it is named with.
         if (a.click === 'ok' && S0.editor?.id === 'new') { const spec = newScaffoldOf(S0, D); specs.set(spec.id, spec); }
       }

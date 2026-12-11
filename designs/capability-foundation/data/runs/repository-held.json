@@ -421,6 +421,14 @@
           },
           "answer": 7246
         }
+      ],
+      "spec": [
+        {
+          "before": null,
+          "after": {
+            "$ref": "designs/capability-foundation/data/features/price-order-line.feature"
+          }
+        }
       ]
     },
     {

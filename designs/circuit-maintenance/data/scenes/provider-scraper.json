@@ -169,10 +169,19 @@
         },
         {
           "id": "scaffold",
-          "say": "Nothing exposes the port yet, so we scaffold its circuit. The scaffold writes the request to the port's provider, and a selection for each way it ends.",
+          "say": "Nothing exposes the port yet, so we scaffold its circuit, and its feature spec comes first. It's written from the port's own contract. It names the page, the call and every way the port ends. The first expressions are scaffolded from that spec, with a proposed service level.",
           "do": [
             {
               "click": "finding:pv-port-no-circuit"
+            },
+            {
+              "wait": 1200
+            },
+            {
+              "hover": "feature-gherkin"
+            },
+            {
+              "wait": 1500
             },
             {
               "click": "ok"
@@ -181,55 +190,109 @@
           "sej": [
             {
               "source": "render-web-page",
-              "scaffold": {
+              "feature": {
                 "id": "render-web-page",
-                "given": [
-                  {
-                    "name": "url",
-                    "type": "string",
-                    "schema": {
-                      "description": "url, as render a page takes it"
+                "title": "Render a page through Headless browser",
+                "status": "proposed-for-review",
+                "story": {
+                  "as": "a capability in the estate",
+                  "want": "Render one https web page in a headless browser, waiting until it shows the part named, and answer its title, readable text, links and response hash",
+                  "soThat": "A page that builds itself in the browser is read the way a person sees it"
+                },
+                "purpose": "web-page-render.v1 RENDERED with the title, text, links and hash, or NOT_RENDERED; a page that does not show in time is refused as NAVIGATION_TIMEOUT",
+                "input": {
+                  "contract": "render-web-page-request.v1",
+                  "fields": [
+                    {
+                      "name": "url",
+                      "type": "string",
+                      "schema": {
+                        "description": "url, as render a page takes it"
+                      },
+                      "says": "url, as render a page takes it"
+                    },
+                    {
+                      "name": "waitFor",
+                      "type": "string",
+                      "schema": {
+                        "description": "waitFor, as render a page takes it"
+                      },
+                      "says": "waitFor, as render a page takes it"
                     }
-                  },
-                  {
-                    "name": "waitFor",
-                    "type": "string",
-                    "schema": {
-                      "description": "waitFor, as render a page takes it"
-                    }
-                  }
-                ],
-                "calls": [
-                  {
-                    "name": "render",
-                    "provider": "headless-browser-render",
-                    "takes": [
-                      "url",
-                      "waitFor"
-                    ]
-                  }
-                ],
+                  ]
+                },
+                "event": {
+                  "id": "render-web-page-requested",
+                  "responsibility": "render is called on headless-browser-render with what the port takes"
+                },
                 "outcomes": [
                   {
                     "id": "RENDERED",
-                    "step": "render",
-                    "path": "status",
-                    "is": "RENDERED",
-                    "classification": "success"
+                    "classification": "success",
+                    "says": "Render a page ends RENDERED",
+                    "decidedBy": {
+                      "step": "render",
+                      "path": "status",
+                      "is": "RENDERED"
+                    }
                   },
                   {
                     "id": "NOT_RENDERED",
-                    "step": "render",
-                    "path": "status",
-                    "is": "NOT_RENDERED",
-                    "classification": "failure"
+                    "classification": "failure",
+                    "says": "Render a page ends NOT_RENDERED",
+                    "decidedBy": {
+                      "step": "render",
+                      "path": "status",
+                      "is": "NOT_RENDERED"
+                    }
                   },
                   {
                     "id": "NAVIGATION_TIMEOUT",
+                    "classification": "failure",
+                    "says": "Render a page is refused with NAVIGATION_TIMEOUT",
+                    "decidedBy": {
+                      "step": "render",
+                      "path": "status",
+                      "is": "NAVIGATION_TIMEOUT"
+                    }
+                  }
+                ],
+                "outcomeContract": "web-page-render.v1",
+                "providers": [
+                  {
+                    "id": "headless-browser-render",
                     "step": "render",
-                    "path": "status",
-                    "is": "NAVIGATION_TIMEOUT",
-                    "classification": "failure"
+                    "kind": "platform",
+                    "takes": [
+                      "url",
+                      "waitFor"
+                    ],
+                    "spec": null,
+                    "says": "Render a page, as Headless browser offers it"
+                  }
+                ],
+                "scenarios": [
+                  {
+                    "id": "renders-a-page-that-builds-itself",
+                    "title": "Renders a page that builds itself",
+                    "given": [
+                      "Headless browser as declared, signed in as it says"
+                    ],
+                    "when": [
+                      "render is called with {\"url\":\"https://www.sidefx.io/\",\"waitFor\":\"main\"}"
+                    ],
+                    "then": [
+                      "The text holds the page's headline"
+                    ]
+                  }
+                ],
+                "levels": [
+                  {
+                    "id": "call",
+                    "sli": "p95 time of the render call, from the call to its answer",
+                    "slo": "under 2 s",
+                    "baseline": "proposed",
+                    "measures": "step:render"
                   }
                 ]
               }
@@ -315,6 +378,21 @@
           ]
         },
         {
+          "id": "spec-link",
+          "say": "Click the rendered outcome, and its selection opens beside the line of the spec it comes from. That's the link from what the port says it ends with to the expression that decides it.",
+          "do": [
+            {
+              "click": "variant:RENDERED"
+            },
+            {
+              "wait": 1500
+            },
+            {
+              "hover": "reveal-spec"
+            }
+          ]
+        },
+        {
           "id": "run",
           "say": "The new circuit runs with the scenario's page and ends rendered.",
           "do": [
@@ -327,6 +405,167 @@
             },
             {
               "click": "run:go"
+            }
+          ]
+        },
+        {
+          "id": "contracts",
+          "say": "Before we test it, the source takes in the call's contracts. The request is held to what the port takes, and the answer to the one its kept run returned.",
+          "do": [
+            {
+              "click": "provider:headless-browser-render"
+            },
+            {
+              "wait": 600
+            },
+            {
+              "click": "act:take-contracts"
+            },
+            {
+              "wait": 900
+            }
+          ],
+          "sej": [
+            {
+              "source": "render-web-page",
+              "provider": {
+                "id": "headless-browser-render",
+                "request": {
+                  "type": "object",
+                  "required": [
+                    "url"
+                  ],
+                  "properties": {
+                    "url": {
+                      "type": "string"
+                    },
+                    "waitFor": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "answer": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "title",
+                    "text",
+                    "links",
+                    "hash"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "text": {
+                      "type": "string"
+                    },
+                    "links": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "hash": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "fx-render",
+          "say": "A fixture tests the circuit with no browser opened. It gives the scenario's page and the answer the kept render returned, so the call is mocked. It proves the spec's scenario, so its name goes into that scenario.",
+          "do": [
+            {
+              "click": "top:run"
+            },
+            {
+              "wait": 600
+            },
+            {
+              "click": "fx:add"
+            },
+            {
+              "wait": 500
+            },
+            {
+              "type": "input:label",
+              "text": "The kept render"
+            },
+            {
+              "type": "input:fx-given",
+              "text": "{\"url\":\"https://www.sidefx.io/\",\"waitFor\":\"main\"}"
+            },
+            {
+              "type": "input:fx-answers",
+              "text": "{\"render\":{\"status\":\"RENDERED\",\"title\":\"Investors | McDonald's\",\"text\":\"McDonald's Corporation investor relations: results, filings and shareholder information.\",\"links\":[\"https://corporate.mcdonalds.com/corpmcd/investors/financial-information.html\"],\"hash\":\"sha256:dd20a6b9881883c8d54503d905a2726a0afac47db281ac62c913ae882a443151\"}}"
+            },
+            {
+              "type": "input:fx-outcome",
+              "text": "RENDERED"
+            },
+            {
+              "click": "opt:fx-proves:renders-a-page-that-builds-itself"
+            },
+            {
+              "click": "ok"
+            },
+            {
+              "wait": 700
+            }
+          ],
+          "sej": [
+            {
+              "source": "render-web-page",
+              "example": {
+                "label": "The kept render",
+                "given": {
+                  "url": "https://www.sidefx.io/",
+                  "waitFor": "main"
+                },
+                "answers": {
+                  "render": {
+                    "status": "RENDERED",
+                    "title": "Investors | McDonald's",
+                    "text": "McDonald's Corporation investor relations: results, filings and shareholder information.",
+                    "links": [
+                      "https://corporate.mcdonalds.com/corpmcd/investors/financial-information.html"
+                    ],
+                    "hash": "sha256:dd20a6b9881883c8d54503d905a2726a0afac47db281ac62c913ae882a443151"
+                  }
+                },
+                "expect": {
+                  "outcome": "RENDERED"
+                }
+              }
+            },
+            {
+              "source": "render-web-page",
+              "change": "/feature/scenarios/0/fixtures",
+              "to": [
+                "The kept render"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "fx-run",
+          "say": "Now we run the fixtures. The request is held to the port's contract and the mocked answer to its own. The run ends rendered, just as the fixture expects.",
+          "do": [
+            {
+              "click": "fx:run"
+            },
+            {
+              "wait": 2600
+            },
+            {
+              "hover": "fixture"
             }
           ]
         },

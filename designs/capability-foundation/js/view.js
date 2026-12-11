@@ -1,5 +1,13 @@
 import { preview } from '../../circuit-maintenance/js/sej.js';
 import { stripOfPairs } from '../../circuit-maintenance/js/sej-strip.js';
+import { gherkinOf, structureOfGherkin, scaffoldOfFeature, undecidedOf, featureFindingsOf, telemetryOf } from '../../circuit-maintenance/js/feature.js';
+import { fixtureRunOf, scaffoldSej } from '../../circuit-maintenance/js/from-sej.js';
+// A part of a circuit, from a pointer into its source or its document: the spec piece js/feature.js specOfPart reveals beside it.
+export const partOf = (at) => {
+  const m = /^\/(operations|steps|then\/variants|outcomes)\/([^/]+)/.exec(at);
+  return !m ? 'then' : m[1] === 'operations' || m[1] === 'steps' ? 'operation:' + m[2] : 'variant:' + m[2];
+};
+const specOf = (x) => x?.feature ?? (x?.story ? x : null);
 // The scene and a person's selections share the same state transitions.
 export const beatsOf = (d) => d.scene.chapters.flatMap((c) => c.beats.map((b) => ({ ...b, chapter: c.id })));
 export const main = (d) => d.lifecycle.circuit.split('/').pop().slice(0, -5);
@@ -34,7 +42,7 @@ export function select(d, s, t) {
     s.frame = id;
     return;
   }
-  if (kind === 'sej' || kind === 'opsej') {
+  if (['sej', 'opsej', 'spec', 'fixtures'].includes(kind)) {
     s.modal = t;
     return;
   }
@@ -104,6 +112,9 @@ export function visible(d, s) {
     }),
   ];
 }
+// Where a capability's spec and its SEJ disagree, its fixtures run to say how each scenario ends.
+export const findingsOf = (d, id, src = d.sources[id]) =>
+  featureFindingsOf(d.specs[id], src, { runs: Object.fromEntries((src.examples ?? []).map((x) => [x.label, fixtureRunOf(src, x)])), specs: d.specs });
 export const endedRun = (d, s) => s.through === d.runs[s.run].executions.at(-1).key;
 const fact = (word, value, glyph = 'info') => ({ word, value: String(value), glyph });
 export function viewOf(d, s) {
@@ -352,6 +363,19 @@ export function viewOf(d, s) {
   // The stage's own expression on the lifecycle circuit: what it hands its provider, revealed on click.
   if (kind === 'stage' && stage)
     tile('expression', F.expression, 'braces', stage.operation, [fact(F.request, stage.provider, 'braces')], 'opsej:' + stage.id, 'blue');
+  // The specify stage shows the capability's feature spec; a stage whose work ran fixtures shows them run, every provider mocked; a
+  // capability with a spec shows where its spec and its SEJ disagree (circuit maintenance's js/feature.js featureFindingsOf).
+  if (kind === 'stage' && stage?.id === 'specify' && d.specs[U.subject.id])
+    tile('spec', F.spec, 'contract', d.specs[U.subject.id].title, [fact(F.subject, U.subject.id, 'contract')], 'spec:' + U.subject.id, 'blue');
+  const fx = (kind === 'stage' || kind === 'state') && active ? active.invoked.map((k) => R.work.find((w) => w.key === k && w.fixtures)).find(Boolean) : null;
+  if (fx)
+    tile('fixtures', F.fixtures, 'fixture', String(fx.fixtures.reduce((n, x) => n + x.examples.length, 0)), fx.fixtures.map((x) => fact(x.id, x.examples.map((y) => y.label).join(' · '), 'fixture')), 'fixtures:' + fx.key, 'green');
+  const inspected = kind === 'capability' ? id : kind === 'use' ? U.subject.id : null;
+  if (d.specs[inspected]) {
+    const found = findingsOf(d, inspected),
+      words = d.engine.surface.panels.feature.rules;
+    tile('findings', F.findings, found.length ? 'finding' : 'verified', String(found.length), found.length ? found.map((x) => fact(d.engine.sej.feature.rules[x.rule].level, words[x.rule].replace(/\{(\w+)\}/g, (_, k) => x.vars[k] ?? ''), 'finding')) : [fact(F.findings, W.empty.findings, 'verified')], undefined, found.some((x) => d.engine.sej.feature.rules[x.rule].level === 'block') ? 'amber' : 'green');
+  }
   if (['execution', 'stage', 'state'].includes(kind) && checkpoint) {
     const fields = [
       fact(F.conversation, checkpoint.conversation, 'chat'),
@@ -416,10 +440,18 @@ export function viewOf(d, s) {
           : [],
       };
     });
+  // The feature spec a work begins from or changes, upstream, and the telemetry that follows it, downstream, for the strip's own blocks.
+  function specChange(list = []) {
+    const lines = (x) => (specOf(x) ? gherkinOf(specOf(x)).split('\n').filter(Boolean) : []),
+      names = (x) => (specOf(x) ? telemetryOf(specOf(x), d.sources[specOf(x).id] ?? x).signals.map((y) => y.name + (y.labels ? '{' + Object.values(y.labels).join(',') + '}' : '')) : []);
+    const diff = (f) => list.map(({ before, after }) => [f(before), f(after)]).reduce((a, [b, c]) => ({ removed: [...a.removed, ...b.filter((l) => !c.includes(l))], added: [...a.added, ...c.filter((l) => !b.includes(l))] }), { removed: [], added: [] });
+    const sp = diff(lines), tm = diff(names);
+    return { spec: sp.added.length + sp.removed.length ? { ...sp, isNew: list.every((x) => !specOf(x.before)) } : null, telemetry: tm.added.length + tm.removed.length ? { ...tm, broken: [] } : null };
+  }
   const doing = R.work.find((w) => w.key === s.through),
     strip =
       doing && (doing.sej || doing.unchanged) && s.at
-        ? { work: doing.key, view: stripOfPairs(doing.word, pairsOf(doing.sej ?? []), { example: U.subject.id }) }
+        ? { work: doing.key, view: { ...stripOfPairs(doing.word, pairsOf(doing.sej ?? []), { example: U.subject.id }), ...specChange(doing.spec) } }
         : null;
   const beats = beatsOf(d),
     b = beats[s.at - 1];
@@ -462,6 +494,7 @@ export function viewOf(d, s) {
       word: st ? st.word : id,
       sources: [],
       view: stripOfPairs(st ? st.word : id, pairsOf(expressions), { example: U.subject.id }),
+      reveal: { cap: main(d), part: st ? 'operation:' + st.operation : 'variant:' + id },
     };
   }
   if (s.modal?.startsWith('sej:')) {
@@ -471,8 +504,20 @@ export function viewOf(d, s) {
       work: w.key,
       word: w.word,
       sources: [...new Set(w.sej.map((x) => x.source).filter(Boolean))],
-      view: stripOfPairs(w.word, pairsOf(w.sej), { example: U.subject.id }),
+      view: { ...stripOfPairs(w.word, pairsOf(w.sej), { example: U.subject.id }), ...specChange(w.spec) },
+      reveal: { cap: d.capOf[R.id + '/' + w.key] ?? U.subject.id, part: partOf(w.sej[0].at) },
     };
+  }
+  if (s.modal?.startsWith('spec:')) {
+    const cap = s.modal.slice(5),
+      spec = d.specs[cap],
+      text = gherkinOf(spec),
+      { source } = undecidedOf(spec, scaffoldSej(scaffoldOfFeature(spec)));
+    dialog = { is: 'spec', cap, word: spec.title, gherkin: text, outline: structureOfGherkin(text), scaffold: { ...source, feature: spec } };
+  }
+  if (s.modal?.startsWith('fixtures:')) {
+    const w = R.work.find((x) => x.key === s.modal.slice(9));
+    dialog = { is: 'fixtures', work: w.key, word: w.word, runs: w.fixtures.flatMap((src) => src.examples.map((x) => ({ cap: src.id, run: fixtureRunOf(src, x) }))) };
   }
   if (s.modal?.startsWith('receipt:')) {
     const list = steps.filter((x) => x.receipt),

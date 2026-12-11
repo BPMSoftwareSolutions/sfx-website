@@ -594,6 +594,14 @@
             "$ref": "designs/api-catalogue-maintenance/data/sej/verify-application-behavior.json#/outcomes/1/when"
           }
         }
+      ],
+      "spec": [
+        {
+          "before": null,
+          "after": {
+            "$ref": "designs/api-catalogue-maintenance/data/sej/verify-application-behavior.json"
+          }
+        }
       ]
     },
     {
@@ -635,7 +643,12 @@
     {
       "key": "refixtures",
       "word": "Check the examples against the circuits",
-      "observed": "The fixtures run on all 8 examples, and the running service’s answers are held against the group."
+      "observed": "The fixtures run on all 8 examples, and the running service’s answers are held against the group.",
+      "fixtures": [
+        {
+          "$ref": "designs/api-catalogue-maintenance/data/sej/verify-application-behavior.json"
+        }
+      ]
     },
     {
       "key": "agree",

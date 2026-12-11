@@ -327,6 +327,14 @@
             "$ref": "designs/api-catalogue-maintenance/data/sej/derive-circuit-group.json#/outcomes/1/when"
           }
         }
+      ],
+      "spec": [
+        {
+          "before": null,
+          "after": {
+            "$ref": "designs/api-catalogue-maintenance/data/sej/derive-circuit-group.json"
+          }
+        }
       ]
     },
     {
@@ -446,7 +454,12 @@
     {
       "key": "fixtures",
       "word": "Run the fixtures",
-      "observed": "The fixtures end as expected, with the pricing declared once."
+      "observed": "The fixtures end as expected, with the pricing declared once.",
+      "fixtures": [
+        {
+          "$ref": "designs/api-catalogue-maintenance/data/sej/derive-circuit-group.json"
+        }
+      ]
     },
     {
       "key": "close",

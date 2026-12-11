@@ -80,7 +80,63 @@
             }
           }
         }
-      ]
+      ],
+      "feature": {
+        "id": "send-agent-message",
+        "title": "send-agent-message answers select-capability-for-objective to its caller, as an API response",
+        "status": "proposed-for-review",
+        "story": {
+          "as": "a caller of the API catalogue",
+          "want": "select-capability-for-objective answered through send-agent-message",
+          "soThat": "its answer comes back as an API response"
+        },
+        "purpose": "Answer select-capability-for-objective to the caller, as an API response.",
+        "input": {
+          "contract": "send-agent-message-request.v1",
+          "fields": []
+        },
+        "event": {
+          "id": "send-agent-message-requested",
+          "responsibility": "the request is handed to select-capability-for-objective whole, and its answer returned"
+        },
+        "outcomes": [
+          {
+            "id": "RETURNED",
+            "classification": "success",
+            "says": "The answer of select-capability-for-objective, returned with status 200."
+          }
+        ],
+        "outcomeContract": "send-agent-message-result.v1",
+        "providers": [
+          {
+            "id": "select-capability-for-objective",
+            "step": "call",
+            "kind": "capability",
+            "spec": "select-capability-for-objective",
+            "says": "the request, answered"
+          }
+        ],
+        "scenarios": [
+          {
+            "id": "returned",
+            "title": "The request is answered",
+            "given": [
+              "an example request"
+            ],
+            "when": [
+              "it is handed to select-capability-for-objective"
+            ],
+            "then": [
+              "it ends RETURNED"
+            ],
+            "status": "proposed-for-review",
+            "fixtures": [
+              "An example request"
+            ]
+          }
+        ],
+        "levels": []
+      }
     }
   },
   "chapters": [
@@ -114,7 +170,7 @@
       "beats": [
         {
           "id": "open",
-          "say": "Fulfillment is its own capability, so author it first. The editor opens on its contract, because the expressions read it.",
+          "say": "Fulfillment is its own capability, so author it first. The editor opens on its feature spec, because the circuit is scaffolded from it.",
           "do": [
             {
               "click": "act:declare"
@@ -122,87 +178,167 @@
           ]
         },
         {
-          "id": "name",
-          "say": "Its name is what the selection will call. Naming it creates the capability with no expression yet. It's given the objective with its obligations. It answers all met or unmet.",
+          "id": "spec",
+          "say": "Paste its spec as Gherkin and resolve it. The objective and both outcomes land on the circuit, scaffolded from the spec. It calls no provider, so every step is an expression still to write.",
           "do": [
             {
-              "type": "input:cap",
-              "text": "establish-fulfillment"
+              "paste": "input:spec",
+              "text": "@capability:establish-fulfillment @status:proposed-for-review\nFeature: Establish fulfillment\n  As the selection capability\n  I want every obligation of the objective checked, every turn\n  So that the turn stops once the objective is met\n\n  Check every obligation of an objective, every turn, and say whether the objective is met and which obligation is the first that is not.\n\n  Background:\n    Given the input establish-fulfillment-request.v1\n      | field     | type   | what it is                                                | schema                                       |\n      | objective | object | The objective, with each obligation and whether it is met | {\"type\":\"object\",\"required\":[\"obligations\"]} |\n    When each obligation is checked, and the first that isn't met is named\n    Then it ends at one of its outcomes in establish-fulfillment-result.v1\n      | outcome | classification | what it means                                 | decided by |\n      | ALL_MET | success        | Every obligation is met.                      |            |\n      | UNMET   | success        | An obligation is not met; the first is named. |            |\n\n  @scenario:unmet @status:proposed-for-review\n  Scenario: An open obligation is named\n    Given the question asked, the difference not drawn and the answer not cited\n    When each obligation is checked\n    Then it ends UNMET\n\n    Examples: the fixtures that prove it\n      | fixture                    |\n      | Two obligations still open |\n\n  @scenario:all-met @status:proposed-for-review\n  Scenario: Every obligation met ends the turn\n    Given all three obligations met\n    When each obligation is checked\n    Then it ends ALL_MET\n\n    Examples: the fixtures that prove it\n      | fixture              |\n      | Every obligation met |\n"
+            },
+            {
+              "click": "decl:resolve"
             }
           ],
           "sej": [
             {
               "source": "establish-fulfillment",
-              "create": {
+              "feature": {
                 "id": "establish-fulfillment",
-                "given": [
-                  {
-                    "name": "objective",
-                    "type": "object",
-                    "schema": {
+                "title": "Establish fulfillment",
+                "story": {
+                  "as": "the selection capability",
+                  "want": "every obligation of the objective checked, every turn",
+                  "soThat": "the turn stops once the objective is met"
+                },
+                "input": {
+                  "contract": "establish-fulfillment-request.v1",
+                  "fields": [
+                    {
+                      "name": "objective",
                       "type": "object",
-                      "required": [
-                        "obligations"
-                      ]
-                    }
-                  }
-                ],
-                "steps": [],
-                "outcomes": [],
-                "examples": [
-                  {
-                    "label": "coding-agent/question#ask",
-                    "given": {
-                      "objective": {
-                        "obligations": [
-                          {
-                            "id": "question-asked",
-                            "met": true
-                          },
-                          {
-                            "id": "difference-drawn",
-                            "met": false
-                          },
-                          {
-                            "id": "answer-cited",
-                            "met": false
-                          }
+                      "says": "The objective, with each obligation and whether it is met",
+                      "schema": {
+                        "type": "object",
+                        "required": [
+                          "obligations"
                         ]
                       }
-                    },
-                    "answers": {},
-                    "expect": {
-                      "outcome": "UNMET"
                     }
+                  ]
+                },
+                "event": {
+                  "id": "establish-fulfillment-requested",
+                  "responsibility": "each obligation is checked, and the first that isn't met is named"
+                },
+                "outcomes": [
+                  {
+                    "id": "ALL_MET",
+                    "classification": "success",
+                    "says": "Every obligation is met."
                   },
                   {
-                    "label": "coding-agent/question#answered",
-                    "given": {
-                      "objective": {
-                        "obligations": [
-                          {
-                            "id": "question-asked",
-                            "met": true
-                          },
-                          {
-                            "id": "difference-drawn",
-                            "met": true
-                          },
-                          {
-                            "id": "answer-cited",
-                            "met": true
-                          }
-                        ]
-                      }
-                    },
-                    "answers": {},
-                    "expect": {
-                      "outcome": "ALL_MET"
-                    }
+                    "id": "UNMET",
+                    "classification": "success",
+                    "says": "An obligation is not met; the first is named."
                   }
-                ]
-              },
-              "note": "Naming it creates the capability with its inputs and the fixtures it comes with, and no expression yet."
+                ],
+                "providers": [],
+                "scenarios": [
+                  {
+                    "id": "unmet",
+                    "title": "An open obligation is named",
+                    "status": "proposed-for-review",
+                    "given": [
+                      "the question asked, the difference not drawn and the answer not cited"
+                    ],
+                    "when": [
+                      "each obligation is checked"
+                    ],
+                    "then": [
+                      "it ends UNMET"
+                    ],
+                    "fixtures": [
+                      "Two obligations still open"
+                    ]
+                  },
+                  {
+                    "id": "all-met",
+                    "title": "Every obligation met ends the turn",
+                    "status": "proposed-for-review",
+                    "given": [
+                      "all three obligations met"
+                    ],
+                    "when": [
+                      "each obligation is checked"
+                    ],
+                    "then": [
+                      "it ends ALL_MET"
+                    ],
+                    "fixtures": [
+                      "Every obligation met"
+                    ]
+                  }
+                ],
+                "levels": [],
+                "status": "proposed-for-review",
+                "outcomeContract": "establish-fulfillment-result.v1",
+                "purpose": "Check every obligation of an objective, every turn, and say whether the objective is met and which obligation is the first that is not."
+              }
+            },
+            {
+              "source": "establish-fulfillment",
+              "example": {
+                "label": "Two obligations still open",
+                "given": {
+                  "objective": {
+                    "obligations": [
+                      {
+                        "id": "question-asked",
+                        "met": true
+                      },
+                      {
+                        "id": "difference-drawn",
+                        "met": false
+                      },
+                      {
+                        "id": "answer-cited",
+                        "met": false
+                      }
+                    ]
+                  }
+                },
+                "answers": {},
+                "expect": {
+                  "outcome": "UNMET"
+                }
+              }
+            },
+            {
+              "source": "establish-fulfillment",
+              "example": {
+                "label": "Every obligation met",
+                "given": {
+                  "objective": {
+                    "obligations": [
+                      {
+                        "id": "question-asked",
+                        "met": true
+                      },
+                      {
+                        "id": "difference-drawn",
+                        "met": true
+                      },
+                      {
+                        "id": "answer-cited",
+                        "met": true
+                      }
+                    ]
+                  }
+                },
+                "answers": {},
+                "expect": {
+                  "outcome": "ALL_MET"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "spec-reveal",
+          "say": "Click the all met outcome. Its piece of the spec opens beside its selection, which is still to be written.",
+          "do": [
+            {
+              "click": "variant:ALL_MET"
             }
           ]
         },
@@ -411,7 +547,7 @@
         },
         {
           "id": "checks",
-          "say": "Nothing is staged yet, so every check runs first and shows its result. The operators, providers and contracts hold. So do the selections, the fixtures and the digest.",
+          "say": "Nothing is staged yet, so every check runs first and shows its result. The spec and its expressions agree, and the operators, providers and contracts hold. So do the selections, the fixtures and the digest.",
           "do": [
             {
               "click": "decl:tab:checks"
@@ -444,7 +580,7 @@
       "beats": [
         {
           "id": "open-sel",
-          "say": "Now author the capability the turn calls. Its editor opens on its contract.",
+          "say": "Now author the capability the turn calls. Its editor opens on its feature spec.",
           "do": [
             {
               "click": "act:declare"
@@ -452,226 +588,440 @@
           ]
         },
         {
-          "id": "name-sel",
-          "say": "Its name is the target the command already calls, so we type it, and naming it creates the capability with no expression yet. It's given the objective and the candidates, each saying whether it was read and what it answers. It answers selected, fulfilled or no candidate.",
+          "id": "spec-sel",
+          "say": "Paste its spec as Gherkin and resolve it. The call to fulfillment and all three outcomes land on the circuit, scaffolded from the spec, the objective already wired into the request.",
           "do": [
             {
-              "type": "input:cap",
-              "text": "select-capability-for-objective"
+              "paste": "input:spec",
+              "text": "@capability:select-capability-for-objective @status:proposed-for-review\nFeature: Pick what meets the objective, and stop when it's met\n  As the coding agent's turn\n  I want the candidates chosen whose answers meet the first unmet obligation\n  So that the turn stops once the objective is met, and says why it passed each other over\n\n  Choose the candidates whose answers meet the objective's first unmet obligation, say why each other was passed over, and check every obligation every turn so the turn stops once the objective is fulfilled.\n\n  Background:\n    Given the input select-capability-for-objective-request.v1\n      | field      | type   | what it is                                                                              | schema                                                                        |\n      | objective  | object | The objective, with each obligation and whether it is met                               | {\"type\":\"object\",\"required\":[\"obligations\"]}                                  |\n      | candidates | array  | Each candidate capability, whether its evidence is read, and the obligations it answers | {\"type\":\"array\",\"items\":{\"type\":\"object\",\"required\":[\"id\",\"read\",\"answers\"]}} |\n    When fulfillment is checked, the candidates are chosen and the rest passed over\n    Then it ends at one of its outcomes in select-capability-for-objective-result.v1\n      | outcome      | classification | what it means                                               | decided by |\n      | FULFILLED    | success        | Every obligation is met, so the turn stops.                 |            |\n      | SELECTED     | success        | An obligation is unmet and the chosen candidates answer it. |            |\n      | NO_CANDIDATE | failure        | An obligation is unmet and no candidate answers it.         |            |\n    And it calls its providers\n      | step  | provider              | kind       | takes     | spec                  | what it is asked for                                              |\n      | close | establish-fulfillment | capability | objective | establish-fulfillment | whether the objective is met, and the first obligation that isn't |\n\n  @scenario:selected @status:proposed-for-review\n  Scenario: The candidates that answer the open obligation are chosen\n    Given the difference not yet drawn, and the lease and lock analyses answering it\n    When fulfillment is checked and the candidates weighed\n    Then it ends SELECTED\n\n    Examples: the fixtures that prove it\n      | fixture                                       |\n      | One obligation open, two candidates answer it |\n\n  @scenario:fulfilled @status:proposed-for-review\n  Scenario: A met objective stops the turn\n    Given every obligation met\n    When fulfillment is checked\n    Then it ends FULFILLED\n\n    Examples: the fixtures that prove it\n      | fixture              |\n      | Every obligation met |\n\n  @scenario:no-candidate @status:proposed-for-review\n  Scenario: No candidate that answers it is said\n    Given the difference not drawn, and only the index analysis left\n    When fulfillment is checked and the candidates weighed\n    Then it ends NO_CANDIDATE\n\n    Examples: the fixtures that prove it\n      | fixture                                  |\n      | No candidate answers the open obligation |\n\n  @scenario:contract-caught @status:proposed-for-review\n  Scenario: A verdict fulfillment can't give is caught\n    Given fulfillment mocked with a verdict that has no fulfilled in it\n    When the fixture runs with its provider mocked\n    Then it is caught at the verdict\n    And no candidate is chosen\n\n    Examples: the fixtures that prove it\n      | fixture                             |\n      | The verdict with no fulfilled in it |\n"
+            },
+            {
+              "click": "decl:resolve"
             }
           ],
           "sej": [
             {
               "source": "select-capability-for-objective",
-              "create": {
+              "feature": {
                 "id": "select-capability-for-objective",
-                "given": [
+                "title": "Pick what meets the objective, and stop when it's met",
+                "story": {
+                  "as": "the coding agent's turn",
+                  "want": "the candidates chosen whose answers meet the first unmet obligation",
+                  "soThat": "the turn stops once the objective is met, and says why it passed each other over"
+                },
+                "input": {
+                  "contract": "select-capability-for-objective-request.v1",
+                  "fields": [
+                    {
+                      "name": "objective",
+                      "type": "object",
+                      "says": "The objective, with each obligation and whether it is met",
+                      "schema": {
+                        "type": "object",
+                        "required": [
+                          "obligations"
+                        ]
+                      }
+                    },
+                    {
+                      "name": "candidates",
+                      "type": "array",
+                      "says": "Each candidate capability, whether its evidence is read, and the obligations it answers",
+                      "schema": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "required": [
+                            "id",
+                            "read",
+                            "answers"
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "event": {
+                  "id": "select-capability-for-objective-requested",
+                  "responsibility": "fulfillment is checked, the candidates are chosen and the rest passed over"
+                },
+                "outcomes": [
                   {
-                    "name": "objective",
-                    "type": "object",
-                    "schema": {
+                    "id": "FULFILLED",
+                    "classification": "success",
+                    "says": "Every obligation is met, so the turn stops."
+                  },
+                  {
+                    "id": "SELECTED",
+                    "classification": "success",
+                    "says": "An obligation is unmet and the chosen candidates answer it."
+                  },
+                  {
+                    "id": "NO_CANDIDATE",
+                    "classification": "failure",
+                    "says": "An obligation is unmet and no candidate answers it."
+                  }
+                ],
+                "providers": [
+                  {
+                    "step": "close",
+                    "id": "establish-fulfillment",
+                    "kind": "capability",
+                    "takes": [
+                      "objective"
+                    ],
+                    "spec": "establish-fulfillment",
+                    "says": "whether the objective is met, and the first obligation that isn't"
+                  }
+                ],
+                "scenarios": [
+                  {
+                    "id": "selected",
+                    "title": "The candidates that answer the open obligation are chosen",
+                    "status": "proposed-for-review",
+                    "given": [
+                      "the difference not yet drawn, and the lease and lock analyses answering it"
+                    ],
+                    "when": [
+                      "fulfillment is checked and the candidates weighed"
+                    ],
+                    "then": [
+                      "it ends SELECTED"
+                    ],
+                    "fixtures": [
+                      "One obligation open, two candidates answer it"
+                    ]
+                  },
+                  {
+                    "id": "fulfilled",
+                    "title": "A met objective stops the turn",
+                    "status": "proposed-for-review",
+                    "given": [
+                      "every obligation met"
+                    ],
+                    "when": [
+                      "fulfillment is checked"
+                    ],
+                    "then": [
+                      "it ends FULFILLED"
+                    ],
+                    "fixtures": [
+                      "Every obligation met"
+                    ]
+                  },
+                  {
+                    "id": "no-candidate",
+                    "title": "No candidate that answers it is said",
+                    "status": "proposed-for-review",
+                    "given": [
+                      "the difference not drawn, and only the index analysis left"
+                    ],
+                    "when": [
+                      "fulfillment is checked and the candidates weighed"
+                    ],
+                    "then": [
+                      "it ends NO_CANDIDATE"
+                    ],
+                    "fixtures": [
+                      "No candidate answers the open obligation"
+                    ]
+                  },
+                  {
+                    "id": "contract-caught",
+                    "title": "A verdict fulfillment can't give is caught",
+                    "status": "proposed-for-review",
+                    "given": [
+                      "fulfillment mocked with a verdict that has no fulfilled in it"
+                    ],
+                    "when": [
+                      "the fixture runs with its provider mocked"
+                    ],
+                    "then": [
+                      "it is caught at the verdict",
+                      "no candidate is chosen"
+                    ],
+                    "fixtures": [
+                      "The verdict with no fulfilled in it"
+                    ]
+                  }
+                ],
+                "levels": [],
+                "status": "proposed-for-review",
+                "outcomeContract": "select-capability-for-objective-result.v1",
+                "purpose": "Choose the candidates whose answers meet the objective's first unmet obligation, say why each other was passed over, and check every obligation every turn so the turn stops once the objective is fulfilled."
+              }
+            },
+            {
+              "source": "select-capability-for-objective",
+              "example": {
+                "label": "One obligation open, two candidates answer it",
+                "given": {
+                  "objective": {
+                    "obligations": [
+                      {
+                        "id": "question-asked",
+                        "met": true
+                      },
+                      {
+                        "id": "difference-drawn",
+                        "met": false
+                      },
+                      {
+                        "id": "answer-cited",
+                        "met": false
+                      }
+                    ]
+                  },
+                  "candidates": [
+                    {
+                      "id": "read-run-evidence",
+                      "read": true,
+                      "answers": []
+                    },
+                    {
+                      "id": "run-analysis-lease",
+                      "read": false,
+                      "answers": [
+                        "difference-drawn",
+                        "answer-cited"
+                      ]
+                    },
+                    {
+                      "id": "run-analysis-lock",
+                      "read": false,
+                      "answers": [
+                        "difference-drawn",
+                        "answer-cited"
+                      ]
+                    },
+                    {
+                      "id": "run-analysis-index",
+                      "read": false,
+                      "answers": []
+                    }
+                  ]
+                },
+                "answers": {
+                  "close": {
+                    "fulfilled": false,
+                    "unmet": {
+                      "id": "difference-drawn",
+                      "met": false
+                    }
+                  }
+                },
+                "expect": {
+                  "outcome": "SELECTED"
+                }
+              }
+            },
+            {
+              "source": "select-capability-for-objective",
+              "example": {
+                "label": "Every obligation met",
+                "given": {
+                  "objective": {
+                    "obligations": [
+                      {
+                        "id": "question-asked",
+                        "met": true
+                      },
+                      {
+                        "id": "difference-drawn",
+                        "met": true
+                      },
+                      {
+                        "id": "answer-cited",
+                        "met": true
+                      }
+                    ]
+                  },
+                  "candidates": [
+                    {
+                      "id": "read-run-evidence",
+                      "read": true,
+                      "answers": []
+                    },
+                    {
+                      "id": "run-analysis-lease",
+                      "read": false,
+                      "answers": [
+                        "difference-drawn",
+                        "answer-cited"
+                      ]
+                    },
+                    {
+                      "id": "run-analysis-lock",
+                      "read": false,
+                      "answers": [
+                        "difference-drawn",
+                        "answer-cited"
+                      ]
+                    },
+                    {
+                      "id": "run-analysis-index",
+                      "read": false,
+                      "answers": []
+                    }
+                  ]
+                },
+                "answers": {
+                  "close": {
+                    "fulfilled": true,
+                    "unmet": null
+                  }
+                },
+                "expect": {
+                  "outcome": "FULFILLED"
+                }
+              }
+            },
+            {
+              "source": "select-capability-for-objective",
+              "example": {
+                "label": "No candidate answers the open obligation",
+                "given": {
+                  "objective": {
+                    "obligations": [
+                      {
+                        "id": "question-asked",
+                        "met": true
+                      },
+                      {
+                        "id": "difference-drawn",
+                        "met": false
+                      },
+                      {
+                        "id": "answer-cited",
+                        "met": false
+                      }
+                    ]
+                  },
+                  "candidates": [
+                    {
+                      "id": "read-run-evidence",
+                      "read": true,
+                      "answers": []
+                    },
+                    {
+                      "id": "run-analysis-index",
+                      "read": false,
+                      "answers": []
+                    }
+                  ]
+                },
+                "answers": {
+                  "close": {
+                    "fulfilled": false,
+                    "unmet": {
+                      "id": "difference-drawn",
+                      "met": false
+                    }
+                  }
+                },
+                "expect": {
+                  "outcome": "NO_CANDIDATE"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "spec-reveal-sel",
+          "say": "Click the close step. Its piece of the spec names the fulfillment spec we just wrote, and the request carries the objective it takes.",
+          "do": [
+            {
+              "click": "operation:close"
+            }
+          ]
+        },
+        {
+          "id": "port-sel",
+          "say": "Before any step, paste fulfillment's contracts. What it takes and what it answers join the expressions, so every fixture holds its request and its answer to them.",
+          "do": [
+            {
+              "click": "decl:tab:write"
+            },
+            {
+              "paste": "input:expr",
+              "text": "{\n \"provider\": \"establish-fulfillment\",\n \"request\": {\n  \"type\": \"object\",\n  \"additionalProperties\": false,\n  \"required\": [\n   \"objective\"\n  ],\n  \"properties\": {\n   \"objective\": {\n    \"type\": \"object\",\n    \"required\": [\n     \"obligations\"\n    ]\n   }\n  }\n },\n \"answer\": {\n  \"type\": \"object\",\n  \"required\": [\n   \"fulfilled\",\n   \"unmet\"\n  ],\n  \"properties\": {\n   \"fulfilled\": {\n    \"type\": \"boolean\"\n   }\n  }\n }\n}"
+            },
+            {
+              "click": "decl:resolve"
+            }
+          ],
+          "sej": [
+            {
+              "source": "select-capability-for-objective",
+              "provider": {
+                "id": "establish-fulfillment",
+                "request": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "objective"
+                  ],
+                  "properties": {
+                    "objective": {
                       "type": "object",
                       "required": [
                         "obligations"
                       ]
                     }
-                  },
-                  {
-                    "name": "candidates",
-                    "type": "array",
-                    "schema": {
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "required": [
-                          "id",
-                          "read",
-                          "answers"
-                        ]
-                      }
+                  }
+                },
+                "answer": {
+                  "type": "object",
+                  "required": [
+                    "fulfilled",
+                    "unmet"
+                  ],
+                  "properties": {
+                    "fulfilled": {
+                      "type": "boolean"
                     }
                   }
-                ],
-                "steps": [],
-                "outcomes": [],
-                "examples": [
-                  {
-                    "label": "coding-agent/question#ask",
-                    "given": {
-                      "objective": {
-                        "obligations": [
-                          {
-                            "id": "question-asked",
-                            "met": true
-                          },
-                          {
-                            "id": "difference-drawn",
-                            "met": false
-                          },
-                          {
-                            "id": "answer-cited",
-                            "met": false
-                          }
-                        ]
-                      },
-                      "candidates": [
-                        {
-                          "id": "read-run-evidence",
-                          "read": true,
-                          "answers": []
-                        },
-                        {
-                          "id": "run-analysis-lease",
-                          "read": false,
-                          "answers": [
-                            "difference-drawn",
-                            "answer-cited"
-                          ]
-                        },
-                        {
-                          "id": "run-analysis-lock",
-                          "read": false,
-                          "answers": [
-                            "difference-drawn",
-                            "answer-cited"
-                          ]
-                        },
-                        {
-                          "id": "run-analysis-index",
-                          "read": false,
-                          "answers": []
-                        }
-                      ]
-                    },
-                    "answers": {
-                      "close": {
-                        "fulfilled": false,
-                        "unmet": {
-                          "id": "difference-drawn",
-                          "met": false
-                        }
-                      }
-                    },
-                    "expect": {
-                      "outcome": "SELECTED"
-                    }
-                  },
-                  {
-                    "label": "coding-agent/question#answered",
-                    "given": {
-                      "objective": {
-                        "obligations": [
-                          {
-                            "id": "question-asked",
-                            "met": true
-                          },
-                          {
-                            "id": "difference-drawn",
-                            "met": true
-                          },
-                          {
-                            "id": "answer-cited",
-                            "met": true
-                          }
-                        ]
-                      },
-                      "candidates": [
-                        {
-                          "id": "read-run-evidence",
-                          "read": true,
-                          "answers": []
-                        },
-                        {
-                          "id": "run-analysis-lease",
-                          "read": false,
-                          "answers": [
-                            "difference-drawn",
-                            "answer-cited"
-                          ]
-                        },
-                        {
-                          "id": "run-analysis-lock",
-                          "read": false,
-                          "answers": [
-                            "difference-drawn",
-                            "answer-cited"
-                          ]
-                        },
-                        {
-                          "id": "run-analysis-index",
-                          "read": false,
-                          "answers": []
-                        }
-                      ]
-                    },
-                    "answers": {
-                      "close": {
-                        "fulfilled": true,
-                        "unmet": null
-                      }
-                    },
-                    "expect": {
-                      "outcome": "FULFILLED"
-                    }
-                  },
-                  {
-                    "label": "coding-agent/question#why",
-                    "given": {
-                      "objective": {
-                        "obligations": [
-                          {
-                            "id": "question-asked",
-                            "met": true
-                          },
-                          {
-                            "id": "difference-drawn",
-                            "met": false
-                          },
-                          {
-                            "id": "answer-cited",
-                            "met": false
-                          }
-                        ]
-                      },
-                      "candidates": [
-                        {
-                          "id": "read-run-evidence",
-                          "read": true,
-                          "answers": []
-                        },
-                        {
-                          "id": "run-analysis-index",
-                          "read": false,
-                          "answers": []
-                        }
-                      ]
-                    },
-                    "answers": {
-                      "close": {
-                        "fulfilled": false,
-                        "unmet": {
-                          "id": "difference-drawn",
-                          "met": false
-                        }
-                      }
-                    },
-                    "expect": {
-                      "outcome": "NO_CANDIDATE"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "close",
+          "say": "Pasting the call to fulfillment keeps the request the spec scaffolded. The objective is wired in, and the provider is the capability we just authored.",
+          "do": [
+            {
+              "paste": "input:expr",
+              "text": "{\n \"name\": \"close\",\n \"calls\": \"establish-fulfillment\",\n \"expression\": {\n  \"op\": \"object\",\n  \"fields\": {\n   \"objective\": {\n    \"op\": \"path\",\n    \"path\": \"objective\"\n   }\n  }\n }\n}"
+            },
+            {
+              "click": "decl:resolve"
+            }
+          ],
+          "sej": [
+            {
+              "source": "select-capability-for-objective",
+              "step": {
+                "name": "close",
+                "provider": "establish-fulfillment",
+                "expression": {
+                  "op": "object",
+                  "fields": {
+                    "objective": {
+                      "op": "path",
+                      "path": "objective"
                     }
                   }
-                ]
-              },
-              "note": "Naming it creates the capability with its inputs and the fixtures it comes with, and no expression yet."
+                }
+              }
             }
           ]
         },
         {
           "id": "held",
-          "say": "The first expression pasted is the agent's selection as it stands. It keeps whatever candidate it already read, so a step that holds the read evidence goes on the circuit.",
+          "say": "Next is the agent's selection as it stands. It keeps whatever candidate it already read, so a step that holds the read evidence goes on the circuit.",
           "do": [
-            {
-              "click": "decl:tab:write"
-            },
             {
               "paste": "input:expr",
               "text": "{\n \"name\": \"held\",\n \"expression\": {\n  \"op\": \"map\",\n  \"from\": {\n   \"op\": \"filter\",\n   \"from\": {\n    \"op\": \"path\",\n    \"path\": \"candidates\"\n   },\n   \"as\": \"c\",\n   \"where\": {\n    \"op\": \"equals\",\n    \"left\": {\n     \"op\": \"path\",\n     \"path\": \"read\",\n     \"from\": \"c\"\n    },\n    \"right\": {\n     \"op\": \"literal\",\n     \"value\": true\n    }\n   }\n  },\n  \"as\": \"c\",\n  \"value\": {\n   \"op\": \"path\",\n   \"path\": \"id\",\n   \"from\": \"c\"\n  }\n }\n}"
@@ -712,37 +1062,6 @@
                     "op": "path",
                     "path": "id",
                     "from": "c"
-                  }
-                }
-              }
-            }
-          ]
-        },
-        {
-          "id": "close",
-          "say": "Pasting the call to fulfillment puts the close step on the circuit, a slot that composes the request and a slot that calls it. The provider is the capability we just authored, and the objective is wired in.",
-          "do": [
-            {
-              "paste": "input:expr",
-              "text": "{\n \"name\": \"close\",\n \"calls\": \"establish-fulfillment\",\n \"expression\": {\n  \"op\": \"object\",\n  \"fields\": {\n   \"objective\": {\n    \"op\": \"path\",\n    \"path\": \"objective\"\n   }\n  }\n }\n}"
-            },
-            {
-              "click": "decl:resolve"
-            }
-          ],
-          "sej": [
-            {
-              "source": "select-capability-for-objective",
-              "step": {
-                "name": "close",
-                "provider": "establish-fulfillment",
-                "expression": {
-                  "op": "object",
-                  "fields": {
-                    "objective": {
-                      "op": "path",
-                      "path": "objective"
-                    }
                   }
                 }
               }
@@ -1077,8 +1396,92 @@
           ]
         },
         {
+          "id": "no-verdict",
+          "say": "Now paste a fixture that mocks fulfillment answering with no verdict in it. The request holds, but the answer breaks what fulfillment answers, so it's caught there and no candidate is chosen. Pasting it clears the spec's finding that its scenario named a fixture not kept yet.",
+          "do": [
+            {
+              "paste": "input:expr",
+              "text": "{\n \"label\": \"The verdict with no fulfilled in it\",\n \"given\": {\n  \"objective\": {\n   \"obligations\": [\n    {\n     \"id\": \"question-asked\",\n     \"met\": true\n    },\n    {\n     \"id\": \"difference-drawn\",\n     \"met\": false\n    },\n    {\n     \"id\": \"answer-cited\",\n     \"met\": false\n    }\n   ]\n  },\n  \"candidates\": [\n   {\n    \"id\": \"read-run-evidence\",\n    \"read\": true,\n    \"answers\": []\n   },\n   {\n    \"id\": \"run-analysis-lease\",\n    \"read\": false,\n    \"answers\": [\n     \"difference-drawn\",\n     \"answer-cited\"\n    ]\n   },\n   {\n    \"id\": \"run-analysis-lock\",\n    \"read\": false,\n    \"answers\": [\n     \"difference-drawn\",\n     \"answer-cited\"\n    ]\n   },\n   {\n    \"id\": \"run-analysis-index\",\n    \"read\": false,\n    \"answers\": []\n   }\n  ]\n },\n \"answers\": {\n  \"close\": {\n   \"unmet\": {\n    \"id\": \"difference-drawn\",\n    \"met\": false\n   }\n  }\n },\n \"expect\": {\n  \"caught\": {\n   \"step\": \"close\",\n   \"side\": \"answer\"\n  }\n }\n}"
+            },
+            {
+              "click": "decl:resolve"
+            },
+            {
+              "click": "decl:fx:3"
+            }
+          ],
+          "sej": [
+            {
+              "source": "select-capability-for-objective",
+              "example": {
+                "label": "The verdict with no fulfilled in it",
+                "given": {
+                  "objective": {
+                    "obligations": [
+                      {
+                        "id": "question-asked",
+                        "met": true
+                      },
+                      {
+                        "id": "difference-drawn",
+                        "met": false
+                      },
+                      {
+                        "id": "answer-cited",
+                        "met": false
+                      }
+                    ]
+                  },
+                  "candidates": [
+                    {
+                      "id": "read-run-evidence",
+                      "read": true,
+                      "answers": []
+                    },
+                    {
+                      "id": "run-analysis-lease",
+                      "read": false,
+                      "answers": [
+                        "difference-drawn",
+                        "answer-cited"
+                      ]
+                    },
+                    {
+                      "id": "run-analysis-lock",
+                      "read": false,
+                      "answers": [
+                        "difference-drawn",
+                        "answer-cited"
+                      ]
+                    },
+                    {
+                      "id": "run-analysis-index",
+                      "read": false,
+                      "answers": []
+                    }
+                  ]
+                },
+                "answers": {
+                  "close": {
+                    "unmet": {
+                      "id": "difference-drawn",
+                      "met": false
+                    }
+                  }
+                },
+                "expect": {
+                  "caught": {
+                    "step": "close",
+                    "side": "answer"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
           "id": "checks-sel",
-          "say": "Nothing is staged yet, so every check runs first and shows its result. The operators, providers and contracts hold. So do the selections, the fixtures and the digest.",
+          "say": "Every check runs again for the selection. The spec and its expressions agree, the pasted fixture is caught where it should be, and the operators, providers and contracts hold.",
           "do": [
             {
               "click": "decl:tab:checks"

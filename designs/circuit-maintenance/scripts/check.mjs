@@ -35,7 +35,7 @@ import { findingsOf as heardFindingsOf } from './speech.mjs';
 const { iconNames } = await import(pathToFileURL(path.join(ROOT, 'src/views/workbench/icons.js')).href);
 const { beatsOf, act } = await import(pathToFileURL(path.join(DESIGN, 'js/scene.js')).href);
 const { initial, view } = await import(pathToFileURL(path.join(DESIGN, 'js/app.js')).href);
-const { estateFindingsOf, findingsOf, live } = await import(pathToFileURL(path.join(DESIGN, 'js/model.js')).href);
+const { estateFindingsOf, findingsOf, itemOf, live } = await import(pathToFileURL(path.join(DESIGN, 'js/model.js')).href);
 const { offerOf } = await import(pathToFileURL(path.join(DESIGN, 'js/mcp.js')).href);
 const { clearedOf } = await import(pathToFileURL(path.join(DESIGN, 'js/ontology.js')).href);
 const { sejPreview } = { sejPreview: (await import(pathToFileURL(path.join(DESIGN, 'js/sej.js')).href)).preview };
@@ -180,8 +180,10 @@ if (!(await loadEngine(D))) report('the chart and document engines of the capabi
   // A box's text is the person's, and its example says how to write it: a {field} written into the words of a UI/UX contract names one of
   // the capability's inputs, filled when its page runs. A string inside JSON drawn as code (a binding, a declaration) is data: an expression's
   // format template holds its {names} by design, and so does the same template drawn as code in the guided expression editor's tree. Every
-  // other word drawn is the screen's, and holds no template left unfilled.
+  // other word drawn is the screen's, and holds no template left unfilled. A telemetry signal's labels are data too (js/sej-strip.js draws
+  // a count as its name with its labels in braces: explain.outcome{READ}).
   const typed = (/** @type {string} */ h) => h
+    .replace(/([a-z][a-z0-9-]*(?:\.[a-z0-9-]+)+)\{[A-Za-z0-9_,]+\}/g, '$1')
     .replace(/&quot;(?:[^&<]|&(?!quot;))*?&quot;/g, '&quot;&quot;')
     .replace(/(class="sej-at"(?:(?!<\/button>)[\s\S])*?<code>)[^<]*(<\/code>)/g, '$1$2')
     .replace(/<input data-t="[^"]*" data-form="[^"]*"[^>]*>/g, (t) => t.replace(/ (value|placeholder)="[^"]*"/g, ''))
@@ -540,8 +542,8 @@ if (!(await loadEngine(D))) report('the chart and document engines of the capabi
             else {
               // A new capability's scaffold is the one its beat's edit carries: scaffoldSej of what it was named with.
               // A capability that begins with its feature spec: the saved source is applySejEdits of the beat's feature edit, and that is the spec pasted.
-              const fed = S0.editor.id === 'new' && String(S0.form.feature ?? '').trim() ? featureOfGherkin(formatGherkin(S0.form.feature)).spec : null;
-              const spec = fed ? null : S0.editor.id === 'new' ? newScaffoldOf(S0, D) : S0.editor.id === 'pv-scaffold' ? P.scaffoldSpecOf(D, p, cap) : { id: cap, given: [], calls: [], outcomes: [{ id: S0.form.code, step: p.op, path: D.authoring.answers.default, is: S0.form.code }] };
+              const fed = S0.editor.id === 'new' && String(S0.form.feature ?? '').trim() ? featureOfGherkin(formatGherkin(S0.form.feature)).spec : S0.editor.id === 'pv-scaffold' ? P.specOfPort(D, p, itemOf(S0.E, null, 'dependency', p.dependency, D), cap) : null;
+              const spec = fed ? null : S0.editor.id === 'new' ? newScaffoldOf(S0, D) : { id: cap, given: [], calls: [], outcomes: [{ id: S0.form.code, step: p.op, path: D.authoring.answers.default, is: S0.form.code }] };
               const fe = b.sej?.find((/** @type {any} */ e) => e.source === cap && e.feature);
               if (fed && (!fe || JSON.stringify(applySejEdits({}, [fe])[cap].steps) !== JSON.stringify(applySejEdits({}, [{ source: cap, feature: fed }])[cap].steps))) found.push(`beat ${i + 1} (${b.id}): its feature edit is not the spec pasted`);
               if (!fed && S0.editor.id === 'new' && JSON.stringify(b.sej?.find((/** @type {any} */ e) => e.source === cap && e.scaffold)?.scaffold) !== JSON.stringify(spec)) found.push(`beat ${i + 1} (${b.id}): its scaffold edit is not what ${cap} was named with`);

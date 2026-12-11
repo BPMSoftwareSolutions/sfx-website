@@ -285,6 +285,14 @@
             "$ref": "designs/api-catalogue-maintenance/data/sej/compare-kernel-evidence.json#/outcomes/1/when"
           }
         }
+      ],
+      "spec": [
+        {
+          "before": null,
+          "after": {
+            "$ref": "designs/api-catalogue-maintenance/data/sej/compare-kernel-evidence.json"
+          }
+        }
       ]
     },
     {
@@ -311,7 +319,12 @@
       "key": "fixtures",
       "word": "Run the fixtures in four languages",
       "observed": "The fixtures run in Node, Python, C sharp and Java and every scenario ends as declared.",
-      "source": "api-catalogue-maintenance/agent-conversations#verify"
+      "source": "api-catalogue-maintenance/agent-conversations#verify",
+      "fixtures": [
+        {
+          "$ref": "designs/api-catalogue-maintenance/data/sej/compare-kernel-evidence.json"
+        }
+      ]
     },
     {
       "key": "compare",

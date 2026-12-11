@@ -824,6 +824,9 @@ function fixturesOf(S, D) {
 /** A feature file's outline, as the editor draws it beside the Gherkin: each block by its depth and its line. @param {string} text */
 const outlineOf = (text) => `<ol class="lk-outline" data-t="feature-outline">${structureOfGherkin(text).map((o) => `<li class="d-${o.depth} k-${o.kind}" data-line="${o.line}">${esc(o.title)}</li>`).join('')}</ol>`;
 
+/** A feature file as every view draws it: its outline beside the Gherkin in colour. @param {any} D @param {string} text */
+export const gherkinFileOf = (D, text) => `<div class="lk-file">${outlineOf(text)}<pre class="lk-gherkin" data-t="feature-gherkin">${paintOf(D, 'gherkin', text)}</pre></div>`;
+
 /**
  * Its feature spec, the capability's own view of it: the Gherkin in colour beside its outline, the document as the app renders a document,
  * and the telemetry it emits with each service level bound to the signal it reads. @param {any} S @param {any} D
@@ -834,7 +837,7 @@ export function featurePanelOf(S, D) {
   if (!spec) return `<section class="lens panel" data-t="feature">${head}</section>`;
   const text = gherkinOf(spec), T = telemetryOf(spec, src), row = (/** @type {any[]} */ c) => `<tr>${c.map((x) => `<td>${esc(x ?? '')}</td>`).join('')}</tr>`;
   const tel = `<table class="lk-table"><thead>${row(W.signalHead)}</thead><tbody>${T.signals.map((x) => row([x.name, x.kind, x.of ?? '', x.provider ?? ''])).join('')}</tbody></table><table class="lk-table"><thead>${row(W.levelHead)}</thead><tbody>${T.levels.map((l) => row([l.id, l.sli, l.slo, l.reads ?? W.broken])).join('')}</tbody></table>`;
-  return `<section class="lens panel" data-t="feature">${head}<p class="ed-note">${esc(W.about)}</p><div class="lk-spec-view"><h3>${esc(W.gherkin)}</h3><div class="lk-file">${outlineOf(text)}<pre class="lk-gherkin" data-t="feature-gherkin">${paintOf(D, 'gherkin', text)}</pre></div><h3>${esc(W.document)}</h3><div class="md-doc" data-t="feature-document">${renderMarkdown(documentOf(spec, src, W))}</div><h3>${esc(W.telemetry)}</h3>${tel}</div></section>`;
+  return `<section class="lens panel" data-t="feature">${head}<p class="ed-note">${esc(W.about)}</p><div class="lk-spec-view"><h3>${esc(W.gherkin)}</h3>${gherkinFileOf(D, text)}<h3>${esc(W.document)}</h3><div class="md-doc" data-t="feature-document">${renderMarkdown(documentOf(spec, src, W))}</div><h3>${esc(W.telemetry)}</h3>${tel}</div></section>`;
 }
 
 /** The catalogue: every circuit the design holds, to open one. @param {any} S @param {any} D */

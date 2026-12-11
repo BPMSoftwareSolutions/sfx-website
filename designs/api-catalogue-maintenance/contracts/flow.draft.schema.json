@@ -18,10 +18,8 @@
         "required": ["id", "panels"],
         "properties": {
           "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
-          "only": { "type": "string", "description": "A member of the capability's source the tab stands only for (its feature spec): the tab is drawn when the source has it." },
-          "unless": { "type": "string", "description": "A member of the source the tab gives way to: the tab is drawn only when the source lacks it." },
           "writes": { "type": "array", "uniqueItems": true, "items": { "enum": ["feature", "provider", "step", "outcome", "example"] }, "description": "What is written on this tab: its paste field stands only while the next writing is one of these." },
-          "panels": { "type": "array", "minItems": 1, "items": { "enum": ["note-feature", "spec", "reveal", "findings", "note-contract", "field-id", "intent", "given", "then", "circuit", "note-write", "providers", "field-expression", "resolve", "said", "resolved", "languages", "fixture-pick", "fixture-circuit", "fixtures", "checks", "note-bind", "digest", "fractal"] } }
+          "panels": { "type": "array", "minItems": 1, "items": { "enum": ["note-feature", "spec", "reveal", "findings", "circuit", "note-write", "providers", "field-expression", "resolve", "said", "resolved", "languages", "fixture-pick", "fixture-circuit", "fixtures", "checks", "note-bind", "digest", "fractal"] } }
         }
       }
     },

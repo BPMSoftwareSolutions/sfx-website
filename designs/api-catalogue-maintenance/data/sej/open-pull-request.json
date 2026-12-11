@@ -1,5 +1,6 @@
 {
   "id": "open-pull-request",
+  "intent": "Run the codebase's own tests on the code as it was and as replaced, show behavioral parity only when every test ends alike, and open the pull request on the repository the code came from with the vault's credential, as a draft when parity does not hold.",
   "given": [
     {
       "name": "repository",
@@ -296,7 +297,7 @@
   ],
   "examples": [
     {
-      "label": "coding-agent/reuse#proposed",
+      "label": "Parity holds and the exchange creates it",
       "given": {
         "repository": "sfx-platform",
         "folder": "live-circuit",
@@ -398,7 +399,7 @@
       }
     },
     {
-      "label": "coding-agent/reuse#tests",
+      "label": "A test ends differently, so it opens as a draft",
       "given": {
         "repository": "sfx-platform",
         "folder": "live-circuit",
@@ -500,7 +501,7 @@
       }
     },
     {
-      "label": "coding-agent/reuse#pr",
+      "label": "The exchange refuses the credential",
       "given": {
         "repository": "sfx-platform",
         "folder": "live-circuit",
@@ -597,6 +598,351 @@
       "expect": {
         "outcome": "REFUSED"
       }
+    },
+    {
+      "label": "The exchange answering with no status",
+      "given": {
+        "repository": "sfx-platform",
+        "folder": "live-circuit",
+        "base": "dca3fb7",
+        "credential": "vault:repository-pull-requests",
+        "tests": [
+          {
+            "id": "host times keep their UTC instant with seven fractional digits or no zone"
+          },
+          {
+            "id": "a live run is named by the channel record itself, before any graph is captured"
+          },
+          {
+            "id": "a run joined part-way is listed by its own identity and never as held"
+          },
+          {
+            "id": "live and retained rows merge by run, live state first, newest first"
+          },
+          {
+            "id": "the API host list of retained runs becomes one row per run, never inferring completion"
+          },
+          {
+            "id": "a run ID names its capability only through its own retained record"
+          }
+        ]
+      },
+      "answers": {
+        "proof": {
+          "parity": true,
+          "paired": [
+            {
+              "name": "host times keep their UTC instant with seven fractional digits or no zone",
+              "code": {
+                "outcome": "PASSED"
+              },
+              "replaced": {
+                "outcome": "PASSED"
+              }
+            },
+            {
+              "name": "a live run is named by the channel record itself, before any graph is captured",
+              "code": {
+                "outcome": "PASSED"
+              },
+              "replaced": {
+                "outcome": "PASSED"
+              }
+            },
+            {
+              "name": "a run joined part-way is listed by its own identity and never as held",
+              "code": {
+                "outcome": "PASSED"
+              },
+              "replaced": {
+                "outcome": "PASSED"
+              }
+            },
+            {
+              "name": "live and retained rows merge by run, live state first, newest first",
+              "code": {
+                "outcome": "PASSED"
+              },
+              "replaced": {
+                "outcome": "PASSED"
+              }
+            },
+            {
+              "name": "the API host list of retained runs becomes one row per run, never inferring completion",
+              "code": {
+                "outcome": "PASSED"
+              },
+              "replaced": {
+                "outcome": "PASSED"
+              }
+            },
+            {
+              "name": "a run ID names its capability only through its own retained record",
+              "code": {
+                "outcome": "PASSED"
+              },
+              "replaced": {
+                "outcome": "PASSED"
+              }
+            }
+          ]
+        },
+        "open": {
+          "body": {
+            "number": 412,
+            "branch": "sidefx/run-rows-as-capabilities",
+            "draft": false,
+            "parity": true
+          }
+        }
+      },
+      "expect": {
+        "caught": {
+          "step": "open",
+          "side": "answer"
+        }
+      }
     }
-  ]
+  ],
+  "providers": [
+    {
+      "id": "http-exchange",
+      "request": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "method",
+          "path",
+          "credential",
+          "body"
+        ],
+        "properties": {
+          "method": {
+            "enum": [
+              "GET",
+              "POST",
+              "PATCH",
+              "PUT",
+              "DELETE"
+            ]
+          },
+          "path": {
+            "type": "string",
+            "pattern": "^/"
+          },
+          "credential": {
+            "type": "string",
+            "pattern": "^vault:[a-z-]+$"
+          },
+          "body": {
+            "type": "object"
+          }
+        }
+      },
+      "answer": {
+        "type": "object",
+        "required": [
+          "status",
+          "body"
+        ],
+        "properties": {
+          "status": {
+            "type": "integer"
+          },
+          "body": {
+            "type": "object"
+          }
+        }
+      }
+    }
+  ],
+  "feature": {
+    "id": "open-pull-request",
+    "title": "Open the pull request on the proof of parity",
+    "story": {
+      "as": "a coding agent proposing a change",
+      "want": "the pull request opened on the proof of parity",
+      "soThat": "a change whose tests end differently opens only as a draft"
+    },
+    "input": {
+      "contract": "open-pull-request-request.v1",
+      "fields": [
+        {
+          "name": "repository",
+          "type": "string",
+          "says": "The repository the code came from",
+          "schema": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        {
+          "name": "folder",
+          "type": "string",
+          "says": "The folder the replaced code is in",
+          "schema": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        {
+          "name": "base",
+          "type": "string",
+          "says": "The commit the code is read at",
+          "schema": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{7,40}$"
+          }
+        },
+        {
+          "name": "credential",
+          "type": "string",
+          "says": "The vault's credential for pull requests",
+          "schema": {
+            "type": "string",
+            "pattern": "^vault:[a-z-]+$"
+          }
+        },
+        {
+          "name": "tests",
+          "type": "array",
+          "says": "The codebase's own tests, by their names",
+          "schema": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": [
+                "id"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "event": {
+      "id": "open-pull-request-requested",
+      "responsibility": "parity is proved, then the pull request is opened through the exchange"
+    },
+    "outcomes": [
+      {
+        "id": "OPENED",
+        "classification": "success",
+        "says": "Every test ends alike and the pull request is created ready for review."
+      },
+      {
+        "id": "OPENED_AS_DRAFT",
+        "classification": "success",
+        "says": "The pull request is created as a draft, because a test ends differently."
+      },
+      {
+        "id": "REFUSED",
+        "classification": "failure",
+        "says": "The exchange did not create the pull request."
+      }
+    ],
+    "providers": [
+      {
+        "step": "proof",
+        "id": "show-behavioral-parity",
+        "kind": "capability",
+        "takes": [
+          "repository",
+          "folder",
+          "base",
+          "tests"
+        ],
+        "spec": "show-behavioral-parity",
+        "says": "the proof that every test ends alike"
+      },
+      {
+        "step": "open",
+        "id": "http-exchange",
+        "kind": "capability",
+        "takes": [
+          "method",
+          "path",
+          "credential",
+          "body"
+        ],
+        "spec": "http-exchange",
+        "says": "the pull request opened on the repository, with the vault's credential"
+      }
+    ],
+    "scenarios": [
+      {
+        "id": "opened",
+        "title": "Parity holds, so it opens ready for review",
+        "status": "proposed-for-review",
+        "given": [
+          "the six tests ending alike"
+        ],
+        "when": [
+          "the exchange creates it"
+        ],
+        "then": [
+          "it ends OPENED"
+        ],
+        "fixtures": [
+          "Parity holds and the exchange creates it"
+        ]
+      },
+      {
+        "id": "draft",
+        "title": "A test that ends differently opens it as a draft",
+        "status": "proposed-for-review",
+        "given": [
+          "one test failing on the replaced code"
+        ],
+        "when": [
+          "the exchange creates it"
+        ],
+        "then": [
+          "it ends OPENED_AS_DRAFT"
+        ],
+        "fixtures": [
+          "A test ends differently, so it opens as a draft"
+        ]
+      },
+      {
+        "id": "refused",
+        "title": "An exchange that refuses leaves nothing opened",
+        "status": "proposed-for-review",
+        "given": [
+          "a credential the repository doesn't accept"
+        ],
+        "when": [
+          "the exchange answers 403"
+        ],
+        "then": [
+          "it ends REFUSED"
+        ],
+        "fixtures": [
+          "The exchange refuses the credential"
+        ]
+      },
+      {
+        "id": "contract-caught",
+        "title": "An answer the exchange can't give is caught",
+        "status": "proposed-for-review",
+        "given": [
+          "the exchange mocked with an answer that has no status"
+        ],
+        "when": [
+          "the fixture runs with every provider mocked"
+        ],
+        "then": [
+          "it is caught at the exchange's answer",
+          "nothing is opened"
+        ],
+        "fixtures": [
+          "The exchange answering with no status"
+        ]
+      }
+    ],
+    "levels": [],
+    "status": "proposed-for-review",
+    "outcomeContract": "open-pull-request-result.v1",
+    "purpose": "Run the codebase's own tests on the code as it was and as replaced, show behavioral parity only when every test ends alike, and open the pull request on the repository the code came from with the vault's credential, as a draft when parity does not hold."
+  }
 }

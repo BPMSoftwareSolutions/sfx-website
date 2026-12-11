@@ -406,7 +406,12 @@
     {
       "key": "fixtures",
       "word": "Run the fixtures",
-      "observed": "Every fixture ends at its declared outcome, the one at exactly 40 percent included."
+      "observed": "Every fixture ends at its declared outcome, the one at exactly 40 percent included.",
+      "fixtures": [
+        {
+          "$ref": "designs/api-catalogue-maintenance/data/sej/compose-declaration.json"
+        }
+      ]
     },
     {
       "key": "close",

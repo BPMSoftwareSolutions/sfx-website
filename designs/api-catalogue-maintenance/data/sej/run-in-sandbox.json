@@ -1110,8 +1110,8 @@
       },
       {
         "id": "contract-caught",
-        "status": "proposed-for-review",
         "title": "A contract the port can't take is caught before it runs",
+        "status": "proposed-for-review",
         "given": [
           "a request or an answer that breaks the port's contract"
         ],

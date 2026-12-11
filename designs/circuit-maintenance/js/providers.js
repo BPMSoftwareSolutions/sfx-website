@@ -13,7 +13,8 @@
  */
 import { esc, cut, glyph } from './draw.js';
 import { estateFindingsOf, fill, get, itemOf, itemsOf, live } from './model.js';
-import { btn, choices, foot, icon, input, partOf } from './lens.js';
+import { btn, choices, foot, gherkinFileOf, icon, input, partOf } from './lens.js';
+import { gherkinOf } from './feature.js';
 import { chipBox } from './ontology.js';
 import { providerRequestOf } from './declaration.js';
 import { scaffoldSej } from './from-sej.js';
@@ -436,6 +437,7 @@ export function pvEditorOf(S, D) {
     body.push(head(fill(V.title, { word: p.word }), 'assembly'), note(V.note));
     body.push(input(S, 'id', V.id, { mono: true, hint: V.idHint }));
     if (o) body.push(reads([['input-mark', `${V.given} · ${o.words.intent}`], ['stages', `${V.when} · ${p.op} · ${p.provider}`], ['target', `${V.then} · ${o.words.outcome}`]]));
+    if (o && ID.test(String(f.id ?? ''))) body.push(`<div class="fld"><span>${esc(V.specHead)}</span>${gherkinFileOf(D, gherkinOf(specOfPort(D, p, dep, String(f.id))))}</div>`);
     if (taken) body.push(`<p class="ed-note warn">${icon('alert')}${esc(fill(V.taken, { id: f.id }))}</p>`);
     body.push(foot(D, V.ok, !ID.test(String(f.id ?? '')) || taken || !o));
   } else if (ed.id === 'pv-refusal' && p) {
@@ -465,6 +467,26 @@ export function scaffoldSpecOf(D, p, cap) {
     given: p.given.map((/** @type {any} */ x) => ({ name: x.name, type: x.type, schema: { ...(x.schema ?? {}), description: `${x.name}, as ${p.word.toLowerCase()} takes it` } })),
     calls: [{ name: p.op, provider: p.provider, takes: p.given.map((/** @type {any} */ x) => x.name) }],
     outcomes: [...p.ends.map((/** @type {any} */ e) => sel(e.id, e.classification)), ...p.refusals.map((/** @type {string} */ r) => sel(r, 'failure'))],
+  };
+}
+
+/**
+ * The capability's feature spec, written from the port's contract before anything is scaffolded (contracts/feature-spec.draft.schema.json): its
+ * input is the port's, its one provider the port's own, each way the port ends or is refused an outcome decided by the call's answer, the port's
+ * scenarios its own, and a proposed service level on the call. Its words are surface.json providers.editors['pv-scaffold'].spec.
+ * @param {any} D @param {any} p a port as partsOf gives it @param {any} dep its provider @param {string} cap
+ */
+export function specOfPort(D, p, dep, cap) {
+  const W = D.surface.providers.editors['pv-scaffold'].spec, o = offerOf(D, dep, p) ?? { words: {} }, sc = scaffoldSpecOf(D, p, cap), v = { word: p.word, name: dep.name, op: p.op, provider: p.provider };
+  return {
+    id: cap, title: fill(W.title, v), status: W.status, story: { as: W.as, want: o.words.intent, soThat: o.words.promise }, purpose: o.words.outcome,
+    input: { contract: cap + '-request.v1', fields: sc.given.map((/** @type {any} */ g) => ({ ...g, says: g.schema.description })) },
+    event: { id: cap + '-requested', responsibility: fill(W.responsibility, v) },
+    outcomes: sc.outcomes.map((/** @type {any} */ x) => ({ id: x.id, classification: x.classification, says: fill(p.refusals.includes(x.id) ? W.refused : W.ends, { ...v, id: x.id }), decidedBy: { step: x.step, path: x.path, is: x.is } })),
+    outcomeContract: p.contract ?? o.contract,
+    providers: [{ id: p.provider, step: p.op, kind: 'platform', takes: sc.calls[0].takes, spec: null, says: fill(W.provider, v) }],
+    scenarios: (p.scenarios ?? []).map((/** @type {any} */ x) => ({ id: x.id.split('/').pop(), title: x.title, given: [x.given], when: [x.when], then: [x.then] })),
+    levels: [{ ...W.level, sli: fill(W.level.sli, v), measures: 'step:' + p.op }],
   };
 }
 
@@ -571,11 +593,13 @@ export function pvCommit(S, D) {
     edits.push({ verb: 'set', cap, kind: 'capability', field: 'inquiries', value: [...(o.inquiries ?? [])] });
     edits.push({ verb: 'set', cap, kind: 'capability', field: 'mcp', value: o.mcp ?? false });
     edits.push({ verb: 'set', cap: p.dependency, kind: 'port', key: p.id, field: 'circuit', value: cap });
-    return { edits, direct, sel: null, open: cap, scaffold: scaffoldSpecOf(D, p, cap) };
+    return { edits, direct, sel: null, open: cap, feature: specOfPort(D, p, dep, cap) };
   }
   if (ed.id === 'pv-refusal' && p) {
     const code = String(f.code).trim();
     edits.push({ verb: 'set', cap: p.dependency, kind: 'port', key: p.id, field: 'refusals', value: [...p.refusals, code] });
+    const sp = S.E.circuits[p.circuit ?? '']?.feature, said = sp && specOfPort(D, { ...p, refusals: [...p.refusals, code] }, itemOf(S.E, null, 'dependency', p.dependency, D), p.circuit).outcomes.find((/** @type {any} */ x) => x.id === code);
+    if (said) edits.push({ verb: 'set', cap: p.circuit, kind: 'capability', field: 'feature', value: { ...sp, outcomes: [...sp.outcomes, said] } });
     if (p.circuit && S.E.circuits[p.circuit]) edits.push({ verb: 'add', cap: p.circuit, kind: 'variant', value: { id: code, classification: 'failure', when: { step: p.op, path: D.authoring.answers.default, is: code, expression: scaffoldSej({ id: p.circuit, given: [], calls: [], outcomes: [{ id: code, step: p.op, path: D.authoring.answers.default, is: code }] }).outcomes[0].when } } });
     direct.push({ kind: 'port', key: p.id, patch: { verdict: null } });
     return { edits, direct, sel: `port:${p.id}` };

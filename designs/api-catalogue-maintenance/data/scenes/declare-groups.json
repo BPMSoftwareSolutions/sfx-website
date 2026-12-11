@@ -80,7 +80,63 @@
             }
           }
         }
-      ]
+      ],
+      "feature": {
+        "id": "read-repository-into-circuits",
+        "title": "read-repository-into-circuits answers derive-circuit-group to its caller, as an API response",
+        "status": "proposed-for-review",
+        "story": {
+          "as": "a caller of the API catalogue",
+          "want": "derive-circuit-group answered through read-repository-into-circuits",
+          "soThat": "its answer comes back as an API response"
+        },
+        "purpose": "Answer derive-circuit-group to the caller, as an API response.",
+        "input": {
+          "contract": "read-repository-into-circuits-request.v1",
+          "fields": []
+        },
+        "event": {
+          "id": "read-repository-into-circuits-requested",
+          "responsibility": "the request is handed to derive-circuit-group whole, and its answer returned"
+        },
+        "outcomes": [
+          {
+            "id": "RETURNED",
+            "classification": "success",
+            "says": "The answer of derive-circuit-group, returned with status 200."
+          }
+        ],
+        "outcomeContract": "read-repository-into-circuits-result.v1",
+        "providers": [
+          {
+            "id": "derive-circuit-group",
+            "step": "call",
+            "kind": "capability",
+            "spec": "derive-circuit-group",
+            "says": "the request, answered"
+          }
+        ],
+        "scenarios": [
+          {
+            "id": "returned",
+            "title": "The request is answered",
+            "given": [
+              "an example request"
+            ],
+            "when": [
+              "it is handed to derive-circuit-group"
+            ],
+            "then": [
+              "it ends RETURNED"
+            ],
+            "status": "proposed-for-review",
+            "fixtures": [
+              "An example request"
+            ]
+          }
+        ],
+        "levels": []
+      }
     }
   },
   "chapters": [
@@ -114,7 +170,7 @@
       "beats": [
         {
           "id": "open",
-          "say": "Author the capability opens its editor. The contract comes first, because the expressions read it.",
+          "say": "Author the capability opens its editor on its feature spec, because the circuit is scaffolded from it.",
           "do": [
             {
               "click": "act:declare"
@@ -122,131 +178,225 @@
           ]
         },
         {
-          "id": "name",
-          "say": "Its name is the target the command already calls, so we type it, and naming it creates the capability with no expression yet. It’s given the repository’s zip and the profiles its build names. It answers grouped or separate.",
+          "id": "spec",
+          "say": "Paste its spec as Gherkin and resolve it. The zip and the profiles, the call to the model that reads the code and both outcomes land on the circuit, scaffolded from the spec. The outcomes are left to write.",
           "do": [
             {
-              "type": "input:cap",
-              "text": "derive-circuit-group"
+              "paste": "input:spec",
+              "text": "@capability:derive-circuit-group @status:proposed-for-review\nFeature: Derive the circuit group\n  As a coding agent reading a repository\n  I want every way in found with what it reaches, and the circuit group they form derived\n  So that code that more than one way in reaches is declared once\n\n  Read a repository by the profiles its build names, find every way in and what each reaches, and derive the circuit group they form, with a member that more than one way in reaches declared once.\n\n  Background:\n    Given the input derive-circuit-group-request.v1\n      | field    | type   | what it is                                        | schema                                                                                          |\n      | zip      | string | The repository, as the archive it was attached in | {\"type\":\"string\",\"pattern\":\"^[A-Za-z0-9_.-]+\\\\.zip$\"}                                           |\n      | profiles | array  | The reading profiles its build names              | {\"type\":\"array\",\"minItems\":1,\"items\":{\"enum\":[\"java\",\"spring\",\"javascript\",\"python\",\"csharp\"]}} |\n    When the repository is read by its profiles, and the ways in are grouped by what they share\n    Then it ends at one of its outcomes in derive-circuit-group-result.v1\n      | outcome  | classification | what it means                                                                                                    | decided by |\n      | GROUPED  | success        | Some code is reached by more than one way in, so it is declared once and every circuit that reaches it binds it. |            |\n      | SEPARATE | success        | No code is shared between the ways in, so each circuit stands alone.                                             |            |\n    And it calls its providers\n      | step | provider  | kind       | takes                  | spec      | what it is asked for                                              |\n      | read | ask-model | capability | archive, profiles, ask | ask-model | every file read by the profiles, each way in with what it reaches |\n\n  @scenario:grouped @status:proposed-for-review\n  Scenario: Shared code is declared once\n    Given the warehouse service read by its Java and Spring profiles\n    When the ways in are grouped by what they reach\n    Then it ends GROUPED\n\n    Examples: the fixtures that prove it\n      | fixture                                       |\n      | The warehouse service read by Java and Spring |\n\n  @scenario:separate @status:proposed-for-review\n  Scenario: Ways in that share nothing stand alone\n    Given the same archive read by Java alone, its one way in reaching nothing shared\n    When the ways in are grouped by what they reach\n    Then it ends SEPARATE\n\n    Examples: the fixtures that prove it\n      | fixture                                  |\n      | The warehouse service read by Java alone |\n"
+            },
+            {
+              "click": "decl:resolve"
             }
           ],
           "sej": [
             {
               "source": "derive-circuit-group",
-              "create": {
+              "feature": {
                 "id": "derive-circuit-group",
-                "given": [
-                  {
-                    "name": "zip",
-                    "type": "string",
-                    "schema": {
+                "title": "Derive the circuit group",
+                "story": {
+                  "as": "a coding agent reading a repository",
+                  "want": "every way in found with what it reaches, and the circuit group they form derived",
+                  "soThat": "code that more than one way in reaches is declared once"
+                },
+                "input": {
+                  "contract": "derive-circuit-group-request.v1",
+                  "fields": [
+                    {
+                      "name": "zip",
                       "type": "string",
-                      "pattern": "^[A-Za-z0-9_.-]+\\.zip$"
-                    }
-                  },
-                  {
-                    "name": "profiles",
-                    "type": "array",
-                    "schema": {
+                      "says": "The repository, as the archive it was attached in",
+                      "schema": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9_.-]+\\.zip$"
+                      }
+                    },
+                    {
+                      "name": "profiles",
                       "type": "array",
-                      "minItems": 1,
-                      "items": {
-                        "enum": [
-                          "java",
-                          "spring",
-                          "javascript",
-                          "python",
-                          "csharp"
-                        ]
+                      "says": "The reading profiles its build names",
+                      "schema": {
+                        "type": "array",
+                        "minItems": 1,
+                        "items": {
+                          "enum": [
+                            "java",
+                            "spring",
+                            "javascript",
+                            "python",
+                            "csharp"
+                          ]
+                        }
                       }
                     }
+                  ]
+                },
+                "event": {
+                  "id": "derive-circuit-group-requested",
+                  "responsibility": "the repository is read by its profiles, and the ways in are grouped by what they share"
+                },
+                "outcomes": [
+                  {
+                    "id": "GROUPED",
+                    "classification": "success",
+                    "says": "Some code is reached by more than one way in, so it is declared once and every circuit that reaches it binds it."
+                  },
+                  {
+                    "id": "SEPARATE",
+                    "classification": "success",
+                    "says": "No code is shared between the ways in, so each circuit stands alone."
                   }
                 ],
-                "steps": [],
-                "outcomes": [],
-                "examples": [
+                "providers": [
                   {
-                    "label": "coding-agent/repository#read",
-                    "given": {
-                      "zip": "warehouse-service.zip",
-                      "profiles": [
-                        "java",
-                        "spring"
-                      ]
-                    },
-                    "answers": {
-                      "read": {
-                        "files": 20,
-                        "programs": [
-                          "price-order-line",
-                          "place-order",
-                          "quote-order",
-                          "reorder-nightly"
-                        ],
-                        "ways": [
-                          {
-                            "id": "place-order",
-                            "reaches": [
-                              "price-order-line"
-                            ]
-                          },
-                          {
-                            "id": "quote-order",
-                            "reaches": [
-                              "price-order-line"
-                            ]
-                          },
-                          {
-                            "id": "reorder-nightly",
-                            "reaches": []
-                          }
-                        ],
-                        "constructs": {
-                          "total": 89,
-                          "byRule": 87
-                        }
-                      }
-                    },
-                    "expect": {
-                      "outcome": "GROUPED"
-                    }
+                    "step": "read",
+                    "id": "ask-model",
+                    "kind": "capability",
+                    "takes": [
+                      "archive",
+                      "profiles",
+                      "ask"
+                    ],
+                    "spec": "ask-model",
+                    "says": "every file read by the profiles, each way in with what it reaches"
+                  }
+                ],
+                "scenarios": [
+                  {
+                    "id": "grouped",
+                    "title": "Shared code is declared once",
+                    "status": "proposed-for-review",
+                    "given": [
+                      "the warehouse service read by its Java and Spring profiles"
+                    ],
+                    "when": [
+                      "the ways in are grouped by what they reach"
+                    ],
+                    "then": [
+                      "it ends GROUPED"
+                    ],
+                    "fixtures": [
+                      "The warehouse service read by Java and Spring"
+                    ]
                   },
                   {
-                    "label": "coding-agent/repository#read",
-                    "given": {
-                      "zip": "warehouse-service.zip",
-                      "profiles": [
-                        "java"
-                      ]
-                    },
-                    "answers": {
-                      "read": {
-                        "files": 20,
-                        "programs": [
-                          "price-order-line",
-                          "place-order",
-                          "quote-order",
-                          "reorder-nightly"
-                        ],
-                        "ways": [
-                          {
-                            "id": "reorder-nightly",
-                            "reaches": []
-                          }
-                        ],
-                        "constructs": {
-                          "total": 89,
-                          "byRule": 87
-                        }
+                    "id": "separate",
+                    "title": "Ways in that share nothing stand alone",
+                    "status": "proposed-for-review",
+                    "given": [
+                      "the same archive read by Java alone, its one way in reaching nothing shared"
+                    ],
+                    "when": [
+                      "the ways in are grouped by what they reach"
+                    ],
+                    "then": [
+                      "it ends SEPARATE"
+                    ],
+                    "fixtures": [
+                      "The warehouse service read by Java alone"
+                    ]
+                  }
+                ],
+                "levels": [],
+                "status": "proposed-for-review",
+                "outcomeContract": "derive-circuit-group-result.v1",
+                "purpose": "Read a repository by the profiles its build names, find every way in and what each reaches, and derive the circuit group they form, with a member that more than one way in reaches declared once."
+              }
+            },
+            {
+              "source": "derive-circuit-group",
+              "example": {
+                "label": "The warehouse service read by Java and Spring",
+                "given": {
+                  "zip": "warehouse-service.zip",
+                  "profiles": [
+                    "java",
+                    "spring"
+                  ]
+                },
+                "answers": {
+                  "read": {
+                    "files": 20,
+                    "programs": [
+                      "price-order-line",
+                      "place-order",
+                      "quote-order",
+                      "reorder-nightly"
+                    ],
+                    "ways": [
+                      {
+                        "id": "place-order",
+                        "reaches": [
+                          "price-order-line"
+                        ]
+                      },
+                      {
+                        "id": "quote-order",
+                        "reaches": [
+                          "price-order-line"
+                        ]
+                      },
+                      {
+                        "id": "reorder-nightly",
+                        "reaches": []
                       }
-                    },
-                    "expect": {
-                      "outcome": "SEPARATE"
+                    ],
+                    "constructs": {
+                      "total": 89,
+                      "byRule": 87
                     }
                   }
-                ]
-              },
-              "note": "Naming it creates the capability with its inputs and the fixtures it comes with, and no expression yet."
+                },
+                "expect": {
+                  "outcome": "GROUPED"
+                }
+              }
+            },
+            {
+              "source": "derive-circuit-group",
+              "example": {
+                "label": "The warehouse service read by Java alone",
+                "given": {
+                  "zip": "warehouse-service.zip",
+                  "profiles": [
+                    "java"
+                  ]
+                },
+                "answers": {
+                  "read": {
+                    "files": 20,
+                    "programs": [
+                      "price-order-line",
+                      "place-order",
+                      "quote-order",
+                      "reorder-nightly"
+                    ],
+                    "ways": [
+                      {
+                        "id": "reorder-nightly",
+                        "reaches": []
+                      }
+                    ],
+                    "constructs": {
+                      "total": 89,
+                      "byRule": 87
+                    }
+                  }
+                },
+                "expect": {
+                  "outcome": "SEPARATE"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "spec-reveal",
+          "say": "Click the read step. Its piece of the spec opens beside its expression, so you can see what it asks the model for.",
+          "do": [
+            {
+              "click": "operation:read"
             }
           ]
         }
@@ -258,7 +408,7 @@
       "beats": [
         {
           "id": "read",
-          "say": "Pasting the request to the model that reads the code puts the read step on the circuit. It hands over the archive and the profiles, and what comes back is every way in with what it reaches, and how many constructs the rules read. The request lands on a transformation slot, and the call on an invocation slot to its provider.",
+          "say": "Pasting the request to the model that reads the code changes the call the spec scaffolded. It hands over the archive and the profiles, and what comes back is every way in with what it reaches.",
           "do": [
             {
               "click": "decl:tab:write"
@@ -543,7 +693,7 @@
       "beats": [
         {
           "id": "checks",
-          "say": "Nothing is staged yet, so every check runs first and shows its result. The operators, providers and contracts hold. So do the selections, the fixtures and the digest.",
+          "say": "Nothing is staged yet, so every check runs first and shows its result. The spec and its expressions agree, and the operators, providers and contracts hold. So do the selections, the fixtures and the digest.",
           "do": [
             {
               "click": "decl:tab:checks"

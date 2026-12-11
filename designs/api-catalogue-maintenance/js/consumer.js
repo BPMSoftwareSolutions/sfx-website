@@ -15,7 +15,7 @@ import { chipBox } from '../../circuit-maintenance/js/ontology.js';
 import { live } from '../../circuit-maintenance/js/model.js';
 import { btn, icon } from '../../circuit-maintenance/js/lens.js';
 import { codeOf, inlineOf } from '../../coding-agent/js/syntax.js';
-import { activeOf, addCommand, short, tryOf } from './model.js';
+import { activeOf, addCommand, newCommandOf, short, tryOf } from './model.js';
 import { changesOf, commitOf, editorOf, formOf, partOf, tile } from './lens.js';
 import { picHtml, rowTile } from './art.js';
 import { stripsOf } from './sej-view.js';
@@ -23,7 +23,7 @@ import { objectOf } from './engineering.js';
 import { fill, sqlStep } from './sql.js';
 import { sha256 } from './sha256.js';
 import { declBehind, declNext, declOf, declStatus, declsBehind } from './declare.js';
-import { declareEditorOf, declareCommit, declareStep, findingsHtmlOf, runBlockOf } from './declare-draw.js';
+import { declareEditorOf, declareCommit, declareStep, findingsHtmlOf, runBlockOf, specHtmlOf } from './declare-draw.js';
 
 /** An authored make stands authored. @param {any} S @param {any} m */
 const a0 = (S, m) => !!S.authored[m.id];
@@ -296,6 +296,9 @@ export function consumerLensOf(S, D) {
     if (m.kind === 'own') tiles.push(tile('need-seen', { ...T.seen, value: fill(T.seen.value, { n: n.seen.length }), sub: T.seen.sub, pop: n.seen.join('\n') }));
     if (m.kind === 'command' || m.kind === 'foundation') extra = fixturesOf(D, C, m);
     if (m.kind === 'authored' && a0(S, m)) extra += declarationSejOf(D, m);
+    // What it makes, with its feature spec: where the spec and its SEJ disagree.
+    const own = m.kind === 'command' ? S.sources?.[m.id] ?? newCommandOf(D, { template: m.template, id: m.id, target: targetOf(D, m) }).source : m.kind === 'authored' ? m.source : null;
+    if (own?.feature) extra += findingsHtmlOf(D, m, own);
     const dec = m.kind === 'command' ? declBehind(D, m.id) : null;
     if (dec) {
       const Wd = W.declare, ds = declStatus(S, dec.id), Sd = Wd.status[ds];
@@ -354,7 +357,7 @@ function consumerEditorOf(S, D, C) {
       + `${fixturesOf(D, C, m)}<p class="ed-note">${icon('info')}${esc(F.simulated)}</p>${foot(D, F.ok, false)}</div>`;
   }
   const A = W.author;
-  return `<div class="editor" data-editor="author"><h3>${icon('compose')}${esc(fill(A.title, m))}</h3><p class="ed-note">${esc(m.about)}</p><p class="ed-note">${esc(A.note)}</p><div class="fld"><span>${esc(A.declaration)}</span>${codeOf(D, wholeOf(m))}</div>${declarationSejOf(D, m)}${foot(D, A.ok, false)}</div>`;
+  return `<div class="editor" data-editor="author"><h3>${icon('compose')}${esc(fill(A.title, m))}</h3><p class="ed-note">${esc(m.about)}</p><p class="ed-note">${esc(A.note)}</p>${specHtmlOf(D, m.source?.feature)}<div class="fld"><span>${esc(A.declaration)}</span>${codeOf(D, wholeOf(m))}</div>${declarationSejOf(D, m)}${foot(D, A.ok, false)}</div>`;
 }
 
 /** The declaration an authored make hands author-capability, whole: its SEJ read from its source (data/sej), where it is kept once. @param {any} m */

@@ -2791,14 +2791,30 @@
       },
       "pv-scaffold": {
         "title": "Scaffold the circuit that exposes {word}",
-        "note": "A capability whose one step calls the port through its provider, declared by model.scaffold_estate_provider_capability. It opens once it is made.",
+        "note": "Its feature spec comes first, written from the port's contract: what it takes, the call, every way it ends or is refused, and a proposed service level. The circuit's first SEJ is scaffolded from that spec, and the circuit opens once it is made.",
         "id": "Its capability",
         "idHint": "lower-case words joined by hyphens",
         "given": "Given",
         "when": "When",
         "then": "Then",
         "ok": "Scaffold it",
-        "taken": "{id} is already a capability"
+        "taken": "{id} is already a capability",
+        "specHead": "Its feature spec, from the port's contract",
+        "spec": {
+          "title": "{word} through {name}",
+          "as": "a capability in the estate",
+          "responsibility": "{op} is called on {provider} with what the port takes",
+          "provider": "{word}, as {name} offers it",
+          "ends": "{word} ends {id}",
+          "refused": "{word} is refused with {id}",
+          "level": {
+            "id": "call",
+            "sli": "p95 time of the {op} call, from the call to its answer",
+            "slo": "under 2 s",
+            "baseline": "proposed"
+          },
+          "status": "proposed-for-review"
+        }
       },
       "pv-refusal": {
         "title": "Name how {word} ends",

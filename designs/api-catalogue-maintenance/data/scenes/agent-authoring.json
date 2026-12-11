@@ -300,7 +300,97 @@
                       }
                     }
                   }
-                ]
+                ],
+                "feature": {
+                  "id": "author-capability",
+                  "title": "author-capability authors one declaration whole, and the estate stores it as given",
+                  "status": "proposed-for-review",
+                  "story": {
+                    "as": "a person or an agent authoring a capability",
+                    "want": "its declaration compiled and composed whole, then stored against its expected digest",
+                    "soThat": "the estate keeps exactly what the catalogue composed"
+                  },
+                  "purpose": "Author one declaration whole in the API catalogue, and have the estate store it as given.",
+                  "input": {
+                    "contract": "author-capability-request.v1",
+                    "fields": [
+                      {
+                        "name": "declaration",
+                        "type": "object"
+                      },
+                      {
+                        "name": "expectedDigest",
+                        "type": "string"
+                      }
+                    ]
+                  },
+                  "event": {
+                    "id": "author-capability-requested",
+                    "responsibility": "the declaration is composed whole, its digest minted and its completeness checked, then stored through the one persistence contract"
+                  },
+                  "outcomes": [
+                    {
+                      "id": "AUTHORED",
+                      "classification": "success",
+                      "says": "Stored as given, under its digest."
+                    },
+                    {
+                      "id": "UNCHANGED",
+                      "classification": "success",
+                      "says": "The same declaration is already stored under that digest."
+                    },
+                    {
+                      "id": "INCOMPLETE",
+                      "classification": "failure",
+                      "says": "The declaration names no valid id, so nothing is stored."
+                    },
+                    {
+                      "id": "STALE_DIGEST",
+                      "classification": "failure",
+                      "says": "The digest expected is not the one stored, so nothing is written."
+                    }
+                  ],
+                  "outcomeContract": "author-capability-result.v1",
+                  "providers": [
+                    {
+                      "id": "compose-declaration",
+                      "step": "compose",
+                      "kind": "capability",
+                      "spec": "compose-declaration",
+                      "takes": [
+                        "source"
+                      ],
+                      "says": "the declaration compiled and composed whole"
+                    },
+                    {
+                      "id": "store-declaration",
+                      "step": "store",
+                      "kind": "capability",
+                      "spec": null,
+                      "says": "the declaration stored as given, against its expected digest"
+                    }
+                  ],
+                  "scenarios": [
+                    {
+                      "id": "authored",
+                      "title": "A whole declaration is stored",
+                      "given": [
+                        "an example declaration with no digest expected yet"
+                      ],
+                      "when": [
+                        "it is composed and stored"
+                      ],
+                      "then": [
+                        "it ends AUTHORED"
+                      ],
+                      "status": "proposed-for-review",
+                      "fixtures": [
+                        "An example declaration"
+                      ]
+                    }
+                  ],
+                  "levels": []
+                }
               },
               "note": "Adding the command writes its source from its template, and its circuit is what that source creates."
             }
@@ -388,7 +478,63 @@
                       }
                     }
                   }
-                ]
+                ],
+                "feature": {
+                  "id": "search-catalogue",
+                  "title": "search-catalogue answers search-provider-registry to its caller, as an API response",
+                  "status": "proposed-for-review",
+                  "story": {
+                    "as": "a caller of the API catalogue",
+                    "want": "search-provider-registry answered through search-catalogue",
+                    "soThat": "its answer comes back as an API response"
+                  },
+                  "purpose": "Answer search-provider-registry to the caller, as an API response.",
+                  "input": {
+                    "contract": "search-catalogue-request.v1",
+                    "fields": []
+                  },
+                  "event": {
+                    "id": "search-catalogue-requested",
+                    "responsibility": "the request is handed to search-provider-registry whole, and its answer returned"
+                  },
+                  "outcomes": [
+                    {
+                      "id": "RETURNED",
+                      "classification": "success",
+                      "says": "The answer of search-provider-registry, returned with status 200."
+                    }
+                  ],
+                  "outcomeContract": "search-catalogue-result.v1",
+                  "providers": [
+                    {
+                      "id": "search-provider-registry",
+                      "step": "call",
+                      "kind": "capability",
+                      "spec": "search-provider-registry",
+                      "says": "the request, answered"
+                    }
+                  ],
+                  "scenarios": [
+                    {
+                      "id": "returned",
+                      "title": "The request is answered",
+                      "given": [
+                        "an example request"
+                      ],
+                      "when": [
+                        "it is handed to search-provider-registry"
+                      ],
+                      "then": [
+                        "it ends RETURNED"
+                      ],
+                      "status": "proposed-for-review",
+                      "fixtures": [
+                        "An example request"
+                      ]
+                    }
+                  ],
+                  "levels": []
+                }
               },
               "note": "Adding the command writes its source from its template, and its circuit is what that source creates."
             }
@@ -467,6 +613,7 @@
               "source": "sql-database-writer",
               "create": {
                 "id": "sql-database-writer",
+                "intent": "Run a parameterised INSERT, UPDATE or DELETE against a database, in a unit when one is named, and answer the rows it changed.",
                 "given": [
                   {
                     "name": "database",
@@ -603,7 +750,101 @@
                       }
                     }
                   }
-                ]
+                ],
+                "feature": {
+                  "id": "sql-database-writer",
+                  "title": "A parameterised statement writes to a database and answers the rows it changed",
+                  "story": {
+                    "as": "a capability that writes an order's row and reserves its stock",
+                    "want": "a parameterised statement run against a database, in a unit when one is named",
+                    "soThat": "the rows it changed come back, or the unit is rolled back"
+                  },
+                  "input": {
+                    "contract": "sql-database-writer-request.v1",
+                    "fields": [
+                      {
+                        "name": "database",
+                        "type": "string",
+                        "says": "The database it writes to"
+                      },
+                      {
+                        "name": "statement",
+                        "type": "string",
+                        "says": "The parameterised INSERT, UPDATE or DELETE"
+                      },
+                      {
+                        "name": "parameters",
+                        "type": "object",
+                        "says": "Each parameter's value"
+                      },
+                      {
+                        "name": "unit",
+                        "type": "string",
+                        "says": "The unit of work it joins, when one is named"
+                      }
+                    ]
+                  },
+                  "event": {
+                    "id": "sql-database-writer-requested",
+                    "responsibility": "the statement is run through the SQL Server write port"
+                  },
+                  "outcomes": [
+                    {
+                      "id": "REFUSED",
+                      "classification": "failure",
+                      "says": "The port refused the statement."
+                    },
+                    {
+                      "id": "ROLLED_BACK",
+                      "classification": "failure",
+                      "says": "The unit it joined was rolled back, so nothing it wrote stands."
+                    },
+                    {
+                      "id": "WRITTEN",
+                      "classification": "success",
+                      "says": "The statement ran, and the rows it changed are answered."
+                    }
+                  ],
+                  "providers": [
+                    {
+                      "step": "write",
+                      "id": "sfx-sqlserver-write-provider-port.v1",
+                      "kind": "platform",
+                      "takes": [
+                        "database",
+                        "statement",
+                        "parameters",
+                        "unit"
+                      ],
+                      "spec": null,
+                      "says": "the statement run with its parameters, in its unit when one is named"
+                    }
+                  ],
+                  "scenarios": [
+                    {
+                      "id": "written",
+                      "title": "Two units are reserved for an order",
+                      "status": "proposed-for-review",
+                      "given": [
+                        "an UPDATE that reserves two of A-100 for order 1042"
+                      ],
+                      "when": [
+                        "it is run in that order's unit"
+                      ],
+                      "then": [
+                        "one row changes",
+                        "it ends WRITTEN"
+                      ],
+                      "fixtures": [
+                        "api-catalogue-maintenance/agent-authoring#authored"
+                      ]
+                    }
+                  ],
+                  "levels": [],
+                  "status": "proposed-for-review",
+                  "outcomeContract": "sql-database-writer-result.v1",
+                  "purpose": "Run a parameterised INSERT, UPDATE or DELETE against a database, in a unit when one is named, and answer the rows it changed."
+                }
               },
               "note": "Authored whole through the catalogue: every expression is written at once."
             }

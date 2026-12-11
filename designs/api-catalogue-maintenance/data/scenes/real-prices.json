@@ -157,7 +157,63 @@
                       }
                     }
                   }
-                ]
+                ],
+                "feature": {
+                  "id": "read-gcp-sku-prices",
+                  "title": "read-gcp-sku-prices answers http-exchange to its caller, as an API response",
+                  "status": "proposed-for-review",
+                  "story": {
+                    "as": "a caller of the API catalogue",
+                    "want": "http-exchange answered through read-gcp-sku-prices",
+                    "soThat": "its answer comes back as an API response"
+                  },
+                  "purpose": "Answer http-exchange to the caller, as an API response.",
+                  "input": {
+                    "contract": "read-gcp-sku-prices-request.v1",
+                    "fields": []
+                  },
+                  "event": {
+                    "id": "read-gcp-sku-prices-requested",
+                    "responsibility": "the request is handed to http-exchange whole, and its answer returned"
+                  },
+                  "outcomes": [
+                    {
+                      "id": "RETURNED",
+                      "classification": "success",
+                      "says": "The answer of http-exchange, returned with status 200."
+                    }
+                  ],
+                  "outcomeContract": "read-gcp-sku-prices-result.v1",
+                  "providers": [
+                    {
+                      "id": "http-exchange",
+                      "step": "call",
+                      "kind": "capability",
+                      "spec": "http-exchange",
+                      "says": "the request, answered"
+                    }
+                  ],
+                  "scenarios": [
+                    {
+                      "id": "returned",
+                      "title": "The request is answered",
+                      "given": [
+                        "an example request"
+                      ],
+                      "when": [
+                        "it is handed to http-exchange"
+                      ],
+                      "then": [
+                        "it ends RETURNED"
+                      ],
+                      "status": "proposed-for-review",
+                      "fixtures": [
+                        "An example request"
+                      ]
+                    }
+                  ],
+                  "levels": []
+                }
               },
               "note": "Adding the command writes its source from its template, and its circuit is what that source creates."
             }
@@ -288,7 +344,63 @@
                       }
                     }
                   }
-                ]
+                ],
+                "feature": {
+                  "id": "estimate-gcp-cost",
+                  "title": "estimate-gcp-cost answers read-gcp-sku-prices to its caller, as an API response",
+                  "status": "proposed-for-review",
+                  "story": {
+                    "as": "a caller of the API catalogue",
+                    "want": "read-gcp-sku-prices answered through estimate-gcp-cost",
+                    "soThat": "its answer comes back as an API response"
+                  },
+                  "purpose": "Answer read-gcp-sku-prices to the caller, as an API response.",
+                  "input": {
+                    "contract": "estimate-gcp-cost-request.v1",
+                    "fields": []
+                  },
+                  "event": {
+                    "id": "estimate-gcp-cost-requested",
+                    "responsibility": "the request is handed to read-gcp-sku-prices whole, and its answer returned"
+                  },
+                  "outcomes": [
+                    {
+                      "id": "RETURNED",
+                      "classification": "success",
+                      "says": "The answer of read-gcp-sku-prices, returned with status 200."
+                    }
+                  ],
+                  "outcomeContract": "estimate-gcp-cost-result.v1",
+                  "providers": [
+                    {
+                      "id": "read-gcp-sku-prices",
+                      "step": "call",
+                      "kind": "capability",
+                      "spec": "read-gcp-sku-prices",
+                      "says": "the request, answered"
+                    }
+                  ],
+                  "scenarios": [
+                    {
+                      "id": "returned",
+                      "title": "The request is answered",
+                      "given": [
+                        "an example request"
+                      ],
+                      "when": [
+                        "it is handed to read-gcp-sku-prices"
+                      ],
+                      "then": [
+                        "it ends RETURNED"
+                      ],
+                      "status": "proposed-for-review",
+                      "fixtures": [
+                        "An example request"
+                      ]
+                    }
+                  ],
+                  "levels": []
+                }
               },
               "note": "Adding the command writes its source from its template, and its circuit is what that source creates."
             }

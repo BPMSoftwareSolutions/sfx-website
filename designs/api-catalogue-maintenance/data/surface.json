@@ -1522,10 +1522,6 @@
       },
       "tabs": {
         "feature": { "word": "Its feature spec", "glyph": "outline" },
-        "contract": {
-          "word": "Its contract",
-          "glyph": "contract"
-        },
         "write": { "word": "Write the expressions", "glyph": "braces" },
         "fixtures": {
           "word": "Its fixtures",
@@ -1548,16 +1544,6 @@
       "providers": "The provider each step binds",
       "providerTile": "Its provider",
       "languages": "The languages it names",
-      "contract": {
-        "note": "The capability is written whole. First its id, which is the target the command names, then what it is given and what it answers.",
-        "id": "Its id",
-        "idHint": "the capability the command calls",
-        "intent": "What it does",
-        "required": "required",
-        "optional": "optional",
-        "given": "What it is given, under {contract}, each field with its schema",
-        "then": "What it answers, under {contract}"
-      },
       "feature": {
         "note": "Authoring begins with its feature spec. Paste it as Gherkin and resolve it: the circuit is scaffolded from it, its inputs, a call for each provider with the request composed from what that provider takes, and its outcomes. Every expression written after it changes that scaffold, and the spec and its telemetry change with it.",
         "gherkin": "Its feature spec, as its SEJ keeps it"

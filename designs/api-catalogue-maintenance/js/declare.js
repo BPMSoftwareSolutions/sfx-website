@@ -169,5 +169,8 @@ export function commandRun(D, circuit, dec, served) {
   return { ...r, program, answers, served, holds: !!stopped, at: stopped?.name ?? null, code: stopped?.refused ?? null, cap };
 }
 
+/** A command's source with the spec it carries: as written when it was added (the state keeps it), else a declaration's. @param {any} S @param {any} D @param {string} id */
+export const sourceOfCommand = (S, D, id) => S.sources?.[id] ?? declOf(D, id)?.source ?? null;
+
 /** Where its feature spec and its SEJ disagree (circuit maintenance's featureFindingsOf), its fixtures run to say how each scenario ends. @param {any} D @param {any} dec @param {any} [src] */
 export const findingsOf = (D, dec, src = dec.source) => (src?.feature ? featureFindingsOf(src.feature, src, { runs: Object.fromEntries((src.examples ?? []).map((/** @type {any} */ e) => [e.label, fixtureRunOf(src, e)])), specs: D.features }) : []);

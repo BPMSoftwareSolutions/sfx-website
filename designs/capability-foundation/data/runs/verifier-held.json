@@ -359,6 +359,16 @@
           "answer": false,
           "was": true
         }
+      ],
+      "spec": [
+        {
+          "before": {
+            "$ref": "designs/capability-foundation/data/features/verify-capability-scenario-outcomes.r210.feature"
+          },
+          "after": {
+            "$ref": "designs/capability-foundation/data/features/verify-capability-scenario-outcomes.feature"
+          }
+        }
       ]
     },
     {

@@ -47,7 +47,93 @@
           "provider": "sfx-api-content-projection-port.v1"
         }
       ],
-      "outcomes": []
+      "outcomes": [],
+      "feature": {
+        "id": "read-api-retained-content-asset",
+        "title": "A retained page's listed dependency bytes are returned to the caller who may read it",
+        "story": {
+          "as": "a person signed in",
+          "want": "the exact dependency bytes a retained page lists",
+          "soThat": "a path or a digest alone grants no access"
+        },
+        "input": {
+          "contract": "read-api-retained-content-asset-request.v1",
+          "fields": []
+        },
+        "event": {
+          "id": "read-api-retained-content-asset-requested",
+          "responsibility": "the original page and its pinned manifest are reauthorized, and only the listed bytes projected"
+        },
+        "outcomes": [
+          {
+            "id": "RETURNED",
+            "classification": "success"
+          }
+        ],
+        "providers": [
+          {
+            "step": "prepare",
+            "id": "sfx-api-content-selection-port.v1",
+            "kind": "platform",
+            "spec": null
+          },
+          {
+            "step": "source",
+            "id": "generic-capability-invocation",
+            "kind": "capability",
+            "spec": "generic-capability-invocation"
+          },
+          {
+            "step": "receipts",
+            "id": "sfx-api-content-receipts-port.v1",
+            "kind": "platform",
+            "spec": null
+          },
+          {
+            "step": "receipt-source",
+            "id": "generic-capability-invocation",
+            "kind": "capability",
+            "spec": "generic-capability-invocation"
+          },
+          {
+            "step": "retained",
+            "id": "sfx-api-content-retained-reference-port.v1",
+            "kind": "platform",
+            "spec": null
+          },
+          {
+            "step": "retained-source",
+            "id": "generic-capability-invocation",
+            "kind": "capability",
+            "spec": "generic-capability-invocation"
+          },
+          {
+            "step": "project",
+            "id": "sfx-api-content-projection-port.v1",
+            "kind": "platform",
+            "spec": null
+          }
+        ],
+        "scenarios": [
+          {
+            "id": "returned",
+            "title": "The listed bytes are returned",
+            "given": [
+              "a retained page the caller may read"
+            ],
+            "when": [
+              "its listed dependency is asked for"
+            ],
+            "then": [
+              "it ends RETURNED"
+            ]
+          }
+        ],
+        "levels": [],
+        "status": "built",
+        "outcomeContract": "read-api-retained-content-asset-result.v1",
+        "purpose": "Reauthorize the original page and its pinned manifest; return only the exact listed dependency bytes. A path or digest alone grants no access. Query path carries nested directories through hosted ingress."
+      }
     }
   },
   "chapters": [
@@ -85,7 +171,7 @@
             {
               "source": "read-api-retained-content-asset",
               "drop": true,
-              "note": "Retired: the command leaves the catalogue, and every step it held goes with it."
+              "note": "Retired: the command leaves the catalogue, and every step it held goes with it, and so does its feature spec."
             }
           ]
         },

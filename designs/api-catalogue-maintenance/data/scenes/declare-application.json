@@ -80,7 +80,63 @@
             }
           }
         }
-      ]
+      ],
+      "feature": {
+        "id": "run-application-on-examples",
+        "title": "run-application-on-examples answers verify-application-behavior to its caller, as an API response",
+        "status": "proposed-for-review",
+        "story": {
+          "as": "a caller of the API catalogue",
+          "want": "verify-application-behavior answered through run-application-on-examples",
+          "soThat": "its answer comes back as an API response"
+        },
+        "purpose": "Answer verify-application-behavior to the caller, as an API response.",
+        "input": {
+          "contract": "run-application-on-examples-request.v1",
+          "fields": []
+        },
+        "event": {
+          "id": "run-application-on-examples-requested",
+          "responsibility": "the request is handed to verify-application-behavior whole, and its answer returned"
+        },
+        "outcomes": [
+          {
+            "id": "RETURNED",
+            "classification": "success",
+            "says": "The answer of verify-application-behavior, returned with status 200."
+          }
+        ],
+        "outcomeContract": "run-application-on-examples-result.v1",
+        "providers": [
+          {
+            "id": "verify-application-behavior",
+            "step": "call",
+            "kind": "capability",
+            "spec": "verify-application-behavior",
+            "says": "the request, answered"
+          }
+        ],
+        "scenarios": [
+          {
+            "id": "returned",
+            "title": "The request is answered",
+            "given": [
+              "an example request"
+            ],
+            "when": [
+              "it is handed to verify-application-behavior"
+            ],
+            "then": [
+              "it ends RETURNED"
+            ],
+            "status": "proposed-for-review",
+            "fixtures": [
+              "An example request"
+            ]
+          }
+        ],
+        "levels": []
+      }
     }
   },
   "chapters": [
@@ -114,7 +170,7 @@
       "beats": [
         {
           "id": "open",
-          "say": "Author the capability opens its editor. The contract comes first, because the expressions read it.",
+          "say": "Author the capability opens its editor on its feature spec, because the circuit is scaffolded from it.",
           "do": [
             {
               "click": "act:declare"
@@ -122,769 +178,871 @@
           ]
         },
         {
-          "id": "name",
-          "say": "Its name is the target the command already calls, so we type it, and naming it creates the capability with no expression yet. It's given the service's file with its digest, the circuit and the examples. It answers same or differs.",
+          "id": "spec",
+          "say": "Paste its spec as Gherkin and resolve it. Its four inputs, the calls to the sandbox and to the scenario verifier and both outcomes land on the circuit, scaffolded from the spec. The outcomes are left to write.",
           "do": [
             {
-              "type": "input:cap",
-              "text": "verify-application-behavior"
+              "paste": "input:spec",
+              "text": "@capability:verify-application-behavior @status:proposed-for-review\nFeature: Hold a service against its circuit group\n  As a coding agent holding a service to its circuits\n  I want the service and its circuit group run on the same examples and their answers compared\n  So that I know the circuits answer as the service does, or where they part\n\n  Run a repository as its own application and its circuit group on the same examples, compare each example's two answers by structural equality, and say whether every example agrees, or where they part.\n\n  Background:\n    Given the input verify-application-behavior-request.v1\n      | field    | type   | what it is                                                        | schema                                                                                     |\n      | file     | string | The repository's archive, by its name                             | {\"type\":\"string\",\"pattern\":\"^[A-Za-z0-9_.-]+$\"}                                            |\n      | sha256   | string | The archive's digest, which holds it to exactly this code         | {\"type\":\"string\",\"pattern\":\"^[0-9a-f]{64}$\"}                                               |\n      | circuit  | string | The circuit group's way in to hold it against                     | {\"type\":\"string\",\"minLength\":1}                                                            |\n      | examples | array  | Each example, its request and the answer every outside call gives | {\"type\":\"array\",\"minItems\":1,\"items\":{\"type\":\"object\",\"required\":[\"id\",\"args\",\"answers\"]}} |\n    When the service and the circuit group each run every example, and each pair of answers is compared\n    Then it ends at one of its outcomes in verify-application-behavior-result.v1\n      | outcome | classification | what it means                                                             | decided by |\n      | SAME    | success        | Every example answered alike from the service and from the circuit group. |            |\n      | DIFFERS | failure        | At least one example parts, and which ones is kept.                       |            |\n    And it calls its providers\n      | step    | provider                 | kind       | takes                 | spec                     | what it is asked for                                                                          |\n      | service | run-in-sandbox           | capability |                       | run-in-sandbox           | the repository run as its own application on each example, its database seeded and no network |\n      | group   | verify-provider-scenario | capability | capability, scenarios | verify-provider-scenario | the circuit group run on the same examples                                                    |\n\n  @scenario:same @status:proposed-for-review\n  Scenario: Every example answers alike\n    Given the warehouse service and place order on eight examples\n    When each example runs on both\n    Then it ends SAME\n\n    Examples: the fixtures that prove it\n      | fixture                                     |\n      | The warehouse service on its eight examples |\n\n  @scenario:differs @status:proposed-for-review\n  Scenario: An example that parts is kept\n    Given the same eight examples with one answer parting\n    When each example runs on both\n    Then it ends DIFFERS\n\n    Examples: the fixtures that prove it\n      | fixture                                   |\n      | The same examples with one answer parting |\n"
+            },
+            {
+              "click": "decl:resolve"
             }
           ],
           "sej": [
             {
               "source": "verify-application-behavior",
-              "create": {
+              "feature": {
                 "id": "verify-application-behavior",
-                "given": [
-                  {
-                    "name": "file",
-                    "type": "string",
-                    "schema": {
+                "title": "Hold a service against its circuit group",
+                "story": {
+                  "as": "a coding agent holding a service to its circuits",
+                  "want": "the service and its circuit group run on the same examples and their answers compared",
+                  "soThat": "I know the circuits answer as the service does, or where they part"
+                },
+                "input": {
+                  "contract": "verify-application-behavior-request.v1",
+                  "fields": [
+                    {
+                      "name": "file",
                       "type": "string",
-                      "pattern": "^[A-Za-z0-9_.-]+$"
-                    }
-                  },
-                  {
-                    "name": "sha256",
-                    "type": "string",
-                    "schema": {
+                      "says": "The repository's archive, by its name",
+                      "schema": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9_.-]+$"
+                      }
+                    },
+                    {
+                      "name": "sha256",
                       "type": "string",
-                      "pattern": "^[0-9a-f]{64}$"
-                    }
-                  },
-                  {
-                    "name": "circuit",
-                    "type": "string",
-                    "schema": {
+                      "says": "The archive's digest, which holds it to exactly this code",
+                      "schema": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{64}$"
+                      }
+                    },
+                    {
+                      "name": "circuit",
                       "type": "string",
-                      "minLength": 1
-                    }
-                  },
-                  {
-                    "name": "examples",
-                    "type": "array",
-                    "schema": {
+                      "says": "The circuit group's way in to hold it against",
+                      "schema": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    {
+                      "name": "examples",
                       "type": "array",
-                      "minItems": 1,
-                      "items": {
-                        "type": "object",
-                        "required": [
-                          "id",
-                          "args",
-                          "answers"
-                        ]
+                      "says": "Each example, its request and the answer every outside call gives",
+                      "schema": {
+                        "type": "array",
+                        "minItems": 1,
+                        "items": {
+                          "type": "object",
+                          "required": [
+                            "id",
+                            "args",
+                            "answers"
+                          ]
+                        }
                       }
                     }
+                  ]
+                },
+                "event": {
+                  "id": "verify-application-behavior-requested",
+                  "responsibility": "the service and the circuit group each run every example, and each pair of answers is compared"
+                },
+                "outcomes": [
+                  {
+                    "id": "SAME",
+                    "classification": "success",
+                    "says": "Every example answered alike from the service and from the circuit group."
+                  },
+                  {
+                    "id": "DIFFERS",
+                    "classification": "failure",
+                    "says": "At least one example parts, and which ones is kept."
                   }
                 ],
-                "steps": [],
-                "outcomes": [],
-                "examples": [
+                "providers": [
                   {
-                    "label": "coding-agent/repository#same",
-                    "given": {
-                      "file": "warehouse-service.zip",
-                      "sha256": "be104cb0dcd49cd7a6f6841287ef2edde0852cd2f81ff16e7b0837f5e1d7219e",
-                      "circuit": "place-order",
-                      "examples": [
-                        {
-                          "id": "ritual",
-                          "label": "Café Ritual's 50 bags",
-                          "args": {
-                            "body": {
-                              "orderRef": "RITUAL-77812",
-                              "customerId": "cafe-ritual",
-                              "sku": "CAF-10442",
-                              "quantity": 50
-                            }
-                          },
-                          "answers": {
-                            "read-stock": {
-                              "status": "READ",
-                              "value": [
-                                {
-                                  "sku": "CAF-10442",
-                                  "status": "ACTIVE",
-                                  "on_hand": 130,
-                                  "reserved": 40,
-                                  "daily_demand": 12,
-                                  "lead_time_days": 7,
-                                  "case_pack": 24
-                                }
-                              ]
-                            },
-                            "price": {
-                              "read-price": {
-                                "status": "READ",
-                                "value": [
-                                  {
-                                    "sku": "CAF-10442",
-                                    "unit_cents": 1849,
-                                    "tax_bp": 825
-                                  }
-                                ]
-                              }
-                            },
-                            "record-order": {
-                              "status": "WROTE",
-                              "rows": 1
-                            },
-                            "reserve-stock": {
-                              "status": "WROTE",
-                              "rows": 1
-                            }
-                          }
-                        },
-                        {
-                          "id": "over",
-                          "label": "120 bags, with 90 available",
-                          "args": {
-                            "body": {
-                              "orderRef": "RITUAL-77813",
-                              "customerId": "cafe-ritual",
-                              "sku": "CAF-10442",
-                              "quantity": 120
-                            }
-                          },
-                          "answers": {
-                            "read-stock": {
-                              "status": "READ",
-                              "value": [
-                                {
-                                  "sku": "CAF-10442",
-                                  "status": "ACTIVE",
-                                  "on_hand": 130,
-                                  "reserved": 40,
-                                  "daily_demand": 12,
-                                  "lead_time_days": 7,
-                                  "case_pack": 24
-                                }
-                              ]
-                            },
-                            "price": {
-                              "read-price": {
-                                "status": "READ",
-                                "value": [
-                                  {
-                                    "sku": "CAF-10442",
-                                    "unit_cents": 1849,
-                                    "tax_bp": 825
-                                  }
-                                ]
-                              }
-                            }
-                          }
-                        },
-                        {
-                          "id": "decaf",
-                          "label": "Decaf beans, DISCONTINUED",
-                          "args": {
-                            "body": {
-                              "orderRef": "RITUAL-77814",
-                              "customerId": "cafe-ritual",
-                              "sku": "DEC-10443",
-                              "quantity": 10
-                            }
-                          },
-                          "answers": {
-                            "read-stock": {
-                              "status": "READ",
-                              "value": [
-                                {
-                                  "sku": "DEC-10443",
-                                  "status": "DISCONTINUED",
-                                  "on_hand": 30,
-                                  "reserved": 0,
-                                  "daily_demand": 4,
-                                  "lead_time_days": 7,
-                                  "case_pack": 12
-                                }
-                              ]
-                            },
-                            "price": {
-                              "read-price": {
-                                "status": "READ",
-                                "value": [
-                                  {
-                                    "sku": "DEC-10443",
-                                    "unit_cents": 1599,
-                                    "tax_bp": 825
-                                  }
-                                ]
-                              }
-                            }
-                          }
-                        },
-                        {
-                          "id": "unknown",
-                          "label": "Mugs the warehouse doesn't hold",
-                          "args": {
-                            "body": {
-                              "orderRef": "RITUAL-77815",
-                              "customerId": "cafe-ritual",
-                              "sku": "MUG-30001",
-                              "quantity": 6
-                            }
-                          },
-                          "answers": {
-                            "read-stock": {
-                              "status": "READ",
-                              "value": null
-                            }
-                          }
-                        },
-                        {
-                          "id": "unpriced",
-                          "label": "Paper cups in stock, never priced",
-                          "args": {
-                            "body": {
-                              "orderRef": "RITUAL-77816",
-                              "customerId": "cafe-ritual",
-                              "sku": "CUP-30012",
-                              "quantity": 10
-                            }
-                          },
-                          "answers": {
-                            "read-stock": {
-                              "status": "READ",
-                              "value": [
-                                {
-                                  "sku": "CUP-30012",
-                                  "status": "ACTIVE",
-                                  "on_hand": 400,
-                                  "reserved": 20,
-                                  "daily_demand": 50,
-                                  "lead_time_days": 5,
-                                  "case_pack": 50
-                                }
-                              ]
-                            },
-                            "price": {
-                              "read-price": {
-                                "status": "READ",
-                                "value": null
-                              }
-                            }
-                          }
-                        },
-                        {
-                          "id": "zero",
-                          "label": "An order for no units",
-                          "args": {
-                            "body": {
-                              "orderRef": "RITUAL-77817",
-                              "customerId": "cafe-ritual",
-                              "sku": "CAF-10442",
-                              "quantity": 0
-                            }
-                          },
-                          "answers": {}
-                        },
-                        {
-                          "id": "lowercase",
-                          "label": "A lowercase SKU",
-                          "args": {
-                            "body": {
-                              "orderRef": "RITUAL-77818",
-                              "customerId": "cafe-ritual",
-                              "sku": "caf-10442",
-                              "quantity": 50
-                            }
-                          },
-                          "answers": {}
-                        },
-                        {
-                          "id": "down",
-                          "label": "The database is down",
-                          "args": {
-                            "body": {
-                              "orderRef": "RITUAL-77819",
-                              "customerId": "cafe-ritual",
-                              "sku": "CAF-10442",
-                              "quantity": 50
-                            }
-                          },
-                          "answers": {
-                            "read-stock": {
-                              "status": "FAILED",
-                              "refusal": {
-                                "code": "SQL_CONNECTION_FAILED"
-                              }
-                            }
-                          }
-                        }
-                      ]
-                    },
-                    "answers": {
-                      "service": {
-                        "runtime": "Spring Boot 3.3 on Temurin 21",
-                        "results": [
-                          {
-                            "id": "ritual",
-                            "answered": {
-                              "status": "PLACED",
-                              "orderRef": "RITUAL-77812",
-                              "totalCents": 95074
-                            }
-                          },
-                          {
-                            "id": "over",
-                            "answered": {
-                              "status": "OUT_OF_STOCK"
-                            }
-                          },
-                          {
-                            "id": "decaf",
-                            "answered": {
-                              "status": "DISCONTINUED"
-                            }
-                          },
-                          {
-                            "id": "unknown",
-                            "answered": {
-                              "status": "UNKNOWN_SKU"
-                            }
-                          },
-                          {
-                            "id": "unpriced",
-                            "answered": {
-                              "status": "UNPRICED"
-                            }
-                          },
-                          {
-                            "id": "zero",
-                            "answered": {
-                              "status": "INVALID_QUANTITY"
-                            }
-                          },
-                          {
-                            "id": "lowercase",
-                            "answered": {
-                              "status": "admission"
-                            }
-                          },
-                          {
-                            "id": "down",
-                            "answered": {
-                              "status": "WAREHOUSE_UNAVAILABLE"
-                            }
-                          }
-                        ]
-                      },
-                      "group": {
-                        "runtime": "Node 20.19.0, the circuit group",
-                        "results": [
-                          {
-                            "id": "ritual",
-                            "answered": {
-                              "status": "PLACED",
-                              "orderRef": "RITUAL-77812",
-                              "totalCents": 95074
-                            }
-                          },
-                          {
-                            "id": "over",
-                            "answered": {
-                              "status": "OUT_OF_STOCK"
-                            }
-                          },
-                          {
-                            "id": "decaf",
-                            "answered": {
-                              "status": "DISCONTINUED"
-                            }
-                          },
-                          {
-                            "id": "unknown",
-                            "answered": {
-                              "status": "UNKNOWN_SKU"
-                            }
-                          },
-                          {
-                            "id": "unpriced",
-                            "answered": {
-                              "status": "UNPRICED"
-                            }
-                          },
-                          {
-                            "id": "zero",
-                            "answered": {
-                              "status": "INVALID_QUANTITY"
-                            }
-                          },
-                          {
-                            "id": "lowercase",
-                            "answered": {
-                              "status": "admission"
-                            }
-                          },
-                          {
-                            "id": "down",
-                            "answered": {
-                              "status": "WAREHOUSE_UNAVAILABLE"
-                            }
-                          }
-                        ]
-                      }
-                    },
-                    "expect": {
-                      "outcome": "SAME"
-                    }
+                    "step": "service",
+                    "id": "run-in-sandbox",
+                    "kind": "capability",
+                    "spec": "run-in-sandbox",
+                    "says": "the repository run as its own application on each example, its database seeded and no network"
                   },
                   {
-                    "label": "coding-agent/repository#differs",
-                    "given": {
-                      "file": "warehouse-service.zip",
-                      "sha256": "be104cb0dcd49cd7a6f6841287ef2edde0852cd2f81ff16e7b0837f5e1d7219e",
-                      "circuit": "place-order",
-                      "examples": [
-                        {
-                          "id": "ritual",
-                          "label": "Café Ritual's 50 bags",
-                          "args": {
-                            "body": {
-                              "orderRef": "RITUAL-77812",
-                              "customerId": "cafe-ritual",
-                              "sku": "CAF-10442",
-                              "quantity": 50
-                            }
-                          },
-                          "answers": {
-                            "read-stock": {
-                              "status": "READ",
-                              "value": [
-                                {
-                                  "sku": "CAF-10442",
-                                  "status": "ACTIVE",
-                                  "on_hand": 130,
-                                  "reserved": 40,
-                                  "daily_demand": 12,
-                                  "lead_time_days": 7,
-                                  "case_pack": 24
-                                }
-                              ]
-                            },
-                            "price": {
-                              "read-price": {
-                                "status": "READ",
-                                "value": [
-                                  {
-                                    "sku": "CAF-10442",
-                                    "unit_cents": 1849,
-                                    "tax_bp": 825
-                                  }
-                                ]
-                              }
-                            },
-                            "record-order": {
-                              "status": "WROTE",
-                              "rows": 1
-                            },
-                            "reserve-stock": {
-                              "status": "WROTE",
-                              "rows": 1
-                            }
-                          }
-                        },
-                        {
-                          "id": "over",
-                          "label": "120 bags, with 90 available",
-                          "args": {
-                            "body": {
-                              "orderRef": "RITUAL-77813",
-                              "customerId": "cafe-ritual",
-                              "sku": "CAF-10442",
-                              "quantity": 120
-                            }
-                          },
-                          "answers": {
-                            "read-stock": {
-                              "status": "READ",
-                              "value": [
-                                {
-                                  "sku": "CAF-10442",
-                                  "status": "ACTIVE",
-                                  "on_hand": 130,
-                                  "reserved": 40,
-                                  "daily_demand": 12,
-                                  "lead_time_days": 7,
-                                  "case_pack": 24
-                                }
-                              ]
-                            },
-                            "price": {
-                              "read-price": {
-                                "status": "READ",
-                                "value": [
-                                  {
-                                    "sku": "CAF-10442",
-                                    "unit_cents": 1849,
-                                    "tax_bp": 825
-                                  }
-                                ]
-                              }
-                            }
-                          }
-                        },
-                        {
-                          "id": "decaf",
-                          "label": "Decaf beans, DISCONTINUED",
-                          "args": {
-                            "body": {
-                              "orderRef": "RITUAL-77814",
-                              "customerId": "cafe-ritual",
-                              "sku": "DEC-10443",
-                              "quantity": 10
-                            }
-                          },
-                          "answers": {
-                            "read-stock": {
-                              "status": "READ",
-                              "value": [
-                                {
-                                  "sku": "DEC-10443",
-                                  "status": "DISCONTINUED",
-                                  "on_hand": 30,
-                                  "reserved": 0,
-                                  "daily_demand": 4,
-                                  "lead_time_days": 7,
-                                  "case_pack": 12
-                                }
-                              ]
-                            },
-                            "price": {
-                              "read-price": {
-                                "status": "READ",
-                                "value": [
-                                  {
-                                    "sku": "DEC-10443",
-                                    "unit_cents": 1599,
-                                    "tax_bp": 825
-                                  }
-                                ]
-                              }
-                            }
-                          }
-                        },
-                        {
-                          "id": "unknown",
-                          "label": "Mugs the warehouse doesn't hold",
-                          "args": {
-                            "body": {
-                              "orderRef": "RITUAL-77815",
-                              "customerId": "cafe-ritual",
-                              "sku": "MUG-30001",
-                              "quantity": 6
-                            }
-                          },
-                          "answers": {
-                            "read-stock": {
-                              "status": "READ",
-                              "value": null
-                            }
-                          }
-                        },
-                        {
-                          "id": "unpriced",
-                          "label": "Paper cups in stock, never priced",
-                          "args": {
-                            "body": {
-                              "orderRef": "RITUAL-77816",
-                              "customerId": "cafe-ritual",
-                              "sku": "CUP-30012",
-                              "quantity": 10
-                            }
-                          },
-                          "answers": {
-                            "read-stock": {
-                              "status": "READ",
-                              "value": [
-                                {
-                                  "sku": "CUP-30012",
-                                  "status": "ACTIVE",
-                                  "on_hand": 400,
-                                  "reserved": 20,
-                                  "daily_demand": 50,
-                                  "lead_time_days": 5,
-                                  "case_pack": 50
-                                }
-                              ]
-                            },
-                            "price": {
-                              "read-price": {
-                                "status": "READ",
-                                "value": null
-                              }
-                            }
-                          }
-                        },
-                        {
-                          "id": "zero",
-                          "label": "An order for no units",
-                          "args": {
-                            "body": {
-                              "orderRef": "RITUAL-77817",
-                              "customerId": "cafe-ritual",
-                              "sku": "CAF-10442",
-                              "quantity": 0
-                            }
-                          },
-                          "answers": {}
-                        },
-                        {
-                          "id": "lowercase",
-                          "label": "A lowercase SKU",
-                          "args": {
-                            "body": {
-                              "orderRef": "RITUAL-77818",
-                              "customerId": "cafe-ritual",
-                              "sku": "caf-10442",
-                              "quantity": 50
-                            }
-                          },
-                          "answers": {}
-                        },
-                        {
-                          "id": "down",
-                          "label": "The database is down",
-                          "args": {
-                            "body": {
-                              "orderRef": "RITUAL-77819",
-                              "customerId": "cafe-ritual",
-                              "sku": "CAF-10442",
-                              "quantity": 50
-                            }
-                          },
-                          "answers": {
-                            "read-stock": {
-                              "status": "FAILED",
-                              "refusal": {
-                                "code": "SQL_CONNECTION_FAILED"
-                              }
-                            }
-                          }
+                    "step": "group",
+                    "id": "verify-provider-scenario",
+                    "kind": "capability",
+                    "takes": [
+                      "capability",
+                      "scenarios"
+                    ],
+                    "spec": "verify-provider-scenario",
+                    "says": "the circuit group run on the same examples"
+                  }
+                ],
+                "scenarios": [
+                  {
+                    "id": "same",
+                    "title": "Every example answers alike",
+                    "status": "proposed-for-review",
+                    "given": [
+                      "the warehouse service and place order on eight examples"
+                    ],
+                    "when": [
+                      "each example runs on both"
+                    ],
+                    "then": [
+                      "it ends SAME"
+                    ],
+                    "fixtures": [
+                      "The warehouse service on its eight examples"
+                    ]
+                  },
+                  {
+                    "id": "differs",
+                    "title": "An example that parts is kept",
+                    "status": "proposed-for-review",
+                    "given": [
+                      "the same eight examples with one answer parting"
+                    ],
+                    "when": [
+                      "each example runs on both"
+                    ],
+                    "then": [
+                      "it ends DIFFERS"
+                    ],
+                    "fixtures": [
+                      "The same examples with one answer parting"
+                    ]
+                  }
+                ],
+                "levels": [],
+                "status": "proposed-for-review",
+                "outcomeContract": "verify-application-behavior-result.v1",
+                "purpose": "Run a repository as its own application and its circuit group on the same examples, compare each example's two answers by structural equality, and say whether every example agrees, or where they part."
+              }
+            },
+            {
+              "source": "verify-application-behavior",
+              "example": {
+                "label": "The warehouse service on its eight examples",
+                "given": {
+                  "file": "warehouse-service.zip",
+                  "sha256": "be104cb0dcd49cd7a6f6841287ef2edde0852cd2f81ff16e7b0837f5e1d7219e",
+                  "circuit": "place-order",
+                  "examples": [
+                    {
+                      "id": "ritual",
+                      "label": "Café Ritual's 50 bags",
+                      "args": {
+                        "body": {
+                          "orderRef": "RITUAL-77812",
+                          "customerId": "cafe-ritual",
+                          "sku": "CAF-10442",
+                          "quantity": 50
                         }
-                      ]
-                    },
-                    "answers": {
-                      "service": {
-                        "runtime": "Spring Boot 3.3 on Temurin 21",
-                        "results": [
-                          {
-                            "id": "ritual",
-                            "answered": {
-                              "status": "PLACED",
-                              "orderRef": "RITUAL-77812",
-                              "totalCents": 95074
-                            }
-                          },
-                          {
-                            "id": "over",
-                            "answered": {
-                              "status": "OUT_OF_STOCK"
-                            }
-                          },
-                          {
-                            "id": "decaf",
-                            "answered": {
-                              "status": "DISCONTINUED"
-                            }
-                          },
-                          {
-                            "id": "unknown",
-                            "answered": {
-                              "status": "UNKNOWN_SKU"
-                            }
-                          },
-                          {
-                            "id": "unpriced",
-                            "answered": {
-                              "status": "UNPRICED"
-                            }
-                          },
-                          {
-                            "id": "zero",
-                            "answered": {
-                              "status": "INVALID_QUANTITY"
-                            }
-                          },
-                          {
-                            "id": "lowercase",
-                            "answered": {
-                              "status": "admission"
-                            }
-                          },
-                          {
-                            "id": "down",
-                            "answered": {
-                              "status": "WAREHOUSE_UNAVAILABLE"
-                            }
-                          }
-                        ]
                       },
-                      "group": {
-                        "runtime": "Node 20.19.0, the circuit group",
-                        "results": [
-                          {
-                            "id": "ritual",
-                            "answered": {
-                              "status": "PLACED",
-                              "orderRef": "RITUAL-77812",
-                              "totalCents": 95073
+                      "answers": {
+                        "read-stock": {
+                          "status": "READ",
+                          "value": [
+                            {
+                              "sku": "CAF-10442",
+                              "status": "ACTIVE",
+                              "on_hand": 130,
+                              "reserved": 40,
+                              "daily_demand": 12,
+                              "lead_time_days": 7,
+                              "case_pack": 24
                             }
-                          },
-                          {
-                            "id": "over",
-                            "answered": {
-                              "status": "OUT_OF_STOCK"
-                            }
-                          },
-                          {
-                            "id": "decaf",
-                            "answered": {
-                              "status": "DISCONTINUED"
-                            }
-                          },
-                          {
-                            "id": "unknown",
-                            "answered": {
-                              "status": "UNKNOWN_SKU"
-                            }
-                          },
-                          {
-                            "id": "unpriced",
-                            "answered": {
-                              "status": "UNPRICED"
-                            }
-                          },
-                          {
-                            "id": "zero",
-                            "answered": {
-                              "status": "INVALID_QUANTITY"
-                            }
-                          },
-                          {
-                            "id": "lowercase",
-                            "answered": {
-                              "status": "admission"
-                            }
-                          },
-                          {
-                            "id": "down",
-                            "answered": {
-                              "status": "WAREHOUSE_UNAVAILABLE"
-                            }
+                          ]
+                        },
+                        "price": {
+                          "read-price": {
+                            "status": "READ",
+                            "value": [
+                              {
+                                "sku": "CAF-10442",
+                                "unit_cents": 1849,
+                                "tax_bp": 825
+                              }
+                            ]
                           }
-                        ]
+                        },
+                        "record-order": {
+                          "status": "WROTE",
+                          "rows": 1
+                        },
+                        "reserve-stock": {
+                          "status": "WROTE",
+                          "rows": 1
+                        }
                       }
                     },
-                    "expect": {
-                      "outcome": "DIFFERS"
+                    {
+                      "id": "over",
+                      "label": "120 bags, with 90 available",
+                      "args": {
+                        "body": {
+                          "orderRef": "RITUAL-77813",
+                          "customerId": "cafe-ritual",
+                          "sku": "CAF-10442",
+                          "quantity": 120
+                        }
+                      },
+                      "answers": {
+                        "read-stock": {
+                          "status": "READ",
+                          "value": [
+                            {
+                              "sku": "CAF-10442",
+                              "status": "ACTIVE",
+                              "on_hand": 130,
+                              "reserved": 40,
+                              "daily_demand": 12,
+                              "lead_time_days": 7,
+                              "case_pack": 24
+                            }
+                          ]
+                        },
+                        "price": {
+                          "read-price": {
+                            "status": "READ",
+                            "value": [
+                              {
+                                "sku": "CAF-10442",
+                                "unit_cents": 1849,
+                                "tax_bp": 825
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "id": "decaf",
+                      "label": "Decaf beans, DISCONTINUED",
+                      "args": {
+                        "body": {
+                          "orderRef": "RITUAL-77814",
+                          "customerId": "cafe-ritual",
+                          "sku": "DEC-10443",
+                          "quantity": 10
+                        }
+                      },
+                      "answers": {
+                        "read-stock": {
+                          "status": "READ",
+                          "value": [
+                            {
+                              "sku": "DEC-10443",
+                              "status": "DISCONTINUED",
+                              "on_hand": 30,
+                              "reserved": 0,
+                              "daily_demand": 4,
+                              "lead_time_days": 7,
+                              "case_pack": 12
+                            }
+                          ]
+                        },
+                        "price": {
+                          "read-price": {
+                            "status": "READ",
+                            "value": [
+                              {
+                                "sku": "DEC-10443",
+                                "unit_cents": 1599,
+                                "tax_bp": 825
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "id": "unknown",
+                      "label": "Mugs the warehouse doesn't hold",
+                      "args": {
+                        "body": {
+                          "orderRef": "RITUAL-77815",
+                          "customerId": "cafe-ritual",
+                          "sku": "MUG-30001",
+                          "quantity": 6
+                        }
+                      },
+                      "answers": {
+                        "read-stock": {
+                          "status": "READ",
+                          "value": null
+                        }
+                      }
+                    },
+                    {
+                      "id": "unpriced",
+                      "label": "Paper cups in stock, never priced",
+                      "args": {
+                        "body": {
+                          "orderRef": "RITUAL-77816",
+                          "customerId": "cafe-ritual",
+                          "sku": "CUP-30012",
+                          "quantity": 10
+                        }
+                      },
+                      "answers": {
+                        "read-stock": {
+                          "status": "READ",
+                          "value": [
+                            {
+                              "sku": "CUP-30012",
+                              "status": "ACTIVE",
+                              "on_hand": 400,
+                              "reserved": 20,
+                              "daily_demand": 50,
+                              "lead_time_days": 5,
+                              "case_pack": 50
+                            }
+                          ]
+                        },
+                        "price": {
+                          "read-price": {
+                            "status": "READ",
+                            "value": null
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "id": "zero",
+                      "label": "An order for no units",
+                      "args": {
+                        "body": {
+                          "orderRef": "RITUAL-77817",
+                          "customerId": "cafe-ritual",
+                          "sku": "CAF-10442",
+                          "quantity": 0
+                        }
+                      },
+                      "answers": {}
+                    },
+                    {
+                      "id": "lowercase",
+                      "label": "A lowercase SKU",
+                      "args": {
+                        "body": {
+                          "orderRef": "RITUAL-77818",
+                          "customerId": "cafe-ritual",
+                          "sku": "caf-10442",
+                          "quantity": 50
+                        }
+                      },
+                      "answers": {}
+                    },
+                    {
+                      "id": "down",
+                      "label": "The database is down",
+                      "args": {
+                        "body": {
+                          "orderRef": "RITUAL-77819",
+                          "customerId": "cafe-ritual",
+                          "sku": "CAF-10442",
+                          "quantity": 50
+                        }
+                      },
+                      "answers": {
+                        "read-stock": {
+                          "status": "FAILED",
+                          "refusal": {
+                            "code": "SQL_CONNECTION_FAILED"
+                          }
+                        }
+                      }
                     }
+                  ]
+                },
+                "answers": {
+                  "service": {
+                    "runtime": "Spring Boot 3.3 on Temurin 21",
+                    "results": [
+                      {
+                        "id": "ritual",
+                        "answered": {
+                          "status": "PLACED",
+                          "orderRef": "RITUAL-77812",
+                          "totalCents": 95074
+                        }
+                      },
+                      {
+                        "id": "over",
+                        "answered": {
+                          "status": "OUT_OF_STOCK"
+                        }
+                      },
+                      {
+                        "id": "decaf",
+                        "answered": {
+                          "status": "DISCONTINUED"
+                        }
+                      },
+                      {
+                        "id": "unknown",
+                        "answered": {
+                          "status": "UNKNOWN_SKU"
+                        }
+                      },
+                      {
+                        "id": "unpriced",
+                        "answered": {
+                          "status": "UNPRICED"
+                        }
+                      },
+                      {
+                        "id": "zero",
+                        "answered": {
+                          "status": "INVALID_QUANTITY"
+                        }
+                      },
+                      {
+                        "id": "lowercase",
+                        "answered": {
+                          "status": "admission"
+                        }
+                      },
+                      {
+                        "id": "down",
+                        "answered": {
+                          "status": "WAREHOUSE_UNAVAILABLE"
+                        }
+                      }
+                    ]
+                  },
+                  "group": {
+                    "runtime": "Node 20.19.0, the circuit group",
+                    "results": [
+                      {
+                        "id": "ritual",
+                        "answered": {
+                          "status": "PLACED",
+                          "orderRef": "RITUAL-77812",
+                          "totalCents": 95074
+                        }
+                      },
+                      {
+                        "id": "over",
+                        "answered": {
+                          "status": "OUT_OF_STOCK"
+                        }
+                      },
+                      {
+                        "id": "decaf",
+                        "answered": {
+                          "status": "DISCONTINUED"
+                        }
+                      },
+                      {
+                        "id": "unknown",
+                        "answered": {
+                          "status": "UNKNOWN_SKU"
+                        }
+                      },
+                      {
+                        "id": "unpriced",
+                        "answered": {
+                          "status": "UNPRICED"
+                        }
+                      },
+                      {
+                        "id": "zero",
+                        "answered": {
+                          "status": "INVALID_QUANTITY"
+                        }
+                      },
+                      {
+                        "id": "lowercase",
+                        "answered": {
+                          "status": "admission"
+                        }
+                      },
+                      {
+                        "id": "down",
+                        "answered": {
+                          "status": "WAREHOUSE_UNAVAILABLE"
+                        }
+                      }
+                    ]
                   }
-                ]
-              },
-              "note": "Naming it creates the capability with its inputs and the fixtures it comes with, and no expression yet."
+                },
+                "expect": {
+                  "outcome": "SAME"
+                }
+              }
+            },
+            {
+              "source": "verify-application-behavior",
+              "example": {
+                "label": "The same examples with one answer parting",
+                "given": {
+                  "file": "warehouse-service.zip",
+                  "sha256": "be104cb0dcd49cd7a6f6841287ef2edde0852cd2f81ff16e7b0837f5e1d7219e",
+                  "circuit": "place-order",
+                  "examples": [
+                    {
+                      "id": "ritual",
+                      "label": "Café Ritual's 50 bags",
+                      "args": {
+                        "body": {
+                          "orderRef": "RITUAL-77812",
+                          "customerId": "cafe-ritual",
+                          "sku": "CAF-10442",
+                          "quantity": 50
+                        }
+                      },
+                      "answers": {
+                        "read-stock": {
+                          "status": "READ",
+                          "value": [
+                            {
+                              "sku": "CAF-10442",
+                              "status": "ACTIVE",
+                              "on_hand": 130,
+                              "reserved": 40,
+                              "daily_demand": 12,
+                              "lead_time_days": 7,
+                              "case_pack": 24
+                            }
+                          ]
+                        },
+                        "price": {
+                          "read-price": {
+                            "status": "READ",
+                            "value": [
+                              {
+                                "sku": "CAF-10442",
+                                "unit_cents": 1849,
+                                "tax_bp": 825
+                              }
+                            ]
+                          }
+                        },
+                        "record-order": {
+                          "status": "WROTE",
+                          "rows": 1
+                        },
+                        "reserve-stock": {
+                          "status": "WROTE",
+                          "rows": 1
+                        }
+                      }
+                    },
+                    {
+                      "id": "over",
+                      "label": "120 bags, with 90 available",
+                      "args": {
+                        "body": {
+                          "orderRef": "RITUAL-77813",
+                          "customerId": "cafe-ritual",
+                          "sku": "CAF-10442",
+                          "quantity": 120
+                        }
+                      },
+                      "answers": {
+                        "read-stock": {
+                          "status": "READ",
+                          "value": [
+                            {
+                              "sku": "CAF-10442",
+                              "status": "ACTIVE",
+                              "on_hand": 130,
+                              "reserved": 40,
+                              "daily_demand": 12,
+                              "lead_time_days": 7,
+                              "case_pack": 24
+                            }
+                          ]
+                        },
+                        "price": {
+                          "read-price": {
+                            "status": "READ",
+                            "value": [
+                              {
+                                "sku": "CAF-10442",
+                                "unit_cents": 1849,
+                                "tax_bp": 825
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "id": "decaf",
+                      "label": "Decaf beans, DISCONTINUED",
+                      "args": {
+                        "body": {
+                          "orderRef": "RITUAL-77814",
+                          "customerId": "cafe-ritual",
+                          "sku": "DEC-10443",
+                          "quantity": 10
+                        }
+                      },
+                      "answers": {
+                        "read-stock": {
+                          "status": "READ",
+                          "value": [
+                            {
+                              "sku": "DEC-10443",
+                              "status": "DISCONTINUED",
+                              "on_hand": 30,
+                              "reserved": 0,
+                              "daily_demand": 4,
+                              "lead_time_days": 7,
+                              "case_pack": 12
+                            }
+                          ]
+                        },
+                        "price": {
+                          "read-price": {
+                            "status": "READ",
+                            "value": [
+                              {
+                                "sku": "DEC-10443",
+                                "unit_cents": 1599,
+                                "tax_bp": 825
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "id": "unknown",
+                      "label": "Mugs the warehouse doesn't hold",
+                      "args": {
+                        "body": {
+                          "orderRef": "RITUAL-77815",
+                          "customerId": "cafe-ritual",
+                          "sku": "MUG-30001",
+                          "quantity": 6
+                        }
+                      },
+                      "answers": {
+                        "read-stock": {
+                          "status": "READ",
+                          "value": null
+                        }
+                      }
+                    },
+                    {
+                      "id": "unpriced",
+                      "label": "Paper cups in stock, never priced",
+                      "args": {
+                        "body": {
+                          "orderRef": "RITUAL-77816",
+                          "customerId": "cafe-ritual",
+                          "sku": "CUP-30012",
+                          "quantity": 10
+                        }
+                      },
+                      "answers": {
+                        "read-stock": {
+                          "status": "READ",
+                          "value": [
+                            {
+                              "sku": "CUP-30012",
+                              "status": "ACTIVE",
+                              "on_hand": 400,
+                              "reserved": 20,
+                              "daily_demand": 50,
+                              "lead_time_days": 5,
+                              "case_pack": 50
+                            }
+                          ]
+                        },
+                        "price": {
+                          "read-price": {
+                            "status": "READ",
+                            "value": null
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "id": "zero",
+                      "label": "An order for no units",
+                      "args": {
+                        "body": {
+                          "orderRef": "RITUAL-77817",
+                          "customerId": "cafe-ritual",
+                          "sku": "CAF-10442",
+                          "quantity": 0
+                        }
+                      },
+                      "answers": {}
+                    },
+                    {
+                      "id": "lowercase",
+                      "label": "A lowercase SKU",
+                      "args": {
+                        "body": {
+                          "orderRef": "RITUAL-77818",
+                          "customerId": "cafe-ritual",
+                          "sku": "caf-10442",
+                          "quantity": 50
+                        }
+                      },
+                      "answers": {}
+                    },
+                    {
+                      "id": "down",
+                      "label": "The database is down",
+                      "args": {
+                        "body": {
+                          "orderRef": "RITUAL-77819",
+                          "customerId": "cafe-ritual",
+                          "sku": "CAF-10442",
+                          "quantity": 50
+                        }
+                      },
+                      "answers": {
+                        "read-stock": {
+                          "status": "FAILED",
+                          "refusal": {
+                            "code": "SQL_CONNECTION_FAILED"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                },
+                "answers": {
+                  "service": {
+                    "runtime": "Spring Boot 3.3 on Temurin 21",
+                    "results": [
+                      {
+                        "id": "ritual",
+                        "answered": {
+                          "status": "PLACED",
+                          "orderRef": "RITUAL-77812",
+                          "totalCents": 95074
+                        }
+                      },
+                      {
+                        "id": "over",
+                        "answered": {
+                          "status": "OUT_OF_STOCK"
+                        }
+                      },
+                      {
+                        "id": "decaf",
+                        "answered": {
+                          "status": "DISCONTINUED"
+                        }
+                      },
+                      {
+                        "id": "unknown",
+                        "answered": {
+                          "status": "UNKNOWN_SKU"
+                        }
+                      },
+                      {
+                        "id": "unpriced",
+                        "answered": {
+                          "status": "UNPRICED"
+                        }
+                      },
+                      {
+                        "id": "zero",
+                        "answered": {
+                          "status": "INVALID_QUANTITY"
+                        }
+                      },
+                      {
+                        "id": "lowercase",
+                        "answered": {
+                          "status": "admission"
+                        }
+                      },
+                      {
+                        "id": "down",
+                        "answered": {
+                          "status": "WAREHOUSE_UNAVAILABLE"
+                        }
+                      }
+                    ]
+                  },
+                  "group": {
+                    "runtime": "Node 20.19.0, the circuit group",
+                    "results": [
+                      {
+                        "id": "ritual",
+                        "answered": {
+                          "status": "PLACED",
+                          "orderRef": "RITUAL-77812",
+                          "totalCents": 95073
+                        }
+                      },
+                      {
+                        "id": "over",
+                        "answered": {
+                          "status": "OUT_OF_STOCK"
+                        }
+                      },
+                      {
+                        "id": "decaf",
+                        "answered": {
+                          "status": "DISCONTINUED"
+                        }
+                      },
+                      {
+                        "id": "unknown",
+                        "answered": {
+                          "status": "UNKNOWN_SKU"
+                        }
+                      },
+                      {
+                        "id": "unpriced",
+                        "answered": {
+                          "status": "UNPRICED"
+                        }
+                      },
+                      {
+                        "id": "zero",
+                        "answered": {
+                          "status": "INVALID_QUANTITY"
+                        }
+                      },
+                      {
+                        "id": "lowercase",
+                        "answered": {
+                          "status": "admission"
+                        }
+                      },
+                      {
+                        "id": "down",
+                        "answered": {
+                          "status": "WAREHOUSE_UNAVAILABLE"
+                        }
+                      }
+                    ]
+                  }
+                },
+                "expect": {
+                  "outcome": "DIFFERS"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "spec-reveal",
+          "say": "Click the service step. Its piece of the spec opens beside its expression, and it names the sandbox spec it calls.",
+          "do": [
+            {
+              "click": "operation:service"
             }
           ]
         }
@@ -896,7 +1054,7 @@
       "beats": [
         {
           "id": "service",
-          "say": "Pasting the request to the sandbox declared before it puts the service step on the circuit. It runs the repository as its own application, its database seeded and every outside call answered by the example. The request lands on a transformation slot, and the call on an invocation slot to its provider.",
+          "say": "Pasting the request to the sandbox declared before it changes the call the spec scaffolded. It runs the repository as its own application, its database seeded and every outside call answered by the example.",
           "do": [
             {
               "click": "decl:tab:write"
@@ -954,7 +1112,7 @@
         },
         {
           "id": "group",
-          "say": "Pasting the request to the estate's scenario verifier puts the group step on the circuit. It runs the circuit group on the same examples. The request lands on a transformation slot, and the call on an invocation slot to its provider.",
+          "say": "Pasting the request to the estate's scenario verifier changes the second call. It runs the circuit group on the same examples.",
           "do": [
             {
               "paste": "input:expr",
@@ -1385,7 +1543,7 @@
       "beats": [
         {
           "id": "checks",
-          "say": "Nothing is staged yet, so every check runs first and shows its result. The operators, providers and contracts hold. So do the selections, the fixtures and the digest.",
+          "say": "Nothing is staged yet, so every check runs first and shows its result. The spec and its expressions agree, and the operators, providers and contracts hold. So do the selections, the fixtures and the digest.",
           "do": [
             {
               "click": "decl:tab:checks"

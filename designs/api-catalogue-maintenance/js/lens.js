@@ -12,8 +12,8 @@ import { fill as words } from './sql.js';
 import { areaFactsOf, areaOf, engChangesOf } from './areas.js';
 import { programOfCircuit, sejOf, stripsOf, templateOf, trialOfCircuit } from './sej-view.js';
 import { artWord, picHtml, rowTile } from './art.js';
-import { declOf, digestOf } from './declare.js';
-import { componentSejOf, findingsHtmlOf } from './declare-draw.js';
+import { declOf, digestOf, sourceOfCommand } from './declare.js';
+import { componentSejOf, findingsHtmlOf, specHtmlOf } from './declare-draw.js';
 
 /** @param {string | null} t */
 export const partOf = (t) => { if (!t) return { kind: null, key: null }; const i = t.indexOf(':'); return i < 0 ? { kind: t, key: null } : { kind: t.slice(0, i), key: t.slice(i + 1) }; };
@@ -81,6 +81,8 @@ export function lensOf(S, D) {
     acts.push(act(D, 'route', { primary: repair === 'route' }));
     if (c._state !== 'removed') acts.push(act(D, 'retire'));
     if (S.run?.cap === cmdId && S.view === 'circuit') extra = runOf(S, D);
+    // A command with its feature spec: where the spec and its SEJ disagree.
+    if (sourceOfCommand(S, D, cmdId)?.feature) extra += findingsHtmlOf(D, { id: cmdId }, sourceOfCommand(S, D, cmdId));
   } else if (S.view === 'circuit') {
     const c = S.E.circuits[S.cap];
     const p = partOf(S.sel);
@@ -276,6 +278,8 @@ export function editorOf(S, D, o = {}) {
     if (draft) {
       // A template kept as SEJ: what the last thing typed or chosen did to the new command's source, by the shared strip (its source before it, against now).
       const was = (() => { try { const w = JSON.parse(f['#was'] ?? 'null'); return w ? newCommandOf(D, { template: w.template, id: String(w.id ?? '').trim(), target: String(w.target ?? '').trim(), domain: f.domain, method: f.method, path: '', callers: [] }).source : null; } catch { return null; } })();
+      // Its feature spec, written from its template and what is typed, beside the SEJ the template creates.
+      body.push(specHtmlOf(D, draft.source.feature), findingsHtmlOf(D, { id: draft.record.id }, draft.source));
       body.push(`<div class="fld sej" data-sej>${stripsOf(D, was ? { [draft.record.id]: was } : {}, { [draft.record.id]: draft.source })}</div>`);
     }
     const would = draft ? wouldOf(S, D, draft.record, draft.circuit) : [];
@@ -317,7 +321,7 @@ export function changesOf(S, D) {
   const brief = (v) => (v == null ? '—' : Array.isArray(v) ? (v.length ? v.map((x) => (x && typeof x === 'object' ? x.outcome ?? x.id ?? '…' : String(x))).join(', ') : '—') : typeof v === 'object' ? (v.method ? routeKey(v) : v.route !== undefined ? `${routeKey(v.route) ?? fill(D.surface.catalogue.runs, D.kinds.admission)} · ${v.calls?.join(', ') ?? ''}` : v.id ?? '…') : String(v));
   const groups = caps.map((cap) => {
     const rows = S.changes.filter((/** @type {any} */ ch) => ch.cap === cap).map((/** @type {any} */ ch) => `<li class="cs-row v-${ch.verb}">${btn(`change:${ch.id}`, { sel: `command:${cap}` }, `${icon(V[ch.verb].glyph)}<b>${esc(V[ch.verb].word)}${ch.field ? ` · ${esc(D.surface.fields[ch.field] ?? ch.field)}` : ''}</b>`, 'cs-at')}<span class="cs-diff"><s>${esc(cut(brief(ch.before), 160, 11))}</s>${icon('arrow-right')}<ins>${esc(cut(brief(ch.after), 160, 11))}</ins></span></li>`).join('');
-    return `<li class="cs-cap"><h4>${icon(D.kinds.kinds.command.glyph)}${esc(cap)}</h4><ul>${rows}</ul></li>`;
+    return `<li class="cs-cap"><h4>${icon(D.kinds.kinds.command.glyph)}${esc(cap)}</h4><ul>${rows}</ul>${findingsHtmlOf(D, { id: cap }, S.sources?.[cap])}</li>`;
   });
   // The foundations staged, each an addition to a contract a consumer's need asked for, each a link to that need.
   const Wc = D.surface.consumer.changes;

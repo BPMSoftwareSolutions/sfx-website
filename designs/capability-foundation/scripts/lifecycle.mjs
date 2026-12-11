@@ -1,6 +1,8 @@
 // The Lifecycle view's data, assembled and held to its contracts: data() is what the page reads as lifecycle.json, validator()
 // compiles this design's contracts with the sibling contracts they reference. Served by scripts/serve.mjs; checked by scripts/check.mjs.
 import { answerOf } from './answer.mjs';
+import { featureOfGherkin, scaffoldOfFeature, undecidedOf } from '../../circuit-maintenance/js/feature.js';
+import { scaffoldSej } from '../../circuit-maintenance/js/from-sej.js';
 import fs from 'node:fs';
 import length from 'ajv/dist/runtime/ucs2length.js';
 import Ajv from 'ajv/dist/2020.js';
@@ -41,7 +43,8 @@ export function data() {
   const kept = new Map(),
     at = (ref) => {
       const [file, pointer = ''] = ref.split('#');
-      if (!kept.has(file)) kept.set(file, read('../../' + file));
+      if (!kept.has(file))
+        kept.set(file, file.endsWith('.feature') ? featureOfGherkin(fs.readFileSync(new URL('../../' + file, root), 'utf8')).spec : read('../../' + file));
       return pointer
         .split('/')
         .slice(1)
@@ -59,7 +62,37 @@ export function data() {
             ? resolve(structuredClone(at(v.$ref)))
             : Object.fromEntries(Object.entries(v).map(([k, x]) => [k, resolve(x)]))
           : v;
-  for (const r of Object.values(d.runs)) for (const w of r.work) if (w.sej) w.sej = resolve(w.sej);
+  // The capability a work's SEJ belongs to, where it's kept as a source of its own (an API catalogue's data/sej/<id>.json).
+  d.capOf = {};
+  for (const r of Object.values(d.runs))
+    for (const w of r.work) {
+      const cap = /data\/sej\/([a-z0-9-]+)\.json/.exec(JSON.stringify(w.sej ?? []))?.[1];
+      if (cap) d.capOf[r.id + '/' + w.key] = cap;
+      for (const k of ['sej', 'spec', 'fixtures']) if (w[k]) w[k] = resolve(w[k]);
+    }
+  // Every capability's feature spec, read where it's kept: its SEJ source's own, else the API catalogue's, this design's or circuit
+  // maintenance's data/features/<id>.feature. Its SEJ is the kept source, else the one its spec scaffolds, each outcome selected as the
+  // runs wrote it (a selection of its own, or the whole selection answering the outcome).
+  d.sources = Object.fromEntries([...kept].flatMap(([f, x]) => (/data\/sej\/[a-z0-9-]+\.json$/.test(f) ? [[x.id, x]] : [])));
+  d.specs = {};
+  for (const id of new Set([...d.uses.uses.map((u) => u.subject.id), ...Object.keys(d.sources), 'capability-lifecycle'])) {
+    const file = ['api-catalogue-maintenance', 'capability-foundation', 'circuit-maintenance']
+      .map((x) => '../' + x + '/data/features/' + id + '.feature')
+      .find((p) => fs.existsSync(new URL(p, root)));
+    const spec = d.sources[id]?.feature ?? (file && featureOfGherkin(fs.readFileSync(new URL(file, root), 'utf8')).spec);
+    if (!spec) continue;
+    d.specs[id] = spec;
+    if (d.sources[id]) continue;
+    const written =
+        id === 'capability-lifecycle'
+          ? Object.entries(d.lifecycle.selects).map(([k, after]) => ({ at: '/outcomes/' + k + '/when', after }))
+          : Object.values(d.runs).flatMap((r) => (r.subject.id === id ? r.work.flatMap((w) => w.sej ?? []) : [])),
+      src = undecidedOf(spec, scaffoldSej(scaffoldOfFeature(spec))).source,
+      whole = written.findLast((x) => x.at === '/then/selection')?.after;
+    for (const o of src.outcomes)
+      o.when = written.findLast((x) => x.at.endsWith('/' + o.id + '/when'))?.after ?? (whole && spec.outcomes.every((y) => !y.decidedBy) ? { op: 'equals', left: whole, right: { op: 'literal', value: o.id } } : o.when);
+    d.sources[id] = { ...src, feature: spec };
+  }
   d.paths = Object.fromEntries(
     [
       'designs/capability-foundation/' + d.lifecycle.circuit,
@@ -70,7 +103,7 @@ export function data() {
   );
   d.circuits = Object.fromEntries(Object.entries(d.paths).map(([id, p]) => [id, read('../../' + p)]));
   d.engine = group('../circuit-maintenance/data/', ['look', 'surface', 'kinds', 'sej']);
-  d.languages = { json: read('../coding-agent/data/languages.json').languages.json };
+  d.languages = { json: read('../coding-agent/data/languages.json').languages.json, gherkin: read('../../src/policy/learning-source.json').languages.gherkin };
   const needs = new Map();
   for (const f of d.lifecycle.foundations)
     for (const x of f.context)

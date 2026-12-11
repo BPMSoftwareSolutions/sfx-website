@@ -255,7 +255,63 @@
                       }
                     }
                   }
-                ]
+                ],
+                "feature": {
+                  "id": "read-mcp-catalogue",
+                  "title": "read-mcp-catalogue answers read-mcp-catalog to its caller, as an API response",
+                  "status": "proposed-for-review",
+                  "story": {
+                    "as": "a caller of the API catalogue",
+                    "want": "read-mcp-catalog answered through read-mcp-catalogue",
+                    "soThat": "its answer comes back as an API response"
+                  },
+                  "purpose": "Answer read-mcp-catalog to the caller, as an API response.",
+                  "input": {
+                    "contract": "read-mcp-catalogue-request.v1",
+                    "fields": []
+                  },
+                  "event": {
+                    "id": "read-mcp-catalogue-requested",
+                    "responsibility": "the request is handed to read-mcp-catalog whole, and its answer returned"
+                  },
+                  "outcomes": [
+                    {
+                      "id": "RETURNED",
+                      "classification": "success",
+                      "says": "The answer of read-mcp-catalog, returned with status 200."
+                    }
+                  ],
+                  "outcomeContract": "read-mcp-catalogue-result.v1",
+                  "providers": [
+                    {
+                      "id": "read-mcp-catalog",
+                      "step": "call",
+                      "kind": "capability",
+                      "spec": "read-mcp-catalog",
+                      "says": "the request, answered"
+                    }
+                  ],
+                  "scenarios": [
+                    {
+                      "id": "returned",
+                      "title": "The request is answered",
+                      "given": [
+                        "an example request"
+                      ],
+                      "when": [
+                        "it is handed to read-mcp-catalog"
+                      ],
+                      "then": [
+                        "it ends RETURNED"
+                      ],
+                      "status": "proposed-for-review",
+                      "fixtures": [
+                        "An example request"
+                      ]
+                    }
+                  ],
+                  "levels": []
+                }
               },
               "note": "Adding the command writes its source from its template, and its circuit is what that source creates."
             }

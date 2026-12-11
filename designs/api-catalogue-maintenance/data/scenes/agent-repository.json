@@ -247,7 +247,63 @@
                       }
                     }
                   }
-                ]
+                ],
+                "feature": {
+                  "id": "read-repository-into-circuits",
+                  "title": "read-repository-into-circuits answers derive-circuit-group to its caller, as an API response",
+                  "status": "proposed-for-review",
+                  "story": {
+                    "as": "a caller of the API catalogue",
+                    "want": "derive-circuit-group answered through read-repository-into-circuits",
+                    "soThat": "its answer comes back as an API response"
+                  },
+                  "purpose": "Answer derive-circuit-group to the caller, as an API response.",
+                  "input": {
+                    "contract": "read-repository-into-circuits-request.v1",
+                    "fields": []
+                  },
+                  "event": {
+                    "id": "read-repository-into-circuits-requested",
+                    "responsibility": "the request is handed to derive-circuit-group whole, and its answer returned"
+                  },
+                  "outcomes": [
+                    {
+                      "id": "RETURNED",
+                      "classification": "success",
+                      "says": "The answer of derive-circuit-group, returned with status 200."
+                    }
+                  ],
+                  "outcomeContract": "read-repository-into-circuits-result.v1",
+                  "providers": [
+                    {
+                      "id": "derive-circuit-group",
+                      "step": "call",
+                      "kind": "capability",
+                      "spec": "derive-circuit-group",
+                      "says": "the request, answered"
+                    }
+                  ],
+                  "scenarios": [
+                    {
+                      "id": "returned",
+                      "title": "The request is answered",
+                      "given": [
+                        "an example request"
+                      ],
+                      "when": [
+                        "it is handed to derive-circuit-group"
+                      ],
+                      "then": [
+                        "it ends RETURNED"
+                      ],
+                      "status": "proposed-for-review",
+                      "fixtures": [
+                        "An example request"
+                      ]
+                    }
+                  ],
+                  "levels": []
+                }
               },
               "note": "Adding the command writes its source from its template, and its circuit is what that source creates."
             }
@@ -335,7 +391,63 @@
                       }
                     }
                   }
-                ]
+                ],
+                "feature": {
+                  "id": "run-application-on-examples",
+                  "title": "run-application-on-examples answers verify-application-behavior to its caller, as an API response",
+                  "status": "proposed-for-review",
+                  "story": {
+                    "as": "a caller of the API catalogue",
+                    "want": "verify-application-behavior answered through run-application-on-examples",
+                    "soThat": "its answer comes back as an API response"
+                  },
+                  "purpose": "Answer verify-application-behavior to the caller, as an API response.",
+                  "input": {
+                    "contract": "run-application-on-examples-request.v1",
+                    "fields": []
+                  },
+                  "event": {
+                    "id": "run-application-on-examples-requested",
+                    "responsibility": "the request is handed to verify-application-behavior whole, and its answer returned"
+                  },
+                  "outcomes": [
+                    {
+                      "id": "RETURNED",
+                      "classification": "success",
+                      "says": "The answer of verify-application-behavior, returned with status 200."
+                    }
+                  ],
+                  "outcomeContract": "run-application-on-examples-result.v1",
+                  "providers": [
+                    {
+                      "id": "verify-application-behavior",
+                      "step": "call",
+                      "kind": "capability",
+                      "spec": "verify-application-behavior",
+                      "says": "the request, answered"
+                    }
+                  ],
+                  "scenarios": [
+                    {
+                      "id": "returned",
+                      "title": "The request is answered",
+                      "given": [
+                        "an example request"
+                      ],
+                      "when": [
+                        "it is handed to verify-application-behavior"
+                      ],
+                      "then": [
+                        "it ends RETURNED"
+                      ],
+                      "status": "proposed-for-review",
+                      "fixtures": [
+                        "An example request"
+                      ]
+                    }
+                  ],
+                  "levels": []
+                }
               },
               "note": "Adding the command writes its source from its template, and its circuit is what that source creates."
             }
@@ -423,7 +535,63 @@
                       }
                     }
                   }
-                ]
+                ],
+                "feature": {
+                  "id": "propose-repository-change",
+                  "title": "propose-repository-change answers open-pull-request to its caller, as an API response",
+                  "status": "proposed-for-review",
+                  "story": {
+                    "as": "a caller of the API catalogue",
+                    "want": "open-pull-request answered through propose-repository-change",
+                    "soThat": "its answer comes back as an API response"
+                  },
+                  "purpose": "Answer open-pull-request to the caller, as an API response.",
+                  "input": {
+                    "contract": "propose-repository-change-request.v1",
+                    "fields": []
+                  },
+                  "event": {
+                    "id": "propose-repository-change-requested",
+                    "responsibility": "the request is handed to open-pull-request whole, and its answer returned"
+                  },
+                  "outcomes": [
+                    {
+                      "id": "RETURNED",
+                      "classification": "success",
+                      "says": "The answer of open-pull-request, returned with status 200."
+                    }
+                  ],
+                  "outcomeContract": "propose-repository-change-result.v1",
+                  "providers": [
+                    {
+                      "id": "open-pull-request",
+                      "step": "call",
+                      "kind": "capability",
+                      "spec": "open-pull-request",
+                      "says": "the request, answered"
+                    }
+                  ],
+                  "scenarios": [
+                    {
+                      "id": "returned",
+                      "title": "The request is answered",
+                      "given": [
+                        "an example request"
+                      ],
+                      "when": [
+                        "it is handed to open-pull-request"
+                      ],
+                      "then": [
+                        "it ends RETURNED"
+                      ],
+                      "status": "proposed-for-review",
+                      "fixtures": [
+                        "An example request"
+                      ]
+                    }
+                  ],
+                  "levels": []
+                }
               },
               "note": "Adding the command writes its source from its template, and its circuit is what that source creates."
             }

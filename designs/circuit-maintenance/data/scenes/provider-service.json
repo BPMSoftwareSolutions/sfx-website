@@ -141,10 +141,19 @@
         },
         {
           "id": "scaffold",
-          "say": "Then we scaffold the circuit that exposes the port. The scaffold writes the request from its two fields and a selection for each way it ends.",
+          "say": "Then we scaffold the circuit that exposes the port, and its feature spec comes first. It's written from the port's own contract. It names the market and the day, the call and every way the port ends. The first expressions are scaffolded from that spec, with a proposed service level.",
           "do": [
             {
               "click": "finding:pv-port-no-circuit"
+            },
+            {
+              "wait": 1200
+            },
+            {
+              "hover": "feature-gherkin"
+            },
+            {
+              "wait": 1500
             },
             {
               "click": "ok"
@@ -153,55 +162,109 @@
           "sej": [
             {
               "source": "read-last-market-session",
-              "scaffold": {
+              "feature": {
                 "id": "read-last-market-session",
-                "given": [
-                  {
-                    "name": "market",
-                    "type": "string",
-                    "schema": {
-                      "description": "market, as the last session before a date takes it"
+                "title": "The last session before a date through Market calendar",
+                "status": "proposed-for-review",
+                "story": {
+                  "as": "a capability in the estate",
+                  "want": "Read the last trading session of one market before a date from the market calendar service's last-session endpoint",
+                  "soThat": "Every figure dated by a market is dated by a day it traded"
+                },
+                "purpose": "market-session.v1 ANSWERED with the session's date, open and close, or NOT_ANSWERED; a market the calendar does not keep is refused as MARKET_UNKNOWN",
+                "input": {
+                  "contract": "read-last-market-session-request.v1",
+                  "fields": [
+                    {
+                      "name": "market",
+                      "type": "string",
+                      "schema": {
+                        "description": "market, as the last session before a date takes it"
+                      },
+                      "says": "market, as the last session before a date takes it"
+                    },
+                    {
+                      "name": "before",
+                      "type": "string",
+                      "schema": {
+                        "description": "before, as the last session before a date takes it"
+                      },
+                      "says": "before, as the last session before a date takes it"
                     }
-                  },
-                  {
-                    "name": "before",
-                    "type": "string",
-                    "schema": {
-                      "description": "before, as the last session before a date takes it"
-                    }
-                  }
-                ],
-                "calls": [
-                  {
-                    "name": "last-session",
-                    "provider": "market-calendar-last-session",
-                    "takes": [
-                      "market",
-                      "before"
-                    ]
-                  }
-                ],
+                  ]
+                },
+                "event": {
+                  "id": "read-last-market-session-requested",
+                  "responsibility": "last-session is called on market-calendar-last-session with what the port takes"
+                },
                 "outcomes": [
                   {
                     "id": "ANSWERED",
-                    "step": "last-session",
-                    "path": "status",
-                    "is": "ANSWERED",
-                    "classification": "success"
+                    "classification": "success",
+                    "says": "The last session before a date ends ANSWERED",
+                    "decidedBy": {
+                      "step": "last-session",
+                      "path": "status",
+                      "is": "ANSWERED"
+                    }
                   },
                   {
                     "id": "NOT_ANSWERED",
-                    "step": "last-session",
-                    "path": "status",
-                    "is": "NOT_ANSWERED",
-                    "classification": "failure"
+                    "classification": "failure",
+                    "says": "The last session before a date ends NOT_ANSWERED",
+                    "decidedBy": {
+                      "step": "last-session",
+                      "path": "status",
+                      "is": "NOT_ANSWERED"
+                    }
                   },
                   {
                     "id": "MARKET_UNKNOWN",
+                    "classification": "failure",
+                    "says": "The last session before a date is refused with MARKET_UNKNOWN",
+                    "decidedBy": {
+                      "step": "last-session",
+                      "path": "status",
+                      "is": "MARKET_UNKNOWN"
+                    }
+                  }
+                ],
+                "outcomeContract": "market-session.v1",
+                "providers": [
+                  {
+                    "id": "market-calendar-last-session",
                     "step": "last-session",
-                    "path": "status",
-                    "is": "MARKET_UNKNOWN",
-                    "classification": "failure"
+                    "kind": "platform",
+                    "takes": [
+                      "market",
+                      "before"
+                    ],
+                    "spec": null,
+                    "says": "The last session before a date, as Market calendar offers it"
+                  }
+                ],
+                "scenarios": [
+                  {
+                    "id": "the-session-before-thanksgiving",
+                    "title": "The session before Thanksgiving",
+                    "given": [
+                      "Market calendar as declared, signed in as it says"
+                    ],
+                    "when": [
+                      "last-session is called with {\"market\":\"XNYS\",\"before\":\"2026-11-27\"}"
+                    ],
+                    "then": [
+                      "The date is November 25th, the market closed on Thanksgiving"
+                    ]
+                  }
+                ],
+                "levels": [
+                  {
+                    "id": "call",
+                    "sli": "p95 time of the last-session call, from the call to its answer",
+                    "slo": "under 2 s",
+                    "baseline": "proposed",
+                    "measures": "step:last-session"
                   }
                 ]
               }
@@ -287,6 +350,21 @@
           ]
         },
         {
+          "id": "spec-link",
+          "say": "Click the answered outcome, and its selection opens beside the line of the spec it comes from. That's the link from what the port says it ends with to the expression that decides it.",
+          "do": [
+            {
+              "click": "variant:ANSWERED"
+            },
+            {
+              "wait": 1500
+            },
+            {
+              "hover": "reveal-spec"
+            }
+          ]
+        },
+        {
           "id": "run",
           "say": "Running it with the scenario's values ends answered.",
           "do": [
@@ -303,6 +381,163 @@
             },
             {
               "click": "run:go"
+            }
+          ]
+        },
+        {
+          "id": "contracts",
+          "say": "Before we test it, the source takes in the call's contracts. The request is held to what the port takes, and the answer to the one its kept run returned.",
+          "do": [
+            {
+              "click": "provider:market-calendar-last-session"
+            },
+            {
+              "wait": 600
+            },
+            {
+              "click": "act:take-contracts"
+            },
+            {
+              "wait": 900
+            }
+          ],
+          "sej": [
+            {
+              "source": "read-last-market-session",
+              "provider": {
+                "id": "market-calendar-last-session",
+                "request": {
+                  "type": "object",
+                  "required": [
+                    "market",
+                    "before"
+                  ],
+                  "properties": {
+                    "market": {
+                      "type": "string"
+                    },
+                    "before": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "answer": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "date",
+                    "opens",
+                    "closes",
+                    "closesEarly"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string"
+                    },
+                    "date": {
+                      "type": "string"
+                    },
+                    "opens": {
+                      "type": "string"
+                    },
+                    "closes": {
+                      "type": "string"
+                    },
+                    "closesEarly": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "fx-last-session",
+          "say": "A fixture tests the circuit with the service never called. It gives the scenario's market and day, and a mocked answer of November 25th. It proves the spec's scenario, so its name goes into that scenario.",
+          "do": [
+            {
+              "click": "top:run"
+            },
+            {
+              "wait": 600
+            },
+            {
+              "click": "fx:add"
+            },
+            {
+              "wait": 500
+            },
+            {
+              "type": "input:label",
+              "text": "Before Thanksgiving"
+            },
+            {
+              "type": "input:fx-given",
+              "text": "{\"market\":\"XNYS\",\"before\":\"2026-11-27\"}"
+            },
+            {
+              "type": "input:fx-answers",
+              "text": "{\"last-session\":{\"status\":\"ANSWERED\",\"date\":\"2026-11-25\",\"opens\":\"14:30:00Z\",\"closes\":\"21:00:00Z\",\"closesEarly\":false}}"
+            },
+            {
+              "type": "input:fx-outcome",
+              "text": "ANSWERED"
+            },
+            {
+              "click": "opt:fx-proves:the-session-before-thanksgiving"
+            },
+            {
+              "click": "ok"
+            },
+            {
+              "wait": 700
+            }
+          ],
+          "sej": [
+            {
+              "source": "read-last-market-session",
+              "example": {
+                "label": "Before Thanksgiving",
+                "given": {
+                  "market": "XNYS",
+                  "before": "2026-11-27"
+                },
+                "answers": {
+                  "last-session": {
+                    "status": "ANSWERED",
+                    "date": "2026-11-25",
+                    "opens": "14:30:00Z",
+                    "closes": "21:00:00Z",
+                    "closesEarly": false
+                  }
+                },
+                "expect": {
+                  "outcome": "ANSWERED"
+                }
+              }
+            },
+            {
+              "source": "read-last-market-session",
+              "change": "/feature/scenarios/0/fixtures",
+              "to": [
+                "Before Thanksgiving"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "fx-run",
+          "say": "Now we run the fixtures. The request is held to the port's contract and the mocked answer to its own. The run ends answered, just as the fixture expects.",
+          "do": [
+            {
+              "click": "fx:run"
+            },
+            {
+              "wait": 2600
+            },
+            {
+              "hover": "fixture"
             }
           ]
         },

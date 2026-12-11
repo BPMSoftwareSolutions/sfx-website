@@ -242,6 +242,21 @@
           ]
         },
         {
+          "id": "spec-link",
+          "say": "Click the model's step, and its expression opens beside the piece of the spec it comes from. The two stay linked whichever model answers.",
+          "do": [
+            {
+              "click": "operation:model"
+            },
+            {
+              "wait": 1500
+            },
+            {
+              "hover": "reveal-spec"
+            }
+          ]
+        },
+        {
           "id": "run",
           "say": "Then we run it. The turn's step goes out through ask model to Mistral and comes back answered. The rest of the run ends where its kept run did.",
           "do": [

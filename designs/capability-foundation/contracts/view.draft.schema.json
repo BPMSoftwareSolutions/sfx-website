@@ -213,7 +213,40 @@
             "work": { "$ref": "#/$defs/id" },
             "word": { "$ref": "#/$defs/text" },
             "sources": { "type": "array", "items": { "type": "string" } },
-            "view": { "$ref": "#/$defs/stripView" }
+            "view": { "$ref": "#/$defs/stripView" },
+            "reveal": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["cap", "part"],
+              "description": "The capability whose feature spec holds the clicked part, and the part: its spec piece (js/feature.js specOfPart) is revealed beside its SEJ, linked.",
+              "properties": { "cap": { "$ref": "#/$defs/id" }, "part": { "type": "string", "pattern": "^((operation|variant|provider|field):[^\\s]+|event|then)$" } }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["is", "cap", "word", "gherkin", "outline", "scaffold"],
+          "description": "A capability's feature spec, where its authoring begins: its Gherkin in colour with its outline, and the SEJ source scaffolded from it carrying the spec as data, from which the circuit is drawn.",
+          "properties": {
+            "is": { "const": "spec" },
+            "cap": { "$ref": "#/$defs/id" },
+            "word": { "$ref": "#/$defs/text" },
+            "gherkin": { "type": "string", "minLength": 1 },
+            "outline": { "type": "array", "minItems": 1, "items": { "type": "object", "required": ["line", "depth", "kind", "title"] } },
+            "scaffold": { "type": "object", "required": ["id", "given", "steps", "outcomes", "feature"] }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["is", "work", "word", "runs"],
+          "description": "The fixtures a work ran virtually, every provider mocked and each payload held to its contract (fixtureRunOf), drawn by fixtureHtmlOf.",
+          "properties": {
+            "is": { "const": "fixtures" },
+            "work": { "$ref": "#/$defs/id" },
+            "word": { "$ref": "#/$defs/text" },
+            "runs": { "type": "array", "minItems": 1, "items": { "type": "object", "additionalProperties": false, "required": ["cap", "run"], "properties": { "cap": { "$ref": "#/$defs/id" }, "run": { "type": "object", "required": ["label", "steps", "holds"] } } } }
           }
         },
         {

@@ -80,7 +80,63 @@
             }
           }
         }
-      ]
+      ],
+      "feature": {
+        "id": "verify",
+        "title": "verify answers compare-kernel-evidence to its caller, as an API response",
+        "status": "proposed-for-review",
+        "story": {
+          "as": "a caller of the API catalogue",
+          "want": "compare-kernel-evidence answered through verify",
+          "soThat": "its answer comes back as an API response"
+        },
+        "purpose": "Answer compare-kernel-evidence to the caller, as an API response.",
+        "input": {
+          "contract": "verify-request.v1",
+          "fields": []
+        },
+        "event": {
+          "id": "verify-requested",
+          "responsibility": "the request is handed to compare-kernel-evidence whole, and its answer returned"
+        },
+        "outcomes": [
+          {
+            "id": "RETURNED",
+            "classification": "success",
+            "says": "The answer of compare-kernel-evidence, returned with status 200."
+          }
+        ],
+        "outcomeContract": "verify-result.v1",
+        "providers": [
+          {
+            "id": "compare-kernel-evidence",
+            "step": "call",
+            "kind": "capability",
+            "spec": "compare-kernel-evidence",
+            "says": "the request, answered"
+          }
+        ],
+        "scenarios": [
+          {
+            "id": "returned",
+            "title": "The request is answered",
+            "given": [
+              "an example request"
+            ],
+            "when": [
+              "it is handed to compare-kernel-evidence"
+            ],
+            "then": [
+              "it ends RETURNED"
+            ],
+            "status": "proposed-for-review",
+            "fixtures": [
+              "An example request"
+            ]
+          }
+        ],
+        "levels": []
+      }
     }
   },
   "chapters": [
@@ -114,7 +170,7 @@
       "beats": [
         {
           "id": "open",
-          "say": "Author the capability opens its editor. The contract comes first, because the expressions read it.",
+          "say": "Author the capability opens its editor on its feature spec, because the circuit is scaffolded from it.",
           "do": [
             {
               "click": "act:declare"
@@ -122,197 +178,290 @@
           ]
         },
         {
-          "id": "name",
-          "say": "Its name is the target the command already calls, so we type it, and naming it creates the capability with no expression yet. It’s given a capability and the kernels to run it on. It answers comparable or differs.",
+          "id": "spec",
+          "say": "Paste its spec as Gherkin and resolve it. Its two inputs, the call to the estate's scenario verifier and both outcomes land on the circuit, scaffolded from the spec. The outcomes are left to write.",
           "do": [
             {
-              "type": "input:cap",
-              "text": "compare-kernel-evidence"
+              "paste": "input:spec",
+              "text": "@capability:compare-kernel-evidence @status:proposed-for-review\nFeature: Compare the kernels’ evidence\n  As the verify command\n  I want a capability's scenarios run on every kernel and each kernel's evidence kept in one shape\n  So that I can tell whether the kernels agree\n\n  Run a capability’s scenarios on each kernel, keep each kernel’s observation in one shape with its input, outcome, value and runtime, and select comparable when every kernel’s outcome agrees.\n\n  Background:\n    Given the input compare-kernel-evidence-request.v1\n      | field        | type   | what it is                                        | schema                                                                           |\n      | capabilityId | string | The capability whose scenarios run on each kernel | {\"type\":\"string\",\"pattern\":\"^[a-z][a-z0-9-]*$\"}                                  |\n      | kernels      | array  | The kernels it runs on                            | {\"type\":\"array\",\"minItems\":1,\"items\":{\"enum\":[\"csharp\",\"java\",\"node\",\"python\"]}} |\n    When the scenarios run on each kernel, and each observation is mapped into one shape\n    Then it ends at one of its outcomes in compare-kernel-evidence-result.v1\n      | outcome    | classification | what it means                                                                                              | decided by |\n      | COMPARABLE | success        | Every kernel ended at the same outcome, and each one’s observation is kept in one shape.                   |            |\n      | DIFFERS    | failure        | A kernel ended at another outcome, so the observations are kept side by side and the kernels do not agree. |            |\n    And it calls its providers\n      | step     | provider                 | kind       | takes                 | spec                     | what it is asked for                                                          |\n      | evidence | verify-provider-scenario | capability | capabilityId, kernels | verify-provider-scenario | the capability's scenarios run on each kernel, with what each kernel observed |\n\n  @scenario:comparable @status:proposed-for-review\n  Scenario: Every kernel ends alike\n    Given pickup availability run on C#, Java, Node and Python\n    When each kernel's observation is mapped into one shape\n    Then it ends COMPARABLE\n\n    Examples: the fixtures that prove it\n      | fixture                                 |\n      | Pickup availability on all four kernels |\n\n  @scenario:differs @status:proposed-for-review\n  Scenario: A kernel that ends elsewhere is kept side by side\n    Given the same capability with one kernel ending at another outcome\n    When each kernel's observation is mapped into one shape\n    Then it ends DIFFERS\n\n    Examples: the fixtures that prove it\n      | fixture                                              |\n      | Pickup availability with one kernel ending elsewhere |\n"
+            },
+            {
+              "click": "decl:resolve"
             }
           ],
           "sej": [
             {
               "source": "compare-kernel-evidence",
-              "create": {
+              "feature": {
                 "id": "compare-kernel-evidence",
-                "given": [
-                  {
-                    "name": "capabilityId",
-                    "type": "string",
-                    "schema": {
+                "title": "Compare the kernels’ evidence",
+                "story": {
+                  "as": "the verify command",
+                  "want": "a capability's scenarios run on every kernel and each kernel's evidence kept in one shape",
+                  "soThat": "I can tell whether the kernels agree"
+                },
+                "input": {
+                  "contract": "compare-kernel-evidence-request.v1",
+                  "fields": [
+                    {
+                      "name": "capabilityId",
                       "type": "string",
-                      "pattern": "^[a-z][a-z0-9-]*$"
-                    }
-                  },
-                  {
-                    "name": "kernels",
-                    "type": "array",
-                    "schema": {
+                      "says": "The capability whose scenarios run on each kernel",
+                      "schema": {
+                        "type": "string",
+                        "pattern": "^[a-z][a-z0-9-]*$"
+                      }
+                    },
+                    {
+                      "name": "kernels",
                       "type": "array",
-                      "minItems": 1,
-                      "items": {
-                        "enum": [
-                          "csharp",
-                          "java",
-                          "node",
-                          "python"
-                        ]
+                      "says": "The kernels it runs on",
+                      "schema": {
+                        "type": "array",
+                        "minItems": 1,
+                        "items": {
+                          "enum": [
+                            "csharp",
+                            "java",
+                            "node",
+                            "python"
+                          ]
+                        }
                       }
                     }
+                  ]
+                },
+                "event": {
+                  "id": "compare-kernel-evidence-requested",
+                  "responsibility": "the scenarios run on each kernel, and each observation is mapped into one shape"
+                },
+                "outcomes": [
+                  {
+                    "id": "COMPARABLE",
+                    "classification": "success",
+                    "says": "Every kernel ended at the same outcome, and each one’s observation is kept in one shape."
+                  },
+                  {
+                    "id": "DIFFERS",
+                    "classification": "failure",
+                    "says": "A kernel ended at another outcome, so the observations are kept side by side and the kernels do not agree."
                   }
                 ],
-                "steps": [],
-                "outcomes": [],
-                "examples": [
+                "providers": [
                   {
-                    "label": "coding-agent/pickup#finished",
-                    "given": {
-                      "capabilityId": "assess-pickup-availability",
-                      "kernels": [
-                        "csharp",
-                        "java",
-                        "node",
-                        "python"
-                      ]
-                    },
-                    "answers": {
-                      "evidence": {
-                        "observations": [
-                          {
-                            "kernel": "node",
-                            "input": {
-                              "store": "417",
-                              "sku": "TRAIL-RUNNER-9",
-                              "requested": 1
-                            },
-                            "outcome": "AVAILABLE",
-                            "value": {
-                              "unreserved": 1
-                            },
-                            "runtime": "node 22.11"
-                          },
-                          {
-                            "kernel": "python",
-                            "input": {
-                              "store": "417",
-                              "sku": "TRAIL-RUNNER-9",
-                              "requested": 1
-                            },
-                            "outcome": "AVAILABLE",
-                            "value": {
-                              "unreserved": 1
-                            },
-                            "runtime": "python 3.12"
-                          },
-                          {
-                            "Kernel": "csharp",
-                            "Request": {
-                              "Store": "417",
-                              "Sku": "TRAIL-RUNNER-9",
-                              "Requested": 1
-                            },
-                            "Outcome": "AVAILABLE",
-                            "Result": {
-                              "Unreserved": 1
-                            },
-                            "Host": ".NET 9.0"
-                          },
-                          {
-                            "kernel": "java",
-                            "args": {
-                              "store": "417",
-                              "sku": "TRAIL-RUNNER-9",
-                              "requested": 1
-                            },
-                            "selected": "AVAILABLE",
-                            "answer": {
-                              "unreserved": 1
-                            },
-                            "vm": "temurin 21"
-                          }
-                        ]
-                      }
-                    },
-                    "expect": {
-                      "outcome": "COMPARABLE"
-                    }
+                    "step": "evidence",
+                    "id": "verify-provider-scenario",
+                    "kind": "capability",
+                    "takes": [
+                      "capabilityId",
+                      "kernels"
+                    ],
+                    "spec": "verify-provider-scenario",
+                    "says": "the capability's scenarios run on each kernel, with what each kernel observed"
+                  }
+                ],
+                "scenarios": [
+                  {
+                    "id": "comparable",
+                    "title": "Every kernel ends alike",
+                    "status": "proposed-for-review",
+                    "given": [
+                      "pickup availability run on C#, Java, Node and Python"
+                    ],
+                    "when": [
+                      "each kernel's observation is mapped into one shape"
+                    ],
+                    "then": [
+                      "it ends COMPARABLE"
+                    ],
+                    "fixtures": [
+                      "Pickup availability on all four kernels"
+                    ]
                   },
                   {
-                    "label": "coding-agent/pickup#finished",
-                    "given": {
-                      "capabilityId": "assess-pickup-availability",
-                      "kernels": [
-                        "csharp",
-                        "java",
-                        "node",
-                        "python"
-                      ]
-                    },
-                    "answers": {
-                      "evidence": {
-                        "observations": [
-                          {
-                            "kernel": "node",
-                            "input": {
-                              "store": "417",
-                              "sku": "TRAIL-RUNNER-9",
-                              "requested": 1
-                            },
-                            "outcome": "AVAILABLE",
-                            "value": {
-                              "unreserved": 1
-                            },
-                            "runtime": "node 22.11"
-                          },
-                          {
-                            "kernel": "python",
-                            "input": {
-                              "store": "417",
-                              "sku": "TRAIL-RUNNER-9",
-                              "requested": 1
-                            },
-                            "outcome": "AVAILABLE",
-                            "value": {
-                              "unreserved": 1
-                            },
-                            "runtime": "python 3.12"
-                          },
-                          {
-                            "Kernel": "csharp",
-                            "Request": {
-                              "Store": "417",
-                              "Sku": "TRAIL-RUNNER-9",
-                              "Requested": 1
-                            },
-                            "Outcome": "AVAILABLE",
-                            "Result": {
-                              "Unreserved": 1
-                            },
-                            "Host": ".NET 9.0"
-                          },
-                          {
-                            "kernel": "java",
-                            "args": {
-                              "store": "417",
-                              "sku": "TRAIL-RUNNER-9",
-                              "requested": 1
-                            },
-                            "selected": "SHORT",
-                            "answer": {
-                              "unreserved": 0
-                            },
-                            "vm": "temurin 21"
-                          }
-                        ]
-                      }
-                    },
-                    "expect": {
-                      "outcome": "DIFFERS"
-                    }
+                    "id": "differs",
+                    "title": "A kernel that ends elsewhere is kept side by side",
+                    "status": "proposed-for-review",
+                    "given": [
+                      "the same capability with one kernel ending at another outcome"
+                    ],
+                    "when": [
+                      "each kernel's observation is mapped into one shape"
+                    ],
+                    "then": [
+                      "it ends DIFFERS"
+                    ],
+                    "fixtures": [
+                      "Pickup availability with one kernel ending elsewhere"
+                    ]
                   }
-                ]
-              },
-              "note": "Naming it creates the capability with its inputs and the fixtures it comes with, and no expression yet."
+                ],
+                "levels": [],
+                "status": "proposed-for-review",
+                "outcomeContract": "compare-kernel-evidence-result.v1",
+                "purpose": "Run a capability’s scenarios on each kernel, keep each kernel’s observation in one shape with its input, outcome, value and runtime, and select comparable when every kernel’s outcome agrees."
+              }
+            },
+            {
+              "source": "compare-kernel-evidence",
+              "example": {
+                "label": "Pickup availability on all four kernels",
+                "given": {
+                  "capabilityId": "assess-pickup-availability",
+                  "kernels": [
+                    "csharp",
+                    "java",
+                    "node",
+                    "python"
+                  ]
+                },
+                "answers": {
+                  "evidence": {
+                    "observations": [
+                      {
+                        "kernel": "node",
+                        "input": {
+                          "store": "417",
+                          "sku": "TRAIL-RUNNER-9",
+                          "requested": 1
+                        },
+                        "outcome": "AVAILABLE",
+                        "value": {
+                          "unreserved": 1
+                        },
+                        "runtime": "node 22.11"
+                      },
+                      {
+                        "kernel": "python",
+                        "input": {
+                          "store": "417",
+                          "sku": "TRAIL-RUNNER-9",
+                          "requested": 1
+                        },
+                        "outcome": "AVAILABLE",
+                        "value": {
+                          "unreserved": 1
+                        },
+                        "runtime": "python 3.12"
+                      },
+                      {
+                        "Kernel": "csharp",
+                        "Request": {
+                          "Store": "417",
+                          "Sku": "TRAIL-RUNNER-9",
+                          "Requested": 1
+                        },
+                        "Outcome": "AVAILABLE",
+                        "Result": {
+                          "Unreserved": 1
+                        },
+                        "Host": ".NET 9.0"
+                      },
+                      {
+                        "kernel": "java",
+                        "args": {
+                          "store": "417",
+                          "sku": "TRAIL-RUNNER-9",
+                          "requested": 1
+                        },
+                        "selected": "AVAILABLE",
+                        "answer": {
+                          "unreserved": 1
+                        },
+                        "vm": "temurin 21"
+                      }
+                    ]
+                  }
+                },
+                "expect": {
+                  "outcome": "COMPARABLE"
+                }
+              }
+            },
+            {
+              "source": "compare-kernel-evidence",
+              "example": {
+                "label": "Pickup availability with one kernel ending elsewhere",
+                "given": {
+                  "capabilityId": "assess-pickup-availability",
+                  "kernels": [
+                    "csharp",
+                    "java",
+                    "node",
+                    "python"
+                  ]
+                },
+                "answers": {
+                  "evidence": {
+                    "observations": [
+                      {
+                        "kernel": "node",
+                        "input": {
+                          "store": "417",
+                          "sku": "TRAIL-RUNNER-9",
+                          "requested": 1
+                        },
+                        "outcome": "AVAILABLE",
+                        "value": {
+                          "unreserved": 1
+                        },
+                        "runtime": "node 22.11"
+                      },
+                      {
+                        "kernel": "python",
+                        "input": {
+                          "store": "417",
+                          "sku": "TRAIL-RUNNER-9",
+                          "requested": 1
+                        },
+                        "outcome": "AVAILABLE",
+                        "value": {
+                          "unreserved": 1
+                        },
+                        "runtime": "python 3.12"
+                      },
+                      {
+                        "Kernel": "csharp",
+                        "Request": {
+                          "Store": "417",
+                          "Sku": "TRAIL-RUNNER-9",
+                          "Requested": 1
+                        },
+                        "Outcome": "AVAILABLE",
+                        "Result": {
+                          "Unreserved": 1
+                        },
+                        "Host": ".NET 9.0"
+                      },
+                      {
+                        "kernel": "java",
+                        "args": {
+                          "store": "417",
+                          "sku": "TRAIL-RUNNER-9",
+                          "requested": 1
+                        },
+                        "selected": "SHORT",
+                        "answer": {
+                          "unreserved": 0
+                        },
+                        "vm": "temurin 21"
+                      }
+                    ]
+                  }
+                },
+                "expect": {
+                  "outcome": "DIFFERS"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "spec-reveal",
+          "say": "Click the evidence step. Its piece of the spec opens beside its expression, linked, so the provider it names sits next to the request.",
+          "do": [
+            {
+              "click": "operation:evidence"
             }
           ]
         }
@@ -324,7 +473,7 @@
       "beats": [
         {
           "id": "evidence",
-          "say": "Pasting the request to the estate’s scenario verifier puts the evidence step on the circuit. It hands over the capability and the kernels, and each kernel answers with its own observation in its own shape. The request lands on a transformation slot, and the call on an invocation slot to its provider.",
+          "say": "Pasting the request to the estate's scenario verifier changes the call the spec scaffolded. It hands over the capability and the kernels, and each kernel answers with its own observation in its own shape.",
           "do": [
             {
               "click": "decl:tab:write"
@@ -692,7 +841,7 @@
       "beats": [
         {
           "id": "checks",
-          "say": "Nothing is staged yet, so every check runs first and shows its result. The operators, providers and contracts hold. So do the selections, the fixtures and the digest.",
+          "say": "Nothing is staged yet, so every check runs first and shows its result. The spec and its expressions agree, and the operators, providers and contracts hold. So do the selections, the fixtures and the digest.",
           "do": [
             {
               "click": "decl:tab:checks"

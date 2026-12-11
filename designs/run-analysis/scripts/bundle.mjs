@@ -10,7 +10,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 export const DESIGN = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const ROOT = path.resolve(DESIGN, '../..');
@@ -22,6 +22,10 @@ export const DOCUMENTS = ['fixture', 'proposed', 'surface', 'look', 'commands', 
 export const readJson = (p) => JSON.parse(fs.readFileSync(path.join(DESIGN, p), 'utf8'));
 /** @param {string} p */
 const cmJson = (p) => JSON.parse(fs.readFileSync(path.join(CM, p), 'utf8'));
+
+const { featureOfGherkin, featureOfSource } = await import(pathToFileURL(path.join(CM, 'js/feature.js')).href);
+/** @param {string} id */
+const specOf = (id) => { const f = path.join(CM, `data/features/${id}.feature`); return fs.existsSync(f) ? featureOfGherkin(fs.readFileSync(f, 'utf8')).spec : null; };
 
 /** @returns {any} */
 export function bundle() {
@@ -55,9 +59,16 @@ export function bundle() {
   // The profiles code is drawn in, as circuit maintenance reads them (its kinds.json `languages`): JSON in colour, in every block that shows
   // it and every field that takes it.
   const cmKinds = cmJson('data/kinds.json'), langs = JSON.parse(fs.readFileSync(path.join(ROOT, cmKinds.languages.path), 'utf8')).languages;
-  D.languages = Object.fromEntries(cmKinds.languages.uses.map((/** @type {string} */ id) => [id, langs[id]]));
+  const app = JSON.parse(fs.readFileSync(path.join(ROOT, cmKinds.languages.app.path), 'utf8')).languages;
+  D.languages = Object.fromEntries([...cmKinds.languages.uses.map((/** @type {string} */ id) => [id, langs[id]]), ...cmKinds.languages.app.uses.map((/** @type {string} */ id) => [id, app[id]])]);
   // And what its shared SEJ strip reads (js/sej-strip.js): how expressions land on the circuit (data/sej.json), the operators an expression may
   // use (data/kernel.json) and the strip's words (data/surface.json panels.strip).
-  D.cm = { kinds: cmKinds, surface: { circuit: cmSurface.circuit }, look: { layout: cmLook.layout, art: cmLook.art, camera: cmLook.camera }, models: cmJson('data/models.json'), sej: cmJson('data/sej.json'), kernel: { sej: { operators: cmJson('data/kernel.json').sej.operators } }, strip: cmSurface.panels.strip };
+  D.cm = { kinds: cmKinds, surface: { circuit: cmSurface.circuit }, look: { layout: cmLook.layout, art: cmLook.art, camera: cmLook.camera }, models: cmJson('data/models.json'), sej: cmJson('data/sej.json'), kernel: { sej: { operators: cmJson('data/kernel.json').sej.operators } }, strip: cmSurface.panels.strip, feature: cmSurface.panels.feature, fixture: cmSurface.panels.fixture };
+  // Each capability's feature spec, where circuit maintenance keeps it (data/features): of every circuit the fixture's runs walk or a scene starts
+  // from, and of every provider those specs name. A scene's starting source carries its own, brought in step with that source.
+  const want = Object.keys(D.circuits).filter((k) => JSON.stringify(D.fixture).includes(`"${k}"`) || Object.values(D.scenes).some((/** @type {any} */ s) => s.sejWorld?.[k]));
+  D.features = {};
+  for (const k of [...want, ...want.flatMap((k) => specOf(k)?.providers.map((/** @type {any} */ p) => p.spec) ?? [])]) if (k && specOf(k)) D.features[k] = specOf(k);
+  for (const s of Object.values(D.scenes)) for (const [k, src] of Object.entries(s.sejWorld ?? {})) if (D.features[k]) /** @type {any} */ (src).feature = featureOfSource(D.features[k], src);
   return D;
 }

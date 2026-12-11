@@ -12,6 +12,10 @@ import { submitOf, MODES, expandOf } from '../control.js';
 import { stateOf } from '../runs.js';
 import { layoutCircuit } from '../../../circuit-maintenance/js/layout.js';
 import { drawCircuit } from '../../../circuit-maintenance/js/draw.js';
+import { fixtureRunOf } from '../../../circuit-maintenance/js/from-sej.js';
+import { fixtureHtmlOf } from '../../../circuit-maintenance/js/sej-strip.js';
+import { paintOf } from '../../../coding-agent/js/syntax.js';
+import { inspected, sourceOfCircuit } from './run.js';
 
 /** @param {any} S @param {any} D @param {any} t */
 export function newrunView(S, D, t) {
@@ -53,6 +57,12 @@ export function newrunView(S, D, t) {
   if (sub.c) {
     const lay = layoutCircuit(sub.c, [], D.cm.look.layout, { edit: false });
     out.push(`<div class="nr-circuit">${drawCircuit(lay, { D: D.cm, c: sub.c, cap: sub.cap, mini: true })}</div><p class="muted">${esc(word(D, 'newrun.obligations', { ops: (sub.c.operations ?? []).length, providers: (sub.c.providers ?? []).length }))}</p><p class="muted">${icon('rows')}${esc(N.captures)}</p>`);
+  }
+  // A fork runs first on its source run's fixture, virtually: this form's bindings, each call answered with the status that run's evidence testifies for it.
+  if (sub.c && sub.src && D.features?.[sub.cap]) {
+    const ops = inspected(S, D, sub.src.id, S.now).execs[0]?.ops ?? [];
+    const run = fixtureRunOf(sourceOfCircuit(sub.c, sub.bindings), { label: word(D, 'newrun.fixtureOf', { run: sub.src.id.slice(0, 8) }), given: sub.src.input ?? {}, answers: Object.fromEntries(ops.filter((/** @type {any} */ o) => o.event).map((/** @type {any} */ o) => [o.name, { status: o.event.payload.status }])) });
+    out.push(`<div class="nr-fixtures" data-t="nr:fixtures"><h4>${icon('fixture')}${esc(D.cm.fixture.title)}</h4>${fixtureHtmlOf(run, { D: D.cm, W: D.cm.fixture, paint: (l, x) => paintOf(D, l, x), icon })}</div>`);
   }
   out.push(`<div class="nr-go">${t.mode === 'play' ? btn('nr:play', { play: true }, `${icon('play')}<span>${esc(N.modes.play.word)}</span>`, 'tb primary', { off: !t.source }) : t.mode === 'replay' ? btn('nr:replay', { replay: true }, `${icon('replay')}<span>${esc(N.modes.replay.word)}</span>`, 'tb primary', { off: !t.source }) : btn('nr:submit', { submit: true }, `${icon('play')}<span>${esc(N.modes[t.mode].word)}</span>`, 'tb primary', { off: !sub.cap || !!sub.parseError, key: 'Ctrl+Enter' })}
     <label class="chk" data-t="nr:lose-l">${btn('nr:lose', { lose: !t.lose }, icon(t.lose ? 'check' : 'minus'), `ck-b${t.lose ? ' on' : ''}`, { pressed: !!t.lose, title: N.loseTitle })}<span>${esc(N.lose)}</span></label>

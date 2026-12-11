@@ -126,7 +126,7 @@ if (move) {
   for (const f of fs.readdirSync(at('data/features')).filter((x) => x.endsWith('.feature'))) {
     const spec = FS.featureOfGherkin(fs.readFileSync(at(`data/features/${f}`), 'utf8')).spec;
     if (!dry) fs.writeFileSync(at(`data/features/${f}`), FS.gherkinOf(spec));
-    const d = C.declarations.find((/** @type {any} */ x) => x.id === spec.id);
+    const d = [...C.declarations, ...C.makes].find((/** @type {any} */ x) => x.id === spec.id && x.declaration?.sej?.source);
     if (!d) continue;
     const src = read(d.declaration.sej.source), schema = new Map(src.given.map((/** @type {any} */ g) => [g.name, g.schema]));
     let next = { ...spec, input: { ...spec.input, fields: spec.input.fields.map((/** @type {any} */ x) => ({ ...x, ...(schema.get(x.name) ? { schema: schema.get(x.name) } : {}) })) } }, was = '';
@@ -210,8 +210,8 @@ for (const f of fs.readdirSync(at('data/scenes')).filter((x) => !x.startsWith('d
       // Retiring a command read from sfx-api: its source is its operations as read, each naming the port it calls and holding no expression.
       if (a.click === 'ok' && S.editor?.id === 'retire' && D.circuits[S.editor.key]) {
         const c = D.circuits[S.editor.key];
-        world[c.id] = { id: c.id, given: c.given.fields.map((/** @type {any} */ x) => ({ name: x.name, type: x.type })), steps: c.operations.map((/** @type {any} */ o) => ({ name: o.name, provider: o.provider })), outcomes: [] };
-        edits.push({ source: c.id, drop: true, note: 'Retired: the command leaves the catalogue, and every step it held goes with it.' });
+        world[c.id] = { id: c.id, given: c.given.fields.map((/** @type {any} */ x) => ({ name: x.name, type: x.type })), steps: c.operations.map((/** @type {any} */ o) => ({ name: o.name, provider: o.provider })), outcomes: [], ...(D.features[c.id] ? { feature: D.features[c.id] } : {}) };
+        edits.push({ source: c.id, drop: true, note: 'Retired: the command leaves the catalogue, and every step it held goes with it, and so does its feature spec.' });
       }
       if (a.click === 'ok' && m?.kind === 'authored' && m.source) edits.push({ source: m.id, create: m.source, note: 'Authored whole through the catalogue: every expression is written at once.' });
       S = act(S, a, D);

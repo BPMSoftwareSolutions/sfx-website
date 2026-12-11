@@ -221,6 +221,14 @@
             "executed": true
           }
         }
+      ],
+      "spec": [
+        {
+          "before": null,
+          "after": {
+            "$ref": "designs/capability-foundation/data/features/run-executed.feature"
+          }
+        }
       ]
     },
     {

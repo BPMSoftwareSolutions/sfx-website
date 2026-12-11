@@ -179,7 +179,63 @@
                       }
                     }
                   }
-                ]
+                ],
+                "feature": {
+                  "id": "list-agent-conversations",
+                  "title": "list-agent-conversations answers manage-conversation to its caller, as an API response",
+                  "status": "proposed-for-review",
+                  "story": {
+                    "as": "a caller of the API catalogue",
+                    "want": "manage-conversation answered through list-agent-conversations",
+                    "soThat": "its answer comes back as an API response"
+                  },
+                  "purpose": "Answer manage-conversation to the caller, as an API response.",
+                  "input": {
+                    "contract": "list-agent-conversations-request.v1",
+                    "fields": []
+                  },
+                  "event": {
+                    "id": "list-agent-conversations-requested",
+                    "responsibility": "the request is handed to manage-conversation whole, and its answer returned"
+                  },
+                  "outcomes": [
+                    {
+                      "id": "RETURNED",
+                      "classification": "success",
+                      "says": "The answer of manage-conversation, returned with status 200."
+                    }
+                  ],
+                  "outcomeContract": "list-agent-conversations-result.v1",
+                  "providers": [
+                    {
+                      "id": "manage-conversation",
+                      "step": "call",
+                      "kind": "capability",
+                      "spec": "manage-conversation",
+                      "says": "the request, answered"
+                    }
+                  ],
+                  "scenarios": [
+                    {
+                      "id": "returned",
+                      "title": "The request is answered",
+                      "given": [
+                        "an example request"
+                      ],
+                      "when": [
+                        "it is handed to manage-conversation"
+                      ],
+                      "then": [
+                        "it ends RETURNED"
+                      ],
+                      "status": "proposed-for-review",
+                      "fixtures": [
+                        "An example request"
+                      ]
+                    }
+                  ],
+                  "levels": []
+                }
               },
               "note": "Adding the command writes its source from its template, and its circuit is what that source creates."
             }
@@ -267,7 +323,63 @@
                       }
                     }
                   }
-                ]
+                ],
+                "feature": {
+                  "id": "read-agent-conversation",
+                  "title": "read-agent-conversation answers manage-conversation to its caller, as an API response",
+                  "status": "proposed-for-review",
+                  "story": {
+                    "as": "a caller of the API catalogue",
+                    "want": "manage-conversation answered through read-agent-conversation",
+                    "soThat": "its answer comes back as an API response"
+                  },
+                  "purpose": "Answer manage-conversation to the caller, as an API response.",
+                  "input": {
+                    "contract": "read-agent-conversation-request.v1",
+                    "fields": []
+                  },
+                  "event": {
+                    "id": "read-agent-conversation-requested",
+                    "responsibility": "the request is handed to manage-conversation whole, and its answer returned"
+                  },
+                  "outcomes": [
+                    {
+                      "id": "RETURNED",
+                      "classification": "success",
+                      "says": "The answer of manage-conversation, returned with status 200."
+                    }
+                  ],
+                  "outcomeContract": "read-agent-conversation-result.v1",
+                  "providers": [
+                    {
+                      "id": "manage-conversation",
+                      "step": "call",
+                      "kind": "capability",
+                      "spec": "manage-conversation",
+                      "says": "the request, answered"
+                    }
+                  ],
+                  "scenarios": [
+                    {
+                      "id": "returned",
+                      "title": "The request is answered",
+                      "given": [
+                        "an example request"
+                      ],
+                      "when": [
+                        "it is handed to manage-conversation"
+                      ],
+                      "then": [
+                        "it ends RETURNED"
+                      ],
+                      "status": "proposed-for-review",
+                      "fixtures": [
+                        "An example request"
+                      ]
+                    }
+                  ],
+                  "levels": []
+                }
               },
               "note": "Adding the command writes its source from its template, and its circuit is what that source creates."
             }
@@ -355,7 +467,63 @@
                       }
                     }
                   }
-                ]
+                ],
+                "feature": {
+                  "id": "follow-agent-conversations",
+                  "title": "follow-agent-conversations answers open-api-run-stream to its caller, as an API response",
+                  "status": "proposed-for-review",
+                  "story": {
+                    "as": "a caller of the API catalogue",
+                    "want": "open-api-run-stream answered through follow-agent-conversations",
+                    "soThat": "its answer comes back as an API response"
+                  },
+                  "purpose": "Answer open-api-run-stream to the caller, as an API response.",
+                  "input": {
+                    "contract": "follow-agent-conversations-request.v1",
+                    "fields": []
+                  },
+                  "event": {
+                    "id": "follow-agent-conversations-requested",
+                    "responsibility": "the request is handed to open-api-run-stream whole, and its answer returned"
+                  },
+                  "outcomes": [
+                    {
+                      "id": "RETURNED",
+                      "classification": "success",
+                      "says": "The answer of open-api-run-stream, returned with status 200."
+                    }
+                  ],
+                  "outcomeContract": "follow-agent-conversations-result.v1",
+                  "providers": [
+                    {
+                      "id": "open-api-run-stream",
+                      "step": "call",
+                      "kind": "capability",
+                      "spec": "open-api-run-stream",
+                      "says": "the request, answered"
+                    }
+                  ],
+                  "scenarios": [
+                    {
+                      "id": "returned",
+                      "title": "The request is answered",
+                      "given": [
+                        "an example request"
+                      ],
+                      "when": [
+                        "it is handed to open-api-run-stream"
+                      ],
+                      "then": [
+                        "it ends RETURNED"
+                      ],
+                      "status": "proposed-for-review",
+                      "fixtures": [
+                        "An example request"
+                      ]
+                    }
+                  ],
+                  "levels": []
+                }
               },
               "note": "Adding the command writes its source from its template, and its circuit is what that source creates."
             }
@@ -443,7 +611,63 @@
                       }
                     }
                   }
-                ]
+                ],
+                "feature": {
+                  "id": "send-agent-message",
+                  "title": "send-agent-message answers select-capability-for-objective to its caller, as an API response",
+                  "status": "proposed-for-review",
+                  "story": {
+                    "as": "a caller of the API catalogue",
+                    "want": "select-capability-for-objective answered through send-agent-message",
+                    "soThat": "its answer comes back as an API response"
+                  },
+                  "purpose": "Answer select-capability-for-objective to the caller, as an API response.",
+                  "input": {
+                    "contract": "send-agent-message-request.v1",
+                    "fields": []
+                  },
+                  "event": {
+                    "id": "send-agent-message-requested",
+                    "responsibility": "the request is handed to select-capability-for-objective whole, and its answer returned"
+                  },
+                  "outcomes": [
+                    {
+                      "id": "RETURNED",
+                      "classification": "success",
+                      "says": "The answer of select-capability-for-objective, returned with status 200."
+                    }
+                  ],
+                  "outcomeContract": "send-agent-message-result.v1",
+                  "providers": [
+                    {
+                      "id": "select-capability-for-objective",
+                      "step": "call",
+                      "kind": "capability",
+                      "spec": "select-capability-for-objective",
+                      "says": "the request, answered"
+                    }
+                  ],
+                  "scenarios": [
+                    {
+                      "id": "returned",
+                      "title": "The request is answered",
+                      "given": [
+                        "an example request"
+                      ],
+                      "when": [
+                        "it is handed to select-capability-for-objective"
+                      ],
+                      "then": [
+                        "it ends RETURNED"
+                      ],
+                      "status": "proposed-for-review",
+                      "fixtures": [
+                        "An example request"
+                      ]
+                    }
+                  ],
+                  "levels": []
+                }
               },
               "note": "Adding the command writes its source from its template, and its circuit is what that source creates."
             }
@@ -531,7 +755,63 @@
                       }
                     }
                   }
-                ]
+                ],
+                "feature": {
+                  "id": "withdraw-agent-message",
+                  "title": "withdraw-agent-message answers manage-conversation to its caller, as an API response",
+                  "status": "proposed-for-review",
+                  "story": {
+                    "as": "a caller of the API catalogue",
+                    "want": "manage-conversation answered through withdraw-agent-message",
+                    "soThat": "its answer comes back as an API response"
+                  },
+                  "purpose": "Answer manage-conversation to the caller, as an API response.",
+                  "input": {
+                    "contract": "withdraw-agent-message-request.v1",
+                    "fields": []
+                  },
+                  "event": {
+                    "id": "withdraw-agent-message-requested",
+                    "responsibility": "the request is handed to manage-conversation whole, and its answer returned"
+                  },
+                  "outcomes": [
+                    {
+                      "id": "RETURNED",
+                      "classification": "success",
+                      "says": "The answer of manage-conversation, returned with status 200."
+                    }
+                  ],
+                  "outcomeContract": "withdraw-agent-message-result.v1",
+                  "providers": [
+                    {
+                      "id": "manage-conversation",
+                      "step": "call",
+                      "kind": "capability",
+                      "spec": "manage-conversation",
+                      "says": "the request, answered"
+                    }
+                  ],
+                  "scenarios": [
+                    {
+                      "id": "returned",
+                      "title": "The request is answered",
+                      "given": [
+                        "an example request"
+                      ],
+                      "when": [
+                        "it is handed to manage-conversation"
+                      ],
+                      "then": [
+                        "it ends RETURNED"
+                      ],
+                      "status": "proposed-for-review",
+                      "fixtures": [
+                        "An example request"
+                      ]
+                    }
+                  ],
+                  "levels": []
+                }
               },
               "note": "Adding the command writes its source from its template, and its circuit is what that source creates."
             }
@@ -619,7 +899,63 @@
                       }
                     }
                   }
-                ]
+                ],
+                "feature": {
+                  "id": "stop-agent-turn",
+                  "title": "stop-agent-turn answers run-conversation-turn to its caller, as an API response",
+                  "status": "proposed-for-review",
+                  "story": {
+                    "as": "a caller of the API catalogue",
+                    "want": "run-conversation-turn answered through stop-agent-turn",
+                    "soThat": "its answer comes back as an API response"
+                  },
+                  "purpose": "Answer run-conversation-turn to the caller, as an API response.",
+                  "input": {
+                    "contract": "stop-agent-turn-request.v1",
+                    "fields": []
+                  },
+                  "event": {
+                    "id": "stop-agent-turn-requested",
+                    "responsibility": "the request is handed to run-conversation-turn whole, and its answer returned"
+                  },
+                  "outcomes": [
+                    {
+                      "id": "RETURNED",
+                      "classification": "success",
+                      "says": "The answer of run-conversation-turn, returned with status 200."
+                    }
+                  ],
+                  "outcomeContract": "stop-agent-turn-result.v1",
+                  "providers": [
+                    {
+                      "id": "run-conversation-turn",
+                      "step": "call",
+                      "kind": "capability",
+                      "spec": "run-conversation-turn",
+                      "says": "the request, answered"
+                    }
+                  ],
+                  "scenarios": [
+                    {
+                      "id": "returned",
+                      "title": "The request is answered",
+                      "given": [
+                        "an example request"
+                      ],
+                      "when": [
+                        "it is handed to run-conversation-turn"
+                      ],
+                      "then": [
+                        "it ends RETURNED"
+                      ],
+                      "status": "proposed-for-review",
+                      "fixtures": [
+                        "An example request"
+                      ]
+                    }
+                  ],
+                  "levels": []
+                }
               },
               "note": "Adding the command writes its source from its template, and its circuit is what that source creates."
             }
@@ -707,7 +1043,63 @@
                       }
                     }
                   }
-                ]
+                ],
+                "feature": {
+                  "id": "resume-agent-turn",
+                  "title": "resume-agent-turn answers run-conversation-turn to its caller, as an API response",
+                  "status": "proposed-for-review",
+                  "story": {
+                    "as": "a caller of the API catalogue",
+                    "want": "run-conversation-turn answered through resume-agent-turn",
+                    "soThat": "its answer comes back as an API response"
+                  },
+                  "purpose": "Answer run-conversation-turn to the caller, as an API response.",
+                  "input": {
+                    "contract": "resume-agent-turn-request.v1",
+                    "fields": []
+                  },
+                  "event": {
+                    "id": "resume-agent-turn-requested",
+                    "responsibility": "the request is handed to run-conversation-turn whole, and its answer returned"
+                  },
+                  "outcomes": [
+                    {
+                      "id": "RETURNED",
+                      "classification": "success",
+                      "says": "The answer of run-conversation-turn, returned with status 200."
+                    }
+                  ],
+                  "outcomeContract": "resume-agent-turn-result.v1",
+                  "providers": [
+                    {
+                      "id": "run-conversation-turn",
+                      "step": "call",
+                      "kind": "capability",
+                      "spec": "run-conversation-turn",
+                      "says": "the request, answered"
+                    }
+                  ],
+                  "scenarios": [
+                    {
+                      "id": "returned",
+                      "title": "The request is answered",
+                      "given": [
+                        "an example request"
+                      ],
+                      "when": [
+                        "it is handed to run-conversation-turn"
+                      ],
+                      "then": [
+                        "it ends RETURNED"
+                      ],
+                      "status": "proposed-for-review",
+                      "fixtures": [
+                        "An example request"
+                      ]
+                    }
+                  ],
+                  "levels": []
+                }
               },
               "note": "Adding the command writes its source from its template, and its circuit is what that source creates."
             }
@@ -795,7 +1187,63 @@
                       }
                     }
                   }
-                ]
+                ],
+                "feature": {
+                  "id": "arrange-agent-conversation",
+                  "title": "arrange-agent-conversation answers manage-conversation to its caller, as an API response",
+                  "status": "proposed-for-review",
+                  "story": {
+                    "as": "a caller of the API catalogue",
+                    "want": "manage-conversation answered through arrange-agent-conversation",
+                    "soThat": "its answer comes back as an API response"
+                  },
+                  "purpose": "Answer manage-conversation to the caller, as an API response.",
+                  "input": {
+                    "contract": "arrange-agent-conversation-request.v1",
+                    "fields": []
+                  },
+                  "event": {
+                    "id": "arrange-agent-conversation-requested",
+                    "responsibility": "the request is handed to manage-conversation whole, and its answer returned"
+                  },
+                  "outcomes": [
+                    {
+                      "id": "RETURNED",
+                      "classification": "success",
+                      "says": "The answer of manage-conversation, returned with status 200."
+                    }
+                  ],
+                  "outcomeContract": "arrange-agent-conversation-result.v1",
+                  "providers": [
+                    {
+                      "id": "manage-conversation",
+                      "step": "call",
+                      "kind": "capability",
+                      "spec": "manage-conversation",
+                      "says": "the request, answered"
+                    }
+                  ],
+                  "scenarios": [
+                    {
+                      "id": "returned",
+                      "title": "The request is answered",
+                      "given": [
+                        "an example request"
+                      ],
+                      "when": [
+                        "it is handed to manage-conversation"
+                      ],
+                      "then": [
+                        "it ends RETURNED"
+                      ],
+                      "status": "proposed-for-review",
+                      "fixtures": [
+                        "An example request"
+                      ]
+                    }
+                  ],
+                  "levels": []
+                }
               },
               "note": "Adding the command writes its source from its template, and its circuit is what that source creates."
             }
@@ -883,7 +1331,63 @@
                       }
                     }
                   }
-                ]
+                ],
+                "feature": {
+                  "id": "keep-agent-attachment",
+                  "title": "keep-agent-attachment answers manage-conversation to its caller, as an API response",
+                  "status": "proposed-for-review",
+                  "story": {
+                    "as": "a caller of the API catalogue",
+                    "want": "manage-conversation answered through keep-agent-attachment",
+                    "soThat": "its answer comes back as an API response"
+                  },
+                  "purpose": "Answer manage-conversation to the caller, as an API response.",
+                  "input": {
+                    "contract": "keep-agent-attachment-request.v1",
+                    "fields": []
+                  },
+                  "event": {
+                    "id": "keep-agent-attachment-requested",
+                    "responsibility": "the request is handed to manage-conversation whole, and its answer returned"
+                  },
+                  "outcomes": [
+                    {
+                      "id": "RETURNED",
+                      "classification": "success",
+                      "says": "The answer of manage-conversation, returned with status 200."
+                    }
+                  ],
+                  "outcomeContract": "keep-agent-attachment-result.v1",
+                  "providers": [
+                    {
+                      "id": "manage-conversation",
+                      "step": "call",
+                      "kind": "capability",
+                      "spec": "manage-conversation",
+                      "says": "the request, answered"
+                    }
+                  ],
+                  "scenarios": [
+                    {
+                      "id": "returned",
+                      "title": "The request is answered",
+                      "given": [
+                        "an example request"
+                      ],
+                      "when": [
+                        "it is handed to manage-conversation"
+                      ],
+                      "then": [
+                        "it ends RETURNED"
+                      ],
+                      "status": "proposed-for-review",
+                      "fixtures": [
+                        "An example request"
+                      ]
+                    }
+                  ],
+                  "levels": []
+                }
               },
               "note": "Adding the command writes its source from its template, and its circuit is what that source creates."
             }
@@ -1034,7 +1538,63 @@
                       }
                     }
                   }
-                ]
+                ],
+                "feature": {
+                  "id": "read-declaration",
+                  "title": "read-declaration answers read-declared-capability-document to its caller, as an API response",
+                  "status": "proposed-for-review",
+                  "story": {
+                    "as": "a caller of the API catalogue",
+                    "want": "read-declared-capability-document answered through read-declaration",
+                    "soThat": "its answer comes back as an API response"
+                  },
+                  "purpose": "Answer read-declared-capability-document to the caller, as an API response.",
+                  "input": {
+                    "contract": "read-declaration-request.v1",
+                    "fields": []
+                  },
+                  "event": {
+                    "id": "read-declaration-requested",
+                    "responsibility": "the request is handed to read-declared-capability-document whole, and its answer returned"
+                  },
+                  "outcomes": [
+                    {
+                      "id": "RETURNED",
+                      "classification": "success",
+                      "says": "The answer of read-declared-capability-document, returned with status 200."
+                    }
+                  ],
+                  "outcomeContract": "read-declaration-result.v1",
+                  "providers": [
+                    {
+                      "id": "read-declared-capability-document",
+                      "step": "call",
+                      "kind": "capability",
+                      "spec": "read-declared-capability-document",
+                      "says": "the request, answered"
+                    }
+                  ],
+                  "scenarios": [
+                    {
+                      "id": "returned",
+                      "title": "The request is answered",
+                      "given": [
+                        "an example request"
+                      ],
+                      "when": [
+                        "it is handed to read-declared-capability-document"
+                      ],
+                      "then": [
+                        "it ends RETURNED"
+                      ],
+                      "status": "proposed-for-review",
+                      "fixtures": [
+                        "An example request"
+                      ]
+                    }
+                  ],
+                  "levels": []
+                }
               },
               "note": "Adding the command writes its source from its template, and its circuit is what that source creates."
             }
@@ -1122,7 +1682,63 @@
                       }
                     }
                   }
-                ]
+                ],
+                "feature": {
+                  "id": "verify",
+                  "title": "verify answers compare-kernel-evidence to its caller, as an API response",
+                  "status": "proposed-for-review",
+                  "story": {
+                    "as": "a caller of the API catalogue",
+                    "want": "compare-kernel-evidence answered through verify",
+                    "soThat": "its answer comes back as an API response"
+                  },
+                  "purpose": "Answer compare-kernel-evidence to the caller, as an API response.",
+                  "input": {
+                    "contract": "verify-request.v1",
+                    "fields": []
+                  },
+                  "event": {
+                    "id": "verify-requested",
+                    "responsibility": "the request is handed to compare-kernel-evidence whole, and its answer returned"
+                  },
+                  "outcomes": [
+                    {
+                      "id": "RETURNED",
+                      "classification": "success",
+                      "says": "The answer of compare-kernel-evidence, returned with status 200."
+                    }
+                  ],
+                  "outcomeContract": "verify-result.v1",
+                  "providers": [
+                    {
+                      "id": "compare-kernel-evidence",
+                      "step": "call",
+                      "kind": "capability",
+                      "spec": "compare-kernel-evidence",
+                      "says": "the request, answered"
+                    }
+                  ],
+                  "scenarios": [
+                    {
+                      "id": "returned",
+                      "title": "The request is answered",
+                      "given": [
+                        "an example request"
+                      ],
+                      "when": [
+                        "it is handed to compare-kernel-evidence"
+                      ],
+                      "then": [
+                        "it ends RETURNED"
+                      ],
+                      "status": "proposed-for-review",
+                      "fixtures": [
+                        "An example request"
+                      ]
+                    }
+                  ],
+                  "levels": []
+                }
               },
               "note": "Adding the command writes its source from its template, and its circuit is what that source creates."
             }

@@ -141,8 +141,8 @@ export function newCommandOf(D, v) {
 
 /** Add a new command: its circuit into the estate the screens keep, its record into the catalogue, staged. @param {any} S @param {any} D @param {any} v */
 export function addCommand(S, D, v) {
-  const { circuit, record } = newCommandOf(D, v);
-  const next = { ...S, E: { ...S.E, circuits: { ...S.E.circuits, [record.id]: { ...circuit, _state: 'added' } } } };
+  const { circuit, record, source } = newCommandOf(D, v);
+  const next = { ...S, sources: { ...S.sources, [record.id]: source }, E: { ...S.E, circuits: { ...S.E.circuits, [record.id]: { ...circuit, _state: 'added' } } } };
   return edit(next, [{ verb: 'add', cap: record.id, kind: 'command', value: record }], D);
 }
 

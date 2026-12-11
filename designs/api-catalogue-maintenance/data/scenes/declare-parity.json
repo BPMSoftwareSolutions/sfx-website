@@ -80,7 +80,63 @@
             }
           }
         }
-      ]
+      ],
+      "feature": {
+        "id": "propose-repository-change",
+        "title": "propose-repository-change answers open-pull-request to its caller, as an API response",
+        "status": "proposed-for-review",
+        "story": {
+          "as": "a caller of the API catalogue",
+          "want": "open-pull-request answered through propose-repository-change",
+          "soThat": "its answer comes back as an API response"
+        },
+        "purpose": "Answer open-pull-request to the caller, as an API response.",
+        "input": {
+          "contract": "propose-repository-change-request.v1",
+          "fields": []
+        },
+        "event": {
+          "id": "propose-repository-change-requested",
+          "responsibility": "the request is handed to open-pull-request whole, and its answer returned"
+        },
+        "outcomes": [
+          {
+            "id": "RETURNED",
+            "classification": "success",
+            "says": "The answer of open-pull-request, returned with status 200."
+          }
+        ],
+        "outcomeContract": "propose-repository-change-result.v1",
+        "providers": [
+          {
+            "id": "open-pull-request",
+            "step": "call",
+            "kind": "capability",
+            "spec": "open-pull-request",
+            "says": "the request, answered"
+          }
+        ],
+        "scenarios": [
+          {
+            "id": "returned",
+            "title": "The request is answered",
+            "given": [
+              "an example request"
+            ],
+            "when": [
+              "it is handed to open-pull-request"
+            ],
+            "then": [
+              "it ends RETURNED"
+            ],
+            "status": "proposed-for-review",
+            "fixtures": [
+              "An example request"
+            ]
+          }
+        ],
+        "levels": []
+      }
     }
   },
   "chapters": [
@@ -114,7 +170,7 @@
       "beats": [
         {
           "id": "open",
-          "say": "The proof of parity is its own capability, so author it first. The editor opens on its contract, because the expressions read it.",
+          "say": "The proof of parity is its own capability, so author it first. The editor opens on its feature spec, because the circuit is scaffolded from it.",
           "do": [
             {
               "click": "act:declare"
@@ -122,253 +178,351 @@
           ]
         },
         {
-          "id": "name",
-          "say": "Its name is what the pull request capability will call. Naming it creates the capability with no expression yet. It's given the repository and its folder, the commit it started from and the codebase's own tests. It answers parity or differs.",
+          "id": "spec",
+          "say": "Paste its spec as Gherkin and resolve it. Its four inputs, the two calls to the sandbox and both outcomes land on the circuit, scaffolded from the spec. The outcomes are left to write.",
           "do": [
             {
-              "type": "input:cap",
-              "text": "show-behavioral-parity"
+              "paste": "input:spec",
+              "text": "@capability:show-behavioral-parity @status:proposed-for-review\nFeature: Show behavioral parity\n  As the pull request capability\n  I want the codebase's own tests run on the code as it was and as replaced\n  So that a change is proposed with proof that every test ends alike\n\n  Run the codebase's own tests on the code as it was and as replaced, set each test's two ends side by side, and show behavioral parity only when every test ends alike.\n\n  Background:\n    Given the input show-behavioral-parity-request.v1\n      | field      | type   | what it is                               | schema                                                                    |\n      | repository | string | The repository the code came from        | {\"type\":\"string\",\"minLength\":1}                                           |\n      | folder     | string | The folder the replaced code is in       | {\"type\":\"string\",\"minLength\":1}                                           |\n      | base       | string | The commit the code is read at           | {\"type\":\"string\",\"pattern\":\"^[0-9a-f]{7,40}$\"}                            |\n      | tests      | array  | The codebase's own tests, by their names | {\"type\":\"array\",\"minItems\":1,\"items\":{\"type\":\"object\",\"required\":[\"id\"]}} |\n    When the tests run on both, and each test's two ends are set side by side\n    Then it ends at one of its outcomes in show-behavioral-parity-result.v1\n      | outcome | classification | what it means                                                | decided by |\n      | PARITY  | success        | Every test ends alike on the code as it was and as replaced. |            |\n      | DIFFERS | success        | A test ends differently on the replaced code.                |            |\n    And it calls its providers\n      | step     | provider       | kind       | takes | spec           | what it is asked for                           |\n      | was      | run-in-sandbox | capability |       | run-in-sandbox | the codebase's tests run on the code as it was |\n      | replaced | run-in-sandbox | capability |       | run-in-sandbox | the same tests run on the code as replaced     |\n\n  @scenario:parity @status:proposed-for-review\n  Scenario: Every test ends alike\n    Given the live circuit's six tests at its base commit\n    When they run on the code as it was and as replaced\n    Then it ends PARITY\n\n    Examples: the fixtures that prove it\n      | fixture                                                 |\n      | The live circuit's six tests, every one passing on both |\n\n  @scenario:differs @status:proposed-for-review\n  Scenario: A test that ends differently is named\n    Given the same tests with one failing on the replaced code\n    When they run on the code as it was and as replaced\n    Then it ends DIFFERS\n\n    Examples: the fixtures that prove it\n      | fixture                                              |\n      | The same tests with one failing on the replaced code |\n"
+            },
+            {
+              "click": "decl:resolve"
             }
           ],
           "sej": [
             {
               "source": "show-behavioral-parity",
-              "create": {
+              "feature": {
                 "id": "show-behavioral-parity",
-                "given": [
-                  {
-                    "name": "repository",
-                    "type": "string",
-                    "schema": {
+                "title": "Show behavioral parity",
+                "story": {
+                  "as": "the pull request capability",
+                  "want": "the codebase's own tests run on the code as it was and as replaced",
+                  "soThat": "a change is proposed with proof that every test ends alike"
+                },
+                "input": {
+                  "contract": "show-behavioral-parity-request.v1",
+                  "fields": [
+                    {
+                      "name": "repository",
                       "type": "string",
-                      "minLength": 1
-                    }
-                  },
-                  {
-                    "name": "folder",
-                    "type": "string",
-                    "schema": {
+                      "says": "The repository the code came from",
+                      "schema": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    {
+                      "name": "folder",
                       "type": "string",
-                      "minLength": 1
-                    }
-                  },
-                  {
-                    "name": "base",
-                    "type": "string",
-                    "schema": {
+                      "says": "The folder the replaced code is in",
+                      "schema": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    {
+                      "name": "base",
                       "type": "string",
-                      "pattern": "^[0-9a-f]{7,40}$"
-                    }
-                  },
-                  {
-                    "name": "tests",
-                    "type": "array",
-                    "schema": {
+                      "says": "The commit the code is read at",
+                      "schema": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{7,40}$"
+                      }
+                    },
+                    {
+                      "name": "tests",
                       "type": "array",
-                      "minItems": 1,
-                      "items": {
-                        "type": "object",
-                        "required": [
-                          "id"
-                        ]
+                      "says": "The codebase's own tests, by their names",
+                      "schema": {
+                        "type": "array",
+                        "minItems": 1,
+                        "items": {
+                          "type": "object",
+                          "required": [
+                            "id"
+                          ]
+                        }
                       }
                     }
+                  ]
+                },
+                "event": {
+                  "id": "show-behavioral-parity-requested",
+                  "responsibility": "the tests run on both, and each test's two ends are set side by side"
+                },
+                "outcomes": [
+                  {
+                    "id": "PARITY",
+                    "classification": "success",
+                    "says": "Every test ends alike on the code as it was and as replaced."
+                  },
+                  {
+                    "id": "DIFFERS",
+                    "classification": "success",
+                    "says": "A test ends differently on the replaced code."
                   }
                 ],
-                "steps": [],
-                "outcomes": [],
-                "examples": [
+                "providers": [
                   {
-                    "label": "coding-agent/reuse#proposed",
-                    "given": {
-                      "repository": "sfx-platform",
-                      "folder": "live-circuit",
-                      "base": "dca3fb7",
-                      "tests": [
-                        {
-                          "id": "host times keep their UTC instant with seven fractional digits or no zone"
-                        },
-                        {
-                          "id": "a live run is named by the channel record itself, before any graph is captured"
-                        },
-                        {
-                          "id": "a run joined part-way is listed by its own identity and never as held"
-                        },
-                        {
-                          "id": "live and retained rows merge by run, live state first, newest first"
-                        },
-                        {
-                          "id": "the API host list of retained runs becomes one row per run, never inferring completion"
-                        },
-                        {
-                          "id": "a run ID names its capability only through its own retained record"
-                        }
-                      ]
-                    },
-                    "answers": {
-                      "was": {
-                        "runtime": "Node 20.19.0",
-                        "results": [
-                          {
-                            "id": "host times keep their UTC instant with seven fractional digits or no zone",
-                            "outcome": "PASSED"
-                          },
-                          {
-                            "id": "a live run is named by the channel record itself, before any graph is captured",
-                            "outcome": "PASSED"
-                          },
-                          {
-                            "id": "a run joined part-way is listed by its own identity and never as held",
-                            "outcome": "PASSED"
-                          },
-                          {
-                            "id": "live and retained rows merge by run, live state first, newest first",
-                            "outcome": "PASSED"
-                          },
-                          {
-                            "id": "the API host list of retained runs becomes one row per run, never inferring completion",
-                            "outcome": "PASSED"
-                          },
-                          {
-                            "id": "a run ID names its capability only through its own retained record",
-                            "outcome": "PASSED"
-                          }
-                        ]
-                      },
-                      "replaced": {
-                        "runtime": "Node 20.19.0",
-                        "results": [
-                          {
-                            "id": "host times keep their UTC instant with seven fractional digits or no zone",
-                            "outcome": "PASSED"
-                          },
-                          {
-                            "id": "a live run is named by the channel record itself, before any graph is captured",
-                            "outcome": "PASSED"
-                          },
-                          {
-                            "id": "a run joined part-way is listed by its own identity and never as held",
-                            "outcome": "PASSED"
-                          },
-                          {
-                            "id": "live and retained rows merge by run, live state first, newest first",
-                            "outcome": "PASSED"
-                          },
-                          {
-                            "id": "the API host list of retained runs becomes one row per run, never inferring completion",
-                            "outcome": "PASSED"
-                          },
-                          {
-                            "id": "a run ID names its capability only through its own retained record",
-                            "outcome": "PASSED"
-                          }
-                        ]
-                      }
-                    },
-                    "expect": {
-                      "outcome": "PARITY"
-                    }
+                    "step": "was",
+                    "id": "run-in-sandbox",
+                    "kind": "capability",
+                    "spec": "run-in-sandbox",
+                    "says": "the codebase's tests run on the code as it was"
                   },
                   {
-                    "label": "coding-agent/reuse#tests",
-                    "given": {
-                      "repository": "sfx-platform",
-                      "folder": "live-circuit",
-                      "base": "dca3fb7",
-                      "tests": [
-                        {
-                          "id": "host times keep their UTC instant with seven fractional digits or no zone"
-                        },
-                        {
-                          "id": "a live run is named by the channel record itself, before any graph is captured"
-                        },
-                        {
-                          "id": "a run joined part-way is listed by its own identity and never as held"
-                        },
-                        {
-                          "id": "live and retained rows merge by run, live state first, newest first"
-                        },
-                        {
-                          "id": "the API host list of retained runs becomes one row per run, never inferring completion"
-                        },
-                        {
-                          "id": "a run ID names its capability only through its own retained record"
-                        }
-                      ]
-                    },
-                    "answers": {
-                      "was": {
-                        "runtime": "Node 20.19.0",
-                        "results": [
-                          {
-                            "id": "host times keep their UTC instant with seven fractional digits or no zone",
-                            "outcome": "PASSED"
-                          },
-                          {
-                            "id": "a live run is named by the channel record itself, before any graph is captured",
-                            "outcome": "PASSED"
-                          },
-                          {
-                            "id": "a run joined part-way is listed by its own identity and never as held",
-                            "outcome": "PASSED"
-                          },
-                          {
-                            "id": "live and retained rows merge by run, live state first, newest first",
-                            "outcome": "PASSED"
-                          },
-                          {
-                            "id": "the API host list of retained runs becomes one row per run, never inferring completion",
-                            "outcome": "PASSED"
-                          },
-                          {
-                            "id": "a run ID names its capability only through its own retained record",
-                            "outcome": "PASSED"
-                          }
-                        ]
-                      },
-                      "replaced": {
-                        "runtime": "Node 20.19.0",
-                        "results": [
-                          {
-                            "id": "host times keep their UTC instant with seven fractional digits or no zone",
-                            "outcome": "PASSED"
-                          },
-                          {
-                            "id": "a live run is named by the channel record itself, before any graph is captured",
-                            "outcome": "PASSED"
-                          },
-                          {
-                            "id": "a run joined part-way is listed by its own identity and never as held",
-                            "outcome": "PASSED"
-                          },
-                          {
-                            "id": "live and retained rows merge by run, live state first, newest first",
-                            "outcome": "FAILED"
-                          },
-                          {
-                            "id": "the API host list of retained runs becomes one row per run, never inferring completion",
-                            "outcome": "PASSED"
-                          },
-                          {
-                            "id": "a run ID names its capability only through its own retained record",
-                            "outcome": "PASSED"
-                          }
-                        ]
-                      }
-                    },
-                    "expect": {
-                      "outcome": "DIFFERS"
-                    }
+                    "step": "replaced",
+                    "id": "run-in-sandbox",
+                    "kind": "capability",
+                    "spec": "run-in-sandbox",
+                    "says": "the same tests run on the code as replaced"
                   }
-                ]
-              },
-              "note": "Naming it creates the capability with its inputs and the fixtures it comes with, and no expression yet."
+                ],
+                "scenarios": [
+                  {
+                    "id": "parity",
+                    "title": "Every test ends alike",
+                    "status": "proposed-for-review",
+                    "given": [
+                      "the live circuit's six tests at its base commit"
+                    ],
+                    "when": [
+                      "they run on the code as it was and as replaced"
+                    ],
+                    "then": [
+                      "it ends PARITY"
+                    ],
+                    "fixtures": [
+                      "The live circuit's six tests, every one passing on both"
+                    ]
+                  },
+                  {
+                    "id": "differs",
+                    "title": "A test that ends differently is named",
+                    "status": "proposed-for-review",
+                    "given": [
+                      "the same tests with one failing on the replaced code"
+                    ],
+                    "when": [
+                      "they run on the code as it was and as replaced"
+                    ],
+                    "then": [
+                      "it ends DIFFERS"
+                    ],
+                    "fixtures": [
+                      "The same tests with one failing on the replaced code"
+                    ]
+                  }
+                ],
+                "levels": [],
+                "status": "proposed-for-review",
+                "outcomeContract": "show-behavioral-parity-result.v1",
+                "purpose": "Run the codebase's own tests on the code as it was and as replaced, set each test's two ends side by side, and show behavioral parity only when every test ends alike."
+              }
+            },
+            {
+              "source": "show-behavioral-parity",
+              "example": {
+                "label": "The live circuit's six tests, every one passing on both",
+                "given": {
+                  "repository": "sfx-platform",
+                  "folder": "live-circuit",
+                  "base": "dca3fb7",
+                  "tests": [
+                    {
+                      "id": "host times keep their UTC instant with seven fractional digits or no zone"
+                    },
+                    {
+                      "id": "a live run is named by the channel record itself, before any graph is captured"
+                    },
+                    {
+                      "id": "a run joined part-way is listed by its own identity and never as held"
+                    },
+                    {
+                      "id": "live and retained rows merge by run, live state first, newest first"
+                    },
+                    {
+                      "id": "the API host list of retained runs becomes one row per run, never inferring completion"
+                    },
+                    {
+                      "id": "a run ID names its capability only through its own retained record"
+                    }
+                  ]
+                },
+                "answers": {
+                  "was": {
+                    "runtime": "Node 20.19.0",
+                    "results": [
+                      {
+                        "id": "host times keep their UTC instant with seven fractional digits or no zone",
+                        "outcome": "PASSED"
+                      },
+                      {
+                        "id": "a live run is named by the channel record itself, before any graph is captured",
+                        "outcome": "PASSED"
+                      },
+                      {
+                        "id": "a run joined part-way is listed by its own identity and never as held",
+                        "outcome": "PASSED"
+                      },
+                      {
+                        "id": "live and retained rows merge by run, live state first, newest first",
+                        "outcome": "PASSED"
+                      },
+                      {
+                        "id": "the API host list of retained runs becomes one row per run, never inferring completion",
+                        "outcome": "PASSED"
+                      },
+                      {
+                        "id": "a run ID names its capability only through its own retained record",
+                        "outcome": "PASSED"
+                      }
+                    ]
+                  },
+                  "replaced": {
+                    "runtime": "Node 20.19.0",
+                    "results": [
+                      {
+                        "id": "host times keep their UTC instant with seven fractional digits or no zone",
+                        "outcome": "PASSED"
+                      },
+                      {
+                        "id": "a live run is named by the channel record itself, before any graph is captured",
+                        "outcome": "PASSED"
+                      },
+                      {
+                        "id": "a run joined part-way is listed by its own identity and never as held",
+                        "outcome": "PASSED"
+                      },
+                      {
+                        "id": "live and retained rows merge by run, live state first, newest first",
+                        "outcome": "PASSED"
+                      },
+                      {
+                        "id": "the API host list of retained runs becomes one row per run, never inferring completion",
+                        "outcome": "PASSED"
+                      },
+                      {
+                        "id": "a run ID names its capability only through its own retained record",
+                        "outcome": "PASSED"
+                      }
+                    ]
+                  }
+                },
+                "expect": {
+                  "outcome": "PARITY"
+                }
+              }
+            },
+            {
+              "source": "show-behavioral-parity",
+              "example": {
+                "label": "The same tests with one failing on the replaced code",
+                "given": {
+                  "repository": "sfx-platform",
+                  "folder": "live-circuit",
+                  "base": "dca3fb7",
+                  "tests": [
+                    {
+                      "id": "host times keep their UTC instant with seven fractional digits or no zone"
+                    },
+                    {
+                      "id": "a live run is named by the channel record itself, before any graph is captured"
+                    },
+                    {
+                      "id": "a run joined part-way is listed by its own identity and never as held"
+                    },
+                    {
+                      "id": "live and retained rows merge by run, live state first, newest first"
+                    },
+                    {
+                      "id": "the API host list of retained runs becomes one row per run, never inferring completion"
+                    },
+                    {
+                      "id": "a run ID names its capability only through its own retained record"
+                    }
+                  ]
+                },
+                "answers": {
+                  "was": {
+                    "runtime": "Node 20.19.0",
+                    "results": [
+                      {
+                        "id": "host times keep their UTC instant with seven fractional digits or no zone",
+                        "outcome": "PASSED"
+                      },
+                      {
+                        "id": "a live run is named by the channel record itself, before any graph is captured",
+                        "outcome": "PASSED"
+                      },
+                      {
+                        "id": "a run joined part-way is listed by its own identity and never as held",
+                        "outcome": "PASSED"
+                      },
+                      {
+                        "id": "live and retained rows merge by run, live state first, newest first",
+                        "outcome": "PASSED"
+                      },
+                      {
+                        "id": "the API host list of retained runs becomes one row per run, never inferring completion",
+                        "outcome": "PASSED"
+                      },
+                      {
+                        "id": "a run ID names its capability only through its own retained record",
+                        "outcome": "PASSED"
+                      }
+                    ]
+                  },
+                  "replaced": {
+                    "runtime": "Node 20.19.0",
+                    "results": [
+                      {
+                        "id": "host times keep their UTC instant with seven fractional digits or no zone",
+                        "outcome": "PASSED"
+                      },
+                      {
+                        "id": "a live run is named by the channel record itself, before any graph is captured",
+                        "outcome": "PASSED"
+                      },
+                      {
+                        "id": "a run joined part-way is listed by its own identity and never as held",
+                        "outcome": "PASSED"
+                      },
+                      {
+                        "id": "live and retained rows merge by run, live state first, newest first",
+                        "outcome": "FAILED"
+                      },
+                      {
+                        "id": "the API host list of retained runs becomes one row per run, never inferring completion",
+                        "outcome": "PASSED"
+                      },
+                      {
+                        "id": "a run ID names its capability only through its own retained record",
+                        "outcome": "PASSED"
+                      }
+                    ]
+                  }
+                },
+                "expect": {
+                  "outcome": "DIFFERS"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "spec-reveal",
+          "say": "Click the first run. Its piece of the spec opens beside its expression, and it names the sandbox spec it calls.",
+          "do": [
+            {
+              "click": "operation:was"
             }
           ]
         },
         {
           "id": "was",
-          "say": "Pasting the request to the sandbox puts the first run on the circuit, a transformation slot that composes it and an invocation slot that calls the sandbox. It runs the codebase's own tests on the code as it was.",
+          "say": "Pasting the request to the sandbox changes the first call the spec scaffolded. It runs the codebase's own tests on the code as it was.",
           "do": [
             {
               "click": "decl:tab:write"
@@ -448,7 +602,7 @@
         },
         {
           "id": "replaced",
-          "say": "The same request for the replaced code puts the second run on the circuit. Nothing reads the first run yet, so the two stand side by side.",
+          "say": "The same request for the replaced code changes the second call. Nothing reads the first run yet, so the two stand side by side.",
           "do": [
             {
               "paste": "input:expr",
@@ -763,7 +917,7 @@
         },
         {
           "id": "checks",
-          "say": "Nothing is staged yet, so every check runs first and shows its result. The operators, providers and contracts hold. So do the selections, the fixtures and the digest.",
+          "say": "Nothing is staged yet, so every check runs first and shows its result. The spec and its expressions agree, and the operators, providers and contracts hold. So do the selections, the fixtures and the digest.",
           "do": [
             {
               "click": "decl:tab:checks"
@@ -796,7 +950,7 @@
       "beats": [
         {
           "id": "open-pr",
-          "say": "Now author the capability the command calls. Its editor opens on its contract.",
+          "say": "Now author the capability the command calls. Its editor opens on its feature spec.",
           "do": [
             {
               "click": "act:declare"
@@ -804,382 +958,607 @@
           ]
         },
         {
-          "id": "name-pr",
-          "say": "Its name is the target the command already calls, so we type it, and naming it creates the capability with no expression yet. It's given the repository and folder, the base commit and the tests, plus the vault credential for pull requests. It answers opened, opened as a draft or refused.",
+          "id": "spec-pr",
+          "say": "Paste its spec as Gherkin and resolve it. The call to the proof of parity and the call to the exchange land on the circuit, scaffolded from the spec, with all three outcomes left to write.",
           "do": [
             {
-              "type": "input:cap",
-              "text": "open-pull-request"
+              "paste": "input:spec",
+              "text": "@capability:open-pull-request @status:proposed-for-review\nFeature: Open the pull request on the proof of parity\n  As a coding agent proposing a change\n  I want the pull request opened on the proof of parity\n  So that a change whose tests end differently opens only as a draft\n\n  Run the codebase's own tests on the code as it was and as replaced, show behavioral parity only when every test ends alike, and open the pull request on the repository the code came from with the vault's credential, as a draft when parity does not hold.\n\n  Background:\n    Given the input open-pull-request-request.v1\n      | field      | type   | what it is                               | schema                                                                    |\n      | repository | string | The repository the code came from        | {\"type\":\"string\",\"minLength\":1}                                           |\n      | folder     | string | The folder the replaced code is in       | {\"type\":\"string\",\"minLength\":1}                                           |\n      | base       | string | The commit the code is read at           | {\"type\":\"string\",\"pattern\":\"^[0-9a-f]{7,40}$\"}                            |\n      | credential | string | The vault's credential for pull requests | {\"type\":\"string\",\"pattern\":\"^vault:[a-z-]+$\"}                             |\n      | tests      | array  | The codebase's own tests, by their names | {\"type\":\"array\",\"minItems\":1,\"items\":{\"type\":\"object\",\"required\":[\"id\"]}} |\n    When parity is proved, then the pull request is opened through the exchange\n    Then it ends at one of its outcomes in open-pull-request-result.v1\n      | outcome         | classification | what it means                                                            | decided by |\n      | OPENED          | success        | Every test ends alike and the pull request is created ready for review.  |            |\n      | OPENED_AS_DRAFT | success        | The pull request is created as a draft, because a test ends differently. |            |\n      | REFUSED         | failure        | The exchange did not create the pull request.                            |            |\n    And it calls its providers\n      | step  | provider               | kind       | takes                           | spec                   | what it is asked for                                                   |\n      | proof | show-behavioral-parity | capability | repository, folder, base, tests | show-behavioral-parity | the proof that every test ends alike                                   |\n      | open  | http-exchange          | capability | method, path, credential, body  | http-exchange          | the pull request opened on the repository, with the vault's credential |\n\n  @scenario:opened @status:proposed-for-review\n  Scenario: Parity holds, so it opens ready for review\n    Given the six tests ending alike\n    When the exchange creates it\n    Then it ends OPENED\n\n    Examples: the fixtures that prove it\n      | fixture                                  |\n      | Parity holds and the exchange creates it |\n\n  @scenario:draft @status:proposed-for-review\n  Scenario: A test that ends differently opens it as a draft\n    Given one test failing on the replaced code\n    When the exchange creates it\n    Then it ends OPENED_AS_DRAFT\n\n    Examples: the fixtures that prove it\n      | fixture                                         |\n      | A test ends differently, so it opens as a draft |\n\n  @scenario:refused @status:proposed-for-review\n  Scenario: An exchange that refuses leaves nothing opened\n    Given a credential the repository doesn't accept\n    When the exchange answers 403\n    Then it ends REFUSED\n\n    Examples: the fixtures that prove it\n      | fixture                             |\n      | The exchange refuses the credential |\n\n  @scenario:contract-caught @status:proposed-for-review\n  Scenario: An answer the exchange can't give is caught\n    Given the exchange mocked with an answer that has no status\n    When the fixture runs with every provider mocked\n    Then it is caught at the exchange's answer\n    And nothing is opened\n\n    Examples: the fixtures that prove it\n      | fixture                               |\n      | The exchange answering with no status |\n"
+            },
+            {
+              "click": "decl:resolve"
             }
           ],
           "sej": [
             {
               "source": "open-pull-request",
-              "create": {
+              "feature": {
                 "id": "open-pull-request",
-                "given": [
-                  {
-                    "name": "repository",
-                    "type": "string",
-                    "schema": {
+                "title": "Open the pull request on the proof of parity",
+                "story": {
+                  "as": "a coding agent proposing a change",
+                  "want": "the pull request opened on the proof of parity",
+                  "soThat": "a change whose tests end differently opens only as a draft"
+                },
+                "input": {
+                  "contract": "open-pull-request-request.v1",
+                  "fields": [
+                    {
+                      "name": "repository",
                       "type": "string",
-                      "minLength": 1
-                    }
-                  },
-                  {
-                    "name": "folder",
-                    "type": "string",
-                    "schema": {
+                      "says": "The repository the code came from",
+                      "schema": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    {
+                      "name": "folder",
                       "type": "string",
-                      "minLength": 1
-                    }
-                  },
-                  {
-                    "name": "base",
-                    "type": "string",
-                    "schema": {
+                      "says": "The folder the replaced code is in",
+                      "schema": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    {
+                      "name": "base",
                       "type": "string",
-                      "pattern": "^[0-9a-f]{7,40}$"
-                    }
-                  },
-                  {
-                    "name": "credential",
-                    "type": "string",
-                    "schema": {
+                      "says": "The commit the code is read at",
+                      "schema": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{7,40}$"
+                      }
+                    },
+                    {
+                      "name": "credential",
                       "type": "string",
-                      "pattern": "^vault:[a-z-]+$"
-                    }
-                  },
-                  {
-                    "name": "tests",
-                    "type": "array",
-                    "schema": {
+                      "says": "The vault's credential for pull requests",
+                      "schema": {
+                        "type": "string",
+                        "pattern": "^vault:[a-z-]+$"
+                      }
+                    },
+                    {
+                      "name": "tests",
                       "type": "array",
-                      "minItems": 1,
-                      "items": {
-                        "type": "object",
-                        "required": [
-                          "id"
-                        ]
+                      "says": "The codebase's own tests, by their names",
+                      "schema": {
+                        "type": "array",
+                        "minItems": 1,
+                        "items": {
+                          "type": "object",
+                          "required": [
+                            "id"
+                          ]
+                        }
                       }
                     }
+                  ]
+                },
+                "event": {
+                  "id": "open-pull-request-requested",
+                  "responsibility": "parity is proved, then the pull request is opened through the exchange"
+                },
+                "outcomes": [
+                  {
+                    "id": "OPENED",
+                    "classification": "success",
+                    "says": "Every test ends alike and the pull request is created ready for review."
+                  },
+                  {
+                    "id": "OPENED_AS_DRAFT",
+                    "classification": "success",
+                    "says": "The pull request is created as a draft, because a test ends differently."
+                  },
+                  {
+                    "id": "REFUSED",
+                    "classification": "failure",
+                    "says": "The exchange did not create the pull request."
                   }
                 ],
-                "steps": [],
-                "outcomes": [],
-                "examples": [
+                "providers": [
                   {
-                    "label": "coding-agent/reuse#proposed",
-                    "given": {
-                      "repository": "sfx-platform",
-                      "folder": "live-circuit",
-                      "base": "dca3fb7",
-                      "credential": "vault:repository-pull-requests",
-                      "tests": [
-                        {
-                          "id": "host times keep their UTC instant with seven fractional digits or no zone"
-                        },
-                        {
-                          "id": "a live run is named by the channel record itself, before any graph is captured"
-                        },
-                        {
-                          "id": "a run joined part-way is listed by its own identity and never as held"
-                        },
-                        {
-                          "id": "live and retained rows merge by run, live state first, newest first"
-                        },
-                        {
-                          "id": "the API host list of retained runs becomes one row per run, never inferring completion"
-                        },
-                        {
-                          "id": "a run ID names its capability only through its own retained record"
-                        }
-                      ]
-                    },
-                    "answers": {
-                      "proof": {
-                        "parity": true,
-                        "paired": [
-                          {
-                            "name": "host times keep their UTC instant with seven fractional digits or no zone",
-                            "code": {
-                              "outcome": "PASSED"
-                            },
-                            "replaced": {
-                              "outcome": "PASSED"
-                            }
-                          },
-                          {
-                            "name": "a live run is named by the channel record itself, before any graph is captured",
-                            "code": {
-                              "outcome": "PASSED"
-                            },
-                            "replaced": {
-                              "outcome": "PASSED"
-                            }
-                          },
-                          {
-                            "name": "a run joined part-way is listed by its own identity and never as held",
-                            "code": {
-                              "outcome": "PASSED"
-                            },
-                            "replaced": {
-                              "outcome": "PASSED"
-                            }
-                          },
-                          {
-                            "name": "live and retained rows merge by run, live state first, newest first",
-                            "code": {
-                              "outcome": "PASSED"
-                            },
-                            "replaced": {
-                              "outcome": "PASSED"
-                            }
-                          },
-                          {
-                            "name": "the API host list of retained runs becomes one row per run, never inferring completion",
-                            "code": {
-                              "outcome": "PASSED"
-                            },
-                            "replaced": {
-                              "outcome": "PASSED"
-                            }
-                          },
-                          {
-                            "name": "a run ID names its capability only through its own retained record",
-                            "code": {
-                              "outcome": "PASSED"
-                            },
-                            "replaced": {
-                              "outcome": "PASSED"
-                            }
-                          }
-                        ]
-                      },
-                      "open": {
-                        "status": 201,
-                        "body": {
-                          "number": 412,
-                          "branch": "sidefx/run-rows-as-capabilities",
-                          "draft": false,
-                          "parity": true
-                        }
-                      }
-                    },
-                    "expect": {
-                      "outcome": "OPENED"
-                    }
+                    "step": "proof",
+                    "id": "show-behavioral-parity",
+                    "kind": "capability",
+                    "takes": [
+                      "repository",
+                      "folder",
+                      "base",
+                      "tests"
+                    ],
+                    "spec": "show-behavioral-parity",
+                    "says": "the proof that every test ends alike"
                   },
                   {
-                    "label": "coding-agent/reuse#tests",
-                    "given": {
-                      "repository": "sfx-platform",
-                      "folder": "live-circuit",
-                      "base": "dca3fb7",
-                      "credential": "vault:repository-pull-requests",
-                      "tests": [
-                        {
-                          "id": "host times keep their UTC instant with seven fractional digits or no zone"
-                        },
-                        {
-                          "id": "a live run is named by the channel record itself, before any graph is captured"
-                        },
-                        {
-                          "id": "a run joined part-way is listed by its own identity and never as held"
-                        },
-                        {
-                          "id": "live and retained rows merge by run, live state first, newest first"
-                        },
-                        {
-                          "id": "the API host list of retained runs becomes one row per run, never inferring completion"
-                        },
-                        {
-                          "id": "a run ID names its capability only through its own retained record"
-                        }
-                      ]
-                    },
-                    "answers": {
-                      "proof": {
-                        "parity": false,
-                        "paired": [
-                          {
-                            "name": "host times keep their UTC instant with seven fractional digits or no zone",
-                            "code": {
-                              "outcome": "PASSED"
-                            },
-                            "replaced": {
-                              "outcome": "PASSED"
-                            }
-                          },
-                          {
-                            "name": "a live run is named by the channel record itself, before any graph is captured",
-                            "code": {
-                              "outcome": "PASSED"
-                            },
-                            "replaced": {
-                              "outcome": "PASSED"
-                            }
-                          },
-                          {
-                            "name": "a run joined part-way is listed by its own identity and never as held",
-                            "code": {
-                              "outcome": "PASSED"
-                            },
-                            "replaced": {
-                              "outcome": "PASSED"
-                            }
-                          },
-                          {
-                            "name": "live and retained rows merge by run, live state first, newest first",
-                            "code": {
-                              "outcome": "PASSED"
-                            },
-                            "replaced": {
-                              "outcome": "FAILED"
-                            }
-                          },
-                          {
-                            "name": "the API host list of retained runs becomes one row per run, never inferring completion",
-                            "code": {
-                              "outcome": "PASSED"
-                            },
-                            "replaced": {
-                              "outcome": "PASSED"
-                            }
-                          },
-                          {
-                            "name": "a run ID names its capability only through its own retained record",
-                            "code": {
-                              "outcome": "PASSED"
-                            },
-                            "replaced": {
-                              "outcome": "PASSED"
-                            }
-                          }
-                        ]
-                      },
-                      "open": {
-                        "status": 201,
-                        "body": {
-                          "number": 412,
-                          "branch": "sidefx/run-rows-as-capabilities",
-                          "draft": true,
-                          "parity": false
-                        }
-                      }
-                    },
-                    "expect": {
-                      "outcome": "OPENED_AS_DRAFT"
-                    }
+                    "step": "open",
+                    "id": "http-exchange",
+                    "kind": "capability",
+                    "takes": [
+                      "method",
+                      "path",
+                      "credential",
+                      "body"
+                    ],
+                    "spec": "http-exchange",
+                    "says": "the pull request opened on the repository, with the vault's credential"
+                  }
+                ],
+                "scenarios": [
+                  {
+                    "id": "opened",
+                    "title": "Parity holds, so it opens ready for review",
+                    "status": "proposed-for-review",
+                    "given": [
+                      "the six tests ending alike"
+                    ],
+                    "when": [
+                      "the exchange creates it"
+                    ],
+                    "then": [
+                      "it ends OPENED"
+                    ],
+                    "fixtures": [
+                      "Parity holds and the exchange creates it"
+                    ]
                   },
                   {
-                    "label": "coding-agent/reuse#pr",
-                    "given": {
-                      "repository": "sfx-platform",
-                      "folder": "live-circuit",
-                      "base": "dca3fb7",
-                      "credential": "vault:repository-pull-requests",
-                      "tests": [
-                        {
-                          "id": "host times keep their UTC instant with seven fractional digits or no zone"
-                        },
-                        {
-                          "id": "a live run is named by the channel record itself, before any graph is captured"
-                        },
-                        {
-                          "id": "a run joined part-way is listed by its own identity and never as held"
-                        },
-                        {
-                          "id": "live and retained rows merge by run, live state first, newest first"
-                        },
-                        {
-                          "id": "the API host list of retained runs becomes one row per run, never inferring completion"
-                        },
-                        {
-                          "id": "a run ID names its capability only through its own retained record"
-                        }
-                      ]
+                    "id": "draft",
+                    "title": "A test that ends differently opens it as a draft",
+                    "status": "proposed-for-review",
+                    "given": [
+                      "one test failing on the replaced code"
+                    ],
+                    "when": [
+                      "the exchange creates it"
+                    ],
+                    "then": [
+                      "it ends OPENED_AS_DRAFT"
+                    ],
+                    "fixtures": [
+                      "A test ends differently, so it opens as a draft"
+                    ]
+                  },
+                  {
+                    "id": "refused",
+                    "title": "An exchange that refuses leaves nothing opened",
+                    "status": "proposed-for-review",
+                    "given": [
+                      "a credential the repository doesn't accept"
+                    ],
+                    "when": [
+                      "the exchange answers 403"
+                    ],
+                    "then": [
+                      "it ends REFUSED"
+                    ],
+                    "fixtures": [
+                      "The exchange refuses the credential"
+                    ]
+                  },
+                  {
+                    "id": "contract-caught",
+                    "title": "An answer the exchange can't give is caught",
+                    "status": "proposed-for-review",
+                    "given": [
+                      "the exchange mocked with an answer that has no status"
+                    ],
+                    "when": [
+                      "the fixture runs with every provider mocked"
+                    ],
+                    "then": [
+                      "it is caught at the exchange's answer",
+                      "nothing is opened"
+                    ],
+                    "fixtures": [
+                      "The exchange answering with no status"
+                    ]
+                  }
+                ],
+                "levels": [],
+                "status": "proposed-for-review",
+                "outcomeContract": "open-pull-request-result.v1",
+                "purpose": "Run the codebase's own tests on the code as it was and as replaced, show behavioral parity only when every test ends alike, and open the pull request on the repository the code came from with the vault's credential, as a draft when parity does not hold."
+              }
+            },
+            {
+              "source": "open-pull-request",
+              "example": {
+                "label": "Parity holds and the exchange creates it",
+                "given": {
+                  "repository": "sfx-platform",
+                  "folder": "live-circuit",
+                  "base": "dca3fb7",
+                  "credential": "vault:repository-pull-requests",
+                  "tests": [
+                    {
+                      "id": "host times keep their UTC instant with seven fractional digits or no zone"
                     },
-                    "answers": {
-                      "proof": {
-                        "parity": true,
-                        "paired": [
-                          {
-                            "name": "host times keep their UTC instant with seven fractional digits or no zone",
-                            "code": {
-                              "outcome": "PASSED"
-                            },
-                            "replaced": {
-                              "outcome": "PASSED"
-                            }
-                          },
-                          {
-                            "name": "a live run is named by the channel record itself, before any graph is captured",
-                            "code": {
-                              "outcome": "PASSED"
-                            },
-                            "replaced": {
-                              "outcome": "PASSED"
-                            }
-                          },
-                          {
-                            "name": "a run joined part-way is listed by its own identity and never as held",
-                            "code": {
-                              "outcome": "PASSED"
-                            },
-                            "replaced": {
-                              "outcome": "PASSED"
-                            }
-                          },
-                          {
-                            "name": "live and retained rows merge by run, live state first, newest first",
-                            "code": {
-                              "outcome": "PASSED"
-                            },
-                            "replaced": {
-                              "outcome": "PASSED"
-                            }
-                          },
-                          {
-                            "name": "the API host list of retained runs becomes one row per run, never inferring completion",
-                            "code": {
-                              "outcome": "PASSED"
-                            },
-                            "replaced": {
-                              "outcome": "PASSED"
-                            }
-                          },
-                          {
-                            "name": "a run ID names its capability only through its own retained record",
-                            "code": {
-                              "outcome": "PASSED"
-                            },
-                            "replaced": {
-                              "outcome": "PASSED"
-                            }
-                          }
-                        ]
+                    {
+                      "id": "a live run is named by the channel record itself, before any graph is captured"
+                    },
+                    {
+                      "id": "a run joined part-way is listed by its own identity and never as held"
+                    },
+                    {
+                      "id": "live and retained rows merge by run, live state first, newest first"
+                    },
+                    {
+                      "id": "the API host list of retained runs becomes one row per run, never inferring completion"
+                    },
+                    {
+                      "id": "a run ID names its capability only through its own retained record"
+                    }
+                  ]
+                },
+                "answers": {
+                  "proof": {
+                    "parity": true,
+                    "paired": [
+                      {
+                        "name": "host times keep their UTC instant with seven fractional digits or no zone",
+                        "code": {
+                          "outcome": "PASSED"
+                        },
+                        "replaced": {
+                          "outcome": "PASSED"
+                        }
                       },
-                      "open": {
-                        "status": 403,
-                        "body": {
-                          "message": "Resource not accessible by the credential"
+                      {
+                        "name": "a live run is named by the channel record itself, before any graph is captured",
+                        "code": {
+                          "outcome": "PASSED"
+                        },
+                        "replaced": {
+                          "outcome": "PASSED"
+                        }
+                      },
+                      {
+                        "name": "a run joined part-way is listed by its own identity and never as held",
+                        "code": {
+                          "outcome": "PASSED"
+                        },
+                        "replaced": {
+                          "outcome": "PASSED"
+                        }
+                      },
+                      {
+                        "name": "live and retained rows merge by run, live state first, newest first",
+                        "code": {
+                          "outcome": "PASSED"
+                        },
+                        "replaced": {
+                          "outcome": "PASSED"
+                        }
+                      },
+                      {
+                        "name": "the API host list of retained runs becomes one row per run, never inferring completion",
+                        "code": {
+                          "outcome": "PASSED"
+                        },
+                        "replaced": {
+                          "outcome": "PASSED"
+                        }
+                      },
+                      {
+                        "name": "a run ID names its capability only through its own retained record",
+                        "code": {
+                          "outcome": "PASSED"
+                        },
+                        "replaced": {
+                          "outcome": "PASSED"
                         }
                       }
-                    },
-                    "expect": {
-                      "outcome": "REFUSED"
+                    ]
+                  },
+                  "open": {
+                    "status": 201,
+                    "body": {
+                      "number": 412,
+                      "branch": "sidefx/run-rows-as-capabilities",
+                      "draft": false,
+                      "parity": true
                     }
                   }
-                ]
-              },
-              "note": "Naming it creates the capability with its inputs and the fixtures it comes with, and no expression yet."
+                },
+                "expect": {
+                  "outcome": "OPENED"
+                }
+              }
+            },
+            {
+              "source": "open-pull-request",
+              "example": {
+                "label": "A test ends differently, so it opens as a draft",
+                "given": {
+                  "repository": "sfx-platform",
+                  "folder": "live-circuit",
+                  "base": "dca3fb7",
+                  "credential": "vault:repository-pull-requests",
+                  "tests": [
+                    {
+                      "id": "host times keep their UTC instant with seven fractional digits or no zone"
+                    },
+                    {
+                      "id": "a live run is named by the channel record itself, before any graph is captured"
+                    },
+                    {
+                      "id": "a run joined part-way is listed by its own identity and never as held"
+                    },
+                    {
+                      "id": "live and retained rows merge by run, live state first, newest first"
+                    },
+                    {
+                      "id": "the API host list of retained runs becomes one row per run, never inferring completion"
+                    },
+                    {
+                      "id": "a run ID names its capability only through its own retained record"
+                    }
+                  ]
+                },
+                "answers": {
+                  "proof": {
+                    "parity": false,
+                    "paired": [
+                      {
+                        "name": "host times keep their UTC instant with seven fractional digits or no zone",
+                        "code": {
+                          "outcome": "PASSED"
+                        },
+                        "replaced": {
+                          "outcome": "PASSED"
+                        }
+                      },
+                      {
+                        "name": "a live run is named by the channel record itself, before any graph is captured",
+                        "code": {
+                          "outcome": "PASSED"
+                        },
+                        "replaced": {
+                          "outcome": "PASSED"
+                        }
+                      },
+                      {
+                        "name": "a run joined part-way is listed by its own identity and never as held",
+                        "code": {
+                          "outcome": "PASSED"
+                        },
+                        "replaced": {
+                          "outcome": "PASSED"
+                        }
+                      },
+                      {
+                        "name": "live and retained rows merge by run, live state first, newest first",
+                        "code": {
+                          "outcome": "PASSED"
+                        },
+                        "replaced": {
+                          "outcome": "FAILED"
+                        }
+                      },
+                      {
+                        "name": "the API host list of retained runs becomes one row per run, never inferring completion",
+                        "code": {
+                          "outcome": "PASSED"
+                        },
+                        "replaced": {
+                          "outcome": "PASSED"
+                        }
+                      },
+                      {
+                        "name": "a run ID names its capability only through its own retained record",
+                        "code": {
+                          "outcome": "PASSED"
+                        },
+                        "replaced": {
+                          "outcome": "PASSED"
+                        }
+                      }
+                    ]
+                  },
+                  "open": {
+                    "status": 201,
+                    "body": {
+                      "number": 412,
+                      "branch": "sidefx/run-rows-as-capabilities",
+                      "draft": true,
+                      "parity": false
+                    }
+                  }
+                },
+                "expect": {
+                  "outcome": "OPENED_AS_DRAFT"
+                }
+              }
+            },
+            {
+              "source": "open-pull-request",
+              "example": {
+                "label": "The exchange refuses the credential",
+                "given": {
+                  "repository": "sfx-platform",
+                  "folder": "live-circuit",
+                  "base": "dca3fb7",
+                  "credential": "vault:repository-pull-requests",
+                  "tests": [
+                    {
+                      "id": "host times keep their UTC instant with seven fractional digits or no zone"
+                    },
+                    {
+                      "id": "a live run is named by the channel record itself, before any graph is captured"
+                    },
+                    {
+                      "id": "a run joined part-way is listed by its own identity and never as held"
+                    },
+                    {
+                      "id": "live and retained rows merge by run, live state first, newest first"
+                    },
+                    {
+                      "id": "the API host list of retained runs becomes one row per run, never inferring completion"
+                    },
+                    {
+                      "id": "a run ID names its capability only through its own retained record"
+                    }
+                  ]
+                },
+                "answers": {
+                  "proof": {
+                    "parity": true,
+                    "paired": [
+                      {
+                        "name": "host times keep their UTC instant with seven fractional digits or no zone",
+                        "code": {
+                          "outcome": "PASSED"
+                        },
+                        "replaced": {
+                          "outcome": "PASSED"
+                        }
+                      },
+                      {
+                        "name": "a live run is named by the channel record itself, before any graph is captured",
+                        "code": {
+                          "outcome": "PASSED"
+                        },
+                        "replaced": {
+                          "outcome": "PASSED"
+                        }
+                      },
+                      {
+                        "name": "a run joined part-way is listed by its own identity and never as held",
+                        "code": {
+                          "outcome": "PASSED"
+                        },
+                        "replaced": {
+                          "outcome": "PASSED"
+                        }
+                      },
+                      {
+                        "name": "live and retained rows merge by run, live state first, newest first",
+                        "code": {
+                          "outcome": "PASSED"
+                        },
+                        "replaced": {
+                          "outcome": "PASSED"
+                        }
+                      },
+                      {
+                        "name": "the API host list of retained runs becomes one row per run, never inferring completion",
+                        "code": {
+                          "outcome": "PASSED"
+                        },
+                        "replaced": {
+                          "outcome": "PASSED"
+                        }
+                      },
+                      {
+                        "name": "a run ID names its capability only through its own retained record",
+                        "code": {
+                          "outcome": "PASSED"
+                        },
+                        "replaced": {
+                          "outcome": "PASSED"
+                        }
+                      }
+                    ]
+                  },
+                  "open": {
+                    "status": 403,
+                    "body": {
+                      "message": "Resource not accessible by the credential"
+                    }
+                  }
+                },
+                "expect": {
+                  "outcome": "REFUSED"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "spec-reveal-pr",
+          "say": "Click the proof step. Its piece of the spec names the parity spec we just wrote, and the request carries exactly what that spec takes.",
+          "do": [
+            {
+              "click": "operation:proof"
+            }
+          ]
+        },
+        {
+          "id": "port-pr",
+          "say": "Before any step, paste the exchange's contracts. What it takes and what it answers join the expressions, so every fixture holds its request and its answer to them.",
+          "do": [
+            {
+              "click": "decl:tab:write"
+            },
+            {
+              "paste": "input:expr",
+              "text": "{\n \"provider\": \"http-exchange\",\n \"request\": {\n  \"type\": \"object\",\n  \"additionalProperties\": false,\n  \"required\": [\n   \"method\",\n   \"path\",\n   \"credential\",\n   \"body\"\n  ],\n  \"properties\": {\n   \"method\": {\n    \"enum\": [\n     \"GET\",\n     \"POST\",\n     \"PATCH\",\n     \"PUT\",\n     \"DELETE\"\n    ]\n   },\n   \"path\": {\n    \"type\": \"string\",\n    \"pattern\": \"^/\"\n   },\n   \"credential\": {\n    \"type\": \"string\",\n    \"pattern\": \"^vault:[a-z-]+$\"\n   },\n   \"body\": {\n    \"type\": \"object\"\n   }\n  }\n },\n \"answer\": {\n  \"type\": \"object\",\n  \"required\": [\n   \"status\",\n   \"body\"\n  ],\n  \"properties\": {\n   \"status\": {\n    \"type\": \"integer\"\n   },\n   \"body\": {\n    \"type\": \"object\"\n   }\n  }\n }\n}"
+            },
+            {
+              "click": "decl:resolve"
+            }
+          ],
+          "sej": [
+            {
+              "source": "open-pull-request",
+              "provider": {
+                "id": "http-exchange",
+                "request": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "method",
+                    "path",
+                    "credential",
+                    "body"
+                  ],
+                  "properties": {
+                    "method": {
+                      "enum": [
+                        "GET",
+                        "POST",
+                        "PATCH",
+                        "PUT",
+                        "DELETE"
+                      ]
+                    },
+                    "path": {
+                      "type": "string",
+                      "pattern": "^/"
+                    },
+                    "credential": {
+                      "type": "string",
+                      "pattern": "^vault:[a-z-]+$"
+                    },
+                    "body": {
+                      "type": "object"
+                    }
+                  }
+                },
+                "answer": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "body"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "integer"
+                    },
+                    "body": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
             }
           ]
         },
         {
           "id": "proof",
-          "say": "Pasting the call to the proof of parity puts the proof step on the circuit, a transformation slot that composes the request and an invocation slot that calls it. The provider is the capability we just authored.",
+          "say": "Pasting the call to the proof of parity changes the request the spec scaffolded. It hands over the repository, the folder, the base and the tests.",
           "do": [
             {
               "click": "decl:tab:write"
@@ -1558,8 +1937,133 @@
           ]
         },
         {
+          "id": "no-status",
+          "say": "Now paste a fixture that mocks the exchange answering with no status. The request holds, but the answer breaks what the exchange answers, so it's caught there and nothing is opened. Pasting it clears the spec's finding that its scenario named a fixture not kept yet.",
+          "do": [
+            {
+              "paste": "input:expr",
+              "text": "{\n \"label\": \"The exchange answering with no status\",\n \"given\": {\n  \"repository\": \"sfx-platform\",\n  \"folder\": \"live-circuit\",\n  \"base\": \"dca3fb7\",\n  \"credential\": \"vault:repository-pull-requests\",\n  \"tests\": [\n   {\n    \"id\": \"host times keep their UTC instant with seven fractional digits or no zone\"\n   },\n   {\n    \"id\": \"a live run is named by the channel record itself, before any graph is captured\"\n   },\n   {\n    \"id\": \"a run joined part-way is listed by its own identity and never as held\"\n   },\n   {\n    \"id\": \"live and retained rows merge by run, live state first, newest first\"\n   },\n   {\n    \"id\": \"the API host list of retained runs becomes one row per run, never inferring completion\"\n   },\n   {\n    \"id\": \"a run ID names its capability only through its own retained record\"\n   }\n  ]\n },\n \"answers\": {\n  \"proof\": {\n   \"parity\": true,\n   \"paired\": [\n    {\n     \"name\": \"host times keep their UTC instant with seven fractional digits or no zone\",\n     \"code\": {\n      \"outcome\": \"PASSED\"\n     },\n     \"replaced\": {\n      \"outcome\": \"PASSED\"\n     }\n    },\n    {\n     \"name\": \"a live run is named by the channel record itself, before any graph is captured\",\n     \"code\": {\n      \"outcome\": \"PASSED\"\n     },\n     \"replaced\": {\n      \"outcome\": \"PASSED\"\n     }\n    },\n    {\n     \"name\": \"a run joined part-way is listed by its own identity and never as held\",\n     \"code\": {\n      \"outcome\": \"PASSED\"\n     },\n     \"replaced\": {\n      \"outcome\": \"PASSED\"\n     }\n    },\n    {\n     \"name\": \"live and retained rows merge by run, live state first, newest first\",\n     \"code\": {\n      \"outcome\": \"PASSED\"\n     },\n     \"replaced\": {\n      \"outcome\": \"PASSED\"\n     }\n    },\n    {\n     \"name\": \"the API host list of retained runs becomes one row per run, never inferring completion\",\n     \"code\": {\n      \"outcome\": \"PASSED\"\n     },\n     \"replaced\": {\n      \"outcome\": \"PASSED\"\n     }\n    },\n    {\n     \"name\": \"a run ID names its capability only through its own retained record\",\n     \"code\": {\n      \"outcome\": \"PASSED\"\n     },\n     \"replaced\": {\n      \"outcome\": \"PASSED\"\n     }\n    }\n   ]\n  },\n  \"open\": {\n   \"body\": {\n    \"number\": 412,\n    \"branch\": \"sidefx/run-rows-as-capabilities\",\n    \"draft\": false,\n    \"parity\": true\n   }\n  }\n },\n \"expect\": {\n  \"caught\": {\n   \"step\": \"open\",\n   \"side\": \"answer\"\n  }\n }\n}"
+            },
+            {
+              "click": "decl:resolve"
+            },
+            {
+              "click": "decl:fx:3"
+            }
+          ],
+          "sej": [
+            {
+              "source": "open-pull-request",
+              "example": {
+                "label": "The exchange answering with no status",
+                "given": {
+                  "repository": "sfx-platform",
+                  "folder": "live-circuit",
+                  "base": "dca3fb7",
+                  "credential": "vault:repository-pull-requests",
+                  "tests": [
+                    {
+                      "id": "host times keep their UTC instant with seven fractional digits or no zone"
+                    },
+                    {
+                      "id": "a live run is named by the channel record itself, before any graph is captured"
+                    },
+                    {
+                      "id": "a run joined part-way is listed by its own identity and never as held"
+                    },
+                    {
+                      "id": "live and retained rows merge by run, live state first, newest first"
+                    },
+                    {
+                      "id": "the API host list of retained runs becomes one row per run, never inferring completion"
+                    },
+                    {
+                      "id": "a run ID names its capability only through its own retained record"
+                    }
+                  ]
+                },
+                "answers": {
+                  "proof": {
+                    "parity": true,
+                    "paired": [
+                      {
+                        "name": "host times keep their UTC instant with seven fractional digits or no zone",
+                        "code": {
+                          "outcome": "PASSED"
+                        },
+                        "replaced": {
+                          "outcome": "PASSED"
+                        }
+                      },
+                      {
+                        "name": "a live run is named by the channel record itself, before any graph is captured",
+                        "code": {
+                          "outcome": "PASSED"
+                        },
+                        "replaced": {
+                          "outcome": "PASSED"
+                        }
+                      },
+                      {
+                        "name": "a run joined part-way is listed by its own identity and never as held",
+                        "code": {
+                          "outcome": "PASSED"
+                        },
+                        "replaced": {
+                          "outcome": "PASSED"
+                        }
+                      },
+                      {
+                        "name": "live and retained rows merge by run, live state first, newest first",
+                        "code": {
+                          "outcome": "PASSED"
+                        },
+                        "replaced": {
+                          "outcome": "PASSED"
+                        }
+                      },
+                      {
+                        "name": "the API host list of retained runs becomes one row per run, never inferring completion",
+                        "code": {
+                          "outcome": "PASSED"
+                        },
+                        "replaced": {
+                          "outcome": "PASSED"
+                        }
+                      },
+                      {
+                        "name": "a run ID names its capability only through its own retained record",
+                        "code": {
+                          "outcome": "PASSED"
+                        },
+                        "replaced": {
+                          "outcome": "PASSED"
+                        }
+                      }
+                    ]
+                  },
+                  "open": {
+                    "body": {
+                      "number": 412,
+                      "branch": "sidefx/run-rows-as-capabilities",
+                      "draft": false,
+                      "parity": true
+                    }
+                  }
+                },
+                "expect": {
+                  "caught": {
+                    "step": "open",
+                    "side": "answer"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
           "id": "checks-pr",
-          "say": "Nothing is staged yet, so every check runs first and shows its result. The operators, providers and contracts hold. So do the selections, the fixtures and the digest.",
+          "say": "Every check runs again for the pull request. The spec and its expressions agree, the pasted fixture is caught where it should be, and the operators, providers and contracts hold.",
           "do": [
             {
               "click": "decl:tab:checks"

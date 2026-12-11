@@ -218,6 +218,14 @@
           },
           "answer": "SHORT"
         }
+      ],
+      "spec": [
+        {
+          "before": null,
+          "after": {
+            "$ref": "designs/capability-foundation/data/features/assess-pickup-availability.feature"
+          }
+        }
       ]
     },
     {

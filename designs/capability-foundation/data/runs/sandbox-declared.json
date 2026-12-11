@@ -513,6 +513,14 @@
             "$ref": "designs/api-catalogue-maintenance/data/sej/run-in-sandbox.json#/outcomes/1/when"
           }
         }
+      ],
+      "spec": [
+        {
+          "before": null,
+          "after": {
+            "$ref": "designs/api-catalogue-maintenance/data/sej/run-in-sandbox.json"
+          }
+        }
       ]
     },
     {
@@ -638,7 +646,12 @@
     {
       "key": "fixtures",
       "word": "Run the fixtures",
-      "observed": "The fixtures end as expected against what the code returned or raised."
+      "observed": "The fixtures end as expected against what the code returned or raised.",
+      "fixtures": [
+        {
+          "$ref": "designs/api-catalogue-maintenance/data/sej/run-in-sandbox.json"
+        }
+      ]
     },
     {
       "key": "close",

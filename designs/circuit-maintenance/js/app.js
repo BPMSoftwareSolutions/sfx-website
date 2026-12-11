@@ -257,10 +257,11 @@ const upsert = (l = [], by, x) => (l.some((y) => y[by] === x[by]) ? l.map((y) =>
 const shapeOf = (v) => (Array.isArray(v) ? { type: 'array', ...(v.length ? { items: shapeOf(v[0]) } : {}) } : v && typeof v === 'object' ? { type: 'object', required: Object.keys(v), properties: Object.fromEntries(Object.entries(v).map(([k, x]) => [k, shapeOf(x)])) } : v === null ? {} : { type: typeof v });
 /**
  * A provider's contracts as the estate keeps them, written into the capability's source: what it takes (its circuit's given contract) and what
- * it answers (what the kept run's answer to the step that calls it holds). @param {any} S @param {any} D @param {string} cap @param {string} id
+ * it answers (what the kept run's answer to the step that calls it holds). A provider that is a port's takes what the port does.
+ * @param {any} S @param {any} D @param {string} cap @param {string} id
  */
 function contractsOf(S, D, cap, id) {
-  const fs = ((S.E.circuits[id] ?? D.circuits[id])?.given?.fields ?? []).filter(live), op = (S.E.circuits[cap].operations ?? []).filter(live).find((/** @type {any} */ o) => o.dispatch && o.calls === id);
+  const fs = ((S.E.circuits[id] ?? D.circuits[id])?.given?.fields ?? (S.E.providers?.ports ?? []).find((/** @type {any} */ p) => p.provider === id)?.given ?? []).filter(live), op = (S.E.circuits[cap].operations ?? []).filter(live).find((/** @type {any} */ o) => o.dispatch && o.calls === id);
   const kept = exampleOf(D, cap)?.runs?.[0]?.answers?.[op?.name];
   return { id, request: { type: 'object', required: fs.filter((/** @type {any} */ f) => f.required).map((/** @type {any} */ f) => f.name), properties: Object.fromEntries(fs.map((/** @type {any} */ f) => [f.name, schemaOf(f, D)])) }, ...(kept !== undefined ? { answer: shapeOf(kept) } : {}) };
 }
@@ -287,8 +288,9 @@ function commit(S, D) {
     const r = pvCommit(S, D);
     let next = edit(S, r.edits, D);
     for (const w of r.direct) next = { ...next, E: writeDirect(next.E, D, w.kind, w.key, w.patch) };
-    // A new capability is scaffolded in SEJ: its first expressions are written for it (js/from-sej.js scaffoldSej), then saved like any other.
-    if (r.scaffold) next = writeSej(next, D, r.open, scaffoldSej(r.scaffold)).S;
+    // A new capability begins with the feature spec its port's contract writes: its first SEJ is scaffolded from it (applySejEdits of the
+    // `feature` edit), then saved like any other.
+    if (r.feature) next = writeSej(edit(next, [{ verb: 'set', cap: r.open, kind: 'capability', field: 'feature', value: r.feature }], D), D, r.open, applySejEdits({}, [{ source: r.open, feature: r.feature }])[r.open]).S;
     if (r.open) return { ...next, view: 'circuit', cap: r.open, trail: [r.open], from: 'providers', sel: null, editor: null, panel: null, form: {}, toast: r.toast ?? null };
     return { ...next, editor: null, form: {}, sel: r.sel, toast: r.toast ?? null };
   }

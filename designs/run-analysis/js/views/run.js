@@ -15,6 +15,9 @@ import { layoutCircuit } from '../../../circuit-maintenance/js/layout.js';
 import { drawCircuit } from '../../../circuit-maintenance/js/draw.js';
 import { iso7, ticksOf, PER_MS } from '../time.js';
 import { chunkText } from '../fixture.js';
+import { specOfPart, featureFindingsOf } from '../../../circuit-maintenance/js/feature.js';
+import { linkedRevealHtmlOf } from '../../../circuit-maintenance/js/sej-strip.js';
+import { paintOf } from '../../../coding-agent/js/syntax.js';
 
 /** @type {Map<string, any>} */
 const CACHE = new Map();
@@ -224,6 +227,7 @@ function circuitOf(S, D, t, I, ex) {
       <dl class="cx-count"><dt>${esc(R.declared)}</dt><dd>${declared}</dd><dt>${esc(R.observed)}</dt><dd>${observed}</dd><dt>${esc(R.unknown)}</dt><dd>${ex.ops.filter((/** @type {any} */ o) => o.state === 'unknown').length}</dd><dt>${esc(R.exclusive)}</dt><dd>${esc(dur(ex.exclusive))}</dd><dt>${esc(R.unaccounted)}</dt><dd>${esc(dur(ex.unaccounted))}</dd></dl>
       ${ex.overlap ? `<p class="note tone-blue">${icon('parallel')}${esc(R.overlapNote)}</p>` : ''}
       <h5>${esc(R.unmatchedH)}</h5>${unmatched.length ? unmatched.map((/** @type {any} */ o) => `<p class="note tone-amber">${icon('uncertain')}<code>${esc(o.name)}</code></p>`).join('') : `<p class="muted">${esc(R.noUnmatched)}</p>`}
+      ${findingsOf(D, ex.cap, c)}
     </aside>
   </div>`);
   out.push(lensOf(S, D, t, I, ex, c, sel));
@@ -243,11 +247,14 @@ function lensOf(S, D, t, I, ex, c, sel) {
   const rows = [];
   const fmt = (/** @type {any} */ v) => lensValue(t.lens, v, D);
   const [kind, name] = sel.split(/:(.*)/s);
+  // Each reveal of its SEJ stands beside the piece of the capability's feature spec it comes from (js/feature.js specOfPart), linked.
+  const part = kind === 'given' ? 'field:' : kind === 'unmatched' ? 'then' : ['slot', 'provider', 'model'].includes(kind) ? `operation:${(c.operations ?? []).find((/** @type {any} */ d) => d.slot === name || d.provider === name)?.name ?? name}` : sel;
+  const linked = (/** @type {string} */ html) => linkedRevealHtmlOf(specOfPart(D.features?.[ex.cap], part), html, { D: D.cm, W: D.cm.feature, paint: (l, x) => paintOf(D, l, x), icon });
   if (kind === 'operation') {
     const o = ex.ops.find((/** @type {any} */ x) => x.name === name);
     const d = (c.operations ?? []).find((/** @type {any} */ x) => x.name === name);
     rows.push(section(R.obligation, fmt({ operation: name, kind: d?.kind ?? o?.kind, slot: d?.slot ?? null, provider: d?.provider ?? null, calls: d?.calls ?? null }), 'gold'));
-    rows.push(sejSection(D, t, R, sel, d ? [{ d, answered: o?.event?.payload }] : []));
+    rows.push(linked(sejSection(D, t, R, sel, d ? [{ d, answered: o?.event?.payload }] : [])));
     if (o) {
       rows.push(section(R.observedH, `<div class="lv-row">${pill(D.surface.words[o.state] ?? o.state, toneOf(o.state))}<span>${esc(R.started)}</span>${when(D, S, o.start)}<span>${esc(R.endedW)}</span>${when(D, S, o.end)}<span class="num">${esc(dur(o.end != null && o.start != null ? o.end - o.start : null))}</span></div>`, 'blue'));
       if (o.event) rows.push(section(word(D, 'run.lens.testimony', { cursor: o.event.cursor }), fmt(o.event.payload), 'cyan', btn('lens:event', { select: { kind: 'event', run: I.id, cursor: o.event.cursor } }, `${icon('inspector')}<span>${esc(R.toInspector)}</span>`, 'link')));
@@ -260,14 +267,14 @@ function lensOf(S, D, t, I, ex, c, sel) {
       if (chunk) rows.push(section(R.source, chunkLine(D, I, chunk), chunk.state === 'verified' ? 'green' : 'red'));
     }
   } else if (kind === 'given' || kind === 'field') {
-    rows.push(sejSection(D, t, R, sel, [], 'boundary'));
+    rows.push(linked(sejSection(D, t, R, sel, [], 'boundary')));
     const input = I.r.input ?? {};
     rows.push(section(R.declaredInput, fmt(kind === 'field' ? (c.given?.fields ?? []).find((/** @type {any} */ f) => f.name === name) : c.given ?? {}), 'gold'));
     rows.push(section(R.actualInput, fmt(kind === 'field' ? { [name]: input[name] ?? null } : input), 'gold'));
     const q = I.rows['evidence.run_request']?.[0];
     if (q) rows.push(section(R.requestRow, `<div class="lv-row">${icon('rows')}<code>evidence.run_request</code><i class="tag tone-violet">N-01</i><code>${esc(q.request_id)}</code><code title="${esc(q.request_digest)}">${esc(String(q.request_digest).slice(0, 18))}</code></div>`, 'violet'));
   } else if (kind === 'then' || kind === 'variant' || kind === 'unmatched') {
-    rows.push(sejSection(D, t, R, sel, [], 'outcome'));
+    rows.push(linked(sejSection(D, t, R, sel, [], 'outcome')));
     const comp = I.rows['evidence.run_completion']?.[0];
     rows.push(section(R.selectedOutcome, fmt(ex.outcome ?? { variant: null, note: R.noOutcomeYet }), ex.outcome?.disposition === 'completed' ? 'green' : 'red'));
     if (ex.key === 'root' && comp?.output_json) rows.push(section(R.outputH, fmt(JSON.parse(comp.output_json)), 'green'));
@@ -276,7 +283,7 @@ function lensOf(S, D, t, I, ex, c, sel) {
     rows.push(section(R.eventH, fmt({ started: iso7(ex.start ?? 0), ended: ex.end != null ? iso7(ex.end) : null, attempt: I.r.attempts.length, worker: I.r.attempts[I.r.attempts.length - 1]?.worker, queue: dur(I.queue) }), 'blue'));
   } else {
     const ops = ex.ops.filter((/** @type {any} */ o) => o.slot === name || o.provider === name);
-    rows.push(sejSection(D, t, R, sel, (c.operations ?? []).filter((/** @type {any} */ d) => d.slot === name || d.provider === name).map((/** @type {any} */ d) => ({ d, answered: ex.ops.find((/** @type {any} */ o) => o.name === d.name)?.event?.payload })), 'boundary'));
+    rows.push(linked(sejSection(D, t, R, sel, (c.operations ?? []).filter((/** @type {any} */ d) => d.slot === name || d.provider === name).map((/** @type {any} */ d) => ({ d, answered: ex.ops.find((/** @type {any} */ o) => o.name === d.name)?.event?.payload })), 'boundary')));
     rows.push(section(R.providerH, fmt({ part: sel, operations: ops.map((/** @type {any} */ o) => ({ name: o.name, state: o.state, contact: o.contact })) }), 'violet'));
   }
   return `<div class="lens" data-t="lens"><div class="lens-h">${icon('inspect')}<b>${esc(sel)}</b><span class="grow"></span><div class="seg sm">${tabs}</div>${btn('lens:close', { sel }, icon('x'), 'tb icon-only sm', { title: R.close })}</div><div class="lens-b">${rows.join('')}</div></div>`;
@@ -414,3 +421,14 @@ function rawOf(S, D, t, I) {
   }).join('');
 }
 export { chunkText, covered };
+
+/** A capability's SEJ as its kept circuit has it: its inputs, a call for each operation to its provider (or the one a binding names), its outcomes as the estate picks them. @param {any} c @param {Record<string, string>} [bindings] */
+export const sourceOfCircuit = (c, bindings = {}) => ({ id: c.id, given: (c.given?.fields ?? []).map((/** @type {any} */ f) => ({ name: f.name })), steps: (c.operations ?? []).filter((/** @type {any} */ o) => o.provider).map((/** @type {any} */ o) => ({ name: o.name, provider: bindings[o.name] ?? o.provider })), outcomes: (c.then?.variants ?? []).map((/** @type {any} */ v) => ({ id: v.id, when: null })) });
+
+/** Where the capability's feature spec and its SEJ disagree (js/feature.js featureFindingsOf), each at its level, or nothing when it has no spec. @param {any} D @param {string} cap @param {any} c */
+export function findingsOf(D, cap, c) {
+  const spec = D.features?.[cap];
+  if (!spec) return '';
+  const F = featureFindingsOf(spec, sourceOfCircuit(c), { specs: D.features }), fill = (/** @type {string} */ t, /** @type {any} */ v) => t.replace(/\{(\w+)\}/g, (m, k) => v[k] ?? m);
+  return `<h5 data-t="spec-findings">${esc(D.surface.run.specFindings)}</h5>${F.map((f) => `<p class="note tone-${D.cm.sej.feature.rules[f.rule]?.level === 'block' ? 'red' : 'amber'}" data-rule="${esc(f.rule)}">${icon('alert')}${esc(fill(D.cm.feature.rules[f.rule], f.vars))}</p>`).join('') || `<p class="muted">${esc(D.surface.run.specHolds)}</p>`}`;
+}

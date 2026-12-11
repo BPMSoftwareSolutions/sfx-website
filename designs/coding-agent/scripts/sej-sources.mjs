@@ -34,6 +34,8 @@ import { beatsOf, replay } from '../js/scene.js';
 import { shownOf, conversationOf } from '../js/stream.js';
 import { workedOf } from '../../circuit-maintenance/js/sej-strip.js';
 import { preview } from '../../circuit-maintenance/js/sej.js';
+import { featureOfSource, gherkinOf } from '../../circuit-maintenance/js/feature.js';
+import { applySejEdits } from '../../circuit-maintenance/js/from-sej.js';
 
 const DESIGN = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const P_ = (/** @type {string} */ p, /** @type {string} */ from) => ({ op: 'path', ...(from ? { from } : {}), path: p });
@@ -47,11 +49,18 @@ const selects = (/** @type {string} */ step, /** @type {string|null} */ p, /** @
  */
 export function sourcesOf(D) {
 // ------------------------------------------------------------------ a program as a source, at a revision
-/** @param {string} id @param {number} n @param {Set<string>|null} only the steps written so far (null: every step) */
-function programSource(id, n, only) {
+/** @param {string} id @param {number} n @param {Set<string>|null} only the steps written so far (null: every step) @param {any} [scaffold] what its spec scaffolded, for the steps not written yet */
+function programSource(id, n, only, scaffold) {
+  const s = bare(id, n, only, scaffold);
+  return { ...s, feature: featureOfSource(specOf(id), s) };
+}
+/** @param {string} id @param {number} n @param {Set<string>|null} only @param {any} [scaffold] */
+function bare(id, n, only, scaffold) {
   const P = D.programs[id], rev = P.revisions.find((/** @type {any} */ r) => r.n === n) ?? P.revisions.at(-1), R = P.built.revisions[rev.n];
   const c = R.circuit, given = P.specification.scenarios[0].given.fields;
-  const examples = P.examples.map((/** @type {any} */ ex) => ({ label: ex.label, given: ex.given, answers: R.runs[ex.id]?.answers ?? {} }));
+  // Each example is a fixture: it expects the outcome the code ends at (the last revision's run, the same as the code's on every example).
+  const L = P.built.revisions[P.revisions.at(-1).n].runs;
+  const examples = P.examples.map((/** @type {any} */ ex) => ({ label: ex.label, given: ex.given, answers: R.runs[ex.id]?.answers ?? {}, ...(L[ex.id]?.admitted && L[ex.id].outcome?.id ? { expect: { outcome: L[ex.id].outcome.id } } : {}) }));
   /** @type {any[]} */
   const steps = [];
   for (const o of c.operations) {
@@ -74,12 +83,44 @@ function programSource(id, n, only) {
     steps.push({ name: o.name, provider, expression });
   }
   return {
-    id,
+    id: P.built.cap,
     given: given.map((/** @type {any} */ f) => ({ name: f.name, ...(f.type ? { type: f.type } : {}) })),
-    steps: only ? steps.filter((s) => only.has(s.name)) : steps,
+    // A step not written yet stands as its spec scaffolded it.
+    steps: only ? steps.flatMap((s) => (only.has(s.name) ? [s] : scaffold?.steps.filter((/** @type {any} */ x) => x.name === s.name) ?? [])) : steps,
     outcomes: c.then.variants.map((/** @type {any} */ v) => ({ id: v.id, ...(v.classification ? { classification: v.classification } : {}), when: v.when.expression })),
     examples,
   };
+}
+
+/**
+ * A program's canonical feature spec (circuit maintenance's feature-spec contract), the agent's first artifact, from the code it read and
+ * its blueprint: the purpose and story, the input, the outcomes and what decides each, the providers its calls bind, each scenario with the
+ * examples that end where it does (only where no other scenario ends there too). It proposes no service level: the data measures none.
+ * @type {Record<string, any>}
+ */
+const specs = {};
+/** @param {string} id */
+function specOf(id) {
+  const P = D.programs[id], S = P.specification, sc = S.scenarios[0], last = P.revisions.at(-1).n, c = P.built.revisions[last].circuit, src = bare(id, last, null);
+  const [as, want, soThat] = S.feature.narrative.map((/** @type {string} */ l) => l.replace(/^(As|I want|So that) /, ''));
+  const scenario = (/** @type {any} */ x) => {
+    /** @type {any} */ const o = { id: x.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''), title: x.title, given: [], when: [], then: [] };
+    let k = 'given';
+    for (const l of x.steps) { const m = /^(Given|When|Then|And|But) (.*)$/.exec(l) ?? []; if (!/And|But/.test(m[1])) k = m[1].toLowerCase(); o[k].push(m[2]); }
+    o.then.push(`it ends at ${x.outcome}`);
+    const fx = S.feature.scenarios.filter((/** @type {any} */ y) => y.outcome === x.outcome).length === 1 ? src.examples.filter((e) => e.expect?.outcome === x.outcome).map((e) => e.label) : [];
+    return { ...o, ...(fx.length ? { fixtures: fx } : {}) };
+  };
+  return (specs[id] ??= {
+    id: P.built.cap, title: S.feature.title, story: { as, want, soThat }, purpose: S.capability.promise,
+    input: { contract: c.given.contract, fields: sc.given.fields.map((/** @type {any} */ f) => ({ name: f.name, ...(f.type ? { type: f.type } : {}), ...(f.description ? { says: f.description } : {}) })) },
+    event: { id: `${P.built.cap}-requested`, responsibility: S.capability.intent },
+    outcomes: sc.then.outcomes.map((/** @type {any} */ o) => ({ id: o.id, classification: o.classification ?? null, says: o.when, decidedBy: { step: o.step, path: o.path, is: o.is } })),
+    outcomeContract: c.then.contract,
+    providers: src.steps.filter((s) => s.provider).map((s) => ({ id: s.provider, step: s.name, kind: sc.event.steps.find((/** @type {any} */ x) => x.name === s.name)?.kind === 'model' ? 'model' : 'capability', ...(s.expression.op === 'object' ? { takes: Object.keys(s.expression.fields) } : {}), spec: D.programs[s.provider]?.built.cap ?? s.provider, ...(S.providers.find((/** @type {any} */ x) => x.id === s.provider)?.for ? { says: S.providers.find((/** @type {any} */ x) => x.id === s.provider).for } : {}) })),
+    scenarios: S.feature.scenarios.map(scenario),
+    levels: [],
+  });
 }
 
 // ------------------------------------------------------------------ the pickup subject as a source
@@ -139,10 +180,12 @@ function landed(w, e, conv, memo) {
   const next = { ...w };
   const program = o.program ?? conv.program;
   const repoProgs = conv.repo ? D.repos[conv.repo].programs : program ? [program] : [];
-  const at = (/** @type {string} */ id, /** @type {number} */ n) => { memo[id] ??= { n: 1, steps: new Set() }; memo[id].n = n; next[id] = programSource(id, n, memo[id].steps); };
+  const at = (/** @type {string} */ id, /** @type {number} */ n) => { memo[id] ??= { n: 1, steps: new Set() }; memo[id].n = n; next[id] = programSource(id, n, memo[id].steps, memo[id].scaffold); };
+  // The agent's first artifact is the capability's feature spec: its SEJ is scaffolded from it (circuit maintenance's `feature` edit), with its examples as fixtures.
+  const begin = (/** @type {string} */ id) => { const s = applySejEdits(w, [{ source: id, feature: specOf(id) }])[id]; memo[id] = { n: 1, steps: new Set(), scaffold: s }; next[id] = { ...s, examples: bare(id, 1, null).examples }; };
   const all = (/** @type {string} */ id) => { memo[id] ??= { n: 1, steps: new Set() }; memo[id].steps = new Set(programSource(id, memo[id].n, null).steps.map((s) => s.name)); };
   switch (o.kind) {
-    case 'code': case 'repo': for (const id of repoProgs) at(id, 1); break;
+    case 'code': case 'repo': for (const id of repoProgs) begin(id); break;
     case 'call': memo[program] ??= { n: 1, steps: new Set() }; memo[program].steps.add(o.step); at(program, memo[program].n); break;
     case 'sej': memo[program] ??= { n: 1, steps: new Set() }; memo[program].steps.add(o.step); at(program, o.revision); break;
     case 'built': for (const id of repoProgs) { all(id); at(id, typeof o.revision === 'number' ? o.revision : memo[id].n); } break;
@@ -167,7 +210,7 @@ function landed(w, e, conv, memo) {
   return next;
 }
 
-return { programSource, subjectSource, dividendSource, landed };
+return { programSource, specOf, subjectSource, dividendSource, landed };
 }
 
 /** What has landed by a state: every occurrence on every conversation, by where it is. @param {any} D @param {any} S */
@@ -191,8 +234,9 @@ export async function editsOfScene(D, scene) {
     for (const x of now) if (x.conv && D.transform.builds.includes(x.e.object?.kind)) w1 = landed(w1, x.e, x.conv, memo);
     for (const x of now) seen.add(x.key);
     // A new source is created whole; what changes in one already there is circuit maintenance's own edits.
-    const made = Object.keys(w1).filter((key) => !(key in w)).map((key) => ({ source: key, create: /** @type {any} */ (w1)[key] }));
-    const rest = editsOf({ ...w, ...Object.fromEntries(made.map((m) => [m.source, m.create])) }, w1, new Map());
+    // One that begins with its feature spec is scaffolded from it, and its members (fixtures among them) are written too.
+    const made = Object.keys(w1).filter((key) => !(key in w) && !(/** @type {any} */ (w1)[key]).feature).map((key) => ({ source: key, create: /** @type {any} */ (w1)[key] }));
+    const rest = editsOf({ ...w, ...Object.fromEntries(made.map((m) => [m.source, m.create])) }, w1, new Map(), () => false, true);
     out.push([...made, ...rest]);
     w = w1;
   }
@@ -205,6 +249,9 @@ if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) 
   const { reach } = await import('../js/operators.js');
   const D = bundle();
   reach(D.programs);
+  // Each program's feature spec, as the feature file the estate keeps.
+  fs.mkdirSync(path.join(DESIGN, 'data/features'), { recursive: true });
+  for (const id of Object.keys(D.programs)) fs.writeFileSync(path.join(DESIGN, 'data/features', `${id}.feature`), gherkinOf(sourcesOf(D).specOf(id)));
   const ids = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(D.scenes);
   for (const id of ids) {
     const file = path.join(DESIGN, 'data/scenes', `${id}.json`);

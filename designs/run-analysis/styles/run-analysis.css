@@ -780,3 +780,6 @@ body.review { overflow: auto; }
 .pl-strip h2 { margin: 0 0 6px; font-size: 13px; }
 .pl-strip code.ca-paint { white-space: pre-wrap; font-size: 11px; }
 @media (max-width: 760px) { .pl-strip { left: 8px; right: 8px; width: auto; top: auto; max-height: 38vh; } }
+/* A part's spec revealed beside its SEJ (circuit maintenance's linkedRevealHtmlOf) takes the lens's whole width. */
+.lens-b > .lk-reveal { grid-column: 1 / -1; }
+.nr-fixtures { margin-top: 12px; }

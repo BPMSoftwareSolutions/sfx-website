@@ -356,6 +356,11 @@
             "value": "{\"providerId\":\"generic-capability-invocation\",\"authoritySource\":\"DATABASE\",\"capabilityIdPath\":\"executionTarget\",\"namespacePath\":\"executionNamespace\",\"scenarioPath\":\"executionScenario\",\"requestPath\":\"dispatchRequest\",\"resultPath\":\"result\",\"lineageMode\":\"retain-nested-execution\",\"capabilityDigest\":\"{digest}\"}"
           }
         ]
+      },
+      "fixturesFrom": {
+        "The capital intensity source, whole": "circuit-maintenance/sej#declaration",
+        "The same source, one outcome unselected": "circuit-maintenance/sej#gap",
+        "The source that rounds": "circuit-maintenance/sej#declaration"
       }
     },
     {
@@ -635,6 +640,10 @@
             "value": "{\"providerId\":\"generic-capability-invocation\",\"authoritySource\":\"DATABASE\",\"capabilityIdPath\":\"executionTarget\",\"namespacePath\":\"executionNamespace\",\"scenarioPath\":\"executionScenario\",\"requestPath\":\"dispatchRequest\",\"resultPath\":\"result\",\"lineageMode\":\"retain-nested-execution\",\"capabilityDigest\":\"{digest}\"}"
           }
         ]
+      },
+      "fixturesFrom": {
+        "Pickup availability on all four kernels": "coding-agent/pickup#finished",
+        "Pickup availability with one kernel ending elsewhere": "coding-agent/pickup#finished"
       }
     },
     {
@@ -693,6 +702,10 @@
             "value": "{\"providerId\":\"generic-capability-invocation\",\"authoritySource\":\"DATABASE\",\"capabilityIdPath\":\"executionTarget\",\"namespacePath\":\"executionNamespace\",\"scenarioPath\":\"executionScenario\",\"requestPath\":\"dispatchRequest\",\"resultPath\":\"result\",\"lineageMode\":\"retain-nested-execution\",\"capabilityDigest\":\"{digest}\"}"
           }
         ]
+      },
+      "fixturesFrom": {
+        "The warehouse service read by Java and Spring": "coding-agent/repository#read",
+        "The warehouse service read by Java alone": "coding-agent/repository#read"
       }
     },
     {
@@ -750,6 +763,10 @@
             "value": "{\"providerId\":\"generic-capability-invocation\",\"authoritySource\":\"DATABASE\",\"capabilityIdPath\":\"executionTarget\",\"namespacePath\":\"executionNamespace\",\"scenarioPath\":\"executionScenario\",\"requestPath\":\"dispatchRequest\",\"resultPath\":\"result\",\"lineageMode\":\"retain-nested-execution\",\"capabilityDigest\":\"{digest}\"}"
           }
         ]
+      },
+      "fixturesFrom": {
+        "The warehouse service on its eight examples": "coding-agent/repository#same",
+        "The same examples with one answer parting": "coding-agent/repository#differs"
       }
     },
     {
@@ -790,6 +807,10 @@
             "replaced": "catalogue"
           }
         }
+      },
+      "fixturesFrom": {
+        "The live circuit's six tests, every one passing on both": "coding-agent/reuse#proposed",
+        "The same tests with one failing on the replaced code": "coding-agent/reuse#tests"
       }
     },
     {
@@ -853,7 +874,16 @@
             "value": "{\"providerId\":\"generic-capability-invocation\",\"authoritySource\":\"DATABASE\",\"capabilityIdPath\":\"executionTarget\",\"namespacePath\":\"executionNamespace\",\"scenarioPath\":\"executionScenario\",\"requestPath\":\"dispatchRequest\",\"resultPath\":\"result\",\"lineageMode\":\"retain-nested-execution\",\"capabilityDigest\":\"{digest}\"}"
           }
         ]
-      }
+      },
+      "fixturesFrom": {
+        "Parity holds and the exchange creates it": "coding-agent/reuse#proposed",
+        "A test ends differently, so it opens as a draft": "coding-agent/reuse#tests",
+        "The exchange refuses the credential": "coding-agent/reuse#pr",
+        "The exchange answering with no status": "coding-agent/reuse#proposed"
+      },
+      "pasted": [
+        "The exchange answering with no status"
+      ]
     },
     {
       "id": "establish-fulfillment",
@@ -890,6 +920,10 @@
           "source": "data/sej/establish-fulfillment.json",
           "providers": {}
         }
+      },
+      "fixturesFrom": {
+        "Two obligations still open": "coding-agent/question#ask",
+        "Every obligation met": "coding-agent/question#answered"
       }
     },
     {
@@ -951,7 +985,16 @@
             "value": "{\"providerId\":\"generic-capability-invocation\",\"authoritySource\":\"DATABASE\",\"capabilityIdPath\":\"executionTarget\",\"namespacePath\":\"executionNamespace\",\"scenarioPath\":\"executionScenario\",\"requestPath\":\"dispatchRequest\",\"resultPath\":\"result\",\"lineageMode\":\"retain-nested-execution\",\"capabilityDigest\":\"{digest}\"}"
           }
         ]
-      }
+      },
+      "fixturesFrom": {
+        "One obligation open, two candidates answer it": "coding-agent/question#ask",
+        "Every obligation met": "coding-agent/question#answered",
+        "No candidate answers the open obligation": "coding-agent/question#why",
+        "The verdict with no fulfilled in it": "coding-agent/question#ask"
+      },
+      "pasted": [
+        "The verdict with no fulfilled in it"
+      ]
     }
   ],
   "makes": [

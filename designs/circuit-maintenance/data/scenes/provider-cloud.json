@@ -180,10 +180,19 @@
         },
         {
           "id": "scaffold",
-          "say": "Then we scaffold the circuit that reads an object. The scaffold writes the request and a selection for each refusal, so a missing object or a refused identity ends declared.",
+          "say": "Its feature spec comes first, written from the port's own contract. It names the bucket and the object, the call and every way it ends. It also proposes a service level. The first expressions are scaffolded from that spec.",
           "do": [
             {
               "click": "finding:pv-port-no-circuit"
+            },
+            {
+              "wait": 1200
+            },
+            {
+              "hover": "feature-gherkin"
+            },
+            {
+              "wait": 1500
             },
             {
               "click": "ok"
@@ -192,62 +201,119 @@
           "sej": [
             {
               "source": "read-bucket-object",
-              "scaffold": {
+              "feature": {
                 "id": "read-bucket-object",
-                "given": [
-                  {
-                    "name": "bucket",
-                    "type": "string",
-                    "schema": {
-                      "description": "bucket, as read an object takes it"
+                "title": "Read an object through Cloud Storage",
+                "status": "proposed-for-review",
+                "story": {
+                  "as": "a capability in the estate",
+                  "want": "Read one object from a Cloud Storage bucket as the workload's own Google identity, and answer its bytes, media type, generation and SHA-256",
+                  "soThat": "What the estate keeps in Cloud Storage is read by name, signed in with no secret"
+                },
+                "purpose": "bucket-object.v1 READ with the bytes, media type, generation and digest, or NOT_READ; a missing object is refused as OBJECT_NOT_FOUND and a refused identity as ACCESS_DENIED",
+                "input": {
+                  "contract": "read-bucket-object-request.v1",
+                  "fields": [
+                    {
+                      "name": "bucket",
+                      "type": "string",
+                      "schema": {
+                        "description": "bucket, as read an object takes it"
+                      },
+                      "says": "bucket, as read an object takes it"
+                    },
+                    {
+                      "name": "object",
+                      "type": "string",
+                      "schema": {
+                        "description": "object, as read an object takes it"
+                      },
+                      "says": "object, as read an object takes it"
                     }
-                  },
-                  {
-                    "name": "object",
-                    "type": "string",
-                    "schema": {
-                      "description": "object, as read an object takes it"
-                    }
-                  }
-                ],
-                "calls": [
-                  {
-                    "name": "read-object",
-                    "provider": "cloud-storage-read-object",
-                    "takes": [
-                      "bucket",
-                      "object"
-                    ]
-                  }
-                ],
+                  ]
+                },
+                "event": {
+                  "id": "read-bucket-object-requested",
+                  "responsibility": "read-object is called on cloud-storage-read-object with what the port takes"
+                },
                 "outcomes": [
                   {
                     "id": "READ",
-                    "step": "read-object",
-                    "path": "status",
-                    "is": "READ",
-                    "classification": "success"
+                    "classification": "success",
+                    "says": "Read an object ends READ",
+                    "decidedBy": {
+                      "step": "read-object",
+                      "path": "status",
+                      "is": "READ"
+                    }
                   },
                   {
                     "id": "NOT_READ",
-                    "step": "read-object",
-                    "path": "status",
-                    "is": "NOT_READ",
-                    "classification": "failure"
+                    "classification": "failure",
+                    "says": "Read an object ends NOT_READ",
+                    "decidedBy": {
+                      "step": "read-object",
+                      "path": "status",
+                      "is": "NOT_READ"
+                    }
                   },
                   {
                     "id": "OBJECT_NOT_FOUND",
-                    "step": "read-object",
-                    "path": "status",
-                    "is": "OBJECT_NOT_FOUND",
-                    "classification": "failure"
+                    "classification": "failure",
+                    "says": "Read an object is refused with OBJECT_NOT_FOUND",
+                    "decidedBy": {
+                      "step": "read-object",
+                      "path": "status",
+                      "is": "OBJECT_NOT_FOUND"
+                    }
                   },
                   {
                     "id": "ACCESS_DENIED",
+                    "classification": "failure",
+                    "says": "Read an object is refused with ACCESS_DENIED",
+                    "decidedBy": {
+                      "step": "read-object",
+                      "path": "status",
+                      "is": "ACCESS_DENIED"
+                    }
+                  }
+                ],
+                "outcomeContract": "bucket-object.v1",
+                "providers": [
+                  {
+                    "id": "cloud-storage-read-object",
                     "step": "read-object",
-                    "path": "status",
-                    "is": "ACCESS_DENIED",
-                    "classification": "failure"
+                    "kind": "platform",
+                    "takes": [
+                      "bucket",
+                      "object"
+                    ],
+                    "spec": null,
+                    "says": "Read an object, as Cloud Storage offers it"
+                  }
+                ],
+                "scenarios": [
+                  {
+                    "id": "reads-a-kept-image",
+                    "title": "Reads a kept image",
+                    "given": [
+                      "Cloud Storage as declared, signed in as it says"
+                    ],
+                    "when": [
+                      "read-object is called with {\"bucket\":\"sidefx-514513-content-development\",\"object\":\"artwork/e7ca7c3741b380811a5986dc484dd2cd1436eaca71c20b91d087b064443eb996.png\"}"
+                    ],
+                    "then": [
+                      "The digest matches the object's name"
+                    ]
+                  }
+                ],
+                "levels": [
+                  {
+                    "id": "call",
+                    "sli": "p95 time of the read-object call, from the call to its answer",
+                    "slo": "under 2 s",
+                    "baseline": "proposed",
+                    "measures": "step:read-object"
                   }
                 ]
               }
@@ -333,6 +399,21 @@
           ]
         },
         {
+          "id": "spec-link",
+          "say": "Click the read outcome, and its selection opens beside the line of the spec it comes from. That's the link from what the port says it ends with to the expression that decides it.",
+          "do": [
+            {
+              "click": "variant:READ"
+            },
+            {
+              "wait": 1500
+            },
+            {
+              "hover": "reveal-spec"
+            }
+          ]
+        },
+        {
           "id": "run",
           "say": "Running it with the scenario's values ends read.",
           "do": [
@@ -349,6 +430,163 @@
             },
             {
               "click": "run:go"
+            }
+          ]
+        },
+        {
+          "id": "contracts",
+          "say": "Before we test it, the source takes in the call's contracts. The request is held to what the port takes, and the answer to the one the kept read returned.",
+          "do": [
+            {
+              "click": "provider:cloud-storage-read-object"
+            },
+            {
+              "wait": 600
+            },
+            {
+              "click": "act:take-contracts"
+            },
+            {
+              "wait": 900
+            }
+          ],
+          "sej": [
+            {
+              "source": "read-bucket-object",
+              "provider": {
+                "id": "cloud-storage-read-object",
+                "request": {
+                  "type": "object",
+                  "required": [
+                    "bucket",
+                    "object"
+                  ],
+                  "properties": {
+                    "bucket": {
+                      "type": "string"
+                    },
+                    "object": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "answer": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "bytes",
+                    "mediaType",
+                    "generation",
+                    "digest"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string"
+                    },
+                    "bytes": {
+                      "type": "number"
+                    },
+                    "mediaType": {
+                      "type": "string"
+                    },
+                    "generation": {
+                      "type": "string"
+                    },
+                    "digest": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "fx-read",
+          "say": "A fixture tests the circuit with no bucket touched. It gives the scenario's bucket and object, and the answer the kept read returned, so the call is mocked. It proves the spec's scenario, so its name goes into that scenario.",
+          "do": [
+            {
+              "click": "top:run"
+            },
+            {
+              "wait": 600
+            },
+            {
+              "click": "fx:add"
+            },
+            {
+              "wait": 500
+            },
+            {
+              "type": "input:label",
+              "text": "The kept read"
+            },
+            {
+              "type": "input:fx-given",
+              "text": "{\"bucket\": \"sidefx-514513-content-development\", \"object\": \"artwork/e7ca7c3741b380811a5986dc484dd2cd1436eaca71c20b91d087b064443eb996.png\"}"
+            },
+            {
+              "type": "input:fx-answers",
+              "text": "{\"read-object\": {\"status\": \"READ\", \"bytes\": 48211, \"mediaType\": \"application/json\", \"generation\": \"1733788800123456\", \"digest\": \"sha256:256fddece86083d8d3b77f79502a281652abbf9993863f38f837489cedebae02\"}}"
+            },
+            {
+              "type": "input:fx-outcome",
+              "text": "READ"
+            },
+            {
+              "click": "opt:fx-proves:reads-a-kept-image"
+            },
+            {
+              "click": "ok"
+            },
+            {
+              "wait": 700
+            }
+          ],
+          "sej": [
+            {
+              "source": "read-bucket-object",
+              "example": {
+                "label": "The kept read",
+                "given": {
+                  "bucket": "sidefx-514513-content-development",
+                  "object": "artwork/e7ca7c3741b380811a5986dc484dd2cd1436eaca71c20b91d087b064443eb996.png"
+                },
+                "answers": {
+                  "read-object": {
+                    "status": "READ",
+                    "bytes": 48211,
+                    "mediaType": "application/json",
+                    "generation": "1733788800123456",
+                    "digest": "sha256:256fddece86083d8d3b77f79502a281652abbf9993863f38f837489cedebae02"
+                  }
+                },
+                "expect": {
+                  "outcome": "READ"
+                }
+              }
+            },
+            {
+              "source": "read-bucket-object",
+              "change": "/feature/scenarios/0/fixtures",
+              "to": [
+                "The kept read"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "fx-run",
+          "say": "Now we run the fixtures. The request is held to the port's contract and the mocked answer to its own. The run ends read, just as the fixture expects.",
+          "do": [
+            {
+              "click": "fx:run"
+            },
+            {
+              "wait": 2600
+            },
+            {
+              "hover": "fixture"
             }
           ]
         },

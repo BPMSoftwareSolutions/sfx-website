@@ -149,7 +149,12 @@
     "strip": "What this step did to its expressions",
     "stripNone": "This step changes no expression",
     "stripAll": "Every expression, before and after",
-    "removed": "Removed"
+    "removed": "Removed",
+    "spec": "Its feature spec",
+    "fixtures": "Its fixtures, run with every provider mocked",
+    "findings": "Its spec and its SEJ",
+    "outline": "Its outline",
+    "scaffold": "The SEJ and the circuit scaffolded from it"
   },
   "verbs": {
     "circuit": "Open circuit",
@@ -228,7 +233,8 @@
     "draft": "Tab revision · unverified",
     "noCircuit": "The source records a requirement or host responsibility without a separate circuit.",
     "ready": "Follow the request through the circuit.",
-    "done": "The engineer read the cited answer. Earlier receipts still trace to their original runs."
+    "done": "The engineer read the cited answer. Earlier receipts still trace to their original runs.",
+    "findings": "The spec and the SEJ agree."
   },
   "player": {
     "aria": "Scene player",

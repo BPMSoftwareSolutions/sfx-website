@@ -20,13 +20,13 @@ import { edit, short } from './model.js';
 import { sejOf } from './sej-view.js';
 import { fixtureHtmlOf, linkedRevealHtmlOf, revealOfDoc } from '../../circuit-maintenance/js/sej-strip.js';
 import { fill } from './sql.js';
-import { bindingsOf, docOf, providedTo, writtenOf, canonical, writingsOf, bindEdits, checksOf, commandRun, declOf, declStatus, digestOf, findingsOf, providersOf, worldOf, writingOf } from './declare.js';
+import { sourceOfCommand, bindingsOf, docOf, providedTo, writtenOf, canonical, writingsOf, bindEdits, checksOf, commandRun, declOf, declStatus, digestOf, findingsOf, providersOf, worldOf, writingOf } from './declare.js';
 
 /** The tabs of the editor, in the order the person goes through them (data/flow.json). @param {any} D @returns {string[]} */
-export const tabsOf = (D, dec) => D.flow.tabs.filter((/** @type {any} */ t) => (t.only ? !!dec?.source?.[t.only] : t.unless ? !dec?.source?.[t.unless] : true)).map((/** @type {any} */ t) => t.id);
+export const tabsOf = (D) => D.flow.tabs.map((/** @type {any} */ t) => t.id);
 
 /** The editor open on a declaration. @param {any} T @param {string} id @param {any} D */
-export const openDeclare = (T, id, D) => { const t = tabsOf(D, declOf(D, id))[0]; return { ...T, view: 'consumer', panel: null, editor: { id: 'declare', declare: id, tab: t, seen: [t], fx: 0, wrote: 0, part: null }, form: { cap: '' } }; };
+export const openDeclare = (T, id, D) => { const t = tabsOf(D)[0]; return { ...T, view: 'consumer', panel: null, editor: { id: 'declare', declare: id, tab: t, seen: [t], fx: 0, wrote: 0, part: null }, form: { cap: '' } }; };
 
 /**
  * The commands of declaring: open the editor (declare), go to a tab (declTab), resolve what is typed or pasted (declResolve), pick the fixture
@@ -37,7 +37,7 @@ export function declareStep(T, c, D) {
   if (c.declare) return openDeclare(T, c.declare, D);
   if (c.run) return { ...T, view: 'consumer', ran: { id: c.run, n: (T.ran?.n ?? 0) + 1 } };
   if (c.declPart && T.editor?.declare) return { ...T, editor: { ...T.editor, part: c.declPart } };
-  if (c.declTab && T.editor?.declare && tabsOf(D, declOf(D, T.editor.declare)).includes(c.declTab)) return { ...T, editor: { ...T.editor, tab: c.declTab, seen: seen(c.declTab) } };
+  if (c.declTab && T.editor?.declare && tabsOf(D).includes(c.declTab)) return { ...T, editor: { ...T.editor, tab: c.declTab, seen: seen(c.declTab) } };
   if (c.declResolve && T.editor?.declare) {
     // Resolve: what is typed or pasted is read as JSON and must be the next expression this capability is written with; it then lands on the circuit.
     // A feature spec is read as Gherkin (its writing's `in`), and kept in its structure when it isn't the spec yet.
@@ -92,18 +92,13 @@ function providersTile(D, W, dec) {
  */
 const PANELS = {
   'note-feature': ({ W }) => `<p class="ed-note">${esc(W.feature.note)}</p>`,
-  'note-contract': ({ W }) => `<p class="ed-note">${esc(W.contract.note)}</p>`,
-  'field-id': ({ S, W }) => input(S, 'cap', W.contract.id, { mono: true, hint: W.contract.idHint }),
-  intent: ({ W, d }) => `<div class="fld"><span>${esc(W.contract.intent)}</span><p class="ed-note">${esc(d.intent)}</p></div>`,
-  given: ({ D, W, d, dec }) => `<div class="fld"><span>${esc(fill(W.contract.given, { contract: d.given.contract }))}</span><ul class="cn-proves">${dec.source.given.map((/** @type {any} */ f) => `<li>${icon('braces')}<b>${esc(f.name)}</b><span>${esc(f.type)} · ${esc(W.contract.required)}</span>${inlineOf(D, f.schema)}</li>`).join('')}</ul></div>`,
-  then: ({ D, W, d }) => `<div class="fld"><span>${esc(fill(W.contract.then, { contract: d.then.contract }))}</span><ul class="cn-proves">${d.then.variants.map((/** @type {any} */ v) => `<li>${icon(D.engine.kinds.outcomes[v.classification])}<b>${esc(v.id)}</b><span>${esc(v.about)}</span></li>`).join('')}</ul></div>`,
   circuit: ({ D, W, dec, k }) => circuitPanel(D, W, dec, k),
   'note-write': ({ W }) => `<p class="ed-note">${esc(W.write.note)}</p>`,
   providers: ({ D, W, dec }) => providersTile(D, W, dec),
   // The paste field stands only while what is written next is one of this tab's (data/flow.json tabs[].writes), in that writing's words.
   'field-expression': ({ S, D, W, k, all, open }) => { if (!open) return ''; const w = writingOf(D.flow, all[k]), say = { ...W.write, ...W.write.by[Object.keys(all[k])[0]] }; return input(S, w.field ?? D.flow.expression.field, say.field, { area: true, lang: w.in ?? D.flow.expression.language, D, rows: D.flow.expression.rows, hint: say.hint }); },
   // The spec as the SEJ keeps it in step, in colour and in its structure, with its outline beside it.
-  spec: ({ D, W, w }) => { if (!w?.feature) return ''; const t = gherkinOf(w.feature), G = D.flow.outline; return `<div class="fld ac-spec" data-t="spec-text"><span>${esc(W.feature.gherkin)}</span><div class="ac-spec-row"><ol class="ac-outline">${structureOfGherkin(t).map((o) => `<li data-depth="${o.depth}">${icon(G[o.kind])}<span>${esc(o.title)}</span><small>${o.line}</small></li>`).join('')}</ol><pre class="ac-gherkin">${paintOf(D, 'gherkin', t)}</pre></div></div>`; },
+  spec: ({ D, w }) => specHtmlOf(D, w?.feature),
   reveal: ({ D, ed, w }) => (ed.part && w ? revealHtmlOf(D, circuitDocOfSej(w), ed.part, w.feature, w.id) : ''),
   findings: ({ D, dec }) => findingsHtmlOf(D, dec),
   resolve: ({ W, open }) => (open ? `<div class="fld">${btn('decl:resolve', { declResolve: true }, `${icon('braces')}<span>${esc(W.write.resolve)}</span>`, 'act primary')}</div>` : ''),
@@ -139,7 +134,7 @@ export function declareEditorOf(S, D) {
   const all = writingsOf(F, dec), k = Math.min(ed.wrote, all.length);
   const w = worldOf(F, dec, k)[dec.id], open = !!all[k] && (F.tabs.find((/** @type {any} */ t) => t.id === ed.tab).writes ?? []).includes(Object.keys(all[k])[0]);
   const x = { S, D, W, ed, dec, d: dec.declaration, checks: checksOf(D, dec, typedOf(S, dec)), k, all, w, open, f: w?.examples?.[ed.fx] ?? w?.examples?.[0], last: all[k - 1] };
-  const tabs = `<div class="opts" role="tablist">${tabsOf(D, dec).map((t) => btn(`decl:tab:${t}`, { declTab: t }, `${icon(W.tabs[t].glyph)}<span>${esc(W.tabs[t].word)}</span>`, `opt${ed.tab === t ? ' on' : ''}`)).join('')}</div>`;
+  const tabs = `<div class="opts" role="tablist">${tabsOf(D).map((t) => btn(`decl:tab:${t}`, { declTab: t }, `${icon(W.tabs[t].glyph)}<span>${esc(W.tabs[t].word)}</span>`, `opt${ed.tab === t ? ' on' : ''}`)).join('')}</div>`;
   const body = F.tabs.find((/** @type {any} */ t) => t.id === ed.tab).panels.flatMap((/** @type {string} */ p) => PANELS[p](x));
   const off = !stageable(S, D);
   const foot = `<div class="ed-foot">${btn('cancel', { cancel: true }, `<span>${esc(D.surface.editors.cancel)}</span>`, 'act ghost')}${btn('ok', { commit: true }, `${icon('check')}<span>${esc(W.ok)}</span>`, 'act primary', off)}</div>`;
@@ -164,7 +159,7 @@ export function runBlockOf(S, D, dec) {
  * by circuit maintenance's revealOfDoc, in colour; a part that holds no expression shows what it is bound with, and says so.
  * @param {any} S @param {any} D @param {string} kind @param {string | null} key
  */
-export const componentSejOf = (S, D, kind, key) => revealHtmlOf(D, S.E.circuits[S.cap], `${kind}:${key ?? ''}`, null, S.cap);
+export const componentSejOf = (S, D, kind, key) => revealHtmlOf(D, S.E.circuits[S.cap], `${kind}:${key ?? ''}`, sourceOfCommand(S, D, S.cap)?.feature ?? D.features[S.cap] ?? null, S.cap);
 
 /** A part of a circuit revealed: its SEJ (revealOfDoc) beside the piece of its feature spec it comes from, linked (linkedRevealHtmlOf). @param {any} D @param {any} doc @param {string} part @param {any} spec @param {string} cap */
 export function revealHtmlOf(D, doc, part, spec, cap) {
@@ -172,6 +167,13 @@ export function revealHtmlOf(D, doc, part, spec, cap) {
   const body = r.expression ? codeOf(D, r.expression) : `${r.binding ? codeOf(D, r.binding) : ''}<p class="ed-note">${icon('info')}${esc(W.none)}</p>`;
   const sej = `<div class="fld sej" data-sej data-part="${esc(part)}"><span>${esc(fill(W.title, { part: part.split(':').slice(1).join(':'), command: cap }))}</span>${body}</div>`;
   return linkedRevealHtmlOf(specOfPart(spec, part, { requestSuffix: D.engine.sej.derives.requestSuffix }), sej, { D: D.engine, W: D.surface.feature, paint: (l, t) => paintOf(D, l, t), icon });
+}
+
+/** A feature spec as Gherkin, in colour and in its structure, its outline beside it. @param {any} D @param {any} spec */
+export function specHtmlOf(D, spec) {
+  if (!spec) return '';
+  const t = gherkinOf(spec), G = D.flow.outline;
+  return `<div class="fld ac-spec" data-t="spec-text"><span>${esc(D.surface.consumer.declare.feature.gherkin)}</span><div class="ac-spec-row"><ol class="ac-outline">${structureOfGherkin(t).map((o) => `<li data-depth="${o.depth}">${icon(G[o.kind])}<span>${esc(o.title)}</span><small>${o.line}</small></li>`).join('')}</ol><pre class="ac-gherkin">${paintOf(D, 'gherkin', t)}</pre></div></div>`;
 }
 
 /** Where a capability's feature spec and its SEJ disagree, each finding at its level in its words (data/sej.json feature.rules, surface.json feature.rules). @param {any} D @param {any} dec @param {any} [src] */

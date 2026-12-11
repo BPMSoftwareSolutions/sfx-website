@@ -205,12 +205,17 @@ if (on('reveal')) {
         const after = typeof a.click === 'string' && partClick.test(a.click) ? view(S, D) : '';
         const at = after.indexOf(word(D, 'run.lens.sejH', { part: a.click }));
         if (at >= 0 && /wb-ls-syn-/.test(after.slice(at, after.indexOf('</section>', at)))) revealedExpr = true;
+        // A capability with a feature spec reveals the clicked part's spec beside its SEJ, raises its spec's findings, and a fork it binds runs its fixture first.
+        const cap = (/** @type {string} */ h) => (h.match(/data-t="canvas"[^>]*aria-label="([^"]*)"/)?.[1] ?? '').split(' ').pop() ?? '';
+        if (at >= 0 && D.features[cap(after)] && !after.includes('data-t="reveal-linked"')) found2.push(`${id}: ${a.click} reveals its SEJ with no spec beside it`);
+        if (/cx-canvas/.test(was) && D.features[cap(was)] && !was.includes('data-t="spec-findings"')) found2.push(`${id}: ${cap(was)}'s circuit raises no spec findings`);
+        if (String(a.choose ?? '').startsWith('nr:bind:') && !view(S, D).includes('data-t="fixture"')) found2.push(`${id}: a fork is bound and runs no fixture`);
       }
     }
     if (drew && holdsAny && !revealedExpr) found2.push(`${id}: a circuit it draws holds an expression, and no click reveals one in colour`);
     if (drew && !revealed) found2.push(`${id}: draws a circuit and never has the person click a component to reveal its expression`);
   }
-  report('every scene that draws a circuit has a beat where a click on a component reveals the expression it holds', found2);
+  report('every scene that draws a circuit has a beat where a click on a component reveals the expression it holds, beside its spec where its capability has one, with the spec\'s findings, and a bound fork runs its fixture', found2);
 }
 if (on('steps')) {
   // Every step of every scene, drawn with the words behind a recorder: a word a scene reaches that the sweep doesn't is still held.
@@ -291,6 +296,7 @@ if (on('sej')) {
       edited += 1;
       const items = stripOfWorld(w0, w, { D: D.cm });
       if (!items.length) found.push(`${id}#${b.id}: carries edits that change nothing`);
+      if (edits.some((/** @type {any} */ e) => w[e.source]?.feature) && !html.includes('data-t="strip-spec"')) found.push(`${id}#${b.id}: changes a capability that carries its spec, and the strip shows no spec line`);
       for (const it of items) if (!html.includes(stripHtmlOf(it, { D: D.cm, W: D.cm.strip, paint: (/** @type {string} */ l, /** @type {string} */ t) => paintOf(D, l, t) }))) found.push(`${id}#${b.id}: the strip under its work is not the shared strip of ${it.cap}`);
       // A binding chosen on the screen is the binding the edit makes.
       for (const a of b.do) for (const e of edits) if (e.bind && String(a.choose ?? '') === `nr:bind:${e.bind.step}` && a.value !== e.bind.provider) found.push(`${id}#${b.id}: chooses ${a.value} but binds ${e.bind.provider}`);

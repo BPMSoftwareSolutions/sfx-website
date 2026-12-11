@@ -528,6 +528,8 @@
     },
     "unmatchedH": "Evidence the circuit doesn't name",
     "noUnmatched": "Every event read lands on a part of the circuit.",
+    "specFindings": "Its feature spec against its SEJ",
+    "specHolds": "The spec and the SEJ agree.",
     "observed": "Observed",
     "unknown": "Unknown",
     "lens": {
@@ -1091,6 +1093,7 @@
     "brushHint": "Drag across buckets, or pick one, to see what contributed."
   },
   "newrun": {
+    "fixtureOf": "The run {run} forks",
     "modesAria": "What to do",
     "modes": {
       "play": {
