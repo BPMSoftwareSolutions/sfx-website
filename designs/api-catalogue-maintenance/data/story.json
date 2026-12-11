@@ -51,7 +51,9 @@
     "agent-code",
     "agent-repository",
     "declare-compose",
-    "declare-sandbox"
+    "declare-sandbox",
+    "declare-kernel-evidence",
+    "declare-groups"
   ],
   "screens": [
     {
@@ -305,7 +307,7 @@
     },
     {
       "scene": "declare-compose",
-      "after": "refused",
+      "after": "sel-composed",
       "title": "A capability written whole",
       "note": "compose-declaration's contract, its steps with the provider each binds, every expression in colour, and the outcome each fixture selects."
     },
@@ -338,6 +340,42 @@
       "after": "served",
       "title": "The command run again",
       "note": "run-code-on-examples on the triage ticket file, ending returned with seven examples returned and one raised."
+    },
+    {
+      "scene": "declare-kernel-evidence",
+      "after": "gap",
+      "title": "A command that holds",
+      "note": "verify run on its fixture holds at its call step: the comparison it calls isn’t declared."
+    },
+    {
+      "scene": "declare-kernel-evidence",
+      "after": "sel-differs",
+      "title": "The comparison, its steps and its expressions",
+      "note": "compare-kernel-evidence: the estate’s scenario verifier on each kernel, every observation put in one shape, and comparable or differs selected on two fixtures."
+    },
+    {
+      "scene": "declare-kernel-evidence",
+      "after": "served",
+      "title": "The command run again",
+      "note": "verify on the pickup availability capability, ending returned with the four kernels’ observations in one shape."
+    },
+    {
+      "scene": "declare-groups",
+      "after": "gap",
+      "title": "A command that holds",
+      "note": "read-repository-into-circuits run on the warehouse service holds at its call step: the derivation it calls isn’t declared."
+    },
+    {
+      "scene": "declare-groups",
+      "after": "sel-separate",
+      "title": "The derivation, its steps and its expressions",
+      "note": "derive-circuit-group: the read, the code more than one way in reaches, the group they form, and grouped or separate selected on two fixtures."
+    },
+    {
+      "scene": "declare-groups",
+      "after": "served",
+      "title": "The command run again",
+      "note": "read-repository-into-circuits on the warehouse service, ending returned with four circuits and the pricing declared once."
     }
   ],
   "parts": [
@@ -647,12 +685,22 @@
       "beats": [
         ["declare-compose", "gap"],
         ["declare-compose", "open"],
+        ["declare-compose", "compile"],
         ["declare-compose", "checks"],
         ["declare-compose", "bind"],
         ["declare-compose", "again"],
         ["declare-sandbox", "gap"],
+        ["declare-sandbox", "run"],
         ["declare-sandbox", "bind"],
-        ["declare-sandbox", "again"]
+        ["declare-sandbox", "again"],
+        ["declare-kernel-evidence", "gap"],
+        ["declare-kernel-evidence", "evidence"],
+        ["declare-kernel-evidence", "bind"],
+        ["declare-kernel-evidence", "again"],
+        ["declare-groups", "gap"],
+        ["declare-groups", "read"],
+        ["declare-groups", "bind"],
+        ["declare-groups", "again"]
       ]
     }
   ],

@@ -1,0 +1,20 @@
+{
+  "$schema": "../../contracts/trial.draft.schema.json",
+  "id": "ask-model",
+  "simulated": true,
+  "capability": "ask-model",
+  "about": "A trial run of the model asking capability, simulated: the one step the exchange with the model answers is the normalized answer, by its name. Every other step is worked out by the circuit itself.",
+  "runs": [
+    {
+      "given": {
+        "modelRequest": "In one sentence, how capital intensive is McDonald's?"
+      },
+      "answers": {
+        "normalize": {
+          "status": "MODEL_RESPONSE_OBTAINED",
+          "text": "McDonald's spends about thirty percent of its operating cash on capital expenditure."
+        }
+      }
+    }
+  ]
+}

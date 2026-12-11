@@ -33,7 +33,13 @@ try {
       n = read('data/scenes/' + scene + '.json').chapters.reduce((a, c) => a + c.beats.length, 0);
     const p = await b.page({ width: 1360, height: 900 });
     await p.goto(h.url + '&scene=' + id + '&at=0&play=0');
-    await p.until('!!document.querySelector(".player")', 30000);
+    if (!(await p.until('!!document.querySelector(".player")', 30000).catch(() => false))) {
+      bad++;
+      console.log(id, 'never opened its player', p.errors.join(' | ').slice(0, 300));
+      await shot(p, id + '-no-player');
+      await p.close();
+      continue;
+    }
     await p.sleep(800);
     await press(p, '.player [data-pl="speed"]');
     await press(p, '.player [data-pl="speed"]');

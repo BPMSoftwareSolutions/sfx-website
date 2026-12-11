@@ -11,6 +11,7 @@
  * capability or a command: it is all data. Pure: the same in the browser and in Node.
  */
 import { fillAll } from '../../circuit-maintenance/js/model.js';
+import { circuitOfSej } from '../../circuit-maintenance/js/from-sej.js';
 import { programOfCircuit, programOfDeclaration, trialOfCircuit, worked } from './sej-view.js';
 import { sha256 } from './sha256.js';
 
@@ -34,8 +35,20 @@ export function declStatus(S, id) {
   return (S.decl ?? []).includes(id) ? 'staged' : 'open';
 }
 
-/** The SEJ program of a declaration. @param {any} dec */
-export const programOf = (dec) => programOfDeclaration(dec.declaration);
+/** The SEJ program of a declaration, as far as it is written (all of it with no count). @param {any} dec @param {number} [k] */
+export const programOf = (dec, k = Infinity) => { const w = writingsOf(dec).slice(0, k); return programOfDeclaration({ sej: { steps: w.filter((x) => x.step).map((x) => x.step), outcomes: w.filter((x) => x.outcome).map((x) => x.outcome) } }); };
+
+/** What a person writes, in order: each step's expression (the request it hands its provider, or the value it works out), then what selects each outcome. @param {any} dec @returns {{ step?: any, outcome?: any }[]} */
+export const writingsOf = (dec) => [...dec.declaration.sej.steps.map((/** @type {any} */ step) => ({ step })), ...dec.declaration.sej.outcomes.map((/** @type {any} */ outcome) => ({ outcome }))];
+
+/** The source the circuit is drawn from: the given fields and the first k expressions written. @param {any} dec @param {number} [k] */
+export function sourceOf(dec, k = Infinity) {
+  const w = writingsOf(dec).slice(0, k);
+  return { id: dec.id, given: dec.declaration.given.fields.map((/** @type {any} */ f) => ({ name: f.name })), steps: w.filter((x) => x.step).map((x) => ({ name: x.step.name, provider: x.step.kind === 'invocation' ? x.step.provider.id : null, expression: x.step.expression })), outcomes: w.filter((x) => x.outcome).map((x) => ({ id: x.outcome.id, when: x.outcome.when })) };
+}
+
+/** The circuit the first k expressions create. @param {any} dec @param {number} [k] */
+export const circuitOfDecl = (dec, k = Infinity) => circuitOfSej(sourceOf(dec, k));
 
 /** A declaration's fixture worked out on the kernels' evaluator. @param {any} dec @param {number} i */
 export function fixtureRun(dec, i) {

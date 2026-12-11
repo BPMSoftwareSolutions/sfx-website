@@ -251,6 +251,21 @@ const K = D.kinds;
   report('the SEJ of every command and declaration a consumer makes selects the outcome its fixture expects, on the kernels\' evaluator', found);
 }
 
+// ------------------------------------------------------------------ the circuit a declaration's expressions create
+const { circuitOfSej } = await import(pathToFileURL(path.join(ROOT, 'designs/circuit-maintenance/js/from-sej.js')).href);
+/** What the circuit drawn in an editor holds, read from its markup: its steps, outcomes and wires. @param {string} html */
+const drawnCircuit = (html) => {
+  const block = /data-circuit-of="[^"]*" data-written="\d+"[\s\S]*?<\/svg>/.exec(html)?.[0] ?? '';
+  const all = (/** @type {RegExp} */ re) => [...block.matchAll(re)].map((m) => m[1]);
+  return { nodes: all(/data-node="([^"]+)"/g).filter((n) => !n.startsWith('given:')).sort(), wires: all(/data-wire="([^"]+)"/g).sort(), found: !!block };
+};
+/** The circuit the first k expressions of a declaration create, derived here from its declaration. @param {any} dec @param {number} k */
+const createdBy = (dec, k) => {
+  const d = dec.declaration, ns = d.sej.steps.length;
+  const c = circuitOfSej({ id: dec.id, given: d.given.fields.map((/** @type {any} */ f) => ({ name: f.name })), steps: d.sej.steps.slice(0, k).map((/** @type {any} */ s) => ({ name: s.name, provider: s.kind === 'invocation' ? s.provider.id : null, expression: s.expression })), outcomes: d.sej.outcomes.slice(0, Math.max(0, k - ns)).map((/** @type {any} */ o) => ({ id: o.id, when: o.when })) });
+  return { nodes: [...c.steps.map((s) => `operation:${s.name}`), ...c.outcomes.map((o) => `variant:${o.id}`)].sort(), wires: c.wires.map((w) => `${w.from}>${w.to}`).sort() };
+};
+
 // ------------------------------------------------------------------ the capabilities a consumer has declared behind its commands
 {
   const { declsOf, checksOf, commandRun, digestOf, fixtureRun } = await import(pathToFileURL(path.join(DESIGN, 'js/declare.js')).href);
@@ -282,6 +297,18 @@ const K = D.kinds;
     const held = commandRun(D, circuit, dec, false), done = commandRun(D, pinned, dec, true);
     if (!held.holds || held.at !== dec.bind.step) w(`before it is declared the command does not hold at ${dec.bind.step} (it holds at ${held.at})`);
     if (done.holds || done.selected !== dec.run.outcome) w(`once declared the command ends at ${done.selected ?? 'no outcome'}, not ${dec.run.outcome}`);
+  }
+  // The circuit its editor draws once every expression is written is the circuit its SEJ creates.
+  {
+    const { openDeclare, declareEditorOf } = await import(pathToFileURL(path.join(DESIGN, 'js/declare-draw.js')).href);
+    const S0 = initial(D);
+    for (const dec of declsOf(D)) {
+      const n = dec.declaration.sej.steps.length + dec.declaration.sej.outcomes.length;
+      const S1 = openDeclare(S0, dec.id); S1.editor = { ...S1.editor, tab: 'write', wrote: n };
+      const drawn = drawnCircuit(declareEditorOf(S1, D)), made = createdBy(dec, n);
+      if (!drawn.found || JSON.stringify(drawn) !== JSON.stringify({ ...made, found: true })) found.push(`${dec.id}: the circuit its editor draws is not the circuit its expressions create`);
+      if (!made.wires.length || dec.declaration.sej.outcomes.some((/** @type {any} */ o) => !made.wires.some((w) => w.endsWith(`>variant:${o.id}`)))) found.push(`${dec.id}: an outcome is selected by an expression that reads no answer, so nothing is wired to it`);
+    }
   }
   report('every capability a consumer declares behind a command holds: its checks, its fixtures on the kernels\' evaluator, its pin on the command\'s circuit, and the command holding before it and ending at its outcome after', found);
 }
@@ -338,6 +365,21 @@ const K = D.kinds;
       const { declsOf, declStatus, commandRun } = await import(pathToFileURL(path.join(DESIGN, 'js/declare.js')).href);
       const states = beats.map((/** @type {any} */ b) => after[b.id]);
       const decs = declsOf(D).filter((/** @type {any} */ d) => states.some((s) => declStatus(s, d.id) === 'staged'));
+      // SEJ creates the circuit, in that order: at every beat the circuit drawn is what the expressions written so far create, and one expression is written at a time.
+      {
+        const { declsOf: all, writingsOf } = await import(pathToFileURL(path.join(DESIGN, 'js/declare.js')).href);
+        const bad = [];
+        let prev = 0;
+        for (const [i, s] of states.entries()) {
+          const ed = s.editor?.declare ? s.editor : null;
+          if (!ed) { prev = 0; continue; }
+          const dec = all(D).find((/** @type {any} */ d) => d.id === ed.declare), k = Math.min(ed.wrote, writingsOf(dec).length);
+          if (ed.wrote - prev > 1) bad.push(`beat ${beats[i].id} writes ${ed.wrote - prev} expressions at once`);
+          prev = ed.wrote;
+          if (ed.tab === 'contract' || ed.tab === 'write') { const drawn = drawnCircuit(view(s, D)), made = createdBy(dec, k); if (JSON.stringify({ nodes: drawn.nodes, wires: drawn.wires }) !== JSON.stringify(made)) bad.push(`beat ${beats[i].id} draws a circuit the ${k} expressions written so far do not create`); }
+        }
+        report(`scene ${id}: its circuit is drawn from the expressions written so far, one at a time, and nothing is on it that they don't create`, bad);
+      }
       report(`scene ${id}: the command holds before its capability is declared, then the capability is served, its command pinned to its digest and run to its outcome, with nothing left staged`, [
         ...(decs.length ? [] : ['it declares nothing']),
         ...decs.flatMap((/** @type {any} */ d) => {

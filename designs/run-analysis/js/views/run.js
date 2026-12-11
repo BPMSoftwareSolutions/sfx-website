@@ -246,7 +246,8 @@ function lensOf(S, D, t, I, ex, c, sel) {
   if (kind === 'operation') {
     const o = ex.ops.find((/** @type {any} */ x) => x.name === name);
     const d = (c.operations ?? []).find((/** @type {any} */ x) => x.name === name);
-    rows.push(section(R.obligation, fmt({ operation: name, kind: d?.kind ?? o?.kind, slot: d?.slot ?? null, provider: d?.provider ?? null, calls: d?.calls ?? null, expression: d?.expression ?? d?.sej ?? null }), 'gold'));
+    rows.push(section(R.obligation, fmt({ operation: name, kind: d?.kind ?? o?.kind, slot: d?.slot ?? null, provider: d?.provider ?? null, calls: d?.calls ?? null }), 'gold'));
+    rows.push(sejSection(D, t, R, sel, d ? [{ d, answered: o?.event?.payload }] : []));
     if (o) {
       rows.push(section(R.observedH, `<div class="lv-row">${pill(D.surface.words[o.state] ?? o.state, toneOf(o.state))}<span>${esc(R.started)}</span>${when(D, S, o.start)}<span>${esc(R.endedW)}</span>${when(D, S, o.end)}<span class="num">${esc(dur(o.end != null && o.start != null ? o.end - o.start : null))}</span></div>`, 'blue'));
       if (o.event) rows.push(section(word(D, 'run.lens.testimony', { cursor: o.event.cursor }), fmt(o.event.payload), 'cyan', btn('lens:event', { select: { kind: 'event', run: I.id, cursor: o.event.cursor } }, `${icon('inspector')}<span>${esc(R.toInspector)}</span>`, 'link')));
@@ -259,12 +260,14 @@ function lensOf(S, D, t, I, ex, c, sel) {
       if (chunk) rows.push(section(R.source, chunkLine(D, I, chunk), chunk.state === 'verified' ? 'green' : 'red'));
     }
   } else if (kind === 'given' || kind === 'field') {
+    rows.push(sejSection(D, t, R, sel, [], 'boundary'));
     const input = I.r.input ?? {};
     rows.push(section(R.declaredInput, fmt(kind === 'field' ? (c.given?.fields ?? []).find((/** @type {any} */ f) => f.name === name) : c.given ?? {}), 'gold'));
     rows.push(section(R.actualInput, fmt(kind === 'field' ? { [name]: input[name] ?? null } : input), 'gold'));
     const q = I.rows['evidence.run_request']?.[0];
     if (q) rows.push(section(R.requestRow, `<div class="lv-row">${icon('rows')}<code>evidence.run_request</code><i class="tag tone-violet">N-01</i><code>${esc(q.request_id)}</code><code title="${esc(q.request_digest)}">${esc(String(q.request_digest).slice(0, 18))}</code></div>`, 'violet'));
   } else if (kind === 'then' || kind === 'variant' || kind === 'unmatched') {
+    rows.push(sejSection(D, t, R, sel, [], 'outcome'));
     const comp = I.rows['evidence.run_completion']?.[0];
     rows.push(section(R.selectedOutcome, fmt(ex.outcome ?? { variant: null, note: R.noOutcomeYet }), ex.outcome?.disposition === 'completed' ? 'green' : 'red'));
     if (ex.key === 'root' && comp?.output_json) rows.push(section(R.outputH, fmt(JSON.parse(comp.output_json)), 'green'));
@@ -273,9 +276,28 @@ function lensOf(S, D, t, I, ex, c, sel) {
     rows.push(section(R.eventH, fmt({ started: iso7(ex.start ?? 0), ended: ex.end != null ? iso7(ex.end) : null, attempt: I.r.attempts.length, worker: I.r.attempts[I.r.attempts.length - 1]?.worker, queue: dur(I.queue) }), 'blue'));
   } else {
     const ops = ex.ops.filter((/** @type {any} */ o) => o.slot === name || o.provider === name);
+    rows.push(sejSection(D, t, R, sel, (c.operations ?? []).filter((/** @type {any} */ d) => d.slot === name || d.provider === name).map((/** @type {any} */ d) => ({ d, answered: ex.ops.find((/** @type {any} */ o) => o.name === d.name)?.event?.payload })), 'boundary'));
     rows.push(section(R.providerH, fmt({ part: sel, operations: ops.map((/** @type {any} */ o) => ({ name: o.name, state: o.state, contact: o.contact })) }), 'violet'));
   }
   return `<div class="lens" data-t="lens"><div class="lens-h">${icon('inspect')}<b>${esc(sel)}</b><span class="grow"></span><div class="seg sm">${tabs}</div>${btn('lens:close', { sel }, icon('x'), 'tb icon-only sm', { title: R.close })}</div><div class="lens-b">${rows.join('')}</div></div>`;
+}
+/**
+ * What the clicked part holds: the expression it exists because of, in colour, with what it answered on this run; or, where the declaration
+ * keeps none, that it holds none and what it is instead. A binding the declaration keeps only the start of is shown as far as it goes.
+ * @param {any} D @param {any} t @param {any} R @param {string} part @param {{ d: any, answered?: any }[]} steps the declared steps the part is, @param {string} [why] what a part with no step is
+ */
+export function sejSection(D, t, R, part, steps, why = 'boundary') {
+  const body = steps.map(({ d, answered }) => {
+    let x = null, text = null, named = null;
+    if (d.kind === 'transformation') {
+      try { const b = JSON.parse(d.binding); if (b.expression) x = b.expression; else if (b.transformationId) named = b.transformationId; } catch { if (/^\s*\{\s*"expression"/.test(d.binding)) text = d.binding; }
+    }
+    const head = steps.length > 1 ? `<p class="muted"><code>${esc(d.name)}</code></p>` : '';
+    if (x != null) return `${head}${lensValue(t.lens, x, D)}${answered === undefined ? '' : `<p class="muted">${esc(R.sejAnswered)}</p>${lensValue(t.lens, answered, D)}`}`;
+    if (text != null) return `${head}<pre class="jv mono">${jsonHtml(D, text)}</pre><p class="muted">${esc(word(D, 'run.lens.sejPartial', { n: text.length - 1 }))}</p>${answered === undefined ? '' : `<p class="muted">${esc(R.sejAnswered)}</p>${lensValue(t.lens, answered, D)}`}`;
+    return `${head}<p class="muted">${esc(word(D, 'run.lens.sejNone', { part }))} ${esc(named ? word(D, 'run.lens.sejBy.named', { id: named }) : R.sejBy[d.kind] ?? R.sejBy.other)}</p>`;
+  }).join('') || `<p class="muted">${esc(word(D, 'run.lens.sejNone', { part }))} ${esc(R.sejBy[why])}</p>`;
+  return section(word(D, 'run.lens.sejH', { part }), body, 'gold');
 }
 /** @param {string} h @param {string} body @param {string} tone @param {string} [extra] */
 const section = (h, body, tone, extra = '') => `<section class="ls tone-${tone}"><h5><i></i>${esc(h)}${extra}</h5>${body}</section>`;

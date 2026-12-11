@@ -41,12 +41,12 @@
       ]
     },
     {
-      "id": "author",
-      "title": "Author the capability",
+      "id": "contract",
+      "title": "Its contract",
       "beats": [
         {
           "id": "open",
-          "say": "Author the capability opens its editor, and the sandbox is written whole. First its contract.",
+          "say": "Author the capability opens its editor. The contract comes first, because the expressions read it.",
           "do": [
             {
               "click": "act:declare"
@@ -62,16 +62,67 @@
               "text": "run-in-sandbox"
             }
           ]
-        },
+        }
+      ]
+    },
+    {
+      "id": "expressions",
+      "title": "Write its expressions",
+      "beats": [
         {
-          "id": "steps",
-          "say": "Its first step composes one request for each example. Each carries the language, the entry and the digest, then the arguments and no network. The example's own answer stands in for every outside call. The second step calls the platform's language port, and the fixture selects ran.",
+          "id": "run",
+          "say": "Writing the request to the platform's language port puts the run step on the circuit. The request is built for each example. It carries the entry and the digest, no network, and the example's own answers for every outside call.",
           "do": [
             {
-              "click": "decl:tab:steps"
+              "click": "decl:tab:write"
+            },
+            {
+              "click": "decl:write"
             }
           ]
         },
+        {
+          "id": "ended",
+          "say": "The expression that works out how each example ended reads what the port answered, so a wire runs from the run step to a new step.",
+          "do": [
+            {
+              "click": "decl:write"
+            }
+          ]
+        },
+        {
+          "id": "kept",
+          "say": "What is kept for the file reads the given digest, plus the runtime and results from the run step and how each example ended. Each read is a wire.",
+          "do": [
+            {
+              "click": "decl:write"
+            }
+          ]
+        },
+        {
+          "id": "sel-ran",
+          "say": "Writing what selects ran puts that outcome on the circuit, wired from the step that says how each example ended.",
+          "do": [
+            {
+              "click": "decl:write"
+            }
+          ]
+        },
+        {
+          "id": "sel-not-run",
+          "say": "Writing what selects not run puts the second outcome on the circuit. The first fixture selects ran.",
+          "do": [
+            {
+              "click": "decl:write"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "try",
+      "title": "Try it on its fixtures",
+      "beats": [
         {
           "id": "incomplete",
           "say": "A second fixture has one example that never ends. The expression that asks whether every example ended answers false, and the selection picks not run.",

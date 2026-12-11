@@ -552,6 +552,18 @@
         "diff": "Against declared"
       },
       "obligation": "What the declaration obliges",
+      "sejH": "The expression {part} exists because of",
+      "sejAnswered": "On this run it answered",
+      "sejPartial": "The declaration keeps the first {n} characters of this binding, so the expression shows as far as it goes.",
+      "sejNone": "{part} holds no expression.",
+      "sejBy": {
+        "statement": "It runs a statement, which no expression made.",
+        "invocation": "It calls a provider, so what it holds is the call and not an expression.",
+        "other": "It depends on a provider and works nothing out.",
+        "named": "It runs the named transformation {id}, which the authority file keeps, so no expression is written here.",
+        "outcome": "An outcome is selected by what the steps answered, and the declaration keeps no expression for it.",
+        "boundary": "It names what goes in or comes out and works nothing out."
+      },
       "observedH": "What was observed",
       "started": "Started",
       "endedW": "Ended",

@@ -1,0 +1,264 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "declare-kernel-evidence",
+  "short": "Declare: kernel evidence",
+  "title": "Author the comparison behind verify, so the kernels’ evidence stands side by side",
+  "about": "The third hard part. Verify is served, and what it calls is a comparison the catalogue doesn’t declare: compare kernel evidence, which runs a capability’s scenarios on each kernel through the estate’s scenario verifier, puts each kernel’s own observation into one shape with its input, outcome, value and runtime, and selects comparable when every outcome agrees. Run the command on its fixture and it holds. Author the capability here, writing each expression and watching the circuit it creates, check it, pin the command to it by digest, stage, publish and activate. Run the command again and it ends returned.",
+  "covers": [
+    "declare",
+    "fixture",
+    "changes",
+    "publish",
+    "activate",
+    "authored"
+  ],
+  "start": {
+    "after": "declare-sandbox"
+  },
+  "chapters": [
+    {
+      "id": "gap",
+      "title": "The gap",
+      "beats": [
+        {
+          "id": "need",
+          "say": "Verify is served too. But its call goes to a capability the catalogue doesn’t declare yet, one that compares what each kernel observed, and the need says so.",
+          "do": [
+            {
+              "click": "need:verify"
+            }
+          ]
+        },
+        {
+          "id": "gap",
+          "say": "Run it on its own fixture. It holds at the call step, because nothing compares the kernels’ evidence yet. That’s the gap.",
+          "do": [
+            {
+              "click": "act:run"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "contract",
+      "title": "Its contract",
+      "beats": [
+        {
+          "id": "open",
+          "say": "Author the capability opens its editor. The contract comes first, because the expressions read it.",
+          "do": [
+            {
+              "click": "act:declare"
+            }
+          ]
+        },
+        {
+          "id": "name",
+          "say": "Its name is the target the command already calls, so we type it. It’s given a capability and the kernels to run it on. It answers comparable or differs.",
+          "do": [
+            {
+              "type": "input:cap",
+              "text": "compare-kernel-evidence"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "expressions",
+      "title": "Write its expressions",
+      "beats": [
+        {
+          "id": "evidence",
+          "say": "Writing the request to the estate’s scenario verifier puts the evidence step on the circuit. It hands over the capability and the kernels, and each kernel answers with its own observation in its own shape.",
+          "do": [
+            {
+              "click": "decl:tab:write"
+            },
+            {
+              "click": "decl:write"
+            }
+          ]
+        },
+        {
+          "id": "compare",
+          "say": "The expression that puts each observation in one shape reads what the verifier answered, so a wire runs from the evidence step to a new step. It maps the capitalised names the C sharp kernel answers and the different names Java uses, so every kernel ends with the same five members.",
+          "do": [
+            {
+              "click": "decl:write"
+            }
+          ]
+        },
+        {
+          "id": "sel-comparable",
+          "say": "Writing what selects comparable puts that outcome on the circuit, wired from the step that put the observations in one shape. It holds when every outcome equals the first one.",
+          "do": [
+            {
+              "click": "decl:write"
+            }
+          ]
+        },
+        {
+          "id": "sel-differs",
+          "say": "Writing what selects differs puts the second outcome on the circuit. It holds when that same test is false. The first fixture selects comparable.",
+          "do": [
+            {
+              "click": "decl:write"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "try",
+      "title": "Try it on its fixtures",
+      "beats": [
+        {
+          "id": "disagree",
+          "say": "A second fixture has Java answering short where the others say available. The same test comes out false, and the selection picks differs.",
+          "do": [
+            {
+              "click": "decl:fx:1"
+            }
+          ]
+        },
+        {
+          "id": "fixtures",
+          "say": "The first fixture is the pickup availability capability on all four kernels. Each one answered a single unreserved unit, in the shape its own language gives, and the expression puts them side by side.",
+          "do": [
+            {
+              "click": "decl:tab:fixtures"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "check",
+      "title": "Check it, then bind the command",
+      "beats": [
+        {
+          "id": "checks",
+          "say": "Nothing is staged yet, so every check runs first and shows its result. The operators, providers and contracts hold. So do the selections, the fixtures and the digest.",
+          "do": [
+            {
+              "click": "decl:tab:checks"
+            }
+          ]
+        },
+        {
+          "id": "bind",
+          "say": "Binding pins the command’s circuit to the comparison by its name and its digest. This is the circuit before and after, at each pointer that changed, and the expression worked out again on the fixture.",
+          "do": [
+            {
+              "click": "decl:tab:bind"
+            }
+          ]
+        },
+        {
+          "id": "stage",
+          "say": "Stage it. The declaration and the pin go into the change set together.",
+          "do": [
+            {
+              "click": "ok"
+            }
+          ]
+        },
+        {
+          "id": "reveal",
+          "say": "Open the command’s circuit and click its prepare step. Its request is revealed in colour, worked out on the fixture, and the call after it is still refused.",
+          "do": [
+            {
+              "click": "act:open"
+            },
+            {
+              "click": "operation:prepare"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "land",
+      "title": "Publish and activate",
+      "beats": [
+        {
+          "id": "changes",
+          "say": "The change set holds the new capability and the command’s revised circuit.",
+          "do": [
+            {
+              "click": "top:changes"
+            }
+          ]
+        },
+        {
+          "id": "published",
+          "say": "Published as the next generation.",
+          "do": [
+            {
+              "click": "changes:publish"
+            }
+          ]
+        },
+        {
+          "id": "activated",
+          "say": "Activated. Every fixture of every command passes, the two of the new capability and the one the command gained included.",
+          "do": [
+            {
+              "click": "act:activate"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "served",
+      "title": "Run it again",
+      "beats": [
+        {
+          "id": "again",
+          "say": "Back on the need, run it again on the same fixture. The call now reaches the declared comparison, and the command ends returned, carrying the four kernels’ observations in one shape.",
+          "do": [
+            {
+              "click": "view:consumer"
+            },
+            {
+              "click": "need:verify"
+            },
+            {
+              "click": "act:run"
+            }
+          ]
+        },
+        {
+          "id": "reveal-pinned",
+          "say": "Open the circuit and click its call step. It answers what the comparison kept on the fixture, revealed in colour, and the digest it’s pinned to sits in its binding.",
+          "do": [
+            {
+              "click": "act:open"
+            },
+            {
+              "click": "operation:call"
+            }
+          ]
+        },
+        {
+          "id": "served",
+          "say": "The comparison is declared and served, and verify runs to a real outcome. The need is met.",
+          "do": [
+            {
+              "click": "view:consumer"
+            },
+            {
+              "click": "need:verify"
+            },
+            {
+              "hover": "tile:need-declared"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "$schema": "../../contracts/trial.draft.schema.json",
+  "id": "explain-financial-position",
+  "simulated": true,
+  "capability": "explain-financial-position",
+  "about": "A trial run of the capability composed on the workbench, simulated: what the steps that call a capability or a model answer for McDonald's, by the step's name.",
+  "runs": [
+    {
+      "given": {
+        "ticker": "MCD"
+      },
+      "answers": {
+        "analyze": {
+          "status": "VALIDATED",
+          "score": 78,
+          "valuation": "FAIR"
+        },
+        "explain-position": {
+          "text": "McDonald's earns more than it spends and its valuation sits near fair."
+        },
+        "grounding-check": {
+          "answers": {
+            "grounding-check": true
+          }
+        }
+      }
+    }
+  ]
+}

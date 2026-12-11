@@ -41,7 +41,9 @@
   },
   "capabilities": [
     { "id": "run-in-sandbox", "word": "Run code, or an application, sandboxed", "what": "Runs a file in its own language, or a repository as its own application, in a sandbox: every call outside it answered by the example's answer and never the network, a database stood up and seeded where it has one, and what it returned or raised kept under the file's digest and the runtime that ran it." },
-    { "id": "compose-declaration", "word": "Compose a declaration whole", "what": "Compiles a capability's SEJ against the kernels' operators, validates its contracts, composes the declaration whole, mints its digest over the canonical JSON and checks that every outcome has a selection: COMPOSED with its digest, INCOMPLETE or NOT_COMPILED. What author-capability's compose step calls." }
+    { "id": "compose-declaration", "word": "Compose a declaration whole", "what": "Compiles a capability's SEJ against the kernels' operators, validates its contracts, composes the declaration whole, mints its digest over the canonical JSON and checks that every outcome has a selection: COMPOSED with its digest, INCOMPLETE or NOT_COMPILED. What author-capability's compose step calls." },
+    { "id": "compare-kernel-evidence", "word": "Compare the kernels’ evidence", "what": "Runs a capability’s scenarios on each kernel through verify-provider-scenario, maps each kernel’s observation into one shape (kernel, input, outcome, value, runtime) in SEJ and selects COMPARABLE when every outcome agrees, DIFFERS when one does not. What verify calls." },
+    { "id": "derive-circuit-group", "word": "Derive the circuit group", "what": "Reads a repository by the profiles its build names, finds every way in and what each reaches, and derives the circuit group they form: GROUPED when more than one way in reaches the same code, which is declared once and bound by each circuit, otherwise SEPARATE. What read-repository-into-circuits calls." }
   ],
   "declarations": [
     {
@@ -117,8 +119,13 @@
         "sej": {
           "steps": [
             {
-              "name": "compile-request",
-              "kind": "transformation",
+              "name": "compile",
+              "kind": "invocation",
+              "calls": "sda-semantic-execution-graph-compilation-port.v1",
+              "provider": {
+                "kind": "platform",
+                "id": "sda-semantic-execution-graph-compilation-port.v1"
+              },
               "expression": {
                 "op": "object",
                 "fields": {
@@ -128,15 +135,6 @@
                   }
                 }
               }
-            },
-            {
-              "name": "compile",
-              "kind": "invocation",
-              "provider": {
-                "kind": "platform",
-                "id": "sda-semantic-execution-graph-compilation-port.v1"
-              },
-              "calls": "sda-semantic-execution-graph-compilation-port.v1"
             },
             {
               "name": "operators",
@@ -974,8 +972,13 @@
         "sej": {
           "steps": [
             {
-              "name": "requests",
-              "kind": "transformation",
+              "name": "run",
+              "kind": "invocation",
+              "calls": "sfx-api-run-language-port.v1",
+              "provider": {
+                "kind": "platform",
+                "id": "sfx-api-run-language-port.v1"
+              },
               "expression": {
                 "op": "map",
                 "from": {
@@ -1024,15 +1027,6 @@
                   }
                 }
               }
-            },
-            {
-              "name": "run",
-              "kind": "invocation",
-              "provider": {
-                "kind": "platform",
-                "id": "sfx-api-run-language-port.v1"
-              },
-              "calls": "sfx-api-run-language-port.v1"
             },
             {
               "name": "ended",
@@ -1834,6 +1828,852 @@
           }
         ]
       }
+    },
+    {
+      "id": "compare-kernel-evidence",
+      "command": "verify",
+      "word": "Compare the kernels’ evidence",
+      "about": "Runs a capability’s scenarios on each kernel through the estate’s provider scenario verifier, maps each kernel’s own observation into one shape with its input, outcome, value and runtime, and says the kernels are comparable when every outcome agrees.",
+      "returns": "compare",
+      "declaration": {
+        "id": "compare-kernel-evidence",
+        "intent": "Run a capability’s scenarios on each kernel, keep each kernel’s observation in one shape with its input, outcome, value and runtime, and select comparable when every kernel’s outcome agrees.",
+        "given": {
+          "contract": "compare-kernel-evidence-request.v1",
+          "fields": [
+            {
+              "name": "capabilityId",
+              "type": "string",
+              "required": true,
+              "schema": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]*$"
+              }
+            },
+            {
+              "name": "kernels",
+              "type": "array",
+              "required": true,
+              "schema": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "enum": [
+                    "csharp",
+                    "java",
+                    "node",
+                    "python"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "then": {
+          "contract": "compare-kernel-evidence-result.v1",
+          "variants": [
+            {
+              "id": "COMPARABLE",
+              "classification": "success",
+              "about": "Every kernel ended at the same outcome, and each one’s observation is kept in one shape."
+            },
+            {
+              "id": "DIFFERS",
+              "classification": "failure",
+              "about": "A kernel ended at another outcome, so the observations are kept side by side and the kernels do not agree."
+            }
+          ]
+        },
+        "sej": {
+          "steps": [
+            {
+              "name": "evidence",
+              "kind": "invocation",
+              "calls": "verify-provider-scenario",
+              "provider": {
+                "kind": "estate",
+                "id": "verify-provider-scenario"
+              },
+              "expression": {
+                "op": "object",
+                "fields": {
+                  "capabilityId": {
+                    "op": "path",
+                    "path": "capabilityId"
+                  },
+                  "kernels": {
+                    "op": "path",
+                    "path": "kernels"
+                  }
+                }
+              }
+            },
+            {
+              "name": "compare",
+              "kind": "transformation",
+              "expression": {
+                "op": "map",
+                "from": {
+                  "op": "path",
+                  "path": "evidence.observations"
+                },
+                "as": "o",
+                "value": {
+                  "op": "if",
+                  "when": {
+                    "op": "equals",
+                    "left": {
+                      "op": "path",
+                      "path": "Kernel",
+                      "from": "o"
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": "csharp"
+                    }
+                  },
+                  "then": {
+                    "op": "object",
+                    "fields": {
+                      "kernel": {
+                        "op": "path",
+                        "path": "Kernel",
+                        "from": "o"
+                      },
+                      "input": {
+                        "op": "object",
+                        "fields": {
+                          "store": {
+                            "op": "path",
+                            "path": "Request.Store",
+                            "from": "o"
+                          },
+                          "sku": {
+                            "op": "path",
+                            "path": "Request.Sku",
+                            "from": "o"
+                          },
+                          "requested": {
+                            "op": "path",
+                            "path": "Request.Requested",
+                            "from": "o"
+                          }
+                        }
+                      },
+                      "outcome": {
+                        "op": "path",
+                        "path": "Outcome",
+                        "from": "o"
+                      },
+                      "value": {
+                        "op": "object",
+                        "fields": {
+                          "unreserved": {
+                            "op": "path",
+                            "path": "Result.Unreserved",
+                            "from": "o"
+                          }
+                        }
+                      },
+                      "runtime": {
+                        "op": "path",
+                        "path": "Host",
+                        "from": "o"
+                      }
+                    }
+                  },
+                  "else": {
+                    "op": "if",
+                    "when": {
+                      "op": "equals",
+                      "left": {
+                        "op": "path",
+                        "path": "kernel",
+                        "from": "o"
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": "java"
+                      }
+                    },
+                    "then": {
+                      "op": "object",
+                      "fields": {
+                        "kernel": {
+                          "op": "path",
+                          "path": "kernel",
+                          "from": "o"
+                        },
+                        "input": {
+                          "op": "object",
+                          "fields": {
+                            "store": {
+                              "op": "path",
+                              "path": "args.store",
+                              "from": "o"
+                            },
+                            "sku": {
+                              "op": "path",
+                              "path": "args.sku",
+                              "from": "o"
+                            },
+                            "requested": {
+                              "op": "path",
+                              "path": "args.requested",
+                              "from": "o"
+                            }
+                          }
+                        },
+                        "outcome": {
+                          "op": "path",
+                          "path": "selected",
+                          "from": "o"
+                        },
+                        "value": {
+                          "op": "object",
+                          "fields": {
+                            "unreserved": {
+                              "op": "path",
+                              "path": "answer.unreserved",
+                              "from": "o"
+                            }
+                          }
+                        },
+                        "runtime": {
+                          "op": "path",
+                          "path": "vm",
+                          "from": "o"
+                        }
+                      }
+                    },
+                    "else": {
+                      "op": "object",
+                      "fields": {
+                        "kernel": {
+                          "op": "path",
+                          "path": "kernel",
+                          "from": "o"
+                        },
+                        "input": {
+                          "op": "object",
+                          "fields": {
+                            "store": {
+                              "op": "path",
+                              "path": "input.store",
+                              "from": "o"
+                            },
+                            "sku": {
+                              "op": "path",
+                              "path": "input.sku",
+                              "from": "o"
+                            },
+                            "requested": {
+                              "op": "path",
+                              "path": "input.requested",
+                              "from": "o"
+                            }
+                          }
+                        },
+                        "outcome": {
+                          "op": "path",
+                          "path": "outcome",
+                          "from": "o"
+                        },
+                        "value": {
+                          "op": "object",
+                          "fields": {
+                            "unreserved": {
+                              "op": "path",
+                              "path": "value.unreserved",
+                              "from": "o"
+                            }
+                          }
+                        },
+                        "runtime": {
+                          "op": "path",
+                          "path": "runtime",
+                          "from": "o"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ],
+          "outcomes": [
+            {
+              "id": "COMPARABLE",
+              "classification": "success",
+              "when": {
+                "op": "every",
+                "from": {
+                  "op": "path",
+                  "path": "compare"
+                },
+                "as": "r",
+                "where": {
+                  "op": "equals",
+                  "left": {
+                    "op": "path",
+                    "path": "outcome",
+                    "from": "r"
+                  },
+                  "right": {
+                    "op": "path",
+                    "path": "compare.0.outcome"
+                  }
+                }
+              }
+            },
+            {
+              "id": "DIFFERS",
+              "classification": "failure",
+              "when": {
+                "op": "equals",
+                "left": {
+                  "op": "every",
+                  "from": {
+                    "op": "path",
+                    "path": "compare"
+                  },
+                  "as": "r",
+                  "where": {
+                    "op": "equals",
+                    "left": {
+                      "op": "path",
+                      "path": "outcome",
+                      "from": "r"
+                    },
+                    "right": {
+                      "op": "path",
+                      "path": "compare.0.outcome"
+                    }
+                  }
+                },
+                "right": {
+                  "op": "literal",
+                  "value": false
+                }
+              }
+            }
+          ]
+        }
+      },
+      "fixtures": [
+        {
+          "from": "coding-agent/pickup#finished",
+          "input": {
+            "capabilityId": "assess-pickup-availability",
+            "kernels": [
+              "csharp",
+              "java",
+              "node",
+              "python"
+            ]
+          },
+          "answers": {
+            "evidence": {
+              "op": "literal",
+              "value": {
+                "observations": [
+                  {
+                    "kernel": "node",
+                    "input": {
+                      "store": "417",
+                      "sku": "TRAIL-RUNNER-9",
+                      "requested": 1
+                    },
+                    "outcome": "AVAILABLE",
+                    "value": {
+                      "unreserved": 1
+                    },
+                    "runtime": "node 22.11"
+                  },
+                  {
+                    "kernel": "python",
+                    "input": {
+                      "store": "417",
+                      "sku": "TRAIL-RUNNER-9",
+                      "requested": 1
+                    },
+                    "outcome": "AVAILABLE",
+                    "value": {
+                      "unreserved": 1
+                    },
+                    "runtime": "python 3.12"
+                  },
+                  {
+                    "Kernel": "csharp",
+                    "Request": {
+                      "Store": "417",
+                      "Sku": "TRAIL-RUNNER-9",
+                      "Requested": 1
+                    },
+                    "Outcome": "AVAILABLE",
+                    "Result": {
+                      "Unreserved": 1
+                    },
+                    "Host": ".NET 9.0"
+                  },
+                  {
+                    "kernel": "java",
+                    "args": {
+                      "store": "417",
+                      "sku": "TRAIL-RUNNER-9",
+                      "requested": 1
+                    },
+                    "selected": "AVAILABLE",
+                    "answer": {
+                      "unreserved": 1
+                    },
+                    "vm": "temurin 21"
+                  }
+                ]
+              }
+            }
+          },
+          "outcome": "COMPARABLE"
+        },
+        {
+          "from": "coding-agent/pickup#finished",
+          "input": {
+            "capabilityId": "assess-pickup-availability",
+            "kernels": [
+              "csharp",
+              "java",
+              "node",
+              "python"
+            ]
+          },
+          "answers": {
+            "evidence": {
+              "op": "literal",
+              "value": {
+                "observations": [
+                  {
+                    "kernel": "node",
+                    "input": {
+                      "store": "417",
+                      "sku": "TRAIL-RUNNER-9",
+                      "requested": 1
+                    },
+                    "outcome": "AVAILABLE",
+                    "value": {
+                      "unreserved": 1
+                    },
+                    "runtime": "node 22.11"
+                  },
+                  {
+                    "kernel": "python",
+                    "input": {
+                      "store": "417",
+                      "sku": "TRAIL-RUNNER-9",
+                      "requested": 1
+                    },
+                    "outcome": "AVAILABLE",
+                    "value": {
+                      "unreserved": 1
+                    },
+                    "runtime": "python 3.12"
+                  },
+                  {
+                    "Kernel": "csharp",
+                    "Request": {
+                      "Store": "417",
+                      "Sku": "TRAIL-RUNNER-9",
+                      "Requested": 1
+                    },
+                    "Outcome": "AVAILABLE",
+                    "Result": {
+                      "Unreserved": 1
+                    },
+                    "Host": ".NET 9.0"
+                  },
+                  {
+                    "kernel": "java",
+                    "args": {
+                      "store": "417",
+                      "sku": "TRAIL-RUNNER-9",
+                      "requested": 1
+                    },
+                    "selected": "SHORT",
+                    "answer": {
+                      "unreserved": 0
+                    },
+                    "vm": "temurin 21"
+                  }
+                ]
+              }
+            }
+          },
+          "outcome": "DIFFERS"
+        }
+      ],
+      "run": {
+        "from": "coding-agent/pickup#finished",
+        "input": {
+          "capabilityId": "assess-pickup-availability",
+          "kernels": [
+            "csharp",
+            "java",
+            "node",
+            "python"
+          ]
+        },
+        "outcome": "RETURNED",
+        "use": 0
+      },
+      "bind": {
+        "step": "call",
+        "edits": [
+          {
+            "kind": "operation",
+            "key": "call",
+            "field": "binding",
+            "value": "{\"providerId\":\"generic-capability-invocation\",\"authoritySource\":\"DATABASE\",\"capabilityIdPath\":\"executionTarget\",\"namespacePath\":\"executionNamespace\",\"scenarioPath\":\"executionScenario\",\"requestPath\":\"dispatchRequest\",\"resultPath\":\"result\",\"lineageMode\":\"retain-nested-execution\",\"capabilityDigest\":\"{digest}\"}"
+          }
+        ]
+      }
+    },
+    {
+      "id": "derive-circuit-group",
+      "command": "read-repository-into-circuits",
+      "word": "Derive the circuit group",
+      "about": "Reads a repository by the profiles its build names, finds every way in and what each reaches, and derives the circuit group they form, a member that more than one way in reaches declared once.",
+      "returns": "groups",
+      "declaration": {
+        "id": "derive-circuit-group",
+        "intent": "Read a repository by the profiles its build names, find every way in and what each reaches, and derive the circuit group they form, with a member that more than one way in reaches declared once.",
+        "given": {
+          "contract": "derive-circuit-group-request.v1",
+          "fields": [
+            {
+              "name": "zip",
+              "type": "string",
+              "required": true,
+              "schema": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_.-]+\\.zip$"
+              }
+            },
+            {
+              "name": "profiles",
+              "type": "array",
+              "required": true,
+              "schema": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "enum": [
+                    "java",
+                    "spring",
+                    "javascript",
+                    "python",
+                    "csharp"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "then": {
+          "contract": "derive-circuit-group-result.v1",
+          "variants": [
+            {
+              "id": "GROUPED",
+              "classification": "success",
+              "about": "Some code is reached by more than one way in, so it is declared once and every circuit that reaches it binds it."
+            },
+            {
+              "id": "SEPARATE",
+              "classification": "success",
+              "about": "No code is shared between the ways in, so each circuit stands alone."
+            }
+          ]
+        },
+        "sej": {
+          "steps": [
+            {
+              "name": "read",
+              "kind": "invocation",
+              "calls": "ask-model",
+              "provider": {
+                "kind": "estate",
+                "id": "ask-model"
+              },
+              "expression": {
+                "op": "object",
+                "fields": {
+                  "archive": {
+                    "op": "path",
+                    "path": "zip"
+                  },
+                  "profiles": {
+                    "op": "path",
+                    "path": "profiles"
+                  },
+                  "ask": {
+                    "op": "literal",
+                    "value": "Read every file by these profiles and answer each way in with what it reaches, and how many constructs were read by rule."
+                  }
+                }
+              }
+            },
+            {
+              "name": "shared",
+              "kind": "transformation",
+              "expression": {
+                "op": "filter",
+                "from": {
+                  "op": "path",
+                  "path": "read.programs"
+                },
+                "as": "p",
+                "where": {
+                  "op": "greater-than",
+                  "left": {
+                    "op": "length",
+                    "value": {
+                      "op": "filter",
+                      "from": {
+                        "op": "path",
+                        "path": "read.ways"
+                      },
+                      "as": "w",
+                      "where": {
+                        "op": "includes",
+                        "in": {
+                          "op": "path",
+                          "from": "w",
+                          "path": "reaches"
+                        },
+                        "value": {
+                          "op": "path",
+                          "from": "p",
+                          "path": ""
+                        }
+                      }
+                    }
+                  },
+                  "right": {
+                    "op": "literal",
+                    "value": 1
+                  }
+                }
+              }
+            },
+            {
+              "name": "groups",
+              "kind": "transformation",
+              "expression": {
+                "op": "object",
+                "fields": {
+                  "circuits": {
+                    "op": "path",
+                    "path": "read.programs"
+                  },
+                  "entries": {
+                    "op": "map",
+                    "from": {
+                      "op": "path",
+                      "path": "read.ways"
+                    },
+                    "as": "w",
+                    "value": {
+                      "op": "object",
+                      "fields": {
+                        "circuit": {
+                          "op": "path",
+                          "path": "id",
+                          "from": "w"
+                        },
+                        "binds": {
+                          "op": "filter",
+                          "from": {
+                            "op": "path",
+                            "path": "shared"
+                          },
+                          "as": "s",
+                          "where": {
+                            "op": "includes",
+                            "in": {
+                              "op": "path",
+                              "path": "reaches",
+                              "from": "w"
+                            },
+                            "value": {
+                              "op": "path",
+                              "path": "",
+                              "from": "s"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "shared": {
+                    "op": "path",
+                    "path": "shared"
+                  },
+                  "byRule": {
+                    "op": "path",
+                    "path": "read.constructs.byRule"
+                  },
+                  "constructs": {
+                    "op": "path",
+                    "path": "read.constructs.total"
+                  }
+                }
+              }
+            }
+          ],
+          "outcomes": [
+            {
+              "id": "GROUPED",
+              "classification": "success",
+              "when": {
+                "op": "greater-than",
+                "left": {
+                  "op": "length",
+                  "value": {
+                    "op": "path",
+                    "path": "groups.shared"
+                  }
+                },
+                "right": {
+                  "op": "literal",
+                  "value": 0
+                }
+              }
+            },
+            {
+              "id": "SEPARATE",
+              "classification": "success",
+              "when": {
+                "op": "equals",
+                "left": {
+                  "op": "length",
+                  "value": {
+                    "op": "path",
+                    "path": "groups.shared"
+                  }
+                },
+                "right": {
+                  "op": "literal",
+                  "value": 0
+                }
+              }
+            }
+          ]
+        }
+      },
+      "fixtures": [
+        {
+          "from": "coding-agent/repository#read",
+          "input": {
+            "zip": "warehouse-service.zip",
+            "profiles": [
+              "java",
+              "spring"
+            ]
+          },
+          "answers": {
+            "read": {
+              "op": "literal",
+              "value": {
+                "files": 20,
+                "programs": [
+                  "price-order-line",
+                  "place-order",
+                  "quote-order",
+                  "reorder-nightly"
+                ],
+                "ways": [
+                  {
+                    "id": "place-order",
+                    "reaches": [
+                      "price-order-line"
+                    ]
+                  },
+                  {
+                    "id": "quote-order",
+                    "reaches": [
+                      "price-order-line"
+                    ]
+                  },
+                  {
+                    "id": "reorder-nightly",
+                    "reaches": []
+                  }
+                ],
+                "constructs": {
+                  "total": 89,
+                  "byRule": 87
+                }
+              }
+            }
+          },
+          "outcome": "GROUPED"
+        },
+        {
+          "from": "coding-agent/repository#read",
+          "input": {
+            "zip": "warehouse-service.zip",
+            "profiles": [
+              "java"
+            ]
+          },
+          "answers": {
+            "read": {
+              "op": "literal",
+              "value": {
+                "files": 20,
+                "programs": [
+                  "price-order-line",
+                  "place-order",
+                  "quote-order",
+                  "reorder-nightly"
+                ],
+                "ways": [
+                  {
+                    "id": "reorder-nightly",
+                    "reaches": []
+                  }
+                ],
+                "constructs": {
+                  "total": 89,
+                  "byRule": 87
+                }
+              }
+            }
+          },
+          "outcome": "SEPARATE"
+        }
+      ],
+      "run": {
+        "from": "coding-agent/repository#read",
+        "input": {
+          "zip": "warehouse-service.zip",
+          "profiles": [
+            "java",
+            "spring"
+          ]
+        },
+        "outcome": "RETURNED",
+        "use": 0
+      },
+      "bind": {
+        "step": "call",
+        "edits": [
+          {
+            "kind": "operation",
+            "key": "call",
+            "field": "binding",
+            "value": "{\"providerId\":\"generic-capability-invocation\",\"authoritySource\":\"DATABASE\",\"capabilityIdPath\":\"executionTarget\",\"namespacePath\":\"executionNamespace\",\"scenarioPath\":\"executionScenario\",\"requestPath\":\"dispatchRequest\",\"resultPath\":\"result\",\"lineageMode\":\"retain-nested-execution\",\"capabilityDigest\":\"{digest}\"}"
+          }
+        ]
+      }
     }
   ],
   "makes": [
@@ -1914,7 +2754,7 @@
       ]
     },
     {
-      "id": "verify", "kind": "command", "meets": ["verify", "kernel-evidence"], "template": "answer-from-capability", "target": "verify-provider-scenario", "domain": "authoring", "method": "POST", "path": "", "callers": ["user", "machine"],
+      "id": "verify", "kind": "command", "meets": ["verify", "kernel-evidence"], "template": "answer-from-capability", "target": "compare-kernel-evidence", "domain": "authoring", "method": "POST", "path": "", "callers": ["user", "machine"],
       "about": "Runs a capability's vectors on every kernel and answers each kernel's own observation, so Resolved in Java, Node, Python and C# shows what each kernel returned.",
       "fixtures": [{ "from": "pickup#finished", "input": { "capabilityId": "assess-pickup-availability", "kernels": ["csharp", "java", "node", "python"] }, "outcome": "RETURNED" }]
     },
@@ -1939,7 +2779,7 @@
       ]
     },
     {
-      "id": "read-repository-into-circuits", "kind": "command", "meets": ["read-repository"], "template": "answer-from-capability", "target": "ask-model", "domain": "code", "method": "POST", "path": "", "callers": ["user", "machine"],
+      "id": "read-repository-into-circuits", "kind": "command", "meets": ["read-repository"], "template": "answer-from-capability", "target": "derive-circuit-group", "domain": "code", "method": "POST", "path": "", "callers": ["user", "machine"],
       "about": "Reads a whole repository with the reading profiles its build names: every file, every way the code is entered, and the circuit group it becomes.",
       "fixtures": [
         { "from": "repository#read", "input": { "zip": "warehouse-service.zip", "profiles": ["java", "spring"] }, "outcome": "RETURNED" },

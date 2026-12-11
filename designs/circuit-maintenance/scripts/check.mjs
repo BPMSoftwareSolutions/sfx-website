@@ -35,7 +35,7 @@ import { findingsOf as heardFindingsOf } from './speech.mjs';
 const { iconNames } = await import(pathToFileURL(path.join(ROOT, 'src/views/workbench/icons.js')).href);
 const { beatsOf, act } = await import(pathToFileURL(path.join(DESIGN, 'js/scene.js')).href);
 const { initial, view } = await import(pathToFileURL(path.join(DESIGN, 'js/app.js')).href);
-const { estateFindingsOf, findingsOf } = await import(pathToFileURL(path.join(DESIGN, 'js/model.js')).href);
+const { estateFindingsOf, findingsOf, live } = await import(pathToFileURL(path.join(DESIGN, 'js/model.js')).href);
 const { offerOf } = await import(pathToFileURL(path.join(DESIGN, 'js/mcp.js')).href);
 const { clearedOf } = await import(pathToFileURL(path.join(DESIGN, 'js/ontology.js')).href);
 const { sejPreview } = { sejPreview: (await import(pathToFileURL(path.join(DESIGN, 'js/sej.js')).href)).preview };
@@ -288,6 +288,137 @@ if (!(await loadEngine(D))) report('the chart and document engines of the capabi
       const left = cap ? findingsOf(S.E, cap, D).map((/** @type {any} */ f) => f.rule.id) : ['no new capability'];
       report('scene compose: its new capability holds every check', left);
     }
+  }
+}
+
+// ------------------------------------------------------------------ the strip: what every step did to the expression
+{
+  const { stripOf, stripPanelOf, sejView, withNamed, isSej } = await import(pathToFileURL(path.join(DESIGN, 'js/strip.js')).href);
+  const { paintOf } = await import(pathToFileURL(path.join(ROOT, 'designs/coding-agent/js/syntax.js')).href);
+  const { runBuilt } = await import(pathToFileURL(path.join(DESIGN, 'js/agent.js')).href);
+  const { esc } = await import(pathToFileURL(path.join(DESIGN, 'js/draw.js')).href);
+  const IDS = ['id', 'portId', 'operationId', 'scenarioId'];
+  /** The SEJ leaves of a declaration, each at a path told apart by identity, never by place in a list. @param {any} x @param {string} at @param {boolean} inSej @param {Map<string, string>} out */
+  const leaves = (x, at, inSej, out) => {
+    const here = inSej || isSej(x, D);
+    if (x !== null && typeof x === 'object') {
+      if (Array.isArray(x)) { const k = IDS.find((n) => x.length && x.every((y) => y && typeof y[n] === 'string')); x.forEach((y, i) => leaves(y, `${at}${k ? `[${y[k]}]` : `/${i}`}`, here, out)); if (here) out.set(`${at}#length`, String(x.length)); }
+      else { for (const [k, v] of Object.entries(x)) leaves(v, `${at}/${k}`, here, out); if (here) out.set(`${at}#keys`, Object.keys(x).sort().join()); }
+    } else if (here) out.set(at, JSON.stringify(x));
+    return out;
+  };
+  /** The node a path names. @param {any} v @param {string} via */
+  const lookup = (v, via) => {
+    for (const m of via.matchAll(/\/([^/[]+)|\[([^\]]+)\]/g)) {
+      if (v == null) return undefined;
+      v = m[1] !== undefined ? v[m[1]] : Array.isArray(v) ? v.find((y) => IDS.some((n) => y?.[n] === m[2])) : undefined;
+    }
+    return v;
+  };
+  const declOf = (/** @type {any} */ E, /** @type {string} */ cap) => { try { return E.circuits[cap] && live(E.circuits[cap]) ? sejView(withNamed(declarationOf(E, D, cap), E.circuits[cap]), D) : null; } catch { return null; } };
+  const wordsOfChange = /\b(expression|request|selection|selects|reads)\b[^.]*\b(now|changes?|changed|rewritten|becomes|swap(?:ped)?|mended|replaced|cut down)\b|\bnow (reads|selects|answers|carries|calls)\b/i;
+  for (const id of D.story.scenes) {
+    const found = [];
+    let S = initial(D, D.scenes[id].start);
+    let shown = 0, beatsChanging = 0, sejBeats = 0;
+    for (const [i, b] of beatsOf(D.scenes[id]).entries()) {
+      /** @type {any} */ let last = null;
+      let sej = false, changed = false;
+      for (const a of b.do) {
+        const S0 = S;
+        S = act(S0, a, D);
+        const caps = Object.keys(S.E.circuits).filter((c) => { const x = declOf(S0.E, c), y = declOf(S.E, c); return y && JSON.stringify(x) !== JSON.stringify(y); });
+        if (!caps.length) { if (S.strip !== S0.strip) found.push(`beat ${i + 1} (${b.id}): the strip changed with no declaration changed`); continue; }
+        changed = true;
+        const strip = S.strip;
+        if (!strip || JSON.stringify(strip.items.map((/** @type {any} */ x) => x.cap).sort()) !== JSON.stringify([...caps].sort())) { found.push(`beat ${i + 1} (${b.id}): the strip names ${strip?.items.map((/** @type {any} */ x) => x.cap).join(', ') ?? 'nothing'}, the declarations that changed are ${caps.join(', ')}`); continue; }
+        if (JSON.stringify(strip) !== JSON.stringify(stripOf(S0.E, S.E, D))) found.push(`beat ${i + 1} (${b.id}): the strip is not what the declarations before and after give`);
+        last = strip;
+        for (const it of strip.items) {
+          const was = declOf(S0.E, it.cap), now = declOf(S.E, it.cap);
+          // Sound: every SEJ leaf that differs lies inside one change; each change's before and after are what the declarations hold there.
+          const lb = was ? leaves(was, '', false, new Map()) : new Map(), la = leaves(now, '', false, new Map());
+          for (const p of new Set([...lb.keys(), ...la.keys()])) if (lb.get(p) !== la.get(p) && !it.changes.some((/** @type {any} */ ch) => p === ch.via || p.startsWith(ch.via + '/') || p.startsWith(ch.via + '[') || p.startsWith(ch.via + '#') || (/#(keys|length)$/.test(p) && ch.via.startsWith(p.replace(/#(keys|length)$/, ''))))) found.push(`beat ${i + 1} (${b.id}): ${it.cap} ${p} changed and the strip does not show it`);
+          for (const ch of it.changes) {
+            const b0 = was ? lookup(was, ch.via) : undefined, a0 = lookup(now, ch.via);
+            if (JSON.stringify(b0 ?? null) !== JSON.stringify(ch.before) || JSON.stringify(a0 ?? null) !== JSON.stringify(ch.after)) found.push(`beat ${i + 1} (${b.id}): ${it.cap} ${ch.at} is not what the declarations hold there`);
+          }
+          if (it.changes.length) sej = true;
+          // Each selection previews as the kernels answer it on the example's whole run.
+          const ex = it.example ? (D.trials[it.cap] ?? Object.values(D.trials).find((/** @type {any} */ t) => t.capability === it.cap)) : null;
+          if (ex) for (const r of it.roots.filter((/** @type {any} */ x) => /\/variants\/\d+\/when$/.test(x.at))) for (const [n, run] of /** @type {any} */ (ex).runs.entries()) {
+            const ran = runBuilt(S.E, D, it.cap, run.given, (/** @type {any} */ op) => run.answers[op.name]);
+            const idx = Number(/variants\/(\d+)/.exec(r.at)?.[1]);
+            const v = S.E.circuits[it.cap].then.variants.filter(live)[idx];
+            if (!v?.when) continue;
+            const want = sejPreview(selectsOf(v.when), { input: { ...ran.state, ...run.answers } });
+            const got = r.runs[n].after;
+            if (JSON.stringify(got?.value) !== JSON.stringify(want.value)) found.push(`beat ${i + 1} (${b.id}): the preview of ${r.at} on run ${n + 1} is ${JSON.stringify(got?.value)}, the kernels answer ${JSON.stringify(want.value)}`);
+          }
+        }
+      }
+      if (changed) beatsChanging += 1;
+      if (sej) sejBeats += 1;
+      if (last) {
+        // What the screen shows at the end of the beat holds the strip, wherever the capability is open.
+        const html = view(S, D);
+        for (const it of last.items) {
+          if (!(S.view === 'agent' || ((S.view === 'circuit' || S.view === 'around' || S.view === 'versions') && S.cap === it.cap))) continue;
+          shown += 1;
+          if (!it.changes.length && !html.includes('data-t="strip-none"')) found.push(`beat ${i + 1} (${b.id}): ${it.cap} changed no expression and the screen does not say so`);
+          for (const ch of it.changes) {
+            if (!html.includes(`data-at="${esc(ch.at)}"`)) found.push(`beat ${i + 1} (${b.id}): the strip does not show ${ch.at}`);
+            for (const side of ['before', 'after']) if (ch[side] !== null && !html.includes(paintOf(D, 'json', JSON.stringify(ch[side], null, 2)))) found.push(`beat ${i + 1} (${b.id}): ${ch.at} ${side} is not drawn in colour`);
+          }
+        }
+      }
+      if (wordsOfChange.test(b.say) && !sej && /\b(S E J|expression)\b/i.test(b.say)) {
+        found.push(`beat ${i + 1} (${b.id}): its narration says an expression changed, and no step of it changes one: “${b.say.slice(0, 90)}”`);
+      }
+    }
+    if (beatsChanging) report(`scene ${id}: the strip shows what each of its ${beatsChanging} declaration-changing beats did to the expression (${sejBeats} change one, ${shown} drawn at the end of their beat), each against the declarations before and after, in colour`, found);
+  }
+}
+
+// ------------------------------------------------------------------ click a component, reveal its expression
+{
+  const { paintOf } = await import(pathToFileURL(path.join(ROOT, 'designs/coding-agent/js/syntax.js')).href);
+  const PART = /^(operation|variant|then|named|unmatched|given|event|slot|provider|model|field)(:.*)?$/;
+  for (const id of D.story.scenes) {
+    const found = [];
+    /** @type {Map<string, any>} */
+    const seen = new Map();
+    let S = initial(D, D.scenes[id].start);
+    let revealed = 0, clicks = 0;
+    for (const [i, b] of beatsOf(D.scenes[id]).entries()) {
+      for (const a of b.do) S = act(S, a, D);
+      if (S.view === 'circuit' && S.cap) seen.set(S.cap, S);
+      if (b.do.some((/** @type {any} */ a) => PART.test(a.click ?? '') && /^(operation|variant|then|named|unmatched)\b/.test(a.click)) && /data-t="reveal"/.test(view(S, D)) && S.sel && !S.editor) clicks += 1;
+    }
+    let parts = 0;
+    for (const [cap, S0] of seen) {
+      const base = { ...S0, sel: null, editor: null, panel: null };
+      const html = view(base, D);
+      const ts = [...new Set([...html.matchAll(/data-t="([^"]+)" data-cmd="([^"]*)"/g)].filter((m) => PART.test(m[1]) && /&quot;sel&quot;:&quot;/.test(m[2]) && m[2].includes(`&quot;sel&quot;:&quot;${m[1]}&quot;`)).map((m) => m[1]))];
+      for (const t of ts) {
+        parts += 1;
+        let S2;
+        try { S2 = act(base, { click: t }, D, html); } catch (e) { found.push(`${cap}: ${t}: ${/** @type {Error} */ (e).message}`); continue; }
+        const h2 = view(S2, D);
+        const [kind, ...r] = t.split(':'), key = r.join(':');
+        const c = S2.E.circuits[cap];
+        /** @type {any} */ let expr = null;
+        if (kind === 'operation') { const op = (c.operations ?? []).filter(live).find((/** @type {any} */ o) => o.name === key); expr = op ? configurationOf(S2.E, D, cap, op)?.expression ?? null : null; }
+        else if (kind === 'variant') { const v = (c.then?.variants ?? []).filter(live).find((/** @type {any} */ x) => x.id === key); expr = v?.when ? selectsOf(v.when) : null; }
+        else if (kind === 'then' || kind === 'named' || kind === 'unmatched') expr = { then: true };
+        if (expr) {
+          if (!/data-t="reveal"/.test(h2) || /data-reveal="none"/.test(h2)) found.push(`${cap}: ${t} holds an expression and its click reveals none`);
+          else if (!expr.then && !h2.includes(paintOf(D, 'json', JSON.stringify(expr, null, 2)))) found.push(`${cap}: ${t}: the expression it reveals is not the one it holds, in colour`);
+          else revealed += 1;
+        } else if (!/data-reveal="none"/.test(h2)) found.push(`${cap}: ${t} holds no expression and its click does not say so`);
+      }
+    }
+    if (seen.size) report(`scene ${id}: every component of the ${seen.size} circuit(s) it draws reveals what it holds on a click (${parts} parts, ${revealed} reveal an expression in colour), and a beat clicks one`, [...found, ...(clicks ? [] : ['no beat clicks a component and has its expression revealed'])]);
   }
 }
 

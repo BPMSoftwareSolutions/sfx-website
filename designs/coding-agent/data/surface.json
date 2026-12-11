@@ -456,6 +456,15 @@
       "preview": "Run on {example}",
       "input": "Given"
     },
+    "reveal": {
+      "title": "{part} exists because of this expression",
+      "sends": "{step} sends what {request} composes",
+      "none": "No expression became {part}, so it holds none.",
+      "preview": "Run on {example}, it answers",
+      "notRun": "The run on {example} never reached it, so it answers nothing there.",
+      "selects": "The expression the code became, which selects this outcome when it answers true",
+      "result": "The expression the code became, which maps every answer onto the capability's result"
+    },
     "built": {
       "aria": "The circuit of {cap} at revision {n}",
       "fields": "Input",

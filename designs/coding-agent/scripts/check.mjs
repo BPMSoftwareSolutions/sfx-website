@@ -39,6 +39,9 @@
  *   - each codebase whose functions capabilities stand in for: each program's function is one the reading says becomes a capability,
  *     js/replace.js replaces it once by a call of its capability, and the codebase's own tests ran on its files as they are, at the
  *     revisions and digests pinned now, every one passing on its code and with the capabilities standing in;
+ *   - every component of every circuit drawn (each program at each revision) is a button that reveals, in colour, the SEJ that made it (a step's
+ *     expression, a composed request, what selects an outcome, what maps the result) worked out on the program's example, or says it holds
+ *     none; the answers shown are the ones the runs kept;
  *   - every block of code and every JSON value a line opens onto, three levels down, is drawn in colour in a language D.languages declares;
  *   - every screen's rendered observations are the ones pinned in data/observed.json.
  */
@@ -596,6 +599,88 @@ const CODE = /<(pre|code) class="(?:ca-code|ca-json)[^"]*"(?: data-language="([^
   }
   report('every line of every scene opens onto its object, three levels down', found);
   report('every block of code and every JSON value those objects draw is in colour, in a language its profile declares', [...new Set(colourless)]);
+}
+
+// ------------------------------------------------------------------ every component of every drawn circuit reveals what it holds
+{
+  const { layoutCircuit } = await import(pathToFileURL(path.join(ROOT, 'designs/circuit-maintenance/js/layout.js')).href);
+  const { drawNode } = await import(pathToFileURL(path.join(DESIGN, 'js/inspect.js')).href);
+  const { programNode, revealOf } = await import(pathToFileURL(path.join(DESIGN, 'js/program.js')).href);
+  const { targetIn } = await import(pathToFileURL(path.join(DESIGN, 'js/scene.js')).href);
+  const { configurationOf, selectsOf } = await import(pathToFileURL(path.join(ROOT, 'designs/circuit-maintenance/js/declaration.js')).href);
+  const found = [];
+  let parts = 0, holding = 0;
+  for (const [pid, P] of Object.entries(D.programs)) {
+    for (const [n, R] of Object.entries(P.built.revisions)) {
+      const c = R.circuit, cap = P.built.cap, E = { circuits: { [cap]: c }, roles: R.roles };
+      const ctx = { D, subject: null, turn: null, key: 'k', beat: null };
+      const at = `${pid} r${n}`;
+      tryTo(() => {
+        const node = programNode({ kind: 'built', program: pid, revision: Number(n) }, ctx);
+        const lay = layoutCircuit(c, R.roles, D.cm.look.layout, { edit: false });
+        const exprOf = (/** @type {any} */ o) => (o.compose ? configurationOf(E, D.cm, cap, o).expression : o.configuration?.expression ?? null);
+        const askedOf = (/** @type {any} */ o) => exprOf(o) || (o.request && exprOf(c.operations.find((/** @type {any} */ x) => x.name === o.request)));
+        for (const part of lay.parts.filter((/** @type {any} */ x) => x.kind !== 'add')) {
+          parts += 1;
+          // What the circuit's own data says the part holds: a step's expression, an outcome's selection, the result's mapping, else none.
+          const [kind, id] = [part.t.split(':')[0], part.t.split(':').slice(1).join(':')];
+          const ops = kind === 'operation' ? c.operations.filter((/** @type {any} */ o) => o.name === id) : kind === 'slot' ? c.operations.filter((/** @type {any} */ o) => o.slot === id) : kind === 'provider' ? c.operations.filter((/** @type {any} */ o) => o.provider === id || o.calls === id) : kind === 'model' ? c.operations.filter((/** @type {any} */ o) => (R.roles.find((/** @type {any} */ r) => r.id === id)?.ops ?? []).includes(o.name)) : [];
+          const holds = ops.some(askedOf) || (kind === 'variant' && !!c.then.variants.find((/** @type {any} */ v) => v.id === id)?.when) || kind === 'then';
+          // A click on the part opens its reveal, under the node, in the node's own key.
+          const t = targetIn(node.body, part.t);
+          if (!t?.cmd || t.cmd.open !== `@@KEY@@/part:${part.t}`) { found.push(`${at}: a click on ${part.t} doesn't open its reveal (${JSON.stringify(t?.cmd)})`); continue; }
+          const drawn = drawNode(node, 'k', new Set([`k/part:${part.t}`]), (/** @type {string} */ key, /** @type {string} */ word, /** @type {string} */ inner, /** @type {boolean} */ on) => (on ? `<details data-key="${key}">${inner}</details>` : ''));
+          const inside = drawn.slice(drawn.indexOf('<details data-key="k/part:'));
+          const r = revealOf(ctx, P, Number(n), part.t);
+          if (!inside.includes('<details') || !inside.includes(r.body)) found.push(`${at}: ${part.t} opens nothing`);
+          if (holds) {
+            holding += 1;
+            if (!r.expressions) found.push(`${at}: ${part.t} holds an expression and doesn't reveal it`);
+            if (!/wb-ls-syn-/.test(r.body)) found.push(`${at}: ${part.t} reveals its expression, but not in colour`);
+            if (/ca-quiet">The run on|undefined|NaN/.test(r.body.replace(/<pre[\s\S]*?<\/pre>/g, '')) && R.runs[P.run]?.admitted) found.push(`${at}: ${part.t} reveals a run that never reached it, or draws a hole`);
+          } else if (r.expressions || !r.body.includes(D.surface.program.reveal.none.split(' {part}')[0].split('{part}')[0]) && !r.body.includes('holds no expression')) found.push(`${at}: ${part.t} holds none and doesn't say so`);
+        }
+      }, found, at);
+    }
+  }
+  report(`each of the ${parts} components of every circuit drawn (${Object.keys(D.programs).length} programs, every revision) reveals the SEJ it holds in colour when clicked, ${holding} of them hold one, and the others say they hold none`, found);
+}
+
+// ------------------------------------------------------------------ the worked answers a reveal shows are the runs'
+{
+  const { revealOf } = await import(pathToFileURL(path.join(DESIGN, 'js/program.js')).href);
+  const { run: sejRun } = await import(pathToFileURL(path.join(DESIGN, 'js/sej.js')).href);
+  const { configurationOf, selectsOf, returnOf } = await import(pathToFileURL(path.join(ROOT, 'designs/circuit-maintenance/js/declaration.js')).href);
+  const found = [];
+  let n = 0;
+  for (const [pid, P] of Object.entries(D.programs)) {
+    for (const [rv, R] of Object.entries(P.built.revisions)) {
+      const c = R.circuit, cap = P.built.cap, E = { circuits: { [cap]: c }, roles: R.roles };
+      for (const ex of P.examples) {
+        const run = R.runs[ex.id];
+        if (!run.admitted) continue;
+        const scope = { input: { ...ex.given, ...run.answers, ...run.values } };
+        const same = (/** @type {any} */ a, /** @type {any} */ b) => JSON.stringify(a) === JSON.stringify(b);
+        for (const o of c.operations) {
+          const x = o.compose ? configurationOf(E, D.cm, cap, o).expression : o.configuration?.expression;
+          if (!x || !(o.name in run.values)) continue;
+          n += 1;
+          const got = sejRun(x, scope);
+          if (!same(got.value, run.values[o.name])) found.push(`${pid} r${rv} ${ex.id}: ${o.name} works out ${JSON.stringify(got)}, the run kept ${JSON.stringify(run.values[o.name])}`);
+        }
+        if (run.result == null) continue;
+        const status = sejRun(returnOf(c), scope);
+        n += 1;
+        if (!same(status.value, run.result)) found.push(`${pid} r${rv} ${ex.id}: the result's mapping works out ${JSON.stringify(status)}, the run kept ${JSON.stringify(run.result)}`);
+        if (run.outcome?.id && run.outcome.classification !== 'unmatched') {
+          const v = c.then.variants.find((/** @type {any} */ q) => q.id === run.outcome.id);
+          n += 1;
+          if (v?.when && sejRun(selectsOf(v.when), scope).value !== true) found.push(`${pid} r${rv} ${ex.id}: ${v.id} was the outcome, and what selects it answers ${JSON.stringify(sejRun(selectsOf(v.when), scope))}`);
+        }
+      }
+    }
+  }
+  report(`the ${n} answers a reveal works out on an example are the ones the runs kept`, found);
 }
 
 // ------------------------------------------------------------------ pinned observations

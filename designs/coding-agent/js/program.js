@@ -15,6 +15,8 @@
 import { layoutCircuit } from '../../circuit-maintenance/js/layout.js';
 import { drawCircuit } from '../../circuit-maintenance/js/draw.js';
 import { routeOf, lightsOf } from '../../circuit-maintenance/js/lights.js';
+import { configurationOf, selectsOf, returnOf } from '../../circuit-maintenance/js/declaration.js';
+import { run as sejRun } from './sej.js';
 import { entriesOf } from './stream.js';
 import { esc, icon, fill, pointer, sourceAt } from './inspect.js';
 import { codeOf, inlineOf, sourceOf, languageOf } from './syntax.js';
@@ -131,7 +133,57 @@ function circuitSvg(ctx, P, n, o = {}) {
   const lay = layoutCircuit(R.circuit, R.roles, CM.look.layout, { edit: false });
   const sel = o.sel && lay.parts.some((/** @type {any} */ x) => x.t === o.sel) ? o.sel : null;
   const related = sel ? new Set([sel, ...lay.wires.filter((/** @type {any} */ w) => w.from === sel || w.to === sel).flatMap((/** @type {any} */ w) => [w.from, w.to])]) : new Set();
-  return `<div class="ca-bp" role="figure" aria-label="${esc(fill(ctx.D.surface.program.built.aria, { cap: P.built.cap, n }))}">${drawCircuit(lay, { D: CM, c: R.circuit, cap: P.built.cap, sel, related, lights: o.lights ?? new Map(), lit: false, observed: o.observed ?? null })}</div>`;
+  // Every part is a button that reveals the expression it holds: its command opens a relation of the node this is drawn in, under the key the
+  // node is drawn at (KEY, filled in by drawNode, js/inspect.js).
+  const parts = new Map(lay.parts.filter((/** @type {any} */ x) => x.kind !== 'add').map((/** @type {any} */ x) => [esc(x.t), x.t]));
+  const svg = drawCircuit(lay, { D: CM, c: R.circuit, cap: P.built.cap, sel, related, lights: o.lights ?? new Map(), lit: false, observed: o.observed ?? null })
+    .replace(/data-t="([^"]*)" data-cmd="[^"]*"/g, (/** @type {string} */ m, /** @type {string} */ t) => (parts.has(t) ? `data-t="${t}" data-cmd="${esc(JSON.stringify({ open: `${KEY}/part:${parts.get(t)}` }))}"` : m));
+  return `<div class="ca-bp" data-circuit="${esc(P.id)}:${n}" role="figure" aria-label="${esc(fill(ctx.D.surface.program.built.aria, { cap: P.built.cap, n }))}">${svg}</div>`;
+}
+
+/** The place in a command where the key of the node a circuit is drawn in goes: drawNode fills it in. */
+export const KEY = '@@KEY@@';
+
+/**
+ * What a part of a drawn circuit holds, revealed when it is clicked: the SEJ it holds, in colour, run on the program's example with what it
+ * answers; or, where it holds none, that it holds none. Generic for every circuit: a step holds the expression it works out (a composing step,
+ * the request it composes), the binding of a step and its provider hold what is sent, an outcome holds what selects it, the result holds what
+ * maps every answer onto it, and no other part holds one. Nothing here names a program, a step or a capability.
+ * @param {any} ctx @param {any} P @param {number} n @param {string} t the part's target, as the drawing names it (operation:x, slot:x, variant:x, then)
+ * @returns {{ word: string, body: string, expressions: number }}
+ */
+export function revealOf(ctx, P, n, t) {
+  const W = ctx.D.surface.program.reveal, CM = ctx.D.cm, cap = P.built.cap, R = P.built.revisions[n], c = R.circuit;
+  const ex = exampleOf(P, P.run), run = R.runs[ex.id];
+  const E = { circuits: { [cap]: c }, roles: R.roles };
+  const [kind, id = ''] = [t.split(':')[0], t.split(':').slice(1).join(':')];
+  const ops = c.operations;
+  const scope = { input: { ...ex.given, ...(run.answers ?? {}), ...(run.values ?? {}) } };
+  /** @type {{ label: string, expr: any, says?: string, value: any, reached: boolean }[]} */
+  const held = [];
+  /** The expression a step works out. @param {any} op */
+  const exprOf = (op) => (op.compose ? configurationOf(E, CM, cap, op).expression : op.configuration?.expression ?? null);
+  /** @param {any} op */
+  const ofStep = (op) => {
+    const q = op.request ? ops.find((/** @type {any} */ x) => x.name === op.request) : null;
+    const [from, label] = exprOf(op) ? [op, op.name] : q && exprOf(q) ? [q, fill(W.sends, { step: op.name, request: q.name })] : [null, ''];
+    if (!from || held.some((h) => h.label === label)) return;
+    const done = run.admitted && from.name in run.values;
+    held.push({ label, expr: exprOf(from), value: done ? sejRun(exprOf(from), scope).value ?? run.values[from.name] : null, reached: done });
+  };
+  if (kind === 'operation') ops.filter((/** @type {any} */ o) => o.name === id).forEach(ofStep);
+  else if (kind === 'slot') ops.filter((/** @type {any} */ o) => o.slot === id).forEach(ofStep);
+  else if (kind === 'provider') ops.filter((/** @type {any} */ o) => o.provider === id || o.calls === id).forEach(ofStep);
+  else if (kind === 'model') (R.roles.find((/** @type {any} */ r) => r.id === id)?.ops ?? []).forEach((/** @type {string} */ name) => ops.filter((/** @type {any} */ o) => o.name === name).forEach(ofStep));
+  else if (kind === 'variant') {
+    const v = c.then.variants.find((/** @type {any} */ x) => x.id === id);
+    if (v?.when) held.push({ label: id, says: W.selects, expr: selectsOf(v.when), value: run.admitted ? sejRun(selectsOf(v.when), scope).value ?? null : null, reached: run.admitted });
+  } else if (kind === 'then') held.push({ label: c.then.contract, says: W.result, expr: returnOf(c), value: run.result != null ? sejRun(returnOf(c), scope).value ?? run.result : null, reached: run.result != null });
+  const word = fill(W.title, { part: t.replace(':', ' ') });
+  const body = held.length
+    ? held.map((h) => `<p class="ca-p"><code>${esc(h.label)}</code>${h.says ? ` <span class="ca-quiet">${esc(h.says)}</span>` : ''}</p>${codeOf(ctx.D, h.expr)}<p class="ca-p ca-quiet">${esc(fill(h.reached ? W.preview : W.notRun, { example: ex.label }))}</p>${h.reached ? codeOf(ctx.D, h.value) : ''}`).join('')
+    : `<p class="ca-p ca-quiet">${esc(fill(W.none, { part: t.replace(':', ' ') }))}</p>`;
+  return { word, body, expressions: held.length };
 }
 
 /** The run on an example as circuit maintenance's live circuit reads it. @param {any} P @param {number} n @param {string} ex */
@@ -303,6 +355,15 @@ function resultCard(ctx, P, run, ex) {
  * @param {any} o @param {any} ctx @returns {{ body: string, more: { id: string, word: string, node: () => any }[] } | null}
  */
 export function programNode(o, ctx) {
+  const r = programNodeOf(o, ctx);
+  const at = /data-circuit="([^":]+):(\d+)"/.exec(r?.body ?? '');
+  if (!r || !at) return r;
+  const P = ctx.D.programs[at[1]], n = Number(at[2]);
+  return { ...r, reveal: (/** @type {string} */ t) => revealOf(ctx, P, n, t) };
+}
+
+/** @param {any} o @param {any} ctx */
+function programNodeOf(o, ctx) {
   const P = programOf(ctx, o);
   if (!P) return null;
   const W = ctx.D.surface.program, f = programFacts(o, ctx), n = revisionOf(P, o);

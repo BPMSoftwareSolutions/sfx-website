@@ -137,6 +137,11 @@
           "id": "go",
           "say": "Now we call it through its circuit, and the calling tool runs with the staged changes. It admits the call, reaches the server over the public web exchange, and answers.",
           "do": [{ "click": "act:mcp-call" }, { "wait": 9000 }]
+        },
+        {
+          "id": "reveal-lift",
+          "say": "Click a step of the circuit and it opens what it holds. The lift step holds one expression, and it reads the result's value out of what the tool answered. The preview shows what it answers.",
+          "do": [{ "click": "operation:lift" }]
         }
       ]
     },

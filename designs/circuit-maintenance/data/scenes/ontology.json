@@ -182,9 +182,21 @@
           ]
         },
         {
+          "id": "reveal-step",
+          "say": "A step of this circuit opens the same way. Click the third step and the lens shows its expression, which passes the result up unchanged.",
+          "do": [
+            {
+              "click": "operation:operation.3"
+            }
+          ]
+        },
+        {
           "id": "lineage",
           "say": "Its versions come next, with seventeen declared in the family and version sixteen missing, each one a capability that callers pin by name.",
           "do": [
+            {
+              "click": "crumb:0"
+            },
             {
               "click": "tile:cap-versions"
             }

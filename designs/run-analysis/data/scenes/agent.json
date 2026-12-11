@@ -63,6 +63,16 @@
           "id": "its-run",
           "say": "Open the round's run, and the same flight recorder plays its model call. It's labelled as an identity captured from the record, with synthetic rows around it.",
           "do": [{ "click": "ses:run:b74335b1" }]
+        },
+        {
+          "id": "reveal-step",
+          "say": "Click the compose step on the circuit. The panel beneath names the expression the step exists because of. This one runs a statement, so the panel says it holds none.",
+          "do": [{"click":"operation:compose"}]
+        },
+        {
+          "id": "reveal-binding",
+          "say": "Then click the exchange binding. The same panel answers for the binding, with what it holds and what the run recorded for it.",
+          "do": [{"click":"slot:ask-model-exchange"}]
         }
       ]
     },

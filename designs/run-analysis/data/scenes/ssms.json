@@ -352,6 +352,16 @@
               "click": "open:0:0"
             }
           ]
+        },
+        {
+          "id": "reveal-step",
+          "say": "Click the prepare step on the circuit. The panel beneath names the expression the step exists because of. This one runs a statement, so the panel says it holds none.",
+          "do": [{"click":"operation:prepare"}]
+        },
+        {
+          "id": "reveal-binding",
+          "say": "Then click the platform provider. The same panel answers for the binding, with what it holds and what the run recorded for it.",
+          "do": [{"click":"provider:ScenarioKernel.NodePlatform"}]
         }
       ]
     }

@@ -1,0 +1,24 @@
+{
+  "$schema": "../../contracts/trial.draft.schema.json",
+  "id": "read-bucket-object",
+  "simulated": true,
+  "capability": "read-bucket-object",
+  "about": "A trial run of the capability scaffolded from cloud storage, simulated: what the read answers for the object.",
+  "runs": [
+    {
+      "given": {
+        "bucket": "sidefx-evidence",
+        "object": "runs/321bffd5/report.json"
+      },
+      "answers": {
+        "read-object": {
+          "status": "READ",
+          "bytes": 48211,
+          "mediaType": "application/json",
+          "generation": "1733788800123456",
+          "digest": "sha256:256fddece86083d8d3b77f79502a281652abbf9993863f38f837489cedebae02"
+        }
+      }
+    }
+  ]
+}

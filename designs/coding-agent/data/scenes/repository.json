@@ -43,7 +43,9 @@
         { "id": "writer", "say": "The order's INSERT: what it weighed, and why none fits. It binds sql-database-writer, which the catalogue is asked to add.", "do": [{ "click": "open:c1.1/record" }] },
         { "id": "drawn", "say": "It writes the rules as SEJ, lays out four circuits with Circuit Maintenance's engine, and draws them as a group. The engineer opens the pricing's SEJ as written, beside the code it came from, run on an example.", "do": [{ "clock": 5.1 }, { "click": "open:c1.1/sej1" }] },
         { "id": "group", "say": "The group: the orders, the quotes and the nightly reorder in a column, and the pricing to their right, an arrow from each step that binds it.", "do": [{ "click": "open:c1.1/group1" }] },
-        { "id": "chip", "say": "A chip opened: the pricing's own circuit, every field, step and outcome.", "do": [{ "click": "chip:c1.1/group1/c-price-order-line" }] }
+        { "id": "chip", "say": "A chip opened: the pricing's own circuit, every field, step and outcome.", "do": [{ "click": "chip:c1.1/group1/c-price-order-line" }] },
+        { "id": "reveal-step", "say": "In the pricing circuit the engineer clicks the pricing step. It opens the expression the code became, in colour, and what it answers on the first example. The step exists because of that expression.", "do": [{"click":"operation:work-price"}] },
+        { "id": "reveal-outcome", "say": "Then they click the priced outcome. The expression that selects it opens, and it answers true here.", "do": [{"click":"variant:PRICED"}] }
       ]
     },
     {

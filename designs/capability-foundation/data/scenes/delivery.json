@@ -41,7 +41,7 @@
         },
         {
           "id": "expression",
-          "say": "Click execute on the circuit and the expression it holds opens. It builds what execute hands its provider from the request and the receipts so far.",
+          "say": "Click execute on the circuit to see the expression that makes it. That expression is what execute hands its provider, built from the request and the receipts so far.",
           "through": {
             "run": "delivery-held",
             "execution": "generate"

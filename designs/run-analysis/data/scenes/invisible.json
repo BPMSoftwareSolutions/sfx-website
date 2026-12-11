@@ -121,6 +121,16 @@
           "id": "open",
           "say": "Open it, and the flight recorder plays Ben's read from its request to its completion. You never needed a conversation with it to find it.",
           "do": [{ "click": "open:7c1e4b02-8f3a-4d6e-b519-0a2c3e5f7d48:run" }]
+        },
+        {
+          "id": "reveal-step",
+          "say": "Click the read step on the circuit. The panel beneath names the expression the step exists because of. This one runs a statement, so the panel says it holds none.",
+          "do": [{"click":"operation:read"}]
+        },
+        {
+          "id": "reveal-binding",
+          "say": "Then click the read binding. The same panel answers for the binding, with what it holds and what the run recorded for it.",
+          "do": [{"click":"slot:sql-database-reader-read"}]
         }
       ]
     }

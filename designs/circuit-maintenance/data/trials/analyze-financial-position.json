@@ -1,0 +1,33 @@
+{
+  "$schema": "../../contracts/trial.draft.schema.json",
+  "id": "analyze-financial-position",
+  "simulated": true,
+  "capability": "analyze-financial-position",
+  "about": "A trial run of the capability read from the estate, simulated: the peers its prepare step reads and the score the analysis call answers.",
+  "runs": [
+    {
+      "given": {
+        "ticker": "MCD"
+      },
+      "answers": {
+        "prepare": {
+          "peers": [
+            {
+              "ticker": "YUM"
+            },
+            {
+              "ticker": "QSR"
+            },
+            {
+              "ticker": "SBUX"
+            }
+          ]
+        },
+        "score": {
+          "status": "VALIDATED",
+          "score": 78
+        }
+      }
+    }
+  ]
+}

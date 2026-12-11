@@ -212,6 +212,43 @@ Four scenes play it, chained: each one starts where the one before ends (`start.
 
 `check.mjs` holds each consumer to what it names: every need is made exactly one way, every step it cites exists, every file it reads matches its digest, and every SQL script creates the objects it says. It holds each scene to its end too: what the scene makes is served, nothing is left staged, more use cases can run than before, and the last scene of the chain has every use case ready.
 
+## The hard parts, authored
+
+The owner, 2026-12-10:
+
+> The hardest part is **declaring the underlying capabilities that make each catalogue command genuinely executable**. Publishing and activating commands is straightforward. We've proven that through generation 49. The remaining complexity lies in the declarations behind them.
+>
+> | Command | Main implementation challenge |
+> |---|---|
+> | `author-capability` | Compile, validate, compose and store complete declarations with authoritative digests. |
+> | `verify` | Execute declared scenarios across supported languages and retain comparable evidence. |
+> | `run-code-on-examples` | Safely evaluate supplied code and capture actual outcomes. |
+> | `read-repository-into-circuits` | Derive capabilities, dependencies and circuit groups from an entire repository. |
+> | `run-application-on-examples` | Verify application behavior across interconnected capabilities. |
+> | `propose-repository-change` | Demonstrate behavioral parity and produce an authorized pull request. |
+>
+> The other significant challenge is the agent's own decision-making. We proved that it can resume a retained objective, but after 64 turns it still hadn't answered the lease question. Its selection and fulfillment declarations need improvement.
+>
+> **There is no architectural ambiguity.** All of this belongs in catalogue and estate declarations. The API host and SDA kernel remain unchanged.
+>
+> I've spent too much time validating existing functionality relative to implementing the missing declarations. That balance needs to change.
+
+And: “Create a scene for each of these and show how they get authored in the API catalogue maintenance screens.” “The scenes will be used as a deterministic guide for the sfx-platform agent.” And: “whatever scenes have circuits needs to show how the user can click on a circuit component and reveal it's SEJ.”
+
+Each scene is one capability, authored by one flow, in these screens, and chained after the coding agent's four. The flow is the same every time, and it is data (`declarations` in `data/consumers/coding-agent.json`, under `contracts/consumer.draft.schema.json`), drawn by `js/declare.js` and `js/declare-draw.js`:
+
+1. **The gap.** On the command's need in Consumers, **Run it on its fixture**: the command is served, and its circuit holds at the step that calls a capability the catalogue doesn't declare.
+2. **Author the capability, SEJ first.** **Author the capability** opens its editor on its contract (its id typed, each given field with its schema, its outcomes), because the expressions read it. Then its expressions are written one at a time (**Write the next expression**), each in colour and worked out on a fixture, and its circuit is drawn beside them from the expressions (`circuitOfSej`, circuit maintenance's `js/from-sej.js`): writing a request to a provider (an installed platform capability, an estate one or a catalogue one) puts that step on the circuit, an expression that reads another step's answer puts the wire in, and writing what selects an outcome puts the outcome on it. No step, wire or outcome is added first and filled in after. Its fixtures follow.
+3. **Check it before anything is staged.** Every operator is one of the kernels' 48, every provider exists, every contract and selection holds, every fixture ends at its outcome on the kernels' evaluator, and the declaration's digest is minted over its canonical JSON.
+4. **Bind the command.** Its circuit is pinned to the capability by identity and digest: before and after at each pointer that changed, with the SEJ worked out again.
+5. **Land it.** Stage, publish, activate: every fixture of every command passes, the capability's and the one the command gains included.
+6. **Run it again.** The command ends at a real outcome, each step worked out. Clicking any component of the command's circuit (a step, an outcome) reveals its SEJ in colour with its preview.
+
+`check.mjs` holds each declaration: the circuit its editor draws is the circuit `circuitOfSej` makes of its expressions, at every beat of a scene the circuit drawn is what the expressions written so far create (one written at a time), its checks, its fixtures on the evaluator, its pin applied to the command's own circuit (which still holds the circuit contract), the command holding before it and ending at its outcome after, and each scene ending with the capability served, nothing left staged.
+
+- `?scene=declare-compose` (26 steps): `compose-declaration`, behind author-capability. Compiles the SEJ against the kernels' operators, composes the declaration whole, mints its digest and checks every outcome has a selection: composed, incomplete or not compiled.
+- `?scene=declare-sandbox` (21 steps): `run-in-sandbox`, behind run-code-on-examples. Runs the triage file in Node on its eight examples with no network and keeps what each returned or raised: ran or not run.
+
 ## Icons are the guides
 
 The owner, 2026-12-09: “Now, we got all those icons in the app, cloud storage, and workspace. Are we using all the SVG assets in our UI components to achieve that optimal UX?” They weren't: the design drew only the app's generic glyphs. And: “yes, make the tiles and roll it out”.

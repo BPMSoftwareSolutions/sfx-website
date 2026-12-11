@@ -3,7 +3,7 @@
   "id": "assess-capital-intensity",
   "simulated": true,
   "capability": "assess-capital-intensity",
-  "about": "A trial run of a capability a person authors here, simulated: for an input, what the step that calls the statements reader answers, by the step's name (McDonald's kept statements, the same the authoring agent's session keeps). Every other step is worked out by the circuit's own expressions.",
+  "about": "A trial run of a capability a person authors here, simulated: for an input, what the step that calls the statements reader answers, by the step's name (McDonald's kept statements, the same the authoring agent's session keeps). Every other step is worked out by the circuit's own expressions. The second run is a simulated boundary case whose capital spending is exactly 4000 basis points of its operating cash, the value the first revision of the outcome selections leaves unselected.",
   "runs": [
     {
       "given": {
@@ -48,6 +48,41 @@
             "Income statement FY2025",
             "Cash flow statement FY2025",
             "Balance sheet FY2025"
+          ]
+        }
+      }
+    },
+    {
+      "given": {
+        "ticker": "YUM"
+      },
+      "answers": {
+        "read-statements": {
+          "status": "STATEMENTS_READ",
+          "ticker": "YUM",
+          "companyName": "Yum! Brands, Inc.",
+          "currency": "USD",
+          "periods": [
+            "FY2025"
+          ],
+          "income": {
+            "netIncome": [
+              1500000000
+            ]
+          },
+          "cashFlow": {
+            "operatingCashFlow": [
+              2000000000
+            ],
+            "capitalExpenditure": [
+              -800000000
+            ],
+            "dividendsPaid": [
+              -600000000
+            ]
+          },
+          "sources": [
+            "Cash flow statement FY2025"
           ]
         }
       }

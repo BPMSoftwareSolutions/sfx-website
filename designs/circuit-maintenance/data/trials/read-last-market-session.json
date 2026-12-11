@@ -1,0 +1,24 @@
+{
+  "$schema": "../../contracts/trial.draft.schema.json",
+  "id": "read-last-market-session",
+  "simulated": true,
+  "capability": "read-last-market-session",
+  "about": "A trial run of the capability scaffolded from the market calendar service, simulated: what the service answers for the market and the day.",
+  "runs": [
+    {
+      "given": {
+        "market": "XNYS",
+        "before": "2026-12-10"
+      },
+      "answers": {
+        "last-session": {
+          "status": "ANSWERED",
+          "date": "2026-12-09",
+          "opens": "14:30:00Z",
+          "closes": "21:00:00Z",
+          "closesEarly": false
+        }
+      }
+    }
+  ]
+}

@@ -172,6 +172,15 @@
           ]
         },
         {
+          "id": "reveal-return",
+          "say": "Click the result and it opens the expression that builds it. The expression picks the outcome from the model's normalized answer, and it carries the answer through. Nothing on the screen is hidden behind a form.",
+          "do": [
+            {
+              "click": "then"
+            }
+          ]
+        },
+        {
           "id": "roles",
           "say": "Back on its card, the roles that ask a model through that circuit are listed. Each of them can choose Mistral now.",
           "do": [

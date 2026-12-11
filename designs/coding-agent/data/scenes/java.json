@@ -94,6 +94,21 @@
           "id": "drawn",
           "say": "The circuit: the SKU and two terms, the composed query, the call to sql-database-reader, the stock rules, and five outcomes.",
           "do": [{ "click": "open:c1.1/built" }]
+        },
+        {
+          "id": "reveal-step",
+          "say": "The engineer clicks the reorder step on the circuit. It opens the expression the code became, in colour, and what it answers on this example. The step exists because of that expression.",
+          "do": [{"click":"operation:work-reorder"}]
+        },
+        {
+          "id": "reveal-outcome",
+          "say": "Then they click the reorder outcome. The expression that selects it opens, and it answers true on this example, so the circuit ends there.",
+          "do": [{"click":"variant:REORDER"}]
+        },
+        {
+          "id": "reveal-binding",
+          "say": "Last they click the database binding. The expression that composes what the circuit sends opens, again in colour, with the request it makes here.",
+          "do": [{"click":"provider:sql-database-reader"}]
         }
       ]
     },

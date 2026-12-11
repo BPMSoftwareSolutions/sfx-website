@@ -42,6 +42,8 @@ function bodyOf(S, D, t, s) {
       return `<h4>${icon('rows')}${esc(D.grains.grains[s.grain]?.one ?? '')}</h4><dl class="kv col">${kv(D, N.key, `<code class="wrap">${esc(s.key)}</code>`, s.key)}</dl>`;
     }
     case 'part': {
+      // A part is selected on a run's circuit: another kind of tab (a session) has no run to read it from.
+      if (t && !t.follow) return null;
       const I = inspected(S, D, s.run, seenAt(S, t ?? { follow: { connected: true } }));
       const ex = I?.execs.find((/** @type {any} */ x) => x.key === s.exec) ?? I?.execs[0];
       if (!ex) return null;

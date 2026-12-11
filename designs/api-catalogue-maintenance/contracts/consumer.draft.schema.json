@@ -175,7 +175,7 @@
                   "items": {
                     "oneOf": [
                       { "type": "object", "additionalProperties": false, "required": ["name", "kind", "expression"], "properties": { "name": { "$ref": "#/$defs/id" }, "kind": { "const": "transformation" }, "expression": { "$ref": "#/$defs/expression" } } },
-                      { "type": "object", "additionalProperties": false, "required": ["name", "kind", "provider", "calls"], "properties": { "name": { "$ref": "#/$defs/id" }, "kind": { "const": "invocation" }, "calls": { "type": "string", "pattern": "^[a-z][a-z0-9.-]*$" }, "provider": { "type": "object", "additionalProperties": false, "required": ["kind", "id"], "properties": { "kind": { "enum": ["platform", "estate", "catalogue"] }, "id": { "type": "string", "pattern": "^[a-z][a-z0-9.-]*$" }, "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" } } } } }
+                      { "type": "object", "additionalProperties": false, "required": ["name", "kind", "provider", "calls", "expression"], "properties": { "name": { "$ref": "#/$defs/id" }, "kind": { "const": "invocation" }, "expression": { "$ref": "#/$defs/expression" }, "calls": { "type": "string", "pattern": "^[a-z][a-z0-9.-]*$" }, "provider": { "type": "object", "additionalProperties": false, "required": ["kind", "id"], "properties": { "kind": { "enum": ["platform", "estate", "catalogue"] }, "id": { "type": "string", "pattern": "^[a-z][a-z0-9.-]*$" }, "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" } } } } }
                     ]
                   }
                 },

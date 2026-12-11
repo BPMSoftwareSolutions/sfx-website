@@ -10,13 +10,16 @@
  *   - every word the pages read is in data/surface.json: the sweep of states (scripts/words.mjs), and every scene's every step;
  *   - every scene holds, step by step, acting only through what the screen draws (scripts/scene.mjs);
  *   - every line of narration reads as speech under the repository's production policy (scripts/speech.mjs);
+ *   - every component of every circuit a scene draws reveals the expression it exists because of when clicked, in colour, or says it holds none (a
+ *     step whose binding is an expression, a statement, a provider's call, a named transformation, an outcome, a boundary), for every part of
+ *     every circuit the design holds; and every scene that draws a circuit has a beat where the person clicks one of its components;
  *   - Open as SQL answers what the explorer shows: at every step of every scene where the explorer is open, its query run on the design's
  *     database returns the same page, in the same order, and counts the same whole;
  *   - the T-SQL engine answers every vector in data/sql-vectors.json (scripts/sql-check.mjs).
  *
  *   node designs/run-analysis/scripts/check.mjs                      exits 1 on any finding
  *   node designs/run-analysis/scripts/check.mjs --only glyphs,words  only those sections, to rerun what a fix touched
- *   sections: contracts data agent names glyphs words scenes speech steps sql engine
+ *   sections: contracts data agent names glyphs words scenes speech reveal steps sql engine
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -155,6 +158,45 @@ if (on('speech')) {
   const { findingsOf } = await import('./speech.mjs');
   const found = Object.keys(D.scenes).flatMap((id) => findingsOf(id));
   report('every line of narration reads as speech under the production policy', found);
+}
+if (on('reveal')) {
+  const { sejSection } = await import('../js/views/run.js');
+  const { layoutCircuit } = await import(pathToFileURL(path.join(ROOT, 'designs/circuit-maintenance/js/layout.js')).href);
+  const { word } = await import('../js/ui.js');
+  const L = D.surface.run.lens;
+  const found = [];
+  let parts = 0, holding = 0;
+  for (const [cap, c] of Object.entries(D.circuits)) {
+    const lay = layoutCircuit(c, [], D.cm.look.layout, { edit: false });
+    for (const p of lay.parts.filter((/** @type {any} */ x) => x.kind !== 'add')) {
+      parts += 1;
+      const [kind, name] = p.t.split(/:(.*)/s);
+      const steps = kind === 'operation' ? (c.operations ?? []).filter((/** @type {any} */ d) => d.name === name) : kind === 'slot' || kind === 'provider' ? (c.operations ?? []).filter((/** @type {any} */ d) => d.slot === name || d.provider === name) : [];
+      const holds = steps.some((/** @type {any} */ d) => d.kind === 'transformation' && /^\s*\{\s*"expression"/.test(d.binding));
+      const html = sejSection(D, { lens: 'text' }, L, p.t, steps.map((/** @type {any} */ d) => ({ d })), kind === 'then' || kind === 'variant' || kind === 'unmatched' ? 'outcome' : 'boundary');
+      if (/undefined|NaN|‹/.test(html.replace(/<[^>]*>/g, ''))) found.push(`${cap} ${p.t}: draws a hole`);
+      if (holds) { holding += 1; if (!/wb-ls-syn-/.test(html)) found.push(`${cap} ${p.t}: holds an expression and doesn't reveal it in colour`); }
+      else if (!html.includes(word(D, 'run.lens.sejNone', { part: p.t }))) found.push(`${cap} ${p.t}: holds none and doesn't say so`);
+    }
+  }
+  report(`each of the ${parts} components of the ${Object.keys(D.circuits).length} circuits reveals the expression it exists because of in colour (${holding} hold one), and the others say they hold none`, found);
+  // Every scene that draws a circuit has the person click one of its components, and the screen then reveals what it holds.
+  const found2 = [];
+  const { view, activeOf } = await import('../js/app.js');
+  const partClick = /^(operation|slot|provider|model|variant|field):|^(then|given|event|unmatched)$/;
+  for (const [id, scene] of Object.entries(D.scenes)) {
+    let S = replay(D, scene, 0), drew = false, revealed = false;
+    for (const b of beatsOf(scene)) {
+      for (const a of b.do) {
+        const was = view(S, D);
+        S = act(S, a, D, was);
+        if (/cx-canvas/.test(was)) drew = true;
+        if (/cx-canvas/.test(was) && typeof a.click === 'string' && partClick.test(a.click) && view(S, D).includes(word(D, 'run.lens.sejH', { part: a.click }))) revealed = true;
+      }
+    }
+    if (drew && !revealed) found2.push(`${id}: draws a circuit and never has the person click a component to reveal its expression`);
+  }
+  report('every scene that draws a circuit has a beat where a click on a component reveals the expression it holds', found2);
 }
 if (on('steps')) {
   // Every step of every scene, drawn with the words behind a recorder: a word a scene reaches that the sweep doesn't is still held.

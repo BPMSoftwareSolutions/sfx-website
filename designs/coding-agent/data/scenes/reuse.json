@@ -42,7 +42,10 @@
       "title": "Write each as a circuit",
       "beats": [
         { "id": "written", "say": "It reads the twelve functions' constructs, 126 of 127 by rule, writes each as SEJ, and lays out twelve circuits. The engineer opens run-executed's SEJ as written, the one that is mended next, run on an example.", "do": [{ "clock": 4.2 }, { "click": "open:c1.1/sej1" }] },
-        { "id": "group", "say": "The twelve, drawn by Circuit Maintenance's engine: each says the function it came from and the modules that call it. An arrow runs where one uses another: joined-row binds bare-run-id, and execution-cursors runs scenario-caller. Then the SEJ of all twelve, each run on its example.", "do": [{ "click": "open:c1.1/group1" }, { "click": "open:c1.1/group1/sej" }] }
+        { "id": "group", "say": "The twelve, drawn by Circuit Maintenance's engine: each says the function it came from and the modules that call it. An arrow runs where one uses another: joined-row binds bare-run-id, and execution-cursors runs scenario-caller. Then the SEJ of all twelve, each run on its example.", "do": [{ "click": "open:c1.1/group1" }, { "click": "open:c1.1/group1/sej" }] },
+        { "id": "reveal-chip", "say": "The engineer opens one of the twelve, the one that says whether a run executed.", "do": [{"click":"chip:c1.1/group1/c-run-executed"}] },
+        { "id": "reveal-step", "say": "They click its only step. The expression the function became opens, in colour, and what it answers on the first example. The step exists because of that expression.", "do": [{"click":"operation:executed"}] },
+        { "id": "reveal-outcome", "say": "Then they click its executed outcome, and the expression that selects it opens beside what it answers.", "do": [{"click":"variant:EXECUTED"}] }
       ]
     },
     {

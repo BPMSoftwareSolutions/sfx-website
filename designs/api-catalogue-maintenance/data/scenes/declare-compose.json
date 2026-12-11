@@ -41,12 +41,12 @@
       ]
     },
     {
-      "id": "author",
-      "title": "Author the capability",
+      "id": "contract",
+      "title": "Its contract",
       "beats": [
         {
           "id": "open",
-          "say": "Author the capability opens its editor, and the capability is written whole. First its contract.",
+          "say": "Author the capability opens its editor. The contract comes first, because the expressions read it.",
           "do": [
             {
               "click": "act:declare"
@@ -62,16 +62,103 @@
               "text": "compose-declaration"
             }
           ]
-        },
+        }
+      ]
+    },
+    {
+      "id": "expressions",
+      "title": "Write its expressions",
+      "beats": [
         {
-          "id": "steps",
-          "say": "Then its steps. The first sends the source to the platform's compiler. Every other value is worked out in the kernels' expression language, shown in colour with its answer on the fixture, and the fixture selects composed.",
+          "id": "compile",
+          "say": "Now the first expression. Writing the request to the platform's compiler puts the compile step on the circuit, with the source it reads wired in.",
           "do": [
             {
-              "click": "decl:tab:steps"
+              "click": "decl:tab:write"
+            },
+            {
+              "click": "decl:write"
             }
           ]
         },
+        {
+          "id": "operators",
+          "say": "Next is the expression that asks whether every operator is one the kernels evaluate. It reads the compiler's answer, so a wire runs from the compile step to a new step.",
+          "do": [
+            {
+              "click": "decl:write"
+            }
+          ]
+        },
+        {
+          "id": "complete",
+          "say": "Then the expression that asks whether every outcome has a selection. It reads the source's outcomes, so the source is wired to another new step.",
+          "do": [
+            {
+              "click": "decl:write"
+            }
+          ]
+        },
+        {
+          "id": "compose",
+          "say": "The declaration is composed whole from the source and the compiler's graph. That expression reads both, so both are wired in.",
+          "do": [
+            {
+              "click": "decl:write"
+            }
+          ]
+        },
+        {
+          "id": "digest",
+          "say": "Its digest is the hash of the composed declaration in its canonical form. The expression reads only the composed declaration, so one wire joins them.",
+          "do": [
+            {
+              "click": "decl:write"
+            }
+          ]
+        },
+        {
+          "id": "answer",
+          "say": "The answer carries the declaration and its digest. It reads the composed declaration and the digest, and nothing else.",
+          "do": [
+            {
+              "click": "decl:write"
+            }
+          ]
+        },
+        {
+          "id": "sel-not-compiled",
+          "say": "Now the selections. Writing what selects not compiled puts that outcome on the circuit, wired from the operator check.",
+          "do": [
+            {
+              "click": "decl:write"
+            }
+          ]
+        },
+        {
+          "id": "sel-incomplete",
+          "say": "Writing what selects incomplete puts the second outcome on the circuit, wired from both checks.",
+          "do": [
+            {
+              "click": "decl:write"
+            }
+          ]
+        },
+        {
+          "id": "sel-composed",
+          "say": "Writing what selects composed puts the last outcome on the circuit. Every outcome is there because an expression selects it, and the first fixture selects composed.",
+          "do": [
+            {
+              "click": "decl:write"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "try",
+      "title": "Try it on its fixtures",
+      "beats": [
         {
           "id": "incomplete",
           "say": "A second fixture leaves one outcome without a selection. The completeness expression answers false, and the selection picks incomplete.",

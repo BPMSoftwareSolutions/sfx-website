@@ -1,0 +1,273 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "declare-groups",
+  "short": "Declare: circuit groups",
+  "title": "Author the grouping behind reading a repository, so shared code is declared once",
+  "about": "The fourth hard part. Reading a repository into circuits is served, and what it calls is a derivation the catalogue doesn’t declare: derive circuit group, which reads a repository by the profiles its build names, finds every way in and what each reaches, and derives the group they form, with code that more than one way in reaches declared once. Run the command on the warehouse service and it holds. Author the capability here, writing each expression and watching the circuit it creates, check it, pin the command to it by digest, stage, publish and activate. Run the command again and it ends returned.",
+  "covers": [
+    "declare",
+    "fixture",
+    "changes",
+    "publish",
+    "activate",
+    "authored"
+  ],
+  "start": {
+    "after": "declare-kernel-evidence"
+  },
+  "chapters": [
+    {
+      "id": "gap",
+      "title": "The gap",
+      "beats": [
+        {
+          "id": "need",
+          "say": "Reading a repository into circuits is served too. But its call goes to a capability the catalogue doesn’t declare yet, one that derives the circuit group, and the need says so.",
+          "do": [
+            {
+              "click": "need:read-repository"
+            }
+          ]
+        },
+        {
+          "id": "gap",
+          "say": "Run it on the warehouse service. It holds at the call step, because nothing derives the group yet. That’s the gap.",
+          "do": [
+            {
+              "click": "act:run"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "contract",
+      "title": "Its contract",
+      "beats": [
+        {
+          "id": "open",
+          "say": "Author the capability opens its editor. The contract comes first, because the expressions read it.",
+          "do": [
+            {
+              "click": "act:declare"
+            }
+          ]
+        },
+        {
+          "id": "name",
+          "say": "Its name is the target the command already calls, so we type it. It’s given the repository’s zip and the profiles its build names. It answers grouped or separate.",
+          "do": [
+            {
+              "type": "input:cap",
+              "text": "derive-circuit-group"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "expressions",
+      "title": "Write its expressions",
+      "beats": [
+        {
+          "id": "read",
+          "say": "Writing the request to the model that reads the code puts the read step on the circuit. It hands over the archive and the profiles, and what comes back is every way in with what it reaches, and how many constructs the rules read.",
+          "do": [
+            {
+              "click": "decl:tab:write"
+            },
+            {
+              "click": "decl:write"
+            }
+          ]
+        },
+        {
+          "id": "shared",
+          "say": "The expression that finds what more than one way in reaches reads the programs and the ways in from the read step, so a wire runs from it to a new step. Orders and quotes both reach the pricing, so it comes out once.",
+          "do": [
+            {
+              "click": "decl:write"
+            }
+          ]
+        },
+        {
+          "id": "groups",
+          "say": "The expression that builds the group reads the read step and the shared step. Each way in lists the shared code it binds, so the pricing is declared once for all of them.",
+          "do": [
+            {
+              "click": "decl:write"
+            }
+          ]
+        },
+        {
+          "id": "sel-grouped",
+          "say": "Writing what selects grouped puts that outcome on the circuit, wired from the groups step. It holds when some code is shared.",
+          "do": [
+            {
+              "click": "decl:write"
+            }
+          ]
+        },
+        {
+          "id": "sel-separate",
+          "say": "Writing what selects separate puts the second outcome on the circuit. It holds when nothing is shared. The first fixture selects grouped.",
+          "do": [
+            {
+              "click": "decl:write"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "try",
+      "title": "Try it on its fixtures",
+      "beats": [
+        {
+          "id": "alone",
+          "say": "A second fixture reads with the Java profile alone, so only the nightly reorder is a way in and nothing is shared. The selection picks separate.",
+          "do": [
+            {
+              "click": "decl:fx:1"
+            }
+          ]
+        },
+        {
+          "id": "fixtures",
+          "say": "The first fixture is the warehouse service zip with the Java and Spring profiles. Its twenty files hold three ways in, and the rules read eighty seven of eighty nine constructs.",
+          "do": [
+            {
+              "click": "decl:tab:fixtures"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "check",
+      "title": "Check it, then bind the command",
+      "beats": [
+        {
+          "id": "checks",
+          "say": "Nothing is staged yet, so every check runs first and shows its result. The operators, providers and contracts hold. So do the selections, the fixtures and the digest.",
+          "do": [
+            {
+              "click": "decl:tab:checks"
+            }
+          ]
+        },
+        {
+          "id": "bind",
+          "say": "Binding pins the command’s circuit to the derivation by its name and its digest. This is the circuit before and after, at each pointer that changed, and the expression worked out again on the fixture.",
+          "do": [
+            {
+              "click": "decl:tab:bind"
+            }
+          ]
+        },
+        {
+          "id": "stage",
+          "say": "Stage it. The declaration and the pin go into the change set together.",
+          "do": [
+            {
+              "click": "ok"
+            }
+          ]
+        },
+        {
+          "id": "reveal",
+          "say": "Open the command’s circuit and click its prepare step. Its request is revealed in colour, worked out on the fixture, and the call after it is still refused.",
+          "do": [
+            {
+              "click": "act:open"
+            },
+            {
+              "click": "operation:prepare"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "land",
+      "title": "Publish and activate",
+      "beats": [
+        {
+          "id": "changes",
+          "say": "The change set holds the new capability and the command’s revised circuit.",
+          "do": [
+            {
+              "click": "top:changes"
+            }
+          ]
+        },
+        {
+          "id": "published",
+          "say": "Published as the next generation.",
+          "do": [
+            {
+              "click": "changes:publish"
+            }
+          ]
+        },
+        {
+          "id": "activated",
+          "say": "Activated. Every fixture of every command passes, the two of the new capability and the one the command gained included.",
+          "do": [
+            {
+              "click": "act:activate"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "served",
+      "title": "Run it again",
+      "beats": [
+        {
+          "id": "again",
+          "say": "Back on the need, run it again on the same repository. The call now reaches the declared derivation, and the command ends returned, carrying four circuits with the pricing declared once.",
+          "do": [
+            {
+              "click": "view:consumer"
+            },
+            {
+              "click": "need:read-repository"
+            },
+            {
+              "click": "act:run"
+            }
+          ]
+        },
+        {
+          "id": "reveal-pinned",
+          "say": "Open the circuit and click its call step. It answers the group the derivation kept on the fixture, revealed in colour, and the digest it’s pinned to sits in its binding.",
+          "do": [
+            {
+              "click": "act:open"
+            },
+            {
+              "click": "operation:call"
+            }
+          ]
+        },
+        {
+          "id": "served",
+          "say": "The derivation is declared and served, and the command runs to a real outcome. The need is met.",
+          "do": [
+            {
+              "click": "view:consumer"
+            },
+            {
+              "click": "need:read-repository"
+            },
+            {
+              "hover": "tile:need-declared"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

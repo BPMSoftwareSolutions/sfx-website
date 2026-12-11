@@ -1365,7 +1365,24 @@
       "changedWord": "changed",
       "step": "The expression of step",
       "selects": "What selects",
-      "result": "What the result carries"
+      "result": "What the result carries",
+      "uncalled": "nothing in the circuit calls it yet, so it answers nothing"
+    },
+    "reveal": {
+      "title": "The expression {part} holds",
+      "none": "{part} holds no expression",
+      "on": "What it answers on the example of",
+      "noExample": "This capability keeps no example, so there is nothing to preview it on.",
+      "why": {
+        "operation": "This step calls out with a statement or a fixed binding, so there is no expression to read.",
+        "given": "The request holds its fields and their contract, which is data, not an expression.",
+        "event": "The event is named and kept as data, so there is no expression to read.",
+        "provider": "A provider is declared by what it runs and how it signs in, not by an expression.",
+        "slot": "A slot names the platform capability a step calls through, which is data, not an expression.",
+        "model": "A model role holds its instructions and its schema, which are data, not an expression.",
+        "field": "A field is its type and its contract, which is data, not an expression.",
+        "other": "This part is data, not an expression."
+      }
     }
   },
   "toasts": {

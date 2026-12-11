@@ -1,0 +1,25 @@
+{
+  "$schema": "../../contracts/trial.draft.schema.json",
+  "id": "render-web-page",
+  "simulated": true,
+  "capability": "render-web-page",
+  "about": "A trial run of the capability scaffolded from the headless-browser provider, simulated: what the provider answers for the page.",
+  "runs": [
+    {
+      "given": {
+        "url": "https://corporate.mcdonalds.com/corpmcd/investors.html"
+      },
+      "answers": {
+        "render": {
+          "status": "RENDERED",
+          "title": "Investors | McDonald's",
+          "text": "McDonald's Corporation investor relations: results, filings and shareholder information.",
+          "links": [
+            "https://corporate.mcdonalds.com/corpmcd/investors/financial-information.html"
+          ],
+          "hash": "sha256:dd20a6b9881883c8d54503d905a2726a0afac47db281ac62c913ae882a443151"
+        }
+      }
+    }
+  ]
+}

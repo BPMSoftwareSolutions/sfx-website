@@ -69,8 +69,10 @@ export function worked(P, input, answers) {
   for (const s of P.steps) {
     if (stopped) { steps.push({ ...s, skipped: true }); continue; }
     const x = s.kind === 'transformation' ? s.expr : answers?.[s.name] ?? null;
-    const r = x ? preview(x, { input: held }) : { value: {} };
-    steps.push({ ...s, answerExpr: s.kind === 'invocation' ? x : null, ...r });
+    // An invocation written with its request: the request is worked out first, and a refusal in it stops the run there.
+    const q = s.kind === 'invocation' && s.expr ? preview(s.expr, { input: held }) : null;
+    const r = q?.refused ? q : x ? preview(x, { input: held }) : { value: {} };
+    steps.push({ ...s, answerExpr: s.kind === 'invocation' ? x : null, request: q && !q.refused ? q.value : undefined, ...r });
     if (r.refused) { stopped = true; continue; }
     held = { ...held, [s.name]: r.value ?? null };
   }
@@ -138,7 +140,8 @@ export function sejOf(D, o) {
   const was = o.was ? worked(o.was, o.input, o.answers) : null, changes = o.was ? changesOfProgram(o.was, o.program) : [];
   const steps = R.steps.map((/** @type {any} */ s) => {
     const head = `<h5>${icon(s.kind === 'invocation' ? 'connect' : 'braces')}<b>${esc(s.name)}</b><i>${esc(s.kind === 'invocation' ? fill(W.invocation, { calls: s.calls ?? '' }) : W.transformation)}</i></h5>`;
-    const src = s.kind === 'invocation' ? (s.answerExpr ? `<p class="sej-k">${esc(W.simulated)}</p>${codeOf(D, s.answerExpr)}` : '') : s.expr ? codeOf(D, s.expr) : `<p>${paintOf(D, 'json', cut(s.raw ?? '', 600, 1))}</p>`;
+    const sent = s.kind === 'invocation' && s.expr ? `<p class="sej-k">${esc(W.sends)}</p>${codeOf(D, s.expr)}<p class="sej-ans">${icon('arrow-right')}<span>${esc(W.request)}</span>${shown(D, s.request)}</p>` : '';
+    const src = s.kind === 'invocation' ? sent + (s.answerExpr ? `<p class="sej-k">${esc(W.simulated)}</p>${codeOf(D, s.answerExpr)}` : '') : s.expr ? codeOf(D, s.expr) : `<p>${paintOf(D, 'json', cut(s.raw ?? '', 600, 1))}</p>`;
     const ans = s.skipped ? `<p class="sej-ans">${esc(W.notRun)}</p>` : s.refused ? `<p class="sej-ans sej-refused">${icon('alert')}<span>${esc(fill(W.refused, { code: s.refused }))}</span></p>` : s.expr || s.answerExpr ? `<p class="sej-ans">${icon('arrow-right')}<span>${esc(W.answers)}</span>${shown(D, s.value)}</p>` : '';
     return `<li class="sej-step" data-step="${esc(s.name)}">${head}${src}${ans}</li>`;
   }).join('');

@@ -510,7 +510,9 @@ function messageCardStatic(s, n, ex) {
  * @returns {string}
  */
 export function drawNode(node, key, open, disclose) {
-  return `${node.body}${node.more.map((/** @type {any} */ r) => { const k = `${key}/${r.id}`, on = open.has(k); return disclose(k, r.word, on ? drawNode(r.node(), k, open, disclose) : '', on); }).join('')}`;
+  // A circuit drawn in the node: each part opens, under the node, the expression it holds (js/program.js revealOf).
+  const reveals = node.reveal ? [...open].filter((/** @type {string} */ k) => k.startsWith(`${key}/part:`) && !k.slice(key.length + 6).includes('/')).map((/** @type {string} */ k) => { const r = node.reveal(k.slice(key.length + 6)); return disclose(k, r.word, r.body, true); }).join('') : '';
+  return `${node.body.split('@@KEY@@').join(key)}${reveals}${node.more.map((/** @type {any} */ r) => { const k = `${key}/${r.id}`, on = open.has(k); return disclose(k, r.word, on ? drawNode(r.node(), k, open, disclose) : '', on); }).join('')}`;
 }
 
 /** Every key a node offers below it, opened or not, to the depth given: what a check walks. @param {any} node @param {string} key @param {number} depth @returns {string[]} */

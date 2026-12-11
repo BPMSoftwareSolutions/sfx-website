@@ -97,6 +97,16 @@
           ]
         },
         {
+          "id": "reveal-step",
+          "say": "Click the prepare step on the circuit. The panel beneath names the expression the step exists because of. This one runs a statement, so the panel says it holds none.",
+          "do": [{"click":"operation:prepare"}]
+        },
+        {
+          "id": "reveal-binding",
+          "say": "Then click the platform provider. The same panel answers for the binding, with what it holds and what the run recorded for it.",
+          "do": [{"click":"provider:ScenarioKernel.NodePlatform"}]
+        },
+        {
           "id": "drop",
           "say": "Then your own connection drops. The run carries on without you, and the page keeps the last cursor you read.",
           "do": [

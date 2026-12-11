@@ -1,0 +1,20 @@
+{
+  "$schema": "../../contracts/trial.draft.schema.json",
+  "id": "compute-internal-rate-of-return",
+  "simulated": true,
+  "capability": "compute-internal-rate-of-return",
+  "about": "A trial run of the capability scaffolded from the numpy-financial provider, simulated: what the library answers for the cash flows.",
+  "runs": [
+    {
+      "given": {
+        "values": "-1000,300,420,680"
+      },
+      "answers": {
+        "irr": {
+          "status": "COMPUTED",
+          "rate": 0.1634
+        }
+      }
+    }
+  ]
+}

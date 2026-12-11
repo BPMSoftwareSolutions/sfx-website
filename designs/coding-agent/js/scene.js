@@ -24,8 +24,8 @@ const reEsc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 /** A target as the markup writes it. @param {string} t */
 const attr = (t) => reEsc(t.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;'));
 
-/** Whether an action opens a line (a chip of a circuit group opens its circuit, and a module of an import graph what it does, as their lines do). @param {any} a */
-export const opens = (a) => typeof a.click === 'string' && /^(open|value|chip|mod):/.test(a.click);
+/** Whether an action opens a line (a chip of a circuit group opens its circuit, a module of an import graph what it does, and a part of a drawn circuit the expression it holds, as their lines do). @param {any} a */
+export const opens = (a) => typeof a.click === 'string' && /^(open|value|chip|mod|operation|slot|provider|model|variant|field):|^(then|given|event|capability|experience|observe|unmatched|named)$/.test(a.click);
 /** Whether playing with details closed leaves an action of a beat out. @param {any} a @param {any} beat */
 export const leftOut = (a, beat) => opens(a) || (!!beat.detail && a.clock == null && a.net == null && a.wait == null);
 

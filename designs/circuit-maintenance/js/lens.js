@@ -14,6 +14,7 @@ import { bindingText, declarationOf, expectedOf, profileOf, providerRequestOf, r
 import { shortPort } from './layout.js';
 import { clearedOf, reviewFinding } from './ontology.js';
 import { composed, named, previewOf, xpEditorOf, xpLensPreviewOf, xpTilesOf } from './experience.js';
+import { revealOf } from './strip.js';
 import { codeOf, editOf, inlineOf, paintOf } from '../../coding-agent/js/syntax.js';
 
 /** A status word as the review's vocabulary holds it: its set and how often the catalogue uses it. @param {any} D @param {string} id */
@@ -265,7 +266,7 @@ export function lensOf(S, D) {
   // The UI/UX contract's lens leads with the page it composes; a part's lens shows the page below its tiles, its own view lit.
   const page = S.editor ? '' : xpLensPreviewOf(S, D, k, D.kinds.kinds[k].many ? key : null);
   const first = k === 'experience' ? page : '';
-  return `<section class="lens" aria-label="${esc(D.surface.lens.aria)}">${headOf(S, D, k, D.kinds.kinds[k].many ? key : null)}${first}<div class="tiles">${tiles.join('')}</div>${acts.length ? `<div class="acts">${acts.join('')}</div>` : ''}${k === 'then' && !S.editor ? thenSejOf(S, D) : ''}${k === 'model' && !S.editor ? roleSejOf(S, D, key) : ''}${S.editor ? editorOf(S, D) : first ? '' : page}</section>`;
+  return `<section class="lens" aria-label="${esc(D.surface.lens.aria)}">${headOf(S, D, k, D.kinds.kinds[k].many ? key : null)}${first}<div class="tiles">${tiles.join('')}</div>${acts.length ? `<div class="acts">${acts.join('')}</div>` : ''}${S.editor ? '' : revealOf(S, D)}${k === 'then' && !S.editor ? thenSejOf(S, D) : ''}${k === 'model' && !S.editor ? roleSejOf(S, D, key) : ''}${S.editor ? editorOf(S, D) : first ? '' : page}</section>`;
 }
 
 // -------------------------------------------------------------------- editors

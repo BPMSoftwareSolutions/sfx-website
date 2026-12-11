@@ -36,6 +36,8 @@
         { "id": "ask", "say": "From the project's composer they ask for tonight's reorder, with nothing attached.", "do": [{ "type": "input:prompt", "text": "Run tonight's reorder against the warehouse's stock." }, { "wait": 300 }, { "click": "act:send" }] },
         { "id": "known", "say": "SideFX already has the group: reorder-nightly is the circuit the service's schedule enters, and nothing is read again.", "do": [{ "clock": 2.2 }] },
         { "id": "running", "say": "Tonight's run is admitted. reorder-nightly lights in the group, and reads four SKUs.", "do": [{ "clock": 2.4 }] },
+        { "id": "reveal-chip", "say": "While the run is lit, the engineer opens the nightly reorder chip to see its own circuit.", "do": [{"click":"chip:c3.1/live/c-reorder-nightly"}] },
+        { "id": "reveal-step", "say": "Then they click the step that works the lines out. The expression the code became opens, in colour, with what it answers, and the step exists because of it.", "do": [{"click":"operation:work-lines"}] },
         { "id": "sent", "say": "Two lines to order, the decaf discontinued and the filters stocked. The purchase order goes to Roastline Supply, which takes it.", "do": [{ "clock": 3 }] },
         { "id": "ordered", "say": "ORDERED on RSL-PO-58213, as the service does. Its schedule runs it on its own at 2:00 every night, Chicago time.", "do": [{ "clock": 1.4 }] }
       ]
