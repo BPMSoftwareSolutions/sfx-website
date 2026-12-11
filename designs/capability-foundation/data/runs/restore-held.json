@@ -1,0 +1,210 @@
+{
+  "$schema": "../../contracts/run.draft.schema.json",
+  "id": "restore-held",
+  "use": "restore",
+  "digest": "sha256:fabbe8ab00c5910e88b09ae382054500502047796cb3ed4efa84592a5a61b794",
+  "follows": null,
+  "subject": {
+    "kind": "generation",
+    "id": "api-catalogue",
+    "revision": 20,
+    "source": "designs/api-catalogue-maintenance/data/catalogue.json"
+  },
+  "executions": [
+    {
+      "key": "e0",
+      "capability": "capability-lifecycle",
+      "parent": null,
+      "by": null,
+      "depth": 0
+    },
+    {
+      "key": "store",
+      "capability": "store-declaration",
+      "parent": "e0",
+      "by": "declare",
+      "depth": 1
+    },
+    {
+      "key": "qualify",
+      "capability": "trial",
+      "parent": "e0",
+      "by": "validate",
+      "depth": 1
+    },
+    {
+      "key": "publish",
+      "capability": "publish-host-capabilities",
+      "parent": "e0",
+      "by": "publish",
+      "depth": 1
+    },
+    {
+      "key": "activate",
+      "capability": "publish-host-capabilities",
+      "parent": "e0",
+      "by": "activate",
+      "depth": 1
+    },
+    {
+      "key": "fixtures",
+      "capability": "run-host-catalog-fixture",
+      "parent": "e0",
+      "by": "verify",
+      "depth": 1
+    }
+  ],
+  "stages": [
+    {
+      "stage": "declare",
+      "calls": [
+        "store-declaration"
+      ],
+      "invoked": [
+        "store"
+      ],
+      "light": "done",
+      "observed": "Generation 20 is stored as first published and reads back the same.",
+      "receipt": {
+        "id": "r-declare",
+        "kind": "declaration-receipt.v1",
+        "proves": "declared",
+        "digest": "sha256:a494b9e8f12cd89c6e79599911123207db6bf7f4c079a4d6c3d6a2a1d16ce174",
+        "previous": null
+      }
+    },
+    {
+      "stage": "validate",
+      "calls": [
+        "trial"
+      ],
+      "invoked": [
+        "qualify"
+      ],
+      "light": "done",
+      "observed": "28 of 28 commands compile.",
+      "receipt": {
+        "id": "r-validate",
+        "kind": "completeness-receipt.v1",
+        "proves": "complete",
+        "digest": "sha256:434c4a869425d1436f0ad63c3f980eae024fbec4ead9f5d02b13095a80e3d926",
+        "previous": "sha256:a494b9e8f12cd89c6e79599911123207db6bf7f4c079a4d6c3d6a2a1d16ce174"
+      }
+    },
+    {
+      "stage": "publish",
+      "calls": [
+        "publish-host-capabilities"
+      ],
+      "invoked": [
+        "publish"
+      ],
+      "light": "done",
+      "observed": "Published as a candidate on generation 19.",
+      "receipt": {
+        "id": "r-publish",
+        "kind": "publication-receipt.v1",
+        "proves": "published",
+        "digest": "sha256:670c1219afa1ca402be3cefaf89c8998cb625bf33904232ff8ee740452869b62",
+        "previous": "sha256:434c4a869425d1436f0ad63c3f980eae024fbec4ead9f5d02b13095a80e3d926"
+      }
+    },
+    {
+      "stage": "activate",
+      "calls": [
+        "publish-host-capabilities"
+      ],
+      "invoked": [
+        "activate"
+      ],
+      "light": "done",
+      "observed": "Generation 20 is active and the pointer names it.",
+      "expected": "The selected generation is 20.",
+      "receipt": {
+        "id": "r-activate",
+        "kind": "activation-receipt.v1",
+        "proves": "active",
+        "digest": "sha256:96103b0d7ba4f7198f34af02a4d1fec0a8461763fe0b8d6023661d2db96ee557",
+        "previous": "sha256:670c1219afa1ca402be3cefaf89c8998cb625bf33904232ff8ee740452869b62"
+      }
+    },
+    {
+      "stage": "verify",
+      "calls": [
+        "run-host-catalog-fixture"
+      ],
+      "invoked": [
+        "fixtures"
+      ],
+      "light": "held",
+      "observed": "The writers committed outside the governed lane and changed a provider role, so service is not safe.",
+      "code": "WRITES_OFF_GOVERNED_LANE",
+      "expected": "The preview command’s writers run on the governed lane.",
+      "beat": "api-catalogue-maintenance/catalogue#withdrawn"
+    }
+  ],
+  "end": {
+    "outcome": "HELD",
+    "states": [
+      "declared",
+      "complete",
+      "published",
+      "active"
+    ],
+    "obligations": [
+      {
+        "id": "activate",
+        "word": "The catalogue that serves the preview command is active",
+        "met": true,
+        "receipt": "r-activate"
+      },
+      {
+        "id": "restore",
+        "word": "Service is restored at once",
+        "met": false
+      },
+      {
+        "id": "resolve",
+        "word": "Callers resolve the command that is served",
+        "met": false
+      },
+      {
+        "id": "verify",
+        "word": "The writers run on the governed lane",
+        "met": false
+      },
+      {
+        "id": "answer",
+        "word": "The withdrawn generation stays readable and the republished one serves its command",
+        "met": false
+      }
+    ]
+  },
+  "work": [
+    {
+      "key": "store",
+      "word": "Store generation 20",
+      "observed": "Generation 20 as first published adds one command, preview-ontology-change-set. Its declaration is stored and reads back the same."
+    },
+    {
+      "key": "qualify",
+      "word": "Qualify the candidate",
+      "observed": "All 28 commands of generation 20 compile."
+    },
+    {
+      "key": "publish",
+      "word": "Publish generation 20",
+      "observed": "Published under its own digest, parent generation 19. The pointer has not moved."
+    },
+    {
+      "key": "activate",
+      "word": "Activate generation 20",
+      "observed": "Generation 20 is active: every command compiles and the pointer names it."
+    },
+    {
+      "key": "fixtures",
+      "word": "Run the preview fixtures",
+      "observed": "The preview command’s writers commit on an ordinary worker and set sql-database-reader’s provider role to platform."
+    }
+  ]
+}

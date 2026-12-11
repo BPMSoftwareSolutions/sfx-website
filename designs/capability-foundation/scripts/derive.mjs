@@ -147,7 +147,9 @@ circuit(
   })),
   ['FULFILLED', 'HELD'],
 );
-for (const u of read('uses').uses) {
+for (const u of read('uses').uses.filter(
+  (u) => !process.env.LIFECYCLE_USES || process.env.LIFECYCLE_USES.split(',').includes(u.id),
+)) {
   const checkpoints = new Map(),
     previousByRun = new Map();
   for (const id of u.runs) {

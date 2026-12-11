@@ -1,0 +1,308 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "source",
+  "use": "source",
+  "short": "Source",
+  "title": "Derive capabilities from the live circuit’s own code",
+  "about": "The engineer asks for reusable capabilities made of the live circuit’s own code. The agent weighs 265 functions in 23 modules, and twelve become capabilities. Run beside the code on 62 examples, one differs, so the lifecycle holds at validation. Run executed is mended to revision 2, all 62 agree, and the engineer reads the pull request on the replaced code, whose own six tests pass.",
+  "covers": [
+    "lifecycle",
+    "stage",
+    "state",
+    "receipt",
+    "obligation",
+    "decision",
+    "framed",
+    "estate",
+    "trace"
+  ],
+  "start": {
+    "run": "source-held"
+  },
+  "chapters": [
+    {
+      "id": "differs",
+      "title": "The example that differs",
+      "beats": [
+        {
+          "id": "find",
+          "say": "The engineer asks for reusable capabilities made of the live circuit’s own code. The catalogue is searched first, and nothing there does this work.",
+          "through": {
+            "run": "source-held",
+            "execution": "find"
+          },
+          "do": [
+            {
+              "click": "stage:discover"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "author",
+          "say": "Next the agent weighs 265 functions across 23 modules, and twelve of them become capabilities. The rest stay code because they draw, call out or read the clock.",
+          "through": {
+            "run": "source-held",
+            "execution": "author"
+          },
+          "do": [
+            {
+              "click": "stage:specify"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "store",
+          "say": "Revision 1 of the twelve is stored by the estate against their expected digests, and Declared lights.",
+          "through": {
+            "run": "source-held",
+            "execution": "store"
+          },
+          "do": [
+            {
+              "click": "state:declared"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "trial",
+          "say": "The trial runs the code and the circuits on the same 62 examples, and 61 agree. One circuit stops where the code finds no list.",
+          "through": {
+            "run": "source-held",
+            "execution": "trial"
+          },
+          "do": [
+            {
+              "click": "stage:validate"
+            }
+          ],
+          "display": "estate"
+        },
+        {
+          "id": "differs",
+          "say": "Here’s the same moment in the conversation, where the model’s misread rule is named.",
+          "through": {
+            "run": "source-held",
+            "execution": "trial"
+          },
+          "do": [
+            {
+              "click": "frame:coding-agent/reuse#differs"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "complete",
+          "say": "So the twelve are declared but aren’t complete, and the lifecycle holds at validation.",
+          "through": {
+            "run": "source-held",
+            "execution": "trial"
+          },
+          "do": [
+            {
+              "click": "state:complete"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "choose",
+          "say": "What would you do next? We could keep that function as code, or mend the circuit.",
+          "through": {
+            "run": "source-held",
+            "execution": "trial"
+          },
+          "do": [
+            {
+              "click": "act:decision"
+            }
+          ],
+          "display": "circuit"
+        }
+      ]
+    },
+    {
+      "id": "mended",
+      "title": "Replace the code, read the change",
+      "beats": [
+        {
+          "id": "retrial",
+          "say": "We mend run executed to look in the list only when it’s there, and it becomes revision 2. Now all 62 examples agree, so Complete lights.",
+          "through": {
+            "run": "source-mended",
+            "execution": "retrial"
+          },
+          "do": [
+            {
+              "click": "act:right"
+            },
+            {
+              "click": "act:resume"
+            },
+            {
+              "click": "state:complete"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "mended",
+          "say": "The conversation shows the mend, with the rule the model learned so it won’t misread that call again.",
+          "through": {
+            "run": "source-mended",
+            "execution": "retrial"
+          },
+          "do": [
+            {
+              "click": "frame:coding-agent/reuse#mended"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "publish",
+          "say": "The twelve are published under their digests, and nothing selects them yet.",
+          "through": {
+            "run": "source-mended",
+            "execution": "publish"
+          },
+          "do": [
+            {
+              "click": "state:published"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "activate",
+          "say": "Activating selects them for the live circuit’s viewer, and Active lights.",
+          "through": {
+            "run": "source-mended",
+            "execution": "activate"
+          },
+          "do": [
+            {
+              "click": "state:active"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "resolve",
+          "say": "The engineer resolves the twelve as themselves and gets each with its input and its pin.",
+          "through": {
+            "run": "source-mended",
+            "execution": "resolve"
+          },
+          "do": [
+            {
+              "click": "state:available"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "run",
+          "say": "The replaced code runs on all 62 examples in Node, and every answer matches the code as it was.",
+          "through": {
+            "run": "source-mended",
+            "execution": "run"
+          },
+          "do": [
+            {
+              "click": "stage:execute"
+            }
+          ],
+          "display": "estate"
+        },
+        {
+          "id": "ran",
+          "say": "Here’s the same run in the conversation, with the tests passing on the code as it was and as replaced.",
+          "through": {
+            "run": "source-mended",
+            "execution": "run"
+          },
+          "do": [
+            {
+              "click": "frame:coding-agent/reuse#ran"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "evidence",
+          "say": "Each example’s inputs, trace and outcome are read back and kept with the run.",
+          "through": {
+            "run": "source-mended",
+            "execution": "evidence"
+          },
+          "do": [
+            {
+              "click": "stage:observe"
+            }
+          ],
+          "display": "estate"
+        },
+        {
+          "id": "fixtures",
+          "say": "The code’s own tests run against the active revisions before anything is called verified.",
+          "through": {
+            "run": "source-mended",
+            "execution": "fixtures"
+          },
+          "do": [
+            {
+              "click": "stage:verify"
+            }
+          ],
+          "display": "estate"
+        },
+        {
+          "id": "verified",
+          "say": "All six tests pass on the replaced code, and every scenario ends where it’s declared, so Verified lights.",
+          "through": {
+            "run": "source-mended",
+            "execution": "scenarios"
+          },
+          "do": [
+            {
+              "click": "state:verified"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "proposed",
+          "say": "Then the engineer opens the pull request, with the twelve bodies, the pins and the module that runs them.",
+          "through": {
+            "run": "source-mended",
+            "execution": "close"
+          },
+          "do": [
+            {
+              "click": "frame:coding-agent/reuse#pr"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "fulfilled",
+          "say": "That’s the receipt that closes the request, and every one of the seven states is proved.",
+          "through": {
+            "run": "source-mended",
+            "execution": "close"
+          },
+          "do": [
+            {
+              "click": "state:fulfilled"
+            }
+          ],
+          "display": "circuit"
+        }
+      ]
+    }
+  ]
+}

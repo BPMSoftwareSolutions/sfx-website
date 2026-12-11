@@ -1,0 +1,366 @@
+{
+  "$schema": "../../contracts/run.draft.schema.json",
+  "id": "repository-held",
+  "use": "repository",
+  "digest": "sha256:a16511af064d1884b5f5428900ab0cccb7fe5bd5a6cb4562534b2f0c71a07182",
+  "follows": null,
+  "subject": {
+    "kind": "capability",
+    "id": "price-order-line",
+    "revision": 2,
+    "source": "designs/coding-agent/data/scenes/repository.json"
+  },
+  "executions": [
+    {
+      "key": "e0",
+      "capability": "capability-lifecycle",
+      "parent": null,
+      "by": null,
+      "depth": 0
+    },
+    {
+      "key": "find",
+      "capability": "list-capabilities",
+      "parent": "e0",
+      "by": "discover",
+      "depth": 1
+    },
+    {
+      "key": "author",
+      "capability": "author-capability",
+      "parent": "e0",
+      "by": "specify",
+      "depth": 1
+    },
+    {
+      "key": "store",
+      "capability": "store-declaration",
+      "parent": "e0",
+      "by": "declare",
+      "depth": 1
+    },
+    {
+      "key": "trial",
+      "capability": "trial",
+      "parent": "e0",
+      "by": "validate",
+      "depth": 1
+    },
+    {
+      "key": "publish",
+      "capability": "publish-host-capabilities",
+      "parent": "e0",
+      "by": "publish",
+      "depth": 1
+    },
+    {
+      "key": "activate",
+      "capability": "publish-host-capabilities",
+      "parent": "e0",
+      "by": "activate",
+      "depth": 1
+    },
+    {
+      "key": "resolve",
+      "capability": "resolve-as-caller",
+      "parent": "e0",
+      "by": "resolve",
+      "depth": 1
+    },
+    {
+      "key": "run",
+      "capability": "execute-declared-capability",
+      "parent": "e0",
+      "by": "execute",
+      "depth": 1
+    },
+    {
+      "key": "evidence",
+      "capability": "read-run-evidence",
+      "parent": "e0",
+      "by": "observe",
+      "depth": 1
+    },
+    {
+      "key": "fixtures",
+      "capability": "run-host-catalog-fixture",
+      "parent": "e0",
+      "by": "verify",
+      "depth": 1
+    },
+    {
+      "key": "scenarios",
+      "capability": "verify-capability-scenario-outcomes",
+      "parent": "fixtures",
+      "by": "verify",
+      "depth": 2
+    }
+  ],
+  "stages": [
+    {
+      "stage": "discover",
+      "calls": [
+        "list-capabilities"
+      ],
+      "invoked": [
+        "find"
+      ],
+      "light": "done",
+      "observed": "The catalogue is searched, and it already holds a database reader and an HTTP exchange the circuits bind. It holds no writer for rows yet.",
+      "expected": "The catalogue says what the circuits can bind and what it lacks.",
+      "receipt": {
+        "id": "r-discover",
+        "kind": "discovery-receipt.v1",
+        "digest": "sha256:33404b57ec48130521985596d9f0c6928ac472ec06b82cc57df3697c7fc71d09",
+        "previous": null
+      }
+    },
+    {
+      "stage": "specify",
+      "calls": [
+        "author-capability"
+      ],
+      "invoked": [
+        "author"
+      ],
+      "light": "done",
+      "observed": "The agent reads 20 files of Java 21 and Spring Boot. Two routes and a schedule are the ways in, and the pricing both routes reach is one capability the orders and the quotes bind by reference, so four circuits.",
+      "expected": "The request is kept whole: circuits that price orders exactly as the service does.",
+      "receipt": {
+        "id": "r-specify",
+        "kind": "specification-receipt.v1",
+        "digest": "sha256:54635321a652d42d96f0748e99a412d56ca81e620743aed71337f0528dfd9453",
+        "previous": "sha256:33404b57ec48130521985596d9f0c6928ac472ec06b82cc57df3697c7fc71d09"
+      }
+    },
+    {
+      "stage": "declare",
+      "calls": [
+        "store-declaration"
+      ],
+      "invoked": [
+        "store"
+      ],
+      "light": "done",
+      "observed": "The estate stores the four circuits at revision 1 against their expected digests, and reads each back the same.",
+      "receipt": {
+        "id": "r-declare",
+        "kind": "declaration-receipt.v1",
+        "proves": "declared",
+        "digest": "sha256:dea7c89fc34e2e97347ce3a658d8805ae573f4adca8a348088f07e38668ba113",
+        "previous": "sha256:54635321a652d42d96f0748e99a412d56ca81e620743aed71337f0528dfd9453"
+      }
+    },
+    {
+      "stage": "validate",
+      "calls": [
+        "trial"
+      ],
+      "invoked": [
+        "trial"
+      ],
+      "light": "done",
+      "observed": "87 of 89 constructs are read by rule, and the two half to even roundings in the pricing are read by the model. Every circuit is structurally complete and resolves to executable steps.",
+      "expected": "Every circuit is structurally complete.",
+      "receipt": {
+        "id": "r-validate",
+        "kind": "completeness-receipt.v1",
+        "proves": "complete",
+        "digest": "sha256:11b2ab007390caa6c9ed27170b38f82a9eddbd07145dc36b7a6b3fc5c617d7eb",
+        "previous": "sha256:dea7c89fc34e2e97347ce3a658d8805ae573f4adca8a348088f07e38668ba113"
+      }
+    },
+    {
+      "stage": "publish",
+      "calls": [
+        "publish-host-capabilities"
+      ],
+      "invoked": [
+        "publish"
+      ],
+      "light": "done",
+      "observed": "The four circuits are published under their digests. Nothing selects them yet.",
+      "receipt": {
+        "id": "r-publish",
+        "kind": "publication-receipt.v1",
+        "proves": "published",
+        "digest": "sha256:d2e1a742927eb081873507f2642c609f3555ccfc9e64d46cd45100ce2761a4cc",
+        "previous": "sha256:11b2ab007390caa6c9ed27170b38f82a9eddbd07145dc36b7a6b3fc5c617d7eb"
+      }
+    },
+    {
+      "stage": "activate",
+      "calls": [
+        "publish-host-capabilities"
+      ],
+      "invoked": [
+        "activate"
+      ],
+      "light": "done",
+      "observed": "The orders, the quotes and the nightly reorder are selected, each pinned to revision 1 of the pricing.",
+      "expected": "The selected pricing is revision 1.",
+      "receipt": {
+        "id": "r-activate",
+        "kind": "activation-receipt.v1",
+        "proves": "active",
+        "digest": "sha256:d277e1b3b860664f240b9c7e10505b3f0ea13e5b499ac22ecb88955740e43da0",
+        "previous": "sha256:d2e1a742927eb081873507f2642c609f3555ccfc9e64d46cd45100ce2761a4cc"
+      }
+    },
+    {
+      "stage": "resolve",
+      "calls": [
+        "resolve-as-caller"
+      ],
+      "invoked": [
+        "resolve"
+      ],
+      "light": "done",
+      "observed": "The warehouse engineer resolves the four circuits with their input contracts and the pricing’s binding from both callers.",
+      "expected": "The engineer who asked resolves the active revisions.",
+      "receipt": {
+        "id": "r-resolve",
+        "kind": "resolution-receipt.v1",
+        "proves": "available",
+        "digest": "sha256:b27ba595ec6cfdd2fb185692fcc72beda716e415cf1666ba5d0b037834d97d71",
+        "previous": "sha256:d277e1b3b860664f240b9c7e10505b3f0ea13e5b499ac22ecb88955740e43da0"
+      }
+    },
+    {
+      "stage": "execute",
+      "calls": [
+        "execute-declared-capability"
+      ],
+      "invoked": [
+        "run"
+      ],
+      "light": "done",
+      "observed": "The service runs in Spring Boot and the circuits run on the same 25 examples, two of them the service’s own tests."
+    },
+    {
+      "stage": "observe",
+      "calls": [
+        "read-run-evidence"
+      ],
+      "invoked": [
+        "evidence"
+      ],
+      "light": "done",
+      "observed": "Each example’s inputs, trace and outcome are retained for both the service and the circuits.",
+      "receipt": {
+        "id": "r-observe",
+        "kind": "run-observation.v1",
+        "digest": "sha256:c48bfce5f5bfcd72c59f95078c4862636cae8e9efff9916668ca689a58d83d80",
+        "previous": "sha256:b27ba595ec6cfdd2fb185692fcc72beda716e415cf1666ba5d0b037834d97d71"
+      }
+    },
+    {
+      "stage": "verify",
+      "calls": [
+        "run-host-catalog-fixture"
+      ],
+      "invoked": [
+        "fixtures",
+        "scenarios"
+      ],
+      "light": "held",
+      "code": "EXAMPLES_DIFFER",
+      "observed": "Three of 25 examples differ. The circuit rounds a half cent up where the service rounds to the even cent, and the shared pricing answers one cent apart.",
+      "expected": "All 25 examples end where the service ends them.",
+      "beat": "coding-agent/repository#differs"
+    }
+  ],
+  "end": {
+    "outcome": "HELD",
+    "states": [
+      "declared",
+      "complete",
+      "published",
+      "active",
+      "available"
+    ],
+    "obligations": [
+      {
+        "id": "declare",
+        "word": "The four circuits are declared at their own revisions",
+        "met": true,
+        "receipt": "r-declare"
+      },
+      {
+        "id": "available",
+        "word": "The warehouse engineer can resolve the circuits",
+        "met": true,
+        "receipt": "r-resolve"
+      },
+      {
+        "id": "agree",
+        "word": "All 25 examples agree between the service and the circuits",
+        "met": false
+      },
+      {
+        "id": "repin",
+        "word": "The orders and the quotes both resolve the mended pricing",
+        "met": false
+      }
+    ]
+  },
+  "work": [
+    {
+      "key": "find",
+      "word": "Search the catalogue",
+      "observed": "The catalogue is searched, and it already holds a database reader and an HTTP exchange the circuits bind. It holds no writer for rows yet."
+    },
+    {
+      "key": "author",
+      "word": "Compose four circuits from the repository",
+      "observed": "The agent reads 20 files of Java 21 and Spring Boot. Two routes and a schedule are the ways in, and the pricing both routes reach is one capability the orders and the quotes bind by reference, so four circuits."
+    },
+    {
+      "key": "store",
+      "word": "Store revision 1 of the four",
+      "observed": "The estate stores the four circuits at revision 1 against their expected digests, and reads each back the same."
+    },
+    {
+      "key": "trial",
+      "word": "Check the circuits are complete",
+      "observed": "87 of 89 constructs are read by rule, and the two half to even roundings in the pricing are read by the model. Every circuit is structurally complete and resolves to executable steps."
+    },
+    {
+      "key": "publish",
+      "word": "Publish the four",
+      "observed": "The four circuits are published under their digests. Nothing selects them yet."
+    },
+    {
+      "key": "activate",
+      "word": "Activate the four",
+      "observed": "The orders, the quotes and the nightly reorder are selected, each pinned to revision 1 of the pricing."
+    },
+    {
+      "key": "resolve",
+      "word": "Resolve as the warehouse engineer",
+      "observed": "The warehouse engineer resolves the four circuits with their input contracts and the pricing’s binding from both callers."
+    },
+    {
+      "key": "run",
+      "word": "Run the service and the circuits on 25 examples",
+      "observed": "The service runs in Spring Boot and the circuits run on the same 25 examples, two of them the service’s own tests."
+    },
+    {
+      "key": "evidence",
+      "word": "Read the run’s evidence",
+      "observed": "Each example’s inputs, trace and outcome are retained for both the service and the circuits."
+    },
+    {
+      "key": "fixtures",
+      "word": "Run the 25 examples against the service",
+      "observed": "Three of 25 examples differ. The circuit rounds a half cent up where the service rounds to the even cent, and the shared pricing answers one cent apart.",
+      "source": "coding-agent/repository#differs"
+    },
+    {
+      "key": "scenarios",
+      "word": "Read the service’s own test",
+      "observed": "The service’s own test gives 950.74 from the code and 950.73 from the circuit, member by member, and the other two differing examples show the same cent.",
+      "source": "coding-agent/repository#test"
+    }
+  ]
+}

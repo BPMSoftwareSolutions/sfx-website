@@ -6,7 +6,7 @@ import { icon } from '../../circuit-maintenance/js/lens.js';
 import { editOf, paintOf, codeOf } from '../../coding-agent/js/syntax.js';
 import { sha256 } from '../../api-catalogue-maintenance/js/sha256.js';
 import { fold, connect } from './fold.js';
-import { endedRun, initial, main, seek, select, visible, viewOf, beatsOf } from './view.js';
+import { endedRun, initial, main, seek, select, visible, viewOf, beatsOf, useScene, numbered, openWord } from './view.js';
 const d = await fetch(new URL('../lifecycle.json', import.meta.url)).then((r) => r.json()),
   W = d.surface,
   L = d.lifecycle,
@@ -14,11 +14,17 @@ const d = await fetch(new URL('../lifecycle.json', import.meta.url)).then((r) =>
   A = W.verbs,
   F = W.lens,
   P = W.player,
-  B = beatsOf(d),
-  u = d.uses.uses[0],
   root = main(d),
-  s = initial(d),
   q = new URLSearchParams(location.search);
+// The use case playing: its scene's beats and its request. ?scene names it; the first use case opens otherwise.
+let B, u;
+const s = initial(d);
+function useCase(id) {
+  useScene(d, s, id);
+  B = beatsOf(d);
+  u = d.uses.uses.find((x) => x.id === id);
+}
+useCase(d.scenes[q.get('scene')] ? q.get('scene') : d.uses.uses[0].id);
 const $ = (x) => document.querySelector(x),
   host = document.createElement('section'),
   dialog = document.createElement('dialog');
@@ -149,10 +155,11 @@ function address() {
   const url = new URL(location.href);
   if (active) {
     url.searchParams.set('view', 'lifecycle');
+    url.searchParams.set('scene', u.id);
     url.searchParams.set('step', s.at);
     url.searchParams.set('openPart', s.open);
   } else {
-    for (const k of ['view', 'step', 'openPart']) url.searchParams.delete(k);
+    for (const k of ['view', 'scene', 'step', 'openPart']) url.searchParams.delete(k);
   }
   return url;
 }
@@ -427,7 +434,7 @@ function render(move = false) {
     ? '<div class="frame">' +
       btn('closeFrame', 'x', A.close) +
       '<iframe title="' +
-      e(A.open) +
+      e(openWord(W, s.frame)) +
       '" src="' +
       e(d.frames[s.frame] + '&theme=' + document.documentElement.dataset.theme) +
       '"></iframe></div>'
@@ -440,9 +447,7 @@ function render(move = false) {
     '</strong><small>' +
     e(W.top.simulation) +
     ' · ' +
-    e(F.generation) +
-    ' ' +
-    u.subject.revision +
+    e(numbered(W, u.subject)) +
     '</small>' +
     tool('find', 'search', W.top.find) +
     tool('address', 'link', W.top.address) +
@@ -820,6 +825,16 @@ async function act(t) {
   } else if (['keys', 'find'].includes(t) || /^(receipt|detail):/.test(t)) s.modal = t;
   else {
     if (s.yourTurn && B[s.at]?.do.some((a) => a.click === t)) return go(s.at + 1);
+    if (t.startsWith('use:') && t.slice(4) !== u.id && d.scenes[t.slice(4)]) {
+      clearTimeout(timer);
+      manualEstate = null;
+      full = false;
+      follow = true;
+      zoom = 1;
+      useCase(t.slice(4));
+      s.estate = false;
+      return render(true);
+    }
     select(d, s, t);
     if (t.startsWith('state:')) {
       const proof = visible(d, s).find((x) => x.receipt?.proves === t.slice(6));

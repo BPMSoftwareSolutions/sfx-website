@@ -1,0 +1,209 @@
+{
+  "$schema": "../../contracts/run.draft.schema.json",
+  "id": "second-caller-granted",
+  "use": "second-caller",
+  "digest": "sha256:7df5df431bb91b5ba66270f5baaeca85686c3a444cbfdd69852600fb954710bd",
+  "follows": {
+    "run": "second-caller-held",
+    "from": "resolve",
+    "digest": "sha256:5820db1e2308a3c91a3f6e19444214125fcdd2320c643db65aff6494c60e7c9c"
+  },
+  "subject": {
+    "kind": "capability",
+    "id": "assess-pickup-availability",
+    "revision": 2,
+    "source": "designs/coding-agent/data/scenes/pickup.json"
+  },
+  "executions": [
+    {
+      "key": "e0",
+      "capability": "capability-lifecycle",
+      "parent": null,
+      "by": null,
+      "depth": 0
+    },
+    {
+      "key": "grant",
+      "capability": "scoped-grant",
+      "parent": "e0",
+      "by": "authorize",
+      "depth": 1
+    },
+    {
+      "key": "resolve",
+      "capability": "resolve-as-caller",
+      "parent": "e0",
+      "by": "resolve",
+      "depth": 1
+    },
+    {
+      "key": "call",
+      "capability": "execute-declared-capability",
+      "parent": "e0",
+      "by": "execute",
+      "depth": 1
+    },
+    {
+      "key": "observe",
+      "capability": "read-run-evidence",
+      "parent": "e0",
+      "by": "observe",
+      "depth": 1
+    },
+    {
+      "key": "close",
+      "capability": "establish-fulfillment",
+      "parent": "e0",
+      "by": "fulfill",
+      "depth": 1
+    }
+  ],
+  "stages": [
+    {
+      "stage": "authorize",
+      "calls": [
+        "scoped-grant"
+      ],
+      "invoked": [
+        "grant"
+      ],
+      "light": "done",
+      "observed": "Checkout receives a scoped read of revision 2 only. The grant names the digest, the checkout caller and no other capability.",
+      "expected": "Bind the permitted read to the caller and the one revision.",
+      "receipt": {
+        "id": "r-grant",
+        "kind": "grant-receipt.v1",
+        "digest": "sha256:0eaca528381517c37854b4a867ac525ae0317003f2c9f5faeaebd93a8aea7216",
+        "previous": "sha256:0ec707a99893152a67a34b0df26327b9467cd478b12b0984c20412f653471b17"
+      }
+    },
+    {
+      "stage": "resolve",
+      "calls": [
+        "resolve-as-caller"
+      ],
+      "invoked": [
+        "resolve"
+      ],
+      "light": "done",
+      "observed": "Checkout resolves revision 2 with the same digest the pickup page resolves. No second declaration exists.",
+      "expected": "Resolve the same revision and digest under checkout's own grant.",
+      "receipt": {
+        "id": "r-resolve",
+        "kind": "resolution-receipt.v1",
+        "proves": "available",
+        "digest": "sha256:990d2e3af26471a9c7b750fcd3eff3d837f3f3532aeeb5db64377ee30c50b12b",
+        "previous": "sha256:0eaca528381517c37854b4a867ac525ae0317003f2c9f5faeaebd93a8aea7216"
+      }
+    },
+    {
+      "stage": "execute",
+      "calls": [
+        "execute-declared-capability"
+      ],
+      "invoked": [
+        "call"
+      ],
+      "light": "done",
+      "observed": "Checkout calls the check for one store with one unit left and one requested, and the exact fit answers available.",
+      "expected": "Call the declared check under checkout's grant.",
+      "beat": "coding-agent/pickup#ran"
+    },
+    {
+      "stage": "observe",
+      "calls": [
+        "read-run-evidence"
+      ],
+      "invoked": [
+        "observe"
+      ],
+      "light": "done",
+      "observed": "The retained run shows checkout's call, its input and the answer. The answer matches the pickup page's for the same stock.",
+      "expected": "Read the call back from its evidence."
+    },
+    {
+      "stage": "fulfill",
+      "calls": [
+        "establish-fulfillment"
+      ],
+      "invoked": [
+        "close"
+      ],
+      "light": "done",
+      "observed": "The checkout engineer read the answer from the same revision and digest the pickup page uses.",
+      "expected": "Checkout resolves the same revision and digest under its own grant, with no second declaration.",
+      "receipt": {
+        "id": "r-read",
+        "kind": "fulfillment-receipt.v1",
+        "proves": "fulfilled",
+        "digest": "sha256:532934ff8a8562e80a169f285d266085a46029b74a89dea0de1ad507f523cb14",
+        "previous": "sha256:990d2e3af26471a9c7b750fcd3eff3d837f3f3532aeeb5db64377ee30c50b12b"
+      }
+    }
+  ],
+  "end": {
+    "outcome": "FULFILLED",
+    "states": [
+      "declared",
+      "complete",
+      "published",
+      "active",
+      "available",
+      "verified",
+      "fulfilled"
+    ],
+    "obligations": [
+      {
+        "id": "activate",
+        "word": "Revision 2 of the check is active",
+        "met": true,
+        "receipt": "r-activate"
+      },
+      {
+        "id": "verify",
+        "word": "The check's fixtures end as declared",
+        "met": true,
+        "receipt": "r-verify"
+      },
+      {
+        "id": "resolve",
+        "word": "Checkout can resolve the same revision and digest",
+        "met": true,
+        "receipt": "r-resolve"
+      },
+      {
+        "id": "answer",
+        "word": "Checkout calls the check and gets the pickup page's answer",
+        "met": true,
+        "receipt": "r-read"
+      }
+    ]
+  },
+  "work": [
+    {
+      "key": "grant",
+      "word": "Grant checkout a scoped read",
+      "observed": "Checkout receives a scoped read of revision 2 only. The grant names the digest, the checkout caller and no other capability."
+    },
+    {
+      "key": "resolve",
+      "word": "Resolve as checkout",
+      "observed": "Checkout resolves revision 2 with the same digest the pickup page resolves. No second declaration exists."
+    },
+    {
+      "key": "call",
+      "word": "Call the check from checkout",
+      "observed": "Checkout calls the check for one store with one unit left and one requested, and the exact fit answers available."
+    },
+    {
+      "key": "observe",
+      "word": "Observe checkout's call",
+      "observed": "The retained run shows checkout's call, its input and the answer. The answer matches the pickup page's for the same stock."
+    },
+    {
+      "key": "close",
+      "word": "Confirm the engineer's read",
+      "observed": "The checkout engineer read the answer from the same revision and digest the pickup page uses."
+    }
+  ]
+}

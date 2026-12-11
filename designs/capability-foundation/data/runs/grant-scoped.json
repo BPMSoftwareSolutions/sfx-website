@@ -1,0 +1,215 @@
+{
+  "$schema": "../../contracts/run.draft.schema.json",
+  "id": "grant-scoped",
+  "use": "grant",
+  "digest": "sha256:b09f5a77f9d36f61b777b2bacb088a7da301bf5a190925599b08a3d0bad29e6b",
+  "follows": {
+    "run": "grant-held",
+    "from": "authorize",
+    "digest": "sha256:2c2559d0e6bfb3e701eaa4192a2b2047902d949c99f310900fb0c5a2afe89346"
+  },
+  "subject": {
+    "kind": "capability",
+    "id": "reorder-nightly",
+    "revision": 2,
+    "source": "designs/coding-agent/data/scenes/repository.json"
+  },
+  "executions": [
+    {
+      "key": "e0",
+      "capability": "capability-lifecycle",
+      "parent": null,
+      "by": null,
+      "depth": 0
+    },
+    {
+      "key": "narrow",
+      "capability": "scoped-grant",
+      "parent": "e0",
+      "by": "authorize",
+      "depth": 1
+    },
+    {
+      "key": "resolve",
+      "capability": "resolve-as-caller",
+      "parent": "e0",
+      "by": "resolve",
+      "depth": 1
+    },
+    {
+      "key": "reorder",
+      "capability": "execute-declared-capability",
+      "parent": "e0",
+      "by": "execute",
+      "depth": 1
+    },
+    {
+      "key": "observe",
+      "capability": "read-run-evidence",
+      "parent": "e0",
+      "by": "observe",
+      "depth": 1
+    },
+    {
+      "key": "close",
+      "capability": "establish-fulfillment",
+      "parent": "e0",
+      "by": "fulfill",
+      "depth": 1
+    }
+  ],
+  "stages": [
+    {
+      "stage": "authorize",
+      "calls": [
+        "scoped-grant"
+      ],
+      "invoked": [
+        "narrow"
+      ],
+      "light": "done",
+      "observed": "One hold on the Chicago warehouse is granted, expiring after tonight's run. The grant for every warehouse is refused with GRANT_WIDER_THAN_REQUEST, and its reason is kept beside the receipt.",
+      "expected": "Bind the effect to the actor, the warehouse and the night.",
+      "receipt": {
+        "id": "r-grant",
+        "kind": "grant-receipt.v1",
+        "digest": "sha256:f6be004c25531701c1cbbbdefe6f98f9114a727e10ba8fc4495c88d2a0c47750",
+        "previous": "sha256:d706e1a7a43a4537113361a3683b81ba9ec48aa5eb18684eaa64dab8d175df8f"
+      }
+    },
+    {
+      "stage": "resolve",
+      "calls": [
+        "resolve-as-caller"
+      ],
+      "invoked": [
+        "resolve"
+      ],
+      "light": "done",
+      "observed": "The scheduled reorder resolves revision 2 under the narrow grant. The receipt names the Chicago warehouse and the expiry.",
+      "expected": "Resolve the same revision for tonight's run.",
+      "receipt": {
+        "id": "r-resolve",
+        "kind": "resolution-receipt.v1",
+        "proves": "available",
+        "digest": "sha256:f612d4908bd139f2b98fe8abedfadab1f63dbd327cedcbb164d72ccb9e998fad",
+        "previous": "sha256:f6be004c25531701c1cbbbdefe6f98f9114a727e10ba8fc4495c88d2a0c47750"
+      }
+    },
+    {
+      "stage": "execute",
+      "calls": [
+        "execute-declared-capability"
+      ],
+      "invoked": [
+        "reorder"
+      ],
+      "light": "done",
+      "observed": "Tonight's run reserves bags and places its hold on the Chicago warehouse only.",
+      "expected": "Run the reorder under the narrow grant.",
+      "beat": "coding-agent/repository#scheduled"
+    },
+    {
+      "stage": "observe",
+      "calls": [
+        "read-run-evidence"
+      ],
+      "invoked": [
+        "observe"
+      ],
+      "light": "done",
+      "observed": "The retained run shows one hold on Chicago and no change to any other warehouse. The hold ends with the run.",
+      "expected": "Read the effects back from the run's evidence."
+    },
+    {
+      "stage": "fulfill",
+      "calls": [
+        "establish-fulfillment"
+      ],
+      "invoked": [
+        "close"
+      ],
+      "light": "done",
+      "observed": "The warehouse engineer saw one scoped hold on Chicago and the refused wider grant with its reason.",
+      "expected": "One scoped hold on Chicago for tonight's run, and the wider grant refused with its reason.",
+      "receipt": {
+        "id": "r-read",
+        "kind": "fulfillment-receipt.v1",
+        "proves": "fulfilled",
+        "digest": "sha256:1b18c78cdc079f0d062faf7791041f8b8cf171f00b66fa22677131b12edd8c73",
+        "previous": "sha256:f612d4908bd139f2b98fe8abedfadab1f63dbd327cedcbb164d72ccb9e998fad"
+      }
+    }
+  ],
+  "end": {
+    "outcome": "FULFILLED",
+    "states": [
+      "declared",
+      "complete",
+      "published",
+      "active",
+      "available",
+      "verified",
+      "fulfilled"
+    ],
+    "obligations": [
+      {
+        "id": "activate",
+        "word": "Revision 2 of the reorder is active",
+        "met": true,
+        "receipt": "r-activate"
+      },
+      {
+        "id": "verify",
+        "word": "The reorder's fixtures end as declared",
+        "met": true,
+        "receipt": "r-verify"
+      },
+      {
+        "id": "grant",
+        "word": "The grant covers the Chicago warehouse and tonight only",
+        "met": true,
+        "receipt": "r-grant"
+      },
+      {
+        "id": "resolve",
+        "word": "Tonight's run can resolve the reorder under that grant",
+        "met": true,
+        "receipt": "r-resolve"
+      },
+      {
+        "id": "answer",
+        "word": "One hold on Chicago exists and the wider grant is refused with its reason",
+        "met": true,
+        "receipt": "r-read"
+      }
+    ]
+  },
+  "work": [
+    {
+      "key": "narrow",
+      "word": "Narrow the grant to Chicago",
+      "observed": "One hold on the Chicago warehouse is granted, expiring after tonight's run. The grant for every warehouse is refused with GRANT_WIDER_THAN_REQUEST, and its reason is kept beside the receipt."
+    },
+    {
+      "key": "resolve",
+      "word": "Resolve for tonight's run",
+      "observed": "The scheduled reorder resolves revision 2 under the narrow grant. The receipt names the Chicago warehouse and the expiry."
+    },
+    {
+      "key": "reorder",
+      "word": "Run the reorder",
+      "observed": "Tonight's run reserves bags and places its hold on the Chicago warehouse only."
+    },
+    {
+      "key": "observe",
+      "word": "Observe the hold",
+      "observed": "The retained run shows one hold on Chicago and no change to any other warehouse. The hold ends with the run."
+    },
+    {
+      "key": "close",
+      "word": "Confirm the engineer's read",
+      "observed": "The warehouse engineer saw one scoped hold on Chicago and the refused wider grant with its reason."
+    }
+  ]
+}

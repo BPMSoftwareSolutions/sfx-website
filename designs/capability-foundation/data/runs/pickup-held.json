@@ -1,0 +1,172 @@
+{
+  "$schema": "../../contracts/run.draft.schema.json",
+  "id": "pickup-held",
+  "use": "pickup",
+  "digest": "sha256:22464262765859ff6a92cfd8b4985a77da4d92aa327fc5866dad791c9158ed8e",
+  "follows": null,
+  "subject": {
+    "kind": "capability",
+    "id": "assess-pickup-availability",
+    "revision": 2,
+    "source": "designs/coding-agent/data/scenes/pickup.json"
+  },
+  "executions": [
+    {
+      "key": "e0",
+      "capability": "capability-lifecycle",
+      "parent": null,
+      "by": null,
+      "depth": 0
+    },
+    {
+      "key": "find",
+      "capability": "list-capabilities",
+      "parent": "e0",
+      "by": "discover",
+      "depth": 1
+    },
+    {
+      "key": "author",
+      "capability": "author-capability",
+      "parent": "e0",
+      "by": "specify",
+      "depth": 1
+    },
+    {
+      "key": "store",
+      "capability": "store-declaration",
+      "parent": "e0",
+      "by": "declare",
+      "depth": 1
+    },
+    {
+      "key": "trial",
+      "capability": "trial",
+      "parent": "e0",
+      "by": "validate",
+      "depth": 1
+    }
+  ],
+  "stages": [
+    {
+      "stage": "discover",
+      "calls": [
+        "list-capabilities"
+      ],
+      "invoked": [
+        "find"
+      ],
+      "light": "done",
+      "observed": "The catalogue already declares a store inventory reader, so the check binds it instead of a new one.",
+      "expected": "An existing capability answers how many units a store holds.",
+      "receipt": {
+        "id": "r-discover",
+        "kind": "discovery-receipt.v1",
+        "digest": "sha256:7273c75e86e7d52ac12dae1dd2fe9c78da0228a9bd40a8b5e1a71a9720cb851b",
+        "previous": null
+      }
+    },
+    {
+      "stage": "specify",
+      "calls": [
+        "author-capability"
+      ],
+      "invoked": [
+        "author"
+      ],
+      "light": "done",
+      "observed": "The check, its outcomes and its five examples are composed as revision 1.",
+      "expected": "The request is kept whole: the promise, its audience and the exact fit it allows.",
+      "receipt": {
+        "id": "r-specify",
+        "kind": "specification-receipt.v1",
+        "digest": "sha256:6d40fe80094d2ba659f6aeb717309822fffc17ca02e4ac91b4984571c984c303",
+        "previous": "sha256:7273c75e86e7d52ac12dae1dd2fe9c78da0228a9bd40a8b5e1a71a9720cb851b"
+      }
+    },
+    {
+      "stage": "declare",
+      "calls": [
+        "store-declaration"
+      ],
+      "invoked": [
+        "store"
+      ],
+      "light": "done",
+      "observed": "The estate stores revision 1 against its expected digest and reads it back the same.",
+      "receipt": {
+        "id": "r-declare",
+        "kind": "declaration-receipt.v1",
+        "proves": "declared",
+        "digest": "sha256:0c9ab793a9caa39ce834e989ea117460f9928c512a1a8fb15aa845a485de9b65",
+        "previous": "sha256:6d40fe80094d2ba659f6aeb717309822fffc17ca02e4ac91b4984571c984c303"
+      }
+    },
+    {
+      "stage": "validate",
+      "calls": [
+        "trial"
+      ],
+      "invoked": [
+        "trial"
+      ],
+      "light": "held",
+      "code": "EXAMPLE_DIFFERS",
+      "observed": "Four of five examples pass. With one unit left and one requested, the comparison rejects equality and answers unavailable.",
+      "expected": "All five examples end at their declared outcome.",
+      "beat": "coding-agent/pickup#failed"
+    }
+  ],
+  "end": {
+    "outcome": "HELD",
+    "states": [
+      "declared"
+    ],
+    "obligations": [
+      {
+        "id": "declare",
+        "word": "The check is declared at its own revision",
+        "met": true,
+        "receipt": "r-declare"
+      },
+      {
+        "id": "complete",
+        "word": "All five examples end as declared, the exact fit included",
+        "met": false
+      },
+      {
+        "id": "available",
+        "word": "The engineer can resolve the check",
+        "met": false
+      },
+      {
+        "id": "answer",
+        "word": "A customer asking for the last unit sees it available",
+        "met": false
+      }
+    ]
+  },
+  "work": [
+    {
+      "key": "find",
+      "word": "Find the store inventory reader",
+      "observed": "The catalogue already declares a store inventory reader, so the check binds it instead of a new one."
+    },
+    {
+      "key": "author",
+      "word": "Compose the pickup check",
+      "observed": "The check, its outcomes and its five examples are composed as revision 1."
+    },
+    {
+      "key": "store",
+      "word": "Store revision 1",
+      "observed": "The estate stores revision 1 against its expected digest and reads it back the same."
+    },
+    {
+      "key": "trial",
+      "word": "Run the five examples",
+      "observed": "Four of five examples pass. With one unit left and one requested, the comparison rejects equality and answers unavailable.",
+      "source": "coding-agent/pickup#failed"
+    }
+  ]
+}

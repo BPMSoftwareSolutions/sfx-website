@@ -1,0 +1,233 @@
+{
+  "$schema": "../../contracts/run.draft.schema.json",
+  "id": "lost-recovered",
+  "use": "lost",
+  "digest": "sha256:41b946bf9a15f991c36c6537228ba767b393c3f82c9941bb2d87f9ccf31c4510",
+  "follows": {
+    "run": "lost-held",
+    "from": "execute",
+    "digest": "sha256:39823846d734a34fd3c7335829637bf7090eea562e37c6eeb8fad49ef66f9d47"
+  },
+  "subject": {
+    "kind": "capability",
+    "id": "read-yahoo-financial-statements",
+    "revision": 124444,
+    "source": "designs/capability-maintenance/data/estate/read-yahoo-financial-statements.json"
+  },
+  "executions": [
+    {
+      "key": "e0",
+      "capability": "capability-lifecycle",
+      "parent": null,
+      "by": null,
+      "depth": 0
+    },
+    {
+      "key": "lookup",
+      "capability": "execute-declared-capability",
+      "parent": "e0",
+      "by": "execute",
+      "depth": 1
+    },
+    {
+      "key": "reconcile",
+      "capability": "reconcile-effect",
+      "parent": "lookup",
+      "by": "execute",
+      "depth": 2
+    },
+    {
+      "key": "again",
+      "capability": "execute-declared-capability",
+      "parent": "lookup",
+      "by": "execute",
+      "depth": 2
+    },
+    {
+      "key": "evidence",
+      "capability": "read-run-evidence",
+      "parent": "e0",
+      "by": "observe",
+      "depth": 1
+    },
+    {
+      "key": "fixtures",
+      "capability": "run-host-catalog-fixture",
+      "parent": "e0",
+      "by": "verify",
+      "depth": 1
+    },
+    {
+      "key": "close",
+      "capability": "establish-fulfillment",
+      "parent": "e0",
+      "by": "fulfill",
+      "depth": 1
+    }
+  ],
+  "stages": [
+    {
+      "stage": "execute",
+      "calls": [
+        "execute-declared-capability"
+      ],
+      "invoked": [
+        "lookup",
+        "reconcile",
+        "again"
+      ],
+      "light": "done",
+      "expected": "Submit the read once and keep the run it admits.",
+      "observed": "The first submission was found by its correlation id, already running. Submitted again under the same idempotency key, the platform handed back the same run.",
+      "beat": "run-analysis/recover#again",
+      "effect": {
+        "key": "read-statements-analyst-3",
+        "outcome": "committed",
+        "attempts": 2
+      },
+      "receipt": {
+        "id": "r-effect",
+        "kind": "effect-receipt.v1",
+        "digest": "sha256:99f7072324a00a40556ab52a5f828eaad181bc47223c9bcfff0aad46fe7c1aa9",
+        "previous": "sha256:f4116652f2f3aea6f2f7cb8a5d26213a8873a17a75a51fa611f23c50868b0551"
+      }
+    },
+    {
+      "stage": "observe",
+      "calls": [
+        "read-run-evidence"
+      ],
+      "invoked": [
+        "evidence"
+      ],
+      "light": "done",
+      "observed": "Reading resumed from the saved cursor. The last chunk arrived again, and every repeated record was dropped and counted.",
+      "beat": "run-analysis/recover#resume",
+      "receipt": {
+        "id": "r-observe",
+        "kind": "run-observation.v1",
+        "digest": "sha256:fb3d68d31030ba54a7e4d3ea8de65bf184a25a9ab6a0f88f4c3d01e86c6c463a",
+        "previous": "sha256:99f7072324a00a40556ab52a5f828eaad181bc47223c9bcfff0aad46fe7c1aa9"
+      }
+    },
+    {
+      "stage": "verify",
+      "calls": [
+        "run-host-catalog-fixture"
+      ],
+      "invoked": [
+        "fixtures"
+      ],
+      "light": "done",
+      "expected": "Every scenario of the read ends at its declared outcome.",
+      "observed": "Every scenario of the statements read ends at its declared outcome on revision 124444.",
+      "receipt": {
+        "id": "r-verify",
+        "kind": "verification-receipt.v1",
+        "proves": "verified",
+        "digest": "sha256:b6b65d02ec1421cf9dbff69a51627c327615ebea227d389c42e1302145aef530",
+        "previous": "sha256:fb3d68d31030ba54a7e4d3ea8de65bf184a25a9ab6a0f88f4c3d01e86c6c463a"
+      }
+    },
+    {
+      "stage": "fulfill",
+      "calls": [
+        "establish-fulfillment"
+      ],
+      "invoked": [
+        "close"
+      ],
+      "light": "done",
+      "expected": "One run reads the statements, found again by its key, and nothing executes twice.",
+      "observed": "The analyst read the third statements from the one run the first submission admitted.",
+      "beat": "run-analysis/recover#resume",
+      "receipt": {
+        "id": "r-fulfill",
+        "kind": "fulfillment-receipt.v1",
+        "proves": "fulfilled",
+        "digest": "sha256:24d428116df3567468b7f4b1aa3abb497001391397405e8008d8bc687e5a6e7c",
+        "previous": "sha256:b6b65d02ec1421cf9dbff69a51627c327615ebea227d389c42e1302145aef530"
+      }
+    }
+  ],
+  "end": {
+    "outcome": "FULFILLED",
+    "states": [
+      "declared",
+      "complete",
+      "published",
+      "active",
+      "available",
+      "verified",
+      "fulfilled"
+    ],
+    "obligations": [
+      {
+        "id": "resolve",
+        "word": "The analyst can resolve the statements read",
+        "met": true,
+        "receipt": "r-resolve"
+      },
+      {
+        "id": "effect",
+        "word": "The lost submission is found by its key and committed once",
+        "met": true,
+        "receipt": "r-effect"
+      },
+      {
+        "id": "observe",
+        "word": "The run's trace is read from the saved cursor",
+        "met": true,
+        "receipt": "r-observe"
+      },
+      {
+        "id": "verify",
+        "word": "The read's scenarios end as declared",
+        "met": true,
+        "receipt": "r-verify"
+      },
+      {
+        "id": "answer",
+        "word": "The analyst reads the statements from the one admitted run",
+        "met": true,
+        "receipt": "r-fulfill"
+      }
+    ]
+  },
+  "work": [
+    {
+      "key": "lookup",
+      "word": "Look for the first submission",
+      "observed": "The correlation id is searched in the platform's own request rows before anything is sent again."
+    },
+    {
+      "key": "reconcile",
+      "word": "Read the effect by its key",
+      "observed": "The key reads committed with the first submission's receipt. The request was admitted and its run is running.",
+      "source": "run-analysis/recover#recover"
+    },
+    {
+      "key": "again",
+      "word": "Submit again under the same key",
+      "observed": "The same idempotency key returns the same run, so one run exists and nothing executed twice.",
+      "source": "run-analysis/recover#again"
+    },
+    {
+      "key": "evidence",
+      "word": "Read the run evidence",
+      "observed": "Reading resumed from the saved cursor. The last chunk arrived again, and every repeated record was dropped and counted.",
+      "source": "run-analysis/recover#resume"
+    },
+    {
+      "key": "fixtures",
+      "word": "Check the scenarios",
+      "observed": "Every scenario of the statements read ends at its declared outcome on revision 124444."
+    },
+    {
+      "key": "close",
+      "word": "Confirm the analyst's read",
+      "observed": "The analyst read the third statements from the one run the first submission admitted.",
+      "source": "run-analysis/recover#resume"
+    }
+  ]
+}

@@ -1,0 +1,324 @@
+{
+  "$schema": "../../contracts/run.draft.schema.json",
+  "id": "pickup-mended",
+  "use": "pickup",
+  "digest": "sha256:917598d922d0a896fc6af0a0940acd4b29022e3fe0ac0cba5bf801b592d64e52",
+  "follows": {
+    "run": "pickup-held",
+    "from": "validate",
+    "digest": "sha256:22464262765859ff6a92cfd8b4985a77da4d92aa327fc5866dad791c9158ed8e"
+  },
+  "subject": {
+    "kind": "capability",
+    "id": "assess-pickup-availability",
+    "revision": 2,
+    "source": "designs/coding-agent/data/scenes/pickup.json"
+  },
+  "executions": [
+    {
+      "key": "e0",
+      "capability": "capability-lifecycle",
+      "parent": null,
+      "by": null,
+      "depth": 0
+    },
+    {
+      "key": "retrial",
+      "capability": "trial",
+      "parent": "e0",
+      "by": "validate",
+      "depth": 1
+    },
+    {
+      "key": "publish",
+      "capability": "publish-host-capabilities",
+      "parent": "e0",
+      "by": "publish",
+      "depth": 1
+    },
+    {
+      "key": "activate",
+      "capability": "publish-host-capabilities",
+      "parent": "e0",
+      "by": "activate",
+      "depth": 1
+    },
+    {
+      "key": "resolve",
+      "capability": "resolve-as-caller",
+      "parent": "e0",
+      "by": "resolve",
+      "depth": 1
+    },
+    {
+      "key": "run",
+      "capability": "execute-declared-capability",
+      "parent": "e0",
+      "by": "execute",
+      "depth": 1
+    },
+    {
+      "key": "evidence",
+      "capability": "read-run-evidence",
+      "parent": "e0",
+      "by": "observe",
+      "depth": 1
+    },
+    {
+      "key": "fixtures",
+      "capability": "run-host-catalog-fixture",
+      "parent": "e0",
+      "by": "verify",
+      "depth": 1
+    },
+    {
+      "key": "scenarios",
+      "capability": "verify-capability-scenario-outcomes",
+      "parent": "fixtures",
+      "by": "verify",
+      "depth": 2
+    },
+    {
+      "key": "close",
+      "capability": "establish-fulfillment",
+      "parent": "e0",
+      "by": "fulfill",
+      "depth": 1
+    }
+  ],
+  "stages": [
+    {
+      "stage": "validate",
+      "calls": [
+        "trial"
+      ],
+      "invoked": [
+        "retrial"
+      ],
+      "light": "done",
+      "observed": "Revision 2 selects available when the units left equal the units asked for, and all five examples end as declared.",
+      "expected": "All five examples end at their declared outcome.",
+      "receipt": {
+        "id": "r-validate",
+        "kind": "completeness-receipt.v1",
+        "proves": "complete",
+        "digest": "sha256:1acf15b170c3d24c2a5c39bd5b4aabf1bac063dea056a12c8aa13d7b32903161",
+        "previous": "sha256:0c9ab793a9caa39ce834e989ea117460f9928c512a1a8fb15aa845a485de9b65"
+      },
+      "beat": "coding-agent/pickup#edited"
+    },
+    {
+      "stage": "publish",
+      "calls": [
+        "publish-host-capabilities"
+      ],
+      "invoked": [
+        "publish"
+      ],
+      "light": "done",
+      "observed": "Revision 2 is published under its digest. Nothing selects it yet.",
+      "receipt": {
+        "id": "r-publish",
+        "kind": "publication-receipt.v1",
+        "proves": "published",
+        "digest": "sha256:28734b95072239c5f9ad90a13261b4d5069bb63488d9537812a5a63cc62643b9",
+        "previous": "sha256:1acf15b170c3d24c2a5c39bd5b4aabf1bac063dea056a12c8aa13d7b32903161"
+      }
+    },
+    {
+      "stage": "activate",
+      "calls": [
+        "publish-host-capabilities"
+      ],
+      "invoked": [
+        "activate"
+      ],
+      "light": "done",
+      "observed": "Revision 2 is selected for the store pickup page.",
+      "expected": "The selected revision is 2.",
+      "receipt": {
+        "id": "r-activate",
+        "kind": "activation-receipt.v1",
+        "proves": "active",
+        "digest": "sha256:3677819e9fdf7850fdd82eaf934cb392a06884506bf75eea3846e65777817454",
+        "previous": "sha256:28734b95072239c5f9ad90a13261b4d5069bb63488d9537812a5a63cc62643b9"
+      }
+    },
+    {
+      "stage": "resolve",
+      "calls": [
+        "resolve-as-caller"
+      ],
+      "invoked": [
+        "resolve"
+      ],
+      "light": "done",
+      "observed": "The engineer resolves revision 2 with its input contract and its binding to the store inventory reader.",
+      "expected": "The engineer who asked resolves the active revision.",
+      "receipt": {
+        "id": "r-resolve",
+        "kind": "resolution-receipt.v1",
+        "proves": "available",
+        "digest": "sha256:58032a5abf38b46b5ba234c85c7272d37d0414872325e915eed3555fffca585c",
+        "previous": "sha256:3677819e9fdf7850fdd82eaf934cb392a06884506bf75eea3846e65777817454"
+      }
+    },
+    {
+      "stage": "execute",
+      "calls": [
+        "execute-declared-capability"
+      ],
+      "invoked": [
+        "run"
+      ],
+      "light": "done",
+      "observed": "The check runs in Java, Node, Python and C# and every kernel gives the same outcome for each example.",
+      "beat": "coding-agent/pickup#finished"
+    },
+    {
+      "stage": "observe",
+      "calls": [
+        "read-run-evidence"
+      ],
+      "invoked": [
+        "evidence"
+      ],
+      "light": "done",
+      "observed": "Each kernel’s inputs, trace and outcome are retained with the run.",
+      "receipt": {
+        "id": "r-observe",
+        "kind": "run-observation.v1",
+        "digest": "sha256:d602369509edc3d4bdf3305d3069b81ae2b4620a697fc86514821f1f3a3ff1bb",
+        "previous": "sha256:58032a5abf38b46b5ba234c85c7272d37d0414872325e915eed3555fffca585c"
+      }
+    },
+    {
+      "stage": "verify",
+      "calls": [
+        "run-host-catalog-fixture"
+      ],
+      "invoked": [
+        "fixtures",
+        "scenarios"
+      ],
+      "light": "done",
+      "observed": "Every scenario of the check ends at its declared outcome on revision 2.",
+      "expected": "Every scenario ends at its declared outcome.",
+      "receipt": {
+        "id": "r-verify",
+        "kind": "verification-receipt.v1",
+        "proves": "verified",
+        "digest": "sha256:fb00c751ef7d3ad80c5b1d41ba3206d8e818820aeef5daee04246076bac43739",
+        "previous": "sha256:d602369509edc3d4bdf3305d3069b81ae2b4620a697fc86514821f1f3a3ff1bb"
+      }
+    },
+    {
+      "stage": "fulfill",
+      "calls": [
+        "establish-fulfillment"
+      ],
+      "invoked": [
+        "close"
+      ],
+      "light": "done",
+      "observed": "The engineer runs the check for the last unit and the customer sees it available.",
+      "expected": "The request’s audience sees the promised answer.",
+      "receipt": {
+        "id": "r-fulfill",
+        "kind": "fulfillment-receipt.v1",
+        "proves": "fulfilled",
+        "digest": "sha256:1ecea83efe88ee12a6e7df8e6e981825763006881773734a978d2fee08c4590f",
+        "previous": "sha256:fb00c751ef7d3ad80c5b1d41ba3206d8e818820aeef5daee04246076bac43739"
+      },
+      "beat": "coding-agent/pickup#ran"
+    }
+  ],
+  "end": {
+    "outcome": "FULFILLED",
+    "states": [
+      "declared",
+      "complete",
+      "published",
+      "active",
+      "available",
+      "verified",
+      "fulfilled"
+    ],
+    "obligations": [
+      {
+        "id": "declare",
+        "word": "The check is declared at its own revision",
+        "met": true,
+        "receipt": "r-declare"
+      },
+      {
+        "id": "complete",
+        "word": "All five examples end as declared, the exact fit included",
+        "met": true,
+        "receipt": "r-validate"
+      },
+      {
+        "id": "available",
+        "word": "The engineer can resolve the check",
+        "met": true,
+        "receipt": "r-resolve"
+      },
+      {
+        "id": "answer",
+        "word": "A customer asking for the last unit sees it available",
+        "met": true,
+        "receipt": "r-fulfill"
+      }
+    ]
+  },
+  "work": [
+    {
+      "key": "retrial",
+      "word": "Run the five examples on revision 2",
+      "observed": "Revision 2 selects available when the units left equal the units asked for, and all five examples end as declared.",
+      "source": "coding-agent/pickup#edited"
+    },
+    {
+      "key": "publish",
+      "word": "Publish revision 2",
+      "observed": "Revision 2 is published under its digest. Nothing selects it yet."
+    },
+    {
+      "key": "activate",
+      "word": "Activate revision 2",
+      "observed": "Revision 2 is selected for the store pickup page."
+    },
+    {
+      "key": "resolve",
+      "word": "Resolve as the engineer",
+      "observed": "The engineer resolves revision 2 with its input contract and its binding to the store inventory reader."
+    },
+    {
+      "key": "run",
+      "word": "Run the check on four kernels",
+      "observed": "The check runs in Java, Node, Python and C# and every kernel gives the same outcome for each example.",
+      "source": "coding-agent/pickup#finished"
+    },
+    {
+      "key": "evidence",
+      "word": "Read the run’s evidence",
+      "observed": "Each kernel’s inputs, trace and outcome are retained with the run."
+    },
+    {
+      "key": "fixtures",
+      "word": "Run the fixtures",
+      "observed": "The fixtures run against revision 2, the one that is active."
+    },
+    {
+      "key": "scenarios",
+      "word": "Verify every scenario",
+      "observed": "Every scenario of the check ends at its declared outcome on revision 2."
+    },
+    {
+      "key": "close",
+      "word": "Confirm what the customer sees",
+      "observed": "The engineer runs the check for the last unit and the customer sees it available.",
+      "source": "coding-agent/pickup#ran"
+    }
+  ]
+}

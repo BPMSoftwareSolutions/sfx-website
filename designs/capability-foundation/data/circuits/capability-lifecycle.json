@@ -4,11 +4,11 @@
     "file": "designs/capability-foundation/data/lifecycle.json",
     "read": "2026-12-10T23:36:48.317Z",
     "model": 0,
-    "definition": "sha256:c360e404516693ed9534894de16a8c530fcdee610a39c65da4c37a86e40ef5cd",
+    "definition": "sha256:0f53474deca499f5deb73237193957021744f4dcfa8d7e5bb8b9b9cba15bbafb",
     "authority": {
       "id": "capability-lifecycle.v1",
       "version": 0,
-      "digest": "sha256:6fa146313d0222dff64d99280c04f529010159027259fcb7a41b3ca6264e6f0a"
+      "digest": "sha256:be37931770403989f3792ec34983c2d29764f7ea853d6c8560d39d6b3a94053e"
     }
   },
   "id": "capability-lifecycle",
@@ -255,8 +255,8 @@
       "calls": null,
       "dispatch": false,
       "language": "plain",
-      "binding": "{\"provider\":[\"author-capability\",\"sha256:44f109234901aa6c513bad4dcc2f161039c46e33634f25f19d2ee2c9e8aad3de\"],\"guards\":[[\"scoped-grant\",\"sha256:c8d547eb45d5575567dfba7d59c59f41e772f62e5ebfe5c061467cb4188f2e5c\"],[\"reconcile-effect\",\"sha256:d8167354f86369e94cd1ec1341fa20bafd913909c1493a94d174ba56ea17966b\"]]}",
-      "digest": "sha256:898ee20e153e39040d512ac36bf3fa02ce1ece77e89a9e3a95697e16ca2c39b9"
+      "binding": "{\"provider\":[\"author-capability\",\"sha256:b77988a294cecb8ea3aaa59a54c0372a45b6c64b3fafafb0fbaf027fc60969f0\"],\"guards\":[[\"scoped-grant\",\"sha256:c8d547eb45d5575567dfba7d59c59f41e772f62e5ebfe5c061467cb4188f2e5c\"],[\"reconcile-effect\",\"sha256:d8167354f86369e94cd1ec1341fa20bafd913909c1493a94d174ba56ea17966b\"]]}",
+      "digest": "sha256:a869da51366243d4d65fe3bcb8fbd785617b69fe70e07e273fd281792801e972"
     },
     {
       "name": "declare",
@@ -266,8 +266,8 @@
       "calls": null,
       "dispatch": false,
       "language": "plain",
-      "binding": "{\"provider\":[\"store-declaration\",\"sha256:2676d6fca2627911646d0faf16d9fef0606fd5acefa406c72d58a8d4e0f0841b\"],\"guards\":[[\"scoped-grant\",\"sha256:c8d547eb45d5575567dfba7d59c59f41e772f62e5ebfe5c061467cb4188f2e5c\"],[\"reconcile-effect\",\"sha256:d8167354f86369e94cd1ec1341fa20bafd913909c1493a94d174ba56ea17966b\"]]}",
-      "digest": "sha256:5fe71312b7ff02b95eeefae41f57e15e5e48650134e5280d2522f7b76b60c73b"
+      "binding": "{\"provider\":[\"store-declaration\",\"sha256:000e7f240e326cfabdadec2bd9bde74825c7a0e8bd677b407cfa4af1dd7313d9\"],\"guards\":[[\"scoped-grant\",\"sha256:c8d547eb45d5575567dfba7d59c59f41e772f62e5ebfe5c061467cb4188f2e5c\"],[\"reconcile-effect\",\"sha256:d8167354f86369e94cd1ec1341fa20bafd913909c1493a94d174ba56ea17966b\"]]}",
+      "digest": "sha256:764788ddda34e2bc21c775172e6678bc7442b0cbaa83e92233630c43d854a43b"
     },
     {
       "name": "validate",
@@ -277,8 +277,8 @@
       "calls": null,
       "dispatch": false,
       "language": "plain",
-      "binding": "{\"provider\":[\"trial\",\"sha256:c04b3888bf2c8878e0a57f764ecebb450235ae87e828d02f4594794401dcc211\"],\"guards\":[[\"scoped-grant\",\"sha256:c8d547eb45d5575567dfba7d59c59f41e772f62e5ebfe5c061467cb4188f2e5c\"],[\"reconcile-effect\",\"sha256:d8167354f86369e94cd1ec1341fa20bafd913909c1493a94d174ba56ea17966b\"]]}",
-      "digest": "sha256:bd653969f879e479b380153b4f24cc91fb9237a3833d4760e3b2778a925e3e28"
+      "binding": "{\"provider\":[\"trial\",\"sha256:0924c9ca8a6c3e10472608850103c9debeb0c78da985ffadfae079593d283095\"],\"guards\":[[\"scoped-grant\",\"sha256:c8d547eb45d5575567dfba7d59c59f41e772f62e5ebfe5c061467cb4188f2e5c\"],[\"reconcile-effect\",\"sha256:d8167354f86369e94cd1ec1341fa20bafd913909c1493a94d174ba56ea17966b\"]]}",
+      "digest": "sha256:e3b8f8959483e3e4bc3808e17b9b4affd38be6b7cad3739a90bc5b071c7f4d8c"
     },
     {
       "name": "authorize",
@@ -376,8 +376,8 @@
       "calls": null,
       "dispatch": false,
       "language": "plain",
-      "binding": "{\"provider\":[\"re-pin\",\"sha256:081e6799d69f4f8688e139168aa5562e6797eb4596db5f7b294a589e47bcbcf0\"],\"guards\":[[\"scoped-grant\",\"sha256:c8d547eb45d5575567dfba7d59c59f41e772f62e5ebfe5c061467cb4188f2e5c\"],[\"reconcile-effect\",\"sha256:d8167354f86369e94cd1ec1341fa20bafd913909c1493a94d174ba56ea17966b\"]]}",
-      "digest": "sha256:1eb4ae2b9b7f71529dd0f7b66526186ea9def898d8f1dfb3f1dff6435c30780b"
+      "binding": "{\"provider\":[\"re-pin\",\"sha256:340c3b0d14ffbf17774eec902aad5ab7d67d8f42d4cf4e2364a6a655e78180ea\"],\"guards\":[[\"scoped-grant\",\"sha256:c8d547eb45d5575567dfba7d59c59f41e772f62e5ebfe5c061467cb4188f2e5c\"],[\"reconcile-effect\",\"sha256:d8167354f86369e94cd1ec1341fa20bafd913909c1493a94d174ba56ea17966b\"]]}",
+      "digest": "sha256:9861499a0ed0f57fb1901046f5c1488a7c262d93397aef6b4b7bfce58bc9221c"
     }
   ],
   "then": {

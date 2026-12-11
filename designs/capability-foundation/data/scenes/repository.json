@@ -1,0 +1,322 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "repository",
+  "use": "repository",
+  "short": "Repository",
+  "title": "Turn a repository into circuits, and repair the shared pricing",
+  "about": "The engineer attaches the warehouse service’s repository and asks for circuits that price orders as the service does. Run beside the service on 25 examples, three differ by a cent, so the lifecycle holds at verification. The shared pricing is mended once, the orders and the quotes are re-pinned, and all 25 agree.",
+  "covers": [
+    "lifecycle",
+    "stage",
+    "state",
+    "receipt",
+    "obligation",
+    "decision",
+    "framed",
+    "estate",
+    "trace"
+  ],
+  "start": {
+    "run": "repository-held"
+  },
+  "chapters": [
+    {
+      "id": "differs",
+      "title": "Three examples differ by a cent",
+      "beats": [
+        {
+          "id": "find",
+          "say": "The engineer asks for the warehouse service as circuits that price orders as the service does. The catalogue is searched first for what they can bind.",
+          "through": {
+            "run": "repository-held",
+            "execution": "find"
+          },
+          "do": [
+            {
+              "click": "stage:discover"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "author",
+          "say": "Next the agent reads 20 files of Java and Spring Boot. Two routes and a schedule are the ways in, and the pricing both routes reach becomes one capability.",
+          "through": {
+            "run": "repository-held",
+            "execution": "author"
+          },
+          "do": [
+            {
+              "click": "stage:specify"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "store",
+          "say": "Revision 1 of the four circuits is stored by the estate against their expected digests, and Declared lights.",
+          "through": {
+            "run": "repository-held",
+            "execution": "store"
+          },
+          "do": [
+            {
+              "click": "state:declared"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "trial",
+          "say": "The circuits are checked for structure, and 87 of 89 constructs are read by rule. Every circuit is complete, so Complete lights.",
+          "through": {
+            "run": "repository-held",
+            "execution": "trial"
+          },
+          "do": [
+            {
+              "click": "state:complete"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "publish",
+          "say": "The four are published under their digests, and nothing selects them yet.",
+          "through": {
+            "run": "repository-held",
+            "execution": "publish"
+          },
+          "do": [
+            {
+              "click": "state:published"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "activate",
+          "say": "Activating selects them for use, each pinned to the first revision of the pricing, and Active lights.",
+          "through": {
+            "run": "repository-held",
+            "execution": "activate"
+          },
+          "do": [
+            {
+              "click": "state:active"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "resolve",
+          "say": "The warehouse engineer resolves the four circuits and the pricing’s binding from both callers, so Available lights.",
+          "through": {
+            "run": "repository-held",
+            "execution": "resolve"
+          },
+          "do": [
+            {
+              "click": "state:available"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "run",
+          "say": "Now the service runs in Spring Boot and the circuits run on the same 25 examples, two of them the service’s own tests.",
+          "through": {
+            "run": "repository-held",
+            "execution": "run"
+          },
+          "do": [
+            {
+              "click": "stage:execute"
+            }
+          ],
+          "display": "estate"
+        },
+        {
+          "id": "evidence",
+          "say": "Each example’s inputs, trace and outcome are read back and kept for both sides.",
+          "through": {
+            "run": "repository-held",
+            "execution": "evidence"
+          },
+          "do": [
+            {
+              "click": "stage:observe"
+            }
+          ],
+          "display": "estate"
+        },
+        {
+          "id": "fixtures",
+          "say": "Three of the 25 examples differ by a cent. The circuit rounds a half cent up, and the service rounds to the even one.",
+          "through": {
+            "run": "repository-held",
+            "execution": "fixtures"
+          },
+          "do": [
+            {
+              "click": "stage:verify"
+            }
+          ],
+          "display": "estate"
+        },
+        {
+          "id": "differs",
+          "say": "Here’s the same moment in the conversation, where the three examples are named and the model’s reading is blamed.",
+          "through": {
+            "run": "repository-held",
+            "execution": "fixtures"
+          },
+          "do": [
+            {
+              "click": "frame:coding-agent/repository#differs"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "test",
+          "say": "The service’s own test is opened, with 950.74 from the code and 950.73 from the circuit.",
+          "through": {
+            "run": "repository-held",
+            "execution": "scenarios"
+          },
+          "do": [
+            {
+              "click": "frame:coding-agent/repository#test"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "held",
+          "say": "So the rule isn’t verified, though revision 1 is active, and the lifecycle holds here.",
+          "through": {
+            "run": "repository-held",
+            "execution": "scenarios"
+          },
+          "do": [
+            {
+              "click": "state:verified"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "choose",
+          "say": "What would you do next? We could patch the rounding in each caller, or mend the shared pricing.",
+          "through": {
+            "run": "repository-held",
+            "execution": "scenarios"
+          },
+          "do": [
+            {
+              "click": "act:decision"
+            }
+          ],
+          "display": "circuit"
+        }
+      ]
+    },
+    {
+      "id": "repinned",
+      "title": "Mend it once and re-pin both callers",
+      "beats": [
+        {
+          "id": "refixtures",
+          "say": "We mend the shared pricing once, so the discount and the tax round to the even cent, and it becomes revision 2. The 25 examples run again.",
+          "through": {
+            "run": "repository-repinned",
+            "execution": "refixtures"
+          },
+          "do": [
+            {
+              "click": "act:right"
+            },
+            {
+              "click": "act:resume"
+            },
+            {
+              "click": "stage:verify"
+            }
+          ],
+          "display": "estate"
+        },
+        {
+          "id": "mended",
+          "say": "The conversation shows the mend and the Java rule it learned, so no model reads that rounding again.",
+          "through": {
+            "run": "repository-repinned",
+            "execution": "refixtures"
+          },
+          "do": [
+            {
+              "click": "frame:coding-agent/repository#mended"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "rescenarios",
+          "say": "Now all 25 agree with the service, and its own test gives 950.74 from both sides, so Verified lights.",
+          "through": {
+            "run": "repository-repinned",
+            "execution": "rescenarios"
+          },
+          "do": [
+            {
+              "click": "state:verified"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "same",
+          "say": "Here’s the repository read again in the conversation, every construct by rule and every example the same.",
+          "through": {
+            "run": "repository-repinned",
+            "execution": "rescenarios"
+          },
+          "do": [
+            {
+              "click": "frame:coding-agent/repository#same"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "close",
+          "say": "A live order for Cafe Ritual runs with the pricing nested in it, priced at 950.74 and placed as the service does.",
+          "through": {
+            "run": "repository-repinned",
+            "execution": "close"
+          },
+          "do": [
+            {
+              "click": "state:fulfilled"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "repin",
+          "say": "Last the orders and the quotes are re-pinned to revision 2 in one operation. Both callers resolve the mended pricing, and that closes the request.",
+          "through": {
+            "run": "repository-repinned",
+            "execution": "repin"
+          },
+          "do": [
+            {
+              "click": "stage:evolve"
+            }
+          ],
+          "display": "circuit"
+        }
+      ]
+    }
+  ]
+}

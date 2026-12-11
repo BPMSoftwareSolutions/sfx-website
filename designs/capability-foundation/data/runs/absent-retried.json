@@ -1,0 +1,233 @@
+{
+  "$schema": "../../contracts/run.draft.schema.json",
+  "id": "absent-retried",
+  "use": "absent",
+  "digest": "sha256:1e6e0f6b64043a2a7109911949dbd66abd484eed0a30e4b3b161c4e08f22de64",
+  "follows": {
+    "run": "absent-held",
+    "from": "execute",
+    "digest": "sha256:6061d64368d9b40ed6d4e7affcd8c68ee27b169bb3e58e35e1cde33e1057f9cf"
+  },
+  "subject": {
+    "kind": "capability",
+    "id": "place-order",
+    "revision": 2,
+    "source": "designs/coding-agent/data/scenes/repository.json"
+  },
+  "executions": [
+    {
+      "key": "e0",
+      "capability": "capability-lifecycle",
+      "parent": null,
+      "by": null,
+      "depth": 0
+    },
+    {
+      "key": "lookup",
+      "capability": "execute-declared-capability",
+      "parent": "e0",
+      "by": "execute",
+      "depth": 1
+    },
+    {
+      "key": "reconcile",
+      "capability": "reconcile-effect",
+      "parent": "lookup",
+      "by": "execute",
+      "depth": 2
+    },
+    {
+      "key": "again",
+      "capability": "execute-declared-capability",
+      "parent": "lookup",
+      "by": "execute",
+      "depth": 2
+    },
+    {
+      "key": "evidence",
+      "capability": "read-run-evidence",
+      "parent": "e0",
+      "by": "observe",
+      "depth": 1
+    },
+    {
+      "key": "fixtures",
+      "capability": "run-host-catalog-fixture",
+      "parent": "e0",
+      "by": "verify",
+      "depth": 1
+    },
+    {
+      "key": "close",
+      "capability": "establish-fulfillment",
+      "parent": "e0",
+      "by": "fulfill",
+      "depth": 1
+    }
+  ],
+  "stages": [
+    {
+      "stage": "execute",
+      "calls": [
+        "execute-declared-capability"
+      ],
+      "invoked": [
+        "lookup",
+        "reconcile",
+        "again"
+      ],
+      "light": "done",
+      "expected": "Write the order row and reserve the bags once.",
+      "observed": "The key read absent with a terminal abort, so the first write never happened. The retry under the same key committed once: one order row and one reservation.",
+      "beat": "coding-agent/repository#ended",
+      "effect": {
+        "key": "order-cafe-ritual-1",
+        "outcome": "committed",
+        "attempts": 2
+      },
+      "receipt": {
+        "id": "r-effect",
+        "kind": "effect-receipt.v1",
+        "digest": "sha256:26fef0f139f5e715a0cee3c68d75bf482ce98c73f356ed8d5080d16d4e054041",
+        "previous": "sha256:0a93f9234e824b67494eaa30b5d85b34080f851288cd997e8693c1c5e80fd09f"
+      }
+    },
+    {
+      "stage": "observe",
+      "calls": [
+        "read-run-evidence"
+      ],
+      "invoked": [
+        "evidence"
+      ],
+      "light": "done",
+      "observed": "The run evidence holds one order row and one reservation. The retry's receipt names the absence it followed.",
+      "beat": "coding-agent/repository#ended",
+      "receipt": {
+        "id": "r-observe",
+        "kind": "run-observation.v1",
+        "digest": "sha256:9e919d8ba570a9579a064f262635c57dc31716da2001a51479b8612678f4a15d",
+        "previous": "sha256:26fef0f139f5e715a0cee3c68d75bf482ce98c73f356ed8d5080d16d4e054041"
+      }
+    },
+    {
+      "stage": "verify",
+      "calls": [
+        "run-host-catalog-fixture"
+      ],
+      "invoked": [
+        "fixtures"
+      ],
+      "light": "done",
+      "expected": "Every scenario of place order ends at its declared outcome.",
+      "observed": "Every scenario of place order ends at its declared outcome on revision 2.",
+      "receipt": {
+        "id": "r-verify",
+        "kind": "verification-receipt.v1",
+        "proves": "verified",
+        "digest": "sha256:df24a11e540d30a758cfa0965af2e7325ba260dd165a3efea86882197cb9891c",
+        "previous": "sha256:9e919d8ba570a9579a064f262635c57dc31716da2001a51479b8612678f4a15d"
+      }
+    },
+    {
+      "stage": "fulfill",
+      "calls": [
+        "establish-fulfillment"
+      ],
+      "invoked": [
+        "close"
+      ],
+      "light": "done",
+      "expected": "Exactly one order row and one reservation, though the first write timed out.",
+      "observed": "Café Ritual's order is placed once, with its bags reserved once.",
+      "beat": "coding-agent/repository#ended",
+      "receipt": {
+        "id": "r-fulfill",
+        "kind": "fulfillment-receipt.v1",
+        "proves": "fulfilled",
+        "digest": "sha256:0aaf0ab2870e4a9fa89f26dc48378f11eca377e91e5c5dd9c22fed4618406f1d",
+        "previous": "sha256:df24a11e540d30a758cfa0965af2e7325ba260dd165a3efea86882197cb9891c"
+      }
+    }
+  ],
+  "end": {
+    "outcome": "FULFILLED",
+    "states": [
+      "declared",
+      "complete",
+      "published",
+      "active",
+      "available",
+      "verified",
+      "fulfilled"
+    ],
+    "obligations": [
+      {
+        "id": "resolve",
+        "word": "The service can resolve place order",
+        "met": true,
+        "receipt": "r-resolve"
+      },
+      {
+        "id": "effect",
+        "word": "The order is written once after the first write is proved absent",
+        "met": true,
+        "receipt": "r-effect"
+      },
+      {
+        "id": "observe",
+        "word": "The run evidence shows one order row and one reservation",
+        "met": true,
+        "receipt": "r-observe"
+      },
+      {
+        "id": "verify",
+        "word": "The scenarios of place order end as declared",
+        "met": true,
+        "receipt": "r-verify"
+      },
+      {
+        "id": "answer",
+        "word": "Café Ritual's order is placed once",
+        "met": true,
+        "receipt": "r-fulfill"
+      }
+    ]
+  },
+  "work": [
+    {
+      "key": "lookup",
+      "word": "Settle the first write",
+      "observed": "The first write is read by its key before any retry is sent."
+    },
+    {
+      "key": "reconcile",
+      "word": "Read the effect by its key",
+      "observed": "The key reads absent, and the terminal abort proves the first write never happened. No row and no reservation exist.",
+      "source": "coding-agent/repository#admitted"
+    },
+    {
+      "key": "again",
+      "word": "Retry the write under the same key",
+      "observed": "The retry under the same key committed once, with one order row and one reservation.",
+      "source": "coding-agent/repository#ended"
+    },
+    {
+      "key": "evidence",
+      "word": "Read the run evidence",
+      "observed": "The run evidence holds one order row and one reservation. The retry's receipt names the absence it followed.",
+      "source": "coding-agent/repository#ended"
+    },
+    {
+      "key": "fixtures",
+      "word": "Check the scenarios",
+      "observed": "Every scenario of place order ends at its declared outcome on revision 2."
+    },
+    {
+      "key": "close",
+      "word": "Confirm the placed order",
+      "observed": "Café Ritual's order is placed once, with its bags reserved once.",
+      "source": "coding-agent/repository#ended"
+    }
+  ]
+}

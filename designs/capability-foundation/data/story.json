@@ -1,6 +1,6 @@
 {
   "$schema": "../contracts/story.draft.schema.json",
-  "about": "The review page's words and what it shows: the lease scene and its chapters, the screens it passes through (the prototype itself at that beat, never a picture), what you maintain on the Lifecycle view and where, and what is read where it is kept and what is simulated.",
+  "about": "The review page's words and what it shows: the twelve scenes and their chapters, the screens they pass through (the prototype itself at that beat, never a picture), what you maintain on the Lifecycle view and where, what the backend must add, and what is read where it is kept and what is simulated.",
   "title": "Capability foundation",
   "lede": "The Lifecycle view of API catalogue maintenance, beside Consumers. One request is followed through the thirteen stages of a capability's life, drawn as a scenario circuit that the run lights. The seven readiness states each light from their own receipt, and the nine foundational capabilities are lanes of the estate's own declarations.",
   "how": [
@@ -22,7 +22,7 @@
     },
     {
       "glyph": "question",
-      "text": "A use case is played on the screen itself. When Verified lights and Fulfilled doesn't, the request is carried on from where it stopped."
+      "text": "Twelve use cases play on the screen itself, each held where its request stopped. The decision carries it on, and the scene ends when the request is fulfilled."
     },
     {
       "glyph": "chat",
@@ -30,12 +30,14 @@
     }
   ],
   "sections": {
-    "scenes": "The use case",
-    "scenesSub": "Played on the Lifecycle view, from the held request to the cited answer the engineer reads. Open a chapter to start there.",
+    "scenes": "The use cases",
+    "scenesSub": "Twelve requests, each played on the Lifecycle view from where it was held to the run that fulfills it. Open a chapter to start there.",
     "screens": "Screens",
-    "screensSub": "The prototype at that moment of the scene, live. Select one to open it there.",
+    "screensSub": "The prototype at that moment of a scene, live. The lease's six moments come first, then the decision every other scene holds at. Select one to open it there.",
     "parts": "What you look after, and where",
-    "partsSub": "Each part of the Lifecycle view, with the moments in the scene that work on it.",
+    "partsSub": "Each part of the Lifecycle view, with the moments in the scenes that work on it.",
+    "needs": "What the backend must add",
+    "needsSub": "The six needs this design adds, then the ones it shares with the designs that record them, read there. Each names the moments in the scenes that rely on it. The icon is the backend that owns it.",
     "real": "What's real and what's simulated",
     "open": "Open the Lifecycle view",
     "play": "Play",
@@ -44,7 +46,20 @@
     "at": "step {n}",
     "theme": "Theme"
   },
-  "scenes": ["lease"],
+  "scenes": [
+    "lease",
+    "pickup",
+    "second-caller",
+    "source",
+    "grant",
+    "conflict",
+    "lost",
+    "absent",
+    "repository",
+    "verifier",
+    "restore",
+    "delivery"
+  ],
   "screens": [
     {
       "scene": "lease",
@@ -81,6 +96,72 @@
       "after": "read",
       "title": "Fulfilled",
       "note": "The engineer's read receipt lights Fulfilled. All seven states are proved, and the earlier ones keep their own runs."
+    },
+    {
+      "scene": "pickup",
+      "after": "choose",
+      "title": "Declared, not Complete",
+      "note": "One of five examples fails: one unit left, one requested, and the comparison rejects equality. Revision 1 is stored but not complete."
+    },
+    {
+      "scene": "second-caller",
+      "after": "choose",
+      "title": "Active, not Available to checkout",
+      "note": "Revision 2 of the pickup check is active for the store pickup page. Checkout can't resolve it until a grant names checkout."
+    },
+    {
+      "scene": "source",
+      "after": "choose",
+      "title": "One of 62 examples differs",
+      "note": "The circuit stops where the code finds no list. Validation holds until run executed is mended."
+    },
+    {
+      "scene": "grant",
+      "after": "choose",
+      "title": "A grant wider than the request",
+      "note": "The proposed grant would let tonight's reorder change stock in every warehouse. The request names Chicago and tonight only."
+    },
+    {
+      "scene": "conflict",
+      "after": "choose",
+      "title": "Published on a parent that isn't active",
+      "note": "The retirement was built on generation 20 while 21 is active, so it can't be selected until it's rebased."
+    },
+    {
+      "scene": "lost",
+      "after": "choose",
+      "title": "A response lost on the way back",
+      "note": "Nobody knows whether the submission was admitted. Nothing is sent again until it's read by its key."
+    },
+    {
+      "scene": "absent",
+      "after": "choose",
+      "title": "A write with no answer",
+      "note": "The order write timed out. Whether the row or the reservation landed is unknown until its key is read."
+    },
+    {
+      "scene": "repository",
+      "after": "choose",
+      "title": "Active, not Verified",
+      "note": "Three of 25 examples differ by a cent. The circuit rounds a half cent up, and the service rounds to the even cent."
+    },
+    {
+      "scene": "verifier",
+      "after": "choose",
+      "title": "Revision 211 verified, its dependants on 210",
+      "note": "Both controls agree on 211, but every capability that verifies with it still pins 210."
+    },
+    {
+      "scene": "restore",
+      "after": "choose",
+      "title": "Writes off the governed lane",
+      "note": "Generation 20's preview committed its writes on an ordinary worker and changed a provider role, so it isn't verified."
+    },
+    {
+      "scene": "delivery",
+      "after": "choose",
+      "title": "Verified, not Fulfilled",
+      "note": "The report's bytes are retained and verified, and the analyst still can't open them."
     }
   ],
   "parts": [
@@ -89,42 +170,172 @@
       "word": "The lifecycle",
       "tone": "blue",
       "does": "Thirteen stages, from discover to evolve, each bound to the capability that performs it, and the outcome it ends in: FULFILLED or HELD.",
-      "beats": [["lease", "activate"], ["lease", "unfulfilled"], ["lease", "read"]]
+      "beats": [
+        [
+          "lease",
+          "activate"
+        ],
+        [
+          "lease",
+          "unfulfilled"
+        ],
+        [
+          "pickup",
+          "fulfilled"
+        ],
+        [
+          "restore",
+          "rollback"
+        ],
+        [
+          "lease",
+          "read"
+        ]
+      ]
     },
     {
       "glyph": "verified",
       "word": "Readiness",
       "tone": "green",
       "does": "Declared, Complete, Published, Active, Available, Verified and Fulfilled, each proved by its own receipt and traced back to it.",
-      "beats": [["lease", "verified"], ["lease", "available"], ["lease", "read"]]
+      "beats": [
+        [
+          "lease",
+          "verified"
+        ],
+        [
+          "lease",
+          "available"
+        ],
+        [
+          "second-caller",
+          "refused"
+        ],
+        [
+          "delivery",
+          "unopened"
+        ],
+        [
+          "lease",
+          "read"
+        ]
+      ]
     },
     {
       "glyph": "route",
       "word": "Invocations",
       "tone": "plain",
       "does": "Every capability the run called, nested under its caller, each with its own circuit blueprint.",
-      "beats": [["lease", "checkpoint"], ["lease", "restore"], ["lease", "turn"], ["lease", "produce"]]
+      "beats": [
+        [
+          "lease",
+          "checkpoint"
+        ],
+        [
+          "lease",
+          "restore"
+        ],
+        [
+          "lease",
+          "turn"
+        ],
+        [
+          "lease",
+          "produce"
+        ],
+        [
+          "lost",
+          "found"
+        ],
+        [
+          "absent",
+          "probe"
+        ],
+        [
+          "delivery",
+          "bytes"
+        ]
+      ]
     },
     {
       "glyph": "layers",
       "word": "Foundational capabilities",
       "tone": "plain",
       "does": "Nine lanes of estate declarations, each with its standing: served today, or what the backend must add.",
-      "beats": [["lease", "resume"], ["lease", "observe"]]
+      "beats": [
+        [
+          "lease",
+          "resume"
+        ],
+        [
+          "lease",
+          "observe"
+        ],
+        [
+          "grant",
+          "narrow"
+        ],
+        [
+          "verifier",
+          "repin"
+        ]
+      ]
     },
     {
       "glyph": "gap",
       "word": "The decision",
       "tone": "amber",
       "does": "When every check holds and the request is still open, the person chooses what carries it on, and sees why the other choice wouldn't.",
-      "beats": [["lease", "choose"]]
+      "beats": [
+        [
+          "lease",
+          "choose"
+        ],
+        [
+          "pickup",
+          "choose"
+        ],
+        [
+          "grant",
+          "choose"
+        ],
+        [
+          "conflict",
+          "choose"
+        ],
+        [
+          "restore",
+          "choose"
+        ]
+      ]
     },
     {
       "glyph": "chat",
       "word": "The conversation",
       "tone": "plain",
       "does": "The coding agent's own conversation, opened in place, where the answer and its citations are read.",
-      "beats": [["lease", "answered"], ["lease", "source"]]
+      "beats": [
+        [
+          "lease",
+          "answered"
+        ],
+        [
+          "lease",
+          "source"
+        ],
+        [
+          "pickup",
+          "edited"
+        ],
+        [
+          "source",
+          "proposed"
+        ],
+        [
+          "repository",
+          "mended"
+        ]
+      ]
     }
   ],
   "real": [
@@ -142,11 +353,11 @@
     },
     {
       "glyph": "gap",
-      "text": "Six additions are recorded for the backend: the lifecycle circuit, resolving as the caller, a scoped grant, reconciling an effect, resuming an obligation and establishing fulfilment."
+      "text": "Six additions are recorded for the backend in the register above, with the needs that circuit maintenance and the coding agent already record: the lifecycle circuit, resolving as the caller, a scoped grant, reconciling an effect, resuming an obligation and establishing fulfilment."
     },
     {
-      "glyph": "question",
-      "text": "This is the first of twelve use cases. The other eleven are built as data under the same contracts once you've reviewed this one."
+      "glyph": "verified",
+      "text": "Every scene ends complete. Its last run proves all seven states, and its held run shows the one state it couldn't prove, and why."
     }
   ]
 }

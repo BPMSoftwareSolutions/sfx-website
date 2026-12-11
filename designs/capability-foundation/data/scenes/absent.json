@@ -1,0 +1,183 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "absent",
+  "use": "absent",
+  "short": "Absent",
+  "title": "Retry only after proving absence",
+  "about": "Café Ritual's order write times out with no answer. The lifecycle holds at execution, reads the write by its key, proves it absent with a terminal abort, and only then retries so the order lands once.",
+  "covers": [
+    "lifecycle",
+    "state",
+    "receipt",
+    "obligation",
+    "resume",
+    "decision",
+    "framed",
+    "effect",
+    "estate",
+    "trace"
+  ],
+  "start": {
+    "run": "absent-held"
+  },
+  "chapters": [
+    {
+      "id": "held",
+      "title": "The write that timed out",
+      "beats": [
+        {
+          "id": "resolve",
+          "say": "The warehouse service can resolve place order for Cafe Ritual. That gives us the receipt for availability.",
+          "through": {
+            "run": "absent-held",
+            "execution": "resolve"
+          },
+          "do": [
+            {
+              "click": "state:available"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "write",
+          "say": "The order write goes out under its key and times out with no answer at all.",
+          "through": {
+            "run": "absent-held",
+            "execution": "send"
+          },
+          "do": [
+            {
+              "click": "frame:coding-agent/repository#admitted"
+            }
+          ],
+          "display": "estate"
+        },
+        {
+          "id": "unknown",
+          "say": "We can't tell whether the order row was written. So the request stays held, and nothing is guessed.",
+          "through": {
+            "run": "absent-held",
+            "execution": "hold"
+          },
+          "do": [
+            {
+              "click": "state:fulfilled"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "choose",
+          "say": "What would you do next? We can retry the write now or read it by its key first.",
+          "through": {
+            "run": "absent-held",
+            "execution": "hold"
+          },
+          "do": [
+            {
+              "click": "act:decision"
+            }
+          ],
+          "display": "circuit"
+        }
+      ]
+    },
+    {
+      "id": "settled",
+      "title": "Retry after proof",
+      "beats": [
+        {
+          "id": "settle",
+          "say": "We read the write by its key before anything is tried again. Only a proved absence makes a retry safe.",
+          "through": {
+            "run": "absent-retried",
+            "execution": "lookup"
+          },
+          "do": [
+            {
+              "click": "act:right"
+            },
+            {
+              "click": "act:resume"
+            },
+            {
+              "click": "stage:execute"
+            }
+          ],
+          "display": "estate"
+        },
+        {
+          "id": "probe",
+          "say": "The key finds no order row and no reservation. A terminal abort proves the first write never happened.",
+          "through": {
+            "run": "absent-retried",
+            "execution": "reconcile"
+          },
+          "do": [
+            {
+              "click": "execution:reconcile"
+            }
+          ],
+          "display": "estate"
+        },
+        {
+          "id": "retry",
+          "say": "Now the retry goes out under the same key and commits once. That's one order row and one reservation.",
+          "through": {
+            "run": "absent-retried",
+            "execution": "again"
+          },
+          "do": [
+            {
+              "click": "frame:coding-agent/repository#ended"
+            }
+          ],
+          "display": "estate"
+        },
+        {
+          "id": "evidence",
+          "say": "We read the evidence back. It shows the order placed once, and the retry's receipt names the absence it followed.",
+          "through": {
+            "run": "absent-retried",
+            "execution": "evidence"
+          },
+          "do": [
+            {
+              "click": "stage:observe"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "verified",
+          "say": "The scenarios for placing an order all end where they're declared. That gives us the verification receipt.",
+          "through": {
+            "run": "absent-retried",
+            "execution": "fixtures"
+          },
+          "do": [
+            {
+              "click": "state:verified"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "placed",
+          "say": "Cafe Ritual's order is placed once. Its bags are reserved once as well, so the request is fulfilled.",
+          "through": {
+            "run": "absent-retried",
+            "execution": "close"
+          },
+          "do": [
+            {
+              "click": "state:fulfilled"
+            }
+          ],
+          "display": "circuit"
+        }
+      ]
+    }
+  ]
+}

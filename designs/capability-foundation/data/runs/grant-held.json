@@ -1,0 +1,166 @@
+{
+  "$schema": "../../contracts/run.draft.schema.json",
+  "id": "grant-held",
+  "use": "grant",
+  "digest": "sha256:2c2559d0e6bfb3e701eaa4192a2b2047902d949c99f310900fb0c5a2afe89346",
+  "follows": null,
+  "subject": {
+    "kind": "capability",
+    "id": "reorder-nightly",
+    "revision": 2,
+    "source": "designs/coding-agent/data/scenes/repository.json"
+  },
+  "executions": [
+    {
+      "key": "e0",
+      "capability": "capability-lifecycle",
+      "parent": null,
+      "by": null,
+      "depth": 0
+    },
+    {
+      "key": "propose",
+      "capability": "scoped-grant",
+      "parent": "e0",
+      "by": "authorize",
+      "depth": 1
+    }
+  ],
+  "stages": [
+    {
+      "stage": "declare",
+      "calls": [],
+      "invoked": [],
+      "light": "prior",
+      "observed": "The catalogue retained the declaration of the nightly reorder at revision 2.",
+      "receipt": {
+        "id": "r-declare",
+        "kind": "declaration-receipt.v1",
+        "proves": "declared",
+        "run": "reorder-preparation",
+        "digest": "sha256:cf1a4bef3b5de8f9b94d659ba4a1d4d4f1adad48ef3ce059865bbccd1a377471",
+        "previous": null
+      }
+    },
+    {
+      "stage": "validate",
+      "calls": [],
+      "invoked": [],
+      "light": "prior",
+      "observed": "The declaration passed its completeness check before publication.",
+      "receipt": {
+        "id": "r-validate",
+        "kind": "completeness-receipt.v1",
+        "proves": "complete",
+        "run": "reorder-preparation",
+        "digest": "sha256:f18bc8fed4dca129871709e3adeaff796ee8497b4bed34962aa9f0b11b810f6d",
+        "previous": "sha256:cf1a4bef3b5de8f9b94d659ba4a1d4d4f1adad48ef3ce059865bbccd1a377471"
+      }
+    },
+    {
+      "stage": "publish",
+      "calls": [],
+      "invoked": [],
+      "light": "prior",
+      "observed": "The catalogue published the revision before activation.",
+      "receipt": {
+        "id": "r-publish",
+        "kind": "publication-receipt.v1",
+        "proves": "published",
+        "run": "reorder-preparation",
+        "digest": "sha256:15fc3348bcf50fcf301724622b1c342a7ed6ac4d3e997a354e193e0220147a0d",
+        "previous": "sha256:f18bc8fed4dca129871709e3adeaff796ee8497b4bed34962aa9f0b11b810f6d"
+      }
+    },
+    {
+      "stage": "activate",
+      "calls": [],
+      "invoked": [],
+      "light": "prior",
+      "observed": "The revision is active and the pointer names it.",
+      "receipt": {
+        "id": "r-activate",
+        "kind": "activation-receipt.v1",
+        "proves": "active",
+        "run": "reorder-preparation",
+        "digest": "sha256:41f8b8c138fd37712941b07f897b89a752ef22920d9fb85b44b2b0b12343b6ce",
+        "previous": "sha256:15fc3348bcf50fcf301724622b1c342a7ed6ac4d3e997a354e193e0220147a0d"
+      }
+    },
+    {
+      "stage": "verify",
+      "calls": [],
+      "invoked": [],
+      "light": "prior",
+      "observed": "The reorder's fixtures ended as declared when revision 2 was verified.",
+      "receipt": {
+        "id": "r-verify",
+        "kind": "verification-receipt.v1",
+        "proves": "verified",
+        "run": "reorder-preparation",
+        "digest": "sha256:d706e1a7a43a4537113361a3683b81ba9ec48aa5eb18684eaa64dab8d175df8f",
+        "previous": "sha256:41f8b8c138fd37712941b07f897b89a752ef22920d9fb85b44b2b0b12343b6ce"
+      }
+    },
+    {
+      "stage": "authorize",
+      "calls": [
+        "scoped-grant"
+      ],
+      "invoked": [
+        "propose"
+      ],
+      "light": "held",
+      "code": "GRANT_WIDER_THAN_REQUEST",
+      "observed": "The proposed grant lets the reorder change stock in every warehouse. The request names the Chicago warehouse and tonight's run, so the grant is wider than the request.",
+      "expected": "Bind the effect to one warehouse and one night.",
+      "beat": "coding-agent/repository#scheduled"
+    }
+  ],
+  "end": {
+    "outcome": "HELD",
+    "states": [
+      "declared",
+      "complete",
+      "published",
+      "active",
+      "verified"
+    ],
+    "obligations": [
+      {
+        "id": "activate",
+        "word": "Revision 2 of the reorder is active",
+        "met": true,
+        "receipt": "r-activate"
+      },
+      {
+        "id": "verify",
+        "word": "The reorder's fixtures end as declared",
+        "met": true,
+        "receipt": "r-verify"
+      },
+      {
+        "id": "grant",
+        "word": "The grant covers the Chicago warehouse and tonight only",
+        "met": false
+      },
+      {
+        "id": "resolve",
+        "word": "Tonight's run can resolve the reorder under that grant",
+        "met": false
+      },
+      {
+        "id": "answer",
+        "word": "One hold on Chicago exists and the wider grant is refused with its reason",
+        "met": false
+      }
+    ]
+  },
+  "work": [
+    {
+      "key": "propose",
+      "word": "Propose the grant",
+      "observed": "The proposed grant lets the reorder change stock in every warehouse. The request names the Chicago warehouse and tonight's run, so the grant is wider than the request."
+    }
+  ]
+}

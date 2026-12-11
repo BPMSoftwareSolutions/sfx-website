@@ -63,6 +63,52 @@
       "outcomes": [
         "FULFILLED"
       ]
+    },
+    {
+      "capability": "author-capability",
+      "fields": [
+        "source",
+        "choices"
+      ],
+      "operation": "compose",
+      "outcomes": [
+        "AUTHORED"
+      ]
+    },
+    {
+      "capability": "store-declaration",
+      "fields": [
+        "declaration",
+        "expectedDigest"
+      ],
+      "operation": "store",
+      "outcomes": [
+        "STORED"
+      ]
+    },
+    {
+      "capability": "trial",
+      "fields": [
+        "source",
+        "candidate",
+        "examples"
+      ],
+      "operation": "run-examples",
+      "outcomes": [
+        "SAME",
+        "DIFFERS"
+      ]
+    },
+    {
+      "capability": "re-pin",
+      "fields": [
+        "moved",
+        "dependants"
+      ],
+      "operation": "re-pin",
+      "outcomes": [
+        "REPINNED"
+      ]
     }
   ],
   "commands": [

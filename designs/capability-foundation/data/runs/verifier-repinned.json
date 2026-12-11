@@ -1,0 +1,171 @@
+{
+  "$schema": "../../contracts/run.draft.schema.json",
+  "id": "verifier-repinned",
+  "use": "verifier",
+  "digest": "sha256:01fa49d77696dd82c894a600d13403aaca769fb1ead5e672dfd8795f72b6b9ec",
+  "follows": {
+    "run": "verifier-held",
+    "from": "evolve",
+    "digest": "sha256:0a250d21dfa3f76ed9df9e64805db54f00cb820ba597f9be111768543d0b7738"
+  },
+  "subject": {
+    "kind": "capability",
+    "id": "verify-capability-scenario-outcomes",
+    "revision": 211,
+    "source": "designs/capability-foundation/data/candidates.json: version 210 is the installed revision"
+  },
+  "executions": [
+    {
+      "key": "e0",
+      "capability": "capability-lifecycle",
+      "parent": null,
+      "by": null,
+      "depth": 0
+    },
+    {
+      "key": "repin",
+      "capability": "re-pin",
+      "parent": "e0",
+      "by": "evolve",
+      "depth": 1
+    },
+    {
+      "key": "observe",
+      "capability": "read-run-evidence",
+      "parent": "e0",
+      "by": "observe",
+      "depth": 1
+    },
+    {
+      "key": "reads",
+      "capability": "read-invocation-evidence",
+      "parent": "observe",
+      "by": "observe",
+      "depth": 2
+    },
+    {
+      "key": "close",
+      "capability": "establish-fulfillment",
+      "parent": "e0",
+      "by": "fulfill",
+      "depth": 1
+    }
+  ],
+  "stages": [
+    {
+      "stage": "evolve",
+      "calls": [
+        "re-pin"
+      ],
+      "invoked": [
+        "repin"
+      ],
+      "light": "done",
+      "observed": "Every dependant is pinned to revision 211 and version 210 is still readable.",
+      "expected": "Every dependant pins revision 211.",
+      "receipt": {
+        "id": "r-repin",
+        "kind": "repin-receipt.v1",
+        "digest": "sha256:e67661ff235e7f8e77246cd6b52898b911b1c736c65bbcd5484db62bc19954c8",
+        "previous": "sha256:e01d9947b1183dab712075e090ed3684df5f9e7f05c1324078f690862affacce"
+      }
+    },
+    {
+      "stage": "observe",
+      "calls": [
+        "read-run-evidence"
+      ],
+      "invoked": [
+        "observe",
+        "reads"
+      ],
+      "light": "done",
+      "observed": "The dependants’ evidence names revision 211 and none names 210.",
+      "receipt": {
+        "id": "r-observe",
+        "kind": "answer-observation.v1",
+        "digest": "sha256:d1a6e62a9814c692969ecf253b24d03c9ee95351bfdbeae5c7ae91e23b554b1d",
+        "previous": "sha256:e67661ff235e7f8e77246cd6b52898b911b1c736c65bbcd5484db62bc19954c8"
+      }
+    },
+    {
+      "stage": "fulfill",
+      "calls": [
+        "establish-fulfillment"
+      ],
+      "invoked": [
+        "close"
+      ],
+      "light": "done",
+      "observed": "Both controls agree on revision 211, and every capability that verifies with it resolves it.",
+      "expected": "A negative control fails, a positive control passes, and every dependant resolves the new revision.",
+      "receipt": {
+        "id": "r-fulfill",
+        "kind": "fulfillment-receipt.v1",
+        "proves": "fulfilled",
+        "digest": "sha256:1f1a866914eb5e5db90137d2aa668293ab7a0f1be8a5fbec1799d83bf6ce6f55",
+        "previous": "sha256:d1a6e62a9814c692969ecf253b24d03c9ee95351bfdbeae5c7ae91e23b554b1d"
+      }
+    }
+  ],
+  "end": {
+    "outcome": "FULFILLED",
+    "states": [
+      "declared",
+      "complete",
+      "published",
+      "active",
+      "available",
+      "verified",
+      "fulfilled"
+    ],
+    "obligations": [
+      {
+        "id": "verify",
+        "word": "A negative control fails and a positive control passes",
+        "met": true,
+        "receipt": "r-verify"
+      },
+      {
+        "id": "resolve",
+        "word": "Callers resolve revision 211",
+        "met": true,
+        "receipt": "r-resolve"
+      },
+      {
+        "id": "repin",
+        "word": "Every dependant is re-pinned to revision 211",
+        "met": true,
+        "receipt": "r-repin"
+      },
+      {
+        "id": "answer",
+        "word": "Every capability that verifies with it resolves 211",
+        "met": true,
+        "receipt": "r-fulfill"
+      }
+    ]
+  },
+  "work": [
+    {
+      "key": "repin",
+      "word": "Re-pin every dependant",
+      "observed": "Every dependant moves from version 210 to revision 211 in one operation. Version 210 stays readable."
+    },
+    {
+      "key": "observe",
+      "word": "Read the dependants’ evidence",
+      "observed": "The evidence of the dependants’ verification runs names revision 211."
+    },
+    {
+      "key": "reads",
+      "word": "Read the invocations",
+      "observed": "Each invocation of the scenario verifier names revision 211. None names 210."
+    },
+    {
+      "key": "close",
+      "word": "Confirm every dependant",
+      "observed": "Both controls agree on revision 211 and every dependant resolves it."
+    }
+  ]
+}

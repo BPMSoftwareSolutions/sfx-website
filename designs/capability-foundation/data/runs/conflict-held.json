@@ -1,0 +1,179 @@
+{
+  "$schema": "../../contracts/run.draft.schema.json",
+  "id": "conflict-held",
+  "use": "conflict",
+  "digest": "sha256:16fe3f922af3344e9667b81f42d2c625cd60f6d10ee1ce134d710dce03ddc91e",
+  "follows": null,
+  "subject": {
+    "kind": "generation",
+    "id": "api-catalogue",
+    "revision": 22,
+    "source": "designs/api-catalogue-maintenance/data/catalogue.json"
+  },
+  "executions": [
+    {
+      "key": "e0",
+      "capability": "capability-lifecycle",
+      "parent": null,
+      "by": null,
+      "depth": 0
+    },
+    {
+      "key": "store",
+      "capability": "store-declaration",
+      "parent": "e0",
+      "by": "declare",
+      "depth": 1
+    },
+    {
+      "key": "qualify",
+      "capability": "trial",
+      "parent": "e0",
+      "by": "validate",
+      "depth": 1
+    },
+    {
+      "key": "publish",
+      "capability": "publish-host-capabilities",
+      "parent": "e0",
+      "by": "publish",
+      "depth": 1
+    },
+    {
+      "key": "activate",
+      "capability": "publish-host-capabilities",
+      "parent": "e0",
+      "by": "activate",
+      "depth": 1
+    }
+  ],
+  "stages": [
+    {
+      "stage": "declare",
+      "calls": [
+        "store-declaration"
+      ],
+      "invoked": [
+        "store"
+      ],
+      "light": "done",
+      "observed": "The retirement is stored as a change set on generation 20 and reads back the same.",
+      "receipt": {
+        "id": "r-declare",
+        "kind": "declaration-receipt.v1",
+        "proves": "declared",
+        "digest": "sha256:5ea5234d0a99dbeb5525345d9c060f68bfe020457faed41254ed1956bd428de6",
+        "previous": null
+      }
+    },
+    {
+      "stage": "validate",
+      "calls": [
+        "trial"
+      ],
+      "invoked": [
+        "qualify"
+      ],
+      "light": "done",
+      "observed": "All 27 commands compile.",
+      "receipt": {
+        "id": "r-validate",
+        "kind": "completeness-receipt.v1",
+        "proves": "complete",
+        "digest": "sha256:61dee0dd6b507170a752544f360739f24ea76aa4b6e5d1416963e0e3a9f9fc7a",
+        "previous": "sha256:5ea5234d0a99dbeb5525345d9c060f68bfe020457faed41254ed1956bd428de6"
+      }
+    },
+    {
+      "stage": "publish",
+      "calls": [
+        "publish-host-capabilities"
+      ],
+      "invoked": [
+        "publish"
+      ],
+      "light": "done",
+      "observed": "Published under its own digest, parent generation 20.",
+      "receipt": {
+        "id": "r-publish",
+        "kind": "publication-receipt.v1",
+        "proves": "published",
+        "digest": "sha256:44fa9c689eab22caf2db34713711c2acd87867d6ee666e89cd45afc0acfa66e0",
+        "previous": "sha256:61dee0dd6b507170a752544f360739f24ea76aa4b6e5d1416963e0e3a9f9fc7a"
+      }
+    },
+    {
+      "stage": "activate",
+      "calls": [
+        "publish-host-capabilities"
+      ],
+      "invoked": [
+        "activate"
+      ],
+      "light": "held",
+      "observed": "Generation 21, with a fixture and the new tool catalogue command, is active. This candidate was built on 20, so it cannot be selected.",
+      "code": "PARENT_NOT_ACTIVE",
+      "expected": "The next active generation keeps every change published since its parent.",
+      "beat": "api-catalogue-maintenance/catalogue#activated"
+    }
+  ],
+  "end": {
+    "outcome": "HELD",
+    "states": [
+      "declared",
+      "complete",
+      "published"
+    ],
+    "obligations": [
+      {
+        "id": "published",
+        "word": "The retirement is published as a candidate",
+        "met": true,
+        "receipt": "r-publish"
+      },
+      {
+        "id": "active",
+        "word": "The next active generation omits the retired command and keeps 21’s changes",
+        "met": false
+      },
+      {
+        "id": "resolve",
+        "word": "Callers resolve the active generation",
+        "met": false
+      },
+      {
+        "id": "verify",
+        "word": "Every command compiles and both fixtures end as expected",
+        "met": false
+      },
+      {
+        "id": "refused",
+        "word": "A call to the retired command is refused with its code",
+        "met": false
+      }
+    ]
+  },
+  "work": [
+    {
+      "key": "store",
+      "word": "Store the retirement",
+      "observed": "The retirement of read-api-retained-content-asset is stored as a change set on generation 20. Nothing is deleted: the next catalogue simply does not name it.",
+      "source": "api-catalogue-maintenance/retire#retire"
+    },
+    {
+      "key": "qualify",
+      "word": "Qualify the candidate",
+      "observed": "All 27 commands of the candidate compile, so the declaration is complete."
+    },
+    {
+      "key": "publish",
+      "word": "Publish the candidate",
+      "observed": "The candidate is published under its own digest with generation 20 as its parent. The pointer has not moved."
+    },
+    {
+      "key": "activate",
+      "word": "Try to activate it",
+      "observed": "Activation is held: generation 21 is active, and this candidate was built on 20. The pointer stays on 21."
+    }
+  ]
+}

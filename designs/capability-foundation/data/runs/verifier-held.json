@@ -1,0 +1,352 @@
+{
+  "$schema": "../../contracts/run.draft.schema.json",
+  "id": "verifier-held",
+  "use": "verifier",
+  "digest": "sha256:0a250d21dfa3f76ed9df9e64805db54f00cb820ba597f9be111768543d0b7738",
+  "follows": null,
+  "subject": {
+    "kind": "capability",
+    "id": "verify-capability-scenario-outcomes",
+    "revision": 211,
+    "source": "designs/capability-foundation/data/candidates.json: version 210 is the installed revision"
+  },
+  "executions": [
+    {
+      "key": "e0",
+      "capability": "capability-lifecycle",
+      "parent": null,
+      "by": null,
+      "depth": 0
+    },
+    {
+      "key": "find",
+      "capability": "list-capabilities",
+      "parent": "e0",
+      "by": "discover",
+      "depth": 1
+    },
+    {
+      "key": "author",
+      "capability": "author-capability",
+      "parent": "e0",
+      "by": "specify",
+      "depth": 1
+    },
+    {
+      "key": "store",
+      "capability": "store-declaration",
+      "parent": "e0",
+      "by": "declare",
+      "depth": 1
+    },
+    {
+      "key": "qualify",
+      "capability": "trial",
+      "parent": "e0",
+      "by": "validate",
+      "depth": 1
+    },
+    {
+      "key": "publish",
+      "capability": "publish-host-capabilities",
+      "parent": "e0",
+      "by": "publish",
+      "depth": 1
+    },
+    {
+      "key": "activate",
+      "capability": "publish-host-capabilities",
+      "parent": "e0",
+      "by": "activate",
+      "depth": 1
+    },
+    {
+      "key": "resolve",
+      "capability": "resolve-as-caller",
+      "parent": "e0",
+      "by": "resolve",
+      "depth": 1
+    },
+    {
+      "key": "controls",
+      "capability": "run-host-catalog-fixture",
+      "parent": "e0",
+      "by": "verify",
+      "depth": 1
+    },
+    {
+      "key": "negative",
+      "capability": "verify-capability-scenario-outcomes",
+      "parent": "controls",
+      "by": "verify",
+      "depth": 2
+    },
+    {
+      "key": "positive",
+      "capability": "verify-capability-scenario-outcomes",
+      "parent": "controls",
+      "by": "verify",
+      "depth": 2
+    },
+    {
+      "key": "pins",
+      "capability": "re-pin",
+      "parent": "e0",
+      "by": "evolve",
+      "depth": 1
+    }
+  ],
+  "stages": [
+    {
+      "stage": "discover",
+      "calls": [
+        "list-capabilities"
+      ],
+      "invoked": [
+        "find"
+      ],
+      "light": "done",
+      "observed": "The catalogue holds the verifier at version 210.",
+      "receipt": {
+        "id": "r-discover",
+        "kind": "discovery-receipt.v1",
+        "digest": "sha256:c4726d6d9d7398b0d9a4bf7d8c2ed2b5a73c152090da38c93a49a02d2e138d91",
+        "previous": null
+      }
+    },
+    {
+      "stage": "specify",
+      "calls": [
+        "author-capability"
+      ],
+      "invoked": [
+        "author"
+      ],
+      "light": "done",
+      "observed": "Revision 211 is composed with its new rule and its two controls.",
+      "receipt": {
+        "id": "r-specify",
+        "kind": "specification-receipt.v1",
+        "digest": "sha256:44e97991212c80ddafec4bcf770e6388cb02f56eb24f3fd10db0ecdf8e7b0869",
+        "previous": "sha256:c4726d6d9d7398b0d9a4bf7d8c2ed2b5a73c152090da38c93a49a02d2e138d91"
+      }
+    },
+    {
+      "stage": "declare",
+      "calls": [
+        "store-declaration"
+      ],
+      "invoked": [
+        "store"
+      ],
+      "light": "done",
+      "observed": "Revision 211 is stored against its expected digest.",
+      "receipt": {
+        "id": "r-declare",
+        "kind": "declaration-receipt.v1",
+        "proves": "declared",
+        "digest": "sha256:648604020f75718d244d72441174cd5ab41b10f47d6db29ad0c1717a5589698d",
+        "previous": "sha256:44e97991212c80ddafec4bcf770e6388cb02f56eb24f3fd10db0ecdf8e7b0869"
+      }
+    },
+    {
+      "stage": "validate",
+      "calls": [
+        "trial"
+      ],
+      "invoked": [
+        "qualify"
+      ],
+      "light": "done",
+      "observed": "Revision 211 is complete.",
+      "receipt": {
+        "id": "r-validate",
+        "kind": "completeness-receipt.v1",
+        "proves": "complete",
+        "digest": "sha256:db3ef96193c654c56b8938860ee4a8acfadc6dd66c1e99c07add82cc2b3230cd",
+        "previous": "sha256:648604020f75718d244d72441174cd5ab41b10f47d6db29ad0c1717a5589698d"
+      }
+    },
+    {
+      "stage": "publish",
+      "calls": [
+        "publish-host-capabilities"
+      ],
+      "invoked": [
+        "publish"
+      ],
+      "light": "done",
+      "observed": "Revision 211 is published as a candidate.",
+      "receipt": {
+        "id": "r-publish",
+        "kind": "publication-receipt.v1",
+        "proves": "published",
+        "digest": "sha256:a528fcd48ab09f5d8ea16254db61d7fda90303556e23a485089c766410634604",
+        "previous": "sha256:db3ef96193c654c56b8938860ee4a8acfadc6dd66c1e99c07add82cc2b3230cd"
+      }
+    },
+    {
+      "stage": "activate",
+      "calls": [
+        "publish-host-capabilities"
+      ],
+      "invoked": [
+        "activate"
+      ],
+      "light": "done",
+      "observed": "Revision 211 is selected.",
+      "expected": "The selected revision is 211.",
+      "receipt": {
+        "id": "r-activate",
+        "kind": "activation-receipt.v1",
+        "proves": "active",
+        "digest": "sha256:fff9d8bce363f7f086c0a316ebd3ad0b2a4c6e556ca95ba1c9f7bcc5fdc9ba3f",
+        "previous": "sha256:a528fcd48ab09f5d8ea16254db61d7fda90303556e23a485089c766410634604"
+      }
+    },
+    {
+      "stage": "resolve",
+      "calls": [
+        "resolve-as-caller"
+      ],
+      "invoked": [
+        "resolve"
+      ],
+      "light": "done",
+      "observed": "A caller resolves revision 211 under its own grant.",
+      "receipt": {
+        "id": "r-resolve",
+        "kind": "resolution-receipt.v1",
+        "proves": "available",
+        "digest": "sha256:6716fea6f60d9de820fb8d59eac967ba02f0a7894c6a4b7247b7cecb58161812",
+        "previous": "sha256:fff9d8bce363f7f086c0a316ebd3ad0b2a4c6e556ca95ba1c9f7bcc5fdc9ba3f"
+      }
+    },
+    {
+      "stage": "verify",
+      "calls": [
+        "run-host-catalog-fixture"
+      ],
+      "invoked": [
+        "controls",
+        "negative",
+        "positive"
+      ],
+      "light": "done",
+      "observed": "The negative control fails and the positive control passes, so revision 211 does what it should.",
+      "expected": "A negative control fails and a positive control passes.",
+      "receipt": {
+        "id": "r-verify",
+        "kind": "verification-receipt.v1",
+        "proves": "verified",
+        "digest": "sha256:e01d9947b1183dab712075e090ed3684df5f9e7f05c1324078f690862affacce",
+        "previous": "sha256:6716fea6f60d9de820fb8d59eac967ba02f0a7894c6a4b7247b7cecb58161812"
+      }
+    },
+    {
+      "stage": "evolve",
+      "calls": [
+        "re-pin"
+      ],
+      "invoked": [
+        "pins"
+      ],
+      "light": "held",
+      "observed": "Every dependant still pins version 210, so each still passes a run whose effect is missing.",
+      "code": "DEPENDANTS_PINNED",
+      "expected": "Every dependant pins revision 211."
+    }
+  ],
+  "end": {
+    "outcome": "HELD",
+    "states": [
+      "declared",
+      "complete",
+      "published",
+      "active",
+      "available",
+      "verified"
+    ],
+    "obligations": [
+      {
+        "id": "verify",
+        "word": "A negative control fails and a positive control passes",
+        "met": true,
+        "receipt": "r-verify"
+      },
+      {
+        "id": "resolve",
+        "word": "Callers resolve revision 211",
+        "met": true,
+        "receipt": "r-resolve"
+      },
+      {
+        "id": "repin",
+        "word": "Every dependant is re-pinned to revision 211",
+        "met": false
+      },
+      {
+        "id": "answer",
+        "word": "Every capability that verifies with it resolves 211",
+        "met": false
+      }
+    ]
+  },
+  "work": [
+    {
+      "key": "find",
+      "word": "Find the verifier",
+      "observed": "The catalogue holds verify-capability-scenario-outcomes at version 210, the revision its dependants pin."
+    },
+    {
+      "key": "author",
+      "word": "Compose revision 211",
+      "observed": "Revision 211 adds one rule: a run whose outcome is right but whose effect is missing fails."
+    },
+    {
+      "key": "store",
+      "word": "Store revision 211",
+      "observed": "The estate stores revision 211 against its expected digest and reads it back the same. Version 210 stays readable."
+    },
+    {
+      "key": "qualify",
+      "word": "Qualify revision 211",
+      "observed": "Revision 211 is complete under the trial."
+    },
+    {
+      "key": "publish",
+      "word": "Publish revision 211",
+      "observed": "Published as a candidate under its own digest."
+    },
+    {
+      "key": "activate",
+      "word": "Select revision 211",
+      "observed": "Revision 211 is selected, so callers can ask for it by name."
+    },
+    {
+      "key": "resolve",
+      "word": "Resolve as a caller",
+      "observed": "A caller resolves revision 211 under its own grant."
+    },
+    {
+      "key": "controls",
+      "word": "Run both controls",
+      "observed": "Two controls run through the fixture runner, each a run of the scenario verifier."
+    },
+    {
+      "key": "negative",
+      "word": "Negative control",
+      "observed": "The right outcome with its effect missing fails under revision 211, as it must."
+    },
+    {
+      "key": "positive",
+      "word": "Positive control",
+      "observed": "The right outcome with its effect present passes under revision 211."
+    },
+    {
+      "key": "pins",
+      "word": "Look for dependants",
+      "observed": "Every capability that verifies with the scenario verifier still pins version 210. Nothing has moved."
+    }
+  ]
+}

@@ -2,7 +2,7 @@
 
 ## Review checkpoint, 2026-12-10
 
-Steps 1 and 2 are ready for the owner's walk. [Start the design](README.md#open-it). The first version is removed (step 4), and the review page and the prototype stand at this design's own address, so Workbench › Designs serves them. The remaining eleven cases and the needs register follow the owner's review.
+Steps 1 to 4 are ready for the owner's walk. [Start the design](README.md#open-it). All twelve use cases play as scenes of their own on the Lifecycle view (step 3), each from its held run to FULFILLED. The first version is removed (step 4), and the review page and the prototype stand at this design's own address, so Workbench › Designs serves them.
 
 The SELECT read found all 32 candidates in model 34. [The read](data/candidates.json) pins versions and installed definition digests. [Lifecycle](data/lifecycle.json) places 15 estate providers in the lanes for the parts they perform. The read records why the other 17 stay outside. The 19 estate writers remain excluded separately. Served here means the installed declaration supplies the named part. This read did not execute the providers.
 
@@ -63,7 +63,7 @@ It also replayed, generically, five use cases that sibling designs already play 
 
    Every capability's run goes through this one circuit. That's the commission's invariant drawn literally: the same declared lifecycle, whatever the capability does. In the build it's a composed capability of the catalogue (need `capability-lifecycle`) that binds existing capabilities as providers. That's composition by reference, with no new runtime (rule 11).
 4. **Readiness is the run's own receipts.** There are seven states, and each one lights only from a receipt of its own kind, kept at the stage that establishes it. A state is never inferred from another. The lease case shows Verified lit and Fulfilled dark on the same run.
-5. **A use case a sibling already plays in depth stays there.** This design adds that use case's lifecycle run and points each stage at the sibling beat that shows it. The beat opens framed, and closing it comes back to the same place. Only a use case no sibling plays gets a scene here, so nothing is played twice.
+5. **Every use case is a scene here, and a sibling's depth opens inside it.** Each of the twelve plays on the Lifecycle view as a scene of its own: a held run, the decision, and the run that carries the request to FULFILLED. Where a sibling design already plays a moment in depth, the stage or the work item names that sibling's beat, and the beat opens framed; closing it comes back to the same place. Nothing is played twice, and no use case is handed to a sibling in place of a scene.
 6. **Everything the first version kept moves in:**
    - each use case's decision, with its admissible choice, a refused one and the reason;
    - receipts traced to their run, stage, basis and the receipt before them;
@@ -140,22 +140,22 @@ What provides each one, read from what the repository keeps. Needs another desig
 
 ## The use cases
 
-The first version's twelve, carried forward. Five play on sibling scenes. Seven get scenes of their own, which open a sibling's screen framed only at a beat that sibling already holds.
+All twelve play as scenes of their own on the Lifecycle view, each from its held run, through its decision, to its last run's FULFILLED. Where a sibling design already plays a moment in depth, the scene opens that sibling's beat framed at that moment, and closing it comes back to the same place. Nothing is replayed generically, and no use case points elsewhere in place of a scene. The owner, 2026-12-10: “I'm expecting to scenes for all of these use cases. Something is drastically incomplete”.
 
-| Use case | Where it plays | What closes it |
-| --- | --- | --- |
-| Build a pickup promise | the coding agent's `pickup` | Five examples pass on four kernels, and the engineer can run it |
-| Repair a dependency across languages | the coding agent's `repository`: two HALF_EVEN roundings, three of 25 examples differ, the pricing is mended once and both callers re-pinned | All 25 examples agree at revision 2 |
-| Recover a write with a lost reply | Run Analysis's `recover` | The same run comes back under the same idempotency key, and nothing executes twice |
-| Restore service and retire a revision | API catalogue maintenance's `catalogue` (from `rolled-back`) and `retire` | The pointer is back on 20, and 21 stays published and readable |
-| Derive a circuit from source | the coding agent's `reuse`: 62 examples, one differs and is mended, then a pull request | The code's own tests pass on the replaced code, and the proposal is readable without a merge |
-| **Finish an unanswered question** | `lease` (opens the coding agent's `question`) | The engineer reads a cited answer in the conversation where they asked |
-| **Prove the recipient can open the result** | `delivery` | The analyst opens the original report, and recalculating is refused |
-| **Narrow an effect to one warehouse** | `grant` | One scoped hold, and the wider grant is refused with why |
-| **Retry only after proving absence** | `absent` | The effect is proved absent, then a retry under the same key commits once |
-| **Rebase a competing publication** | `conflict` | The second candidate is refused at activation (its parent is no longer active), rebased and requalified, covering both changes |
-| **Reuse a capability in a second product** | `second-caller` | The second product resolves the same digest under its own grant, with no duplicate declaration |
-| **Revise the verifier through the catalogue** | `verifier` | The negative and positive controls agree, and every dependant is re-pinned and resolves |
+| Use case | Held at | Sibling beats it opens framed | What closes it |
+| --- | --- | --- | --- |
+| Finish an unanswered question (`lease`) | fulfill | the coding agent's `question`: answered, source | The engineer reads a cited answer in the conversation where they asked |
+| Build a pickup promise (`pickup`) | validate | the coding agent's `pickup`: failed, edited, finished, ran | The engineer runs the check at revision 2, and a customer asking for the last unit sees it available |
+| Reuse a capability in a second product (`second-caller`) | resolve | the coding agent's `pickup`: ran | Checkout calls the same check by its digest and gets the answer the pickup page gets |
+| Derive capabilities from source (`source`) | validate | the coding agent's `reuse`: differs, mended, ran, pr | The code's own six tests pass on the replaced code, and the engineer reads the pull request without a merge |
+| Narrow an effect to one warehouse (`grant`) | authorize | the coding agent's `repository`: scheduled | Tonight's reorder holds stock in Chicago only, and the wider grant stays refused with its reason |
+| Rebase a competing publication (`conflict`) | activate | API catalogue maintenance's `retire` and `catalogue`: retire, activated | Generation 22 is active with 21's fixture and command and without the retired one, and a call to it is refused |
+| Recover a write with a lost reply (`lost`) | execute | Run Analysis's `recover`: submit, recover, again, resume | The analyst reads the statements from the one run the first submission admitted |
+| Retry only after proving absence (`absent`) | execute | the coding agent's `repository`: admitted, ended | Café Ritual's order is placed once, and the retry's receipt names the absence it followed |
+| Repair a dependency across languages (`repository`) | verify | the coding agent's `repository`: differs, test, mended, same | All 25 examples agree at revision 2, and the orders and the quotes resolve the mended pricing |
+| Revise the verifier through the catalogue (`verifier`) | evolve | none: no sibling plays it | Both controls agree on revision 211, and every dependant resolves it |
+| Restore service and retire a revision (`restore`) | verify | API catalogue maintenance's `catalogue`: withdrawn, active, rolled-back, pointer | The pointer is on the republished 20, the withdrawn one is still readable, and its writers run on the governed lane |
+| Prove the recipient can open the result (`delivery`) | fulfill | none: no sibling plays it | The analyst opens the original report, and a request to calculate it again is refused |
 
 Every scene ends complete: its last run's obligations are all met, and its finish says what changed and what was checked.
 
@@ -236,7 +236,7 @@ The page loads one bundle of about 0.5 MB, made once per load. No read and no ru
    - the `lease` scene, played to its end: Verified without Fulfilled, the decision, the request resumed, and the cited answer read.
 
    You try both. Nothing more is built until you say so.
-3. **On your word:** the other eleven use cases as data under the approved contracts (five referenced, six scenes of their own) and `needs.json`, each shown on the review page.
+3. **The other eleven use cases**, as data under the approved contracts, every one a scene of its own that opens its sibling's beats framed, each shown on the review page, with `needs.json`. Done on 2026-12-10.
 4. **Remove the first version** (below). Done on 2026-12-10, with the review page.
 5. **Fold this document into the README** once the twelve use cases stand.
 

@@ -1,6 +1,16 @@
 // The scene and a person's selections share the same state transitions.
 export const beatsOf = (d) => d.scene.chapters.flatMap((c) => c.beats.map((b) => ({ ...b, chapter: c.id })));
 export const main = (d) => d.lifecycle.circuit.split('/').pop().slice(0, -5);
+// What a subject's number is called: a catalogue's generation, or a capability's revision.
+export const numbered = (W, subject) => (subject.kind === 'generation' ? W.lens.generation : W.lens.revision) + ' ' + subject.revision;
+// The word that opens a sibling's beat names the design it opens in (verbs.open<Design>), or says where it happened.
+export const openWord = (W, ref) =>
+  W.verbs['open' + ref.split('/')[0].replace(/(?:^|-)([a-z])/g, (_, c) => c.toUpperCase())] ?? W.verbs.open;
+// A use case opens its own scene at its start; the person's settings for the player stay as they were.
+export function useScene(d, s, id) {
+  d.scene = d.scenes[id];
+  Object.assign(s, { ...initial(d), speed: s.speed, captions: s.captions, yourTurn: s.yourTurn });
+}
 export function initial(d) {
   return {
     at: 0,
@@ -62,7 +72,7 @@ export function inherited(d, r) {
   return [
     ...inherited(d, parent),
     ...parent.stages
-      .filter((x) => x.receipt?.proves)
+      .filter((x) => x.receipt)
       .map((x) => ({
         ...x,
         light: 'prior',
@@ -126,7 +136,8 @@ export function viewOf(d, s) {
       L.nested.find((p) => kind === 'capability' && p.capability === id);
   const proved = (x) =>
     steps.find((y) => y.receipt?.kind === x.receipt && y.receipt.proves === x.id && y.stage === x.stage);
-  const used = new Set(U.runs.flatMap((k) => d.runs[k].executions.map((x) => x.capability)));
+  const usedBy = (x) => new Set(x.runs.flatMap((k) => d.runs[k].executions.map((y) => y.capability))),
+    used = usedBy(U);
   const relevant = (f) =>
     lane
       ? lane === f
@@ -177,9 +188,12 @@ export function viewOf(d, s) {
     row(
       'uses',
       d.uses.uses.map((x) =>
-        chip('use', x, !lane || lane.providers.some((p) => used.has(p.capability)) ? 'current' : 'off', [
-          fact(F.promise, x.request.promise),
-        ]),
+        chip(
+          'use',
+          x,
+          x.id === U.id || (lane && lane.providers.some((p) => usedBy(x).has(p.capability))) ? 'current' : 'off',
+          [fact(F.promise, x.request.promise), fact(F.criterion, x.closes, 'target')],
+        ),
       ),
     ),
     row(
@@ -203,7 +217,7 @@ export function viewOf(d, s) {
   const request = () => {
     for (const [k, v] of Object.entries(U.request))
       tile(k, F[k], { promise: 'chat', audience: 'user', criterion: 'target' }[k], v);
-    tile('subject', F.subject, 'revision', U.subject.id + ' · ' + F.generation + ' ' + U.subject.revision, [
+    tile('subject', F.subject, 'revision', U.subject.id + ' · ' + numbered(W, U.subject), [
       fact(F.source, U.subject.source),
     ]);
   };
@@ -265,7 +279,7 @@ export function viewOf(d, s) {
       tile('obligation', F.obligation, 'alert', missing.word, undefined, undefined, 'amber');
       action('decision', W.verbs.decision, 'proposal', 'act:decision', true);
     }
-    if (active?.beat) action('open', W.verbs.open, 'external', 'frame:' + active.beat.split('#')[1]);
+    if (active?.beat) action('open', openWord(W, active.beat), 'external', 'frame:' + active.beat);
     if (stage) {
       const inv = L.invariants.filter(
         (x) => x.stages.includes(stage.id) || x.foundations.some((k) => stage.foundations.includes(k)),
@@ -317,7 +331,7 @@ export function viewOf(d, s) {
     lens.word = work?.word || focused.capability;
     lens.about = work?.observed || U.request.promise;
     action('circuit', W.verbs.circuit, 'route', 'capability:' + focused.capability);
-    if (work?.source) action('open', W.verbs.open, 'external', 'frame:' + work.source.split('#')[1]);
+    if (work?.source) action('open', openWord(W, work.source), 'external', 'frame:' + work.source);
   }
   if (['execution', 'stage', 'state'].includes(kind) && checkpoint) {
     const fields = [

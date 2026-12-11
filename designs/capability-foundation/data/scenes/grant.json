@@ -1,0 +1,172 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "grant",
+  "use": "grant",
+  "short": "Grant",
+  "title": "Narrow the nightly reorder to one warehouse and one night",
+  "about": "The nightly reorder is active and verified, but its proposed grant covers every warehouse. The lifecycle holds at authorize, narrows the grant to one hold on Chicago expiring after tonight's run, and keeps the wider grant refused with its reason.",
+  "covers": [
+    "lifecycle",
+    "stage",
+    "state",
+    "receipt",
+    "obligation",
+    "resume",
+    "decision",
+    "framed",
+    "estate",
+    "trace"
+  ],
+  "start": {
+    "run": "grant-held"
+  },
+  "chapters": [
+    {
+      "id": "held",
+      "title": "A grant wider than the request",
+      "beats": [
+        {
+          "id": "scheduled",
+          "say": "The reorder runs every night at two in Chicago time and reserves bags. Revision 2 is active, but nothing lets it change stock yet.",
+          "through": {
+            "run": "grant-held",
+            "execution": "propose"
+          },
+          "do": [
+            {
+              "click": "stage:authorize"
+            },
+            {
+              "click": "frame:coding-agent/repository#scheduled"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "wider",
+          "say": "The proposed grant lets the reorder change stock in every warehouse. That's wider than the request, so the stage holds.",
+          "through": {
+            "run": "grant-held",
+            "execution": "propose"
+          },
+          "do": [
+            {
+              "click": "state:available"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "choose",
+          "say": "Here the request names the Chicago warehouse and tonight's run. Which grant does that run need?",
+          "through": {
+            "run": "grant-held",
+            "execution": "propose"
+          },
+          "do": [
+            {
+              "click": "act:decision"
+            }
+          ],
+          "display": "circuit"
+        }
+      ]
+    },
+    {
+      "id": "scoped",
+      "title": "One hold, one night",
+      "beats": [
+        {
+          "id": "narrow",
+          "say": "We grant one hold on the Chicago warehouse, expiring after tonight's run. The grant receipt records that exact scope and who holds it.",
+          "through": {
+            "run": "grant-scoped",
+            "execution": "narrow"
+          },
+          "do": [
+            {
+              "click": "act:right"
+            },
+            {
+              "click": "act:resume"
+            },
+            {
+              "click": "stage:authorize"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "refused",
+          "say": "The wider grant for every warehouse stays refused, and its reason is kept beside the receipt. Nobody asked this run to touch other stock.",
+          "through": {
+            "run": "grant-scoped",
+            "execution": "narrow"
+          },
+          "do": [
+            {
+              "click": "execution:narrow"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "available",
+          "say": "The scheduled reorder resolves revision 2 under the narrow grant. The availability receipt lights for Chicago alone.",
+          "through": {
+            "run": "grant-scoped",
+            "execution": "resolve"
+          },
+          "do": [
+            {
+              "click": "state:available"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "reorder",
+          "say": "Tonight's run reserves bags and places its hold on the Chicago warehouse. No other warehouse is touched by it.",
+          "through": {
+            "run": "grant-scoped",
+            "execution": "reorder"
+          },
+          "do": [
+            {
+              "click": "stage:execute"
+            }
+          ],
+          "display": "estate"
+        },
+        {
+          "id": "observe",
+          "say": "We read the run back. Its only effect is the hold in Chicago, and it ends when the run does.",
+          "through": {
+            "run": "grant-scoped",
+            "execution": "observe"
+          },
+          "do": [
+            {
+              "click": "stage:observe"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "close",
+          "say": "The warehouse engineer sees one hold and a refused wider grant, so the request is fulfilled.",
+          "through": {
+            "run": "grant-scoped",
+            "execution": "close"
+          },
+          "do": [
+            {
+              "click": "state:fulfilled"
+            }
+          ],
+          "display": "circuit"
+        }
+      ]
+    }
+  ]
+}

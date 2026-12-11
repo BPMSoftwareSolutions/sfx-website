@@ -27,9 +27,16 @@ export function validator() {
 export function data() {
   const group = (dir, names) => Object.fromEntries(names.map((n) => [n, read(dir + n + '.json')]));
   const d = group('data/', ['lifecycle', 'uses', 'surface', 'kinds', 'look']);
-  const u = d.uses.uses[0];
-  d.scene = read('data/scenes/' + u.plays.scene + '.json');
-  d.runs = group('data/runs/', u.runs);
+  // LIFECYCLE_USES=<id>[,<id>] narrows the use cases to those named, so one scene is built and checked on its own.
+  if (process.env.LIFECYCLE_USES)
+    d.uses.uses = d.uses.uses.filter((u) => process.env.LIFECYCLE_USES.split(',').includes(u.id));
+  // Every use case's scene, keyed by the use it plays, and every run they follow; the first use case opens.
+  d.scenes = Object.fromEntries(d.uses.uses.map((u) => [u.id, read('data/scenes/' + u.plays.scene + '.json')]));
+  d.scene = d.scenes[d.uses.uses[0].id];
+  d.runs = group(
+    'data/runs/',
+    d.uses.uses.flatMap((u) => u.runs),
+  );
   d.paths = Object.fromEntries(
     [
       'designs/capability-foundation/' + d.lifecycle.circuit,
@@ -51,27 +58,33 @@ export function data() {
         if (!n || n.word !== x.word) throw Error(x.ref);
       }
   d.answers = {};
-  for (const r of Object.values(d.runs))
-    if (r.answer) {
-      const answer = answerOf(r.answer, u.request);
-      if (answer.digest !== r.answer.digest) throw Error('Cited answer changed');
-      d.answers[r.id] = answer;
-    }
+  for (const u of d.uses.uses)
+    for (const r of u.runs.map((id) => d.runs[id]))
+      if (r.answer) {
+        const answer = answerOf(r.answer, u.request);
+        if (answer.digest !== r.answer.digest) throw Error('Cited answer changed');
+        d.answers[r.id] = answer;
+      }
+  // A sibling's beat, opened framed: keyed by its whole reference (design/scene#beat), so no two scenes share a key.
   d.frames = {};
-  for (const ref of [
-    ...u.plays.opens,
-    ...Object.values(d.runs).flatMap((r) => r.stages.map((s) => s.beat).filter(Boolean)),
-  ]) {
+  for (const ref of new Set([
+    ...d.uses.uses.flatMap((u) => u.plays.opens ?? []),
+    ...Object.values(d.runs).flatMap((r) => [
+      ...r.stages.map((s) => s.beat),
+      ...r.work.map((w) => w.source),
+    ]),
+  ].filter(Boolean))) {
     const [design, scene, beat] = ref.split(/[/#]/),
       beats = read('../' + design + '/data/scenes/' + scene + '.json').chapters.flatMap((c) => c.beats),
       at = beats.findIndex((b) => b.id === beat) + 1;
     if (!at) throw Error(ref);
-    d.frames[beat] = '/designs/' + design + '/prototype.html?scene=' + scene + '&at=' + at + '&play=0&framed=1';
+    d.frames[ref] = '/designs/' + design + '/prototype.html?scene=' + scene + '&at=' + at + '&play=0&framed=1';
   }
   const validate = validator();
   for (const [name, value] of [
     ...['candidates', 'bindings'].map((n) => [n, read('data/' + n + '.json')]),
-    ...['lifecycle', 'uses', 'scene', 'look', 'surface', 'kinds'].map((n) => [n, d[n]]),
+    ...['lifecycle', 'uses', 'look', 'surface', 'kinds'].map((n) => [n, d[n]]),
+    ...Object.values(d.scenes).map((x) => ['scene', x]),
     ...Object.values(d.runs).map((x) => ['run', x]),
     ...Object.values(d.circuits).map((x) => ['circuit', x]),
   ]) {

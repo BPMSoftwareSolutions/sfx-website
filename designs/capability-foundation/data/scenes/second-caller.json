@@ -1,0 +1,158 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "second-caller",
+  "use": "second-caller",
+  "short": "Second caller",
+  "title": "Use the pickup check from checkout without declaring it again",
+  "about": "The pickup check is active for the store pickup page. Checkout can't resolve it because its grant names another caller. The lifecycle holds at resolve, grants checkout its own scoped read of the same revision, and checkout then calls the one declaration.",
+  "covers": [
+    "lifecycle",
+    "stage",
+    "state",
+    "receipt",
+    "obligation",
+    "resume",
+    "decision",
+    "framed",
+    "estate",
+    "trace"
+  ],
+  "start": {
+    "run": "second-caller-held"
+  },
+  "chapters": [
+    {
+      "id": "held",
+      "title": "Active for one caller only",
+      "beats": [
+        {
+          "id": "active",
+          "say": "The pickup check is already active at revision 2 for the store pickup page. Checkout now asks to use that same check.",
+          "through": {
+            "run": "second-caller-held",
+            "execution": "resolve"
+          },
+          "do": [
+            {
+              "click": "stage:resolve"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "refused",
+          "say": "Checkout tries to resolve the check, but the grant names the pickup page only. Without a grant for checkout, there's no availability receipt.",
+          "through": {
+            "run": "second-caller-held",
+            "execution": "resolve"
+          },
+          "do": [
+            {
+              "click": "state:available"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "choose",
+          "say": "What carries checkout on? We could declare a copy of the check, or grant checkout its own scoped read.",
+          "through": {
+            "run": "second-caller-held",
+            "execution": "resolve"
+          },
+          "do": [
+            {
+              "click": "act:decision"
+            }
+          ],
+          "display": "circuit"
+        }
+      ]
+    },
+    {
+      "id": "granted",
+      "title": "One declaration, two callers",
+      "beats": [
+        {
+          "id": "grant",
+          "say": "A scoped grant gives checkout leave to read the one revision that exists. Nothing is declared again, so the digest stays the same.",
+          "through": {
+            "run": "second-caller-granted",
+            "execution": "grant"
+          },
+          "do": [
+            {
+              "click": "act:right"
+            },
+            {
+              "click": "act:resume"
+            },
+            {
+              "click": "stage:authorize"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "available",
+          "say": "Checkout resolves the same revision under its own grant. The availability receipt lights, and it carries the digest the pickup page uses.",
+          "through": {
+            "run": "second-caller-granted",
+            "execution": "resolve"
+          },
+          "do": [
+            {
+              "click": "state:available"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "call",
+          "say": "Checkout calls the check for one store. It's the same declaration answering a second product.",
+          "through": {
+            "run": "second-caller-granted",
+            "execution": "call"
+          },
+          "do": [
+            {
+              "click": "stage:execute"
+            },
+            {
+              "click": "frame:coding-agent/pickup#ran"
+            }
+          ],
+          "display": "estate"
+        },
+        {
+          "id": "observe",
+          "say": "We read the call back from its evidence. The answer matches what the pickup page gets for the same stock.",
+          "through": {
+            "run": "second-caller-granted",
+            "execution": "observe"
+          },
+          "do": [
+            {
+              "click": "stage:observe"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "close",
+          "say": "The checkout engineer read the answer, so the request is fulfilled. There's still one declaration and one digest behind both products.",
+          "through": {
+            "run": "second-caller-granted",
+            "execution": "close"
+          },
+          "do": [
+            {
+              "click": "state:fulfilled"
+            }
+          ],
+          "display": "circuit"
+        }
+      ]
+    }
+  ]
+}

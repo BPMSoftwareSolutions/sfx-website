@@ -148,7 +148,7 @@
     "store": "Keep in this tab",
     "decision": "Choose what happens next",
     "resume": "Resume the request",
-    "open": "Open in coding agent",
+    "open": "Open where it happened",
     "keys": "Keyboard shortcuts",
     "close": "Close",
     "fit": "Fit",
@@ -166,7 +166,11 @@
     "showWork": "Show invocations",
     "full": "Full blueprint",
     "overview": "Stage view",
-    "focus": "Current operation"
+    "focus": "Current operation",
+    "openCodingAgent": "Open in coding agent",
+    "openRunAnalysis": "Open in Run Analysis",
+    "openApiCatalogueMaintenance": "Open in API catalogue maintenance",
+    "openCircuitMaintenance": "Open in circuit maintenance"
   },
   "popup": {
     "name": "Name"

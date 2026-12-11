@@ -1,0 +1,237 @@
+{
+  "$schema": "../../contracts/run.draft.schema.json",
+  "id": "delivery-held",
+  "use": "delivery",
+  "digest": "sha256:2e1553c7257144dfe33d1e92bd0498d1f5ad868001d1943603d4445513995a38",
+  "follows": null,
+  "subject": {
+    "kind": "capability",
+    "id": "generate-executive-financial-report-v5",
+    "revision": 5273236,
+    "source": "AGENTS.md: version 5273236, the 15 capabilities of run 321bffd5"
+  },
+  "executions": [
+    {
+      "key": "e0",
+      "capability": "capability-lifecycle",
+      "parent": null,
+      "by": null,
+      "depth": 0
+    },
+    {
+      "key": "generate",
+      "capability": "execute-declared-capability",
+      "parent": "e0",
+      "by": "execute",
+      "depth": 1
+    },
+    {
+      "key": "read",
+      "capability": "read-run-evidence",
+      "parent": "e0",
+      "by": "observe",
+      "depth": 1
+    },
+    {
+      "key": "check",
+      "capability": "run-host-catalog-fixture",
+      "parent": "e0",
+      "by": "verify",
+      "depth": 1
+    },
+    {
+      "key": "bytes",
+      "capability": "verify-retained-delivery-bytes",
+      "parent": "check",
+      "by": "verify",
+      "depth": 2
+    },
+    {
+      "key": "hold",
+      "capability": "establish-fulfillment",
+      "parent": "e0",
+      "by": "fulfill",
+      "depth": 1
+    }
+  ],
+  "stages": [
+    {
+      "stage": "declare",
+      "calls": [],
+      "invoked": [],
+      "light": "prior",
+      "observed": "The catalogue retained the declaration of the executive financial report at version 5273236.",
+      "receipt": {
+        "id": "r-declare",
+        "kind": "declaration-receipt.v1",
+        "proves": "declared",
+        "run": "report-preparation",
+        "digest": "sha256:6c8c4c3e19261d4436a3035d7ab0ee8ba65b63040968838f2fe10cbaed624d08",
+        "previous": null
+      }
+    },
+    {
+      "stage": "validate",
+      "calls": [],
+      "invoked": [],
+      "light": "prior",
+      "observed": "The declaration passed its completeness check before publication.",
+      "receipt": {
+        "id": "r-validate",
+        "kind": "completeness-receipt.v1",
+        "proves": "complete",
+        "run": "report-preparation",
+        "digest": "sha256:a59c9d988e6b7d42b11b89b78f59a361734bd810205729100c8d5f87961bf011",
+        "previous": "sha256:6c8c4c3e19261d4436a3035d7ab0ee8ba65b63040968838f2fe10cbaed624d08"
+      }
+    },
+    {
+      "stage": "publish",
+      "calls": [],
+      "invoked": [],
+      "light": "prior",
+      "observed": "The catalogue published the revision before activation.",
+      "receipt": {
+        "id": "r-publish",
+        "kind": "publication-receipt.v1",
+        "proves": "published",
+        "run": "report-preparation",
+        "digest": "sha256:2419aafebb1d8ed95ee6be9fd43f32e1894231728cf6bf45ef7ce6d6045860d2",
+        "previous": "sha256:a59c9d988e6b7d42b11b89b78f59a361734bd810205729100c8d5f87961bf011"
+      }
+    },
+    {
+      "stage": "activate",
+      "calls": [],
+      "invoked": [],
+      "light": "prior",
+      "observed": "The revision is active and the pointer names it.",
+      "receipt": {
+        "id": "r-activate",
+        "kind": "activation-receipt.v1",
+        "proves": "active",
+        "run": "report-preparation",
+        "digest": "sha256:a4e718797d823992bfdc06319de7c6281255c9a0392c2c407cd0b7c8de7588f7",
+        "previous": "sha256:2419aafebb1d8ed95ee6be9fd43f32e1894231728cf6bf45ef7ce6d6045860d2"
+      }
+    },
+    {
+      "stage": "execute",
+      "calls": [
+        "execute-declared-capability"
+      ],
+      "invoked": [
+        "generate"
+      ],
+      "light": "done",
+      "observed": "Run 321bffd5 generated the report as version 5273236 and bound 15 capabilities.",
+      "expected": "Generate the report for the analyst who asked."
+    },
+    {
+      "stage": "observe",
+      "calls": [
+        "read-run-evidence"
+      ],
+      "invoked": [
+        "read"
+      ],
+      "light": "done",
+      "observed": "The retained evidence of run 321bffd5 holds the report as it was delivered.",
+      "expected": "Read the delivered report back from its evidence."
+    },
+    {
+      "stage": "verify",
+      "calls": [
+        "run-host-catalog-fixture"
+      ],
+      "invoked": [
+        "check",
+        "bytes"
+      ],
+      "light": "done",
+      "observed": "The retained bytes match the delivered report exactly. Nothing was calculated again.",
+      "expected": "Compare the retained bytes with the delivered report.",
+      "receipt": {
+        "id": "r-verify",
+        "kind": "verification-receipt.v1",
+        "proves": "verified",
+        "digest": "sha256:e6b96eebbbabcd924c29686f9a3d5c0f72f35e0b3e507fac25db971c84ece8cb",
+        "previous": "sha256:a4e718797d823992bfdc06319de7c6281255c9a0392c2c407cd0b7c8de7588f7"
+      }
+    },
+    {
+      "stage": "fulfill",
+      "calls": [
+        "establish-fulfillment"
+      ],
+      "invoked": [
+        "hold"
+      ],
+      "light": "held",
+      "code": "RECIPIENT_NOT_GRANTED",
+      "observed": "The analyst can't open the report. No grant gives the analyst read access to it as delivered.",
+      "expected": "The analyst opens the original report as it was delivered."
+    }
+  ],
+  "end": {
+    "outcome": "HELD",
+    "states": [
+      "declared",
+      "complete",
+      "published",
+      "active",
+      "verified"
+    ],
+    "obligations": [
+      {
+        "id": "activate",
+        "word": "Version 5273236 of the report capability is active",
+        "met": true,
+        "receipt": "r-activate"
+      },
+      {
+        "id": "verify",
+        "word": "The retained report bytes match the delivered report",
+        "met": true,
+        "receipt": "r-verify"
+      },
+      {
+        "id": "resolve",
+        "word": "The analyst can resolve the report as delivered",
+        "met": false
+      },
+      {
+        "id": "answer",
+        "word": "The analyst opens the original report and nothing is calculated again",
+        "met": false
+      }
+    ]
+  },
+  "work": [
+    {
+      "key": "generate",
+      "word": "Generate the report",
+      "observed": "Run 321bffd5 generated the report as version 5273236 and bound 15 capabilities."
+    },
+    {
+      "key": "read",
+      "word": "Read the delivered report",
+      "observed": "The retained evidence of run 321bffd5 holds the report as it was delivered."
+    },
+    {
+      "key": "check",
+      "word": "Verify the delivery",
+      "observed": "The retained bytes match the delivered report exactly. Nothing was calculated again."
+    },
+    {
+      "key": "bytes",
+      "word": "Compare the retained bytes",
+      "observed": "The retained bytes match the delivered report exactly."
+    },
+    {
+      "key": "hold",
+      "word": "Hold the request",
+      "observed": "The analyst can't open the report. No grant gives the analyst read access to it as delivered."
+    }
+  ]
+}

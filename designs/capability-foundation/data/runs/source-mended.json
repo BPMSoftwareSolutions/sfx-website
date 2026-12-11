@@ -1,0 +1,330 @@
+{
+  "$schema": "../../contracts/run.draft.schema.json",
+  "id": "source-mended",
+  "use": "source",
+  "digest": "sha256:92a0a768f45e0a7bb044f137f9690e01e73fad663204b17e0cfd77b0546b3752",
+  "follows": {
+    "run": "source-held",
+    "from": "validate",
+    "digest": "sha256:b0078237a9c00faea3513bd90d174525d94490255db3d5716a4ab5ce89583d8b"
+  },
+  "subject": {
+    "kind": "capability",
+    "id": "run-executed",
+    "revision": 2,
+    "source": "designs/coding-agent/data/scenes/reuse.json"
+  },
+  "executions": [
+    {
+      "key": "e0",
+      "capability": "capability-lifecycle",
+      "parent": null,
+      "by": null,
+      "depth": 0
+    },
+    {
+      "key": "retrial",
+      "capability": "trial",
+      "parent": "e0",
+      "by": "validate",
+      "depth": 1
+    },
+    {
+      "key": "publish",
+      "capability": "publish-host-capabilities",
+      "parent": "e0",
+      "by": "publish",
+      "depth": 1
+    },
+    {
+      "key": "activate",
+      "capability": "publish-host-capabilities",
+      "parent": "e0",
+      "by": "activate",
+      "depth": 1
+    },
+    {
+      "key": "resolve",
+      "capability": "resolve-as-caller",
+      "parent": "e0",
+      "by": "resolve",
+      "depth": 1
+    },
+    {
+      "key": "run",
+      "capability": "execute-declared-capability",
+      "parent": "e0",
+      "by": "execute",
+      "depth": 1
+    },
+    {
+      "key": "evidence",
+      "capability": "read-run-evidence",
+      "parent": "e0",
+      "by": "observe",
+      "depth": 1
+    },
+    {
+      "key": "fixtures",
+      "capability": "run-host-catalog-fixture",
+      "parent": "e0",
+      "by": "verify",
+      "depth": 1
+    },
+    {
+      "key": "scenarios",
+      "capability": "verify-capability-scenario-outcomes",
+      "parent": "fixtures",
+      "by": "verify",
+      "depth": 2
+    },
+    {
+      "key": "close",
+      "capability": "establish-fulfillment",
+      "parent": "e0",
+      "by": "fulfill",
+      "depth": 1
+    }
+  ],
+  "stages": [
+    {
+      "stage": "validate",
+      "calls": [
+        "trial"
+      ],
+      "invoked": [
+        "retrial"
+      ],
+      "light": "done",
+      "observed": "Run executed is mended to look in the list only when there is one, and becomes revision 2. All 62 examples now agree, and the agent learns the rule so no model reads that call again.",
+      "expected": "All 62 examples end where the code ends them.",
+      "receipt": {
+        "id": "r-validate",
+        "kind": "completeness-receipt.v1",
+        "proves": "complete",
+        "digest": "sha256:60df4b503c2ab4f31e76dbedce892580557568ba896c3ce1698d991cade772a1",
+        "previous": "sha256:26bb3f34697b4364e2290365fdb0e3b41bd29edc9febaf7195d6758f5c189bb6"
+      },
+      "beat": "coding-agent/reuse#mended"
+    },
+    {
+      "stage": "publish",
+      "calls": [
+        "publish-host-capabilities"
+      ],
+      "invoked": [
+        "publish"
+      ],
+      "light": "done",
+      "observed": "The twelve are published under their digests, eleven at revision 1 and run executed at revision 2. Nothing selects them yet.",
+      "receipt": {
+        "id": "r-publish",
+        "kind": "publication-receipt.v1",
+        "proves": "published",
+        "digest": "sha256:d6504b4ea21fab97b250151a39a52fd377fade3fa8949e43a4093f21443e59bb",
+        "previous": "sha256:60df4b503c2ab4f31e76dbedce892580557568ba896c3ce1698d991cade772a1"
+      }
+    },
+    {
+      "stage": "activate",
+      "calls": [
+        "publish-host-capabilities"
+      ],
+      "invoked": [
+        "activate"
+      ],
+      "light": "done",
+      "observed": "The twelve are selected for the live circuit’s viewer.",
+      "expected": "The selected revisions are the ones the code’s pins name.",
+      "receipt": {
+        "id": "r-activate",
+        "kind": "activation-receipt.v1",
+        "proves": "active",
+        "digest": "sha256:fe6f70fe6499f76b0953f0a9d8c0e9535975e5380115cac887732903ccb1d7ae",
+        "previous": "sha256:d6504b4ea21fab97b250151a39a52fd377fade3fa8949e43a4093f21443e59bb"
+      }
+    },
+    {
+      "stage": "resolve",
+      "calls": [
+        "resolve-as-caller"
+      ],
+      "invoked": [
+        "resolve"
+      ],
+      "light": "done",
+      "observed": "The engineer who owns the live circuit resolves each of the twelve with its input contract and its pin by revision and digest.",
+      "expected": "The engineer who asked resolves the active revisions.",
+      "receipt": {
+        "id": "r-resolve",
+        "kind": "resolution-receipt.v1",
+        "proves": "available",
+        "digest": "sha256:43c63f0e186c39c0b16bc18b6f391bec8fe525393695d02b4e3608a07099ef5d",
+        "previous": "sha256:fe6f70fe6499f76b0953f0a9d8c0e9535975e5380115cac887732903ccb1d7ae"
+      }
+    },
+    {
+      "stage": "execute",
+      "calls": [
+        "execute-declared-capability"
+      ],
+      "invoked": [
+        "run"
+      ],
+      "light": "done",
+      "observed": "The replaced code runs in Node on all 62 examples, each function’s body now a call of its capability, and every answer matches the code as it was.",
+      "beat": "coding-agent/reuse#ran"
+    },
+    {
+      "stage": "observe",
+      "calls": [
+        "read-run-evidence"
+      ],
+      "invoked": [
+        "evidence"
+      ],
+      "light": "done",
+      "observed": "Each example’s inputs, trace and outcome are retained with the run.",
+      "receipt": {
+        "id": "r-observe",
+        "kind": "run-observation.v1",
+        "digest": "sha256:a8f3b3ea03b0a63e0362bafa877d2fff67562b2b3b2f913daa1e2fc811cd5e12",
+        "previous": "sha256:43c63f0e186c39c0b16bc18b6f391bec8fe525393695d02b4e3608a07099ef5d"
+      }
+    },
+    {
+      "stage": "verify",
+      "calls": [
+        "run-host-catalog-fixture"
+      ],
+      "invoked": [
+        "fixtures",
+        "scenarios"
+      ],
+      "light": "done",
+      "observed": "The code’s own tests pass 6 of 6 on the replaced code, as they did on the code as it was, and every scenario of the twelve ends at its declared outcome.",
+      "expected": "The six tests and every scenario end at their declared outcomes.",
+      "receipt": {
+        "id": "r-verify",
+        "kind": "verification-receipt.v1",
+        "proves": "verified",
+        "digest": "sha256:40f304d76705ede2a7dd5ed7efea9640ca85b473307ce1137812e2872392b237",
+        "previous": "sha256:a8f3b3ea03b0a63e0362bafa877d2fff67562b2b3b2f913daa1e2fc811cd5e12"
+      }
+    },
+    {
+      "stage": "fulfill",
+      "calls": [
+        "establish-fulfillment"
+      ],
+      "invoked": [
+        "close"
+      ],
+      "light": "done",
+      "observed": "The pull request against the live circuit carries the twelve bodies, the pins and the module that runs them, and the engineer reads it without a merge.",
+      "expected": "The engineer reads the proposed change and its passing tests.",
+      "receipt": {
+        "id": "r-fulfill",
+        "kind": "fulfillment-receipt.v1",
+        "proves": "fulfilled",
+        "digest": "sha256:2f01551b90a160e23afbf4e4ddc648d23f4a4eeb5ee9ddd3b5a18b4289fa9af6",
+        "previous": "sha256:40f304d76705ede2a7dd5ed7efea9640ca85b473307ce1137812e2872392b237"
+      },
+      "beat": "coding-agent/reuse#pr"
+    }
+  ],
+  "end": {
+    "outcome": "FULFILLED",
+    "states": [
+      "declared",
+      "complete",
+      "published",
+      "active",
+      "available",
+      "verified",
+      "fulfilled"
+    ],
+    "obligations": [
+      {
+        "id": "declare",
+        "word": "The twelve capabilities are declared at their own revisions",
+        "met": true,
+        "receipt": "r-declare"
+      },
+      {
+        "id": "complete",
+        "word": "All 62 examples agree between the code and the circuits",
+        "met": true,
+        "receipt": "r-validate"
+      },
+      {
+        "id": "available",
+        "word": "The engineer who owns the live circuit can resolve them",
+        "met": true,
+        "receipt": "r-resolve"
+      },
+      {
+        "id": "tests",
+        "word": "The code’s own six tests pass on the replaced code",
+        "met": true,
+        "receipt": "r-verify"
+      },
+      {
+        "id": "pr",
+        "word": "The change is proposed as a pull request the engineer reads without a merge",
+        "met": true,
+        "receipt": "r-fulfill"
+      }
+    ]
+  },
+  "work": [
+    {
+      "key": "retrial",
+      "word": "Run the 62 examples on the mended circuit",
+      "observed": "Run executed is mended to look in the list only when there is one, and becomes revision 2. All 62 examples now agree, and the agent learns the rule so no model reads that call again.",
+      "source": "coding-agent/reuse#mended"
+    },
+    {
+      "key": "publish",
+      "word": "Publish the twelve",
+      "observed": "The twelve are published under their digests, eleven at revision 1 and run executed at revision 2. Nothing selects them yet."
+    },
+    {
+      "key": "activate",
+      "word": "Activate the twelve",
+      "observed": "The twelve are selected for the live circuit’s viewer."
+    },
+    {
+      "key": "resolve",
+      "word": "Resolve as the engineer",
+      "observed": "The engineer who owns the live circuit resolves each of the twelve with its input contract and its pin by revision and digest."
+    },
+    {
+      "key": "run",
+      "word": "Run the replaced code on 62 examples",
+      "observed": "The replaced code runs in Node on all 62 examples, each function’s body now a call of its capability, and every answer matches the code as it was.",
+      "source": "coding-agent/reuse#ran"
+    },
+    {
+      "key": "evidence",
+      "word": "Read the run’s evidence",
+      "observed": "Each example’s inputs, trace and outcome are retained with the run."
+    },
+    {
+      "key": "fixtures",
+      "word": "Run the code’s own tests",
+      "observed": "The six tests run on the replaced code against the active revisions."
+    },
+    {
+      "key": "scenarios",
+      "word": "Verify every scenario",
+      "observed": "Every scenario of the twelve ends at its declared outcome, and the tests pass 6 of 6."
+    },
+    {
+      "key": "close",
+      "word": "Read the pull request",
+      "observed": "The pull request carries the twelve bodies, the pins and the module that runs them, and the engineer reads it without a merge.",
+      "source": "coding-agent/reuse#pr"
+    }
+  ]
+}

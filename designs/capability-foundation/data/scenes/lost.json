@@ -1,0 +1,183 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "lost",
+  "use": "lost",
+  "short": "Lost reply",
+  "title": "Recover a write whose reply was lost",
+  "about": "The analyst forks the statements read and the response to the submission is lost. The lifecycle holds at execution, reads the submission by its key, finds one admitted run, and carries the same request to the analyst's read.",
+  "covers": [
+    "lifecycle",
+    "state",
+    "receipt",
+    "obligation",
+    "resume",
+    "decision",
+    "framed",
+    "effect",
+    "estate",
+    "trace"
+  ],
+  "start": {
+    "run": "lost-held"
+  },
+  "chapters": [
+    {
+      "id": "held",
+      "title": "The reply that never came",
+      "beats": [
+        {
+          "id": "resolve",
+          "say": "The analyst can resolve the statements read under their own grant. That gives us the receipt for availability.",
+          "through": {
+            "run": "lost-held",
+            "execution": "resolve"
+          },
+          "do": [
+            {
+              "click": "state:available"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "submit",
+          "say": "The analyst submits the forked read with a correlation id and an idempotency key, and the response is lost on the way back.",
+          "through": {
+            "run": "lost-held",
+            "execution": "send"
+          },
+          "do": [
+            {
+              "click": "frame:run-analysis/recover#submit"
+            }
+          ],
+          "display": "estate"
+        },
+        {
+          "id": "unknown",
+          "say": "Nothing here guesses whether it was admitted. The page says the response was lost.",
+          "through": {
+            "run": "lost-held",
+            "execution": "hold"
+          },
+          "do": [
+            {
+              "click": "state:fulfilled"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "choose",
+          "say": "What would you do next? We can read the submission by its key or submit a new one.",
+          "through": {
+            "run": "lost-held",
+            "execution": "hold"
+          },
+          "do": [
+            {
+              "click": "act:decision"
+            }
+          ],
+          "display": "circuit"
+        }
+      ]
+    },
+    {
+      "id": "settled",
+      "title": "Found by its key",
+      "beats": [
+        {
+          "id": "lookup",
+          "say": "We read the submission by its key before anything goes out again. The platform's own request rows are where we look.",
+          "through": {
+            "run": "lost-recovered",
+            "execution": "lookup"
+          },
+          "do": [
+            {
+              "click": "act:right"
+            },
+            {
+              "click": "act:resume"
+            },
+            {
+              "click": "stage:execute"
+            }
+          ],
+          "display": "estate"
+        },
+        {
+          "id": "found",
+          "say": "The correlation id finds the request. It was admitted, and its run is already running.",
+          "through": {
+            "run": "lost-recovered",
+            "execution": "reconcile"
+          },
+          "do": [
+            {
+              "click": "frame:run-analysis/recover#recover"
+            }
+          ],
+          "display": "estate"
+        },
+        {
+          "id": "again",
+          "say": "Now we submit again under the same idempotency key. The platform hands back the same run, so nothing executes twice.",
+          "through": {
+            "run": "lost-recovered",
+            "execution": "again"
+          },
+          "do": [
+            {
+              "click": "frame:run-analysis/recover#again"
+            }
+          ],
+          "display": "estate"
+        },
+        {
+          "id": "resume",
+          "say": "Reading picks up from the saved cursor. The stream sends the last chunk again, and every repeated record is dropped and counted.",
+          "through": {
+            "run": "lost-recovered",
+            "execution": "evidence"
+          },
+          "do": [
+            {
+              "click": "frame:run-analysis/recover#resume"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "verified",
+          "say": "The read's scenarios all end where they're declared. That gives us the verification receipt.",
+          "through": {
+            "run": "lost-recovered",
+            "execution": "fixtures"
+          },
+          "do": [
+            {
+              "click": "state:verified"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "read",
+          "say": "The analyst reads the statements from the one run the first submission admitted. Now the request is fulfilled.",
+          "through": {
+            "run": "lost-recovered",
+            "execution": "close"
+          },
+          "do": [
+            {
+              "click": "state:fulfilled"
+            }
+          ],
+          "display": "circuit"
+        }
+      ]
+    }
+  ]
+}

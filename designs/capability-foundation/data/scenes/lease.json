@@ -213,7 +213,7 @@
           },
           "do": [
             {
-              "click": "frame:answered"
+              "click": "frame:coding-agent/question#answered"
             }
           ],
           "display": "circuit"
@@ -227,7 +227,7 @@
           },
           "do": [
             {
-              "click": "frame:source"
+              "click": "frame:coding-agent/question#source"
             }
           ],
           "display": "circuit"

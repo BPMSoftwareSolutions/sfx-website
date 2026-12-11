@@ -1,0 +1,266 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "conflict",
+  "use": "conflict",
+  "short": "Rebase",
+  "title": "Rebase a retirement that was published on a generation that is no longer active",
+  "about": "Two change sets were published on generation 20. One became generation 21 and is active. The retirement of a content asset command was published on 20 too, so its activation is held. The lifecycle keeps Published and Active apart, rebases the retirement on 21, qualifies it again and carries the request to a refusal.",
+  "covers": [
+    "lifecycle",
+    "state",
+    "receipt",
+    "obligation",
+    "resume",
+    "decision",
+    "framed",
+    "estate",
+    "trace"
+  ],
+  "start": {
+    "run": "conflict-held"
+  },
+  "chapters": [
+    {
+      "id": "held",
+      "title": "Published but not active",
+      "beats": [
+        {
+          "id": "retire",
+          "say": "The retirement is stored as a change set on generation 20. Retiring deletes nothing, because the next catalogue just won’t name the command.",
+          "through": {
+            "run": "conflict-held",
+            "execution": "store"
+          },
+          "do": [
+            {
+              "click": "frame:api-catalogue-maintenance/retire#retire"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "qualified",
+          "say": "The candidate holds 27 commands and every one compiles. That’s what the completeness receipt records.",
+          "through": {
+            "run": "conflict-held",
+            "execution": "qualify"
+          },
+          "do": [
+            {
+              "click": "state:complete"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "published",
+          "say": "It’s published as a candidate with 20 as its parent. Nothing is served from it, and the pointer hasn’t moved.",
+          "through": {
+            "run": "conflict-held",
+            "execution": "publish"
+          },
+          "do": [
+            {
+              "click": "state:published"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "refused",
+          "say": "Activation is held, because generation 21 is active now and this candidate was built on 20. The pointer stays on 21.",
+          "through": {
+            "run": "conflict-held",
+            "execution": "activate"
+          },
+          "do": [
+            {
+              "click": "stage:activate"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "choose",
+          "say": "Generation 21 carries a fixture and a new command. What carries the retirement on?",
+          "through": {
+            "run": "conflict-held",
+            "execution": "activate"
+          },
+          "do": [
+            {
+              "click": "act:decision"
+            }
+          ],
+          "display": "circuit"
+        }
+      ]
+    },
+    {
+      "id": "rebase",
+      "title": "Rebase on 21",
+      "beats": [
+        {
+          "id": "rebase",
+          "say": "Rebase it on 21. The change set is stored again on the active generation, so it keeps 21’s fixture and its new command.",
+          "through": {
+            "run": "conflict-rebased",
+            "execution": "rebase"
+          },
+          "do": [
+            {
+              "click": "act:right"
+            },
+            {
+              "click": "act:resume"
+            },
+            {
+              "click": "stage:declare"
+            }
+          ],
+          "display": "estate"
+        },
+        {
+          "id": "requalified",
+          "say": "Qualify the result again. This time the candidate holds 28 commands, and every one of them compiles.",
+          "through": {
+            "run": "conflict-rebased",
+            "execution": "requalify"
+          },
+          "do": [
+            {
+              "click": "state:complete"
+            }
+          ],
+          "display": "estate"
+        },
+        {
+          "id": "republished",
+          "say": "It’s published as generation 22 with 21 as its parent. Nothing is served from it yet.",
+          "through": {
+            "run": "conflict-rebased",
+            "execution": "republish"
+          },
+          "do": [
+            {
+              "click": "stage:publish"
+            }
+          ],
+          "display": "estate"
+        },
+        {
+          "id": "activated",
+          "say": "Now activation can select it, because its parent is the active generation. The pointer moves to 22.",
+          "through": {
+            "run": "conflict-rebased",
+            "execution": "activate"
+          },
+          "do": [
+            {
+              "click": "state:active"
+            }
+          ],
+          "display": "estate"
+        },
+        {
+          "id": "evolution",
+          "say": "Activation proves the evolution first. All 28 commands compile under generation 22.",
+          "through": {
+            "run": "conflict-rebased",
+            "execution": "prove"
+          },
+          "do": [
+            {
+              "click": "execution:prove"
+            }
+          ],
+          "display": "estate"
+        },
+        {
+          "id": "active",
+          "say": "Here’s the activation as the catalogue screens show it. Generation 22 is the one callers are served.",
+          "through": {
+            "run": "conflict-rebased",
+            "execution": "prove"
+          },
+          "do": [
+            {
+              "click": "frame:api-catalogue-maintenance/catalogue#activated"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "available",
+          "say": "A caller resolves the active catalogue and gets generation 22. That gives us the availability receipt.",
+          "through": {
+            "run": "conflict-rebased",
+            "execution": "resolve"
+          },
+          "do": [
+            {
+              "click": "state:available"
+            }
+          ],
+          "display": "estate"
+        },
+        {
+          "id": "call",
+          "say": "Now someone calls the retired command. Generation 22 refuses it as not declared.",
+          "through": {
+            "run": "conflict-rebased",
+            "execution": "call"
+          },
+          "do": [
+            {
+              "click": "stage:execute"
+            }
+          ],
+          "display": "estate"
+        },
+        {
+          "id": "refusal",
+          "say": "Here’s that refusal as the screens show it. The command is gone, and everything 21 added is still served.",
+          "through": {
+            "run": "conflict-rebased",
+            "execution": "call"
+          },
+          "do": [
+            {
+              "click": "frame:api-catalogue-maintenance/retire#activated"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "fixtures",
+          "say": "Both fixtures that 21 added run under 22. The first fixture and the new command’s own end as they expect.",
+          "through": {
+            "run": "conflict-rebased",
+            "execution": "fixtures"
+          },
+          "do": [
+            {
+              "click": "state:verified"
+            }
+          ],
+          "display": "estate"
+        },
+        {
+          "id": "close",
+          "say": "The caller got the refusal the request asked for. Generation 22 carries both changes, so the request is fulfilled.",
+          "through": {
+            "run": "conflict-rebased",
+            "execution": "close"
+          },
+          "do": [
+            {
+              "click": "state:fulfilled"
+            }
+          ],
+          "display": "circuit"
+        }
+      ]
+    }
+  ]
+}

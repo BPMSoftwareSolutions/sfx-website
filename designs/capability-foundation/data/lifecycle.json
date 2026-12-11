@@ -515,7 +515,8 @@
           "where": "catalogue",
           "standing": "add",
           "need": "circuit-maintenance#author-capability",
-          "does": "Takes a capability's whole source and its choices, fills in the mechanics, composes the declaration, mints its digests, checks it's complete, has the estate store it and reads it back."
+          "does": "Takes a capability's whole source and its choices, fills in the mechanics, composes the declaration, mints its digests, checks it's complete, has the estate store it and reads it back.",
+          "circuit": "designs/capability-foundation/data/circuits/author-capability.json"
         },
         {
           "capability": "author-provider",
@@ -536,7 +537,8 @@
           "where": "catalogue",
           "standing": "add",
           "need": "circuit-maintenance#store-declaration",
-          "does": "Stores a finished declaration, or one level of a pin chain, as given against its expected digest, and returns it by its digest. It holds no authoring logic."
+          "does": "Stores a finished declaration, or one level of a pin chain, as given against its expected digest, and returns it by its digest. It holds no authoring logic.",
+          "circuit": "designs/capability-foundation/data/circuits/store-declaration.json"
         }
       ],
       "context": []
@@ -568,7 +570,8 @@
           "where": "catalogue",
           "standing": "add",
           "need": "circuit-maintenance#trial",
-          "does": "Runs a staged source under a candidate while the live one stays, so nothing is stored."
+          "does": "Runs a staged source under a candidate while the live one stays, so nothing is stored.",
+          "circuit": "designs/capability-foundation/data/circuits/trial.json"
         }
       ],
       "context": []
@@ -677,7 +680,8 @@
           "where": "catalogue",
           "standing": "add",
           "need": "circuit-maintenance#re-pin",
-          "does": "Re-pins every level above a digest that moved, in order, as one operation."
+          "does": "Re-pins every level above a digest that moved, in order, as one operation.",
+          "circuit": "designs/capability-foundation/data/circuits/re-pin.json"
         }
       ],
       "context": []

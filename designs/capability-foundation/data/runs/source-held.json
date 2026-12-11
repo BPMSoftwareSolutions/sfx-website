@@ -1,0 +1,177 @@
+{
+  "$schema": "../../contracts/run.draft.schema.json",
+  "id": "source-held",
+  "use": "source",
+  "digest": "sha256:b0078237a9c00faea3513bd90d174525d94490255db3d5716a4ab5ce89583d8b",
+  "follows": null,
+  "subject": {
+    "kind": "capability",
+    "id": "run-executed",
+    "revision": 2,
+    "source": "designs/coding-agent/data/scenes/reuse.json"
+  },
+  "executions": [
+    {
+      "key": "e0",
+      "capability": "capability-lifecycle",
+      "parent": null,
+      "by": null,
+      "depth": 0
+    },
+    {
+      "key": "find",
+      "capability": "list-capabilities",
+      "parent": "e0",
+      "by": "discover",
+      "depth": 1
+    },
+    {
+      "key": "author",
+      "capability": "author-capability",
+      "parent": "e0",
+      "by": "specify",
+      "depth": 1
+    },
+    {
+      "key": "store",
+      "capability": "store-declaration",
+      "parent": "e0",
+      "by": "declare",
+      "depth": 1
+    },
+    {
+      "key": "trial",
+      "capability": "trial",
+      "parent": "e0",
+      "by": "validate",
+      "depth": 1
+    }
+  ],
+  "stages": [
+    {
+      "stage": "discover",
+      "calls": [
+        "list-capabilities"
+      ],
+      "invoked": [
+        "find"
+      ],
+      "light": "done",
+      "observed": "The catalogue is searched for a capability that already does the live circuit’s data work, and none does.",
+      "expected": "No existing capability covers the functions the viewer’s code computes with.",
+      "receipt": {
+        "id": "r-discover",
+        "kind": "discovery-receipt.v1",
+        "digest": "sha256:bf4271fa16e0b0b35d927c8c20e2ffc1bbcbf17c6a7d34b44144e5bf86927ced",
+        "previous": null
+      }
+    },
+    {
+      "stage": "specify",
+      "calls": [
+        "author-capability"
+      ],
+      "invoked": [
+        "author"
+      ],
+      "light": "done",
+      "observed": "The agent reads 23 modules and weighs 265 functions. Twelve take and give data and other modules call them, so only those twelve are composed as capabilities.",
+      "expected": "The request is kept whole: reusable capabilities of the code, the code replaced, and a pull request without a merge.",
+      "receipt": {
+        "id": "r-specify",
+        "kind": "specification-receipt.v1",
+        "digest": "sha256:0bd41aeeb110c0f4720e80083e86804dd3a8c90a771b8670bff9c42b2fbfac53",
+        "previous": "sha256:bf4271fa16e0b0b35d927c8c20e2ffc1bbcbf17c6a7d34b44144e5bf86927ced"
+      }
+    },
+    {
+      "stage": "declare",
+      "calls": [
+        "store-declaration"
+      ],
+      "invoked": [
+        "store"
+      ],
+      "light": "done",
+      "observed": "The estate stores the twelve at revision 1 against their expected digests and reads each back the same.",
+      "receipt": {
+        "id": "r-declare",
+        "kind": "declaration-receipt.v1",
+        "proves": "declared",
+        "digest": "sha256:26bb3f34697b4364e2290365fdb0e3b41bd29edc9febaf7195d6758f5c189bb6",
+        "previous": "sha256:0bd41aeeb110c0f4720e80083e86804dd3a8c90a771b8670bff9c42b2fbfac53"
+      }
+    },
+    {
+      "stage": "validate",
+      "calls": [
+        "trial"
+      ],
+      "invoked": [
+        "trial"
+      ],
+      "light": "held",
+      "code": "EXAMPLES_DIFFER",
+      "observed": "The code runs in Node and the twelve circuits on the same 62 examples, 16 of them its own tests. 61 agree, and one differs: run executed stops where the code finds no list.",
+      "expected": "All 62 examples end where the code ends them.",
+      "beat": "coding-agent/reuse#differs"
+    }
+  ],
+  "end": {
+    "outcome": "HELD",
+    "states": [
+      "declared"
+    ],
+    "obligations": [
+      {
+        "id": "declare",
+        "word": "The twelve capabilities are declared at their own revisions",
+        "met": true,
+        "receipt": "r-declare"
+      },
+      {
+        "id": "complete",
+        "word": "All 62 examples agree between the code and the circuits",
+        "met": false
+      },
+      {
+        "id": "available",
+        "word": "The engineer who owns the live circuit can resolve them",
+        "met": false
+      },
+      {
+        "id": "tests",
+        "word": "The code’s own six tests pass on the replaced code",
+        "met": false
+      },
+      {
+        "id": "pr",
+        "word": "The change is proposed as a pull request the engineer reads without a merge",
+        "met": false
+      }
+    ]
+  },
+  "work": [
+    {
+      "key": "find",
+      "word": "Search for existing capabilities",
+      "observed": "The catalogue is searched for a capability that already does the live circuit’s data work, and none does."
+    },
+    {
+      "key": "author",
+      "word": "Compose twelve capabilities from the code",
+      "observed": "The agent reads 23 modules and weighs 265 functions. Twelve take and give data and other modules call them, so only those twelve are composed as capabilities."
+    },
+    {
+      "key": "store",
+      "word": "Store the twelve at revision 1",
+      "observed": "The estate stores the twelve at revision 1 against their expected digests and reads each back the same."
+    },
+    {
+      "key": "trial",
+      "word": "Run the 62 examples beside the code",
+      "observed": "61 of 62 agree. Run executed stops where the code finds no list, because the model read a call on a missing list as though the list were always there.",
+      "source": "coding-agent/reuse#differs"
+    }
+  ]
+}

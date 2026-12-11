@@ -1,0 +1,266 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "verifier",
+  "use": "verifier",
+  "short": "Verifier",
+  "title": "Revise the scenario verifier, then move every capability that verifies with it",
+  "about": "The scenario verifier passed a run whose outcome was right and whose effect was missing. Revision 211 fails it. The lifecycle proves the revision with a negative and a positive control, keeps Verified and Fulfilled apart, and re-pins every dependant from 210 to 211 in one operation.",
+  "covers": [
+    "lifecycle",
+    "state",
+    "receipt",
+    "obligation",
+    "resume",
+    "decision",
+    "framed",
+    "estate",
+    "trace"
+  ],
+  "start": {
+    "run": "verifier-held"
+  },
+  "chapters": [
+    {
+      "id": "held",
+      "title": "Verified, dependants still on 210",
+      "beats": [
+        {
+          "id": "find",
+          "say": "The catalogue holds the scenario verifier at version 210. That’s the revision every dependant pins today.",
+          "through": {
+            "run": "verifier-held",
+            "execution": "find"
+          },
+          "do": [
+            {
+              "click": "stage:discover"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "author",
+          "say": "Revision 211 adds one rule. A run whose outcome is right but whose effect is missing must now fail.",
+          "through": {
+            "run": "verifier-held",
+            "execution": "author"
+          },
+          "do": [
+            {
+              "click": "stage:specify"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "stored",
+          "say": "The estate stores revision 211 against its expected digest. It reads back the same, and 210 stays readable.",
+          "through": {
+            "run": "verifier-held",
+            "execution": "store"
+          },
+          "do": [
+            {
+              "click": "state:declared"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "qualified",
+          "say": "The trial finds revision 211 complete under its declaration.",
+          "through": {
+            "run": "verifier-held",
+            "execution": "qualify"
+          },
+          "do": [
+            {
+              "click": "state:complete"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "published",
+          "say": "Revision 211 is published as a candidate under its own digest.",
+          "through": {
+            "run": "verifier-held",
+            "execution": "publish"
+          },
+          "do": [
+            {
+              "click": "state:published"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "selected",
+          "say": "Activation selects it, so callers can ask for revision 211 by name.",
+          "through": {
+            "run": "verifier-held",
+            "execution": "activate"
+          },
+          "do": [
+            {
+              "click": "state:active"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "resolved",
+          "say": "A caller resolves revision 211 under its own grant. That gives us the availability receipt.",
+          "through": {
+            "run": "verifier-held",
+            "execution": "resolve"
+          },
+          "do": [
+            {
+              "click": "state:available"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "controls",
+          "say": "Now the proof starts. Both controls run through the fixture runner, and each is a run of the scenario verifier.",
+          "through": {
+            "run": "verifier-held",
+            "execution": "controls"
+          },
+          "do": [
+            {
+              "click": "stage:verify"
+            }
+          ],
+          "display": "estate"
+        },
+        {
+          "id": "negative",
+          "say": "The negative control has the right outcome and no effect. Revision 211 fails it, which is exactly what we want.",
+          "through": {
+            "run": "verifier-held",
+            "execution": "negative"
+          },
+          "do": [
+            {
+              "click": "execution:negative"
+            }
+          ],
+          "display": "estate"
+        },
+        {
+          "id": "positive",
+          "say": "The positive control has the right outcome and its effect. Revision 211 passes it, so we have the verification receipt.",
+          "through": {
+            "run": "verifier-held",
+            "execution": "positive"
+          },
+          "do": [
+            {
+              "click": "state:verified"
+            }
+          ],
+          "display": "estate"
+        },
+        {
+          "id": "pinned",
+          "say": "Revision 211 is verified. But every capability that verifies with the scenario verifier still pins 210, so nothing has moved.",
+          "through": {
+            "run": "verifier-held",
+            "execution": "pins"
+          },
+          "do": [
+            {
+              "click": "stage:evolve"
+            }
+          ],
+          "display": "estate"
+        },
+        {
+          "id": "choose",
+          "say": "Until they move, they still pass a run whose effect is missing. What carries them on?",
+          "through": {
+            "run": "verifier-held",
+            "execution": "pins"
+          },
+          "do": [
+            {
+              "click": "act:decision"
+            }
+          ],
+          "display": "circuit"
+        }
+      ]
+    },
+    {
+      "id": "repin",
+      "title": "Move the dependants",
+      "beats": [
+        {
+          "id": "repin",
+          "say": "Re-pin every dependant to 211 in one operation. Version 210 stays readable, so nothing is lost.",
+          "through": {
+            "run": "verifier-repinned",
+            "execution": "repin"
+          },
+          "do": [
+            {
+              "click": "act:right"
+            },
+            {
+              "click": "act:resume"
+            },
+            {
+              "click": "stage:evolve"
+            }
+          ],
+          "display": "estate"
+        },
+        {
+          "id": "observe",
+          "say": "Now we read the evidence of the dependants’ verification runs. They resolve revision 211 and not 210.",
+          "through": {
+            "run": "verifier-repinned",
+            "execution": "observe"
+          },
+          "do": [
+            {
+              "click": "stage:observe"
+            }
+          ],
+          "display": "estate"
+        },
+        {
+          "id": "reads",
+          "say": "Each invocation of the scenario verifier names revision 211. None of them names 210.",
+          "through": {
+            "run": "verifier-repinned",
+            "execution": "reads"
+          },
+          "do": [
+            {
+              "click": "execution:reads"
+            }
+          ],
+          "display": "estate"
+        },
+        {
+          "id": "close",
+          "say": "Both controls agree on 211, and every dependant resolves it. The request is fulfilled.",
+          "through": {
+            "run": "verifier-repinned",
+            "execution": "close"
+          },
+          "do": [
+            {
+              "click": "state:fulfilled"
+            }
+          ],
+          "display": "circuit"
+        }
+      ]
+    }
+  ]
+}

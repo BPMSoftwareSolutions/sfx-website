@@ -1,0 +1,160 @@
+{
+  "$schema": "../../contracts/run.draft.schema.json",
+  "id": "delivery-granted",
+  "use": "delivery",
+  "digest": "sha256:f47ecc7cc04ae14abb7a2b7a5a0daf400e5a27bd84e5dd44eadb00585137b998",
+  "follows": {
+    "run": "delivery-held",
+    "from": "fulfill",
+    "digest": "sha256:2e1553c7257144dfe33d1e92bd0498d1f5ad868001d1943603d4445513995a38"
+  },
+  "subject": {
+    "kind": "capability",
+    "id": "generate-executive-financial-report-v5",
+    "revision": 5273236,
+    "source": "AGENTS.md: version 5273236, the 15 capabilities of run 321bffd5"
+  },
+  "executions": [
+    {
+      "key": "e0",
+      "capability": "capability-lifecycle",
+      "parent": null,
+      "by": null,
+      "depth": 0
+    },
+    {
+      "key": "grant",
+      "capability": "scoped-grant",
+      "parent": "e0",
+      "by": "authorize",
+      "depth": 1
+    },
+    {
+      "key": "resolve",
+      "capability": "resolve-as-caller",
+      "parent": "e0",
+      "by": "resolve",
+      "depth": 1
+    },
+    {
+      "key": "close",
+      "capability": "establish-fulfillment",
+      "parent": "e0",
+      "by": "fulfill",
+      "depth": 1
+    }
+  ],
+  "stages": [
+    {
+      "stage": "authorize",
+      "calls": [
+        "scoped-grant"
+      ],
+      "invoked": [
+        "grant"
+      ],
+      "light": "done",
+      "observed": "The analyst receives a scoped read grant on the report as delivered by run 321bffd5. The grant allows reading those bytes and nothing else.",
+      "expected": "Bind the permitted read to the analyst and the delivered report.",
+      "receipt": {
+        "id": "r-grant",
+        "kind": "grant-receipt.v1",
+        "digest": "sha256:dbb2f9a24ee28b76f0b8c492922aebef5dba0a7243f602d8d44d8a2d0ac298b2",
+        "previous": "sha256:e6b96eebbbabcd924c29686f9a3d5c0f72f35e0b3e507fac25db971c84ece8cb"
+      }
+    },
+    {
+      "stage": "resolve",
+      "calls": [
+        "resolve-as-caller"
+      ],
+      "invoked": [
+        "resolve"
+      ],
+      "light": "done",
+      "observed": "The analyst resolves the delivered report under the new grant. The receipt names version 5273236 and its retained bytes.",
+      "expected": "Resolve the report as delivered for the analyst.",
+      "receipt": {
+        "id": "r-resolve",
+        "kind": "resolution-receipt.v1",
+        "proves": "available",
+        "digest": "sha256:d618ad3a092b99f36862c8cd301ed601c18a1cb47c23689cd75d1eaefeaa1c45",
+        "previous": "sha256:dbb2f9a24ee28b76f0b8c492922aebef5dba0a7243f602d8d44d8a2d0ac298b2"
+      }
+    },
+    {
+      "stage": "fulfill",
+      "calls": [
+        "establish-fulfillment"
+      ],
+      "invoked": [
+        "close"
+      ],
+      "light": "done",
+      "observed": "The analyst opened the original report as it was delivered. A request to calculate it again is refused, because only the delivered report was asked for.",
+      "expected": "The analyst opens the original report as it was delivered, and nothing is calculated again.",
+      "receipt": {
+        "id": "r-read",
+        "kind": "fulfillment-receipt.v1",
+        "proves": "fulfilled",
+        "digest": "sha256:d75e6ae57dc19489e64f37135108d209d493462dd09b0b2a13f29e59ed49e737",
+        "previous": "sha256:d618ad3a092b99f36862c8cd301ed601c18a1cb47c23689cd75d1eaefeaa1c45"
+      }
+    }
+  ],
+  "end": {
+    "outcome": "FULFILLED",
+    "states": [
+      "declared",
+      "complete",
+      "published",
+      "active",
+      "available",
+      "verified",
+      "fulfilled"
+    ],
+    "obligations": [
+      {
+        "id": "activate",
+        "word": "Version 5273236 of the report capability is active",
+        "met": true,
+        "receipt": "r-activate"
+      },
+      {
+        "id": "verify",
+        "word": "The retained report bytes match the delivered report",
+        "met": true,
+        "receipt": "r-verify"
+      },
+      {
+        "id": "resolve",
+        "word": "The analyst can resolve the report as delivered",
+        "met": true,
+        "receipt": "r-resolve"
+      },
+      {
+        "id": "answer",
+        "word": "The analyst opens the original report and nothing is calculated again",
+        "met": true,
+        "receipt": "r-read"
+      }
+    ]
+  },
+  "work": [
+    {
+      "key": "grant",
+      "word": "Grant the analyst read access",
+      "observed": "The analyst receives a scoped read grant on the report as delivered by run 321bffd5. The grant allows reading those bytes and nothing else."
+    },
+    {
+      "key": "resolve",
+      "word": "Resolve as the analyst",
+      "observed": "The analyst resolves the delivered report under the new grant. The receipt names version 5273236 and its retained bytes."
+    },
+    {
+      "key": "close",
+      "word": "Confirm the analyst's read",
+      "observed": "The analyst opened the original report as it was delivered. A request to calculate it again is refused, because only the delivered report was asked for."
+    }
+  ]
+}

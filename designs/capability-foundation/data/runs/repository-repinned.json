@@ -1,0 +1,176 @@
+{
+  "$schema": "../../contracts/run.draft.schema.json",
+  "id": "repository-repinned",
+  "use": "repository",
+  "digest": "sha256:df07bb11dd2b387858e6892b6c8b2ebc2ed92b1ae93afa4e843e09be4e37cbe5",
+  "follows": {
+    "run": "repository-held",
+    "from": "verify",
+    "digest": "sha256:a16511af064d1884b5f5428900ab0cccb7fe5bd5a6cb4562534b2f0c71a07182"
+  },
+  "subject": {
+    "kind": "capability",
+    "id": "price-order-line",
+    "revision": 2,
+    "source": "designs/coding-agent/data/scenes/repository.json"
+  },
+  "executions": [
+    {
+      "key": "e0",
+      "capability": "capability-lifecycle",
+      "parent": null,
+      "by": null,
+      "depth": 0
+    },
+    {
+      "key": "refixtures",
+      "capability": "run-host-catalog-fixture",
+      "parent": "e0",
+      "by": "verify",
+      "depth": 1
+    },
+    {
+      "key": "rescenarios",
+      "capability": "verify-capability-scenario-outcomes",
+      "parent": "refixtures",
+      "by": "verify",
+      "depth": 2
+    },
+    {
+      "key": "close",
+      "capability": "establish-fulfillment",
+      "parent": "e0",
+      "by": "fulfill",
+      "depth": 1
+    },
+    {
+      "key": "repin",
+      "capability": "re-pin",
+      "parent": "e0",
+      "by": "evolve",
+      "depth": 1
+    }
+  ],
+  "stages": [
+    {
+      "stage": "verify",
+      "calls": [
+        "run-host-catalog-fixture"
+      ],
+      "invoked": [
+        "refixtures",
+        "rescenarios"
+      ],
+      "light": "done",
+      "observed": "The shared pricing is mended once, so the discount and the tax round a half cent to the even cent, as revision 2. The circuits are read again by rule, and all 25 examples now agree with the service.",
+      "expected": "All 25 examples end where the service ends them.",
+      "receipt": {
+        "id": "r-verify",
+        "kind": "verification-receipt.v1",
+        "proves": "verified",
+        "digest": "sha256:5031e78b3eff7e207f34d3b493732720a7a4966b4aa2879ed62a1f713e16a213",
+        "previous": "sha256:c48bfce5f5bfcd72c59f95078c4862636cae8e9efff9916668ca689a58d83d80"
+      },
+      "beat": "coding-agent/repository#mended"
+    },
+    {
+      "stage": "fulfill",
+      "calls": [
+        "establish-fulfillment"
+      ],
+      "invoked": [
+        "close"
+      ],
+      "light": "done",
+      "observed": "Café Ritual’s order runs live on place-order at revision 2 with the pricing nested in it, priced at 950.74 and placed as the service does.",
+      "expected": "The engineer sees the order priced as the service prices it.",
+      "receipt": {
+        "id": "r-fulfill",
+        "kind": "fulfillment-receipt.v1",
+        "proves": "fulfilled",
+        "digest": "sha256:fcb370468b4cdac8f1df31bbb6f27ba962d1fbb27e58e00a677020a838d0bf78",
+        "previous": "sha256:5031e78b3eff7e207f34d3b493732720a7a4966b4aa2879ed62a1f713e16a213"
+      }
+    },
+    {
+      "stage": "evolve",
+      "calls": [
+        "re-pin"
+      ],
+      "invoked": [
+        "repin"
+      ],
+      "light": "done",
+      "observed": "The orders and the quotes are re-pinned to revision 2 of the shared pricing in one operation, and the nightly reorder keeps its schedule.",
+      "expected": "Both callers resolve the mended revision.",
+      "receipt": {
+        "id": "r-evolve",
+        "kind": "re-pin-receipt.v1",
+        "digest": "sha256:4581af9d38435705911ae622de33cfe4604ceefa8bd4dc47ca4f7f8c092786c8",
+        "previous": "sha256:fcb370468b4cdac8f1df31bbb6f27ba962d1fbb27e58e00a677020a838d0bf78"
+      }
+    }
+  ],
+  "end": {
+    "outcome": "FULFILLED",
+    "states": [
+      "declared",
+      "complete",
+      "published",
+      "active",
+      "available",
+      "verified",
+      "fulfilled"
+    ],
+    "obligations": [
+      {
+        "id": "declare",
+        "word": "The four circuits are declared at their own revisions",
+        "met": true,
+        "receipt": "r-declare"
+      },
+      {
+        "id": "available",
+        "word": "The warehouse engineer can resolve the circuits",
+        "met": true,
+        "receipt": "r-resolve"
+      },
+      {
+        "id": "agree",
+        "word": "All 25 examples agree between the service and the circuits",
+        "met": true,
+        "receipt": "r-verify"
+      },
+      {
+        "id": "repin",
+        "word": "The orders and the quotes both resolve the mended pricing",
+        "met": true,
+        "receipt": "r-evolve"
+      }
+    ]
+  },
+  "work": [
+    {
+      "key": "refixtures",
+      "word": "Mend the shared pricing and run the 25 again",
+      "observed": "The shared pricing is mended once, so the discount and the tax round a half cent to the even cent, and it is revision 2. The circuits are read again, every construct by rule, and the learned rule means no model reads half to even again.",
+      "source": "coding-agent/repository#mended"
+    },
+    {
+      "key": "rescenarios",
+      "word": "Read the service’s own test again",
+      "observed": "All 25 examples now agree with the service, and the service’s own test gives 950.74 from both.",
+      "source": "coding-agent/repository#same"
+    },
+    {
+      "key": "close",
+      "word": "Run place-order live",
+      "observed": "Café Ritual’s order runs live on place-order at revision 2 with the pricing nested in it, priced at 950.74 and placed as the service does."
+    },
+    {
+      "key": "repin",
+      "word": "Re-pin the orders and the quotes",
+      "observed": "The orders and the quotes are re-pinned to revision 2 of the shared pricing in one operation, and the nightly reorder keeps its schedule."
+    }
+  ]
+}

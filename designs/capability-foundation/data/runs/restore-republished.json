@@ -1,0 +1,356 @@
+{
+  "$schema": "../../contracts/run.draft.schema.json",
+  "id": "restore-republished",
+  "use": "restore",
+  "digest": "sha256:2dc04d4a297b65ad096ed385ceb009a0577858319d12d8cb0a7f985b96ecc62b",
+  "follows": {
+    "run": "restore-held",
+    "from": "verify",
+    "digest": "sha256:fabbe8ab00c5910e88b09ae382054500502047796cb3ed4efa84592a5a61b794"
+  },
+  "subject": {
+    "kind": "generation",
+    "id": "api-catalogue",
+    "revision": 20,
+    "source": "designs/api-catalogue-maintenance/data/catalogue.json"
+  },
+  "executions": [
+    {
+      "key": "e0",
+      "capability": "capability-lifecycle",
+      "parent": null,
+      "by": null,
+      "depth": 0
+    },
+    {
+      "key": "rollback",
+      "capability": "publish-host-capabilities",
+      "parent": "e0",
+      "by": "activate",
+      "depth": 1
+    },
+    {
+      "key": "store",
+      "capability": "store-declaration",
+      "parent": "e0",
+      "by": "declare",
+      "depth": 1
+    },
+    {
+      "key": "qualify",
+      "capability": "trial",
+      "parent": "e0",
+      "by": "validate",
+      "depth": 1
+    },
+    {
+      "key": "publish",
+      "capability": "publish-host-capabilities",
+      "parent": "e0",
+      "by": "publish",
+      "depth": 1
+    },
+    {
+      "key": "activate",
+      "capability": "publish-host-capabilities",
+      "parent": "e0",
+      "by": "activate",
+      "depth": 1
+    },
+    {
+      "key": "prove",
+      "capability": "verify-capability-evolution",
+      "parent": "activate",
+      "by": "verify",
+      "depth": 2
+    },
+    {
+      "key": "resolve",
+      "capability": "resolve-as-caller",
+      "parent": "e0",
+      "by": "resolve",
+      "depth": 1
+    },
+    {
+      "key": "readback",
+      "capability": "read-run-evidence",
+      "parent": "e0",
+      "by": "observe",
+      "depth": 1
+    },
+    {
+      "key": "fixtures",
+      "capability": "run-host-catalog-fixture",
+      "parent": "e0",
+      "by": "verify",
+      "depth": 1
+    },
+    {
+      "key": "close",
+      "capability": "establish-fulfillment",
+      "parent": "e0",
+      "by": "fulfill",
+      "depth": 1
+    }
+  ],
+  "stages": [
+    {
+      "stage": "activate",
+      "calls": [
+        "publish-host-capabilities"
+      ],
+      "invoked": [
+        "rollback"
+      ],
+      "light": "done",
+      "observed": "The pointer is on generation 19 again, and 20 as first published is withdrawn.",
+      "expected": "Service is restored at once.",
+      "receipt": {
+        "id": "r-rollback",
+        "kind": "rollback-receipt.v1",
+        "digest": "sha256:3ce7516c50ab998497852f26bad53a1e5ac04a3edc4f56c5dd68f5dc6075310f",
+        "previous": "sha256:96103b0d7ba4f7198f34af02a4d1fec0a8461763fe0b8d6023661d2db96ee557"
+      },
+      "beat": "api-catalogue-maintenance/catalogue#rolled-back"
+    },
+    {
+      "stage": "declare",
+      "calls": [
+        "store-declaration"
+      ],
+      "invoked": [
+        "store"
+      ],
+      "light": "done",
+      "observed": "Generation 20 is declared again with its writers on the governed lane.",
+      "receipt": {
+        "id": "r-redeclare",
+        "kind": "redeclaration-receipt.v1",
+        "digest": "sha256:f59d7ea37a27a4c07dddda72e5d8d127776ea8bd7b61b00d9c454ee0c0a0ae4e",
+        "previous": "sha256:3ce7516c50ab998497852f26bad53a1e5ac04a3edc4f56c5dd68f5dc6075310f"
+      }
+    },
+    {
+      "stage": "validate",
+      "calls": [
+        "trial"
+      ],
+      "invoked": [
+        "qualify"
+      ],
+      "light": "done",
+      "observed": "28 of 28 commands compile.",
+      "receipt": {
+        "id": "r-requalify",
+        "kind": "qualification-receipt.v1",
+        "digest": "sha256:5adf75b2152421799a196b792d751adfd7e2a1a1dbe3c3e12fcfbb4eac8c5480",
+        "previous": "sha256:f59d7ea37a27a4c07dddda72e5d8d127776ea8bd7b61b00d9c454ee0c0a0ae4e"
+      }
+    },
+    {
+      "stage": "publish",
+      "calls": [
+        "publish-host-capabilities"
+      ],
+      "invoked": [
+        "publish"
+      ],
+      "light": "done",
+      "observed": "Published as a new candidate on generation 19.",
+      "receipt": {
+        "id": "r-republish",
+        "kind": "candidate-receipt.v1",
+        "digest": "sha256:1649c20e8e26b6a755352ef1adc5daa35bea12d2bb87be8b61f859f21fc10bed",
+        "previous": "sha256:5adf75b2152421799a196b792d751adfd7e2a1a1dbe3c3e12fcfbb4eac8c5480"
+      }
+    },
+    {
+      "stage": "activate",
+      "calls": [
+        "publish-host-capabilities"
+      ],
+      "invoked": [
+        "activate",
+        "prove"
+      ],
+      "light": "done",
+      "observed": "The republished generation 20 is active and the pointer names it.",
+      "expected": "The selected generation is the republished 20.",
+      "receipt": {
+        "id": "r-reactivate",
+        "kind": "reactivation-receipt.v1",
+        "digest": "sha256:495495f0468799bcfef718d5b728b5e2eda1b55a967c59de41ff3f44de79b62e",
+        "previous": "sha256:1649c20e8e26b6a755352ef1adc5daa35bea12d2bb87be8b61f859f21fc10bed"
+      },
+      "beat": "api-catalogue-maintenance/catalogue#active"
+    },
+    {
+      "stage": "resolve",
+      "calls": [
+        "resolve-as-caller"
+      ],
+      "invoked": [
+        "resolve"
+      ],
+      "light": "done",
+      "observed": "A caller resolves the republished generation under its own grant.",
+      "receipt": {
+        "id": "r-resolve",
+        "kind": "resolution-receipt.v1",
+        "proves": "available",
+        "digest": "sha256:57ccefe6a47284da36fc830dc8a2cefd6fa953cfb0386470dc85a028d9a260ba",
+        "previous": "sha256:495495f0468799bcfef718d5b728b5e2eda1b55a967c59de41ff3f44de79b62e"
+      }
+    },
+    {
+      "stage": "observe",
+      "calls": [
+        "read-run-evidence"
+      ],
+      "invoked": [
+        "readback"
+      ],
+      "light": "done",
+      "observed": "The withdrawn generation stays stored and readable.",
+      "beat": "api-catalogue-maintenance/catalogue#withdrawn"
+    },
+    {
+      "stage": "verify",
+      "calls": [
+        "run-host-catalog-fixture"
+      ],
+      "invoked": [
+        "fixtures"
+      ],
+      "light": "done",
+      "observed": "The fixtures end as expected and the writers run on the governed lane.",
+      "expected": "The preview command’s writers run on the governed lane.",
+      "receipt": {
+        "id": "r-verify",
+        "kind": "verification-receipt.v1",
+        "proves": "verified",
+        "digest": "sha256:b2b5a3681f7de6b8ad583586a58910edfa22fbfaef28fd6d2cb04bb80e5a9e9c",
+        "previous": "sha256:57ccefe6a47284da36fc830dc8a2cefd6fa953cfb0386470dc85a028d9a260ba"
+      }
+    },
+    {
+      "stage": "fulfill",
+      "calls": [
+        "establish-fulfillment"
+      ],
+      "invoked": [
+        "close"
+      ],
+      "light": "done",
+      "observed": "Service is restored, the withdrawn generation is readable and the republished one runs its writers on the governed lane.",
+      "receipt": {
+        "id": "r-fulfill",
+        "kind": "fulfillment-receipt.v1",
+        "proves": "fulfilled",
+        "digest": "sha256:8ba376abe633c7c73635b978993cee678341d5d37ba591406dc39810246b4dd3",
+        "previous": "sha256:b2b5a3681f7de6b8ad583586a58910edfa22fbfaef28fd6d2cb04bb80e5a9e9c"
+      },
+      "beat": "api-catalogue-maintenance/catalogue#pointer"
+    }
+  ],
+  "end": {
+    "outcome": "FULFILLED",
+    "states": [
+      "declared",
+      "complete",
+      "published",
+      "active",
+      "available",
+      "verified",
+      "fulfilled"
+    ],
+    "obligations": [
+      {
+        "id": "activate",
+        "word": "The catalogue that serves the preview command is active",
+        "met": true,
+        "receipt": "r-activate"
+      },
+      {
+        "id": "restore",
+        "word": "Service is restored at once",
+        "met": true,
+        "receipt": "r-rollback"
+      },
+      {
+        "id": "resolve",
+        "word": "Callers resolve the command that is served",
+        "met": true,
+        "receipt": "r-resolve"
+      },
+      {
+        "id": "verify",
+        "word": "The writers run on the governed lane",
+        "met": true,
+        "receipt": "r-verify"
+      },
+      {
+        "id": "answer",
+        "word": "The withdrawn generation stays readable and the republished one serves its command",
+        "met": true,
+        "receipt": "r-fulfill"
+      }
+    ]
+  },
+  "work": [
+    {
+      "key": "rollback",
+      "word": "Roll the pointer back to 19",
+      "observed": "The pointer returns to generation 19 by its digest, and callers are served it at once. Generation 20 as first published stays stored.",
+      "source": "api-catalogue-maintenance/catalogue#rolled-back"
+    },
+    {
+      "key": "store",
+      "word": "Declare 20 again",
+      "observed": "Generation 20 is declared again with submit-ontology-change-set, which runs on the governed lane, in place of the preview command."
+    },
+    {
+      "key": "qualify",
+      "word": "Qualify the new candidate",
+      "observed": "All 28 commands of the new candidate compile."
+    },
+    {
+      "key": "publish",
+      "word": "Publish it",
+      "observed": "Published as a new candidate on generation 19 with its own digest. The pointer stays on 19."
+    },
+    {
+      "key": "activate",
+      "word": "Activate the new 20",
+      "observed": "The pointer moves to the republished generation 20.",
+      "source": "api-catalogue-maintenance/catalogue#active"
+    },
+    {
+      "key": "prove",
+      "word": "Prove the evolution",
+      "observed": "All 28 commands compile under the republished generation."
+    },
+    {
+      "key": "resolve",
+      "word": "Resolve as a caller",
+      "observed": "A caller resolves the active catalogue and gets the republished generation 20."
+    },
+    {
+      "key": "readback",
+      "word": "Read the withdrawn generation",
+      "observed": "The withdrawn generation reads by its digest. Every document it names is still stored.",
+      "source": "api-catalogue-maintenance/catalogue#withdrawn"
+    },
+    {
+      "key": "fixtures",
+      "word": "Run the fixtures again",
+      "observed": "The fixtures end as expected and the writers run on the governed lane. Nothing commits on an ordinary worker."
+    },
+    {
+      "key": "close",
+      "word": "Confirm the pointer",
+      "observed": "The pointer names the republished generation 20 and the withdrawn one is still readable.",
+      "source": "api-catalogue-maintenance/catalogue#pointer"
+    }
+  ]
+}

@@ -1,0 +1,294 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "pickup",
+  "use": "pickup",
+  "short": "Pickup",
+  "title": "Build a pickup check that allows an exact fit",
+  "about": "The engineer asks for a pickup check on the store inventory reader that allows an exact fit. Revision 1 is declared, but one of its five examples fails, so it is not complete. The lifecycle holds at validation, the rule is corrected, and revision 2 is carried to the customer who sees the last unit available.",
+  "covers": [
+    "lifecycle",
+    "stage",
+    "state",
+    "receipt",
+    "obligation",
+    "decision",
+    "framed",
+    "estate",
+    "trace"
+  ],
+  "start": {
+    "run": "pickup-held"
+  },
+  "chapters": [
+    {
+      "id": "fails",
+      "title": "The example that failed",
+      "beats": [
+        {
+          "id": "find",
+          "say": "The engineer asks for a pickup check that allows an exact fit. The catalogue already has a store inventory reader, so the check binds that one.",
+          "through": {
+            "run": "pickup-held",
+            "execution": "find"
+          },
+          "do": [
+            {
+              "click": "stage:discover"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "author",
+          "say": "Next the catalogue composes the check with its outcomes and five examples, and the request stays with it whole.",
+          "through": {
+            "run": "pickup-held",
+            "execution": "author"
+          },
+          "do": [
+            {
+              "click": "stage:specify"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "store",
+          "say": "Revision 1 is stored by the estate against its expected digest, and its declaration receipt lights Declared.",
+          "through": {
+            "run": "pickup-held",
+            "execution": "store"
+          },
+          "do": [
+            {
+              "click": "state:declared"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "trial",
+          "say": "Now the trial runs all five examples, and four of them pass. The exact fit fails because the comparison rejects one unit for one requested.",
+          "through": {
+            "run": "pickup-held",
+            "execution": "trial"
+          },
+          "do": [
+            {
+              "click": "stage:validate"
+            }
+          ],
+          "display": "estate"
+        },
+        {
+          "id": "failed",
+          "say": "Here’s the same moment in the conversation, where the agent says what went wrong in plain words.",
+          "through": {
+            "run": "pickup-held",
+            "execution": "trial"
+          },
+          "do": [
+            {
+              "click": "frame:coding-agent/pickup#failed"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "complete",
+          "say": "So the check is declared but it isn’t complete, and the lifecycle holds right there at validation.",
+          "through": {
+            "run": "pickup-held",
+            "execution": "trial"
+          },
+          "do": [
+            {
+              "click": "state:complete"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "choose",
+          "say": "What would you do next? We could drop the failing example, or correct the rule it caught.",
+          "through": {
+            "run": "pickup-held",
+            "execution": "trial"
+          },
+          "do": [
+            {
+              "click": "act:decision"
+            }
+          ],
+          "display": "circuit"
+        }
+      ]
+    },
+    {
+      "id": "mended",
+      "title": "Carry it to the customer",
+      "beats": [
+        {
+          "id": "retrial",
+          "say": "We correct the outcome selection, and revision 2 runs the same five examples. All five pass this time, so Complete lights.",
+          "through": {
+            "run": "pickup-mended",
+            "execution": "retrial"
+          },
+          "do": [
+            {
+              "click": "act:right"
+            },
+            {
+              "click": "act:resume"
+            },
+            {
+              "click": "state:complete"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "edited",
+          "say": "The conversation shows the edit itself, with revision 1 beside revision 2 at the pointer that changed.",
+          "through": {
+            "run": "pickup-mended",
+            "execution": "retrial"
+          },
+          "do": [
+            {
+              "click": "frame:coding-agent/pickup#edited"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "publish",
+          "say": "Revision 2 is published under its digest, and nothing selects it yet.",
+          "through": {
+            "run": "pickup-mended",
+            "execution": "publish"
+          },
+          "do": [
+            {
+              "click": "state:published"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "activate",
+          "say": "Activating it selects revision 2 for the store pickup page, and Active lights.",
+          "through": {
+            "run": "pickup-mended",
+            "execution": "activate"
+          },
+          "do": [
+            {
+              "click": "state:active"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "resolve",
+          "say": "The engineer resolves the check as themselves and gets revision 2 with its input and its binding.",
+          "through": {
+            "run": "pickup-mended",
+            "execution": "resolve"
+          },
+          "do": [
+            {
+              "click": "state:available"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "run",
+          "say": "The check runs in Java, Node, Python and C sharp. Every kernel gives the same outcome for each example.",
+          "through": {
+            "run": "pickup-mended",
+            "execution": "run"
+          },
+          "do": [
+            {
+              "click": "stage:execute"
+            }
+          ],
+          "display": "estate"
+        },
+        {
+          "id": "evidence",
+          "say": "Each kernel’s inputs, trace and outcome are read back and kept with the run.",
+          "through": {
+            "run": "pickup-mended",
+            "execution": "evidence"
+          },
+          "do": [
+            {
+              "click": "stage:observe"
+            }
+          ],
+          "display": "estate"
+        },
+        {
+          "id": "fixtures",
+          "say": "The fixtures run against the active revision before anything is called verified.",
+          "through": {
+            "run": "pickup-mended",
+            "execution": "fixtures"
+          },
+          "do": [
+            {
+              "click": "stage:verify"
+            }
+          ],
+          "display": "estate"
+        },
+        {
+          "id": "verified",
+          "say": "Every scenario of the check ends where it’s declared, and Verified lights.",
+          "through": {
+            "run": "pickup-mended",
+            "execution": "scenarios"
+          },
+          "do": [
+            {
+              "click": "state:verified"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "ran",
+          "say": "Now the engineer runs it for the last unit, and the customer sees it available.",
+          "through": {
+            "run": "pickup-mended",
+            "execution": "close"
+          },
+          "do": [
+            {
+              "click": "frame:coding-agent/pickup#ran"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "fulfilled",
+          "say": "That’s the receipt that closes the request, and every one of the seven states is proved.",
+          "through": {
+            "run": "pickup-mended",
+            "execution": "close"
+          },
+          "do": [
+            {
+              "click": "state:fulfilled"
+            }
+          ],
+          "display": "circuit"
+        }
+      ]
+    }
+  ]
+}

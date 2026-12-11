@@ -1,0 +1,183 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "delivery",
+  "use": "delivery",
+  "short": "Delivery",
+  "title": "Prove the analyst can open the report that was delivered",
+  "about": "The executive financial report is generated, retained and verified byte for byte, but the analyst can't open it. The lifecycle holds at fulfill, grants the analyst read access to the report as delivered, and the analyst opens the original with nothing calculated again.",
+  "covers": [
+    "lifecycle",
+    "stage",
+    "state",
+    "receipt",
+    "obligation",
+    "resume",
+    "decision",
+    "framed",
+    "estate",
+    "trace"
+  ],
+  "start": {
+    "run": "delivery-held"
+  },
+  "chapters": [
+    {
+      "id": "held",
+      "title": "Verified but not opened",
+      "beats": [
+        {
+          "id": "generate",
+          "say": "The executive financial report ran as version 5273236 and bound 15 capabilities in one run. That's the report the analyst asked for.",
+          "through": {
+            "run": "delivery-held",
+            "execution": "generate"
+          },
+          "do": [
+            {
+              "click": "stage:execute"
+            }
+          ],
+          "display": "estate"
+        },
+        {
+          "id": "read",
+          "say": "We read the run evidence and find the report retained exactly as it was delivered.",
+          "through": {
+            "run": "delivery-held",
+            "execution": "read"
+          },
+          "do": [
+            {
+              "click": "stage:observe"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "check",
+          "say": "Verification compares what was retained with what was delivered. Nothing needs calculating to do it.",
+          "through": {
+            "run": "delivery-held",
+            "execution": "check"
+          },
+          "do": [
+            {
+              "click": "stage:verify"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "bytes",
+          "say": "The retained bytes match the delivered report exactly. Verified lights, and its receipt names those bytes.",
+          "through": {
+            "run": "delivery-held",
+            "execution": "bytes"
+          },
+          "do": [
+            {
+              "click": "state:verified"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "unopened",
+          "say": "The analyst still can't open the report, so fulfill holds. Nobody has granted the analyst read access.",
+          "through": {
+            "run": "delivery-held",
+            "execution": "hold"
+          },
+          "do": [
+            {
+              "click": "state:fulfilled"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "choose",
+          "say": "Here the report is verified and delivered, but it hasn't been opened. What closes the request?",
+          "through": {
+            "run": "delivery-held",
+            "execution": "hold"
+          },
+          "do": [
+            {
+              "click": "act:decision"
+            }
+          ],
+          "display": "circuit"
+        }
+      ]
+    },
+    {
+      "id": "granted",
+      "title": "Access, not a second report",
+      "beats": [
+        {
+          "id": "grant",
+          "say": "We grant the analyst read access to the report as it was delivered. Running it again would make a second report with different figures.",
+          "through": {
+            "run": "delivery-granted",
+            "execution": "grant"
+          },
+          "do": [
+            {
+              "click": "act:right"
+            },
+            {
+              "click": "act:resume"
+            },
+            {
+              "click": "stage:authorize"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "available",
+          "say": "The analyst resolves the delivered report under that grant. The availability receipt names the same version and its retained bytes.",
+          "through": {
+            "run": "delivery-granted",
+            "execution": "resolve"
+          },
+          "do": [
+            {
+              "click": "state:available"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "open",
+          "say": "The analyst opens the original report, and the fulfillment receipt lights. That's the proof the request needed.",
+          "through": {
+            "run": "delivery-granted",
+            "execution": "close"
+          },
+          "do": [
+            {
+              "click": "state:fulfilled"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "refused",
+          "say": "A request to calculate the report again is refused. Only the delivered report was asked for, and it's already there.",
+          "through": {
+            "run": "delivery-granted",
+            "execution": "close"
+          },
+          "do": [
+            {
+              "click": "execution:close"
+            }
+          ],
+          "display": "circuit"
+        }
+      ]
+    }
+  ]
+}

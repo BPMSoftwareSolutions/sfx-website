@@ -1,0 +1,297 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "restore",
+  "use": "restore",
+  "short": "Restore",
+  "title": "Restore service by rolling back, then publish the generation again on the governed lane",
+  "about": "Generation 20 as first published was active when its preview command’s writers committed on an ordinary worker and changed a provider role. The lifecycle keeps Active and Verified apart, rolls the pointer back to 19 by its digest, publishes 20 again and proves its writers stay on the governed lane.",
+  "covers": [
+    "lifecycle",
+    "state",
+    "receipt",
+    "obligation",
+    "resume",
+    "decision",
+    "framed",
+    "estate",
+    "trace"
+  ],
+  "start": {
+    "run": "restore-held"
+  },
+  "chapters": [
+    {
+      "id": "held",
+      "title": "Active but not verified",
+      "beats": [
+        {
+          "id": "declared",
+          "say": "Generation 20 adds one command, the ontology change set preview. Its declaration is stored and reads back the same.",
+          "through": {
+            "run": "restore-held",
+            "execution": "store"
+          },
+          "do": [
+            {
+              "click": "stage:declare"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "qualified",
+          "say": "All 28 commands compile under it, and that’s what the completeness receipt records.",
+          "through": {
+            "run": "restore-held",
+            "execution": "qualify"
+          },
+          "do": [
+            {
+              "click": "state:complete"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "published",
+          "say": "It’s published under its own digest as a candidate on generation 19. The pointer hasn’t moved.",
+          "through": {
+            "run": "restore-held",
+            "execution": "publish"
+          },
+          "do": [
+            {
+              "click": "state:published"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "activated",
+          "say": "Activate it, and the pointer moves. Callers are served generation 20 within ten seconds.",
+          "through": {
+            "run": "restore-held",
+            "execution": "activate"
+          },
+          "do": [
+            {
+              "click": "state:active"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "fixtures",
+          "say": "Now the fixtures run, and the preview’s writers commit on an ordinary worker. They also set a database reader’s provider role to platform.",
+          "through": {
+            "run": "restore-held",
+            "execution": "fixtures"
+          },
+          "do": [
+            {
+              "click": "stage:verify"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "choose",
+          "say": "Callers are being served this right now, so what restores service?",
+          "through": {
+            "run": "restore-held",
+            "execution": "fixtures"
+          },
+          "do": [
+            {
+              "click": "act:decision"
+            }
+          ],
+          "display": "circuit"
+        }
+      ]
+    },
+    {
+      "id": "restore",
+      "title": "Roll back, publish again",
+      "beats": [
+        {
+          "id": "rollback",
+          "say": "Roll the pointer back to 19 by its digest. Every document that digest names is still stored, so 19 serves exactly what it served before.",
+          "through": {
+            "run": "restore-republished",
+            "execution": "rollback"
+          },
+          "do": [
+            {
+              "click": "act:right"
+            },
+            {
+              "click": "act:resume"
+            },
+            {
+              "click": "stage:activate"
+            }
+          ],
+          "display": "estate"
+        },
+        {
+          "id": "pointer",
+          "say": "The pointer is on 19 again. Generation 20 as first published stays stored and is marked withdrawn.",
+          "through": {
+            "run": "restore-republished",
+            "execution": "rollback"
+          },
+          "do": [
+            {
+              "click": "frame:api-catalogue-maintenance/catalogue#rolled-back"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "redeclare",
+          "say": "Now declare 20 again. The command it adds is the one that submits a change set, and it runs on the governed lane.",
+          "through": {
+            "run": "restore-republished",
+            "execution": "store"
+          },
+          "do": [
+            {
+              "click": "stage:declare"
+            }
+          ],
+          "display": "estate"
+        },
+        {
+          "id": "requalify",
+          "say": "Qualify it again, and every one of its 28 commands compiles. The qualification receipt names the new candidate.",
+          "through": {
+            "run": "restore-republished",
+            "execution": "qualify"
+          },
+          "do": [
+            {
+              "click": "stage:validate"
+            }
+          ],
+          "display": "estate"
+        },
+        {
+          "id": "republish",
+          "say": "It’s published as a new candidate on 19, with a digest of its own. The withdrawn one keeps its digest.",
+          "through": {
+            "run": "restore-republished",
+            "execution": "publish"
+          },
+          "do": [
+            {
+              "click": "stage:publish"
+            }
+          ],
+          "display": "estate"
+        },
+        {
+          "id": "reactivate",
+          "say": "Activation selects the new 20, and the pointer moves to it.",
+          "through": {
+            "run": "restore-republished",
+            "execution": "activate"
+          },
+          "do": [
+            {
+              "click": "stage:activate"
+            }
+          ],
+          "display": "estate"
+        },
+        {
+          "id": "evolution",
+          "say": "The evolution proof runs first. All 28 commands compile under the republished generation.",
+          "through": {
+            "run": "restore-republished",
+            "execution": "prove"
+          },
+          "do": [
+            {
+              "click": "execution:prove"
+            }
+          ],
+          "display": "estate"
+        },
+        {
+          "id": "active",
+          "say": "Here’s the active catalogue as the screens show it. It’s generation 20 again, this time on the governed lane.",
+          "through": {
+            "run": "restore-republished",
+            "execution": "prove"
+          },
+          "do": [
+            {
+              "click": "frame:api-catalogue-maintenance/catalogue#active"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "available",
+          "say": "A caller resolves the active catalogue and gets the republished 20. That gives us the availability receipt.",
+          "through": {
+            "run": "restore-republished",
+            "execution": "resolve"
+          },
+          "do": [
+            {
+              "click": "state:available"
+            }
+          ],
+          "display": "estate"
+        },
+        {
+          "id": "withdrawn",
+          "say": "Generation 20 as first published still reads by its digest. Its documents are stored, so nothing was lost.",
+          "through": {
+            "run": "restore-republished",
+            "execution": "readback"
+          },
+          "do": [
+            {
+              "click": "frame:api-catalogue-maintenance/catalogue#withdrawn"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "fixtures-again",
+          "say": "Both fixtures run again, and the writers stay on the governed lane. Nothing commits on an ordinary worker.",
+          "through": {
+            "run": "restore-republished",
+            "execution": "fixtures"
+          },
+          "do": [
+            {
+              "click": "state:verified"
+            }
+          ],
+          "display": "estate"
+        },
+        {
+          "id": "close",
+          "say": "The pointer is on the republished 20, and the withdrawn one is still readable. That fulfills the request.",
+          "through": {
+            "run": "restore-republished",
+            "execution": "close"
+          },
+          "do": [
+            {
+              "click": "frame:api-catalogue-maintenance/catalogue#pointer"
+            },
+            {
+              "click": "state:fulfilled"
+            }
+          ],
+          "display": "circuit"
+        }
+      ]
+    }
+  ]
+}

@@ -1,4 +1,5 @@
 // node designs/capability-foundation/scripts/check.mjs
+//   LIFECYCLE_USES=<id>[,<id>] checks the use cases named and skips what needs every one (the pinned screens, the review page)
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -8,12 +9,11 @@ import { layoutCircuit } from '../../circuit-maintenance/js/layout.js';
 import { sha256 } from '../../api-catalogue-maintenance/js/sha256.js';
 import { data, read, validator } from './lifecycle.mjs';
 import { fold } from '../js/fold.js';
-import { visible, endedRun, inherited, beatsOf, initial, main, seek, viewOf } from '../js/view.js';
+import { visible, endedRun, inherited, beatsOf, initial, main, seek, viewOf, useScene } from '../js/view.js';
 const d = data(),
   L = d.lifecycle,
   V = validator(),
   s = initial(d),
-  beats = beatsOf(d),
   root = main(d),
   c = d.circuits[root];
 const check = (name, x) => {
@@ -21,7 +21,15 @@ const check = (name, x) => {
   assert(test(x), name + ' ' + JSON.stringify(test.errors));
 };
 execFileSync(process.execPath, [fileURLToPath(new URL('derive.mjs', import.meta.url)), '--check']);
-for (const name of ['lifecycle', 'uses', 'scene', 'look', 'surface', 'kinds']) check(name, d[name]);
+for (const name of ['lifecycle', 'uses', 'look', 'surface', 'kinds']) check(name, d[name]);
+// Every use case plays its own scene, and that scene names it.
+for (const u of d.uses.uses) {
+  check('scene', d.scenes[u.id]);
+  assert.equal(d.scenes[u.id].use, u.id);
+  assert.equal(d.scenes[u.id].id, u.plays.scene);
+  assert.equal(d.scenes[u.id].start.run, u.runs[0]);
+  for (const id of u.runs) assert.equal(d.runs[id].use, u.id, id);
+}
 const candidates = read('data/candidates.json');
 check('candidates', candidates);
 check('bindings', read('data/bindings.json'));
@@ -121,11 +129,13 @@ for (const r of Object.values(d.runs)) {
         const cp = d.runs[w.resume.run].work.find((y) => y.checkpoint?.id === w.resume.checkpoint)?.checkpoint;
         assert(cp);
         assert.equal(w.resume.digest, cp.digest);
-        assert.equal(cp.conversation, r.answer.conversation);
-        assert.equal(cp.turn, r.answer.turn);
+        if (r.answer) {
+          assert.equal(cp.conversation, r.answer.conversation);
+          assert.equal(cp.turn, r.answer.turn);
+        }
         if (w.operation) assert.equal(w.operation, cp.operation);
       }
-      if (w.source) assert(d.frames[w.source.split('#')[1]]);
+      if (w.source) assert(d.frames[w.source]);
       if (parent.parent && d.circuits[parent.capability].namespace === 'design:catalogue')
         assert(d.circuits[parent.capability].operations.some((o) => o.name === x.by && o.provider === x.capability));
     } else assert.equal(x.capability, root);
@@ -163,12 +173,18 @@ for (const r of Object.values(d.runs)) {
     assert.equal(r.answer.digest, d.answers[r.id].digest);
   }
 }
-assert.deepEqual(
-  measure(beats, read('../../src/policy/video-production.json').speech.rules, (x) => said(x, { measured: true })),
-  [],
-);
 const digest = new Map(),
-  encountered = new Set();
+  encountered = new Set(),
+  speech = read('../../src/policy/video-production.json').speech.rules;
+// Each scene, replayed beat by beat from its start, ends complete: its last run fulfilled.
+for (const u of d.uses.uses) {
+useScene(d, s, u.id);
+const beats = beatsOf(d);
+assert.deepEqual(
+  measure(beats, speech, (x) => said(x, { measured: true })),
+  [],
+  u.id,
+);
 for (let i = 0; i <= beats.length; i++) {
   seek(d, s, i);
   const v = viewOf(d, s),
@@ -202,15 +218,18 @@ for (let i = 0; i <= beats.length; i++) {
       lit.map((x) => x.id),
       r.end.states,
     );
-  digest.set(v.player.beat, 'sha256:' + sha256(JSON.stringify(v)));
+  digest.set(u.id + '#' + v.player.beat, 'sha256:' + sha256(JSON.stringify(v)));
+}
+assert(endedRun(d, s), u.id);
+assert.equal(d.runs[s.run].end.outcome, 'FULFILLED', u.id);
 }
 for (const r of Object.values(d.runs))
-  for (const x of r.executions.slice(1)) assert(encountered.has(r.id + '/' + x.key), 'Missing visible call ' + x.key);
-assert(endedRun(d, s));
-assert.equal(d.runs[s.run].end.outcome, 'FULFILLED');
+  for (const x of r.executions.slice(1))
+    assert(encountered.has(r.id + '/' + x.key), 'Missing visible call ' + r.id + '/' + x.key);
+const all = !process.env.LIFECYCLE_USES;
 const pins = read('data/screens.json');
 check('screens', pins);
-for (const p of pins.screens) assert.equal(p.facts.view, digest.get(p.beat), p.id);
+if (all) for (const p of pins.screens) assert.equal(p.facts.view, digest.get(p.scene + '#' + p.beat), p.id);
 // The review page (js/review.js): its words, its glyphs, and every scene and beat it opens.
 const story = read('data/story.json');
 check('story', story);
@@ -218,15 +237,50 @@ JSON.stringify(story, (k, x) => {
   if (k === 'glyph') assert(iconNames.includes(x), x);
   return x;
 });
-assert.deepEqual(story.scenes, [d.scene.id]);
+if (all)
+  assert.deepEqual(
+    story.scenes,
+    d.uses.uses.map((u) => u.id),
+  );
 for (const [scene, beat] of [...story.screens.map((x) => [x.scene, x.after]), ...story.parts.flatMap((p) => p.beats)])
-  assert(scene === d.scene.id && beats.some((b) => b.id === beat), scene + '#' + beat);
+  if (all) assert(d.scenes[scene]?.chapters.some((c) => c.beats.some((b) => b.id === beat)), scene + '#' + beat);
+// What the backend must add (data/needs.json): every need a lane names is recorded here, or shared by the design that records it,
+// with the lanes that name it; the lifecycle itself relies on every lane. Each beat cited shows a stage of a lane the need serves.
+const register = read('data/needs.json');
+check('needs', register);
+JSON.stringify(register, (k, x) => {
+  if (k === 'glyph') assert(iconNames.includes(x), x);
+  return x;
+});
+const lanes = (ref) => L.foundations.filter((f) => f.providers.some((p) => p.need === ref)).map((f) => f.id);
+const named = [...new Set(L.foundations.flatMap((f) => f.providers).flatMap((p) => (p.need ? [p.need] : [])))];
+const entries = [
+  ...register.shared.map((x) => [x.need, x]),
+  ...register.needs.map((x) => ['capability-foundation#' + x.id, x]),
+];
+assert.deepEqual(entries.map(([ref]) => ref).sort(), [...named, 'capability-foundation#' + root].sort());
+for (const [ref, x] of entries) {
+  assert.deepEqual([...x.foundations].sort(), ref.endsWith('#' + root) ? L.foundations.map((f) => f.id).sort() : lanes(ref).sort(), ref);
+  const stages = new Set(L.foundations.filter((f) => x.foundations.includes(f.id)).flatMap((f) => f.stages));
+  for (const cite of x.seen) {
+    const [, scene, beat] = cite.match(/^capability-foundation\/([a-z0-9-]+)#([a-z0-9-]+)$/) ?? [];
+    if (!all && !d.scenes[scene]) continue;
+    const b = d.scenes[scene]?.chapters.flatMap((c) => c.beats).find((b) => b.id === beat);
+    assert(b, cite);
+    const run = d.runs[b.through.run];
+    let e = run.executions.find((y) => y.key === b.through.execution);
+    while (e.depth > 1) e = run.executions.find((y) => y.key === e.parent);
+    assert(stages.has(e.by), ref + ' ' + cite);
+  }
+}
 console.log(
   L.read.declarations.count +
     ' candidates, ' +
     Object.keys(d.circuits).length +
     ' circuits, ' +
-    beats.length +
+    d.uses.uses.length +
+    ' scenes, ' +
+    Object.values(d.scenes).reduce((n, x) => n + beatsOf({ scene: x }).length, 0) +
     ' beats, ' +
     pins.screens.length +
     ' screen pins, ' +

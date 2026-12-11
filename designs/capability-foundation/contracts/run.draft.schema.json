@@ -172,7 +172,7 @@
           },
           "source": {
             "type": "string",
-            "pattern": "^coding-agent/[a-z-]+#[a-z-]+$"
+            "pattern": "^[a-z][a-z0-9-]*/[a-z][a-z0-9-]*#[a-z][a-z0-9-]*$"
           },
           "resolution": {
             "type": "object",

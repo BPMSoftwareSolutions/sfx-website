@@ -2,7 +2,7 @@
   "$schema": "../../contracts/run.draft.schema.json",
   "id": "lease-held",
   "use": "lease",
-  "digest": "sha256:70c1597a63f6c8e8fc796d78013105d1544157469739c0a1dfedaa83626c93e1",
+  "digest": "sha256:20cbc92d89c65d4442309aeb785bbdf538b6473bb1f6de9d7dbeed708f3726dd",
   "follows": null,
   "subject": {
     "kind": "generation",
