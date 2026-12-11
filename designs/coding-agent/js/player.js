@@ -171,6 +171,8 @@ export function mount(ca, q) {
   /** Play one beat on the conversation. @param {number} k @param {number} t */
   async function playBeat(k, t) {
     const b = beats[k];
+    // A beat the agent plays (`"by": "repair"`) moves the agent's own cursor; the person's beats leave it off.
+    ghost.classList.toggle('is-agent', b.by === 'repair');
     busy = k; draw();
     const t0 = performance.now();
     try {

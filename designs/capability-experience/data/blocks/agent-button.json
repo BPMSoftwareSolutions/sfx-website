@@ -1,0 +1,47 @@
+{
+ "$schema": "../../../workspace-layer/contracts/block.draft.schema.json",
+ "id": "agent-button",
+ "label": "Agent button",
+ "meaning": "The top bar's way to the repair agent on every page: a link that opens the dock, or closes it when it is open.",
+ "slots": {
+  "dock": {
+   "kind": "data",
+   "required": true,
+   "about": "One state of a capability's dock, as scripts/dock.mjs lays it out (data/docks/<capability>.json states)."
+  },
+  "base": {
+   "kind": "text",
+   "required": true,
+   "about": "The page's address up to the state a link leads to (its own inputs carried), so each link names only its state."
+  },
+  "label": {
+   "kind": "text",
+   "required": true,
+   "about": "The button's words (circuit maintenance's surface agent.repair open)."
+  }
+ },
+ "parts": [
+  {
+   "tag": "a",
+   "class": [
+    "tb",
+    "cx-agent",
+    "@dock/on?"
+   ],
+   "attrs": {
+    "href": "{@base}{@dock/toggle}",
+    "data-t": "top:agent"
+   },
+   "children": [
+    {
+     "icon": "sparkle",
+     "size": "sm"
+    },
+    {
+     "tag": "span",
+     "text": "@label"
+    }
+   ]
+  }
+ ]
+}

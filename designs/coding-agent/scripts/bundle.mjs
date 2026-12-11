@@ -72,6 +72,22 @@ export function bundle() {
     dividend: div.map((/** @type {any} */ e, /** @type {number} */ i) => e.tries.map((/** @type {any} */ _t, /** @type {number} */ k) => S.dividendSource({ ...Object.fromEntries(div.slice(0, i).map((/** @type {any} */ x, /** @type {number} */ j) => [j, x.tries.length - 1])), [i]: k }))),
     dividendStart: S.dividendSource({}),
   };
+  // The repair agent's dock (circuit maintenance's js/dock.js), read where that design keeps it: the recipes, what is held back and why, what
+  // it learned and when a pattern is stable (data/repairs.json), its words (surface agent.repair), each spec check's short name and glyph
+  // (data/checks.json, data/kinds.json), the catalogue entries its review read, and the kept spec of each provider these capabilities name
+  // (data/features, only those named: about 30 KB of its 333).
+  {
+    const cm = (/** @type {string} */ p) => path.join(ROOT, 'designs/circuit-maintenance', p);
+    const R = JSON.parse(fs.readFileSync(cm('data/repairs.json'), 'utf8')), checks = JSON.parse(fs.readFileSync(cm('data/checks.json'), 'utf8')).rules;
+    const named = new Set([...Object.values(D.sej.programs).flatMap((/** @type {any} */ revs) => Object.values(revs)), ...Object.values(D.sej.subject), D.sej.dividendStart, ...D.sej.dividend.flat()].flatMap((/** @type {any} */ s) => (s.feature?.providers ?? []).map((/** @type {any} */ p) => p.spec)).filter(Boolean));
+    D.repair = {
+      recipes: R.recipes, held: R.held, learned: R.learned ?? [], stable: R.stable,
+      words: JSON.parse(fs.readFileSync(cm('data/surface.json'), 'utf8')).agent.repair,
+      rules: Object.fromEntries(checks.filter((/** @type {any} */ r) => r.test?.spec).map((/** @type {any} */ r) => [r.test.spec, { short: r.short, glyph: D.cm.kinds.kinds[r.kind]?.glyph ?? 'wand' }])),
+      entries: JSON.parse(fs.readFileSync(cm('data/review/review.json'), 'utf8')).figures.entries,
+      features: Object.fromEntries([...named].sort().filter((id) => fs.existsSync(cm(`data/features/${id}.feature`))).map((id) => [id, fs.readFileSync(cm(`data/features/${id}.feature`), 'utf8')])),
+    };
+  }
   // How code becomes circuits whatever its language, the profiles that read each language and framework, and each repository read by them.
   D.transform = readJson('data/transform.json');
   D.profiles = fs.existsSync(path.join(DESIGN, 'data/profiles')) ? folder('data/profiles') : {};

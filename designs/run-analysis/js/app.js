@@ -16,6 +16,7 @@ import { submitOf, controlOf } from './control.js';
 import { findingsOf } from './claims.js';
 import { cursorOf } from './views/run.js';
 import { loopOf, conversationFor } from './sqlagent.js';
+import { repairStep } from './dock.js';
 
 /** @type {WeakMap<any, any>} */
 const WORLDS = new WeakMap();
@@ -154,6 +155,7 @@ export function step(S, c, D) {
   if (c.theme || c.cam) return S;
   if (c.copy) return { ...S, toast: { kind: 'copied', text: c.copy } };
   if (c.refreshCatalog) return { ...S, toast: { kind: 'catalog', at: D.objects.read.at } };
+  if (c.repair) return repairStep(S, D, c.repair);
   if (c.palette !== undefined) return { ...S, palette: c.palette ? { q: '' } : null };
   if (c.menu !== undefined) return { ...S, menu: c.menu };
   if (c.zone) return { ...S, zone: c.zone === 'toggle' ? (S.zone === 'utc' ? 'local' : 'utc') : c.zone };

@@ -786,3 +786,15 @@ body.has-player #lc-dialog {
 #lc-dialog > .split-right, #lc-dialog .lc-outline > .split-right { right: 0; }
 /* The player's ticks run along its top edge, so its handle sits just above the bar and never covers a tick. */
 .player > .split-top { top: -7px; }
+/* The repair agent's dock, beside the view on every screen: its width is the person's (look.json panels, agent). */
+#lc > .ag-dock {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: var(--lc-dock);
+  z-index: 6;
+}
+#lc:has(> .ag-dock) > :is(.bar, .scroll) {
+  margin-right: var(--lc-dock);
+}

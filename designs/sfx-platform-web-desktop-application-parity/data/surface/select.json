@@ -2,6 +2,9 @@
  "account": {
   "account": "true"
  },
+ "agent": {
+  "agent": "true"
+ },
  "analyze-financial-position": {
   "analyze-financial-position": "true"
  },
@@ -10,6 +13,9 @@
  },
  "apply-declared-change": {
   "apply-declared-change": "true"
+ },
+ "approved": {
+  "approved": "true"
  },
  "ask-model": {
   "ask-model": "true"
@@ -37,6 +43,12 @@
  },
  "circuit": {
   "circuit": "true"
+ },
+ "closed": {
+  "closed": "true"
+ },
+ "command-agent": {
+  "command-agent": "true"
  },
  "command-back": {
   "command-back": "true"
@@ -112,6 +124,9 @@
  },
  "desktop-ontology": {
   "desktop-ontology": "true"
+ },
+ "dock": {
+  "dock": "true"
  },
  "download-artifact": {
   "download-artifact": "true"
@@ -206,11 +221,17 @@
  "normalize-financial-position": {
   "normalize-financial-position": "true"
  },
+ "open": {
+  "open": "true"
+ },
  "overview": {
   "overview": "true"
  },
  "palette": {
   "palette": "true"
+ },
+ "pattern": {
+  "pattern": "true"
  },
  "paused": {
   "paused": "true"
@@ -268,6 +289,9 @@
  },
  "reload": {
   "reload": "true"
+ },
+ "repairing": {
+  "repairing": "true"
  },
  "replay": {
   "replay": "true"

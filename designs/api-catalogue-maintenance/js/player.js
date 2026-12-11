@@ -126,6 +126,8 @@ export function mount(cm, q) {
   async function playBeat(k, t) {
     const b = beats[k];
     busy = k; draw();
+    // A beat the repair agent plays moves the agent's cursor, not the person's.
+    ghost.classList.toggle('is-agent', b.by === 'repair');
     const t0 = performance.now();
     for (const a of b.do) {
       live(t);

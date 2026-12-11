@@ -19,6 +19,7 @@ import { objectView } from './views/object.js';
 import { packageView } from './views/package.js';
 import { inspectorOf } from './views/inspector.js';
 import { treeOf } from './views/tree.js';
+import { dockOf } from './dock.js';
 
 /** @type {Record<string, Function>} */
 const VIEWS = { explorer: explorerView, run: runView, sql: sqlView, claim: claimView, compare: compareView, analyze: analyzeView, newrun: newrunView, session: sessionView, object: objectView, package: packageView };
@@ -39,11 +40,14 @@ export function shell(S, D, cache) {
   out.push(tabs(S, D));
   out.push(commandBar(S, D, t));
   if (L.narrow) out.push(`<div class="narrow-switch seg" role="tablist" aria-label="${esc(word(D, 'shell.panes'))}">${['tree', 'main', 'inspector'].map((p) => btn(`pane:${p}`, { pane: p }, `${icon(p === 'tree' ? 'sidebar' : p === 'main' ? 'canvas' : 'panel-right')}<span>${esc(word(D, `shell.pane.${p}`))}</span>`, `seg-b${pane === p ? ' on' : ''}`, { role: 'tab', pressed: pane === p })).join('')}</div>`);
+  out.push('<div class="ra-stage">');
   out.push(`<div class="ra-body" style="--left:${L.left}px;--right:${L.right}px;grid-template-columns:${cols}">`);
   if ((left && !L.narrow) || pane === 'tree') out.push(`<aside class="tree" aria-label="${esc(word(D, 'tree.aria'))}">${treeOf(S, D)}</aside>${L.narrow ? '' : splitter(D, 'left', L.left)}`);
   if (!L.narrow || pane === 'main') out.push(`<main class="main${t?.detached ? ' is-detached' : ''}" aria-label="${esc(t ? titleOf(D, t) : word(D, 'shell.empty'))}">${t?.detached ? detached(D, t) : V.html}</main>`);
   if ((right && !L.narrow) || pane === 'inspector') out.push(`${L.narrow ? '' : splitter(D, 'right', L.right)}<aside class="insp" aria-label="${esc(word(D, 'inspector.aria'))}">${inspectorOf(S, D)}</aside>`);
   out.push('</div>');
+  // The repair agent's dock, beside every view (js/dock.js).
+  out.push(dockOf(S, D), '</div>');
   out.push(status(S, D, t, V));
   if (S.palette) out.push(palette(S, D, t));
   if (S.toast) out.push(toast(S, D));
@@ -64,6 +68,7 @@ function strip(S, D) {
     <div class="zone seg" role="group" aria-label="${esc(word(D, 'shell.zone'))}">${['utc', 'local'].map((z) => btn(`zone:${z}`, { zone: z }, esc(D.look.zones[z].label), `seg-b${S.zone === z ? ' on' : ''}`, { pressed: S.zone === z })).join('')}
       ${btn('zone:utc-beside', { showUtc: !S.utc }, icon('globe'), `seg-b${S.utc ? ' on' : ''}`, { title: word(D, 'shell.utcBeside'), pressed: S.utc, off: S.zone === 'utc' })}</div>
     <div class="clock" title="${esc(word(D, 'shell.clockTitle'))}">${icon('clock')}${when(D, S, S.now, { short: true })}</div>
+    ${btn('top:agent', { repair: { open: 'toggle' } }, `${icon('sparkle')}<span>${esc(D.cm.repair.open)}</span>`, `tb${S.repair?.open ? ' on' : ''}`, { pressed: !!S.repair?.open, title: D.cm.repair.panel })}
     ${btn('palette', { palette: true }, `${icon('search')}<span>${esc(word(D, 'shell.palette'))}</span>`, 'tb', { key: 'Ctrl+K' })}
     ${btn('theme', { theme: 'toggle' }, icon('eye'), 'tb icon-only', { title: word(D, 'shell.theme') })}
   </header>`;

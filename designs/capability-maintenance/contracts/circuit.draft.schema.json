@@ -73,6 +73,164 @@
     "authority-1",
     "change-1"
    ]
+  },
+  "dock": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "capability",
+    "world",
+    "walks",
+    "agent",
+    "toggle",
+    "words",
+    "states"
+   ],
+   "description": "The repair agent's dock on this capability, laid out by scripts/dock.mjs with circuit maintenance's shared dock (designs/circuit-maintenance/js/dock.js) over the circuits the console draws, read by reference: the Agent button's words, and the dock in each state of the page's agent input, each the state before it with one of the dock's commands applied. Every word is circuit maintenance's (data/surface.json agent.repair, panels.strip), filled; every repair is repairOf's and every proof proveRepair's, held by scripts/dock.mjs --check.",
+   "properties": {
+    "capability": {
+     "$ref": "#/$defs/dock-id"
+    },
+    "world": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "circuits",
+      "features",
+      "recipes",
+      "words",
+      "capabilities",
+      "digest"
+     ],
+     "description": "Where the world is read, by reference, and the digest of the SEJ sources worldOfCircuits made of it.",
+     "properties": {
+      "circuits": {
+       "$ref": "#/$defs/dock-path"
+      },
+      "features": {
+       "$ref": "#/$defs/dock-path"
+      },
+      "recipes": {
+       "$ref": "#/$defs/dock-path"
+      },
+      "words": {
+       "$ref": "#/$defs/dock-path"
+      },
+      "capabilities": {
+       "type": "array",
+       "minItems": 1,
+       "items": {
+        "$ref": "#/$defs/dock-id"
+       }
+      },
+      "digest": {
+       "type": "string",
+       "pattern": "^sha256:[0-9a-f]{64}$"
+      }
+     }
+    },
+    "walks": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "capability",
+      "estate"
+     ],
+     "description": "The pattern the walk repairs on this capability, and the one it approves across the estate.",
+     "properties": {
+      "capability": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "estate": {
+       "type": [
+        "string",
+        "null"
+       ]
+      }
+     }
+    },
+    "agent": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "label",
+      "about",
+      "found"
+     ],
+     "properties": {
+      "label": {
+       "$ref": "#/$defs/dock-words"
+      },
+      "about": {
+       "$ref": "#/$defs/dock-words"
+      },
+      "found": {
+       "type": "string",
+       "pattern": "^[0-9]+$"
+      }
+     }
+    },
+    "toggle": {
+     "type": "object",
+     "description": "What the Agent button sets the agent input to, by the state it is in.",
+     "additionalProperties": {
+      "type": "string",
+      "pattern": "^agent=[a-z]+$"
+     }
+    },
+    "words": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "title",
+      "before",
+      "after"
+     ],
+     "description": "The strip's words, circuit maintenance's (data/surface.json panels.strip).",
+     "properties": {
+      "title": {
+       "$ref": "#/$defs/dock-words"
+      },
+      "before": {
+       "$ref": "#/$defs/dock-words"
+      },
+      "after": {
+       "$ref": "#/$defs/dock-words"
+      }
+     }
+    },
+    "states": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "open",
+      "repair",
+      "approved",
+      "estate",
+      "pattern"
+     ],
+     "properties": {
+      "open": {
+       "$ref": "#/$defs/dock-panelState"
+      },
+      "repair": {
+       "$ref": "#/$defs/dock-panelState"
+      },
+      "approved": {
+       "$ref": "#/$defs/dock-panelState"
+      },
+      "estate": {
+       "$ref": "#/$defs/dock-estateState"
+      },
+      "pattern": {
+       "$ref": "#/$defs/dock-estateState"
+      }
+     }
+    }
+   }
   }
  },
  "$defs": {
@@ -1263,6 +1421,451 @@
      }
     }
    }
+  },
+  "dock-id": {
+   "type": "string",
+   "pattern": "^[a-z0-9][a-z0-9.-]*$",
+   "maxLength": 120
+  },
+  "dock-path": {
+   "type": "string",
+   "pattern": "^(designs|src)/[a-z0-9./-]+$"
+  },
+  "dock-words": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 400
+  },
+  "dock-code": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "language",
+    "profile",
+    "lines"
+   ],
+   "description": "JSON in colour: each line's tokens as the app's lexer classifies them with the JSON profile the coding agent's design drafts (designs/coding-agent/data/languages.json), each drawn in the shared palette by its role.",
+   "properties": {
+    "language": {
+     "const": "json"
+    },
+    "profile": {
+     "$ref": "#/$defs/dock-path"
+    },
+    "lines": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "tokens"
+      ],
+      "properties": {
+       "tokens": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "text"
+         ],
+         "properties": {
+          "text": {
+           "type": "string",
+           "minLength": 1
+          },
+          "role": {
+           "enum": [
+            "property",
+            "string",
+            "literal",
+            "punctuation",
+            "keyword",
+            "type",
+            "operator",
+            "comment",
+            "function",
+            "annotation",
+            "branch"
+           ]
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "dock-link": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "label",
+    "to"
+   ],
+   "properties": {
+    "label": {
+     "$ref": "#/$defs/dock-words"
+    },
+    "to": {
+     "type": "string",
+     "pattern": "^agent=[a-z]+$"
+    }
+   }
+  },
+  "dock-change": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "where"
+   ],
+   "description": "One SEJ change a repair makes, before and after (circuit maintenance's js/sej-strip.js stripOfSources).",
+   "properties": {
+    "where": {
+     "$ref": "#/$defs/dock-words"
+    },
+    "before": {
+     "$ref": "#/$defs/dock-code"
+    },
+    "after": {
+     "$ref": "#/$defs/dock-code"
+    },
+    "beforeWord": {
+     "$ref": "#/$defs/dock-words"
+    },
+    "afterWord": {
+     "$ref": "#/$defs/dock-words"
+    }
+   },
+   "oneOf": [
+    {
+     "required": [
+      "before"
+     ]
+    },
+    {
+     "required": [
+      "beforeWord"
+     ]
+    }
+   ]
+  },
+  "dock-item": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "id",
+    "rule",
+    "does"
+   ],
+   "properties": {
+    "id": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 300
+    },
+    "rule": {
+     "$ref": "#/$defs/dock-id"
+    },
+    "does": {
+     "type": "string",
+     "maxLength": 400
+    },
+    "edits": {
+     "$ref": "#/$defs/dock-code"
+    },
+    "proof": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "text",
+      "holds",
+      "counts"
+     ],
+     "properties": {
+      "text": {
+       "$ref": "#/$defs/dock-words"
+      },
+      "holds": {
+       "type": "boolean"
+      },
+      "counts": {
+       "type": "string",
+       "pattern": "^[0-9]+:[0-9]+:[0-9]+$"
+      }
+     }
+    },
+    "held": {
+     "$ref": "#/$defs/dock-words"
+    },
+    "draft": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "note",
+      "words",
+      "cites"
+     ],
+     "properties": {
+      "note": {
+       "$ref": "#/$defs/dock-words"
+      },
+      "words": {
+       "$ref": "#/$defs/dock-words"
+      },
+      "cites": {
+       "type": "string"
+      }
+     }
+    },
+    "done": {
+     "$ref": "#/$defs/dock-words"
+    },
+    "act": {
+     "$ref": "#/$defs/dock-link"
+    },
+    "strip": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "$ref": "#/$defs/dock-change"
+     }
+    }
+   }
+  },
+  "dock-panelState": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "panel"
+   ],
+   "properties": {
+    "panel": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "title",
+      "ask",
+      "groups",
+      "items",
+      "estate",
+      "close"
+     ],
+     "properties": {
+      "title": {
+       "$ref": "#/$defs/dock-words"
+      },
+      "ask": {
+       "$ref": "#/$defs/dock-words"
+      },
+      "groups": {
+       "type": "array",
+       "items": {
+        "$ref": "#/$defs/dock-link"
+       }
+      },
+      "items": {
+       "type": "array",
+       "items": {
+        "$ref": "#/$defs/dock-item"
+       }
+      },
+      "joined": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "label",
+        "edits"
+       ],
+       "description": "The edits the approval joined to the change set, this design's edit path.",
+       "properties": {
+        "label": {
+         "$ref": "#/$defs/dock-words"
+        },
+        "edits": {
+         "$ref": "#/$defs/dock-code"
+        }
+       }
+      },
+      "learned": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "label",
+        "text"
+       ],
+       "properties": {
+        "label": {
+         "$ref": "#/$defs/dock-words"
+        },
+        "text": {
+         "$ref": "#/$defs/dock-code"
+        }
+       }
+      },
+      "estate": {
+       "$ref": "#/$defs/dock-link"
+      },
+      "close": {
+       "type": "string",
+       "pattern": "^agent=closed$"
+      }
+     }
+    }
+   }
+  },
+  "dock-estateState": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "estate"
+   ],
+   "properties": {
+    "estate": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "title",
+      "counts",
+      "note",
+      "heads",
+      "rows",
+      "cards",
+      "close"
+     ],
+     "properties": {
+      "title": {
+       "$ref": "#/$defs/dock-words"
+      },
+      "counts": {
+       "$ref": "#/$defs/dock-words"
+      },
+      "note": {
+       "$ref": "#/$defs/dock-words"
+      },
+      "heads": {
+       "type": "array",
+       "minItems": 6,
+       "maxItems": 6,
+       "items": {
+        "$ref": "#/$defs/dock-words"
+       }
+      },
+      "rows": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "rule",
+         "found",
+         "proved",
+         "auto",
+         "held",
+         "done"
+        ],
+        "properties": {
+         "rule": {
+          "$ref": "#/$defs/dock-id"
+         },
+         "found": {
+          "$ref": "#/$defs/dock-n"
+         },
+         "proved": {
+          "$ref": "#/$defs/dock-n"
+         },
+         "auto": {
+          "$ref": "#/$defs/dock-n"
+         },
+         "held": {
+          "$ref": "#/$defs/dock-n"
+         },
+         "done": {
+          "$ref": "#/$defs/dock-n"
+         }
+        }
+       }
+      },
+      "cards": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "rule",
+         "short",
+         "glyph",
+         "card",
+         "totals",
+         "holds",
+         "counts",
+         "caps",
+         "sample",
+         "strip"
+        ],
+        "properties": {
+         "rule": {
+          "$ref": "#/$defs/dock-id"
+         },
+         "short": {
+          "$ref": "#/$defs/dock-words"
+         },
+         "glyph": {
+          "type": "string"
+         },
+         "card": {
+          "$ref": "#/$defs/dock-words"
+         },
+         "totals": {
+          "$ref": "#/$defs/dock-words"
+         },
+         "holds": {
+          "type": "boolean"
+         },
+         "counts": {
+          "type": "string",
+          "pattern": "^[0-9]+:[0-9]+$"
+         },
+         "caps": {
+          "type": "array",
+          "items": {
+           "$ref": "#/$defs/dock-id"
+          }
+         },
+         "more": {
+          "$ref": "#/$defs/dock-words"
+         },
+         "sample": {
+          "$ref": "#/$defs/dock-words"
+         },
+         "strip": {
+          "type": "array",
+          "items": {
+           "$ref": "#/$defs/dock-change"
+          }
+         },
+         "act": {
+          "$ref": "#/$defs/dock-link"
+         }
+        }
+       }
+      },
+      "back": {
+       "$ref": "#/$defs/dock-link"
+      },
+      "close": {
+       "type": "string",
+       "pattern": "^agent=closed$"
+      }
+     }
+    }
+   }
+  },
+  "dock-n": {
+   "type": "string",
+   "pattern": "^[0-9]+$"
   }
  }
 }

@@ -59,6 +59,29 @@
    "step": 1,
    "glyph": "rows",
    "about": "Which page of the queue to list, the most urgent rows on the first."
+  },
+  "agent": {
+   "label": "Agent",
+   "kind": "choice",
+   "default": "closed",
+   "options": [
+    {
+     "id": "closed",
+     "label": "Closed"
+    },
+    {
+     "id": "estate",
+     "label": "Repair across the estate"
+    },
+    {
+     "id": "pattern",
+     "label": "The pattern approved across the estate"
+    }
+   ],
+   "set": "link",
+   "glyph": "sparkle",
+   "placement": "inline",
+   "about": "The repair agent beside the catalogue: closed, repair across the catalogue's capabilities, or the pattern that proves approved as one."
   }
  },
  "math": {
@@ -83,6 +106,13 @@
    ],
    "glyph": "catalog",
    "title": "@console/words/catalogue-title"
+  },
+  {
+   "block": "agent",
+   "href": "?facet={@inputs/facet}&page={@inputs/page}&{@catalogue/dock/toggle/{@inputs/agent}}",
+   "label": "@catalogue/dock/agent/label",
+   "count": "@catalogue/dock/agent/found",
+   "about": "@catalogue/dock/agent/about"
   }
  ],
  "panels": {
@@ -122,6 +152,14 @@
   }
  },
  "blocks": [
+  {
+   "block": "dock",
+   "when": "@catalogue/dock/states/{@inputs/agent}?",
+   "state": "@catalogue/dock/states/{@inputs/agent}?",
+   "words": "@catalogue/dock/words",
+   "base": "?facet={@inputs/facet}&page={@inputs/page}&",
+   "close-label": "@console/words/dock-close"
+  },
   {
    "block": "page-head",
    "glyph": "catalog",
@@ -320,6 +358,22 @@
      }
     }
    ]
+  },
+  {
+   "block": "panels",
+   "panels": [
+    {
+     "id": "agent",
+     "selector": ".ag-dock",
+     "edge": "left",
+     "variable": "--dock-w",
+     "min": 240,
+     "max": 900,
+     "size": 380
+    }
+   ],
+   "key": "capability-maintenance-panels",
+   "handle": "@console/words/panel-handle"
   }
  ]
 }

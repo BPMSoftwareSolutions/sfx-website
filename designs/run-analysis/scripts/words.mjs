@@ -12,6 +12,8 @@ import { bundle } from './bundle.mjs';
 /** The sweep: each a label and the commands that reach it from the start. */
 export const SWEEP = [
   ['explorer', []],
+  ['agent', [{ repair: { open: true } }]],
+  ['agent:estate', [{ repair: { estate: true } }]],
   ...['requests', 'attempts', 'calls', 'events', 'sessions', 'claims'].map((g) => [`grain:${g}`, [{ grain: g }]]),
   ['explorer:group', [{ group: 'capability' }, { focus: 'f2a7c915-3e8b-4d06-b1c4-7a9e2d5f0c63' }]],
   ['explorer:time', [{ time: { rolling: 'day' } }, { where: { add: { field: 'state', op: 'is', value: ['failed'] } } }, { freeze: true }]],

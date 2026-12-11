@@ -1,0 +1,1497 @@
+{
+ "$schema": "../../contracts/dock.draft.schema.json",
+ "cap": "read-yahoo-financial-statements",
+ "codes": {
+  "c0": [
+   [
+    {
+     "r": "literal",
+     "t": "null"
+    }
+   ]
+  ],
+  "c1": [
+   [
+    {
+     "r": "punctuation",
+     "t": "{"
+    }
+   ],
+   [
+    {
+     "t": "  "
+    },
+    {
+     "r": "property",
+     "t": "\"op\""
+    },
+    {
+     "r": "punctuation",
+     "t": ":"
+    },
+    {
+     "t": " "
+    },
+    {
+     "r": "string",
+     "t": "\"equals\""
+    },
+    {
+     "r": "punctuation",
+     "t": ","
+    }
+   ],
+   [
+    {
+     "t": "  "
+    },
+    {
+     "r": "property",
+     "t": "\"left\""
+    },
+    {
+     "r": "punctuation",
+     "t": ":"
+    },
+    {
+     "t": " "
+    },
+    {
+     "r": "punctuation",
+     "t": "{"
+    }
+   ],
+   [
+    {
+     "t": "    "
+    },
+    {
+     "r": "property",
+     "t": "\"op\""
+    },
+    {
+     "r": "punctuation",
+     "t": ":"
+    },
+    {
+     "t": " "
+    },
+    {
+     "r": "string",
+     "t": "\"path\""
+    },
+    {
+     "r": "punctuation",
+     "t": ","
+    }
+   ],
+   [
+    {
+     "t": "    "
+    },
+    {
+     "r": "property",
+     "t": "\"path\""
+    },
+    {
+     "r": "punctuation",
+     "t": ":"
+    },
+    {
+     "t": " "
+    },
+    {
+     "r": "string",
+     "t": "\"score.status\""
+    }
+   ],
+   [
+    {
+     "t": "  "
+    },
+    {
+     "r": "punctuation",
+     "t": "}"
+    },
+    {
+     "r": "punctuation",
+     "t": ","
+    }
+   ],
+   [
+    {
+     "t": "  "
+    },
+    {
+     "r": "property",
+     "t": "\"right\""
+    },
+    {
+     "r": "punctuation",
+     "t": ":"
+    },
+    {
+     "t": " "
+    },
+    {
+     "r": "punctuation",
+     "t": "{"
+    }
+   ],
+   [
+    {
+     "t": "    "
+    },
+    {
+     "r": "property",
+     "t": "\"op\""
+    },
+    {
+     "r": "punctuation",
+     "t": ":"
+    },
+    {
+     "t": " "
+    },
+    {
+     "r": "string",
+     "t": "\"literal\""
+    },
+    {
+     "r": "punctuation",
+     "t": ","
+    }
+   ],
+   [
+    {
+     "t": "    "
+    },
+    {
+     "r": "property",
+     "t": "\"value\""
+    },
+    {
+     "r": "punctuation",
+     "t": ":"
+    },
+    {
+     "t": " "
+    },
+    {
+     "r": "string",
+     "t": "\"VALIDATED\""
+    }
+   ],
+   [
+    {
+     "t": "  "
+    },
+    {
+     "r": "punctuation",
+     "t": "}"
+    }
+   ],
+   [
+    {
+     "r": "punctuation",
+     "t": "}"
+    }
+   ]
+  ]
+ },
+ "states": {
+  "closed": {
+   "title": "Repairs on read-yahoo-financial-statements",
+   "ask": "Ask it to repair what this screen shows, or to author.",
+   "panel": "The repair agent",
+   "close": "closed",
+   "step": null,
+   "hidden": true,
+   "groups": [],
+   "items": [],
+   "estate": {
+    "label": "Repair across the estate",
+    "to": "estate"
+   },
+   "toggle": "open"
+  },
+  "open": {
+   "title": "Repairs on read-yahoo-financial-statements",
+   "ask": "Ask it to repair what this screen shows, or to author.",
+   "panel": "The repair agent",
+   "close": "closed",
+   "step": {
+    "say": "We open the agent from the top bar. It reads this capability's feature spec beside its expressions and lists every place the two disagree.",
+    "by": "person",
+    "who": "You"
+   },
+   "groups": [],
+   "items": [
+    {
+     "id": "read-yahoo-financial-statements:outcome-by-status:.outcomes.0",
+     "rule": "outcome-by-status",
+     "does": "Writes the selection of RETURNED as the status its last call answers, the way the estate picks it.",
+     "done": false,
+     "held": "Held for a person: Nothing in it calls a provider, so there's no status to select on.",
+     "acts": []
+    },
+    {
+     "id": "read-yahoo-financial-statements:outcome-unsaid:.outcomes.0",
+     "rule": "outcome-unsaid",
+     "does": "Drafts what RETURNED means from the data, for a person to approve.",
+     "done": false,
+     "draft": {
+      "words": "Selected when its last call answers returned.",
+      "cites": "",
+      "note": "Drafted from the data"
+     },
+     "acts": []
+    },
+    {
+     "id": "read-yahoo-financial-statements:outcome-by-status:.outcomes.1",
+     "rule": "outcome-by-status",
+     "does": "Writes the selection of STATEMENTS_READ as the status its last call answers, the way the estate picks it.",
+     "done": false,
+     "held": "Held for a person: Nothing in it calls a provider, so there's no status to select on.",
+     "acts": []
+    },
+    {
+     "id": "read-yahoo-financial-statements:outcome-unsaid:.outcomes.1",
+     "rule": "outcome-unsaid",
+     "does": "Drafts what STATEMENTS_READ means from the data, for a person to approve.",
+     "done": false,
+     "draft": {
+      "words": "Selected when its last call answers statements read.",
+      "cites": "",
+      "note": "Drafted from the data"
+     },
+     "acts": []
+    },
+    {
+     "id": "read-yahoo-financial-statements:outcome-by-status:.outcomes.2",
+     "rule": "outcome-by-status",
+     "does": "Writes the selection of PARTIAL as the status its last call answers, the way the estate picks it.",
+     "done": false,
+     "held": "Held for a person: Nothing in it calls a provider, so there's no status to select on.",
+     "acts": []
+    },
+    {
+     "id": "read-yahoo-financial-statements:outcome-unsaid:.outcomes.2",
+     "rule": "outcome-unsaid",
+     "does": "Drafts what PARTIAL means from the data, for a person to approve.",
+     "done": false,
+     "draft": {
+      "words": "Selected when its last call answers partial.",
+      "cites": "",
+      "note": "Drafted from the data"
+     },
+     "acts": []
+    },
+    {
+     "id": "read-yahoo-financial-statements:outcome-by-status:.outcomes.3",
+     "rule": "outcome-by-status",
+     "does": "Writes the selection of NO_STATEMENTS as the status its last call answers, the way the estate picks it.",
+     "done": false,
+     "held": "Held for a person: Nothing in it calls a provider, so there's no status to select on.",
+     "acts": []
+    },
+    {
+     "id": "read-yahoo-financial-statements:outcome-unsaid:.outcomes.3",
+     "rule": "outcome-unsaid",
+     "does": "Drafts what NO_STATEMENTS means from the data, for a person to approve.",
+     "done": false,
+     "draft": {
+      "words": "Selected when its last call answers no statements.",
+      "cites": "",
+      "note": "Drafted from the data"
+     },
+     "acts": []
+    },
+    {
+     "id": "read-yahoo-financial-statements:field-unsaid:.input.fields.0",
+     "rule": "field-unsaid",
+     "does": "Drafts what ticker is from the data, for a person to approve.",
+     "done": false,
+     "draft": {
+      "words": "The ticker it takes.",
+      "cites": "",
+      "note": "Drafted from the data"
+     },
+     "acts": []
+    },
+    {
+     "id": "read-yahoo-financial-statements:provider-unsaid:.providers.0",
+     "rule": "provider-unsaid",
+     "does": "Drafts what prepare asks sql for, for a person to approve.",
+     "done": false,
+     "draft": {
+      "words": "What prepare asks sql for.",
+      "cites": "",
+      "note": "Drafted from the data"
+     },
+     "acts": []
+    },
+    {
+     "id": "read-yahoo-financial-statements:provider-unsaid:.providers.1",
+     "rule": "provider-unsaid",
+     "does": "Drafts what keep-balance-sheet asks sql for, for a person to approve.",
+     "done": false,
+     "draft": {
+      "words": "What keep-balance-sheet asks sql for.",
+      "cites": "",
+      "note": "Drafted from the data"
+     },
+     "acts": []
+    },
+    {
+     "id": "read-yahoo-financial-statements:provider-unsaid:.providers.2",
+     "rule": "provider-unsaid",
+     "does": "Drafts what keep-financials asks sql for, for a person to approve.",
+     "done": false,
+     "draft": {
+      "words": "What keep-financials asks sql for.",
+      "cites": "",
+      "note": "Drafted from the data"
+     },
+     "acts": []
+    },
+    {
+     "id": "read-yahoo-financial-statements:provider-unsaid:.providers.3",
+     "rule": "provider-unsaid",
+     "does": "Drafts what return asks sql for, for a person to approve.",
+     "done": false,
+     "draft": {
+      "words": "What return asks sql for.",
+      "cites": "",
+      "note": "Drafted from the data"
+     },
+     "acts": []
+    },
+    {
+     "id": "read-yahoo-financial-statements:scenario-unproved:.scenarios.0",
+     "rule": "scenario-unproved",
+     "does": "Names the fixtures that end where the scenario Read yahoo financial statements says.",
+     "done": false,
+     "held": "Held for a person: No fixture ends where the scenario says, so one has to be written.",
+     "acts": []
+    }
+   ],
+   "estate": {
+    "label": "Repair across the estate",
+    "to": "estate"
+   },
+   "toggle": "closed",
+   "on": "on"
+  },
+  "written": {
+   "title": "Repairs on read-yahoo-financial-statements",
+   "ask": "Ask it to repair what this screen shows, or to author.",
+   "panel": "The repair agent",
+   "close": "closed",
+   "step": {
+    "say": "The agent opens each outcome the estate picks by status and writes its selection. Each proof clears its finding, raises nothing new and leaves the fixtures as they were.",
+    "by": "repair",
+    "who": "The agent",
+    "agent": true
+   },
+   "groups": [],
+   "items": [
+    {
+     "id": "read-yahoo-financial-statements:outcome-by-status:.outcomes.0",
+     "rule": "outcome-by-status",
+     "does": "Writes the selection of RETURNED as the status its last call answers, the way the estate picks it.",
+     "done": false,
+     "held": "Held for a person: Nothing in it calls a provider, so there's no status to select on.",
+     "acts": []
+    },
+    {
+     "id": "read-yahoo-financial-statements:outcome-unsaid:.outcomes.0",
+     "rule": "outcome-unsaid",
+     "does": "Drafts what RETURNED means from the data, for a person to approve.",
+     "done": false,
+     "draft": {
+      "words": "Selected when its last call answers returned.",
+      "cites": "",
+      "note": "Drafted from the data"
+     },
+     "acts": []
+    },
+    {
+     "id": "read-yahoo-financial-statements:outcome-by-status:.outcomes.1",
+     "rule": "outcome-by-status",
+     "does": "Writes the selection of STATEMENTS_READ as the status its last call answers, the way the estate picks it.",
+     "done": false,
+     "held": "Held for a person: Nothing in it calls a provider, so there's no status to select on.",
+     "acts": []
+    },
+    {
+     "id": "read-yahoo-financial-statements:outcome-unsaid:.outcomes.1",
+     "rule": "outcome-unsaid",
+     "does": "Drafts what STATEMENTS_READ means from the data, for a person to approve.",
+     "done": false,
+     "draft": {
+      "words": "Selected when its last call answers statements read.",
+      "cites": "",
+      "note": "Drafted from the data"
+     },
+     "acts": []
+    },
+    {
+     "id": "read-yahoo-financial-statements:outcome-by-status:.outcomes.2",
+     "rule": "outcome-by-status",
+     "does": "Writes the selection of PARTIAL as the status its last call answers, the way the estate picks it.",
+     "done": false,
+     "held": "Held for a person: Nothing in it calls a provider, so there's no status to select on.",
+     "acts": []
+    },
+    {
+     "id": "read-yahoo-financial-statements:outcome-unsaid:.outcomes.2",
+     "rule": "outcome-unsaid",
+     "does": "Drafts what PARTIAL means from the data, for a person to approve.",
+     "done": false,
+     "draft": {
+      "words": "Selected when its last call answers partial.",
+      "cites": "",
+      "note": "Drafted from the data"
+     },
+     "acts": []
+    },
+    {
+     "id": "read-yahoo-financial-statements:outcome-by-status:.outcomes.3",
+     "rule": "outcome-by-status",
+     "does": "Writes the selection of NO_STATEMENTS as the status its last call answers, the way the estate picks it.",
+     "done": false,
+     "held": "Held for a person: Nothing in it calls a provider, so there's no status to select on.",
+     "acts": []
+    },
+    {
+     "id": "read-yahoo-financial-statements:outcome-unsaid:.outcomes.3",
+     "rule": "outcome-unsaid",
+     "does": "Drafts what NO_STATEMENTS means from the data, for a person to approve.",
+     "done": false,
+     "draft": {
+      "words": "Selected when its last call answers no statements.",
+      "cites": "",
+      "note": "Drafted from the data"
+     },
+     "acts": []
+    },
+    {
+     "id": "read-yahoo-financial-statements:field-unsaid:.input.fields.0",
+     "rule": "field-unsaid",
+     "does": "Drafts what ticker is from the data, for a person to approve.",
+     "done": false,
+     "draft": {
+      "words": "The ticker it takes.",
+      "cites": "",
+      "note": "Drafted from the data"
+     },
+     "acts": []
+    },
+    {
+     "id": "read-yahoo-financial-statements:provider-unsaid:.providers.0",
+     "rule": "provider-unsaid",
+     "does": "Drafts what prepare asks sql for, for a person to approve.",
+     "done": false,
+     "draft": {
+      "words": "What prepare asks sql for.",
+      "cites": "",
+      "note": "Drafted from the data"
+     },
+     "acts": []
+    },
+    {
+     "id": "read-yahoo-financial-statements:provider-unsaid:.providers.1",
+     "rule": "provider-unsaid",
+     "does": "Drafts what keep-balance-sheet asks sql for, for a person to approve.",
+     "done": false,
+     "draft": {
+      "words": "What keep-balance-sheet asks sql for.",
+      "cites": "",
+      "note": "Drafted from the data"
+     },
+     "acts": []
+    },
+    {
+     "id": "read-yahoo-financial-statements:provider-unsaid:.providers.2",
+     "rule": "provider-unsaid",
+     "does": "Drafts what keep-financials asks sql for, for a person to approve.",
+     "done": false,
+     "draft": {
+      "words": "What keep-financials asks sql for.",
+      "cites": "",
+      "note": "Drafted from the data"
+     },
+     "acts": []
+    },
+    {
+     "id": "read-yahoo-financial-statements:provider-unsaid:.providers.3",
+     "rule": "provider-unsaid",
+     "does": "Drafts what return asks sql for, for a person to approve.",
+     "done": false,
+     "draft": {
+      "words": "What return asks sql for.",
+      "cites": "",
+      "note": "Drafted from the data"
+     },
+     "acts": []
+    },
+    {
+     "id": "read-yahoo-financial-statements:scenario-unproved:.scenarios.0",
+     "rule": "scenario-unproved",
+     "does": "Names the fixtures that end where the scenario Read yahoo financial statements says.",
+     "done": false,
+     "held": "Held for a person: No fixture ends where the scenario says, so one has to be written.",
+     "acts": []
+    }
+   ],
+   "estate": {
+    "label": "Repair across the estate",
+    "to": "estate"
+   },
+   "toggle": "closed",
+   "on": "on"
+  },
+  "approved": {
+   "title": "Repairs on read-yahoo-financial-statements",
+   "ask": "Ask it to repair what this screen shows, or to author.",
+   "panel": "The repair agent",
+   "close": "closed",
+   "step": {
+    "say": "Every repair it wrote holds, so we approve them as one pattern. The words only a person can give stay drafted, and they wait for us.",
+    "by": "person",
+    "who": "You"
+   },
+   "groups": [],
+   "items": [
+    {
+     "id": "read-yahoo-financial-statements:outcome-by-status:.outcomes.0",
+     "rule": "outcome-by-status",
+     "does": "Writes the selection of RETURNED as the status its last call answers, the way the estate picks it.",
+     "done": false,
+     "held": "Held for a person: Nothing in it calls a provider, so there's no status to select on.",
+     "acts": []
+    },
+    {
+     "id": "read-yahoo-financial-statements:outcome-unsaid:.outcomes.0",
+     "rule": "outcome-unsaid",
+     "does": "Drafts what RETURNED means from the data, for a person to approve.",
+     "done": false,
+     "draft": {
+      "words": "Selected when its last call answers returned.",
+      "cites": "",
+      "note": "Drafted from the data"
+     },
+     "acts": []
+    },
+    {
+     "id": "read-yahoo-financial-statements:outcome-by-status:.outcomes.1",
+     "rule": "outcome-by-status",
+     "does": "Writes the selection of STATEMENTS_READ as the status its last call answers, the way the estate picks it.",
+     "done": false,
+     "held": "Held for a person: Nothing in it calls a provider, so there's no status to select on.",
+     "acts": []
+    },
+    {
+     "id": "read-yahoo-financial-statements:outcome-unsaid:.outcomes.1",
+     "rule": "outcome-unsaid",
+     "does": "Drafts what STATEMENTS_READ means from the data, for a person to approve.",
+     "done": false,
+     "draft": {
+      "words": "Selected when its last call answers statements read.",
+      "cites": "",
+      "note": "Drafted from the data"
+     },
+     "acts": []
+    },
+    {
+     "id": "read-yahoo-financial-statements:outcome-by-status:.outcomes.2",
+     "rule": "outcome-by-status",
+     "does": "Writes the selection of PARTIAL as the status its last call answers, the way the estate picks it.",
+     "done": false,
+     "held": "Held for a person: Nothing in it calls a provider, so there's no status to select on.",
+     "acts": []
+    },
+    {
+     "id": "read-yahoo-financial-statements:outcome-unsaid:.outcomes.2",
+     "rule": "outcome-unsaid",
+     "does": "Drafts what PARTIAL means from the data, for a person to approve.",
+     "done": false,
+     "draft": {
+      "words": "Selected when its last call answers partial.",
+      "cites": "",
+      "note": "Drafted from the data"
+     },
+     "acts": []
+    },
+    {
+     "id": "read-yahoo-financial-statements:outcome-by-status:.outcomes.3",
+     "rule": "outcome-by-status",
+     "does": "Writes the selection of NO_STATEMENTS as the status its last call answers, the way the estate picks it.",
+     "done": false,
+     "held": "Held for a person: Nothing in it calls a provider, so there's no status to select on.",
+     "acts": []
+    },
+    {
+     "id": "read-yahoo-financial-statements:outcome-unsaid:.outcomes.3",
+     "rule": "outcome-unsaid",
+     "does": "Drafts what NO_STATEMENTS means from the data, for a person to approve.",
+     "done": false,
+     "draft": {
+      "words": "Selected when its last call answers no statements.",
+      "cites": "",
+      "note": "Drafted from the data"
+     },
+     "acts": []
+    },
+    {
+     "id": "read-yahoo-financial-statements:field-unsaid:.input.fields.0",
+     "rule": "field-unsaid",
+     "does": "Drafts what ticker is from the data, for a person to approve.",
+     "done": false,
+     "draft": {
+      "words": "The ticker it takes.",
+      "cites": "",
+      "note": "Drafted from the data"
+     },
+     "acts": []
+    },
+    {
+     "id": "read-yahoo-financial-statements:provider-unsaid:.providers.0",
+     "rule": "provider-unsaid",
+     "does": "Drafts what prepare asks sql for, for a person to approve.",
+     "done": false,
+     "draft": {
+      "words": "What prepare asks sql for.",
+      "cites": "",
+      "note": "Drafted from the data"
+     },
+     "acts": []
+    },
+    {
+     "id": "read-yahoo-financial-statements:provider-unsaid:.providers.1",
+     "rule": "provider-unsaid",
+     "does": "Drafts what keep-balance-sheet asks sql for, for a person to approve.",
+     "done": false,
+     "draft": {
+      "words": "What keep-balance-sheet asks sql for.",
+      "cites": "",
+      "note": "Drafted from the data"
+     },
+     "acts": []
+    },
+    {
+     "id": "read-yahoo-financial-statements:provider-unsaid:.providers.2",
+     "rule": "provider-unsaid",
+     "does": "Drafts what keep-financials asks sql for, for a person to approve.",
+     "done": false,
+     "draft": {
+      "words": "What keep-financials asks sql for.",
+      "cites": "",
+      "note": "Drafted from the data"
+     },
+     "acts": []
+    },
+    {
+     "id": "read-yahoo-financial-statements:provider-unsaid:.providers.3",
+     "rule": "provider-unsaid",
+     "does": "Drafts what return asks sql for, for a person to approve.",
+     "done": false,
+     "draft": {
+      "words": "What return asks sql for.",
+      "cites": "",
+      "note": "Drafted from the data"
+     },
+     "acts": []
+    },
+    {
+     "id": "read-yahoo-financial-statements:scenario-unproved:.scenarios.0",
+     "rule": "scenario-unproved",
+     "does": "Names the fixtures that end where the scenario Read yahoo financial statements says.",
+     "done": false,
+     "held": "Held for a person: No fixture ends where the scenario says, so one has to be written.",
+     "acts": []
+    }
+   ],
+   "estate": {
+    "label": "Repair across the estate",
+    "to": "estate"
+   },
+   "toggle": "closed",
+   "on": "on"
+  },
+  "estate": {
+   "title": "Repairs on read-yahoo-financial-statements",
+   "ask": "Ask it to repair what this screen shows, or to author.",
+   "panel": "The repair agent",
+   "close": "closed",
+   "step": {
+    "say": "Now we look across the estate. The same pattern turns up on other capabilities, and its card shows a sample before and after with the proof totals.",
+    "by": "person",
+    "who": "You"
+   },
+   "groups": [],
+   "items": [
+    {
+     "id": "read-yahoo-financial-statements:outcome-by-status:.outcomes.0",
+     "rule": "outcome-by-status",
+     "does": "Writes the selection of RETURNED as the status its last call answers, the way the estate picks it.",
+     "done": false,
+     "held": "Held for a person: Nothing in it calls a provider, so there's no status to select on.",
+     "acts": []
+    },
+    {
+     "id": "read-yahoo-financial-statements:outcome-unsaid:.outcomes.0",
+     "rule": "outcome-unsaid",
+     "does": "Drafts what RETURNED means from the data, for a person to approve.",
+     "done": false,
+     "draft": {
+      "words": "Selected when its last call answers returned.",
+      "cites": "",
+      "note": "Drafted from the data"
+     },
+     "acts": []
+    },
+    {
+     "id": "read-yahoo-financial-statements:outcome-by-status:.outcomes.1",
+     "rule": "outcome-by-status",
+     "does": "Writes the selection of STATEMENTS_READ as the status its last call answers, the way the estate picks it.",
+     "done": false,
+     "held": "Held for a person: Nothing in it calls a provider, so there's no status to select on.",
+     "acts": []
+    },
+    {
+     "id": "read-yahoo-financial-statements:outcome-unsaid:.outcomes.1",
+     "rule": "outcome-unsaid",
+     "does": "Drafts what STATEMENTS_READ means from the data, for a person to approve.",
+     "done": false,
+     "draft": {
+      "words": "Selected when its last call answers statements read.",
+      "cites": "",
+      "note": "Drafted from the data"
+     },
+     "acts": []
+    },
+    {
+     "id": "read-yahoo-financial-statements:outcome-by-status:.outcomes.2",
+     "rule": "outcome-by-status",
+     "does": "Writes the selection of PARTIAL as the status its last call answers, the way the estate picks it.",
+     "done": false,
+     "held": "Held for a person: Nothing in it calls a provider, so there's no status to select on.",
+     "acts": []
+    },
+    {
+     "id": "read-yahoo-financial-statements:outcome-unsaid:.outcomes.2",
+     "rule": "outcome-unsaid",
+     "does": "Drafts what PARTIAL means from the data, for a person to approve.",
+     "done": false,
+     "draft": {
+      "words": "Selected when its last call answers partial.",
+      "cites": "",
+      "note": "Drafted from the data"
+     },
+     "acts": []
+    },
+    {
+     "id": "read-yahoo-financial-statements:outcome-by-status:.outcomes.3",
+     "rule": "outcome-by-status",
+     "does": "Writes the selection of NO_STATEMENTS as the status its last call answers, the way the estate picks it.",
+     "done": false,
+     "held": "Held for a person: Nothing in it calls a provider, so there's no status to select on.",
+     "acts": []
+    },
+    {
+     "id": "read-yahoo-financial-statements:outcome-unsaid:.outcomes.3",
+     "rule": "outcome-unsaid",
+     "does": "Drafts what NO_STATEMENTS means from the data, for a person to approve.",
+     "done": false,
+     "draft": {
+      "words": "Selected when its last call answers no statements.",
+      "cites": "",
+      "note": "Drafted from the data"
+     },
+     "acts": []
+    },
+    {
+     "id": "read-yahoo-financial-statements:field-unsaid:.input.fields.0",
+     "rule": "field-unsaid",
+     "does": "Drafts what ticker is from the data, for a person to approve.",
+     "done": false,
+     "draft": {
+      "words": "The ticker it takes.",
+      "cites": "",
+      "note": "Drafted from the data"
+     },
+     "acts": []
+    },
+    {
+     "id": "read-yahoo-financial-statements:provider-unsaid:.providers.0",
+     "rule": "provider-unsaid",
+     "does": "Drafts what prepare asks sql for, for a person to approve.",
+     "done": false,
+     "draft": {
+      "words": "What prepare asks sql for.",
+      "cites": "",
+      "note": "Drafted from the data"
+     },
+     "acts": []
+    },
+    {
+     "id": "read-yahoo-financial-statements:provider-unsaid:.providers.1",
+     "rule": "provider-unsaid",
+     "does": "Drafts what keep-balance-sheet asks sql for, for a person to approve.",
+     "done": false,
+     "draft": {
+      "words": "What keep-balance-sheet asks sql for.",
+      "cites": "",
+      "note": "Drafted from the data"
+     },
+     "acts": []
+    },
+    {
+     "id": "read-yahoo-financial-statements:provider-unsaid:.providers.2",
+     "rule": "provider-unsaid",
+     "does": "Drafts what keep-financials asks sql for, for a person to approve.",
+     "done": false,
+     "draft": {
+      "words": "What keep-financials asks sql for.",
+      "cites": "",
+      "note": "Drafted from the data"
+     },
+     "acts": []
+    },
+    {
+     "id": "read-yahoo-financial-statements:provider-unsaid:.providers.3",
+     "rule": "provider-unsaid",
+     "does": "Drafts what return asks sql for, for a person to approve.",
+     "done": false,
+     "draft": {
+      "words": "What return asks sql for.",
+      "cites": "",
+      "note": "Drafted from the data"
+     },
+     "acts": []
+    },
+    {
+     "id": "read-yahoo-financial-statements:scenario-unproved:.scenarios.0",
+     "rule": "scenario-unproved",
+     "does": "Names the fixtures that end where the scenario Read yahoo financial statements says.",
+     "done": false,
+     "held": "Held for a person: No fixture ends where the scenario says, so one has to be written.",
+     "acts": []
+    }
+   ],
+   "estate": {
+    "label": "Repair across the estate",
+    "to": "estate"
+   },
+   "across": {
+    "title": "Repair across the estate",
+    "counts": "15 kept capabilities, read beside the catalogue's 862 entries. 0 findings repaired here, and 205 still stand, each held for its reason below.",
+    "note": "Every approved repair is a change set the catalogue's author-capability composes; the estate only stores it.",
+    "head": [
+     "Rule",
+     "Found",
+     "Proved",
+     "Auto",
+     "Held",
+     "Done"
+    ],
+    "rows": [
+     {
+      "rule": "outcome-by-status",
+      "counts": "38:24:24:14",
+      "cells": [
+       "38",
+       "24",
+       "24",
+       "14",
+       "0"
+      ]
+     },
+     {
+      "rule": "outcome-unsaid",
+      "counts": "38:0:0:38",
+      "cells": [
+       "38",
+       "0",
+       "0",
+       "38",
+       "0"
+      ]
+     },
+     {
+      "rule": "field-unsaid",
+      "counts": "50:0:0:50",
+      "cells": [
+       "50",
+       "0",
+       "0",
+       "50",
+       "0"
+      ]
+     },
+     {
+      "rule": "provider-unsaid",
+      "counts": "65:0:0:65",
+      "cells": [
+       "65",
+       "0",
+       "0",
+       "65",
+       "0"
+      ]
+     },
+     {
+      "rule": "scenario-unproved",
+      "counts": "14:0:0:14",
+      "cells": [
+       "14",
+       "0",
+       "0",
+       "14",
+       "0"
+      ]
+     }
+    ],
+    "cards": [
+     {
+      "rule": "outcome-by-status",
+      "short": "Outcome picked by status",
+      "glyph": "check-circle",
+      "card": "24:24",
+      "about": "24 repairs on 8 capabilities",
+      "tiles": [
+       {
+        "glyph": "finding",
+        "word": "found",
+        "n": "38"
+       },
+       {
+        "glyph": "check-circle",
+        "word": "proved",
+        "n": "24"
+       },
+       {
+        "glyph": "sparkle",
+        "word": "may go at once",
+        "n": "24"
+       },
+       {
+        "glyph": "alert",
+        "word": "held",
+        "n": "14"
+       }
+      ],
+      "holds": true,
+      "totals": "24 proved, 0 failing",
+      "caps": [
+       "analyze-financial-position",
+       "ask-model",
+       "ask-system-one",
+       "download-artifact",
+       "fetch-finance15-module",
+       "generate-executive-financial-report",
+       "normalize-financial-position",
+       "request-capability-from-objective-v3"
+      ],
+      "sample": {
+       "note": "One of them, on analyze-financial-position, before and after:",
+       "changes": [
+        {
+         "at": "/outcomes/VALIDATED/when",
+         "before": "c0",
+         "after": "c1"
+        }
+       ]
+      },
+      "acts": [
+       {
+        "to": "done",
+        "glyph": "check",
+        "label": "Approve the pattern (24)",
+        "kind": "act primary"
+       }
+      ]
+     }
+    ],
+    "chips": [
+     {
+      "cap": "analyze-financial-position",
+      "n": "12"
+     },
+     {
+      "cap": "apply-declared-change",
+      "n": "8"
+     },
+     {
+      "cap": "ask-model",
+      "n": "11"
+     },
+     {
+      "cap": "ask-system-one",
+      "n": "24"
+     },
+     {
+      "cap": "deliver-estate-artifact",
+      "n": "10"
+     },
+     {
+      "cap": "download-artifact",
+      "n": "8"
+     },
+     {
+      "cap": "fetch-finance15-module",
+      "n": "8"
+     },
+     {
+      "cap": "generate-executive-financial-report",
+      "n": "28"
+     },
+     {
+      "cap": "http-exchange",
+      "n": "18"
+     },
+     {
+      "cap": "normalize-financial-position",
+      "n": "21"
+     },
+     {
+      "cap": "read-dsl-authoring-fingerprint",
+      "n": "5"
+     },
+     {
+      "cap": "read-yahoo-financial-statements",
+      "n": "14"
+     },
+     {
+      "cap": "request-capability-from-objective-v3",
+      "n": "20"
+     },
+     {
+      "cap": "score-financial-performance",
+      "n": "12"
+     },
+     {
+      "cap": "scrape-web-page",
+      "n": "6"
+     }
+    ],
+    "queueTitle": "Held for a person, with why",
+    "queue": [
+     {
+      "id": "analyze-financial-position:outcome-unsaid:.outcomes.0",
+      "rule": "outcome-unsaid",
+      "does": "Drafts what VALIDATED means from the data, for a person to approve.",
+      "done": false,
+      "draft": {
+       "words": "Selected when its last call answers validated.",
+       "cites": "",
+       "note": "Drafted from the data"
+      },
+      "acts": []
+     },
+     {
+      "id": "analyze-financial-position:field-unsaid:.input.fields.0",
+      "rule": "field-unsaid",
+      "does": "Drafts what ticker is from the data, for a person to approve.",
+      "done": false,
+      "draft": {
+       "words": "The ticker it takes.",
+       "cites": "",
+       "note": "Drafted from the data"
+      },
+      "acts": []
+     },
+     {
+      "id": "analyze-financial-position:provider-unsaid:.providers.0",
+      "rule": "provider-unsaid",
+      "does": "Drafts what prepare asks sql for, for a person to approve.",
+      "done": false,
+      "draft": {
+       "words": "What prepare asks sql for.",
+       "cites": "",
+       "note": "Drafted from the data"
+      },
+      "acts": []
+     },
+     {
+      "id": "analyze-financial-position:scenario-unproved:.scenarios.0",
+      "rule": "scenario-unproved",
+      "does": "Names the fixtures that end where the scenario Analyze financial position says.",
+      "done": false,
+      "held": "Held for a person: No fixture ends where the scenario says, so one has to be written.",
+      "acts": []
+     },
+     {
+      "id": "apply-declared-change:outcome-by-status:.outcomes.0",
+      "rule": "outcome-by-status",
+      "does": "Writes the selection of RETURNED as the status its last call answers, the way the estate picks it.",
+      "done": false,
+      "held": "Held for a person: Nothing in it calls a provider, so there's no status to select on.",
+      "acts": []
+     }
+    ]
+   },
+   "toggle": "closed",
+   "on": "on"
+  },
+  "done": {
+   "title": "Repairs on read-yahoo-financial-statements",
+   "ask": "Ask it to repair what this screen shows, or to author.",
+   "panel": "The repair agent",
+   "close": "closed",
+   "step": {
+    "say": "We approve the pattern for the whole estate, and the agent writes every repair whose proof holds. Each one that fails is left for us with its reason, so nothing is open.",
+    "by": "repair",
+    "who": "The agent",
+    "agent": true
+   },
+   "groups": [],
+   "items": [
+    {
+     "id": "read-yahoo-financial-statements:outcome-by-status:.outcomes.0",
+     "rule": "outcome-by-status",
+     "does": "Writes the selection of RETURNED as the status its last call answers, the way the estate picks it.",
+     "done": false,
+     "held": "Held for a person: Nothing in it calls a provider, so there's no status to select on.",
+     "acts": []
+    },
+    {
+     "id": "read-yahoo-financial-statements:outcome-unsaid:.outcomes.0",
+     "rule": "outcome-unsaid",
+     "does": "Drafts what RETURNED means from the data, for a person to approve.",
+     "done": false,
+     "draft": {
+      "words": "Selected when its last call answers returned.",
+      "cites": "",
+      "note": "Drafted from the data"
+     },
+     "acts": []
+    },
+    {
+     "id": "read-yahoo-financial-statements:outcome-by-status:.outcomes.1",
+     "rule": "outcome-by-status",
+     "does": "Writes the selection of STATEMENTS_READ as the status its last call answers, the way the estate picks it.",
+     "done": false,
+     "held": "Held for a person: Nothing in it calls a provider, so there's no status to select on.",
+     "acts": []
+    },
+    {
+     "id": "read-yahoo-financial-statements:outcome-unsaid:.outcomes.1",
+     "rule": "outcome-unsaid",
+     "does": "Drafts what STATEMENTS_READ means from the data, for a person to approve.",
+     "done": false,
+     "draft": {
+      "words": "Selected when its last call answers statements read.",
+      "cites": "",
+      "note": "Drafted from the data"
+     },
+     "acts": []
+    },
+    {
+     "id": "read-yahoo-financial-statements:outcome-by-status:.outcomes.2",
+     "rule": "outcome-by-status",
+     "does": "Writes the selection of PARTIAL as the status its last call answers, the way the estate picks it.",
+     "done": false,
+     "held": "Held for a person: Nothing in it calls a provider, so there's no status to select on.",
+     "acts": []
+    },
+    {
+     "id": "read-yahoo-financial-statements:outcome-unsaid:.outcomes.2",
+     "rule": "outcome-unsaid",
+     "does": "Drafts what PARTIAL means from the data, for a person to approve.",
+     "done": false,
+     "draft": {
+      "words": "Selected when its last call answers partial.",
+      "cites": "",
+      "note": "Drafted from the data"
+     },
+     "acts": []
+    },
+    {
+     "id": "read-yahoo-financial-statements:outcome-by-status:.outcomes.3",
+     "rule": "outcome-by-status",
+     "does": "Writes the selection of NO_STATEMENTS as the status its last call answers, the way the estate picks it.",
+     "done": false,
+     "held": "Held for a person: Nothing in it calls a provider, so there's no status to select on.",
+     "acts": []
+    },
+    {
+     "id": "read-yahoo-financial-statements:outcome-unsaid:.outcomes.3",
+     "rule": "outcome-unsaid",
+     "does": "Drafts what NO_STATEMENTS means from the data, for a person to approve.",
+     "done": false,
+     "draft": {
+      "words": "Selected when its last call answers no statements.",
+      "cites": "",
+      "note": "Drafted from the data"
+     },
+     "acts": []
+    },
+    {
+     "id": "read-yahoo-financial-statements:field-unsaid:.input.fields.0",
+     "rule": "field-unsaid",
+     "does": "Drafts what ticker is from the data, for a person to approve.",
+     "done": false,
+     "draft": {
+      "words": "The ticker it takes.",
+      "cites": "",
+      "note": "Drafted from the data"
+     },
+     "acts": []
+    },
+    {
+     "id": "read-yahoo-financial-statements:provider-unsaid:.providers.0",
+     "rule": "provider-unsaid",
+     "does": "Drafts what prepare asks sql for, for a person to approve.",
+     "done": false,
+     "draft": {
+      "words": "What prepare asks sql for.",
+      "cites": "",
+      "note": "Drafted from the data"
+     },
+     "acts": []
+    },
+    {
+     "id": "read-yahoo-financial-statements:provider-unsaid:.providers.1",
+     "rule": "provider-unsaid",
+     "does": "Drafts what keep-balance-sheet asks sql for, for a person to approve.",
+     "done": false,
+     "draft": {
+      "words": "What keep-balance-sheet asks sql for.",
+      "cites": "",
+      "note": "Drafted from the data"
+     },
+     "acts": []
+    },
+    {
+     "id": "read-yahoo-financial-statements:provider-unsaid:.providers.2",
+     "rule": "provider-unsaid",
+     "does": "Drafts what keep-financials asks sql for, for a person to approve.",
+     "done": false,
+     "draft": {
+      "words": "What keep-financials asks sql for.",
+      "cites": "",
+      "note": "Drafted from the data"
+     },
+     "acts": []
+    },
+    {
+     "id": "read-yahoo-financial-statements:provider-unsaid:.providers.3",
+     "rule": "provider-unsaid",
+     "does": "Drafts what return asks sql for, for a person to approve.",
+     "done": false,
+     "draft": {
+      "words": "What return asks sql for.",
+      "cites": "",
+      "note": "Drafted from the data"
+     },
+     "acts": []
+    },
+    {
+     "id": "read-yahoo-financial-statements:scenario-unproved:.scenarios.0",
+     "rule": "scenario-unproved",
+     "does": "Names the fixtures that end where the scenario Read yahoo financial statements says.",
+     "done": false,
+     "held": "Held for a person: No fixture ends where the scenario says, so one has to be written.",
+     "acts": []
+    }
+   ],
+   "estate": {
+    "label": "Repair across the estate",
+    "to": "done"
+   },
+   "across": {
+    "title": "Repair across the estate",
+    "counts": "15 kept capabilities, read beside the catalogue's 862 entries. 24 findings repaired here, and 181 still stand, each held for its reason below.",
+    "note": "Every approved repair is a change set the catalogue's author-capability composes; the estate only stores it.",
+    "head": [
+     "Rule",
+     "Found",
+     "Proved",
+     "Auto",
+     "Held",
+     "Done"
+    ],
+    "rows": [
+     {
+      "rule": "outcome-unsaid",
+      "counts": "38:0:0:38",
+      "cells": [
+       "38",
+       "0",
+       "0",
+       "38",
+       "0"
+      ]
+     },
+     {
+      "rule": "field-unsaid",
+      "counts": "50:0:0:50",
+      "cells": [
+       "50",
+       "0",
+       "0",
+       "50",
+       "0"
+      ]
+     },
+     {
+      "rule": "provider-unsaid",
+      "counts": "65:0:0:65",
+      "cells": [
+       "65",
+       "0",
+       "0",
+       "65",
+       "0"
+      ]
+     },
+     {
+      "rule": "scenario-unproved",
+      "counts": "14:0:0:14",
+      "cells": [
+       "14",
+       "0",
+       "0",
+       "14",
+       "0"
+      ]
+     },
+     {
+      "rule": "outcome-by-status",
+      "counts": "14:0:0:14",
+      "cells": [
+       "14",
+       "0",
+       "0",
+       "14",
+       "24"
+      ]
+     }
+    ],
+    "cards": [],
+    "chips": [
+     {
+      "cap": "analyze-financial-position",
+      "n": "9"
+     },
+     {
+      "cap": "apply-declared-change",
+      "n": "8"
+     },
+     {
+      "cap": "ask-model",
+      "n": "10"
+     },
+     {
+      "cap": "ask-system-one",
+      "n": "16"
+     },
+     {
+      "cap": "deliver-estate-artifact",
+      "n": "10"
+     },
+     {
+      "cap": "download-artifact",
+      "n": "7"
+     },
+     {
+      "cap": "fetch-finance15-module",
+      "n": "6"
+     },
+     {
+      "cap": "generate-executive-financial-report",
+      "n": "25"
+     },
+     {
+      "cap": "http-exchange",
+      "n": "18"
+     },
+     {
+      "cap": "normalize-financial-position",
+      "n": "17"
+     },
+     {
+      "cap": "read-dsl-authoring-fingerprint",
+      "n": "5"
+     },
+     {
+      "cap": "read-yahoo-financial-statements",
+      "n": "14"
+     },
+     {
+      "cap": "request-capability-from-objective-v3",
+      "n": "18"
+     },
+     {
+      "cap": "score-financial-performance",
+      "n": "12"
+     },
+     {
+      "cap": "scrape-web-page",
+      "n": "6"
+     }
+    ],
+    "queueTitle": "Held for a person, with why",
+    "queue": [
+     {
+      "id": "analyze-financial-position:outcome-unsaid:.outcomes.0",
+      "rule": "outcome-unsaid",
+      "does": "Drafts what VALIDATED means from the data, for a person to approve.",
+      "done": false,
+      "draft": {
+       "words": "Selected when score answers validated.",
+       "cites": "",
+       "note": "Drafted from the data"
+      },
+      "acts": []
+     },
+     {
+      "id": "analyze-financial-position:field-unsaid:.input.fields.0",
+      "rule": "field-unsaid",
+      "does": "Drafts what ticker is from the data, for a person to approve.",
+      "done": false,
+      "draft": {
+       "words": "The ticker it takes.",
+       "cites": "",
+       "note": "Drafted from the data"
+      },
+      "acts": []
+     },
+     {
+      "id": "analyze-financial-position:provider-unsaid:.providers.0",
+      "rule": "provider-unsaid",
+      "does": "Drafts what prepare asks sql for, for a person to approve.",
+      "done": false,
+      "draft": {
+       "words": "What prepare asks sql for.",
+       "cites": "",
+       "note": "Drafted from the data"
+      },
+      "acts": []
+     },
+     {
+      "id": "analyze-financial-position:scenario-unproved:.scenarios.0",
+      "rule": "scenario-unproved",
+      "does": "Names the fixtures that end where the scenario Analyze financial position says.",
+      "done": false,
+      "held": "Held for a person: No fixture ends where the scenario says, so one has to be written.",
+      "acts": []
+     },
+     {
+      "id": "apply-declared-change:outcome-by-status:.outcomes.0",
+      "rule": "outcome-by-status",
+      "does": "Writes the selection of RETURNED as the status its last call answers, the way the estate picks it.",
+      "done": false,
+      "held": "Held for a person: Nothing in it calls a provider, so there's no status to select on.",
+      "acts": []
+     }
+    ]
+   },
+   "toggle": "closed",
+   "on": "on"
+  }
+ }
+}

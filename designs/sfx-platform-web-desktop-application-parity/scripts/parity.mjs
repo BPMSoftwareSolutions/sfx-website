@@ -24,7 +24,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 export const DESIGN = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const json = (/** @type {string} */ rel) => JSON.parse(fs.readFileSync(path.join(DESIGN, 'data', rel), 'utf8'));
@@ -107,6 +107,7 @@ export function expectedOf(S, page) {
   f.trail = `from ${place.label} · ${nav.trail.actions.map((/** @type {string} */ a) => cmd(a).label).join(', ')}`;
   f.switch = place.views ? `trail · ${place.views.items.map((/** @type {any} */ v) => v.label).join(', ')}` : null;
   f.strip = place.strip ? `${place.strip.label} · ${place.strip.controls.map((/** @type {any} */ c) => c.label).join(', ')}` : null;
+  f.dock = `${nav.dock.label} · panel ${nav.dock.panel} · ${cmd('agent').label}`;
   for (const c of nav.commands) f[`command-${c.id}`] = `${c.home} · ${c.keys?.pc ?? 'no key'}`;
   f.theme = `bar · ${nav.theme.options.map((/** @type {any} */ o) => o.label).join(', ')}`;
   f.account = `bar · ${nav.commands.filter((/** @type {any} */ c) => c.home === 'account').map((/** @type {any} */ c) => c.label).join(', ')}`;
@@ -150,6 +151,8 @@ export function observedOf(S, page, html) {
   const strip = on.find((a) => a['data-pp-strip']);
   f.strip = strip ? `${strip['data-pp-strip']} · ${on.filter((a) => a['data-pp-control']).map((a) => a['data-pp-control']).join(', ')}` : null;
   const reached = [...on, ...pal, ...out].filter((a) => a['data-pp-command']);
+  const dock = on.find((a) => a['data-pp-dock']);
+  f.dock = dock ? `${dock['data-pp-dock']} · panel ${dock['data-pp-panel']} · ${on.find((a) => a['data-pp-bar'] === 'agent')?.['data-pp-label'] ?? 'no Agent in the bar'}` : null;
   for (const c of nav.commands) {
     const all = reached.filter((a) => a['data-pp-command'] === c.id);
     const at = all.find((a) => a['data-pp-where'] === c.home) ?? all.find((a) => a['data-pp-where'] !== 'palette') ?? all[0];
@@ -177,13 +180,37 @@ export async function designedOf(S) {
   for (const page of S.surface.observe) for (const client of CLIENTS) {
     if (!L.workspaces[ws]) { found.push(`surface workspace: there is no workspace ${ws}`); (out[page.id] ??= {})[client] = {}; continue; }
     const draw = (/** @type {string} */ state) => {
-      const d = renderWorkspace(L, ws, { theme, inputs: { client, state, page: keyOf(page.place, page.section ?? page.view) }, figures });
+      // Signed in, the agent's dock is open: the check reads it beside the page.
+      const d = renderWorkspace(L, ws, { theme, inputs: { client, state, page: keyOf(page.place, page.section ?? page.view), ...(state === 'in' ? { dock: 'open' } : {}) }, figures });
       for (const f of d.findings) found.push(`${ws} at ${page.id} (${client}, ${state}): ${f}`);
       return d.html;
     };
     (out[page.id] ??= {})[client] = observedOf(S, page, { in: draw('in'), palette: draw('palette'), out: draw('signed-out') });
   }
   return { observed: out, found };
+}
+
+/**
+ * The dock is the shell's on every view: a panel the shell declares (the panels block, under the shared splitter's contract) whose selector is the
+ * panel the shell draws, drawn open beside every page of the one shell, and the bar's Agent on each. @param {ReturnType<typeof sources>} S
+ */
+export async function dockedOf(S) {
+  const { loadLayer } = await import('../../workspace-layer/scripts/layer.mjs');
+  const { renderWorkspace } = await import('../../workspace-layer/scripts/render.mjs');
+  const { figuresOf } = await import('../../workspace-layer/scripts/figures.mjs');
+  const L = loadLayer(DESIGN), ws = S.surface.workspace, figures = figuresOf(), found = [];
+  const panel = L.workspaces[ws]?.blocks.filter((/** @type {any} */ b) => b.block === 'panels').flatMap((/** @type {any} */ b) => b.panels).find((/** @type {any} */ p) => p.id === S.nav.dock.panel);
+  if (!panel) return [`dock: the shell declares no panel ${S.nav.dock.panel}, so nothing sizes the dock`];
+  const cls = [...panel.selector.replace(/:not\([^)]*\)/g, '').matchAll(/\.([\w-]+)/g)].map((m) => m[1]);
+  for (const page of Object.keys(pagesOf(S).pages)) {
+    const html = renderWorkspace(L, ws, { theme: L.layer.themes.default, inputs: { client: 'web', page, dock: 'open' }, figures }).html, on = marked(html);
+    const drawn = new Set([...html.matchAll(/\sclass="([^"]*)"/g)].flatMap((m) => m[1].split(/\s+/)));
+    if (!on.some((a) => a['data-pp-dock'])) found.push(`dock: the page ${page} draws no dock when it is open`);
+    else if (!cls.every((c) => drawn.has(c))) found.push(`dock: the page ${page} draws its dock outside its panel ${panel.selector}`);
+    if (!on.some((a) => a['data-pp-bar'] === 'agent' && a['data-pp-command'] === 'agent')) found.push(`dock: the page ${page} has no Agent in its bar`);
+  }
+  console.log(`dock: open beside every one of the ${Object.keys(pagesOf(S).pages).length} pages, in its panel ${panel.id}, with Agent in the bar${found.length ? `; ${found.length} found` : ''}`);
+  return found;
 }
 
 // ------------------------------------------------------------------------------------------------------------------------- the matrix
@@ -208,7 +235,7 @@ export function matrixOf(S, designed) {
     if (kind === 'section') { for (const p of nav.places) { const s = (p.sections ?? []).find((/** @type {any} */ x) => x.id === key); if (s) return { ...s, place: p.label }; } }
     return null;
   };
-  const groupOf = { title: 'frame', bar: 'frame', places: 'places', current: 'places', place: 'places', section: 'sections', trail: 'trail', switch: 'trail', strip: 'strip', command: 'commands', theme: 'session', account: 'session', sheet: 'session', status: 'status' };
+  const groupOf = { title: 'frame', bar: 'frame', places: 'places', current: 'places', place: 'places', section: 'sections', trail: 'trail', switch: 'trail', strip: 'strip', dock: 'dock', command: 'commands', theme: 'session', account: 'session', sheet: 'session', status: 'status' };
   /** @type {Record<string, any>} */ const facts = {};
   const counts = { today: { cells: 0, holds: 0, drifts: 0, missing: 0, web: 0, desktop: 0 }, designed: { cells: 0, holds: 0, drifts: 0, missing: 0, web: 0, desktop: 0 } };
   for (const id of ids) {
@@ -329,6 +356,95 @@ export function stripsOf(S) {
   };
 }
 
+/**
+ * The agent's dock (data/surface/dock.json), as the shell draws it beside the page, laid out by circuit maintenance's own dock (its js/dock.js
+ * dockViewOf and estateViewOf, its repairs by js/repair.js repairOf, proveRepair and repairPlanOf) over circuit maintenance's kept estate and specs,
+ * read where that design keeps them: the world is its circuits as SEJ sources (worldOfCircuits), its words its surface's agent.repair. Each capability
+ * the shell opens has the dock's steps on it: open (what its spec and SEJ disagree on), repairing (the agent writes every repair its recipes can and
+ * proves each), approved (the person approves the repairs of one rule as one); then across the estate: estate (the rules' counts and a card for
+ * each pattern), pattern (the person approves the pattern the agent proved on every capability). Answers the document and what breaks the dock's
+ * rules: every repair approved, on one capability or as a pattern, holds. @param {ReturnType<typeof sources>} S
+ */
+export async function docksOf(S) {
+  const CM = path.resolve(DESIGN, '..', 'circuit-maintenance'), at = (/** @type {string} */ rel) => import(pathToFileURL(path.join(CM, rel)).href);
+  const [{ bundle }, dock, { specsOf }, { repairPlanOf, proveRepair }, { stripOfSources }, { findingsOf }] = await Promise.all(['scripts/bundle.mjs', 'js/dock.js', 'js/app.js', 'js/repair.js', 'js/sej-strip.js', 'js/model.js'].map(at));
+  const D = bundle(), W = D.surface.agent.repair, SW = D.surface.panels.strip, specs = specsOf(D), found = /** @type {string[]} */ ([]);
+  const world0 = dock.worldOfCircuits(D.circuits, { features: D.features, D }), E = { circuits: D.circuits, roles: [] };
+  const blocked = (/** @type {string} */ k) => findingsOf(E, k, D).some((/** @type {any} */ f) => f.rule.severity === 'danger');
+  const base = { recipes: D.repairs.recipes, specs, learned: D.repairs.learned ?? [], stable: D.repairs.stable, drafts: W.drafts, noStep: W.noStep, blocked };
+  const json = (/** @type {any} */ v) => JSON.stringify(v, null, 2);
+  const apply = (/** @type {any} */ world, /** @type {any[]} */ its) => its.reduce((w, it) => proveRepair(w, it.key, it.edits ?? it.repair.edits, { specs }).world, world);
+  const changesOf = (/** @type {any} */ b, /** @type {any} */ a) => stripOfSources(b, a, { D }).changes.map((/** @type {any} */ ch) => ({
+    kind: ch.before === null ? SW.added : ch.after === null ? SW.removed : SW.changedWord,
+    where: ch.where ? `${SW[ch.where.word]}${ch.where.id === null ? '' : ` ${ch.where.id}`}` : '', at: ch.at,
+    ...(ch.before === null ? {} : { before: json(ch.before) }), ...(ch.after === null ? {} : { after: json(ch.after) }),
+  }));
+  const rowOf = (/** @type {any} */ it, /** @type {string|null} */ to) => {
+    const d = it.draft, done = it.state === 'approved', p = it.proof;
+    return {
+      id: it.id, rule: it.finding.rule, does: fill(it.repair.recipe?.does ?? '', it.finding.vars), state: it.state ?? 'found',
+      ...(it.repair.edits.length ? { edits: json(it.repair.edits) } : {}),
+      ...(p ? { proof: fill(W.proof, { cleared: String(p.cleared), raised: String(p.raised), fixtures: p.changed.length ? W.fixturesChanged : W.fixturesSame }), holds: p.holds } : {}),
+      ...(it.repair.held && !d ? { held: fill(W.held, { why: D.repairs.held[it.repair.held] }) } : {}),
+      ...(d ? { draft: d.words, from: fill(W.draft, { from: d.cites.length ? fill(W.fromExamples, { n: String(d.cites.length) }) : W.fromData }) } : {}),
+      ...(done ? { done: W.approved } : to && it.repair.edits.length && !it.grouped ? { act: { label: it.state === 'proved' ? W.approve : W.start, glyph: it.state === 'proved' ? 'check' : 'route', to } } : {}),
+    };
+  };
+  /** @type {Record<string, any>} */ const docks = {};
+  for (const cap of S.shell.inputs.cap.options.map((/** @type {any} */ o) => o.id)) {
+    if (!world0[cap]) { found.push(`dock: ${cap} is no capability circuit maintenance keeps`); continue; }
+    const view = (/** @type {any} */ world, /** @type {any} */ state) => dock.dockViewOf(world, cap, { ...base, state });
+    const v0 = view(world0, {}), writes = v0.items.filter((/** @type {any} */ x) => x.repair.edits.length);
+    // The agent opens every repair its recipes write here: each proved on the capability's fixtures, those of one rule approved as one.
+    const proved = Object.fromEntries(writes.map((/** @type {any} */ x) => [x.id, { ...x, state: 'proved' }])), v1 = view(world0, { items: proved });
+    const world1 = apply(world0, writes), approved = Object.fromEntries(writes.map((/** @type {any} */ x) => [x.id, { ...x, state: 'approved' }])), v2 = view(world1, { items: approved });
+    for (const x of writes) if (!x.proof?.holds) found.push(`dock: ${x.id} is approved and its proof does not hold`);
+    const title = fill(W.title, { cap }), group = (/** @type {any} */ v) => v.groups.map((/** @type {any} */ g) => ({ label: fill(W.approveRule, { n: String(g.n) }), to: 'approved' }));
+    docks[cap] = {
+      open: { title, by: 'person', items: v0.items.map((/** @type {any} */ x) => rowOf(x, 'repairing')), groups: [] },
+      repairing: { title, by: 'agent', items: v1.items.map((/** @type {any} */ x) => rowOf(x, 'approved')), groups: group(v1), changes: changesOf(world0[cap], world1[cap]) },
+      approved: { title, by: 'person', items: v2.items.map((/** @type {any} */ x) => rowOf(x, null)), groups: [] },
+    };
+  }
+  // Across the estate, after the repairs approved on the capability the shell opens first: each rule's counts, a card for each pattern with one
+  // sample before and after, and the pattern the person approves, every repair of it that holds applied, those that fail left as exceptions.
+  const first = Object.keys(docks)[0], R = { items: {}, done: {} };
+  const worldA = apply(world0, dock.dockViewOf(world0, first, { ...base, state: {} }).items.filter((/** @type {any} */ x) => x.repair.edits.length));
+  const estateOf = (/** @type {any} */ world, /** @type {any} */ state) => {
+    const v = dock.estateViewOf(world, { ...base, state }), rule = (/** @type {string} */ r) => D.checks.rules.find((/** @type {any} */ x) => x.test?.spec === r);
+    return {
+      v, doc: {
+        title: W.estate, counts: fill(W.counts, { caps: String(v.keys.length), entries: String(D.review.review.figures.entries), done: String(Object.values(v.done).reduce((/** @type {number} */ a, b) => a + Number(b), 0)), held: String(v.plan.items.length) }),
+        note: W.submitNote, heads: W.rows,
+        rows: Object.entries(v.plan.byRule).map(([r, b]) => ({ rule: r, found: b.found, proved: b.proved, auto: b.auto, held: b.held, done: v.done[r] ?? 0 })),
+        cards: v.cards.filter((/** @type {any} */ c) => c.its.length).map((/** @type {any} */ c) => ({
+          rule: c.rule, short: rule(c.rule)?.short ?? c.rule, glyph: D.kinds.kinds[rule(c.rule)?.kind]?.glyph ?? 'wand', label: fill(W.card, { n: String(c.its.length), caps: String(c.caps.length) }),
+          totals: fill(W.totals, { holds: String(c.proved), fails: String(c.its.length - c.proved) }), holds: c.proved === c.its.length,
+          caps: c.caps.slice(0, D.look.agent.checks * 2), more: c.caps.length > D.look.agent.checks * 2 ? fill(W.more, { n: String(c.caps.length - D.look.agent.checks * 2) }) : null,
+          sample: fill(W.sample, { cap: c.sample.key }), changes: changesOf(c.sample.before, c.sample.after),
+          ...(c.proved ? { act: { label: fill(W.autoAll, { n: String(c.proved) }), glyph: 'check', to: 'pattern' } } : {}),
+        })),
+        ...(v.blocked.length ? { blocked: fill(W.blocked, { n: String(v.blocked.length), caps: v.blocked.join(', ') }) } : {}),
+      },
+    };
+  };
+  const e1 = estateOf(worldA, R), card = e1.v.cards.find((/** @type {any} */ c) => c.its.length && c.proved);
+  const its = card ? card.its.filter((/** @type {any} */ x) => x.holds) : [];
+  // Each repair of the pattern is proved again on the estate as the ones before it left it, and holds there.
+  const worldB = its.reduce((/** @type {any} */ w, /** @type {any} */ x) => { const p = proveRepair(w, x.key, x.edits, { specs }); if (!p.holds) found.push(`dock: ${x.id} is approved in the pattern ${card.rule} and does not hold`); return p.world; }, worldA);
+  const e2 = estateOf(worldB, { ...R, done: card ? { [card.rule]: its.length } : {} });
+  if (card && e2.v.cards.some((/** @type {any} */ c) => c.rule === card.rule && c.proved)) found.push(`dock: the pattern ${card.rule} is approved and a repair of it still stands proved`);
+  return {
+    found,
+    doc: {
+      $schema: '../../contracts/surface.draft.schema.json',
+      about: "The agent's dock beside the page, laid out by scripts/parity.mjs with circuit maintenance's own dock (js/dock.js dockViewOf, estateViewOf) over that design's kept circuits and specs, its words that design's agent.repair: each capability the shell opens, found, repaired by the agent and approved; then across the estate, each rule's counts and pattern cards, and the pattern approved.",
+      words: { ask: W.ask, estate: W.estate, before: SW.before, after: SW.after },
+      docks, estate: { estate: { by: 'agent', ...e1.doc }, pattern: { by: 'person', ...e2.doc } },
+    },
+  };
+}
+
 /** The identity map the pages light their current part by: select/<a>/<b> is "true" where a is b. @param {ReturnType<typeof sources>} S @param {any} matrix */
 export function selectOf(S, matrix) {
   const { nav, surface } = S;
@@ -339,7 +455,7 @@ export function selectOf(S, matrix) {
     ...nav.commands.map((/** @type {any} */ c) => c.id), ...nav.theme.options.map((/** @type {any} */ o) => o.id),
     ...Object.keys(surface.modes), ...Object.keys(surface.cells), ...Object.keys(surface.groups), ...Object.keys(surface.parts ?? {}),
     ...Object.keys(matrix.facts), ...matrix.columns.map((/** @type {any} */ c) => c.id), 'none', ...Object.keys(pagesOf(S).watch),
-    ...Object.keys(surface.strip.modes), ...surface.strip.speeds.map((/** @type {any} */ v) => v.id),
+    ...Object.keys(surface.strip.modes), ...surface.strip.speeds.map((/** @type {any} */ v) => v.id), ...Object.keys(surface.dock.states),
   ]);
   return Object.fromEntries([...names].sort().map((n) => [n, { [n]: 'true' }]));
 }
@@ -373,11 +489,13 @@ if (isMain) {
   const menus = menusOf(S), pages = pagesOf(S);
   const placeholder = matrixOf(S, Object.fromEntries(S.surface.observe.map((/** @type {any} */ p) => [p.id, { web: {}, desktop: {} }])));
   const select = selectOf(S, placeholder);
-  const laid = /** @type {[string, unknown][]} */ ([['surface/menus.json', menus], ['surface/pages.json', pages], ['surface/select.json', select], ['surface/strip.json', stripsOf(S)]]);
+  const docks = await docksOf(S);
+  found.push(...docks.found);
+  const laid = /** @type {[string, unknown][]} */ ([['surface/menus.json', menus], ['surface/pages.json', pages], ['surface/select.json', select], ['surface/strip.json', stripsOf(S)], ['surface/dock.json', docks.doc]]);
   if (!check) for (const [rel, doc] of laid) fs.writeFileSync(path.join(DESIGN, 'data', rel), text(doc));
   if (!check && !fs.existsSync(path.join(DESIGN, 'data/drift/drift.json'))) { fs.mkdirSync(path.join(DESIGN, 'data/drift'), { recursive: true }); fs.writeFileSync(path.join(DESIGN, 'data/drift/drift.json'), text(placeholder)); }
   const { observed, found: drawn } = await designedOf(S);
-  found.push(...drawn);
+  found.push(...drawn, ...await dockedOf(S));
   const matrix = matrixOf(S, observed);
   laid.push(['drift/drift.json', matrix]);
   for (const id of Object.keys(matrix.facts)) for (const [col, cell] of Object.entries(matrix.facts[id].designed)) if (cell.state !== 'holds' && cell.state !== 'na') found.push(`designed ${col}: ${id} shows ${JSON.stringify(cell.value)}, the navigation says ${JSON.stringify(matrix.facts[id].expected[col.split('-').slice(1).join('-')])}`);

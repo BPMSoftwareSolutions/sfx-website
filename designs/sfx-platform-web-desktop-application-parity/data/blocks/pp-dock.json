@@ -1,0 +1,98 @@
+{
+ "$schema": "../../../workspace-layer/contracts/block.draft.schema.json",
+ "id": "pp-dock",
+ "label": "The agent's dock",
+ "meaning": "The agent's dock beside the page, a panel of the shell on every place: who acted at this step, the open capability's repairs (rule, recipe, SEJ edits in colour, proof, a drafted line where only a person gives the words, the one action), a rule's repairs approved as one, the SEJ before and after; across the estate, each rule's counts and each pattern's card and approval.",
+ "slots": {
+  "label": { "kind": "text", "required": true },
+  "panel": { "kind": "value", "required": true, "about": "Its panel's id in the shell's panels." },
+  "dock": { "kind": "value", "required": true, "about": "The dock's step." },
+  "title": { "kind": "text", "required": true },
+  "ask": { "kind": "text", "required": true },
+  "step": { "kind": "text", "required": true, "about": "The step's name." },
+  "step-glyph": { "kind": "value", "required": true },
+  "step-about": { "kind": "text", "required": true },
+  "by-label": { "kind": "text", "required": true },
+  "by": { "kind": "text", "required": true, "about": "Who acted at this step: the agent, or you." },
+  "by-agent": { "kind": "flag" },
+  "close": { "kind": "text", "required": true },
+  "close-href": { "kind": "text", "required": true },
+  "items": { "kind": "list", "fields": { "id": "text", "rule": "text", "does": "text", "state": "value", "edits": "text", "proof": "text", "holds": "flag", "held": "text", "draft": "text", "from": "text", "done": "text", "act": "text", "act-glyph": "value", "act-href": "text" }, "about": "The repairs on the open capability, as dockViewOf lists them." },
+  "groups": { "kind": "list", "fields": { "label": "text", "href": "text" }, "about": "A rule's repairs the agent made here, approved as one." },
+  "changes-label": { "kind": "text", "required": true },
+  "has-groups": { "kind": "flag" },
+  "has-changes": { "kind": "flag" },
+  "changes": { "kind": "list", "fields": { "kind": "text", "where": "text", "at": "text", "before": "text", "after": "text" }, "about": "What the step changed in the SEJ, before and after." },
+  "before": { "kind": "text", "required": true },
+  "after": { "kind": "text", "required": true },
+  "estate": { "kind": "text", "required": true, "about": "Repair across the estate: the link's words." },
+  "estate-href": { "kind": "text", "required": true },
+  "estate-on": { "kind": "flag", "about": "The dock is across the estate." },
+  "counts": { "kind": "text" },
+  "note": { "kind": "text" },
+  "heads": { "kind": "list", "fields": { "text": "text" } },
+  "rows": { "kind": "list", "fields": { "rule": "text", "found": "text", "proved": "text", "auto": "text", "held": "text", "done": "text" } },
+  "cards": { "kind": "list", "fields": { "rule": "text", "short": "text", "glyph": "value", "label": "text", "totals": "text", "holds": "flag", "caps": "list", "more": "text", "sample": "text", "changes": "list", "act": "text", "act-href": "text" } },
+  "blocked": { "kind": "text" }
+ },
+ "parts": [
+  { "tag": "section", "class": "pp-dock ag-dock", "attrs": { "aria-label": "@label", "data-pp-dock": "@label", "data-pp-panel": "@panel" }, "children": [
+   { "tag": "header", "class": "pp-dock-head", "children": [
+    { "icon": "sparkle", "size": "md" },
+    { "tag": "div", "children": [{ "tag": "b", "text": "@title" }, { "tag": "small", "text": "@ask" }] },
+    { "tag": "a", "class": "pp-dock-close", "attrs": { "href": "@close-href", "aria-label": "@close", "title": "@close" }, "children": [{ "icon": "x", "size": "sm" }] }
+   ] },
+   { "tag": "p", "class": "pp-dock-step", "attrs": { "tabindex": 0 }, "children": [
+    { "icon": "@step-glyph", "size": "sm" }, { "tag": "b", "text": "@step" }, { "tag": "span", "class": "pp-dock-by", "text": "@by" }, { "tag": "span", "class": "pp-pop", "attrs": { "role": "tooltip" }, "text": "@step-about" }
+   ] },
+   { "tag": "div", "class": "pp-dock-groups", "when": "@has-groups", "children": [
+    { "tag": "a", "each": "@groups", "as": "g", "class": "pp-dock-act pp-dock-primary", "attrs": { "href": "@g/href", "data-pp-approve": "@g/label" }, "children": [{ "icon": "check", "size": "sm" }, { "tag": "span", "text": "@g/label" }] }
+   ] },
+   { "tag": "ol", "class": "pp-dock-list", "unless": "@estate-on", "children": [
+    { "tag": "li", "each": "@items", "as": "i", "class": "pp-dock-item pp-dock-item-{@i/state}", "attrs": { "data-pp-repair": "@i/id" }, "children": [
+     { "tag": "p", "class": "pp-dock-rule", "children": [{ "tag": "b", "text": "@i/rule" }, { "tag": "small", "text": "@i/does" }] },
+     { "tag": "div", "class": "pp-dock-code", "when": "@i/edits", "children": [{ "code": { "text": "@i/edits", "language": "yaml", "label": "@i/does" } }] },
+     { "tag": "p", "class": "pp-dock-proof", "when": "@i/proof", "children": [{ "icon": "check-circle", "size": "sm" }, { "tag": "span", "text": "@i/proof" }] },
+     { "tag": "p", "class": "pp-dock-held", "when": "@i/held", "children": [{ "icon": "alert", "size": "sm" }, { "tag": "span", "text": "@i/held" }] },
+     { "tag": "p", "class": "pp-dock-draft", "when": "@i/draft", "children": [{ "icon": "sparkle", "size": "sm" }, { "tag": "small", "text": "@i/from" }, { "tag": "em", "text": "@i/draft" }] },
+     { "tag": "p", "class": "pp-dock-done", "when": "@i/done", "children": [{ "icon": "check", "size": "sm" }, { "tag": "span", "text": "@i/done" }] },
+     { "tag": "a", "class": "pp-dock-act", "when": "@i/act", "attrs": { "href": "@i/act-href" }, "children": [{ "icon": "@i/act-glyph", "size": "sm" }, { "tag": "span", "text": "@i/act" }] }
+    ] }
+   ] },
+   { "tag": "div", "class": "pp-dock-changes", "when": "@has-changes", "children": [
+    { "tag": "p", "class": "pp-dock-sub", "text": "@changes-label" },
+    { "tag": "div", "each": "@changes", "as": "c", "class": "pp-dock-change", "children": [
+     { "tag": "p", "class": "pp-dock-at", "children": [{ "tag": "span", "class": "pp-dock-kind", "text": "@c/kind" }, { "tag": "b", "text": "@c/where" }, { "tag": "code", "text": "@c/at" }] },
+     { "tag": "div", "class": "pp-dock-side", "when": "@c/before", "children": [{ "tag": "small", "text": "@before" }, { "code": { "text": "@c/before", "language": "yaml", "label": "@before" } }] },
+     { "tag": "div", "class": "pp-dock-side", "when": "@c/after", "children": [{ "tag": "small", "text": "@after" }, { "code": { "text": "@c/after", "language": "yaml", "label": "@after" } }] }
+    ] }
+   ] },
+   { "when": "@estate-on", "children": [
+    { "tag": "p", "class": "pp-dock-counts", "text": "@counts" },
+    { "tag": "p", "class": "pp-dock-note", "text": "@note" },
+    { "tag": "table", "class": "pp-dock-table", "children": [
+     { "tag": "thead", "children": [{ "tag": "tr", "children": [{ "tag": "th", "each": "@heads", "as": "h", "text": "@h/text" }] }] },
+     { "tag": "tbody", "children": [{ "tag": "tr", "each": "@rows", "as": "r", "attrs": { "data-pp-rule": "@r/rule" }, "children": [
+      { "tag": "td", "text": "@r/rule" }, { "tag": "td", "text": "@r/found" }, { "tag": "td", "text": "@r/proved" }, { "tag": "td", "text": "@r/auto" }, { "tag": "td", "text": "@r/held" }, { "tag": "td", "text": "@r/done" }
+     ] }] }
+    ] },
+    { "tag": "ol", "class": "pp-dock-list", "children": [
+     { "tag": "li", "each": "@cards", "as": "k", "class": "pp-dock-item pp-dock-card", "attrs": { "data-pp-card": "@k/rule" }, "children": [
+      { "tag": "p", "class": "pp-dock-rule", "children": [{ "icon": "@k/glyph", "size": "sm" }, { "tag": "b", "text": "@k/short" }, { "tag": "small", "text": "@k/label" }] },
+      { "tag": "p", "class": "pp-dock-proof", "children": [{ "icon": "check-circle", "size": "sm" }, { "tag": "span", "text": "@k/totals" }] },
+      { "tag": "p", "class": "pp-dock-caps", "children": [{ "tag": "span", "each": "@k/caps", "as": "cap", "class": "pp-dock-cap", "children": [{ "icon": "route", "size": "xs" }, { "tag": "span", "text": "@cap" }] }, { "tag": "span", "class": "pp-dock-cap", "when": "@k/more", "text": "@k/more" }] },
+      { "tag": "p", "class": "pp-dock-sub", "text": "@k/sample" },
+      { "tag": "div", "each": "@k/changes", "as": "c", "class": "pp-dock-change", "children": [
+       { "tag": "p", "class": "pp-dock-at", "children": [{ "tag": "span", "class": "pp-dock-kind", "text": "@c/kind" }, { "tag": "b", "text": "@c/where" }, { "tag": "code", "text": "@c/at" }] },
+       { "tag": "div", "class": "pp-dock-side", "when": "@c/before?", "children": [{ "tag": "small", "text": "@before" }, { "code": { "text": "@c/before?", "language": "yaml", "label": "@before" } }] },
+       { "tag": "div", "class": "pp-dock-side", "when": "@c/after?", "children": [{ "tag": "small", "text": "@after" }, { "code": { "text": "@c/after?", "language": "yaml", "label": "@after" } }] }
+      ] },
+      { "tag": "a", "class": "pp-dock-act pp-dock-primary", "when": "@k/act", "attrs": { "href": "@k/act-href" }, "children": [{ "icon": "check", "size": "sm" }, { "tag": "span", "text": "@k/act" }] }
+     ] }
+    ] },
+    { "tag": "p", "class": "pp-dock-held", "when": "@blocked", "children": [{ "icon": "alert", "size": "sm" }, { "tag": "span", "text": "@blocked" }] }
+   ] },
+   { "tag": "a", "class": "pp-dock-act", "unless": "@estate-on", "attrs": { "href": "@estate-href" }, "children": [{ "icon": "network", "size": "sm" }, { "tag": "span", "text": "@estate" }] }
+  ] }
+ ]
+}

@@ -1,0 +1,1308 @@
+{
+ "$schema": "../../contracts/surface.draft.schema.json",
+ "about": "The agent's dock beside the page, laid out by scripts/parity.mjs with circuit maintenance's own dock (js/dock.js dockViewOf, estateViewOf) over that design's kept circuits and specs, its words that design's agent.repair: each capability the shell opens, found, repaired by the agent and approved; then across the estate, each rule's counts and pattern cards, and the pattern approved.",
+ "words": {
+  "ask": "Ask it to repair what this screen shows, or to author.",
+  "estate": "Repair across the estate",
+  "before": "before",
+  "after": "after"
+ },
+ "docks": {
+  "generate-executive-financial-report": {
+   "open": {
+    "title": "Repairs on generate-executive-financial-report",
+    "by": "person",
+    "items": [
+     {
+      "id": "generate-executive-financial-report:outcome-by-status:.outcomes.0",
+      "rule": "outcome-by-status",
+      "does": "Writes the selection of GENERATED as the status its last call answers, the way the estate picks it.",
+      "state": "found",
+      "edits": "[\n  {\n    \"source\": \"generate-executive-financial-report\",\n    \"outcome\": {\n      \"id\": \"GENERATED\",\n      \"classification\": \"success\",\n      \"when\": {\n        \"op\": \"equals\",\n        \"left\": {\n          \"op\": \"path\",\n          \"path\": \"deliver.status\"\n        },\n        \"right\": {\n          \"op\": \"literal\",\n          \"value\": \"GENERATED\"\n        }\n      }\n    }\n  }\n]",
+      "proof": "Proof: clears 1, raises 0, fixtures unchanged",
+      "holds": true,
+      "act": {
+       "label": "Open it",
+       "glyph": "route",
+       "to": "repairing"
+      }
+     },
+     {
+      "id": "generate-executive-financial-report:outcome-unsaid:.outcomes.0",
+      "rule": "outcome-unsaid",
+      "does": "Drafts what GENERATED means from the data, for a person to approve.",
+      "state": "found",
+      "draft": "Selected when its last call answers generated.",
+      "from": "Drafted from the data"
+     },
+     {
+      "id": "generate-executive-financial-report:outcome-by-status:.outcomes.1",
+      "rule": "outcome-by-status",
+      "does": "Writes the selection of PARTIAL as the status its last call answers, the way the estate picks it.",
+      "state": "found",
+      "edits": "[\n  {\n    \"source\": \"generate-executive-financial-report\",\n    \"outcome\": {\n      \"id\": \"PARTIAL\",\n      \"classification\": \"failure\",\n      \"when\": {\n        \"op\": \"equals\",\n        \"left\": {\n          \"op\": \"path\",\n          \"path\": \"deliver.status\"\n        },\n        \"right\": {\n          \"op\": \"literal\",\n          \"value\": \"PARTIAL\"\n        }\n      }\n    }\n  }\n]",
+      "proof": "Proof: clears 1, raises 0, fixtures unchanged",
+      "holds": true,
+      "act": {
+       "label": "Open it",
+       "glyph": "route",
+       "to": "repairing"
+      }
+     },
+     {
+      "id": "generate-executive-financial-report:outcome-unsaid:.outcomes.1",
+      "rule": "outcome-unsaid",
+      "does": "Drafts what PARTIAL means from the data, for a person to approve.",
+      "state": "found",
+      "draft": "Selected when its last call answers partial.",
+      "from": "Drafted from the data"
+     },
+     {
+      "id": "generate-executive-financial-report:outcome-by-status:.outcomes.2",
+      "rule": "outcome-by-status",
+      "does": "Writes the selection of NOT_RETAINED as the status its last call answers, the way the estate picks it.",
+      "state": "found",
+      "edits": "[\n  {\n    \"source\": \"generate-executive-financial-report\",\n    \"outcome\": {\n      \"id\": \"NOT_RETAINED\",\n      \"classification\": \"failure\",\n      \"when\": {\n        \"op\": \"equals\",\n        \"left\": {\n          \"op\": \"path\",\n          \"path\": \"deliver.status\"\n        },\n        \"right\": {\n          \"op\": \"literal\",\n          \"value\": \"NOT_RETAINED\"\n        }\n      }\n    }\n  }\n]",
+      "proof": "Proof: clears 1, raises 0, fixtures unchanged",
+      "holds": true,
+      "act": {
+       "label": "Open it",
+       "glyph": "route",
+       "to": "repairing"
+      }
+     },
+     {
+      "id": "generate-executive-financial-report:outcome-unsaid:.outcomes.2",
+      "rule": "outcome-unsaid",
+      "does": "Drafts what NOT_RETAINED means from the data, for a person to approve.",
+      "state": "found",
+      "draft": "Selected when its last call answers not retained.",
+      "from": "Drafted from the data"
+     },
+     {
+      "id": "generate-executive-financial-report:field-unsaid:.input.fields.0",
+      "rule": "field-unsaid",
+      "does": "Drafts what ticker is from the data, for a person to approve.",
+      "state": "found",
+      "draft": "The ticker it takes.",
+      "from": "Drafted from the data"
+     },
+     {
+      "id": "generate-executive-financial-report:field-unsaid:.input.fields.1",
+      "rule": "field-unsaid",
+      "does": "Drafts what scenarioCount is from the data, for a person to approve.",
+      "state": "found",
+      "draft": "The scenariocount it takes.",
+      "from": "Drafted from the data"
+     },
+     {
+      "id": "generate-executive-financial-report:field-unsaid:.input.fields.2",
+      "rule": "field-unsaid",
+      "does": "Drafts what ownerPrincipalId is from the data, for a person to approve.",
+      "state": "found",
+      "draft": "The ownerprincipalid it takes.",
+      "from": "Drafted from the data"
+     },
+     {
+      "id": "generate-executive-financial-report:field-unsaid:.input.fields.3",
+      "rule": "field-unsaid",
+      "does": "Drafts what workspaceId is from the data, for a person to approve.",
+      "state": "found",
+      "draft": "The workspaceid it takes.",
+      "from": "Drafted from the data"
+     },
+     {
+      "id": "generate-executive-financial-report:field-unsaid:.input.fields.4",
+      "rule": "field-unsaid",
+      "does": "Drafts what rulesDigest is from the data, for a person to approve.",
+      "state": "found",
+      "draft": "The rulesdigest it takes.",
+      "from": "Drafted from the data"
+     },
+     {
+      "id": "generate-executive-financial-report:field-unsaid:.input.fields.5",
+      "rule": "field-unsaid",
+      "does": "Drafts what trial is from the data, for a person to approve.",
+      "state": "found",
+      "draft": "The trial it takes.",
+      "from": "Drafted from the data"
+     },
+     {
+      "id": "generate-executive-financial-report:provider-unsaid:.providers.0",
+      "rule": "provider-unsaid",
+      "does": "Drafts what prepare asks sql for, for a person to approve.",
+      "state": "found",
+      "draft": "What prepare asks sql for.",
+      "from": "Drafted from the data"
+     },
+     {
+      "id": "generate-executive-financial-report:provider-unsaid:.providers.1",
+      "rule": "provider-unsaid",
+      "does": "Drafts what analyze asks ScenarioKernel.NodePlatform for, for a person to approve.",
+      "state": "found",
+      "draft": "What analyze asks ScenarioKernel.NodePlatform for.",
+      "from": "Drafted from the data"
+     },
+     {
+      "id": "generate-executive-financial-report:provider-unsaid:.providers.2",
+      "rule": "provider-unsaid",
+      "does": "Drafts what identify asks sql for, for a person to approve.",
+      "state": "found",
+      "draft": "What identify asks sql for.",
+      "from": "Drafted from the data"
+     },
+     {
+      "id": "generate-executive-financial-report:provider-unsaid:.providers.3",
+      "rule": "provider-unsaid",
+      "does": "Drafts what scrape asks ScenarioKernel.NodePlatform for, for a person to approve.",
+      "state": "found",
+      "draft": "What scrape asks ScenarioKernel.NodePlatform for.",
+      "from": "Drafted from the data"
+     },
+     {
+      "id": "generate-executive-financial-report:provider-unsaid:.providers.4",
+      "rule": "provider-unsaid",
+      "does": "Drafts what compose asks sql for, for a person to approve.",
+      "state": "found",
+      "draft": "What compose asks sql for.",
+      "from": "Drafted from the data"
+     },
+     {
+      "id": "generate-executive-financial-report:provider-unsaid:.providers.5",
+      "rule": "provider-unsaid",
+      "does": "Drafts what model asks ScenarioKernel.NodePlatform for, for a person to approve.",
+      "state": "found",
+      "draft": "What model asks ScenarioKernel.NodePlatform for.",
+      "from": "Drafted from the data"
+     },
+     {
+      "id": "generate-executive-financial-report:provider-unsaid:.providers.6",
+      "rule": "provider-unsaid",
+      "does": "Drafts what review asks sql for, for a person to approve.",
+      "state": "found",
+      "draft": "What review asks sql for.",
+      "from": "Drafted from the data"
+     },
+     {
+      "id": "generate-executive-financial-report:provider-unsaid:.providers.7",
+      "rule": "provider-unsaid",
+      "does": "Drafts what review-model asks ScenarioKernel.NodePlatform for, for a person to approve.",
+      "state": "found",
+      "draft": "What review-model asks ScenarioKernel.NodePlatform for.",
+      "from": "Drafted from the data"
+     },
+     {
+      "id": "generate-executive-financial-report:provider-unsaid:.providers.8",
+      "rule": "provider-unsaid",
+      "does": "Drafts what render asks sql for, for a person to approve.",
+      "state": "found",
+      "draft": "What render asks sql for.",
+      "from": "Drafted from the data"
+     },
+     {
+      "id": "generate-executive-financial-report:provider-unsaid:.providers.9",
+      "rule": "provider-unsaid",
+      "does": "Drafts what validate asks sql for, for a person to approve.",
+      "state": "found",
+      "draft": "What validate asks sql for.",
+      "from": "Drafted from the data"
+     },
+     {
+      "id": "generate-executive-financial-report:provider-unsaid:.providers.10",
+      "rule": "provider-unsaid",
+      "does": "Drafts what validate-rules asks sql for, for a person to approve.",
+      "state": "found",
+      "draft": "What validate-rules asks sql for.",
+      "from": "Drafted from the data"
+     },
+     {
+      "id": "generate-executive-financial-report:provider-unsaid:.providers.11",
+      "rule": "provider-unsaid",
+      "does": "Drafts what finish asks sql for, for a person to approve.",
+      "state": "found",
+      "draft": "What finish asks sql for.",
+      "from": "Drafted from the data"
+     },
+     {
+      "id": "generate-executive-financial-report:provider-unsaid:.providers.12",
+      "rule": "provider-unsaid",
+      "does": "Drafts what retain asks ScenarioKernel.NodePlatform for, for a person to approve.",
+      "state": "found",
+      "draft": "What retain asks ScenarioKernel.NodePlatform for.",
+      "from": "Drafted from the data"
+     },
+     {
+      "id": "generate-executive-financial-report:provider-unsaid:.providers.13",
+      "rule": "provider-unsaid",
+      "does": "Drafts what deliver-prepare asks sql for, for a person to approve.",
+      "state": "found",
+      "draft": "What deliver-prepare asks sql for.",
+      "from": "Drafted from the data"
+     },
+     {
+      "id": "generate-executive-financial-report:provider-unsaid:.providers.14",
+      "rule": "provider-unsaid",
+      "does": "Drafts what deliver asks ScenarioKernel.NodePlatform for, for a person to approve.",
+      "state": "found",
+      "draft": "What deliver asks ScenarioKernel.NodePlatform for.",
+      "from": "Drafted from the data"
+     },
+     {
+      "id": "generate-executive-financial-report:provider-unsaid:.providers.15",
+      "rule": "provider-unsaid",
+      "does": "Drafts what return asks sql for, for a person to approve.",
+      "state": "found",
+      "draft": "What return asks sql for.",
+      "from": "Drafted from the data"
+     }
+    ],
+    "groups": []
+   },
+   "repairing": {
+    "title": "Repairs on generate-executive-financial-report",
+    "by": "agent",
+    "items": [
+     {
+      "id": "generate-executive-financial-report:outcome-by-status:.outcomes.0",
+      "rule": "outcome-by-status",
+      "does": "Writes the selection of GENERATED as the status its last call answers, the way the estate picks it.",
+      "state": "proved",
+      "edits": "[\n  {\n    \"source\": \"generate-executive-financial-report\",\n    \"outcome\": {\n      \"id\": \"GENERATED\",\n      \"classification\": \"success\",\n      \"when\": {\n        \"op\": \"equals\",\n        \"left\": {\n          \"op\": \"path\",\n          \"path\": \"deliver.status\"\n        },\n        \"right\": {\n          \"op\": \"literal\",\n          \"value\": \"GENERATED\"\n        }\n      }\n    }\n  }\n]",
+      "proof": "Proof: clears 1, raises 0, fixtures unchanged",
+      "holds": true
+     },
+     {
+      "id": "generate-executive-financial-report:outcome-unsaid:.outcomes.0",
+      "rule": "outcome-unsaid",
+      "does": "Drafts what GENERATED means from the data, for a person to approve.",
+      "state": "found",
+      "draft": "Selected when its last call answers generated.",
+      "from": "Drafted from the data"
+     },
+     {
+      "id": "generate-executive-financial-report:outcome-by-status:.outcomes.1",
+      "rule": "outcome-by-status",
+      "does": "Writes the selection of PARTIAL as the status its last call answers, the way the estate picks it.",
+      "state": "proved",
+      "edits": "[\n  {\n    \"source\": \"generate-executive-financial-report\",\n    \"outcome\": {\n      \"id\": \"PARTIAL\",\n      \"classification\": \"failure\",\n      \"when\": {\n        \"op\": \"equals\",\n        \"left\": {\n          \"op\": \"path\",\n          \"path\": \"deliver.status\"\n        },\n        \"right\": {\n          \"op\": \"literal\",\n          \"value\": \"PARTIAL\"\n        }\n      }\n    }\n  }\n]",
+      "proof": "Proof: clears 1, raises 0, fixtures unchanged",
+      "holds": true
+     },
+     {
+      "id": "generate-executive-financial-report:outcome-unsaid:.outcomes.1",
+      "rule": "outcome-unsaid",
+      "does": "Drafts what PARTIAL means from the data, for a person to approve.",
+      "state": "found",
+      "draft": "Selected when its last call answers partial.",
+      "from": "Drafted from the data"
+     },
+     {
+      "id": "generate-executive-financial-report:outcome-by-status:.outcomes.2",
+      "rule": "outcome-by-status",
+      "does": "Writes the selection of NOT_RETAINED as the status its last call answers, the way the estate picks it.",
+      "state": "proved",
+      "edits": "[\n  {\n    \"source\": \"generate-executive-financial-report\",\n    \"outcome\": {\n      \"id\": \"NOT_RETAINED\",\n      \"classification\": \"failure\",\n      \"when\": {\n        \"op\": \"equals\",\n        \"left\": {\n          \"op\": \"path\",\n          \"path\": \"deliver.status\"\n        },\n        \"right\": {\n          \"op\": \"literal\",\n          \"value\": \"NOT_RETAINED\"\n        }\n      }\n    }\n  }\n]",
+      "proof": "Proof: clears 1, raises 0, fixtures unchanged",
+      "holds": true
+     },
+     {
+      "id": "generate-executive-financial-report:outcome-unsaid:.outcomes.2",
+      "rule": "outcome-unsaid",
+      "does": "Drafts what NOT_RETAINED means from the data, for a person to approve.",
+      "state": "found",
+      "draft": "Selected when its last call answers not retained.",
+      "from": "Drafted from the data"
+     },
+     {
+      "id": "generate-executive-financial-report:field-unsaid:.input.fields.0",
+      "rule": "field-unsaid",
+      "does": "Drafts what ticker is from the data, for a person to approve.",
+      "state": "found",
+      "draft": "The ticker it takes.",
+      "from": "Drafted from the data"
+     },
+     {
+      "id": "generate-executive-financial-report:field-unsaid:.input.fields.1",
+      "rule": "field-unsaid",
+      "does": "Drafts what scenarioCount is from the data, for a person to approve.",
+      "state": "found",
+      "draft": "The scenariocount it takes.",
+      "from": "Drafted from the data"
+     },
+     {
+      "id": "generate-executive-financial-report:field-unsaid:.input.fields.2",
+      "rule": "field-unsaid",
+      "does": "Drafts what ownerPrincipalId is from the data, for a person to approve.",
+      "state": "found",
+      "draft": "The ownerprincipalid it takes.",
+      "from": "Drafted from the data"
+     },
+     {
+      "id": "generate-executive-financial-report:field-unsaid:.input.fields.3",
+      "rule": "field-unsaid",
+      "does": "Drafts what workspaceId is from the data, for a person to approve.",
+      "state": "found",
+      "draft": "The workspaceid it takes.",
+      "from": "Drafted from the data"
+     },
+     {
+      "id": "generate-executive-financial-report:field-unsaid:.input.fields.4",
+      "rule": "field-unsaid",
+      "does": "Drafts what rulesDigest is from the data, for a person to approve.",
+      "state": "found",
+      "draft": "The rulesdigest it takes.",
+      "from": "Drafted from the data"
+     },
+     {
+      "id": "generate-executive-financial-report:field-unsaid:.input.fields.5",
+      "rule": "field-unsaid",
+      "does": "Drafts what trial is from the data, for a person to approve.",
+      "state": "found",
+      "draft": "The trial it takes.",
+      "from": "Drafted from the data"
+     },
+     {
+      "id": "generate-executive-financial-report:provider-unsaid:.providers.0",
+      "rule": "provider-unsaid",
+      "does": "Drafts what prepare asks sql for, for a person to approve.",
+      "state": "found",
+      "draft": "What prepare asks sql for.",
+      "from": "Drafted from the data"
+     },
+     {
+      "id": "generate-executive-financial-report:provider-unsaid:.providers.1",
+      "rule": "provider-unsaid",
+      "does": "Drafts what analyze asks ScenarioKernel.NodePlatform for, for a person to approve.",
+      "state": "found",
+      "draft": "What analyze asks ScenarioKernel.NodePlatform for.",
+      "from": "Drafted from the data"
+     },
+     {
+      "id": "generate-executive-financial-report:provider-unsaid:.providers.2",
+      "rule": "provider-unsaid",
+      "does": "Drafts what identify asks sql for, for a person to approve.",
+      "state": "found",
+      "draft": "What identify asks sql for.",
+      "from": "Drafted from the data"
+     },
+     {
+      "id": "generate-executive-financial-report:provider-unsaid:.providers.3",
+      "rule": "provider-unsaid",
+      "does": "Drafts what scrape asks ScenarioKernel.NodePlatform for, for a person to approve.",
+      "state": "found",
+      "draft": "What scrape asks ScenarioKernel.NodePlatform for.",
+      "from": "Drafted from the data"
+     },
+     {
+      "id": "generate-executive-financial-report:provider-unsaid:.providers.4",
+      "rule": "provider-unsaid",
+      "does": "Drafts what compose asks sql for, for a person to approve.",
+      "state": "found",
+      "draft": "What compose asks sql for.",
+      "from": "Drafted from the data"
+     },
+     {
+      "id": "generate-executive-financial-report:provider-unsaid:.providers.5",
+      "rule": "provider-unsaid",
+      "does": "Drafts what model asks ScenarioKernel.NodePlatform for, for a person to approve.",
+      "state": "found",
+      "draft": "What model asks ScenarioKernel.NodePlatform for.",
+      "from": "Drafted from the data"
+     },
+     {
+      "id": "generate-executive-financial-report:provider-unsaid:.providers.6",
+      "rule": "provider-unsaid",
+      "does": "Drafts what review asks sql for, for a person to approve.",
+      "state": "found",
+      "draft": "What review asks sql for.",
+      "from": "Drafted from the data"
+     },
+     {
+      "id": "generate-executive-financial-report:provider-unsaid:.providers.7",
+      "rule": "provider-unsaid",
+      "does": "Drafts what review-model asks ScenarioKernel.NodePlatform for, for a person to approve.",
+      "state": "found",
+      "draft": "What review-model asks ScenarioKernel.NodePlatform for.",
+      "from": "Drafted from the data"
+     },
+     {
+      "id": "generate-executive-financial-report:provider-unsaid:.providers.8",
+      "rule": "provider-unsaid",
+      "does": "Drafts what render asks sql for, for a person to approve.",
+      "state": "found",
+      "draft": "What render asks sql for.",
+      "from": "Drafted from the data"
+     },
+     {
+      "id": "generate-executive-financial-report:provider-unsaid:.providers.9",
+      "rule": "provider-unsaid",
+      "does": "Drafts what validate asks sql for, for a person to approve.",
+      "state": "found",
+      "draft": "What validate asks sql for.",
+      "from": "Drafted from the data"
+     },
+     {
+      "id": "generate-executive-financial-report:provider-unsaid:.providers.10",
+      "rule": "provider-unsaid",
+      "does": "Drafts what validate-rules asks sql for, for a person to approve.",
+      "state": "found",
+      "draft": "What validate-rules asks sql for.",
+      "from": "Drafted from the data"
+     },
+     {
+      "id": "generate-executive-financial-report:provider-unsaid:.providers.11",
+      "rule": "provider-unsaid",
+      "does": "Drafts what finish asks sql for, for a person to approve.",
+      "state": "found",
+      "draft": "What finish asks sql for.",
+      "from": "Drafted from the data"
+     },
+     {
+      "id": "generate-executive-financial-report:provider-unsaid:.providers.12",
+      "rule": "provider-unsaid",
+      "does": "Drafts what retain asks ScenarioKernel.NodePlatform for, for a person to approve.",
+      "state": "found",
+      "draft": "What retain asks ScenarioKernel.NodePlatform for.",
+      "from": "Drafted from the data"
+     },
+     {
+      "id": "generate-executive-financial-report:provider-unsaid:.providers.13",
+      "rule": "provider-unsaid",
+      "does": "Drafts what deliver-prepare asks sql for, for a person to approve.",
+      "state": "found",
+      "draft": "What deliver-prepare asks sql for.",
+      "from": "Drafted from the data"
+     },
+     {
+      "id": "generate-executive-financial-report:provider-unsaid:.providers.14",
+      "rule": "provider-unsaid",
+      "does": "Drafts what deliver asks ScenarioKernel.NodePlatform for, for a person to approve.",
+      "state": "found",
+      "draft": "What deliver asks ScenarioKernel.NodePlatform for.",
+      "from": "Drafted from the data"
+     },
+     {
+      "id": "generate-executive-financial-report:provider-unsaid:.providers.15",
+      "rule": "provider-unsaid",
+      "does": "Drafts what return asks sql for, for a person to approve.",
+      "state": "found",
+      "draft": "What return asks sql for.",
+      "from": "Drafted from the data"
+     }
+    ],
+    "groups": [
+     {
+      "label": "Approve these 3 as one",
+      "to": "approved"
+     }
+    ],
+    "changes": [
+     {
+      "kind": "new",
+      "where": "What selects GENERATED",
+      "at": "/outcomes/GENERATED/when",
+      "after": "{\n  \"op\": \"equals\",\n  \"left\": {\n    \"op\": \"path\",\n    \"path\": \"deliver.status\"\n  },\n  \"right\": {\n    \"op\": \"literal\",\n    \"value\": \"GENERATED\"\n  }\n}"
+     },
+     {
+      "kind": "new",
+      "where": "What selects PARTIAL",
+      "at": "/outcomes/PARTIAL/when",
+      "after": "{\n  \"op\": \"equals\",\n  \"left\": {\n    \"op\": \"path\",\n    \"path\": \"deliver.status\"\n  },\n  \"right\": {\n    \"op\": \"literal\",\n    \"value\": \"PARTIAL\"\n  }\n}"
+     },
+     {
+      "kind": "new",
+      "where": "What selects NOT_RETAINED",
+      "at": "/outcomes/NOT_RETAINED/when",
+      "after": "{\n  \"op\": \"equals\",\n  \"left\": {\n    \"op\": \"path\",\n    \"path\": \"deliver.status\"\n  },\n  \"right\": {\n    \"op\": \"literal\",\n    \"value\": \"NOT_RETAINED\"\n  }\n}"
+     }
+    ]
+   },
+   "approved": {
+    "title": "Repairs on generate-executive-financial-report",
+    "by": "person",
+    "items": [
+     {
+      "id": "generate-executive-financial-report:outcome-by-status:.outcomes.0",
+      "rule": "outcome-by-status",
+      "does": "Writes the selection of GENERATED as the status its last call answers, the way the estate picks it.",
+      "state": "approved",
+      "edits": "[\n  {\n    \"source\": \"generate-executive-financial-report\",\n    \"outcome\": {\n      \"id\": \"GENERATED\",\n      \"classification\": \"success\",\n      \"when\": {\n        \"op\": \"equals\",\n        \"left\": {\n          \"op\": \"path\",\n          \"path\": \"deliver.status\"\n        },\n        \"right\": {\n          \"op\": \"literal\",\n          \"value\": \"GENERATED\"\n        }\n      }\n    }\n  }\n]",
+      "proof": "Proof: clears 1, raises 0, fixtures unchanged",
+      "holds": true,
+      "done": "Approved"
+     },
+     {
+      "id": "generate-executive-financial-report:outcome-by-status:.outcomes.1",
+      "rule": "outcome-by-status",
+      "does": "Writes the selection of PARTIAL as the status its last call answers, the way the estate picks it.",
+      "state": "approved",
+      "edits": "[\n  {\n    \"source\": \"generate-executive-financial-report\",\n    \"outcome\": {\n      \"id\": \"PARTIAL\",\n      \"classification\": \"failure\",\n      \"when\": {\n        \"op\": \"equals\",\n        \"left\": {\n          \"op\": \"path\",\n          \"path\": \"deliver.status\"\n        },\n        \"right\": {\n          \"op\": \"literal\",\n          \"value\": \"PARTIAL\"\n        }\n      }\n    }\n  }\n]",
+      "proof": "Proof: clears 1, raises 0, fixtures unchanged",
+      "holds": true,
+      "done": "Approved"
+     },
+     {
+      "id": "generate-executive-financial-report:outcome-by-status:.outcomes.2",
+      "rule": "outcome-by-status",
+      "does": "Writes the selection of NOT_RETAINED as the status its last call answers, the way the estate picks it.",
+      "state": "approved",
+      "edits": "[\n  {\n    \"source\": \"generate-executive-financial-report\",\n    \"outcome\": {\n      \"id\": \"NOT_RETAINED\",\n      \"classification\": \"failure\",\n      \"when\": {\n        \"op\": \"equals\",\n        \"left\": {\n          \"op\": \"path\",\n          \"path\": \"deliver.status\"\n        },\n        \"right\": {\n          \"op\": \"literal\",\n          \"value\": \"NOT_RETAINED\"\n        }\n      }\n    }\n  }\n]",
+      "proof": "Proof: clears 1, raises 0, fixtures unchanged",
+      "holds": true,
+      "done": "Approved"
+     },
+     {
+      "id": "generate-executive-financial-report:outcome-unsaid:.outcomes.0",
+      "rule": "outcome-unsaid",
+      "does": "Drafts what GENERATED means from the data, for a person to approve.",
+      "state": "found",
+      "draft": "Selected when deliver answers generated.",
+      "from": "Drafted from the data"
+     },
+     {
+      "id": "generate-executive-financial-report:outcome-unsaid:.outcomes.1",
+      "rule": "outcome-unsaid",
+      "does": "Drafts what PARTIAL means from the data, for a person to approve.",
+      "state": "found",
+      "draft": "Selected when deliver answers partial.",
+      "from": "Drafted from the data"
+     },
+     {
+      "id": "generate-executive-financial-report:outcome-unsaid:.outcomes.2",
+      "rule": "outcome-unsaid",
+      "does": "Drafts what NOT_RETAINED means from the data, for a person to approve.",
+      "state": "found",
+      "draft": "Selected when deliver answers not retained.",
+      "from": "Drafted from the data"
+     },
+     {
+      "id": "generate-executive-financial-report:field-unsaid:.input.fields.0",
+      "rule": "field-unsaid",
+      "does": "Drafts what ticker is from the data, for a person to approve.",
+      "state": "found",
+      "draft": "The ticker it takes.",
+      "from": "Drafted from the data"
+     },
+     {
+      "id": "generate-executive-financial-report:field-unsaid:.input.fields.1",
+      "rule": "field-unsaid",
+      "does": "Drafts what scenarioCount is from the data, for a person to approve.",
+      "state": "found",
+      "draft": "The scenariocount it takes.",
+      "from": "Drafted from the data"
+     },
+     {
+      "id": "generate-executive-financial-report:field-unsaid:.input.fields.2",
+      "rule": "field-unsaid",
+      "does": "Drafts what ownerPrincipalId is from the data, for a person to approve.",
+      "state": "found",
+      "draft": "The ownerprincipalid it takes.",
+      "from": "Drafted from the data"
+     },
+     {
+      "id": "generate-executive-financial-report:field-unsaid:.input.fields.3",
+      "rule": "field-unsaid",
+      "does": "Drafts what workspaceId is from the data, for a person to approve.",
+      "state": "found",
+      "draft": "The workspaceid it takes.",
+      "from": "Drafted from the data"
+     },
+     {
+      "id": "generate-executive-financial-report:field-unsaid:.input.fields.4",
+      "rule": "field-unsaid",
+      "does": "Drafts what rulesDigest is from the data, for a person to approve.",
+      "state": "found",
+      "draft": "The rulesdigest it takes.",
+      "from": "Drafted from the data"
+     },
+     {
+      "id": "generate-executive-financial-report:field-unsaid:.input.fields.5",
+      "rule": "field-unsaid",
+      "does": "Drafts what trial is from the data, for a person to approve.",
+      "state": "found",
+      "draft": "The trial it takes.",
+      "from": "Drafted from the data"
+     },
+     {
+      "id": "generate-executive-financial-report:provider-unsaid:.providers.0",
+      "rule": "provider-unsaid",
+      "does": "Drafts what prepare asks sql for, for a person to approve.",
+      "state": "found",
+      "draft": "What prepare asks sql for.",
+      "from": "Drafted from the data"
+     },
+     {
+      "id": "generate-executive-financial-report:provider-unsaid:.providers.1",
+      "rule": "provider-unsaid",
+      "does": "Drafts what analyze asks ScenarioKernel.NodePlatform for, for a person to approve.",
+      "state": "found",
+      "draft": "What analyze asks ScenarioKernel.NodePlatform for.",
+      "from": "Drafted from the data"
+     },
+     {
+      "id": "generate-executive-financial-report:provider-unsaid:.providers.2",
+      "rule": "provider-unsaid",
+      "does": "Drafts what identify asks sql for, for a person to approve.",
+      "state": "found",
+      "draft": "What identify asks sql for.",
+      "from": "Drafted from the data"
+     },
+     {
+      "id": "generate-executive-financial-report:provider-unsaid:.providers.3",
+      "rule": "provider-unsaid",
+      "does": "Drafts what scrape asks ScenarioKernel.NodePlatform for, for a person to approve.",
+      "state": "found",
+      "draft": "What scrape asks ScenarioKernel.NodePlatform for.",
+      "from": "Drafted from the data"
+     },
+     {
+      "id": "generate-executive-financial-report:provider-unsaid:.providers.4",
+      "rule": "provider-unsaid",
+      "does": "Drafts what compose asks sql for, for a person to approve.",
+      "state": "found",
+      "draft": "What compose asks sql for.",
+      "from": "Drafted from the data"
+     },
+     {
+      "id": "generate-executive-financial-report:provider-unsaid:.providers.5",
+      "rule": "provider-unsaid",
+      "does": "Drafts what model asks ScenarioKernel.NodePlatform for, for a person to approve.",
+      "state": "found",
+      "draft": "What model asks ScenarioKernel.NodePlatform for.",
+      "from": "Drafted from the data"
+     },
+     {
+      "id": "generate-executive-financial-report:provider-unsaid:.providers.6",
+      "rule": "provider-unsaid",
+      "does": "Drafts what review asks sql for, for a person to approve.",
+      "state": "found",
+      "draft": "What review asks sql for.",
+      "from": "Drafted from the data"
+     },
+     {
+      "id": "generate-executive-financial-report:provider-unsaid:.providers.7",
+      "rule": "provider-unsaid",
+      "does": "Drafts what review-model asks ScenarioKernel.NodePlatform for, for a person to approve.",
+      "state": "found",
+      "draft": "What review-model asks ScenarioKernel.NodePlatform for.",
+      "from": "Drafted from the data"
+     },
+     {
+      "id": "generate-executive-financial-report:provider-unsaid:.providers.8",
+      "rule": "provider-unsaid",
+      "does": "Drafts what render asks sql for, for a person to approve.",
+      "state": "found",
+      "draft": "What render asks sql for.",
+      "from": "Drafted from the data"
+     },
+     {
+      "id": "generate-executive-financial-report:provider-unsaid:.providers.9",
+      "rule": "provider-unsaid",
+      "does": "Drafts what validate asks sql for, for a person to approve.",
+      "state": "found",
+      "draft": "What validate asks sql for.",
+      "from": "Drafted from the data"
+     },
+     {
+      "id": "generate-executive-financial-report:provider-unsaid:.providers.10",
+      "rule": "provider-unsaid",
+      "does": "Drafts what validate-rules asks sql for, for a person to approve.",
+      "state": "found",
+      "draft": "What validate-rules asks sql for.",
+      "from": "Drafted from the data"
+     },
+     {
+      "id": "generate-executive-financial-report:provider-unsaid:.providers.11",
+      "rule": "provider-unsaid",
+      "does": "Drafts what finish asks sql for, for a person to approve.",
+      "state": "found",
+      "draft": "What finish asks sql for.",
+      "from": "Drafted from the data"
+     },
+     {
+      "id": "generate-executive-financial-report:provider-unsaid:.providers.12",
+      "rule": "provider-unsaid",
+      "does": "Drafts what retain asks ScenarioKernel.NodePlatform for, for a person to approve.",
+      "state": "found",
+      "draft": "What retain asks ScenarioKernel.NodePlatform for.",
+      "from": "Drafted from the data"
+     },
+     {
+      "id": "generate-executive-financial-report:provider-unsaid:.providers.13",
+      "rule": "provider-unsaid",
+      "does": "Drafts what deliver-prepare asks sql for, for a person to approve.",
+      "state": "found",
+      "draft": "What deliver-prepare asks sql for.",
+      "from": "Drafted from the data"
+     },
+     {
+      "id": "generate-executive-financial-report:provider-unsaid:.providers.14",
+      "rule": "provider-unsaid",
+      "does": "Drafts what deliver asks ScenarioKernel.NodePlatform for, for a person to approve.",
+      "state": "found",
+      "draft": "What deliver asks ScenarioKernel.NodePlatform for.",
+      "from": "Drafted from the data"
+     },
+     {
+      "id": "generate-executive-financial-report:provider-unsaid:.providers.15",
+      "rule": "provider-unsaid",
+      "does": "Drafts what return asks sql for, for a person to approve.",
+      "state": "found",
+      "draft": "What return asks sql for.",
+      "from": "Drafted from the data"
+     }
+    ],
+    "groups": []
+   }
+  },
+  "generate-executive-financial-report-v12": {
+   "open": {
+    "title": "Repairs on generate-executive-financial-report-v12",
+    "by": "person",
+    "items": [
+     {
+      "id": "generate-executive-financial-report-v12:outcome-by-status:.outcomes.0",
+      "rule": "outcome-by-status",
+      "does": "Writes the selection of RETURNED as the status its last call answers, the way the estate picks it.",
+      "state": "found",
+      "edits": "[\n  {\n    \"source\": \"generate-executive-financial-report-v12\",\n    \"outcome\": {\n      \"id\": \"RETURNED\",\n      \"classification\": \"success\",\n      \"when\": {\n        \"op\": \"equals\",\n        \"left\": {\n          \"op\": \"path\",\n          \"path\": \"operation.7.status\"\n        },\n        \"right\": {\n          \"op\": \"literal\",\n          \"value\": \"RETURNED\"\n        }\n      }\n    }\n  }\n]",
+      "proof": "Proof: clears 1, raises 0, fixtures unchanged",
+      "holds": true,
+      "act": {
+       "label": "Open it",
+       "glyph": "route",
+       "to": "repairing"
+      }
+     },
+     {
+      "id": "generate-executive-financial-report-v12:outcome-unsaid:.outcomes.0",
+      "rule": "outcome-unsaid",
+      "does": "Drafts what RETURNED means from the data, for a person to approve.",
+      "state": "found",
+      "draft": "Selected when its last call answers returned.",
+      "from": "Drafted from the data"
+     },
+     {
+      "id": "generate-executive-financial-report-v12:field-unsaid:.input.fields.0",
+      "rule": "field-unsaid",
+      "does": "Drafts what objective is from the data, for a person to approve.",
+      "state": "found",
+      "draft": "The objective it takes.",
+      "from": "Drafted from the data"
+     },
+     {
+      "id": "generate-executive-financial-report-v12:field-unsaid:.input.fields.1",
+      "rule": "field-unsaid",
+      "does": "Drafts what principalId is from the data, for a person to approve.",
+      "state": "found",
+      "draft": "The principalid it takes.",
+      "from": "Drafted from the data"
+     },
+     {
+      "id": "generate-executive-financial-report-v12:field-unsaid:.input.fields.2",
+      "rule": "field-unsaid",
+      "does": "Drafts what conversationId is from the data, for a person to approve.",
+      "state": "found",
+      "draft": "The conversationid it takes.",
+      "from": "Drafted from the data"
+     },
+     {
+      "id": "generate-executive-financial-report-v12:field-unsaid:.input.fields.3",
+      "rule": "field-unsaid",
+      "does": "Drafts what contractId is from the data, for a person to approve.",
+      "state": "found",
+      "draft": "The contractid it takes.",
+      "from": "Drafted from the data"
+     },
+     {
+      "id": "generate-executive-financial-report-v12:field-unsaid:.input.fields.4",
+      "rule": "field-unsaid",
+      "does": "Drafts what payload is from the data, for a person to approve.",
+      "state": "found",
+      "draft": "The payload it takes.",
+      "from": "Drafted from the data"
+     },
+     {
+      "id": "generate-executive-financial-report-v12:provider-unsaid:.providers.0",
+      "rule": "provider-unsaid",
+      "does": "Drafts what operation.1 asks request-capability-from-objective-v3 for, for a person to approve.",
+      "state": "found",
+      "draft": "What operation.1 asks request-capability-from-objective-v3 for.",
+      "from": "Drafted from the data"
+     },
+     {
+      "id": "generate-executive-financial-report-v12:provider-unsaid:.providers.1",
+      "rule": "provider-unsaid",
+      "does": "Drafts what operation.2 asks ask-system-one for, for a person to approve.",
+      "state": "found",
+      "draft": "What operation.2 asks ask-system-one for.",
+      "from": "Drafted from the data"
+     },
+     {
+      "id": "generate-executive-financial-report-v12:provider-unsaid:.providers.2",
+      "rule": "provider-unsaid",
+      "does": "Drafts what operation.3 asks ask-model for, for a person to approve.",
+      "state": "found",
+      "draft": "What operation.3 asks ask-model for.",
+      "from": "Drafted from the data"
+     },
+     {
+      "id": "generate-executive-financial-report-v12:provider-unsaid:.providers.3",
+      "rule": "provider-unsaid",
+      "does": "Drafts what operation.4 asks generate-executive-financial-report for, for a person to approve.",
+      "state": "found",
+      "draft": "What operation.4 asks generate-executive-financial-report for.",
+      "from": "Drafted from the data"
+     },
+     {
+      "id": "generate-executive-financial-report-v12:provider-unsaid:.providers.4",
+      "rule": "provider-unsaid",
+      "does": "Drafts what operation.5 asks apply-declared-change for, for a person to approve.",
+      "state": "found",
+      "draft": "What operation.5 asks apply-declared-change for.",
+      "from": "Drafted from the data"
+     },
+     {
+      "id": "generate-executive-financial-report-v12:provider-unsaid:.providers.5",
+      "rule": "provider-unsaid",
+      "does": "Drafts what operation.6 asks read-dsl-authoring-fingerprint for, for a person to approve.",
+      "state": "found",
+      "draft": "What operation.6 asks read-dsl-authoring-fingerprint for.",
+      "from": "Drafted from the data"
+     },
+     {
+      "id": "generate-executive-financial-report-v12:provider-unsaid:.providers.6",
+      "rule": "provider-unsaid",
+      "does": "Drafts what operation.7 asks apply-declared-change for, for a person to approve.",
+      "state": "found",
+      "draft": "What operation.7 asks apply-declared-change for.",
+      "from": "Drafted from the data"
+     }
+    ],
+    "groups": []
+   },
+   "repairing": {
+    "title": "Repairs on generate-executive-financial-report-v12",
+    "by": "agent",
+    "items": [
+     {
+      "id": "generate-executive-financial-report-v12:outcome-by-status:.outcomes.0",
+      "rule": "outcome-by-status",
+      "does": "Writes the selection of RETURNED as the status its last call answers, the way the estate picks it.",
+      "state": "proved",
+      "edits": "[\n  {\n    \"source\": \"generate-executive-financial-report-v12\",\n    \"outcome\": {\n      \"id\": \"RETURNED\",\n      \"classification\": \"success\",\n      \"when\": {\n        \"op\": \"equals\",\n        \"left\": {\n          \"op\": \"path\",\n          \"path\": \"operation.7.status\"\n        },\n        \"right\": {\n          \"op\": \"literal\",\n          \"value\": \"RETURNED\"\n        }\n      }\n    }\n  }\n]",
+      "proof": "Proof: clears 1, raises 0, fixtures unchanged",
+      "holds": true,
+      "act": {
+       "label": "Approve",
+       "glyph": "check",
+       "to": "approved"
+      }
+     },
+     {
+      "id": "generate-executive-financial-report-v12:outcome-unsaid:.outcomes.0",
+      "rule": "outcome-unsaid",
+      "does": "Drafts what RETURNED means from the data, for a person to approve.",
+      "state": "found",
+      "draft": "Selected when its last call answers returned.",
+      "from": "Drafted from the data"
+     },
+     {
+      "id": "generate-executive-financial-report-v12:field-unsaid:.input.fields.0",
+      "rule": "field-unsaid",
+      "does": "Drafts what objective is from the data, for a person to approve.",
+      "state": "found",
+      "draft": "The objective it takes.",
+      "from": "Drafted from the data"
+     },
+     {
+      "id": "generate-executive-financial-report-v12:field-unsaid:.input.fields.1",
+      "rule": "field-unsaid",
+      "does": "Drafts what principalId is from the data, for a person to approve.",
+      "state": "found",
+      "draft": "The principalid it takes.",
+      "from": "Drafted from the data"
+     },
+     {
+      "id": "generate-executive-financial-report-v12:field-unsaid:.input.fields.2",
+      "rule": "field-unsaid",
+      "does": "Drafts what conversationId is from the data, for a person to approve.",
+      "state": "found",
+      "draft": "The conversationid it takes.",
+      "from": "Drafted from the data"
+     },
+     {
+      "id": "generate-executive-financial-report-v12:field-unsaid:.input.fields.3",
+      "rule": "field-unsaid",
+      "does": "Drafts what contractId is from the data, for a person to approve.",
+      "state": "found",
+      "draft": "The contractid it takes.",
+      "from": "Drafted from the data"
+     },
+     {
+      "id": "generate-executive-financial-report-v12:field-unsaid:.input.fields.4",
+      "rule": "field-unsaid",
+      "does": "Drafts what payload is from the data, for a person to approve.",
+      "state": "found",
+      "draft": "The payload it takes.",
+      "from": "Drafted from the data"
+     },
+     {
+      "id": "generate-executive-financial-report-v12:provider-unsaid:.providers.0",
+      "rule": "provider-unsaid",
+      "does": "Drafts what operation.1 asks request-capability-from-objective-v3 for, for a person to approve.",
+      "state": "found",
+      "draft": "What operation.1 asks request-capability-from-objective-v3 for.",
+      "from": "Drafted from the data"
+     },
+     {
+      "id": "generate-executive-financial-report-v12:provider-unsaid:.providers.1",
+      "rule": "provider-unsaid",
+      "does": "Drafts what operation.2 asks ask-system-one for, for a person to approve.",
+      "state": "found",
+      "draft": "What operation.2 asks ask-system-one for.",
+      "from": "Drafted from the data"
+     },
+     {
+      "id": "generate-executive-financial-report-v12:provider-unsaid:.providers.2",
+      "rule": "provider-unsaid",
+      "does": "Drafts what operation.3 asks ask-model for, for a person to approve.",
+      "state": "found",
+      "draft": "What operation.3 asks ask-model for.",
+      "from": "Drafted from the data"
+     },
+     {
+      "id": "generate-executive-financial-report-v12:provider-unsaid:.providers.3",
+      "rule": "provider-unsaid",
+      "does": "Drafts what operation.4 asks generate-executive-financial-report for, for a person to approve.",
+      "state": "found",
+      "draft": "What operation.4 asks generate-executive-financial-report for.",
+      "from": "Drafted from the data"
+     },
+     {
+      "id": "generate-executive-financial-report-v12:provider-unsaid:.providers.4",
+      "rule": "provider-unsaid",
+      "does": "Drafts what operation.5 asks apply-declared-change for, for a person to approve.",
+      "state": "found",
+      "draft": "What operation.5 asks apply-declared-change for.",
+      "from": "Drafted from the data"
+     },
+     {
+      "id": "generate-executive-financial-report-v12:provider-unsaid:.providers.5",
+      "rule": "provider-unsaid",
+      "does": "Drafts what operation.6 asks read-dsl-authoring-fingerprint for, for a person to approve.",
+      "state": "found",
+      "draft": "What operation.6 asks read-dsl-authoring-fingerprint for.",
+      "from": "Drafted from the data"
+     },
+     {
+      "id": "generate-executive-financial-report-v12:provider-unsaid:.providers.6",
+      "rule": "provider-unsaid",
+      "does": "Drafts what operation.7 asks apply-declared-change for, for a person to approve.",
+      "state": "found",
+      "draft": "What operation.7 asks apply-declared-change for.",
+      "from": "Drafted from the data"
+     }
+    ],
+    "groups": [],
+    "changes": [
+     {
+      "kind": "new",
+      "where": "What selects RETURNED",
+      "at": "/outcomes/RETURNED/when",
+      "after": "{\n  \"op\": \"equals\",\n  \"left\": {\n    \"op\": \"path\",\n    \"path\": \"operation.7.status\"\n  },\n  \"right\": {\n    \"op\": \"literal\",\n    \"value\": \"RETURNED\"\n  }\n}"
+     }
+    ]
+   },
+   "approved": {
+    "title": "Repairs on generate-executive-financial-report-v12",
+    "by": "person",
+    "items": [
+     {
+      "id": "generate-executive-financial-report-v12:outcome-by-status:.outcomes.0",
+      "rule": "outcome-by-status",
+      "does": "Writes the selection of RETURNED as the status its last call answers, the way the estate picks it.",
+      "state": "approved",
+      "edits": "[\n  {\n    \"source\": \"generate-executive-financial-report-v12\",\n    \"outcome\": {\n      \"id\": \"RETURNED\",\n      \"classification\": \"success\",\n      \"when\": {\n        \"op\": \"equals\",\n        \"left\": {\n          \"op\": \"path\",\n          \"path\": \"operation.7.status\"\n        },\n        \"right\": {\n          \"op\": \"literal\",\n          \"value\": \"RETURNED\"\n        }\n      }\n    }\n  }\n]",
+      "proof": "Proof: clears 1, raises 0, fixtures unchanged",
+      "holds": true,
+      "done": "Approved"
+     },
+     {
+      "id": "generate-executive-financial-report-v12:outcome-unsaid:.outcomes.0",
+      "rule": "outcome-unsaid",
+      "does": "Drafts what RETURNED means from the data, for a person to approve.",
+      "state": "found",
+      "draft": "Selected when operation answers returned.",
+      "from": "Drafted from the data"
+     },
+     {
+      "id": "generate-executive-financial-report-v12:field-unsaid:.input.fields.0",
+      "rule": "field-unsaid",
+      "does": "Drafts what objective is from the data, for a person to approve.",
+      "state": "found",
+      "draft": "The objective it takes.",
+      "from": "Drafted from the data"
+     },
+     {
+      "id": "generate-executive-financial-report-v12:field-unsaid:.input.fields.1",
+      "rule": "field-unsaid",
+      "does": "Drafts what principalId is from the data, for a person to approve.",
+      "state": "found",
+      "draft": "The principalid it takes.",
+      "from": "Drafted from the data"
+     },
+     {
+      "id": "generate-executive-financial-report-v12:field-unsaid:.input.fields.2",
+      "rule": "field-unsaid",
+      "does": "Drafts what conversationId is from the data, for a person to approve.",
+      "state": "found",
+      "draft": "The conversationid it takes.",
+      "from": "Drafted from the data"
+     },
+     {
+      "id": "generate-executive-financial-report-v12:field-unsaid:.input.fields.3",
+      "rule": "field-unsaid",
+      "does": "Drafts what contractId is from the data, for a person to approve.",
+      "state": "found",
+      "draft": "The contractid it takes.",
+      "from": "Drafted from the data"
+     },
+     {
+      "id": "generate-executive-financial-report-v12:field-unsaid:.input.fields.4",
+      "rule": "field-unsaid",
+      "does": "Drafts what payload is from the data, for a person to approve.",
+      "state": "found",
+      "draft": "The payload it takes.",
+      "from": "Drafted from the data"
+     },
+     {
+      "id": "generate-executive-financial-report-v12:provider-unsaid:.providers.0",
+      "rule": "provider-unsaid",
+      "does": "Drafts what operation.1 asks request-capability-from-objective-v3 for, for a person to approve.",
+      "state": "found",
+      "draft": "What operation.1 asks request-capability-from-objective-v3 for.",
+      "from": "Drafted from the data"
+     },
+     {
+      "id": "generate-executive-financial-report-v12:provider-unsaid:.providers.1",
+      "rule": "provider-unsaid",
+      "does": "Drafts what operation.2 asks ask-system-one for, for a person to approve.",
+      "state": "found",
+      "draft": "What operation.2 asks ask-system-one for.",
+      "from": "Drafted from the data"
+     },
+     {
+      "id": "generate-executive-financial-report-v12:provider-unsaid:.providers.2",
+      "rule": "provider-unsaid",
+      "does": "Drafts what operation.3 asks ask-model for, for a person to approve.",
+      "state": "found",
+      "draft": "What operation.3 asks ask-model for.",
+      "from": "Drafted from the data"
+     },
+     {
+      "id": "generate-executive-financial-report-v12:provider-unsaid:.providers.3",
+      "rule": "provider-unsaid",
+      "does": "Drafts what operation.4 asks generate-executive-financial-report for, for a person to approve.",
+      "state": "found",
+      "draft": "What operation.4 asks generate-executive-financial-report for.",
+      "from": "Drafted from the data"
+     },
+     {
+      "id": "generate-executive-financial-report-v12:provider-unsaid:.providers.4",
+      "rule": "provider-unsaid",
+      "does": "Drafts what operation.5 asks apply-declared-change for, for a person to approve.",
+      "state": "found",
+      "draft": "What operation.5 asks apply-declared-change for.",
+      "from": "Drafted from the data"
+     },
+     {
+      "id": "generate-executive-financial-report-v12:provider-unsaid:.providers.5",
+      "rule": "provider-unsaid",
+      "does": "Drafts what operation.6 asks read-dsl-authoring-fingerprint for, for a person to approve.",
+      "state": "found",
+      "draft": "What operation.6 asks read-dsl-authoring-fingerprint for.",
+      "from": "Drafted from the data"
+     },
+     {
+      "id": "generate-executive-financial-report-v12:provider-unsaid:.providers.6",
+      "rule": "provider-unsaid",
+      "does": "Drafts what operation.7 asks apply-declared-change for, for a person to approve.",
+      "state": "found",
+      "draft": "What operation.7 asks apply-declared-change for.",
+      "from": "Drafted from the data"
+     }
+    ],
+    "groups": []
+   }
+  }
+ },
+ "estate": {
+  "estate": {
+   "by": "agent",
+   "title": "Repair across the estate",
+   "counts": "59 kept capabilities, read beside the catalogue's 862 entries. 0 findings repaired here, and 679 still stand, each held for its reason below.",
+   "note": "Every approved repair is a change set the catalogue's author-capability composes; the estate only stores it.",
+   "heads": [
+    "Rule",
+    "Found",
+    "Proved",
+    "Auto",
+    "Held",
+    "Done"
+   ],
+   "rows": [
+    {
+     "rule": "outcome-by-status",
+     "found": 91,
+     "proved": 59,
+     "auto": 59,
+     "held": 32,
+     "done": 0
+    },
+    {
+     "rule": "outcome-unsaid",
+     "found": 111,
+     "proved": 0,
+     "auto": 0,
+     "held": 111,
+     "done": 0
+    },
+    {
+     "rule": "field-unsaid",
+     "found": 193,
+     "proved": 0,
+     "auto": 0,
+     "held": 193,
+     "done": 0
+    },
+    {
+     "rule": "provider-unsaid",
+     "found": 264,
+     "proved": 0,
+     "auto": 0,
+     "held": 264,
+     "done": 0
+    },
+    {
+     "rule": "scenario-unproved",
+     "found": 14,
+     "proved": 0,
+     "auto": 0,
+     "held": 14,
+     "done": 0
+    },
+    {
+     "rule": "provider-unspecced",
+     "found": 6,
+     "proved": 0,
+     "auto": 0,
+     "held": 6,
+     "done": 0
+    }
+   ],
+   "cards": [
+    {
+     "rule": "outcome-by-status",
+     "short": "Outcome picked by status",
+     "glyph": "check-circle",
+     "label": "54 repairs on 24 capabilities",
+     "totals": "54 proved, 0 failing",
+     "holds": true,
+     "caps": [
+      "accept-worker-handoff",
+      "analyze-financial-position",
+      "ask-model",
+      "ask-system-one",
+      "authoring-sla-assess-fulfillment-v1",
+      "call-mcp-tool",
+      "connect-mcp-server",
+      "download-artifact"
+     ],
+     "more": "and 16 more",
+     "sample": "One of them, on accept-worker-handoff, before and after:",
+     "changes": [
+      {
+       "kind": "new",
+       "where": "What selects RECORDED",
+       "at": "/outcomes/RECORDED/when",
+       "after": "{\n  \"op\": \"equals\",\n  \"left\": {\n    \"op\": \"path\",\n    \"path\": \"store.status\"\n  },\n  \"right\": {\n    \"op\": \"literal\",\n    \"value\": \"RECORDED\"\n  }\n}"
+      }
+     ],
+     "act": {
+      "label": "Approve the pattern (54)",
+      "glyph": "check",
+      "to": "pattern"
+     }
+    }
+   ],
+   "blocked": "9 capabilities wait on a block-level circuit check a person has to repair first, so nothing is approved on them yet: argv-provider, authority-read-provider, generate-executive-financial-report-v6, generate-executive-financial-report-v7, open-api-run-stream, request-capability-from-objective-v2, request-capability-from-objective-v4, request-capability-from-objective, serve-api-request."
+  },
+  "pattern": {
+   "by": "person",
+   "title": "Repair across the estate",
+   "counts": "59 kept capabilities, read beside the catalogue's 862 entries. 54 findings repaired here, and 625 still stand, each held for its reason below.",
+   "note": "Every approved repair is a change set the catalogue's author-capability composes; the estate only stores it.",
+   "heads": [
+    "Rule",
+    "Found",
+    "Proved",
+    "Auto",
+    "Held",
+    "Done"
+   ],
+   "rows": [
+    {
+     "rule": "outcome-unsaid",
+     "found": 111,
+     "proved": 0,
+     "auto": 0,
+     "held": 111,
+     "done": 0
+    },
+    {
+     "rule": "field-unsaid",
+     "found": 193,
+     "proved": 0,
+     "auto": 0,
+     "held": 193,
+     "done": 0
+    },
+    {
+     "rule": "provider-unsaid",
+     "found": 264,
+     "proved": 0,
+     "auto": 0,
+     "held": 264,
+     "done": 0
+    },
+    {
+     "rule": "outcome-by-status",
+     "found": 37,
+     "proved": 5,
+     "auto": 5,
+     "held": 32,
+     "done": 54
+    },
+    {
+     "rule": "scenario-unproved",
+     "found": 14,
+     "proved": 0,
+     "auto": 0,
+     "held": 14,
+     "done": 0
+    },
+    {
+     "rule": "provider-unspecced",
+     "found": 6,
+     "proved": 0,
+     "auto": 0,
+     "held": 6,
+     "done": 0
+    }
+   ],
+   "cards": [],
+   "blocked": "9 capabilities wait on a block-level circuit check a person has to repair first, so nothing is approved on them yet: argv-provider, authority-read-provider, generate-executive-financial-report-v6, generate-executive-financial-report-v7, open-api-run-stream, request-capability-from-objective-v2, request-capability-from-objective-v4, request-capability-from-objective, serve-api-request."
+  }
+ }
+}

@@ -106,6 +106,9 @@ body.has-player .ra { height: calc(100vh - var(--player-h, 128px)); }
 .ra .cb-sep { width: 1px; height: 18px; background: var(--line2); margin: 0 6px; }
 .ra .narrow-switch { margin: 6px 8px; justify-self: start; }
 
+.ra-stage { --dock-w: 340px; display: flex; min-height: 0; }
+.ra-stage > .ra-body { flex: 1; min-width: 0; }
+.ra-stage > .ag-dock { width: var(--dock-w); flex: none; }
 .ra-body { display: grid; min-height: 0; overflow: hidden; }
 .ra .tree, .ra .insp { min-height: 0; overflow: auto; background: var(--bg2); }
 .ra .main { min-height: 0; min-width: 0; overflow: auto; position: relative; }

@@ -117,7 +117,8 @@ const catalogue = {
   groups: Object.entries(groups).sort((a, b) => b[1].size - a[1].size || a[0].localeCompare(b[0])).map(([id, g]) => ({ id, ...g })),
 };
 if (!into) fs.mkdirSync(CATALOGUE, { recursive: true });
-if (!into) fs.writeFileSync(path.join(CATALOGUE, 'catalogue.json'), `${JSON.stringify(catalogue)}\n`);
+// The repair agent's dock the catalogue keeps (scripts/dock.mjs --write) stays with it; scripts/check.mjs says when it is stale.
+if (!into) { const kept = path.join(CATALOGUE, 'catalogue.json'), dock = fs.existsSync(kept) ? JSON.parse(fs.readFileSync(kept, 'utf8')).dock : undefined; fs.writeFileSync(kept, `${JSON.stringify(dock ? { ...catalogue, dock } : catalogue)}\n`); }
 if (!into) console.log(`catalogue: ${rows.length} capabilities in ${catalogue.groups.length} groups, ${catalogue.health.attention} needing attention`);
 
 for (const id of ids) {

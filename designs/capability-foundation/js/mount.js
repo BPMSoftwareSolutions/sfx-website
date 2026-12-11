@@ -9,7 +9,8 @@ import { specOfPart } from '../../circuit-maintenance/js/feature.js';
 import { circuitDocOfSej } from '../../circuit-maintenance/js/from-sej.js';
 import { sha256 } from '../../api-catalogue-maintenance/js/sha256.js';
 import { fold, connect } from './fold.js';
-import { endedRun, initial, main, seek, select, visible, viewOf, beatsOf, useScene, numbered, openWord } from './view.js';
+import { endedRun, initial, main, seek, select, visible, viewOf, beatsOf, useScene, numbered, openWord, dockOf, typeIn } from './view.js';
+import { dockHtmlOf, estateHtmlOf } from '../../circuit-maintenance/js/dock.js';
 import { mount as mountPlayer } from './player.js';
 import { resizable } from '../../circuit-maintenance/js/splitter.js';
 const d = await fetch(new URL('../lifecycle.json', import.meta.url)).then((r) => r.json()),
@@ -54,7 +55,7 @@ const hooks = { speed: 1, guard: null, onDispatch: null };
 let player = null;
 /** The element a beat's click names, as a person would find it on the screen: an open dialog first, then the view. */
 function targetEl(t) {
-  const sel = '[data-lc="' + CSS.escape(t) + '"]' + (t.startsWith('stage:') ? ',.drawing [data-t="operation:' + CSS.escape(t.slice(6)) + '"]' : '');
+  const sel = '[data-lc="' + CSS.escape(t) + '"]' + (t.startsWith('input:') ? ',[data-t="' + CSS.escape(t) + '"]' : '') + (t.startsWith('stage:') ? ',.drawing [data-t="operation:' + CSS.escape(t.slice(6)) + '"]' : '');
   const shown = (root) => [...root.querySelectorAll(sel)].find((x) => x.getClientRects().length);
   return (dialog.open && shown(dialog)) || shown(host);
 }
@@ -113,6 +114,11 @@ function startPlayer(at, play) {
         render();
       },
       dispatch,
+      // A field the agent or the person types into: its words kept in the state, as the replay keeps them.
+      type: (t, text) => {
+        typeIn(d, s, t, text);
+        render();
+      },
       setState: go,
       left: () => {
         player = null;
@@ -356,6 +362,26 @@ function lens() {
 }
 // The step's transformation of the expressions, under the step's own line at every step that builds or updates a circuit, drawn by the
 // shared strip (circuit maintenance's js/sej-strip.js) with its words; every expression the step names opens from it.
+// The repair agent's dock (circuit maintenance's js/dock.js), drawn beside the view when it's open from the top bar: one capability's
+// repairs, or the estate's pattern cards. Each of its buttons is a target the beats name, as every press on this view is.
+function dock() {
+  const x = dockOf(d, s);
+  if (!x) return '';
+  const RW = d.engine.surface.agent.repair,
+    h = {
+      D: d.engine,
+      W: RW,
+      paint: (l, y) => paintOf(d, l, y),
+      icon,
+      btn: (t, _cmd, inner, cls = '') => '<button type="button" class="' + e(cls) + '" data-lc="' + e(t) + '">' + inner + '</button>',
+      form: s.repair.form,
+      rules: d.engine.repairRules,
+      entries: d.engine.entries,
+      chips: 6,
+    };
+  if (!x.estate) return dockHtmlOf(x.view, h);
+  return '<aside class="ag-dock rp-dock" aria-label="' + e(RW.estate) + '"><header>' + icon('sparkle') + '<div><b>' + e(RW.panel) + '</b><small>' + e(RW.ask) + '</small></div>' + h.btn('rp-close', null, icon('x'), 'tb icon-only') + '</header>' + estateHtmlOf(x.view, h) + '</aside>';
+}
 const stripOf = (view) => stripHtmlOf(view, { D: d.engine, W: d.engine.surface.panels.strip, paint: (l, t) => paintOf(d, l, t) });
 // A part's piece of its capability's feature spec, revealed beside its SEJ and linked to it (circuit maintenance's linkedRevealHtmlOf).
 const linked = (cap, part, html) =>
@@ -514,6 +540,7 @@ function render(move = false) {
     tool('keys', 'keyboard', A.keys) +
     tool('save', 'download', A.save) +
     tool('theme', 'eye', W.top.theme) +
+    btn('top:agent', 'sparkle', d.engine.surface.agent.repair.open, s.repair?.open ? 'selected' : '') +
     '</div><div class="scroll"><header><b>' +
     e(s.cap) +
     '</b><em>' +
@@ -541,6 +568,7 @@ function render(move = false) {
     lens() +
     rows.map(row).join('') +
     '</div>' +
+    dock() +
     frame;
   const svg = $('#lc .drawing>.bp');
   if (svg) svg.style.width = zoom * 100 + '%';
@@ -669,8 +697,7 @@ function showModal() {
     return;
   }
   if (z?.is === 'fixtures') {
-    // The fixture panel's words, with this design's own for the kernel that resolved the run and each call.
-    const W2 = { ...d.engine.surface.panels.fixture, kernel: F.fixtureKernel, resolves: F.fixtureResolves, through: F.fixtureThrough };
+    const W2 = d.engine.surface.panels.fixture;
     modal(F.fixtures + ' · ' + z.word, '<p>' + e(W2.about) + '</p><p class="fx-synthetic">' + icon(d.engine.sej.fixture.glyphs.fixture) + e(F.fixturesSynthetic) + '</p>' + z.runs.map((x) => fixtureHtmlOf(x.run, { D: d.engine, W: W2, paint: (l, y) => paintOf(d, l, y), icon, kernels: d.engine.kernels.kernels })).join(''));
     return;
   }
@@ -937,7 +964,7 @@ document.addEventListener(
       // Your turn: only the part the player cued answers.
       if (hooks.guard && !hooks.guard(targetOf(el))) return;
       if (el.dataset.lc) act(el.dataset.lc);
-      else if (el.dataset.t) part(el.dataset.t);
+      else if (el.dataset.t && !el.matches('[data-form]')) part(el.dataset.t);
       return;
     }
     if (el.closest('#app') && !el.matches('[data-t="top:theme"]')) {
@@ -949,6 +976,10 @@ document.addEventListener(
   },
   true,
 );
+// The words a person writes for a repair, kept as they type.
+host.addEventListener('input', (ev) => {
+  if (ev.target.matches('[data-form]')) typeIn(d, s, 'input:' + ev.target.dataset.form, ev.target.value);
+});
 dialog.addEventListener('cancel', () => {
   s.modal = null;
 });

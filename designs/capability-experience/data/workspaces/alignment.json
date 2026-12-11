@@ -16,6 +16,15 @@
   },
   "kinds": {
    "file": "designs/capability-experience/data/kinds/kinds.json"
+  },
+  "docks": {
+   "folder": "designs/capability-experience/data/docks"
+  },
+  "walk": {
+   "file": "designs/capability-experience/data/repair/walk.json"
+  },
+  "repair-words": {
+   "file": "designs/circuit-maintenance/data/surface.json"
   }
  },
  "inputs": {
@@ -89,6 +98,41 @@
      "label": "Scrape web page"
     }
    ]
+  },
+  "agent": {
+   "label": "The repair agent",
+   "kind": "choice",
+   "default": "closed",
+   "set": "link",
+   "glyph": "sparkle",
+   "placement": "inline",
+   "about": "The repair agent's dock and where its walk stands (data/repair/walk.json): closed, open on the capability, its repairs written, approved as one pattern, across the estate, and done.",
+   "options": [
+    {
+     "id": "closed",
+     "label": "Closed"
+    },
+    {
+     "id": "open",
+     "label": "Open"
+    },
+    {
+     "id": "written",
+     "label": "Written"
+    },
+    {
+     "id": "approved",
+     "label": "Approved"
+    },
+    {
+     "id": "estate",
+     "label": "Across the estate"
+    },
+    {
+     "id": "done",
+     "label": "Done"
+    }
+   ]
   }
  },
  "top": [
@@ -109,6 +153,12 @@
    ],
    "glyph": "connect",
    "title": "Its UI/UX contract"
+  },
+  {
+   "block": "agent-button",
+   "dock": "@docks/{@inputs/cap}/states/{@inputs/agent}",
+   "base": "alignment?cap={@inputs/cap}&agent=",
+   "label": "@repair-words/agent/repair/open"
   }
  ],
  "blocks": [
@@ -118,6 +168,13 @@
    "kicker": "@experiences/{@inputs/cap}/capability",
    "title": "@experiences/{@inputs/cap}/component/title",
    "lede": "Its scenario circuit on the left, its UI/UX contract on the right: each operation wired to the beat it stands as (a dashed wire folds it into another), each outcome variant to its end. Green holds; amber stands for the run as it ran; red has no step."
+  },
+  {
+   "block": "dock-estate",
+   "dock": "@docks/{@inputs/cap}/states/{@inputs/agent}",
+   "codes": "@docks/{@inputs/cap}/codes",
+   "base": "alignment?cap={@inputs/cap}&agent=",
+   "walk": "@walk/words"
   },
   {
    "block": "cap-strip",
@@ -153,6 +210,12 @@
    ]
   },
   {
+   "block": "repair-dock",
+   "dock": "@docks/{@inputs/cap}/states/{@inputs/agent}",
+   "codes": "@docks/{@inputs/cap}/codes",
+   "base": "alignment?cap={@inputs/cap}&agent="
+  },
+  {
    "block": "panels",
    "panels": [
     {
@@ -172,6 +235,15 @@
      "min": 900,
      "max": 2600,
      "size": 1200
+    },
+    {
+     "id": "agent",
+     "selector": ".ag-dock",
+     "edge": "left",
+     "variable": "--dock-w",
+     "min": 240,
+     "max": 900,
+     "size": 340
     }
    ],
    "key": "capability-experience-panels",

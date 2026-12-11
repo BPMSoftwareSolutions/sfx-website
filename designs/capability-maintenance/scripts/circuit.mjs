@@ -17,6 +17,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { iconNames } from '../../../src/views/workbench/icons.js';
+import { worldOf, docOf } from './dock.mjs';
 
 const DESIGN = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const load = (/** @type {string} */ p) => JSON.parse(fs.readFileSync(path.join(DESIGN, p), 'utf8'));
@@ -1691,6 +1692,9 @@ function build() {
       for (const t of links) if (!C_[keyOfTo(t)]) throw new Error(`${id} ${key}: links to ${t}, which no level of the circuit is`);
     }
   }
+  // The repair agent's dock on each capability, every state of its walk (scripts/dock.mjs, circuit maintenance's shared dock read by reference).
+  const X = worldOf();
+  for (const id of Object.keys(docs)) docs[id].dock = docOf(X, id);
   return docs;
 }
 

@@ -73,6 +73,7 @@
     { "id": "editor", "selector": "#lc-dialog:has(textarea)", "edge": "right", "variable": "--lc-editor", "min": 420, "max": 2000, "size": 1050 },
     { "id": "source", "selector": "#lc-dialog .ca-edit", "edge": "bottom", "variable": "--lc-source", "min": 120, "max": 1600, "size": 500 },
     { "id": "outline", "selector": "#lc-dialog .lc-outline", "edge": "right", "variable": "--lc-outline", "min": 100, "max": 700, "size": 220 },
+    { "id": "agent", "selector": "#lc > .ag-dock", "edge": "left", "variable": "--lc-dock", "min": 240, "max": 900, "size": 340 },
     { "id": "player", "selector": ".player", "edge": "top", "variable": "--player-h", "min": 60, "max": 600, "size": 140 }
   ]
 }

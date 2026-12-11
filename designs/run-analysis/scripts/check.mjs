@@ -21,11 +21,13 @@
  *     maintenance's shared strip of what it did, no other; a beat that carries none draws none;
  *   - every fixture run a scene draws is resolved through a kernel: it names the kernel, each call the kernel that resolved it, and says its
  *     values are synthetic; and no scene ends with a classified (pii, phi) input reaching a model step unredacted;
+ *   - the repair agent's dock: each repair it draws is repairOf's and each proof proveRepair's, every repair approved as a pattern holds (its
+ *     finding clears, and none whose proof fails is applied), autopilot only on a stable pattern, and it is a declared panel drawn on every view;
  *   - the T-SQL engine answers every vector in data/sql-vectors.json (scripts/sql-check.mjs).
  *
  *   node designs/run-analysis/scripts/check.mjs                      exits 1 on any finding
  *   node designs/run-analysis/scripts/check.mjs --only glyphs,words  only those sections, to rerun what a fix touched
- *   sections: contracts data agent names glyphs words panels scenes speech reveal steps sej fixtures sql engine
+ *   sections: contracts data agent names glyphs words panels scenes speech reveal steps sej fixtures dock sql engine
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -355,6 +357,67 @@ if (on('fixtures')) {
   }
   if (!runs) found.push('no scene draws a fixture run');
   report(`every fixture run the scenes draw (${runs}, ${calls} calls) names the kernel that resolved it and each call's resolution, on synthetic values, and no scene ends with a classified input reaching a model unredacted`, found);
+}
+
+// ------------------------------------------------------------------ the repair agent's dock
+if (on('dock')) {
+  const { repairWorldOf } = await import('../js/dock.js');
+  const { repairOf, proveRepair } = await import(pathToFileURL(path.join(ROOT, 'designs/circuit-maintenance/js/repair.js')).href);
+  const { featureFindingsOf } = await import(pathToFileURL(path.join(ROOT, 'designs/circuit-maintenance/js/feature.js')).href);
+  const { rid, patternOf, stableOf } = await import(pathToFileURL(path.join(ROOT, 'designs/circuit-maintenance/js/dock.js')).href);
+  const { repairPlanOf } = await import(pathToFileURL(path.join(ROOT, 'designs/circuit-maintenance/js/repair.js')).href);
+  const { paintOf } = await import(pathToFileURL(path.join(ROOT, 'designs/coding-agent/js/syntax.js')).href);
+  const { SWEEP } = await import('./words.mjs');
+  const { initial, step } = await import('../js/app.js');
+  const found = [];
+  let rows = 0, proofs = 0, patterns = 0, views = 0;
+  const unesc = (/** @type {string} */ s) => s.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+  /** Each repair the dock draws for a finding that stands is repairOf's, its proof proveRepair's. @param {any} S @param {string} html @param {string} at */
+  const hold = (S, html, at) => {
+    const w = repairWorldOf(S, D);
+    for (const m of html.matchAll(/<li class="rp-item[^"]*" data-t="rp:([^"]*)">([\s\S]*?)<\/li>/g)) {
+      const id = unesc(m[1]), key = Object.keys(w).find((k) => id.startsWith(`${k}:`));
+      const f = key && w[key].feature ? featureFindingsOf(w[key].feature, w[key], { specs: D.features }).find((x) => rid(key, x) === id) : null;
+      if (!f) continue;
+      rows += 1;
+      const r = repairOf(f, w[key], { recipes: D.repairs.recipes, world: w });
+      if (r.edits.length && !m[2].includes(paintOf(D, 'json', JSON.stringify(r.edits, null, 2)))) found.push(`${at}: the repair drawn for ${id} is not repairOf's`);
+      const p = m[2].match(/data-proof="(\d+):(\d+):(\d+)"/);
+      if (r.edits.length) { proofs += 1; const q = proveRepair(w, key, r.edits, { specs: D.features }); if (!p || `${p[1]}:${p[2]}:${p[3]}` !== `${q.cleared.length}:${q.raised.length}:${q.fixtures.changed.length}`) found.push(`${at}: the proof drawn for ${id} is not proveRepair's`); }
+    }
+  };
+  for (const [id, scene] of Object.entries(D.scenes)) {
+    let S = replay(D, scene, 0);
+    for (const b of beatsOf(scene)) {
+      for (const a of b.do) {
+        const html = view(S, D), rule = String(a.click ?? '').match(/^rp-(?:auto|pilot):(.*)$/)?.[1];
+        hold(S, html, `${id}#${b.id}`);
+        const was = repairWorldOf(S, D);
+        S = act(S, a, D, html);
+        if (!rule) continue;
+        // Every repair approved as a pattern holds: each one applied clears its finding, and none whose proof fails is applied.
+        const o = { recipes: D.repairs.recipes, specs: D.features, learned: D.repairs.learned ?? [], stable: D.repairs.stable, drafts: D.cm.repair.drafts, noStep: D.cm.repair.noStep, state: {} };
+        const plan = repairPlanOf(was, o), its = patternOf(was, plan, rule, { ...o, plan }), now = repairWorldOf(S, D);
+        if (a.click.startsWith('rp-pilot') && !stableOf(plan, rule, o)) found.push(`${id}#${b.id}: autopilot on ${rule}, which isn't stable`);
+        for (const x of its) {
+          patterns += 1;
+          const left = featureFindingsOf(now[x.key].feature, now[x.key], { specs: D.features }).some((f) => rid(x.key, f) === x.id);
+          if (x.holds && left) found.push(`${id}#${b.id}: ${x.id} was approved with the pattern and its finding still stands`);
+          if (!x.holds && !left) found.push(`${id}#${b.id}: ${x.id}'s proof fails and it was applied with the pattern`);
+        }
+      }
+    }
+  }
+  // The dock is a declared panel, reached from the top bar and drawn on every view.
+  if (!D.look.panels.some((/** @type {any} */ p) => p.selector === '.ag-dock')) found.push('data/look.json panels declares no .ag-dock');
+  for (const [name, cmds] of SWEEP) {
+    const S = [...cmds, { repair: { open: true } }].reduce((s, c) => step(s, c, D), initial(D)), html = view(S, D);
+    views += 1;
+    if (!html.includes('data-t="top:agent"')) found.push(`${name}: no Agent button in the top bar`);
+    if (!/<aside class="ag-dock/.test(html)) found.push(`${name}: the dock isn't drawn when open`);
+    hold(S, html, name);
+  }
+  report(`the repair agent's dock: ${rows} repairs drawn are repairOf's and ${proofs} proofs proveRepair's, all ${patterns} repairs approved as a pattern hold, and it is a declared panel drawn on all ${views} views`, found);
 }
 
 // ------------------------------------------------------------------ the T-SQL engine

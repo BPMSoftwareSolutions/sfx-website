@@ -81,6 +81,11 @@
      "where": "live-circuit/circuit/console/data/pages/run-strip.json, console/data/blocks/run-strip.json and objective.json; maintenance.js drawStrip",
      "note": "Over every console, the estate home's included, in its own landmark under the console's bar. Its own Light or dark button stands at its end; Speed is offered where the capability's flow policy declares replay rates, and a Scenario choice where it declares more than one."
     },
+    "dock": {
+     "value": null,
+     "where": "explorer-shell.js headerSlots: no Agent and no panel beside the page",
+     "note": "Neither the bar nor the page holds an agent, so a person repairs a circuit by hand, where its place lets them."
+    },
     "command-palette": {
      "value": null,
      "where": "searched live-circuit/circuit",
@@ -230,6 +235,11 @@
      "value": "crumbs · The estate, Run {short}",
      "where": "experience/data/pages/run.json top, experience/data/words.json page.estate and runCrumb",
      "note": "The crumb The estate links to /circuit/explorer. In the console the trail starts from Estate. {short} is the run's short id, for example 321bffd5."
+    },
+    "dock": {
+     "value": null,
+     "where": "live-circuit/circuit/explorer-shell.js headerSlots; explorer.html: no Agent and no panel beside the page",
+     "note": "Neither the bar nor the page holds an agent, so a person repairs a circuit by hand, where its place lets them."
     },
     "command-palette": {
      "value": null,
@@ -438,6 +448,11 @@
      "where": "ontology/data/surface.json nav",
      "note": "Nothing switches between the estate's circuits, the review and the MCP catalogue: the left nav holds the review's eleven sections, and no page keeps the MCP catalogue."
     },
+    "dock": {
+     "value": null,
+     "where": "ontology/data/blocks/om-bar.json: no Agent and no panel beside the page",
+     "note": "Neither the bar nor the page holds an agent, so a person repairs a circuit by hand, where its place lets them."
+    },
     "command-palette": {
      "value": null,
      "where": "ontology/data/blocks/om-bar.json",
@@ -535,6 +550,11 @@
      "value": null,
      "where": "explorer-shell.js headerSlots",
      "note": "The header's places are Home, Explorer and Ontology: no page keeps the API's catalogue."
+    },
+    "dock": {
+     "value": null,
+     "where": "explorer-shell.js headerSlots: no Agent and no panel beside the page",
+     "note": "Neither the bar nor the page holds an agent, so a person repairs a circuit by hand, where its place lets them."
     }
    }
   }

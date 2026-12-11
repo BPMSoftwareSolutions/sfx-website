@@ -19,6 +19,15 @@
   },
   "live": {
    "file": "designs/capability-experience/live/321bffd5.json"
+  },
+  "docks": {
+   "folder": "designs/capability-experience/data/docks"
+  },
+  "walk": {
+   "file": "designs/capability-experience/data/repair/walk.json"
+  },
+  "repair-words": {
+   "file": "designs/circuit-maintenance/data/surface.json"
   }
  },
  "top": [
@@ -39,6 +48,12 @@
    ],
    "glyph": "play",
    "title": "Run 321bffd5"
+  },
+  {
+   "block": "agent-button",
+   "dock": "@docks/request-capability-from-objective-v3/states/{@inputs/agent}",
+   "base": "objective?agent=",
+   "label": "@repair-words/agent/repair/open"
   }
  ],
  "blocks": [
@@ -62,6 +77,13 @@
    "tone": "warn",
    "glyph": "alert",
    "text": "@live/because"
+  },
+  {
+   "block": "dock-estate",
+   "dock": "@docks/request-capability-from-objective-v3/states/{@inputs/agent}",
+   "codes": "@docks/request-capability-from-objective-v3/codes",
+   "base": "objective?agent=",
+   "walk": "@walk/words"
   },
   {
    "block": "stage",
@@ -94,6 +116,12 @@
    ]
   },
   {
+   "block": "repair-dock",
+   "dock": "@docks/request-capability-from-objective-v3/states/{@inputs/agent}",
+   "codes": "@docks/request-capability-from-objective-v3/codes",
+   "base": "objective?agent="
+  },
+  {
    "block": "panels",
    "panels": [
     {
@@ -104,10 +132,56 @@
      "min": 960,
      "max": 2600,
      "size": 1200
+    },
+    {
+     "id": "agent",
+     "selector": ".ag-dock",
+     "edge": "left",
+     "variable": "--dock-w",
+     "min": 240,
+     "max": 900,
+     "size": 340
     }
    ],
    "key": "capability-experience-panels",
    "handle": "@kinds/words/panelHandle"
   }
- ]
+ ],
+ "inputs": {
+  "agent": {
+   "label": "The repair agent",
+   "kind": "choice",
+   "default": "closed",
+   "set": "link",
+   "glyph": "sparkle",
+   "placement": "inline",
+   "about": "The repair agent's dock and where its walk stands (data/repair/walk.json): closed, open on the capability, its repairs written, approved as one pattern, across the estate, and done.",
+   "options": [
+    {
+     "id": "closed",
+     "label": "Closed"
+    },
+    {
+     "id": "open",
+     "label": "Open"
+    },
+    {
+     "id": "written",
+     "label": "Written"
+    },
+    {
+     "id": "approved",
+     "label": "Approved"
+    },
+    {
+     "id": "estate",
+     "label": "Across the estate"
+    },
+    {
+     "id": "done",
+     "label": "Done"
+    }
+   ]
+  }
+ }
 }

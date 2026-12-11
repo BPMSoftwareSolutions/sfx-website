@@ -1,0 +1,42 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://sidefx.dev/designs/capability-experience/contracts/walk.draft.schema.json",
+ "title": "The repair agent's walk: the states of the dock the pages' links step through",
+ "description": "Which rule the agent repairs, where the shared words are kept (circuit maintenance's surface, agent.repair), and each state of the walk in order: who acts in it (the agent, by: repair, or the person) and what is said, held to the production policy's speech rules. scripts/dock.mjs lays out every state for every capability.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": ["$schema", "about", "rule", "from", "states", "words"],
+ "properties": {
+  "$schema": { "type": "string" },
+  "about": { "type": "string", "minLength": 1 },
+  "rule": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "description": "The spec rule whose repairs the agent writes and the person approves as one pattern (circuit maintenance's data/repairs.json recipes)." },
+  "from": { "type": "string", "pattern": "^designs/.+\\.json$", "description": "The surface whose agent.repair words the dock says." },
+  "states": {
+   "type": "array",
+   "minItems": 2,
+   "prefixItems": [{ "type": "object", "properties": { "id": { "const": "closed" } } }],
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["id", "label"],
+    "properties": {
+     "id": { "enum": ["closed", "open", "written", "approved", "estate", "done"] },
+     "label": { "type": "string", "minLength": 1, "maxLength": 40 },
+     "by": { "enum": ["repair", "person"], "description": "repair: the agent acts in this state (its own colour); person: the person does." },
+     "say": { "type": "string", "minLength": 1, "maxLength": 400, "description": "What is said as the state is reached, written to be heard." }
+    }
+   }
+  },
+  "words": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": ["by", "strip", "before", "after"],
+   "properties": {
+    "by": { "type": "object", "additionalProperties": false, "required": ["repair", "person"], "properties": { "repair": { "type": "string" }, "person": { "type": "string" } } },
+    "strip": { "type": "string" },
+    "before": { "type": "string" },
+    "after": { "type": "string" }
+   }
+  }
+ }
+}

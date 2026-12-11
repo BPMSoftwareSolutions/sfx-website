@@ -240,6 +240,7 @@ const pins = [];
         }
         const html = view(S, D), V = viewOf(S, D);
         if (leaks(html)) found.push(`${id}#${b.id}: the screen draws undefined, NaN or [object`);
+        if (!html.includes('data-t="top:agent"')) found.push(`${id}#${b.id}: the top bar offers no agent`);
         if (!viewOk(V)) for (const e of viewOk.errors ?? []) found.push(`${id}#${b.id}: view${e.instancePath} ${e.message}`);
         const drawn = [...html.matchAll(/ data-entry="([^"]+)"/g)].map((m) => m[1]);
         for (const d of drawn.filter((x, i) => drawn.indexOf(x) !== i)) found.push(`${id}#${b.id}: ${d} drawn twice`);
@@ -798,13 +799,71 @@ const CODE = /<(pre|code) class="(?:ca-code|ca-json)[^"]*"(?: data-language="([^
   report(`the ${n} answers a reveal works out on an example are the ones the runs kept`, found);
 }
 
+// ------------------------------------------------------------------ the repair agent: what its dock draws is circuit maintenance's js/repair.js's
+{
+  const { repairOf, proveRepair, repairPlanOf } = await import(pathToFileURL(path.join(ROOT, 'designs/circuit-maintenance/js/repair.js')).href);
+  const { featureFindingsOf } = await import(pathToFileURL(path.join(ROOT, 'designs/circuit-maintenance/js/feature.js')).href);
+  const dockJs = await import(pathToFileURL(path.join(ROOT, 'designs/circuit-maintenance/js/dock.js')).href);
+  const { worldOf, dockOf } = await import(pathToFileURL(path.join(DESIGN, 'js/repairs.js')).href);
+  const { paintOf } = await import(pathToFileURL(path.join(DESIGN, 'js/syntax.js')).href);
+  const { measure, said } = await import(pathToFileURL(path.join(ROOT, 'scripts/video/speech.mjs')).href);
+  const speech = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/policy/video-production.json'), 'utf8')).speech.rules;
+  const found = [], held = [], panel = [], heard = [], ends = [], n = { screens: 0, repairs: 0, proofs: 0, cards: 0, approved: 0 };
+  for (const [id, scene] of Object.entries(D.scenes)) {
+    const beats = beatsOf(scene), agent = beats.some((/** @type {any} */ b) => b.by === 'repair');
+    // A scene the agent plays in is narrated to be heard: the production policy's speech rules, measured as the producer measures a film.
+    if (agent) for (const x of measure(beats.map((/** @type {any} */ b) => ({ id: b.id, say: b.say })), speech, (/** @type {string} */ s) => said(s, { measured: true }))) heard.push(`${id}#${x.id}: ${x.finding}`);
+    let S = initial(D, scene.start);
+    for (const b of beats) {
+      for (const a of b.do) {
+        const S0 = S;
+        S = act(S0, a, D);
+        // Every repair approved as a pattern holds: its finding cleared, nothing new raised, the fixtures as they were.
+        const rule = /^rp-(?:auto|pilot):(.+)$/.exec(a.click ?? '')?.[1], one = /^rp-approve-rule:(.+)$/.exec(a.click ?? '')?.[1];
+        if (rule) { const o = dockOf(S0, D); for (const it of dockJs.patternOf(worldOf(S0, D), o.plan, rule, o)) { if (!it.holds) continue; n.approved += 1; if (!proveRepair(worldOf(S0, D), it.key, it.edits, { specs: o.specs }).holds) held.push(`${id}#${b.id}: ${it.key}'s ${rule} was approved as a pattern and does not hold`); } }
+        if (one) for (const it of Object.values(S0.repair?.items ?? {}).filter((/** @type {any} */ x) => x.finding.rule === one && x.state === 'proved')) { n.approved += 1; if (!proveRepair(worldOf(S0, D), it.key, it.repair.edits, { specs: dockOf(S0, D).specs }).holds) held.push(`${id}#${b.id}: ${it.id} was approved with its pattern and does not hold`); }
+      }
+      if (!S.repair?.open) continue;
+      const html = view(S, D), w = worldOf(S, D), o = dockOf(S, D);
+      n.screens += 1;
+      // The dock is the declared panel, drawn beside the conversation.
+      if (!/class="ca-agent[ "]/.test(html) || !D.look.panels.app.some((/** @type {any} */ p) => p.selector === '.ca-agent')) panel.push(`${id}#${b.id}: the dock is open but not drawn as its declared panel`);
+      for (const m of html.matchAll(/data-t="rp:([^"]+)"[^]*?(?=data-t="rp:|<\/ol>)/g)) {
+        const [key, r, at] = m[1].split(':'), f = w[key]?.feature ? featureFindingsOf(w[key].feature, w[key], { specs: o.specs }).find((/** @type {any} */ x) => x.rule === r && String(x.at).replace(/\//g, '.') === at) : null;
+        if (!f) continue;
+        const want = repairOf(f, w[key], { recipes: o.recipes, world: w });
+        if (!want.edits.length) continue;
+        n.repairs += 1;
+        if (!m[0].includes(paintOf(D, 'json', JSON.stringify(want.edits, null, 2)))) found.push(`${id}#${b.id}: the repair drawn for ${m[1]} is not repairOf's`);
+        const p = proveRepair(w, key, want.edits, { specs: o.specs });
+        n.proofs += 1;
+        if (!m[0].includes(`data-proof="${p.cleared.length}:${p.raised.length}:${p.fixtures.changed.length}"`)) found.push(`${id}#${b.id}: the proof drawn for ${m[1]} is not proveRepair's`);
+      }
+      // No pattern card is drawn empty, and each card's proved count is how many of its repairs proveRepair proves; the rows are repairPlanOf's.
+      for (const [, r, nAll, nProved] of html.matchAll(/data-t="rp-card:([^"]+)" data-card="(\d+):(\d+)"/g)) {
+        n.cards += 1;
+        const its = dockJs.patternOf(w, o.plan, r, o), proved = its.filter((/** @type {any} */ x) => proveRepair(w, x.key, x.edits, { specs: o.specs }).holds).length;
+        if (Number(nAll) === 0 || Number(nAll) !== its.length || Number(nProved) !== proved) found.push(`${id}#${b.id}: the ${r} card counts ${nAll}:${nProved}, and proveRepair proves ${proved} of ${its.length}`);
+      }
+      const rows = [...html.matchAll(/data-t="rp-rule:([^"]+)" data-counts="(\d+):(\d+):(\d+):(\d+)"/g)];
+      if (rows.length) { const P = repairPlanOf(w, { recipes: o.recipes, specs: o.specs }); for (const [, r, ...c] of rows) { const x = P.byRule[r]; if (!x || c.join(':') !== [x.found, x.proved, x.auto, x.held].join(':')) found.push(`${id}#${b.id}: the counts of ${r} are not repairPlanOf's`); } }
+    }
+    // A scene the agent plays in ends with nothing open: the dock closed, and no repair it opened left unapproved.
+    if (agent && (S.repair?.open || Object.values(S.repair?.items ?? {}).some((/** @type {any} */ x) => x.state === 'proved'))) ends.push(`${id}: ends with the agent or one of its repairs still open`);
+  }
+  report(`on ${n.screens} screens with the agent open, each of its ${n.repairs} repairs drawn is repairOf's, each of its ${n.proofs} proofs proveRepair's, and each of its ${n.cards} pattern cards counts what proveRepair proves`, found);
+  report(`each of the ${n.approved} repairs approved as a pattern holds`, held);
+  report('the agent is offered in the top bar of every screen, and drawn open as the declared panel beside the conversation', panel);
+  report('a scene the agent plays in is narrated to be heard, and ends with nothing open', [...heard, ...ends]);
+}
+
 // ------------------------------------------------------------------ no frozen panels
 {
   // Every declared panel stands in the markup its page part draws (the shell by js/app.js view, the player by js/player.js), and no stylesheet
   // of this design gives it a fixed size along the edge it is dragged on that ignores its variable.
   const found = [], css = ['coding-agent', 'blueprint'].map((f) => fs.readFileSync(path.join(DESIGN, `styles/${f}.css`), 'utf8')).join('\n');
   /** @type {Record<string, string>} */
-  const drawn = { app: view(initial(D, {}), D), player: fs.readFileSync(path.join(DESIGN, 'js/player.js'), 'utf8').replace(/className = '([^']+)'/g, 'class="$1"') };
+  const drawn = { app: view({ ...initial(D, {}), repair: { open: true } }, D), player: fs.readFileSync(path.join(DESIGN, 'js/player.js'), 'utf8').replace(/className = '([^']+)'/g, 'class="$1"') };
   for (const [part, panels] of Object.entries(D.look.panels)) for (const p of /** @type {any[]} */ (panels)) {
     const cls = p.selector.slice(1), axis = p.edge === 'left' || p.edge === 'right' ? 'width' : 'height';
     if (!new RegExp(`class="(?:[^"]* )?${cls}[ "]`).test(drawn[part])) found.push(`${part}/${p.id}: ${p.selector} is not in the markup it is drawn by`);

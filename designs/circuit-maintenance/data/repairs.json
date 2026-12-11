@@ -107,7 +107,7 @@
       "auto": false,
       "does": "Shows where {fixture} ends beside what {scenario} says; a person chooses which is right."
     },
-    { "rule": "classified-to-model", "kind": "redact", "auto": false, "does": "Sends {field} ({class}) to {step} only as its digest, so the model never reads the value." },
+    { "rule": "classified-to-model", "kind": "redact", "auto": false, "does": "Sends {field} ({class}) to {step} redacted as its schema says: an identifier as its digest, free text with its personal details masked. The model never reads the value." },
     {
       "rule": "no-spec",
       "kind": "decide",

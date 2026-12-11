@@ -20,6 +20,7 @@ import { esc, icon, fill, factsOf, nodeOf, drawNode, sourceAt } from './inspect.
 import { advance, reconnect, entriesOf, shownOf, busyOf, statusOf, startTurn, steerOf, endOf, checkpointAfter, conversationOf, replyOf, latestAbout } from './stream.js';
 import { miniEmblem } from '../../../src/views/workbench/art.js';
 import { groupSvg } from './group.js';
+import { repairStep, agentHtml } from './repairs.js';
 
 /** @param {any} th */
 const lastOf = (th) => th.turns[th.turns.length - 1] ?? null;
@@ -107,6 +108,9 @@ export function step(S, c, D) {
   if (c.wait != null) return advance(S, Number(c.wait), D);
   if (c.net === 'down') return { ...S, net: 'down', lost: S.clock };
   if (c.net === 'up') return reconnect(S, D);
+  if (c.repair) return repairStep(S, D, c.repair);
+  // A word the person writes for a repair (the dock's draft fields) is the dock's, never the composer's.
+  if (c.form && Object.keys(c.form).some((k) => k.startsWith('rp-'))) return { ...S, repair: { ...(S.repair ?? {}), form: { ...(S.repair?.form ?? {}), ...c.form } } };
   if (c.form && 'project' in c.form) return { ...S, naming: String(c.form.project) };
   if (c.form) return withThread(S, (th) => ({ ...th, draft: String(c.form.prompt ?? th.draft) }));
   if (c.newProject) return { ...S, menu: 'project-new', naming: '' };
@@ -483,9 +487,10 @@ export function view(S, D) {
     const entries = tv.entries.map((/** @type {any} */ v) => entryHtml(S, D, th, t, v, tv.answered)).join('');
     return `<article class="wb-turn" id="turn-${esc(tv.id)}" data-t="turn:${esc(tv.id)}" data-wb-turn="${esc(tv.id)}"><div class="wb-msg-user"><div class="wb-bubble">${esc(tv.text)}</div>${tv.attach ? `<div class="wb-meta-chips"><span class="wb-mchip">${icon('clip', 'wb-i-xs')}${esc(tv.attach)}</span></div>` : ''}</div><div class="wb-msg-net"><div class="wb-net-ava" aria-hidden="true">${String(miniEmblem(busy))}</div><div class="wb-net-body"><div class="wb-msg-head"><b>${esc(W.agent)}</b></div><div class="ca-entries">${entries}</div>${liveHtml(D, t, tv)}</div></div></article>`;
   }).join('');
-  const top = `<header class="wb-top"><div class="wb-tb-left">${btn('side:open', { menu: 'side' }, icon('menu', ''), 'wb-icon-btn wb-only-phone', W.top.openNav)}<span class="wb-page-title">${icon('sparkle', 'wb-i-sm')}<span>${esc(W.product)}</span></span><span class="wb-crumb-sep" aria-hidden="true">/</span>${projectCrumb(D, S, V)}<h1 class="wb-tb-title"><span class="wb-t">${esc(V.title)}</span></h1>${V.empty ? '' : btn('act:export', { export: true }, icon('download', 'wb-i-xs'), 'wb-icon-btn wb-sm', W.top.export)}</div><div class="wb-tb-right"><span class="wb-pill wb-pill-quiet">${esc(W.simulation)}</span>${btn('act:fresh-top', { fresh: true }, icon('compose', ''), 'wb-icon-btn', W.side.fresh)}</div></header>`;
+  const top = `<header class="wb-top"><div class="wb-tb-left">${btn('side:open', { menu: 'side' }, icon('menu', ''), 'wb-icon-btn wb-only-phone', W.top.openNav)}<span class="wb-page-title">${icon('sparkle', 'wb-i-sm')}<span>${esc(W.product)}</span></span><span class="wb-crumb-sep" aria-hidden="true">/</span>${projectCrumb(D, S, V)}<h1 class="wb-tb-title"><span class="wb-t">${esc(V.title)}</span></h1>${V.empty ? '' : btn('act:export', { export: true }, icon('download', 'wb-i-xs'), 'wb-icon-btn wb-sm', W.top.export)}</div><div class="wb-tb-right"><span class="wb-pill wb-pill-quiet">${esc(W.simulation)}</span>${btn('top:agent', { repair: { open: 'toggle' } }, `${icon('sparkle', 'wb-i-sm')}<span>${esc(D.repair.words.open)}</span>`, `wb-btn wb-btn-sm ${S.repair?.open ? 'wb-btn-accent' : 'wb-btn-quiet'}`, D.repair.words.panel)}${btn('act:fresh-top', { fresh: true }, icon('compose', ''), 'wb-icon-btn', W.side.fresh)}</div></header>`;
   const away = V.away ? `<section class="ca-away" aria-label="${esc(V.away.title)}"><div class="ca-away-bar">${btn('act:back', { back: true }, `${icon('chev-right', 'wb-i-xs ca-back')}<span>${esc(W.away.back)}</span>`, 'wb-btn wb-btn-ghost wb-btn-sm')}<b>${esc(V.away.title)}</b></div><iframe class="ca-frame" title="${esc(V.away.title)}" src="${esc(S.away.href)}"></iframe></section>` : '';
-  return `<div class="wb-app ca-app${S.menu === 'side' ? ' wb-drawer-open' : ''}" id="wb-app">${rail(D)}${sidebar(D, V)}${S.menu === 'side' ? btn('side:scrim', { menu: 'side' }, '', 'wb-scrim ca-scrim', W.side.close) : ''}<div class="wb-main${V.empty ? ' ca-empty' : ''}" data-wb-route="conversation" data-link="${V.link}"><div class="wb-ambient" aria-hidden="true"><div class="wb-orb"></div></div>${top}<div class="wb-view" id="wb-view" tabindex="-1"${V.away ? ' inert' : ''}>${V.page ? projectPage(D, V) : `<div class="wb-thread" data-t="thread">${turns}</div>`}</div>${V.away ? '' : dock(D, V)}${away}</div></div>`;
+  const agent = agentHtml(S, D);
+  return `<div class="wb-app ca-app${S.menu === 'side' ? ' wb-drawer-open' : ''}${agent ? ' ca-has-agent' : ''}" id="wb-app">${rail(D)}${sidebar(D, V)}${S.menu === 'side' ? btn('side:scrim', { menu: 'side' }, '', 'wb-scrim ca-scrim', W.side.close) : ''}<div class="wb-main${V.empty ? ' ca-empty' : ''}" data-wb-route="conversation" data-link="${V.link}"><div class="wb-ambient" aria-hidden="true"><div class="wb-orb"></div></div>${top}<div class="wb-view" id="wb-view" tabindex="-1"${V.away ? ' inert' : ''}>${V.page ? projectPage(D, V) : `<div class="wb-thread" data-t="thread">${turns}</div>`}</div>${V.away ? '' : dock(D, V)}${away}</div>${agent}</div>`;
 }
 
 // ------------------------------------------------------------------ what a rendered screen shows

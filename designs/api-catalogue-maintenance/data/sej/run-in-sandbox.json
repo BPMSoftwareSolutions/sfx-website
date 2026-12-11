@@ -8,7 +8,8 @@
       "schema": {
         "type": "string",
         "pattern": "^[A-Za-z0-9_.-]+$"
-      }
+      },
+      "required": false
     },
     {
       "name": "sha256",
@@ -16,7 +17,8 @@
       "schema": {
         "type": "string",
         "pattern": "^[0-9a-f]{64}$"
-      }
+      },
+      "required": false
     },
     {
       "name": "language",
@@ -36,7 +38,8 @@
       "schema": {
         "type": "string",
         "minLength": 1
-      }
+      },
+      "required": false
     },
     {
       "name": "examples",
@@ -52,7 +55,8 @@
             "answers"
           ]
         }
-      }
+      },
+      "required": false
     },
     {
       "name": "repository",
@@ -60,7 +64,8 @@
       "schema": {
         "type": "string",
         "minLength": 1
-      }
+      },
+      "required": false
     },
     {
       "name": "folder",
@@ -68,7 +73,8 @@
       "schema": {
         "type": "string",
         "minLength": 1
-      }
+      },
+      "required": false
     },
     {
       "name": "commit",
@@ -76,7 +82,8 @@
       "schema": {
         "type": "string",
         "pattern": "^[0-9a-f]{7,40}$"
-      }
+      },
+      "required": false
     },
     {
       "name": "code",
@@ -86,7 +93,8 @@
           "as it was",
           "as replaced"
         ]
-      }
+      },
+      "required": false
     },
     {
       "name": "tests",
@@ -100,7 +108,8 @@
             "id"
           ]
         }
-      }
+      },
+      "required": false
     },
     {
       "name": "network",
@@ -115,7 +124,8 @@
       "schema": {
         "type": "string",
         "minLength": 1
-      }
+      },
+      "required": false
     }
   ],
   "providers": [

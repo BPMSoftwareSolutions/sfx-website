@@ -63,16 +63,16 @@
  ],
  "counts": {
   "today": {
-   "cells": 250,
+   "cells": 266,
    "holds": 14,
    "drifts": 109,
-   "missing": 127,
-   "web": 121,
-   "desktop": 115
+   "missing": 143,
+   "web": 129,
+   "desktop": 123
   },
   "designed": {
-   "cells": 250,
-   "holds": 250,
+   "cells": 266,
+   "holds": 266,
    "drifts": 0,
    "missing": 0,
    "web": 0,
@@ -120,6 +120,12 @@
    ]
   },
   {
+   "id": "dock",
+   "facts": [
+    "dock"
+   ]
+  },
+  {
    "id": "commands",
    "facts": [
     "command-palette",
@@ -130,6 +136,7 @@
     "command-new-tab",
     "command-rail",
     "command-theme",
+    "command-agent",
     "command-shortcuts",
     "command-status",
     "command-change-workspace",
@@ -258,10 +265,10 @@
    "label": "The bar",
    "glyph": "panel-right",
    "expected": {
-    "explorer": "SideFX · Search or jump to… · Staging · Dark or light · Account",
-    "experience": "SideFX · Search or jump to… · Staging · Dark or light · Account",
-    "ontology": "SideFX · Search or jump to… · Staging · Dark or light · Account",
-    "api-catalogue": "SideFX · Search or jump to… · Staging · Dark or light · Account"
+    "explorer": "SideFX · Search or jump to… · Staging · Dark or light · Agent · Account",
+    "experience": "SideFX · Search or jump to… · Staging · Dark or light · Agent · Account",
+    "ontology": "SideFX · Search or jump to… · Staging · Dark or light · Agent · Account",
+    "api-catalogue": "SideFX · Search or jump to… · Staging · Dark or light · Agent · Account"
    },
    "today": {
     "web-explorer": {
@@ -312,35 +319,35 @@
    "designed": {
     "web-explorer": {
      "state": "holds",
-     "value": "SideFX · Search or jump to… · Staging · Dark or light · Account"
+     "value": "SideFX · Search or jump to… · Staging · Dark or light · Agent · Account"
     },
     "web-experience": {
      "state": "holds",
-     "value": "SideFX · Search or jump to… · Staging · Dark or light · Account"
+     "value": "SideFX · Search or jump to… · Staging · Dark or light · Agent · Account"
     },
     "web-ontology": {
      "state": "holds",
-     "value": "SideFX · Search or jump to… · Staging · Dark or light · Account"
+     "value": "SideFX · Search or jump to… · Staging · Dark or light · Agent · Account"
     },
     "web-api-catalogue": {
      "state": "holds",
-     "value": "SideFX · Search or jump to… · Staging · Dark or light · Account"
+     "value": "SideFX · Search or jump to… · Staging · Dark or light · Agent · Account"
     },
     "desktop-explorer": {
      "state": "holds",
-     "value": "SideFX · Search or jump to… · Staging · Dark or light · Account"
+     "value": "SideFX · Search or jump to… · Staging · Dark or light · Agent · Account"
     },
     "desktop-experience": {
      "state": "holds",
-     "value": "SideFX · Search or jump to… · Staging · Dark or light · Account"
+     "value": "SideFX · Search or jump to… · Staging · Dark or light · Agent · Account"
     },
     "desktop-ontology": {
      "state": "holds",
-     "value": "SideFX · Search or jump to… · Staging · Dark or light · Account"
+     "value": "SideFX · Search or jump to… · Staging · Dark or light · Agent · Account"
     },
     "desktop-api-catalogue": {
      "state": "holds",
-     "value": "SideFX · Search or jump to… · Staging · Dark or light · Account"
+     "value": "SideFX · Search or jump to… · Staging · Dark or light · Agent · Account"
     }
    }
   },
@@ -1521,6 +1528,102 @@
     }
    }
   },
+  "dock": {
+   "kind": "dock",
+   "group": "dock",
+   "label": "The agent's dock",
+   "glyph": "sparkle",
+   "expected": {
+    "explorer": "The agent's dock · panel agent · Agent",
+    "experience": "The agent's dock · panel agent · Agent",
+    "ontology": "The agent's dock · panel agent · Agent",
+    "api-catalogue": "The agent's dock · panel agent · Agent"
+   },
+   "today": {
+    "web-explorer": {
+     "state": "missing",
+     "value": null,
+     "where": "explorer-shell.js headerSlots: no Agent and no panel beside the page",
+     "note": "Neither the bar nor the page holds an agent, so a person repairs a circuit by hand, where its place lets them."
+    },
+    "web-experience": {
+     "state": "missing",
+     "value": null,
+     "where": "live-circuit/circuit/explorer-shell.js headerSlots; explorer.html: no Agent and no panel beside the page",
+     "note": "Neither the bar nor the page holds an agent, so a person repairs a circuit by hand, where its place lets them."
+    },
+    "web-ontology": {
+     "state": "missing",
+     "value": null,
+     "where": "ontology/data/blocks/om-bar.json: no Agent and no panel beside the page",
+     "note": "Neither the bar nor the page holds an agent, so a person repairs a circuit by hand, where its place lets them."
+    },
+    "web-api-catalogue": {
+     "state": "missing",
+     "value": null,
+     "where": "explorer-shell.js headerSlots: no Agent and no panel beside the page",
+     "note": "Neither the bar nor the page holds an agent, so a person repairs a circuit by hand, where its place lets them."
+    },
+    "desktop-explorer": {
+     "state": "missing",
+     "value": null,
+     "where": "desktop/src/ui/index.html header: no Agent and no panel beside the page",
+     "note": "Neither the bar nor the page holds an agent, so a person repairs a circuit by hand, where its place lets them."
+    },
+    "desktop-experience": {
+     "state": "missing",
+     "value": null,
+     "where": "desktop/src/ui/index.html header: no Agent and no panel beside the page",
+     "note": "Neither the bar nor the page holds an agent, so a person repairs a circuit by hand, where its place lets them."
+    },
+    "desktop-ontology": {
+     "state": "missing",
+     "value": null,
+     "where": "desktop/src/ui/index.html, ontology/data/blocks/om-bar.json: no Agent and no panel beside the page",
+     "note": "Neither the bar nor the page holds an agent, so a person repairs a circuit by hand, where its place lets them."
+    },
+    "desktop-api-catalogue": {
+     "state": "missing",
+     "value": null,
+     "where": "desktop/src/ui/index.html nav.rail, app.mjs views: no Agent and no panel beside the page",
+     "note": "Neither the bar nor the page holds an agent, so a person repairs a circuit by hand, where its place lets them."
+    }
+   },
+   "designed": {
+    "web-explorer": {
+     "state": "holds",
+     "value": "The agent's dock · panel agent · Agent"
+    },
+    "web-experience": {
+     "state": "holds",
+     "value": "The agent's dock · panel agent · Agent"
+    },
+    "web-ontology": {
+     "state": "holds",
+     "value": "The agent's dock · panel agent · Agent"
+    },
+    "web-api-catalogue": {
+     "state": "holds",
+     "value": "The agent's dock · panel agent · Agent"
+    },
+    "desktop-explorer": {
+     "state": "holds",
+     "value": "The agent's dock · panel agent · Agent"
+    },
+    "desktop-experience": {
+     "state": "holds",
+     "value": "The agent's dock · panel agent · Agent"
+    },
+    "desktop-ontology": {
+     "state": "holds",
+     "value": "The agent's dock · panel agent · Agent"
+    },
+    "desktop-api-catalogue": {
+     "state": "holds",
+     "value": "The agent's dock · panel agent · Agent"
+    }
+   }
+  },
   "command-palette": {
    "kind": "command",
    "group": "commands",
@@ -2235,6 +2338,86 @@
     "desktop-api-catalogue": {
      "state": "holds",
      "value": "bar · no key"
+    }
+   }
+  },
+  "command-agent": {
+   "kind": "command",
+   "group": "commands",
+   "label": "Agent",
+   "glyph": "sparkle",
+   "expected": {
+    "explorer": "bar · Ctrl J",
+    "experience": "bar · Ctrl J",
+    "ontology": "bar · Ctrl J",
+    "api-catalogue": "bar · Ctrl J"
+   },
+   "today": {
+    "web-explorer": {
+     "state": "missing",
+     "value": null
+    },
+    "web-experience": {
+     "state": "missing",
+     "value": null
+    },
+    "web-ontology": {
+     "state": "missing",
+     "value": null
+    },
+    "web-api-catalogue": {
+     "state": "missing",
+     "value": null
+    },
+    "desktop-explorer": {
+     "state": "missing",
+     "value": null
+    },
+    "desktop-experience": {
+     "state": "missing",
+     "value": null
+    },
+    "desktop-ontology": {
+     "state": "missing",
+     "value": null
+    },
+    "desktop-api-catalogue": {
+     "state": "missing",
+     "value": null
+    }
+   },
+   "designed": {
+    "web-explorer": {
+     "state": "holds",
+     "value": "bar · Ctrl J"
+    },
+    "web-experience": {
+     "state": "holds",
+     "value": "bar · Ctrl J"
+    },
+    "web-ontology": {
+     "state": "holds",
+     "value": "bar · Ctrl J"
+    },
+    "web-api-catalogue": {
+     "state": "holds",
+     "value": "bar · Ctrl J"
+    },
+    "desktop-explorer": {
+     "state": "holds",
+     "value": "bar · Ctrl J"
+    },
+    "desktop-experience": {
+     "state": "holds",
+     "value": "bar · Ctrl J"
+    },
+    "desktop-ontology": {
+     "state": "holds",
+     "value": "bar · Ctrl J"
+    },
+    "desktop-api-catalogue": {
+     "state": "holds",
+     "value": "bar · Ctrl J"
     }
    }
   },

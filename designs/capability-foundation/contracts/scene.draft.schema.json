@@ -138,6 +138,10 @@
                   "minLength": 1,
                   "maxLength": 400
                 },
+                "by": {
+                  "const": "repair",
+                  "description": "The repair agent's beat: it works the dock the way a person would, with a cursor of its own the person can tell apart, and leaves each repair for the person to approve. The person's beats leave it out."
+                },
                 "display": {
                   "enum": [
                     "circuit",

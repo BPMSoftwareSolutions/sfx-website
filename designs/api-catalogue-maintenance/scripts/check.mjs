@@ -414,6 +414,8 @@ const createdBy = (source) => {
 // turn; and no scene ends with a classified input reaching a model step unredacted.
 {
   const { modelSeesOf } = await import(pathToFileURL(path.join(DESIGN, 'js/vault.js')).href), { featureFindingsOf } = await import(pathToFileURL(path.join(ROOT, 'designs/circuit-maintenance/js/feature.js')).href);
+  const { worldOf, focusOf } = await import(pathToFileURL(path.join(DESIGN, 'js/dock.js')).href), { repairOf: repairOfE, proveRepair: proveE } = await import(pathToFileURL(path.join(ROOT, 'designs/circuit-maintenance/js/repair.js')).href), { rid } = await import(pathToFileURL(path.join(ROOT, 'designs/circuit-maintenance/js/dock.js')).href);
+  const dockBad = D.look.panels.some((/** @type {any} */ x) => x.id === 'agent' && x.selector.includes('.ag-dock')) ? [] : ['the dock is no panel data/look.json declares'];
   const bad = [], kernelBad = [], re = new RegExp(D.security.reference.pattern), A = D.security.agent, typed = new Set();
   for (const id of D.story.scenes) {
     const scene = D.scenes[id], beats = beatsOf(scene);
@@ -425,8 +427,19 @@ const createdBy = (source) => {
         if (value && t && t.by !== 'person') bad.push(`${id} ${b.id}: a value is entered, rotated or revoked on the agent's turn ${t.id}`);
         S = act(S, a, D, view(S, D));
       }
+      // The repair agent's dock: on every view; each repair it draws is repairOf's, each proof proveRepair's; a pattern approved holds.
+      const html = view(S, D);
+      // (SQL's full screen, the person's own choice, hides every bar.)
+      if (!html.includes('data-t="top:agent"') && !S.Q?.ui?.full) dockBad.push(`${id} ${b.id}: its screen has no way to the agent`);
+      const key = S.R?.open ? focusOf(S, D) : null, w = key ? worldOf(S, D) : {};
+      if (key && w[key]?.feature) for (const f of featureFindingsOf(w[key].feature, w[key], { specs: D.features })) {
+        const rp = repairOfE(f, w[key], { recipes: D.engine.repairs.recipes, world: w }), it = rid(key, f), pr = rp.edits.length ? proveE(w, key, rp.edits, { specs: D.features }) : null;
+        if (rp.edits.length && !html.includes(`data-repair="${it}"`)) dockBad.push(`${id} ${b.id}: the dock doesn't draw repairOf's repair of ${it}`);
+        if (pr && !html.includes(`data-proof="${pr.cleared.length}:${pr.raised.length}:${pr.fixtures.changed.length}"`)) dockBad.push(`${id} ${b.id}: the dock's proof of ${it} isn't proveRepair's`);
+      }
+      for (const a of b.do) if (String(a.click ?? '').startsWith('rp-approve-rule:')) { const rule = a.click.slice(16), k = focusOf(S, D), x = worldOf(S, D)[k]; if (x?.feature && featureFindingsOf(x.feature, x, { specs: D.features }).some((f) => f.rule === rule)) dockBad.push(`${id} ${b.id}: the pattern approved leaves ${rule} standing on ${k}`); }
       // Every fixture run a screen draws names the kernel that resolved it, and every call its resolution.
-      const html = view(S, D), runs = (html.match(/class="fx-run"/g) ?? []).length, calls = (html.match(/class="fx-call"/g) ?? []).length, ks = (html.match(/class="fx-kernel( fx-run-kernel)?" data-kernel=/g) ?? []).length;
+      const runs = (html.match(/class="fx-run"/g) ?? []).length, calls = (html.match(/class="fx-call"/g) ?? []).length, ks = (html.match(/class="fx-kernel( fx-run-kernel)?" data-kernel=/g) ?? []).length;
       if (runs && ((html.match(/fx-run-kernel/g) ?? []).length < runs || ks < runs + calls)) kernelBad.push(`${id} ${b.id}: it draws ${runs} fixture runs and ${calls} calls, and ${ks} kernels resolving them`);
       const seen = [JSON.stringify({ ...S, form: {} }), JSON.stringify(worldAt(scene, i + 1)), stripAt(D, scene, i), view({ ...S, form: {} }, D, stripAt(D, scene, i)), JSON.stringify(modelSeesOf(S, D))].join('\n');
       for (const v of typed) if (S.form?.secret !== v && seen.includes(v)) bad.push(`${id} ${b.id}: a secret value it typed is still to be read after it was sealed`);
@@ -442,6 +455,7 @@ const createdBy = (source) => {
     for (const v of typed) if (text.includes(v) && !beatsOf(dir === 'data/scenes' ? doc : { chapters: [] }).some((/** @type {any} */ b) => b.do.some((/** @type {any} */ a) => a.type === 'input:secret' && a.text === v))) bad.push(`${dir}/${f} keeps a secret value a scene types`);
   }
   report('every fixture run a scene draws names the kernel that resolved it, and every call its resolution', kernelBad);
+  report("the repair agent's dock: a declared panel, reached on every screen, each repair it draws repairOf's and each proof proveRepair's, and every pattern approved holds", dockBad);
   report(`security: the ${typed.size} secret values the scenes type are nowhere a model can read once sealed, every credential named is a reference, a value moves only on a person's turn, and no classified input reaches a model unredacted`, bad);
 }
 

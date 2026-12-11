@@ -32,14 +32,16 @@ export function sourceOfCircuit(E, D, cap) {
   const c = E.circuits[cap];
   const ops = (c.operations ?? []).filter(live);
   const steps = ops.filter((/** @type {any} */ o) => !o.for).map((/** @type {any} */ o) => {
-    const writer = o.dispatch ? ops.find((/** @type {any} */ x) => x.name === o.request) : o, expression = writer ? configurationOf(E, D, cap, writer)?.expression ?? null : null;
+    const writer = o.dispatch ? ops.find((/** @type {any} */ x) => x.name === o.request) : o, conf = writer ? configurationOf(E, D, cap, writer) : null, expression = conf?.expression ?? null;
+    // A call whose binding passes the run's carrier (requestPath, resultMode replace-carrier, resultPath) is sent the carrier, as the estate sends it.
+    const carrier = !expression && conf?.resultMode === 'replace-carrier' && typeof conf.requestPath === 'string' ? { request: conf.requestPath, ...(typeof conf.resultPath === 'string' ? { result: conf.resultPath } : {}) } : null;
     // A statement the estate keeps as written is read as one (a fixture answers in its place), and a call to a platform as a call to it.
     if (o.kind === 'statement' && !expression) return { name: o.name, statement: { language: o.language, text: o.configuration?.statement ?? o.binding } };
-    return { name: o.name, provider: o.dispatch && o.calls ? o.calls : o.kind === 'invocation' ? o.provider ?? null : null, expression, ...(o.each ? { each: o.each.items, as: o.each.as, limit: o.each.limit } : {}) };
+    return { name: o.name, provider: o.dispatch && o.calls ? o.calls : o.kind === 'invocation' ? o.provider ?? null : null, expression, ...(carrier ? { carrier } : {}), ...(o.each ? { each: o.each.items, as: o.each.as, limit: o.each.limit } : {}) };
   });
   const src = {
     id: cap,
-    given: (c.given?.fields ?? []).filter(live).map((/** @type {any} */ f) => ({ name: f.name, type: f.type, ...(f.schema ? { schema: f.schema } : {}) })),
+    given: (c.given?.fields ?? []).filter(live).map((/** @type {any} */ f) => ({ name: f.name, type: f.type, ...(f.schema ? { schema: f.schema } : {}), ...(f.required === false ? { required: false } : {}) })),
     steps,
     outcomes: (c.then?.variants ?? []).filter(live).map((/** @type {any} */ v) => ({ id: v.id, classification: v.classification, when: v.when ? selectsOf(v.when) : null })),
     // Its providers' contracts and its fixtures, as the source keeps them.

@@ -33,6 +33,14 @@
   {
    "folder": "designs/capability-maintenance/data/capabilities",
    "contract": "designs/capability-maintenance/contracts/capability.draft.schema.json"
+  },
+  {
+   "folder": "designs/capability-experience/data/docks",
+   "contract": "designs/capability-experience/contracts/dock.draft.schema.json"
+  },
+  {
+   "folder": "designs/capability-experience/data/repair",
+   "contract": "designs/capability-experience/contracts/walk.draft.schema.json"
   }
  ],
  "live": [
@@ -84,7 +92,8 @@
      "Every step has a visual experience: a capability with no authored contract has one derived from its declaration, so nothing the estate runs is invisible, and authoring gives it the person's words.",
      "The run plays on its own clock: each beat lights as it works, acting out what it does, the capability it hands the work to opens as its own card, the capabilities that card invokes stand as tiles filling as their steps run, and every end reads in its tone.",
      "The person sees the run's own values: what they asked, the capability chosen, the company, its score and grade, and the report delivered, read from the run's output where the estate retains it, held in memory and never kept.",
-     "What the estate says that the contracts do not is drawn as it is: an operation a run executed that the declaration no longer has, and an outcome no variant declares, each noted beside the circuit."
+     "What the estate says that the contracts do not is drawn as it is: an operation a run executed that the declaration no longer has, and an outcome no variant declares, each noted beside the circuit.",
+     "The repair agent is on every page: an Agent button in the top bar opens the shared dock on the capability shown, where the agent writes the repairs of one rule with their proofs and what it wrote before and after, the person approves them as one pattern, then approves the pattern across the estate. Each state is a page its links reach."
     ]
    }
   }

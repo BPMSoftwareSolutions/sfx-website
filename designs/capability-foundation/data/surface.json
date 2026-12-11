@@ -152,10 +152,7 @@
     "removed": "Removed",
     "spec": "Its feature spec",
     "fixtures": "Its fixtures, run with every provider mocked",
-    "fixtureKernel": "Resolved through the {kernel} kernel, as a real run is",
-    "fixtureResolves": "The {kernel} kernel resolves {entry} ({digest}); the fixture answers in place of its code",
-    "fixtureThrough": "The {kernel} kernel invokes it through {via}; the fixture answers in its place",
-    "fixturesSynthetic":"Every value a fixture gives is synthetic, made up for the test and never a person's own.",
+    "fixturesSynthetic": "Every value a fixture gives is synthetic, made up for the test and never a person's own.",
     "findings": "Its spec and its SEJ",
     "outline": "Its outline",
     "scaffold": "The SEJ and the circuit scaffolded from it"

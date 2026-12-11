@@ -9,6 +9,7 @@
     "new": "New command",
     "changes": "Changes",
     "publish": "Publish",
+    "agent": "Agent",
     "theme": "Dark or light",
     "sql": "SQL"
   },
@@ -78,6 +79,7 @@
   },
   "lens": {
     "aria": "What is open",
+    "repairs": "Findings on every command, each with its repair",
     "repairWith": "Repair: {word}",
     "overview": { "title": "The API capability catalogue", "sub": "findings: {found} · the pointer names {active} · staged: {staged}" },
     "tiles": {
@@ -1341,6 +1343,7 @@
   },
   "consumer": {
     "seg": "Consumers",
+    "repairs": "Findings on every capability its needs are made of",
     "title": "{word}: its use cases, and every need the catalogue meets",
     "sub": "{ready} of {cases} use cases ready · {served} of {needs} needs served · the active catalogue {active}",
     "aria": "{word}: its use cases and the needs each relies on",
@@ -1811,7 +1814,7 @@
     },
     "needWord": "What the backend adds",
     "contract": "Its input contract, {contract}, each field with its class",
-    "draft": "The repair agent’s redaction: {field} ({class}) reaches {step} only as its digest",
+    "draft": "The repair agent’s redaction: {field} ({class}) reaches {step} redacted as its schema says",
     "proof": {
       "holds": "Its proof holds: {n} {n|finding|findings} cleared, none raised, and all {fixtures} fixtures still end where they did.",
       "no": "Its proof doesn’t hold yet.",

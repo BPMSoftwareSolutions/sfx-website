@@ -110,7 +110,13 @@ export function data() {
     ].map((p) => [p.split('/').pop().slice(0, -5), p]),
   );
   d.circuits = Object.fromEntries(Object.entries(d.paths).map(([id, p]) => [id, read('../../' + p)]));
-  d.engine = group('../circuit-maintenance/data/', ['look', 'surface', 'kinds', 'sej', 'kernels']);
+  d.engine = group('../circuit-maintenance/data/', ['look', 'surface', 'kinds', 'sej', 'kernels', 'repairs']);
+  // The repair agent's dock reads circuit maintenance's recipes (repairs.json); each spec rule's short name and glyph from its checks, and
+  // how many entries the catalogue index read, for the estate's counts.
+  d.engine.repairRules = Object.fromEntries(
+    read('../circuit-maintenance/data/checks.json').rules.filter((r) => r.test.spec).map((r) => [r.test.spec, { short: r.short, glyph: d.engine.kinds.kinds[r.kind]?.glyph ?? 'wand' }]),
+  );
+  d.engine.entries = read('../../' + d.lifecycle.read.index.path).capabilities.length;
   d.languages = { json: read('../coding-agent/data/languages.json').languages.json, gherkin: read('../../src/policy/learning-source.json').languages.gherkin };
   const needs = new Map();
   for (const f of d.lifecycle.foundations)

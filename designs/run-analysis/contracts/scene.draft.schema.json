@@ -97,6 +97,7 @@
       "properties": {
         "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
         "say": { "type": "string", "minLength": 1, "description": "The line the narrator speaks and the caption shows." },
+        "by": { "const": "repair", "description": "The beat is the repair agent's, not the person's: the player draws its cursor as the agent's (circuit maintenance's README, Adding the dock to a design)." },
         "do": { "type": "array", "items": { "$ref": "#/$defs/action" }, "description": "What the player does while the line is heard." },
         "sej": { "$ref": "https://www.sidefx.io/designs/circuit-maintenance/sej-edit.draft.json", "description": "What the beat does to the SEJ sources, as data: a beat whose action builds or updates a circuit (data/commands.json builds) carries its edits, and one that changes nothing carries none." }
       }

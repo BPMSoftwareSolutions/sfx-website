@@ -63,6 +63,9 @@
   },
   "live": {
    "file": "designs/capability-experience/live/321bffd5.json"
+  },
+  "dock": {
+   "file": "designs/sfx-platform-web-desktop-application-parity/data/surface/dock.json"
   }
  },
  "inputs": {
@@ -121,6 +124,41 @@
     {
      "id": "signed-out",
      "label": "Signed out"
+    }
+   ]
+  },
+  "dock": {
+   "label": "@surface/dock/label",
+   "kind": "choice",
+   "default": "closed",
+   "set": "link",
+   "placement": "inline",
+   "glyph": "sparkle",
+   "about": "The agent's dock beside the page: closed, or a step of the agent repairing the open capability and then across the estate.",
+   "options": [
+    {
+     "id": "closed",
+     "label": "Closed"
+    },
+    {
+     "id": "open",
+     "label": "Opened"
+    },
+    {
+     "id": "repairing",
+     "label": "The agent repairs"
+    },
+    {
+     "id": "approved",
+     "label": "You approve"
+    },
+    {
+     "id": "estate",
+     "label": "Across the estate"
+    },
+    {
+     "id": "pattern",
+     "label": "Pattern approved"
     }
    ]
   },
@@ -439,10 +477,23 @@
       "each": "@surface/states",
       "as": "s",
       "fields": {
-       "href": "?client={@inputs/client}&state={@key}&page={@inputs/page}&cap={@inputs/cap}&look={@inputs/look}&at={@inputs/at}&n={@inputs/n}&xcap={@inputs/xcap}",
+       "href": "?client={@inputs/client}&state={@key}&page={@inputs/page}&cap={@inputs/cap}&look={@inputs/look}&at={@inputs/at}&n={@inputs/n}&xcap={@inputs/xcap}&dock={@inputs/dock}",
        "label": "@s/label",
        "glyph": "@s/glyph",
        "current": "@select/{@inputs/state}/{@key}?"
+      }
+     }
+    },
+    {
+     "label": "@surface/dock/label",
+     "items": {
+      "each": "@surface/dock/states",
+      "as": "d",
+      "fields": {
+       "href": "?client={@inputs/client}&state={@inputs/state}&page={@inputs/page}&cap={@inputs/cap}&look={@inputs/look}&at={@inputs/at}&n={@inputs/n}&xcap={@inputs/xcap}&dock={@key}",
+       "label": "@d/label",
+       "glyph": "@d/glyph",
+       "current": "@select/{@inputs/dock}/{@key}?"
       }
      }
     }
@@ -515,27 +566,32 @@
           "block": "pp-bar",
           "label": "@nav/product/brand",
           "brand": "@nav/bar/0/label",
-          "brand-href": "{@pages/pages/{@nav/product/home}/href}client={@inputs/client}",
+          "brand-href": "{@pages/pages/{@nav/product/home}/href}client={@inputs/client}&dock={@inputs/dock}",
           "brand-about": "@nav/bar/0/about",
           "search": "@nav/bar/1/label",
-          "search-href": "?client={@inputs/client}&state=palette&page={@inputs/page}&cap={@inputs/cap}&look={@inputs/look}&at={@inputs/at}&n={@inputs/n}&xcap={@inputs/xcap}",
+          "search-href": "?client={@inputs/client}&state=palette&page={@inputs/page}&cap={@inputs/cap}&look={@inputs/look}&at={@inputs/at}&n={@inputs/n}&xcap={@inputs/xcap}&dock={@inputs/dock}",
           "search-keys": "@cmd/palette/item/keys/pc",
           "search-about": "@nav/bar/1/about",
           "environment": "@nav/bar/2/label",
           "environment-glyph": "@nav/bar/2/glyph",
-          "environment-href": "{@pages/pages/workspace/href}client={@inputs/client}",
+          "environment-href": "{@pages/pages/workspace/href}client={@inputs/client}&dock={@inputs/dock}",
           "environment-about": "@nav/bar/2/about",
           "theme": "@nav/bar/3/label",
           "themes": {
            "each": "@nav/theme/options",
            "as": "t",
            "fields": {
-            "href": "?client={@inputs/client}&state={@inputs/state}&page={@inputs/page}&cap={@inputs/cap}&look={@inputs/look}&at={@inputs/at}&n={@inputs/n}&xcap={@inputs/xcap}&theme={@t/id}",
+            "href": "?client={@inputs/client}&state={@inputs/state}&page={@inputs/page}&cap={@inputs/cap}&look={@inputs/look}&at={@inputs/at}&n={@inputs/n}&xcap={@inputs/xcap}&theme={@t/id}&dock={@inputs/dock}",
             "label": "@t/label",
             "id": "@t/id"
            }
           },
-          "account": "@nav/bar/4/label",
+          "agent": "@nav/bar/4/label",
+          "agent-href": "?client={@inputs/client}&state={@inputs/state}&page={@inputs/page}&cap={@inputs/cap}&look={@inputs/look}&at={@inputs/at}&n={@inputs/n}&xcap={@inputs/xcap}&dock={@surface/dock/toggle/{@inputs/dock}}",
+          "agent-keys": "@cmd/agent/item/keys/pc",
+          "agent-about": "@nav/bar/4/about",
+          "dock": "@inputs/dock",
+          "account": "@nav/bar/5/label",
           "open": "@select/{@inputs/state}/account?",
           "who": "@surface/example/who",
           "workspace": "@surface/example/workspace",
@@ -543,7 +599,7 @@
           "items": [
            {
             "command": "shortcuts",
-            "href": "?client={@inputs/client}&state=keys&page={@inputs/page}&cap={@inputs/cap}&look={@inputs/look}&at={@inputs/at}&n={@inputs/n}&xcap={@inputs/xcap}",
+            "href": "?client={@inputs/client}&state=keys&page={@inputs/page}&cap={@inputs/cap}&look={@inputs/look}&at={@inputs/at}&n={@inputs/n}&xcap={@inputs/xcap}&dock={@inputs/dock}",
             "label": "@cmd/shortcuts/item/label",
             "glyph": "@cmd/shortcuts/item/glyph",
             "keys": "@cmd/shortcuts/item/keys/pc",
@@ -551,14 +607,14 @@
            },
            {
             "command": "change-workspace",
-            "href": "?client={@inputs/client}&state=signed-out&page={@inputs/page}&cap={@inputs/cap}&look={@inputs/look}&at={@inputs/at}&n={@inputs/n}&xcap={@inputs/xcap}",
+            "href": "?client={@inputs/client}&state=signed-out&page={@inputs/page}&cap={@inputs/cap}&look={@inputs/look}&at={@inputs/at}&n={@inputs/n}&xcap={@inputs/xcap}&dock={@inputs/dock}",
             "label": "@cmd/change-workspace/item/label",
             "glyph": "@cmd/change-workspace/item/glyph",
             "about": "@cmd/change-workspace/item/about"
            },
            {
             "command": "sign-out",
-            "href": "?client={@inputs/client}&state=signed-out&page={@inputs/page}&cap={@inputs/cap}&look={@inputs/look}&at={@inputs/at}&n={@inputs/n}&xcap={@inputs/xcap}",
+            "href": "?client={@inputs/client}&state=signed-out&page={@inputs/page}&cap={@inputs/cap}&look={@inputs/look}&at={@inputs/at}&n={@inputs/n}&xcap={@inputs/xcap}&dock={@inputs/dock}",
             "label": "@cmd/sign-out/item/label",
             "glyph": "@cmd/sign-out/item/glyph",
             "about": "@cmd/sign-out/item/about"
@@ -568,7 +624,7 @@
            "each": "@shells/{@fr/client}/adds",
            "as": "a",
            "fields": {
-            "href": "?client={@inputs/client}&state={@inputs/state}&page={@inputs/page}&cap={@inputs/cap}&look={@inputs/look}&at={@inputs/at}&n={@inputs/n}&xcap={@inputs/xcap}",
+            "href": "?client={@inputs/client}&state={@inputs/state}&page={@inputs/page}&cap={@inputs/cap}&look={@inputs/look}&at={@inputs/at}&n={@inputs/n}&xcap={@inputs/xcap}&dock={@inputs/dock}",
             "label": "@a/label",
             "glyph": "@a/glyph",
             "about": "@a/about"
@@ -576,7 +632,7 @@
           },
           "signed-out": "@select/{@inputs/state}/signed-out?",
           "sign-in": "@cmd/sign-in/item/label",
-          "sign-in-href": "?client={@inputs/client}&state=signed-out&page={@inputs/page}&cap={@inputs/cap}&look={@inputs/look}&at={@inputs/at}&n={@inputs/n}&xcap={@inputs/xcap}"
+          "sign-in-href": "?client={@inputs/client}&state=signed-out&page={@inputs/page}&cap={@inputs/cap}&look={@inputs/look}&at={@inputs/at}&n={@inputs/n}&xcap={@inputs/xcap}&dock={@inputs/dock}"
          }
         ],
         "rail": [
@@ -588,7 +644,7 @@
            "as": "p",
            "fields": {
             "id": "@p/id",
-            "href": "{@pages/pages/{@p/id}/href}client={@inputs/client}",
+            "href": "{@pages/pages/{@p/id}/href}client={@inputs/client}&dock={@inputs/dock}",
             "label": "@p/label",
             "glyph": "@p/glyph",
             "about": "@p/about",
@@ -597,7 +653,7 @@
            }
           },
           "collapse": "@nav/rail/collapse",
-          "collapse-href": "?client={@inputs/client}&state={@inputs/state}&page={@inputs/page}&cap={@inputs/cap}&look={@inputs/look}&at={@inputs/at}&n={@inputs/n}&xcap={@inputs/xcap}",
+          "collapse-href": "?client={@inputs/client}&state={@inputs/state}&page={@inputs/page}&cap={@inputs/cap}&look={@inputs/look}&at={@inputs/at}&n={@inputs/n}&xcap={@inputs/xcap}&dock={@inputs/dock}",
           "collapse-keys": "@cmd/rail/item/keys/pc",
           "collapse-about": "@nav/rail/narrow"
          }
@@ -613,7 +669,7 @@
            "as": "s",
            "fields": {
             "id": "@s/id",
-            "href": "{@pages/pages/{@pages/pages/{@inputs/page}/place}-{@s/id}/href}client={@inputs/client}",
+            "href": "{@pages/pages/{@pages/pages/{@inputs/page}/place}-{@s/id}/href}client={@inputs/client}&dock={@inputs/dock}",
             "label": "@s/label",
             "glyph": "@s/glyph",
             "about": "@s/about",
@@ -645,7 +701,7 @@
            "each": "@pages/pages/{@inputs/page}/steps",
            "as": "st",
            "fields": {
-            "href": "{@st/href}client={@inputs/client}",
+            "href": "{@st/href}client={@inputs/client}&dock={@inputs/dock}",
             "label": "@st/label",
             "glyph": "@st/glyph"
            }
@@ -658,7 +714,7 @@
              {
               "block": "pp-step",
               "when": "@select/{@pages/pages/{@inputs/page}/body}/console?",
-              "href": "?client={@inputs/client}&page={@inputs/page}&cap={@inputs/cap}&look={@inputs/look}&{@l/to}",
+              "href": "?client={@inputs/client}&page={@inputs/page}&cap={@inputs/cap}&look={@inputs/look}&{@l/to}&dock={@inputs/dock}",
               "label": "@l/label",
               "glyph": "@l/glyph"
              }
@@ -667,7 +723,7 @@
            {
             "block": "pp-step",
             "when": "@select/{@pages/pages/{@inputs/page}/view}/experience?",
-            "href": "?client={@inputs/client}&page={@inputs/page}&xcap={@inputs/xcap}",
+            "href": "?client={@inputs/client}&page={@inputs/page}&xcap={@inputs/xcap}&dock={@inputs/dock}",
             "label": "@pages/watch/{@inputs/xcap}/label",
             "glyph": "@pages/watch/{@inputs/xcap}/glyph"
            }
@@ -678,7 +734,7 @@
            "each": "@place/{@pages/pages/{@inputs/page}/place}/item/views?/items?",
            "as": "v",
            "fields": {
-            "href": "{@pages/pages/{@pages/pages/{@inputs/page}/place}-{@v/id}/href}client={@inputs/client}&cap={@inputs/cap}&look={@inputs/look}&xcap={@inputs/cap}",
+            "href": "{@pages/pages/{@pages/pages/{@inputs/page}/place}-{@v/id}/href}client={@inputs/client}&cap={@inputs/cap}&look={@inputs/look}&xcap={@inputs/cap}&dock={@inputs/dock}",
             "label": "@v/label",
             "glyph": "@v/glyph",
             "current": "@select/{@pages/pages/{@inputs/page}/view}/{@v/id}?",
@@ -746,7 +802,7 @@
           "held-word": "@surface/strip/states/{@strips/strips/{@pages/pages/{@inputs/page}/view}/{@inputs/{@strips/by/{@pages/pages/{@inputs/page}/view}}}/run?/state?}?/label?",
           "held-about": "@strips/strips/{@pages/pages/{@inputs/page}/view}/{@inputs/{@strips/by/{@pages/pages/{@inputs/page}/view}}}/run?/about?",
           "held-to": "@strips/strips/{@pages/pages/{@inputs/page}/view}/{@inputs/{@strips/by/{@pages/pages/{@inputs/page}/view}}}/run?/to?",
-          "held-href": "?client={@inputs/client}&look={@inputs/look}&{@strips/strips/{@pages/pages/{@inputs/page}/view}/{@inputs/{@strips/by/{@pages/pages/{@inputs/page}/view}}}/run?/to?}",
+          "held-href": "?client={@inputs/client}&look={@inputs/look}&{@strips/strips/{@pages/pages/{@inputs/page}/view}/{@inputs/{@strips/by/{@pages/pages/{@inputs/page}/view}}}/run?/to?}&dock={@inputs/dock}",
           "none": "@surface/strip/words/none",
           "none-about": "@surface/strip/words/none-about",
           "controls": [
@@ -786,7 +842,7 @@
             "state": "@m/state",
             "x": "@m/x",
             "to": "@m/to?",
-            "href": "?client={@inputs/client}&look={@inputs/look}&{@m/to?}"
+            "href": "?client={@inputs/client}&look={@inputs/look}&{@m/to?}&dock={@inputs/dock}"
            }
           },
           "speed": "@place/{@pages/pages/{@inputs/page}/place}/item/strip/controls/6/label",
@@ -847,7 +903,7 @@
             "view": "@inputs/look",
             "tools": [
              {
-              "href": "?client={@inputs/client}&page={@inputs/page}&cap={@inputs/cap}&look={@inputs/look}&at=change",
+              "href": "?client={@inputs/client}&page={@inputs/page}&cap={@inputs/cap}&look={@inputs/look}&at=change&dock={@inputs/dock}",
               "glyph": "difference",
               "label": "@console/words/change-title",
               "count": "@circuits/{@inputs/cap}/components/change-1/count",
@@ -929,7 +985,7 @@
               "note": "@f/note?",
               "tone": "@f/tone",
               "about": "@f/about",
-              "href": "?client={@inputs/client}&page={@inputs/page}&cap={@inputs/cap}&look={@inputs/look}&{@f/to}"
+              "href": "?client={@inputs/client}&page={@inputs/page}&cap={@inputs/cap}&look={@inputs/look}&{@f/to}&dock={@inputs/dock}"
              }
             }
            },
@@ -964,7 +1020,7 @@
                  "note": "@f/note?",
                  "tone": "@f/tone",
                  "about": "@f/about",
-                 "href": "?client={@inputs/client}&page={@inputs/page}&cap={@inputs/cap}&look={@inputs/look}&{@f/to}"
+                 "href": "?client={@inputs/client}&page={@inputs/page}&cap={@inputs/cap}&look={@inputs/look}&{@f/to}&dock={@inputs/dock}"
                 }
                }
               }
@@ -1052,7 +1108,7 @@
                  "each": "@experiences",
                  "as": "e",
                  "fields": {
-                  "href": "?client={@inputs/client}&page={@inputs/page}&cap={@inputs/cap}&xcap={@key}",
+                  "href": "?client={@inputs/client}&page={@inputs/page}&cap={@inputs/cap}&xcap={@key}&dock={@inputs/dock}",
                   "mark": "@e/component/emblem?",
                   "glyph": "@e/component/glyph",
                   "label": "@e/component/title",
@@ -1082,7 +1138,7 @@
                "each": "@experiences",
                "as": "e",
                "fields": {
-                "href": "?client={@inputs/client}&page={@inputs/page}&cap={@inputs/xcap}&xcap={@key}",
+                "href": "?client={@inputs/client}&page={@inputs/page}&cap={@inputs/xcap}&xcap={@key}&dock={@inputs/dock}",
                 "mark": "@e/component/emblem?",
                 "glyph": "@e/component/glyph",
                 "label": "@e/component/title",
@@ -1137,6 +1193,132 @@
           "unless": "@select/{@inputs/state}/signed-out?"
          }
         ],
+        "dock": [
+         {
+          "block": "pp-dock",
+          "when": "@dock/docks/{@inputs/cap}/{@inputs/dock}?",
+          "label": "@nav/dock/label",
+          "panel": "@nav/dock/panel",
+          "dock": "@inputs/dock",
+          "title": "@dock/docks/{@inputs/cap}/{@inputs/dock}/title",
+          "ask": "@dock/words/ask",
+          "step": "@surface/dock/states/{@inputs/dock}/label",
+          "step-glyph": "@surface/dock/states/{@inputs/dock}/glyph",
+          "step-about": "@surface/dock/states/{@inputs/dock}/about",
+          "by-label": "@surface/dock/words/by",
+          "by": "@surface/dock/words/{@dock/docks/{@inputs/cap}/{@inputs/dock}/by}",
+          "close": "@surface/dock/words/close",
+          "close-href": "?client={@inputs/client}&state={@inputs/state}&page={@inputs/page}&cap={@inputs/cap}&look={@inputs/look}&at={@inputs/at}&n={@inputs/n}&xcap={@inputs/xcap}&dock=closed",
+          "items": {
+           "each": "@dock/docks/{@inputs/cap}/{@inputs/dock}/items",
+           "as": "i",
+           "fields": {
+            "id": "@i/id",
+            "rule": "@i/rule",
+            "does": "@i/does",
+            "state": "@i/state",
+            "edits": "@i/edits?",
+            "proof": "@i/proof?",
+            "holds": "@i/holds?",
+            "held": "@i/held?",
+            "draft": "@i/draft?",
+            "from": "@i/from?",
+            "done": "@i/done?",
+            "act": "@i/act?/label?",
+            "act-glyph": "@i/act?/glyph?",
+            "act-href": "?client={@inputs/client}&state={@inputs/state}&page={@inputs/page}&cap={@inputs/cap}&look={@inputs/look}&at={@inputs/at}&n={@inputs/n}&xcap={@inputs/xcap}&dock={@i/act?/to?}"
+           }
+          },
+          "groups": {
+           "each": "@dock/docks/{@inputs/cap}/{@inputs/dock}/groups",
+           "as": "g",
+           "fields": {
+            "label": "@g/label",
+            "href": "?client={@inputs/client}&state={@inputs/state}&page={@inputs/page}&cap={@inputs/cap}&look={@inputs/look}&at={@inputs/at}&n={@inputs/n}&xcap={@inputs/xcap}&dock={@g/to}"
+           }
+          },
+          "changes": {
+           "each": "@dock/docks/{@inputs/cap}/{@inputs/dock}/changes?",
+           "as": "c",
+           "fields": {
+            "kind": "@c/kind",
+            "where": "@c/where",
+            "at": "@c/at",
+            "before": "@c/before?",
+            "after": "@c/after?"
+           }
+          },
+          "changes-label": "@surface/dock/words/changes",
+          "before": "@dock/words/before",
+          "after": "@dock/words/after",
+          "estate": "@dock/words/estate",
+          "estate-href": "?client={@inputs/client}&state={@inputs/state}&page={@inputs/page}&cap={@inputs/cap}&look={@inputs/look}&at={@inputs/at}&n={@inputs/n}&xcap={@inputs/xcap}&dock=estate",
+          "has-groups": "@dock/docks/{@inputs/cap}/{@inputs/dock}/groups/0?",
+          "has-changes": "@dock/docks/{@inputs/cap}/{@inputs/dock}/changes?/0?"
+         },
+         {
+          "block": "pp-dock",
+          "when": "@dock/estate/{@inputs/dock}?",
+          "label": "@nav/dock/label",
+          "panel": "@nav/dock/panel",
+          "dock": "@inputs/dock",
+          "title": "@dock/estate/{@inputs/dock}/title",
+          "ask": "@dock/words/ask",
+          "step": "@surface/dock/states/{@inputs/dock}/label",
+          "step-glyph": "@surface/dock/states/{@inputs/dock}/glyph",
+          "step-about": "@surface/dock/states/{@inputs/dock}/about",
+          "by-label": "@surface/dock/words/by",
+          "by": "@surface/dock/words/{@dock/estate/{@inputs/dock}/by}",
+          "close": "@surface/dock/words/close",
+          "close-href": "?client={@inputs/client}&state={@inputs/state}&page={@inputs/page}&cap={@inputs/cap}&look={@inputs/look}&at={@inputs/at}&n={@inputs/n}&xcap={@inputs/xcap}&dock=closed",
+          "changes-label": "@surface/dock/words/changes",
+          "before": "@dock/words/before",
+          "after": "@dock/words/after",
+          "estate": "@dock/words/estate",
+          "estate-href": "?client={@inputs/client}&state={@inputs/state}&page={@inputs/page}&cap={@inputs/cap}&look={@inputs/look}&at={@inputs/at}&n={@inputs/n}&xcap={@inputs/xcap}&dock=estate",
+          "estate-on": "@dock/estate/{@inputs/dock}/title",
+          "counts": "@dock/estate/{@inputs/dock}/counts",
+          "note": "@dock/estate/{@inputs/dock}/note",
+          "heads": {
+           "each": "@dock/estate/{@inputs/dock}/heads",
+           "as": "h",
+           "fields": {
+            "text": "@h"
+           }
+          },
+          "rows": {
+           "each": "@dock/estate/{@inputs/dock}/rows",
+           "as": "r",
+           "fields": {
+            "rule": "@r/rule",
+            "found": "@r/found",
+            "proved": "@r/proved",
+            "auto": "@r/auto",
+            "held": "@r/held",
+            "done": "@r/done"
+           }
+          },
+          "cards": {
+           "each": "@dock/estate/{@inputs/dock}/cards",
+           "as": "k",
+           "fields": {
+            "rule": "@k/rule",
+            "short": "@k/short",
+            "glyph": "@k/glyph",
+            "label": "@k/label",
+            "totals": "@k/totals",
+            "holds": "@k/holds",
+            "caps": "@k/caps",
+            "more": "@k/more?",
+            "sample": "@k/sample",
+            "changes": "@k/changes",
+            "act": "@k/act?/label?",
+            "act-href": "?client={@inputs/client}&state={@inputs/state}&page={@inputs/page}&cap={@inputs/cap}&look={@inputs/look}&at={@inputs/at}&n={@inputs/n}&xcap={@inputs/xcap}&dock={@k/act?/to?}"
+           }
+          },
+          "blocked": "@dock/estate/{@inputs/dock}/blocked?"
+         }
+        ],
         "status": [
          {
           "block": "pp-status",
@@ -1181,7 +1363,7 @@
             "glyph": "@cmd/status/item/glyph",
             "tone": "quiet",
             "about": "@nav/status/4/about",
-            "href": "?client={@inputs/client}&page={@inputs/page}&cap={@inputs/cap}&look={@inputs/look}&at={@inputs/at}&n={@inputs/n}&xcap={@inputs/xcap}",
+            "href": "?client={@inputs/client}&page={@inputs/page}&cap={@inputs/cap}&look={@inputs/look}&at={@inputs/at}&n={@inputs/n}&xcap={@inputs/xcap}&dock={@inputs/dock}",
             "command": "status"
            }
           ]
@@ -1196,7 +1378,7 @@
            "each": "@nav/phone/tabs",
            "as": "t",
            "fields": {
-            "href": "{@pages/pages/{@t}/href}client={@inputs/client}",
+            "href": "{@pages/pages/{@t}/href}client={@inputs/client}&dock={@inputs/dock}",
             "label": "@place/{@t}/item/label",
             "glyph": "@place/{@t}/item/glyph",
             "current": "@select/{@pages/pages/{@inputs/page}/place}/{@t}?"
@@ -1208,7 +1390,7 @@
            "each": "@nav/places",
            "as": "p",
            "fields": {
-            "href": "{@pages/pages/{@p/id}/href}client={@inputs/client}",
+            "href": "{@pages/pages/{@p/id}/href}client={@inputs/client}&dock={@inputs/dock}",
             "label": "@p/label",
             "glyph": "@p/glyph",
             "current": "@select/{@pages/pages/{@inputs/page}/place}/{@p/id}?"
@@ -1223,7 +1405,7 @@
           "label": "@nav/palette/label",
           "placeholder": "@nav/palette/placeholder",
           "close": "@nav/palette/close",
-          "close-href": "?client={@inputs/client}&page={@inputs/page}&cap={@inputs/cap}&look={@inputs/look}&at={@inputs/at}&n={@inputs/n}&xcap={@inputs/xcap}",
+          "close-href": "?client={@inputs/client}&page={@inputs/page}&cap={@inputs/cap}&look={@inputs/look}&at={@inputs/at}&n={@inputs/n}&xcap={@inputs/xcap}&dock={@inputs/dock}",
           "groups": [
            {
             "label": "@nav/palette/places",
@@ -1231,7 +1413,7 @@
              "each": "@nav/places",
              "as": "p",
              "fields": {
-              "href": "{@pages/pages/{@p/id}/href}client={@inputs/client}",
+              "href": "{@pages/pages/{@p/id}/href}client={@inputs/client}&dock={@inputs/dock}",
               "label": "@p/label",
               "glyph": "@p/glyph",
               "sub": "@p/title"
@@ -1249,7 +1431,7 @@
              "each": "@place/{@pages/pages/{@inputs/page}/place}/item/sections?",
              "as": "s",
              "fields": {
-              "href": "{@pages/pages/{@pages/pages/{@inputs/page}/place}-{@s/id}/href}client={@inputs/client}",
+              "href": "{@pages/pages/{@pages/pages/{@inputs/page}/place}-{@s/id}/href}client={@inputs/client}&dock={@inputs/dock}",
               "label": "@s/label",
               "glyph": "@s/glyph",
               "sub": "@s/title"
@@ -1262,7 +1444,7 @@
              "each": "@nav/commands",
              "as": "c",
              "fields": {
-              "href": "?client={@inputs/client}&page={@inputs/page}&cap={@inputs/cap}&look={@inputs/look}&at={@inputs/at}&n={@inputs/n}&xcap={@inputs/xcap}",
+              "href": "?client={@inputs/client}&page={@inputs/page}&cap={@inputs/cap}&look={@inputs/look}&at={@inputs/at}&n={@inputs/n}&xcap={@inputs/xcap}&dock={@inputs/dock}",
               "command": "@c/id",
               "label": "@c/label",
               "glyph": "@c/glyph",
@@ -1290,7 +1472,7 @@
           "when": "@select/{@inputs/state}/keys?",
           "title": "@cmd/shortcuts/item/label",
           "close": "@nav/palette/close",
-          "close-href": "?client={@inputs/client}&page={@inputs/page}&cap={@inputs/cap}&look={@inputs/look}&at={@inputs/at}&n={@inputs/n}&xcap={@inputs/xcap}",
+          "close-href": "?client={@inputs/client}&page={@inputs/page}&cap={@inputs/cap}&look={@inputs/look}&at={@inputs/at}&n={@inputs/n}&xcap={@inputs/xcap}&dock={@inputs/dock}",
           "command": "@surface/words/keys-command",
           "pc": "@surface/words/keys-pc",
           "mac": "@surface/words/keys-mac",
@@ -1329,7 +1511,7 @@
            }
           },
           "local": "@nav/session/sheet/local",
-          "local-href": "{@pages/pages/providers/href}client={@inputs/client}",
+          "local-href": "{@pages/pages/providers/href}client={@inputs/client}&dock={@inputs/dock}",
           "local-about": "@nav/session/sheet/local-about",
           "kept": "@nav/session/sheet/kept",
           "help": "@nav/session/sheet/help"
@@ -1381,6 +1563,15 @@
      "min": 150,
      "max": 440,
      "size": 216
+    },
+    {
+     "id": "agent",
+     "selector": ".pp-shell-dock:not(:empty)",
+     "edge": "left",
+     "variable": "--dock-w",
+     "min": 240,
+     "max": 900,
+     "size": 340
     },
     {
      "id": "circuit",

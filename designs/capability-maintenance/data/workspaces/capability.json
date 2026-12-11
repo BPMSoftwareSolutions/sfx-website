@@ -153,6 +153,41 @@
    "glyph": "rows",
    "placement": "inline",
    "about": "Which one of its kind is open: the inquiry, the field, the word, the page, the operation, the provider or the outcome, counted from one."
+  },
+  "agent": {
+   "label": "Agent",
+   "kind": "choice",
+   "default": "closed",
+   "options": [
+    {
+     "id": "closed",
+     "label": "Closed"
+    },
+    {
+     "id": "open",
+     "label": "Its findings and repairs"
+    },
+    {
+     "id": "repair",
+     "label": "A repair written and proved"
+    },
+    {
+     "id": "approved",
+     "label": "The pattern approved"
+    },
+    {
+     "id": "estate",
+     "label": "Repair across the estate"
+    },
+    {
+     "id": "pattern",
+     "label": "The pattern approved across the estate"
+    }
+   ],
+   "set": "link",
+   "glyph": "sparkle",
+   "placement": "inline",
+   "about": "The repair agent beside the circuit: closed, or each step of a repair it writes and the person approves, on this capability and across the estate."
   }
  },
  "top": [
@@ -175,7 +210,7 @@
     "each": "@circuits/{@inputs/cap}/components/{@inputs/at}-{@inputs/n}?/trail",
     "as": "s",
     "fields": {
-     "href": "?cap={@inputs/cap}&look={@inputs/look}&{@s/to}",
+     "href": "?cap={@inputs/cap}&look={@inputs/look}&agent={@inputs/agent}&{@s/to}",
      "glyph": "@s/glyph",
      "label": "@s/label"
     }
@@ -188,7 +223,7 @@
    "label": "@circuit-views/words/toolbar",
    "views": "@control/look",
    "meta": "@circuit-views/views",
-   "keep": "cap={@inputs/cap}&at={@inputs/at}&n={@inputs/n}",
+   "keep": "cap={@inputs/cap}&at={@inputs/at}&n={@inputs/n}&agent={@inputs/agent}",
    "caps": "@control/cap",
    "docs": "@capabilities",
    "view": "@inputs/look",
@@ -200,13 +235,30 @@
      "about": "@console/words/catalogue-lede"
     },
     {
-     "href": "?cap={@inputs/cap}&look={@inputs/look}&at=change",
+     "href": "?cap={@inputs/cap}&look={@inputs/look}&agent={@inputs/agent}&at=change",
      "glyph": "difference",
      "label": "@console/words/change-title",
      "count": "@circuits/{@inputs/cap}/components/change-1/count",
      "about": "@console/words/change-note"
+    },
+    {
+     "href": "?cap={@inputs/cap}&look={@inputs/look}&at={@inputs/at}&n={@inputs/n}&{@circuits/{@inputs/cap}/dock/toggle/{@inputs/agent}}",
+     "glyph": "sparkle",
+     "label": "@circuits/{@inputs/cap}/dock/agent/label",
+     "count": "@circuits/{@inputs/cap}/dock/agent/found",
+     "about": "@circuits/{@inputs/cap}/dock/agent/about"
     }
    ]
+  },
+  {
+   "block": "dock",
+   "when": "@circuits/{@inputs/cap}/dock/states/{@inputs/agent}?",
+   "state": "@circuits/{@inputs/cap}/dock/states/{@inputs/agent}?",
+   "words": "@circuits/{@inputs/cap}/dock/words",
+   "base": "?cap={@inputs/cap}&look={@inputs/look}&at={@inputs/at}&n={@inputs/n}&",
+   "change": "?cap={@inputs/cap}&look={@inputs/look}&at=change&agent={@inputs/agent}",
+   "change-label": "@console/words/change-title",
+   "close-label": "@console/words/dock-close"
   },
   {
    "block": "circuit",
@@ -224,7 +276,7 @@
    "kicker": "@circuit-views/kinds/{@inputs/at}/label",
    "title": "@circuits/{@inputs/cap}/components/{@inputs/at}-{@inputs/n}/title",
    "sub": "@circuits/{@inputs/cap}/components/{@inputs/at}-{@inputs/n}/sub?",
-   "base": "?cap={@inputs/cap}&look={@inputs/look}&",
+   "base": "?cap={@inputs/cap}&look={@inputs/look}&agent={@inputs/agent}&",
    "prev": "@circuits/{@inputs/cap}/components/{@inputs/at}-{@inputs/n}/prev?",
    "next": "@circuits/{@inputs/cap}/components/{@inputs/at}-{@inputs/n}/next?",
    "prev-label": "@circuit-views/words/prev",
@@ -282,7 +334,7 @@
      "note": "@f/note?",
      "tone": "@f/tone",
      "about": "@f/about",
-     "href": "?cap={@inputs/cap}&look={@inputs/look}&{@f/to}"
+     "href": "?cap={@inputs/cap}&look={@inputs/look}&agent={@inputs/agent}&{@f/to}"
     }
    }
   },
@@ -317,7 +369,7 @@
         "note": "@f/note?",
         "tone": "@f/tone",
         "about": "@f/about",
-        "href": "?cap={@inputs/cap}&look={@inputs/look}&{@f/to}"
+        "href": "?cap={@inputs/cap}&look={@inputs/look}&agent={@inputs/agent}&{@f/to}"
        }
       }
      }
@@ -341,6 +393,15 @@
      "min": 220,
      "max": 1600,
      "size": 560
+    },
+    {
+     "id": "agent",
+     "selector": ".ag-dock",
+     "edge": "left",
+     "variable": "--dock-w",
+     "min": 240,
+     "max": 900,
+     "size": 380
     }
    ],
    "key": "capability-maintenance-panels",

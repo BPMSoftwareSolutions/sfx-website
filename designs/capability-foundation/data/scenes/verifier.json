@@ -292,6 +292,98 @@
           "display": "circuit"
         }
       ]
+    },
+    {
+      "id": "repair",
+      "title": "The agent repairs its spec",
+      "beats": [
+        {
+          "id": "agent",
+          "say": "The verifier we just revised takes twenty inputs its spec never explains. Let’s open the agent from the top bar and see what it plans for them.",
+          "through": {
+            "run": "verifier-repinned",
+            "execution": "close"
+          },
+          "do": [
+            {
+              "click": "top:agent"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "drafted",
+          "say": "The agent works the dock the way a person would, with a cursor of its own. It writes what the first input means, in words we can read and change.",
+          "by": "repair",
+          "through": {
+            "run": "verifier-repinned",
+            "execution": "close"
+          },
+          "do": [
+            {
+              "type": "input:rp-verify-capability-scenario-outcomes:field-unsaid:.input.fields.0",
+              "text": "The contractid this verification reads, as the catalogue keeps it."
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "settled",
+          "say": "That reads right, so we approve the words. The agent keeps them as an example for every draft that follows.",
+          "through": {
+            "run": "verifier-repinned",
+            "execution": "close"
+          },
+          "do": [
+            {
+              "click": "rp-approve:verify-capability-scenario-outcomes:field-unsaid:.input.fields.0"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "pattern",
+          "say": "Now we look across the estate. The card for unexplained inputs drafts each of the other nineteen from our example, and proves every repair before it’s offered.",
+          "through": {
+            "run": "verifier-repinned",
+            "execution": "close"
+          },
+          "do": [
+            {
+              "click": "rp-estate"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "approved",
+          "say": "We approve the pattern once, and the agent applies all nineteen. Nobody is asked about one input at a time.",
+          "through": {
+            "run": "verifier-repinned",
+            "execution": "close"
+          },
+          "do": [
+            {
+              "click": "rp-auto:field-unsaid"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "closed",
+          "say": "Each repair goes to the catalogue’s authoring as a change set, and the estate only stores it. We close the agent, and nothing is left open.",
+          "through": {
+            "run": "verifier-repinned",
+            "execution": "close"
+          },
+          "do": [
+            {
+              "click": "rp-close"
+            }
+          ],
+          "display": "circuit"
+        }
+      ]
     }
   ]
 }

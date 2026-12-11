@@ -1,0 +1,61 @@
+{
+ "$schema": "../../../workspace-layer/contracts/block.draft.schema.json",
+ "id": "agent",
+ "label": "Agent button",
+ "meaning": "The repair agent's button in a page's top bar: the sparkle, how many findings stand, and what the agent does on hover or focus; it opens the dock beside the page and closes it again.",
+ "slots": {
+  "href": {
+   "kind": "text",
+   "required": true
+  },
+  "label": {
+   "kind": "text",
+   "required": true
+  },
+  "count": {
+   "kind": "text"
+  },
+  "about": {
+   "kind": "text",
+   "required": true
+  }
+ },
+ "parts": [
+  {
+   "tag": "nav",
+   "class": "cm-tools",
+   "attrs": {
+    "aria-label": "@label"
+   },
+   "children": [
+    {
+     "tag": "a",
+     "class": "cm-tool",
+     "attrs": {
+      "href": "@href",
+      "aria-label": "@label"
+     },
+     "children": [
+      {
+       "icon": "sparkle"
+      },
+      {
+       "tag": "span",
+       "class": "cm-tool-count",
+       "when": "@count",
+       "text": "@count"
+      },
+      {
+       "tag": "span",
+       "class": "cm-pop",
+       "attrs": {
+        "role": "tooltip"
+       },
+       "text": "@about"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

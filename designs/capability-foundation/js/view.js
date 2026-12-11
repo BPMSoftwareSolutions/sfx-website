@@ -1,7 +1,9 @@
 import { preview } from '../../circuit-maintenance/js/sej.js';
 import { stripOfPairs } from '../../circuit-maintenance/js/sej-strip.js';
 import { gherkinOf, structureOfGherkin, scaffoldOfFeature, undecidedOf, featureFindingsOf, telemetryOf } from '../../circuit-maintenance/js/feature.js';
-import { fixtureRunOf, scaffoldSej } from '../../circuit-maintenance/js/from-sej.js';
+import { fixtureRunOf, scaffoldSej, applySejEdits } from '../../circuit-maintenance/js/from-sej.js';
+import { dockViewOf, estateViewOf, patternOf, stableOf, draftOf, wordsOf, rid, varsOf as dockVarsOf } from '../../circuit-maintenance/js/dock.js';
+import { repairPlanOf } from '../../circuit-maintenance/js/repair.js';
 // A part of a circuit, from a pointer into its source or its document: the spec piece js/feature.js specOfPart reveals beside it.
 export const partOf = (at) => {
   const m = /^\/(operations|steps|then\/variants|outcomes)\/([^/]+)/.exec(at);
@@ -32,9 +34,11 @@ export function initial(d) {
     modal: null,
     frame: null,
     estate: false,
+    repair: null,
   };
 }
 export function select(d, s, t) {
+  if (t === 'top:agent' || t.startsWith('rp-')) return repairStep(d, s, t);
   const [kind, id] = t.split(':');
   s.frame = null;
   s.modal = null;
@@ -68,7 +72,8 @@ export function seek(d, s, at) {
   for (const b of beats.slice(0, s.at)) {
     s.run = b.through.run;
     s.through = b.through.execution;
-    for (const a of b.do) select(d, s, a.click);
+    for (const a of b.do) if (a.type) typeIn(d, s, a.type, a.text);
+      else if (a.click) select(d, s, a.click);
   }
 }
 // The invocation cursor advances the run. Opening a lens never creates evidence.
@@ -114,11 +119,106 @@ export function visible(d, s) {
 }
 // A fixture runs resolved through a kernel, as a real run is: the kernel its providers' profiles name (circuit maintenance's
 // data/kernels.json), else the first the host keeps; each call answers the kernel that resolved it, the fixture's answer in place of its code.
-export const fixtureOf = (d, src, x) => {
+// A world given (the repair agent's, worldOf) holds a provider that is a capability in it to what its own source takes.
+export const fixtureOf = (d, src, x, world) => {
   const K = d.engine.kernels,
     kernel = (src.providers ?? []).map((p) => K.profiles?.[p.id]?.kernel).find(Boolean) ?? K.kernels[0].id;
-  return fixtureRunOf(src, x, { kernels: K, kernel });
+  return fixtureRunOf(src, x, { world, kernels: K, kernel });
 };
+
+// ------------------------------------------------------------------ the repair agent's dock (circuit maintenance's js/dock.js)
+// The world: every SEJ source the Lifecycle reads by reference (the API catalogue's data/sej, circuit maintenance's and this design's
+// specs), each with its feature spec, then every repair the person approved, applied in order as SEJ and spec edits.
+const bases = new WeakMap(),
+  worlds = new WeakMap(),
+  plans = new WeakMap();
+export function worldOf(d, s) {
+  if (!bases.has(d)) bases.set(d, Object.fromEntries(Object.entries(d.sources).map(([k, x]) => [k, d.specs[k] ? { ...x, feature: d.specs[k] } : x])));
+  const applied = s?.repair?.applied;
+  if (!applied?.length) return bases.get(d);
+  if (!worlds.has(applied)) worlds.set(applied, applySejEdits(bases.get(d), applied));
+  return worlds.get(applied);
+}
+// What the dock is given: circuit maintenance's recipes (with the rules the person put on autopilot), the kept specs, what it learned, the
+// words, and the person's state; the estate's plan once per world.
+export function dockOptsOf(d, s) {
+  const R = d.engine.repairs,
+    A = d.engine.surface.agent.repair,
+    st = s.repair ?? {},
+    world = worldOf(d, s),
+    recipes = R.recipes.map((r) => (st.auto?.[r.rule] ? { ...r, auto: true } : r));
+  if (!plans.has(world)) plans.set(world, repairPlanOf(world, { recipes, specs: d.specs }));
+  return { recipes, specs: d.specs, learned: [...(R.learned ?? []), ...(st.learned ?? [])], stable: R.stable, drafts: A.drafts, noStep: A.noStep, state: st, plan: plans.get(world) };
+}
+// The capability the dock is on: the one the person or the agent went to, else the one open on the screen, else the use case's subject.
+export function dockKeyOf(d, s) {
+  const world = worldOf(d, s),
+    subject = d.uses.uses.find((u) => u.id === d.scene.use)?.subject.id;
+  return [s.repair?.at, s.cap !== main(d) ? s.cap : null, subject].find((k) => k && world[k]) ?? null;
+}
+// The dock as it's drawn: one capability's repairs, or the estate's pattern cards.
+export function dockOf(d, s) {
+  if (!s.repair?.open) return null;
+  const world = worldOf(d, s),
+    o = dockOptsOf(d, s),
+    key = dockKeyOf(d, s);
+  return s.repair.estate ? { estate: true, key, view: estateViewOf(world, o) } : { estate: false, key, view: key ? dockViewOf(world, key, o) : null };
+}
+// A field the agent or the person types into (the dock's words for a repair).
+export function typeIn(d, s, t, text) {
+  if (t.startsWith('input:rp-')) s.repair = { ...s.repair, form: { ...s.repair?.form, [t.slice(6)]: text } };
+}
+// What the person or the agent does in the dock, each repair's edits applied to the world as SEJ and spec edits (js/from-sej.js applySejEdits).
+function repairStep(d, s, t) {
+  const R = { open: false, items: {}, learned: [], auto: {}, done: {}, pilot: {}, digest: [], applied: [], form: {}, ...s.repair },
+    [cmd, ...rest] = t.split(':'),
+    arg = rest.join(':'),
+    world = worldOf(d, s),
+    o = dockOptsOf(d, s),
+    key = dockKeyOf(d, s),
+    A = d.engine.surface.agent.repair;
+  const learn = (it, edits, words) => ({ id: 'learned-' + (o.learned.length + 1), rule: it.finding.rule, vars: dockVarsOf(world, it, A.noStep), edits, ...(words ? { words } : {}), by: 'person' });
+  // Opening or closing the agent closes what covers the view, so the dock and the view stand side by side.
+  if (t === 'top:agent' || cmd === 'rp-close') Object.assign(s, { modal: null, frame: null });
+  if (t === 'top:agent') Object.assign(R, { open: !R.open, estate: false, at: null });
+  else if (cmd === 'rp-close') Object.assign(R, { open: false, estate: false, at: null });
+  else if (cmd === 'rp-estate') R.estate = true;
+  else if (cmd === 'rp-cap') R.at = arg;
+  else if (cmd === 'rp-inspect' || cmd === 'rp-digest-cap') Object.assign(R, { estate: false, at: rest.at(-1) });
+  else if (cmd === 'rp-pause') R.pilot = { ...R.pilot, [arg]: false };
+  else {
+    const all = [...(key ? dockViewOf(world, key, o).items : []), ...o.plan.items.map((x) => ({ ...x, id: rid(x.key, x.finding) }))];
+    if (cmd === 'rp-open') {
+      const it = all.find((x) => x.id === arg);
+      R.items = { ...R.items, [it.id]: { ...it, state: 'proved' } };
+    } else if (cmd === 'rp-approve') {
+      const it = R.items[arg] ?? all.find((x) => x.id === arg),
+        words = it.repair.edits.length ? null : String(R.form['rp-' + it.id] ?? draftOf(world, it, o).words),
+        edits = words ? wordsOf(it, words) : it.repair.edits;
+      R.applied = [...R.applied, ...edits];
+      R.items = { ...R.items, [it.id]: { ...it, state: 'approved' } };
+      R.learned = [...R.learned, learn(it, edits, words)];
+    } else if (cmd === 'rp-approve-rule') {
+      const its = Object.values(R.items).filter((x) => x.key === key && x.finding.rule === arg && x.state === 'proved');
+      R.applied = [...R.applied, ...its.flatMap((x) => x.repair.edits)];
+      R.items = { ...R.items, ...Object.fromEntries(its.map((x) => [x.id, { ...x, state: 'approved' }])) };
+      R.learned = [...R.learned, ...its.map((x) => learn(x, x.repair.edits))];
+    } else if (cmd === 'rp-auto' || cmd === 'rp-pilot') {
+      // A pattern approved as one, or on autopilot (a stable pattern only): every repair of the rule whose proof holds; one that fails is an
+      // exception, left for the person. Autopilot keeps a digest of what it did.
+      const pilot = cmd === 'rp-pilot' && stableOf(o.plan, arg, o);
+      if (cmd === 'rp-pilot' && !pilot) return;
+      const its = patternOf(world, o.plan, arg, o),
+        ok = its.filter((x) => x.holds),
+        caps = {};
+      for (const x of ok) caps[x.key] = (caps[x.key] ?? 0) + 1;
+      R.applied = [...R.applied, ...ok.flatMap((x) => x.edits)];
+      R.done = { ...R.done, [arg]: (R.done[arg] ?? 0) + ok.length };
+      if (pilot) Object.assign(R, { auto: { ...R.auto, [arg]: true }, pilot: { ...R.pilot, [arg]: true }, digest: [...R.digest, { rule: arg, repaired: ok.length, exceptions: its.length - ok.length, capabilities: caps }] });
+    }
+  }
+  s.repair = R;
+}
 // Where a capability's spec and its SEJ disagree, its fixtures run to say how each scenario ends.
 export const findingsOf = (d, id, src = d.sources[id]) =>
   featureFindingsOf(d.specs[id], src, { runs: Object.fromEntries((src.examples ?? []).map((x) => [x.label, fixtureOf(d, src, x)])), specs: d.specs });
@@ -557,6 +657,7 @@ export function viewOf(d, s) {
     lens,
     dialog,
     strip,
+    ...(s.repair?.open ? { dock: { key: dockKeyOf(d, s), estate: !!s.repair.estate } } : {}),
     player: {
       scene: d.scene.id,
       chapters: d.scene.chapters.map((c) => ({ id: c.id, title: c.title, beats: c.beats.length })),

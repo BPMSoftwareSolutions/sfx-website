@@ -24,7 +24,11 @@ export function panelsHold(design) {
   for (const id of Object.keys(L.workspaces)) {
     const placed = L.workspaces[id].blocks.filter((/** @type {any} */ b) => b.block === 'panels');
     if (!placed.length) continue;
-    const drawn = new Set([...workspacePageOf(L, id, { figures: F }).html.matchAll(/\sclass="([^"]*)"/g)].flatMap((m) => m[1].split(/\s+/)));
+    // A panel the page opens on a choice (the console's agent dock) is drawn on the page at that choice: the page at its defaults and at each
+    // option of a choice that places a panel's block.
+    const ws = L.workspaces[id], opens = Object.entries(ws.inputs ?? {}).filter(([name, d]) => d.kind === 'choice' && JSON.stringify(ws.blocks.filter((/** @type {any} */ b) => b.when)).includes(`{@inputs/${name}}`));
+    const situations = [{}, ...opens.flatMap(([name, d]) => d.options.map((/** @type {any} */ o) => ({ [name]: o.id })))];
+    const drawn = new Set(situations.flatMap((inputs) => [...workspacePageOf(L, id, { figures: F, inputs }).html.matchAll(/\sclass="([^"]*)"/g)].flatMap((m) => m[1].split(/\s+/))));
     for (const b of placed) {
       if (!valid(b.panels)) found.push(`${rel} ${id}: its panels break the contract: ${(valid.errors ?? []).map((e) => `${e.instancePath} ${e.message}`).join('; ')}`);
       panels.push(...b.panels.map((/** @type {any} */ p) => ({ ...p, drawn })));

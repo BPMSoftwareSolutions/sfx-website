@@ -164,6 +164,7 @@
     "rowHead": 46
   },
   "panels": [
+    { "id": "agent", "selector": ".stage > .ag-dock", "edge": "left", "variable": "--dock-w", "min": 240, "max": 900, "size": 340 },
     { "id": "lens-catalogue", "selector": ".stage.v-catalogue > .below", "edge": "top", "variable": "--ac-lens-catalogue", "min": 96, "max": 760, "size": 340 },
     { "id": "lens-circuit", "selector": ".stage.v-circuit > .below", "edge": "top", "variable": "--ac-lens-circuit", "min": 96, "max": 760, "size": 340 },
     { "id": "lens-consumer", "selector": ".stage.v-consumer > .below", "edge": "top", "variable": "--ac-lens-consumer", "min": 96, "max": 760, "size": 380 },

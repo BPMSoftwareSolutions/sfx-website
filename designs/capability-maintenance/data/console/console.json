@@ -703,6 +703,7 @@
   "version-added": "Added {v}",
   "version-removed": "Removed {v}",
   "tags-pop": "The estate's rules read these, and the root set must be whole: {tags}",
+  "dock-close": "Close the agent",
   "panel-handle": "Drag to resize the {panel} panel, or use the arrow keys; double click or Enter hides it and brings it back"
  },
  "outcomes": {

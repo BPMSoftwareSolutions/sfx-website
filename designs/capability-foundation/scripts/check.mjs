@@ -10,8 +10,10 @@ import { sha256 } from '../../api-catalogue-maintenance/js/sha256.js';
 import { preview } from '../../circuit-maintenance/js/sej.js';
 import { data, read, validator } from './lifecycle.mjs';
 import { fold } from '../js/fold.js';
-import { visible, endedRun, inherited, beatsOf, initial, main, seek, viewOf, useScene, findingsOf } from '../js/view.js';
-import { gherkinOf, featureOfGherkin, specOfPart } from '../../circuit-maintenance/js/feature.js';
+import { visible, endedRun, inherited, beatsOf, initial, main, seek, viewOf, useScene, findingsOf, fixtureOf, dockOf, dockOptsOf, worldOf } from '../js/view.js';
+import { repairOf, proveRepair } from '../../circuit-maintenance/js/repair.js';
+import { draftOf as dockDraftOf } from '../../circuit-maintenance/js/dock.js';
+import { gherkinOf, featureOfGherkin, specOfPart, featureFindingsOf } from '../../circuit-maintenance/js/feature.js';
 import fs from 'node:fs';
 const d = data(),
   L = d.lifecycle,
@@ -262,10 +264,42 @@ for (let i = 0; i <= beats.length; i++) {
   if (v.dialog?.reveal && d.specs[v.dialog.reveal.cap]) assert(specOfPart(d.specs[v.dialog.reveal.cap], v.dialog.reveal.part), u.id + ' beat ' + i + ' reveals no spec');
   if (v.dialog?.is === 'spec') assert.equal(v.dialog.gherkin, gherkinOf(d.specs[v.dialog.cap]));
   if (v.strip && R0(r, s.through)?.spec) assert(v.strip.view.spec || v.strip.view.telemetry || R0(r, s.through).spec.every((x) => JSON.stringify(x.before) === JSON.stringify(x.after)), u.id + ' beat ' + i + ' changes a spec the strip doesn’t show');
+  // The repair agent's dock: each repair drawn is repairOf's and each proof proveRepair's, on the world the dock reads; every pattern card
+  // counts what proveRepair proves, and cites the examples its drafts came from.
+  if (v.dock) {
+    const x = dockOf(d, s),
+      world = worldOf(d, s),
+      o = dockOptsOf(d, s);
+    for (const it of x.estate ? x.view.queue : (x.view?.items ?? []).filter((y) => !y.state)) {
+      assert.deepEqual(it.repair, repairOf(it.finding, world[it.key], { recipes: o.recipes, world }), u.id + ' beat ' + i + ' ' + it.id);
+      if (it.proof) assert.equal(it.proof.holds, proveRepair(world, it.key, it.repair.edits, { specs: d.specs }).holds, u.id + ' beat ' + i + ' ' + it.id);
+    }
+    if (x.estate)
+      for (const card of x.view.cards.filter((y) => y.its.length)) {
+        assert.equal(card.proved, card.its.filter((y) => proveRepair(world, y.key, y.edits, { specs: d.specs }).holds).length, u.id + ' beat ' + i + ' ' + card.rule);
+        if (o.learned.some((y) => y.rule === card.rule && y.words)) for (const y of card.its) assert(dockDraftOf(world, y, o).cites.length, card.rule + ' ' + y.id + ' cites no example');
+      }
+  }
   digest.set(u.id + '#' + v.player.beat, 'sha256:' + sha256(JSON.stringify(v)));
 }
 assert(endedRun(d, s), u.id);
 assert.equal(d.runs[s.run].end.outcome, 'FULFILLED', u.id);
+// Every repair approved, alone or as a pattern, holds: what it applied cleared its findings, raised none and left every fixture's end as it
+// was. And the scene ends with nothing open: no dialog, no framed screen, no dock.
+if (s.repair?.applied?.length) {
+  const before = worldOf(d),
+    after = worldOf(d, s),
+    rules = new Set(s.repair.learned.map((x) => x.rule).concat(Object.keys(s.repair.done)));
+  for (const k of Object.keys(after)) {
+    if (JSON.stringify(before[k]) === JSON.stringify(after[k])) continue;
+    const found = (w) => (w[k].feature ? featureFindingsOf(w[k].feature, w[k], { specs: d.specs }) : []);
+    const was = found(before).map((f) => f.rule + '|' + f.at);
+    assert(!found(after).some((f) => !was.includes(f.rule + '|' + f.at)), u.id + ' raises a finding on ' + k);
+    assert(!found(after).some((f) => rules.has(f.rule)), u.id + ' leaves ' + k + ' with a finding it approved the repair of');
+    for (const ex of after[k].examples ?? []) assert.equal(fixtureOf(d, after[k], ex, after).outcome, fixtureOf(d, before[k], ex, before).outcome, k + ' ' + ex.label);
+  }
+}
+assert(!s.repair?.open && (!s.repair || (!s.modal && !s.frame)), u.id + ' ends with something open');
 if (d.specs[u.subject.id] && d.sources[u.subject.id]) assert(!findingsOf(d, u.subject.id).some((x) => d.engine.sej.feature.rules[x.rule].level === 'block'), u.id + ' ends with a block-level spec finding');
 }
 for (const r of Object.values(d.runs))
@@ -278,6 +312,8 @@ if (all) for (const p of pins.screens) assert.equal(p.facts.view, digest.get(p.s
 // No frozen panel (look.json panels): each pinned screen draws its panels with their handles, and no stylesheet the view loads sizes a
 // declared panel along its dragged edge without reading its variable (a panel's element is its selector without :not() and :has()).
 const P = d.look.panels;
+// The repair agent's dock is a declared panel, resized by the shared splitter like every other.
+assert(P.some((p) => p.id === 'agent' && p.selector === '#lc > .ag-dock'), 'the dock is no declared panel');
 assert.equal(P.find((p) => p.id === 'player').size, d.look.player.height);
 for (const p of pins.screens) assert(p.facts.panels.every((id) => P.some((x) => x.id === id)) && p.facts.panels.includes('canvas'), p.id);
 for (const css of ['styles/lifecycle.css', '../circuit-maintenance/styles/circuit.css', '../api-catalogue-maintenance/styles/catalogue.css'])

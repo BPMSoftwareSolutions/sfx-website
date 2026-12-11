@@ -171,8 +171,23 @@ export function mount(lc, start) {
     const t0 = performance.now();
     lc.begin(k);
     await sleep(P.gap / speed(), t);
+    // The repair agent's beat moves a cursor of its own, so a viewer can tell whose hand it is.
+    ghost.classList.toggle('is-agent', b.by === 'repair');
     for (const a of b.do) {
       live(t);
+      if (a.type) {
+        // A field is typed into as a person types: the cursor goes to it and the words land a few letters at a time.
+        await reach(a.type, t);
+        const el = /** @type {HTMLInputElement} */ (await find(a.type, t));
+        await moveTo(el, t);
+        ripple();
+        const n = Math.max(1, Math.ceil(a.text.length / 4));
+        for (let i = 1; i <= n; i++) { el.value = a.text.slice(0, Math.ceil((a.text.length * i) / n)); await sleep(P.click / 4 / speed(), t); }
+        await lc.type(a.type, a.text);
+        await sleep(P.gap / speed(), t);
+        continue;
+      }
+      if (!a.click) continue;
       await reach(a.click, t);
       await press(a.click, t);
     }

@@ -11,6 +11,7 @@
   "product",
   "places",
   "bar",
+  "dock",
   "rail",
   "sections",
   "trail",
@@ -365,6 +366,7 @@
       "search",
       "environment",
       "theme",
+      "agent",
       "account"
      ]
     },
@@ -542,12 +544,38 @@
   },
   "bar": {
    "type": "array",
-   "minItems": 5,
-   "maxItems": 5,
+   "minItems": 6,
+   "maxItems": 6,
    "items": {
     "$ref": "#/$defs/slot"
    },
    "description": "The bar's slots, in order, left to right."
+  },
+  "dock": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "label",
+    "glyph",
+    "panel",
+    "about"
+   ],
+   "properties": {
+    "label": {
+     "$ref": "#/$defs/label"
+    },
+    "glyph": {
+     "$ref": "#/$defs/glyph"
+    },
+    "panel": {
+     "$ref": "#/$defs/name",
+     "description": "The panel's id in the shell's panels (the shared splitter's contract), which sizes it by its edge."
+    },
+    "about": {
+     "$ref": "#/$defs/words"
+    }
+   },
+   "description": "The agent's dock: a panel of the shell beside the page on every place, opened by the bar's Agent."
   },
   "rail": {
    "type": "object",

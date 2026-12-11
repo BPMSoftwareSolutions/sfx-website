@@ -45,8 +45,10 @@
   "spec": {
     "indent": 12
   },
+  "agent": { "chips": 6 },
   "panels": {
     "app": [
+      { "id": "agent", "selector": ".ca-agent", "edge": "left", "variable": "--dock-w", "min": 260, "max": 900, "size": 380 },
       {
         "id": "rail",
         "selector": ".wb-rail",

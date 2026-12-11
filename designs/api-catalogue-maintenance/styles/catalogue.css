@@ -686,3 +686,7 @@ body.is-expanded .stage.has-below > .below { display: none; }
 .vt-turn.by-person { border-color: var(--warn, #e0a030); background: color-mix(in srgb, var(--warn, #e0a030) 10%, transparent); }
 .vt-turn.now { border-color: var(--accent, #4f8cff); }
 .vt-exchange ol { margin: 0; }
+.ghost.is-agent path { fill: var(--violet, #a78bfa); stroke: #1e1036; }
+.ghost.is-agent::after { content: "agent"; position: absolute; left: 20px; top: 18px; font: 600 10px/1 system-ui; padding: 2px 5px; border-radius: 6px; background: var(--violet, #a78bfa); color: #1e1036; }
+.stage.has-dock { grid-template-columns: minmax(0, 1fr) var(--dock-w, 340px); }
+.stage.has-dock > .canvas, .stage.has-dock > .below { grid-column: 1; }

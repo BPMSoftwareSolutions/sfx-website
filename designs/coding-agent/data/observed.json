@@ -4114,6 +4114,168 @@
       }
     },
     {
+      "scene": "repair",
+      "after": "conversation",
+      "closed": false,
+      "facts": {
+        "turns": 2,
+        "entries": 18,
+        "open": 0,
+        "live": "Worked for 7s",
+        "latest": false,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 0,
+        "revisions": []
+      }
+    },
+    {
+      "scene": "repair",
+      "after": "dock",
+      "closed": false,
+      "facts": {
+        "turns": 2,
+        "entries": 18,
+        "open": 0,
+        "live": "Worked for 7s",
+        "latest": false,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 0,
+        "revisions": []
+      }
+    },
+    {
+      "scene": "repair",
+      "after": "first",
+      "closed": false,
+      "facts": {
+        "turns": 2,
+        "entries": 18,
+        "open": 0,
+        "live": "Worked for 7s",
+        "latest": false,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 0,
+        "revisions": []
+      }
+    },
+    {
+      "scene": "repair",
+      "after": "second",
+      "closed": false,
+      "facts": {
+        "turns": 2,
+        "entries": 18,
+        "open": 0,
+        "live": "Worked for 7s",
+        "latest": false,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 0,
+        "revisions": []
+      }
+    },
+    {
+      "scene": "repair",
+      "after": "approve",
+      "closed": false,
+      "facts": {
+        "turns": 2,
+        "entries": 18,
+        "open": 0,
+        "live": "Worked for 7s",
+        "latest": false,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 0,
+        "revisions": []
+      }
+    },
+    {
+      "scene": "repair",
+      "after": "plan",
+      "closed": false,
+      "facts": {
+        "turns": 2,
+        "entries": 18,
+        "open": 0,
+        "live": "Worked for 7s",
+        "latest": false,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 0,
+        "revisions": []
+      }
+    },
+    {
+      "scene": "repair",
+      "after": "auto",
+      "closed": false,
+      "facts": {
+        "turns": 2,
+        "entries": 18,
+        "open": 0,
+        "live": "Worked for 7s",
+        "latest": false,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 0,
+        "revisions": []
+      }
+    },
+    {
+      "scene": "repair",
+      "after": "close",
+      "closed": false,
+      "facts": {
+        "turns": 2,
+        "entries": 18,
+        "open": 0,
+        "live": "Worked for 7s",
+        "latest": false,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 0,
+        "revisions": []
+      }
+    },
+    {
+      "scene": "repair",
+      "after": "close",
+      "closed": true,
+      "facts": {
+        "turns": 2,
+        "entries": 18,
+        "open": 0,
+        "live": "Worked for 7s",
+        "latest": false,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 0,
+        "revisions": []
+      }
+    },
+    {
       "scene": "repository",
       "after": "new",
       "closed": false,

@@ -242,6 +242,10 @@
    "label": "Run strip",
    "glyph": "replay"
   },
+  "dock": {
+   "label": "Agent's dock",
+   "glyph": "sparkle"
+  },
   "commands": {
    "label": "Commands and keys",
    "glyph": "keyboard"
@@ -325,6 +329,11 @@
    "label": "Run strip",
    "glyph": "replay",
    "about": "A place watched over a run keeps one run strip over each of its views, under the trail row, with every control in the same order in both apps: Run it, the objective, Replay, Pause, Step, the seek track of the run's steps, Speed and Live."
+  },
+  "dock": {
+   "label": "The agent's dock",
+   "glyph": "sparkle",
+   "about": "Agent stands in the bar on every page, and opens the agent's dock: a panel of the shell beside the page, never a page's own, resized by its edge, the same in both apps. In it the agent repairs what the open capability's spec and SEJ disagree on, each repair proved before it asks, one approval per pattern."
   }
  },
  "strip": {
@@ -424,6 +433,56 @@
    "lag": "current",
    "span": "1 s",
    "time": "13:21:12"
+  }
+ },
+ "dock": {
+  "label": "Agent",
+  "states": {
+   "closed": {
+    "label": "Closed",
+    "glyph": "x",
+    "about": "The dock is closed. Agent in the bar opens it, beside any page."
+   },
+   "open": {
+    "label": "Opened",
+    "glyph": "sparkle",
+    "about": "You open the dock from the bar. It lists what the open capability's spec and SEJ disagree on, each with what the agent's recipe for it does."
+   },
+   "repairing": {
+    "label": "The agent repairs",
+    "glyph": "wand",
+    "about": "The agent writes every repair its recipes can, as SEJ edits you watch land in the strip, and proves each on the capability's fixtures. Repairs of one rule wait for one approval."
+   },
+   "approved": {
+    "label": "You approve",
+    "glyph": "check",
+    "about": "You approve the agent's repairs of one rule as one. Each is applied, and what is left needs words only a person can give, drafted for you."
+   },
+   "estate": {
+    "label": "Across the estate",
+    "glyph": "network",
+    "about": "Every kept capability's findings by rule, and a card for each pattern the agent has proved: how many it repairs, on how many capabilities, and one sample before and after."
+   },
+   "pattern": {
+    "label": "Pattern approved",
+    "glyph": "check-circle",
+    "about": "You approve the pattern once. Every repair of it that holds is applied across the estate, and a capability a block holds back is left out until a person repairs the block."
+   }
+  },
+  "toggle": {
+   "closed": "open",
+   "open": "closed",
+   "repairing": "closed",
+   "approved": "closed",
+   "estate": "closed",
+   "pattern": "closed"
+  },
+  "words": {
+   "by": "By",
+   "agent": "The agent",
+   "person": "You",
+   "close": "Close the dock",
+   "changes": "What it changed in the SEJ"
   }
  }
 }

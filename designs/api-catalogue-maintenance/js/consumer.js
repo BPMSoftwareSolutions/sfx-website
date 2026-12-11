@@ -335,6 +335,8 @@ export function consumerLensOf(S, D) {
       const first = list.find((/** @type {any} */ x) => needStatus(S, D, C, x.id) === 'open');
       tiles.push(tile(`cn-lane-${l.id}`, { word: l.word, glyph: l.glyph, value: fill(T.lane.value, { served, n: list.length }), sub: fill(T.lane.sub, { staged: by('staged') + by('published'), open: by('open') }), tone: served === list.length ? 'ok' : 'plain', pop: l.about, go: first ? { sel: `need:${first.id}` } : undefined }));
     }
+    // Repair across the estate, over the capabilities its needs are made of.
+    tiles.push(tile('cn-repairs', { word: D.engine.surface.agent.repair.estate, glyph: 'sparkle', value: D.surface.consumer.repairs, go: { repair: { estate: true } } }));
     tiles.push(tile('cn-design', { ...T.design, value: fill(T.design.value, C.design), sub: T.design.sub, pop: C.about }));
     tiles.push(tile('cn-active', { ...T.active, value: active.id, sub: active.digest, go: { show: `gen:${active.id}` } }));
     tiles.push(rowTile('cn-row', { word: W.cases.word, glyph: W.cases.glyph, items: C.cases.map((/** @type {any} */ x) => { const f = caseFacts(S, D, C, x.id); return { id: x.id, pic: icon(f.ready ? W.ready.glyph : W.waiting.glyph, f.ready ? 'tone-ok' : 'tone-warn'), word: x.title, pop: fill(W.met, f), tone: f.ready ? 'ok' : 'warn', go: { sel: `case:${x.id}` } }; }), sub: C.every.about }));

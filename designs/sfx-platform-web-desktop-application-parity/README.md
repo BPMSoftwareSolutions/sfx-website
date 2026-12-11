@@ -6,7 +6,7 @@ It is built on the [workspace layer](../workspace-layer/README.md) and holds no 
 
 ## What today shows
 
-Read from sfx-platform's source at `3c86b5b` on 2026-12-06 and kept in [data/today](data/today). The check holds today's two apps to the one navigation on four pages: Explorer's live circuit, its experience, Maintenance's ontology review and the API catalogue. 14 of 250 cells hold.
+Read from sfx-platform's source at `3c86b5b` on 2026-12-06 and kept in [data/today](data/today). The check holds today's two apps to the one navigation on four pages: Explorer's live circuit, its experience, Maintenance's ontology review and the API catalogue. 14 of 266 cells hold.
 
 - **The web has no shell.** The console's header links to Home, Explorer and Ontology. Projects, Providers, Build, Services and Workspace can't be reached. There's no command palette, no account menu and no theme in the bar. Ontology draws a second brand bar of its own and has no link back to Explorer. The only way out is the browser's Back.
 - **The desktop has the better shell, but not all of it.** It has a rail of seven places, a command box (Ctrl K), a status bar, and a sign-in sheet over the shell. But it has no Back or Forward, no addresses and no theme, and its window title never changes. Ontology still draws its own bar inside the desktop's, so there are two brand bars.
@@ -14,6 +14,7 @@ Read from sfx-platform's source at `3c86b5b` on 2026-12-06 and kept in [data/tod
 - **The experience is reached two different ways.** The switch to it sits in the console's own bar, and back on the experience's own top row. Both apps label its link "Live experience", where [the integration plan](../../docs/capability-experience-integration.md#2-the-experience-switch) names it "Experience". The experience's crumbs start at The estate, not at Explorer.
 - **The run strip already matches.** Both apps draw one run strip over the console and the experience: Run it, the objective, Replay, Pause, Step, the track of the run's steps, Speed and Live, with the live channel and its lag. The experience keeps the console's run and clock. The strip also has its own Light or dark button, a third theme control beside the experience's top row and none in the bar.
 - **The experience can be exported from its own top row.** Its playback, as JSON tied out against the contracts and the run's evidence, or as a PDF.
+- **Neither app has an agent.** No Agent in either bar, and nothing beside the page: a person repairs a circuit by hand, where its place lets them. The check's row for the agent's dock is missing in all eight columns.
 - **The two apps disagree on most words.** The title, the bar, the account and the status line differ between the apps and between pages.
 
 ## The design
@@ -28,8 +29,16 @@ Read from sfx-platform's source at `3c86b5b` on 2026-12-06 and kept in [data/tod
 
   Each view's popup says what it is and what every view keeps across the switch (the navigation's `keeps`): Explorer's run and its clock, Maintenance's one change set. Explorer's switch is the integration plan's, moved out of the console's own bar because the shell replaces that bar. From the console, Experience opens the open capability's UI/UX contract; with nothing chosen, the experience plays the run.
 - **The run strip stays, the same on both of Explorer's views.** It stands under the trail row on Live circuit and on Experience, in both apps, with every control it has today, in the same order. The navigation names its controls, and the check holds the strip as one more fact. The run and its clock carry across the switch. Its Light or dark button becomes the bar's one theme control. Here the strip plays run 321bffd5 from its own timeline, as the [capability experience](../capability-experience/README.md) keeps it. Each mark is a step where it began, and opens that step in the console where this design holds the capability's circuit. The experience keeps its Export row (Export experience playback, Export PDF) at the head of the run. Maintenance has no run strip: its Run it is a trial of the staged changes, played on the drawing.
+- **The agent's dock is the shell's, on every place.** Agent stands in the bar (Ctrl J) between Dark or light and the account, and opens the dock: a panel of the shell beside the page, never a page's own, resized by its edge (the shell's `panels`, panel `agent`, the shared splitter's contract) and kept open across places, the same in the web's frame, the desktop's and on a phone, where it slides over the page. It is circuit maintenance's [repair agent](../circuit-maintenance/README.md#adding-the-dock-to-a-design), laid out by its own `js/dock.js` over that design's kept circuits and specs, read by reference, so every repair, proof and count it shows is `repairOf`'s, `proveRepair`'s and `repairPlanOf`'s ([data/surface/dock.json](data/surface/dock.json)). The App controls gain the dock's steps, a walk of it on the capability the shell has open:
+  - **Opened:** you open it from the bar, and it lists what the capability's spec and SEJ disagree on, each with what the agent's recipe does, and a drafted line where only a person can give the words.
+  - **The agent repairs:** the agent writes every repair it can as SEJ edits, shown in colour, proves each on the capability's fixtures (on the executive financial report, three outcomes selected by the status its last call answers, each clearing its finding, raising none, the fixtures unchanged), and the strip shows the SEJ before and after.
+  - **You approve:** the three are approved as one.
+  - **Across the estate:** every kept capability's findings by rule, and a card for each pattern the agent has proved, with one sample before and after.
+  - **Pattern approved:** you approve the pattern once; every repair of it that holds is applied, a capability a block holds back is left out, and nothing is left open.
+
+  The check holds the dock as one more fact on every observed page, opens it beside all 19 pages of the shell, and fails when a repair approved, on one capability or as a pattern, doesn't hold.
 - **A client adds only its frame and its carriers.** [data/shells](data/shells) says, for each app, how it carries the address, session, workspace, theme, tabs, menu, keys, files and layout. It also holds the one account-menu item only that app offers: Get the desktop app on the web, Check for updates on the desktop. The desktop's application menu holds the navigation's commands and the system's roles, nothing else.
-- **Drift is a red check.** The shell's block types mark every fact they draw with `data-pp-*` attributes. [scripts/parity.mjs](scripts/parity.mjs) reads those facts back from each page in each app's frame and holds them to what the navigation says. The facts are the title, bar, places, sections, trail, the switch, the run strip, every command where it lives with its keys, theme, account, status bar and sign-in sheet. Today's apps fail the check. This design's pages pass it in both frames: 250 of 250 cells.
+- **Drift is a red check.** The shell's block types mark every fact they draw with `data-pp-*` attributes. [scripts/parity.mjs](scripts/parity.mjs) reads those facts back from each page in each app's frame and holds them to what the navigation says. The facts are the title, bar, places, sections, trail, the switch, the run strip, the agent's dock, every command where it lives with its keys, theme, account, status bar and sign-in sheet. Today's apps fail the check. This design's pages pass it in both frames: 266 of 266 cells.
 - **Icons are the guides.** Every place, section, view, command and status wears one of the app's glyphs, named on hover and keyboard focus. No two places or sections share a name or a glyph, and the check fails if they do. Maintenance wears `wand`, its views `network`, `finding` and `protocol`; the API catalogue wears `publish`.
 
 ## Maintenance and the API catalogue
@@ -82,7 +91,7 @@ The server starts the circuit maintenance and API catalogue maintenance designs'
 | [data/shells/web.json](data/shells/web.json), [desktop.json](data/shells/desktop.json) | [shell.draft.schema.json](contracts/shell.draft.schema.json) | By hand: each app's frame and carriers |
 | [data/today/web.json](data/today/web.json), [desktop.json](data/today/desktop.json) | [observed.draft.schema.json](contracts/observed.draft.schema.json) | Read from sfx-platform's source as text, each fact with the file it was found in. A fact of a place today's apps don't have (Maintenance by its name, the API catalogue) is recorded from what those reads found: the places the header and the rail name |
 | [data/surface/surface.json](data/surface/surface.json) | [surface.draft.schema.json](contracts/surface.draft.schema.json) | By hand: the design's own words, the pages the check observes, and the pages another design draws (`held`) |
-| data/surface/pages.json, select.json, menus.json, strip.json | [surface.draft.schema.json](contracts/surface.draft.schema.json) | scripts/parity.mjs, from the navigation, the shells and the run's timeline |
+| data/surface/pages.json, select.json, menus.json, strip.json, dock.json | [surface.draft.schema.json](contracts/surface.draft.schema.json) | scripts/parity.mjs, from the navigation, the shells and the run's timeline |
 | [data/drift/drift.json](data/drift/drift.json) | [drift.draft.schema.json](contracts/drift.draft.schema.json) | scripts/parity.mjs, from the navigation, today's records and this design's pages |
 
 The observed contract is the one the build uses too. sfx-platform's observation helper records the same facts from each app's real pages under it, and holds them to the navigation.
@@ -91,6 +100,7 @@ The observed contract is the one the build uses too. sfx-platform's observation 
 
 - **The navigation** is 16 KB, each shell 2 to 4 KB, and the laid-out pages 19 KB. Nothing grows with the estate: a place or a view is about 300 to 600 bytes in the navigation and 600 in the pages.
 - **The run strips** are 31 KB, one for each capability the console or the experience can open here, each mark about 120 bytes. A strip grows with its run's steps. In the build it is the console's own run strip document, made from the run on the page, and nothing is kept.
+- **The agent's dock** is 56 KB laid out: the two capabilities the shell opens, at three steps each, and the estate at two. In the build nothing is kept: the dock is drawn from the open capability's SEJ and spec as the page holds them, and across the estate from the catalogue's read of the declarations, once per estate.
 - **The shell workspace** is 50 KB of bindings, written once for every place.
 - **The held pages:**
   - Maintenance's frame reads the circuit maintenance bundle, about 910 KB, once for each frame. That design's server puts it together on each request. Its review view takes about 12 seconds to draw in the design, because it draws every check's circuit small.
@@ -175,6 +185,12 @@ Each choice below is made, with its reason. Where this guide says nothing, the d
     - catalogue and retire.
 
     Neither app serves the scenes, their player, their narration or the review pages. The tests are driven by the contracts and the scenes. None restates a schema rule.
+
+### The agent's dock
+
+14. **The dock is the shell's panel, beside every place's page, in both apps.** Agent in the bar opens and closes it (Ctrl J), and the dock stays open as the person moves between places. It is resized by its edge and kept in the layout, as every panel is. It is circuit maintenance's dock module (`js/dock.js`) with its repairs (`js/repair.js`), its recipes (`data/repairs.json`) and its words (`agent.repair`), taken into sfx-platform's own source with the engine in 8. Each repair is applied through the open page's own editor, so it lands in that place's change set (7) and goes to the catalogue with Submit. Nothing is admitted by opening the dock or proving a repair: a proof runs the capability's fixtures in the page.
+
+    **Reason:** "On any screen, the user should have access to an agent that can assist in the authoring and repair of a circuit."
 
 ### Order, and done
 

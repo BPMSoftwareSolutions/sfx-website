@@ -254,7 +254,7 @@
         },
         {
           "id": "approved",
-          "say": "You approve them as one pattern. Every capability that relied on it now sends its replacement, and no finding stands.",
+          "say": "You approve them as one pattern. The step sends the replacement, the input that picked a secret leaves its spec and fixtures, and no finding stands.",
           "do": [
             {
               "click": "act:approve-all"
@@ -267,6 +267,430 @@
               "to": {
                 "op": "literal",
                 "value": "vault:repository-pull-requests-app"
+              },
+              "note": "The step sends the replacement’s reference, never its caller’s pick."
+            },
+            {
+              "source": "open-pull-request",
+              "remove": "/given/credential",
+              "note": "The step sends the replacement’s reference, never its caller’s pick."
+            },
+            {
+              "source": "open-pull-request",
+              "example": {
+                "label": "Parity holds and the exchange creates it",
+                "given": {
+                  "repository": "sfx-platform",
+                  "folder": "live-circuit",
+                  "base": "dca3fb7",
+                  "tests": [
+                    {
+                      "id": "host times keep their UTC instant with seven fractional digits or no zone"
+                    },
+                    {
+                      "id": "a live run is named by the channel record itself, before any graph is captured"
+                    },
+                    {
+                      "id": "a run joined part-way is listed by its own identity and never as held"
+                    },
+                    {
+                      "id": "live and retained rows merge by run, live state first, newest first"
+                    },
+                    {
+                      "id": "the API host list of retained runs becomes one row per run, never inferring completion"
+                    },
+                    {
+                      "id": "a run ID names its capability only through its own retained record"
+                    }
+                  ]
+                },
+                "answers": {
+                  "proof": {
+                    "parity": true,
+                    "paired": [
+                      {
+                        "name": "host times keep their UTC instant with seven fractional digits or no zone",
+                        "code": {
+                          "outcome": "PASSED"
+                        },
+                        "replaced": {
+                          "outcome": "PASSED"
+                        }
+                      },
+                      {
+                        "name": "a live run is named by the channel record itself, before any graph is captured",
+                        "code": {
+                          "outcome": "PASSED"
+                        },
+                        "replaced": {
+                          "outcome": "PASSED"
+                        }
+                      },
+                      {
+                        "name": "a run joined part-way is listed by its own identity and never as held",
+                        "code": {
+                          "outcome": "PASSED"
+                        },
+                        "replaced": {
+                          "outcome": "PASSED"
+                        }
+                      },
+                      {
+                        "name": "live and retained rows merge by run, live state first, newest first",
+                        "code": {
+                          "outcome": "PASSED"
+                        },
+                        "replaced": {
+                          "outcome": "PASSED"
+                        }
+                      },
+                      {
+                        "name": "the API host list of retained runs becomes one row per run, never inferring completion",
+                        "code": {
+                          "outcome": "PASSED"
+                        },
+                        "replaced": {
+                          "outcome": "PASSED"
+                        }
+                      },
+                      {
+                        "name": "a run ID names its capability only through its own retained record",
+                        "code": {
+                          "outcome": "PASSED"
+                        },
+                        "replaced": {
+                          "outcome": "PASSED"
+                        }
+                      }
+                    ]
+                  },
+                  "open": {
+                    "status": 201,
+                    "body": {
+                      "number": 412,
+                      "branch": "sidefx/run-rows-as-capabilities",
+                      "draft": false,
+                      "parity": true
+                    }
+                  }
+                },
+                "expect": {
+                  "outcome": "OPENED"
+                }
+              },
+              "note": "The step sends the replacement’s reference, never its caller’s pick."
+            },
+            {
+              "source": "open-pull-request",
+              "example": {
+                "label": "A test ends differently, so it opens as a draft",
+                "given": {
+                  "repository": "sfx-platform",
+                  "folder": "live-circuit",
+                  "base": "dca3fb7",
+                  "tests": [
+                    {
+                      "id": "host times keep their UTC instant with seven fractional digits or no zone"
+                    },
+                    {
+                      "id": "a live run is named by the channel record itself, before any graph is captured"
+                    },
+                    {
+                      "id": "a run joined part-way is listed by its own identity and never as held"
+                    },
+                    {
+                      "id": "live and retained rows merge by run, live state first, newest first"
+                    },
+                    {
+                      "id": "the API host list of retained runs becomes one row per run, never inferring completion"
+                    },
+                    {
+                      "id": "a run ID names its capability only through its own retained record"
+                    }
+                  ]
+                },
+                "answers": {
+                  "proof": {
+                    "parity": false,
+                    "paired": [
+                      {
+                        "name": "host times keep their UTC instant with seven fractional digits or no zone",
+                        "code": {
+                          "outcome": "PASSED"
+                        },
+                        "replaced": {
+                          "outcome": "PASSED"
+                        }
+                      },
+                      {
+                        "name": "a live run is named by the channel record itself, before any graph is captured",
+                        "code": {
+                          "outcome": "PASSED"
+                        },
+                        "replaced": {
+                          "outcome": "PASSED"
+                        }
+                      },
+                      {
+                        "name": "a run joined part-way is listed by its own identity and never as held",
+                        "code": {
+                          "outcome": "PASSED"
+                        },
+                        "replaced": {
+                          "outcome": "PASSED"
+                        }
+                      },
+                      {
+                        "name": "live and retained rows merge by run, live state first, newest first",
+                        "code": {
+                          "outcome": "PASSED"
+                        },
+                        "replaced": {
+                          "outcome": "FAILED"
+                        }
+                      },
+                      {
+                        "name": "the API host list of retained runs becomes one row per run, never inferring completion",
+                        "code": {
+                          "outcome": "PASSED"
+                        },
+                        "replaced": {
+                          "outcome": "PASSED"
+                        }
+                      },
+                      {
+                        "name": "a run ID names its capability only through its own retained record",
+                        "code": {
+                          "outcome": "PASSED"
+                        },
+                        "replaced": {
+                          "outcome": "PASSED"
+                        }
+                      }
+                    ]
+                  },
+                  "open": {
+                    "status": 201,
+                    "body": {
+                      "number": 412,
+                      "branch": "sidefx/run-rows-as-capabilities",
+                      "draft": true,
+                      "parity": false
+                    }
+                  }
+                },
+                "expect": {
+                  "outcome": "OPENED_AS_DRAFT"
+                }
+              },
+              "note": "The step sends the replacement’s reference, never its caller’s pick."
+            },
+            {
+              "source": "open-pull-request",
+              "example": {
+                "label": "The exchange refuses the credential",
+                "given": {
+                  "repository": "sfx-platform",
+                  "folder": "live-circuit",
+                  "base": "dca3fb7",
+                  "tests": [
+                    {
+                      "id": "host times keep their UTC instant with seven fractional digits or no zone"
+                    },
+                    {
+                      "id": "a live run is named by the channel record itself, before any graph is captured"
+                    },
+                    {
+                      "id": "a run joined part-way is listed by its own identity and never as held"
+                    },
+                    {
+                      "id": "live and retained rows merge by run, live state first, newest first"
+                    },
+                    {
+                      "id": "the API host list of retained runs becomes one row per run, never inferring completion"
+                    },
+                    {
+                      "id": "a run ID names its capability only through its own retained record"
+                    }
+                  ]
+                },
+                "answers": {
+                  "proof": {
+                    "parity": true,
+                    "paired": [
+                      {
+                        "name": "host times keep their UTC instant with seven fractional digits or no zone",
+                        "code": {
+                          "outcome": "PASSED"
+                        },
+                        "replaced": {
+                          "outcome": "PASSED"
+                        }
+                      },
+                      {
+                        "name": "a live run is named by the channel record itself, before any graph is captured",
+                        "code": {
+                          "outcome": "PASSED"
+                        },
+                        "replaced": {
+                          "outcome": "PASSED"
+                        }
+                      },
+                      {
+                        "name": "a run joined part-way is listed by its own identity and never as held",
+                        "code": {
+                          "outcome": "PASSED"
+                        },
+                        "replaced": {
+                          "outcome": "PASSED"
+                        }
+                      },
+                      {
+                        "name": "live and retained rows merge by run, live state first, newest first",
+                        "code": {
+                          "outcome": "PASSED"
+                        },
+                        "replaced": {
+                          "outcome": "PASSED"
+                        }
+                      },
+                      {
+                        "name": "the API host list of retained runs becomes one row per run, never inferring completion",
+                        "code": {
+                          "outcome": "PASSED"
+                        },
+                        "replaced": {
+                          "outcome": "PASSED"
+                        }
+                      },
+                      {
+                        "name": "a run ID names its capability only through its own retained record",
+                        "code": {
+                          "outcome": "PASSED"
+                        },
+                        "replaced": {
+                          "outcome": "PASSED"
+                        }
+                      }
+                    ]
+                  },
+                  "open": {
+                    "status": 403,
+                    "body": {
+                      "message": "Resource not accessible by the credential"
+                    }
+                  }
+                },
+                "expect": {
+                  "outcome": "REFUSED"
+                }
+              },
+              "note": "The step sends the replacement’s reference, never its caller’s pick."
+            },
+            {
+              "source": "open-pull-request",
+              "example": {
+                "label": "The exchange answering with no status",
+                "given": {
+                  "repository": "sfx-platform",
+                  "folder": "live-circuit",
+                  "base": "dca3fb7",
+                  "tests": [
+                    {
+                      "id": "host times keep their UTC instant with seven fractional digits or no zone"
+                    },
+                    {
+                      "id": "a live run is named by the channel record itself, before any graph is captured"
+                    },
+                    {
+                      "id": "a run joined part-way is listed by its own identity and never as held"
+                    },
+                    {
+                      "id": "live and retained rows merge by run, live state first, newest first"
+                    },
+                    {
+                      "id": "the API host list of retained runs becomes one row per run, never inferring completion"
+                    },
+                    {
+                      "id": "a run ID names its capability only through its own retained record"
+                    }
+                  ]
+                },
+                "answers": {
+                  "proof": {
+                    "parity": true,
+                    "paired": [
+                      {
+                        "name": "host times keep their UTC instant with seven fractional digits or no zone",
+                        "code": {
+                          "outcome": "PASSED"
+                        },
+                        "replaced": {
+                          "outcome": "PASSED"
+                        }
+                      },
+                      {
+                        "name": "a live run is named by the channel record itself, before any graph is captured",
+                        "code": {
+                          "outcome": "PASSED"
+                        },
+                        "replaced": {
+                          "outcome": "PASSED"
+                        }
+                      },
+                      {
+                        "name": "a run joined part-way is listed by its own identity and never as held",
+                        "code": {
+                          "outcome": "PASSED"
+                        },
+                        "replaced": {
+                          "outcome": "PASSED"
+                        }
+                      },
+                      {
+                        "name": "live and retained rows merge by run, live state first, newest first",
+                        "code": {
+                          "outcome": "PASSED"
+                        },
+                        "replaced": {
+                          "outcome": "PASSED"
+                        }
+                      },
+                      {
+                        "name": "the API host list of retained runs becomes one row per run, never inferring completion",
+                        "code": {
+                          "outcome": "PASSED"
+                        },
+                        "replaced": {
+                          "outcome": "PASSED"
+                        }
+                      },
+                      {
+                        "name": "a run ID names its capability only through its own retained record",
+                        "code": {
+                          "outcome": "PASSED"
+                        },
+                        "replaced": {
+                          "outcome": "PASSED"
+                        }
+                      }
+                    ]
+                  },
+                  "open": {
+                    "body": {
+                      "number": 412,
+                      "branch": "sidefx/run-rows-as-capabilities",
+                      "draft": false,
+                      "parity": true
+                    }
+                  }
+                },
+                "expect": {
+                  "caught": {
+                    "step": "open",
+                    "side": "answer"
+                  }
+                }
               },
               "note": "The step sends the replacement’s reference, never its caller’s pick."
             }

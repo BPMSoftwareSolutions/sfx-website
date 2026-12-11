@@ -108,6 +108,7 @@
               "required": ["id", "say", "do"],
               "properties": {
                 "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "maxLength": 80 },
+                "by": { "enum": ["repair"], "description": "Who plays the beat when it isn't the person: the repair agent, its cursor marked as the agent's." },
                 "say": { "type": "string", "minLength": 1, "maxLength": 400 },
                 "sej": { "$ref": "https://www.sidefx.io/designs/circuit-maintenance/sej-edit.draft.json", "description": "What this beat does to the SEJ, as data: every beat that builds or updates a circuit carries its edits (data/flow.json builds names the actions that do), and a beat that changes no expression carries none." },
                 "do": {

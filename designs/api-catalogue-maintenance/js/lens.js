@@ -167,6 +167,8 @@ export function lensOf(S, D) {
     head = headOf(D, { glyph: 'catalog', title: D.surface.lens.overview.title, sub: fill(D.surface.lens.overview.sub, { found: found.length, active: active.id, staged: S.changes.length }), tone: 'blue' });
     const live_ = S.E.commands.filter(live);
     tiles.push(tile('ov-active', { ...T.active, value: active.id, sub: active.digest, go: { sel: `gen:${active.id}` } }));
+    // Repair across the estate, over the catalogue's commands.
+    tiles.push(tile('ov-repairs', { word: D.engine.surface.agent.repair.estate, glyph: 'sparkle', value: D.surface.lens.repairs, go: { repair: { estate: true } } }));
     tiles.push(tile('ov-commands', { ...T.commands, value: String(live_.length), sub: fill(T.commands.sub, { routes: live_.filter((/** @type {any} */ c) => c.route).length, runs: live_.filter((/** @type {any} */ c) => !c.route).length }) }));
     const noFix = found.find((f) => f.rule.id === 'fixtures-none');
     tiles.push(tile('ov-fixtures', { ...T.fixtures, value: fill(T.fixtures.value, { n: live_.filter((/** @type {any} */ c) => c.fixtures.length).length, of: live_.length }), tone: noFix ? 'warn' : 'ok', go: noFix ? { sel: noFix.t } : undefined }));

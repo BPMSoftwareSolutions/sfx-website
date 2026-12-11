@@ -75,6 +75,11 @@
      "where": "live-circuit/circuit/maintenance.js drawStrip, in the Explorer frame (#explorer-frame)",
      "note": "The web's strip inside the desktop's frame; nothing in desktop/src draws it. Its own Light or dark button stands at its end; Speed is offered where the capability's flow policy declares replay rates, and a Scenario choice where it declares more than one."
     },
+    "dock": {
+     "value": null,
+     "where": "desktop/src/ui/index.html header: no Agent and no panel beside the page",
+     "note": "Neither the bar nor the page holds an agent, so a person repairs a circuit by hand, where its place lets them."
+    },
     "command-palette": {
      "value": "bar · Ctrl K",
      "where": "desktop/src/ui/app.mjs",
@@ -216,6 +221,11 @@
      "value": "crumbs · The estate, Run {short}",
      "where": "experience/data/pages/run.json top, experience/data/words.json page.estate and runCrumb",
      "note": "Inside the frame. The crumb The estate links to /circuit/explorer in the frame. {short} is the run's short id."
+    },
+    "dock": {
+     "value": null,
+     "where": "desktop/src/ui/index.html header: no Agent and no panel beside the page",
+     "note": "Neither the bar nor the page holds an agent, so a person repairs a circuit by hand, where its place lets them."
     },
     "command-palette": {
      "value": "bar · Ctrl K",
@@ -418,6 +428,11 @@
      "where": "ontology/data/surface.json nav",
      "note": "Nothing switches between the estate's circuits, the review and the MCP catalogue: the left nav holds the review's eleven sections, and no page keeps the MCP catalogue."
     },
+    "dock": {
+     "value": null,
+     "where": "desktop/src/ui/index.html, ontology/data/blocks/om-bar.json: no Agent and no panel beside the page",
+     "note": "Neither the bar nor the page holds an agent, so a person repairs a circuit by hand, where its place lets them."
+    },
     "command-palette": {
      "value": "bar · Ctrl K",
      "where": "desktop/src/ui/app.mjs",
@@ -516,6 +531,11 @@
      "value": null,
      "where": "desktop/src/ui/index.html nav.rail, app.mjs views",
      "note": "The rail's places are Explorer, Ontology, Projects, Providers, Build, Services and Workspace: no page keeps the API's catalogue."
+    },
+    "dock": {
+     "value": null,
+     "where": "desktop/src/ui/index.html nav.rail, app.mjs views: no Agent and no panel beside the page",
+     "note": "Neither the bar nor the page holds an agent, so a person repairs a circuit by hand, where its place lets them."
     }
    }
   }

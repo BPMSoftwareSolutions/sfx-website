@@ -313,6 +313,13 @@
         }
       ]
     },
+    "dock": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["key", "estate"],
+      "description": "The repair agent's dock, open from the top bar on every view (circuit maintenance's js/dock.js): the capability it's on, or the estate's pattern cards. Absent while it's closed.",
+      "properties": { "key": { "anyOf": [{ "$ref": "#/$defs/id" }, { "type": "null" }] }, "estate": { "type": "boolean" } }
+    },
     "player": {
       "anyOf": [
         { "type": "null" },

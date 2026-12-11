@@ -1,0 +1,71 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "repair",
+  "short": "The repair agent",
+  "title": "Repair a capability beside the conversation, then the same pattern everywhere",
+  "about": "The repair agent beside the conversation, for the capability the conversation built. The ticket router's spec names two scenarios no fixture proves. The agent opens each finding and writes its repair, the shared strip shows the spec before and after with every example where it was, and each proof holds. The engineer approves the two as one pattern, then approves it across every capability the workspace keeps: eight repairs on four capabilities, each proved. Two findings stay held, each with its reason, and the agent is closed with nothing left open.",
+  "covers": ["agent", "finding", "repair", "strip", "proof", "pattern", "estate"],
+  "start": { "history": [{ "conversation": "node", "replies": ["build", "run"] }] },
+  "chapters": [
+    {
+      "id": "open",
+      "title": "The agent beside it",
+      "beats": [
+        {
+          "id": "conversation",
+          "say": "The ticket router from the Node file is finished, and its circuit is kept. The engineer opens that conversation again from the sidebar.",
+          "do": [{ "click": "thread:c1" }]
+        },
+        {
+          "id": "dock",
+          "say": "They open the agent from the top bar, and it stands beside the conversation. It's working on the capability this conversation built, and it already lists two findings.",
+          "do": [{ "click": "top:agent" }]
+        }
+      ]
+    },
+    {
+      "id": "repair",
+      "title": "The agent repairs",
+      "beats": [
+        {
+          "id": "first",
+          "by": "repair",
+          "say": "The agent takes the first finding. The spec says an outage pages whoever's on call, but no example proves it, so the agent names the examples that end there.",
+          "do": [{ "click": "rp-open:triage-support-ticket:scenario-unproved:.scenarios.0" }]
+        },
+        {
+          "id": "second",
+          "by": "repair",
+          "say": "It writes the same kind of repair for the enterprise scenario. Under the panel you see the spec before and after, and every example still ends where it did.",
+          "do": [{ "click": "rp-open:triage-support-ticket:scenario-unproved:.scenarios.1" }]
+        },
+        {
+          "id": "approve",
+          "say": "Both proofs hold, and both repairs follow one pattern. So the engineer approves them together with a single click instead of two.",
+          "do": [{ "click": "rp-approve-rule:scenario-unproved" }]
+        }
+      ]
+    },
+    {
+      "id": "estate",
+      "title": "Across the estate",
+      "beats": [
+        {
+          "id": "plan",
+          "say": "Next they ask for the same repair on every capability the workspace keeps. The pattern card shows eight repairs on four capabilities, every one of them proved, with a sample before and after.",
+          "do": [{ "click": "rp-estate" }]
+        },
+        {
+          "id": "auto",
+          "say": "The engineer approves the pattern for all of them at once. Only the two findings a person has to settle stay held, and each one says why.",
+          "do": [{ "click": "rp-auto:scenario-unproved" }]
+        },
+        {
+          "id": "close",
+          "say": "There's nothing left open. The engineer closes the agent and is back in the conversation where they started.",
+          "do": [{ "click": "rp-close" }]
+        }
+      ]
+    }
+  ]
+}

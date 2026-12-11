@@ -19,7 +19,8 @@
     "fork",
     "binding",
     "account",
-    "unexplained"
+    "unexplained",
+    "repair"
   ],
   "start": {
     "tabs": [
@@ -32,7 +33,64 @@
   "ends": {
     "kind": "compare"
   },
-  "sejWorld": {"generate-executive-financial-report-v13":{"id":"generate-executive-financial-report-v13","given":[{"name":"objective","type":"string"},{"name":"principalId","type":"string"},{"name":"conversationId","type":"string"},{"name":"contractId","type":"string"},{"name":"payload","type":"object"}],"steps":[{"name":"operation.1","provider":"request-capability-from-objective-v3"},{"name":"operation.2","provider":"ask-system-one"},{"name":"operation.3","provider":"gpt-5-mini"},{"name":"operation.4","provider":"generate-executive-financial-report"},{"name":"operation.5","provider":"apply-declared-change"},{"name":"operation.6","provider":"read-dsl-authoring-fingerprint"},{"name":"operation.7","provider":"apply-declared-change"}],"outcomes":[]}},
+  "sejWorld": {
+    "generate-executive-financial-report-v13": {
+      "id": "generate-executive-financial-report-v13",
+      "given": [
+        {
+          "name": "objective",
+          "type": "string"
+        },
+        {
+          "name": "principalId",
+          "type": "string"
+        },
+        {
+          "name": "conversationId",
+          "type": "string"
+        },
+        {
+          "name": "contractId",
+          "type": "string"
+        },
+        {
+          "name": "payload",
+          "type": "object"
+        }
+      ],
+      "steps": [
+        {
+          "name": "operation.1",
+          "provider": "request-capability-from-objective-v3"
+        },
+        {
+          "name": "operation.2",
+          "provider": "ask-system-one"
+        },
+        {
+          "name": "operation.3",
+          "provider": "gpt-5-mini"
+        },
+        {
+          "name": "operation.4",
+          "provider": "generate-executive-financial-report"
+        },
+        {
+          "name": "operation.5",
+          "provider": "apply-declared-change"
+        },
+        {
+          "name": "operation.6",
+          "provider": "read-dsl-authoring-fingerprint"
+        },
+        {
+          "name": "operation.7",
+          "provider": "apply-declared-change"
+        }
+      ],
+      "outcomes": []
+    }
+  },
   "chapters": [
     {
       "id": "where",
@@ -154,7 +212,15 @@
               "value": "deepseek-flash"
             }
           ],
-          "sej": [{"source":"generate-executive-financial-report-v13","bind":{"step":"operation.3","provider":"deepseek-flash"}}]
+          "sej": [
+            {
+              "source": "generate-executive-financial-report-v13",
+              "bind": {
+                "step": "operation.3",
+                "provider": "deepseek-flash"
+              }
+            }
+          ]
         },
         {
           "id": "run",
@@ -201,6 +267,67 @@
           "do": [
             {
               "click": "diff:generate-executive-financial-report/operation.2>ask-system-one/exchange>http-exchange#exchange@1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "repair",
+      "title": "The agent repairs what the circuits disagree on",
+      "beats": [
+        {
+          "id": "ask",
+          "say": "Before you hand this on, open the agent beside the comparison. It lists where version thirteen's spec and its expressions disagree.",
+          "do": [
+            {
+              "click": "top:agent"
+            }
+          ]
+        },
+        {
+          "id": "write",
+          "by": "repair",
+          "say": "The agent takes the first one, an outcome picked by status. It writes the selection the way the estate picks it, and the proof clears the finding without raising another.",
+          "do": [
+            {
+              "click": "rp-open:generate-executive-financial-report-v13:outcome-by-status:.outcomes.0"
+            }
+          ]
+        },
+        {
+          "id": "approve",
+          "say": "Once you approve it, the edit lands on the expressions. The strip under the panel shows the selection before and after.",
+          "do": [
+            {
+              "click": "rp-approve:generate-executive-financial-report-v13:outcome-by-status:.outcomes.0"
+            }
+          ]
+        },
+        {
+          "id": "estate",
+          "say": "The same pattern stands on other circuits this design draws. Open the estate view, and each card says how many of its repairs were proved.",
+          "do": [
+            {
+              "click": "rp-estate"
+            }
+          ]
+        },
+        {
+          "id": "pattern",
+          "say": "Approve the pattern once, and every repair whose proof holds is applied together. Any that fails would stay with you.",
+          "do": [
+            {
+              "click": "rp-auto:outcome-by-status"
+            }
+          ]
+        },
+        {
+          "id": "done",
+          "say": "Close the agent, and the comparison is back as it was, with nothing left open.",
+          "do": [
+            {
+              "click": "rp-close"
             }
           ]
         }

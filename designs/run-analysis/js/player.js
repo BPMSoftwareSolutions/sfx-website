@@ -149,6 +149,8 @@ export function mount(ra, q) {
   async function playBeat(k, t) {
     const b = beats[k];
     busy = k; draw();
+    // The repair agent's beats move its own cursor (circuit maintenance's README, Adding the dock to a design).
+    ghost.classList.toggle('is-agent', b.by === 'repair');
     const t0 = performance.now();
     try {
       for (const a of b.do) {

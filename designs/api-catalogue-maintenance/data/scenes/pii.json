@@ -737,11 +737,11 @@
     },
     {
       "id": "redact",
-      "title": "Redact it",
+      "title": "The repair agent redacts it",
       "beats": [
         {
-          "id": "draft",
-          "say": "Ask the repair agent. It drafts the redaction before and after. The body is masked where it names a person, and the email becomes its digest. Its proof holds, and every fixture ends where it did.",
+          "id": "agent",
+          "say": "Ask the repair agent. Its dock opens on the ticket triage capability, with both findings and the repair it drafts for each, each with its proof.",
           "do": [
             {
               "click": "act:redact"
@@ -749,11 +749,24 @@
           ]
         },
         {
-          "id": "approve",
-          "say": "You approve the redaction. The model now reads the masked body, so triage still works, and the email only as its digest.",
+          "id": "draft",
+          "by": "repair",
+          "say": "The agent takes each repair in turn. The body is masked where it names a person, a phone or an email, and the requester’s email becomes its digest. Each proof holds, and every fixture ends where it did.",
           "do": [
             {
-              "click": "act:approve"
+              "click": "rp-open:triage-support-ticket:classified-to-model:.input.fields.1"
+            },
+            {
+              "click": "rp-open:triage-support-ticket:classified-to-model:.input.fields.2"
+            }
+          ]
+        },
+        {
+          "id": "approve",
+          "say": "You approve them as one pattern. The model now reads the masked body, so triage still works, and the email only as its digest.",
+          "do": [
+            {
+              "click": "rp-approve-rule:classified-to-model"
             }
           ],
           "sej": [
@@ -803,7 +816,7 @@
                   }
                 }
               },
-              "note": "The model step reads the body masked and the email as its digest."
+              "note": "The repair agent’s redaction, approved as one pattern."
             },
             {
               "source": "triage-support-ticket",
@@ -854,7 +867,7 @@
                   }
                 }
               },
-              "note": "The model step reads the body masked and the email as its digest."
+              "note": "The repair agent’s redaction, approved as one pattern."
             }
           ]
         },

@@ -367,3 +367,42 @@ body.is-resizing .wb-app { transition: none; }
 .split-top { left: 0; top: -3px; height: 6px; width: 100%; cursor: row-resize; }
 body.is-resizing { user-select: none; }
 .is-collapsed > :not(.split-handle) { display: none; }
+
+/* The repair agent's dock beside the conversation (circuit maintenance's js/dock.js, drawn by js/repairs.js): a fourth column of the
+   Workbench, as wide as --dock-w, which the shared splitter sets from its left edge (look.json panels.app agent). Its parts take circuit
+   maintenance's dock rules on the Workbench's tokens; the strip under it is blueprint.css's. On a phone it lies over the conversation. */
+.wb-app.ca-has-agent { grid-template-columns: var(--rail-w) var(--side-w) minmax(0, 1fr) var(--dock-w, 380px); }
+.wb-app.ca-has-agent.wb-side-closed { grid-template-columns: var(--rail-w) 0 minmax(0, 1fr) var(--dock-w, 380px); }
+.ca-agent { position: relative; grid-row: 1; grid-column: 4; min-width: 0; overflow: auto; display: flex; flex-direction: column; gap: 10px; padding: 12px 14px; border-left: 1px solid var(--line); background: var(--panel); color: var(--text); font-size: 13px; }
+.ca-agent .ag-dock { display: flex; flex-direction: column; gap: 9px; }
+.ca-agent header { display: flex; gap: 10px; align-items: center; }
+.ca-agent header > div { display: grid; flex: 1; min-width: 0; }
+.ca-agent header b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ca-agent header small, .ca-agent .ed-note { color: var(--muted); font-size: 12px; }
+.ca-agent .opts, .ca-agent .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.ca-agent .rp-list { list-style: none; margin: 4px 0; padding: 0; display: grid; gap: 8px; }
+.ca-agent .rp-item { border: 1px solid var(--line-2); border-radius: 10px; padding: 8px 10px; display: grid; gap: 6px; background: var(--bg); }
+.ca-agent .rp-item.is-done { border-color: color-mix(in srgb, var(--green, #4ade80) 50%, var(--line)); }
+.ca-agent .rp-item small { color: var(--muted); }
+.ca-agent .rp-item input { font: 12px/1.4 var(--mono); padding: 5px 7px; border-radius: 7px; border: 1px solid var(--line-2); background: var(--bg); color: var(--text); }
+.ca-agent .rp-proof { margin: 0; display: flex; gap: 6px; align-items: center; font-size: 12px; color: var(--muted); }
+.ca-agent .rp-head { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted-2); }
+.ca-agent .rp-done { display: inline-flex; gap: 5px; align-items: center; color: var(--green, #4ade80); font-size: 12px; }
+.ca-agent .sej-out { margin: 0; max-height: 220px; overflow: auto; font: 11.5px/1.45 var(--mono); padding: 6px 8px; border-radius: 8px; background: var(--bg-2, var(--bg)); white-space: pre-wrap; }
+.ca-agent .ag-clean { display: flex; gap: 6px; align-items: center; color: var(--muted); }
+.ca-agent .rp-card-h { display: flex; align-items: center; gap: 8px; } .ca-agent .rp-card-h small { margin-left: auto; }
+.ca-agent .rp-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.ca-agent .rp-n { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 2px 6px; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--line-2); background: var(--panel); }
+.ca-agent .rp-n .wb-i { grid-row: span 2; } .ca-agent .rp-n b { font-size: 16px; } .ca-agent .rp-n small { font-size: 11px; }
+.ca-agent .rp-sample, .ca-agent .ca-agent-strip { max-height: 340px; overflow: auto; }
+.ca-agent .rp-caps { max-height: 160px; overflow: auto; }
+.ca-agent .lk-table { width: 100%; border-collapse: collapse; font-size: 12px; } .ca-agent .lk-table td, .ca-agent .lk-table th { padding: 4px 6px; border-bottom: 1px solid var(--line); text-align: left; }
+.ca-agent .lens-head { display: flex; gap: 10px; align-items: center; } .ca-agent .lens-head h2 { margin: 0; font-size: 15px; } .ca-agent .lens-head p { margin: 2px 0 0; color: var(--muted); font-size: 12px; }
+.ca-agent h3 { margin: 8px 0 0; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted-2); }
+.ca-agent .ca-rp-chip { cursor: pointer; } .ca-agent .ca-rp-chip.is-on { border-color: var(--accent-2); } .ca-agent .count { font-style: normal; margin-left: 4px; color: var(--muted-2); }
+.ca-agent-bar { justify-content: space-between; }
+@media (max-width: 900px) { .wb-app.ca-has-agent { grid-template-columns: var(--rail-w) var(--side-w) minmax(0, 1fr); } .ca-agent { position: fixed; inset: 56px 0 var(--player-h, 0) auto; width: min(100vw, var(--dock-w, 380px)); z-index: 40; } }
+
+/* A beat the agent plays (`"by": "repair"`): the cursor in the agent's colour, labelled, so the person tells its work from their own. */
+.ghost.is-agent path { fill: var(--violet, #a78bfa); stroke: #1e1036; }
+.ghost.is-agent::after { content: "agent"; position: absolute; left: 20px; top: 18px; font: 600 10px/1 system-ui; padding: 2px 5px; border-radius: 6px; background: var(--violet, #a78bfa); color: #1e1036; }

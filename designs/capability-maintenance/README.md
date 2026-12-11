@@ -22,7 +22,8 @@ So the console holds to these rules, and so does every maintenance surface built
 ```
 node designs/capability-maintenance/scripts/check.mjs                 every check, in seconds, no browser, no estate
 node --watch designs/capability-maintenance/scripts/serve.mjs         http://127.0.0.1:4184/designs/capability-maintenance/  (the review; the pages under workspaces/)
-node designs/capability-maintenance/scripts/circuit.mjs [--check]     lay every capability's circuit out again, in its five views (data/circuits)
+node designs/capability-maintenance/scripts/circuit.mjs [--check]     lay every capability's circuit out again, in its five views and its dock (data/circuits)
+node designs/capability-maintenance/scripts/dock.mjs [--write]        hold the repair agent's dock (its repairs, proofs and approvals, the dock on every page); --write lays out the catalogue's
 node designs/capability-maintenance/scripts/capture.mjs [<id> ...]    read the catalogue and the consoles' capabilities from the estate again (az CLI identity)
 node designs/capability-maintenance/scripts/capture.mjs --into data/estate <id> ...   read the capabilities a run executed, for the estate view's chips
 node designs/capability-maintenance/scripts/read-executions.mjs <id> <runId>          read a run's executions from its events (sfx login) into its run
@@ -90,6 +91,26 @@ What ran is drawn, not what is declared today. Where a run executed operations i
 Everything here is data: the chip, pin, grid and fit geometry, the route (`trace` with `through: calls`, and `call` and `back` for the hops out of and into a chip) and every word are in [views.json](data/circuit/views.json). The run's call tree is kept with the run in [data/runs](data/runs): `read-executions.mjs` reads it from the run's events with times and returns once `sfx login` points at the run's endpoint, or lays it out from the structure the 3d estate design already read (no times). The other 14 capabilities' declarations are in [data/estate](data/estate), read by the capture tool with `--into`; they are not consoles, so the two-pages rule holds.
 
 The owner, 2026-12-03: “Do you not see the estate view in sfx-platform where multiple circuits appear as they are invoked (nested, child, etc.)?” And: “Is there a problem with fulfilling my estate view request??” On the photo of the platform's view: “the display view is auto-adjusted to fit the live circuits on the screen as they popup dynamically.” And: “I'm confused how you don't see that it's the scenario circuit blueprint that is supposed to be displayed in the chips.”
+
+## The repair agent, on every view
+
+The owner, 2026-12-11: “On any screen, the user should have access to an agent that can assist in the authoring and repair of a circuit.” And, after circuit maintenance's repair scenes: “roll the dock out everywhere”.
+
+The **Agent** button (the sparkle in the toolbar, with how many findings the capability has) opens the repair dock beside the circuit on every view. The dock is circuit maintenance's one shared dock ([js/dock.js](../circuit-maintenance/js/dock.js)), read by reference: `worldOfCircuits` over the 16 circuits this console draws (its two capabilities and the 14 its last run executed), as circuit maintenance keeps them with their feature specs; its recipes, kept examples and words are circuit maintenance's. [scripts/dock.mjs](scripts/dock.mjs) lays it out into each circuit document's `dock` (contract [circuit](contracts/circuit.draft.schema.json)), and the dock block ([data/blocks/dock.json](data/blocks/dock.json)) draws it. It is a resizable panel (`agent` in the console's panels, the shared splitter's `--dock-w`).
+
+This design has no scene player, so the repair is walked by the page's `agent` input, each state the one before it with the dock's own command applied by this design's handler (`stepOf`), every link in the dock the next address:
+
+| `agent` | What the screen shows |
+|---|---|
+| `open` | The agent's findings on the capability, each with the SEJ repair `repairOf` writes, in colour, and its proof (`proveRepair`), or the words it drafts where only a person can give them. |
+| `repair` | The agent opens the first pattern that proves (on v12, the selection of RETURNED; on the report, three outcomes at once): each repair with the SEJ it changes before and after. |
+| `approved` | The person approves the pattern: its edits join the change set, this design's edit path, and what it learned is kept. |
+| `estate` | Repair across the estate: each rule's counts over the 16 circuits, and a card for the pattern that proves (25 repairs on 9 capabilities), with one sample before and after. |
+| `pattern` | The person approves the pattern as one: every repair that holds is applied, the plan is read again, and nothing is left open. |
+
+`scripts/check.mjs` holds it: each repair drawn is `repairOf`'s and each proof `proveRepair`'s, every approved repair holds, the walk ends with nothing open, and the Agent button and the dock are drawn on every view. JSON in the dock is painted as JSON: `scripts/dock.mjs` classifies it with the app's own lexer and the JSON profile the coding agent's design drafts (`designs/coding-agent/data/languages.json`, read where circuit maintenance's `kinds.json` names it), and the block draws each token in the shared palette. The layer's own code part reads only the app's profiles, which have no JSON yet; the build adds the drafted one to `src/policy`.
+
+The **catalogue** has the Agent button and the dock too, opening on repair across the estate: the world is the catalogue's 55 capabilities whose circuits circuit maintenance keeps (`agent` = `estate`, then `pattern`, where the pattern that proves, 62 repairs on 28 capabilities, is approved as one). `node scripts/dock.mjs --write` lays it out into `data/catalogue/catalogue.json` `dock`, and `scripts/capture.mjs` keeps it when it reads the catalogue again.
 
 ## The levels
 

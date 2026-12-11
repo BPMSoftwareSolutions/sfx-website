@@ -423,7 +423,7 @@ export function applySejEdits(world, edits = []) {
 /** What a source on the screen takes, as a JSON Schema: an object of its inputs, each by its schema. @param {any} src */
 const takesOf = (src) => ({
   type: 'object',
-  required: (src.given ?? []).map((/** @type {any} */ f) => f.name),
+  required: (src.given ?? []).filter((/** @type {any} */ f) => f.required !== false).map((/** @type {any} */ f) => f.name),
   properties: Object.fromEntries((src.given ?? []).map((/** @type {any} */ f) => [f.name, f.schema ?? (['string', 'number', 'integer', 'boolean', 'array', 'object'].includes(f.type) ? { type: f.type } : {})])),
 });
 /**
@@ -449,6 +449,17 @@ export function fixtureRunOf(source, fixture, o = {}) {
   };
   /** @type {Record<string, any>} */
   const input = { ...(fixture.given ?? {}) };
+  // The run's carrier, as the estate passes it: the input at first, then what a carrier-passing call answers (a step's `carrier`).
+  /** @type {any} */
+  let carrier = structuredClone(fixture.given ?? {});
+  const carried = (/** @type {any} */ v, /** @type {string} */ path) => String(path ?? '').split('.').filter(Boolean).reduce((x, s) => x?.[s], v) ?? null;
+  const carry = (/** @type {any} */ v, /** @type {string} */ path, /** @type {any} */ answer) => {
+    const keys = String(path ?? '').split('.').filter(Boolean);
+    if (!keys.length) return structuredClone(answer);
+    const out = v && typeof v === 'object' && !Array.isArray(v) ? structuredClone(v) : {};
+    keys.reduce((o, k, i) => (i === keys.length - 1 ? (o[k] = structuredClone(answer)) : (o[k] = o[k] && typeof o[k] === 'object' ? o[k] : {})), out);
+    return out;
+  };
   /** @type {any[]} */
   const steps = [];
   /** @type {any} */
@@ -473,7 +484,7 @@ export function fixtureRunOf(source, fixture, o = {}) {
     if (st.when && preview(st.when, { input }, named).value !== true) { steps.push({ name: st.name, kind: 'call', provider: st.provider, skipped: true, calls: [] }); input[st.name] = null; continue; }
     const c = contractsOf(st.provider), mock = fixture.answers?.[st.name];
     const call = (/** @type {any} */ scope, /** @type {any} */ answer, /** @type {any} */ item) => {
-      const r = st.expression ? preview(st.expression, scope, named) : { value: null };
+      const r = st.expression ? preview(st.expression, scope, named) : st.carrier ? { value: carried(carrier, st.carrier.request) } : { value: null };
       if ('refused' in r) return { ...(item !== undefined ? { item } : {}), refused: r.refused, holds: [] };
       const holds = c.request ? validate(c.request, r.value) : [];
       const one = { ...(item !== undefined ? { item } : {}), request: r.value, holds };
@@ -501,6 +512,7 @@ export function fixtureRunOf(source, fixture, o = {}) {
       break;
     }
     input[st.name] = st.each ? calls.map((x) => x.answer) : calls[0]?.answer;
+    if (st.carrier && !st.each) carrier = carry(carrier, st.carrier.result, calls[0]?.answer ?? null);
   }
   const outcome = caught ? null : ((source.outcomes ?? []).find((/** @type {any} */ x) => preview(x.when, { input }, named).value === true)?.id ?? null);
   const expect = fixture.expect ?? null;

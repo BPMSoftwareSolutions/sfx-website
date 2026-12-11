@@ -2,7 +2,7 @@
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "$id": "https://www.sidefx.io/contracts/designs/sfx-platform-web-desktop-application-parity/surface.draft.json",
  "title": "The parity design's own words, its identity map and the desktop's menu as drawn (designs/sfx-platform-web-desktop-application-parity, draft)",
- "description": "Four documents. The surface: every word this design's screens say that is neither the navigation's nor a shell's (the frames, the design's own controls, the example session the shell draws, the parity check's words, the navigation screen's parts), each with its glyph, the workspace that draws the one shell and the pages the parity check observes in it. The page each place and section stands as in that shell (its body, title, address, trail and head). The identity map the pages light their current part by (select/<a>/<b> is \"true\" where a is b). The desktop's application menu as its frame draws it, each item resolved to its command's or role's words and keys. The last three are written by scripts/parity.mjs from the others and checked by it.",
+ "description": "Six documents. The surface: every word this design's screens say that is neither the navigation's nor a shell's (the frames, the design's own controls, the example session the shell draws, the parity check's words, the navigation screen's parts), each with its glyph, the workspace that draws the one shell and the pages the parity check observes in it. The page each place and section stands as in that shell (its body, title, address, trail and head). The identity map the pages light their current part by (select/<a>/<b> is \"true\" where a is b). The desktop's application menu as its frame draws it, each item resolved to its command's or role's words and keys. The last three are written by scripts/parity.mjs from the others and checked by it. The run strip each view holds, and the agent's dock beside the page, are laid out by it too.",
  "oneOf": [
   {
    "$ref": "#/$defs/surface"
@@ -18,6 +18,9 @@
   },
   {
    "$ref": "#/$defs/strips"
+  },
+  {
+   "$ref": "#/$defs/docks"
   }
  ],
  "$defs": {
@@ -108,7 +111,8 @@
     "cells",
     "groups",
     "kinds",
-    "strip"
+    "strip",
+    "dock"
    ],
    "properties": {
     "$schema": {
@@ -325,6 +329,33 @@
        "description": "What the live channel says on the example's page: runs seen, its lag, how far behind and when."
       }
      }
+    },
+    "dock": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "label",
+      "states",
+      "toggle",
+      "words"
+     ],
+     "properties": {
+      "label": {
+       "$ref": "#/$defs/words"
+      },
+      "states": {
+       "$ref": "#/$defs/saids",
+       "description": "The dock's steps, in order, each a page of the shell with the dock at that step: closed, then what the person and the agent do on one capability and across the estate."
+      },
+      "toggle": {
+       "$ref": "#/$defs/dict",
+       "description": "What Agent in the bar does at each step: opens the dock when it is closed, closes it otherwise."
+      },
+      "words": {
+       "$ref": "#/$defs/dict"
+      }
+     },
+     "description": "The shell's own words for the agent's dock; the dock's own words are circuit maintenance's agent.repair, laid out with it."
     }
    }
   },
@@ -838,6 +869,898 @@
      }
     }
    }
+  },
+  "docks": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "$schema",
+    "about",
+    "words",
+    "docks",
+    "estate"
+   ],
+   "properties": {
+    "$schema": {
+     "const": "../../contracts/surface.draft.schema.json"
+    },
+    "about": {
+     "$ref": "#/$defs/words"
+    },
+    "words": {
+     "$ref": "#/$defs/dict",
+     "description": "The dock's own words it draws beside the steps, circuit maintenance's."
+    },
+    "docks": {
+     "type": "object",
+     "propertyNames": {
+      "$ref": "#/$defs/name"
+     },
+     "additionalProperties": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "open",
+       "repairing",
+       "approved"
+      ],
+      "properties": {
+       "open": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "title",
+         "by",
+         "items",
+         "groups"
+        ],
+        "properties": {
+         "title": {
+          "$ref": "#/$defs/words"
+         },
+         "by": {
+          "enum": [
+           "agent",
+           "person"
+          ]
+         },
+         "items": {
+          "type": "array",
+          "items": {
+           "type": "object",
+           "additionalProperties": false,
+           "required": [
+            "id",
+            "rule",
+            "does",
+            "state"
+           ],
+           "properties": {
+            "id": {
+             "type": "string",
+             "maxLength": 300
+            },
+            "rule": {
+             "$ref": "#/$defs/name"
+            },
+            "does": {
+             "$ref": "#/$defs/words"
+            },
+            "state": {
+             "enum": [
+              "found",
+              "proved",
+              "approved"
+             ]
+            },
+            "edits": {
+             "type": "string",
+             "minLength": 1,
+             "maxLength": 8000,
+             "description": "The repair's SEJ edits, as repairOf writes them."
+            },
+            "proof": {
+             "$ref": "#/$defs/words"
+            },
+            "holds": {
+             "type": "boolean"
+            },
+            "held": {
+             "$ref": "#/$defs/words"
+            },
+            "draft": {
+             "$ref": "#/$defs/words"
+            },
+            "from": {
+             "$ref": "#/$defs/words"
+            },
+            "done": {
+             "$ref": "#/$defs/words"
+            },
+            "act": {
+             "type": "object",
+             "additionalProperties": false,
+             "required": [
+              "label",
+              "glyph",
+              "to"
+             ],
+             "properties": {
+              "label": {
+               "$ref": "#/$defs/words"
+              },
+              "glyph": {
+               "$ref": "#/$defs/glyph"
+              },
+              "to": {
+               "$ref": "#/$defs/name",
+               "description": "The dock step it opens."
+              }
+             }
+            }
+           }
+          }
+         },
+         "groups": {
+          "type": "array",
+          "items": {
+           "type": "object",
+           "additionalProperties": false,
+           "required": [
+            "label",
+            "to"
+           ],
+           "properties": {
+            "label": {
+             "$ref": "#/$defs/words"
+            },
+            "to": {
+             "$ref": "#/$defs/name"
+            }
+           }
+          }
+         },
+         "changes": {
+          "type": "array",
+          "items": {
+           "type": "object",
+           "additionalProperties": false,
+           "required": [
+            "kind",
+            "where",
+            "at"
+           ],
+           "properties": {
+            "kind": {
+             "$ref": "#/$defs/words"
+            },
+            "where": {
+             "type": "string",
+             "maxLength": 200
+            },
+            "at": {
+             "type": "string",
+             "maxLength": 200
+            },
+            "before": {
+             "type": "string",
+             "minLength": 1,
+             "maxLength": 2000
+            },
+            "after": {
+             "type": "string",
+             "minLength": 1,
+             "maxLength": 2000
+            }
+           }
+          }
+         }
+        }
+       },
+       "repairing": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "title",
+         "by",
+         "items",
+         "groups"
+        ],
+        "properties": {
+         "title": {
+          "$ref": "#/$defs/words"
+         },
+         "by": {
+          "enum": [
+           "agent",
+           "person"
+          ]
+         },
+         "items": {
+          "type": "array",
+          "items": {
+           "type": "object",
+           "additionalProperties": false,
+           "required": [
+            "id",
+            "rule",
+            "does",
+            "state"
+           ],
+           "properties": {
+            "id": {
+             "type": "string",
+             "maxLength": 300
+            },
+            "rule": {
+             "$ref": "#/$defs/name"
+            },
+            "does": {
+             "$ref": "#/$defs/words"
+            },
+            "state": {
+             "enum": [
+              "found",
+              "proved",
+              "approved"
+             ]
+            },
+            "edits": {
+             "type": "string",
+             "minLength": 1,
+             "maxLength": 8000,
+             "description": "The repair's SEJ edits, as repairOf writes them."
+            },
+            "proof": {
+             "$ref": "#/$defs/words"
+            },
+            "holds": {
+             "type": "boolean"
+            },
+            "held": {
+             "$ref": "#/$defs/words"
+            },
+            "draft": {
+             "$ref": "#/$defs/words"
+            },
+            "from": {
+             "$ref": "#/$defs/words"
+            },
+            "done": {
+             "$ref": "#/$defs/words"
+            },
+            "act": {
+             "type": "object",
+             "additionalProperties": false,
+             "required": [
+              "label",
+              "glyph",
+              "to"
+             ],
+             "properties": {
+              "label": {
+               "$ref": "#/$defs/words"
+              },
+              "glyph": {
+               "$ref": "#/$defs/glyph"
+              },
+              "to": {
+               "$ref": "#/$defs/name",
+               "description": "The dock step it opens."
+              }
+             }
+            }
+           }
+          }
+         },
+         "groups": {
+          "type": "array",
+          "items": {
+           "type": "object",
+           "additionalProperties": false,
+           "required": [
+            "label",
+            "to"
+           ],
+           "properties": {
+            "label": {
+             "$ref": "#/$defs/words"
+            },
+            "to": {
+             "$ref": "#/$defs/name"
+            }
+           }
+          }
+         },
+         "changes": {
+          "type": "array",
+          "items": {
+           "type": "object",
+           "additionalProperties": false,
+           "required": [
+            "kind",
+            "where",
+            "at"
+           ],
+           "properties": {
+            "kind": {
+             "$ref": "#/$defs/words"
+            },
+            "where": {
+             "type": "string",
+             "maxLength": 200
+            },
+            "at": {
+             "type": "string",
+             "maxLength": 200
+            },
+            "before": {
+             "type": "string",
+             "minLength": 1,
+             "maxLength": 2000
+            },
+            "after": {
+             "type": "string",
+             "minLength": 1,
+             "maxLength": 2000
+            }
+           }
+          }
+         }
+        }
+       },
+       "approved": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "title",
+         "by",
+         "items",
+         "groups"
+        ],
+        "properties": {
+         "title": {
+          "$ref": "#/$defs/words"
+         },
+         "by": {
+          "enum": [
+           "agent",
+           "person"
+          ]
+         },
+         "items": {
+          "type": "array",
+          "items": {
+           "type": "object",
+           "additionalProperties": false,
+           "required": [
+            "id",
+            "rule",
+            "does",
+            "state"
+           ],
+           "properties": {
+            "id": {
+             "type": "string",
+             "maxLength": 300
+            },
+            "rule": {
+             "$ref": "#/$defs/name"
+            },
+            "does": {
+             "$ref": "#/$defs/words"
+            },
+            "state": {
+             "enum": [
+              "found",
+              "proved",
+              "approved"
+             ]
+            },
+            "edits": {
+             "type": "string",
+             "minLength": 1,
+             "maxLength": 8000,
+             "description": "The repair's SEJ edits, as repairOf writes them."
+            },
+            "proof": {
+             "$ref": "#/$defs/words"
+            },
+            "holds": {
+             "type": "boolean"
+            },
+            "held": {
+             "$ref": "#/$defs/words"
+            },
+            "draft": {
+             "$ref": "#/$defs/words"
+            },
+            "from": {
+             "$ref": "#/$defs/words"
+            },
+            "done": {
+             "$ref": "#/$defs/words"
+            },
+            "act": {
+             "type": "object",
+             "additionalProperties": false,
+             "required": [
+              "label",
+              "glyph",
+              "to"
+             ],
+             "properties": {
+              "label": {
+               "$ref": "#/$defs/words"
+              },
+              "glyph": {
+               "$ref": "#/$defs/glyph"
+              },
+              "to": {
+               "$ref": "#/$defs/name",
+               "description": "The dock step it opens."
+              }
+             }
+            }
+           }
+          }
+         },
+         "groups": {
+          "type": "array",
+          "items": {
+           "type": "object",
+           "additionalProperties": false,
+           "required": [
+            "label",
+            "to"
+           ],
+           "properties": {
+            "label": {
+             "$ref": "#/$defs/words"
+            },
+            "to": {
+             "$ref": "#/$defs/name"
+            }
+           }
+          }
+         },
+         "changes": {
+          "type": "array",
+          "items": {
+           "type": "object",
+           "additionalProperties": false,
+           "required": [
+            "kind",
+            "where",
+            "at"
+           ],
+           "properties": {
+            "kind": {
+             "$ref": "#/$defs/words"
+            },
+            "where": {
+             "type": "string",
+             "maxLength": 200
+            },
+            "at": {
+             "type": "string",
+             "maxLength": 200
+            },
+            "before": {
+             "type": "string",
+             "minLength": 1,
+             "maxLength": 2000
+            },
+            "after": {
+             "type": "string",
+             "minLength": 1,
+             "maxLength": 2000
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "description": "Each capability the shell opens, at each of the dock's steps on it."
+    },
+    "estate": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "estate",
+      "pattern"
+     ],
+     "properties": {
+      "estate": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "by",
+        "title",
+        "counts",
+        "note",
+        "heads",
+        "rows",
+        "cards"
+       ],
+       "properties": {
+        "by": {
+         "enum": [
+          "agent",
+          "person"
+         ]
+        },
+        "title": {
+         "$ref": "#/$defs/words"
+        },
+        "counts": {
+         "$ref": "#/$defs/words"
+        },
+        "note": {
+         "$ref": "#/$defs/words"
+        },
+        "heads": {
+         "type": "array",
+         "items": {
+          "$ref": "#/$defs/words"
+         }
+        },
+        "rows": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+           "rule",
+           "found",
+           "proved",
+           "auto",
+           "held",
+           "done"
+          ],
+          "properties": {
+           "rule": {
+            "$ref": "#/$defs/name"
+           },
+           "found": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "proved": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "auto": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "held": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "done": {
+            "type": "integer",
+            "minimum": 0
+           }
+          }
+         }
+        },
+        "cards": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+           "rule",
+           "short",
+           "glyph",
+           "label",
+           "totals",
+           "holds",
+           "caps",
+           "more",
+           "sample",
+           "changes"
+          ],
+          "properties": {
+           "rule": {
+            "$ref": "#/$defs/name"
+           },
+           "short": {
+            "$ref": "#/$defs/words"
+           },
+           "glyph": {
+            "$ref": "#/$defs/glyph"
+           },
+           "label": {
+            "$ref": "#/$defs/words"
+           },
+           "totals": {
+            "$ref": "#/$defs/words"
+           },
+           "holds": {
+            "type": "boolean"
+           },
+           "caps": {
+            "type": "array",
+            "items": {
+             "$ref": "#/$defs/name"
+            }
+           },
+           "more": {
+            "type": [
+             "string",
+             "null"
+            ],
+            "maxLength": 200
+           },
+           "sample": {
+            "$ref": "#/$defs/words"
+           },
+           "changes": {
+            "type": "array",
+            "items": {
+             "type": "object",
+             "additionalProperties": false,
+             "required": [
+              "kind",
+              "where",
+              "at"
+             ],
+             "properties": {
+              "kind": {
+               "$ref": "#/$defs/words"
+              },
+              "where": {
+               "type": "string",
+               "maxLength": 200
+              },
+              "at": {
+               "type": "string",
+               "maxLength": 200
+              },
+              "before": {
+               "type": "string",
+               "minLength": 1,
+               "maxLength": 2000
+              },
+              "after": {
+               "type": "string",
+               "minLength": 1,
+               "maxLength": 2000
+              }
+             }
+            }
+           },
+           "act": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+             "label",
+             "glyph",
+             "to"
+            ],
+            "properties": {
+             "label": {
+              "$ref": "#/$defs/words"
+             },
+             "glyph": {
+              "$ref": "#/$defs/glyph"
+             },
+             "to": {
+              "$ref": "#/$defs/name",
+              "description": "The dock step it opens."
+             }
+            }
+           }
+          }
+         }
+        },
+        "blocked": {
+         "type": "string",
+         "minLength": 1,
+         "maxLength": 2000
+        }
+       }
+      },
+      "pattern": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "by",
+        "title",
+        "counts",
+        "note",
+        "heads",
+        "rows",
+        "cards"
+       ],
+       "properties": {
+        "by": {
+         "enum": [
+          "agent",
+          "person"
+         ]
+        },
+        "title": {
+         "$ref": "#/$defs/words"
+        },
+        "counts": {
+         "$ref": "#/$defs/words"
+        },
+        "note": {
+         "$ref": "#/$defs/words"
+        },
+        "heads": {
+         "type": "array",
+         "items": {
+          "$ref": "#/$defs/words"
+         }
+        },
+        "rows": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+           "rule",
+           "found",
+           "proved",
+           "auto",
+           "held",
+           "done"
+          ],
+          "properties": {
+           "rule": {
+            "$ref": "#/$defs/name"
+           },
+           "found": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "proved": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "auto": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "held": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "done": {
+            "type": "integer",
+            "minimum": 0
+           }
+          }
+         }
+        },
+        "cards": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+           "rule",
+           "short",
+           "glyph",
+           "label",
+           "totals",
+           "holds",
+           "caps",
+           "more",
+           "sample",
+           "changes"
+          ],
+          "properties": {
+           "rule": {
+            "$ref": "#/$defs/name"
+           },
+           "short": {
+            "$ref": "#/$defs/words"
+           },
+           "glyph": {
+            "$ref": "#/$defs/glyph"
+           },
+           "label": {
+            "$ref": "#/$defs/words"
+           },
+           "totals": {
+            "$ref": "#/$defs/words"
+           },
+           "holds": {
+            "type": "boolean"
+           },
+           "caps": {
+            "type": "array",
+            "items": {
+             "$ref": "#/$defs/name"
+            }
+           },
+           "more": {
+            "type": [
+             "string",
+             "null"
+            ],
+            "maxLength": 200
+           },
+           "sample": {
+            "$ref": "#/$defs/words"
+           },
+           "changes": {
+            "type": "array",
+            "items": {
+             "type": "object",
+             "additionalProperties": false,
+             "required": [
+              "kind",
+              "where",
+              "at"
+             ],
+             "properties": {
+              "kind": {
+               "$ref": "#/$defs/words"
+              },
+              "where": {
+               "type": "string",
+               "maxLength": 200
+              },
+              "at": {
+               "type": "string",
+               "maxLength": 200
+              },
+              "before": {
+               "type": "string",
+               "minLength": 1,
+               "maxLength": 2000
+              },
+              "after": {
+               "type": "string",
+               "minLength": 1,
+               "maxLength": 2000
+              }
+             }
+            }
+           },
+           "act": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+             "label",
+             "glyph",
+             "to"
+            ],
+            "properties": {
+             "label": {
+              "$ref": "#/$defs/words"
+             },
+             "glyph": {
+              "$ref": "#/$defs/glyph"
+             },
+             "to": {
+              "$ref": "#/$defs/name",
+              "description": "The dock step it opens."
+             }
+            }
+           }
+          }
+         }
+        },
+        "blocked": {
+         "type": "string",
+         "minLength": 1,
+         "maxLength": 2000
+        }
+       }
+      }
+     }
+    }
+   },
+   "description": "The agent's dock as the shell draws it, laid out by scripts/parity.mjs with circuit maintenance's own dock (js/dock.js) over that design's kept circuits and specs."
   }
  }
 }

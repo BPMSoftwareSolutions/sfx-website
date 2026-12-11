@@ -89,7 +89,7 @@
       "main": "Document",
       "inspector": "Inspector"
     },
-    "panel": {"handle":"Drag to resize {panel}. Arrow keys move it, Shift for bigger steps; double-click or Enter hides it and brings it back","collapsed":"Hidden: double-click or press Enter to bring it back","names":{"cx-side":"the circuit's side panel","circuit":"the circuit and the lens beneath it","waterfall-labels":"the waterfall's names","sql-agent":"the SQL agent","newrun-preview":"the preview","newrun-circuit":"the preview's circuit","session-authoring":"the authoring blueprint","calendar":"the calendar"}},
+    "panel": {"handle":"Drag to resize {panel}. Arrow keys move it, Shift for bigger steps; double-click or Enter hides it and brings it back","collapsed":"Hidden: double-click or press Enter to bring it back","names":{"cx-side":"the circuit's side panel","circuit":"the circuit and the lens beneath it","waterfall-labels":"the waterfall's names","sql-agent":"the SQL agent","newrun-preview":"the preview","newrun-circuit":"the preview's circuit","session-authoring":"the authoring blueprint","calendar":"the calendar","agent":"the repair agent"}},
     "splitter": {
       "left": "Resize the object tree",
       "right": "Resize the evidence inspector"
