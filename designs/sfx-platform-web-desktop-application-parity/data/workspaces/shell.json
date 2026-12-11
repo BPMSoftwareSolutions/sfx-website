@@ -1351,6 +1351,49 @@
      "text": "@surface/words/foot-data"
     }
    ]
+  },
+  {
+   "block": "panels",
+   "panels": [
+    {
+     "id": "viewport",
+     "selector": ".pp-viewport",
+     "edge": "bottom",
+     "variable": "--pp-viewport-h",
+     "min": 420,
+     "max": 1600,
+     "size": 760
+    },
+    {
+     "id": "rail",
+     "selector": ".pp-shell-rail",
+     "edge": "right",
+     "variable": "--pp-rail-w",
+     "min": 64,
+     "max": 220,
+     "size": 90
+    },
+    {
+     "id": "sections",
+     "selector": ".pp-shell-sections:not(:empty)",
+     "edge": "right",
+     "variable": "--pp-sections-w",
+     "min": 150,
+     "max": 440,
+     "size": 216
+    },
+    {
+     "id": "circuit",
+     "selector": ".cm-circuit-frame",
+     "edge": "bottom",
+     "variable": "--cm-circuit-h",
+     "min": 220,
+     "max": 1600,
+     "size": 480
+    }
+   ],
+   "key": "sfx-platform-parity-panels",
+   "handle": "@surface/words/panel-handle"
   }
  ]
 }

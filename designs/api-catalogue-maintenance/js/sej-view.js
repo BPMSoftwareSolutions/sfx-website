@@ -130,5 +130,7 @@ export function sejOf(D, o) {
  */
 export function stripsOf(D, before, after) {
   const paint = (/** @type {string} */ l, /** @type {string} */ t) => paintOf(D, l, t);
-  return stripOfWorld(before, after, { D: D.engine }).map((v) => stripHtmlOf(v, { D: D.engine, W: D.surface.strip, paint })).join('');
+  // A source that carries its spec says so when a step leaves the spec or its telemetry as they were, so every step shows both.
+  const same = (/** @type {any} */ v, /** @type {string} */ k, /** @type {string} */ t) => (!v[k] && (after[v.cap] ?? before[v.cap])?.feature ? `<p class="ed-note" data-t="${t}">${esc(D.surface.strip[t])}</p>` : '');
+  return stripOfWorld(before, after, { D: D.engine }).map((v) => stripHtmlOf(v, { D: D.engine, W: D.surface.strip, paint }).replace(/<\/section>$/, `${same(v, 'spec', 'specSame')}${same(v, 'telemetry', 'telemetrySame')}</section>`)).join('');
 }

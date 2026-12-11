@@ -23,7 +23,7 @@ import { objectOf } from './engineering.js';
 import { fill, sqlStep } from './sql.js';
 import { sha256 } from './sha256.js';
 import { declBehind, declNext, declOf, declStatus, declsBehind } from './declare.js';
-import { declareEditorOf, declareCommit, declareStep, findingsHtmlOf, runBlockOf, specHtmlOf } from './declare-draw.js';
+import { declareEditorOf, declareCommit, declareStep, findingsHtmlOf, runBlockOf, specHtmlOf, specLinkOf, specOf, specsNaming } from './declare-draw.js';
 
 /** An authored make stands authored. @param {any} S @param {any} m */
 const a0 = (S, m) => !!S.authored[m.id];
@@ -298,7 +298,9 @@ export function consumerLensOf(S, D) {
     if (m.kind === 'authored' && a0(S, m)) extra += declarationSejOf(D, m);
     // What it makes, with its feature spec: where the spec and its SEJ disagree.
     const own = m.kind === 'command' ? S.sources?.[m.id] ?? newCommandOf(D, { template: m.template, id: m.id, target: targetOf(D, m) }).source : m.kind === 'authored' ? m.source : null;
-    if (own?.feature) extra += findingsHtmlOf(D, m, own);
+    if (own?.feature) extra += specLinkOf(S, D, own.feature) + findingsHtmlOf(D, m, own);
+    // A store or provider a capability's statements read: the specs that name it.
+    if (m.kind === 'sql') extra += specsNaming(S, D, m.id).map((id) => specLinkOf(S, D, specOf(S, D, id))).join('');
     const dec = m.kind === 'command' ? declBehind(D, m.id) : null;
     if (dec) {
       const Wd = W.declare, ds = declStatus(S, dec.id), Sd = Wd.status[ds];
@@ -306,6 +308,7 @@ export function consumerLensOf(S, D) {
       tiles.push(tile('need-declared', { word: Wd.tile, glyph: Sd.glyph, value: dec.id, sub: Sd.word, tone: Sd.tone, pop: `${dec.word}\n\n${Sd.about}` }));
       if (S.ran?.id === dec.id) extra += runBlockOf(S, D, dec);
       // A capability inspected once declared: where its feature spec and its expressions disagree.
+      extra += specLinkOf(S, D, dec.source.feature);
       if (ds !== 'open') extra += findingsHtmlOf(D, dec);
     }
     if (m.kind === 'foundation' || m.kind === 'authored') extra += `<div class="fld cn-fx"><span>${esc(m.kind === 'foundation' ? W.editor.foundation.addition : W.editor.author.declaration)}</span>${codeOf(D, m.kind === 'foundation' ? m.addition : wholeOf(m))}</div>`;

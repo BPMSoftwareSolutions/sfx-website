@@ -127,7 +127,7 @@
         {
           "id": "fetched",
           "by": "repair",
-          "say": "The estate picks Fetched from the status the exchange answers, and nothing in the expressions selects it. The agent opens it and writes the selection in the expression editor, as you would.",
+          "say": "The estate picks Fetched from the status the exchange answers, and nothing in the expressions selects it. The agent opens it and writes the selection in the expression editor, as you would, and the strip shows the change.",
           "do": [
             {
               "click": "rp-open:fetch-finance15-module:outcome-by-status:.outcomes.0"
@@ -184,24 +184,9 @@
           ]
         },
         {
-          "id": "fetched-ok",
-          "say": "Under the circuit, the strip shows the selection the agent wrote. Beside it are the spec line it brought in step and the count the circuit now emits. The proof held, so we approve it.",
-          "do": [
-            {
-              "hover": "rp:fetch-finance15-module:outcome-by-status:.outcomes.0"
-            },
-            {
-              "click": "rp-approve:fetch-finance15-module:outcome-by-status:.outcomes.0"
-            },
-            {
-              "wait": 900
-            }
-          ]
-        },
-        {
           "id": "failed",
           "by": "repair",
-          "say": "Then Failed, the same way. Its selection reads the exchange's status as failed.",
+          "say": "Then Failed, the same way. Its selection reads the exchange's status as failed, and the proof for each says it clears its finding and changes nothing else.",
           "do": [
             {
               "click": "rp-open:fetch-finance15-module:outcome-by-status:.outcomes.1"
@@ -258,11 +243,17 @@
           ]
         },
         {
-          "id": "failed-ok",
-          "say": "The proof held again, and we approve it.",
+          "id": "selections-ok",
+          "say": "Both are the same kind of repair, so they're one approval. We approve the two selections together.",
           "do": [
             {
-              "click": "rp-approve:fetch-finance15-module:outcome-by-status:.outcomes.1"
+              "hover": "rp:fetch-finance15-module:outcome-by-status:.outcomes.1"
+            },
+            {
+              "wait": 900
+            },
+            {
+              "click": "rp-approve-rule:outcome-by-status"
             },
             {
               "wait": 900

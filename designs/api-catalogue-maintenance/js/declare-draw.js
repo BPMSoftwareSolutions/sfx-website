@@ -11,12 +11,12 @@
 import { esc, cut } from '../../circuit-maintenance/js/draw.js';
 import { btn, icon, input } from '../../circuit-maintenance/js/lens.js';
 import { codeOf, inlineOf, paintOf } from '../../coding-agent/js/syntax.js';
-import { featureOfGherkin, formatGherkin, gherkinOf, specOfPart, structureOfGherkin } from '../../circuit-maintenance/js/feature.js';
+import { featureOfGherkin, formatGherkin, gherkinOf, specOfPart, structureOfGherkin, toolOfFeature } from '../../circuit-maintenance/js/feature.js';
 import { circuitDocOfSej, fixtureRunOf } from '../../circuit-maintenance/js/from-sej.js';
 import { drawCircuit } from '../../circuit-maintenance/js/draw.js';
 import { layoutCircuit } from '../../circuit-maintenance/js/layout.js';
 import { picHtml } from './art.js';
-import { edit, short } from './model.js';
+import { edit, newCommandOf, short } from './model.js';
 import { sejOf } from './sej-view.js';
 import { fixtureHtmlOf, linkedRevealHtmlOf, revealOfDoc } from '../../circuit-maintenance/js/sej-strip.js';
 import { fill } from './sql.js';
@@ -139,7 +139,7 @@ export function declareEditorOf(S, D) {
   const body = F.tabs.find((/** @type {any} */ t) => t.id === ed.tab).panels.flatMap((/** @type {string} */ p) => PANELS[p](x));
   const off = !stageable(S, D);
   const foot = `<div class="ed-foot">${btn('cancel', { cancel: true }, `<span>${esc(D.surface.editors.cancel)}</span>`, 'act ghost')}${btn('ok', { commit: true }, `${icon('check')}<span>${esc(W.ok)}</span>`, 'act primary', off)}</div>`;
-  return `<div class="editor" data-editor="declare"><h3>${icon('compose')}${esc(fill(W.title, { id: dec.id, command: dec.command }))}</h3>${tabs}${body.join('')}${off ? `<p class="ed-note">${icon('info')}${esc(W.wait)}</p>` : ''}${foot}</div>`;
+  return `<div class="editor" data-editor="declare"><h3>${icon('compose')}${esc(fill(W.title, { id: dec.id, command: dec.command }))}</h3>${tabs}${specLinkOf(S, D, w?.feature)}${body.join('')}${off ? `<p class="ed-note">${icon('info')}${esc(W.wait)}</p>` : ''}${foot}</div>`;
 }
 
 // ------------------------------------------------------------------ the run
@@ -175,6 +175,27 @@ export function specHtmlOf(D, spec) {
   if (!spec) return '';
   const t = gherkinOf(spec), G = D.flow.outline;
   return `<div class="fld ac-spec" data-t="spec-text"><span>${esc(D.surface.consumer.declare.feature.gherkin)}</span><div class="ac-spec-row"><ol class="ac-outline">${structureOfGherkin(t).map((o) => `<li data-depth="${o.depth}">${icon(G[o.kind])}<span>${esc(o.title)}</span><small>${o.line}</small></li>`).join('')}</ol><pre class="ac-gherkin">${paintOf(D, 'gherkin', t)}</pre></div></div>`;
+}
+
+/** A capability's or command's feature spec, wherever it is kept: its source on the screen, a declaration's or an authored make's, the
+ * spec a command make's template writes, or the spec kept for a circuit read from sfx-api (data/features). @param {any} S @param {any} D @param {string | null} id */
+export function specOf(S, D, id) {
+  if (!id) return null;
+  const m = Object.values(D.consumers).flatMap((/** @type {any} */ c) => c.makes).find((/** @type {any} */ x) => x.id === id);
+  const made = m?.kind === 'command' ? newCommandOf(D, { template: m.template, id: m.id, target: m.target ?? D.kinds.templates.find((/** @type {any} */ t) => t.id === m.template)?.calls ?? '' }).source : m?.source;
+  return sourceOfCommand(S, D, id)?.feature ?? made?.feature ?? D.features[id] ?? null;
+}
+/** Every capability whose spec names a provider (a store a capability's statements read, a capability it calls). @param {any} S @param {any} D @param {string} id */
+export const specsNaming = (S, D, id) => [...new Set([...Object.keys(D.features), ...Object.keys(S.sources ?? {}), ...Object.values(D.consumers).flatMap((/** @type {any} */ c) => [...(c.declarations ?? []), ...c.makes.filter((/** @type {any} */ m) => m.source)].map((/** @type {any} */ x) => x.id))])].filter((x) => (specOf(S, D, x)?.providers ?? []).some((/** @type {any} */ p) => p.id === id));
+/**
+ * A link to a capability's spec, as the tool it is offered as (circuit maintenance's toolOfFeature): its name and description, its inputs
+ * on hover, opening its circuit where the whole spec stands. @param {any} S @param {any} D @param {any} spec
+ */
+export function specLinkOf(S, D, spec) {
+  if (!spec) return '';
+  const t = toolOfFeature(spec), W = D.surface.consumer.declare.feature, ins = Object.entries(t.inputSchema.properties).map(([k, v]) => `${k}${/** @type {any} */ (v).description ? ` · ${/** @type {any} */ (v).description}` : ''}`).join('\n');
+  const body = `${icon('outline')}<b>${esc(t.name)}</b><span>${esc(cut(t.description, 600, 10))}</span>`;
+  return `<div class="fld ac-speclink" data-spec-of="${esc(t.name)}" title="${esc(ins || W.noInput)}"><span>${esc(W.link)}</span>${S.E.circuits[t.name] && S.cap !== t.name ? btn(`spec:${t.name}`, { open: t.name }, body, 'opt') : `<p class="ed-note">${body}</p>`}</div>`;
 }
 
 /** Where a capability's feature spec and its SEJ disagree, each finding at its level in its words (data/sej.json feature.rules, surface.json feature.rules). @param {any} D @param {any} dec @param {any} [src] */

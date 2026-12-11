@@ -1197,7 +1197,7 @@ body.is-resizing { user-select: none; }
 .stage.has-dock { grid-template-columns: minmax(0, 1fr) var(--dock-w, 340px); }
 .stage > .ag-dock { position: relative; }
 .below > .sej-strip, .below .xp-board, .below > [data-t="source-panel"] { position: relative; overflow: auto; }
-.below > .sej-strip { max-height: var(--strip-h, none); }
+.below > .sej-strip { height: var(--strip-h, auto); max-height: none; }
 .below .xp-board { max-height: var(--xp-h, none); }
 .below > [data-t="source-panel"] { max-height: var(--source-h, none); }
 .rv { position: relative; max-width: var(--rv-w, 1240px); }
@@ -1205,3 +1205,11 @@ body.is-resizing { user-select: none; }
 .split-handle::after { content: ""; position: absolute; inset: 0; margin: auto; border-radius: 3px; background: color-mix(in srgb, var(--blue) 55%, var(--line2)); }
 .split-left::after, .split-right::after { width: 4px; height: 44px; }
 .split-top::after, .split-bottom::after { width: 44px; height: 4px; }
+.rp-card { gap: 8px; }
+.rp-card-h { display: flex; align-items: center; gap: 8px; } .rp-card-h .ic { width: 20px; height: 20px; color: var(--violet, #a78bfa); } .rp-card-h small { color: var(--ink3); margin-left: auto; }
+.rp-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.rp-n { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 2px 6px; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--line2); background: var(--panel); }
+.rp-n .ic { grid-row: span 2; width: 18px; height: 18px; } .rp-n b { font-size: 16px; } .rp-n small { color: var(--ink3); font-size: 11px; }
+.rp-sample { max-height: 320px; overflow: auto; }
+/* A collapsed panel keeps its handle in reach, even when it clips what it holds. */
+.is-collapsed { overflow: visible !important; }

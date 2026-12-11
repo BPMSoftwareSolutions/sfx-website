@@ -329,6 +329,22 @@
    "when": "@circuits/{@inputs/cap}/components/{@inputs/at}-{@inputs/n}?/figure?",
    "id": "flow-today-figure",
    "infographic": "@circuits/{@inputs/cap}/components/{@inputs/at}-{@inputs/n}/figure"
+  },
+  {
+   "block": "panels",
+   "panels": [
+    {
+     "id": "circuit",
+     "selector": ".cm-circuit-frame",
+     "edge": "bottom",
+     "variable": "--cm-circuit-h",
+     "min": 220,
+     "max": 1600,
+     "size": 560
+    }
+   ],
+   "key": "capability-maintenance-panels",
+   "handle": "@console/words/panel-handle"
   }
  ]
 }

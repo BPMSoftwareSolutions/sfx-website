@@ -43,6 +43,12 @@
    "contract": "designs/capability-maintenance/contracts/views.draft.schema.json"
   }
  ],
+ "beside": [
+  {
+   "served": "/designs/circuit-maintenance/",
+   "server": "designs/circuit-maintenance/scripts/serve.mjs"
+  }
+ ],
  "figures": {
   "derived": "/designs/capability-maintenance/figures/"
  },
@@ -57,7 +63,8 @@
   "/designs/capability-maintenance/styles/console.css"
  ],
  "scripts": [
-  "/public/js/workspace.js"
+  "/public/js/workspace.js",
+  "/designs/capability-maintenance/scripts/panels.js"
  ],
  "words": [
   {

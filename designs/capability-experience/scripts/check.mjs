@@ -14,6 +14,7 @@ import { check } from '../../workspace-layer/scripts/check.mjs';
 import { DESIGN } from './serve.mjs';
 import { load } from './model.mjs';
 import { align } from './align.mjs';
+import { panelsHold } from '../../capability-maintenance/scripts/panels-check.mjs';
 
 let failed = (await check(DESIGN)) ? 1 : 0;
 const A = align(load());
@@ -24,4 +25,5 @@ for (const tool of ['derive.mjs', 'stage.mjs']) {
   try { execFileSync(process.execPath, [path.join(DESIGN, 'scripts', tool), '--check'], { stdio: 'inherit' }); console.log(`${tool}: every document is what its data makes`); }
   catch { failed = 1; }
 }
+if (panelsHold(DESIGN)) failed = 1;
 process.exit(failed);

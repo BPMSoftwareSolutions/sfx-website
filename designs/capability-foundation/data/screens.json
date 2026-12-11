@@ -37,7 +37,13 @@
         "popups": "every",
         "prose": 0,
         "fits": true,
-        "view": "sha256:76b6e67bd3a97ad8dbe8813286392e8fece69292cfefc1f629a510e282ea46af"
+        "view": "sha256:76b6e67bd3a97ad8dbe8813286392e8fece69292cfefc1f629a510e282ea46af",
+        "panels": [
+          "canvas",
+          "lens",
+          "dialog",
+          "player"
+        ]
       }
     },
     {
@@ -79,7 +85,13 @@
         "popups": "every",
         "prose": 0,
         "fits": true,
-        "view": "sha256:1545e4cc71178f394a5655394c89f9056c8cf339d7bd306af79595532986d31f"
+        "view": "sha256:1545e4cc71178f394a5655394c89f9056c8cf339d7bd306af79595532986d31f",
+        "panels": [
+          "canvas",
+          "lens",
+          "dialog",
+          "player"
+        ]
       }
     },
     {
@@ -117,7 +129,13 @@
         "popups": "every",
         "prose": 0,
         "fits": true,
-        "view": "sha256:76b6e67bd3a97ad8dbe8813286392e8fece69292cfefc1f629a510e282ea46af"
+        "view": "sha256:76b6e67bd3a97ad8dbe8813286392e8fece69292cfefc1f629a510e282ea46af",
+        "panels": [
+          "canvas",
+          "lens",
+          "dialog",
+          "player"
+        ]
       }
     },
     {
@@ -159,7 +177,13 @@
         "popups": "every",
         "prose": 0,
         "fits": true,
-        "view": "sha256:1545e4cc71178f394a5655394c89f9056c8cf339d7bd306af79595532986d31f"
+        "view": "sha256:1545e4cc71178f394a5655394c89f9056c8cf339d7bd306af79595532986d31f",
+        "panels": [
+          "canvas",
+          "lens",
+          "dialog",
+          "player"
+        ]
       }
     },
     {
@@ -197,7 +221,13 @@
         "popups": "every",
         "prose": 0,
         "fits": true,
-        "view": "sha256:76b6e67bd3a97ad8dbe8813286392e8fece69292cfefc1f629a510e282ea46af"
+        "view": "sha256:76b6e67bd3a97ad8dbe8813286392e8fece69292cfefc1f629a510e282ea46af",
+        "panels": [
+          "canvas",
+          "lens",
+          "dialog",
+          "player"
+        ]
       }
     },
     {
@@ -239,7 +269,13 @@
         "popups": "every",
         "prose": 0,
         "fits": true,
-        "view": "sha256:1545e4cc71178f394a5655394c89f9056c8cf339d7bd306af79595532986d31f"
+        "view": "sha256:1545e4cc71178f394a5655394c89f9056c8cf339d7bd306af79595532986d31f",
+        "panels": [
+          "canvas",
+          "lens",
+          "dialog",
+          "player"
+        ]
       }
     },
     {
@@ -277,7 +313,13 @@
         "popups": "every",
         "prose": 0,
         "fits": true,
-        "view": "sha256:76b6e67bd3a97ad8dbe8813286392e8fece69292cfefc1f629a510e282ea46af"
+        "view": "sha256:76b6e67bd3a97ad8dbe8813286392e8fece69292cfefc1f629a510e282ea46af",
+        "panels": [
+          "canvas",
+          "lens",
+          "dialog",
+          "player"
+        ]
       }
     },
     {
@@ -319,7 +361,13 @@
         "popups": "every",
         "prose": 0,
         "fits": true,
-        "view": "sha256:1545e4cc71178f394a5655394c89f9056c8cf339d7bd306af79595532986d31f"
+        "view": "sha256:1545e4cc71178f394a5655394c89f9056c8cf339d7bd306af79595532986d31f",
+        "panels": [
+          "canvas",
+          "lens",
+          "dialog",
+          "player"
+        ]
       }
     }
   ]

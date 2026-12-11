@@ -54,13 +54,13 @@ html[data-theme="light"] {
 .pp-frame-caption { display: inline-flex; align-items: center; gap: .4rem; justify-self: start; margin: 0; color: var(--pp-muted); font-size: .9rem; cursor: help; }
 .pp-frame-caption strong { color: var(--pp-ink); }
 .pp-chrome { background: var(--pp-chrome); color: var(--pp-chrome-ink); border: 1px solid var(--pp-chrome-line); border-bottom: 0; border-radius: .7rem .7rem 0 0; font-size: .8rem; }
-.pp-viewport { position: relative; height: clamp(34rem, 78vh, 54rem); overflow: hidden; border: 1px solid var(--pp-chrome-line); border-top: 0; border-radius: 0 0 .7rem .7rem; box-shadow: var(--pp-shadow); background: var(--pp-bg); container-type: inline-size; container-name: pp-app; }
+.pp-viewport { position: relative; height: var(--pp-viewport-h, clamp(34rem, 78vh, 54rem)); overflow: hidden; border: 1px solid var(--pp-chrome-line); border-top: 0; border-radius: 0 0 .7rem .7rem; box-shadow: var(--pp-shadow); background: var(--pp-bg); container-type: inline-size; container-name: pp-app; }
 .pp-frame-browser .pp-chrome { border-radius: .7rem .7rem 0 0; }
 .pp-frame-window .pp-chrome { border-radius: .55rem .55rem 0 0; }
 .pp-frame-window .pp-viewport { border-radius: 0 0 .55rem .55rem; }
 .pp-frame-phone { width: min(100%, 25rem); }
 .pp-frame-phone .pp-chrome { border-radius: 2rem 2rem 0 0; padding-top: .6rem; }
-.pp-frame-phone .pp-viewport { height: min(80vh, 50rem); border-radius: 0 0 2rem 2rem; }
+.pp-frame-phone .pp-viewport { height: var(--pp-viewport-h, min(80vh, 50rem)); border-radius: 0 0 2rem 2rem; }
 
 /* the browser's tab and toolbar */
 .pp-tabstrip { display: flex; align-items: end; gap: .2rem; padding: .4rem .6rem 0; }
@@ -100,13 +100,13 @@ html[data-theme="light"] {
 .pp-shell-wide { min-width: 40rem; }
 .pp-shell-phone { grid-template-rows: 54px minmax(0, 1fr) 60px; }
 .pp-shell-bar { min-width: 0; }
-.pp-shell-body { display: grid; grid-template-columns: 90px auto minmax(0, 1fr); min-height: 0; }
+.pp-shell-body { display: grid; grid-template-columns: auto auto minmax(0, 1fr); min-height: 0; }
 .pp-shell-phone .pp-shell-body { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
 .pp-shell-phone .pp-shell-rail, .pp-shell-phone .pp-shell-status { display: none; }
-.pp-shell-rail { min-height: 0; border-right: 1px solid var(--pp-line); background: var(--pp-panel); }
-.pp-shell-sections { min-height: 0; overflow: auto; border-right: 1px solid var(--pp-line); }
+.pp-shell-rail { position: relative; width: var(--pp-rail-w, 90px); min-height: 0; border-right: 1px solid var(--pp-line); background: var(--pp-panel); }
+.pp-shell-sections { position: relative; width: var(--pp-sections-w, auto); min-height: 0; overflow: auto; border-right: 1px solid var(--pp-line); }
 .pp-shell-sections:empty { display: none; }
-.pp-shell-phone .pp-shell-sections { overflow-x: auto; border-right: 0; border-bottom: 1px solid var(--pp-line); }
+.pp-shell-phone .pp-shell-sections { width: auto; overflow-x: auto; border-right: 0; border-bottom: 1px solid var(--pp-line); }
 .pp-shell-main { grid-column: -2 / -1; display: grid; grid-template-rows: auto minmax(0, 1fr); min-width: 0; min-height: 0; }
 .pp-shell-trail { min-width: 0; }
 .pp-shell-page { min-height: 0; overflow: auto; padding: 1.1rem 1.4rem 1.6rem; }
@@ -153,7 +153,7 @@ html[data-theme="dark"] .pp-theme-dark, html[data-theme="light"] .pp-theme-light
 .pp-rail-toggle { margin-top: .3rem; }
 
 /* the open place's sections, beside the rail */
-.pp-sections { display: grid; align-content: start; gap: .2rem; width: 13.5rem; padding: .8rem .55rem; }
+.pp-sections { display: grid; align-content: start; gap: .2rem; min-width: 0; padding: .8rem .55rem; }
 .pp-sections-head { display: flex; align-items: center; gap: .45rem; margin: 0 0 .35rem; padding: 0 .45rem; color: var(--pp-muted); font-size: .72rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
 .pp-sections-list { display: grid; gap: .1rem; margin: 0; padding: 0; list-style: none; }
 .pp-section { display: flex; align-items: center; gap: .55rem; padding: .42rem .55rem; border-radius: .45rem; color: var(--pp-ink); text-decoration: none; }

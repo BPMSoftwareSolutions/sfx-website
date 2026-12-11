@@ -1546,7 +1546,9 @@
       "languages": "The languages it names",
       "feature": {
         "note": "Authoring begins with its feature spec. Paste it as Gherkin and resolve it: the circuit is scaffolded from it, its inputs, a call for each provider with the request composed from what that provider takes, and its outcomes. Every expression written after it changes that scaffold, and the spec and its telemetry change with it.",
-        "gherkin": "Its feature spec, as its SEJ keeps it"
+        "gherkin": "Its feature spec, as its SEJ keeps it",
+        "link": "Its feature spec, as the tool it is offered as",
+        "noInput": "It takes no input"
       },
       "write": {
         "note": "The capability is written as its expressions, one at a time, typed or pasted into the editor. Resolve reads the expression and puts what it creates on the circuit the circuit engine draws: the step and its slot, the provider bound there, a wire for each answer it reads, an outcome for each selection.",
@@ -1756,6 +1758,8 @@
       "gone": "It is no longer in the circuit, so every expression it held is taken out.",
       "spec": "The feature spec it changes, upstream",
       "specNew": "The feature spec it begins from",
+    "specSame": "Its feature spec is unchanged: this step changes nothing the spec says.",
+    "telemetrySame": "Its telemetry is unchanged: every signal it emits stays as it was.",
       "telemetry": "The telemetry it changes, downstream",
       "signalAdded": "emits",
       "signalRemoved": "no longer emits",

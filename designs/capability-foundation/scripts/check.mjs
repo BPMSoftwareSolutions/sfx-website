@@ -273,10 +273,10 @@ const P = d.look.panels;
 assert.equal(P.find((p) => p.id === 'player').size, d.look.player.height);
 for (const p of pins.screens) assert(p.facts.panels.every((id) => P.some((x) => x.id === id)) && p.facts.panels.includes('canvas'), p.id);
 for (const css of ['styles/lifecycle.css', '../circuit-maintenance/styles/circuit.css', '../api-catalogue-maintenance/styles/catalogue.css'])
-  for (const [, sel, body] of fs.readFileSync(new URL('../' + css, import.meta.url), 'utf8').matchAll(/([^{}]+)\{([^{}]*)\}/g))
+  for (const [, sel, body] of fs.readFileSync(new URL('../' + css, import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g))
     for (const p of P) {
       const el = p.selector.replace(/:(not|has)\([^)]*\)\)?/g, ''), dims = /left|right/.test(p.edge) ? ['width'] : ['height', 'max-height'];
-      if (!sel.split(/,(?![^(]*\))/).some((x) => new RegExp(el.replace(/[.#()]/g, '\\$&') + '($|[.:\\[])').test(x.trim()))) continue;
+      if (!sel.split(/,(?![^(]*\))/).some((x) => new RegExp(el.replace(/[.#()]/g, '\\$&') + '([.:\\[][^\\s>+~]*)?$').test(x.trim()))) continue;
       for (const [, prop, value] of body.matchAll(/(?:^|;)\s*([a-z-]+)\s*:\s*([^;]+)/g))
         assert(!dims.includes(prop) || P.some((x) => x.selector.startsWith(el) && value.includes('var(' + x.variable)), css + ' ' + sel.trim() + ' ' + prop + ' ignores ' + p.variable);
     }

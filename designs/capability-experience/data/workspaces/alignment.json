@@ -151,6 +151,31 @@
      "drawing": "@stages/vocabulary"
     }
    ]
+  },
+  {
+   "block": "panels",
+   "panels": [
+    {
+     "id": "alignment",
+     "selector": ".cx-alignment",
+     "edge": "right",
+     "variable": "--cx-alignment-w",
+     "min": 900,
+     "max": 2600,
+     "size": 1200
+    },
+    {
+     "id": "vocabulary",
+     "selector": ".cx-vocabulary",
+     "edge": "right",
+     "variable": "--cx-vocabulary-w",
+     "min": 900,
+     "max": 2600,
+     "size": 1200
+    }
+   ],
+   "key": "capability-experience-panels",
+   "handle": "@kinds/words/panelHandle"
   }
  ]
 }

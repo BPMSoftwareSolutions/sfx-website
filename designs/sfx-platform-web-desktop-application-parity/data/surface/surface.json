@@ -130,7 +130,8 @@
   "desktop-off-about": "The desktop's cells that drift or are missing.",
   "export-label": "Its playback",
   "export-action": "Export experience playback",
-  "export-pdf": "Export PDF"
+  "export-pdf": "Export PDF",
+  "panel-handle": "Drag to resize the {panel} panel, or use the arrow keys; double click or Enter hides it and brings it back"
  },
  "observe": [
   {

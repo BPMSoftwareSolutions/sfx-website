@@ -732,13 +732,13 @@ if (!(await loadEngine(D))) report('the chart and document engines of the capabi
 // ------------------------------------------------------------------ the repair agent: what it draws is js/repair.js's
 {
   const { repairOf, proveRepair, repairPlanOf } = await import(pathToFileURL(path.join(DESIGN, 'js/repair.js')).href);
-  const { keptWorldOf, draftOf, stableOf } = await import(pathToFileURL(path.join(DESIGN, 'js/agentview.js')).href);
+  const { keptWorldOf, draftOf, stableOf, patternOf } = await import(pathToFileURL(path.join(DESIGN, 'js/agentview.js')).href);
   const { specsOf } = await import(pathToFileURL(path.join(DESIGN, 'js/app.js')).href);
   const { featureFindingsOf } = await import(pathToFileURL(path.join(DESIGN, 'js/feature.js')).href);
   const { paintOf } = await import(pathToFileURL(path.join(ROOT, 'designs/coding-agent/js/syntax.js')).href);
   const unesc = (/** @type {string} */ s) => s.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
   for (const id of ['repair', 'repair-estate']) {
-    const found = [], n = { repairs: 0, proofs: 0, rows: 0, auto: 0, drafts: 0 };
+    const found = [], n = { repairs: 0, proofs: 0, rows: 0, auto: 0, drafts: 0, cards: 0 };
     let S = initial(D, D.scenes[id].start);
     for (const [i, b] of beatsOf(D.scenes[id]).entries()) {
       for (const a of b.do) {
@@ -762,11 +762,21 @@ if (!(await loadEngine(D))) report('the chart and document engines of the capabi
         const cites = /data-cites="([^"]*)"/.exec(m[0]);
         if (cites) { n.drafts += 1; const want = [...(D.repairs.learned ?? []), ...(S.repair?.learned ?? [])].filter((x) => x.rule === r && x.words).map((x) => x.id).join(' '); if (unesc(cites[1]) !== want) found.push(`beat ${i + 1} (${b.id}): the draft for ${m[1]} cites ${cites[1] || 'nothing'}, not ${want || 'nothing'}`); }
       }
+      // No pattern card is drawn empty, each card's proved count is how many of its repairs proveRepair proves, and a words card holds words.
+      for (const [, r, nAll, nProved, , words] of html.matchAll(/data-t="rp-card:([^"]+)" data-card="(\d+):(\d+)"( data-words="([^"]*)")?/g)) {
+        n.cards += 1;
+        if (Number(nAll) === 0) found.push(`beat ${i + 1} (${b.id}): the ${r} card is drawn empty`);
+        const its = patternOf(S, D, r), proved = its.filter((x) => proveRepair(w, x.key, x.edits, { specs: specsOf(D) }).holds).length;
+        if (Number(nAll) !== its.length || Number(nProved) !== proved) found.push(`beat ${i + 1} (${b.id}): the ${r} card counts ${nAll}:${nProved}, and proveRepair proves ${proved} of ${its.length}`);
+        if (words !== undefined && !unesc(words).trim()) found.push(`beat ${i + 1} (${b.id}): the ${r} card's learned words are empty`);
+      }
+      // What autopilot did is drawn as cards, never as JSON.
+      if (/<pre[^>]*data-t="rp-digest/.test(html) || ((S.repair?.digest ?? []).length && S.panel === 'repairs' && !S.repair.digest.every((/** @type {any} */ g) => html.includes(`data-t="rp-digest:${g.rule}"`)))) found.push(`beat ${i + 1} (${b.id}): what autopilot did is not drawn as its cards`);
       // The batch counts are repairPlanOf's.
       const rows = [...html.matchAll(/data-t="rp-rule:([^"]+)" data-counts="(\d+):(\d+):(\d+):(\d+)"/g)];
       if (rows.length) { const P = repairPlanOf(w, { recipes, specs: specsOf(D) }); for (const [, r, ...c] of rows) { n.rows += 1; const x = P.byRule[r]; if (!x || c.join(':') !== [x.found, x.proved, x.auto, x.held].join(':')) found.push(`beat ${i + 1} (${b.id}): the counts of ${r} are not repairPlanOf's`); } }
     }
-    report(`scene ${id}: every repair drawn is repairOf's (${n.repairs}), every proof proveRepair's (${n.proofs}), every rule's counts repairPlanOf's (${n.rows}), every repair approved as a pattern or on autopilot holds (${n.auto}), every draft cites the examples it came from (${n.drafts})`, found);
+    report(`scene ${id}: every repair drawn is repairOf's (${n.repairs}), every proof proveRepair's (${n.proofs}), every rule's counts repairPlanOf's (${n.rows}), every repair approved as a pattern or on autopilot holds (${n.auto}), every draft cites the examples it came from (${n.drafts}), and no pattern card is empty, each proved count proveRepair's and each words card's words written (${n.cards})`, found);
   }
 }
 

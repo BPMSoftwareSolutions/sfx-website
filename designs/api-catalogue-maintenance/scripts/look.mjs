@@ -99,9 +99,9 @@ const LOOKS = [
     await click(page, '[data-t="finding:key-race"]'); await page.sleep(900); await shot('vault-repaired');
   } },
   { name: 'panels', address: 'prototype.html', async take(page, shot) {
-    // The lens handle hovered, then pressed and raised by the keys (the pipe driver moves the mouse with no button held, so it can't drag).
+    // The lens handle hovered, then focused and raised by the arrow keys (the pipe driver moves the mouse with no button held, so it can't drag).
     await page.sleep(2600); const h = await where(page, '[data-panel="lens-catalogue"]'); await page.mouse('mouseMoved', h.x, h.y); await page.sleep(400); await shot('lens-handle');
-    await page.mouse('mousePressed', h.x, h.y); await page.mouse('mouseReleased', h.x, h.y); for (let k = 0; k < 10; k += 1) { await page.key('keyDown', 'ArrowUp'); await page.key('keyUp', 'ArrowUp'); } await page.sleep(500); await shot('lens-raised');
+    await page.evaluate(`document.querySelector('[data-panel="lens-catalogue"]').focus()`); for (let k = 0; k < 10; k += 1) { await page.key('keyDown', 'ArrowUp'); await page.key('keyUp', 'ArrowUp'); } await page.sleep(500); await shot('lens-raised');
   } },
   { name: 'sql', address: 'prototype.html?view=sql', async take(page, shot) {
     await page.sleep(2600); await shot('explorer');

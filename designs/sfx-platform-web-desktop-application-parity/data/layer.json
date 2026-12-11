@@ -76,7 +76,9 @@
   "/designs/capability-experience/styles/experience.css",
   "/designs/sfx-platform-web-desktop-application-parity/styles/parity.css"
  ],
- "scripts": [],
+ "scripts": [
+  "/designs/capability-maintenance/scripts/panels.js"
+ ],
  "themes": {
   "default": "dark",
   "cookie": "pp-theme",

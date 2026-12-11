@@ -390,3 +390,25 @@ export function featureFindingsOf(spec, src, o = {}) {
   });
   return F;
 }
+
+/**
+ * The MCP tool a capability is offered to models as, projected from its spec like everything else: its name the capability, its description
+ * the spec's title and purpose, its input schema the spec's input fields (each with its schema and what it is), and what it can end at. So
+ * a change to the spec changes the tool, and a tool can't say what its spec doesn't.
+ *
+ *   toolOfFeature(spec) → { name, description, inputSchema, outcomes }
+ */
+/** @param {any} spec */
+export function toolOfFeature(spec) {
+  const fields = spec.input?.fields ?? [];
+  return {
+    name: spec.id,
+    description: [spec.title, spec.purpose].filter(Boolean).map((t) => (/[.!?]$/.test(t) ? t : t + '.')).join(' '),
+    inputSchema: {
+      type: 'object',
+      required: fields.map((/** @type {any} */ f) => f.name),
+      properties: Object.fromEntries(fields.map((/** @type {any} */ f) => [f.name, { ...(f.schema ?? (f.type ? { type: f.type } : {})), ...(f.says ? { description: f.says } : {}) }])),
+    },
+    outcomes: (spec.outcomes ?? []).map((/** @type {any} */ x) => ({ id: x.id, ...(x.says ? { says: x.says } : {}) })),
+  };
+}

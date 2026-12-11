@@ -291,3 +291,21 @@
 .cx-ch .cx-ch-tip-t{fill:var(--muted);font-family:var(--mono)}
 
 @media (prefers-reduced-motion:reduce){.cx-act,.cx-halo,.cx-handoff,.cx-skel{animation:none!important}}
+
+/* The handle the shared splitter puts on a panel's edge (designs/circuit-maintenance/js/splitter.js): the rules of designs/circuit-maintenance/styles/circuit.css
+   (end), copied here as these pages don't load that sheet, by the attributes the splitter sets (a handle across a panel drags its width, along it its height). */
+[role="separator"][data-panel]{position:absolute;z-index:30;background:transparent;touch-action:none}
+[role="separator"][data-panel]:hover,[role="separator"][data-panel]:focus-visible{background:color-mix(in srgb,var(--accent-2) 45%,transparent);outline:none}
+[role="separator"][data-panel][aria-orientation="vertical"]{top:0;right:-3px;width:6px;height:100%;cursor:col-resize}
+[role="separator"][data-panel][aria-orientation="horizontal"]{left:0;bottom:0;width:100%;height:6px;cursor:row-resize}
+[role="separator"][data-panel]::after{content:"";position:absolute;inset:0;margin:auto;border-radius:3px;background:color-mix(in srgb,var(--accent-2) 55%,var(--line-2))}
+[role="separator"][data-panel][aria-orientation="vertical"]::after{width:4px;height:44px}
+[role="separator"][data-panel][aria-orientation="horizontal"]::after{width:44px;height:4px}
+/* Each stage's width the person drags (data/workspaces panels), the drawing filling it. */
+.cx-stage-frame{position:relative}
+.cx-stage-frame>.cx-svg{min-width:0}
+.cx-run{width:var(--cx-run-w,auto)}
+.cx-alignment{width:var(--cx-alignment-w,auto)}
+.cx-vocabulary{width:var(--cx-vocabulary-w,auto)}
+/* A stage stands taller than the window: its handle's grip stays in view on the edge as the page scrolls. */
+.cx-stage-frame>[role="separator"][data-panel]::after{position:sticky;inset:auto;top:calc(50vh - 22px);display:block;margin:0 auto}

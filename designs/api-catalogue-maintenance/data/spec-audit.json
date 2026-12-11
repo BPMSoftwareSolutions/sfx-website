@@ -1,0 +1,3773 @@
+{
+ "about": "Every beat of every scene held to the feature spec it touches (scripts/spec-audit.mjs): a changes, b inspects, c offers elsewhere, d touches no capability.",
+ "beats": [
+  {
+   "scene": "catalogue",
+   "beat": "open",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "catalogue",
+   "beat": "overview",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "catalogue",
+   "beat": "withdrawn",
+   "kind": "c",
+   "ids": [
+    "preview-ontology-change-set"
+   ],
+   "short": []
+  },
+  {
+   "scene": "catalogue",
+   "beat": "active",
+   "kind": "c",
+   "ids": [
+    "submit-ontology-change-set"
+   ],
+   "short": []
+  },
+  {
+   "scene": "catalogue",
+   "beat": "command",
+   "kind": "b",
+   "ids": [
+    "list-ontology-reviews"
+   ],
+   "short": []
+  },
+  {
+   "scene": "catalogue",
+   "beat": "circuit",
+   "kind": "b",
+   "ids": [
+    "list-ontology-reviews"
+   ],
+   "short": []
+  },
+  {
+   "scene": "catalogue",
+   "beat": "try",
+   "kind": "b",
+   "ids": [
+    "list-ontology-reviews"
+   ],
+   "short": []
+  },
+  {
+   "scene": "catalogue",
+   "beat": "fixture",
+   "kind": "b",
+   "ids": [
+    "list-ontology-reviews"
+   ],
+   "short": []
+  },
+  {
+   "scene": "catalogue",
+   "beat": "fixture-staged",
+   "kind": "b",
+   "ids": [
+    "list-ontology-reviews"
+   ],
+   "short": []
+  },
+  {
+   "scene": "catalogue",
+   "beat": "new",
+   "kind": "b",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "catalogue",
+   "beat": "shadow",
+   "kind": "b",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "catalogue",
+   "beat": "route",
+   "kind": "b",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "catalogue",
+   "beat": "added",
+   "kind": "a",
+   "ids": [
+    "read-mcp-catalogue"
+   ],
+   "short": []
+  },
+  {
+   "scene": "catalogue",
+   "beat": "its-fixture",
+   "kind": "b",
+   "ids": [
+    "read-mcp-catalogue"
+   ],
+   "short": []
+  },
+  {
+   "scene": "catalogue",
+   "beat": "changes",
+   "kind": "c",
+   "ids": [
+    "list-ontology-reviews",
+    "read-mcp-catalogue"
+   ],
+   "short": []
+  },
+  {
+   "scene": "catalogue",
+   "beat": "published",
+   "kind": "c",
+   "ids": [
+    "read-mcp-catalogue",
+    "list-ontology-reviews"
+   ],
+   "short": []
+  },
+  {
+   "scene": "catalogue",
+   "beat": "activated",
+   "kind": "c",
+   "ids": [
+    "read-mcp-catalogue",
+    "list-ontology-reviews"
+   ],
+   "short": []
+  },
+  {
+   "scene": "catalogue",
+   "beat": "rolled-back",
+   "kind": "c",
+   "ids": [
+    "submit-ontology-change-set"
+   ],
+   "short": []
+  },
+  {
+   "scene": "catalogue",
+   "beat": "pointer",
+   "kind": "c",
+   "ids": [
+    "submit-ontology-change-set"
+   ],
+   "short": []
+  },
+  {
+   "scene": "retire",
+   "beat": "command",
+   "kind": "b",
+   "ids": [
+    "read-api-retained-content-asset"
+   ],
+   "short": []
+  },
+  {
+   "scene": "retire",
+   "beat": "retire",
+   "kind": "b",
+   "ids": [
+    "read-api-retained-content-asset"
+   ],
+   "short": []
+  },
+  {
+   "scene": "retire",
+   "beat": "staged",
+   "kind": "a",
+   "ids": [
+    "read-api-retained-content-asset"
+   ],
+   "short": []
+  },
+  {
+   "scene": "retire",
+   "beat": "published",
+   "kind": "c",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "retire",
+   "beat": "activated",
+   "kind": "c",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "retire",
+   "beat": "scopes",
+   "kind": "b",
+   "ids": [
+    "read-api-estate-scopes"
+   ],
+   "short": []
+  },
+  {
+   "scene": "retire",
+   "beat": "route",
+   "kind": "b",
+   "ids": [
+    "read-api-estate-scopes"
+   ],
+   "short": []
+  },
+  {
+   "scene": "retire",
+   "beat": "route-staged",
+   "kind": "b",
+   "ids": [
+    "read-api-estate-scopes"
+   ],
+   "short": []
+  },
+  {
+   "scene": "retire",
+   "beat": "changes",
+   "kind": "c",
+   "ids": [
+    "read-api-estate-scopes"
+   ],
+   "short": []
+  },
+  {
+   "scene": "sql",
+   "beat": "sql",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "sql",
+   "beat": "find",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "sql",
+   "beat": "open",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "sql",
+   "beat": "run-by",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "sql",
+   "beat": "edit",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "sql",
+   "beat": "execute",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "sql",
+   "beat": "history",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "sql",
+   "beat": "rollback",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "sql",
+   "beat": "rollback-run",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "sql",
+   "beat": "new",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "sql",
+   "beat": "grant",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "sql",
+   "beat": "created",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "sql",
+   "beat": "need",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "sql",
+   "beat": "drift-find",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "sql",
+   "beat": "drift-open",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "sql",
+   "beat": "drift-record",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "ssms",
+   "beat": "open",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "ssms",
+   "beat": "write",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "ssms",
+   "beat": "execute",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "ssms",
+   "beat": "cancel",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "ssms",
+   "beat": "cancel-need",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "ssms",
+   "beat": "rerun",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "ssms",
+   "beat": "rows",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "ssms",
+   "beat": "copy",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "ssms",
+   "beat": "csv",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "ssms",
+   "beat": "text",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "ssms",
+   "beat": "hide",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "ssms",
+   "beat": "props",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "ssms",
+   "beat": "full",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "ssms",
+   "beat": "reset",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "ssms",
+   "beat": "keys",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "ssms",
+   "beat": "menu",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "ssms",
+   "beat": "script",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "engineering",
+   "beat": "infra",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "engineering",
+   "beat": "cluster",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "engineering",
+   "beat": "infra-edit",
+   "kind": "b",
+   "ids": [
+    "revision-1c/cluster.tf"
+   ],
+   "short": []
+  },
+  {
+   "scene": "engineering",
+   "beat": "infra-replace",
+   "kind": "b",
+   "ids": [
+    "revision-1c/cluster.tf"
+   ],
+   "short": []
+  },
+  {
+   "scene": "engineering",
+   "beat": "plan",
+   "kind": "b",
+   "ids": [
+    "revision-1c/cluster.tf"
+   ],
+   "short": []
+  },
+  {
+   "scene": "engineering",
+   "beat": "infra-stage",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "engineering",
+   "beat": "infra-apply",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "engineering",
+   "beat": "creds",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "engineering",
+   "beat": "rapid",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "engineering",
+   "beat": "store",
+   "kind": "b",
+   "ids": [
+    "RAPID_API_KEY"
+   ],
+   "short": []
+  },
+  {
+   "scene": "engineering",
+   "beat": "stored",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "engineering",
+   "beat": "identity",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "engineering",
+   "beat": "timing",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "engineering",
+   "beat": "declarations",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "engineering",
+   "beat": "author",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "engineering",
+   "beat": "releases",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "engineering",
+   "beat": "commit",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "engineering",
+   "beat": "release",
+   "kind": "b",
+   "ids": [
+    "5880577"
+   ],
+   "short": []
+  },
+  {
+   "scene": "engineering",
+   "beat": "build",
+   "kind": "b",
+   "ids": [
+    "5880577"
+   ],
+   "short": []
+  },
+  {
+   "scene": "engineering",
+   "beat": "release-stage",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "engineering",
+   "beat": "release-apply",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "engineering",
+   "beat": "back",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "engineering",
+   "beat": "back-apply",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "scale",
+   "beat": "open",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "scale",
+   "beat": "request",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "scale",
+   "beat": "pod",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "scale",
+   "beat": "availability",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "scale",
+   "beat": "tier-icons",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "scale",
+   "beat": "stage-0",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "scale",
+   "beat": "measured",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "scale",
+   "beat": "peak-c",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "scale",
+   "beat": "stage-4",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "scale",
+   "beat": "shared",
+   "kind": "b",
+   "ids": [
+    "shared"
+   ],
+   "short": []
+  },
+  {
+   "scene": "scale",
+   "beat": "shared-plan",
+   "kind": "b",
+   "ids": [
+    "shared"
+   ],
+   "short": []
+  },
+  {
+   "scene": "scale",
+   "beat": "shared-apply",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "scale",
+   "beat": "vault",
+   "kind": "b",
+   "ids": [
+    "vault"
+   ],
+   "short": []
+  },
+  {
+   "scene": "scale",
+   "beat": "vault-writer",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "scale",
+   "beat": "gateway",
+   "kind": "b",
+   "ids": [
+    "gateway"
+   ],
+   "short": []
+  },
+  {
+   "scene": "scale",
+   "beat": "gateway-more",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "scale",
+   "beat": "request-repair",
+   "kind": "b",
+   "ids": [
+    "request"
+   ],
+   "short": []
+  },
+  {
+   "scene": "scale",
+   "beat": "request-more",
+   "kind": "b",
+   "ids": [
+    "request"
+   ],
+   "short": []
+  },
+  {
+   "scene": "scale",
+   "beat": "request-plan",
+   "kind": "b",
+   "ids": [
+    "request"
+   ],
+   "short": []
+  },
+  {
+   "scene": "scale",
+   "beat": "request-apply",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "scale",
+   "beat": "stage-4-holds",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "scale",
+   "beat": "cluster",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "scale",
+   "beat": "workers",
+   "kind": "b",
+   "ids": [
+    "workers"
+   ],
+   "short": []
+  },
+  {
+   "scene": "scale",
+   "beat": "workers-apply",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "scale",
+   "beat": "singletons",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "scale",
+   "beat": "autoscaler",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "scale",
+   "beat": "load-again",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "scale",
+   "beat": "load-today",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "scale",
+   "beat": "load-target",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "scale",
+   "beat": "l1",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "scale",
+   "beat": "busiest",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "estimate",
+   "beat": "open",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "estimate",
+   "beat": "estimate",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "estimate",
+   "beat": "azure",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "estimate",
+   "beat": "disk",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "estimate",
+   "beat": "stage-4",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "estimate",
+   "beat": "peak",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "estimate",
+   "beat": "stage-5",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "estimate",
+   "beat": "today-cost",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "estimate",
+   "beat": "loads",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "estimate",
+   "beat": "stage-6",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "estimate",
+   "beat": "sql",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "estimate",
+   "beat": "ha",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "estimate",
+   "beat": "commit",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "estimate",
+   "beat": "reset",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "estimate",
+   "beat": "vault",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "estimate",
+   "beat": "filestore",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "estimate",
+   "beat": "repair",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "estimate",
+   "beat": "stage-it",
+   "kind": "b",
+   "ids": [
+    "vault"
+   ],
+   "short": []
+  },
+  {
+   "scene": "estimate",
+   "beat": "planned",
+   "kind": "b",
+   "ids": [
+    "vault"
+   ],
+   "short": []
+  },
+  {
+   "scene": "estimate",
+   "beat": "staged",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "estimate",
+   "beat": "staged-basis",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "scaled-up",
+   "beat": "open",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "scaled-up",
+   "beat": "hover",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "scaled-up",
+   "beat": "stage-5",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "scaled-up",
+   "beat": "up",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "scaled-up",
+   "beat": "most-16",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "scaled-up",
+   "beat": "most-800",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "scaled-up",
+   "beat": "ten",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "scaled-up",
+   "beat": "month",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "scaled-down",
+   "beat": "open",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "scaled-down",
+   "beat": "down",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "scaled-down",
+   "beat": "zero",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "scaled-down",
+   "beat": "floor-1",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "scaled-down",
+   "beat": "repair",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "scaled-down",
+   "beat": "smaller",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "scaled-down",
+   "beat": "commit",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "scaled-down",
+   "beat": "hours",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "real-prices",
+   "beat": "open",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "real-prices",
+   "beat": "disk",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "real-prices",
+   "beat": "new",
+   "kind": "b",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "real-prices",
+   "beat": "route",
+   "kind": "b",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "real-prices",
+   "beat": "added",
+   "kind": "a",
+   "ids": [
+    "read-gcp-sku-prices"
+   ],
+   "short": []
+  },
+  {
+   "scene": "real-prices",
+   "beat": "fixture",
+   "kind": "b",
+   "ids": [
+    "read-gcp-sku-prices"
+   ],
+   "short": []
+  },
+  {
+   "scene": "real-prices",
+   "beat": "new-estimate",
+   "kind": "b",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "real-prices",
+   "beat": "route-estimate",
+   "kind": "a",
+   "ids": [
+    "estimate-gcp-cost"
+   ],
+   "short": []
+  },
+  {
+   "scene": "real-prices",
+   "beat": "fixture-estimate",
+   "kind": "b",
+   "ids": [
+    "estimate-gcp-cost"
+   ],
+   "short": []
+  },
+  {
+   "scene": "real-prices",
+   "beat": "changes",
+   "kind": "c",
+   "ids": [
+    "read-gcp-sku-prices",
+    "estimate-gcp-cost"
+   ],
+   "short": []
+  },
+  {
+   "scene": "real-prices",
+   "beat": "published",
+   "kind": "c",
+   "ids": [
+    "read-gcp-sku-prices",
+    "estimate-gcp-cost"
+   ],
+   "short": []
+  },
+  {
+   "scene": "real-prices",
+   "beat": "activated",
+   "kind": "c",
+   "ids": [
+    "read-gcp-sku-prices",
+    "estimate-gcp-cost"
+   ],
+   "short": []
+  },
+  {
+   "scene": "real-prices",
+   "beat": "served",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "real-prices",
+   "beat": "estimate",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "real-prices",
+   "beat": "disk-read",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "real-prices",
+   "beat": "stage-6",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "real-prices",
+   "beat": "databases",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "real-prices",
+   "beat": "sql-terms",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "real-prices",
+   "beat": "smaller",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "real-prices",
+   "beat": "standby",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "agent-conversations",
+   "beat": "open",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "agent-conversations",
+   "beat": "case",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "agent-conversations",
+   "beat": "store",
+   "kind": "c",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "agent-conversations",
+   "beat": "script",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "agent-conversations",
+   "beat": "run",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "agent-conversations",
+   "beat": "served",
+   "kind": "c",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "agent-conversations",
+   "beat": "list",
+   "kind": "b",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "agent-conversations",
+   "beat": "list-added",
+   "kind": "a",
+   "ids": [
+    "list-agent-conversations"
+   ],
+   "short": []
+  },
+  {
+   "scene": "agent-conversations",
+   "beat": "read",
+   "kind": "a",
+   "ids": [
+    "read-agent-conversation"
+   ],
+   "short": []
+  },
+  {
+   "scene": "agent-conversations",
+   "beat": "follow",
+   "kind": "a",
+   "ids": [
+    "follow-agent-conversations"
+   ],
+   "short": []
+  },
+  {
+   "scene": "agent-conversations",
+   "beat": "send",
+   "kind": "a",
+   "ids": [
+    "send-agent-message",
+    "select-capability-for-objective"
+   ],
+   "short": []
+  },
+  {
+   "scene": "agent-conversations",
+   "beat": "withdraw",
+   "kind": "a",
+   "ids": [
+    "withdraw-agent-message"
+   ],
+   "short": []
+  },
+  {
+   "scene": "agent-conversations",
+   "beat": "stop",
+   "kind": "a",
+   "ids": [
+    "stop-agent-turn"
+   ],
+   "short": []
+  },
+  {
+   "scene": "agent-conversations",
+   "beat": "resume",
+   "kind": "a",
+   "ids": [
+    "resume-agent-turn"
+   ],
+   "short": []
+  },
+  {
+   "scene": "agent-conversations",
+   "beat": "arrange",
+   "kind": "a",
+   "ids": [
+    "arrange-agent-conversation"
+   ],
+   "short": []
+  },
+  {
+   "scene": "agent-conversations",
+   "beat": "keep",
+   "kind": "a",
+   "ids": [
+    "keep-agent-attachment"
+   ],
+   "short": []
+  },
+  {
+   "scene": "agent-conversations",
+   "beat": "checkpoints",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "agent-conversations",
+   "beat": "checkpoints-staged",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "agent-conversations",
+   "beat": "pins",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "agent-conversations",
+   "beat": "told",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "agent-conversations",
+   "beat": "read-declaration",
+   "kind": "a",
+   "ids": [
+    "read-declaration"
+   ],
+   "short": []
+  },
+  {
+   "scene": "agent-conversations",
+   "beat": "verify",
+   "kind": "a",
+   "ids": [
+    "verify",
+    "compare-kernel-evidence"
+   ],
+   "short": []
+  },
+  {
+   "scene": "agent-conversations",
+   "beat": "changes",
+   "kind": "c",
+   "ids": [
+    "list-agent-conversations",
+    "read-agent-conversation",
+    "follow-agent-conversations",
+    "send-agent-message",
+    "withdraw-agent-message",
+    "stop-agent-turn",
+    "resume-agent-turn",
+    "arrange-agent-conversation",
+    "keep-agent-attachment",
+    "read-declaration",
+    "verify"
+   ],
+   "short": []
+  },
+  {
+   "scene": "agent-conversations",
+   "beat": "published",
+   "kind": "c",
+   "ids": [
+    "list-agent-conversations",
+    "read-agent-conversation",
+    "follow-agent-conversations",
+    "send-agent-message",
+    "withdraw-agent-message",
+    "stop-agent-turn",
+    "resume-agent-turn",
+    "arrange-agent-conversation",
+    "keep-agent-attachment",
+    "read-declaration",
+    "verify"
+   ],
+   "short": []
+  },
+  {
+   "scene": "agent-conversations",
+   "beat": "activated",
+   "kind": "c",
+   "ids": [
+    "list-agent-conversations",
+    "read-agent-conversation",
+    "follow-agent-conversations",
+    "send-agent-message",
+    "withdraw-agent-message",
+    "stop-agent-turn",
+    "resume-agent-turn",
+    "arrange-agent-conversation",
+    "keep-agent-attachment",
+    "read-declaration",
+    "verify"
+   ],
+   "short": []
+  },
+  {
+   "scene": "agent-conversations",
+   "beat": "ready",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "agent-conversations",
+   "beat": "resilience",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "agent-authoring",
+   "beat": "open",
+   "kind": "c",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "agent-authoring",
+   "beat": "script",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "agent-authoring",
+   "beat": "run",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "agent-authoring",
+   "beat": "served",
+   "kind": "c",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "agent-authoring",
+   "beat": "author",
+   "kind": "b",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "agent-authoring",
+   "beat": "author-added",
+   "kind": "a",
+   "ids": [
+    "author-capability",
+    "compose-declaration"
+   ],
+   "short": []
+  },
+  {
+   "scene": "agent-authoring",
+   "beat": "search",
+   "kind": "a",
+   "ids": [
+    "search-catalogue"
+   ],
+   "short": []
+  },
+  {
+   "scene": "agent-authoring",
+   "beat": "changes",
+   "kind": "c",
+   "ids": [
+    "author-capability",
+    "search-catalogue"
+   ],
+   "short": []
+  },
+  {
+   "scene": "agent-authoring",
+   "beat": "published",
+   "kind": "c",
+   "ids": [
+    "author-capability",
+    "search-catalogue"
+   ],
+   "short": []
+  },
+  {
+   "scene": "agent-authoring",
+   "beat": "activated",
+   "kind": "c",
+   "ids": [
+    "author-capability",
+    "search-catalogue"
+   ],
+   "short": []
+  },
+  {
+   "scene": "agent-authoring",
+   "beat": "writer",
+   "kind": "c",
+   "ids": [
+    "sql-database-writer"
+   ],
+   "short": []
+  },
+  {
+   "scene": "agent-authoring",
+   "beat": "authoring",
+   "kind": "b",
+   "ids": [
+    "sql-database-writer"
+   ],
+   "short": []
+  },
+  {
+   "scene": "agent-authoring",
+   "beat": "authored",
+   "kind": "a",
+   "ids": [
+    "sql-database-writer"
+   ],
+   "short": []
+  },
+  {
+   "scene": "agent-authoring",
+   "beat": "ready",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "agent-code",
+   "beat": "decimals",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "agent-code",
+   "beat": "addition",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "agent-code",
+   "beat": "staged",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "agent-code",
+   "beat": "read",
+   "kind": "a",
+   "ids": [
+    "read-code-into-circuit"
+   ],
+   "short": []
+  },
+  {
+   "scene": "agent-code",
+   "beat": "run",
+   "kind": "c",
+   "ids": [
+    "run-code-on-examples",
+    "run-in-sandbox"
+   ],
+   "short": []
+  },
+  {
+   "scene": "agent-code",
+   "beat": "run-added",
+   "kind": "a",
+   "ids": [
+    "run-code-on-examples",
+    "run-in-sandbox"
+   ],
+   "short": []
+  },
+  {
+   "scene": "agent-code",
+   "beat": "changes",
+   "kind": "c",
+   "ids": [
+    "read-code-into-circuit",
+    "run-code-on-examples"
+   ],
+   "short": []
+  },
+  {
+   "scene": "agent-code",
+   "beat": "published",
+   "kind": "c",
+   "ids": [
+    "read-code-into-circuit",
+    "run-code-on-examples"
+   ],
+   "short": []
+  },
+  {
+   "scene": "agent-code",
+   "beat": "activated",
+   "kind": "c",
+   "ids": [
+    "read-code-into-circuit",
+    "run-code-on-examples"
+   ],
+   "short": []
+  },
+  {
+   "scene": "agent-code",
+   "beat": "ready",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "agent-repository",
+   "beat": "when",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "agent-repository",
+   "beat": "when-staged",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "agent-repository",
+   "beat": "unit",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "agent-repository",
+   "beat": "schedule",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "agent-repository",
+   "beat": "no-provider",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "agent-repository",
+   "beat": "nested",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "agent-repository",
+   "beat": "text",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "agent-repository",
+   "beat": "profiles",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "agent-repository",
+   "beat": "runtime",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "agent-repository",
+   "beat": "read",
+   "kind": "a",
+   "ids": [
+    "read-repository-into-circuits",
+    "derive-circuit-group"
+   ],
+   "short": []
+  },
+  {
+   "scene": "agent-repository",
+   "beat": "run",
+   "kind": "a",
+   "ids": [
+    "run-application-on-examples",
+    "verify-application-behavior"
+   ],
+   "short": []
+  },
+  {
+   "scene": "agent-repository",
+   "beat": "propose",
+   "kind": "a",
+   "ids": [
+    "propose-repository-change",
+    "open-pull-request"
+   ],
+   "short": []
+  },
+  {
+   "scene": "agent-repository",
+   "beat": "projects",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "agent-repository",
+   "beat": "run-projects",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "agent-repository",
+   "beat": "changes",
+   "kind": "c",
+   "ids": [
+    "read-repository-into-circuits",
+    "run-application-on-examples",
+    "propose-repository-change"
+   ],
+   "short": []
+  },
+  {
+   "scene": "agent-repository",
+   "beat": "published",
+   "kind": "c",
+   "ids": [
+    "read-repository-into-circuits",
+    "run-application-on-examples",
+    "propose-repository-change"
+   ],
+   "short": []
+  },
+  {
+   "scene": "agent-repository",
+   "beat": "activated",
+   "kind": "c",
+   "ids": [
+    "read-repository-into-circuits",
+    "run-application-on-examples",
+    "propose-repository-change"
+   ],
+   "short": []
+  },
+  {
+   "scene": "agent-repository",
+   "beat": "foundations",
+   "kind": "c",
+   "ids": [
+    "read-repository-into-circuits",
+    "run-application-on-examples",
+    "propose-repository-change"
+   ],
+   "short": []
+  },
+  {
+   "scene": "agent-repository",
+   "beat": "ready",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "agent-repository",
+   "beat": "reuse",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "declare-compose",
+   "beat": "need",
+   "kind": "c",
+   "ids": [
+    "author-capability",
+    "compose-declaration"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-compose",
+   "beat": "gap",
+   "kind": "c",
+   "ids": [
+    "author-capability",
+    "compose-declaration"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-compose",
+   "beat": "open",
+   "kind": "b",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "declare-compose",
+   "beat": "spec",
+   "kind": "a",
+   "ids": [
+    "compose-declaration"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-compose",
+   "beat": "spec-reveal",
+   "kind": "b",
+   "ids": [
+    "compose-declaration"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-compose",
+   "beat": "operators",
+   "kind": "a",
+   "ids": [
+    "compose-declaration"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-compose",
+   "beat": "complete",
+   "kind": "a",
+   "ids": [
+    "compose-declaration"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-compose",
+   "beat": "compose",
+   "kind": "a",
+   "ids": [
+    "compose-declaration"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-compose",
+   "beat": "digest",
+   "kind": "a",
+   "ids": [
+    "compose-declaration"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-compose",
+   "beat": "answer",
+   "kind": "a",
+   "ids": [
+    "compose-declaration"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-compose",
+   "beat": "sel-not-compiled",
+   "kind": "a",
+   "ids": [
+    "compose-declaration"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-compose",
+   "beat": "sel-incomplete",
+   "kind": "a",
+   "ids": [
+    "compose-declaration"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-compose",
+   "beat": "sel-composed",
+   "kind": "a",
+   "ids": [
+    "compose-declaration"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-compose",
+   "beat": "incomplete",
+   "kind": "b",
+   "ids": [
+    "compose-declaration"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-compose",
+   "beat": "refused",
+   "kind": "b",
+   "ids": [
+    "compose-declaration"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-compose",
+   "beat": "fixtures",
+   "kind": "b",
+   "ids": [
+    "compose-declaration"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-compose",
+   "beat": "checks",
+   "kind": "b",
+   "ids": [
+    "compose-declaration"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-compose",
+   "beat": "bind",
+   "kind": "a",
+   "ids": [
+    "compose-declaration"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-compose",
+   "beat": "stage",
+   "kind": "c",
+   "ids": [
+    "author-capability",
+    "compose-declaration"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-compose",
+   "beat": "reveal",
+   "kind": "b",
+   "ids": [
+    "author-capability"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-compose",
+   "beat": "changes",
+   "kind": "c",
+   "ids": [
+    "author-capability",
+    "compose-declaration"
+   ],
+   "short": [
+    "author-capability: the screen doesn't reach its spec"
+   ]
+  },
+  {
+   "scene": "declare-compose",
+   "beat": "published",
+   "kind": "c",
+   "ids": [
+    "author-capability",
+    "compose-declaration"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-compose",
+   "beat": "activated",
+   "kind": "c",
+   "ids": [
+    "author-capability",
+    "compose-declaration"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-compose",
+   "beat": "again",
+   "kind": "c",
+   "ids": [
+    "author-capability",
+    "compose-declaration"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-compose",
+   "beat": "reveal-pinned",
+   "kind": "b",
+   "ids": [
+    "author-capability"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-compose",
+   "beat": "served",
+   "kind": "c",
+   "ids": [
+    "author-capability",
+    "compose-declaration"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-sandbox",
+   "beat": "need",
+   "kind": "c",
+   "ids": [
+    "run-code-on-examples",
+    "run-in-sandbox"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-sandbox",
+   "beat": "gap",
+   "kind": "c",
+   "ids": [
+    "run-code-on-examples",
+    "run-in-sandbox"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-sandbox",
+   "beat": "open",
+   "kind": "b",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "declare-sandbox",
+   "beat": "spec",
+   "kind": "a",
+   "ids": [
+    "run-in-sandbox"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-sandbox",
+   "beat": "spec-reveal",
+   "kind": "b",
+   "ids": [
+    "run-in-sandbox"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-sandbox",
+   "beat": "port",
+   "kind": "a",
+   "ids": [
+    "run-in-sandbox"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-sandbox",
+   "beat": "run",
+   "kind": "a",
+   "ids": [
+    "run-in-sandbox"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-sandbox",
+   "beat": "tests",
+   "kind": "a",
+   "ids": [
+    "run-in-sandbox"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-sandbox",
+   "beat": "ran",
+   "kind": "a",
+   "ids": [
+    "run-in-sandbox"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-sandbox",
+   "beat": "ended",
+   "kind": "a",
+   "ids": [
+    "run-in-sandbox"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-sandbox",
+   "beat": "kept",
+   "kind": "a",
+   "ids": [
+    "run-in-sandbox"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-sandbox",
+   "beat": "sel-ran",
+   "kind": "a",
+   "ids": [
+    "run-in-sandbox"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-sandbox",
+   "beat": "sel-not-run",
+   "kind": "a",
+   "ids": [
+    "run-in-sandbox"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-sandbox",
+   "beat": "incomplete",
+   "kind": "b",
+   "ids": [
+    "run-in-sandbox"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-sandbox",
+   "beat": "fixtures",
+   "kind": "b",
+   "ids": [
+    "run-in-sandbox"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-sandbox",
+   "beat": "broken",
+   "kind": "a",
+   "ids": [
+    "run-in-sandbox"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-sandbox",
+   "beat": "no-runtime",
+   "kind": "a",
+   "ids": [
+    "run-in-sandbox"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-sandbox",
+   "beat": "checks",
+   "kind": "b",
+   "ids": [
+    "run-in-sandbox"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-sandbox",
+   "beat": "bind",
+   "kind": "a",
+   "ids": [
+    "run-in-sandbox"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-sandbox",
+   "beat": "stage",
+   "kind": "c",
+   "ids": [
+    "run-code-on-examples",
+    "run-in-sandbox"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-sandbox",
+   "beat": "reveal",
+   "kind": "b",
+   "ids": [
+    "run-code-on-examples"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-sandbox",
+   "beat": "changes",
+   "kind": "c",
+   "ids": [
+    "run-code-on-examples",
+    "run-in-sandbox"
+   ],
+   "short": [
+    "run-code-on-examples: the screen doesn't reach its spec"
+   ]
+  },
+  {
+   "scene": "declare-sandbox",
+   "beat": "published",
+   "kind": "c",
+   "ids": [
+    "run-code-on-examples",
+    "run-in-sandbox"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-sandbox",
+   "beat": "activated",
+   "kind": "c",
+   "ids": [
+    "run-code-on-examples",
+    "run-in-sandbox"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-sandbox",
+   "beat": "again",
+   "kind": "c",
+   "ids": [
+    "run-code-on-examples",
+    "run-in-sandbox"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-sandbox",
+   "beat": "reveal-pinned",
+   "kind": "b",
+   "ids": [
+    "run-code-on-examples"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-sandbox",
+   "beat": "served",
+   "kind": "c",
+   "ids": [
+    "run-code-on-examples",
+    "run-in-sandbox"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-kernel-evidence",
+   "beat": "need",
+   "kind": "c",
+   "ids": [
+    "verify",
+    "compare-kernel-evidence"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-kernel-evidence",
+   "beat": "gap",
+   "kind": "c",
+   "ids": [
+    "verify",
+    "compare-kernel-evidence"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-kernel-evidence",
+   "beat": "open",
+   "kind": "b",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "declare-kernel-evidence",
+   "beat": "spec",
+   "kind": "a",
+   "ids": [
+    "compare-kernel-evidence"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-kernel-evidence",
+   "beat": "spec-reveal",
+   "kind": "b",
+   "ids": [
+    "compare-kernel-evidence"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-kernel-evidence",
+   "beat": "compare",
+   "kind": "a",
+   "ids": [
+    "compare-kernel-evidence"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-kernel-evidence",
+   "beat": "sel-comparable",
+   "kind": "a",
+   "ids": [
+    "compare-kernel-evidence"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-kernel-evidence",
+   "beat": "sel-differs",
+   "kind": "a",
+   "ids": [
+    "compare-kernel-evidence"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-kernel-evidence",
+   "beat": "disagree",
+   "kind": "b",
+   "ids": [
+    "compare-kernel-evidence"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-kernel-evidence",
+   "beat": "fixtures",
+   "kind": "b",
+   "ids": [
+    "compare-kernel-evidence"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-kernel-evidence",
+   "beat": "checks",
+   "kind": "b",
+   "ids": [
+    "compare-kernel-evidence"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-kernel-evidence",
+   "beat": "bind",
+   "kind": "a",
+   "ids": [
+    "compare-kernel-evidence"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-kernel-evidence",
+   "beat": "stage",
+   "kind": "c",
+   "ids": [
+    "verify",
+    "compare-kernel-evidence"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-kernel-evidence",
+   "beat": "reveal",
+   "kind": "b",
+   "ids": [
+    "verify"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-kernel-evidence",
+   "beat": "changes",
+   "kind": "c",
+   "ids": [
+    "verify",
+    "compare-kernel-evidence"
+   ],
+   "short": [
+    "verify: the screen doesn't reach its spec"
+   ]
+  },
+  {
+   "scene": "declare-kernel-evidence",
+   "beat": "published",
+   "kind": "c",
+   "ids": [
+    "verify",
+    "compare-kernel-evidence"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-kernel-evidence",
+   "beat": "activated",
+   "kind": "c",
+   "ids": [
+    "verify",
+    "compare-kernel-evidence"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-kernel-evidence",
+   "beat": "again",
+   "kind": "c",
+   "ids": [
+    "verify",
+    "compare-kernel-evidence"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-kernel-evidence",
+   "beat": "reveal-pinned",
+   "kind": "b",
+   "ids": [
+    "verify"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-kernel-evidence",
+   "beat": "served",
+   "kind": "c",
+   "ids": [
+    "verify",
+    "compare-kernel-evidence"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-groups",
+   "beat": "need",
+   "kind": "c",
+   "ids": [
+    "read-repository-into-circuits",
+    "derive-circuit-group"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-groups",
+   "beat": "gap",
+   "kind": "c",
+   "ids": [
+    "read-repository-into-circuits",
+    "derive-circuit-group"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-groups",
+   "beat": "open",
+   "kind": "b",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "declare-groups",
+   "beat": "spec",
+   "kind": "a",
+   "ids": [
+    "derive-circuit-group"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-groups",
+   "beat": "spec-reveal",
+   "kind": "b",
+   "ids": [
+    "derive-circuit-group"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-groups",
+   "beat": "read",
+   "kind": "a",
+   "ids": [
+    "derive-circuit-group"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-groups",
+   "beat": "shared",
+   "kind": "a",
+   "ids": [
+    "derive-circuit-group"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-groups",
+   "beat": "groups",
+   "kind": "a",
+   "ids": [
+    "derive-circuit-group"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-groups",
+   "beat": "sel-grouped",
+   "kind": "a",
+   "ids": [
+    "derive-circuit-group"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-groups",
+   "beat": "sel-separate",
+   "kind": "a",
+   "ids": [
+    "derive-circuit-group"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-groups",
+   "beat": "alone",
+   "kind": "b",
+   "ids": [
+    "derive-circuit-group"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-groups",
+   "beat": "fixtures",
+   "kind": "b",
+   "ids": [
+    "derive-circuit-group"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-groups",
+   "beat": "checks",
+   "kind": "b",
+   "ids": [
+    "derive-circuit-group"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-groups",
+   "beat": "bind",
+   "kind": "a",
+   "ids": [
+    "derive-circuit-group"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-groups",
+   "beat": "stage",
+   "kind": "c",
+   "ids": [
+    "read-repository-into-circuits",
+    "derive-circuit-group"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-groups",
+   "beat": "reveal",
+   "kind": "b",
+   "ids": [
+    "read-repository-into-circuits"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-groups",
+   "beat": "changes",
+   "kind": "c",
+   "ids": [
+    "read-repository-into-circuits",
+    "derive-circuit-group"
+   ],
+   "short": [
+    "read-repository-into-circuits: the screen doesn't reach its spec"
+   ]
+  },
+  {
+   "scene": "declare-groups",
+   "beat": "published",
+   "kind": "c",
+   "ids": [
+    "read-repository-into-circuits",
+    "derive-circuit-group"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-groups",
+   "beat": "activated",
+   "kind": "c",
+   "ids": [
+    "read-repository-into-circuits",
+    "derive-circuit-group"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-groups",
+   "beat": "again",
+   "kind": "c",
+   "ids": [
+    "read-repository-into-circuits",
+    "derive-circuit-group"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-groups",
+   "beat": "reveal-pinned",
+   "kind": "b",
+   "ids": [
+    "read-repository-into-circuits"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-groups",
+   "beat": "served",
+   "kind": "c",
+   "ids": [
+    "read-repository-into-circuits",
+    "derive-circuit-group"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-application",
+   "beat": "need",
+   "kind": "c",
+   "ids": [
+    "run-application-on-examples",
+    "verify-application-behavior"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-application",
+   "beat": "gap",
+   "kind": "c",
+   "ids": [
+    "run-application-on-examples",
+    "verify-application-behavior"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-application",
+   "beat": "open",
+   "kind": "b",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "declare-application",
+   "beat": "spec",
+   "kind": "a",
+   "ids": [
+    "verify-application-behavior"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-application",
+   "beat": "spec-reveal",
+   "kind": "b",
+   "ids": [
+    "verify-application-behavior"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-application",
+   "beat": "service",
+   "kind": "a",
+   "ids": [
+    "verify-application-behavior"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-application",
+   "beat": "group",
+   "kind": "a",
+   "ids": [
+    "verify-application-behavior"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-application",
+   "beat": "paired",
+   "kind": "a",
+   "ids": [
+    "verify-application-behavior"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-application",
+   "beat": "agree",
+   "kind": "a",
+   "ids": [
+    "verify-application-behavior"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-application",
+   "beat": "verified",
+   "kind": "a",
+   "ids": [
+    "verify-application-behavior"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-application",
+   "beat": "sel-same",
+   "kind": "a",
+   "ids": [
+    "verify-application-behavior"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-application",
+   "beat": "sel-differs",
+   "kind": "a",
+   "ids": [
+    "verify-application-behavior"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-application",
+   "beat": "differs",
+   "kind": "b",
+   "ids": [
+    "verify-application-behavior"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-application",
+   "beat": "fixtures",
+   "kind": "b",
+   "ids": [
+    "verify-application-behavior"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-application",
+   "beat": "checks",
+   "kind": "b",
+   "ids": [
+    "verify-application-behavior"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-application",
+   "beat": "bind",
+   "kind": "a",
+   "ids": [
+    "verify-application-behavior"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-application",
+   "beat": "stage",
+   "kind": "c",
+   "ids": [
+    "run-application-on-examples",
+    "verify-application-behavior"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-application",
+   "beat": "reveal",
+   "kind": "b",
+   "ids": [
+    "run-application-on-examples"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-application",
+   "beat": "changes",
+   "kind": "c",
+   "ids": [
+    "run-application-on-examples",
+    "verify-application-behavior"
+   ],
+   "short": [
+    "run-application-on-examples: the screen doesn't reach its spec"
+   ]
+  },
+  {
+   "scene": "declare-application",
+   "beat": "published",
+   "kind": "c",
+   "ids": [
+    "run-application-on-examples",
+    "verify-application-behavior"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-application",
+   "beat": "activated",
+   "kind": "c",
+   "ids": [
+    "run-application-on-examples",
+    "verify-application-behavior"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-application",
+   "beat": "again",
+   "kind": "c",
+   "ids": [
+    "run-application-on-examples",
+    "verify-application-behavior"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-application",
+   "beat": "reveal-pinned",
+   "kind": "b",
+   "ids": [
+    "run-application-on-examples"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-application",
+   "beat": "served",
+   "kind": "c",
+   "ids": [
+    "run-application-on-examples",
+    "verify-application-behavior"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-parity",
+   "beat": "need",
+   "kind": "c",
+   "ids": [
+    "propose-repository-change",
+    "open-pull-request"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-parity",
+   "beat": "gap",
+   "kind": "c",
+   "ids": [
+    "propose-repository-change",
+    "open-pull-request"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-parity",
+   "beat": "open",
+   "kind": "b",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "declare-parity",
+   "beat": "spec",
+   "kind": "a",
+   "ids": [
+    "show-behavioral-parity"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-parity",
+   "beat": "spec-reveal",
+   "kind": "b",
+   "ids": [
+    "show-behavioral-parity"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-parity",
+   "beat": "was",
+   "kind": "a",
+   "ids": [
+    "show-behavioral-parity"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-parity",
+   "beat": "replaced",
+   "kind": "a",
+   "ids": [
+    "show-behavioral-parity"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-parity",
+   "beat": "paired",
+   "kind": "a",
+   "ids": [
+    "show-behavioral-parity"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-parity",
+   "beat": "parity",
+   "kind": "a",
+   "ids": [
+    "show-behavioral-parity"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-parity",
+   "beat": "verdict",
+   "kind": "a",
+   "ids": [
+    "show-behavioral-parity"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-parity",
+   "beat": "sel-parity",
+   "kind": "a",
+   "ids": [
+    "show-behavioral-parity"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-parity",
+   "beat": "sel-differs",
+   "kind": "a",
+   "ids": [
+    "show-behavioral-parity"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-parity",
+   "beat": "differs",
+   "kind": "b",
+   "ids": [
+    "show-behavioral-parity"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-parity",
+   "beat": "fixtures",
+   "kind": "b",
+   "ids": [
+    "show-behavioral-parity"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-parity",
+   "beat": "checks",
+   "kind": "b",
+   "ids": [
+    "show-behavioral-parity"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-parity",
+   "beat": "bind",
+   "kind": "b",
+   "ids": [
+    "show-behavioral-parity"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-parity",
+   "beat": "stage",
+   "kind": "c",
+   "ids": [
+    "propose-repository-change",
+    "open-pull-request"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-parity",
+   "beat": "open-pr",
+   "kind": "b",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "declare-parity",
+   "beat": "spec-pr",
+   "kind": "a",
+   "ids": [
+    "open-pull-request"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-parity",
+   "beat": "spec-reveal-pr",
+   "kind": "b",
+   "ids": [
+    "open-pull-request"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-parity",
+   "beat": "port-pr",
+   "kind": "a",
+   "ids": [
+    "open-pull-request"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-parity",
+   "beat": "request",
+   "kind": "a",
+   "ids": [
+    "open-pull-request"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-parity",
+   "beat": "opened",
+   "kind": "a",
+   "ids": [
+    "open-pull-request"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-parity",
+   "beat": "sel-opened",
+   "kind": "a",
+   "ids": [
+    "open-pull-request"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-parity",
+   "beat": "sel-draft",
+   "kind": "a",
+   "ids": [
+    "open-pull-request"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-parity",
+   "beat": "sel-refused",
+   "kind": "a",
+   "ids": [
+    "open-pull-request"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-parity",
+   "beat": "draft",
+   "kind": "b",
+   "ids": [
+    "open-pull-request"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-parity",
+   "beat": "refused",
+   "kind": "b",
+   "ids": [
+    "open-pull-request"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-parity",
+   "beat": "fixtures-pr",
+   "kind": "b",
+   "ids": [
+    "open-pull-request"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-parity",
+   "beat": "no-status",
+   "kind": "a",
+   "ids": [
+    "open-pull-request"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-parity",
+   "beat": "checks-pr",
+   "kind": "b",
+   "ids": [
+    "open-pull-request"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-parity",
+   "beat": "bind-pr",
+   "kind": "a",
+   "ids": [
+    "open-pull-request"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-parity",
+   "beat": "stage-pr",
+   "kind": "c",
+   "ids": [
+    "propose-repository-change",
+    "open-pull-request"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-parity",
+   "beat": "reveal",
+   "kind": "b",
+   "ids": [
+    "propose-repository-change"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-parity",
+   "beat": "changes",
+   "kind": "c",
+   "ids": [
+    "propose-repository-change",
+    "show-behavioral-parity",
+    "open-pull-request"
+   ],
+   "short": [
+    "propose-repository-change: the screen doesn't reach its spec"
+   ]
+  },
+  {
+   "scene": "declare-parity",
+   "beat": "published",
+   "kind": "c",
+   "ids": [
+    "propose-repository-change",
+    "show-behavioral-parity",
+    "open-pull-request"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-parity",
+   "beat": "activated",
+   "kind": "c",
+   "ids": [
+    "propose-repository-change",
+    "show-behavioral-parity",
+    "open-pull-request"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-parity",
+   "beat": "again",
+   "kind": "c",
+   "ids": [
+    "propose-repository-change",
+    "open-pull-request"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-parity",
+   "beat": "reveal-pinned",
+   "kind": "b",
+   "ids": [
+    "propose-repository-change"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-parity",
+   "beat": "served",
+   "kind": "c",
+   "ids": [
+    "propose-repository-change",
+    "open-pull-request"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-selection",
+   "beat": "need",
+   "kind": "c",
+   "ids": [
+    "send-agent-message",
+    "select-capability-for-objective"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-selection",
+   "beat": "gap",
+   "kind": "c",
+   "ids": [
+    "send-agent-message",
+    "select-capability-for-objective"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-selection",
+   "beat": "open",
+   "kind": "b",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "declare-selection",
+   "beat": "spec",
+   "kind": "a",
+   "ids": [
+    "establish-fulfillment"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-selection",
+   "beat": "spec-reveal",
+   "kind": "b",
+   "ids": [
+    "establish-fulfillment"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-selection",
+   "beat": "met",
+   "kind": "a",
+   "ids": [
+    "establish-fulfillment"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-selection",
+   "beat": "unmet",
+   "kind": "a",
+   "ids": [
+    "establish-fulfillment"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-selection",
+   "beat": "verdict",
+   "kind": "a",
+   "ids": [
+    "establish-fulfillment"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-selection",
+   "beat": "sel-all-met",
+   "kind": "a",
+   "ids": [
+    "establish-fulfillment"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-selection",
+   "beat": "sel-one-unmet",
+   "kind": "a",
+   "ids": [
+    "establish-fulfillment"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-selection",
+   "beat": "all-met",
+   "kind": "b",
+   "ids": [
+    "establish-fulfillment"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-selection",
+   "beat": "fixtures",
+   "kind": "b",
+   "ids": [
+    "establish-fulfillment"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-selection",
+   "beat": "checks",
+   "kind": "b",
+   "ids": [
+    "establish-fulfillment"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-selection",
+   "beat": "bind",
+   "kind": "b",
+   "ids": [
+    "establish-fulfillment"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-selection",
+   "beat": "stage",
+   "kind": "c",
+   "ids": [
+    "send-agent-message",
+    "select-capability-for-objective"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-selection",
+   "beat": "open-sel",
+   "kind": "b",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "declare-selection",
+   "beat": "spec-sel",
+   "kind": "a",
+   "ids": [
+    "select-capability-for-objective"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-selection",
+   "beat": "spec-reveal-sel",
+   "kind": "b",
+   "ids": [
+    "select-capability-for-objective"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-selection",
+   "beat": "port-sel",
+   "kind": "a",
+   "ids": [
+    "select-capability-for-objective"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-selection",
+   "beat": "held",
+   "kind": "a",
+   "ids": [
+    "select-capability-for-objective"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-selection",
+   "beat": "choose",
+   "kind": "a",
+   "ids": [
+    "select-capability-for-objective"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-selection",
+   "beat": "passed",
+   "kind": "a",
+   "ids": [
+    "select-capability-for-objective"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-selection",
+   "beat": "turn",
+   "kind": "a",
+   "ids": [
+    "select-capability-for-objective"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-selection",
+   "beat": "sel-fulfilled",
+   "kind": "a",
+   "ids": [
+    "select-capability-for-objective"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-selection",
+   "beat": "sel-selected",
+   "kind": "a",
+   "ids": [
+    "select-capability-for-objective"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-selection",
+   "beat": "sel-none",
+   "kind": "a",
+   "ids": [
+    "select-capability-for-objective"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-selection",
+   "beat": "fulfilled",
+   "kind": "b",
+   "ids": [
+    "select-capability-for-objective"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-selection",
+   "beat": "nothing",
+   "kind": "b",
+   "ids": [
+    "select-capability-for-objective"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-selection",
+   "beat": "fixtures-sel",
+   "kind": "b",
+   "ids": [
+    "select-capability-for-objective"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-selection",
+   "beat": "no-verdict",
+   "kind": "a",
+   "ids": [
+    "select-capability-for-objective"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-selection",
+   "beat": "checks-sel",
+   "kind": "b",
+   "ids": [
+    "select-capability-for-objective"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-selection",
+   "beat": "bind-sel",
+   "kind": "a",
+   "ids": [
+    "select-capability-for-objective"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-selection",
+   "beat": "stage-sel",
+   "kind": "c",
+   "ids": [
+    "send-agent-message",
+    "select-capability-for-objective"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-selection",
+   "beat": "reveal",
+   "kind": "b",
+   "ids": [
+    "send-agent-message"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-selection",
+   "beat": "changes",
+   "kind": "c",
+   "ids": [
+    "send-agent-message",
+    "establish-fulfillment",
+    "select-capability-for-objective"
+   ],
+   "short": [
+    "send-agent-message: the screen doesn't reach its spec"
+   ]
+  },
+  {
+   "scene": "declare-selection",
+   "beat": "published",
+   "kind": "c",
+   "ids": [
+    "send-agent-message",
+    "establish-fulfillment",
+    "select-capability-for-objective"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-selection",
+   "beat": "activated",
+   "kind": "c",
+   "ids": [
+    "send-agent-message",
+    "establish-fulfillment",
+    "select-capability-for-objective"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-selection",
+   "beat": "again",
+   "kind": "c",
+   "ids": [
+    "send-agent-message",
+    "select-capability-for-objective"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-selection",
+   "beat": "reveal-pinned",
+   "kind": "b",
+   "ids": [
+    "send-agent-message"
+   ],
+   "short": []
+  },
+  {
+   "scene": "declare-selection",
+   "beat": "served",
+   "kind": "c",
+   "ids": [
+    "send-agent-message",
+    "select-capability-for-objective"
+   ],
+   "short": []
+  }
+ ]
+}

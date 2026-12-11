@@ -13,6 +13,7 @@ import { chipBox } from '../../circuit-maintenance/js/ontology.js';
 import { fill as fillWords } from '../../circuit-maintenance/js/model.js';
 import { btn, choices, icon } from '../../circuit-maintenance/js/lens.js';
 import { tile } from './lens.js';
+import { specLinkOf, specOf } from './declare-draw.js';
 import { areaPopupOf, capTile, chipOf, headOf, stepsOf } from './areas.js';
 import { blocksOf, filesOf, stageChange } from './engineering.js';
 import { artWord, picChoices, picHtml, picSvg, rowTile } from './art.js';
@@ -386,6 +387,7 @@ export function gcpLensOf(S, D) {
     tiles.push(capTile(D, key));
     if (C.today) tiles.push(tile('gc-today', { word: D.surface.engineering.today, glyph: 'history', value: cut(C.today, 300, 10), pop: C.today }));
     if (C.feature) tiles.push(tile('gc-feature', { word: T.feature, glyph: 'contract', value: C.feature }));
+    extra += specLinkOf(S, D, specOf(S, D, key));
     const ts = tiersOf(D).filter((x) => x.capabilities.includes(key)), sts = D.scale.stages.filter((/** @type {any} */ x) => x.capabilities.includes(key));
     if (C.art) tiles.push(tile('gc-provider', { word: T.provider, glyph: 'plug', pic: picHtml(D, C.art, 'plug'), value: C.art, sub: artWord(D, C.art), pop: fill(W.providerToday, { d: artWord(D, C.art) }) }));
     if (ts.length) tiles.push(rowTile('gc-tiers', { word: T.tiers, glyph: 'cluster', items: ts.map((t) => tierIcon(S, D, t.id)) }));

@@ -13,7 +13,9 @@ import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { check } from '../../workspace-layer/scripts/check.mjs';
 import { DESIGN } from './serve.mjs';
+import { panelsHold } from '../../capability-maintenance/scripts/panels-check.mjs';
 
 const found = await check(DESIGN);
 const parity = spawnSync(process.execPath, [path.join(DESIGN, 'scripts', 'parity.mjs'), '--check'], { stdio: 'inherit' });
-process.exit(found || parity.status ? 1 : 0);
+const frozen = panelsHold(DESIGN);
+process.exit(found || parity.status || frozen ? 1 : 0);

@@ -92,6 +92,22 @@
      }
     }
    ]
+  },
+  {
+   "block": "panels",
+   "panels": [
+    {
+     "id": "run",
+     "selector": ".cx-run",
+     "edge": "right",
+     "variable": "--cx-run-w",
+     "min": 960,
+     "max": 2600,
+     "size": 1200
+    }
+   ],
+   "key": "capability-experience-panels",
+   "handle": "@kinds/words/panelHandle"
   }
  ]
 }

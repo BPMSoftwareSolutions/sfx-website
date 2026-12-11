@@ -4,6 +4,7 @@
  "served": "/designs/capability-experience/",
  "blocks": [
   "designs/workspace-layer/data/blocks",
+  "designs/capability-maintenance/data/blocks",
   "designs/capability-experience/data/blocks"
  ],
  "workspaces": "designs/capability-experience/data/workspaces",
@@ -47,6 +48,12 @@
    "example": true
   }
  ],
+ "beside": [
+  {
+   "served": "/designs/circuit-maintenance/",
+   "server": "designs/circuit-maintenance/scripts/serve.mjs"
+  }
+ ],
  "styles": [
   "/public/css/site.css",
   "/public/css/workbench.css",
@@ -56,7 +63,9 @@
   "/designs/workspace-layer/styles/workspace.css",
   "/designs/capability-experience/styles/experience.css"
  ],
- "scripts": [],
+ "scripts": [
+  "/designs/capability-maintenance/scripts/panels.js"
+ ],
  "words": [
   {
    "from": "designs/workspace-layer/data/layer.json",

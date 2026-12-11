@@ -9,5 +9,7 @@
  */
 import { check } from '../../workspace-layer/scripts/check.mjs';
 import { DESIGN } from './serve.mjs';
+import { panelsHold } from './panels-check.mjs';
 
-process.exit((await check(DESIGN)) ? 1 : 0);
+const found = await check(DESIGN);
+process.exit(found || panelsHold(DESIGN) ? 1 : 0);

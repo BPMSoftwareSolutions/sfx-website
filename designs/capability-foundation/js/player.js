@@ -72,6 +72,9 @@ export function mount(lc, start) {
     bar.dataset.at = String(cur + 1);
     bar.dataset.busy = busy >= 0 ? 'yes' : '';
     const btn = (/** @type {string} */ id, /** @type {string} */ glyph, /** @type {string} */ label, cls = '', inner = '') => `<button type="button" class="pl-b ${cls}" data-pl="${id}" aria-label="${esc(label)}" title="${esc(label)}">${icon(glyph)}${inner}</button>`;
+    // The bar's splitter handle (look.json panels) is set aside while the bar is drawn in place, so morph never makes it a part of the bar.
+    const grip = bar.querySelector(':scope > .split-handle');
+    grip?.remove();
     morph(bar, `<div class="pl-scrub">${scrub}</div>`
       + `<div class="pl-say"><div class="pl-badge"><b>${esc(ch ? ch.title : scene.title)}</b><small>${esc(shown ? fill(W.step, { n: (busy >= 0 ? busy : cur) + 1, of: beats.length }) : W.scenes)}</small></div><p class="${captions ? '' : 'is-off'}${ended ? ' pl-end' : ''}" aria-live="polite">${esc(ended && !playing ? `${say} ${W.ended}` : say)}</p></div>`
       + `<div class="pl-bar"><span class="pl-title">${icon('walkthrough')} ${esc(scene.title)}</span>`
@@ -83,6 +86,7 @@ export function mount(lc, start) {
       + btn('guided', 'pointer', W.guided, guided ? 'on' : '', `<span>${esc(W.guided)}</span>`)
       + btn('close', 'x', W.close)
       + '</div>');
+    if (grip) bar.append(grip);
   }
 
   // ---------------------------------------------------------------- the cursor

@@ -666,3 +666,5 @@ a.act { text-decoration: none; }
 .below.is-collapsed, .eg-src.is-collapsed { min-height: 8px; overflow: hidden; }
 .is-collapsed > .split-handle { margin: 0; }
 body.is-expanded .stage.has-below > .below { display: none; }
+.ac-speclink p, .ac-speclink .opt { display: flex; gap: 6px; align-items: baseline; flex-wrap: wrap; text-align: left; }
+.ac-speclink .opt span, .ac-speclink p span { opacity: .8; }

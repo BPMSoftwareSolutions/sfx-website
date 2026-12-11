@@ -25,10 +25,22 @@ const keep = (key, v) => { try { localStorage.setItem(key, JSON.stringify(v)); }
 export function resizable(root, panels, o) {
   const sizes = kept(o.key);
   for (const p of panels) {
-    const el = /** @type {HTMLElement | null} */ (root.querySelector(p.selector));
     const s = sizes[p.id];
     root.style.setProperty(p.variable, (s?.collapsed ? 0 : s?.size ?? p.size) + 'px');
-    if (!el || el.querySelector(':scope > .split-handle[data-panel="' + p.id + '"]')) continue;
+    // Every element the selector matches gets its handle: a page that shows several of one panel resizes each, all to the one size.
+    for (const el of /** @type {NodeListOf<HTMLElement>} */ (root.querySelectorAll(p.selector))) handleOn(root, el, p, o);
+  }
+}
+
+/**
+ * One panel's handle, on the edge it drags, unless it has one already.
+ * @param {HTMLElement} root @param {HTMLElement} el @param {any} p @param {{ key: string, words: { handle: string } }} o
+ */
+function handleOn(root, el, p, o) {
+    const s = kept(o.key)[p.id];
+    // A redraw may rewrite the panel's classes: its collapsed state is put back every time.
+    el.classList.toggle('is-collapsed', !!s?.collapsed);
+    if (el.querySelector(':scope > .split-handle[data-panel="' + p.id + '"]')) return;
     const across = p.edge === 'left' || p.edge === 'right';
     const grow = p.edge === 'right' || p.edge === 'bottom' ? 1 : -1;
     const h = document.createElement('div');
@@ -50,6 +62,7 @@ export function resizable(root, panels, o) {
     const now = () => el.getBoundingClientRect()[across ? 'width' : 'height'];
     h.addEventListener('pointerdown', (e) => {
       e.preventDefault();
+      h.focus({ preventScroll: true });
       h.setPointerCapture(e.pointerId);
       const start = across ? e.clientX : e.clientY, from = now();
       const move = (/** @type {PointerEvent} */ m) => set(from + grow * ((across ? m.clientX : m.clientY) - start));
@@ -67,5 +80,6 @@ export function resizable(root, panels, o) {
     });
     if (s?.collapsed) el.classList.add('is-collapsed');
     el.appendChild(h);
-  }
+    // In a panel that scrolls, the handle follows the scroll so it stays on the visible edge.
+    el.addEventListener('scroll', () => { if (across) h.style.top = el.scrollTop + 'px'; else h.style.left = el.scrollLeft + 'px'; }, { passive: true });
 }

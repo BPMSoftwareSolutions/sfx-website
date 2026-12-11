@@ -3635,11 +3635,36 @@
       },
       "noStep": "its last call",
       "blocked": "{n} capabilities wait on a block-level circuit check a person has to repair first, so nothing is approved on them yet: {caps}.",
-      "card": "{rule}: {n} repairs on {caps} capabilities",
+      "card": "{n} repairs on {caps} capabilities",
       "totals": "{holds} proved, {fails} failing",
       "pilot": "Put it on autopilot",
       "pause": "Pause autopilot",
-      "digest": "What autopilot did"
+      "digest": "What autopilot did",
+      "tiles": {
+        "found": "found",
+        "proved": "proved",
+        "auto": "may go at once",
+        "held": "held"
+      },
+      "more": "and {n} more",
+      "sample": "One of them, on {cap}, before and after:",
+      "approveRule": "Approve these {n} as one",
+      "onPilot": "On autopilot: it repairs this pattern without asking, and only exceptions come back",
+      "digestOn": "Repaired on autopilot, without asking",
+      "digestTiles": {
+        "repaired": {
+          "glyph": "check-circle",
+          "word": "repaired"
+        },
+        "capabilities": {
+          "glyph": "route",
+          "word": "capabilities"
+        },
+        "exceptions": {
+          "glyph": "alert",
+          "word": "exceptions left for you"
+        }
+      }
     }
   },
   "split": {

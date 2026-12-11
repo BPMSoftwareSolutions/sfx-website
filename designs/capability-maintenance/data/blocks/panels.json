@@ -1,0 +1,16 @@
+{
+ "$schema": "../../../workspace-layer/contracts/block.draft.schema.json",
+ "id": "panels",
+ "label": "Panels",
+ "meaning": "The panels of the page a person can resize, as data the shared splitter reads (designs/circuit-maintenance/js/splitter.js, contract designs/circuit-maintenance/contracts/panels.draft.schema.json): a hidden list, one entry per panel, that scripts/panels.js hands to the splitter after every redraw. No panel is frozen.",
+ "slots": {
+  "panels": { "kind": "list", "required": true, "fields": { "id": "value", "selector": "value", "edge": "value", "variable": "value", "min": "value", "max": "value", "size": "value" } },
+  "key": { "kind": "value", "required": true, "about": "Where the browser keeps the sizes, one key per design." },
+  "handle": { "kind": "text", "required": true, "about": "A handle's name on hover, {panel} its panel." }
+ },
+ "parts": [
+  { "tag": "div", "attrs": { "hidden": true, "data-panels": "@key", "data-panels-handle": "@handle" }, "children": [
+   { "each": "@panels", "as": "p", "tag": "span", "attrs": { "data-panel-id": "@p/id", "data-panel-selector": "@p/selector", "data-panel-edge": "@p/edge", "data-panel-variable": "@p/variable", "data-panel-min": "@p/min", "data-panel-max": "@p/max", "data-panel-size": "@p/size" } }
+  ] }
+ ]
+}
