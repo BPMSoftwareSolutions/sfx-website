@@ -2,11 +2,11 @@
   "$schema": "../../contracts/run.draft.schema.json",
   "id": "source-mended",
   "use": "source",
-  "digest": "sha256:146f2b719df92e9f89d0435996e3507392970b6c79a726896901627e43464f62",
+  "digest": "sha256:3b28f6c9a100163e4a469b89bddde5482f1d9c90264a856c6bdb2a3efc22d6a8",
   "follows": {
     "run": "source-held",
     "from": "validate",
-    "digest": "sha256:c4696823033c3fc4dd28daf31f1273662504292a73d509ee0d235f5237974395"
+    "digest": "sha256:90c2195ca945ca61efea8bc164d38b45f73a34f1b1d899113bd6c6aa84ef7a37"
   },
   "subject": {
     "kind": "capability",
@@ -102,8 +102,8 @@
         "id": "r-validate",
         "kind": "completeness-receipt.v1",
         "proves": "complete",
-        "digest": "sha256:98decc3d677a3f4bd96e356badb43ff67bcc283da8aef051a80a91e31626ee97",
-        "previous": "sha256:1d2920b9e08ac31baed2081178bde098d8b822c7861f6b22691a388b6d9a4ba2"
+        "digest": "sha256:d0ecda2f29b38d7dc682a73c32ac3d129ae422ffc89c1ea30f4e579f6700306e",
+        "previous": "sha256:dd5a205d3a22070173f4d1763504f6fa28cf11916740065c95d71247d1b8a698"
       },
       "beat": "coding-agent/reuse#mended"
     },
@@ -121,8 +121,8 @@
         "id": "r-publish",
         "kind": "publication-receipt.v1",
         "proves": "published",
-        "digest": "sha256:5497e8eab94db5773360ef67a828f8a0b4e08bf1836068a06b8b14d863f5a1b3",
-        "previous": "sha256:98decc3d677a3f4bd96e356badb43ff67bcc283da8aef051a80a91e31626ee97"
+        "digest": "sha256:279b58bf6b166b45fcc0360f55770550b8495c0ad51b25bbe1f66c27021d66fb",
+        "previous": "sha256:d0ecda2f29b38d7dc682a73c32ac3d129ae422ffc89c1ea30f4e579f6700306e"
       }
     },
     {
@@ -140,8 +140,8 @@
         "id": "r-activate",
         "kind": "activation-receipt.v1",
         "proves": "active",
-        "digest": "sha256:1e36f14f602d3b40d0d56f0ae7b67ae6940ba625da4f732cc42f4ce65c0f13d8",
-        "previous": "sha256:5497e8eab94db5773360ef67a828f8a0b4e08bf1836068a06b8b14d863f5a1b3"
+        "digest": "sha256:682789601f2429eefccae9cbff4283b2d8d680d6cd3ca80b882de7d89f4e67fa",
+        "previous": "sha256:279b58bf6b166b45fcc0360f55770550b8495c0ad51b25bbe1f66c27021d66fb"
       }
     },
     {
@@ -159,8 +159,8 @@
         "id": "r-resolve",
         "kind": "resolution-receipt.v1",
         "proves": "available",
-        "digest": "sha256:996a04bc3330a8691e5e4eed0fed9ec9db8b59193bdca0a727b614ac11f40123",
-        "previous": "sha256:1e36f14f602d3b40d0d56f0ae7b67ae6940ba625da4f732cc42f4ce65c0f13d8"
+        "digest": "sha256:b345a36f1a71f35944e2d58b80f2114de3c2fb91830af64660dae48df7377200",
+        "previous": "sha256:682789601f2429eefccae9cbff4283b2d8d680d6cd3ca80b882de7d89f4e67fa"
       }
     },
     {
@@ -188,8 +188,8 @@
       "receipt": {
         "id": "r-observe",
         "kind": "run-observation.v1",
-        "digest": "sha256:93be51e2adac08cef326dc09fba7b3753d0db64934658042f361175fc4ae48bd",
-        "previous": "sha256:996a04bc3330a8691e5e4eed0fed9ec9db8b59193bdca0a727b614ac11f40123"
+        "digest": "sha256:b4e0dcacb00c6bf1f75bbc9077eda83a837dc9c8b149583ceccb0a91cf82f05a",
+        "previous": "sha256:b345a36f1a71f35944e2d58b80f2114de3c2fb91830af64660dae48df7377200"
       }
     },
     {
@@ -208,8 +208,8 @@
         "id": "r-verify",
         "kind": "verification-receipt.v1",
         "proves": "verified",
-        "digest": "sha256:d64b73d3f9cb053fea4f487bc68a81099dac3cea4dd66715b3eed82152d70a19",
-        "previous": "sha256:93be51e2adac08cef326dc09fba7b3753d0db64934658042f361175fc4ae48bd"
+        "digest": "sha256:40c97f9d554d80ad16a4bf039a18c93bf54e3aeaf11ff16bb111162de6228e56",
+        "previous": "sha256:b4e0dcacb00c6bf1f75bbc9077eda83a837dc9c8b149583ceccb0a91cf82f05a"
       }
     },
     {
@@ -221,16 +221,16 @@
         "close"
       ],
       "light": "done",
-      "observed": "The pull request against the live circuit carries the twelve bodies, the pins and the module that runs them, and the engineer reads it without a merge.",
-      "expected": "The engineer reads the proposed change and its passing tests.",
+      "observed": "The change written into the live circuit’s repository carries the twelve bodies, the pins and the module that runs them, and the engineer sees it with its tests passing.",
+      "expected": "The engineer sees the change in the repository, with its tests passing.",
       "receipt": {
         "id": "r-fulfill",
         "kind": "fulfillment-receipt.v1",
         "proves": "fulfilled",
-        "digest": "sha256:61d063e9c2363bca4863308429fe7c93d86da21943149befe6d31ac5b5519458",
-        "previous": "sha256:d64b73d3f9cb053fea4f487bc68a81099dac3cea4dd66715b3eed82152d70a19"
+        "digest": "sha256:762ecd58457bd1d6be0adc68f213b1469a351ca407d7f19c82696b24e18a66f0",
+        "previous": "sha256:40c97f9d554d80ad16a4bf039a18c93bf54e3aeaf11ff16bb111162de6228e56"
       },
-      "beat": "coding-agent/reuse#pr"
+      "beat": "coding-agent/reuse#proposed"
     }
   ],
   "end": {
@@ -270,8 +270,8 @@
         "receipt": "r-verify"
       },
       {
-        "id": "pr",
-        "word": "The change is proposed as a pull request the engineer reads without a merge",
+        "id": "written",
+        "word": "The change is written into the repository the code came from, and the engineer sees it with its tests passing",
         "met": true,
         "receipt": "r-fulfill"
       }
@@ -434,9 +434,9 @@
     },
     {
       "key": "close",
-      "word": "Read the pull request",
-      "observed": "The pull request carries the twelve bodies, the pins and the module that runs them, and the engineer reads it without a merge.",
-      "source": "coding-agent/reuse#pr"
+      "word": "See the change in the repository",
+      "observed": "The change carries the twelve bodies, the pins and the module that runs them, and the engineer sees it in the repository with its tests passing.",
+      "source": "coding-agent/reuse#proposed"
     }
   ]
 }

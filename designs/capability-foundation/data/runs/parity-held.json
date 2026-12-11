@@ -2,7 +2,7 @@
   "$schema": "../../contracts/run.draft.schema.json",
   "id": "parity-held",
   "use": "parity",
-  "digest": "sha256:bd159c8933ce57d53e4c08e4b112b1121051ea5ad6f0e0d5db45197ee490b663",
+  "digest": "sha256:805b8ce6c32f4065f66f442e18a51cb6fff6f518e7dd6de816791e8ee94c76c9",
   "follows": null,
   "subject": {
     "kind": "generation",
@@ -130,8 +130,8 @@
       ],
       "light": "held",
       "code": "PARITY_NOT_SHOWN",
-      "expected": "Open a pull request for the live circuit viewer that shows the replacement behaves as the code did.",
-      "observed": "Nothing runs the codebase’s own tests on the code as it was, so the pull request can’t be authorized without parity.",
+      "expected": "Hand over the change to the live circuit viewer, showing the replacement behaves as the code did.",
+      "observed": "Nothing runs the codebase’s own tests on the code as it was, so the change can’t be shown to hold without parity.",
       "beat": "coding-agent/reuse#tests"
     },
     {
@@ -144,8 +144,8 @@
       ],
       "light": "held",
       "code": "OBLIGATION_UNMET",
-      "expected": "An authorized pull request is open on the platform repository with parity shown.",
-      "observed": "No pull request is open, and parity isn’t shown on either version of the code.",
+      "expected": "The change is written into the platform repository with parity shown.",
+      "observed": "The change isn’t handed over, and parity isn’t shown on either version of the code.",
       "beat": "coding-agent/reuse#tests"
     }
   ],
@@ -171,8 +171,8 @@
         "met": false
       },
       {
-        "id": "pr",
-        "word": "An authorized pull request is open on the platform repository",
+        "id": "written",
+        "word": "The change is written into the platform repository, with its tests passing",
         "met": false
       }
     ]
@@ -185,14 +185,14 @@
     },
     {
       "key": "propose",
-      "word": "Propose the replacement as a pull request",
-      "observed": "Nothing runs the codebase’s own tests on the code as it was, so the pull request can’t be authorized without parity.",
+      "word": "Propose the replacement",
+      "observed": "Nothing runs the codebase’s own tests on the code as it was, so the change can’t be shown to hold without parity.",
       "source": "coding-agent/reuse#tests"
     },
     {
       "key": "hold",
       "word": "Hold the request",
-      "observed": "No pull request is open, and parity isn’t shown on either version of the code."
+      "observed": "The change isn’t handed over, and parity isn’t shown on either version of the code."
     }
   ]
 }

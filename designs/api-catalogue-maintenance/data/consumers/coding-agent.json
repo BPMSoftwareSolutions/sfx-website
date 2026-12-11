@@ -179,12 +179,7 @@
     {
       "id": "show-behavioral-parity",
       "word": "Show behavioral parity",
-      "what": "Runs the codebase's own tests through the sandbox on the code as it was and as replaced, sets each test's two ends side by side, and says whether every test ends alike. The pull request capability calls it as the provider of its proof step."
-    },
-    {
-      "id": "open-pull-request",
-      "word": "Open the pull request on the proof of parity",
-      "what": "Calls show-behavioral-parity for the proof, then opens the pull request on the repository the code came from through the estate's exchange capability with the vault's credential, as a draft when parity does not hold."
+      "what": "Runs the codebase's own tests through the sandbox on the code as it was and as replaced, sets each test's two ends side by side, and says whether every test ends alike. What propose-repository-change calls, before the change is handed to the person."
     },
     {
       "id": "establish-fulfillment",
@@ -848,7 +843,8 @@
           "profiles": [
             "java",
             "spring"
-          ]
+          ],
+          "credential": "vault:model-provider"
         },
         "outcome": "RETURNED",
         "use": 0
@@ -934,12 +930,8 @@
       "id": "show-behavioral-parity",
       "command": "propose-repository-change",
       "word": "Show behavioral parity",
-      "about": "Runs the codebase's own tests through the sandbox on the code as it was and as replaced, sets each test's two ends side by side, and says whether every test ends alike. The pull request capability calls it as the provider of its proof step.",
+      "about": "Runs the codebase's own tests through the sandbox on the code as it was and as replaced, sets each test's two ends side by side, and says whether every test ends alike. What propose-repository-change calls, before the change is handed to the person.",
       "returns": "verdict",
-      "providerOf": {
-        "declaration": "open-pull-request",
-        "step": "proof"
-      },
       "declaration": {
         "id": "show-behavioral-parity",
         "intent": "Run the codebase's own tests on the code as it was and as replaced, set each test's two ends side by side, and show behavioral parity only when every test ends alike.",
@@ -969,63 +961,12 @@
           }
         }
       },
-      "fixturesFrom": {
-        "The live circuit's six tests, every one passing on both": "coding-agent/reuse#proposed",
-        "The same tests with one failing on the replaced code": "coding-agent/reuse#tests"
-      }
-    },
-    {
-      "id": "open-pull-request",
-      "command": "propose-repository-change",
-      "word": "Open the pull request on the proof of parity",
-      "about": "Calls the show behavioral parity capability for the proof, then opens the pull request on the repository the code came from through the estate's exchange capability with the vault's credential for pull requests, as a draft when parity does not hold.",
-      "returns": "opened",
-      "declaration": {
-        "id": "open-pull-request",
-        "intent": "Run the codebase's own tests on the code as it was and as replaced, show behavioral parity only when every test ends alike, and open the pull request on the repository the code came from with the vault's credential, as a draft when parity does not hold.",
-        "given": {
-          "contract": "open-pull-request-request.v1"
-        },
-        "then": {
-          "contract": "open-pull-request-result.v1",
-          "variants": [
-            {
-              "id": "OPENED",
-              "classification": "success",
-              "about": "Every test ends alike and the pull request is created ready for review."
-            },
-            {
-              "id": "OPENED_AS_DRAFT",
-              "classification": "success",
-              "about": "The pull request is created as a draft, because a test ends differently."
-            },
-            {
-              "id": "REFUSED",
-              "classification": "failure",
-              "about": "The exchange did not create the pull request."
-            },
-            {
-              "id": "ALREADY_OPEN",
-              "classification": "failure",
-              "about": "A pull request for the branch is already open, so no second one is opened."
-            }
-          ]
-        },
-        "sej": {
-          "source": "data/sej/open-pull-request.json",
-          "providers": {
-            "proof": "catalogue",
-            "open": "estate"
-          }
-        }
-      },
       "run": {
         "from": "coding-agent/reuse#proposed",
         "input": {
           "repository": "sfx-platform",
           "path": "live-circuit",
-          "base": "dca3fb7",
-          "credential": "vault:repository-pull-requests"
+          "base": "dca3fb7"
         },
         "outcome": "RETURNED",
         "use": 0
@@ -1042,24 +983,9 @@
         ]
       },
       "fixturesFrom": {
-        "Parity holds and the exchange creates it": "coding-agent/reuse#proposed",
-        "A test ends differently, so it opens as a draft": "coding-agent/reuse#tests",
-        "The exchange refuses the credential": "coding-agent/reuse#pr",
-        "A pull request for the branch is already open": "coding-agent/reuse#proposed"
-      },
-      "pasted": [
-        "A pull request for the branch is already open"
-      ],
-      "repairs": [
-        {
-          "after": "A pull request for the branch is already open",
-          "parts": [
-            {
-              "outcome": "ALREADY_OPEN"
-            }
-          ]
-        }
-      ]
+        "The live circuit's six tests, every one passing on both": "coding-agent/reuse#proposed",
+        "The same tests with one failing on the replaced code": "coding-agent/reuse#tests"
+      }
     },
     {
       "id": "establish-fulfillment",
@@ -1812,7 +1738,7 @@
         "source-change"
       ],
       "template": "answer-from-capability",
-      "target": "open-pull-request",
+      "target": "show-behavioral-parity",
       "domain": "code",
       "method": "POST",
       "path": "",
@@ -1820,15 +1746,14 @@
         "user",
         "machine"
       ],
-      "about": "Proposes the replacement as a pull request on the repository the code came from, with the codebase's own tests on the code as it was and as replaced, through a credential the vault holds.",
+      "about": "Shows behavioral parity, the codebase's own tests on the code as it was and as replaced, and hands the person the change, written into the repository the code came from with its tests passing.",
       "fixtures": [
         {
           "from": "reuse#proposed",
           "input": {
             "repository": "sfx-platform",
             "path": "live-circuit",
-            "base": "dca3fb7",
-            "credential": "vault:repository-pull-requests"
+            "base": "dca3fb7"
           },
           "outcome": "RETURNED"
         }

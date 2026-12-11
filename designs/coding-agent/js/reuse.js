@@ -106,7 +106,7 @@ export function reuseFacts(o, ctx) {
     case 'proposal': {
       const x = replacementOf(D, R), changed = [...new Set(x.changes.map((c) => c.file))], added = Object.keys(x.added);
       const ok = (/** @type {any[]} */ xs) => xs.filter((y) => y.ok).length;
-      return { repository: R.from.repository, path: R.from.path, commit: R.from.commit, branch: R.replace.proposal.branch, title: R.replace.proposal.title, files: changed.length + added.length, changed: changed.map((f) => inside(R, f).split('/').pop()).join(', '), added: added.map((f) => inside(R, f).split('/').pop()).join(', '), replaced: R.tests ? fill(D.surface.reuse.tests.of, { ok: ok(R.tests.replaced), n: R.tests.replaced.length }) : '' };
+      return { repository: R.from.repository, path: R.from.path, commit: R.from.commit, title: R.replace.proposal.title, files: changed.length + added.length, changed: changed.map((f) => inside(R, f).split('/').pop()).join(', '), added: added.map((f) => inside(R, f).split('/').pop()).join(', '), replaced: R.tests ? fill(D.surface.reuse.tests.of, { ok: ok(R.tests.replaced), n: R.tests.replaced.length }) : '' };
     }
     default: return {};
   }
@@ -218,11 +218,11 @@ export function reuseNode(o, ctx) {
       };
     }
     case 'proposal': {
-      // The pull request on the repository the files came from: the change, the pins, the module that runs them and the tests, each drawn from what made it.
+      // The change written into the repository the files came from: the change, the pins, the module that runs them and the tests, each drawn from what made it.
       const x = replacementOf(D, R), pins = pinsAt(D, R), P = W.proposal;
       const members = x.changes.map((c) => `${icon(T.verdicts.capability.glyph, 'wb-i-xs')} ${esc(fill(P.member, { member: nameOf(c.member), file: inside(R, c.file).split('/').pop(), cap: D.programs[c.program].built.cap, revision: pins[c.program].revision }))}`);
       return {
-        body: `<p class="ca-p"><b>${esc(f.title)}</b></p>${kv([[P.repository, fill(P.repositoryValue, f)], [P.against, f.commit], [P.branch, f.branch], [P.files, fill(P.filesValue, f)], [P.tests, fill(P.testsValue, f)]])}${p(P.body)}${ul(members)}`,
+        body: `<p class="ca-p"><b>${esc(f.title)}</b></p>${kv([[P.repository, fill(P.repositoryValue, f)], [P.against, f.commit], [P.files, fill(P.filesValue, f)], [P.tests, fill(P.testsValue, f)]])}${p(P.body)}${ul(members)}`,
         more: [
           rel('change', P.change, () => reuseNode({ ...o, kind: 'replace' }, ctx) ?? { body: '', more: [] }),
           ...(R.tests ? [rel('tests', P.tests_, () => reuseNode({ ...o, kind: 'tests' }, ctx) ?? { body: '', more: [] })] : []),

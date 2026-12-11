@@ -461,7 +461,7 @@
         },
         {
           "id": "propose",
-          "say": "The command that proposes a change opens the pull request on the repository the code came from, through a credential the vault holds. Its expressions are written first, and the circuit is drawn from them.",
+          "say": "The command that proposes a change shows behavioral parity and hands you the change, written into the repository the code came from with its tests passing. Its expressions are written first, and the circuit is drawn from them.",
           "do": [
             {
               "click": "need:source-change"
@@ -479,12 +479,12 @@
               "create": {
                 "id": "propose-repository-change",
                 "shape": "command",
-                "intent": "Answer open-pull-request to the caller, as an API response.",
+                "intent": "Answer show-behavioral-parity to the caller, as an API response.",
                 "given": [],
                 "steps": [
                   {
                     "name": "call",
-                    "provider": "open-pull-request",
+                    "provider": "show-behavioral-parity",
                     "expression": {
                       "op": "path",
                       "path": ""
@@ -536,7 +536,7 @@
                     },
                     "answers": {
                       "call": {
-                        "target": "open-pull-request",
+                        "target": "show-behavioral-parity",
                         "returned": true
                       }
                     },
@@ -547,36 +547,36 @@
                 ],
                 "feature": {
                   "id": "propose-repository-change",
-                  "title": "propose-repository-change answers open-pull-request to its caller, as an API response",
+                  "title": "propose-repository-change answers show-behavioral-parity to its caller, as an API response",
                   "status": "proposed-for-review",
                   "story": {
                     "as": "a caller of the API catalogue",
-                    "want": "open-pull-request answered through propose-repository-change",
+                    "want": "show-behavioral-parity answered through propose-repository-change",
                     "soThat": "its answer comes back as an API response"
                   },
-                  "purpose": "Answer open-pull-request to the caller, as an API response.",
+                  "purpose": "Answer show-behavioral-parity to the caller, as an API response.",
                   "input": {
                     "contract": "propose-repository-change-request.v1",
                     "fields": []
                   },
                   "event": {
                     "id": "propose-repository-change-requested",
-                    "responsibility": "the request is handed to open-pull-request whole, and its answer returned"
+                    "responsibility": "the request is handed to show-behavioral-parity whole, and its answer returned"
                   },
                   "outcomes": [
                     {
                       "id": "RETURNED",
                       "classification": "success",
-                      "says": "The answer of open-pull-request, returned with status 200."
+                      "says": "The answer of show-behavioral-parity, returned with status 200."
                     }
                   ],
                   "outcomeContract": "propose-repository-change-result.v1",
                   "providers": [
                     {
-                      "id": "open-pull-request",
+                      "id": "show-behavioral-parity",
                       "step": "call",
                       "kind": "capability",
-                      "spec": "open-pull-request",
+                      "spec": "show-behavioral-parity",
                       "says": "the request, answered"
                     }
                   ],
@@ -588,7 +588,7 @@
                         "an example request"
                       ],
                       "when": [
-                        "it is handed to open-pull-request"
+                        "it is handed to show-behavioral-parity"
                       ],
                       "then": [
                         "it ends RETURNED"
@@ -695,7 +695,7 @@
         },
         {
           "id": "reuse",
-          "say": "Reuse relies on the most: reading the live circuit, SEJ for text and time, a capability with no provider, the in-process runtime and the pull request. Every one is served.",
+          "say": "Reuse relies on the most: reading the live circuit, SEJ for text and time, a capability with no provider, the in-process runtime and the proof of parity. Every one is served.",
           "do": [
             {
               "click": "case:reuse"

@@ -42,8 +42,8 @@
           "id": "ready",
           "at": 22.6,
           "kind": "decision",
-          "text": "The twelve circuits now answer what your code answers on all 62 examples, 16 of them from your own tests. Want me to declare them and replace the twelve functions with calls of them? Your tests run again on the replaced code, and then it goes back to live-circuit as a pull request.",
-          "consequence": "It declares the twelve through the catalogue's authoring, each by its revision and digest: run-executed at r2, the rest at r1. Then deck-trace.js, estate-runs.mjs, execution-cursor.js, run-evidence.mjs and workspace-url.mjs call them, pinned in capabilities.json, with capabilities.js beside them to run them, and nothing else in the code changes. Once your tests pass on it, the change goes to sfx-platform's live-circuit as a pull request against dca3fb7.",
+          "text": "The twelve circuits now answer what your code answers on all 62 examples, 16 of them from your own tests. Want me to declare them and replace the twelve functions with calls of them? Your tests run again on the replaced code, and then the change is written into live-circuit, where the code lives.",
+          "consequence": "It declares the twelve through the catalogue's authoring, each by its revision and digest: run-executed at r2, the rest at r1. Then deck-trace.js, estate-runs.mjs, execution-cursor.js, run-evidence.mjs and workspace-url.mjs call them, pinned in capabilities.json, with capabilities.js beside them to run them, and nothing else in the code changes. Once your tests pass on it, the change is written into sfx-platform's live-circuit, against dca3fb7.",
           "approve": { "word": "Declare and replace", "revision": "r2", "send": { "text": "Declare them and replace the code.", "reply": "replace" } }
         }
       ]
@@ -60,15 +60,15 @@
         { "id": "replaced", "at": 3.4, "kind": "did", "line": "Replaced {n} functions in {files} files · the pins kept in {pins}", "object": { "kind": "replace" } },
         { "id": "s3", "at": 3.7, "kind": "status", "text": "Running your own tests on the replaced code" },
         { "id": "tests", "at": 6.8, "kind": "did", "line": "Ran your own tests · {code} on the code, {replaced} with the capabilities standing in", "object": { "kind": "tests" } },
-        { "id": "s4", "at": 7.1, "kind": "status", "text": "Opening the pull request on live-circuit" },
-        { "id": "proposed", "at": 8.3, "kind": "did", "line": "Opened a pull request on {repository}'s {path} · {files} files against {commit}, your tests passing", "object": { "kind": "proposal" } },
+        { "id": "s4", "at": 7.1, "kind": "status", "text": "Writing the change into live-circuit" },
+        { "id": "proposed", "at": 8.3, "kind": "did", "line": "Wrote the change into {repository}'s {path} · {files} files against {commit}, your tests passing", "object": { "kind": "proposal" } },
         {
           "id": "finished",
           "at": 8.9,
           "kind": "done",
           "text": "Twelve functions of the live circuit are capabilities now, and your code calls them. Your tests pass {replaced} on the replaced code, as they do on the code as it was. Everything that draws the page, calls the API host, keeps the run or reads the clock stays code, and calls them.",
           "of": { "kind": "tests" },
-          "changed": ["Twelve capabilities declared, run-executed at r2 and the rest at r1, each made from a function other modules call: joined-row binds bare-run-id, and execution-cursors runs scenario-caller where it walks up", "deck-trace.js, estate-runs.mjs, execution-cursor.js, run-evidence.mjs and workspace-url.mjs: twelve bodies now call them, pinned in capabilities.json, with capabilities.js beside them to run them where the code runs", "The JavaScript profile's optional-call rule", "A pull request on sfx-platform's live-circuit against dca3fb7, carrying the change and your tests' result"],
+          "changed": ["Twelve capabilities declared, run-executed at r2 and the rest at r1, each made from a function other modules call: joined-row binds bare-run-id, and execution-cursors runs scenario-caller where it walks up", "deck-trace.js, estate-runs.mjs, execution-cursor.js, run-evidence.mjs and workspace-url.mjs: twelve bodies now call them, pinned in capabilities.json, with capabilities.js beside them to run them where the code runs", "The JavaScript profile's optional-call rule", "The change written into sfx-platform's live-circuit against dca3fb7, with your tests' result"],
           "checked": ["Your code and the circuits on 62 examples, all the same, 16 of them from your own tests", "Your own tests: 6 of 6 on the code as it was, and 6 of 6 with the capabilities standing in"]
         }
       ]

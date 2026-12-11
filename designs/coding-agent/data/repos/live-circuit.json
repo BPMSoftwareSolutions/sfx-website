@@ -19,5 +19,5 @@
     { "n": 2, "note": "run-executed tests the list is there before it looks in it; read again with JavaScript r2, every construct by rule.", "profiles": { "javascript": 2 }, "programs": { "retained-run-rows": 1, "scenario-caller": 1, "run-ended": 1, "run-executed": 2, "merge-runs": 1, "joined-row": 1, "bare-run-id": 1, "execution-cursors": 1, "captured-timestamp": 1, "milliseconds": 1, "trace-csv": 1, "workspace-url": 1 } }
   ],
   "run": { "harness": "node", "tests": ["circuit/estate-runs.test.mjs"] },
-  "replace": { "runner": "circuit/capabilities.js", "pins": "circuit/capabilities.json", "proposal": { "branch": "sidefx/run-rows-as-capabilities", "title": "Call the run-row capabilities in place of their functions" } }
+  "replace": { "runner": "circuit/capabilities.js", "pins": "circuit/capabilities.json", "proposal": { "title": "Call the run-row capabilities in place of their functions" } }
 }

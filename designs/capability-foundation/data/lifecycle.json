@@ -1033,14 +1033,6 @@
           "need": "capability-foundation#show-behavioral-parity",
           "does": "Runs the codebase’s own tests on the code as it was and as replaced, and answers SAME only when every test ends alike.",
           "circuit": "designs/capability-foundation/data/circuits/show-behavioral-parity.json"
-        },
-        {
-          "capability": "open-pull-request",
-          "where": "catalogue",
-          "standing": "add",
-          "need": "capability-foundation#open-pull-request",
-          "does": "Opens the pull request on the repository the code came from, carrying its parity evidence, through a credential the vault holds.",
-          "circuit": "designs/capability-foundation/data/circuits/open-pull-request.json"
         }
       ],
       "context": [

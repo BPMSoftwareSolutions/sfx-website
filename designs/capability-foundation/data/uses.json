@@ -202,7 +202,7 @@
       "request": {
         "promise": "Make reusable capabilities of the live circuit’s own code, and replace the code with them.",
         "audience": "The engineer who owns the live circuit",
-        "criterion": "The code’s own tests pass on the replaced code, and the change is proposed as a pull request, readable without a merge"
+        "criterion": "The code’s own tests pass on the replaced code, and the change is written into the repository the code came from, where the engineer sees it"
       },
       "subject": {
         "kind": "capability",
@@ -216,7 +216,7 @@
           "coding-agent/reuse#differs",
           "coding-agent/reuse#mended",
           "coding-agent/reuse#ran",
-          "coding-agent/reuse#pr"
+          "coding-agent/reuse#proposed"
         ]
       },
       "runs": [
@@ -230,7 +230,7 @@
         "wrong": "Keep that function as code and declare the other eleven",
         "reason": "The function only reads what it is handed, so it belongs as a capability. The difference is one rule the model misread, and mending it keeps all twelve."
       },
-      "closes": "The code’s own six tests pass on the replaced code, and the engineer reads the pull request without a merge.",
+      "closes": "The code’s own six tests pass on the replaced code, and the engineer sees the change written into the repository.",
       "shows": [
         "declared",
         "complete",
@@ -911,14 +911,14 @@
     },
     {
       "id": "parity",
-      "word": "Show parity before a pull request",
+      "word": "Show parity before the change is handed over",
       "glyph": "equal",
       "group": "declare",
       "consumer": "coding-agent",
       "request": {
-        "promise": "Replace the live circuit viewer’s code with its circuits, and propose it as a pull request on sfx-platform once parity is shown.",
+        "promise": "Replace the live circuit viewer’s code with its circuits, and hand the change over on sfx-platform once parity is shown.",
         "audience": "The live circuit viewer’s maintainers",
-        "criterion": "The codebase’s own 6 tests pass on the code as it was and as replaced, and an authorized pull request is open"
+        "criterion": "The codebase’s own 6 tests pass on the code as it was and as replaced, and the change is written into the repository with its tests passing"
       },
       "subject": {
         "kind": "generation",
@@ -930,8 +930,7 @@
         "scene": "parity",
         "opens": [
           "coding-agent/reuse#tests",
-          "coding-agent/reuse#proposed",
-          "coding-agent/reuse#pr"
+          "coding-agent/reuse#proposed"
         ]
       },
       "runs": [
@@ -940,12 +939,12 @@
       ],
       "decision": {
         "stage": "execute",
-        "question": "propose-repository-change is active, but nothing runs the codebase’s tests on the code as it was. Is the pull request opened?",
-        "right": "Declare show-behavioral-parity, then open the pull request",
-        "wrong": "Open the pull request and let the reviewers find the difference",
-        "reason": "A pull request without parity hands the proof to its reviewers. The codebase’s own tests, run on both versions, show the replacement behaves the same, and the vault’s credential authorizes the request."
+        "question": "propose-repository-change is active, but nothing runs the codebase’s tests on the code as it was. Is the change handed over?",
+        "right": "Declare show-behavioral-parity, then hand over the change",
+        "wrong": "Hand over the change and let the engineer find the difference",
+        "reason": "A change handed over without parity leaves the proof to the engineer. The codebase’s own tests, run on both versions, show the replacement behaves the same."
       },
-      "closes": "6 of 6 tests pass on the code as it was and as replaced, and the pull request is open on sfx-platform through the vault’s credential.",
+      "closes": "6 of 6 tests pass on the code as it was and as replaced, and the change is written into sfx-platform’s repository.",
       "shows": [
         "declared",
         "complete",

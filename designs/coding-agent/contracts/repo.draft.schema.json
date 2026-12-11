@@ -230,7 +230,7 @@
         "pins",
         "proposal"
       ],
-      "description": "Where, from root, the module that runs each capability the code calls goes, the pins of their revisions beside it, and the pull request the change goes to its own repository as.",
+      "description": "Where, from root, the module that runs each capability the code calls goes, the pins of their revisions beside it, and the change as it is written into its own repository.",
       "properties": {
         "runner": {
           "type": "string",
@@ -244,15 +244,10 @@
           "type": "object",
           "additionalProperties": false,
           "required": [
-            "branch",
             "title"
           ],
-          "description": "The pull request on the repository the files came from (from), against the commit they were copied at: its branch and its title. What it carries is the replacement itself, the pins, the module that runs them and the tests on the replaced code, drawn from them, never typed.",
+          "description": "The change written into the repository the files came from (from), against the commit they were copied at: its title. What it carries is the replacement itself, the pins, the module that runs them and the tests on the replaced code, drawn from them, never typed.",
           "properties": {
-            "branch": {
-              "type": "string",
-              "pattern": "^[a-z0-9][a-z0-9/._-]*$"
-            },
             "title": {
               "type": "string",
               "minLength": 1

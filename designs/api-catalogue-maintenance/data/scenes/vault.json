@@ -18,7 +18,7 @@
       "beats": [
         {
           "id": "open",
-          "say": "Security is a place of its own now. Every secret the platform uses is here by its reference, and none of their values is ever shown. One finding stands out, because the pull request capability names a secret the vault doesn’t hold.",
+          "say": "Security is a place of its own now. Every secret the platform uses is here by its reference, and none of their values is ever shown. One finding stands out, because the capability that derives circuit groups names a model provider’s secret the vault doesn’t hold.",
           "do": [
             {
               "click": "view:vault"
@@ -42,14 +42,14 @@
       "beats": [
         {
           "id": "add",
-          "say": "Add the secret the pull request capability names.",
+          "say": "Add the secret the capability that derives circuit groups names.",
           "do": [
             {
               "click": "act:add"
             },
             {
               "type": "input:vref",
-              "text": "vault:repository-pull-requests"
+              "text": "vault:model-provider"
             }
           ]
         },
@@ -59,7 +59,7 @@
           "do": [
             {
               "type": "input:secret",
-              "text": "design-only-pr-token-7Qm2xV9kLs4T"
+              "text": "design-only-model-key-7Qm2xV9kLs4T"
             }
           ]
         },
@@ -80,7 +80,7 @@
       "beats": [
         {
           "id": "grant",
-          "say": "Grant it by its reference to the exchange that sends the request, and to the pull request capability that may use it. With that, the finding clears.",
+          "say": "Grant it by its reference to the exchange that sends the model’s request, and to the capability that derives circuit groups, which may use it. With that, the finding clears.",
           "do": [
             {
               "click": "act:grant"
@@ -89,7 +89,7 @@
               "click": "opt:scope:http-exchange"
             },
             {
-              "click": "opt:scope:open-pull-request"
+              "click": "opt:scope:derive-circuit-group"
             },
             {
               "click": "grant"
@@ -107,7 +107,7 @@
           "say": "Open the capability that uses it. The spec, the expressions and the fixture hold the reference and nothing more.",
           "do": [
             {
-              "click": "ico:v-scope:open-pull-request"
+              "click": "ico:v-scope:derive-circuit-group"
             }
           ]
         },
@@ -131,7 +131,7 @@
           "say": "Back on the secret, it has one use now, with its run and its time.",
           "do": [
             {
-              "click": "cred:vault:repository-pull-requests"
+              "click": "cred:vault:model-provider"
             }
           ]
         },
@@ -144,7 +144,7 @@
             },
             {
               "type": "input:secret",
-              "text": "design-only-pr-token-Rw8Nc3Pz6Hd1"
+              "text": "design-only-model-key-Rw8Nc3Pz6Hd1"
             }
           ]
         },
@@ -174,7 +174,7 @@
       "beats": [
         {
           "id": "leaked",
-          "say": "Later, the token leaks. Revoke it, and before you do, the editor names what relies on it.",
+          "say": "Later, the key leaks. Revoke it, and before you do, the editor names what relies on it.",
           "do": [
             {
               "click": "act:revoke"
@@ -183,7 +183,7 @@
         },
         {
           "id": "revoked",
-          "say": "Revoked, it opens for nothing. The pull request capability relies on it, so a finding says its next use is refused at the exchange.",
+          "say": "Revoked, it opens for nothing. The capability that derives circuit groups relies on it, so a finding says its next use is refused at the exchange.",
           "do": [
             {
               "click": "revoke"
@@ -198,7 +198,7 @@
       "beats": [
         {
           "id": "replace",
-          "say": "Seal its replacement under a reference of your choosing, the app key that replaces the token. Its value is typed once, the same way.",
+          "say": "Seal its replacement under a reference of your choosing, the service key that replaces the leaked one. Its value is typed once, the same way.",
           "do": [
             {
               "click": "view:vault"
@@ -208,17 +208,17 @@
             },
             {
               "type": "input:vref",
-              "text": "vault:repository-pull-requests-app"
+              "text": "vault:model-provider-service"
             },
             {
               "type": "input:secret",
-              "text": "design-only-app-key-Mx4Qe8Lt2Wn6"
+              "text": "design-only-service-key-Mx4Qe8Lt2Wn6"
             }
           ]
         },
         {
           "id": "sealed-new",
-          "say": "Seal it, and grant it to the exchange and the pull request capability.",
+          "say": "Seal it, and grant it to the exchange and the capability that derives circuit groups.",
           "do": [
             {
               "click": "seal"
@@ -230,7 +230,7 @@
               "click": "opt:scope:http-exchange"
             },
             {
-              "click": "opt:scope:open-pull-request"
+              "click": "opt:scope:derive-circuit-group"
             },
             {
               "click": "grant"
@@ -245,10 +245,10 @@
       "beats": [
         {
           "id": "drafts",
-          "say": "Back on the revoked secret, the repair agent has drafted each dependent’s repair. The open step sends the replacement’s reference, drawn before and after, and its proof holds.",
+          "say": "Back on the revoked secret, the repair agent has drafted each dependent’s repair. The read step sends the replacement’s reference, drawn before and after, and its proof holds.",
           "do": [
             {
-              "click": "cred:vault:repository-pull-requests"
+              "click": "cred:vault:model-provider"
             }
           ]
         },
@@ -262,429 +262,102 @@
           ],
           "sej": [
             {
-              "source": "open-pull-request",
-              "change": "/steps/open/expression/fields/credential",
+              "source": "derive-circuit-group",
+              "change": "/steps/read/expression/fields/credential",
               "to": {
                 "op": "literal",
-                "value": "vault:repository-pull-requests-app"
+                "value": "vault:model-provider-service"
               },
               "note": "The step sends the replacement’s reference, never its caller’s pick."
             },
             {
-              "source": "open-pull-request",
+              "source": "derive-circuit-group",
               "remove": "/given/credential",
               "note": "The step sends the replacement’s reference, never its caller’s pick."
             },
             {
-              "source": "open-pull-request",
+              "source": "derive-circuit-group",
               "example": {
-                "label": "Parity holds and the exchange creates it",
+                "label": "The warehouse service read by Java and Spring",
                 "given": {
-                  "repository": "sfx-platform",
-                  "folder": "live-circuit",
-                  "base": "dca3fb7",
-                  "tests": [
-                    {
-                      "id": "host times keep their UTC instant with seven fractional digits or no zone"
-                    },
-                    {
-                      "id": "a live run is named by the channel record itself, before any graph is captured"
-                    },
-                    {
-                      "id": "a run joined part-way is listed by its own identity and never as held"
-                    },
-                    {
-                      "id": "live and retained rows merge by run, live state first, newest first"
-                    },
-                    {
-                      "id": "the API host list of retained runs becomes one row per run, never inferring completion"
-                    },
-                    {
-                      "id": "a run ID names its capability only through its own retained record"
-                    }
+                  "zip": "warehouse-service.zip",
+                  "profiles": [
+                    "java",
+                    "spring"
                   ]
                 },
                 "answers": {
-                  "proof": {
-                    "parity": true,
-                    "paired": [
+                  "read": {
+                    "files": 20,
+                    "programs": [
+                      "price-order-line",
+                      "place-order",
+                      "quote-order",
+                      "reorder-nightly"
+                    ],
+                    "ways": [
                       {
-                        "name": "host times keep their UTC instant with seven fractional digits or no zone",
-                        "code": {
-                          "outcome": "PASSED"
-                        },
-                        "replaced": {
-                          "outcome": "PASSED"
-                        }
+                        "id": "place-order",
+                        "reaches": [
+                          "price-order-line"
+                        ]
                       },
                       {
-                        "name": "a live run is named by the channel record itself, before any graph is captured",
-                        "code": {
-                          "outcome": "PASSED"
-                        },
-                        "replaced": {
-                          "outcome": "PASSED"
-                        }
+                        "id": "quote-order",
+                        "reaches": [
+                          "price-order-line"
+                        ]
                       },
                       {
-                        "name": "a run joined part-way is listed by its own identity and never as held",
-                        "code": {
-                          "outcome": "PASSED"
-                        },
-                        "replaced": {
-                          "outcome": "PASSED"
-                        }
-                      },
-                      {
-                        "name": "live and retained rows merge by run, live state first, newest first",
-                        "code": {
-                          "outcome": "PASSED"
-                        },
-                        "replaced": {
-                          "outcome": "PASSED"
-                        }
-                      },
-                      {
-                        "name": "the API host list of retained runs becomes one row per run, never inferring completion",
-                        "code": {
-                          "outcome": "PASSED"
-                        },
-                        "replaced": {
-                          "outcome": "PASSED"
-                        }
-                      },
-                      {
-                        "name": "a run ID names its capability only through its own retained record",
-                        "code": {
-                          "outcome": "PASSED"
-                        },
-                        "replaced": {
-                          "outcome": "PASSED"
-                        }
+                        "id": "reorder-nightly",
+                        "reaches": []
                       }
-                    ]
-                  },
-                  "open": {
-                    "status": 201,
-                    "body": {
-                      "number": 412,
-                      "branch": "sidefx/run-rows-as-capabilities",
-                      "draft": false,
-                      "parity": true
+                    ],
+                    "constructs": {
+                      "total": 89,
+                      "byRule": 87
                     }
                   }
                 },
                 "expect": {
-                  "outcome": "OPENED"
+                  "outcome": "GROUPED"
                 }
               },
               "note": "The step sends the replacement’s reference, never its caller’s pick."
             },
             {
-              "source": "open-pull-request",
+              "source": "derive-circuit-group",
               "example": {
-                "label": "A test ends differently, so it opens as a draft",
+                "label": "The warehouse service read by Java alone",
                 "given": {
-                  "repository": "sfx-platform",
-                  "folder": "live-circuit",
-                  "base": "dca3fb7",
-                  "tests": [
-                    {
-                      "id": "host times keep their UTC instant with seven fractional digits or no zone"
-                    },
-                    {
-                      "id": "a live run is named by the channel record itself, before any graph is captured"
-                    },
-                    {
-                      "id": "a run joined part-way is listed by its own identity and never as held"
-                    },
-                    {
-                      "id": "live and retained rows merge by run, live state first, newest first"
-                    },
-                    {
-                      "id": "the API host list of retained runs becomes one row per run, never inferring completion"
-                    },
-                    {
-                      "id": "a run ID names its capability only through its own retained record"
-                    }
+                  "zip": "warehouse-service.zip",
+                  "profiles": [
+                    "java"
                   ]
                 },
                 "answers": {
-                  "proof": {
-                    "parity": false,
-                    "paired": [
+                  "read": {
+                    "files": 20,
+                    "programs": [
+                      "price-order-line",
+                      "place-order",
+                      "quote-order",
+                      "reorder-nightly"
+                    ],
+                    "ways": [
                       {
-                        "name": "host times keep their UTC instant with seven fractional digits or no zone",
-                        "code": {
-                          "outcome": "PASSED"
-                        },
-                        "replaced": {
-                          "outcome": "PASSED"
-                        }
-                      },
-                      {
-                        "name": "a live run is named by the channel record itself, before any graph is captured",
-                        "code": {
-                          "outcome": "PASSED"
-                        },
-                        "replaced": {
-                          "outcome": "PASSED"
-                        }
-                      },
-                      {
-                        "name": "a run joined part-way is listed by its own identity and never as held",
-                        "code": {
-                          "outcome": "PASSED"
-                        },
-                        "replaced": {
-                          "outcome": "PASSED"
-                        }
-                      },
-                      {
-                        "name": "live and retained rows merge by run, live state first, newest first",
-                        "code": {
-                          "outcome": "PASSED"
-                        },
-                        "replaced": {
-                          "outcome": "FAILED"
-                        }
-                      },
-                      {
-                        "name": "the API host list of retained runs becomes one row per run, never inferring completion",
-                        "code": {
-                          "outcome": "PASSED"
-                        },
-                        "replaced": {
-                          "outcome": "PASSED"
-                        }
-                      },
-                      {
-                        "name": "a run ID names its capability only through its own retained record",
-                        "code": {
-                          "outcome": "PASSED"
-                        },
-                        "replaced": {
-                          "outcome": "PASSED"
-                        }
+                        "id": "reorder-nightly",
+                        "reaches": []
                       }
-                    ]
-                  },
-                  "open": {
-                    "status": 201,
-                    "body": {
-                      "number": 412,
-                      "branch": "sidefx/run-rows-as-capabilities",
-                      "draft": true,
-                      "parity": false
+                    ],
+                    "constructs": {
+                      "total": 89,
+                      "byRule": 87
                     }
                   }
                 },
                 "expect": {
-                  "outcome": "OPENED_AS_DRAFT"
-                }
-              },
-              "note": "The step sends the replacement’s reference, never its caller’s pick."
-            },
-            {
-              "source": "open-pull-request",
-              "example": {
-                "label": "The exchange refuses the credential",
-                "given": {
-                  "repository": "sfx-platform",
-                  "folder": "live-circuit",
-                  "base": "dca3fb7",
-                  "tests": [
-                    {
-                      "id": "host times keep their UTC instant with seven fractional digits or no zone"
-                    },
-                    {
-                      "id": "a live run is named by the channel record itself, before any graph is captured"
-                    },
-                    {
-                      "id": "a run joined part-way is listed by its own identity and never as held"
-                    },
-                    {
-                      "id": "live and retained rows merge by run, live state first, newest first"
-                    },
-                    {
-                      "id": "the API host list of retained runs becomes one row per run, never inferring completion"
-                    },
-                    {
-                      "id": "a run ID names its capability only through its own retained record"
-                    }
-                  ]
-                },
-                "answers": {
-                  "proof": {
-                    "parity": true,
-                    "paired": [
-                      {
-                        "name": "host times keep their UTC instant with seven fractional digits or no zone",
-                        "code": {
-                          "outcome": "PASSED"
-                        },
-                        "replaced": {
-                          "outcome": "PASSED"
-                        }
-                      },
-                      {
-                        "name": "a live run is named by the channel record itself, before any graph is captured",
-                        "code": {
-                          "outcome": "PASSED"
-                        },
-                        "replaced": {
-                          "outcome": "PASSED"
-                        }
-                      },
-                      {
-                        "name": "a run joined part-way is listed by its own identity and never as held",
-                        "code": {
-                          "outcome": "PASSED"
-                        },
-                        "replaced": {
-                          "outcome": "PASSED"
-                        }
-                      },
-                      {
-                        "name": "live and retained rows merge by run, live state first, newest first",
-                        "code": {
-                          "outcome": "PASSED"
-                        },
-                        "replaced": {
-                          "outcome": "PASSED"
-                        }
-                      },
-                      {
-                        "name": "the API host list of retained runs becomes one row per run, never inferring completion",
-                        "code": {
-                          "outcome": "PASSED"
-                        },
-                        "replaced": {
-                          "outcome": "PASSED"
-                        }
-                      },
-                      {
-                        "name": "a run ID names its capability only through its own retained record",
-                        "code": {
-                          "outcome": "PASSED"
-                        },
-                        "replaced": {
-                          "outcome": "PASSED"
-                        }
-                      }
-                    ]
-                  },
-                  "open": {
-                    "status": 403,
-                    "body": {
-                      "message": "Resource not accessible by the credential"
-                    }
-                  }
-                },
-                "expect": {
-                  "outcome": "REFUSED"
-                }
-              },
-              "note": "The step sends the replacement’s reference, never its caller’s pick."
-            },
-            {
-              "source": "open-pull-request",
-              "example": {
-                "label": "A pull request for the branch is already open",
-                "given": {
-                  "repository": "sfx-platform",
-                  "folder": "live-circuit",
-                  "base": "dca3fb7",
-                  "tests": [
-                    {
-                      "id": "host times keep their UTC instant with seven fractional digits or no zone"
-                    },
-                    {
-                      "id": "a live run is named by the channel record itself, before any graph is captured"
-                    },
-                    {
-                      "id": "a run joined part-way is listed by its own identity and never as held"
-                    },
-                    {
-                      "id": "live and retained rows merge by run, live state first, newest first"
-                    },
-                    {
-                      "id": "the API host list of retained runs becomes one row per run, never inferring completion"
-                    },
-                    {
-                      "id": "a run ID names its capability only through its own retained record"
-                    }
-                  ]
-                },
-                "answers": {
-                  "proof": {
-                    "parity": true,
-                    "paired": [
-                      {
-                        "name": "host times keep their UTC instant with seven fractional digits or no zone",
-                        "code": {
-                          "outcome": "PASSED"
-                        },
-                        "replaced": {
-                          "outcome": "PASSED"
-                        }
-                      },
-                      {
-                        "name": "a live run is named by the channel record itself, before any graph is captured",
-                        "code": {
-                          "outcome": "PASSED"
-                        },
-                        "replaced": {
-                          "outcome": "PASSED"
-                        }
-                      },
-                      {
-                        "name": "a run joined part-way is listed by its own identity and never as held",
-                        "code": {
-                          "outcome": "PASSED"
-                        },
-                        "replaced": {
-                          "outcome": "PASSED"
-                        }
-                      },
-                      {
-                        "name": "live and retained rows merge by run, live state first, newest first",
-                        "code": {
-                          "outcome": "PASSED"
-                        },
-                        "replaced": {
-                          "outcome": "PASSED"
-                        }
-                      },
-                      {
-                        "name": "the API host list of retained runs becomes one row per run, never inferring completion",
-                        "code": {
-                          "outcome": "PASSED"
-                        },
-                        "replaced": {
-                          "outcome": "PASSED"
-                        }
-                      },
-                      {
-                        "name": "a run ID names its capability only through its own retained record",
-                        "code": {
-                          "outcome": "PASSED"
-                        },
-                        "replaced": {
-                          "outcome": "PASSED"
-                        }
-                      }
-                    ]
-                  },
-                  "open": {
-                    "status": 422,
-                    "body": {
-                      "message": "A pull request already exists for sidefx/run-rows-as-capabilities."
-                    }
-                  }
-                },
-                "expect": {
-                  "outcome": "ALREADY_OPEN"
+                  "outcome": "SEPARATE"
                 }
               },
               "note": "The step sends the replacement’s reference, never its caller’s pick."
@@ -695,32 +368,33 @@
     }
   ],
   "sejWorld": {
-    "open-pull-request": {
-      "id": "open-pull-request",
-      "intent": "Run the codebase's own tests on the code as it was and as replaced, show behavioral parity only when every test ends alike, and open the pull request on the repository the code came from with the vault's credential, as a draft when parity does not hold.",
+    "derive-circuit-group": {
+      "id": "derive-circuit-group",
+      "intent": "Read a repository by the profiles its build names, find every way in and what each reaches, and derive the circuit group they form, with a member that more than one way in reaches declared once.",
       "given": [
         {
-          "name": "repository",
+          "name": "zip",
           "type": "string",
           "schema": {
             "type": "string",
-            "minLength": 1
+            "pattern": "^[A-Za-z0-9_.-]+\\.zip$"
           }
         },
         {
-          "name": "folder",
-          "type": "string",
+          "name": "profiles",
+          "type": "array",
           "schema": {
-            "type": "string",
-            "minLength": 1
-          }
-        },
-        {
-          "name": "base",
-          "type": "string",
-          "schema": {
-            "type": "string",
-            "pattern": "^[0-9a-f]{7,40}$"
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "enum": [
+                "java",
+                "spring",
+                "javascript",
+                "python",
+                "csharp"
+              ]
+            }
           }
         },
         {
@@ -730,180 +404,135 @@
             "type": "string",
             "pattern": "^vault:[a-z-]+$"
           }
-        },
-        {
-          "name": "tests",
-          "type": "array",
-          "schema": {
-            "type": "array",
-            "minItems": 1,
-            "items": {
-              "type": "object",
-              "required": [
-                "id"
-              ]
-            }
-          }
         }
       ],
       "steps": [
         {
-          "name": "proof",
-          "provider": "show-behavioral-parity",
+          "name": "read",
+          "provider": "ask-model",
           "expression": {
             "op": "object",
             "fields": {
-              "repository": {
+              "archive": {
                 "op": "path",
-                "path": "repository"
+                "path": "zip"
               },
-              "folder": {
+              "profiles": {
                 "op": "path",
-                "path": "folder"
-              },
-              "base": {
-                "op": "path",
-                "path": "base"
-              },
-              "tests": {
-                "op": "path",
-                "path": "tests"
-              }
-            }
-          }
-        },
-        {
-          "name": "open",
-          "provider": "http-exchange",
-          "expression": {
-            "op": "object",
-            "fields": {
-              "method": {
-                "op": "literal",
-                "value": "POST"
-              },
-              "path": {
-                "op": "format",
-                "template": "/repos/{repository}/pulls",
-                "values": {
-                  "repository": {
-                    "op": "path",
-                    "path": "repository"
-                  }
-                }
+                "path": "profiles"
               },
               "credential": {
                 "op": "path",
                 "path": "credential"
               },
-              "body": {
-                "op": "object",
-                "fields": {
-                  "title": {
-                    "op": "literal",
-                    "value": "Call the run-row capabilities in place of their functions"
-                  },
-                  "head": {
-                    "op": "literal",
-                    "value": "sidefx/run-rows-as-capabilities"
-                  },
-                  "base": {
-                    "op": "path",
-                    "path": "base"
-                  },
-                  "folder": {
-                    "op": "path",
-                    "path": "folder"
-                  },
-                  "draft": {
-                    "op": "equals",
-                    "left": {
-                      "op": "path",
-                      "path": "proof.parity"
-                    },
-                    "right": {
-                      "op": "literal",
-                      "value": false
-                    }
-                  },
-                  "parity": {
-                    "op": "path",
-                    "path": "proof.parity"
-                  },
-                  "tests": {
-                    "op": "length",
-                    "value": {
-                      "op": "path",
-                      "path": "proof.paired"
-                    }
-                  }
-                }
+              "ask": {
+                "op": "literal",
+                "value": "Read every file by these profiles and answer each way in with what it reaches, and how many constructs were read by rule."
               }
             }
           }
         },
         {
-          "name": "opened",
+          "name": "shared",
           "expression": {
-            "op": "object",
-            "fields": {
-              "repository": {
-                "op": "path",
-                "path": "repository"
-              },
-              "folder": {
-                "op": "path",
-                "path": "folder"
-              },
-              "base": {
-                "op": "path",
-                "path": "base"
-              },
-              "number": {
-                "op": "path",
-                "path": "open.body.number"
-              },
-              "branch": {
-                "op": "path",
-                "path": "open.body.branch"
-              },
-              "draft": {
-                "op": "path",
-                "path": "open.body.draft"
-              },
-              "parity": {
-                "op": "path",
-                "path": "proof.parity"
-              },
-              "tests": {
-                "op": "length",
-                "value": {
-                  "op": "path",
-                  "path": "proof.paired"
-                }
-              },
-              "passed": {
+            "op": "filter",
+            "from": {
+              "op": "path",
+              "path": "read.programs"
+            },
+            "as": "p",
+            "where": {
+              "op": "greater-than",
+              "left": {
                 "op": "length",
                 "value": {
                   "op": "filter",
                   "from": {
                     "op": "path",
-                    "path": "proof.paired"
+                    "path": "read.ways"
                   },
-                  "as": "t",
+                  "as": "w",
                   "where": {
-                    "op": "equals",
-                    "left": {
+                    "op": "includes",
+                    "in": {
                       "op": "path",
-                      "path": "replaced.outcome",
-                      "from": "t"
+                      "from": "w",
+                      "path": "reaches"
                     },
-                    "right": {
-                      "op": "literal",
-                      "value": "PASSED"
+                    "value": {
+                      "op": "path",
+                      "from": "p",
+                      "path": ""
                     }
                   }
                 }
+              },
+              "right": {
+                "op": "literal",
+                "value": 1
+              }
+            }
+          }
+        },
+        {
+          "name": "groups",
+          "expression": {
+            "op": "object",
+            "fields": {
+              "circuits": {
+                "op": "path",
+                "path": "read.programs"
+              },
+              "entries": {
+                "op": "map",
+                "from": {
+                  "op": "path",
+                  "path": "read.ways"
+                },
+                "as": "w",
+                "value": {
+                  "op": "object",
+                  "fields": {
+                    "circuit": {
+                      "op": "path",
+                      "path": "id",
+                      "from": "w"
+                    },
+                    "binds": {
+                      "op": "filter",
+                      "from": {
+                        "op": "path",
+                        "path": "shared"
+                      },
+                      "as": "s",
+                      "where": {
+                        "op": "includes",
+                        "in": {
+                          "op": "path",
+                          "path": "reaches",
+                          "from": "w"
+                        },
+                        "value": {
+                          "op": "path",
+                          "path": "",
+                          "from": "s"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "shared": {
+                "op": "path",
+                "path": "shared"
+              },
+              "byRule": {
+                "op": "path",
+                "path": "read.constructs.byRule"
+              },
+              "constructs": {
+                "op": "path",
+                "path": "read.constructs.total"
               }
             }
           }
@@ -911,751 +540,245 @@
       ],
       "outcomes": [
         {
-          "id": "OPENED",
+          "id": "GROUPED",
           "classification": "success",
           "when": {
-            "op": "if",
-            "when": {
-              "op": "equals",
-              "left": {
-                "op": "path",
-                "path": "open.status"
-              },
-              "right": {
-                "op": "literal",
-                "value": 201
-              }
-            },
-            "then": {
-              "op": "path",
-              "path": "proof.parity"
-            },
-            "else": {
-              "op": "literal",
-              "value": false
-            }
-          }
-        },
-        {
-          "id": "OPENED_AS_DRAFT",
-          "classification": "success",
-          "when": {
-            "op": "if",
-            "when": {
-              "op": "equals",
-              "left": {
-                "op": "path",
-                "path": "open.status"
-              },
-              "right": {
-                "op": "literal",
-                "value": 201
-              }
-            },
-            "then": {
-              "op": "equals",
-              "left": {
-                "op": "path",
-                "path": "proof.parity"
-              },
-              "right": {
-                "op": "literal",
-                "value": false
-              }
-            },
-            "else": {
-              "op": "literal",
-              "value": false
-            }
-          }
-        },
-        {
-          "id": "ALREADY_OPEN",
-          "classification": "failure",
-          "when": {
-            "op": "equals",
+            "op": "greater-than",
             "left": {
-              "op": "path",
-              "path": "open.status"
-            },
-            "right": {
-              "op": "literal",
-              "value": 422
-            }
-          }
-        },
-        {
-          "id": "REFUSED",
-          "classification": "failure",
-          "when": {
-            "op": "equals",
-            "left": {
-              "op": "equals",
-              "left": {
+              "op": "length",
+              "value": {
                 "op": "path",
-                "path": "open.status"
-              },
-              "right": {
-                "op": "literal",
-                "value": 201
+                "path": "groups.shared"
               }
             },
             "right": {
               "op": "literal",
-              "value": false
+              "value": 0
+            }
+          }
+        },
+        {
+          "id": "SEPARATE",
+          "classification": "success",
+          "when": {
+            "op": "equals",
+            "left": {
+              "op": "length",
+              "value": {
+                "op": "path",
+                "path": "groups.shared"
+              }
+            },
+            "right": {
+              "op": "literal",
+              "value": 0
             }
           }
         }
       ],
       "examples": [
         {
-          "label": "Parity holds and the exchange creates it",
+          "label": "The warehouse service read by Java and Spring",
           "given": {
-            "repository": "sfx-platform",
-            "folder": "live-circuit",
-            "base": "dca3fb7",
-            "credential": "vault:repository-pull-requests",
-            "tests": [
-              {
-                "id": "host times keep their UTC instant with seven fractional digits or no zone"
-              },
-              {
-                "id": "a live run is named by the channel record itself, before any graph is captured"
-              },
-              {
-                "id": "a run joined part-way is listed by its own identity and never as held"
-              },
-              {
-                "id": "live and retained rows merge by run, live state first, newest first"
-              },
-              {
-                "id": "the API host list of retained runs becomes one row per run, never inferring completion"
-              },
-              {
-                "id": "a run ID names its capability only through its own retained record"
-              }
-            ]
-          },
-          "answers": {
-            "proof": {
-              "parity": true,
-              "paired": [
-                {
-                  "name": "host times keep their UTC instant with seven fractional digits or no zone",
-                  "code": {
-                    "outcome": "PASSED"
-                  },
-                  "replaced": {
-                    "outcome": "PASSED"
-                  }
-                },
-                {
-                  "name": "a live run is named by the channel record itself, before any graph is captured",
-                  "code": {
-                    "outcome": "PASSED"
-                  },
-                  "replaced": {
-                    "outcome": "PASSED"
-                  }
-                },
-                {
-                  "name": "a run joined part-way is listed by its own identity and never as held",
-                  "code": {
-                    "outcome": "PASSED"
-                  },
-                  "replaced": {
-                    "outcome": "PASSED"
-                  }
-                },
-                {
-                  "name": "live and retained rows merge by run, live state first, newest first",
-                  "code": {
-                    "outcome": "PASSED"
-                  },
-                  "replaced": {
-                    "outcome": "PASSED"
-                  }
-                },
-                {
-                  "name": "the API host list of retained runs becomes one row per run, never inferring completion",
-                  "code": {
-                    "outcome": "PASSED"
-                  },
-                  "replaced": {
-                    "outcome": "PASSED"
-                  }
-                },
-                {
-                  "name": "a run ID names its capability only through its own retained record",
-                  "code": {
-                    "outcome": "PASSED"
-                  },
-                  "replaced": {
-                    "outcome": "PASSED"
-                  }
-                }
-              ]
-            },
-            "open": {
-              "status": 201,
-              "body": {
-                "number": 412,
-                "branch": "sidefx/run-rows-as-capabilities",
-                "draft": false,
-                "parity": true
-              }
-            }
-          },
-          "expect": {
-            "outcome": "OPENED"
-          }
-        },
-        {
-          "label": "A test ends differently, so it opens as a draft",
-          "given": {
-            "repository": "sfx-platform",
-            "folder": "live-circuit",
-            "base": "dca3fb7",
-            "credential": "vault:repository-pull-requests",
-            "tests": [
-              {
-                "id": "host times keep their UTC instant with seven fractional digits or no zone"
-              },
-              {
-                "id": "a live run is named by the channel record itself, before any graph is captured"
-              },
-              {
-                "id": "a run joined part-way is listed by its own identity and never as held"
-              },
-              {
-                "id": "live and retained rows merge by run, live state first, newest first"
-              },
-              {
-                "id": "the API host list of retained runs becomes one row per run, never inferring completion"
-              },
-              {
-                "id": "a run ID names its capability only through its own retained record"
-              }
-            ]
-          },
-          "answers": {
-            "proof": {
-              "parity": false,
-              "paired": [
-                {
-                  "name": "host times keep their UTC instant with seven fractional digits or no zone",
-                  "code": {
-                    "outcome": "PASSED"
-                  },
-                  "replaced": {
-                    "outcome": "PASSED"
-                  }
-                },
-                {
-                  "name": "a live run is named by the channel record itself, before any graph is captured",
-                  "code": {
-                    "outcome": "PASSED"
-                  },
-                  "replaced": {
-                    "outcome": "PASSED"
-                  }
-                },
-                {
-                  "name": "a run joined part-way is listed by its own identity and never as held",
-                  "code": {
-                    "outcome": "PASSED"
-                  },
-                  "replaced": {
-                    "outcome": "PASSED"
-                  }
-                },
-                {
-                  "name": "live and retained rows merge by run, live state first, newest first",
-                  "code": {
-                    "outcome": "PASSED"
-                  },
-                  "replaced": {
-                    "outcome": "FAILED"
-                  }
-                },
-                {
-                  "name": "the API host list of retained runs becomes one row per run, never inferring completion",
-                  "code": {
-                    "outcome": "PASSED"
-                  },
-                  "replaced": {
-                    "outcome": "PASSED"
-                  }
-                },
-                {
-                  "name": "a run ID names its capability only through its own retained record",
-                  "code": {
-                    "outcome": "PASSED"
-                  },
-                  "replaced": {
-                    "outcome": "PASSED"
-                  }
-                }
-              ]
-            },
-            "open": {
-              "status": 201,
-              "body": {
-                "number": 412,
-                "branch": "sidefx/run-rows-as-capabilities",
-                "draft": true,
-                "parity": false
-              }
-            }
-          },
-          "expect": {
-            "outcome": "OPENED_AS_DRAFT"
-          }
-        },
-        {
-          "label": "The exchange refuses the credential",
-          "given": {
-            "repository": "sfx-platform",
-            "folder": "live-circuit",
-            "base": "dca3fb7",
-            "credential": "vault:repository-pull-requests",
-            "tests": [
-              {
-                "id": "host times keep their UTC instant with seven fractional digits or no zone"
-              },
-              {
-                "id": "a live run is named by the channel record itself, before any graph is captured"
-              },
-              {
-                "id": "a run joined part-way is listed by its own identity and never as held"
-              },
-              {
-                "id": "live and retained rows merge by run, live state first, newest first"
-              },
-              {
-                "id": "the API host list of retained runs becomes one row per run, never inferring completion"
-              },
-              {
-                "id": "a run ID names its capability only through its own retained record"
-              }
-            ]
-          },
-          "answers": {
-            "proof": {
-              "parity": true,
-              "paired": [
-                {
-                  "name": "host times keep their UTC instant with seven fractional digits or no zone",
-                  "code": {
-                    "outcome": "PASSED"
-                  },
-                  "replaced": {
-                    "outcome": "PASSED"
-                  }
-                },
-                {
-                  "name": "a live run is named by the channel record itself, before any graph is captured",
-                  "code": {
-                    "outcome": "PASSED"
-                  },
-                  "replaced": {
-                    "outcome": "PASSED"
-                  }
-                },
-                {
-                  "name": "a run joined part-way is listed by its own identity and never as held",
-                  "code": {
-                    "outcome": "PASSED"
-                  },
-                  "replaced": {
-                    "outcome": "PASSED"
-                  }
-                },
-                {
-                  "name": "live and retained rows merge by run, live state first, newest first",
-                  "code": {
-                    "outcome": "PASSED"
-                  },
-                  "replaced": {
-                    "outcome": "PASSED"
-                  }
-                },
-                {
-                  "name": "the API host list of retained runs becomes one row per run, never inferring completion",
-                  "code": {
-                    "outcome": "PASSED"
-                  },
-                  "replaced": {
-                    "outcome": "PASSED"
-                  }
-                },
-                {
-                  "name": "a run ID names its capability only through its own retained record",
-                  "code": {
-                    "outcome": "PASSED"
-                  },
-                  "replaced": {
-                    "outcome": "PASSED"
-                  }
-                }
-              ]
-            },
-            "open": {
-              "status": 403,
-              "body": {
-                "message": "Resource not accessible by the credential"
-              }
-            }
-          },
-          "expect": {
-            "outcome": "REFUSED"
-          }
-        },
-        {
-          "label": "A pull request for the branch is already open",
-          "given": {
-            "repository": "sfx-platform",
-            "folder": "live-circuit",
-            "base": "dca3fb7",
-            "credential": "vault:repository-pull-requests",
-            "tests": [
-              {
-                "id": "host times keep their UTC instant with seven fractional digits or no zone"
-              },
-              {
-                "id": "a live run is named by the channel record itself, before any graph is captured"
-              },
-              {
-                "id": "a run joined part-way is listed by its own identity and never as held"
-              },
-              {
-                "id": "live and retained rows merge by run, live state first, newest first"
-              },
-              {
-                "id": "the API host list of retained runs becomes one row per run, never inferring completion"
-              },
-              {
-                "id": "a run ID names its capability only through its own retained record"
-              }
-            ]
-          },
-          "answers": {
-            "proof": {
-              "parity": true,
-              "paired": [
-                {
-                  "name": "host times keep their UTC instant with seven fractional digits or no zone",
-                  "code": {
-                    "outcome": "PASSED"
-                  },
-                  "replaced": {
-                    "outcome": "PASSED"
-                  }
-                },
-                {
-                  "name": "a live run is named by the channel record itself, before any graph is captured",
-                  "code": {
-                    "outcome": "PASSED"
-                  },
-                  "replaced": {
-                    "outcome": "PASSED"
-                  }
-                },
-                {
-                  "name": "a run joined part-way is listed by its own identity and never as held",
-                  "code": {
-                    "outcome": "PASSED"
-                  },
-                  "replaced": {
-                    "outcome": "PASSED"
-                  }
-                },
-                {
-                  "name": "live and retained rows merge by run, live state first, newest first",
-                  "code": {
-                    "outcome": "PASSED"
-                  },
-                  "replaced": {
-                    "outcome": "PASSED"
-                  }
-                },
-                {
-                  "name": "the API host list of retained runs becomes one row per run, never inferring completion",
-                  "code": {
-                    "outcome": "PASSED"
-                  },
-                  "replaced": {
-                    "outcome": "PASSED"
-                  }
-                },
-                {
-                  "name": "a run ID names its capability only through its own retained record",
-                  "code": {
-                    "outcome": "PASSED"
-                  },
-                  "replaced": {
-                    "outcome": "PASSED"
-                  }
-                }
-              ]
-            },
-            "open": {
-              "status": 422,
-              "body": {
-                "message": "A pull request already exists for sidefx/run-rows-as-capabilities."
-              }
-            }
-          },
-          "expect": {
-            "outcome": "ALREADY_OPEN"
-          }
-        }
-      ],
-      "providers": [
-        {
-          "id": "http-exchange",
-          "request": {
-            "type": "object",
-            "additionalProperties": false,
-            "required": [
-              "method",
-              "path",
-              "credential",
-              "body"
+            "zip": "warehouse-service.zip",
+            "profiles": [
+              "java",
+              "spring"
             ],
-            "properties": {
-              "method": {
-                "enum": [
-                  "GET",
-                  "POST",
-                  "PATCH",
-                  "PUT",
-                  "DELETE"
-                ]
-              },
-              "path": {
-                "type": "string",
-                "pattern": "^/"
-              },
-              "credential": {
-                "type": "string",
-                "pattern": "^vault:[a-z-]+$"
-              },
-              "body": {
-                "type": "object"
+            "credential": "vault:model-provider"
+          },
+          "answers": {
+            "read": {
+              "files": 20,
+              "programs": [
+                "price-order-line",
+                "place-order",
+                "quote-order",
+                "reorder-nightly"
+              ],
+              "ways": [
+                {
+                  "id": "place-order",
+                  "reaches": [
+                    "price-order-line"
+                  ]
+                },
+                {
+                  "id": "quote-order",
+                  "reaches": [
+                    "price-order-line"
+                  ]
+                },
+                {
+                  "id": "reorder-nightly",
+                  "reaches": []
+                }
+              ],
+              "constructs": {
+                "total": 89,
+                "byRule": 87
               }
             }
           },
-          "answer": {
-            "type": "object",
-            "required": [
-              "status",
-              "body"
+          "expect": {
+            "outcome": "GROUPED"
+          }
+        },
+        {
+          "label": "The warehouse service read by Java alone",
+          "given": {
+            "zip": "warehouse-service.zip",
+            "profiles": [
+              "java"
             ],
-            "properties": {
-              "status": {
-                "type": "integer"
-              },
-              "body": {
-                "type": "object"
+            "credential": "vault:model-provider"
+          },
+          "answers": {
+            "read": {
+              "files": 20,
+              "programs": [
+                "price-order-line",
+                "place-order",
+                "quote-order",
+                "reorder-nightly"
+              ],
+              "ways": [
+                {
+                  "id": "reorder-nightly",
+                  "reaches": []
+                }
+              ],
+              "constructs": {
+                "total": 89,
+                "byRule": 87
               }
             }
+          },
+          "expect": {
+            "outcome": "SEPARATE"
           }
         }
       ],
       "feature": {
-        "id": "open-pull-request",
-        "title": "Open the pull request on the proof of parity",
+        "id": "derive-circuit-group",
+        "title": "Derive the circuit group",
         "story": {
-          "as": "a coding agent proposing a change",
-          "want": "the pull request opened on the proof of parity",
-          "soThat": "a change whose tests end differently opens only as a draft"
+          "as": "a coding agent reading a repository",
+          "want": "every way in found with what it reaches, and the circuit group they form derived",
+          "soThat": "code that more than one way in reaches is declared once"
         },
         "input": {
-          "contract": "open-pull-request-request.v1",
+          "contract": "derive-circuit-group-request.v1",
           "fields": [
             {
-              "name": "repository",
+              "name": "zip",
               "type": "string",
-              "says": "The repository the code came from",
+              "says": "The repository, as the archive it was attached in",
               "schema": {
                 "type": "string",
-                "minLength": 1
+                "pattern": "^[A-Za-z0-9_.-]+\\.zip$"
               }
             },
             {
-              "name": "folder",
-              "type": "string",
-              "says": "The folder the replaced code is in",
+              "name": "profiles",
+              "type": "array",
+              "says": "The reading profiles its build names",
               "schema": {
-                "type": "string",
-                "minLength": 1
-              }
-            },
-            {
-              "name": "base",
-              "type": "string",
-              "says": "The commit the code is read at",
-              "schema": {
-                "type": "string",
-                "pattern": "^[0-9a-f]{7,40}$"
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "enum": [
+                    "java",
+                    "spring",
+                    "javascript",
+                    "python",
+                    "csharp"
+                  ]
+                }
               }
             },
             {
               "name": "credential",
               "type": "string",
-              "says": "The vault's credential for pull requests",
+              "says": "The model provider's credential, by its vault reference",
               "schema": {
                 "type": "string",
                 "pattern": "^vault:[a-z-]+$"
-              }
-            },
-            {
-              "name": "tests",
-              "type": "array",
-              "says": "The codebase's own tests, by their names",
-              "schema": {
-                "type": "array",
-                "minItems": 1,
-                "items": {
-                  "type": "object",
-                  "required": [
-                    "id"
-                  ]
-                }
               }
             }
           ]
         },
         "event": {
-          "id": "open-pull-request-requested",
-          "responsibility": "parity is proved, then the pull request is opened through the exchange"
+          "id": "derive-circuit-group-requested",
+          "responsibility": "the repository is read by its profiles, and the ways in are grouped by what they share"
         },
         "outcomes": [
           {
-            "id": "OPENED",
+            "id": "GROUPED",
             "classification": "success",
-            "says": "Every test ends alike and the pull request is created ready for review."
+            "says": "Some code is reached by more than one way in, so it is declared once and every circuit that reaches it binds it."
           },
           {
-            "id": "OPENED_AS_DRAFT",
+            "id": "SEPARATE",
             "classification": "success",
-            "says": "The pull request is created as a draft, because a test ends differently."
-          },
-          {
-            "id": "ALREADY_OPEN",
-            "classification": "failure",
-            "says": "A pull request for the branch is already open, so no second one is opened."
-          },
-          {
-            "id": "REFUSED",
-            "classification": "failure",
-            "says": "The exchange did not create the pull request."
+            "says": "No code is shared between the ways in, so each circuit stands alone."
           }
         ],
         "providers": [
           {
-            "step": "proof",
-            "id": "show-behavioral-parity",
+            "step": "read",
+            "id": "ask-model",
             "kind": "capability",
             "takes": [
-              "repository",
-              "folder",
-              "base",
-              "tests"
-            ],
-            "spec": "show-behavioral-parity",
-            "says": "the proof that every test ends alike"
-          },
-          {
-            "step": "open",
-            "id": "http-exchange",
-            "kind": "capability",
-            "takes": [
-              "method",
-              "path",
+              "archive",
+              "profiles",
               "credential",
-              "body"
+              "ask"
             ],
-            "spec": "http-exchange",
-            "says": "the pull request opened on the repository, with the vault's credential"
+            "spec": "ask-model",
+            "says": "every file read by the profiles, each way in with what it reaches"
           }
         ],
         "scenarios": [
           {
-            "id": "opened",
-            "title": "Parity holds, so it opens ready for review",
+            "id": "grouped",
+            "title": "Shared code is declared once",
             "status": "proposed-for-review",
             "given": [
-              "the six tests ending alike"
+              "the warehouse service read by its Java and Spring profiles"
             ],
             "when": [
-              "the exchange creates it"
+              "the ways in are grouped by what they reach"
             ],
             "then": [
-              "it ends OPENED"
+              "it ends GROUPED"
             ],
             "fixtures": [
-              "Parity holds and the exchange creates it"
+              "The warehouse service read by Java and Spring"
             ]
           },
           {
-            "id": "draft",
-            "title": "A test that ends differently opens it as a draft",
+            "id": "separate",
+            "title": "Ways in that share nothing stand alone",
             "status": "proposed-for-review",
             "given": [
-              "one test failing on the replaced code"
+              "the same archive read by Java alone, its one way in reaching nothing shared"
             ],
             "when": [
-              "the exchange creates it"
+              "the ways in are grouped by what they reach"
             ],
             "then": [
-              "it ends OPENED_AS_DRAFT"
+              "it ends SEPARATE"
             ],
             "fixtures": [
-              "A test ends differently, so it opens as a draft"
-            ]
-          },
-          {
-            "id": "refused",
-            "title": "An exchange that refuses leaves nothing opened",
-            "status": "proposed-for-review",
-            "given": [
-              "a credential the repository doesn't accept"
-            ],
-            "when": [
-              "the exchange answers 403"
-            ],
-            "then": [
-              "it ends REFUSED"
-            ],
-            "fixtures": [
-              "The exchange refuses the credential"
-            ]
-          },
-          {
-            "status": "proposed-for-review",
-            "id": "already-open",
-            "title": "A branch that already has a pull request opens no second one",
-            "given": [
-              "the exchange answers 422, a pull request already exists for the branch"
-            ],
-            "when": [
-              "the pull request is opened on the exchange"
-            ],
-            "then": [
-              "nothing new is opened",
-              "it ends ALREADY_OPEN"
-            ],
-            "fixtures": [
-              "A pull request for the branch is already open"
+              "The warehouse service read by Java alone"
             ]
           }
         ],
         "levels": [],
         "status": "proposed-for-review",
-        "outcomeContract": "open-pull-request-result.v1",
-        "purpose": "Run the codebase's own tests on the code as it was and as replaced, show behavioral parity only when every test ends alike, and open the pull request on the repository the code came from with the vault's credential, as a draft when parity does not hold."
+        "outcomeContract": "derive-circuit-group-result.v1",
+        "purpose": "Read a repository by the profiles its build names, find every way in and what each reaches, and derive the circuit group they form, with a member that more than one way in reaches declared once."
       }
     }
   }

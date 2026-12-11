@@ -90,7 +90,7 @@
    {
     "class": "operation-unbound",
     "count": 0,
-    "of": "invoke-port operations in the current model (28 in superseded versions)"
+    "of": "invoke-ports now (28 more in superseded versions)"
    },
    {
     "class": "graph-partial",

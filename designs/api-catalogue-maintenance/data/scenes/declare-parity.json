@@ -2,8 +2,8 @@
   "$schema": "../../contracts/scene.draft.schema.json",
   "id": "declare-parity",
   "short": "Declare: parity",
-  "title": "Author the parity check and the pull request, so the command can propose a change that is proven first",
-  "about": "The sixth hard part. Propose repository change is served, and what it calls is a capability the catalogue doesn't declare: open pull request, which runs the codebase's own tests through the sandbox on the code as it was and as replaced, shows parity only when every test ends alike, and opens the pull request on the repository the code came from through the estate's exchange capability with the vault's credential for pull requests. Run the command on its fixture and it holds. It is two capabilities, the proof of parity and the pull request that calls it. Paste each one's expressions, and the circuit is resolved from them, the proof arriving as the provider of the pull request's proof step. Check it, pin the command by digest, stage, publish and activate. Run the command again and it ends returned.",
+  "title": "Author the proof of parity, so the command hands over a change that is proven first",
+  "about": "The sixth hard part. Propose repository change is served, and what it calls is a capability the catalogue doesn't declare: show behavioral parity, which runs the codebase's own tests through the sandbox on the code as it was and as replaced, and shows parity only when every test ends alike. Run the command on its fixture and it holds. Paste the capability's expressions, and the circuit is resolved from them. Check it, bind it into the command's call step, pin the command by digest, stage, publish and activate. Run the command again and it ends returned: the change is written into the repository the code came from, with its tests passing, and handed to the person. Nothing is opened and nothing waits for a review.",
   "covers": [
     "declare",
     "fixture",
@@ -19,7 +19,7 @@
     "propose-repository-change": {
       "id": "propose-repository-change",
       "shape": "command",
-      "intent": "Answer open-pull-request to the caller, as an API response.",
+      "intent": "Answer show-behavioral-parity to the caller, as an API response.",
       "given": [],
       "steps": [
         {
@@ -75,7 +75,7 @@
           },
           "answers": {
             "call": {
-              "target": "open-pull-request",
+              "target": "show-behavioral-parity",
               "returned": true
             }
           },
@@ -86,36 +86,36 @@
       ],
       "feature": {
         "id": "propose-repository-change",
-        "title": "propose-repository-change answers open-pull-request to its caller, as an API response",
+        "title": "propose-repository-change answers show-behavioral-parity to its caller, as an API response",
         "status": "proposed-for-review",
         "story": {
           "as": "a caller of the API catalogue",
-          "want": "open-pull-request answered through propose-repository-change",
+          "want": "show-behavioral-parity answered through propose-repository-change",
           "soThat": "its answer comes back as an API response"
         },
-        "purpose": "Answer open-pull-request to the caller, as an API response.",
+        "purpose": "Answer show-behavioral-parity to the caller, as an API response.",
         "input": {
           "contract": "propose-repository-change-request.v1",
           "fields": []
         },
         "event": {
           "id": "propose-repository-change-requested",
-          "responsibility": "the request is handed to open-pull-request whole, and its answer returned"
+          "responsibility": "the request is handed to show-behavioral-parity whole, and its answer returned"
         },
         "outcomes": [
           {
             "id": "RETURNED",
             "classification": "success",
-            "says": "The answer of open-pull-request, returned with status 200."
+            "says": "The answer of show-behavioral-parity, returned with status 200."
           }
         ],
         "outcomeContract": "propose-repository-change-result.v1",
         "providers": [
           {
-            "id": "open-pull-request",
+            "id": "show-behavioral-parity",
             "step": "call",
             "kind": "capability",
-            "spec": "open-pull-request",
+            "spec": "show-behavioral-parity",
             "says": "the request, answered"
           }
         ],
@@ -127,7 +127,7 @@
               "an example request"
             ],
             "when": [
-              "it is handed to open-pull-request"
+              "it is handed to show-behavioral-parity"
             ],
             "then": [
               "it ends RETURNED"
@@ -149,7 +149,7 @@
       "beats": [
         {
           "id": "need",
-          "say": "Propose repository change is served too. But its call goes to a capability the catalogue doesn't declare yet, one that proves the replaced code behaves like the old and then opens the pull request. It's two capabilities, the proof and the pull request, and the need says so.",
+          "say": "Propose repository change is served too. But its call goes to a capability the catalogue doesn't declare yet, one that proves the replaced code behaves like the old before the change is handed over.",
           "do": [
             {
               "click": "need:source-change"
@@ -158,7 +158,7 @@
         },
         {
           "id": "gap",
-          "say": "Run it on its own fixture. It holds at the call step, because nothing proves parity or opens the pull request yet. That's the gap.",
+          "say": "Run it on its own fixture. It holds at the call step, because nothing proves parity yet. That's the gap.",
           "do": [
             {
               "click": "act:run"
@@ -169,11 +169,11 @@
     },
     {
       "id": "proof",
-      "title": "First, the proof of parity",
+      "title": "Author the proof of parity",
       "beats": [
         {
           "id": "open",
-          "say": "The proof of parity is its own capability, so author it first. The editor opens on its feature spec, because the circuit is scaffolded from it.",
+          "say": "The proof of parity is the capability the command calls, so author it. The editor opens on its feature spec, because the circuit is scaffolded from it.",
           "do": [
             {
               "click": "act:declare"
@@ -186,7 +186,7 @@
           "do": [
             {
               "paste": "input:spec",
-              "text": "@capability:show-behavioral-parity @status:proposed-for-review\nFeature: Show behavioral parity\n  As the pull request capability\n  I want the codebase's own tests run on the code as it was and as replaced\n  So that a change is proposed with proof that every test ends alike\n\n  Run the codebase's own tests on the code as it was and as replaced, set each test's two ends side by side, and show behavioral parity only when every test ends alike.\n\n  Background:\n    Given the input show-behavioral-parity-request.v1\n      | field      | type   | what it is                               | schema                                                                    |\n      | repository | string | The repository the code came from        | {\"type\":\"string\",\"minLength\":1}                                           |\n      | folder     | string | The folder the replaced code is in       | {\"type\":\"string\",\"minLength\":1}                                           |\n      | base       | string | The commit the code is read at           | {\"type\":\"string\",\"pattern\":\"^[0-9a-f]{7,40}$\"}                            |\n      | tests      | array  | The codebase's own tests, by their names | {\"type\":\"array\",\"minItems\":1,\"items\":{\"type\":\"object\",\"required\":[\"id\"]}} |\n    When the tests run on both, and each test's two ends are set side by side\n    Then it ends at one of its outcomes in show-behavioral-parity-result.v1\n      | outcome | classification | what it means                                                | decided by |\n      | PARITY  | success        | Every test ends alike on the code as it was and as replaced. |            |\n      | DIFFERS | success        | A test ends differently on the replaced code.                |            |\n    And it calls its providers\n      | step     | provider       | kind       | takes                                                      | spec           | what it is asked for                           |\n      | was      | run-in-sandbox | capability | repository, folder, commit, language, network, code, tests | run-in-sandbox | the codebase's tests run on the code as it was |\n      | replaced | run-in-sandbox | capability | repository, folder, commit, language, network, code, tests | run-in-sandbox | the same tests run on the code as replaced     |\n\n  @scenario:parity @status:proposed-for-review\n  Scenario: Every test ends alike\n    Given the live circuit's six tests at its base commit\n    When they run on the code as it was and as replaced\n    Then it ends PARITY\n\n    Examples: the fixtures that prove it\n      | fixture                                                 |\n      | The live circuit's six tests, every one passing on both |\n\n  @scenario:differs @status:proposed-for-review\n  Scenario: A test that ends differently is named\n    Given the same tests with one failing on the replaced code\n    When they run on the code as it was and as replaced\n    Then it ends DIFFERS\n\n    Examples: the fixtures that prove it\n      | fixture                                              |\n      | The same tests with one failing on the replaced code |\n"
+              "text": "@capability:show-behavioral-parity @status:proposed-for-review\nFeature: Show behavioral parity\n  As a coding agent proposing a change\n  I want the codebase's own tests run on the code as it was and as replaced\n  So that the change is handed over with proof that every test ends alike\n\n  Run the codebase's own tests on the code as it was and as replaced, set each test's two ends side by side, and show behavioral parity only when every test ends alike.\n\n  Background:\n    Given the input show-behavioral-parity-request.v1\n      | field      | type   | what it is                               | schema                                                                    |\n      | repository | string | The repository the code came from        | {\"type\":\"string\",\"minLength\":1}                                           |\n      | folder     | string | The folder the replaced code is in       | {\"type\":\"string\",\"minLength\":1}                                           |\n      | base       | string | The commit the code is read at           | {\"type\":\"string\",\"pattern\":\"^[0-9a-f]{7,40}$\"}                            |\n      | tests      | array  | The codebase's own tests, by their names | {\"type\":\"array\",\"minItems\":1,\"items\":{\"type\":\"object\",\"required\":[\"id\"]}} |\n    When the tests run on both, and each test's two ends are set side by side\n    Then it ends at one of its outcomes in show-behavioral-parity-result.v1\n      | outcome | classification | what it means                                                | decided by |\n      | PARITY  | success        | Every test ends alike on the code as it was and as replaced. |            |\n      | DIFFERS | success        | A test ends differently on the replaced code.                |            |\n    And it calls its providers\n      | step     | provider       | kind       | takes                                                      | spec           | what it is asked for                           |\n      | was      | run-in-sandbox | capability | repository, folder, commit, language, network, code, tests | run-in-sandbox | the codebase's tests run on the code as it was |\n      | replaced | run-in-sandbox | capability | repository, folder, commit, language, network, code, tests | run-in-sandbox | the same tests run on the code as replaced     |\n\n  @scenario:parity @status:proposed-for-review\n  Scenario: Every test ends alike\n    Given the live circuit's six tests at its base commit\n    When they run on the code as it was and as replaced\n    Then it ends PARITY\n\n    Examples: the fixtures that prove it\n      | fixture                                                 |\n      | The live circuit's six tests, every one passing on both |\n\n  @scenario:differs @status:proposed-for-review\n  Scenario: A test that ends differently is named\n    Given the same tests with one failing on the replaced code\n    When they run on the code as it was and as replaced\n    Then it ends DIFFERS\n\n    Examples: the fixtures that prove it\n      | fixture                                              |\n      | The same tests with one failing on the replaced code |\n"
             },
             {
               "click": "decl:resolve"
@@ -199,9 +199,9 @@
                 "id": "show-behavioral-parity",
                 "title": "Show behavioral parity",
                 "story": {
-                  "as": "the pull request capability",
+                  "as": "a coding agent proposing a change",
                   "want": "the codebase's own tests run on the code as it was and as replaced",
-                  "soThat": "a change is proposed with proof that every test ends alike"
+                  "soThat": "the change is handed over with proof that every test ends alike"
                 },
                 "input": {
                   "contract": "show-behavioral-parity-request.v1",
@@ -947,1155 +947,7 @@
         },
         {
           "id": "bind",
-          "say": "This capability has no command to pin. It stands ready, drawn here with its own given contract as its port, to arrive as the provider of the pull request capability's proof step.",
-          "do": [
-            {
-              "click": "decl:tab:bind"
-            }
-          ]
-        },
-        {
-          "id": "stage",
-          "say": "Stage it. Nothing binds it yet, because the capability that calls it is written next.",
-          "do": [
-            {
-              "click": "ok"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "pull",
-      "title": "Then the pull request",
-      "beats": [
-        {
-          "id": "open-pr",
-          "say": "Now author the capability the command calls. Its editor opens on its feature spec.",
-          "do": [
-            {
-              "click": "act:declare"
-            }
-          ]
-        },
-        {
-          "id": "spec-pr",
-          "say": "Paste its spec as Gherkin and resolve it. The call to the proof of parity and the call to the exchange land on the circuit, scaffolded from the spec. The proof call carries what the parity spec takes, so it's whole. The exchange's request still needs its method, path and body, and all four outcomes are left to write.",
-          "do": [
-            {
-              "paste": "input:spec",
-              "text": "@capability:open-pull-request @status:proposed-for-review\nFeature: Open the pull request on the proof of parity\n  As a coding agent proposing a change\n  I want the pull request opened on the proof of parity\n  So that a change whose tests end differently opens only as a draft\n\n  Run the codebase's own tests on the code as it was and as replaced, show behavioral parity only when every test ends alike, and open the pull request on the repository the code came from with the vault's credential, as a draft when parity does not hold.\n\n  Background:\n    Given the input open-pull-request-request.v1\n      | field      | type   | what it is                               | schema                                                                    |\n      | repository | string | The repository the code came from        | {\"type\":\"string\",\"minLength\":1}                                           |\n      | folder     | string | The folder the replaced code is in       | {\"type\":\"string\",\"minLength\":1}                                           |\n      | base       | string | The commit the code is read at           | {\"type\":\"string\",\"pattern\":\"^[0-9a-f]{7,40}$\"}                            |\n      | credential | string | The vault's credential for pull requests | {\"type\":\"string\",\"pattern\":\"^vault:[a-z-]+$\"}                             |\n      | tests      | array  | The codebase's own tests, by their names | {\"type\":\"array\",\"minItems\":1,\"items\":{\"type\":\"object\",\"required\":[\"id\"]}} |\n    When parity is proved, then the pull request is opened through the exchange\n    Then it ends at one of its outcomes in open-pull-request-result.v1\n      | outcome         | classification | what it means                                                              | decided by |\n      | OPENED          | success        | Every test ends alike and the pull request is created ready for review.    |            |\n      | OPENED_AS_DRAFT | success        | The pull request is created as a draft, because a test ends differently.   |            |\n      | ALREADY_OPEN    | failure        | A pull request for the branch is already open, so no second one is opened. |            |\n      | REFUSED         | failure        | The exchange did not create the pull request.                              |            |\n    And it calls its providers\n      | step  | provider               | kind       | takes                           | spec                   | what it is asked for                                                   |\n      | proof | show-behavioral-parity | capability | repository, folder, base, tests | show-behavioral-parity | the proof that every test ends alike                                   |\n      | open  | http-exchange          | capability | method, path, credential, body  | http-exchange          | the pull request opened on the repository, with the vault's credential |\n\n  @scenario:opened @status:proposed-for-review\n  Scenario: Parity holds, so it opens ready for review\n    Given the six tests ending alike\n    When the exchange creates it\n    Then it ends OPENED\n\n    Examples: the fixtures that prove it\n      | fixture                                  |\n      | Parity holds and the exchange creates it |\n\n  @scenario:draft @status:proposed-for-review\n  Scenario: A test that ends differently opens it as a draft\n    Given one test failing on the replaced code\n    When the exchange creates it\n    Then it ends OPENED_AS_DRAFT\n\n    Examples: the fixtures that prove it\n      | fixture                                         |\n      | A test ends differently, so it opens as a draft |\n\n  @scenario:refused @status:proposed-for-review\n  Scenario: An exchange that refuses leaves nothing opened\n    Given a credential the repository doesn't accept\n    When the exchange answers 403\n    Then it ends REFUSED\n\n    Examples: the fixtures that prove it\n      | fixture                             |\n      | The exchange refuses the credential |\n\n  @scenario:already-open @status:proposed-for-review\n  Scenario: A branch that already has a pull request opens no second one\n    Given the exchange answers 422, a pull request already exists for the branch\n    When the pull request is opened on the exchange\n    Then nothing new is opened\n    And it ends ALREADY_OPEN\n\n    Examples: the fixtures that prove it\n      | fixture                                       |\n      | A pull request for the branch is already open |\n"
-            },
-            {
-              "click": "decl:resolve"
-            }
-          ],
-          "sej": [
-            {
-              "source": "open-pull-request",
-              "feature": {
-                "id": "open-pull-request",
-                "title": "Open the pull request on the proof of parity",
-                "story": {
-                  "as": "a coding agent proposing a change",
-                  "want": "the pull request opened on the proof of parity",
-                  "soThat": "a change whose tests end differently opens only as a draft"
-                },
-                "input": {
-                  "contract": "open-pull-request-request.v1",
-                  "fields": [
-                    {
-                      "name": "repository",
-                      "type": "string",
-                      "says": "The repository the code came from",
-                      "schema": {
-                        "type": "string",
-                        "minLength": 1
-                      }
-                    },
-                    {
-                      "name": "folder",
-                      "type": "string",
-                      "says": "The folder the replaced code is in",
-                      "schema": {
-                        "type": "string",
-                        "minLength": 1
-                      }
-                    },
-                    {
-                      "name": "base",
-                      "type": "string",
-                      "says": "The commit the code is read at",
-                      "schema": {
-                        "type": "string",
-                        "pattern": "^[0-9a-f]{7,40}$"
-                      }
-                    },
-                    {
-                      "name": "credential",
-                      "type": "string",
-                      "says": "The vault's credential for pull requests",
-                      "schema": {
-                        "type": "string",
-                        "pattern": "^vault:[a-z-]+$"
-                      }
-                    },
-                    {
-                      "name": "tests",
-                      "type": "array",
-                      "says": "The codebase's own tests, by their names",
-                      "schema": {
-                        "type": "array",
-                        "minItems": 1,
-                        "items": {
-                          "type": "object",
-                          "required": [
-                            "id"
-                          ]
-                        }
-                      }
-                    }
-                  ]
-                },
-                "event": {
-                  "id": "open-pull-request-requested",
-                  "responsibility": "parity is proved, then the pull request is opened through the exchange"
-                },
-                "outcomes": [
-                  {
-                    "id": "OPENED",
-                    "classification": "success",
-                    "says": "Every test ends alike and the pull request is created ready for review."
-                  },
-                  {
-                    "id": "OPENED_AS_DRAFT",
-                    "classification": "success",
-                    "says": "The pull request is created as a draft, because a test ends differently."
-                  },
-                  {
-                    "id": "ALREADY_OPEN",
-                    "classification": "failure",
-                    "says": "A pull request for the branch is already open, so no second one is opened."
-                  },
-                  {
-                    "id": "REFUSED",
-                    "classification": "failure",
-                    "says": "The exchange did not create the pull request."
-                  }
-                ],
-                "providers": [
-                  {
-                    "step": "proof",
-                    "id": "show-behavioral-parity",
-                    "kind": "capability",
-                    "takes": [
-                      "repository",
-                      "folder",
-                      "base",
-                      "tests"
-                    ],
-                    "spec": "show-behavioral-parity",
-                    "says": "the proof that every test ends alike"
-                  },
-                  {
-                    "step": "open",
-                    "id": "http-exchange",
-                    "kind": "capability",
-                    "takes": [
-                      "method",
-                      "path",
-                      "credential",
-                      "body"
-                    ],
-                    "spec": "http-exchange",
-                    "says": "the pull request opened on the repository, with the vault's credential"
-                  }
-                ],
-                "scenarios": [
-                  {
-                    "id": "opened",
-                    "title": "Parity holds, so it opens ready for review",
-                    "status": "proposed-for-review",
-                    "given": [
-                      "the six tests ending alike"
-                    ],
-                    "when": [
-                      "the exchange creates it"
-                    ],
-                    "then": [
-                      "it ends OPENED"
-                    ],
-                    "fixtures": [
-                      "Parity holds and the exchange creates it"
-                    ]
-                  },
-                  {
-                    "id": "draft",
-                    "title": "A test that ends differently opens it as a draft",
-                    "status": "proposed-for-review",
-                    "given": [
-                      "one test failing on the replaced code"
-                    ],
-                    "when": [
-                      "the exchange creates it"
-                    ],
-                    "then": [
-                      "it ends OPENED_AS_DRAFT"
-                    ],
-                    "fixtures": [
-                      "A test ends differently, so it opens as a draft"
-                    ]
-                  },
-                  {
-                    "id": "refused",
-                    "title": "An exchange that refuses leaves nothing opened",
-                    "status": "proposed-for-review",
-                    "given": [
-                      "a credential the repository doesn't accept"
-                    ],
-                    "when": [
-                      "the exchange answers 403"
-                    ],
-                    "then": [
-                      "it ends REFUSED"
-                    ],
-                    "fixtures": [
-                      "The exchange refuses the credential"
-                    ]
-                  },
-                  {
-                    "status": "proposed-for-review",
-                    "id": "already-open",
-                    "title": "A branch that already has a pull request opens no second one",
-                    "given": [
-                      "the exchange answers 422, a pull request already exists for the branch"
-                    ],
-                    "when": [
-                      "the pull request is opened on the exchange"
-                    ],
-                    "then": [
-                      "nothing new is opened",
-                      "it ends ALREADY_OPEN"
-                    ],
-                    "fixtures": [
-                      "A pull request for the branch is already open"
-                    ]
-                  }
-                ],
-                "levels": [],
-                "status": "proposed-for-review",
-                "outcomeContract": "open-pull-request-result.v1",
-                "purpose": "Run the codebase's own tests on the code as it was and as replaced, show behavioral parity only when every test ends alike, and open the pull request on the repository the code came from with the vault's credential, as a draft when parity does not hold."
-              }
-            },
-            {
-              "source": "open-pull-request",
-              "example": {
-                "label": "Parity holds and the exchange creates it",
-                "given": {
-                  "repository": "sfx-platform",
-                  "folder": "live-circuit",
-                  "base": "dca3fb7",
-                  "credential": "vault:repository-pull-requests",
-                  "tests": [
-                    {
-                      "id": "host times keep their UTC instant with seven fractional digits or no zone"
-                    },
-                    {
-                      "id": "a live run is named by the channel record itself, before any graph is captured"
-                    },
-                    {
-                      "id": "a run joined part-way is listed by its own identity and never as held"
-                    },
-                    {
-                      "id": "live and retained rows merge by run, live state first, newest first"
-                    },
-                    {
-                      "id": "the API host list of retained runs becomes one row per run, never inferring completion"
-                    },
-                    {
-                      "id": "a run ID names its capability only through its own retained record"
-                    }
-                  ]
-                },
-                "answers": {
-                  "proof": {
-                    "parity": true,
-                    "paired": [
-                      {
-                        "name": "host times keep their UTC instant with seven fractional digits or no zone",
-                        "code": {
-                          "outcome": "PASSED"
-                        },
-                        "replaced": {
-                          "outcome": "PASSED"
-                        }
-                      },
-                      {
-                        "name": "a live run is named by the channel record itself, before any graph is captured",
-                        "code": {
-                          "outcome": "PASSED"
-                        },
-                        "replaced": {
-                          "outcome": "PASSED"
-                        }
-                      },
-                      {
-                        "name": "a run joined part-way is listed by its own identity and never as held",
-                        "code": {
-                          "outcome": "PASSED"
-                        },
-                        "replaced": {
-                          "outcome": "PASSED"
-                        }
-                      },
-                      {
-                        "name": "live and retained rows merge by run, live state first, newest first",
-                        "code": {
-                          "outcome": "PASSED"
-                        },
-                        "replaced": {
-                          "outcome": "PASSED"
-                        }
-                      },
-                      {
-                        "name": "the API host list of retained runs becomes one row per run, never inferring completion",
-                        "code": {
-                          "outcome": "PASSED"
-                        },
-                        "replaced": {
-                          "outcome": "PASSED"
-                        }
-                      },
-                      {
-                        "name": "a run ID names its capability only through its own retained record",
-                        "code": {
-                          "outcome": "PASSED"
-                        },
-                        "replaced": {
-                          "outcome": "PASSED"
-                        }
-                      }
-                    ]
-                  },
-                  "open": {
-                    "status": 201,
-                    "body": {
-                      "number": 412,
-                      "branch": "sidefx/run-rows-as-capabilities",
-                      "draft": false,
-                      "parity": true
-                    }
-                  }
-                },
-                "expect": {
-                  "outcome": "OPENED"
-                }
-              }
-            },
-            {
-              "source": "open-pull-request",
-              "example": {
-                "label": "A test ends differently, so it opens as a draft",
-                "given": {
-                  "repository": "sfx-platform",
-                  "folder": "live-circuit",
-                  "base": "dca3fb7",
-                  "credential": "vault:repository-pull-requests",
-                  "tests": [
-                    {
-                      "id": "host times keep their UTC instant with seven fractional digits or no zone"
-                    },
-                    {
-                      "id": "a live run is named by the channel record itself, before any graph is captured"
-                    },
-                    {
-                      "id": "a run joined part-way is listed by its own identity and never as held"
-                    },
-                    {
-                      "id": "live and retained rows merge by run, live state first, newest first"
-                    },
-                    {
-                      "id": "the API host list of retained runs becomes one row per run, never inferring completion"
-                    },
-                    {
-                      "id": "a run ID names its capability only through its own retained record"
-                    }
-                  ]
-                },
-                "answers": {
-                  "proof": {
-                    "parity": false,
-                    "paired": [
-                      {
-                        "name": "host times keep their UTC instant with seven fractional digits or no zone",
-                        "code": {
-                          "outcome": "PASSED"
-                        },
-                        "replaced": {
-                          "outcome": "PASSED"
-                        }
-                      },
-                      {
-                        "name": "a live run is named by the channel record itself, before any graph is captured",
-                        "code": {
-                          "outcome": "PASSED"
-                        },
-                        "replaced": {
-                          "outcome": "PASSED"
-                        }
-                      },
-                      {
-                        "name": "a run joined part-way is listed by its own identity and never as held",
-                        "code": {
-                          "outcome": "PASSED"
-                        },
-                        "replaced": {
-                          "outcome": "PASSED"
-                        }
-                      },
-                      {
-                        "name": "live and retained rows merge by run, live state first, newest first",
-                        "code": {
-                          "outcome": "PASSED"
-                        },
-                        "replaced": {
-                          "outcome": "FAILED"
-                        }
-                      },
-                      {
-                        "name": "the API host list of retained runs becomes one row per run, never inferring completion",
-                        "code": {
-                          "outcome": "PASSED"
-                        },
-                        "replaced": {
-                          "outcome": "PASSED"
-                        }
-                      },
-                      {
-                        "name": "a run ID names its capability only through its own retained record",
-                        "code": {
-                          "outcome": "PASSED"
-                        },
-                        "replaced": {
-                          "outcome": "PASSED"
-                        }
-                      }
-                    ]
-                  },
-                  "open": {
-                    "status": 201,
-                    "body": {
-                      "number": 412,
-                      "branch": "sidefx/run-rows-as-capabilities",
-                      "draft": true,
-                      "parity": false
-                    }
-                  }
-                },
-                "expect": {
-                  "outcome": "OPENED_AS_DRAFT"
-                }
-              }
-            },
-            {
-              "source": "open-pull-request",
-              "example": {
-                "label": "The exchange refuses the credential",
-                "given": {
-                  "repository": "sfx-platform",
-                  "folder": "live-circuit",
-                  "base": "dca3fb7",
-                  "credential": "vault:repository-pull-requests",
-                  "tests": [
-                    {
-                      "id": "host times keep their UTC instant with seven fractional digits or no zone"
-                    },
-                    {
-                      "id": "a live run is named by the channel record itself, before any graph is captured"
-                    },
-                    {
-                      "id": "a run joined part-way is listed by its own identity and never as held"
-                    },
-                    {
-                      "id": "live and retained rows merge by run, live state first, newest first"
-                    },
-                    {
-                      "id": "the API host list of retained runs becomes one row per run, never inferring completion"
-                    },
-                    {
-                      "id": "a run ID names its capability only through its own retained record"
-                    }
-                  ]
-                },
-                "answers": {
-                  "proof": {
-                    "parity": true,
-                    "paired": [
-                      {
-                        "name": "host times keep their UTC instant with seven fractional digits or no zone",
-                        "code": {
-                          "outcome": "PASSED"
-                        },
-                        "replaced": {
-                          "outcome": "PASSED"
-                        }
-                      },
-                      {
-                        "name": "a live run is named by the channel record itself, before any graph is captured",
-                        "code": {
-                          "outcome": "PASSED"
-                        },
-                        "replaced": {
-                          "outcome": "PASSED"
-                        }
-                      },
-                      {
-                        "name": "a run joined part-way is listed by its own identity and never as held",
-                        "code": {
-                          "outcome": "PASSED"
-                        },
-                        "replaced": {
-                          "outcome": "PASSED"
-                        }
-                      },
-                      {
-                        "name": "live and retained rows merge by run, live state first, newest first",
-                        "code": {
-                          "outcome": "PASSED"
-                        },
-                        "replaced": {
-                          "outcome": "PASSED"
-                        }
-                      },
-                      {
-                        "name": "the API host list of retained runs becomes one row per run, never inferring completion",
-                        "code": {
-                          "outcome": "PASSED"
-                        },
-                        "replaced": {
-                          "outcome": "PASSED"
-                        }
-                      },
-                      {
-                        "name": "a run ID names its capability only through its own retained record",
-                        "code": {
-                          "outcome": "PASSED"
-                        },
-                        "replaced": {
-                          "outcome": "PASSED"
-                        }
-                      }
-                    ]
-                  },
-                  "open": {
-                    "status": 403,
-                    "body": {
-                      "message": "Resource not accessible by the credential"
-                    }
-                  }
-                },
-                "expect": {
-                  "outcome": "REFUSED"
-                }
-              }
-            }
-          ]
-        },
-        {
-          "id": "spec-reveal-pr",
-          "say": "Click the proof step. Its piece of the spec names the parity capability we just wrote, and the request carries exactly the inputs that one takes.",
-          "do": [
-            {
-              "click": "operation:proof"
-            }
-          ]
-        },
-        {
-          "id": "port-pr",
-          "say": "Before any step, paste the exchange's contracts. What it takes and what it answers join the expressions, so every fixture holds its request and its answer to them.",
-          "do": [
-            {
-              "click": "decl:tab:write"
-            },
-            {
-              "paste": "input:expr",
-              "text": "{\n \"provider\": \"http-exchange\",\n \"request\": {\n  \"type\": \"object\",\n  \"additionalProperties\": false,\n  \"required\": [\n   \"method\",\n   \"path\",\n   \"credential\",\n   \"body\"\n  ],\n  \"properties\": {\n   \"method\": {\n    \"enum\": [\n     \"GET\",\n     \"POST\",\n     \"PATCH\",\n     \"PUT\",\n     \"DELETE\"\n    ]\n   },\n   \"path\": {\n    \"type\": \"string\",\n    \"pattern\": \"^/\"\n   },\n   \"credential\": {\n    \"type\": \"string\",\n    \"pattern\": \"^vault:[a-z-]+$\"\n   },\n   \"body\": {\n    \"type\": \"object\"\n   }\n  }\n },\n \"answer\": {\n  \"type\": \"object\",\n  \"required\": [\n   \"status\",\n   \"body\"\n  ],\n  \"properties\": {\n   \"status\": {\n    \"type\": \"integer\"\n   },\n   \"body\": {\n    \"type\": \"object\"\n   }\n  }\n }\n}"
-            },
-            {
-              "click": "decl:resolve"
-            }
-          ],
-          "sej": [
-            {
-              "source": "open-pull-request",
-              "provider": {
-                "id": "http-exchange",
-                "request": {
-                  "type": "object",
-                  "additionalProperties": false,
-                  "required": [
-                    "method",
-                    "path",
-                    "credential",
-                    "body"
-                  ],
-                  "properties": {
-                    "method": {
-                      "enum": [
-                        "GET",
-                        "POST",
-                        "PATCH",
-                        "PUT",
-                        "DELETE"
-                      ]
-                    },
-                    "path": {
-                      "type": "string",
-                      "pattern": "^/"
-                    },
-                    "credential": {
-                      "type": "string",
-                      "pattern": "^vault:[a-z-]+$"
-                    },
-                    "body": {
-                      "type": "object"
-                    }
-                  }
-                },
-                "answer": {
-                  "type": "object",
-                  "required": [
-                    "status",
-                    "body"
-                  ],
-                  "properties": {
-                    "status": {
-                      "type": "integer"
-                    },
-                    "body": {
-                      "type": "object"
-                    }
-                  }
-                }
-              }
-            }
-          ]
-        },
-        {
-          "id": "request",
-          "say": "Pasting the pull request's request to the exchange changes the call the spec scaffolded. It fills in the method, the path and the body. It carries the vault's credential and reads the proof to decide whether it's a draft.",
-          "do": [
-            {
-              "paste": "input:expr",
-              "text": "{\n \"name\": \"open\",\n \"calls\": \"http-exchange\",\n \"expression\": {\n  \"op\": \"object\",\n  \"fields\": {\n   \"method\": {\n    \"op\": \"literal\",\n    \"value\": \"POST\"\n   },\n   \"path\": {\n    \"op\": \"format\",\n    \"template\": \"/repos/{repository}/pulls\",\n    \"values\": {\n     \"repository\": {\n      \"op\": \"path\",\n      \"path\": \"repository\"\n     }\n    }\n   },\n   \"credential\": {\n    \"op\": \"path\",\n    \"path\": \"credential\"\n   },\n   \"body\": {\n    \"op\": \"object\",\n    \"fields\": {\n     \"title\": {\n      \"op\": \"literal\",\n      \"value\": \"Call the run-row capabilities in place of their functions\"\n     },\n     \"head\": {\n      \"op\": \"literal\",\n      \"value\": \"sidefx/run-rows-as-capabilities\"\n     },\n     \"base\": {\n      \"op\": \"path\",\n      \"path\": \"base\"\n     },\n     \"folder\": {\n      \"op\": \"path\",\n      \"path\": \"folder\"\n     },\n     \"draft\": {\n      \"op\": \"equals\",\n      \"left\": {\n       \"op\": \"path\",\n       \"path\": \"proof.parity\"\n      },\n      \"right\": {\n       \"op\": \"literal\",\n       \"value\": false\n      }\n     },\n     \"parity\": {\n      \"op\": \"path\",\n      \"path\": \"proof.parity\"\n     },\n     \"tests\": {\n      \"op\": \"length\",\n      \"value\": {\n       \"op\": \"path\",\n       \"path\": \"proof.paired\"\n      }\n     }\n    }\n   }\n  }\n }\n}"
-            },
-            {
-              "click": "decl:resolve"
-            }
-          ],
-          "sej": [
-            {
-              "source": "open-pull-request",
-              "step": {
-                "name": "open",
-                "provider": "http-exchange",
-                "expression": {
-                  "op": "object",
-                  "fields": {
-                    "method": {
-                      "op": "literal",
-                      "value": "POST"
-                    },
-                    "path": {
-                      "op": "format",
-                      "template": "/repos/{repository}/pulls",
-                      "values": {
-                        "repository": {
-                          "op": "path",
-                          "path": "repository"
-                        }
-                      }
-                    },
-                    "credential": {
-                      "op": "path",
-                      "path": "credential"
-                    },
-                    "body": {
-                      "op": "object",
-                      "fields": {
-                        "title": {
-                          "op": "literal",
-                          "value": "Call the run-row capabilities in place of their functions"
-                        },
-                        "head": {
-                          "op": "literal",
-                          "value": "sidefx/run-rows-as-capabilities"
-                        },
-                        "base": {
-                          "op": "path",
-                          "path": "base"
-                        },
-                        "folder": {
-                          "op": "path",
-                          "path": "folder"
-                        },
-                        "draft": {
-                          "op": "equals",
-                          "left": {
-                            "op": "path",
-                            "path": "proof.parity"
-                          },
-                          "right": {
-                            "op": "literal",
-                            "value": false
-                          }
-                        },
-                        "parity": {
-                          "op": "path",
-                          "path": "proof.parity"
-                        },
-                        "tests": {
-                          "op": "length",
-                          "value": {
-                            "op": "path",
-                            "path": "proof.paired"
-                          }
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          ]
-        },
-        {
-          "id": "opened",
-          "say": "What is kept reads the exchange's answer and the proof, and counts the tests. Each read is a wire.",
-          "do": [
-            {
-              "paste": "input:expr",
-              "text": "{\n \"name\": \"opened\",\n \"expression\": {\n  \"op\": \"object\",\n  \"fields\": {\n   \"repository\": {\n    \"op\": \"path\",\n    \"path\": \"repository\"\n   },\n   \"folder\": {\n    \"op\": \"path\",\n    \"path\": \"folder\"\n   },\n   \"base\": {\n    \"op\": \"path\",\n    \"path\": \"base\"\n   },\n   \"number\": {\n    \"op\": \"path\",\n    \"path\": \"open.body.number\"\n   },\n   \"branch\": {\n    \"op\": \"path\",\n    \"path\": \"open.body.branch\"\n   },\n   \"draft\": {\n    \"op\": \"path\",\n    \"path\": \"open.body.draft\"\n   },\n   \"parity\": {\n    \"op\": \"path\",\n    \"path\": \"proof.parity\"\n   },\n   \"tests\": {\n    \"op\": \"length\",\n    \"value\": {\n     \"op\": \"path\",\n     \"path\": \"proof.paired\"\n    }\n   },\n   \"passed\": {\n    \"op\": \"length\",\n    \"value\": {\n     \"op\": \"filter\",\n     \"from\": {\n      \"op\": \"path\",\n      \"path\": \"proof.paired\"\n     },\n     \"as\": \"t\",\n     \"where\": {\n      \"op\": \"equals\",\n      \"left\": {\n       \"op\": \"path\",\n       \"path\": \"replaced.outcome\",\n       \"from\": \"t\"\n      },\n      \"right\": {\n       \"op\": \"literal\",\n       \"value\": \"PASSED\"\n      }\n     }\n    }\n   }\n  }\n }\n}"
-            },
-            {
-              "click": "decl:resolve"
-            }
-          ],
-          "sej": [
-            {
-              "source": "open-pull-request",
-              "step": {
-                "name": "opened",
-                "expression": {
-                  "op": "object",
-                  "fields": {
-                    "repository": {
-                      "op": "path",
-                      "path": "repository"
-                    },
-                    "folder": {
-                      "op": "path",
-                      "path": "folder"
-                    },
-                    "base": {
-                      "op": "path",
-                      "path": "base"
-                    },
-                    "number": {
-                      "op": "path",
-                      "path": "open.body.number"
-                    },
-                    "branch": {
-                      "op": "path",
-                      "path": "open.body.branch"
-                    },
-                    "draft": {
-                      "op": "path",
-                      "path": "open.body.draft"
-                    },
-                    "parity": {
-                      "op": "path",
-                      "path": "proof.parity"
-                    },
-                    "tests": {
-                      "op": "length",
-                      "value": {
-                        "op": "path",
-                        "path": "proof.paired"
-                      }
-                    },
-                    "passed": {
-                      "op": "length",
-                      "value": {
-                        "op": "filter",
-                        "from": {
-                          "op": "path",
-                          "path": "proof.paired"
-                        },
-                        "as": "t",
-                        "where": {
-                          "op": "equals",
-                          "left": {
-                            "op": "path",
-                            "path": "replaced.outcome",
-                            "from": "t"
-                          },
-                          "right": {
-                            "op": "literal",
-                            "value": "PASSED"
-                          }
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          ]
-        },
-        {
-          "id": "sel-opened",
-          "say": "Pasting what selects opened puts that outcome on the circuit. The exchange created the pull request and every test ended alike.",
-          "do": [
-            {
-              "paste": "input:expr",
-              "text": "{\n \"outcome\": \"OPENED\",\n \"when\": {\n  \"op\": \"if\",\n  \"when\": {\n   \"op\": \"equals\",\n   \"left\": {\n    \"op\": \"path\",\n    \"path\": \"open.status\"\n   },\n   \"right\": {\n    \"op\": \"literal\",\n    \"value\": 201\n   }\n  },\n  \"then\": {\n   \"op\": \"path\",\n   \"path\": \"proof.parity\"\n  },\n  \"else\": {\n   \"op\": \"literal\",\n   \"value\": false\n  }\n }\n}"
-            },
-            {
-              "click": "decl:resolve"
-            }
-          ],
-          "sej": [
-            {
-              "source": "open-pull-request",
-              "outcome": {
-                "id": "OPENED",
-                "classification": "success",
-                "when": {
-                  "op": "if",
-                  "when": {
-                    "op": "equals",
-                    "left": {
-                      "op": "path",
-                      "path": "open.status"
-                    },
-                    "right": {
-                      "op": "literal",
-                      "value": 201
-                    }
-                  },
-                  "then": {
-                    "op": "path",
-                    "path": "proof.parity"
-                  },
-                  "else": {
-                    "op": "literal",
-                    "value": false
-                  }
-                }
-              }
-            }
-          ]
-        },
-        {
-          "id": "sel-draft",
-          "say": "Pasting what selects opened as a draft puts the second outcome on the circuit. The pull request is created, but a test ended differently.",
-          "do": [
-            {
-              "paste": "input:expr",
-              "text": "{\n \"outcome\": \"OPENED_AS_DRAFT\",\n \"when\": {\n  \"op\": \"if\",\n  \"when\": {\n   \"op\": \"equals\",\n   \"left\": {\n    \"op\": \"path\",\n    \"path\": \"open.status\"\n   },\n   \"right\": {\n    \"op\": \"literal\",\n    \"value\": 201\n   }\n  },\n  \"then\": {\n   \"op\": \"equals\",\n   \"left\": {\n    \"op\": \"path\",\n    \"path\": \"proof.parity\"\n   },\n   \"right\": {\n    \"op\": \"literal\",\n    \"value\": false\n   }\n  },\n  \"else\": {\n   \"op\": \"literal\",\n   \"value\": false\n  }\n }\n}"
-            },
-            {
-              "click": "decl:resolve"
-            }
-          ],
-          "sej": [
-            {
-              "source": "open-pull-request",
-              "outcome": {
-                "id": "OPENED_AS_DRAFT",
-                "classification": "success",
-                "when": {
-                  "op": "if",
-                  "when": {
-                    "op": "equals",
-                    "left": {
-                      "op": "path",
-                      "path": "open.status"
-                    },
-                    "right": {
-                      "op": "literal",
-                      "value": 201
-                    }
-                  },
-                  "then": {
-                    "op": "equals",
-                    "left": {
-                      "op": "path",
-                      "path": "proof.parity"
-                    },
-                    "right": {
-                      "op": "literal",
-                      "value": false
-                    }
-                  },
-                  "else": {
-                    "op": "literal",
-                    "value": false
-                  }
-                }
-              }
-            }
-          ]
-        },
-        {
-          "id": "sel-refused",
-          "say": "Pasting what selects refused puts the third outcome on the circuit. The exchange didn't create the pull request. Already open, the spec's other failure, has no selection yet.",
-          "do": [
-            {
-              "paste": "input:expr",
-              "text": "{\n \"outcome\": \"REFUSED\",\n \"when\": {\n  \"op\": \"equals\",\n  \"left\": {\n   \"op\": \"equals\",\n   \"left\": {\n    \"op\": \"path\",\n    \"path\": \"open.status\"\n   },\n   \"right\": {\n    \"op\": \"literal\",\n    \"value\": 201\n   }\n  },\n  \"right\": {\n   \"op\": \"literal\",\n   \"value\": false\n  }\n }\n}"
-            },
-            {
-              "click": "decl:resolve"
-            }
-          ],
-          "sej": [
-            {
-              "source": "open-pull-request",
-              "outcome": {
-                "id": "REFUSED",
-                "classification": "failure",
-                "when": {
-                  "op": "equals",
-                  "left": {
-                    "op": "equals",
-                    "left": {
-                      "op": "path",
-                      "path": "open.status"
-                    },
-                    "right": {
-                      "op": "literal",
-                      "value": 201
-                    }
-                  },
-                  "right": {
-                    "op": "literal",
-                    "value": false
-                  }
-                }
-              }
-            }
-          ]
-        },
-        {
-          "id": "draft",
-          "say": "A second fixture has one test that passes on the old code and fails on the replaced code. Parity is false, and the pull request opens as a draft with the evidence.",
-          "do": [
-            {
-              "click": "decl:fx:1"
-            }
-          ]
-        },
-        {
-          "id": "refused",
-          "say": "A third fixture has the exchange answer that the credential can't reach the repository. The selection picks refused.",
-          "do": [
-            {
-              "click": "decl:fx:2"
-            }
-          ]
-        },
-        {
-          "id": "fixtures-pr",
-          "say": "The first fixture is the live circuit viewer at its base commit, with its own six tests. All six end alike on both, so the pull request opens ready for review.",
-          "do": [
-            {
-              "click": "decl:tab:fixtures"
-            }
-          ]
-        },
-        {
-          "id": "already-open",
-          "say": "Now paste a fixture where the exchange answers 422, because a pull request for the branch is already open. The answer holds the exchange's contract, but nothing selects already open yet, so the run picks refused, not the outcome it expects, and goes red. Pasting it clears the spec's finding that its scenario named a fixture not kept yet.",
-          "do": [
-            {
-              "paste": "input:expr",
-              "text": "{\n \"label\": \"A pull request for the branch is already open\",\n \"given\": {\n  \"repository\": \"sfx-platform\",\n  \"folder\": \"live-circuit\",\n  \"base\": \"dca3fb7\",\n  \"credential\": \"vault:repository-pull-requests\",\n  \"tests\": [\n   {\n    \"id\": \"host times keep their UTC instant with seven fractional digits or no zone\"\n   },\n   {\n    \"id\": \"a live run is named by the channel record itself, before any graph is captured\"\n   },\n   {\n    \"id\": \"a run joined part-way is listed by its own identity and never as held\"\n   },\n   {\n    \"id\": \"live and retained rows merge by run, live state first, newest first\"\n   },\n   {\n    \"id\": \"the API host list of retained runs becomes one row per run, never inferring completion\"\n   },\n   {\n    \"id\": \"a run ID names its capability only through its own retained record\"\n   }\n  ]\n },\n \"answers\": {\n  \"proof\": {\n   \"parity\": true,\n   \"paired\": [\n    {\n     \"name\": \"host times keep their UTC instant with seven fractional digits or no zone\",\n     \"code\": {\n      \"outcome\": \"PASSED\"\n     },\n     \"replaced\": {\n      \"outcome\": \"PASSED\"\n     }\n    },\n    {\n     \"name\": \"a live run is named by the channel record itself, before any graph is captured\",\n     \"code\": {\n      \"outcome\": \"PASSED\"\n     },\n     \"replaced\": {\n      \"outcome\": \"PASSED\"\n     }\n    },\n    {\n     \"name\": \"a run joined part-way is listed by its own identity and never as held\",\n     \"code\": {\n      \"outcome\": \"PASSED\"\n     },\n     \"replaced\": {\n      \"outcome\": \"PASSED\"\n     }\n    },\n    {\n     \"name\": \"live and retained rows merge by run, live state first, newest first\",\n     \"code\": {\n      \"outcome\": \"PASSED\"\n     },\n     \"replaced\": {\n      \"outcome\": \"PASSED\"\n     }\n    },\n    {\n     \"name\": \"the API host list of retained runs becomes one row per run, never inferring completion\",\n     \"code\": {\n      \"outcome\": \"PASSED\"\n     },\n     \"replaced\": {\n      \"outcome\": \"PASSED\"\n     }\n    },\n    {\n     \"name\": \"a run ID names its capability only through its own retained record\",\n     \"code\": {\n      \"outcome\": \"PASSED\"\n     },\n     \"replaced\": {\n      \"outcome\": \"PASSED\"\n     }\n    }\n   ]\n  },\n  \"open\": {\n   \"status\": 422,\n   \"body\": {\n    \"message\": \"A pull request already exists for sidefx/run-rows-as-capabilities.\"\n   }\n  }\n },\n \"expect\": {\n  \"outcome\": \"ALREADY_OPEN\"\n }\n}"
-            },
-            {
-              "click": "decl:resolve"
-            },
-            {
-              "click": "decl:fx:3"
-            }
-          ],
-          "sej": [
-            {
-              "source": "open-pull-request",
-              "example": {
-                "label": "A pull request for the branch is already open",
-                "given": {
-                  "repository": "sfx-platform",
-                  "folder": "live-circuit",
-                  "base": "dca3fb7",
-                  "credential": "vault:repository-pull-requests",
-                  "tests": [
-                    {
-                      "id": "host times keep their UTC instant with seven fractional digits or no zone"
-                    },
-                    {
-                      "id": "a live run is named by the channel record itself, before any graph is captured"
-                    },
-                    {
-                      "id": "a run joined part-way is listed by its own identity and never as held"
-                    },
-                    {
-                      "id": "live and retained rows merge by run, live state first, newest first"
-                    },
-                    {
-                      "id": "the API host list of retained runs becomes one row per run, never inferring completion"
-                    },
-                    {
-                      "id": "a run ID names its capability only through its own retained record"
-                    }
-                  ]
-                },
-                "answers": {
-                  "proof": {
-                    "parity": true,
-                    "paired": [
-                      {
-                        "name": "host times keep their UTC instant with seven fractional digits or no zone",
-                        "code": {
-                          "outcome": "PASSED"
-                        },
-                        "replaced": {
-                          "outcome": "PASSED"
-                        }
-                      },
-                      {
-                        "name": "a live run is named by the channel record itself, before any graph is captured",
-                        "code": {
-                          "outcome": "PASSED"
-                        },
-                        "replaced": {
-                          "outcome": "PASSED"
-                        }
-                      },
-                      {
-                        "name": "a run joined part-way is listed by its own identity and never as held",
-                        "code": {
-                          "outcome": "PASSED"
-                        },
-                        "replaced": {
-                          "outcome": "PASSED"
-                        }
-                      },
-                      {
-                        "name": "live and retained rows merge by run, live state first, newest first",
-                        "code": {
-                          "outcome": "PASSED"
-                        },
-                        "replaced": {
-                          "outcome": "PASSED"
-                        }
-                      },
-                      {
-                        "name": "the API host list of retained runs becomes one row per run, never inferring completion",
-                        "code": {
-                          "outcome": "PASSED"
-                        },
-                        "replaced": {
-                          "outcome": "PASSED"
-                        }
-                      },
-                      {
-                        "name": "a run ID names its capability only through its own retained record",
-                        "code": {
-                          "outcome": "PASSED"
-                        },
-                        "replaced": {
-                          "outcome": "PASSED"
-                        }
-                      }
-                    ]
-                  },
-                  "open": {
-                    "status": 422,
-                    "body": {
-                      "message": "A pull request already exists for sidefx/run-rows-as-capabilities."
-                    }
-                  }
-                },
-                "expect": {
-                  "outcome": "ALREADY_OPEN"
-                }
-              }
-            }
-          ]
-        },
-        {
-          "id": "sel-already-open",
-          "say": "Repair it: paste what selects already open, picked when the exchange answers 422, ahead of refused. The strip shows the selection it adds.",
-          "do": [
-            {
-              "click": "decl:tab:write"
-            },
-            {
-              "paste": "input:expr",
-              "text": "{\n \"outcome\": \"ALREADY_OPEN\",\n \"when\": {\n  \"op\": \"equals\",\n  \"left\": {\n   \"op\": \"path\",\n   \"path\": \"open.status\"\n  },\n  \"right\": {\n   \"op\": \"literal\",\n   \"value\": 422\n  }\n }\n}"
-            },
-            {
-              "click": "decl:resolve"
-            }
-          ],
-          "sej": [
-            {
-              "source": "open-pull-request",
-              "outcome": {
-                "id": "ALREADY_OPEN",
-                "classification": "failure",
-                "when": {
-                  "op": "equals",
-                  "left": {
-                    "op": "path",
-                    "path": "open.status"
-                  },
-                  "right": {
-                    "op": "literal",
-                    "value": 422
-                  }
-                }
-              }
-            }
-          ]
-        },
-        {
-          "id": "already-open-holds",
-          "say": "Run again on the fixtures, it holds at already open, and nothing is opened.",
-          "do": [
-            {
-              "click": "decl:tab:fixtures"
-            },
-            {
-              "click": "decl:fx:3"
-            }
-          ]
-        },
-        {
-          "id": "checks-pr",
-          "say": "Every check runs again for the pull request. The spec and its expressions agree, and every fixture ends at the outcome it expects. The operators, providers and contracts hold.",
-          "do": [
-            {
-              "click": "decl:tab:checks"
-            }
-          ]
-        },
-        {
-          "id": "bind-pr",
-          "say": "The proof of parity arrived in the proof step's slot when that step's expression named it. Now the command's call step names this capability the same way, so it arrives through its port. Each is drawn before and after, and the command is pinned to the digest.",
+          "say": "Now the command's call step names this capability, so it arrives in that step's slot through its port, drawn before and after, and the command is pinned to the digest.",
           "do": [
             {
               "click": "decl:tab:bind"
@@ -2106,15 +958,15 @@
               "source": "propose-repository-change",
               "bind": {
                 "step": "call",
-                "provider": "open-pull-request"
+                "provider": "show-behavioral-parity"
               },
               "note": "The capability arrives in the command’s call slot through its own request port."
             }
           ]
         },
         {
-          "id": "stage-pr",
-          "say": "Stage it. The declaration and the pin go into the change set with the proof.",
+          "id": "stage",
+          "say": "Stage it. The declaration and the pin go into the change set together.",
           "do": [
             {
               "click": "ok"
@@ -2174,7 +1026,7 @@
       "beats": [
         {
           "id": "again",
-          "say": "Back on the need, run it again on the same fixture. The call now reaches the declared capability, and the command ends returned with the pull request opened, every one of the six tests ending alike.",
+          "say": "Back on the need, run it again on the same fixture. The call now reaches the declared capability, and the command ends returned, every one of the six tests ending alike. The change is written into the repository the code came from, and handed to you.",
           "do": [
             {
               "click": "view:consumer"

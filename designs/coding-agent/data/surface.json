@@ -721,7 +721,6 @@
       "repository": "Repository",
       "repositoryValue": "{repository} › {path}",
       "against": "Against",
-      "branch": "Branch",
       "files": "Files",
       "filesValue": "{changed} changed · {added} added",
       "tests": "Tests",

@@ -160,19 +160,6 @@
       ]
     },
     {
-      "capability": "open-pull-request",
-      "fields": [
-        "repository",
-        "base",
-        "credential",
-        "parity"
-      ],
-      "operation": "open",
-      "outcomes": [
-        "OPENED"
-      ]
-    },
-    {
       "capability": "compare-kernel-evidence",
       "fields": [
         "capability",

@@ -164,11 +164,11 @@
     "by": "read-credential-non-disclosure"
   },
   "agent": {
-    "capability": "open-pull-request",
-    "step": "open",
+    "capability": "derive-circuit-group",
+    "step": "read",
     "field": "credential",
-    "reference": "vault:repository-pull-requests",
-    "prompt": "Repair open-pull-request. Its findings: the credential its open step sends is taken from the caller's input, and the vault holds no secret under the reference its fixtures name. You may read its spec, its SEJ, its fixtures, its runs and its telemetry. You may propose which vault reference a step uses. You may never enter, read, rotate or revoke a secret's value: that is the person's.",
+    "reference": "vault:model-provider",
+    "prompt": "Repair derive-circuit-group. Its findings: the credential its read step sends to the model provider is taken from the caller's input, and the vault holds no secret under the reference its fixtures name. You may read its spec, its SEJ, its fixtures, its runs and its telemetry. You may propose which vault reference a step uses. You may never enter, read, rotate or revoke a secret's value: that is the person's.",
     "turns": [
       {
         "id": "read",

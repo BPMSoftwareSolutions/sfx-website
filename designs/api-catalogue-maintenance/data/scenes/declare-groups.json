@@ -186,7 +186,7 @@
           "do": [
             {
               "paste": "input:spec",
-              "text": "@capability:derive-circuit-group @status:proposed-for-review\nFeature: Derive the circuit group\n  As a coding agent reading a repository\n  I want every way in found with what it reaches, and the circuit group they form derived\n  So that code that more than one way in reaches is declared once\n\n  Read a repository by the profiles its build names, find every way in and what each reaches, and derive the circuit group they form, with a member that more than one way in reaches declared once.\n\n  Background:\n    Given the input derive-circuit-group-request.v1\n      | field    | type   | what it is                                        | schema                                                                                          |\n      | zip      | string | The repository, as the archive it was attached in | {\"type\":\"string\",\"pattern\":\"^[A-Za-z0-9_.-]+\\\\.zip$\"}                                           |\n      | profiles | array  | The reading profiles its build names              | {\"type\":\"array\",\"minItems\":1,\"items\":{\"enum\":[\"java\",\"spring\",\"javascript\",\"python\",\"csharp\"]}} |\n    When the repository is read by its profiles, and the ways in are grouped by what they share\n    Then it ends at one of its outcomes in derive-circuit-group-result.v1\n      | outcome  | classification | what it means                                                                                                    | decided by |\n      | GROUPED  | success        | Some code is reached by more than one way in, so it is declared once and every circuit that reaches it binds it. |            |\n      | SEPARATE | success        | No code is shared between the ways in, so each circuit stands alone.                                             |            |\n    And it calls its providers\n      | step | provider  | kind       | takes                  | spec      | what it is asked for                                              |\n      | read | ask-model | capability | archive, profiles, ask | ask-model | every file read by the profiles, each way in with what it reaches |\n\n  @scenario:grouped @status:proposed-for-review\n  Scenario: Shared code is declared once\n    Given the warehouse service read by its Java and Spring profiles\n    When the ways in are grouped by what they reach\n    Then it ends GROUPED\n\n    Examples: the fixtures that prove it\n      | fixture                                       |\n      | The warehouse service read by Java and Spring |\n\n  @scenario:separate @status:proposed-for-review\n  Scenario: Ways in that share nothing stand alone\n    Given the same archive read by Java alone, its one way in reaching nothing shared\n    When the ways in are grouped by what they reach\n    Then it ends SEPARATE\n\n    Examples: the fixtures that prove it\n      | fixture                                  |\n      | The warehouse service read by Java alone |\n"
+              "text": "@capability:derive-circuit-group @status:proposed-for-review\nFeature: Derive the circuit group\n  As a coding agent reading a repository\n  I want every way in found with what it reaches, and the circuit group they form derived\n  So that code that more than one way in reaches is declared once\n\n  Read a repository by the profiles its build names, find every way in and what each reaches, and derive the circuit group they form, with a member that more than one way in reaches declared once.\n\n  Background:\n    Given the input derive-circuit-group-request.v1\n      | field      | type   | what it is                                              | schema                                                                                          |\n      | zip        | string | The repository, as the archive it was attached in       | {\"type\":\"string\",\"pattern\":\"^[A-Za-z0-9_.-]+\\\\.zip$\"}                                           |\n      | profiles   | array  | The reading profiles its build names                    | {\"type\":\"array\",\"minItems\":1,\"items\":{\"enum\":[\"java\",\"spring\",\"javascript\",\"python\",\"csharp\"]}} |\n      | credential | string | The model provider's credential, by its vault reference | {\"type\":\"string\",\"pattern\":\"^vault:[a-z-]+$\"}                                                   |\n    When the repository is read by its profiles, and the ways in are grouped by what they share\n    Then it ends at one of its outcomes in derive-circuit-group-result.v1\n      | outcome  | classification | what it means                                                                                                    | decided by |\n      | GROUPED  | success        | Some code is reached by more than one way in, so it is declared once and every circuit that reaches it binds it. |            |\n      | SEPARATE | success        | No code is shared between the ways in, so each circuit stands alone.                                             |            |\n    And it calls its providers\n      | step | provider  | kind       | takes                              | spec      | what it is asked for                                              |\n      | read | ask-model | capability | archive, profiles, credential, ask | ask-model | every file read by the profiles, each way in with what it reaches |\n\n  @scenario:grouped @status:proposed-for-review\n  Scenario: Shared code is declared once\n    Given the warehouse service read by its Java and Spring profiles\n    When the ways in are grouped by what they reach\n    Then it ends GROUPED\n\n    Examples: the fixtures that prove it\n      | fixture                                       |\n      | The warehouse service read by Java and Spring |\n\n  @scenario:separate @status:proposed-for-review\n  Scenario: Ways in that share nothing stand alone\n    Given the same archive read by Java alone, its one way in reaching nothing shared\n    When the ways in are grouped by what they reach\n    Then it ends SEPARATE\n\n    Examples: the fixtures that prove it\n      | fixture                                  |\n      | The warehouse service read by Java alone |\n"
             },
             {
               "click": "decl:resolve"
@@ -232,6 +232,15 @@
                           ]
                         }
                       }
+                    },
+                    {
+                      "name": "credential",
+                      "type": "string",
+                      "says": "The model provider's credential, by its vault reference",
+                      "schema": {
+                        "type": "string",
+                        "pattern": "^vault:[a-z-]+$"
+                      }
                     }
                   ]
                 },
@@ -259,6 +268,7 @@
                     "takes": [
                       "archive",
                       "profiles",
+                      "credential",
                       "ask"
                     ],
                     "spec": "ask-model",
@@ -316,7 +326,8 @@
                   "profiles": [
                     "java",
                     "spring"
-                  ]
+                  ],
+                  "credential": "vault:model-provider"
                 },
                 "answers": {
                   "read": {
@@ -364,7 +375,8 @@
                   "zip": "warehouse-service.zip",
                   "profiles": [
                     "java"
-                  ]
+                  ],
+                  "credential": "vault:model-provider"
                 },
                 "answers": {
                   "read": {
@@ -418,7 +430,7 @@
             },
             {
               "paste": "input:expr",
-              "text": "{\n \"name\": \"read\",\n \"calls\": \"ask-model\",\n \"expression\": {\n  \"op\": \"object\",\n  \"fields\": {\n   \"archive\": {\n    \"op\": \"path\",\n    \"path\": \"zip\"\n   },\n   \"profiles\": {\n    \"op\": \"path\",\n    \"path\": \"profiles\"\n   },\n   \"ask\": {\n    \"op\": \"literal\",\n    \"value\": \"Read every file by these profiles and answer each way in with what it reaches, and how many constructs were read by rule.\"\n   }\n  }\n }\n}"
+              "text": "{\n \"name\": \"read\",\n \"calls\": \"ask-model\",\n \"expression\": {\n  \"op\": \"object\",\n  \"fields\": {\n   \"archive\": {\n    \"op\": \"path\",\n    \"path\": \"zip\"\n   },\n   \"profiles\": {\n    \"op\": \"path\",\n    \"path\": \"profiles\"\n   },\n   \"credential\": {\n    \"op\": \"path\",\n    \"path\": \"credential\"\n   },\n   \"ask\": {\n    \"op\": \"literal\",\n    \"value\": \"Read every file by these profiles and answer each way in with what it reaches, and how many constructs were read by rule.\"\n   }\n  }\n }\n}"
             },
             {
               "click": "decl:resolve"
@@ -440,6 +452,10 @@
                     "profiles": {
                       "op": "path",
                       "path": "profiles"
+                    },
+                    "credential": {
+                      "op": "path",
+                      "path": "credential"
                     },
                     "ask": {
                       "op": "literal",

@@ -405,19 +405,19 @@
       "scene": "declare-parity",
       "after": "gap",
       "title": "A command that holds",
-      "note": "propose-repository-change run on its fixture holds at its call step: the parity check and the pull request it calls aren’t declared."
+      "note": "propose-repository-change run on its fixture holds at its call step: the parity check it calls isn’t declared."
     },
     {
       "scene": "declare-parity",
-      "after": "refused",
-      "title": "Parity, then the pull request",
-      "note": "open-pull-request: the codebase’s own tests on the code as it was and as replaced, parity as every test alike, the pull request through the exchange with the vault credential, and opened, opened as a draft or refused selected on three fixtures."
+      "after": "differs",
+      "title": "The proof of parity",
+      "note": "show-behavioral-parity: the codebase’s own tests on the code as it was and as replaced, parity as every test alike, and parity or differs selected on two fixtures."
     },
     {
       "scene": "declare-parity",
       "after": "served",
       "title": "The command run again",
-      "note": "propose-repository-change on the live circuit viewer, ending returned with the pull request opened and all six tests alike."
+      "note": "propose-repository-change on the live circuit viewer, ending returned with all six tests alike and the change written into the repository the code came from."
     },
     {
       "scene": "declare-selection",
@@ -766,7 +766,7 @@
         ["declare-application", "bind"],
         ["declare-application", "again"],
         ["declare-parity", "gap"],
-        ["declare-parity", "request"],
+        ["declare-parity", "was"],
         ["declare-parity", "bind"],
         ["declare-parity", "again"],
         ["declare-selection", "gap"],

@@ -1,8 +1,8 @@
 @capability:show-behavioral-parity @status:proposed-for-review
 Feature: Show behavioral parity
-  As the pull request capability
+  As a coding agent proposing a change
   I want the codebase's own tests run on the code as it was and as replaced
-  So that a change is proposed with proof that every test ends alike
+  So that the change is handed over with proof that every test ends alike
 
   Run the codebase's own tests on the code as it was and as replaced, set each test's two ends side by side, and show behavioral parity only when every test ends alike.
 

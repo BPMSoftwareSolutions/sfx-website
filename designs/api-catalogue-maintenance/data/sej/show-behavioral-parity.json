@@ -481,9 +481,9 @@
     "id": "show-behavioral-parity",
     "title": "Show behavioral parity",
     "story": {
-      "as": "the pull request capability",
+      "as": "a coding agent proposing a change",
       "want": "the codebase's own tests run on the code as it was and as replaced",
-      "soThat": "a change is proposed with proof that every test ends alike"
+      "soThat": "the change is handed over with proof that every test ends alike"
     },
     "input": {
       "contract": "show-behavioral-parity-request.v1",

@@ -3,8 +3,8 @@
   "id": "parity",
   "use": "parity",
   "short": "Parity",
-  "title": "Show parity before a pull request",
-  "about": "The coding agent is asked to replace the live circuit viewer’s code with its circuits and propose it as a pull request. Nothing runs the codebase’s tests on the code as it was, so the lifecycle holds at execution until parity is shown and the request is authorized.",
+  "title": "Show parity before the change is handed over",
+  "about": "The coding agent is asked to replace the live circuit viewer’s code with its circuits and propose it. Nothing runs the codebase’s tests on the code as it was, so the lifecycle holds at execution until parity is shown and the change is handed over.",
   "covers": [
     "lifecycle",
     "state",
@@ -22,7 +22,7 @@
   "chapters": [
     {
       "id": "held",
-      "title": "No parity, no pull request",
+      "title": "No parity, no change handed over",
       "beats": [
         {
           "id": "resolve",
@@ -68,7 +68,7 @@
         },
         {
           "id": "unproved",
-          "say": "So the pull request can’t be authorized, and the request stays held. The command is available, but nothing about the change is verified.",
+          "say": "So the change isn’t handed over, and the request stays held. The command is available, but nothing about the change is verified.",
           "through": {
             "run": "parity-held",
             "execution": "hold"
@@ -82,7 +82,7 @@
         },
         {
           "id": "choose",
-          "say": "What would you do next? We could open the pull request now, or show parity first.",
+          "say": "What would you do next? We could hand over the change now, or show parity first.",
           "through": {
             "run": "parity-held",
             "execution": "hold"
@@ -98,11 +98,11 @@
     },
     {
       "id": "proposed",
-      "title": "Parity first, then the pull request",
+      "title": "Parity first, then the change",
       "beats": [
         {
           "id": "declared",
-          "say": "We declare the next generation with a capability that shows parity and one that opens the pull request. The estate stores it as the catalogue composed it.",
+          "say": "We declare the next generation with a capability that shows parity. The estate stores it as the catalogue composed it.",
           "through": {
             "run": "parity-proposed",
             "execution": "store"
@@ -122,14 +122,14 @@
         },
         {
           "id": "authored",
-          "say": "Here’s how it was authored in the catalogue’s own screens. The parity check is typed in, one expression at a time. Then the pull request binds it, and the pull request arrives in the command’s step through its port.",
+          "say": "Here’s how it was authored in the catalogue’s own screens. The parity check is typed in, one expression at a time. Then it arrives in the command’s call step through its port, and the command calls it directly.",
           "through": {
             "run": "parity-proposed",
             "execution": "store"
           },
           "do": [
             {
-              "click": "frame:api-catalogue-maintenance/declare-parity#bind-pr"
+              "click": "frame:api-catalogue-maintenance/declare-parity#bind"
             }
           ],
           "display": "circuit"
@@ -192,7 +192,7 @@
         },
         {
           "id": "propose",
-          "say": "Now the command runs, and the parity and the pull request are nested under it.",
+          "say": "Now the command runs, and the parity is nested under it.",
           "through": {
             "run": "parity-proposed",
             "execution": "propose"
@@ -236,39 +236,8 @@
           "display": "estate"
         },
         {
-          "id": "opened",
-          "say": "Then the pull request opens on the platform repository, through the vault’s credential for pull requests, carrying that evidence.",
-          "through": {
-            "run": "parity-proposed",
-            "execution": "open"
-          },
-          "do": [
-            {
-              "click": "execution:open"
-            },
-            {
-              "click": "frame:coding-agent/reuse#proposed"
-            }
-          ],
-          "display": "estate"
-        },
-        {
-          "id": "opened-written",
-          "say": "And here’s the request the pull request opens with. It’s composed from the command’s input and the parity answer. It names the repository, the branch and the title. It’s never a draft while the tests agree.",
-          "through": {
-            "run": "parity-proposed",
-            "execution": "open"
-          },
-          "do": [
-            {
-              "click": "sej:open"
-            }
-          ],
-          "display": "estate"
-        },
-        {
           "id": "evidence",
-          "say": "We read the evidence back. It holds both test runs and the pull request, and names the credential without its value.",
+          "say": "We read the evidence back. It holds both test runs and the change written into the repository.",
           "through": {
             "run": "parity-proposed",
             "execution": "evidence"
@@ -278,7 +247,7 @@
               "click": "stage:observe"
             },
             {
-              "click": "frame:coding-agent/reuse#pr"
+              "click": "frame:coding-agent/reuse#proposed"
             }
           ],
           "display": "circuit"
@@ -302,7 +271,7 @@
         },
         {
           "id": "fulfilled",
-          "say": "The pull request is open for the live circuit viewer, with parity shown on both versions, so the request is fulfilled.",
+          "say": "The change is written into the viewer’s repository, with parity shown on both versions. The request is fulfilled.",
           "through": {
             "run": "parity-proposed",
             "execution": "close"

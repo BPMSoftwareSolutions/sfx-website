@@ -2,11 +2,11 @@
   "$schema": "../../contracts/run.draft.schema.json",
   "id": "parity-proposed",
   "use": "parity",
-  "digest": "sha256:77439e11ec5620048430f980edf5761a50c6cdbc35cfabd56094c666e23ac998",
+  "digest": "sha256:56ce44c83c105103c868701cbee581c34f569dffb999d45dc82a1e3330889c9e",
   "follows": {
     "run": "parity-held",
     "from": "execute",
-    "digest": "sha256:bd159c8933ce57d53e4c08e4b112b1121051ea5ad6f0e0d5db45197ee490b663"
+    "digest": "sha256:805b8ce6c32f4065f66f442e18a51cb6fff6f518e7dd6de816791e8ee94c76c9"
   },
   "subject": {
     "kind": "generation",
@@ -72,13 +72,6 @@
       "depth": 2
     },
     {
-      "key": "open",
-      "capability": "open-pull-request",
-      "parent": "propose",
-      "by": "execute",
-      "depth": 2
-    },
-    {
       "key": "evidence",
       "capability": "read-run-evidence",
       "parent": "e0",
@@ -110,12 +103,12 @@
         "store"
       ],
       "light": "done",
-      "observed": "The estate stores generation 55 as the catalogue composed it, with the capability that shows parity and the one that opens a pull request, and reads it back the same.",
+      "observed": "The estate stores generation 55 as the catalogue composed it, with the capability that shows parity, and reads it back the same.",
       "expected": "Generation 55 is stored against its expected digest.",
       "receipt": {
         "id": "r-redeclare",
         "kind": "redeclaration-receipt.v1",
-        "digest": "sha256:370910064161a7afeb8f55e149e04fe0b58d2904cc7b050947e056bdfc479602",
+        "digest": "sha256:32a30bbfdf8f974a2e9ae8b3934344f271408b5e512f3ce9de29007a4597e5a5",
         "previous": "sha256:2a7eb0658da475081fc6ce5f5b860c8b14da6afc3cf9fb007e2e08a289805780"
       }
     },
@@ -133,8 +126,8 @@
       "receipt": {
         "id": "r-qualify",
         "kind": "qualification-receipt.v1",
-        "digest": "sha256:c4feeeb0635b50a5d0656d097dfe7ffb2ea447e9bbb7b3ecf3bb77f5be1548a5",
-        "previous": "sha256:370910064161a7afeb8f55e149e04fe0b58d2904cc7b050947e056bdfc479602"
+        "digest": "sha256:fbb7e21d5e16bdfb13cda9f10578ade7a4d35dbb34ea4e75f7412591cbf80d22",
+        "previous": "sha256:32a30bbfdf8f974a2e9ae8b3934344f271408b5e512f3ce9de29007a4597e5a5"
       }
     },
     {
@@ -150,8 +143,8 @@
       "receipt": {
         "id": "r-candidate",
         "kind": "candidate-receipt.v1",
-        "digest": "sha256:e1bd3d41c97a74e8f2e3c398a57cd1f3c757c037ff35ee8ea0ca5e439ed61e92",
-        "previous": "sha256:c4feeeb0635b50a5d0656d097dfe7ffb2ea447e9bbb7b3ecf3bb77f5be1548a5"
+        "digest": "sha256:555c9e1a477513591c79b0931c34388176c4dbf71cd4da3ac892d35d312d6754",
+        "previous": "sha256:fbb7e21d5e16bdfb13cda9f10578ade7a4d35dbb34ea4e75f7412591cbf80d22"
       }
     },
     {
@@ -168,8 +161,8 @@
       "receipt": {
         "id": "r-reactivate",
         "kind": "reactivation-receipt.v1",
-        "digest": "sha256:95db4629429c91b43b0c14bcf02b4422c80c10e41d58b4cb6098419dac87aca4",
-        "previous": "sha256:e1bd3d41c97a74e8f2e3c398a57cd1f3c757c037ff35ee8ea0ca5e439ed61e92"
+        "digest": "sha256:4e8059ebb3369b4f8d077a399367b20ac9a8bed2639f8ffadab637257eadb944",
+        "previous": "sha256:555c9e1a477513591c79b0931c34388176c4dbf71cd4da3ac892d35d312d6754"
       }
     },
     {
@@ -181,7 +174,7 @@
         "resolve"
       ],
       "light": "done",
-      "observed": "The coding agent resolves the command again and gets generation 55 with parity and the pull request in it.",
+      "observed": "The coding agent resolves the command again and gets generation 55 with parity in it.",
       "expected": "The engineer resolves the active generation."
     },
     {
@@ -191,12 +184,11 @@
       ],
       "invoked": [
         "propose",
-        "parity",
-        "open"
+        "parity"
       ],
       "light": "done",
-      "expected": "Open a pull request for the live circuit viewer that shows the replacement behaves as the code did.",
-      "observed": "The 6 tests pass on the code as it was and as replaced, then the pull request opens on the platform repository through the vault’s credential, carrying that evidence.",
+      "expected": "Hand over the change to the live circuit viewer, showing the replacement behaves as the code did.",
+      "observed": "The 6 tests pass on the code as it was and as replaced, then the change is written into the platform repository, with its tests passing.",
       "beat": "coding-agent/reuse#proposed"
     },
     {
@@ -208,13 +200,13 @@
         "evidence"
       ],
       "light": "done",
-      "observed": "The run evidence holds both test runs and the pull request’s address, with the credential named and never its value.",
-      "beat": "coding-agent/reuse#pr",
+      "observed": "The run evidence holds both test runs and the change written into the repository, with the files it carries.",
+      "beat": "coding-agent/reuse#proposed",
       "receipt": {
         "id": "r-observe",
         "kind": "run-observation.v1",
-        "digest": "sha256:38fac5157317539adb11ecb7ab49ceb047af5af242087562a99c3c68e6fcbd82",
-        "previous": "sha256:95db4629429c91b43b0c14bcf02b4422c80c10e41d58b4cb6098419dac87aca4"
+        "digest": "sha256:073fc64893c0244ce5789f4a921a7d32163f49ddbaec9c32c0b7367f12407b2b",
+        "previous": "sha256:4e8059ebb3369b4f8d077a399367b20ac9a8bed2639f8ffadab637257eadb944"
       }
     },
     {
@@ -232,8 +224,8 @@
         "id": "r-verify",
         "kind": "verification-receipt.v1",
         "proves": "verified",
-        "digest": "sha256:ca5d69732750e9eaaa728f0122c2b78678f9dffe7de161aa16c34661d4b790ec",
-        "previous": "sha256:38fac5157317539adb11ecb7ab49ceb047af5af242087562a99c3c68e6fcbd82"
+        "digest": "sha256:33e5a32b97e1d434af2a68dfb059d514cec47309ced414667ef591750f3ad47b",
+        "previous": "sha256:073fc64893c0244ce5789f4a921a7d32163f49ddbaec9c32c0b7367f12407b2b"
       }
     },
     {
@@ -245,15 +237,15 @@
         "close"
       ],
       "light": "done",
-      "expected": "An authorized pull request is open on the platform repository with parity shown.",
-      "observed": "The pull request is open for the live circuit viewer, with parity shown on both versions of the code.",
-      "beat": "coding-agent/reuse#pr",
+      "expected": "The change is written into the platform repository with parity shown.",
+      "observed": "The change is written into the live circuit viewer’s repository, with parity shown on both versions of the code.",
+      "beat": "coding-agent/reuse#proposed",
       "receipt": {
         "id": "r-fulfill",
         "kind": "fulfillment-receipt.v1",
         "proves": "fulfilled",
-        "digest": "sha256:08275d20bb3de725c90c77d94185c275b8ad434b8239e83f3b68e3a58900c3aa",
-        "previous": "sha256:ca5d69732750e9eaaa728f0122c2b78678f9dffe7de161aa16c34661d4b790ec"
+        "digest": "sha256:ed52b2bb39eca7409299b8ed5f80e9e71d304615168a677e8ea6bd32e73e6f4e",
+        "previous": "sha256:33e5a32b97e1d434af2a68dfb059d514cec47309ced414667ef591750f3ad47b"
       }
     }
   ],
@@ -282,8 +274,8 @@
         "receipt": "r-observe"
       },
       {
-        "id": "pr",
-        "word": "An authorized pull request is open on the platform repository",
+        "id": "written",
+        "word": "The change is written into the platform repository, with its tests passing",
         "met": true,
         "receipt": "r-fulfill"
       }
@@ -293,8 +285,8 @@
     {
       "key": "store",
       "word": "Store generation 55",
-      "observed": "The estate stores generation 55 as the catalogue composed it, with the capability that shows parity and the one that opens a pull request, and reads it back the same.",
-      "source": "api-catalogue-maintenance/declare-parity#bind-pr",
+      "observed": "The estate stores generation 55 as the catalogue composed it, with the capability that shows parity, and reads it back the same.",
+      "source": "api-catalogue-maintenance/declare-parity#bind",
       "sej": [
         {
           "word": "Its step was",
@@ -396,84 +388,6 @@
           "after": {
             "$ref": "designs/api-catalogue-maintenance/data/sej/show-behavioral-parity.json#/outcomes/1/when"
           }
-        },
-        {
-          "word": "Its step proof",
-          "at": "/steps/proof/expression",
-          "before": null,
-          "after": {
-            "$ref": "designs/api-catalogue-maintenance/data/sej/open-pull-request.json#/steps/0/expression"
-          },
-          "example": {
-            "input": {
-              "$ref": "designs/api-catalogue-maintenance/data/sej/open-pull-request.json#/examples/0/given"
-            }
-          },
-          "answer": {
-            "repository": "sfx-platform",
-            "folder": "live-circuit",
-            "base": "dca3fb7",
-            "tests": [
-              {
-                "id": "host times keep their UTC instant with seven fractional digits or no zone"
-              },
-              {
-                "id": "a live run is named by the channel record itself, before any graph is captured"
-              },
-              {
-                "id": "a run joined part-way is listed by its own identity and never as held"
-              },
-              {
-                "id": "live and retained rows merge by run, live state first, newest first"
-              },
-              {
-                "id": "the API host list of retained runs becomes one row per run, never inferring completion"
-              },
-              {
-                "id": "a run ID names its capability only through its own retained record"
-              }
-            ]
-          }
-        },
-        {
-          "word": "Its step open",
-          "at": "/steps/open/expression",
-          "before": null,
-          "after": {
-            "$ref": "designs/api-catalogue-maintenance/data/sej/open-pull-request.json#/steps/1/expression"
-          }
-        },
-        {
-          "word": "Its step opened",
-          "at": "/steps/opened/expression",
-          "before": null,
-          "after": {
-            "$ref": "designs/api-catalogue-maintenance/data/sej/open-pull-request.json#/steps/2/expression"
-          }
-        },
-        {
-          "word": "What selects OPENED",
-          "at": "/outcomes/OPENED/when",
-          "before": null,
-          "after": {
-            "$ref": "designs/api-catalogue-maintenance/data/sej/open-pull-request.json#/outcomes/0/when"
-          }
-        },
-        {
-          "word": "What selects OPENED_AS_DRAFT",
-          "at": "/outcomes/OPENED_AS_DRAFT/when",
-          "before": null,
-          "after": {
-            "$ref": "designs/api-catalogue-maintenance/data/sej/open-pull-request.json#/outcomes/1/when"
-          }
-        },
-        {
-          "word": "What selects REFUSED",
-          "at": "/outcomes/REFUSED/when",
-          "before": null,
-          "after": {
-            "$ref": "designs/api-catalogue-maintenance/data/sej/open-pull-request.json#/outcomes/2/when"
-          }
         }
       ],
       "spec": [
@@ -481,12 +395,6 @@
           "before": null,
           "after": {
             "$ref": "designs/api-catalogue-maintenance/data/sej/show-behavioral-parity.json"
-          }
-        },
-        {
-          "before": null,
-          "after": {
-            "$ref": "designs/api-catalogue-maintenance/data/sej/open-pull-request.json"
           }
         }
       ]
@@ -509,12 +417,12 @@
     {
       "key": "resolve",
       "word": "Resolve the command again",
-      "observed": "The coding agent resolves the command again and gets generation 55 with parity and the pull request in it."
+      "observed": "The coding agent resolves the command again and gets generation 55 with parity in it."
     },
     {
       "key": "propose",
-      "word": "Propose the replacement as a pull request",
-      "observed": "The command runs with parity and the pull request nested under it."
+      "word": "Propose the replacement",
+      "observed": "The command runs, with parity nested under it."
     },
     {
       "key": "parity",
@@ -612,86 +520,10 @@
       ]
     },
     {
-      "key": "open",
-      "word": "Open the pull request",
-      "observed": "The pull request opens on the repository the code came from, through the vault’s credential for pull requests, carrying the parity evidence.",
-      "source": "coding-agent/reuse#proposed",
-      "sej": [
-        {
-          "word": "The pull request’s request, from the command’s input and the parity answer",
-          "at": "/operations/open/binding",
-          "before": null,
-          "after": {
-            "op": "object",
-            "fields": {
-              "repository": {
-                "op": "path",
-                "path": "repository"
-              },
-              "path": {
-                "op": "path",
-                "path": "path"
-              },
-              "base": {
-                "op": "path",
-                "path": "base"
-              },
-              "credential": {
-                "op": "path",
-                "path": "credential"
-              },
-              "branch": {
-                "op": "literal",
-                "value": "sidefx/run-rows-as-capabilities"
-              },
-              "title": {
-                "op": "literal",
-                "value": "Call the run-row capabilities in place of their functions"
-              },
-              "parity": {
-                "op": "path",
-                "path": "parity"
-              },
-              "draft": {
-                "op": "equals",
-                "left": {
-                  "op": "path",
-                  "path": "parity"
-                },
-                "right": {
-                  "op": "literal",
-                  "value": false
-                }
-              }
-            }
-          },
-          "example": {
-            "input": {
-              "repository": "sfx-platform",
-              "path": "live-circuit",
-              "base": "dca3fb7",
-              "credential": "vault:repository-pull-requests",
-              "parity": true
-            }
-          },
-          "answer": {
-            "repository": "sfx-platform",
-            "path": "live-circuit",
-            "base": "dca3fb7",
-            "credential": "vault:repository-pull-requests",
-            "branch": "sidefx/run-rows-as-capabilities",
-            "title": "Call the run-row capabilities in place of their functions",
-            "parity": true,
-            "draft": false
-          }
-        }
-      ]
-    },
-    {
       "key": "evidence",
       "word": "Read the run’s evidence",
-      "observed": "The run evidence holds both test runs and the pull request’s address, with the credential named and never its value.",
-      "source": "coding-agent/reuse#pr"
+      "observed": "The run evidence holds both test runs and the change written into the repository, with the files it carries.",
+      "source": "coding-agent/reuse#proposed"
     },
     {
       "key": "fixtures",
@@ -700,17 +532,14 @@
       "fixtures": [
         {
           "$ref": "designs/api-catalogue-maintenance/data/sej/show-behavioral-parity.json"
-        },
-        {
-          "$ref": "designs/api-catalogue-maintenance/data/sej/open-pull-request.json"
         }
       ]
     },
     {
       "key": "close",
-      "word": "Confirm the open pull request",
-      "observed": "The pull request is open for the live circuit viewer, with parity shown on both versions of the code.",
-      "source": "coding-agent/reuse#pr"
+      "word": "Confirm the change is written",
+      "observed": "The change is written into the live circuit viewer’s repository, with parity shown on both versions of the code.",
+      "source": "coding-agent/reuse#proposed"
     }
   ]
 }

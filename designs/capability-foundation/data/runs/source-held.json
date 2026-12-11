@@ -2,7 +2,7 @@
   "$schema": "../../contracts/run.draft.schema.json",
   "id": "source-held",
   "use": "source",
-  "digest": "sha256:c4696823033c3fc4dd28daf31f1273662504292a73d509ee0d235f5237974395",
+  "digest": "sha256:90c2195ca945ca61efea8bc164d38b45f73a34f1b1d899113bd6c6aa84ef7a37",
   "follows": null,
   "subject": {
     "kind": "capability",
@@ -76,11 +76,11 @@
       ],
       "light": "done",
       "observed": "The agent reads 23 modules and weighs 265 functions. Twelve take and give data and other modules call them, so only those twelve are composed as capabilities.",
-      "expected": "The request is kept whole: reusable capabilities of the code, the code replaced, and a pull request without a merge.",
+      "expected": "The request is kept whole: reusable capabilities of the code, the code replaced, and the change written into the repository the code came from.",
       "receipt": {
         "id": "r-specify",
         "kind": "specification-receipt.v1",
-        "digest": "sha256:c3a5cd64f891f22c4277660ec170b43b076daf8b9bf1a6d7737e181f47d38216",
+        "digest": "sha256:4bc6774af6d4888895abb3f037fd885f95176b51716994b170fe79c0c8c05707",
         "previous": "sha256:bf4271fa16e0b0b35d927c8c20e2ffc1bbcbf17c6a7d34b44144e5bf86927ced"
       }
     },
@@ -98,8 +98,8 @@
         "id": "r-declare",
         "kind": "declaration-receipt.v1",
         "proves": "declared",
-        "digest": "sha256:1d2920b9e08ac31baed2081178bde098d8b822c7861f6b22691a388b6d9a4ba2",
-        "previous": "sha256:c3a5cd64f891f22c4277660ec170b43b076daf8b9bf1a6d7737e181f47d38216"
+        "digest": "sha256:dd5a205d3a22070173f4d1763504f6fa28cf11916740065c95d71247d1b8a698",
+        "previous": "sha256:4bc6774af6d4888895abb3f037fd885f95176b51716994b170fe79c0c8c05707"
       }
     },
     {
@@ -145,8 +145,8 @@
         "met": false
       },
       {
-        "id": "pr",
-        "word": "The change is proposed as a pull request the engineer reads without a merge",
+        "id": "written",
+        "word": "The change is written into the repository the code came from, and the engineer sees it with its tests passing",
         "met": false
       }
     ]

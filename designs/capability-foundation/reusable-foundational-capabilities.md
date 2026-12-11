@@ -115,3 +115,9 @@ The owner, 2026-12-10, asking for a use case and a scene for each:
 > **There is no architectural ambiguity.** All of this belongs in catalogue and estate declarations. The API host and SDA kernel remain unchanged.
 >
 > I've spent too much time validating existing functionality relative to implementing the missing declarations. That balance needs to change.
+
+The owner corrected the `propose-repository-change` row of that table on 2026-12-11:
+
+> That pull request idea must have been invented by the agent that addressed my request for the parity between desktop and web application. A pull request process has not been introduced as a desired design element by me. I know what fuels my fire, and it is certainly not more friction. When the time comes that we need to integrate the pull request process, then fine. I'll gladly do so because I will see an immediate need for the end user. But at the moment, we have enough overhead.
+
+The design carries no pull request process until the owner calls for one. `propose-repository-change` shows behavioral parity (`show-behavioral-parity`, which the command calls directly) and hands the person the change, written into the repository where the code lives, with its tests passing. Nothing is opened, nothing waits for a review, and there is no branch or pull request step.

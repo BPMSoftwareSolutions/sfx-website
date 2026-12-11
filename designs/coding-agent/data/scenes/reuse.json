@@ -79,8 +79,7 @@
       "beats": [
         { "id": "ran", "say": "It runs your own tests on the replaced code: 6 of 6, as on the code as it was.", "do": [{ "clock": 3.4 }] },
         { "id": "tests", "say": "Each test, on the code as it was and with the capabilities standing in.", "do": [{ "click": "open:c1.2/tests" }] },
-        { "id": "proposed", "say": "Then it opens the pull request on sfx-platform's live-circuit, against dca3fb7: the twelve bodies, the pins and the module that runs them, your tests passing.", "do": [{ "clock": 1.5 }] },
-        { "id": "pr", "say": "The pull request opened: where it goes, its branch and files, each function and the capability it calls now, and the change and the tests behind it.", "do": [{ "click": "open:c1.2/proposed" }] },
+        { "id": "proposed", "say": "Then it writes the change into sfx-platform's live-circuit, where the code lives, against dca3fb7: the twelve bodies, the pins and the module that runs them, your tests passing. Nothing waits for a review.", "do": [{ "clock": 1.5 }, { "click": "open:c1.2/proposed" }] },
         { "id": "finished", "say": "It finishes: what changed and what was checked.", "do": [{ "clock": 0.6 }] }
       ]
     },

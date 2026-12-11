@@ -96,7 +96,7 @@ At `f310649` it has, in both apps:
 |---|---|---|---|
 | Projects | Conversations kept in projects: the sidebar's projects, a conversation's menu, a project's page, a composer that starts a conversation inside the project | Not drawn. `arrange-agent-conversation` is served but not drawn | 4 |
 | A repository | A zip attached and read with the profiles its build names into a circuit group: its ways in, what two share, coverage, a learned rule, every circuit checked against the application, run live with the shared circuit nested | Not built | 5, 6 |
-| Existing code into capabilities | The whole import graph read, every function weighed by what it does, the capabilities checked against the code, each body replaced by a call, the codebase's own tests on the code and as replaced, a pull request where the code lives | Not built; one file is read into one circuit | 7 |
+| Existing code into capabilities | The whole import graph read, every function weighed by what it does, the capabilities checked against the code, each body replaced by a call, the codebase's own tests on the code and as replaced, the change written into the repository where the code lives | Not built; one file is read into one circuit | 7 |
 | The program | Ways in (`entry.trigger` and its members), the parameters a caller hands on, 28 construct kinds, calls bound by reference within a group, a call that runs only when its request is composed, pins, the code's NaN, rows written and requests sent, examples that are the codebase's own tests | `agent-program.v1`: 16 construct kinds, none of these members | 2 |
 | Checking against the code | What the code (or the application) returned, raised, sent and wrote on every example, beside the circuit | `observed` is null, and nothing runs the code | 8 |
 | A turn as it goes | Each line as it lands; a steer and a stop taken at the next checkpoint; the run lit as each step is told; the turn ending complete | Lines arrive at the answer; steer, stop and resume are only kept | 9 |
@@ -335,7 +335,7 @@ The design's extract rules (`transform.json` `extract`) are the rules the backen
 5. **A call is bound only to a capability that exists.**
 6. **Each capability is checked against the function it stands in for,** on the codebase's own tests and examples, before anything is replaced.
 7. **The function's body becomes a call of the capability,** its revision and digest pinned beside the code. Its head stays.
-8. **The codebase's own tests run again on the replaced code.** The change goes to the repository the code came from, as a pull request, and nowhere else.
+8. **The codebase's own tests run again on the replaced code.** The change is written into the repository the code came from, with its tests passing, and nowhere else. No branch, pull request or review step.
 
 Text, times, orderings, folds and fractions never keep a function code. SEJ says them with the declared operators (need `sej-text-time-order`), and a capability that runs another binds it by reference.
 
@@ -346,7 +346,7 @@ Text, times, orderings, folds and fractions never keep a function code. SEJ says
 - `agent-proposal.v1`, which `propose-repository-change` answers. It holds:
   - each member replaced: its head kept, its body as a call;
   - the module that runs each capability in the code's own process (need `in-process-capability`) and the pins beside it;
-  - the pull request: the repository, the base commit, the branch, its address and its files.
+  - the change: the repository, the base commit, its files and the tests' result.
 
 **The levels:**
 
@@ -762,14 +762,14 @@ In sfx-platform, only `docs/sla/` governs. Correct these first, so that no rule 
 
 1. **`docs/sla/product-contract.md`, the row *The coding agent*:**
    - After “in both clients;”, add: “a conversation can be kept in a project, whose page (`/circuit/agent?project=<id>`) holds its source and its circuit group;”.
-   - After its sentence about the three reads, add, as written: “A code file or a repository attached is sent through `read-code-into-circuit` or `read-repository-into-circuits`, and every reading, circuit group, code run and proposal a line names is read once, from its run's output, when the line is opened or shown. Capabilities are declared and code is replaced only on the person's word, and the change goes as a pull request to the repository the code came from.”
+   - After its sentence about the three reads, add, as written: “A code file or a repository attached is sent through `read-code-into-circuit` or `read-repository-into-circuits`, and every reading, circuit group, code run and proposal a line names is read once, from its run's output, when the line is opened or shown. Capabilities are declared and code is replaced only on the person's word, and the change is written into the repository the code came from.”
    - After that, add, as written: “Every capability the agent reads from code begins from the canonical feature spec it writes, and every circuit, strip, reveal, fixture run, finding and repair on the page is drawn by `live-circuit/circuit/sej/`. A click on any part of a circuit shows its piece of the spec beside its SEJ, a capability's fixtures run with every provider mocked and are resolved through a kernel, as a real run is, and where the spec and the SEJ disagree it is said. The repair agent's dock is on the page, over the capability open in the conversation, with its repairs approved by pattern and across the estate, and every panel resizes. A secret the code reads stays a reference, and no fixture holds a real person's data.”
    - Its acceptance gains: “The design's 14 scenes, replayed against the page's step, hold the facts the design pins at every beat, and each beat's SEJ edits (`agent/scenes.test.mjs`); every spec, reveal, fixture run, finding and strip the scenes open is the shared engine's, and every fixture run is resolved through the kernel its profile selects (`agent/spec.test.mjs`); every repair, proof and pattern the dock draws is the shared engine's (`agent/repairs.test.mjs`).”
 2. **`docs/sla/authoring-sla.md`, *Source into declarations*:**
    - The routes that read code gain “the coding agent reading a repository into a circuit group, and a codebase's functions into reusable capabilities”.
    - SRC-03's evidence gains: “C#'s, Java's and Spring Boot's authorities are declared for the coding agent (see the coding agent's integration record).”
    - Add this paragraph, as written: “The coding agent's reading profiles are these authorities. A construct read by a rule is a derived element, one left to the model is an inferred element, and a rule learned is a forward revision of the authority, with the example that proved it.”
-3. **`AGENTS.md`, the coding agent bullet.** After “A command not yet published is drawn as not available yet.”, add: “Conversations can be kept in projects; a repository attached becomes a circuit group; a codebase's functions become capabilities and its code is replaced only on the person's word, proposed as a pull request where the code lives. The page never reads code itself. Every capability it reads begins from the feature spec the agent writes, and every circuit, spec, reveal, fixture run and finding is drawn by `live-circuit/circuit/sej/`.”
+3. **`AGENTS.md`, the coding agent bullet.** After “A command not yet published is drawn as not available yet.”, add: “Conversations can be kept in projects; a repository attached becomes a circuit group; a codebase's functions become capabilities and its code is replaced only on the person's word, written into the repository where the code lives. The page never reads code itself. Every capability it reads begins from the feature spec the agent writes, and every circuit, spec, reveal, fixture run and finding is drawn by `live-circuit/circuit/sej/`.”
 4. **`docs/implementation-skills/coding-agent/README.md`:** write in it, as sfx-platform's own guide naming no sfx-website path:
    - decisions 1 to 12 and 15 to 24;
    - the module table;
@@ -882,7 +882,7 @@ Build every item. Each is in the design's data and modules, and its README descr
 - **The SEJ:** what a capability's text, times, orderings, folds and fractions are said in, with the operators named, and the kernels that answer them.
 - **The replacement:** each body before and after, its head unchanged, and the pins beside it.
 - **The tests:** the codebase's own, on the code as it was and as replaced.
-- **The proposal:** the pull request, its base commit, its files and the tests' result.
+- **The proposal:** the change written into the repository, its base commit, its files and the tests' result.
 
 **Live:**
 
@@ -1042,7 +1042,7 @@ The coding agent runs on inference, so its live verification is planned now, bef
    - the capabilities are checked against the code, and a spec finding raised at the first revision is cleared at the next, or repaired from the dock;
    - on the owner's word they are declared and the bodies replaced;
    - the codebase's own tests pass on the code as it was and as replaced;
-   - the pull request opens on sfx-platform against that commit.
+   - the change is written into sfx-platform's live-circuit against that commit.
 
    Whether to merge it is the owner's.
 5. **The repair agent, for real**, once `author-capability` and `agent-turns` are active. The owner opens the Node conversation whose ticket router was declared, and opens *Agent*:

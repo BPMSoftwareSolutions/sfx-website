@@ -207,8 +207,8 @@
     {
       "scene": "parity",
       "after": "choose",
-      "title": "No parity, no pull request",
-      "note": "propose-repository-change is active, but nothing runs the codebase’s 6 tests on the code as it was, so the pull request can’t be authorized."
+      "title": "No parity, no change handed over",
+      "note": "propose-repository-change is active, but nothing runs the codebase’s 6 tests on the code as it was, so the change isn’t handed over."
     },
     {
       "scene": "selection",
@@ -419,10 +419,6 @@
         [
           "parity",
           "parity"
-        ],
-        [
-          "parity",
-          "opened"
         ],
         [
           "selection",

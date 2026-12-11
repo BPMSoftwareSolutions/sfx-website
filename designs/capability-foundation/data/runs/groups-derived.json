@@ -2,7 +2,7 @@
   "$schema": "../../contracts/run.draft.schema.json",
   "id": "groups-derived",
   "use": "groups",
-  "digest": "sha256:a53c0106a57f2fcfb8b7b5022c8930754353b5acc49a60bdb17f8d0afe45c99d",
+  "digest": "sha256:4df58c926ec1056135aee2b6124ce3762b58fb1317a3753489780f7a777bbc0a",
   "follows": {
     "run": "groups-held",
     "from": "execute",
@@ -107,7 +107,7 @@
       "receipt": {
         "id": "r-redeclare",
         "kind": "redeclaration-receipt.v1",
-        "digest": "sha256:cd6b6af8e21bbd47bf7b1105ebd6561cd86347f79e7fb4aa2646a367aa2c7c4c",
+        "digest": "sha256:249742d63e8d3370716307d2f55081096983711bda4755aefd6931ec91136c48",
         "previous": "sha256:928f619e03f9e642e612cb7311ee5c5a700c7691c3906357158ed9135dd681f7"
       }
     },
@@ -124,8 +124,8 @@
       "receipt": {
         "id": "r-requalify",
         "kind": "qualification-receipt.v1",
-        "digest": "sha256:5ef45f2d7875340e470dad881a004a3a13c5f941734d247de5ef4825bd77f4d1",
-        "previous": "sha256:cd6b6af8e21bbd47bf7b1105ebd6561cd86347f79e7fb4aa2646a367aa2c7c4c"
+        "digest": "sha256:83bb7c25acbc6586de638410519f551ceb7e756ce306c048b3eb2ab2c3cef724",
+        "previous": "sha256:249742d63e8d3370716307d2f55081096983711bda4755aefd6931ec91136c48"
       }
     },
     {
@@ -141,8 +141,8 @@
       "receipt": {
         "id": "r-republish",
         "kind": "candidate-receipt.v1",
-        "digest": "sha256:ea82d05668d2d13ea17074470f83ba975a13b1d5c0c9f1de9bf33336e1a89793",
-        "previous": "sha256:5ef45f2d7875340e470dad881a004a3a13c5f941734d247de5ef4825bd77f4d1"
+        "digest": "sha256:945d0f3fc31a207184a94636da737bfe9d624df4f86885ccb1f6b261d1e75918",
+        "previous": "sha256:83bb7c25acbc6586de638410519f551ceb7e756ce306c048b3eb2ab2c3cef724"
       }
     },
     {
@@ -158,8 +158,8 @@
       "receipt": {
         "id": "r-reactivate",
         "kind": "reactivation-receipt.v1",
-        "digest": "sha256:d305d45a9748554b38477cca18cea4d81bcaa304bc3710b1d4097e003aa38da1",
-        "previous": "sha256:ea82d05668d2d13ea17074470f83ba975a13b1d5c0c9f1de9bf33336e1a89793"
+        "digest": "sha256:3e3fd504b9b5c305711d4ac73eb4d0ed5d500da0990f915a45dd403453142a38",
+        "previous": "sha256:945d0f3fc31a207184a94636da737bfe9d624df4f86885ccb1f6b261d1e75918"
       }
     },
     {
@@ -211,8 +211,8 @@
       "receipt": {
         "id": "r-verify",
         "kind": "verification-receipt.v1",
-        "digest": "sha256:86aff152d6dc10995f5fc4b79c1b839f32d512df9115bb1e10021adc5ea9695c",
-        "previous": "sha256:d305d45a9748554b38477cca18cea4d81bcaa304bc3710b1d4097e003aa38da1",
+        "digest": "sha256:579b11277ba916ee0198c2a1d12dade338652079cb6353b0b1ecef769499c486",
+        "previous": "sha256:3e3fd504b9b5c305711d4ac73eb4d0ed5d500da0990f915a45dd403453142a38",
         "proves": "verified"
       }
     },
@@ -229,8 +229,8 @@
       "receipt": {
         "id": "r-fulfill",
         "kind": "fulfillment-receipt.v1",
-        "digest": "sha256:84511dd76e16a07ee14f005d75e22d47d77a0c9c0933d9563b933d798f1b7a3e",
-        "previous": "sha256:86aff152d6dc10995f5fc4b79c1b839f32d512df9115bb1e10021adc5ea9695c",
+        "digest": "sha256:87edc6227c699415f659b376c1d07284c1f79421eb79fb7ac8b68c375b2badf1",
+        "previous": "sha256:579b11277ba916ee0198c2a1d12dade338652079cb6353b0b1ecef769499c486",
         "proves": "fulfilled"
       }
     }
@@ -292,6 +292,7 @@
               "java",
               "spring"
             ],
+            "credential": "vault:model-provider",
             "ask": "Read every file by these profiles and answer each way in with what it reaches, and how many constructs were read by rule."
           }
         },

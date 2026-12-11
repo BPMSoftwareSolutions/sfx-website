@@ -307,23 +307,6 @@
       ]
     },
     {
-      "id": "open-pull-request",
-      "kind": "catalogue",
-      "capability": "open-pull-request",
-      "word": "Open an authorized pull request",
-      "what": "What propose-repository-change runs once parity is shown. Takes the repository, its base, the parity evidence and the vault credential named for pull requests, and opens the pull request on the repository the code came from. Answers OPENED with its address, or HELD when the credential doesn’t authorize it.",
-      "answers": [
-        "OPENED",
-        "HELD"
-      ],
-      "foundations": [
-        "execute"
-      ],
-      "seen": [
-        "capability-foundation/parity#opened"
-      ]
-    },
-    {
       "id": "compare-kernel-evidence",
       "kind": "catalogue",
       "capability": "compare-kernel-evidence",

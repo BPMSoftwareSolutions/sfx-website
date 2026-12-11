@@ -1843,7 +1843,7 @@
    "kind": "a",
    "ids": [
     "propose-repository-change",
-    "open-pull-request"
+    "show-behavioral-parity"
    ],
    "short": []
   },
@@ -3080,7 +3080,7 @@
    "kind": "c",
    "ids": [
     "propose-repository-change",
-    "open-pull-request"
+    "show-behavioral-parity"
    ],
    "short": []
   },
@@ -3090,7 +3090,7 @@
    "kind": "c",
    "ids": [
     "propose-repository-change",
-    "open-pull-request"
+    "show-behavioral-parity"
    ],
    "short": []
   },
@@ -3212,7 +3212,7 @@
   {
    "scene": "declare-parity",
    "beat": "bind",
-   "kind": "b",
+   "kind": "a",
    "ids": [
     "show-behavioral-parity"
    ],
@@ -3224,168 +3224,7 @@
    "kind": "c",
    "ids": [
     "propose-repository-change",
-    "open-pull-request"
-   ],
-   "short": []
-  },
-  {
-   "scene": "declare-parity",
-   "beat": "open-pr",
-   "kind": "b",
-   "ids": [],
-   "short": []
-  },
-  {
-   "scene": "declare-parity",
-   "beat": "spec-pr",
-   "kind": "a",
-   "ids": [
-    "open-pull-request"
-   ],
-   "short": []
-  },
-  {
-   "scene": "declare-parity",
-   "beat": "spec-reveal-pr",
-   "kind": "b",
-   "ids": [
-    "open-pull-request"
-   ],
-   "short": []
-  },
-  {
-   "scene": "declare-parity",
-   "beat": "port-pr",
-   "kind": "a",
-   "ids": [
-    "open-pull-request"
-   ],
-   "short": []
-  },
-  {
-   "scene": "declare-parity",
-   "beat": "request",
-   "kind": "a",
-   "ids": [
-    "open-pull-request"
-   ],
-   "short": []
-  },
-  {
-   "scene": "declare-parity",
-   "beat": "opened",
-   "kind": "a",
-   "ids": [
-    "open-pull-request"
-   ],
-   "short": []
-  },
-  {
-   "scene": "declare-parity",
-   "beat": "sel-opened",
-   "kind": "a",
-   "ids": [
-    "open-pull-request"
-   ],
-   "short": []
-  },
-  {
-   "scene": "declare-parity",
-   "beat": "sel-draft",
-   "kind": "a",
-   "ids": [
-    "open-pull-request"
-   ],
-   "short": []
-  },
-  {
-   "scene": "declare-parity",
-   "beat": "sel-refused",
-   "kind": "a",
-   "ids": [
-    "open-pull-request"
-   ],
-   "short": []
-  },
-  {
-   "scene": "declare-parity",
-   "beat": "draft",
-   "kind": "b",
-   "ids": [
-    "open-pull-request"
-   ],
-   "short": []
-  },
-  {
-   "scene": "declare-parity",
-   "beat": "refused",
-   "kind": "b",
-   "ids": [
-    "open-pull-request"
-   ],
-   "short": []
-  },
-  {
-   "scene": "declare-parity",
-   "beat": "fixtures-pr",
-   "kind": "b",
-   "ids": [
-    "open-pull-request"
-   ],
-   "short": []
-  },
-  {
-   "scene": "declare-parity",
-   "beat": "already-open",
-   "kind": "a",
-   "ids": [
-    "open-pull-request"
-   ],
-   "short": []
-  },
-  {
-   "scene": "declare-parity",
-   "beat": "sel-already-open",
-   "kind": "a",
-   "ids": [
-    "open-pull-request"
-   ],
-   "short": []
-  },
-  {
-   "scene": "declare-parity",
-   "beat": "already-open-holds",
-   "kind": "b",
-   "ids": [
-    "open-pull-request"
-   ],
-   "short": []
-  },
-  {
-   "scene": "declare-parity",
-   "beat": "checks-pr",
-   "kind": "b",
-   "ids": [
-    "open-pull-request"
-   ],
-   "short": []
-  },
-  {
-   "scene": "declare-parity",
-   "beat": "bind-pr",
-   "kind": "a",
-   "ids": [
-    "open-pull-request"
-   ],
-   "short": []
-  },
-  {
-   "scene": "declare-parity",
-   "beat": "stage-pr",
-   "kind": "c",
-   "ids": [
-    "propose-repository-change",
-    "open-pull-request"
+    "show-behavioral-parity"
    ],
    "short": []
   },
@@ -3404,8 +3243,7 @@
    "kind": "c",
    "ids": [
     "propose-repository-change",
-    "show-behavioral-parity",
-    "open-pull-request"
+    "show-behavioral-parity"
    ],
    "short": []
   },
@@ -3415,8 +3253,7 @@
    "kind": "c",
    "ids": [
     "propose-repository-change",
-    "show-behavioral-parity",
-    "open-pull-request"
+    "show-behavioral-parity"
    ],
    "short": []
   },
@@ -3426,8 +3263,7 @@
    "kind": "c",
    "ids": [
     "propose-repository-change",
-    "show-behavioral-parity",
-    "open-pull-request"
+    "show-behavioral-parity"
    ],
    "short": []
   },
@@ -3437,7 +3273,7 @@
    "kind": "c",
    "ids": [
     "propose-repository-change",
-    "open-pull-request"
+    "show-behavioral-parity"
    ],
    "short": []
   },
@@ -3456,7 +3292,7 @@
    "kind": "c",
    "ids": [
     "propose-repository-change",
-    "open-pull-request"
+    "show-behavioral-parity"
    ],
    "short": []
   },
@@ -3923,7 +3759,7 @@
    "beat": "rotate",
    "kind": "b",
    "ids": [
-    "vault:repository-pull-requests"
+    "vault:model-provider"
    ],
    "short": []
   },
@@ -3946,7 +3782,7 @@
    "beat": "leaked",
    "kind": "b",
    "ids": [
-    "vault:repository-pull-requests"
+    "vault:model-provider"
    ],
    "short": []
   },

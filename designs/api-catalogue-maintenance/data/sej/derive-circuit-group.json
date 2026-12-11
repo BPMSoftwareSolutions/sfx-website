@@ -26,6 +26,14 @@
           ]
         }
       }
+    },
+    {
+      "name": "credential",
+      "type": "string",
+      "schema": {
+        "type": "string",
+        "pattern": "^vault:[a-z-]+$"
+      }
     }
   ],
   "steps": [
@@ -42,6 +50,10 @@
           "profiles": {
             "op": "path",
             "path": "profiles"
+          },
+          "credential": {
+            "op": "path",
+            "path": "credential"
           },
           "ask": {
             "op": "literal",
@@ -202,7 +214,8 @@
         "profiles": [
           "java",
           "spring"
-        ]
+        ],
+        "credential": "vault:model-provider"
       },
       "answers": {
         "read": {
@@ -247,7 +260,8 @@
         "zip": "warehouse-service.zip",
         "profiles": [
           "java"
-        ]
+        ],
+        "credential": "vault:model-provider"
       },
       "answers": {
         "read": {
@@ -312,6 +326,15 @@
               ]
             }
           }
+        },
+        {
+          "name": "credential",
+          "type": "string",
+          "says": "The model provider's credential, by its vault reference",
+          "schema": {
+            "type": "string",
+            "pattern": "^vault:[a-z-]+$"
+          }
         }
       ]
     },
@@ -339,6 +362,7 @@
         "takes": [
           "archive",
           "profiles",
+          "credential",
           "ask"
         ],
         "spec": "ask-model",

@@ -5847,30 +5847,6 @@
       "facts": {
         "turns": 2,
         "entries": 19,
-        "open": 22,
-        "live": "Working 8s",
-        "latest": true,
-        "queued": 0,
-        "draft": "",
-        "link": "live",
-        "away": null,
-        "working": 1,
-        "revisions": [
-          1,
-          1,
-          2,
-          2,
-          2
-        ]
-      }
-    },
-    {
-      "scene": "reuse",
-      "after": "pr",
-      "closed": false,
-      "facts": {
-        "turns": 2,
-        "entries": 19,
         "open": 23,
         "live": "Working 8s",
         "latest": true,

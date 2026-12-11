@@ -82,7 +82,7 @@
     { "scene": "reuse", "after": "joined", "title": "The code and the circuit, differing", "note": "A row with no list of capabilities: false from the code, nothing from the circuit as the model read it." },
     { "scene": "reuse", "after": "diff", "title": "The code, replaced", "note": "Each function as it was and as it is now, a call of its capability, pinned by revision and digest." },
     { "scene": "reuse", "after": "tests", "title": "Its own tests, again", "note": "6 of 6 on the code as it was, 6 of 6 with the capabilities standing in." },
-    { "scene": "reuse", "after": "pr", "title": "The pull request", "note": "On sfx-platform's live-circuit against dca3fb7: each function and the capability it calls now, the change and the tests behind it." },
+    { "scene": "reuse", "after": "proposed", "title": "The change, written where the code lives", "note": "On sfx-platform's live-circuit against dca3fb7: each function and the capability it calls now, the change and the tests behind it." },
     { "scene": "resilience", "after": "background", "title": "Work in the background", "note": "A second conversation open while the first keeps working, marked in the sidebar." },
     { "scene": "repair", "after": "second", "title": "The repair agent beside the conversation", "note": "Two repairs the agent wrote on the ticket router's spec, each with its proof, and the shared strip of the spec before and after under them." },
     { "scene": "repair", "after": "plan", "title": "Repair across the estate", "note": "One pattern card: eight repairs on four capabilities, every one proved, a sample before and after, and the two findings held for a person with why." }

@@ -1033,7 +1033,7 @@
       "rule": "outcome-unsaid",
       "does": "Drafts what RETURNED means from the data, for a person to approve.",
       "state": "found",
-      "draft": "Selected when operation answers returned.",
+      "draft": "Selected when operation.7 answers returned.",
       "from": "Drafted from the data"
      },
      {
@@ -1141,7 +1141,7 @@
   "estate": {
    "by": "agent",
    "title": "Repair across the estate",
-   "counts": "59 kept capabilities, read beside the catalogue's 862 entries. 0 findings repaired here, and 679 still stand, each held for its reason below.",
+   "counts": "59 kept capabilities, read beside the catalogue's 862 entries. 0 findings repaired here, and 869 still stand, each held for its reason below.",
    "note": "Every approved repair is a change set the catalogue's author-capability composes; the estate only stores it.",
    "heads": [
     "Rule",
@@ -1155,9 +1155,9 @@
     {
      "rule": "outcome-by-status",
      "found": 91,
-     "proved": 59,
-     "auto": 59,
-     "held": 32,
+     "proved": 82,
+     "auto": 82,
+     "held": 9,
      "done": 0
     },
     {
@@ -1178,10 +1178,10 @@
     },
     {
      "rule": "provider-unsaid",
-     "found": 264,
+     "found": 454,
      "proved": 0,
      "auto": 0,
-     "held": 264,
+     "held": 454,
      "done": 0
     },
     {
@@ -1206,20 +1206,20 @@
      "rule": "outcome-by-status",
      "short": "Outcome picked by status",
      "glyph": "check-circle",
-     "label": "54 repairs on 24 capabilities",
-     "totals": "54 proved, 0 failing",
+     "label": "74 repairs on 34 capabilities",
+     "totals": "74 proved, 0 failing",
      "holds": true,
      "caps": [
       "accept-worker-handoff",
+      "analysis-draw-seeded-range",
       "analyze-financial-position",
+      "apply-declared-change",
       "ask-model",
       "ask-system-one",
       "authoring-sla-assess-fulfillment-v1",
-      "call-mcp-tool",
-      "connect-mcp-server",
-      "download-artifact"
+      "call-mcp-tool"
      ],
-     "more": "and 16 more",
+     "more": "and 26 more",
      "sample": "One of them, on accept-worker-handoff, before and after:",
      "changes": [
       {
@@ -1230,7 +1230,7 @@
       }
      ],
      "act": {
-      "label": "Approve the pattern (54)",
+      "label": "Approve the pattern (74)",
       "glyph": "check",
       "to": "pattern"
      }
@@ -1241,7 +1241,7 @@
   "pattern": {
    "by": "person",
    "title": "Repair across the estate",
-   "counts": "59 kept capabilities, read beside the catalogue's 862 entries. 54 findings repaired here, and 625 still stand, each held for its reason below.",
+   "counts": "59 kept capabilities, read beside the catalogue's 862 entries. 74 findings repaired here, and 795 still stand, each held for its reason below.",
    "note": "Every approved repair is a change set the catalogue's author-capability composes; the estate only stores it.",
    "heads": [
     "Rule",
@@ -1270,19 +1270,19 @@
     },
     {
      "rule": "provider-unsaid",
-     "found": 264,
+     "found": 454,
      "proved": 0,
      "auto": 0,
-     "held": 264,
+     "held": 454,
      "done": 0
     },
     {
      "rule": "outcome-by-status",
-     "found": 37,
-     "proved": 5,
-     "auto": 5,
-     "held": 32,
-     "done": 54
+     "found": 17,
+     "proved": 8,
+     "auto": 8,
+     "held": 9,
+     "done": 74
     },
     {
      "rule": "scenario-unproved",

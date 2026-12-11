@@ -8,17 +8,18 @@ Feature: Derive the circuit group
 
   Background:
     Given the input derive-circuit-group-request.v1
-      | field    | type   | what it is                                        | schema                                                                                          |
-      | zip      | string | The repository, as the archive it was attached in | {"type":"string","pattern":"^[A-Za-z0-9_.-]+\\.zip$"}                                           |
-      | profiles | array  | The reading profiles its build names              | {"type":"array","minItems":1,"items":{"enum":["java","spring","javascript","python","csharp"]}} |
+      | field      | type   | what it is                                              | schema                                                                                          |
+      | zip        | string | The repository, as the archive it was attached in       | {"type":"string","pattern":"^[A-Za-z0-9_.-]+\\.zip$"}                                           |
+      | profiles   | array  | The reading profiles its build names                    | {"type":"array","minItems":1,"items":{"enum":["java","spring","javascript","python","csharp"]}} |
+      | credential | string | The model provider's credential, by its vault reference | {"type":"string","pattern":"^vault:[a-z-]+$"}                                                   |
     When the repository is read by its profiles, and the ways in are grouped by what they share
     Then it ends at one of its outcomes in derive-circuit-group-result.v1
       | outcome  | classification | what it means                                                                                                    | decided by |
       | GROUPED  | success        | Some code is reached by more than one way in, so it is declared once and every circuit that reaches it binds it. |            |
       | SEPARATE | success        | No code is shared between the ways in, so each circuit stands alone.                                             |            |
     And it calls its providers
-      | step | provider  | kind       | takes                  | spec      | what it is asked for                                              |
-      | read | ask-model | capability | archive, profiles, ask | ask-model | every file read by the profiles, each way in with what it reaches |
+      | step | provider  | kind       | takes                              | spec      | what it is asked for                                              |
+      | read | ask-model | capability | archive, profiles, credential, ask | ask-model | every file read by the profiles, each way in with what it reaches |
 
   @scenario:grouped @status:proposed-for-review
   Scenario: Shared code is declared once

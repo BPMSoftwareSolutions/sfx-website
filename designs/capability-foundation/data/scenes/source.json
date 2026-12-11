@@ -4,7 +4,7 @@
   "use": "source",
   "short": "Source",
   "title": "Derive capabilities from the live circuit’s own code",
-  "about": "The engineer asks for reusable capabilities made of the live circuit’s own code. The agent weighs 265 functions in 23 modules, and twelve become capabilities. Run beside the code on 62 examples, one differs, so the lifecycle holds at validation. Run executed is mended to revision 2, all 62 agree, and the engineer reads the pull request on the replaced code, whose own six tests pass.",
+  "about": "The engineer asks for reusable capabilities made of the live circuit’s own code. The agent weighs 265 functions in 23 modules, and twelve become capabilities. Run beside the code on 62 examples, one differs, so the lifecycle holds at validation. Run executed is mended to revision 2, all 62 agree, and the engineer sees the change written into the code’s repository, its own six tests passing.",
   "covers": [
     "lifecycle",
     "stage",
@@ -321,14 +321,14 @@
         },
         {
           "id": "proposed",
-          "say": "Then the engineer opens the pull request, with the twelve bodies, the pins and the module that runs them.",
+          "say": "Then the engineer sees the change written into the repository, with the twelve bodies, the pins and the module that runs them.",
           "through": {
             "run": "source-mended",
             "execution": "close"
           },
           "do": [
             {
-              "click": "frame:coding-agent/reuse#pr"
+              "click": "frame:coding-agent/reuse#proposed"
             }
           ],
           "display": "circuit"
