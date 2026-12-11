@@ -668,3 +668,21 @@ a.act { text-decoration: none; }
 body.is-expanded .stage.has-below > .below { display: none; }
 .ac-speclink p, .ac-speclink .opt { display: flex; gap: 6px; align-items: baseline; flex-wrap: wrap; text-align: left; }
 .ac-speclink .opt span, .ac-speclink p span { opacity: .8; }
+.vt-canvas { padding: 24px 28px; display: grid; gap: 14px; align-content: start; }
+.vt-canvas h3 { display: flex; gap: 8px; align-items: center; margin: 0; font-size: 18px; }
+.vt-row { display: grid; grid-template-columns: 160px minmax(0, 1fr); gap: 12px; align-items: start; }
+.vt-l { display: flex; gap: 6px; align-items: center; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; opacity: .75; padding-top: 10px; }
+.vt-chips { display: flex; flex-wrap: wrap; gap: 10px; }
+.vt-chip { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 8px; text-align: left; padding: 10px 12px; min-width: 220px; border-radius: 10px; border: 1px solid var(--line, #2a3550); background: var(--panel, #121a2b); color: inherit; cursor: pointer; }
+.vt-chip svg { grid-row: span 2; width: 18px; height: 18px; align-self: center; }
+.vt-chip small { opacity: .7; }
+.vt-chip.on { border-color: var(--accent, #4f8cff); box-shadow: 0 0 0 1px var(--accent, #4f8cff); }
+.vt-chip.revoked { opacity: .6; border-style: dashed; }
+.vt-dock { margin: 10px 0; padding: 12px 14px; border: 1px solid var(--line, #2a3550); border-radius: 12px; background: var(--panel, #121a2b); display: grid; gap: 10px; }
+.vt-dock h4 { display: flex; gap: 6px; align-items: center; margin: 0; }
+.vt-dock ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.vt-turn { display: grid; grid-template-columns: auto auto 1fr; gap: 8px; align-items: baseline; padding: 8px 10px; border-radius: 8px; border: 1px solid transparent; }
+.vt-turn > :nth-child(n+4) { grid-column: 1 / -1; }
+.vt-turn.by-person { border-color: var(--warn, #e0a030); background: color-mix(in srgb, var(--warn, #e0a030) 10%, transparent); }
+.vt-turn.now { border-color: var(--accent, #4f8cff); }
+.vt-exchange ol { margin: 0; }

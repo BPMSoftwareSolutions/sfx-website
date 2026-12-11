@@ -198,10 +198,18 @@ for (const f of fs.readdirSync(new URL('../data/features/', import.meta.url))) {
 for (const r of Object.values(d.runs)) {
   if (r.stages.some((x) => x.stage === 'specify')) assert(d.specs[r.subject.id], r.id + ' specifies a capability with no spec');
   for (const w of r.work) {
-    for (const x of w.fixtures ?? []) for (const run of viewOf(d, { ...initial(d), run: r.id, through: w.key, modal: 'fixtures:' + w.key }).dialog.runs) assert(run.run.holds, r.id + '/' + w.key + ' ' + run.run.label);
+    // Every fixture run drawn is resolved through a kernel the host keeps, and every call it makes names the kernel that resolved it.
+    const kernels = new Set(d.engine.kernels.kernels.map((k) => k.id));
+    if (w.fixtures) for (const run of viewOf(d, { ...initial(d), run: r.id, through: w.key, modal: 'fixtures:' + w.key }).dialog.runs) {
+      assert(run.run.holds, r.id + '/' + w.key + ' ' + run.run.label);
+      assert(kernels.has(run.run.kernel), r.id + '/' + w.key + ' ' + run.run.label + ' is resolved through no kernel');
+      for (const st of run.run.steps) if (st.kind === 'call' && !st.skipped) assert(kernels.has(st.resolution?.kernel), r.id + '/' + w.key + ' ' + run.run.label + ' ' + st.name + ' names no kernel');
+    }
     for (const x of w.spec ?? []) assert(x.after.source ? d.specs[x.after.source] : x.after.story, r.id + '/' + w.key + ' changes a spec it cannot read');
   }
 }
+// No personal or health value reaches a model unredacted in any capability as the scenes leave it.
+for (const id of Object.keys(d.sources)) if (d.specs[id]) for (const f of findingsOf(d, id)) assert.notEqual(f.rule, 'classified-to-model', id + ' sends ' + f.vars?.field + ' to ' + f.vars?.step + ' unredacted');
 const digest = new Map(),
   encountered = new Set(),
   speech = read('../../src/policy/video-production.json').speech.rules;

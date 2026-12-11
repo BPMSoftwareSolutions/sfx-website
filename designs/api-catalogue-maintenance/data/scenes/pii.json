@@ -644,7 +644,7 @@
         },
         {
           "id": "classify",
-          "say": "Classify them. The body is personal information, and the subject and the tier are internal. The class lands in the spec, the expressions and the contract together.",
+          "say": "Now classify the fields. The body is personal information, and the subject and the tier are internal. The class lands in the spec, the expressions and the contract together.",
           "do": [
             {
               "click": "act:classify"
@@ -710,7 +710,7 @@
         },
         {
           "id": "approve",
-          "say": "You approve it. The model now receives the subject and the body’s digest, never the body.",
+          "say": "You approve the redaction. The model now receives the subject and the body’s digest, never the body.",
           "do": [
             {
               "click": "act:approve"

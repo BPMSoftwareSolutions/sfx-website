@@ -670,7 +670,7 @@ function showModal() {
   }
   if (z?.is === 'fixtures') {
     const W2 = d.engine.surface.panels.fixture;
-    modal(F.fixtures + ' · ' + z.word, '<p>' + e(W2.about) + '</p>' + z.runs.map((x) => fixtureHtmlOf(x.run, { D: d.engine, W: W2, paint: (l, y) => paintOf(d, l, y), icon })).join(''));
+    modal(F.fixtures + ' · ' + z.word, '<p>' + e(W2.about) + '</p><p class="fx-synthetic">' + icon(d.engine.sej.fixture.glyphs.fixture) + e(F.fixturesSynthetic) + '</p>' + z.runs.map((x) => fixtureHtmlOf(x.run, { D: d.engine, W: W2, paint: (l, y) => paintOf(d, l, y), icon, kernels: d.engine.kernels.kernels })).join(''));
     return;
   }
   if (z?.is === 'decision') {

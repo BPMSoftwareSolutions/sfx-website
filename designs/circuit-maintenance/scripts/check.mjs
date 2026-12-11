@@ -499,9 +499,11 @@ if (!(await loadEngine(D))) report('the chart and document engines of the capabi
       // The fixtures drawn are the runs of the world's fixtures, each as fixtureHtmlOf draws it.
       if (S.run?.fixtures && S.panel === 'run' && world[S.cap]) {
         panels += 1;
-        const want = (world[S.cap].examples ?? []).map((/** @type {any} */ ex) => fixtureRunOf(world[S.cap], ex, { world })), html = view(S, D);
+        const want = (world[S.cap].examples ?? []).map((/** @type {any} */ ex) => fixtureRunOf(world[S.cap], ex, { world, kernels: D.kernels })), html = view(S, D);
         if (JSON.stringify(want) !== JSON.stringify(S.run.fixtures)) found.push(`beat ${i + 1} (${b.id}): the fixture runs shown are not the runs of its fixtures`);
-        for (const r of want) if (!html.includes(fixtureHtmlOf(r, { D, W: D.surface.panels.fixture, paint: (/** @type {string} */ l, /** @type {string} */ t) => paintOf(D, l, t), icon }))) found.push(`beat ${i + 1} (${b.id}): the run of ${r.label} is not drawn as fixtureHtmlOf draws it`);
+        for (const r of want) if (!html.includes(fixtureHtmlOf(r, { D, W: D.surface.panels.fixture, paint: (/** @type {string} */ l, /** @type {string} */ t) => paintOf(D, l, t), icon, kernels: D.kernels.kernels }))) found.push(`beat ${i + 1} (${b.id}): the run of ${r.label} is not drawn as fixtureHtmlOf draws it`);
+        // A fixture run is resolved through a kernel, as a real run is: the run names its kernel, and every call its resolution.
+        for (const r of want) { if (!r.kernel || !html.includes(`fx-run-kernel" data-kernel="${r.kernel}"`)) found.push(`beat ${i + 1} (${b.id}): the run of ${r.label} names no kernel`); for (const st of r.steps.filter((/** @type {any} */ x) => x.kind === 'call')) if (!st.resolution) found.push(`beat ${i + 1} (${b.id}): ${r.label}'s call ${st.name} is resolved by no kernel`); }
       }
     }
     report(`scene ${id}: after every beat the SEJ the beats' edits make is the SEJ the engine holds (${edited} beats carry edits), and the circuit is created from it (${drawn} circuits, ${eaches} calls made for each item carrying it, ${scenarios} scenario circuits raising no capability-only finding, ${specced} sources whose spec findings are featureFindingsOf's); ${fixtures} fixtures hold, ${panels} fixture panels drawn as fixtureHtmlOf draws them`, found);

@@ -126,7 +126,7 @@
           "say": "A new value goes into a field that never shows it.",
           "do": [
             {
-              "click": "act:cred-store"
+              "click": "act:rotate"
             },
             {
               "type": "input:secret",

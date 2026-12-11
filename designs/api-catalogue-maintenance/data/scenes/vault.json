@@ -18,7 +18,7 @@
       "beats": [
         {
           "id": "open",
-          "say": "Security is a place of its own now. Every secret the platform uses is here by its reference, and none of their values is ever shown. One finding stands. The pull request capability names a secret the vault doesn’t hold.",
+          "say": "Security is a place of its own now. Every secret the platform uses is here by its reference, and none of their values is ever shown. One finding stands out, because the pull request capability names a secret the vault doesn’t hold.",
           "do": [
             {
               "click": "view:vault"
@@ -65,7 +65,7 @@
         },
         {
           "id": "sealed",
-          "say": "Seal it. From now on the vault answers only its reference, the digest of its sealed entry, its version, its tag and its dates.",
+          "say": "Seal it now, and the vault keeps it. From then on you see the reference, the digest of the sealed entry and the version, with the tag and the dates.",
           "do": [
             {
               "click": "seal"
@@ -80,7 +80,7 @@
       "beats": [
         {
           "id": "grant",
-          "say": "Grant it by its reference to the exchange that sends the request, and to the pull request capability that may use it. The finding clears.",
+          "say": "Grant it by its reference to the exchange that sends the request, and to the pull request capability that may use it. With that, the finding clears.",
           "do": [
             {
               "click": "act:grant"
@@ -104,7 +104,7 @@
       "beats": [
         {
           "id": "use",
-          "say": "Open the capability that uses it. Its spec, its expressions and its fixture hold the reference and nothing more.",
+          "say": "Open the capability that uses it. The spec, the expressions and the fixture hold the reference and nothing more.",
           "do": [
             {
               "click": "ico:v-scope:open-pull-request"
@@ -113,7 +113,7 @@
         },
         {
           "id": "run",
-          "say": "Run it. The request carries the reference, and the host puts the value in place at the exchange. Nothing after it keeps the value.",
+          "say": "Now run it once. The request carries the reference, and the host puts the value in place at the exchange. Nothing after it keeps the value.",
           "do": [
             {
               "click": "act:run"
@@ -137,7 +137,7 @@
         },
         {
           "id": "rotate",
-          "say": "Rotate it. The new value is typed once, the same way, and the write carries the tag it read.",
+          "say": "Then rotate it the same way. The new value is typed once, and the write carries the tag it read.",
           "do": [
             {
               "click": "act:rotate"
@@ -150,7 +150,7 @@
         },
         {
           "id": "rotated",
-          "say": "Version two, under the same reference. Nothing that uses it changes.",
+          "say": "It’s version two now, under the same reference, and nothing that uses it has to change.",
           "do": [
             {
               "click": "store"
@@ -159,7 +159,7 @@
         },
         {
           "id": "uses",
-          "say": "Who used it, and when, is read from the vault. Each use has its run, its step and its outcome.",
+          "say": "Who used it, and when, is read from the vault. Each use names the run, the step and the outcome.",
           "do": [
             {
               "hover": "tile:v-uses"
@@ -183,7 +183,7 @@
         },
         {
           "id": "revoke",
-          "say": "Revoke it. Before you do, the editor names what relies on it.",
+          "say": "Now revoke it, and before you do, the editor names what relies on it.",
           "do": [
             {
               "click": "act:revoke"

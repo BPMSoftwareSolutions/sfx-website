@@ -112,9 +112,16 @@ export function visible(d, s) {
     }),
   ];
 }
+// A fixture runs resolved through a kernel, as a real run is: the kernel its providers' profiles name (circuit maintenance's
+// data/kernels.json), else the first the host keeps; each call answers the kernel that resolved it, the fixture's answer in place of its code.
+export const fixtureOf = (d, src, x) => {
+  const K = d.engine.kernels,
+    kernel = (src.providers ?? []).map((p) => K.profiles?.[p.id]?.kernel).find(Boolean) ?? K.kernels[0].id;
+  return fixtureRunOf(src, x, { kernels: K, kernel });
+};
 // Where a capability's spec and its SEJ disagree, its fixtures run to say how each scenario ends.
 export const findingsOf = (d, id, src = d.sources[id]) =>
-  featureFindingsOf(d.specs[id], src, { runs: Object.fromEntries((src.examples ?? []).map((x) => [x.label, fixtureRunOf(src, x)])), specs: d.specs });
+  featureFindingsOf(d.specs[id], src, { runs: Object.fromEntries((src.examples ?? []).map((x) => [x.label, fixtureOf(d, src, x)])), specs: d.specs });
 export const endedRun = (d, s) => s.through === d.runs[s.run].executions.at(-1).key;
 const fact = (word, value, glyph = 'info') => ({ word, value: String(value), glyph });
 export function viewOf(d, s) {
@@ -517,7 +524,7 @@ export function viewOf(d, s) {
   }
   if (s.modal?.startsWith('fixtures:')) {
     const w = R.work.find((x) => x.key === s.modal.slice(9));
-    dialog = { is: 'fixtures', work: w.key, word: w.word, runs: w.fixtures.map((x) => d.sources[x.source]).flatMap((src) => src.examples.map((x) => ({ cap: src.id, run: fixtureRunOf(src, x) }))) };
+    dialog = { is: 'fixtures', work: w.key, word: w.word, runs: w.fixtures.map((x) => d.sources[x.source]).flatMap((src) => src.examples.map((x) => ({ cap: src.id, run: fixtureOf(d, src, x) }))) };
   }
   if (s.modal?.startsWith('receipt:')) {
     const list = steps.filter((x) => x.receipt),

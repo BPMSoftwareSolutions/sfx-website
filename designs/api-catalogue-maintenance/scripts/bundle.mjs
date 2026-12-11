@@ -42,7 +42,7 @@ export function bundle() {
   /** @param {string} n */
   const engine = (n) => JSON.parse(fs.readFileSync(path.join(ROOT, E.design, `data/${n}.json`), 'utf8'));
   const checks = engine('checks');
-  D.engine = { kinds: engine('kinds'), look: engine('look'), surface: engine('surface'), models: { providers: engine('models').providers, roles: [] }, checks: { ...checks, rules: [] }, run: { root: null, short: '', ms: {}, executions: [] }, repairs: engine('repairs') };
+  D.engine = { kinds: engine('kinds'), look: engine('look'), surface: engine('surface'), models: { providers: engine('models').providers, roles: [] }, checks: { ...checks, rules: [] }, run: { root: null, short: '', ms: {}, executions: [] }, repairs: engine('repairs'), kernels: engine('kernels') };
   // The estate's capabilities a command may call, as that design reads them: its circuits and the estate's own tools (IDs only).
   const at = (/** @type {string} */ p) => path.join(ROOT, E.design, p);
   const tools = JSON.parse(fs.readFileSync(at(E.estate.tools), 'utf8')).tooling.map((/** @type {any} */ t) => t.id);

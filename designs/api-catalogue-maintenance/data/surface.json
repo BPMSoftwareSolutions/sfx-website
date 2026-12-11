@@ -1603,6 +1603,9 @@
       "value": "worked out",
       "refused": "refused with",
       "notCalled": "Caught at this request: {provider} is never called.",
+      "kernel": "Resolved through the {kernel} kernel, as a real run is. Only each provider's answer is the fixture's.",
+      "resolves": "The {kernel} kernel resolves {entry}, its code by digest {digest}; the fixture answers in place of the code.",
+      "through": "The {kernel} kernel invokes it through {via}; the fixture answers in place of its run.",
       "skipped": "Not called: its condition doesn't hold, so it answers nothing.",
       "limit": "the list is longer than its limit of {limit}",
       "ends": "ends at",
@@ -1803,7 +1806,7 @@
       },
       "phi": {
         "word": "Health information",
-        "glyph": "heart"
+        "glyph": "shield"
       }
     },
     "needWord": "What the backend adds",
@@ -1811,11 +1814,14 @@
     "draft": "The repair agent’s redaction: {field} ({class}) reaches {step} only as its digest",
     "proof": {
       "holds": "Its proof holds: {n} {n|finding|findings} cleared, none raised, and all {fixtures} fixtures still end where they did.",
-      "no": "Its proof doesn’t hold yet."
+      "no": "Its proof doesn’t hold yet.",
+      "rebind": "Its proof holds: its findings are gone, none is raised, and every fixture ends where it did."
     },
     "withheld": "{field} is {class}, and {step} would read it as written. What the model receives is drawn once that is mended.",
     "receives": "What {step} receives, on {fixture}",
     "telemetry": "Its telemetry: signal names only, never a value",
+    "repairs": "The repair agent’s drafts: {n} {n|capability|capabilities} rebound to the secret that replaces it",
+    "repair": "{cap} sends {ref} in place of the one it can no longer use",
     "canonical": "The vault it follows",
     "own": "The vault’s own capabilities, each with its spec",
     "rules": {
@@ -1859,6 +1865,10 @@
       },
       "approve": {
         "word": "Approve the redaction",
+        "glyph": "check"
+      },
+      "approve-all": {
+        "word": "Approve them as one pattern",
         "glyph": "check"
       }
     },
@@ -1906,6 +1916,8 @@
         "read": "It reads the finding on {cap}: its {step} step sends the credential its caller picks.",
         "propose": "It proposes binding {ref} in {cap}’s {step} step, as SEJ, so no caller picks a secret.",
         "rotate": "Rotate {ref}: it passed through callers’ input, so it is treated as exposed. Entering a value is a person’s, so the agent stops here.",
+        "enter": "The vault holds no {ref}. Entering its value is a person’s, so the agent stops here.",
+        "grant": "Granting {ref} to {cap} is a person’s too: the agent proposed it, and waits.",
         "read-value": "It asks the vault for {ref}’s value to test it, and {by} refuses with {code}.",
         "check": "It checks what the vault answers instead (stored, its version, when) and runs the fixtures: the finding is gone."
       }
@@ -1916,7 +1928,8 @@
       "granted": "{ref} granted to {n}.",
       "revoked": "{ref} revoked.",
       "ran": "{cap} ran as {run}: the host put the secret in place.",
-      "approved": "Redaction approved."
+      "approved": "Redaction approved.",
+      "rebound": "Approved as one pattern: every capability that relied on it now sends its replacement."
     }
   }
 }

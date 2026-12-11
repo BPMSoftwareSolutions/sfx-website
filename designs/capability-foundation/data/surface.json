@@ -152,6 +152,7 @@
     "removed": "Removed",
     "spec": "Its feature spec",
     "fixtures": "Its fixtures, run with every provider mocked",
+    "fixturesSynthetic": "Every value a fixture gives is synthetic, made up for the test and never a person's own.",
     "findings": "Its spec and its SEJ",
     "outline": "Its outline",
     "scaffold": "The SEJ and the circuit scaffolded from it"

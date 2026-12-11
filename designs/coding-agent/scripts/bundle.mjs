@@ -60,6 +60,9 @@ export function bundle() {
   // design's blueprint drawing reads to draw it.
   D.programs = programsOf(D.sources);
   D.cm = cmDrawing();
+  // The kernels the host keeps and the profiles that designate them (circuit maintenance's data/kernels.json, read by reference): every fixture
+  // run is resolved through one, as a real run is (js/program.js runsOf).
+  { const K = JSON.parse(fs.readFileSync(path.join(ROOT, 'designs/circuit-maintenance/data/kernels.json'), 'utf8')); D.kernels = { kernels: K.kernels, profiles: K.profiles }; }
   // Every capability the conversations write, as its SEJ source at each revision (circuit maintenance's sej-source contract): a line that
   // compares two revisions draws what changed with circuit maintenance's shared strip (js/sej-strip.js stripOfSources), never a diff of its own.
   const S = sourcesOf(D), div = D.sources.dividend.doc.build.expressions;

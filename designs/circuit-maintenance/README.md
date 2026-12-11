@@ -447,6 +447,34 @@ Its panel docks beside the workbench, as a coding assistant's transcript (`agent
 
 **What the product needs from the backend for it:** decimal arithmetic in the kernels (the agent works in whole basis points because SEJ takes safe integers only), and every JSON Schema keyword in contract admission (the peers' verdicts use `propertyNames`). Both are on the needs list. The agent loop itself lives in the consumer (AGENTS.md rule 20), and the backend team makes it work; the design shows what it does.
 
+## The repair agent, on every screen
+
+The agent sits one press away in the top bar (`top:agent`) on every view. It finds where a capability's feature spec and its SEJ disagree, and where a circuit check fails, and repairs each the way a person would, on the same screens. Every repair is proved before it is offered (`js/repair.js` `proveRepair`: the finding clears, nothing new is raised, the fixtures end as they did). The person approves a pattern, never one repair at a time; a stable pattern (`data/repairs.json` `stable`) can go on autopilot, which keeps a digest and returns only exceptions. A repair the person settles is kept as an example (`learned`), and the next draft of the same rule is written from it and cites it. Scenes: `repair` (one capability, watched) and `repair-estate` (the whole estate, from the ontology review's spec and SEJ row).
+
+### The agent's cursor in a scene
+
+A beat the agent plays is marked `"by": "repair"` (contracts/scene.draft.schema.json). A design's player needs three things to play one:
+
+1. **Tell it apart:** when a beat starts, toggle the class `is-agent` on the player's cursor element: `ghost.classList.toggle('is-agent', beat.by === 'repair')` (js/player.js `playBeat`). The person's beats leave it off.
+2. **Its look:** the cursor's arrow filled violet with a dark stroke, and a small `agent` tag beside it, so a viewer can see whose hand moves:
+   ```css
+   .ghost.is-agent path { fill: var(--violet, #a78bfa); stroke: #1e1036; }
+   .ghost.is-agent::after { content: "agent"; position: absolute; left: 20px; top: 18px; font: 600 10px/1 system-ui; padding: 2px 5px; border-radius: 6px; background: var(--violet, #a78bfa); color: #1e1036; }
+   ```
+3. **Its actions:** the same clicks, types and hovers a person's beat makes, on the parts the screen draws (the expression editor, the dock's buttons). The agent never takes a turn a person's beat would (`turn` stays the authoring agent's), and the person still approves.
+
+## Adding the dock to a design
+
+The dock is one shared module, `js/dock.js`, pure and holding no design's state; its styles are the shared block at the end of `styles/circuit.css` (`.rp-*`, `.ag-dock`).
+
+1. **The world.** The dock reads capabilities as SEJ sources with their specs. A design with circuit documents and kept specs makes one with `worldOfCircuits(circuits, { features, D })` (features: spec objects or their Gherkin); circuit maintenance uses `sourceOfCircuit` on its own estate.
+2. **The data it passes** (`dockViewOf(world, key, o)`, `estateViewOf(world, o)`): `recipes` and `stable` and `learned` from `data/repairs.json` (contract contracts/repairs.draft.schema.json), `specs` (every kept spec by id, for a provider's own), the draft templates and the words of `surface.json` `agent.repair`, the person's `state` (`items`, `learned`, `auto`, `pilot`, `done`, `digest`, `at`), and `blocked(key)` when a design holds a capability back. To draw (`dockHtmlOf(view, h)`, `estateHtmlOf(view, h)`): `h` = `{ D, W, paint, icon, btn, form, rules, entries, chips }`, the design's own colour renderer, icons and button helper.
+3. **The top-bar button:** `btn('top:agent', { repair: { open: 'toggle' } }, …)` on every view, and the panel drawn into the stage's dock slot when `state.open`.
+4. **The panel's declaration:** resizable like every panel: `{ "id": "agent", "selector": ".stage > .ag-dock", "edge": "left", "variable": "--dock-w", "min": 240, "max": 900, "size": 340 }` in the design's look data `panels` (contracts/panels.draft.schema.json), and `resizable` (js/splitter.js) called after every render.
+5. **The steps a design keeps:** its own handler for the dock's commands (`repair: { open | start | approve | approveRule | auto | pilot | pause | inspect | visit | estate }`), applying each repair's SEJ and spec edits through its own editors (circuit maintenance: `js/app.js` `applyRepair`, `js/agentview.js` `repairStep`).
+6. **One scene,** at least: a beat by the agent (`"by": "repair"`) that opens a finding and writes its repair in the design's own editor, then a beat where the person approves the pattern (`rp-approve-rule:<rule>` on one capability, `rp-auto:<rule>` across many).
+7. **Check lines** (circuit maintenance's `scripts/check.mjs`, "the repair agent"): each repair drawn is `repairOf`'s, each proof `proveRepair`'s, each rule's counts `repairPlanOf`'s; every repair approved as a pattern or on autopilot holds, and autopilot runs only a stable pattern; every draft cites the examples it came from; no pattern card is drawn empty, each card's proved count is `proveRepair`'s, and a words card holds words; what autopilot did is drawn as cards, never as JSON.
+
 ## The scenes
 
 | Scene | What it shows | Steps |

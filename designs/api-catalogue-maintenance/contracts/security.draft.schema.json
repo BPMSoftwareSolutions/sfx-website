@@ -62,12 +62,13 @@
     "classified": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["source", "classes", "synthetic", "need"],
+      "required": ["source", "classes", "redact", "synthetic", "needs"],
       "properties": {
         "source": { "type": "string", "pattern": "^data/sej/[a-z0-9-]+\\.json$" },
         "classes": { "type": "object", "additionalProperties": { "enum": ["public", "internal", "pii", "phi"] } },
+        "redact": { "type": "object", "description": "How a classified field is redacted before a model reads it, merged into its schema: x-redact mask (the classes in x-redact-classes masked where they stand, so the text still reads) or, by default, a digest.", "additionalProperties": { "type": "object", "additionalProperties": false, "properties": { "x-redact": { "enum": ["mask", "digest"] }, "x-redact-classes": { "type": "array", "items": { "enum": ["email", "phone", "name"] } } } } },
         "synthetic": { "type": "string" },
-        "need": { "type": "string" }
+        "needs": { "type": "array", "minItems": 1, "description": "What the kernels must admit for it: each a need on its message, never a refusal.", "items": { "type": "object", "additionalProperties": false, "required": ["id", "what"], "properties": { "id": { "type": "string" }, "what": { "type": "string", "minLength": 1 } } } }
       }
     }
   }

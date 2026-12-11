@@ -818,7 +818,7 @@ export function runPanelOf(S, D) {
 function fixturesOf(S, D) {
   const W = D.surface.panels.run, fx = S.E.circuits[S.cap].fixtures?.examples ?? [], runs = S.run?.cap === S.cap ? S.run.fixtures ?? [] : [];
   const chips = fx.map((/** @type {any} */ x) => btn(`fx:${String(x.label).toLowerCase().replace(/[^a-z0-9]+/g, '-')}`, { fixtures: x.label }, `${icon(D.sej.fixture.glyphs.fixture)}<span>${esc(x.label)}</span>`, `chip${S.run?.result?.fixture === x.label ? ' on' : ''}`, !runs.length)).join('');
-  const drawn = runs.map((/** @type {any} */ r) => fixtureHtmlOf(r, { D, W: D.surface.panels.fixture, paint: (l, t) => paintOf(D, l, t), icon })).join('');
+  const drawn = runs.map((/** @type {any} */ r) => fixtureHtmlOf(r, { D, W: D.surface.panels.fixture, paint: (l, t) => paintOf(D, l, t), icon, kernels: D.kernels.kernels })).join('');
   return `<div class="fx-panel" data-t="fixtures"><h3>${icon(D.sej.fixture.glyphs.fixture)}${esc(W.fixtures)}</h3><p class="ed-note">${esc(fx.length ? D.surface.panels.fixture.about : W.noFixtures)}</p><div class="chips">${chips}${btn('fx:add', { act: 'add-fixture' }, `${icon('plus')}<span>${esc(W.addFixture)}</span>`, 'act')}${btn('fx:run', { fixtures: true }, `${icon('play')}<span>${esc(W.runFixtures)}</span>`, 'act primary', !fx.length)}</div>${drawn}</div>`;
 }
 

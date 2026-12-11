@@ -18,6 +18,14 @@
       }
     },
     {
+      "name": "requester",
+      "type": "string",
+      "schema": {
+        "type": "string",
+        "format": "email"
+      }
+    },
+    {
       "name": "tier",
       "type": "string",
       "schema": {
@@ -52,6 +60,10 @@
                   "body": {
                     "op": "path",
                     "path": "body"
+                  },
+                  "requester": {
+                    "op": "path",
+                    "path": "requester"
                   }
                 }
               }
@@ -398,7 +410,8 @@
       "label": "Checkout is down (synthetic)",
       "given": {
         "subject": "Checkout is down for every customer",
-        "body": "Since 09:40 every card payment fails with a 502.",
+        "body": "Since 09:40 every card payment fails with a 502. This is Dana Whitfield, call me on +1 555 014 2273.",
+        "requester": "dana.whitfield@example.com",
         "tier": "standard"
       },
       "answers": {
@@ -421,7 +434,8 @@
       "label": "Charged twice (synthetic)",
       "given": {
         "subject": "Charged twice for March",
-        "body": "Two identical charges on the 3rd.",
+        "body": "Two identical charges on the 3rd. I’m Omar Reyes, reply to omar.reyes@example.com.",
+        "requester": "omar.reyes@example.com",
         "tier": "standard"
       },
       "answers": {
@@ -444,7 +458,8 @@
       "label": "Something looks off (synthetic)",
       "given": {
         "subject": "Something looks off",
-        "body": "Not sure what happened, but the numbers seem wrong.",
+        "body": "Not sure what happened, but the numbers seem wrong. Thanks, Li Chen",
+        "requester": "li.chen@example.com",
         "tier": "standard"
       },
       "answers": {
@@ -491,6 +506,15 @@
           "says": "What the customer wrote.",
           "schema": {
             "type": "string"
+          }
+        },
+        {
+          "name": "requester",
+          "type": "string",
+          "says": "The customer’s email address, the ticket’s identifier for who asked",
+          "schema": {
+            "type": "string",
+            "format": "email"
           }
         },
         {

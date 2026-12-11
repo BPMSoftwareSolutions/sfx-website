@@ -99,9 +99,16 @@ export function bindingsOf(S, D, dec) {
   return out;
 }
 
-/** A capability's fixture, run virtually by circuit maintenance's fixtureRunOf: every provider mocked, each request and mocked answer held to its contract. @param {any} dec @param {number} i */
-export function fixtureRun(dec, i) {
-  const r = fixtureRunOf(dec.source, dec.source.examples[i]);
+/**
+ * A fixture run through a kernel, as a real run is (circuit maintenance's fixtureRunOf with its data/kernels.json): the run is the kernel's,
+ * each call resolved by the kernel its provider's profile names or invoked by the run's own kernel, and only each answer the fixture's.
+ * @param {any} D @param {any} src @param {any} ex @param {any} [world]
+ */
+export const runOf = (D, src, ex, world) => fixtureRunOf(src, ex, { kernels: D.engine.kernels, ...(world ? { world } : {}) });
+
+/** A capability's fixture, run virtually: every provider mocked, each request and mocked answer held to its contract, through a kernel. @param {any} dec @param {number} i @param {any} D */
+export function fixtureRun(dec, i, D) {
+  const r = runOf(D, dec.source, dec.source.examples[i]);
   return { ...r, selected: r.outcome, ok: r.holds, held: Object.fromEntries(r.steps.map((/** @type {any} */ s) => [s.name, s.kind === 'value' ? s.value : s.calls?.[0]?.answer])) };
 }
 
@@ -132,7 +139,7 @@ export function providersOf(D, dec) {
 export function checksOf(D, dec, typed) {
   const d = dec.declaration, src = dec.source, ops = operatorsOf(dec), unknown = ops.filter((o) => !D.operators.includes(o));
   const names = src.given.map((/** @type {any} */ f) => f.name), variants = d.then.variants.map((/** @type {any} */ v) => v.id), picked = src.outcomes.map((/** @type {any} */ o) => o.id);
-  const runs = dec.source.examples.map((/** @type {any} */ _f, /** @type {number} */ i) => fixtureRun(dec, i));
+  const runs = dec.source.examples.map((/** @type {any} */ _f, /** @type {number} */ i) => fixtureRun(dec, i, D));
   const providers = providersOf(D, dec);
   const fs = findingsOf(D, dec), blocks = fs.filter((x) => D.engine.sej.feature.rules[x.rule].level === 'block');
   return [
@@ -166,7 +173,7 @@ export function bindEdits(S, D, dec) {
  * @param {any} D @param {any} circuit the command's circuit @param {any} dec @param {boolean} served
  */
 export function commandRun(D, circuit, dec, served) {
-  const cap = fixtureRun(dec, dec.run.use), trial = trialOfCircuit(D, circuit);
+  const cap = fixtureRun(dec, dec.run.use, D), trial = trialOfCircuit(D, circuit);
   const answers = { ...trial.answers, [dec.bind.step]: served ? { op: 'literal', value: { ...cap.held[dec.returns], outcome: cap.selected } } : { op: 'refuse', code: D.checks.lifecycle.undeclared } };
   const program = programOfCircuit(circuit), r = worked(program, dec.run.input, answers);
   const stopped = r.steps.find((/** @type {any} */ s) => s.refused) ?? null;
@@ -177,4 +184,4 @@ export function commandRun(D, circuit, dec, served) {
 export const sourceOfCommand = (S, D, id) => S.sources?.[id] ?? declOf(D, id)?.source ?? null;
 
 /** Where its feature spec and its SEJ disagree (circuit maintenance's featureFindingsOf), its fixtures run to say how each scenario ends. @param {any} D @param {any} dec @param {any} [src] */
-export const findingsOf = (D, dec, src = dec.source) => (src?.feature ? featureFindingsOf(src.feature, src, { runs: Object.fromEntries((src.examples ?? []).map((/** @type {any} */ e) => [e.label, fixtureRunOf(src, e)])), specs: D.features }) : []);
+export const findingsOf = (D, dec, src = dec.source) => (src?.feature ? featureFindingsOf(src.feature, src, { runs: Object.fromEntries((src.examples ?? []).map((/** @type {any} */ e) => [e.label, runOf(D, src, e)])), specs: D.features }) : []);

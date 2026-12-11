@@ -12,7 +12,7 @@ import { esc, cut } from '../../circuit-maintenance/js/draw.js';
 import { btn, icon, input } from '../../circuit-maintenance/js/lens.js';
 import { codeOf, inlineOf, paintOf } from '../../coding-agent/js/syntax.js';
 import { featureOfGherkin, formatGherkin, gherkinOf, specOfPart, structureOfGherkin, toolOfFeature } from '../../circuit-maintenance/js/feature.js';
-import { circuitDocOfSej, fixtureRunOf } from '../../circuit-maintenance/js/from-sej.js';
+import { circuitDocOfSej } from '../../circuit-maintenance/js/from-sej.js';
 import { drawCircuit } from '../../circuit-maintenance/js/draw.js';
 import { layoutCircuit } from '../../circuit-maintenance/js/layout.js';
 import { picHtml } from './art.js';
@@ -20,7 +20,7 @@ import { edit, newCommandOf, short } from './model.js';
 import { sejOf } from './sej-view.js';
 import { fixtureHtmlOf, linkedRevealHtmlOf, revealOfDoc } from '../../circuit-maintenance/js/sej-strip.js';
 import { fill } from './sql.js';
-import { sourceOfCommand, bindingsOf, docOf, providedTo, writtenOf, canonical, writingsOf, bindEdits, checksOf, commandRun, declOf, declStatus, digestOf, findingsOf, providersOf, worldOf, writingOf } from './declare.js';
+import { runOf, sourceOfCommand, bindingsOf, docOf, providedTo, writtenOf, canonical, writingsOf, bindEdits, checksOf, commandRun, declOf, declStatus, digestOf, findingsOf, providersOf, worldOf, writingOf } from './declare.js';
 
 /** The tabs of the editor, in the order the person goes through them (data/flow.json). @param {any} D @returns {string[]} */
 export const tabsOf = (D) => D.flow.tabs.map((/** @type {any} */ t) => t.id);
@@ -109,7 +109,10 @@ const PANELS = {
   // The circuit lit along the picked fixture's run: each call's port and provider as its request and mocked answer held, a break lit where it was caught.
   'fixture-circuit': ({ D, W, w, ed }) => {
     if (!w) return '';
-    const ex = w.examples[ed.fx] ?? w.examples[0], r = fixtureRunOf(w, ex), doc = circuitDocOfSej(w), L = D.flow.fixtureLights, lit = new Map();
+    const ex = w.examples[ed.fx] ?? w.examples[0], r = runOf(D, w, ex), doc = circuitDocOfSej(w), L = D.flow.fixtureLights, lit = new Map();
+    // The kernel that resolves each call stands over its provider, and lights along the run.
+    const K = D.engine.kernels, kernels = { kernels: K.kernels, profiles: { ...K.profiles, ...Object.fromEntries(r.steps.filter((/** @type {any} */ s) => s.resolution).map((/** @type {any} */ s) => [s.provider, { kernel: s.resolution.kernel }])) } };
+    for (const s of r.steps) if (s.resolution) lit.set(`kernel:${s.resolution.kernel}`, r.caught?.step === s.name ? L.breaks : L.holds);
     for (const st of r.steps) {
       const op = doc.operations.find((/** @type {any} */ o) => o.name === st.name && o.kind === 'invocation'), side = r.caught?.step === st.name ? r.caught.side : null;
       if (!op) { lit.set(`operation:${st.name}`, st.refused !== undefined ? L.breaks : L.holds); continue; }
@@ -117,9 +120,9 @@ const PANELS = {
       if (side !== 'request') for (const t of [`operation:${op.name}`, `provider:${op.provider}`]) lit.set(t, side ? L.breaks : L.holds);
     }
     if (r.outcome) lit.set(`variant:${r.outcome}`, L.holds);
-    return `<div class="fld ac-circuit" data-fixture-circuit="${esc(ex.label)}"><span>${esc(fill(W.fixtures.circuit, { label: ex.label }))}</span>${engineSvg(D, doc, lit)}</div>`;
+    return `<div class="fld ac-circuit" data-fixture-circuit="${esc(ex.label)}"><span>${esc(fill(W.fixtures.circuit, { label: ex.label }))}</span>${engineSvg(D, doc, lit, false, kernels)}</div>`;
   },
-  fixtures: ({ D, W, w }) => `<p class="ed-note">${esc(W.fixtures.note)}</p>${(w?.examples ?? []).map((/** @type {any} */ ex) => fixtureHtmlOf(fixtureRunOf(w, ex), { D: D.engine, W: D.surface.fixture, paint: (l, t) => paintOf(D, l, t), icon })).join('')}`,
+  fixtures: ({ D, W, w }) => `<p class="ed-note">${esc(W.fixtures.note)}</p>${(w?.examples ?? []).map((/** @type {any} */ ex) => fixtureView(D, runOf(D, w, ex))).join('')}`,
   checks: ({ W, checks }) => `<p class="ed-note">${esc(W.checks.note)}</p><ul class="cn-proves">${checks.map((c) => `<li class="${c.ok ? 'ok' : 'no'}">${icon(c.ok ? 'check-circle' : 'alert', c.ok ? 'tone-ok' : 'tone-warn')}<span>${esc(fill(W.checks[c.id][c.ok ? 'ok' : 'no'], c.found))}</span></li>`).join('')}</ul>`,
   'note-bind': ({ W, dec }) => `<p class="ed-note">${esc(dec.bind ? fill(W.bind.note, { command: dec.command, id: dec.id }) : fill(W.bind.noteProvider, { id: dec.id, by: dec.providerOf.declaration, step: dec.providerOf.step }))}</p>`,
   digest: ({ D, W, dec }) => `<div class="fld"><span>${esc(W.bind.digest)}</span>${inlineOf(D, digestOf(dec))}</div>`,
@@ -161,6 +164,9 @@ export function runBlockOf(S, D, dec) {
  * @param {any} S @param {any} D @param {string} kind @param {string | null} key
  */
 export const componentSejOf = (S, D, kind, key) => revealHtmlOf(D, S.E.circuits[S.cap], `${kind}:${key ?? ''}`, sourceOfCommand(S, D, S.cap)?.feature ?? D.features[S.cap] ?? null, S.cap);
+
+/** A fixture's run drawn as circuit maintenance draws it, with the kernel that resolved the run and each call. @param {any} D @param {any} run */
+export const fixtureView = (D, run) => fixtureHtmlOf(run, { D: D.engine, W: D.surface.fixture, paint: (/** @type {string} */ l, /** @type {string} */ t) => paintOf(D, l, t), icon, kernels: D.engine.kernels.kernels });
 
 /** A part of a circuit revealed: its SEJ (revealOfDoc) beside the piece of its feature spec it comes from, linked (linkedRevealHtmlOf). @param {any} D @param {any} doc @param {string} part @param {any} spec @param {string} cap */
 export function revealHtmlOf(D, doc, part, spec, cap) {
@@ -218,8 +224,8 @@ export const partsOf = (D, doc) => layoutCircuit(doc, [], D.engine.look.layout, 
  * bound there, each outcome), the parts in `lit` lit. Inert here: a part opens nothing from an editor.
  * @param {any} D @param {any} doc @param {Iterable<string>} [lit]
  */
-export function engineSvg(D, doc, lit = [], open = false) {
-  const lay = layoutCircuit(doc, [], D.engine.look.layout, { edit: false });
+export function engineSvg(D, doc, lit = [], open = false, kernels = undefined) {
+  const lay = layoutCircuit(doc, [], D.engine.look.layout, { edit: false, ...(kernels ? { kernels } : {}) });
   const lights = lit instanceof Map ? lit : new Map([...lit].map((t) => [t, D.flow.lit]));
   return drawCircuit(lay, { D: D.engine, c: doc, cap: doc.id, sel: null, related: new Set(), findings: new Map(), lights }).replace(/ data-cmd="[^"]*"/g, (m) => (open ? m.replace('&quot;sel&quot;', '&quot;declPart&quot;') : '')).replace(/ role="button"/g, open ? ' role="button"' : '').replace(/ tabindex="0"/g, open ? ' tabindex="0"' : '');
 }

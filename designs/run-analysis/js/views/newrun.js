@@ -61,8 +61,13 @@ export function newrunView(S, D, t) {
   // A fork runs first on its source run's fixture, virtually: this form's bindings, each call answered with the status that run's evidence testifies for it.
   if (sub.c && sub.src && D.features?.[sub.cap]) {
     const ops = inspected(S, D, sub.src.id, S.now).execs[0]?.ops ?? [];
-    const run = fixtureRunOf(sourceOfCircuit(sub.c, sub.bindings), { label: word(D, 'newrun.fixtureOf', { run: sub.src.id.slice(0, 8) }), given: sub.src.input ?? {}, answers: Object.fromEntries(ops.filter((/** @type {any} */ o) => o.event).map((/** @type {any} */ o) => [o.name, { status: o.event.payload.status }])) });
-    out.push(`<div class="nr-fixtures" data-t="nr:fixtures"><h4>${icon('fixture')}${esc(D.cm.fixture.title)}</h4>${fixtureHtmlOf(run, { D: D.cm, W: D.cm.fixture, paint: (l, x) => paintOf(D, l, x), icon })}</div>`);
+    const source = sourceOfCircuit(sub.c, sub.bindings);
+    // Resolved through a kernel, as a real run is: the one this form pins, else the one its providers' profiles select, else the first the host keeps.
+    const K = D.cm.kernels, pin = String(S.form[`nr:kernel:${t.id}`] ?? '').trim().toLowerCase();
+    const kernel = K.kernels.find((/** @type {any} */ k) => pin && (k.id === pin || k.word.toLowerCase() === pin))?.id
+      ?? source.steps.map((/** @type {any} */ s) => K.profiles?.[s.provider]?.kernel).find(Boolean);
+    const run = fixtureRunOf(source, { label: word(D, 'newrun.fixtureOf', { run: sub.src.id.slice(0, 8) }), given: sub.src.input ?? {}, answers: Object.fromEntries(ops.filter((/** @type {any} */ o) => o.event).map((/** @type {any} */ o) => [o.name, { status: o.event.payload.status }])) }, { kernels: K, kernel });
+    out.push(`<div class="nr-fixtures" data-t="nr:fixtures"><h4>${icon('fixture')}${esc(D.cm.fixture.title)}</h4><p class="note tone-cyan" data-t="nr:synthetic">${icon('flask')}${esc(N.fixtureSynthetic)}</p>${fixtureHtmlOf(run, { D: D.cm, W: D.cm.fixture, paint: (l, x) => paintOf(D, l, x), icon, kernels: K.kernels })}</div>`);
   }
   out.push(`<div class="nr-go">${t.mode === 'play' ? btn('nr:play', { play: true }, `${icon('play')}<span>${esc(N.modes.play.word)}</span>`, 'tb primary', { off: !t.source }) : t.mode === 'replay' ? btn('nr:replay', { replay: true }, `${icon('replay')}<span>${esc(N.modes.replay.word)}</span>`, 'tb primary', { off: !t.source }) : btn('nr:submit', { submit: true }, `${icon('play')}<span>${esc(N.modes[t.mode].word)}</span>`, 'tb primary', { off: !sub.cap || !!sub.parseError, key: 'Ctrl+Enter' })}
     <label class="chk" data-t="nr:lose-l">${btn('nr:lose', { lose: !t.lose }, icon(t.lose ? 'check' : 'minus'), `ck-b${t.lose ? ' on' : ''}`, { pressed: !!t.lose, title: N.loseTitle })}<span>${esc(N.lose)}</span></label>

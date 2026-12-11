@@ -341,6 +341,7 @@
   },
   "fixture": {
     "glyphs": {
+      "kernel": "cube",
       "fixture": "fixture",
       "given": "input-mark",
       "call": "plug",

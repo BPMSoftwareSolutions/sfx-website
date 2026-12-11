@@ -426,8 +426,20 @@ const takesOf = (src) => ({
   required: (src.given ?? []).map((/** @type {any} */ f) => f.name),
   properties: Object.fromEntries((src.given ?? []).map((/** @type {any} */ f) => [f.name, f.schema ?? (['string', 'number', 'integer', 'boolean', 'array', 'object'].includes(f.type) ? { type: f.type } : {})])),
 });
-/** @param {any} source @param {any} fixture @param {{ world?: Record<string, any> }} [o] */
+/**
+ * How a call is resolved through a kernel, as a real run resolves it: a provider whose profile names a kernel (data/kernels.json profiles) is
+ * resolved by that kernel, its entry and its code by digest, and only its answer is the fixture's; any other provider is a capability the run's
+ * own kernel invokes through the generic capability invocation. The run is the kernel's, so its integrity is the kernel's.
+ * @param {string} provider @param {{ kernels?: any[], profiles?: Record<string, any> }} k @param {string} run the run's own kernel
+ */
+const resolutionOf = (provider, k, run) => {
+  const p = k.profiles?.[provider];
+  return p ? { kernel: p.kernel, profile: p.host?.providerProfileId ?? null, entry: p.entry ?? null, digest: p.digest ?? null } : { kernel: run, through: 'generic-capability-invocation' };
+};
+/** @param {any} source @param {any} fixture @param {{ world?: Record<string, any>, kernels?: { kernels?: any[], profiles?: Record<string, any> }, kernel?: string }} [o] */
 export function fixtureRunOf(source, fixture, o = {}) {
+  // The run is resolved through a kernel (the one the capability's profile selects, o.kernel, else the first the host keeps), as a real run is.
+  const runKernel = o.kernel ?? o.kernels?.kernels?.[0]?.id ?? null;
   const named = Object.fromEntries((source.named ?? []).map((/** @type {any} */ t) => [t.id, t]));
   const contractsOf = (/** @type {string} */ p) => {
     const own = (source.providers ?? []).find((/** @type {any} */ x) => x.id === p);
@@ -481,7 +493,7 @@ export function fixtureRunOf(source, fixture, o = {}) {
       }
       calls = list.map((item, i) => call({ input, [st.as ?? 'item']: item }, Array.isArray(mock) ? mock[i] : undefined, item));
     } else calls = [call({ input }, mock, undefined)];
-    steps.push({ name: st.name, kind: 'call', provider: st.provider, ...(st.each ? { each: true, limit: st.limit } : {}), contracts: c, calls });
+    steps.push({ name: st.name, kind: 'call', provider: st.provider, ...(st.each ? { each: true, limit: st.limit } : {}), contracts: c, calls, ...(runKernel ? { resolution: resolutionOf(st.provider, o.kernels ?? {}, runKernel) } : {}) });
     const bad = calls.find((x) => x.refused !== undefined || x.holds.length || x.unmocked || x.answerHolds?.length);
     if (bad) {
       const side = bad.refused !== undefined ? 'refused' : bad.holds.length ? 'request' : bad.unmocked ? 'unmocked' : 'answer';
@@ -495,5 +507,5 @@ export function fixtureRunOf(source, fixture, o = {}) {
   const holds = expect?.caught
     ? !!caught && caught.step === expect.caught.step && (!expect.caught.side || caught.side === expect.caught.side)
     : !caught && (expect && 'outcome' in expect ? outcome === expect.outcome : true);
-  return { label: fixture.label, given: fixture.given ?? {}, steps, caught, outcome, expect, holds };
+  return { label: fixture.label, given: fixture.given ?? {}, kernel: runKernel, steps, caught, outcome, expect, holds };
 }

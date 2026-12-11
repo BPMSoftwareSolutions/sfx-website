@@ -55,7 +55,8 @@ const { beatsOf, act, targetIn, startOf, worldAt, stripAt } = await import(pathT
 const { consumerOf, caseFacts, statusOf } = await import(pathToFileURL(path.join(DESIGN, 'js/consumer.js')).href);
 const { initial, view } = await import(pathToFileURL(path.join(DESIGN, 'js/app.js')).href);
 const { activeOf, commandOf, findingsOf, genOf, newCommandOf, verifyOf } = await import(pathToFileURL(path.join(DESIGN, 'js/model.js')).href);
-const { objectOf, fileOf, credOf, revisionsOf, sourceOf } = await import(pathToFileURL(path.join(DESIGN, 'js/engineering.js')).href);
+const { objectOf, fileOf, revisionsOf, sourceOf } = await import(pathToFileURL(path.join(DESIGN, 'js/engineering.js')).href);
+const { secretsOf } = await import(pathToFileURL(path.join(DESIGN, 'js/vault.js')).href);
 const { tabOf, scriptOf, spanOf, uiOf } = await import(pathToFileURL(path.join(DESIGN, 'js/sql.js')).href);
 const { findingsAll, stageMet } = await import(pathToFileURL(path.join(DESIGN, 'js/gcp.js')).href);
 const { estimateOf } = await import(pathToFileURL(path.join(DESIGN, 'js/bill.js')).href);
@@ -105,8 +106,8 @@ const validators = new Map();
   for (const f of files) { const doc = JSON.parse(fs.readFileSync(path.join(DESIGN, 'data/sej', f), 'utf8')); if (doc.id !== f.slice(0, -5)) found.push(`data/sej/${f}: holds ${doc.id}`); if (!v(doc)) for (const e of v.errors ?? []) found.push(`data/sej/${f}${e.instancePath}: ${e.message}`); }
   // And every fixture of every source holds, run virtually (circuit maintenance's fixtureRunOf): each request and mocked answer held to its provider's contract, and the run ending as it expects.
   const { fixtureRunOf } = await import(pathToFileURL(path.join(ENGINE, 'js/from-sej.js')).href);
-  for (const f of files) { const doc = JSON.parse(fs.readFileSync(path.join(DESIGN, 'data/sej', f), 'utf8')); for (const ex of doc.examples ?? []) { const r = fixtureRunOf(doc, ex); if (!r.holds) found.push(`data/sej/${f}: its fixture ${ex.label} ends ${r.outcome ?? JSON.stringify(r.caught)}, not as it expects`); } }
-  report(`every one of the ${files.length} SEJ sources holds circuit maintenance's sej-source contract, and every fixture it keeps holds when run with its providers mocked`, found);
+  for (const f of files) { const doc = JSON.parse(fs.readFileSync(path.join(DESIGN, 'data/sej', f), 'utf8')); for (const ex of doc.examples ?? []) { const r = fixtureRunOf(doc, ex, { kernels: D.engine.kernels }); if (!r.kernel || r.steps.some((/** @type {any} */ x) => x.kind === 'call' && !x.resolution)) found.push(`data/sej/${f}: its fixture ${ex.label} runs through no kernel, or a call resolved by none`); if (!r.holds) found.push(`data/sej/${f}: its fixture ${ex.label} ends ${r.outcome ?? JSON.stringify(r.caught)}, not as it expects`); } }
+  report(`every one of the ${files.length} SEJ sources holds circuit maintenance's sej-source contract, and every fixture it keeps holds when run through a kernel with its providers mocked, the run naming its kernel and every call its resolution`, found);
   // Every feature spec (data/features) holds feature-spec and is its own canonical Gherkin, and a source that carries one carries that spec.
   const FS = await import(pathToFileURL(path.join(ENGINE, 'js/feature.js')).href), vf = /** @type {any} */ (ajv.getSchema('https://www.sidefx.io/designs/circuit-maintenance/feature-spec.draft.json')), bad = [];
   const feats = fs.readdirSync(path.join(DESIGN, 'data/features')).filter((f) => f.endsWith('.feature'));
@@ -274,7 +275,7 @@ const K = D.kinds;
     if (m.kind === 'authored') {
       const { fixtureRunOf } = await import(pathToFileURL(path.join(ROOT, 'designs/circuit-maintenance/js/from-sej.js')).href);
       for (const ex of m.source.examples) {
-        const r = fixtureRunOf(m.source, ex);
+        const r = fixtureRunOf(m.source, ex, { kernels: D.engine.kernels });
         if (!r.outcome || !r.holds) found.push(`${m.id}: its declaration's SEJ selects ${r.outcome ?? 'no outcome'} on its example ${ex.label}`);
       }
     }
@@ -308,7 +309,7 @@ const createdBy = (source) => {
 
 // ------------------------------------------------------------------ the capabilities a consumer has declared behind its commands
 {
-  const { declsOf, checksOf, commandRun, digestOf, fixtureRun, docOf } = await import(pathToFileURL(path.join(DESIGN, 'js/declare.js')).href);
+  const { declsOf, checksOf, commandRun, digestOf, fixtureRun, docOf, runOf } = await import(pathToFileURL(path.join(DESIGN, 'js/declare.js')).href);
   const { apply } = await import(pathToFileURL(path.join(ROOT, 'designs/circuit-maintenance/js/model.js')).href);
   const found = [];
   const vc = validators.get(path.join(CONTRACTS, 'circuit.draft.schema.json'));
@@ -328,7 +329,7 @@ const createdBy = (source) => {
       if (!D.needed.includes(dec.id)) w('no capability list names it as what the backend must add');
       if (!dec.source.steps.some((/** @type {any} */ s) => s.name === dec.returns)) w(`${dec.returns} is not one of its steps`);
       for (const c of checksOf(D, dec, dec.id)) if (!c.ok) w(`its check ${c.id} does not hold: ${JSON.stringify(c.found)}`);
-      dec.source.examples.forEach((/** @type {any} */ f, /** @type {number} */ i) => { const r = fixtureRun(dec, i); if (!r.ok) w(`fixture ${f.label} ends ${r.selected ?? JSON.stringify(r.caught)}, not as it expects ${JSON.stringify(f.expect)}`); });
+      dec.source.examples.forEach((/** @type {any} */ f, /** @type {number} */ i) => { const r = fixtureRun(dec, i, D); if (!r.ok) w(`fixture ${f.label} ends ${r.selected ?? JSON.stringify(r.caught)}, not as it expects ${JSON.stringify(f.expect)}`); });
       continue;
     }
     // Every capability that is the provider of one of its call steps is declared behind the same command, before it.
@@ -350,7 +351,7 @@ const createdBy = (source) => {
       if (f.input.file && f.input.sha256 && !f.caught) { const file2 = path.join(ROOT, C.design.path, 'data/code', f.input.file); if (!fs.existsSync(file2) || createHash('sha256').update(fs.readFileSync(file2)).digest('hex') !== f.input.sha256) w(`its fixture names ${f.input.file} by a digest it does not have`); }
     }
     for (const c of checksOf(D, dec, dec.id)) if (!c.ok) w(`its check ${c.id} does not hold: ${JSON.stringify(c.found)}`);
-    dec.source.examples.forEach((/** @type {any} */ f, /** @type {number} */ i) => { const r = fixtureRun(dec, i); if (!r.ok) w(`fixture ${f.label} ends ${r.selected ?? JSON.stringify(r.caught)}, not as it expects ${JSON.stringify(f.expect)}`); });
+    dec.source.examples.forEach((/** @type {any} */ f, /** @type {number} */ i) => { const r = fixtureRun(dec, i, D); if (!r.ok) w(`fixture ${f.label} ends ${r.selected ?? JSON.stringify(r.caught)}, not as it expects ${JSON.stringify(f.expect)}`); });
     if (!dec.source.examples[dec.run.use]?.expect?.outcome) w('the run uses a fixture it does not have, or one that ends at no outcome');
     // The pin applies to the circuit the command is made from, which still holds the circuit contract, and the command ends where it should.
     const { circuit } = newCommandOf(D, { template: m.template, id: m.id, target: m.target ?? '', domain: m.domain, method: m.method, path: m.path, callers: m.callers });
@@ -364,7 +365,7 @@ const createdBy = (source) => {
   }
   // The circuit its editor draws once every expression is written is the circuit its expressions resolve into, drawn by the circuit engine.
   {
-    const { openDeclare, declareEditorOf } = await import(pathToFileURL(path.join(DESIGN, 'js/declare-draw.js')).href);
+    const { openDeclare, declareEditorOf, fixtureView } = await import(pathToFileURL(path.join(DESIGN, 'js/declare-draw.js')).href);
     const { writingsOf } = await import(pathToFileURL(path.join(DESIGN, 'js/declare.js')).href);
     const { fixtureRunOf } = await import(pathToFileURL(path.join(ROOT, 'designs/circuit-maintenance/js/from-sej.js')).href);
     const { fixtureHtmlOf } = await import(pathToFileURL(path.join(ROOT, 'designs/circuit-maintenance/js/sej-strip.js')).href);
@@ -384,7 +385,7 @@ const createdBy = (source) => {
       if (!dec.pasted?.length && [0, n].some(pasteAt)) found.push(`${dec.id}: pastes no fixture, and its fixtures tab draws a paste field`);
       if (dec.pasted?.length && (!pasteAt(n - dec.pasted.length) || pasteAt(n))) found.push(`${dec.id}: its fixtures tab draws its paste field other than while a fixture it pastes is still to be written`);
       for (const l of Object.keys(dec.fixturesFrom ?? {})) if (!dec.source.examples.some((/** @type {any} */ e) => e.label === l)) found.push(`${dec.id}: says where ${l} comes from, which its source keeps no fixture of`);
-      for (const ex of dec.source.examples) if (!fx.includes(fixtureHtmlOf(fixtureRunOf(dec.source, ex), { D: D.engine, W: D.surface.fixture, paint, icon }))) found.push(`${dec.id}: its fixtures tab does not draw the run of ${ex.label}`);
+      for (const ex of dec.source.examples) if (!fx.includes(fixtureView(D, runOf(D, dec.source, ex))) || !fx.includes('fx-run-kernel')) found.push(`${dec.id}: its fixtures tab does not draw the run of ${ex.label}`);
       if (!drawn.found || JSON.stringify({ parts: drawn.parts, wires: drawn.wires }) !== JSON.stringify({ parts: made.parts, wires: made.wires })) found.push(`${dec.id}: the circuit its editor draws is not the circuit its expressions resolve into`);
       const shape = circuitOfSej(dec.source).wires.map((w) => `${w.from}>${w.to}`);
       if (!shape.length || dec.source.outcomes.some((/** @type {any} */ o) => !shape.some((w) => w.endsWith(`>variant:${o.id}`)))) found.push(`${dec.id}: an outcome is selected by an expression that reads no answer, so nothing is wired to it`);
@@ -402,9 +403,45 @@ const createdBy = (source) => {
   for (const sc of /** @type {any[]} */ (Object.values(D.scenes))) {
     const first = /** @type {Record<string, any>} */ ({});
     for (const b of beatsOf(sc)) for (const e of b.sej ?? []) { first[e.source] ??= e; if (e.create && !e.create.feature) bad.push(`${sc.id} ${b.id}: creates ${e.source} with no feature spec`); }
-    for (const d of decls) if (first[d.id] && !first[d.id].feature && !first[d.id].create) bad.push(`${sc.id}: ${d.id} begins from no spec`);
+    for (const d of decls) if (first[d.id] && !sc.sejWorld?.[d.id] && !first[d.id].feature && !first[d.id].create) bad.push(`${sc.id}: ${d.id} begins from no spec`);
   }
   report('every capability authored and every command template carries its feature spec, each scenario names its fixtures, and every one a scene creates or authors begins from its spec', bad);
+}
+
+// Security (js/vault.js): a secret value a scene types is nowhere once it is sealed (not in the state, the SEJ world, a strip, the agent's
+// context or anything drawn); every credential the data names is a reference; a value is entered, rotated or revoked only on a person's
+// turn; and no scene ends with a classified input reaching a model step unredacted.
+{
+  const { modelSeesOf } = await import(pathToFileURL(path.join(DESIGN, 'js/vault.js')).href), { featureFindingsOf } = await import(pathToFileURL(path.join(ROOT, 'designs/circuit-maintenance/js/feature.js')).href);
+  const bad = [], kernelBad = [], re = new RegExp(D.security.reference.pattern), A = D.security.agent, typed = new Set();
+  for (const id of D.story.scenes) {
+    const scene = D.scenes[id], beats = beatsOf(scene);
+    let S = startOf(D, scene);
+    for (const [i, b] of beats.entries()) {
+      for (const a of b.do) {
+        if (a.type === 'input:secret') typed.add(a.text);
+        const value = a.type === 'input:secret' || ['seal', 'store', 'revoke'].includes(a.click), t = S.V?.turn ? A.turns[S.V.turn - 1] : null;
+        if (value && t && t.by !== 'person') bad.push(`${id} ${b.id}: a value is entered, rotated or revoked on the agent's turn ${t.id}`);
+        S = act(S, a, D, view(S, D));
+      }
+      // Every fixture run a screen draws names the kernel that resolved it, and every call its resolution.
+      const html = view(S, D), runs = (html.match(/class="fx-run"/g) ?? []).length, calls = (html.match(/class="fx-call"/g) ?? []).length, ks = (html.match(/class="fx-kernel( fx-run-kernel)?" data-kernel=/g) ?? []).length;
+      if (runs && ((html.match(/fx-run-kernel/g) ?? []).length < runs || ks < runs + calls)) kernelBad.push(`${id} ${b.id}: it draws ${runs} fixture runs and ${calls} calls, and ${ks} kernels resolving them`);
+      const seen = [JSON.stringify({ ...S, form: {} }), JSON.stringify(worldAt(scene, i + 1)), stripAt(D, scene, i), view({ ...S, form: {} }, D, stripAt(D, scene, i)), JSON.stringify(modelSeesOf(S, D))].join('\n');
+      for (const v of typed) if (S.form?.secret !== v && seen.includes(v)) bad.push(`${id} ${b.id}: a secret value it typed is still to be read after it was sealed`);
+    }
+    for (const [k, src] of Object.entries(worldAt(scene, beats.length))) for (const f of /** @type {any} */ (src).feature ? featureFindingsOf(/** @type {any} */ (src).feature, src).filter((x) => x.rule === 'classified-to-model') : []) bad.push(`${id} ends with ${k}'s ${f.vars.field} reaching ${f.vars.step} unredacted`);
+  }
+  // Every credential the data names is a reference, and no value a scene types is kept in any data file but the scene that types it.
+  /** @param {any} x @param {string} at */
+  const walk = (x, at) => { if (Array.isArray(x)) x.forEach((y, i) => walk(y, `${at}/${i}`)); else if (x && typeof x === 'object') for (const [k, v] of Object.entries(x)) { if (/^(credential|secret|token|api[-_]?key|password)$/i.test(k) && typeof v === 'string' && !re.test(v)) bad.push(`${at}/${k} names a credential by something other than a reference`); walk(v, `${at}/${k}`); } };
+  for (const dir of ['data/sej', 'data/consumers', 'data/scenes']) for (const f of fs.readdirSync(path.join(DESIGN, dir)).filter((x) => x.endsWith('.json'))) {
+    const text = fs.readFileSync(path.join(DESIGN, dir, f), 'utf8'), doc = JSON.parse(text);
+    walk(dir === 'data/scenes' ? { sejWorld: doc.sejWorld, sej: beatsOf(doc).map((/** @type {any} */ b) => b.sej ?? []) } : doc, `${dir}/${f}`);
+    for (const v of typed) if (text.includes(v) && !beatsOf(dir === 'data/scenes' ? doc : { chapters: [] }).some((/** @type {any} */ b) => b.do.some((/** @type {any} */ a) => a.type === 'input:secret' && a.text === v))) bad.push(`${dir}/${f} keeps a secret value a scene types`);
+  }
+  report('every fixture run a scene draws names the kernel that resolved it, and every call its resolution', kernelBad);
+  report(`security: the ${typed.size} secret values the scenes type are nowhere a model can read once sealed, every credential named is a reference, a value moves only on a person's turn, and no classified input reaches a model unredacted`, bad);
 }
 
 // The spec audit (scripts/spec-audit.mjs): every beat of every scene reaches the feature spec of what it changes, inspects or offers.
@@ -640,9 +677,9 @@ const seePanels = (/** @type {string} */ html) => { for (const p of D.look.panel
     }
     if (id === 'engineering') {
       const S0 = initial(D, scene.start), file = String(after.cluster?.sel ?? '').replace(/^file:/, ''), ref = String(after.rapid?.sel ?? '').replace(/^cred:/, '');
-      report('scene engineering: its file is applied from its plan, its credential is stored as the next version, and the revision before is served again', [
+      report('scene engineering: its file is applied from its plan, its secret is rotated to its next version, and the revision before is served again', [
         ...(fileOf(S, D, file) && fileOf(S, D, file).digest !== fileOf(S0, D, file)?.digest && S.X.receipts[file]?.plan?.length ? [] : [`${file} was not applied from a plan`]),
-        ...(credOf(S, D, ref)?.stored?.version === D.kinds.areas.credentials.simulated.version + 1 ? [] : [`${ref} is not at version ${D.kinds.areas.credentials.simulated.version + 1}`]),
+        ...(secretsOf(S, D).find((/** @type {any} */ x) => x.reference === ref)?.version === D.security.secrets[ref].version + 1 ? [] : [`${ref} is not rotated to its next version`]),
         ...(revisionsOf(S, D).length === revisionsOf(S0, D).length + 1 ? [] : ['no revision was released']),
         ...(S.X.active === S0.X.active ? [] : [`it ends serving revision ${S.X.active}, not ${S0.X.active}`]),
       ]);

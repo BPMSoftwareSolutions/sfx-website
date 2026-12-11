@@ -382,7 +382,7 @@ export function featureFindingsOf(spec, src, o = {}) {
     if (x === null || typeof x !== 'object') return [];
     if (Array.isArray(x)) return x.flatMap((y) => raw(y, under));
     if (x.op === 'path' && !under && (!x.from || x.from === 'input')) return [String(x.path ?? '').split('.')[0]];
-    return Object.entries(x).flatMap(([k, v]) => (k === 'op' ? [] : raw(v, under || x.op === 'sha256')));
+    return Object.entries(x).flatMap(([k, v]) => (k === 'op' ? [] : raw(v, under || x.op === 'sha256' || x.op === 'redact')));
   };
   for (const st of src.steps ?? []) {
     const p = (spec.providers ?? []).find((/** @type {any} */ x) => x.step === st.name);

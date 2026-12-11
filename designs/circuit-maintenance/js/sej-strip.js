@@ -456,9 +456,9 @@ export function revealOfDoc(doc, part) {
  * out, and the outcome the run ends at against the one expected. Where a contract breaks, the run stops there and says the provider is never
  * called. Every value is in colour; every glyph is data/sej.json `fixture.glyphs`, every word `W` (data/surface.json panels.fixture).
  *
- *   fixtureHtmlOf(run, o)   o: { D (D.sej), W, paint: (language, text) => html, icon: (glyph) => html } → html
+ *   fixtureHtmlOf(run, o)   o: { D (D.sej), W, paint: (language, text) => html, icon: (glyph) => html, kernels?: the kernels (data/kernels.json kernels), for their words } → html
  */
-/** @param {any} run @param {{ D: any, W: any, paint: (language: string, text: string) => string, icon: (glyph: string) => string }} o */
+/** @param {any} run @param {{ D: any, W: any, paint: (language: string, text: string) => string, icon: (glyph: string) => string, kernels?: any[] }} o */
 export function fixtureHtmlOf(run, o) {
   const { D, W, paint, icon } = o, G = D.sej.fixture.glyphs;
   const fill = (/** @type {string} */ t, /** @type {Record<string, any>} */ v) => String(t).replace(/\{(\w+)\}/g, (m, k) => (k in v ? String(v[k]) : m));
@@ -478,18 +478,22 @@ export function fixtureHtmlOf(run, o) {
     return `<div class="fx-call">${item}${req}${ans}</div>`;
   };
   const stepOf = (/** @type {any} */ st) => {
+    // The kernel that resolved the call: its profile, entry and code digest, and the fixture answering in place of the code.
+    const K = (/** @type {string} */ id) => (o.kernels ?? []).find((/** @type {any} */ k) => k.id === id)?.word ?? id;
+    const res = st.resolution ? `<p class="fx-kernel" data-kernel="${esc(st.resolution.kernel)}">${icon(G.kernel)}${esc(st.resolution.through ? fill(W.through, { kernel: K(st.resolution.kernel), via: st.resolution.through }) : fill(W.resolves, { kernel: K(st.resolution.kernel), entry: [st.resolution.entry?.module, st.resolution.entry?.export].filter(Boolean).join(' · ') || st.provider, digest: String(st.resolution.digest ?? '').slice(0, 15) }))}</p>` : '';
     const head = `<div class="fx-head">${icon(st.kind === 'value' ? G.value : st.kind === 'statement' ? G.statement : st.each ? G.each : G.call)}<b>${esc(st.name)}</b>${st.provider ? `<span class="fx-to">${esc(st.provider)}</span>` : ''}${st.each ? `<span class="fx-tag">${esc(fill(W.each, { limit: st.limit }))}</span>` : ''}</div>`;
     if (st.kind === 'statement') return `<li class="fx-step" data-step="${esc(st.name)}">${head}<p class="fx-stop">${icon(G.statement)}${esc(fill(W.statement, { language: st.language }))}</p>${st.unmocked ? `<p class="fx-stop">${icon(G.unmocked)}${esc(W.unmocked)}</p>` : `<div class="fx-ans"><small>${icon(G.mocked)}${esc(W.statementMocked)}</small>${json(st.answer)}</div>`}</li>`;
     if (st.skipped) return `<li class="fx-step" data-step="${esc(st.name)}">${head}<p class="fx-skip">${icon(G.unmocked)}${esc(W.skipped)}</p></li>`;
     if (st.kind === 'value') return `<li class="fx-step" data-step="${esc(st.name)}">${head}${st.refused !== undefined ? `<span class="fx-check fx-bad">${icon(G.breaks)}${esc(W.refused)} ${esc(st.refused)}</span>` : `<div class="fx-val"><small>${esc(W.value)}</small>${json(st.value)}</div>`}</li>`;
     const limit = run.caught?.side === 'limit' && run.caught.step === st.name ? `<p class="fx-stop">${icon(G.breaks)}${esc(fill(W.limit, { limit: st.limit }))}</p>` : '';
-    return `<li class="fx-step" data-step="${esc(st.name)}">${head}${st.calls.map((/** @type {any} */ c) => callOf(st, c)).join('')}${limit}</li>`;
+    return `<li class="fx-step" data-step="${esc(st.name)}">${head}${res}${st.calls.map((/** @type {any} */ c) => callOf(st, c)).join('')}${limit}</li>`;
   };
   const ex = run.expect;
   const want = ex?.caught ? fill(W.caughtAt, { step: ex.caught.step }) : ex && 'outcome' in ex ? (ex.outcome ?? W.none) : null;
   const got = run.caught ? fill(W.caughtAt, { step: run.caught.step }) : (run.outcome ?? W.none);
   const end = `<p class="fx-end">${icon(G.outcome)}${esc(W.ends)} <b>${esc(got)}</b>${want !== null ? ` · ${esc(W.expected)} <b>${esc(want)}</b> <span class="fx-check ${run.holds ? 'fx-ok' : 'fx-bad'}">${icon(run.holds ? G.holds : G.breaks)}${esc(run.holds ? W.pass : W.fail)}</span>` : ''}</p>`;
-  return `<section class="fx-run" data-t="fixture" data-fixture="${esc(run.label)}" data-holds="${run.holds}"><h3>${icon(G.fixture)}${esc(W.of)} <b>${esc(run.label)}</b></h3><div class="fx-given"><small>${icon(G.given)}${esc(W.given)}</small>${json(run.given)}</div><ol class="fx-steps">${run.steps.map(stepOf).join('')}</ol>${end}</section>`;
+  const by = run.kernel ? `<p class="fx-kernel fx-run-kernel" data-kernel="${esc(run.kernel)}">${icon(G.kernel)}${esc(fill(W.kernel, { kernel: (o.kernels ?? []).find((/** @type {any} */ k) => k.id === run.kernel)?.word ?? run.kernel }))}</p>` : '';
+  return `<section class="fx-run" data-t="fixture" data-fixture="${esc(run.label)}" data-holds="${run.holds}"><h3>${icon(G.fixture)}${esc(W.of)} <b>${esc(run.label)}</b></h3>${by}<div class="fx-given"><small>${icon(G.given)}${esc(W.given)}</small>${json(run.given)}</div><ol class="fx-steps">${run.steps.map(stepOf).join('')}</ol>${end}</section>`;
 }
 
 /**

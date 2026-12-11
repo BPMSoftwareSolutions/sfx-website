@@ -117,9 +117,14 @@ Running a capability's fixtures calls `fixtureRunOf` for each one, and `fixtureH
 - Each request a step composes is held to its provider's contract. A request that breaks it stops the run there, and the provider is never called.
 - Each mocked answer is held to the contract of what that provider answers.
 - A conditional call whose condition doesn't hold is shown as not called.
-- The circuit lights along the run. A caught request lights its port red and leaves the provider dark. A fixture run lights no kernel, because nothing ran.
+- **The run is resolved through a kernel, as a real run is.**
+  - The kernel the capability's profile selects evaluates its expressions.
+  - A provider with a profile is resolved by its own kernel, entry and code digest, and only its answer is the fixture's.
+  - Any other provider is invoked by the run's kernel through the generic capability invocation.
+  - `fixtureRunOf` takes the kernels and profiles (`{kernels, kernel}`) and answers each call's `resolution`, and `fixtureHtmlOf` draws the kernel that resolved the run and each call.
+- The circuit lights along the run, its kernels included. A caught request lights its port red and leaves the provider dark.
 
-**Reason:** the contracts and payloads are tested before anything runs for real.
+**Reason:** the contracts and payloads are tested before anything runs for real, and the run's integrity is the kernel's. The owner, 2026-12-11: “make sure that when something runs on its fixture that it gets resolved through a kernel. That's critical because it establishes execution integrity.”
 
 ### 6. Findings, and the repair agent on every screen
 

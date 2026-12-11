@@ -67,7 +67,11 @@ const KINDS = {
   'redact': (/** @type {any} */ f, /** @type {any} */ src) => {
     const st = (src.steps ?? []).find((/** @type {any} */ s) => s.name === f.vars.step);
     if (!st?.expression) return { held: 'no-input' };
-    const wrap = (/** @type {any} */ x, /** @type {boolean} */ under) => (x === null || typeof x !== 'object' ? x : Array.isArray(x) ? x.map((y) => wrap(y, under)) : x.op === 'path' && !under && (!x.from || x.from === 'input') && String(x.path ?? '').split('.')[0] === f.vars.field ? { op: 'sha256', value: x } : Object.fromEntries(Object.entries(x).map(([k, v]) => [k, k === 'op' ? v : wrap(v, under || x.op === 'sha256')])));
+    // An identifier is digested (it still joins, and says nothing); free text has only its personal details masked, so a model can still read
+    // it: the field's schema says which (`x-redact`: digest, the default, or mask with the classes it masks, `x-redact-classes`).
+    const schema = (src.given ?? []).find((/** @type {any} */ g) => g.name === f.vars.field)?.schema ?? {};
+    const hide = (/** @type {any} */ x) => (schema['x-redact'] === 'mask' ? { op: 'redact', value: x, classes: schema['x-redact-classes'] ?? ['email', 'phone', 'name'] } : { op: 'sha256', value: x });
+    const wrap = (/** @type {any} */ x, /** @type {boolean} */ under) => (x === null || typeof x !== 'object' ? x : Array.isArray(x) ? x.map((y) => wrap(y, under)) : x.op === 'path' && !under && (!x.from || x.from === 'input') && String(x.path ?? '').split('.')[0] === f.vars.field ? hide(x) : Object.fromEntries(Object.entries(x).map(([k, v]) => [k, k === 'op' ? v : wrap(v, under || x.op === 'sha256' || x.op === 'redact')])));
     return { edits: [{ source: src.id, change: '/steps/' + st.name + '/expression', to: wrap(st.expression, false) }] };
   },
   /** Words only a person can give: what an outcome means, what a field is. The agent drafts them from the data; a person approves. */

@@ -63,7 +63,9 @@ export function bundle() {
   D.languages = Object.fromEntries([...cmKinds.languages.uses.map((/** @type {string} */ id) => [id, langs[id]]), ...cmKinds.languages.app.uses.map((/** @type {string} */ id) => [id, app[id]])]);
   // And what its shared SEJ strip reads (js/sej-strip.js): how expressions land on the circuit (data/sej.json), the operators an expression may
   // use (data/kernel.json) and the strip's words (data/surface.json panels.strip).
-  D.cm = { kinds: cmKinds, surface: { circuit: cmSurface.circuit }, look: { layout: cmLook.layout, art: cmLook.art, camera: cmLook.camera }, models: cmJson('data/models.json'), sej: cmJson('data/sej.json'), kernel: { sej: { operators: cmJson('data/kernel.json').sej.operators } }, strip: cmSurface.panels.strip, feature: cmSurface.panels.feature, fixture: cmSurface.panels.fixture };
+  D.cm = { kinds: cmKinds, surface: { circuit: cmSurface.circuit }, look: { layout: cmLook.layout, art: cmLook.art, camera: cmLook.camera }, models: cmJson('data/models.json'), sej: cmJson('data/sej.json'), kernel: { sej: { operators: cmJson('data/kernel.json').sej.operators } }, strip: cmSurface.panels.strip, feature: cmSurface.panels.feature, fixture: { ...D.surface.newrun.fixtureKernel, ...cmSurface.panels.fixture }, kernels: cmJson('data/kernels.json') };
+  // A fixture run is resolved through a kernel as a real run is (data/kernels.json, by reference: the kernels the host keeps and each provider's
+  // profile); the kernel words are circuit maintenance's panels.fixture where it keeps them, else this design's newrun.fixtureKernel.
   // Each capability's feature spec, where circuit maintenance keeps it (data/features): of every circuit the fixture's runs walk or a scene starts
   // from, and of every provider those specs name. A scene's starting source carries its own, brought in step with that source.
   const want = Object.keys(D.circuits).filter((k) => JSON.stringify(D.fixture).includes(`"${k}"`) || Object.values(D.scenes).some((/** @type {any} */ s) => s.sejWorld?.[k]));

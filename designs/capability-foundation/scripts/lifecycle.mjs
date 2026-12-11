@@ -110,7 +110,7 @@ export function data() {
     ].map((p) => [p.split('/').pop().slice(0, -5), p]),
   );
   d.circuits = Object.fromEntries(Object.entries(d.paths).map(([id, p]) => [id, read('../../' + p)]));
-  d.engine = group('../circuit-maintenance/data/', ['look', 'surface', 'kinds', 'sej']);
+  d.engine = group('../circuit-maintenance/data/', ['look', 'surface', 'kinds', 'sej', 'kernels']);
   d.languages = { json: read('../coding-agent/data/languages.json').languages.json, gherkin: read('../../src/policy/learning-source.json').languages.gherkin };
   const needs = new Map();
   for (const f of d.lifecycle.foundations)

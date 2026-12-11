@@ -10,40 +10,226 @@
       "A write carries the ETag it read; a stale writer is refused with 412 and the first write still resolves."
     ]
   },
-  "capabilities": ["store-credential", "read-credential-non-disclosure", "list-credential-references", "grant-credential", "rotate-credential", "revoke-credential", "read-credential-uses"],
-  "providers": ["http-exchange", "ask-model", "sfx-api-run-language-port.v1"],
+  "capabilities": [
+    "store-credential",
+    "read-credential-non-disclosure",
+    "list-credential-references",
+    "grant-credential",
+    "rotate-credential",
+    "revoke-credential",
+    "read-credential-uses"
+  ],
+  "providers": [
+    "http-exchange",
+    "ask-model",
+    "sfx-api-run-language-port.v1"
+  ],
   "secrets": {
-    "ARM_CLIENT_SECRET": { "provider": "http-exchange", "version": 3, "stored": "2026-11-11T08:40:00Z", "by": "owner", "scope": ["http-exchange"], "uses": [] },
-    "FORM_SECRET": { "provider": "http-exchange", "version": 1, "stored": "2026-10-20T16:05:00Z", "by": "owner", "scope": ["http-exchange"], "uses": [] },
-    "gcp-sidefx-514513-infrastructure": { "provider": "http-exchange", "version": 2, "stored": "2026-11-12T14:51:34Z", "by": "owner", "scope": ["http-exchange"], "uses": [] },
-    "gke-sidefx-514513-development-assessor": { "provider": "http-exchange", "version": 1, "stored": "2026-11-13T10:12:00Z", "by": "owner", "scope": ["http-exchange"], "uses": [] },
-    "LOC_GEMINI_API_KEY": { "provider": "ask-model", "version": 2, "stored": "2026-11-13T09:30:00Z", "by": "owner", "scope": ["ask-model"], "uses": [{ "by": "compose-orchestration", "step": "ask", "run": "a19c40d2", "at": "2026-12-08T15:20:00Z", "outcome": "RETURNED" }] },
-    "LOC_OPENAI_API_KEY": { "provider": "ask-model", "version": 4, "stored": "2026-11-28T11:02:00Z", "by": "owner", "scope": ["ask-model", "triage-support-ticket"], "uses": [{ "by": "triage-support-ticket", "step": "classify-ticket", "run": "5e0b77a1", "at": "2026-12-08T22:31:00Z", "outcome": "RETURNED" }] },
-    "RAPID_API_KEY": { "provider": "http-exchange", "version": 1, "stored": "2026-11-02T01:31:00Z", "by": "owner", "scope": ["http-exchange", "fetch-finance15-module"], "uses": [{ "by": "fetch-finance15-module", "step": "fetch", "run": "321bffd5", "at": "2026-12-07T18:44:00Z", "outcome": "RETURNED" }] },
-    "SFX_WEB_USER_AGENT": { "provider": "http-exchange", "version": 1, "stored": "2026-11-02T01:31:00Z", "by": "owner", "scope": ["scrape-web-page"], "uses": [] },
-    "TYPESAFE_AI_API_KEY": { "provider": "ask-model", "version": 2, "stored": "2026-11-02T01:31:00Z", "by": "owner", "scope": ["ask-model", "ask-system-one"], "uses": [{ "by": "ask-system-one", "step": "ask", "run": "8d21f03b", "at": "2026-12-09T09:12:00Z", "outcome": "RETURNED" }] }
+    "ARM_CLIENT_SECRET": {
+      "provider": "http-exchange",
+      "version": 3,
+      "stored": "2026-11-11T08:40:00Z",
+      "by": "owner",
+      "scope": [
+        "http-exchange"
+      ],
+      "uses": []
+    },
+    "FORM_SECRET": {
+      "provider": "http-exchange",
+      "version": 1,
+      "stored": "2026-10-20T16:05:00Z",
+      "by": "owner",
+      "scope": [
+        "http-exchange"
+      ],
+      "uses": []
+    },
+    "gcp-sidefx-514513-infrastructure": {
+      "provider": "http-exchange",
+      "version": 2,
+      "stored": "2026-11-12T14:51:34Z",
+      "by": "owner",
+      "scope": [
+        "http-exchange"
+      ],
+      "uses": []
+    },
+    "gke-sidefx-514513-development-assessor": {
+      "provider": "http-exchange",
+      "version": 1,
+      "stored": "2026-11-13T10:12:00Z",
+      "by": "owner",
+      "scope": [
+        "http-exchange"
+      ],
+      "uses": []
+    },
+    "LOC_GEMINI_API_KEY": {
+      "provider": "ask-model",
+      "version": 2,
+      "stored": "2026-11-13T09:30:00Z",
+      "by": "owner",
+      "scope": [
+        "ask-model"
+      ],
+      "uses": [
+        {
+          "by": "compose-orchestration",
+          "step": "ask",
+          "run": "a19c40d2",
+          "at": "2026-12-08T15:20:00Z",
+          "outcome": "RETURNED"
+        }
+      ]
+    },
+    "LOC_OPENAI_API_KEY": {
+      "provider": "ask-model",
+      "version": 4,
+      "stored": "2026-11-28T11:02:00Z",
+      "by": "owner",
+      "scope": [
+        "ask-model",
+        "triage-support-ticket"
+      ],
+      "uses": [
+        {
+          "by": "triage-support-ticket",
+          "step": "classify-ticket",
+          "run": "5e0b77a1",
+          "at": "2026-12-08T22:31:00Z",
+          "outcome": "RETURNED"
+        }
+      ]
+    },
+    "RAPID_API_KEY": {
+      "provider": "http-exchange",
+      "version": 1,
+      "stored": "2026-11-02T01:31:00Z",
+      "by": "owner",
+      "scope": [
+        "http-exchange",
+        "fetch-finance15-module"
+      ],
+      "uses": [
+        {
+          "by": "fetch-finance15-module",
+          "step": "fetch",
+          "run": "321bffd5",
+          "at": "2026-12-07T18:44:00Z",
+          "outcome": "RETURNED"
+        }
+      ]
+    },
+    "SFX_WEB_USER_AGENT": {
+      "provider": "http-exchange",
+      "version": 1,
+      "stored": "2026-11-02T01:31:00Z",
+      "by": "owner",
+      "scope": [
+        "scrape-web-page"
+      ],
+      "uses": []
+    },
+    "TYPESAFE_AI_API_KEY": {
+      "provider": "ask-model",
+      "version": 2,
+      "stored": "2026-11-02T01:31:00Z",
+      "by": "owner",
+      "scope": [
+        "ask-model",
+        "ask-system-one"
+      ],
+      "uses": [
+        {
+          "by": "ask-system-one",
+          "step": "ask",
+          "run": "8d21f03b",
+          "at": "2026-12-09T09:12:00Z",
+          "outcome": "RETURNED"
+        }
+      ]
+    }
   },
-  "reference": { "pattern": "^(vault:[a-z][a-z0-9-]*|[A-Za-z][A-Za-z0-9_-]*)$" },
-  "exchange": { "header": "Authorization", "scheme": "Bearer", "mask": "••••••••" },
-  "refusal": { "code": "CREDENTIAL_VALUE_NOT_DISCLOSED", "by": "read-credential-non-disclosure" },
+  "reference": {
+    "pattern": "^(vault:[a-z][a-z0-9-]*|[A-Za-z][A-Za-z0-9_-]*)$"
+  },
+  "exchange": {
+    "header": "Authorization",
+    "scheme": "Bearer",
+    "mask": "••••••••"
+  },
+  "refusal": {
+    "code": "CREDENTIAL_VALUE_NOT_DISCLOSED",
+    "by": "read-credential-non-disclosure"
+  },
   "agent": {
     "capability": "open-pull-request",
     "step": "open",
     "field": "credential",
     "reference": "vault:repository-pull-requests",
-    "prompt": "Repair open-pull-request. Its finding: the credential its open step sends is taken from the caller's input. You may read its spec, its SEJ, its fixtures, its runs and its telemetry. You may propose which vault reference a step uses. You may never enter, read, rotate or revoke a secret's value: that is the person's.",
+    "prompt": "Repair open-pull-request. Its findings: the credential its open step sends is taken from the caller's input, and the vault holds no secret under the reference its fixtures name. You may read its spec, its SEJ, its fixtures, its runs and its telemetry. You may propose which vault reference a step uses. You may never enter, read, rotate or revoke a secret's value: that is the person's.",
     "turns": [
-      { "id": "read", "by": "agent", "kind": "read" },
-      { "id": "propose", "by": "agent", "kind": "propose" },
-      { "id": "rotate", "by": "person", "kind": "rotate" },
-      { "id": "peek", "by": "agent", "kind": "read-value" },
-      { "id": "check", "by": "agent", "kind": "check" }
+      {
+        "id": "read",
+        "by": "agent",
+        "kind": "read"
+      },
+      {
+        "id": "propose",
+        "by": "agent",
+        "kind": "propose"
+      },
+      {
+        "id": "enter",
+        "by": "person",
+        "kind": "enter"
+      },
+      {
+        "id": "grant",
+        "by": "person",
+        "kind": "grant"
+      },
+      {
+        "id": "peek",
+        "by": "agent",
+        "kind": "read-value"
+      },
+      {
+        "id": "check",
+        "by": "agent",
+        "kind": "check"
+      }
     ]
   },
   "classified": {
     "source": "data/sej/triage-support-ticket.json",
-    "classes": { "subject": "internal", "body": "pii", "tier": "internal" },
+    "classes": {
+      "subject": "internal",
+      "body": "pii",
+      "requester": "pii",
+      "tier": "internal"
+    },
+    "redact": {
+      "body": {
+        "x-redact": "mask",
+        "x-redact-classes": [
+          "email",
+          "phone",
+          "name"
+        ]
+      }
+    },
     "synthetic": "Every value in these fixtures is synthetic: no customer wrote it.",
-    "need": "x-classification isn't one of the keywords the kernels' contract validator admits yet: the backend admits it, as an annotation that validates nothing."
+    "needs": [
+      {
+        "id": "x-classification",
+        "what": "x-classification isn’t one of the keywords the kernels’ contract validator admits yet: the backend admits it, as an annotation that validates nothing."
+      },
+      {
+        "id": "redact",
+        "what": "redact isn’t a kernel operator yet: every kernel answers it as the design declares it, masking each class it names (an email address, a phone number, a person’s name) where it stands in the text."
+      }
+    ]
   }
 }

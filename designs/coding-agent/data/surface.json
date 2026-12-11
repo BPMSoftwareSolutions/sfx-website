@@ -739,5 +739,11 @@
   "split": {
     "handle": "Drag to resize the {panel} panel · arrow keys move it · double click or Enter hides it and brings it back",
     "collapsed": "Hidden: double click or Enter to bring it back"
+  },
+  "fixture": {
+    "synthetic": "Synthetic values only: no fixture holds a real person's data, and a classified field reaches a model only redacted.",
+    "kernel": "Resolved through the {kernel} kernel, as a real run is: only the providers' answers are the fixture's.",
+    "resolves": "The {kernel} kernel resolves {entry}, loaded by {digest}; the fixture answers in place of its code.",
+    "through": "The {kernel} kernel resolves it through {via}; the fixture answers in place of the provider."
   }
 }

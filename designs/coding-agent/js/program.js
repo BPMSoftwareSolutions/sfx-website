@@ -141,15 +141,27 @@ function circuitSvg(ctx, P, n, o = {}) {
 const shared = (ctx, W) => ({ D: ctx.D.cm, W, paint: (/** @type {string} */ l, /** @type {string} */ t) => paintOf(ctx.D, l, t), icon: (/** @type {string} */ g) => icon(g) });
 /** The program's SEJ source at a revision, its spec with it (scripts/sej-sources.mjs, kept in the bundle). @param {any} ctx @param {any} P @param {number} n */
 const sourceAtRev = (ctx, P, n) => ctx.D.sej.programs[P.id][n] ?? ctx.D.sej.programs[P.id][P.revisions.at(-1).n];
-/** Each fixture of a source run virtually, every provider mocked, a program a provider is run as its own source. @param {any} ctx @param {any} src */
+/**
+ * The kernel a source's fixtures are resolved through, as a real run is: the one its capability's profile selects (a program's own, by its
+ * code), else the one its profiled providers run on, else the first the host keeps (circuit maintenance's data/kernels.json, D.kernels).
+ * @param {any} ctx @param {any} src
+ */
+export const kernelOfSource = (ctx, src) => {
+  const K = ctx.D.kernels, own = Object.values(ctx.D.programs).find((/** @type {any} */ Q) => Q.built.cap === src.id)?.id ?? src.id;
+  return K.profiles[own]?.kernel ?? (src.steps ?? []).map((/** @type {any} */ s) => K.profiles[s.provider]?.kernel).find(Boolean) ?? K.kernels[0].id;
+};
+/** Each fixture of a source run virtually through its kernel, every provider mocked, a program a provider is run as its own source. @param {any} ctx @param {any} src */
 export const runsOf = (ctx, src) => {
   const world = Object.fromEntries(Object.values(ctx.D.programs).map((/** @type {any} */ Q) => [Q.id, sourceAtRev(ctx, Q, Q.revisions.at(-1).n)]));
-  return (src.examples ?? []).filter((/** @type {any} */ e) => e.expect || !src.examples.some((/** @type {any} */ x) => x.expect)).map((/** @type {any} */ e) => fixtureRunOf(src, e, { world }));
+  const o = { world, kernels: ctx.D.kernels, kernel: kernelOfSource(ctx, src) };
+  return (src.examples ?? []).filter((/** @type {any} */ e) => e.expect || !src.examples.some((/** @type {any} */ x) => x.expect)).map((/** @type {any} */ e) => fixtureRunOf(src, e, o));
 };
 /** @param {any} ctx @param {any} P @param {number} n */
 const fixturesOf = (ctx, P, n) => runsOf(ctx, sourceAtRev(ctx, P, n));
-/** Each fixture run, drawn. @param {any} ctx @param {any[]} runs */
-export const fixturesHtml = (ctx, runs) => `<div class="ca-bp">${runs.map((r) => fixtureHtmlOf(r, shared(ctx, ctx.D.cm.panels.fixture))).join('')}</div>`;
+/** The words a fixture run is drawn with: circuit maintenance's, and this design's where it keeps none. @param {any} ctx */
+const fixtureWords = (ctx) => ({ ...ctx.D.surface.fixture, ...ctx.D.cm.panels.fixture });
+/** Each fixture run drawn with the kernel that resolved it and each call, under the word that its values are synthetic. @param {any} ctx @param {any[]} runs */
+export const fixturesHtml = (ctx, runs) => `<div class="ca-bp">${p(ctx.D.surface.fixture.synthetic, 'ca-quiet')}${runs.map((r) => fixtureHtmlOf(r, { ...shared(ctx, fixtureWords(ctx)), kernels: ctx.D.kernels.kernels })).join('')}</div>`;
 /** Where a source's feature spec and its SEJ disagree (each finding at its level), as wherever a capability is inspected. @param {any} ctx @param {any} src @param {any[]} runs */
 export function findingsHtml(ctx, src, runs) {
   const L = ctx.D.cm.sej.feature.rules;

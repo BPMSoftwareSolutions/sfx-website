@@ -8,10 +8,11 @@ Feature: Support ticket triage
 
   Background:
     Given the input triage-support-ticket-request.v1
-      | field   | type   | what it is                                    | schema                             |
-      | subject | string | The ticket's subject line; it can't be blank. | {"type":"string","pattern":"\\S"}  |
-      | body    | string | What the customer wrote.                      | {"type":"string"}                  |
-      | tier    | string | The customer's support tier.                  | {"enum":["standard","enterprise"]} |
+      | field     | type   | what it is                                                          | schema                             |
+      | subject   | string | The ticket's subject line; it can't be blank.                       | {"type":"string","pattern":"\\S"}  |
+      | body      | string | What the customer wrote.                                            | {"type":"string"}                  |
+      | requester | string | The customer’s email address, the ticket’s identifier for who asked | {"type":"string","format":"email"} |
+      | tier      | string | The customer's support tier.                                        | {"enum":["standard","enterprise"]} |
     When Ask a model what a ticket is about, how urgent it is and how sure it is, then choose its route by the team's rules.
     Then it ends at one of its outcomes in triage-support-ticket-result.v1
       | outcome      | classification | what it means                                               | decided by                           |

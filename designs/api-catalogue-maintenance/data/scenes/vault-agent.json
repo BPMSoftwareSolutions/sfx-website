@@ -1,7 +1,7 @@
 {
   "$schema": "../../contracts/scene.draft.schema.json",
   "id": "vault-agent",
-  "short": "Security: secrets apart from models",
+  "short": "Security: the agent",
   "title": "The repair agent mends a capability that needs a credential, and never touches a secret’s value",
   "about": "The repair agent mends the pull request capability, whose open step sends a credential its caller picks. It proposes the reference to bind, shown as the expression it changes. Rotating the exposed value is a person’s step: the agent stops there. What a model can see holds the reference and never the value, and when the agent asks the vault for a value, the vault refuses it.",
   "covers": [
@@ -968,7 +968,7 @@
       "beats": [
         {
           "id": "ask",
-          "say": "Ask the repair agent. It reads the finding. The open step sends whatever credential its caller names, so any caller could pick any secret.",
+          "say": "Ask the repair agent, and it reads the finding first. The open step sends whatever credential its caller names, so any caller could pick any secret.",
           "do": [
             {
               "click": "view:vault"
@@ -980,7 +980,7 @@
         },
         {
           "id": "sees",
-          "say": "This is all a model can see. Its prompt, the finding, the spec, the expression, the run and the telemetry. Each secret is there by its reference, never its value.",
+          "say": "This is all a model can see. That’s its prompt and the finding, then the spec and the expression, and the run with its telemetry. Each secret is there by its reference, never its value.",
           "do": [
             {
               "hover": "model-sees"
@@ -995,7 +995,7 @@
       "beats": [
         {
           "id": "propose",
-          "say": "The agent proposes binding the reference in the open step. The change is drawn as the expression before and after, with the spec and the telemetry it leaves as they were. The finding clears.",
+          "say": "The agent proposes binding the reference in the open step. The change is drawn as the expression before and after, with the spec and the telemetry it leaves as they were. With that, the finding clears.",
           "do": [
             {
               "click": "agent:next"
@@ -1030,7 +1030,7 @@
         },
         {
           "id": "rotate",
-          "say": "You rotate it. The value is typed into the masked field.",
+          "say": "So you rotate it yourself, typing the value into the masked field.",
           "do": [
             {
               "click": "act:rotate"
@@ -1043,7 +1043,7 @@
         },
         {
           "id": "rotated",
-          "say": "Version three. The agent can go on now.",
+          "say": "It’s version three now, and the agent can go on.",
           "do": [
             {
               "click": "store"

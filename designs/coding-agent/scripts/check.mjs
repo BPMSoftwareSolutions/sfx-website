@@ -674,6 +674,48 @@ const CODE = /<(pre|code) class="(?:ca-code|ca-json)[^"]*"(?: data-language="([^
   report(`each of the ${Object.keys(D.programs).length} programs' feature specs is its feature file, every capability begins from its spec, and no scene ends with a block between a spec and its SEJ`, specced);
 }
 
+// ------------------------------------------------------------------ every fixture run is resolved through a kernel, and keeps classified values from models
+{
+  const { runsOf, fixturesHtml, kernelOfSource } = await import(pathToFileURL(path.join(DESIGN, 'js/program.js')).href);
+  const { featureFindingsOf } = await import(pathToFileURL(path.join(ROOT, 'designs/circuit-maintenance/js/feature.js')).href);
+  const { worldAt } = await import(pathToFileURL(path.join(DESIGN, 'js/scene.js')).href);
+  const found = [], leaked = [], ctx = { D };
+  let runs = 0, calls = 0;
+  // Every source whose fixtures the design draws: each program at each revision, the subject at each, the dividend as built, and what each scene leaves.
+  const drawn = [
+    ...Object.values(D.programs).flatMap((/** @type {any} */ P) => P.revisions.map((/** @type {any} */ r) => [`${P.id} r${r.n}`, D.sej.programs[P.id][r.n]])),
+    ...Object.entries(D.sej.subject).map(([n, s]) => [`subject r${n}`, s]),
+    ['dividend', D.sej.dividend.at(-1).at(-1)],
+  ];
+  for (const [at, src] of drawn) {
+    if (!src) continue;
+    const rs = runsOf(ctx, src), html = fixturesHtml(ctx, rs), want = kernelOfSource(ctx, src);
+    if (rs.length && !html.includes(D.surface.fixture.synthetic)) found.push(`${at}: its fixtures don't say their values are synthetic`);
+    for (const r of rs) {
+      runs += 1;
+      if (r.kernel !== want) found.push(`${at}: its fixture ${r.label} is resolved through ${r.kernel ?? 'no kernel'}, not ${want}, the one its profile selects`);
+      if (!html.includes(`fx-run-kernel" data-kernel="${r.kernel}"`)) found.push(`${at}: its fixture ${r.label} is drawn without the kernel that resolved it`);
+      for (const st of r.steps.filter((/** @type {any} */ s) => s.kind === 'call' && !s.skipped && s.calls.length)) {
+        calls += 1;
+        const res = st.resolution, prof = D.kernels.profiles[st.provider];
+        if (!res || (prof ? res.kernel !== prof.kernel || res.digest !== prof.host?.providerProfileDigest : res.kernel !== r.kernel || !res.through)) found.push(`${at}: ${r.label}'s call ${st.name} to ${st.provider} is not resolved through the kernel its profile designates`);
+        else if (!html.includes(`class="fx-kernel" data-kernel="${res.kernel}"`)) found.push(`${at}: ${r.label}'s call ${st.name} is drawn without its resolution`);
+      }
+    }
+  }
+  // No scene ends with a classified (pii, phi) input reaching a model step unredacted, in any source it leaves.
+  for (const [id, scene] of Object.entries(D.scenes)) {
+    const w = worldAt(scene, beatsOf(scene).length - 1) ?? {};
+    for (const [key, src] of Object.entries(w)) {
+      if (!src?.feature) continue;
+      const f = featureFindingsOf(src.feature, src, { runs: Object.fromEntries(runsOf(ctx, src).map((/** @type {any} */ r) => [r.label, r])) }).filter((/** @type {any} */ x) => x.rule === 'classified-to-model');
+      for (const x of f) leaked.push(`${id}: ends with ${key}'s ${x.vars.field} (${x.vars.class}) reaching the model at ${x.vars.step} unredacted`);
+    }
+  }
+  report(`every fixture run drawn (${runs} runs, ${calls} calls) names the kernel that resolved it and each call its resolution, under the word that its values are synthetic`, found);
+  report('no scene ends with a classified input reaching a model unredacted', leaked);
+}
+
 // ------------------------------------------------------------------ every component of every drawn circuit reveals what it holds
 {
   const { layoutCircuit } = await import(pathToFileURL(path.join(ROOT, 'designs/circuit-maintenance/js/layout.js')).href);

@@ -21,6 +21,7 @@ import { stripOf, stripPanelOf, exampleOf } from './strip.js';
 import { stripOfSources } from './sej-strip.js';
 import { circuitDocOfSej, slotId, scaffoldSej, fixtureRunOf, applySejEdits } from './from-sej.js';
 import { featureOfGherkin, featureOfSource, featureFindingsOf, formatGherkin } from './feature.js';
+import { sourceOfCircuit } from './dock.js';
 import { agentCanvasOf, agentLensOf, agentDockOf, agentStep, simulatedRunOf, repairDockOf, repairsPanelOf, repairStep } from './agentview.js';
 
 /** The views of a capability, each drawn from its circuit. */
@@ -623,7 +624,7 @@ function stepOf(S, c, D) {
   // Its fixtures, run with every provider mocked (js/from-sej.js fixtureRunOf); the circuit lights along the one shown.
   if (c.fixtures !== undefined) {
     const world = Object.fromEntries(Object.keys(S.E.circuits).filter((k) => k === S.cap || S.E.circuits[k]._state === 'added').map((k) => [k, sourceOfWritten(S.E, D, k)])), src = world[S.cap];
-    const runs = (src?.examples ?? []).map((/** @type {any} */ fx) => fixtureRunOf(src, fx, { world })), shown = runs.find((/** @type {any} */ r) => r.label === c.fixtures) ?? runs[0];
+    const runs = (src?.examples ?? []).map((/** @type {any} */ fx) => fixtureRunOf(src, fx, { world, kernels: D.kernels })), shown = runs.find((/** @type {any} */ r) => r.label === c.fixtures) ?? runs[0];
     if (!shown) return T;
     const result = fixtureResultOf(S, D, S.cap, shown);
     return { ...T, panel: 'run', editor: null, run: { cap: S.cap, result, own: null, worked: null, fixtures: runs, n: (S.run?.n ?? 0) + 1 }, last: { ...S.last, [S.cap]: result } };
@@ -802,29 +803,8 @@ import { editorOf as lensEditor } from './lens.js';
 
 // ------------------------------------------------------------------ a capability as its expressions (the engine's reading of the estate; the generic derivation is js/from-sej.js)
 
-/**
- * The expressions a circuit is written as, read from the circuit as it stands (each step's expression, each outcome's selection, the request's
- * fields). Nothing here names a capability. @param {any} E @param {any} D @param {string} cap */
-export function sourceOfWritten(E, D, cap) {
-  const c = E.circuits[cap];
-  const ops = (c.operations ?? []).filter(live);
-  const steps = ops.filter((/** @type {any} */ o) => !o.for).map((/** @type {any} */ o) => {
-    const writer = o.dispatch ? ops.find((/** @type {any} */ x) => x.name === o.request) : o, expression = writer ? configurationOf(E, D, cap, writer)?.expression ?? null : null;
-    // A statement the estate keeps as written is read as one (a fixture answers in its place), and a call to a platform as a call to it.
-    if (o.kind === 'statement' && !expression) return { name: o.name, statement: { language: o.language, text: o.configuration?.statement ?? o.binding } };
-    return { name: o.name, provider: o.dispatch && o.calls ? o.calls : o.kind === 'invocation' ? o.provider ?? null : null, expression, ...(o.each ? { each: o.each.items, as: o.each.as, limit: o.each.limit } : {}) };
-  });
-  const src = {
-    id: cap,
-    given: (c.given?.fields ?? []).filter(live).map((/** @type {any} */ f) => ({ name: f.name, type: f.type, ...(f.schema ? { schema: f.schema } : {}) })),
-    steps,
-    outcomes: (c.then?.variants ?? []).filter(live).map((/** @type {any} */ v) => ({ id: v.id, classification: v.classification, when: v.when ? selectsOf(v.when) : null })),
-    // Its providers' contracts and its fixtures, as the source keeps them.
-    ...Object.fromEntries(['providers', 'examples'].filter((k) => c.fixtures?.[k]?.length).map((k) => [k, c.fixtures[k]])),
-  };
-  // Its feature spec, kept in step with its SEJ (js/feature.js featureOfSource), as js/from-sej.js applySejEdits keeps it after every edit.
-  return c.feature ? { ...src, feature: featureOfSource(c.feature, src) } : src;
-}
+/** The expressions a circuit is written as (js/dock.js sourceOfCircuit, shared with every design the dock serves). */
+export const sourceOfWritten = sourceOfCircuit;
 
 /**
  * The strip a step leaves (js/strip.js stripOf): for a capability that keeps its feature spec, also the spec lines and the telemetry the step
