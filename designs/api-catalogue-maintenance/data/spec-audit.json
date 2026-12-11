@@ -3755,6 +3755,248 @@
     "select-capability-for-objective"
    ],
    "short": []
+  },
+  {
+   "scene": "vault",
+   "beat": "open",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "vault",
+   "beat": "own",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "vault",
+   "beat": "add",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "vault",
+   "beat": "typed",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "vault",
+   "beat": "sealed",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "vault",
+   "beat": "grant",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "vault",
+   "beat": "use",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "vault",
+   "beat": "run",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "vault",
+   "beat": "back",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "vault",
+   "beat": "rotate",
+   "kind": "b",
+   "ids": [
+    "vault:repository-pull-requests"
+   ],
+   "short": []
+  },
+  {
+   "scene": "vault",
+   "beat": "rotated",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "vault",
+   "beat": "uses",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "vault",
+   "beat": "leaked",
+   "kind": "b",
+   "ids": [
+    "vault:repository-pull-requests"
+   ],
+   "short": []
+  },
+  {
+   "scene": "vault",
+   "beat": "revoked",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "vault",
+   "beat": "replace",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "vault",
+   "beat": "sealed-new",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "vault",
+   "beat": "drafts",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "vault",
+   "beat": "approved",
+   "kind": "a",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "vault-agent",
+   "beat": "ask",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "vault-agent",
+   "beat": "sees",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "vault-agent",
+   "beat": "propose",
+   "kind": "a",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "vault-agent",
+   "beat": "stop",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "vault-agent",
+   "beat": "enter",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "vault-agent",
+   "beat": "grant-stop",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "vault-agent",
+   "beat": "grant",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "vault-agent",
+   "beat": "peek",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "vault-agent",
+   "beat": "check",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "pii",
+   "beat": "open",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "pii",
+   "beat": "classify",
+   "kind": "a",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "pii",
+   "beat": "finding",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "pii",
+   "beat": "agent",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "pii",
+   "beat": "draft",
+   "kind": "d",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "pii",
+   "beat": "approve",
+   "kind": "a",
+   "ids": [],
+   "short": []
+  },
+  {
+   "scene": "pii",
+   "beat": "telemetry",
+   "kind": "d",
+   "ids": [],
+   "short": []
   }
  ]
 }
