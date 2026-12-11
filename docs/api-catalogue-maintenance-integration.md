@@ -107,7 +107,7 @@ Every check that passes today still passes after the work. `scenes.test.mjs`, `e
 ## What you must not do
 
 1. **Do not rebuild what is there.** Take the design's changes into the modules the platform already has (decision 1). Do not redraw, rename or re-lay out anything that already holds to the design.
-2. **Build nothing of the shared engine here.** The page imports `live-circuit/circuit/sej/`. It keeps no SEJ evaluator, diff, strip, reveal, spec projection, fixture run, finding, repair or splitter of its own (decision 10).
+2. **Build nothing of the shared engine here.** The page imports `live-circuit/circuit/sej/`. It keeps no SEJ evaluator, diff, strip, reveal, spec projection, fixture run, finding, repair, dock, operator or splitter of its own (decision 10). Its `dock.js` is an adapter only (decision 13).
 3. **Leave nothing out because the platform has something like it.** These are no substitute for any part of this plan:
    - the coding agent's own page;
    - the Google Cloud tab's month tiles;
@@ -384,7 +384,9 @@ Both take their profiles from `agent/data/languages.json`: JSON, and Gherkin. Wh
 | The Lifecycle's runs, receipts and standings simulated | Standings from the reads the page makes; a run read or admitted on the person's word; the scenes in the tests (decision 14) | Ship nothing synthetic |
 | The Lifecycle mounted by its own design's page, with its own player | A view of the API catalogue page; the scene player stays with the scene replays in the tests | One page, one engine |
 | A Lifecycle use case opens a sibling design's beat framed | It opens that sibling's place in the shell's navigation: the coding agent's `/circuit/agent`, the API catalogue's own command or need, Maintenance, Run Analysis | No URL to sfx-website |
-
+| The vault's secrets, versions, grants and uses kept in `security.json` `secrets`, and every vault action simulated | References from `list-credential-references` once served, else the references the Credentials area lists today; each version and date from `read-credential-non-disclosure`; uses from `read-credential-uses` once served, else *Not read yet*; each action admitted on the person's word, *Not available yet* while its capability is not served (decision 15) | Ship nothing synthetic: what a client shows is the API's projection |
+| The agent's turns in the vault played for `open-pull-request` and `vault:repository-pull-requests` (`security.json` `agent.capability`, `step`, `field`, `reference`, `prompt`) | The turns' order (`agent.turns`) is the platform's; the capability, step and reference come from the credential finding the person asks about, and the prompt is written from it. The design's example stays in the tests | No capability or reference is named in code or data the page serves |
+| Classified data drawn on one capability, `triage-support-ticket`, classified by `security.json` `classified` (`source`, `classes`, `redact`, `synthetic`) | Every capability the page holds whose source has an input; the person sets each field's class, and the classes are authored as SEJ edits. The design's capability, its classes and its synthetic fixtures stay in the tests (decision 16) | Ship nothing synthetic |
 ### 10. The page uses the shared SEJ engine
 
 **The rule.** A capability is its SEJ source, and its canonical feature spec is where it begins. The circuit is drawn from the source, never the other way round. Every step that builds or changes a circuit shows what it did to the SEJ, the spec and the telemetry. Clicking any part of a circuit reveals its piece of the spec beside its SEJ. This is the shared plan's decisions 2 to 5, and this page holds to them everywhere it draws a circuit.
@@ -393,11 +395,13 @@ Both take their profiles from `agent/data/languages.json`: JSON, and Gherkin. Wh
 
 | From | What the page uses it for |
 |---|---|
-| `js/from-sej.js` (shared decision 2) | `circuitDocOfSej` for every circuit drawn from a source (a template, a new command, a declaration, the Lifecycle); `applySejEdits` for a scene's and an authoring's world; `bindAsProvider` for the bind; `scaffoldSej` for a spec's first SEJ; `fixtureRunOf` for every fixture run |
+| `js/from-sej.js` (shared decisions 2 and 5) | `circuitDocOfSej` for every circuit drawn from a source (a template, a new command, a declaration, the Lifecycle); `applySejEdits` for a scene's and an authoring's world, the vault's rebindings and the dock's repairs; `bindAsProvider` for the bind; `scaffoldSej` for a spec's first SEJ; `fixtureRunOf` for every fixture run, always given `sej/data/kernels.json` (`{kernels}`), so every run names its kernel and every call its resolution |
+| `data/kernels.json` (shared decision 5) | The kernels and provider profiles every fixture run is resolved through, and the kernels the fixture circuit lights |
+| `js/operators.js` (shared decision 8) | `redact`, which the redact repair writes and every preview and fixture run evaluates. The page declares no operator of its own |
 | `js/feature.js` (shared decision 3) | `gherkinOf`, `featureOfGherkin`, `formatGherkin` and `structureOfGherkin` for the spec field and its outline; `scaffoldOfFeature` and `undecidedOf` for a spec's scaffold; `telemetryOf` for the strip's telemetry; `specOfPart` for a part's piece of the spec; `featureFindingsOf` for the findings; `toolOfFeature` for a capability's spec link and popup line |
 | `js/sej-strip.js` (shared decisions 2, 4 and 5) | `stripOfWorld` and `stripHtmlOf` for the strip; `stripOfPairs` for the Lifecycle's strip; `revealOfDoc` and `linkedRevealHtmlOf` for a clicked part; `fixtureHtmlOf` for a fixture run |
 | `js/sej.js` (shared decision 1) | `preview` for every expression worked out on an example, and for every outcome's selection |
-| `js/repair.js`, the shell's dock (shared decision 6) | The repair agent's dock on the page (decision 13) |
+| `js/dock.js`, `js/repair.js` (shared decision 6) | The repair agent's dock on the page and "Repair across the estate" (`dockViewOf`, `dockHtmlOf`, `estateViewOf`, `estateHtmlOf`, `patternOf`, `stableOf`, `rid`; `repairOf`), through the page's adapter (decision 13) |
 | `js/splitter.js` (shared decision 7) | `resizable` for the page's panels (decision 13) |
 | `data/sej.json` | `derives` (the `command` and `author` shapes, `requestSuffix`), `feature.rules` and their levels |
 | `sej.css` | The strip, the fixture run, the reveal and the spec, in both themes |
@@ -407,6 +411,8 @@ Both take their profiles from `agent/data/languages.json`: JSON, and Gherkin. Wh
 - `declare.js` and `declare-draw.js`: the authoring flow, read from `flow.json` (decision 12), and where a capability's spec is kept (decision 11). Their `specHtmlOf`, `revealHtmlOf`, `findingsHtmlOf` and `specLinkOf` hand the engine's output the page's words and the painter, and add nothing to it.
 - `sej-view.js`: the SEJ panel under a command or declaration, and a command worked out on its fixture (`programOfCircuit`, `trialOfCircuit`, `worked`). Every expression and every outcome's selection in it is evaluated by `sej.js` `preview`. Its own truthiness rule is removed, so nothing but the engine evaluates SEJ. Its strip, `stripsOf`, is `stripOfWorld` drawn by `stripHtmlOf`, with one addition of the page's: for a source that carries a spec, a step that leaves the spec or the telemetry as it was says so (`surface.json` `strip.specSame`, `strip.telemetrySame`), so every step shows both.
 - `lifecycle.js`: the Lifecycle's state and view, built on the same imports (decision 14).
+- `dock.js`: the dock's adapter, and nothing else of the dock (decision 13).
+- `vault.js`: Security, the credential findings and their rebinding, and the classified data (decisions 15 and 16). Its findings on a capability's classes are the engine's `classified-to-model`; it raises only the vault's own four (decision 15).
 
 **What leaves the plan.** The previous revision of this plan created `live-circuit/circuit/sej/` itself. That is now the shared plan's, built once before this one. This page builds no file of it, and its tests hold no engine function; `sej/sej.test.mjs` does.
 
@@ -420,7 +426,7 @@ Both take their profiles from `agent/data/languages.json`: JSON, and Gherkin. Wh
 
 1. the source of a command added in this tab (the state's `sources`), or of a declaration (`data/sej/<id>.json` `feature`);
 2. for a command make not yet added, the spec its template writes from the make's id and target;
-3. `data/features/<id>.feature`, for a circuit the catalogue serves: the 31 specs the design keeps, one for each of its 28 commands and its own three circuits, taken whole at adoption. Each is read with `featureOfGherkin`.
+3. `data/features/<id>.feature`, for a circuit the catalogue serves: the 31 specs the design keeps, one for each of its 28 commands and its own three circuits, and the seven of the vault's capabilities, taken whole at adoption. Each is read with `featureOfGherkin`.
 
 When a command is published, its spec is written to `data/features/<id>.feature` with the change, as the command is written to `data/commands.json`. A capability or command that keeps no spec is a finding wherever it is shown.
 
@@ -441,9 +447,9 @@ When a command is published, its spec is written to `data/features/<id>.feature`
 - **a**, it changes a capability, command or circuit: its strip shows, for every source it changes, the SEJ before and after, the spec lines it changes or that the spec is unchanged, and the telemetry or that it is unchanged;
 - **b**, it opens or inspects one: the screen reaches its spec (a part as its spec beside its SEJ, a circuit as its whole spec, anything else as a link);
 - **c**, it changes what is offered or read about one elsewhere (the change set, a generation, a need, Google Cloud's capabilities, a store a capability reads): each one it names links to its spec;
-- **d**, it touches no capability (SQL, the estimate, settings).
+- **d**, it touches no capability (SQL, the estimate, settings, a secret's value).
 
-The design's 442 beats are 100 of a, 102 of b, 93 of c and 147 of d, with no shortfall. `spec.test.mjs` computes the audit with the page's own step and holds it (Tests, 4).
+The design's 476 beats are 104 of a, 104 of b, 93 of c and 175 of d, with no shortfall. `spec.test.mjs` computes the audit with the page's own step and holds it (Tests, 4).
 
 **Reason:** the owner, 2026-12-11: “Every capability gets its own spec, and every internal provider is essentially a capability, which gets speced as well.” And: “Validation issues between the feature write-up and the SEJ needs to be surfaced in circuits, ontology, and anywhere a capability/circuit is inspected.” The commands are already the platform's own data (`data/commands.json`), so their specs are kept beside them.
 
@@ -455,7 +461,7 @@ The design's 442 beats are 100 of a, 102 of b, 93 of c and 147 of d, with no sho
 
 1. **Its spec** (`feature`). The capability's canonical feature spec, pasted as Gherkin into a field in colour and kept in its structure, the outline beside it. **Resolve into the circuit** reads it with `featureOfGherkin`: it must be the spec the capability is written with. Resolving it scaffolds the first SEJ (the `feature` edit), the fixtures it comes with join it (`example` edits), and the circuit appears with the calls its providers take and the outcomes still to write. A clicked part shows its piece of the spec beside its SEJ.
 2. **Its expressions** (`write`). Each provider contract, step and outcome the spec's scaffold does not already hold is pasted or typed as JSON into a field in colour. **Resolve into the circuit** takes it only if it is the next one the capability is written with (`flow.json` `expression.match`: canonical). The circuit beside the editor is `circuitDocOfSej` of what is resolved so far, the parts the last one created lit (`flow.json` `lit`) and brought into view. A fixture can be picked to preview each expression on.
-3. **Its fixtures** (`fixtures`). Each fixture runs virtually by `fixtureRunOf` and is drawn by `fixtureHtmlOf`; the circuit is lit along the picked fixture's run (`flow.json` `fixtureLights`: a held request or answer lit as holding, a caught one as breaking at its port, its provider left dark). A fixture the declaration marks as pasted (`pasted`) is pasted here and resolved like an expression.
+3. **Its fixtures** (`fixtures`). Each fixture runs virtually by `fixtureRunOf`, resolved through a kernel as a real run is (shared decision 5), and is drawn by `fixtureHtmlOf` with the kernel that resolved the run and each call's resolution; the circuit is lit along the picked fixture's run, its kernels included (`flow.json` `fixtureLights`: a held request or answer lit as holding, a caught one as breaking at its port, its provider left dark). A fixture the declaration marks as pasted (`pasted`) is pasted here and resolved like an expression.
 4. **Its checks** (`checks`). Every operator is one of the kernels', every provider exists, every contract and selection holds, every fixture ends at its outcome, the digest is minted over the canonical JSON, and the spec's findings.
 5. **The bind** (`bind`). `bindAsProvider` draws the capability arriving in the command's call step through its port, before and after side by side, and the command's circuit is pinned to its digest. A capability that is the provider of another's step (`providerOf`) is authored first, and bound in that step the same way.
 
@@ -477,22 +483,33 @@ Stage waits for everything `flow.json` `stage` names: everything written, the pr
 
 Each beat's edits are its data (`sej`), and the page's step makes exactly them: `authoring.test.mjs` holds it.
 
+**Every kept fixture runs through a kernel.** That covers every fixture of every SEJ source in `data/sej/`, every fixture a consumer's command or declaration keeps, every fixture run a scene draws, the vault's run of a capability that uses a secret and the classified data's fixtures. None is run any other way.
+
+**Optional inputs.** `run-in-sandbox` takes either its module inputs (`file`, `sha256`, `export`, `examples`) or its repository inputs (`repository`, `folder`, `commit`, `code`, `tests`, and `database` when it runs as an application); only `language` and `network` are always required. Each of the others says `required: false` in its source's `given` and its spec reads `(optional)` in its type cell (shared decision 5). So its request contract, as a provider in a fixture run and as its MCP tool, requires only those two. The declare-sandbox scene pastes the spec with those cells.
+
 **Reason:** the owner, 2026-12-11: “the initial SEJ authoring must be derived from the feature spec in the scenes so that we see the connection.” And: “Fixtures are powerful because it enables virtualized testing of the data contracts, even for mocking external providers to ensure the circuit executes on the write contract and payloads.” The flow is data, so the editor names no tab, panel or requirement.
 
 ### 13. The repair agent's dock and the page's panels
 
-**The dock.** The repair agent's dock is the shell's, on every page (shared decision 6). On this page it opens on what the page has open:
+**Where it is.** **Agent** (the sparkle, `surface.json` `top.agent`) stands on the top bar between SQL and New, on every view, SQL's included, and toggles the dock. The dock is drawn by the shared module (`sej/js/dock.js`, shared decision 6) at the right of the stage, as the panel `agent` (`.stage > .ag-dock`, `--dock-w`, dragged by its left edge, 240 to 900 pixels, first 340). SQL's full screen, the person's own choice, hides it with every other bar.
 
-- a command, a declaration in the authoring editor, or a need's make: that capability's findings, each with its repair and its proof, drawn as the strip draws them;
-- the Consumers view: **Repair across the estate**, over `repairPlanOf` of the capabilities the view's needs make;
-- the Lifecycle view: the capability chip or use case's subject selected.
+**What it opens on,** the capability the screen is on (`focusOf`): the one open in the authoring editor, else the capability selected (a command, a capability that uses a secret, or a capability under classified data), else the open circuit, else the command or declaration that makes a selected need, else the one the person or the agent last went to. It lists that capability's findings, each with its repair, its proof, the strip before and after, and words drafted where only a person can give them.
 
-What the person approves is authored through `author-capability`, as every authoring is. The design adds no repair view of its own to this page, so the page draws only the dock.
+**Repair across the estate** stands as a tile in two places, each opening the estate's panel below the canvas (`estateHtmlOf`): on the consumer's lens (`cn-repairs`) and on the catalogue's overview lens (`ov-repairs`). Both read the same world. A rule whose findings are all repaired keeps its row (`rp-done:<rule>`).
 
-**The panels.** Every panel the page draws resizes with the shared splitter (shared decision 7). `resizable(app, look.panels, { key: 'ac-panels', words: surface.panels })` runs after every redraw, from `page.js`. The design declares 13, each with its selector, edge, variable and its least, greatest and first size, in `data/look.json` `panels`:
+**The page's adapter, `js/dock.js`, and nothing else of the dock:**
+
+- **Its world (`worldOf`):** every capability a consumer declares, as its source with the vault's rebindings applied (`usedSourceOf`); every make's source, a command make written by its template when it keeps none (`newCommandOf`); every command added in this tab (the state's `sources`); and the capability the classified data shows (decision 16). Each carries its spec.
+- **What it gives the module:** the recipes, `stable` and `learned` from `sej/data/repairs.json`, plus what the person settled in this tab; every kept spec (`specs`); the words of `agent.repair` in the engine's surface; and the person's state. It draws with the agent's colour renderer (`paintOf`), so JSON in the dock is in colour.
+- **Its handler (`repairStep`):** `open`, `estate`, `visit` and `inspect`, `start`, `approve`, `approveRule`, `auto`, `pilot` and `pause`. Each repair is worked out on the capability as the repairs before it left it, then landed through the page's own paths: a declaration's edits and the classified capability's are kept in the state with the vault's (`V.edits`, `V.pii`), a command's are applied to its source. Every approval is kept as a learned example.
+
+What the person approves is authored through `author-capability`, as every authoring is.
+
+**The panels.** Every panel the page draws resizes with the shared splitter (shared decision 7). `resizable(app, look.panels, { key: 'ac-panels', words: surface.panels })` runs after every redraw, from `page.js`. The design declares 14, each with its selector, edge, variable and its least, greatest and first size, in `data/look.json` `panels`:
 
 | Panel | What it is | Edge |
 |---|---|---|
+| `agent` | The repair agent's dock | left |
 | `lens-catalogue`, `lens-circuit`, `lens-consumer` | The lens under the catalogue's, a circuit's and a consumer's canvas | top |
 | `lens-engineering`, `lens-gcp`, `lens-estimate` | The lens under an engineering area's, Google Cloud's and the estimate's canvas | top |
 | `editor-columns` | An editor's left column | right |
@@ -505,7 +522,7 @@ What the person approves is authored through `author-capability`, as every autho
 
 The Lifecycle view's panels join them (decision 14). SQL keeps its own splitters, as today. `api-catalogue.css` sizes each panel by its variable and by no fixed width or height of its own.
 
-**Reason:** the owner, 2026-12-11: “On any screen, the user should have access to an agent that can assist in the authoring and repair of a circuit.” And: “the UI should never have frozen panels or frozen sidebars that the user can't resize.” The panels are data, so a new one is a line in `look.json`.
+**Reason:** the owner, 2026-12-11: “On any screen, the user should have access to an agent that can assist in the authoring and repair of a circuit.” And: “roll the dock out everywhere”. And: “the UI should never have frozen panels or frozen sidebars that the user can't resize.” The dock is one module; the page keeps only what is its own, its world and where an edit lands, so every page's dock is the same. The panels are data, so a new one is a line in `look.json`.
 
 ### 14. The Lifecycle view
 
@@ -522,7 +539,8 @@ The Lifecycle view's panels join them (decision 14). SQL keeps its own splitters
 | `needs.json` | The 14 needs this design records and the 9 it shares, with the lanes and beats that rely on each |
 | `circuits/*.json` | The lifecycle's own circuit and its providers' circuits (35), under the shared circuit contract |
 | `features/*.feature` | The six specs this design keeps (the lifecycle's and its use cases' subjects) |
-| `kinds.json`, `surface.json`, `look.json` | Its 17 kinds of part, lights, standings and effects; every word; every size, with its 8 panels |
+| `sources.json` | The Lifecycle bundle's `sources` and `specs` as `data()` assembles them: the SEJ world its fixture runs and its dock read. Each spec is named by id and read where its page keeps it: this view's `features/`, this page's `data/features/`, or Maintenance's |
+| `kinds.json`, `surface.json`, `look.json` | Its 17 kinds of part, lights, standings and effects; every word; every size, with its 9 panels |
 
 The use cases' runs (`data/runs/`), scenes and pinned screens stay in the tests.
 
@@ -540,7 +558,8 @@ The use cases' runs (`data/runs/`), scenes and pinned screens stay in the tests.
 - **The use cases:** a chip each. Selecting one lights the lanes, chips and states it relies on; selecting a chip lights the use cases that rely on it.
 - **The components:** the estate database, the identity database, the platform, the API host and the SDA kernel, each with what it owns.
 - **The specify stage** shows the run's subject's feature spec as a tile; opening it shows the Gherkin in colour, its outline, and the SEJ it scaffolds.
-- **A verify stage** whose work ran fixtures shows them as a tile; opening it runs each by `fixtureRunOf`, every provider mocked, drawn by `fixtureHtmlOf`.
+- **A verify stage** whose work ran fixtures shows them as a tile; opening it runs each by `fixtureRunOf`, every provider mocked, resolved through the kernel its providers' profiles name (else the first kernel in `kernels.json`), drawn by `fixtureHtmlOf` with each call's resolution (`fixtureOf`).
+- **The repair agent's dock:** see *Its dock* below.
 - **A work's strip:** what it did to the SEJ (`stripOfPairs`), with the spec lines and telemetry it changed.
 - **A run playing:** the dot travels each operation out through its port to the provider and back along the drawing's wires, each part lit current, busy, then with what it did, and staying lit; the estate view stands a chip for each capability as the run invokes it.
 - **Try a revision:** the whole declaration in the editor in colour, held to the circuit contract, kept in the tab only.
@@ -548,18 +567,122 @@ The use cases' runs (`data/runs/`), scenes and pinned screens stay in the tests.
 
 **Run it.** On a use case, **Run it** admits `capability-lifecycle` through `POST /sfx/v1/runs` with the use case's request (`uses.json` `request` and `subject`), and the view follows that run. While `capability-lifecycle` is not served, **Run it** is *Not available yet*, with what it calls for. A run held at a stage draws the use case's decision: its question, the admissible choice, the refused one and its reason.
 
-**Its panels.** The Lifecycle's look declares 8: `canvas`, `lens`, `strip`, `dialog`, `editor`, `source`, `outline` and `player`. The first seven join the page's `look.json` `panels`, their selectors rewritten to the Lifecycle's surface on the page. `player` is the scene player's, and stays with the scene replays in the tests.
+**Its dock.** **Agent** (the sparkle, the engine's `agent.repair.open`) stands in the Lifecycle's bar on every view and toggles the dock, the shared module drawn as the Lifecycle's panel `agent` (`#lc > .ag-dock`, `--lc-dock`). Opening or closing it closes a dialog or framed sibling that covers the view, so the dock and the view stand side by side.
+
+- **Its world** (`lifecycle.js` `worldOf`): the SEJ sources the Lifecycle's data carries (`sources`, as `data()` assembles them: each source of the page's `data/sej/` a run names, and for each use case's subject and the lifecycle itself the source its spec scaffolds, its outcomes selected as the runs select them), each with its spec (`specs`), then every repair the person approved, applied in order as SEJ and spec edits. A fixture run in the view reads the same world, so a provider that is a capability in it is held to what its own source takes.
+- **What it opens on** (`dockKeyOf`): the capability the person or the agent went to, else the chip open on the screen, else the use case's subject.
+- **Its handler:** the dock's commands (`top:agent`, `rp-*`), the words the person types into a draft (`input:rp-<id>`), and each approval kept as a learned example with the words it settled. A pattern approved across the estate applies every repair of its rule that proves.
+
+**Its panels.** The Lifecycle's look declares 9: `canvas`, `lens`, `strip`, `dialog`, `editor`, `source`, `outline`, `agent` and `player`. The first eight join the page's `look.json` `panels`, their selectors rewritten to the Lifecycle's surface on the page. `player` is the scene player's, and stays with the scene replays in the tests.
 
 **Its scenes,** each a use case, replayed in the tests against the page's own step (Tests, 5):
 
 | Group | Scenes (beats) |
 |---|---|
-| The first twelve | lease (16), pickup (21), second-caller (9), source (22), grant (10), conflict (17), lost (11), absent (11), repository (23), verifier (18), restore (19), delivery (11) |
+| The first twelve | lease (16), pickup (21), second-caller (9), source (22), grant (10), conflict (17), lost (11), absent (11), repository (23), verifier (24), restore (19), delivery (11) |
 | The hard parts | compose (24), sandbox (17), languages (17), groups (17), application (21), parity (19), selection (23) |
 
-That is 19 scenes and 326 beats. Each ends complete: its last run's obligations all met.
+That is 19 scenes and 332 beats. Each ends complete: its last run's obligations all met, and the dock closed with nothing left open.
+
+**The verifier scene's last chapter, `repair`** (6 beats), is the dock on the Lifecycle. After the dependants move, the revised verifier, `verify-capability-scenario-outcomes`, takes twenty inputs its spec never explains (`field-unsaid`):
+
+1. **Agent** on the bar opens the dock on it.
+2. The agent, with its own cursor, writes what the first input means into the draft's field.
+3. The person approves the words, and they are kept as a learned example.
+4. **Repair across the estate**: the card for unexplained inputs drafts each of the other nineteen from that example, every repair proved before it is offered.
+5. The person approves the pattern once, and the agent applies all nineteen.
+6. The dock closes. Each repair goes to `author-capability` as a change set, and the estate only stores it.
 
 **Reason:** the owner, 2026-12-10: “I'm expecting to scenes for all of these use cases. Something is drastically incomplete”. The design's own decision puts the Lifecycle in this page because the catalogue authors and the estate only stores. Its standings and runs are read, because a client shows the API's projection; its use cases are data, so no use case is a line of code.
+
+### 15. Security: the vault, a place of its own
+
+**Where it is.** The Credentials area becomes **Security** (`kinds.json` area `credentials`, kind `vault`). It is a tab of the view bar of its own, *Security*, between Engineering and Google Cloud, with its hint. The Engineering tab opens the other areas; the catalogue's Engineering row keeps Security's chip, which opens it. Its address is `?area=credentials`, with `sel=cred:<reference>` for a secret, `sel=use:<capability>` for a capability that uses one, and `sel=cls:<capability>` for a capability's classified data (decision 16). Its crumbs are *Catalogue*, then *Security*, then what is selected.
+
+**The rule.** A person keeps the platform's secrets here. A value is typed once into a masked field (`type="password"`, `autocomplete="new-password"`), sent in the request that stores it, and never shown, answered or kept again: the field is emptied when the value is sealed, and nothing else holds it (What you must not do, 12). From then on a secret is its reference, the digest of its sealed entry, its version, its ETag (`W/"<version>"`) and its dates. A capability uses a secret only by the reference bound in its step, and the host puts the value in place at the exchange. So everything a model or an agent can read (SEJ, specs, fixtures, prompts, runs, telemetry, the dock) holds the reference only (shared decision 8).
+
+**The canvas.** The findings on top; then a row of **Secrets**, a chip for each (its reference, version, how many it is granted to and its state, *Sealed* or *Revoked*; an alert when a finding names it); then a row of **Classified data** (decision 16).
+
+**The lens:**
+
+- **On the vault:** the canonical tile (the vault spec sfx-api keeps, `security.json` `canonical`, its three holds in the popup), every credential finding, and the vault's seven capabilities as spec links. Actions: **Add a secret** and **Ask the repair agent**.
+- **On a secret:** its state; who it is granted to, a row of icons (a provider or a capability), each opening the capability's lens; its uses, with a table of each (when, by, step, run, outcome); the findings that name it. Actions: **Rotate**, **Grant**, **Revoke**. A revoked secret shows the agent's drafted rebindings (below) and **Approve them as one pattern**.
+- **On a capability that uses one:** its spec link; its step that sends the credential revealed, its spec beside its SEJ; its first fixture run through its kernel; and the exchange: the request as the step composes it, holding the reference, then the header the host puts in place (`security.json` `exchange`: `Authorization: Bearer` and the mask, never a value). Action: **Run it**.
+
+**The editors.** *Add*: a reference, held to `security.json` `reference.pattern` and not already held, and the masked field; **Seal** is enabled once both hold. *Rotate*: the masked field only; the write carries the ETag it read, and a stale one is refused with 412, as sfx-api's vault spec says. *Grant*: a choice of each provider in `security.json` `providers` and each capability a consumer declares. *Revoke*: before it is done, the findings it would raise, so the person sees what relies on it.
+
+**What it reads and admits.** Every action is the person's, admitted on the person's word through `POST /sfx/v1/runs`, as decision 9 and What you must not do, 8, say:
+
+| Action or read | Capability | Today |
+|---|---|---|
+| The references | `list-credential-references` | Not served: the references the Credentials area lists today |
+| A secret's version and dates | `read-credential-non-disclosure` | Served (the estate) |
+| Seal | `store-credential` | Served (sfx-api's host), as storing a credential is today |
+| Rotate | `rotate-credential` | *Not available yet* |
+| Grant | `grant-credential` | *Not available yet* |
+| Revoke | `revoke-credential` | *Not available yet* |
+| Its uses | `read-credential-uses` | *Not read yet* |
+| Run it | the capability that uses the secret | Once the estate's catalogue lists it |
+
+Each *Not available yet* says what it calls for, in `kinds.json` `areas.capabilities` words, as the page says it for every capability not served.
+
+**The credential findings** (`vaultFindingsOf`), computed in the page over the declarations' sources and the secrets read, in `surface.json` `security.rules`' words:
+
+- `not-held`: a capability names a reference the vault doesn't hold;
+- `revoked`: it relies on a revoked one, so its next use is refused at the exchange;
+- `out-of-scope`: it names one it isn't granted;
+- `from-input`: a step sends the credential its caller picks (an input whose pattern starts `^vault:`), so any caller could name any secret.
+
+**The rebinding** (`rebindsOf`, `bindEditsOf`). For each capability a revoked secret leaves without a credential, the agent drafts the step that sends one bound to the replacement a person sealed and granted it, as SEJ edits: the step's field becomes the replacement's reference, and the input the caller picked it with leaves the inputs, the spec and the fixtures. Each is drawn before and after, in colour, with its proof: its findings gone, none raised, every fixture ending where it did. The person approves them as one pattern, and they are authored through `author-capability`.
+
+**The agent in the vault.** **Ask the repair agent** plays the turns `security.json` `agent.turns` orders, in a panel at the head of the lens, each marked as the agent's or a person's:
+
+1. *read* (agent): it reads the finding;
+2. *propose* (agent): it proposes the reference the step binds, shown as SEJ (the rebinding above);
+3. *enter* (person): the agent stops, its next turn disabled until the person has added and sealed the value;
+4. *grant* (person): it stops again until the person has granted it;
+5. *read-value* (agent): it asks the vault for the value, and the vault refuses it with `CREDENTIAL_VALUE_NOT_DISCLOSED` (`security.json` `refusal`, from `read-credential-non-disclosure`), the reason drawn;
+6. *check* (agent): it reads what the vault does answer (stored, its version and when), runs the fixtures through their kernel, and no finding stands.
+
+Beside the turns, **What the model can see** (`modelSeesOf`): its prompt, then its context: the findings, the step's spec lines, its SEJ, its run (fixture, request, outcome) and its telemetry's names. Every secret in it is a reference. The agent never enters, reads, rotates or revokes a value; a value moves only on a person's turn.
+
+**`open-pull-request`.** Its kept source takes `credential`, an input its caller picks, and its `open` step sends it, so the vault raises `from-input` and, until the secret is added, `not-held`. Take the source as the design keeps it. The vault and vault-agent scenes each end with its `open` step sending the reference bound there and the input gone from its inputs, spec and fixtures: that is the edit the person approves, authored through `author-capability`.
+
+**Its scenes:**
+
+| Scene | Beats | What it shows |
+|---|---|---|
+| vault | 18 | The vault opened, its one finding on `open-pull-request`; the vault's own specs; a secret added (reference, value typed once into the masked field, sealed); granted to `http-exchange` and `open-pull-request`, the finding clearing; the capability opened and run once, the request holding the reference and the host putting the value in place; rotated to version 2, the write carrying its tag; its uses read; revoked, the editor first naming what relies on it, a finding raised; its replacement sealed and granted; the agent's rebinding drafted before and after with its proof, approved as one pattern, no finding standing |
+| vault-agent | 9 | The agent reads the findings; what a model can see, references only; it proposes the binding as SEJ (the input leaving the inputs, the spec and the fixtures); it stops for the person to enter the value and again to grant it; it asks the vault for the value and is refused; it checks what the vault answers and runs the fixtures through their kernel, no finding standing |
+
+**Reason:** the owner, 2026-12-11: “there is one important (extremely important) element of the application and use cases that we missed: security. We need to establish the ability for the user to manage secrets in the security vault and show how that is done by the user and separated from model access.” The values stay the person's and the host's; everything else holds a reference, so nothing a model or an agent reads can leak one. The vault's capabilities are the catalogue's and the host's, so the page admits each on the person's word and draws the ones not served as their absence.
+
+### 16. Classified data: PII and PHI kept from models
+
+**The rule.** A field that holds personal or health information says so in its schema: `x-classification` (`public`, `internal`, `pii`, `phi`), and how it is redacted before a model reads it, `x-redact` (`digest`, the default, or `mask` with `x-redact-classes`). It is said once, in the SEJ source's `given`, and the spec's input and the capability's contract follow it. These are members of the shared engine's `sej-source` and `feature-spec` contracts; the page adds no rule (shared decision 8). A model step that reads a `pii` or `phi` input outside `sha256` or `redact` raises the engine's `classified-to-model`, at the `block` level, so Stage and Publish wait for it. The `redact` operator is the engine's (`sej/js/operators.js`); the page declares none. `security.json` `classified.needs` records what this puts on the backend: the kernels' contract validator admits `x-classification` as an annotation that validates nothing, and every kernel evaluates `redact`.
+
+**Where it is drawn.** The Security canvas's **Classified data** row holds a chip for each capability the page holds a source of, with how many of its fields carry a class. Its lens (`sel=cls:<capability>`):
+
+- a tile for each input with its class (`surface.json` `security.class`: its word and glyph), personal and health information in the warning tone;
+- a tile for each need in `classified.needs`;
+- its spec whole, in colour; its contract with each field's class, in colour; its model step revealed, its spec beside its SEJ; its findings;
+- while `classified-to-model` stands, what the model would receive is withheld, with why; once it is mended, the request the model step receives on its first fixture, then every fixture run through its kernel;
+- its telemetry, names only.
+
+**Classify its fields.** The person sets each field's class and redaction, from the engine's enums. Each is an SEJ edit on the field's schema (`/given/<field>/schema`), and the spec and the contract follow it at the same step; the strip shows each. The edits are kept in the tab, as an authoring's are, until the person authors them through `author-capability`.
+
+**The redaction.** **Ask the repair agent** opens the dock on the capability (decision 13). It lists each `classified-to-model` finding with the repair the engine's recipe writes: a field that says `mask` read through `{op: "redact", classes}`, so the model still reads the text with its personal details masked; a field that says `digest` read through `{op: "sha256"}`, so it still joins and says nothing. Each has its proof: the finding cleared, nothing raised, every fixture ending where it did. The person approves them as one pattern.
+
+**Fixtures** of classified data are synthetic only, and say so.
+
+**Its scene, pii (7 beats).** It starts where vault ends:
+
+1. *Classify its fields*: the ticket triage capability opened under classified data, its fields unclassified; classified in one step, four schema edits (the subject and tier internal, the body personal information masked for email, phone and name, the requester's email personal information sent as its digest); the findings blocking it, what the model would receive withheld.
+2. *The repair agent redacts it*: the dock opens on the capability with both findings and their repairs; the agent opens each, its proof holding; the person approves them as one pattern (two edits: the body masked, the requester as its digest); its fixtures run through their kernel, synthetic and saying so, its telemetry names only.
+
+`triage-support-ticket`, its classes and its synthetic fixtures are the scene's, and stay in the tests (decision 9).
+
+**Reason:** the owner, 2026-12-11: “as well as how to handle PII and PHI in the feature spec, SEJ, and contracts.” The class travels in the schema, so the spec, the SEJ and the contract can never disagree on it, and the finding, the repair and the operator are the engine's, so every page keeps classified data from models the same way.
 
 ## Step 1: the governing documents, in sfx-platform
 
@@ -567,36 +690,39 @@ In sfx-platform, only `docs/sla/` governs. The shared plan's step 1 comes first.
 
 1. **`docs/sla/product-contract.md`, row *The API catalogue*.** In its description, after the sentence that ends “Declarations opens Maintenance in the same shell”, add:
 
-   > Below Google Cloud, its Estimate prices today's configuration beside one the person builds, line by line from the bill the page keeps, scaled down beside scaled up; choosing admits nothing, and once the active catalogue serves `estimate-gcp-cost` its Google prices are read through `read-gcp-sku-prices`. Its Consumers view draws each product that runs on the catalogue, its use cases and its needs, each need's status read from the active catalogue, the databases' inventories and the estate's catalogue. A need is made the page's own way: a command through New command, a foundation staged and published once the publisher carries foundations, a store opened in SQL and run with F5, and an authored capability by the person's Author it, which admits `author-capability`. A capability behind a command is authored from its canonical feature spec, which scaffolds its first SEJ; its expressions are pasted or typed and resolved into the circuit, its fixtures run virtually with every provider mocked, and it is bound as the provider of the command's call step through its port into that step's slot. Every command and capability carries its feature spec, every circuit reveals a clicked part's spec beside its SEJ, and every lens and the change set raise where a spec and its SEJ disagree. Its Lifecycle view follows one request through the thirteen stages of a capability's life, its readiness lit only by receipts, its standings read. Every circuit, strip, reveal, fixture run and finding is drawn by `live-circuit/circuit/sej/`.
+   > Below Google Cloud, its Estimate prices today's configuration beside one the person builds, line by line from the bill the page keeps, scaled down beside scaled up; choosing admits nothing, and once the active catalogue serves `estimate-gcp-cost` its Google prices are read through `read-gcp-sku-prices`. Its Consumers view draws each product that runs on the catalogue, its use cases and its needs, each need's status read from the active catalogue, the databases' inventories and the estate's catalogue. A need is made the page's own way: a command through New command, a foundation staged and published once the publisher carries foundations, a store opened in SQL and run with F5, and an authored capability by the person's Author it, which admits `author-capability`. A capability behind a command is authored from its canonical feature spec, which scaffolds its first SEJ; its expressions are pasted or typed and resolved into the circuit, its fixtures run virtually with every provider mocked, and it is bound as the provider of the command's call step through its port into that step's slot. Every command and capability carries its feature spec, every circuit reveals a clicked part's spec beside its SEJ, and every lens and the change set raise where a spec and its SEJ disagree. Its Lifecycle view follows one request through the thirteen stages of a capability's life, its readiness lit only by receipts, its standings read. Its Security tab is the vault: a person adds, grants, rotates and revokes the platform's secrets and reads who used each, a value typed once into a masked field and never shown or kept again, and everything a model or an agent can read holds only a secret's reference. A field's class (personal or health information) is declared in its schema, and a model step never reads a classified value unredacted. The repair agent's dock stands on every view, with Repair across the estate on Consumers and the catalogue's commands. Every circuit, strip, reveal, fixture run, finding and repair is drawn by `live-circuit/circuit/sej/`, and every fixture run is resolved through a kernel.
 
-   In its acceptance, replace “(catalogue, retire, sql, ssms, engineering)” with “(all twenty-one, and the Lifecycle's nineteen)”, and add: “The consumer document holds its contract, and every command the coding agent calls is one of its makes (`api-catalogue/consumer.test.mjs`). Every circuit is `circuitDocOfSej` of its SEJ source, and every step that writes SEJ carries its edits (`api-catalogue/authoring.test.mjs`). Every beat reaches the spec of what it touches (`api-catalogue/spec.test.mjs`).”
-2. **`AGENTS.md`.** In the bullet on Maintenance and the API catalogue, change “in the API catalogue, Publish, Activate, Roll back and Read again” to “in the API catalogue, Publish, Activate, Roll back, Read again, Author it and the Lifecycle's Run it”.
+   In its acceptance, replace “(catalogue, retire, sql, ssms, engineering)” with “(all twenty-four, and the Lifecycle's nineteen)”, and add: “No secret's value is held anywhere a model or an agent reads, and no classified input reaches a model unredacted (`api-catalogue/security.test.mjs`).” And: “The consumer document holds its contract, and every command the coding agent calls is one of its makes (`api-catalogue/consumer.test.mjs`). Every circuit is `circuitDocOfSej` of its SEJ source, and every step that writes SEJ carries its edits (`api-catalogue/authoring.test.mjs`). Every beat reaches the spec of what it touches (`api-catalogue/spec.test.mjs`).”
+2. **`AGENTS.md`.** In the bullet on Maintenance and the API catalogue, change “in the API catalogue, Publish, Activate, Roll back and Read again” to “in the API catalogue, Publish, Activate, Roll back, Read again, Author it, the Lifecycle's Run it, and Security's Seal, Rotate, Grant, Revoke and Run it”. Add to it: “A secret's value is the person's: only its reference is held by anything a model or an agent reads.”
 3. **`docs/implementation-skills/maintenance/README.md`:**
-   - **The address table:** add `consumer` (a consumer's view), `area=estimate`, and `view=lifecycle` with `run`.
+   - **The address table:** add `consumer` (a consumer's view), `area=estimate`, `area=credentials` with `sel=cred:`, `use:` and `cls:`, and `view=lifecycle` with `run`.
    - **The change set:** it also holds staged foundations, `found`, and each added command's source with its spec.
-   - **Boundary 2:** add *Author it* (decision 6), Publish's foundations (decision 7) and the Lifecycle's *Run it* (decision 14).
+   - **Boundary 2:** add *Author it* (decision 6), Publish's foundations (decision 7), the Lifecycle's *Run it* (decision 14), and Security's *Seal*, *Rotate*, *Grant*, *Revoke* and *Run it* (decision 15).
    - **The reads table:** add four rows:
      - the estimate's: `read-gcp-platform`, then `read-gcp-sku-prices` once `bill.reads.capability` is served;
      - the consumers': the active catalogue, the inventories and `GET /sfx/v1/circuits`, already read;
      - the generation's foundations: the active manifest and the evolution proof's receipt;
-     - the Lifecycle's: the circuits list and the active catalogue, already read; `read-declaration` per chip opened, once served; a run's output.
-   - **The tests list:** the 21 scenes, the Lifecycle's 19, `consumer.test.mjs`, `authoring.test.mjs`, `spec.test.mjs` and `lifecycle.test.mjs`.
-   - **The engine:** the page draws every circuit, strip, reveal, fixture run, finding and repair with `live-circuit/circuit/sej/` (decision 10).
+     - the Lifecycle's: the circuits list and the active catalogue, already read; `read-declaration` per chip opened, once served; a run's output;
+     - Security's: `list-credential-references` and `read-credential-uses` once served; `read-credential-non-disclosure` per secret.
+   - **The tests list:** the 24 scenes, the Lifecycle's 19, `consumer.test.mjs`, `authoring.test.mjs`, `spec.test.mjs`, `lifecycle.test.mjs` and `security.test.mjs`.
+   - **The engine:** the page draws every circuit, strip, reveal, fixture run, finding and repair with `live-circuit/circuit/sej/` (decision 10), and its dock is the shared module with the page's adapter (decision 13).
+   - **Secrets:** a value is typed once into a masked field and never held again; the page keeps references only (decision 15).
 4. **`docs/request-api-catalogue-engineering-2026-12-08.md`:** add a section, *7. Foundations in a generation (added 2026-12-10)*, holding decision 7's request word for word, with this plan's date.
-5. **`docs/maintenance/README.md`:** after the work, a dated section *Estimate, consumers, foundations, the hard parts, specs and the Lifecycle*, in the form of the earlier ones: *What was built*, *Where the platform departs from the design* (decision 9's table), *Tests* and *Verification*.
+5. **`docs/maintenance/README.md`:** after the work, a dated section *Estimate, consumers, foundations, the hard parts, specs, the Lifecycle, the dock and security*, in the form of the earlier ones: *What was built*, *Where the platform departs from the design* (decision 9's table), *Tests* and *Verification*.
 
 ## Files, in sfx-platform
 
-The shared plan builds `live-circuit/circuit/sej/` and the shell's dock. This plan adds:
+The shared plan builds `live-circuit/circuit/sej/`, the dock module and the `redact` operator. This plan adds:
 
 ```
 live-circuit/circuit/
-  api-catalogue.css                 merged: the estimate, the consumers, the authoring editor, the Lifecycle, code in colour, panels by variable (decisions 1, 8, 13, 14)
+  api-catalogue.css                 merged: the estimate, the consumers, the authoring editor, the vault, the Lifecycle, code in colour, panels by variable (decisions 1, 8, 13, 14, 15)
   api-catalogue/
-    registry.json                   + the consumer document, the specs, the SEJ sources, the flow, the Lifecycle's data and their contracts
+    registry.json                   + the consumer document, the specs, the SEJ sources, the flow, security.json, the Lifecycle's data and their contracts
     contracts/
       consumer.schema.json          new (decision 2)
       flow.schema.json              new (decision 2)
+      security.schema.json          new (decisions 2, 15)
       spec-audit.schema.json        new (decision 11)
       lifecycle/*.schema.json       new: lifecycle, uses, needs, kinds, surface, look, run, scene, view (decision 14)
       kinds.schema.json  look.schema.json  surface.schema.json  scale.schema.json   merged
@@ -604,31 +730,35 @@ live-circuit/circuit/
       engineering.schema.json       + read-gcp-sku-prices's request and answer
     data/
       consumers/coding-agent.json   new, resolved whole, with its declarations (decisions 5, 12)
-      features/*.feature            new: the 31 served circuits' specs (decision 11)
+      features/*.feature            new: the 31 served circuits' specs and the vault's seven (decisions 11, 15)
       sej/*.json                    new: ten SEJ sources, each with its spec (decision 12)
       flow.json                     new: the authoring flow (decision 12)
-      lifecycle/                    new: lifecycle.json uses.json needs.json kinds.json surface.json look.json circuits/ features/ (decision 14)
+      security.json                 new: the vault's data (decisions 15, 16)
+      lifecycle/                    new: lifecycle.json uses.json needs.json kinds.json surface.json look.json sources.json circuits/ features/ (decision 14)
       scale.json                    the design's, with bill
       kinds.json  look.json  surface.json  art.json  commands.json   merged
     art/mark-google-cloud-nat.png   new
     js/
       bill.js  estimate-draw.js  consumer.js                          new
       declare.js  declare-draw.js  sej-view.js                        new (decisions 10, 11, 12)
+      dock.js                                                         new: the dock's adapter (decision 13)
+      vault.js                                                        new: Security and classified data (decisions 15, 16)
       lifecycle.js  lifecycle-fold.js  lifecycle-draw.js              new (decision 14)
       app.js  areas.js  canvas.js  gcp.js  gcp-draw.js  lens.js
       model.js  page.js  scene.js  sql.js  engineering-of.js          merged
-    scenes.test.mjs                 replays all 21 scenes
+    scenes.test.mjs                 replays all 24 scenes
     consumer.test.mjs               new (Tests, 2)
     authoring.test.mjs              new (Tests, 3)
     spec.test.mjs                   new (Tests, 4)
     lifecycle.test.mjs              new (Tests, 5)
+    security.test.mjs               new (Tests, 7)
     engineering.test.mjs            + read-gcp-sku-prices and author-capability
     design-answers.mjs              + read-gcp-sku-prices's answer for the design's prices
 docs/maintenance/design/api-catalogue.json.gz   regenerated (decision 1)
 docs/maintenance/design/lifecycle.json.gz       new (decision 1)
 ```
 
-`web-assets.mjs` serves the nine new modules, the consumer document, the specs, the SEJ sources, the flow, the Lifecycle's data and the new picture; the agent's `syntax.js` and `source-syntax.js` are served already, and `sej/` by the shared plan. `deploy/frontend/prepare.mjs` carries `art.json` as it does today.
+`web-assets.mjs` serves the eleven new modules, the consumer document, the specs, the SEJ sources, the flow, `security.json`, the Lifecycle's data and the new picture; the agent's `syntax.js` and `source-syntax.js` are served already, and `sej/` by the shared plan. `deploy/frontend/prepare.mjs` carries `art.json` as it does today.
 
 ## Everything to draw
 
@@ -695,10 +825,22 @@ Build every item. Each is in the designs' data and modules, and their READMEs de
 **Lifecycle** (`?view=lifecycle`)
 
 - Everything decision 14 lists under *What it draws*, and **Run it**.
+- **Agent** in its bar and the dock as its panel `agent`, its world the Lifecycle's sources (decision 14).
+
+**Security** (`?area=credentials`)
+
+- **The canvas:** the credential findings; a chip for each secret; a chip for each capability under classified data.
+- **The vault's lens:** the canonical tile, the findings, the vault's capabilities as spec links, **Add a secret** and **Ask the repair agent**.
+- **A secret's lens:** its state, who it is granted to (icons that open each), its uses and their table, its findings, **Rotate**, **Grant**, **Revoke**; when revoked, the drafted rebindings before and after with their proofs, and **Approve them as one pattern**.
+- **A capability that uses one:** its spec link, its step revealed with its spec, its fixture run through its kernel, the exchange (the request with the reference, then the header the host puts in place, masked), **Run it**.
+- **The editors:** add (reference and masked field), rotate (masked field, its ETag), grant (providers and capabilities), revoke (what relies on it).
+- **The agent's turns** in the lens, each marked as the agent's or a person's, the agent stopping at each person's turn, the vault's refusal drawn, and **What the model can see** in colour.
+- **Classified data** (`sel=cls:`): each input's class as a tile, the needs, the spec, the contract with its classes, the model step revealed, the findings, what the model receives (withheld until mended), the fixtures through their kernel, the telemetry's names; **Classify its fields** and **Ask the repair agent**.
 
 **Everywhere**
 
-- The repair agent's dock, opening on what the page has open (decision 13).
+- **Agent** on the top bar, and the repair agent's dock as the panel `agent`, opening on what the page has open; **Repair across the estate** on the consumer's and the catalogue's overview lenses (decision 13).
+- Every fixture run names the kernel that resolved it, and every call its resolution.
 - Every panel resizable, collapsible and kept in the browser (decision 13).
 - Dark and Light, with every control obeying the theme it stands in.
 - Every interactive part reachable by keyboard, with its focus visible.
@@ -707,7 +849,7 @@ Build every item. Each is in the designs' data and modules, and their READMEs de
 
 All of these are driven by the contracts, the designs' bundles and the retained evidence. None types an expected word, amount, count or id.
 
-1. **`scenes.test.mjs`** replays all 21 of the design's scenes against the page's own step. A scene with `start.after` starts where that scene ends (`startOf`). Each holds the design's own ends, as the design's `check.mjs` holds them:
+1. **`scenes.test.mjs`** replays all 24 of the design's scenes against the page's own step. A scene with `start.after` starts where that scene ends (`startOf`). Each holds the design's own ends, as the design's `check.mjs` holds them:
    - **estimate, scaled-up, scaled-down and real-prices:**
      - every amount a step says is on the screen the step leaves;
      - the estimate starts as today and stages its own values;
@@ -719,7 +861,9 @@ All of these are driven by the contracts, the designs' bundles and the retained 
      - nothing is left staged;
      - more use cases can run than at the scene's start;
      - after the last scene, every use case can run.
-   - **Every scene:** every panel `look.json` declares is drawn on a screen the scenes pass through, and `api-catalogue.css` sizes each by its variable alone.
+   - **vault and vault-agent:** each ends with no credential finding standing, and `open-pull-request`'s `open` step sending the reference bound there, its caller's input gone.
+   - **pii:** it ends with no `classified-to-model` standing.
+   - **Every scene:** every panel `look.json` declares is drawn on a screen the scenes pass through, and `api-catalogue.css` sizes each by its variable alone. Every screen but SQL's full screen has **Agent**. Where the dock is open, each repair it draws is `repairOf`'s and each proof `proveRepair`'s, and a pattern approved leaves its rule standing on nothing. Every fixture run a screen draws names its kernel, and every call its resolution.
 2. **`consumer.test.mjs`**, new, holds each consumer document:
    - every need has exactly one make;
    - every step a need is seen at is one of its use cases' steps;
@@ -742,8 +886,9 @@ All of these are driven by the contracts, the designs' bundles and the retained 
    - at every beat the circuit drawn is the one resolved so far;
    - every bind beat draws what `bindAsProvider` gives;
    - each declare scene ends at each capability's source, bound into its command's call step, and the command ends at its outcome;
-   - every fixture of every SEJ source ends as its `expect` says when `fixtureRunOf` runs it, and each run is drawn by `fixtureHtmlOf`.
-4. **`spec.test.mjs`**, new, computes the spec audit (decision 11) over every beat of the 21 scenes with the page's own step, holds it to `spec-audit.schema.json`, finds no shortfall, and finds the same kind for each beat as the design's bundle records.
+   - every fixture of every SEJ source, and of every command and declaration a consumer makes, ends as its `expect` says when `fixtureRunOf` runs it with `sej/data/kernels.json`, the run naming its kernel and every call that is not skipped its resolution, and each run is drawn by `fixtureHtmlOf`;
+   - every input a source says `required: false` is left out of what its provider's request contract and its tool's `inputSchema` require.
+4. **`spec.test.mjs`**, new, computes the spec audit (decision 11) over every beat of the 24 scenes with the page's own step, holds it to `spec-audit.schema.json`, and finds no shortfall.
 5. **`lifecycle.test.mjs`**, new, holds decision 14:
    - every Lifecycle document holds its contract;
    - every reference (sibling place, circuit, need, run) resolves;
@@ -751,7 +896,9 @@ All of these are driven by the contracts, the designs' bundles and the retained 
    - every scene, replayed beat by beat with the page's own step from the design's runs, ends complete;
    - the view at every beat holds the view contract;
    - every spec this view keeps round-trips through `gherkinOf` and `featureOfGherkin`, every fixture a work runs ends where it is declared, and every revealed part has its piece of the spec;
-   - every panel it declares, but `player`, is drawn and sized by its variable.
+   - every panel it declares, but `player`, is drawn and sized by its variable, the dock's `agent` included;
+   - every screen has **Agent**; where the dock is open, each repair it draws is `repairOf`'s and each proof `proveRepair`'s; the verifier scene's words the person settles are kept as a learned example, and its pattern approved leaves `field-unsaid` standing on nothing;
+   - every fixture a work runs is resolved through a kernel, each call with its resolution.
 6. **`engineering.test.mjs`** adds:
    - `read-gcp-sku-prices`'s route, request and answer held to their contracts, and its parameters drawn from `bill.prices`;
    - the adapter forwarding it;
@@ -761,19 +908,27 @@ All of these are driven by the contracts, the designs' bundles and the retained 
    - a publication with staged foundations, held to decision 7 on an active manifest with and without `foundations`.
 
    `design-answers.mjs` answers `read-gcp-sku-prices` from the design's prices, so the real-prices scene's replay reads them through the platform's own projection.
+7. **`security.test.mjs`**, new, holds decisions 15 and 16 from `security.json`, the scenes and the page's own step:
+   - every secret value a scene types is, once sealed, nowhere in the state, the change set's session storage, the SEJ world, a strip, the drawn screen or what a model can see (`modelSeesOf`);
+   - every credential the SEJ sources, the consumer document and the scenes' worlds and edits name is a reference that holds `reference.pattern`, and no data file keeps a value a scene types;
+   - a value is entered, rotated or revoked only on a person's turn (`agent.turns`), and the agent's *read-value* turn is answered by the refusal, never a value;
+   - each credential finding (`not-held`, `revoked`, `out-of-scope`, `from-input`) is raised by the case that makes it, and each rebinding holds under its proof;
+   - no scene ends with a classified input reaching a model step unredacted;
+   - `read-credential-non-disclosure`'s, `store-credential`'s and the other vault capabilities' requests and answers hold their contracts, and an unserved one draws *Not available yet* or *Not read yet*.
 
 ## Order of work
 
 1. **The shared engine,** by [its plan](sej-engine-integration.md), whole. Nothing here starts before its first thing the owner sees.
 2. **The governing documents** (step 1).
 3. **The data and contracts** (decisions 2, 11 and 14's data). The registry's contract test and the existing tests pass.
-4. **The specs and the panels** (decisions 11 and 13), with `spec.test.mjs` on the scenes the platform already replays.
+4. **The specs, the dock and the panels** (decisions 11 and 13), with `spec.test.mjs` on the scenes the platform already replays.
 
    **This is the first thing the owner sees from this plan.** Open `/circuit/api-catalogue` in both clients against staging. Tell the owner as soon as it can be seen, with that address, and carry on. Your walk, reads only:
    - open a command: its lens heads with its spec's description, and its spec link opens its circuit with the whole spec in colour;
    - click a step of its circuit: its piece of the spec opens beside its SEJ;
    - drag the lens's edge: it resizes and keeps its size over a reload;
-   - open the agent dock: the command's findings show.
+   - press **Agent** on the top bar: the dock opens on the command with its findings, each repair and its proof, and its edge drags;
+   - on the catalogue's overview, open **Repair across the estate**: each rule's counts and a card per pattern.
 5. **Consumers** (decisions 5, 6 and 8), with `consumer.test.mjs` and the agent scenes' replays. Your walk, reads only:
    - open `?consumer=coding-agent`, select a use case and a need;
    - open a need's lens, its fixtures in colour, its spec link and findings;
@@ -782,19 +937,24 @@ All of these are driven by the contracts, the designs' bundles and the retained 
 6. **The hard parts** (decisions 10 and 12): New command from its source, then the authoring editor, with `authoring.test.mjs` and the seven declare scenes' replays. Your walk, in the web app on staging and in the desktop app:
    - press **Author the capability** on a need, paste the spec from the declare-compose scene and resolve it: the circuit is scaffolded, and the strip shows the SEJ, spec and telemetry;
    - paste its first expression and resolve it: the circuit grows by what it created;
-   - open the fixtures tab: each fixture runs, every provider mocked; then cancel.
+   - open the fixtures tab: each fixture runs, every provider mocked, each run naming its kernel and each call its resolution; then cancel.
 7. **Foundations in a generation** (decision 7), with its tests.
 8. **The estimate** (decisions 3 and 4), with its tests and its four scenes' replays. Your walk, in the web app on staging and in the desktop app:
    - Google Cloud's **Estimate the cost**;
    - the estimate drawn as `read-gcp-platform`'s absence, saying why;
    - the address `?area=estimate` and back by its crumb.
-9. **The Lifecycle** (decision 14), with `lifecycle.test.mjs` and its 19 scenes' replays. Your walk, reads only: open `?view=lifecycle`, click a stage (its expression beside its spec), open a lane's chip (its circuit and lens), select a use case (its lanes light), and see **Run it** as *Not available yet* while `capability-lifecycle` is not served.
-10. **The record** (step 1, item 5), with its verification table, as the earlier sections have one.
-11. **The owner's local proof,** then one push, on the owner's word. Everything in this plan and the shared plan is delivered together in that push.
+9. **The Lifecycle** (decision 14), with `lifecycle.test.mjs` and its 19 scenes' replays. Your walk, reads only: open `?view=lifecycle`, click a stage (its expression beside its spec), open a lane's chip (its circuit and lens), select a use case (its lanes light), press **Agent** in its bar (the dock opens on the chip), and see **Run it** as *Not available yet* while `capability-lifecycle` is not served.
+10. **Security** (decisions 15 and 16), with `security.test.mjs` and the vault, vault-agent and pii replays. Tell the owner as soon as the tab can be seen. Your walk, in the web app on staging and in the desktop app, admitting nothing:
+    - open the Security tab: each reference the platform lists, with its version from `read-credential-non-disclosure`, and the findings;
+    - open **Add a secret**, type into the masked field, see nothing echo it, then cancel: the field is empty and nothing holds what was typed;
+    - open a capability that uses a secret: the exchange shows the reference and the masked header;
+    - open a capability under classified data, classify one field in the tab only, see `classified-to-model` raised, press **Ask the repair agent** and see the redact repair with its proof; then leave without approving.
+11. **The record** (step 1, item 5), with its verification table, as the earlier sections have one.
+12. **The owner's local proof,** then one push, on the owner's word. Everything in this plan and the shared plan is delivered together in that push.
 
 ## Live verification
 
-None of this runs on inference. What has to be seen live is the page against the real catalogue, and every admission it makes. It is the owner's, after step 10, in the desktop app or the local web gateway. You admit nothing.
+None of this runs on inference. What has to be seen live is the page against the real catalogue, and every admission it makes. It is the owner's, after step 11, in the desktop app or the local web gateway. You admit nothing.
 
 1. **The specs.** Open any served command on staging: its spec shows, a clicked part shows its spec beside its SEJ, and its findings are the ones its spec and SEJ give.
 2. **The coding agent's view.** Each command's status is what the active generation serves. The commands the coding agent already calls are *Served*, and the use cases they complete can run.
@@ -803,7 +963,9 @@ None of this runs on inference. What has to be seen live is the page against the
 5. **Author it.** Once `author-capability` and `store-declaration` are served, **Author it** admits `author-capability`. Its answer shows, and the estate's catalogue lists the capability.
 6. **Author a hard part.** Once `author-capability` and `store-declaration` are served, author `compose-declaration` from its need as the declare-compose scene does, spec first, its fixtures run in the page, bind it, then Publish and Activate. The estate's catalogue lists it, and author-capability's fixtures end at their outcomes.
 7. **The prices.** Develop `read-gcp-sku-prices` and `estimate-gcp-cost` from New command, as the real-prices scene does, then Publish and Activate. Once `read-gcp-platform` answers, the estimate reads Google's prices, and each line says the SKU it was read as.
-8. **The Lifecycle.** Each provider's standing is what the reads give. Once `capability-lifecycle` is served, **Run it** on the lease use case admits it, and the readiness states light only from the receipts the run returns.
+8. **The Lifecycle.** Each provider's standing is what the reads give. Once `capability-lifecycle` is served, **Run it** on the lease use case admits it, and the readiness states light only from the receipts the run returns. **Agent** opens the dock on the chip open, and its repairs and proofs are the ones the chip's spec and SEJ give.
+9. **The vault.** Add and seal a throwaway secret under a new reference: `store-credential` answers its receipt, the lens shows its reference, version and dates, and no screen, address, storage or log holds the value. Once `rotate-credential`, `grant-credential`, `revoke-credential` and `read-credential-uses` are served, rotate, grant and revoke it the same way, and read its uses.
+10. **The dock and repairs.** Approve one repair the dock proves on a capability the estate keeps: it is authored through `author-capability`, and the finding is gone when the capability is read again.
 
 ## Done
 
@@ -812,8 +974,10 @@ Every item below holds:
 - The shared plan is done.
 - Everything in [Everything to draw](#everything-to-draw) is drawn, in both clients and both themes.
 - Everything that stays, stays. Every test that passed before passes, and every new test passes.
-- All 21 scenes and the Lifecycle's 19 replay to the designs' ends, and the spec audit finds no shortfall.
-- The page keeps no copy of the shared engine: every circuit, strip, reveal, fixture run, finding and repair it draws comes from `live-circuit/circuit/sej/`.
+- All 24 scenes and the Lifecycle's 19 replay to the designs' ends, and the spec audit finds no shortfall.
+- The page keeps no copy of the shared engine: every circuit, strip, reveal, fixture run, finding and repair it draws comes from `live-circuit/circuit/sej/`, its dock is the shared module with the page's adapter, and every fixture run is resolved through a kernel.
+- **Agent** and the dock stand on every view of the page and the Lifecycle.
+- No secret's value is held anywhere but the masked field until it is sealed, and no classified input reaches a model unredacted.
 - No panel on the page is frozen.
 - The governing documents say what this plan says.
 - The owner has used it locally and given the word to push.
@@ -830,11 +994,14 @@ Every item below holds:
 | Making a store | One run of `execute-estate-sql` per F5, as today | What the script holds |
 | Authoring | One run of `author-capability`, then one read of the circuits list | Nothing |
 | Code in colour | Drawn in the page by the agent's lexer; no read | The value drawn |
-| The specs | About 84 KB for the 42 the design keeps, as Gherkin; read once with the page; a spec link or popup line computed from what is held | The commands and capabilities the catalogue serves |
+| The specs | About 100 KB for the 50 the design keeps, as Gherkin; read once with the page; a spec link or popup line computed from what is held | The commands and capabilities the catalogue serves |
 | The SEJ sources and the flow | About 194 KB for the ten sources, 2.5 KB for the flow | The capabilities authored behind commands |
 | Resolving a spec or an expression | `featureOfGherkin`, `circuitDocOfSej` and the strip in the page, on each Resolve; no read, no run | The capability's expressions |
-| Running its fixtures | `fixtureRunOf` in the page, every provider mocked; no read, no run | Its fixtures and their calls |
+| Running its fixtures | `fixtureRunOf` in the page, every provider mocked, each resolved through a kernel from `kernels.json`, already loaded with the engine; no read, no run | Its fixtures and their calls |
 | Revealing a part's spec and SEJ | Read from the circuit and the spec already held; no read | Nothing |
 | Findings | `featureFindingsOf` in the page over what is held; no read | The capability's size |
-| Panels | One `resizable` pass after each redraw; sizes kept in the browser | The panels declared: 13, and 7 on the Lifecycle |
+| Panels | One `resizable` pass after each redraw; sizes kept in the browser | The panels declared: 14, and 8 on the Lifecycle |
+| The dock | Its world built in the page from the sources the page already holds; a repair plan computed over it when "Repair across the estate" opens; no read and no run until the person approves, then one `author-capability` run per capability repaired | The capabilities the page holds |
+| Security | `security.json`, about 7 KB; one read of the references (`list-credential-references` once served), one `read-credential-non-disclosure` per secret opened, one `read-credential-uses` per secret once served; one run per Seal, Rotate, Grant, Revoke or Run it, on the person's word | The secrets the vault holds, never their values |
+| Classified data | Classes are members of the schemas the sources already carry; the finding and the redact repair computed in the page; one `author-capability` run when the person authors them | The capability's inputs |
 | The Lifecycle | No new read for the canvas: its standings come from the circuits list and the active catalogue. About 100 KB of data (lifecycle, use cases, needs) and 157 KB of circuits. One `read-declaration` per chip opened, once served; one run output read per run shown; one `capability-lifecycle` run per **Run it** | The lanes' providers, never the 862 capabilities |
