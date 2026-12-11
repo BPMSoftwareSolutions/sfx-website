@@ -43,7 +43,7 @@
         },
         {
           "id": "scenario",
-          "say": "We add a second scenario that analyzes the company's peers. The editor checks every member against the kernels' own schema as we type.",
+          "say": "We add a second scenario that analyzes the company's peers. It becomes a source of its own, and its circuit is drawn from it, empty so far. The editor checks every member against the kernels' own schema as we type.",
           "do": [
             {
               "click": "src-edit:scenarios"
@@ -57,13 +57,48 @@
             },
             {
               "click": "ok"
+            },
+            {
+              "wait": 600
+            },
+            {
+              "click": "scenario:analyze-peers"
+            },
+            {
+              "wait": 1500
+            }
+          ],
+          "sej": [
+            {
+              "source": "analyze-peers",
+              "create": {
+                "id": "analyze-peers",
+                "given": [],
+                "steps": [],
+                "outcomes": []
+              }
             }
           ]
         },
         {
           "id": "contracts",
-          "say": "Its request and its result are contracts in the kernels' own keywords. The request is a list of up to twenty five tickers, and the result lists an analysis for each one.",
+          "say": "Back on the capability's source, its request and its result are contracts in the kernels' own keywords. The request gives the new source its one input, a list of up to twenty five tickers.",
           "do": [
+            {
+              "click": "crumb:0"
+            },
+            {
+              "wait": 500
+            },
+            {
+              "click": "capability"
+            },
+            {
+              "click": "act:source"
+            },
+            {
+              "wait": 800
+            },
             {
               "click": "src-edit:contracts"
             },
@@ -77,6 +112,25 @@
             {
               "click": "ok"
             }
+          ],
+          "sej": [
+            {
+              "source": "analyze-peers",
+              "given": {
+                "name": "tickers",
+                "type": "array",
+                "schema": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 25,
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[A-Z][A-Z.]{0,9}$"
+                  }
+                }
+              }
+            }
           ]
         }
       ]
@@ -87,7 +141,7 @@
       "beats": [
         {
           "id": "each",
-          "say": "Its one operation is a for each. It runs the analysis once for every ticker in the list, and never more than twenty five times.",
+          "say": "Its one operation is a for each. In the new source it's a call to the analysis made once for every ticker, and never more than twenty five times. Its circuit now draws that call, marked for each item.",
           "do": [
             {
               "click": "src-edit:executionAuthorities"
@@ -101,13 +155,57 @@
             },
             {
               "click": "ok"
+            },
+            {
+              "wait": 600
+            },
+            {
+              "click": "scenario:analyze-peers"
+            },
+            {
+              "wait": 1500
+            }
+          ],
+          "sej": [
+            {
+              "source": "analyze-peers",
+              "step": {
+                "name": "analyze-peers.each",
+                "provider": "analyze-financial-position",
+                "expression": {
+                  "op": "path",
+                  "from": "item",
+                  "path": ""
+                },
+                "each": {
+                  "op": "path",
+                  "path": "tickers"
+                },
+                "as": "item",
+                "limit": 25
+              }
             }
           ]
         },
         {
           "id": "select",
-          "say": "Next, a transition carries a validated analysis on to the peers. The kernels refuse a selection that names no edge group, so its source marks the transition.",
+          "say": "Back on the capability's source, a transition carries a validated analysis on to the peers. The capability's source now says that outcome goes on to the new scenario. The kernels refuse a selection that names no edge group, so its source marks the transition.",
           "do": [
+            {
+              "click": "crumb:0"
+            },
+            {
+              "wait": 500
+            },
+            {
+              "click": "capability"
+            },
+            {
+              "click": "act:source"
+            },
+            {
+              "wait": 800
+            },
             {
               "click": "src-edit:transitions"
             },
@@ -124,11 +222,20 @@
             {
               "hover": "src-edit:transitions"
             }
+          ],
+          "sej": [
+            {
+              "source": "analyze-financial-position",
+              "continues": {
+                "outcome": "VALIDATED",
+                "scenario": "analyze-peers"
+              }
+            }
           ]
         },
         {
           "id": "group",
-          "say": "We give it an edge group whose policy is first match, and name that group on the transition. Now every member of the source holds.",
+          "say": "We give it an edge group whose policy is first match, and name that group on the transition. That change lands on the outcome that goes on, and every member of the source holds.",
           "do": [
             {
               "click": "src-edit:edgeGroups"
@@ -152,6 +259,18 @@
             },
             {
               "wait": 1200
+            }
+          ],
+          "sej": [
+            {
+              "source": "analyze-financial-position",
+              "change": "/continues/VALIDATED",
+              "to": {
+                "outcome": "VALIDATED",
+                "scenario": "analyze-peers",
+                "group": "after-analysis",
+                "policy": "first-match"
+              }
             }
           ]
         }
@@ -254,13 +373,39 @@
         },
         {
           "id": "saved",
-          "say": "We save it, and it joins the source as a named transformation that any step can call.",
+          "say": "We save it, and it joins the capability's source as a named expression that any step can call.",
           "do": [
             {
               "click": "ok"
             },
             {
               "wait": 900
+            }
+          ],
+          "sej": [
+            {
+              "source": "analyze-financial-position",
+              "named": {
+                "id": "peer-request",
+                "expression": {
+                  "op": "object",
+                  "fields": {
+                    "tickers": {
+                      "op": "map",
+                      "from": {
+                        "op": "path",
+                        "path": "peers"
+                      },
+                      "value": {
+                        "op": "path",
+                        "path": "ticker",
+                        "from": "peer"
+                      },
+                      "as": "peer"
+                    }
+                  }
+                }
+              }
             }
           ]
         }
@@ -272,7 +417,7 @@
       "beats": [
         {
           "id": "keyword",
-          "say": "A field's schema takes the whole of JSON Schema, an exclusive maximum included. The kernels don't admit that keyword yet, so it goes on the list of what the backend must add.",
+          "say": "A field's schema takes the whole of JSON Schema, an exclusive maximum included. That changes the input in the source. The kernels don't admit that keyword yet, so it goes on the list of what the backend must add.",
           "do": [
             {
               "click": "field:scenarioCount"
@@ -289,6 +434,20 @@
             },
             {
               "click": "ok"
+            }
+          ],
+          "sej": [
+            {
+              "source": "analyze-financial-position",
+              "given": {
+                "name": "scenarioCount",
+                "type": "integer",
+                "schema": {
+                  "minimum": 1,
+                  "exclusiveMaximum": 1001,
+                  "description": "How many price scenarios to simulate"
+                }
+              }
             }
           ]
         },
@@ -348,9 +507,51 @@
             {
               "hover": "rc-stage:readback"
             }
+          ],
+          "sej": [
+            {
+              "source": "analyze-peers",
+              "drop": true
+            }
           ]
         }
       ]
     }
-  ]
+  ],
+  "sejWorld": {
+    "analyze-financial-position": {
+      "id": "analyze-financial-position",
+      "given": [
+        {
+          "name": "ticker",
+          "type": "string"
+        },
+        {
+          "name": "scenarioCount",
+          "type": "integer"
+        }
+      ],
+      "steps": [
+        {
+          "name": "prepare",
+          "statement": {
+            "language": "sql",
+            "text": "EXEC analysis.finance_position_analysis_step @input=@input,@estate_model_pk=@estate_model_pk,@step=N'prepare';"
+          }
+        },
+        {
+          "name": "score",
+          "provider": "ScenarioKernel.NodePlatform"
+        },
+        {
+          "name": "analyze",
+          "statement": {
+            "language": "sql",
+            "text": "EXEC analysis.finance_position_analysis_step @input=@input,@estate_model_pk=@estate_model_pk,@step=N'analyze';"
+          }
+        }
+      ],
+      "outcomes": []
+    }
+  }
 }

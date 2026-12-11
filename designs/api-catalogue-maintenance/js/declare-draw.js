@@ -10,15 +10,16 @@
  */
 import { esc, cut } from '../../circuit-maintenance/js/draw.js';
 import { btn, icon, input } from '../../circuit-maintenance/js/lens.js';
-import { codeOf, inlineOf } from '../../coding-agent/js/syntax.js';
+import { codeOf, inlineOf, paintOf } from '../../coding-agent/js/syntax.js';
+import { circuitDocOfSej, fixtureRunOf } from '../../circuit-maintenance/js/from-sej.js';
 import { drawCircuit } from '../../circuit-maintenance/js/draw.js';
 import { layoutCircuit } from '../../circuit-maintenance/js/layout.js';
 import { picHtml } from './art.js';
 import { edit, short } from './model.js';
 import { sejOf } from './sej-view.js';
-import { revealOfDoc } from '../../circuit-maintenance/js/sej-strip.js';
+import { fixtureHtmlOf, revealOfDoc } from '../../circuit-maintenance/js/sej-strip.js';
 import { fill } from './sql.js';
-import { bindingsOf, docOf, providedTo, writtenOf, canonical, writingsOf, bindEdits, checksOf, commandRun, declOf, declStatus, digestOf, fixtureRun, providersOf } from './declare.js';
+import { bindingsOf, docOf, providedTo, writtenOf, canonical, writingsOf, bindEdits, checksOf, commandRun, declOf, declStatus, digestOf, providersOf, worldOf } from './declare.js';
 
 /** The tabs of the editor, in the order the person goes through them (data/flow.json). @param {any} D @returns {string[]} */
 export const tabsOf = (D) => D.flow.tabs.map((/** @type {any} */ t) => t.id);
@@ -41,7 +42,7 @@ export function declareStep(T, c, D) {
     let said = 'json', got = null;
     try { got = JSON.parse(String(T.form[F.expression.field] ?? '')); said = 'other'; } catch { /* not JSON */ }
     if (!next) said = 'done';
-    else if (got !== null && canonical(got) === canonical(writtenOf(F, next))) return { ...T, editor: { ...T.editor, tab: 'write', seen: seen('write'), wrote: T.editor.wrote + 1, said: null }, form: { ...T.form, [F.expression.field]: '' } };
+    else if (got !== null && canonical(got) === canonical(writtenOf(F, next))) return { ...T, editor: { ...T.editor, wrote: T.editor.wrote + 1, said: null }, form: { ...T.form, [F.expression.field]: '' } };
     return { ...T, editor: { ...T.editor, said } };
   }
   if (c.declFx != null && T.editor?.declare) return { ...T, editor: { ...T.editor, fx: c.declFx } };
@@ -81,7 +82,7 @@ function providersTile(D, W, dec) {
 /**
  * What each panel of a tab draws, by the name data/flow.json gives it. A panel reads the state and the declaration and draws what it is
  * called for; which panels a tab has, and in what order, is the flow's.
- * @type {Record<string, (x: { S: any, D: any, W: any, ed: any, dec: any, d: any, checks: any[], k: number, all: any[], f: any, last: any }) => string | string[]>}
+ * @type {Record<string, (x: { S: any, D: any, W: any, ed: any, dec: any, d: any, checks: any[], k: number, all: any[], w: any, open: boolean, f: any, last: any }) => string | string[]>}
  */
 const PANELS = {
   'note-contract': ({ W }) => `<p class="ed-note">${esc(W.contract.note)}</p>`,
@@ -92,16 +93,26 @@ const PANELS = {
   circuit: ({ D, W, dec, k }) => circuitPanel(D, W, dec, k),
   'note-write': ({ W }) => `<p class="ed-note">${esc(W.write.note)}</p>`,
   providers: ({ D, W, dec }) => providersTile(D, W, dec),
-  'field-expression': ({ S, D, W, k, all }) => input(S, D.flow.expression.field, k >= all.length ? W.write.done : W.write.field, { area: true, lang: D.flow.expression.language, D, rows: D.flow.expression.rows, hint: W.write.hint }),
-  resolve: ({ W, k, all }) => `<div class="fld">${btn('decl:resolve', { declResolve: true }, `${icon('braces')}<span>${esc(W.write.resolve)}</span>`, 'act primary', k >= all.length)}</div>`,
-  said: ({ W, ed }) => (ed.said ? `<p class="ed-note">${icon('alert')}${esc(W.write.said[ed.said])}</p>` : ''),
-  resolved: ({ W, last, k }) => (last ? `<p class="ed-note" data-resolved="${k}">${icon('check-circle')}${esc(last.step ? fill(last.step.provider ? W.write.request : W.write.value, { name: last.step.name, provider: last.step.provider ?? '' }) : fill(W.write.selection, { id: last.outcome.id }))}</p>` : ''),
+  // The paste field stands only while what is written next is one of this tab's (data/flow.json tabs[].writes), in that writing's words.
+  'field-expression': ({ S, D, W, k, all, open }) => (open ? input(S, D.flow.expression.field, { ...W.write, ...W.write.by[Object.keys(all[k])[0]] }.field, { area: true, lang: D.flow.expression.language, D, rows: D.flow.expression.rows, hint: { ...W.write, ...W.write.by[Object.keys(all[k])[0]] }.hint }) : ''),
+  resolve: ({ W, open }) => (open ? `<div class="fld">${btn('decl:resolve', { declResolve: true }, `${icon('braces')}<span>${esc(W.write.resolve)}</span>`, 'act primary')}</div>` : ''),
+  said: ({ W, ed, open }) => (open && ed.said ? `<p class="ed-note">${icon('alert')}${esc(W.write.said[ed.said])}</p>` : ''),
+  resolved: ({ W, last, k }) => (last ? `<p class="ed-note" data-resolved="${k}">${icon('check-circle')}${esc(last.step ? fill(last.step.provider ? W.write.request : W.write.value, { name: last.step.name, provider: last.step.provider ?? '' }) : last.outcome ? fill(W.write.selection, { id: last.outcome.id }) : fill(W.write[Object.keys(last)[0]], Object.values(last)[0]))}</p>` : ''),
   languages: ({ D, W, k, f }) => (k ? languageRow(D, W, [f.given, f.answers]) : ''),
-  'fixture-pick': ({ W, ed, dec, k }) => (k ? `<div class="fld"><span>${esc(W.write.previewOn)}</span><div class="opts">${dec.fixtures.map((/** @type {any} */ x, /** @type {number} */ n) => btn(`decl:fx:${n}`, { declFx: n }, `<span>${esc(fill(W.write.fixture, { n: n + 1, outcome: x.outcome }))}</span>`, `opt${ed.fx === n ? ' on' : ''}`)).join('')}</div></div>` : ''),
-  fixtures: ({ D, W, dec }) => `<p class="ed-note">${esc(W.fixtures.note)}</p><ol class="cn-fixtures">${dec.fixtures.map((/** @type {any} */ f, /** @type {number} */ i) => {
-    const r = fixtureRun(dec, i), ex = dec.source.examples[i];
-    return `<li>${languageRow(D, W, [ex.given, ex.answers])}<span class="cn-from">${icon('external')}<span>${esc(fill(W.fixtures.from, { at: ex.label }))}</span></span><div class="fld"><span>${esc(W.fixtures.input)}</span>${inlineOf(D, ex.given)}</div>${Object.entries(ex.answers ?? {}).map(([k, v]) => `<div class="fld"><span>${esc(fill(W.fixtures.answer, { step: k }))}</span>${inlineOf(D, v)}</div>`).join('')}<b class="cn-out">${icon(r.ok ? 'check-circle' : 'alert')}<span>${esc(fill(r.ok ? W.fixtures.ends : W.fixtures.differs, { outcome: f.outcome, got: r.selected ?? '' }))}</span></b></li>`;
-  }).join('')}</ol>`,
+  'fixture-pick': ({ W, ed, w, k }) => (k ? `<div class="fld"><span>${esc(W.write.previewOn)}</span><div class="opts">${w.examples.map((/** @type {any} */ x, /** @type {number} */ n) => btn(`decl:fx:${n}`, { declFx: n }, `<span>${esc(fill(W.write.fixture, { n: n + 1, outcome: x.expect?.outcome ?? fill(W.fixtures.caught, x.expect?.caught ?? {}) }))}</span>`, `opt${ed.fx === n ? ' on' : ''}`)).join('')}</div></div>` : ''),
+  // The circuit lit along the picked fixture's run: each call's port and provider as its request and mocked answer held, a break lit where it was caught.
+  'fixture-circuit': ({ D, W, w, ed }) => {
+    const ex = w.examples[ed.fx] ?? w.examples[0], r = fixtureRunOf(w, ex), doc = circuitDocOfSej(w), L = D.flow.fixtureLights, lit = new Map();
+    for (const st of r.steps) {
+      const op = doc.operations.find((/** @type {any} */ o) => o.name === st.name && o.kind === 'invocation'), side = r.caught?.step === st.name ? r.caught.side : null;
+      if (!op) { lit.set(`operation:${st.name}`, st.refused !== undefined ? L.breaks : L.holds); continue; }
+      lit.set(`operation:${op.request}`, side === 'request' ? L.breaks : L.holds);
+      if (side !== 'request') for (const t of [`operation:${op.name}`, `provider:${op.provider}`]) lit.set(t, side ? L.breaks : L.holds);
+    }
+    if (r.outcome) lit.set(`variant:${r.outcome}`, L.holds);
+    return `<div class="fld ac-circuit" data-fixture-circuit="${esc(ex.label)}"><span>${esc(fill(W.fixtures.circuit, { label: ex.label }))}</span>${engineSvg(D, doc, lit)}</div>`;
+  },
+  fixtures: ({ D, W, w }) => `<p class="ed-note">${esc(W.fixtures.note)}</p>${w.examples.map((/** @type {any} */ ex) => fixtureHtmlOf(fixtureRunOf(w, ex), { D: D.engine, W: D.surface.fixture, paint: (l, t) => paintOf(D, l, t), icon })).join('')}`,
   checks: ({ W, checks }) => `<p class="ed-note">${esc(W.checks.note)}</p><ul class="cn-proves">${checks.map((c) => `<li class="${c.ok ? 'ok' : 'no'}">${icon(c.ok ? 'check-circle' : 'alert', c.ok ? 'tone-ok' : 'tone-warn')}<span>${esc(fill(W.checks[c.id][c.ok ? 'ok' : 'no'], c.found))}</span></li>`).join('')}</ul>`,
   'note-bind': ({ W, dec }) => `<p class="ed-note">${esc(dec.bind ? fill(W.bind.note, { command: dec.command, id: dec.id }) : fill(W.bind.noteProvider, { id: dec.id, by: dec.providerOf.declaration, step: dec.providerOf.step }))}</p>`,
   digest: ({ D, W, dec }) => `<div class="fld"><span>${esc(W.bind.digest)}</span>${inlineOf(D, digestOf(dec))}</div>`,
@@ -115,7 +126,8 @@ const PANELS = {
 export function declareEditorOf(S, D) {
   const W = D.surface.consumer.declare, ed = S.editor, dec = declOf(D, ed.declare), F = D.flow;
   const all = writingsOf(F, dec), k = Math.min(ed.wrote, all.length);
-  const x = { S, D, W, ed, dec, d: dec.declaration, checks: checksOf(D, dec, String(S.form.cap ?? '').trim()), k, all, f: dec.source.examples[ed.fx] ?? dec.source.examples[0], last: all[k - 1] };
+  const w = worldOf(F, dec, k)[dec.id], open = !!all[k] && (F.tabs.find((/** @type {any} */ t) => t.id === ed.tab).writes ?? []).includes(Object.keys(all[k])[0]);
+  const x = { S, D, W, ed, dec, d: dec.declaration, checks: checksOf(D, dec, String(S.form.cap ?? '').trim()), k, all, w, open, f: w.examples[ed.fx] ?? w.examples[0], last: all[k - 1] };
   const tabs = `<div class="opts" role="tablist">${tabsOf(D).map((t) => btn(`decl:tab:${t}`, { declTab: t }, `${icon(W.tabs[t].glyph)}<span>${esc(W.tabs[t].word)}</span>`, `opt${ed.tab === t ? ' on' : ''}`)).join('')}</div>`;
   const body = F.tabs.find((/** @type {any} */ t) => t.id === ed.tab).panels.flatMap((/** @type {string} */ p) => PANELS[p](x));
   const off = !stageable(S, D);
@@ -159,7 +171,7 @@ export const partsOf = (D, doc) => layoutCircuit(doc, [], D.engine.look.layout, 
  */
 export function engineSvg(D, doc, lit = []) {
   const lay = layoutCircuit(doc, [], D.engine.look.layout, { edit: false });
-  const lights = new Map([...lit].map((t) => [t, D.flow.lit]));
+  const lights = lit instanceof Map ? lit : new Map([...lit].map((t) => [t, D.flow.lit]));
   return drawCircuit(lay, { D: D.engine, c: doc, cap: doc.id, sel: null, related: new Set(), findings: new Map(), lights }).replace(/ data-cmd="[^"]*"/g, '').replace(/ role="button"/g, '').replace(/ tabindex="0"/g, '');
 }
 

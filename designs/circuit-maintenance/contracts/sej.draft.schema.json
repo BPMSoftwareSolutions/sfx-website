@@ -5,7 +5,7 @@
   "description": "data/sej.json: where an expression's step, call and value land on the circuit it creates (the ports and slots), where each kind of part keeps its expression and what a click on it reveals, how a pointer is said in words, what tells list items apart when two declarations are compared, and the blocks the transformation strip shows with what each line of the circuit it draws says. The engine (js/from-sej.js, js/strip.js, js/app.js) reads it; nothing here is a word shown (those are data/surface.json panels).",
   "type": "object",
   "additionalProperties": false,
-  "required": ["$schema", "about", "authors", "scaffolds", "identity", "derives", "holders", "reveals", "where", "strip"],
+  "required": ["$schema", "about", "authors", "scaffolds", "identity", "derives", "holders", "reveals", "where", "strip", "fixture"],
   "$defs": {
     "template": { "type": "string", "minLength": 1, "maxLength": 80 },
     "name": { "type": "string", "pattern": "^[a-zA-Z][a-zA-Z0-9]*$" }
@@ -21,7 +21,7 @@
       "additionalProperties": false,
       "required": ["ports", "slots", "fromTemplate", "requestSuffix", "composes"],
       "properties": {
-        "ports": { "type": "object", "additionalProperties": false, "required": ["transform", "invoke"], "properties": { "transform": { "type": "string", "minLength": 1 }, "invoke": { "type": "string", "minLength": 1 } } },
+        "ports": { "type": "object", "additionalProperties": false, "required": ["transform", "invoke"], "properties": { "transform": { "type": "string", "minLength": 1 }, "invoke": { "type": "string", "minLength": 1 }, "statement": { "type": "string", "minLength": 1, "description": "The provider that runs a statement step, its platform the statement's slot is on." } } },
         "slots": { "type": "object", "additionalProperties": false, "required": ["request", "call", "value"], "properties": { "request": { "$ref": "#/$defs/template" }, "call": { "$ref": "#/$defs/template" }, "value": { "$ref": "#/$defs/template" } } },
         "shapes": {
           "type": "object",
@@ -64,6 +64,13 @@
           "at": { "type": "string", "description": "The path inside the item to the expression." }
         }
       }
+    },
+    "fixture": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["glyphs"],
+      "description": "The fixture panel (js/sej-strip.js fixtureHtmlOf): the glyph for each thing it draws, from the app's icon set, so a fixture run is drawn with icons as its guides and no glyph is a literal in code.",
+      "properties": { "glyphs": { "type": "object", "required": ["fixture", "given", "call", "each", "value", "request", "mocked", "holds", "breaks", "outcome", "unmocked"], "additionalProperties": { "type": "string", "pattern": "^[a-z][a-z-]*$" } } }
     },
     "reveals": { "type": "object", "minProperties": 1, "additionalProperties": { "type": "string" } },
     "where": {

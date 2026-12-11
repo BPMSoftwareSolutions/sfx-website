@@ -192,16 +192,19 @@ The owner, 2026-12-10: “the scenes must illustrate that SEJ creates the circui
 - **An SEJ source** (`contracts/sej-source.draft.schema.json`) is a capability as its expressions:
   - its id, revision, intent and the shape it's drawn in;
   - its inputs (`given`);
-  - its steps, each an expression: the request a call hands its provider, or a value worked out;
+  - its steps, each an expression: the request a call hands its provider, or a value worked out. A call can run once for each item of a list (`each`, the name it reads an item by, its `limit`). A step that asks a model holds its `role`: the model the role selects, what it is told and the schema its answer must hold. A step the estate keeps as a statement holds it as written (`statement`: its language and text), so a source is the whole circuit;
   - its outcomes, each with the expression that selects it;
-  - examples, which every expression is previewed on.
+  - its named transformations (`named`), which any step reaches with `call`;
+  - where it goes on after an outcome (`continues`): the later scenario it starts, a source of its own drawn as a circuit of its own (opened from the outcome's mark, its lens a scenario of its root), and the edge group its selection is in;
+  - the contracts of the providers it calls (`providers`: what each takes and answers, as the catalogue declares them), and what it hands back itself (`answer`);
+  - its fixtures (`examples`): the inputs, the answer each provider would give for each call, and how the run must end (`expect`: an outcome, or caught at a step's request or answer).
 
   A step that calls a capability names it as its provider. A call kept in the estate with no request expression of its own names its provider and holds no expression, and nothing is invented for it.
 - **An SEJ edit** (`contracts/sej-edit.draft.schema.json`) is what one step of a scene does to the SEJ on the screen, as data. It is one of:
   - `create` a source whole;
   - `scaffold` a new one's first body;
-  - add or replace an input (`given`), a `step` or an `outcome`;
-  - `change` one member, by a pointer made of names (`/steps/<name>/expression/…`);
+  - add or replace an input (`given`), a `step`, an `outcome`, a named transformation (`named`), a continuation (`continues`), a provider's contracts (`provider`) or a fixture (`example`), or write what it hands back (`answer`);
+  - `change` one member, by a pointer made of names (`/steps/<name>/expression/…`, `/steps/<name>/role/selection`, `/continues/<outcome>/group`, `/examples/<label>/answers/…`);
   - `remove` a part;
   - `bind` a call to another capability as its provider;
   - `drop` a source from the screen.
@@ -226,11 +229,13 @@ The owner, 2026-12-10: “the scenes must illustrate that SEJ creates the circui
 |---|---|
 | `js/from-sej.js` `circuitDocOfSej(source, {derives, namespace})` | Resolves a source into its circuit document: inputs, event, operations, slots, provider bindings and outcomes, in the source's shape |
 | `scaffoldSej(spec)` | A new capability's first body, from its inputs and the calls it makes (each call's request composed from the fields its provider takes), so most of the work is done before a person types (the owner, 2026-12-10: “when a new capability is first created, it is scaffolded in SEJ so that most of the work is done for it's initial body of SEJ”) |
+| `fixtureRunOf(source, fixture, {world})` | A capability tested on a fixture, virtually: the circuit runs on the fixture's inputs with every provider mocked by the answer the fixture gives. Each request a step composes is held to what its provider takes, and the run stops there when it breaks it, so the provider is never called. Each mocked answer is held to what that provider answers. Then the outcome, against the one the fixture expects |
 | `bindAsProvider(doc, step, providerDoc)` | Binds a capability as the provider of another's step, through its port into that step's slot: the fractal |
 | `applySejEdits(world, edits)` | Applies a beat's edits to the sources on the screen |
 | `readsOf(expression)` | What an expression reads: the inputs and the earlier steps it depends on, which the circuit's wires draw |
 | `js/sej-strip.js` `stripOfWorld(before, after)`, `stripOfSources`, `stripOfPairs` | What a step did: each changed expression before and after, previewed on the example, and what it drew |
 | `stripHtmlOf(view, {paint})` | The strip drawn, every expression and value in colour by the app's one editor renderer |
+| `fixtureHtmlOf(run, {paint, icon})` | A fixture run drawn: its inputs, each request with its contract held or broken, each mocked answer marked as mocked, and the outcome against the one expected, every value in colour, its glyphs `data/sej.json` `fixture.glyphs` |
 | `revealOfDoc(doc, part)` | A circuit part's own SEJ, for the popup a click opens |
 | `workedOf(source, example)` | Every step worked out on an example, so an outcome's preview sees the steps it reads |
 | `js/sej.js` `preview(expression, scope)` | An expression evaluated the kernels' way, held to their evaluator by `data/sej-vectors.json` |
@@ -240,6 +245,8 @@ The owner, 2026-12-10: “the scenes must illustrate that SEJ creates the circui
 - **A new capability starts scaffolded** (*New capability*): its inputs and its first call are named, and `scaffoldSej` writes the request.
 - **Every beat of SEJ, Compose, Kernels, Agent and the four providers' scaffolds carries its edits.** `scripts/sej-edits.mjs` writes them from what each beat's own actions make. `scripts/check.mjs` holds the sources the engine keeps after every beat equal to `applySejEdits` of the edits, and holds every action that changes the estate to a strip that shows it.
 - **A call to a capability** is a `step` and then a `bind`, so the bind is shown as its own transformation.
+
+**Fixtures test the circuit virtually.** A capability's fixtures are part of its SEJ. Running them runs the circuit with every provider mocked, external ones included, so the data contracts and payloads are tested before anything runs for real: a payload that breaks its provider's contract is caught at the port, and the provider is never called. The owner, 2026-12-11: “Fixtures are powerful because it enables virtualized testing of the data contracts, even for mocking external providers to ensure the circuit executes on the write contract and payloads.”
 
 **The kernels in the circuit.** A provider runs on the kernel its profile names. The circuit draws a runtime kernel for each language over the providers, each with its language's mark from the infographic layer's retained artwork (Node, Python, Java, C#), and wires each provider to its kernel (`data/kernels.json`). The run's dot goes from a provider into its kernel and back, with the profile read, the entry resolved, the code loaded by its digest and the answer the code returned. The Kernels scene authors one capability whose four providers run in Node, C#, Java and Python. A provider whose port declares its entries' language shows its kernel in every scene (`js/app.js` `kernelsOf`). The owner, 2026-12-10: “Show a circuit that has a provider for each language (Node, Python, Java, and C#), and how each runtime kernel resolves them during execution of the circuit.” And: “make sure we use the language icons for each kernel (we have the inventory).”
 

@@ -12,7 +12,7 @@ import { live } from './model.js';
 import { codeOf, paintOf } from '../../coding-agent/js/syntax.js';
 import { esc } from './draw.js';
 import { fill } from './model.js';
-import { isSej, sejView, sejChanges, answerOf, answered, stripViewOf, stripHtmlOf } from './sej-strip.js';
+import { isSej, sejView, sejChanges, answerOf, answered, stripViewOf, stripHtmlOf, stripOfSources } from './sej-strip.js';
 export { isSej, sejView, sejChanges };
 
 /** @param {any} a @param {any} b */
@@ -68,6 +68,11 @@ export function stripOf(E0, E1, D) {
     try { now = withNamed(declarationOf(E1, D, cap), c); } catch { now = null; }
     if (!now || same(was, now)) continue;
     items.push({ ...stripViewOf(was, now, { D, cap, example: exampleOf(D, cap) }), drawn: drawnOf(E0, E1, D, cap) });
+  }
+  // What the source keeps beside its declaration (its providers' contracts and its fixtures) is shown as the source data it is.
+  for (const [cap, c] of Object.entries(E1.circuits)) {
+    const f0 = E0.circuits[cap]?.fixtures, f1 = /** @type {any} */ (c).fixtures, of = (/** @type {any} */ f) => ({ id: cap, steps: [], outcomes: [], providers: f?.providers ?? [], examples: f?.examples ?? [] });
+    if (f0 !== f1 && !same(f0, f1) && !items.some((x) => x.cap === cap)) items.push({ ...stripOfSources(of(f0), of(f1), { D }), drawn: null, fixtures: true });
   }
   return items.length ? { items } : null;
 }

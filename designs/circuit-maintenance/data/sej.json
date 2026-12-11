@@ -10,7 +10,8 @@
   "derives": {
     "ports": {
       "transform": "sda-authority-transformation-port.v1",
-      "invoke": "generic-capability-invocation.v1"
+      "invoke": "generic-capability-invocation.v1",
+      "statement": "sda-declared-read-graph-provider.v1"
     },
     "slots": {
       "request": "{cap}-{step}-request",
@@ -273,6 +274,24 @@
     "provider-scraper",
     "provider-service",
     "kernels",
-    "agent"
-  ]
+    "agent",
+    "provider-model",
+    "source"
+  ],
+  "fixture": {
+    "glyphs": {
+      "fixture": "fixture",
+      "given": "input-mark",
+      "call": "plug",
+      "each": "loop",
+      "value": "calc",
+      "request": "contract",
+      "mocked": "flask",
+      "holds": "check-circle",
+      "breaks": "refused",
+      "outcome": "target",
+      "unmocked": "question",
+      "statement": "database"
+    }
+  }
 }

@@ -237,17 +237,6 @@
           }
         }
       },
-      "fixtures": [
-        {
-          "outcome": "COMPOSED"
-        },
-        {
-          "outcome": "INCOMPLETE"
-        },
-        {
-          "outcome": "NOT_COMPILED"
-        }
-      ],
       "run": {
         "from": "circuit-maintenance/sej#declaration",
         "input": {
@@ -403,14 +392,16 @@
           }
         }
       },
-      "fixtures": [
-        {
-          "outcome": "RAN"
-        },
-        {
-          "outcome": "NOT_RUN"
-        }
+      "pasted": [
+        "The digest pasted with its prefix",
+        "The port answering with no runtime"
       ],
+      "fixturesFrom": {
+        "The triage file on its eight examples": "coding-agent/node#differs",
+        "An example that never ends": "coding-agent/node#differs",
+        "The digest pasted with its prefix": "coding-agent/node#differs",
+        "The port answering with no runtime": "coding-agent/node#differs"
+      },
       "run": {
         "from": "coding-agent/node#differs",
         "input": {
@@ -620,14 +611,6 @@
           }
         }
       },
-      "fixtures": [
-        {
-          "outcome": "COMPARABLE"
-        },
-        {
-          "outcome": "DIFFERS"
-        }
-      ],
       "run": {
         "from": "coding-agent/pickup#finished",
         "input": {
@@ -688,14 +671,6 @@
           }
         }
       },
-      "fixtures": [
-        {
-          "outcome": "GROUPED"
-        },
-        {
-          "outcome": "SEPARATE"
-        }
-      ],
       "run": {
         "from": "coding-agent/repository#read",
         "input": {
@@ -755,14 +730,6 @@
           }
         }
       },
-      "fixtures": [
-        {
-          "outcome": "SAME"
-        },
-        {
-          "outcome": "DIFFERS"
-        }
-      ],
       "run": {
         "from": "coding-agent/repository#differs",
         "input": {
@@ -823,15 +790,7 @@
             "replaced": "catalogue"
           }
         }
-      },
-      "fixtures": [
-        {
-          "outcome": "PARITY"
-        },
-        {
-          "outcome": "DIFFERS"
-        }
-      ]
+      }
     },
     {
       "id": "open-pull-request",
@@ -873,17 +832,6 @@
           }
         }
       },
-      "fixtures": [
-        {
-          "outcome": "OPENED"
-        },
-        {
-          "outcome": "OPENED_AS_DRAFT"
-        },
-        {
-          "outcome": "REFUSED"
-        }
-      ],
       "run": {
         "from": "coding-agent/reuse#proposed",
         "input": {
@@ -942,15 +890,7 @@
           "source": "data/sej/establish-fulfillment.json",
           "providers": {}
         }
-      },
-      "fixtures": [
-        {
-          "outcome": "UNMET"
-        },
-        {
-          "outcome": "ALL_MET"
-        }
-      ]
+      }
     },
     {
       "id": "select-capability-for-objective",
@@ -991,17 +931,6 @@
           }
         }
       },
-      "fixtures": [
-        {
-          "outcome": "SELECTED"
-        },
-        {
-          "outcome": "FULFILLED"
-        },
-        {
-          "outcome": "NO_CANDIDATE"
-        }
-      ],
       "run": {
         "from": "coding-agent/question#ask",
         "input": {

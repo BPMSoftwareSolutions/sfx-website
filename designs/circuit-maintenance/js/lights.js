@@ -28,6 +28,8 @@ export function routeOf(E, D, cap, r) {
     if (!op) continue;
     const t = `operation:${op.name}`;
     out.push({ t, cls: 'lt-current', stop: true, ms: s.ms });
+    // A request a contract catches at its port goes no further: the port lights failed, and the provider is never reached.
+    if (s.at === 'port') { if (op.slot) out.push({ t: `slot:${op.slot}`, cls: 'lt-fail', stop: true }); out.push({ t, cls: 'lt-fail', stop: false }); continue; }
     /** @type {string[]} */
     const via = [];
     if (op.slot && (c.slots ?? []).some((/** @type {any} */ x) => x.id === op.slot && live(x))) via.push(`slot:${op.slot}`);

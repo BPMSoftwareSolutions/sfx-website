@@ -723,6 +723,9 @@
             }
           ]
         }
+      },
+      "expect": {
+        "outcome": "SAME"
       }
     },
     {
@@ -1071,6 +1074,9 @@
             }
           ]
         }
+      },
+      "expect": {
+        "outcome": "DIFFERS"
       }
     }
   ]

@@ -189,11 +189,12 @@
                     }
                   }
                 ],
+                "providers": [],
                 "steps": [],
                 "outcomes": [],
                 "examples": [
                   {
-                    "label": "coding-agent/node#differs",
+                    "label": "The triage file on its eight examples",
                     "given": {
                       "file": "triage-ticket.mjs",
                       "sha256": "1a344571f41937d8e110d2612e16baceaa23db7cb6195511562d4d926df01c55",
@@ -421,10 +422,13 @@
                           }
                         ]
                       }
+                    },
+                    "expect": {
+                      "outcome": "RAN"
                     }
                   },
                   {
-                    "label": "coding-agent/node#differs",
+                    "label": "An example that never ends",
                     "given": {
                       "file": "triage-ticket.mjs",
                       "sha256": "1a344571f41937d8e110d2612e16baceaa23db7cb6195511562d4d926df01c55",
@@ -649,11 +653,14 @@
                           }
                         ]
                       }
+                    },
+                    "expect": {
+                      "outcome": "NOT_RUN"
                     }
                   }
                 ]
               },
-              "note": "Naming it creates the capability with its inputs and examples, and no expression yet."
+              "note": "Naming it creates the capability with its inputs and the fixtures it comes with, and no expression yet."
             }
           ]
         }
@@ -664,12 +671,128 @@
       "title": "Write its expressions",
       "beats": [
         {
-          "id": "run",
-          "say": "Pasting the request to the platform's language port puts the run step on the circuit. The request is built for each example. It carries the entry and the digest, no network, and the example's own answers for every outside call. The request lands on a transformation slot, and the call on an invocation slot to its provider.",
+          "id": "port",
+          "say": "Before any step, paste the language port's contracts. What the port takes and what it answers join the expressions, so every fixture can hold a request and an answer to them.",
           "do": [
             {
               "click": "decl:tab:write"
             },
+            {
+              "paste": "input:expr",
+              "text": "{\n \"provider\": \"sfx-api-run-language-port.v1\",\n \"request\": {\n  \"type\": \"array\",\n  \"minItems\": 1,\n  \"items\": {\n   \"type\": \"object\",\n   \"additionalProperties\": false,\n   \"required\": [\n    \"language\",\n    \"entry\",\n    \"digest\",\n    \"arguments\",\n    \"network\",\n    \"answers\"\n   ],\n   \"properties\": {\n    \"language\": {\n     \"enum\": [\n      \"node\",\n      \"python\",\n      \"csharp\",\n      \"java\"\n     ]\n    },\n    \"entry\": {\n     \"type\": \"object\",\n     \"additionalProperties\": false,\n     \"required\": [\n      \"module\",\n      \"export\"\n     ],\n     \"properties\": {\n      \"module\": {\n       \"type\": \"string\",\n       \"pattern\": \"^[A-Za-z0-9_.-]+$\"\n      },\n      \"export\": {\n       \"type\": \"string\",\n       \"minLength\": 1\n      }\n     }\n    },\n    \"digest\": {\n     \"type\": \"string\",\n     \"pattern\": \"^[0-9a-f]{64}$\"\n    },\n    \"arguments\": {\n     \"type\": \"object\"\n    },\n    \"network\": {\n     \"const\": \"none\"\n    },\n    \"answers\": {\n     \"type\": \"object\"\n    }\n   }\n  }\n },\n \"answer\": {\n  \"type\": \"object\",\n  \"required\": [\n   \"runtime\",\n   \"results\"\n  ],\n  \"properties\": {\n   \"runtime\": {\n    \"type\": \"string\",\n    \"minLength\": 1\n   },\n   \"results\": {\n    \"type\": \"array\",\n    \"items\": {\n     \"type\": \"object\",\n     \"required\": [\n      \"id\"\n     ],\n     \"properties\": {\n      \"id\": {\n       \"type\": \"string\",\n       \"minLength\": 1\n      },\n      \"raised\": {\n       \"type\": \"string\",\n       \"minLength\": 1\n      },\n      \"message\": {\n       \"type\": \"string\"\n      },\n      \"timedOut\": {\n       \"type\": \"boolean\"\n      }\n     }\n    }\n   }\n  }\n }\n}"
+            },
+            {
+              "click": "decl:resolve"
+            }
+          ],
+          "sej": [
+            {
+              "source": "run-in-sandbox",
+              "provider": {
+                "id": "sfx-api-run-language-port.v1",
+                "request": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "language",
+                      "entry",
+                      "digest",
+                      "arguments",
+                      "network",
+                      "answers"
+                    ],
+                    "properties": {
+                      "language": {
+                        "enum": [
+                          "node",
+                          "python",
+                          "csharp",
+                          "java"
+                        ]
+                      },
+                      "entry": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "module",
+                          "export"
+                        ],
+                        "properties": {
+                          "module": {
+                            "type": "string",
+                            "pattern": "^[A-Za-z0-9_.-]+$"
+                          },
+                          "export": {
+                            "type": "string",
+                            "minLength": 1
+                          }
+                        }
+                      },
+                      "digest": {
+                        "type": "string",
+                        "pattern": "^[0-9a-f]{64}$"
+                      },
+                      "arguments": {
+                        "type": "object"
+                      },
+                      "network": {
+                        "const": "none"
+                      },
+                      "answers": {
+                        "type": "object"
+                      }
+                    }
+                  }
+                },
+                "answer": {
+                  "type": "object",
+                  "required": [
+                    "runtime",
+                    "results"
+                  ],
+                  "properties": {
+                    "runtime": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "results": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "id"
+                        ],
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "raised": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "message": {
+                            "type": "string"
+                          },
+                          "timedOut": {
+                            "type": "boolean"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "run",
+          "say": "Pasting the request to the platform's language port puts the run step on the circuit. The request is built for each example. It carries the entry and the digest, no network, and the example's own answers for every outside call. The request lands on a transformation slot, and the call on an invocation slot to its provider.",
+          "do": [
             {
               "paste": "input:expr",
               "text": "{\n \"name\": \"run\",\n \"calls\": \"sfx-api-run-language-port.v1\",\n \"expression\": {\n  \"op\": \"map\",\n  \"from\": {\n   \"op\": \"path\",\n   \"path\": \"examples\"\n  },\n  \"as\": \"example\",\n  \"value\": {\n   \"op\": \"object\",\n   \"fields\": {\n    \"language\": {\n     \"op\": \"path\",\n     \"path\": \"language\"\n    },\n    \"entry\": {\n     \"op\": \"object\",\n     \"fields\": {\n      \"module\": {\n       \"op\": \"path\",\n       \"path\": \"file\"\n      },\n      \"export\": {\n       \"op\": \"path\",\n       \"path\": \"export\"\n      }\n     }\n    },\n    \"digest\": {\n     \"op\": \"path\",\n     \"path\": \"sha256\"\n    },\n    \"arguments\": {\n     \"op\": \"path\",\n     \"from\": \"example\",\n     \"path\": \"args\"\n    },\n    \"network\": {\n     \"op\": \"literal\",\n     \"value\": \"none\"\n    },\n    \"answers\": {\n     \"op\": \"path\",\n     \"from\": \"example\",\n     \"path\": \"answers\"\n    }\n   }\n  }\n }\n}"
@@ -975,10 +1098,193 @@
         },
         {
           "id": "fixtures",
-          "say": "The first fixture is the ticket triage file in Node, held by its digest, with its eight examples. Seven return and one raises a type error, just as the code's own kept run did on Node.",
+          "say": "On its fixtures the circuit runs virtually. The language port is mocked by the answer each fixture gives, and each request and mocked answer is held to the port's contracts. Both fixtures end where they should.",
           "do": [
             {
               "click": "decl:tab:fixtures"
+            }
+          ]
+        },
+        {
+          "id": "broken",
+          "say": "Now paste a fixture whose digest still carries its prefix. Its request breaks what the port takes, so it's caught right there and the port is never called. The circuit lights that request in red, a bad payload found without running anything.",
+          "do": [
+            {
+              "paste": "input:expr",
+              "text": "{\n \"label\": \"The digest pasted with its prefix\",\n \"given\": {\n  \"file\": \"triage-ticket.mjs\",\n  \"sha256\": \"sha256:1a344571f41937d8e110d2612e16baceaa23db7cb6195511562d4d926df01c55\",\n  \"language\": \"node\",\n  \"export\": \"triageTicket\",\n  \"examples\": [\n   {\n    \"id\": \"outage\",\n    \"label\": \"Checkout is down\",\n    \"args\": {\n     \"subject\": \"Checkout is down for every customer\",\n     \"body\": \"Since 09:40 every card payment fails with a 502.\",\n     \"tier\": \"standard\"\n    },\n    \"answers\": {\n     \"classify-ticket\": {\n      \"status\": \"RETURNED\",\n      \"normalizedResponse\": {\n       \"structuredValue\": {\n        \"category\": \"outage\",\n        \"urgency\": \"high\",\n        \"confidence\": 0.94\n       }\n      }\n     }\n    }\n   },\n   {\n    \"id\": \"enterprise\",\n    \"label\": \"Invoice export fails, enterprise\",\n    \"args\": {\n     \"subject\": \"Invoice export fails for our finance team\",\n     \"body\": \"Every export since Monday stops at 40% and our month end is Friday.\",\n     \"tier\": \"enterprise\"\n    },\n    \"answers\": {\n     \"classify-ticket\": {\n      \"status\": \"RETURNED\",\n      \"normalizedResponse\": {\n       \"structuredValue\": {\n        \"category\": \"bug\",\n        \"urgency\": \"high\",\n        \"confidence\": 0.81\n       }\n      }\n     }\n    }\n   }\n  ]\n },\n \"answers\": {},\n \"expect\": {\n  \"caught\": {\n   \"step\": \"run\",\n   \"side\": \"request\"\n  }\n }\n}"
+            },
+            {
+              "click": "decl:resolve"
+            },
+            {
+              "click": "decl:fx:2"
+            }
+          ],
+          "sej": [
+            {
+              "source": "run-in-sandbox",
+              "example": {
+                "label": "The digest pasted with its prefix",
+                "given": {
+                  "file": "triage-ticket.mjs",
+                  "sha256": "sha256:1a344571f41937d8e110d2612e16baceaa23db7cb6195511562d4d926df01c55",
+                  "language": "node",
+                  "export": "triageTicket",
+                  "examples": [
+                    {
+                      "id": "outage",
+                      "label": "Checkout is down",
+                      "args": {
+                        "subject": "Checkout is down for every customer",
+                        "body": "Since 09:40 every card payment fails with a 502.",
+                        "tier": "standard"
+                      },
+                      "answers": {
+                        "classify-ticket": {
+                          "status": "RETURNED",
+                          "normalizedResponse": {
+                            "structuredValue": {
+                              "category": "outage",
+                              "urgency": "high",
+                              "confidence": 0.94
+                            }
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "id": "enterprise",
+                      "label": "Invoice export fails, enterprise",
+                      "args": {
+                        "subject": "Invoice export fails for our finance team",
+                        "body": "Every export since Monday stops at 40% and our month end is Friday.",
+                        "tier": "enterprise"
+                      },
+                      "answers": {
+                        "classify-ticket": {
+                          "status": "RETURNED",
+                          "normalizedResponse": {
+                            "structuredValue": {
+                              "category": "bug",
+                              "urgency": "high",
+                              "confidence": 0.81
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                },
+                "answers": {},
+                "expect": {
+                  "caught": {
+                    "step": "run",
+                    "side": "request"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "no-runtime",
+          "say": "One more fixture mocks an answer with no runtime in it. The request holds, but the answer breaks what the port answers. It's caught at the answer, and the circuit lights the call in red.",
+          "do": [
+            {
+              "paste": "input:expr",
+              "text": "{\n \"label\": \"The port answering with no runtime\",\n \"given\": {\n  \"file\": \"triage-ticket.mjs\",\n  \"sha256\": \"1a344571f41937d8e110d2612e16baceaa23db7cb6195511562d4d926df01c55\",\n  \"language\": \"node\",\n  \"export\": \"triageTicket\",\n  \"examples\": [\n   {\n    \"id\": \"outage\",\n    \"label\": \"Checkout is down\",\n    \"args\": {\n     \"subject\": \"Checkout is down for every customer\",\n     \"body\": \"Since 09:40 every card payment fails with a 502.\",\n     \"tier\": \"standard\"\n    },\n    \"answers\": {\n     \"classify-ticket\": {\n      \"status\": \"RETURNED\",\n      \"normalizedResponse\": {\n       \"structuredValue\": {\n        \"category\": \"outage\",\n        \"urgency\": \"high\",\n        \"confidence\": 0.94\n       }\n      }\n     }\n    }\n   },\n   {\n    \"id\": \"enterprise\",\n    \"label\": \"Invoice export fails, enterprise\",\n    \"args\": {\n     \"subject\": \"Invoice export fails for our finance team\",\n     \"body\": \"Every export since Monday stops at 40% and our month end is Friday.\",\n     \"tier\": \"enterprise\"\n    },\n    \"answers\": {\n     \"classify-ticket\": {\n      \"status\": \"RETURNED\",\n      \"normalizedResponse\": {\n       \"structuredValue\": {\n        \"category\": \"bug\",\n        \"urgency\": \"high\",\n        \"confidence\": 0.81\n       }\n      }\n     }\n    }\n   }\n  ]\n },\n \"answers\": {\n  \"run\": {\n   \"results\": [\n    {\n     \"id\": \"outage\",\n     \"returned\": {\n      \"route\": \"PAGE_ON_CALL\",\n      \"category\": \"outage\",\n      \"urgency\": \"high\"\n     }\n    },\n    {\n     \"id\": \"enterprise\",\n     \"returned\": {\n      \"route\": \"PAGE_ON_CALL\",\n      \"category\": \"bug\",\n      \"urgency\": \"high\"\n     }\n    }\n   ]\n  }\n },\n \"expect\": {\n  \"caught\": {\n   \"step\": \"run\",\n   \"side\": \"answer\"\n  }\n }\n}"
+            },
+            {
+              "click": "decl:resolve"
+            },
+            {
+              "click": "decl:fx:3"
+            }
+          ],
+          "sej": [
+            {
+              "source": "run-in-sandbox",
+              "example": {
+                "label": "The port answering with no runtime",
+                "given": {
+                  "file": "triage-ticket.mjs",
+                  "sha256": "1a344571f41937d8e110d2612e16baceaa23db7cb6195511562d4d926df01c55",
+                  "language": "node",
+                  "export": "triageTicket",
+                  "examples": [
+                    {
+                      "id": "outage",
+                      "label": "Checkout is down",
+                      "args": {
+                        "subject": "Checkout is down for every customer",
+                        "body": "Since 09:40 every card payment fails with a 502.",
+                        "tier": "standard"
+                      },
+                      "answers": {
+                        "classify-ticket": {
+                          "status": "RETURNED",
+                          "normalizedResponse": {
+                            "structuredValue": {
+                              "category": "outage",
+                              "urgency": "high",
+                              "confidence": 0.94
+                            }
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "id": "enterprise",
+                      "label": "Invoice export fails, enterprise",
+                      "args": {
+                        "subject": "Invoice export fails for our finance team",
+                        "body": "Every export since Monday stops at 40% and our month end is Friday.",
+                        "tier": "enterprise"
+                      },
+                      "answers": {
+                        "classify-ticket": {
+                          "status": "RETURNED",
+                          "normalizedResponse": {
+                            "structuredValue": {
+                              "category": "bug",
+                              "urgency": "high",
+                              "confidence": 0.81
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                },
+                "answers": {
+                  "run": {
+                    "results": [
+                      {
+                        "id": "outage",
+                        "returned": {
+                          "route": "PAGE_ON_CALL",
+                          "category": "outage",
+                          "urgency": "high"
+                        }
+                      },
+                      {
+                        "id": "enterprise",
+                        "returned": {
+                          "route": "PAGE_ON_CALL",
+                          "category": "bug",
+                          "urgency": "high"
+                        }
+                      }
+                    ]
+                  }
+                },
+                "expect": {
+                  "caught": {
+                    "step": "run",
+                    "side": "answer"
+                  }
+                }
+              }
             }
           ]
         }

@@ -12,8 +12,8 @@
  * capability or a command: it is all data. Pure: the same in the browser and in Node.
  */
 import { fillAll } from '../../circuit-maintenance/js/model.js';
-import { applySejEdits, bindAsProvider, circuitDocOfSej } from '../../circuit-maintenance/js/from-sej.js';
-import { programOfCircuit, programOfDeclaration, trialOfCircuit, worked } from './sej-view.js';
+import { applySejEdits, bindAsProvider, circuitDocOfSej, fixtureRunOf } from '../../circuit-maintenance/js/from-sej.js';
+import { programOfCircuit, trialOfCircuit, worked } from './sej-view.js';
 import { sha256 } from './sha256.js';
 
 /** Every declaration the consumers ask for. @param {any} D @returns {any[]} */
@@ -43,13 +43,18 @@ export function declStatus(S, id) {
 }
 
 /** What a person writes, in order, as the flow says (data/flow.json writings): each a part of the capability's source, named by what it is. @param {any} F the flow @param {any} dec @returns {Record<string, any>[]} */
-export const writingsOf = (F, dec) => F.writings.flatMap((/** @type {any} */ w) => dec.source[w.from].map((/** @type {any} */ x) => ({ [w.as]: x })));
+export const writingsOf = (F, dec) => F.writings.flatMap((/** @type {any} */ w) => (dec.source[w.from] ?? []).filter((/** @type {any} */ x) => !w.only || (dec[w.only] ?? []).includes(x.label)).map((/** @type {any} */ x) => ({ [w.as]: x })));
 
 /**
  * The SEJ sources on the editor's screen once the first k expressions are resolved: the capability created with its inputs and examples, then
  * each expression written as an edit (circuit maintenance's applySejEdits), the edits a scene's beats carry. @param {any} F @param {any} dec @param {number} [k]
  */
-export const worldOf = (F, dec, k = Infinity) => applySejEdits({}, [{ source: dec.id, create: { ...dec.source, steps: [], outcomes: [] } }, ...writingsOf(F, dec).slice(0, k).map((w) => ({ source: dec.id, ...w }))]);
+export function worldOf(F, dec, k = Infinity) {
+  // Created with everything its source keeps that nobody writes: its inputs, and the contracts and fixtures it comes with.
+  const ws = writingsOf(F, dec), written = new Set(ws.map((w) => Object.values(w)[0]));
+  const create = Object.fromEntries(Object.entries(dec.source).map(([n, v]) => [n, Array.isArray(v) && F.writings.some((/** @type {any} */ w) => w.from === n) ? v.filter((x) => !written.has(x)) : v]));
+  return applySejEdits({}, [{ source: dec.id, create }, ...ws.slice(0, k).map((w) => ({ source: dec.id, ...w }))]);
+}
 
 /** What the person types or pastes for one writing, as the flow's `written` reads it from the declaration. @param {any} F @param {Record<string, any>} w */
 export function writtenOf(F, w) {
@@ -82,11 +87,10 @@ export function bindingsOf(S, D, dec) {
   return out;
 }
 
-/** A capability's fixture: its source's example, each call's answer as the value it returns, worked out on the kernels' evaluator. @param {any} dec @param {number} i */
+/** A capability's fixture, run virtually by circuit maintenance's fixtureRunOf: every provider mocked, each request and mocked answer held to its contract. @param {any} dec @param {number} i */
 export function fixtureRun(dec, i) {
-  const ex = dec.source.examples[i], answers = Object.fromEntries(Object.entries(ex.answers ?? {}).map(([k, v]) => [k, { op: 'literal', value: v }]));
-  const r = worked(programOfDeclaration(dec.source), ex.given, answers);
-  return { ...r, fixture: dec.fixtures[i], ok: r.selected === dec.fixtures[i].outcome && !r.steps.some((/** @type {any} */ s) => s.refused) };
+  const r = fixtureRunOf(dec.source, dec.source.examples[i]);
+  return { ...r, selected: r.outcome, ok: r.holds, held: Object.fromEntries(r.steps.map((/** @type {any} */ s) => [s.name, s.kind === 'value' ? s.value : s.calls?.[0]?.answer])) };
 }
 
 /** Every operator a declaration's SEJ uses. @param {any} dec @returns {string[]} */
@@ -116,7 +120,7 @@ export function providersOf(D, dec) {
 export function checksOf(D, dec, typed) {
   const d = dec.declaration, src = dec.source, ops = operatorsOf(dec), unknown = ops.filter((o) => !D.operators.includes(o));
   const names = src.given.map((/** @type {any} */ f) => f.name), variants = d.then.variants.map((/** @type {any} */ v) => v.id), picked = src.outcomes.map((/** @type {any} */ o) => o.id);
-  const runs = dec.fixtures.map((/** @type {any} */ _f, /** @type {number} */ i) => fixtureRun(dec, i));
+  const runs = dec.source.examples.map((/** @type {any} */ _f, /** @type {number} */ i) => fixtureRun(dec, i));
   const providers = providersOf(D, dec);
   return [
     { id: 'id', ok: typed === dec.id && typed === d.id, found: { typed, id: dec.id } },

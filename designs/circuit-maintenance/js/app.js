@@ -10,15 +10,15 @@ import { layoutCircuit } from './layout.js';
 import { lightsOf } from './lights.js';
 import { apply, fill, fillAll, findingsOf, flatten, itemOf, live, modelsOf, outside, roleAt, roleOf, runOf, settle, stage, estateOf } from './model.js';
 import { answerPathOf, btn, carriedOf, catalogueOf, changesOf, cleanupOf, declarationPanelOf, icon, lensOf, partOf, roleOfSel, runPanelOf } from './lens.js';
-import { configurationOf, profileOf, providerRequestOf, requestOf, selectsOf } from './declaration.js';
+import { configurationOf, profileOf, providerRequestOf, requestOf, schemaOf, selectsOf } from './declaration.js';
 import { rawCommit, rawFormOf, sourcePanelOf } from './raw.js';
 import { sejCommit, sejFormOf, sejStep, sejTyped } from './sejed.js';
 import { crumbOf, drawMcp, mcpCommit, mcpFormOf, mcpLensOf, mcpPopupOf } from './mcp.js';
 import { composed, isXpEditor, xpCommit, xpFormOf } from './experience.js';
 import { crumbOf as pvCrumbOf, drawProviders, providersLensOf, pvCheck, pvCommit, pvFormOf, pvPopupOf, writeDirect } from './providers.js';
 import { aroundPopupOf, checkPopupOf, drawAround, drawReview, drawVersions, partsOfLevel, reviewLensOf, traceOf, versionPopupOf, versionsLensOf } from './ontology.js';
-import { stripOf, stripPanelOf } from './strip.js';
-import { circuitDocOfSej, slotId, scaffoldSej } from './from-sej.js';
+import { stripOf, stripPanelOf, exampleOf } from './strip.js';
+import { circuitDocOfSej, slotId, scaffoldSej, fixtureRunOf } from './from-sej.js';
 import { agentCanvasOf, agentLensOf, agentDockOf, agentStep, simulatedRunOf } from './agentview.js';
 
 /** The views of a capability, each drawn from its circuit. */
@@ -120,11 +120,37 @@ function openEditor(S, D, id, o = {}) {
   return { ...S, editor: ed, panel: null, form: formOf({ ...S, ...(o.sel ? { sel: o.sel } : {}) }, D, id, ed.kind, ed.key), ...(o.sel ? { sel: o.sel } : {}) };
 }
 
-/** Apply edits, stage what they change. @param {any} S @param {any[]} edits @param {any} D */
+/** Apply edits, stage what they change, and lay out each later scenario the source bundle now declares (laterSync). @param {any} S @param {any[]} edits @param {any} D */
 function edit(S, edits, D) {
   let E = S.E, changes = S.changes;
   for (const e of edits) { const r = apply(E, e, D); E = r.estate; changes = stage(changes, r.changes); }
-  return { ...S, E, changes };
+  return laterSync({ ...S, E, changes }, D, edits);
+}
+
+/**
+ * Each later scenario a capability's source bundle declares, as an SEJ source of its own: its inputs from its request contract, and each for-each
+ * a call to the capability it runs, made once for each item of the list, the item handed whole as the element its contract names.
+ * @param {any} c @param {string} cap
+ */
+export function laterOf(c, cap) {
+  const B = c?.bundle ?? {};
+  return (B.scenarios ?? []).filter((/** @type {any} */ x) => x.scenarioId !== cap).map((/** @type {any} */ sc) => {
+    const props = B.contracts?.[sc.input?.contract?.contractId]?.properties ?? {}, auth = (B.executionAuthorities ?? []).find((/** @type {any} */ a) => a.id === sc.event?.executionAuthorityId);
+    return { id: sc.scenarioId, given: Object.entries(props).map(([name, x]) => ({ name, type: /** @type {any} */ (x).type ?? 'string', schema: x })), steps: (auth?.operations ?? []).filter((/** @type {any} */ o) => o.kind === 'for-each').map((/** @type {any} */ o) => ({ name: o.operationId, provider: o.bodyCapabilityId, expression: { op: 'path', from: 'item', path: '' }, each: { op: 'path', path: o.collectionValuePath }, as: 'item', limit: o.maximumIterations })), outcomes: [] };
+  });
+}
+/** A later scenario is a circuit of its own, created from its SEJ as any other (writeSej): what the bundle declares and it lacks is written in. @param {any} S @param {any} D @param {any[]} edits */
+export function laterSync(S, D, edits) {
+  let T = S;
+  const names = (/** @type {any[] | undefined} */ l, /** @type {string} */ k) => (l ?? []).filter(live).map((x) => x[k]);
+  for (const cap of new Set(edits.filter((e) => String(e.field ?? '').startsWith('bundle.')).map((e) => e.cap))) for (const src of laterOf(T.E.circuits[cap], cap)) {
+    if (!T.E.circuits[src.id]) T = edit(T, [{ verb: 'create', cap: src.id }, { verb: 'set', cap: src.id, kind: 'capability', field: 'scenarioOf', value: cap }], D);
+    const c = T.E.circuits[src.id];
+    T = edit(T, src.given.filter((g) => !names(c.given?.fields, 'name').includes(g.name)).map((g) => ({ verb: 'add', cap: src.id, kind: 'field', value: { ...g, required: true } })), D);
+    T = writeSej(T, D, src.id, { steps: src.steps.filter((/** @type {any} */ st) => !names(c.operations, 'name').includes(st.name)) }).S;
+  }
+  // It is part of the capability: what the bundle stages is its change, so laying the scenario out stages nothing of its own.
+  return T === S ? S : { ...T, cap: S.cap, changes: S.changes };
 }
 
 /** A provider entry as the estate declares it elsewhere, or a capability as a provider. @param {any} S @param {string} id */
@@ -202,7 +228,11 @@ function writeOutcome(S, D, cap, id, classification, sejText) {
 export function writeSej(S, D, cap, source) {
   let next = S;
   const edits = /** @type {any[]} */ ([]), took = (/** @type {{ S: any, edits: any[] }} */ r) => { next = r.S; edits.push(...r.edits); };
-  for (const st of source.steps ?? []) took(writeStep(next, D, cap, st.name, st.provider ?? '', JSON.stringify(st.expression)));
+  for (const st of source.steps ?? []) {
+    took(writeStep(next, D, cap, st.name, st.provider ?? '', JSON.stringify(st.expression)));
+    // A call made once for each item of a list carries the list, the item's name and its limit on its call (contracts/circuit each).
+    if (st.each) { const e = [{ verb: 'set', cap, kind: 'operation', key: st.name, field: 'each', value: { items: st.each, as: st.as ?? 'item', limit: st.limit } }]; took({ S: edit(next, e, D), edits: e }); }
+  }
   for (const o of source.outcomes ?? []) took(writeOutcome(next, D, cap, o.id, o.classification, JSON.stringify(o.when)));
   return { S: next, edits };
 }
@@ -215,6 +245,33 @@ export function newScaffoldOf(S, D) {
   const f = S.form, name = String(f.stepName ?? '').trim(), call = String(f.stepCall ?? '').trim(), p = S.E.circuits[call] ?? D.circuits[call];
   const given = String(f.inputs ?? '').split(',').map((x) => x.trim()).filter(Boolean).map((n) => ({ name: n, type: 'string' }));
   return { id: String(f.id ?? '').trim(), given, calls: name && call ? [{ name, provider: call, takes: (p?.given?.fields ?? []).filter(live).map((/** @type {any} */ x) => x.name) }] : [], outcomes: [] };
+}
+
+/** A list with one item written in, in place of the one it replaces by `by`. @param {any[] | undefined} l @param {string} by @param {any} x */
+const upsert = (l = [], by, x) => (l.some((y) => y[by] === x[by]) ? l.map((y) => (y[by] === x[by] ? x : y)) : [...l, x]);
+/** What a value holds, as a JSON Schema: each member required, each of its type. @param {any} v @returns {any} */
+const shapeOf = (v) => (Array.isArray(v) ? { type: 'array', ...(v.length ? { items: shapeOf(v[0]) } : {}) } : v && typeof v === 'object' ? { type: 'object', required: Object.keys(v), properties: Object.fromEntries(Object.entries(v).map(([k, x]) => [k, shapeOf(x)])) } : v === null ? {} : { type: typeof v });
+/**
+ * A provider's contracts as the estate keeps them, written into the capability's source: what it takes (its circuit's given contract) and what
+ * it answers (what the kept run's answer to the step that calls it holds). @param {any} S @param {any} D @param {string} cap @param {string} id
+ */
+function contractsOf(S, D, cap, id) {
+  const fs = ((S.E.circuits[id] ?? D.circuits[id])?.given?.fields ?? []).filter(live), op = (S.E.circuits[cap].operations ?? []).filter(live).find((/** @type {any} */ o) => o.dispatch && o.calls === id);
+  const kept = exampleOf(D, cap)?.runs?.[0]?.answers?.[op?.name];
+  return { id, request: { type: 'object', required: fs.filter((/** @type {any} */ f) => f.required).map((/** @type {any} */ f) => f.name), properties: Object.fromEntries(fs.map((/** @type {any} */ f) => [f.name, schemaOf(f, D)])) }, ...(kept !== undefined ? { answer: shapeOf(kept) } : {}) };
+}
+/**
+ * A fixture's run as the circuit lights it (js/lights.js): each call's request and call, each value, up to where a contract caught it; a request
+ * caught at its port stops there and its provider is never reached. @param {any} S @param {any} D @param {string} cap @param {any} run
+ */
+function fixtureResultOf(S, D, cap, run) {
+  const c = S.E.circuits[cap], ops = (c.operations ?? []).filter(live), at = (/** @type {string} */ op, /** @type {any} */ x = {}) => ({ op, result: 'ok', code: null, children: [], ms: null, ...x });
+  const steps = run.steps.flatMap((/** @type {any} */ st) => {
+    const req = ops.find((/** @type {any} */ o) => o.name === st.name)?.request, bad = run.caught?.step === st.name;
+    return [...(req ? [at(req)] : []), at(st.name, bad ? { result: 'fail', code: run.caught.side, ...(run.caught.side === 'request' ? { at: 'port' } : {}) } : {})];
+  });
+  const v = (c.then?.variants ?? []).filter(live).find((/** @type {any} */ x) => x.id === run.outcome);
+  return { cap, key: null, fixture: run.label, steps, failedAt: run.caught?.step ?? null, code: run.caught?.side ?? null, outcome: v ? { id: v.id, classification: v.classification } : { id: null, classification: 'unmatched' } };
 }
 
 /** What a commit does for each editor. @param {any} S @param {any} D @returns {any} */
@@ -367,6 +424,11 @@ function commit(S, D) {
       sel = `operation:${ed.key}`;
       break;
     }
+    case 'fixture': {
+      const j = (/** @type {string} */ t) => JSON.parse(String(t ?? '').trim() || '{}'), fx = S.E.circuits[cap].fixtures ?? {};
+      const ex = { label: String(f.label).trim(), given: j(f['fx-given']), ...(String(f['fx-answers'] ?? '').trim() ? { answers: j(f['fx-answers']) } : {}), expect: f['fx-step'] ? { caught: { step: f['fx-step'], ...(f['fx-side'] ? { side: f['fx-side'] } : {}) } } : { outcome: f['fx-outcome'] || null } };
+      return { ...edit(S, [{ verb: 'set', cap, kind: 'capability', field: 'fixtures', value: { ...fx, examples: upsert(fx.examples, 'label', ex) } }], D), editor: null, form: {}, panel: 'run' };
+    }
     case 'new': {
       // A new capability starts scaffolded in SEJ from what it is named with: its inputs, and the provider its first step calls (scaffoldSej).
       const spec = newScaffoldOf(S, D), id = spec.id;
@@ -487,6 +549,7 @@ function stepOf(S, c, D) {
     if (A.view === 'mcp') return step(S, { mcp: S.sel, ed: A.editor }, D);
     if (A.view === 'providers') return step(S, { providers: S.sel, ed: A.editor }, D);
     if (A.editor === 'sej') { const { kind, key } = partOf(S.sel); const target = A.target ?? (kind === 'variant' ? `when:${key}` : `op:${key}`); return { ...T, editor: { id: 'sej', kind, key: target, after: null }, form: sejFormOf(S, D, target) }; }
+    if (A.writes === 'contracts') { const fx = S.E.circuits[S.cap].fixtures ?? {}; return { ...edit(T, [{ verb: 'set', cap: S.cap, kind: 'capability', field: 'fixtures', value: { ...fx, providers: upsert(fx.providers, 'id', contractsOf(S, D, S.cap, partOf(S.sel).key)) } }], D), sel: S.sel }; }
     if (A.move) { const { kind, key } = partOf(S.sel); return { ...edit(T, [{ verb: 'move', cap: S.cap, kind, key, by: A.move }], D), sel: S.sel }; }
     if (A.panel) return { ...T, panel: A.panel, editor: A.editor ? { id: A.editor, kind: null, key: null } : null, form: {} };
     if (c.act === 'open-circuit') return step(S, { open: partOf(S.sel).key }, D);
@@ -522,6 +585,14 @@ function stepOf(S, c, D) {
     const sim = simulatedRunOf(S, D, S.cap);
     const result = runOf(S.E, D, S.cap, key, sim?.outcome ? { returns: sim.outcome } : {});
     return { ...T, panel: 'run', run: { cap: S.cap, result, own: sim?.result ?? null, worked: sim?.worked ?? null, n: (S.run?.n ?? 0) + 1 }, last: { ...S.last, [S.cap]: result } };
+  }
+  // Its fixtures, run with every provider mocked (js/from-sej.js fixtureRunOf); the circuit lights along the one shown.
+  if (c.fixtures !== undefined) {
+    const world = Object.fromEntries(Object.keys(S.E.circuits).filter((k) => S.E.circuits[k]._state === 'added').map((k) => [k, sourceOfWritten(S.E, D, k)])), src = world[S.cap];
+    const runs = (src?.examples ?? []).map((/** @type {any} */ fx) => fixtureRunOf(src, fx, { world })), shown = runs.find((/** @type {any} */ r) => r.label === c.fixtures) ?? runs[0];
+    if (!shown) return T;
+    const result = fixtureResultOf(S, D, S.cap, shown);
+    return { ...T, panel: 'run', editor: null, run: { cap: S.cap, result, own: null, worked: null, fixtures: runs, n: (S.run?.n ?? 0) + 1 }, last: { ...S.last, [S.cap]: result } };
   }
   // The expression editor: its own commands, what is typed into a node, and where it opens (a step, an outcome, a named transformation).
   if (c.sej) return { ...T, form: sejStep(S.form, D, c.sej) };
@@ -617,6 +688,9 @@ export function popupOf(S, D, t) {
   const item = kind && K.kinds[kind] ? itemOf(S.E, S.cap, kind, key, D) : null;
   /** @type {[string, string][]} */
   const rows = [];
+  const C = D.surface.circuit, to = (/** @type {any} */ v) => (S.E.circuits[S.cap].bundle?.transitions ?? []).find((/** @type {any} */ t) => t.topologyKind === 'selection' && t.selectsVariant === v.id);
+  if (kind === 'operation' && item?.each) rows.push([C.eachWord, fill(C.each, { limit: item.each.limit, items: JSON.stringify(item.each.items) })]);
+  if (kind === 'variant' && item && to(item)) rows.push([C.continuesWord, fill(C.continues, { scenario: to(item).to.scenarioId, group: to(item).edgeGroupId ?? C.noGroup })]);
   if (kind === 'operation' && item) { rows.push([W.slot, item.slot ?? '—'], [W.provider, item.provider ?? item.calls ?? '—'], [W.binding, cut(item.binding ?? '', 300, 10)]); const r = roleAt(S.E, S.cap, key ?? '') ?? roleOf(S.E, S.cap, key ?? ''); if (r) rows.push([W.model, `${r.selection} · ${r.id}`]); }
   else if (kind === 'slot' && item) rows.push([W.platform, item.platform], [W.ops, (S.E.circuits[S.cap].operations ?? []).filter((/** @type {any} */ o) => o.slot === key && live(o)).map((/** @type {any} */ o) => o.name).join(', ') || '—']);
   else if (kind === 'provider' && item) rows.push([W.id, item.id], [W.role, item.role ?? '—']);
@@ -702,13 +776,15 @@ export function sourceOfWritten(E, D, cap) {
   const ops = (c.operations ?? []).filter(live);
   const steps = ops.filter((/** @type {any} */ o) => !o.for).map((/** @type {any} */ o) => {
     const writer = o.dispatch ? ops.find((/** @type {any} */ x) => x.name === o.request) : o;
-    return { name: o.name, provider: o.dispatch ? o.calls : null, expression: writer ? configurationOf(E, D, cap, writer)?.expression ?? null : null };
+    return { name: o.name, provider: o.dispatch ? o.calls : null, expression: writer ? configurationOf(E, D, cap, writer)?.expression ?? null : null, ...(o.each ? { each: o.each.items, as: o.each.as, limit: o.each.limit } : {}) };
   });
   return {
     id: cap,
     given: (c.given?.fields ?? []).filter(live).map((/** @type {any} */ f) => ({ name: f.name, type: f.type, ...(f.schema ? { schema: f.schema } : {}) })),
     steps,
     outcomes: (c.then?.variants ?? []).filter(live).map((/** @type {any} */ v) => ({ id: v.id, classification: v.classification, when: v.when ? selectsOf(v.when) : null })),
+    // Its providers' contracts and its fixtures, as the source keeps them.
+    ...Object.fromEntries(['providers', 'examples'].filter((k) => c.fixtures?.[k]?.length).map((k) => [k, c.fixtures[k]])),
   };
 }
 
@@ -740,5 +816,6 @@ export function writtenOf(E, D, cap) {
     slots: mark(doc.slots, c.slots, 'id'),
     providers: mark(doc.providers, c.providers, 'id'),
     then: { ...doc.then, ...(c.then?.contract ? { contract: c.then.contract } : {}), named: c.then?.named ?? [], variants: mark(doc.then.variants, c.then?.variants, 'id') },
+    ...(c.bundle ? { bundle: c.bundle } : {}),
   };
 }

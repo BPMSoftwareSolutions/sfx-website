@@ -414,6 +414,9 @@
             "outcomes": 2
           }
         }
+      },
+      "expect": {
+        "outcome": "COMPOSED"
       }
     },
     {
@@ -527,6 +530,9 @@
             "outcomes": 2
           }
         }
+      },
+      "expect": {
+        "outcome": "INCOMPLETE"
       }
     },
     {
@@ -655,6 +661,9 @@
             "outcomes": 2
           }
         }
+      },
+      "expect": {
+        "outcome": "NOT_COMPILED"
       }
     }
   ]

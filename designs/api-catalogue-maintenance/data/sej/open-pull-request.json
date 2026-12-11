@@ -392,6 +392,9 @@
             "parity": true
           }
         }
+      },
+      "expect": {
+        "outcome": "OPENED"
       }
     },
     {
@@ -491,6 +494,9 @@
             "parity": false
           }
         }
+      },
+      "expect": {
+        "outcome": "OPENED_AS_DRAFT"
       }
     },
     {
@@ -587,6 +593,9 @@
             "message": "Resource not accessible by the credential"
           }
         }
+      },
+      "expect": {
+        "outcome": "REFUSED"
       }
     }
   ]

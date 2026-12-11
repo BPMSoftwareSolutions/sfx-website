@@ -206,6 +206,9 @@
                           "byRule": 87
                         }
                       }
+                    },
+                    "expect": {
+                      "outcome": "GROUPED"
                     }
                   },
                   {
@@ -236,11 +239,14 @@
                           "byRule": 87
                         }
                       }
+                    },
+                    "expect": {
+                      "outcome": "SEPARATE"
                     }
                   }
                 ]
               },
-              "note": "Naming it creates the capability with its inputs and examples, and no expression yet."
+              "note": "Naming it creates the capability with its inputs and the fixtures it comes with, and no expression yet."
             }
           ]
         }

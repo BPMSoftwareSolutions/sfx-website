@@ -368,6 +368,10 @@
                       "value": "explain-verdict"
                     }
                   }
+                },
+                "role": {
+                  "selection": "deepseek",
+                  "instructions": "Explain a dividend verdict to a retail investor in two or three plain sentences. Cite the payout ratio and the free cash flow cover it rests on, exactly as given. Use no other figure."
                 }
               }
             },
@@ -394,6 +398,10 @@
                       "value": "Is every figure in the explanation one of the ratios it was given?"
                     }
                   }
+                },
+                "role": {
+                  "selection": "typesafe-ai",
+                  "instructions": "Is every figure in the explanation one of the ratios it was given?"
                 }
               }
             },
@@ -1376,7 +1384,7 @@
       "beats": [
         {
           "id": "scenario",
-          "say": "With the experience approved, it writes the source for the peers. There's a second scenario, its contracts and a for-each bound to ten. The kernels don't admit property names yet, so that goes on the backend's list.",
+          "say": "With the experience approved, it writes the source for the peers. The second scenario becomes a source of its own, and its circuit grows from it. It calls this capability once for each peer, at most ten times. The kernels don't admit property names yet, so that goes on the backend's list.",
           "do": [
             {
               "turn": "agent"
@@ -1397,11 +1405,57 @@
               "wait": 1300
             }
           ],
-          "by": "agent"
+          "by": "agent",
+          "sej": [
+            {
+              "source": "check-peers",
+              "create": {
+                "id": "check-peers",
+                "given": [],
+                "steps": [],
+                "outcomes": []
+              }
+            },
+            {
+              "source": "check-peers",
+              "given": {
+                "name": "tickers",
+                "type": "array",
+                "schema": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 10,
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[A-Z][A-Z.]{0,9}$"
+                  }
+                }
+              }
+            },
+            {
+              "source": "check-peers",
+              "step": {
+                "name": "check-peers.each",
+                "provider": "check-dividend-safety",
+                "expression": {
+                  "op": "path",
+                  "from": "item",
+                  "path": ""
+                },
+                "each": {
+                  "op": "path",
+                  "path": "tickers"
+                },
+                "as": "item",
+                "limit": 10
+              }
+            }
+          ]
         },
         {
           "id": "refused",
-          "say": "Its first transitions name no edge group, and the kernels refuse them. The refusal comes straight back into its loop.",
+          "say": "Its first transitions say watch and at risk go on to the peers, and the source records both. They name no edge group, so the kernels refuse them, and the refusal comes straight back into its loop.",
           "do": [
             {
               "turn": "agent"
@@ -1410,11 +1464,27 @@
               "wait": 2400
             }
           ],
-          "by": "agent"
+          "by": "agent",
+          "sej": [
+            {
+              "source": "check-dividend-safety",
+              "continues": {
+                "outcome": "WATCH",
+                "scenario": "check-peers"
+              }
+            },
+            {
+              "source": "check-dividend-safety",
+              "continues": {
+                "outcome": "AT_RISK",
+                "scenario": "check-peers"
+              }
+            }
+          ]
         },
         {
           "id": "grouped",
-          "say": "So it adds an edge group, the first match taken, and names it on both transitions. Now every member of the source holds.",
+          "say": "So it adds an edge group, the first match taken, and names it on both transitions. Each outcome that goes on now carries the group, and every member of the source holds.",
           "do": [
             {
               "turn": "agent"
@@ -1429,11 +1499,57 @@
               "wait": 1300
             }
           ],
-          "by": "agent"
+          "by": "agent",
+          "sej": [
+            {
+              "source": "check-dividend-safety",
+              "change": "/continues/WATCH",
+              "to": {
+                "outcome": "WATCH",
+                "scenario": "check-peers",
+                "group": "after-the-verdict",
+                "policy": "first-match"
+              }
+            },
+            {
+              "source": "check-dividend-safety",
+              "change": "/continues/AT_RISK",
+              "to": {
+                "outcome": "AT_RISK",
+                "scenario": "check-peers",
+                "group": "after-the-verdict",
+                "policy": "first-match"
+              }
+            }
+          ]
+        },
+        {
+          "id": "peers",
+          "say": "The watch outcome now carries a link to where it goes on. Clicking it opens the peers scenario's circuit, drawn from its own source, with its call made once for each peer.",
+          "do": [
+            {
+              "click": "continues:WATCH"
+            },
+            {
+              "wait": 2200
+            }
+          ]
+        },
+        {
+          "id": "back",
+          "say": "Its crumb leads back to the capability, where the agent carries on.",
+          "do": [
+            {
+              "click": "crumb:0"
+            },
+            {
+              "wait": 900
+            }
+          ]
         },
         {
           "id": "named",
-          "say": "A named transformation turns the peers the person gave into that scenario's request.",
+          "say": "A named expression turns the peers the person gave into that scenario's request, and it joins the capability's source.",
           "do": [
             {
               "turn": "agent"
@@ -1442,7 +1558,33 @@
               "wait": 1600
             }
           ],
-          "by": "agent"
+          "by": "agent",
+          "sej": [
+            {
+              "source": "check-dividend-safety",
+              "named": {
+                "id": "peer-request",
+                "expression": {
+                  "op": "object",
+                  "fields": {
+                    "tickers": {
+                      "op": "map",
+                      "from": {
+                        "op": "path",
+                        "path": "peers"
+                      },
+                      "as": "peer",
+                      "value": {
+                        "op": "path",
+                        "from": "peer",
+                        "path": ""
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
         }
       ]
     },
@@ -1478,6 +1620,10 @@
           "sej": [
             {
               "source": "check-dividend-safety",
+              "drop": true
+            },
+            {
+              "source": "check-peers",
               "drop": true
             }
           ]

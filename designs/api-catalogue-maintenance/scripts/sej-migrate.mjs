@@ -11,7 +11,7 @@
  * A declaration's source: its given fields (name, type, schema), each step with the id of the provider it calls and its expression, each
  * outcome's selection, and an example for each fixture (its input, each call's answer as the value the fixture's literal keeps, labelled by
  * the beat it comes from). A scene's start world (`sejWorld`): the source of each command a declaration of the scene is bound into,
- * scaffolded (circuit maintenance's scaffoldSej) from the command's first fixture, its call step bound to nothing that runs yet. Its beats'
+ * its template's own source, its call step bound to nothing that runs yet. Its beats'
  * edits (`sej`): typing the capability's id creates it with its inputs and examples and no expression; each expression typed or pasted is a
  * step or outcome edit with exactly that text's expression; opening the bind tab of a capability its command calls binds it into the
  * command's call step (the fractal). Every other beat carries none. Each scene is then replayed with circuit maintenance's
@@ -33,7 +33,6 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { DESIGN, ROOT, bundle } from './bundle.mjs';
 
-const { scaffoldSej } = await import(pathToFileURL(path.join(ROOT, 'designs/circuit-maintenance/js/from-sej.js')).href);
 const dry = process.argv.includes('--dry'), move = process.argv.includes('--move');
 const at = (/** @type {string} */ p) => path.join(DESIGN, p);
 const read = (/** @type {string} */ p) => JSON.parse(fs.readFileSync(at(p), 'utf8'));
@@ -60,6 +59,13 @@ const sources = Object.fromEntries(C.declarations.map((/** @type {any} */ d) => 
 if (move) {
   if (!dry) fs.mkdirSync(at('data/sej'), { recursive: true });
   for (const d of C.declarations) {
+    // Each fixture's expected outcome moves into its example in the source (`expect`), where the fixture run reads it.
+    if (d.declaration.sej.source && d.fixtures) {
+      const src = read(d.declaration.sej.source);
+      d.fixtures.forEach((/** @type {any} */ f, /** @type {number} */ i) => { src.examples[i].expect ??= { outcome: f.outcome }; });
+      write(d.declaration.sej.source, src);
+      delete d.fixtures;
+    }
     if (d.declaration.sej.source) continue;
     write(fileOf(d.id), sources[d.id]);
     const providers = Object.fromEntries(d.declaration.sej.steps.filter((/** @type {any} */ s) => s.provider).map((/** @type {any} */ s) => [s.name, s.provider.kind]));
@@ -121,25 +127,18 @@ function commandSource(d) {
   const make = C.makes.find((/** @type {any} */ m) => m.id === d.command), takes = Object.keys(make.fixtures[0].input);
   // A command made from a template kept as SEJ: its own source as the screens wrote it, its call step not yet bound to what it calls.
   const T = read('data/kinds.json').templates.find((/** @type {any} */ t) => t.id === make.template);
-  if (T.source) {
+  {
     const own = JSON.parse(JSON.stringify(T.source).replaceAll('{id}', make.id).replaceAll('{target}', make.target));
     delete own.steps.find((/** @type {any} */ x) => x.name === d.bind.step).provider;
     return own;
   }
-  const s = scaffoldSej({ id: make.id, given: takes.map((name) => ({ name })), calls: [{ name: d.bind.step, provider: 'unbound', takes }], outcomes: [{ id: d.run.outcome, step: d.bind.step, path: 'outcome', is: d.fixtures[d.run.use].outcome, classification: 'success' }] });
-  delete s.open;
-  delete s.steps[0].provider;
-  return s;
+  throw Error(`${make.id}: its template keeps no source`);
 }
 
-/** The text a person types or pastes for an edit, as data/flow.json `written` reads it. */
-const F = read('data/flow.json');
-const textOf = (/** @type {any} */ e) => {
-  const as = e.step ? 'step' : 'outcome', x = e.step ?? e.outcome;
-  const get = (/** @type {any} */ o, /** @type {string} */ p) => p.split('.').reduce((v, k) => v?.[k], o);
-  return JSON.stringify(Object.fromEntries(Object.entries(F.written[as]).map(([k, p]) => [k, get(x, /** @type {string} */ (p))]).filter(([, v]) => v !== undefined)), null, F.expression.indent);
-};
-
+// The declare scenes: each edit is what the editor writes (js/declare.js worldOf, writingsOf, textOf), matched to what the beat types or pastes.
+const D = bundle();
+const { worldOf, writingsOf, textOf } = await import(pathToFileURL(path.join(DESIGN, 'js/declare.js')).href);
+const decs = Object.values(D.consumers).flatMap((/** @type {any} */ c) => c.declarations ?? []);
 const stats = [];
 for (const f of fs.readdirSync(at('data/scenes')).filter((x) => x.startsWith('declare-'))) {
   const p = `data/scenes/${f}`, scene = read(p), beats = scene.chapters.flatMap((/** @type {any} */ c) => c.beats);
@@ -152,17 +151,14 @@ for (const f of fs.readdirSync(at('data/scenes')).filter((x) => x.startsWith('de
     const edits = [];
     for (const a of b.do) {
       if (a.type === 'input:cap') {
-        cur = C.declarations.find((/** @type {any} */ d) => d.id === a.text);
+        cur = decs.find((/** @type {any} */ d) => d.id === a.text);
         if (!cur) throw Error(`${f} ${b.id}: no declaration ${a.text}`);
-        const s = sources[cur.id];
-        edits.push({ source: cur.id, create: { ...s, steps: [], outcomes: [] }, note: 'Naming it creates the capability with its inputs and examples, and no expression yet.' });
+        edits.push({ source: cur.id, create: worldOf(D.flow, cur, 0)[cur.id], note: 'Naming it creates the capability with its inputs and the fixtures it comes with, and no expression yet.' });
         if (cur.bind && !world[cur.command]) world[cur.command] = commandSource(cur);
       } else if ((a.paste ?? a.type) === 'input:expr') {
-        const got = JSON.parse(a.text), s = sources[cur.id];
-        const e = got.outcome ? { source: cur.id, outcome: s.outcomes.find((/** @type {any} */ o) => o.id === got.outcome) } : { source: cur.id, step: s.steps.find((/** @type {any} */ x) => x.name === got.name) };
-        if (!(e.step ?? e.outcome)) throw Error(`${f} ${b.id}: ${cur.id} has no ${got.outcome ?? got.name}`);
-        if (textOf(e) !== a.text) throw Error(`${f} ${b.id}: the text typed or pasted is not its edit's expression`);
-        edits.push(e);
+        const w = writingsOf(D.flow, cur).find((/** @type {any} */ x) => textOf(D.flow, x) === a.text);
+        if (!w) throw Error(`${f} ${b.id}: the text typed or pasted is nothing ${cur.id} is written with`);
+        edits.push({ source: cur.id, ...w });
       } else if (a.click === 'decl:tab:bind' && cur?.bind) {
         edits.push({ source: cur.command, bind: { step: cur.bind.step, provider: cur.id }, note: 'The capability arrives in the command’s call slot through its own request port.' });
       }
@@ -176,7 +172,6 @@ for (const f of fs.readdirSync(at('data/scenes')).filter((x) => x.startsWith('de
 console.log(stats.join('\n'));
 
 // The other scenes: each beat that adds a command written as SEJ, or authors a capability whole, carries the create of its source.
-const D = bundle();
 const { beatsOf, act, startOf } = await import(pathToFileURL(path.join(DESIGN, 'js/scene.js')).href);
 const { commitOf } = await import(pathToFileURL(path.join(DESIGN, 'js/lens.js')).href);
 const { newCommandOf } = await import(pathToFileURL(path.join(DESIGN, 'js/model.js')).href);

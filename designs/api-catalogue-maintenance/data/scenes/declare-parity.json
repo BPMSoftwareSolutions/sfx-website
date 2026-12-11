@@ -264,6 +264,9 @@
                           }
                         ]
                       }
+                    },
+                    "expect": {
+                      "outcome": "PARITY"
                     }
                   },
                   {
@@ -352,11 +355,14 @@
                           }
                         ]
                       }
+                    },
+                    "expect": {
+                      "outcome": "DIFFERS"
                     }
                   }
                 ]
               },
-              "note": "Naming it creates the capability with its inputs and examples, and no expression yet."
+              "note": "Naming it creates the capability with its inputs and the fixtures it comes with, and no expression yet."
             }
           ]
         },
@@ -959,6 +965,9 @@
                           "parity": true
                         }
                       }
+                    },
+                    "expect": {
+                      "outcome": "OPENED"
                     }
                   },
                   {
@@ -1058,6 +1067,9 @@
                           "parity": false
                         }
                       }
+                    },
+                    "expect": {
+                      "outcome": "OPENED_AS_DRAFT"
                     }
                   },
                   {
@@ -1154,11 +1166,14 @@
                           "message": "Resource not accessible by the credential"
                         }
                       }
+                    },
+                    "expect": {
+                      "outcome": "REFUSED"
                     }
                   }
                 ]
               },
-              "note": "Naming it creates the capability with its inputs and examples, and no expression yet."
+              "note": "Naming it creates the capability with its inputs and the fixtures it comes with, and no expression yet."
             }
           ]
         },

@@ -379,6 +379,9 @@
             }
           ]
         }
+      },
+      "expect": {
+        "outcome": "PARITY"
       }
     },
     {
@@ -467,6 +470,9 @@
             }
           ]
         }
+      },
+      "expect": {
+        "outcome": "DIFFERS"
       }
     }
   ]

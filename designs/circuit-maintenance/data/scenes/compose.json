@@ -424,6 +424,9 @@
                       "path": "analyze"
                     }
                   }
+                },
+                "role": {
+                  "selection": "openai"
                 }
               }
             },
@@ -453,6 +456,16 @@
             },
             {
               "click": "ok"
+            }
+          ],
+          "sej": [
+            {
+              "source": "explain-financial-position",
+              "change": "/steps/explain-position/role",
+              "to": {
+                "selection": "openai",
+                "instructions": "Explain the company's financial position for one ticker in plain words, from the analysis only. Name each figure you use and the table it comes from."
+              }
             }
           ]
         },
@@ -520,6 +533,9 @@
                       "path": "explain-position"
                     }
                   }
+                },
+                "role": {
+                  "selection": "typesafe-ai"
                 }
               }
             },
@@ -545,6 +561,16 @@
             },
             {
               "click": "ok"
+            }
+          ],
+          "sej": [
+            {
+              "source": "explain-financial-position",
+              "change": "/steps/grounding-check/role",
+              "to": {
+                "selection": "typesafe-ai",
+                "instructions": "Is every figure in the explanation taken from the analysis?"
+              }
             }
           ]
         }

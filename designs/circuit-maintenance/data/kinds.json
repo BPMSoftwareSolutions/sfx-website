@@ -23,6 +23,23 @@
         "changes"
       ]
     },
+    "scenario": {
+      "label": "The scenario",
+      "glyph": "layers",
+      "tone": "blue",
+      "where": "",
+      "many": false,
+      "rules": [
+        "steps-none"
+      ],
+      "actions": [
+        "write-step",
+        "write-outcome",
+        "trace",
+        "cleanup",
+        "changes"
+      ]
+    },
     "given": {
       "label": "Input contract",
       "glyph": "input-mark",
@@ -143,6 +160,7 @@
       "key": "id",
       "actions": [
         "open-circuit",
+        "take-contracts",
         "provider-role",
         "provider-identity",
         "remove"

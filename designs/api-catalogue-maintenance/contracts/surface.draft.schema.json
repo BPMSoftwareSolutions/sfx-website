@@ -25,7 +25,8 @@
     "gcp",
     "estimate",
     "sql",
-    "strip"
+    "strip",
+    "fixture"
   ],
   "$defs": {
     "words": {
@@ -61,6 +62,7 @@
   },
   "properties": {
     "consumer": { "$ref": "#/$defs/words", "description": "The consumers view: a consumer of the catalogue, its use cases and every need it has, each with how it is made here, its status and its actions; the foundation editor, the popups and the toasts." },
+    "fixture": { "$ref": "#/$defs/words", "description": "A fixture run's words (circuit maintenance's js/sej-strip.js fixtureHtmlOf reads the same keys as its data/surface.json panels.fixture): the inputs, each request held to what its provider takes, each mocked answer held to what it answers, and where it ends against what it expects." },
     "strip": { "$ref": "#/$defs/words", "description": "The transformation strip’s words (circuit maintenance’s js/sej-strip.js reads the same keys): what one step did to the expressions of a circuit or declaration, shown under that step’s work, and the scope words that say whose circuit it is." },
     "sql": { "$ref": "#/$defs/words", "description": "SQL’s words: Object Explorer, the tabs, the toolbar, the panes and every message a run answers." },
     "estimate": {

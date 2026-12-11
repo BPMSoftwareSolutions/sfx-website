@@ -129,7 +129,10 @@
           ]
         }
       },
-      "answers": {}
+      "answers": {},
+      "expect": {
+        "outcome": "UNMET"
+      }
     },
     {
       "label": "coding-agent/question#answered",
@@ -151,7 +154,10 @@
           ]
         }
       },
-      "answers": {}
+      "answers": {},
+      "expect": {
+        "outcome": "ALL_MET"
+      }
     }
   ]
 }

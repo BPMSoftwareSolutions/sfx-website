@@ -232,6 +232,9 @@
                           }
                         ]
                       }
+                    },
+                    "expect": {
+                      "outcome": "COMPARABLE"
                     }
                   },
                   {
@@ -302,11 +305,14 @@
                           }
                         ]
                       }
+                    },
+                    "expect": {
+                      "outcome": "DIFFERS"
                     }
                   }
                 ]
               },
-              "note": "Naming it creates the capability with its inputs and examples, and no expression yet."
+              "note": "Naming it creates the capability with its inputs and the fixtures it comes with, and no expression yet."
             }
           ]
         }

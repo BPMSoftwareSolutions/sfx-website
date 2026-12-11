@@ -341,11 +341,11 @@ Both take the JSON profile of `agent/data/languages.json`. `kinds.json` `languag
 
 | Design (sfx-website) | sfx-platform | What it is |
 |---|---|---|
-| `circuit-maintenance/contracts/sej-source.draft.schema.json` | `sej/contracts/sej-source.schema.json` | A capability as its expressions: its inputs, its steps (each an expression, with the provider a call names), its outcomes (each with the expression that selects it) and the examples every expression is previewed on |
-| `circuit-maintenance/contracts/sej-edit.draft.schema.json` | `sej/contracts/sej-edit.schema.json` | What one step does to the SEJ: `create`, `scaffold`, an input, a `step` or an `outcome` written, a `change` at a pointer made of names, a `remove`, a `bind` and a `drop` |
+| `circuit-maintenance/contracts/sej-source.draft.schema.json` | `sej/contracts/sej-source.schema.json` | A capability as its expressions: its inputs, its steps (each an expression, with the provider a call names, a call for each item of a list, a model step's role, or a statement held as written), its outcomes (each with the expression that selects it), its named transformations, the later scenarios it continues into, its providers' contracts and its fixtures |
+| `circuit-maintenance/contracts/sej-edit.draft.schema.json` | `sej/contracts/sej-edit.schema.json` | What one step does to the SEJ: `create`, `scaffold`, an input, a `step`, an `outcome`, a `named` transformation, a `continues`, a `provider`'s contracts or an `example` written, a `change` at a pointer made of names, a `remove`, a `bind` and a `drop` |
 | `circuit-maintenance/contracts/sej.draft.schema.json`, `data/sej.json` | `sej/contracts/sej.schema.json`, `sej/data/sej.json` | How a circuit is drawn from SEJ (`derives`, and the `command` and `author` shapes), where each part's SEJ is held, and the strip's blocks and lines |
-| `circuit-maintenance/js/from-sej.js` | `sej/js/from-sej.js` | `circuitDocOfSej`, `scaffoldSej`, `bindAsProvider`, `applySejEdits`, `readsOf` |
-| `circuit-maintenance/js/sej-strip.js` | `sej/js/sej-strip.js` | `stripOfWorld`, `stripOfSources`, `stripOfPairs`, `workedOf`, `stripHtmlOf` (the strip, in colour) and `revealOfDoc` (a part's own SEJ) |
+| `circuit-maintenance/js/from-sej.js` | `sej/js/from-sej.js` | `circuitDocOfSej`, `scaffoldSej`, `bindAsProvider`, `applySejEdits`, `readsOf`, and `fixtureRunOf`, the virtual test of a capability on a fixture |
+| `circuit-maintenance/js/sej-strip.js` | `sej/js/sej-strip.js` | `stripOfWorld`, `stripOfSources`, `stripOfPairs`, `workedOf`, `stripHtmlOf` (the strip, in colour), `fixtureHtmlOf` (a fixture run) and `revealOfDoc` (a part's own SEJ) |
 | `circuit-maintenance/js/sej.js`, `data/sej-vectors.json` | `sej/js/sej.js`, `sej/data/sej-vectors.json` | SEJ evaluated the way the kernels evaluate it, held to their evaluator by the vectors |
 
 If Maintenance already keeps an SEJ evaluator, the one in `sej/` replaces it: move it there and import it from both pages. No other module draws, derives, diffs or evaluates SEJ.
@@ -356,10 +356,11 @@ If Maintenance already keeps an SEJ evaluator, the one in `sej/` replaces it: mo
 - **Authoring a capability behind a command** follows `flow.json`, a tab at a time:
   1. **Its contract.** Its id, each given field with its schema, its outcomes.
   2. **Its expressions.** Each one typed, or pasted when it is long, into a field in colour. **Resolve into the circuit** takes it only if it is the next expression the capability is written with. The circuit beside the editor is `circuitDocOfSej` of the expressions resolved so far, with the parts the last one created lit.
-  3. **Its fixtures,** each worked out on the evaluator.
+  3. **Its fixtures,** each run virtually by `fixtureRunOf`: the circuit on the fixture's inputs, every provider mocked by the answer the fixture gives, each request held to what its provider takes (a break stops the run there, and the provider is never called), each mocked answer held to what the provider answers, and the outcome against the one expected. `fixtureHtmlOf` draws each run.
   4. **Its checks.** Every operator is one of the kernels', every provider exists, every contract and selection holds, every fixture ends at its outcome, and the digest is minted over the canonical JSON.
   5. **The bind.** `bindAsProvider` draws the capability arriving in the command's call step through its port, before and after side by side, and the command's circuit is pinned to its digest. A capability that is the provider of another's step is authored first, and bound in that step the same way.
 - **The strip** heads the lens under each step that changes the SEJ: each change at its pointer, before and after, what it put on the circuit, and every changed expression worked out on the examples.
+- **Fixtures test the circuit virtually.** A capability's fixtures and its providers' contracts are part of its SEJ, written by `example` and `provider` edits. Running them tests the data contracts and payloads with every provider mocked, external ones included; nothing is called and nothing is admitted. The owner, 2026-12-11: “Fixtures are powerful because it enables virtualized testing of the data contracts, even for mocking external providers to ensure the circuit executes on the write contract and payloads.”
 - **Clicking a part** of any circuit (a step, an outcome) opens its SEJ, in colour, with its preview, read by `revealOfDoc` from the circuit itself.
 - **A circuit read from sfx-api** is drawn as read. Retiring a command drops its source (`drop`), and the strip says it left whole.
 
@@ -553,6 +554,7 @@ All of these are driven by the contracts, the design's bundle and the retained e
    - at every step the circuit drawn is the one the expressions resolved so far create;
    - every bind step draws what `bindAsProvider` gives;
    - each declare scene ends at each capability's source, bound into its command's call step, and the command ends at its outcome;
+   - every fixture of every SEJ source holds when `fixtureRunOf` runs it, and each run is drawn by `fixtureHtmlOf`;
    - `sej.js` answers every vector of `sej-vectors.json` as the kernels do.
 
 ## Order of work
@@ -613,4 +615,5 @@ Every item below holds:
 | Code in colour | Drawn in the page by the agent's lexer; no read | The value drawn |
 | The SEJ sources and the flow | About 125 KB for the ten sources, 1.5 KB for the flow, in the bundle | The capabilities authored behind commands |
 | Resolving an expression | `circuitDocOfSej` and the strip in the page, on each Resolve; no read, no run | The capability's expressions |
+| Running its fixtures | `fixtureRunOf` in the page, every provider mocked; no read, no run | Its fixtures and their calls |
 | Revealing a part's SEJ | Read from the circuit already drawn; no read | Nothing |

@@ -268,6 +268,8 @@ export function findingsOf(E, cap, D) {
   for (const r of D.checks.rules) {
     const k = D.kinds.kinds[r.kind];
     if (outside(k) && !k.scope) continue;
+    // A scenario circuit is part of the capability that declares it: only the capability's checks its kind lists hold for it.
+    if (r.kind === 'capability' && c.scenarioOf && !(D.kinds.kinds.scenario?.rules ?? []).includes(r.id)) continue;
     const items = k.many ? itemsOf(E, cap, r.kind, D).filter(live) : [itemOf(E, cap, r.kind, null, D)].filter((i) => i && live(i));
     for (const item of items) if (holds(r.test, item, E, cap, D)) out.push({ rule: r, kind: r.kind, key: k.many ? item[k.key] : null, t: targetOf(r.kind, k.many ? item[k.key] : null) });
   }

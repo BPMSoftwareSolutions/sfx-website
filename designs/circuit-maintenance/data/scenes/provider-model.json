@@ -212,7 +212,7 @@
         },
         {
           "id": "swap",
-          "say": "We swap its model to Mistral. That's a change to the circuit, so it's staged beside the provider's own changes.",
+          "say": "We swap its model to Mistral. In the capability's source, that's one change on the model step's role. It's staged beside the provider's own changes.",
           "do": [
             {
               "click": "act:swap-model"
@@ -223,11 +223,18 @@
             {
               "click": "ok"
             }
+          ],
+          "sej": [
+            {
+              "source": "request-capability-from-objective-v3",
+              "change": "/steps/model/role/selection",
+              "to": "mistral"
+            }
           ]
         },
         {
           "id": "swap-declared",
-          "say": "The swap changes one member of that record, the selection, and it now says Mistral. None of the expressions change. The step's request names the role, and the ask model circuit reads the selection to pick who answers.",
+          "say": "The swap changes one member of that record, the selection, and it now says Mistral. The step's request still names the role, and the ask model circuit reads the selection to pick who answers.",
           "do": [
             {
               "hover": "role-declared"
@@ -371,5 +378,101 @@
         }
       ]
     }
-  ]
+  ],
+  "sejWorld": {
+    "request-capability-from-objective-v3": {
+      "id": "request-capability-from-objective-v3",
+      "given": [
+        {
+          "name": "objective",
+          "type": "string"
+        },
+        {
+          "name": "principalId",
+          "type": "string"
+        },
+        {
+          "name": "conversationId",
+          "type": "string"
+        },
+        {
+          "name": "contractId",
+          "type": "string"
+        },
+        {
+          "name": "payload",
+          "type": "object"
+        }
+      ],
+      "steps": [
+        {
+          "name": "compose",
+          "statement": {
+            "language": "sql",
+            "text": "EXEC analysis.objective_agent_step_typed_v1 @input=@input,@estate_model_pk=@estate_model_pk,@step=N'turn-compose';"
+          }
+        },
+        {
+          "name": "select",
+          "provider": "ask-system-one",
+          "role": {
+            "selection": "typesafe-ai",
+            "instructions": "Which of the offered capabilities answers this objective? Answer each candidate with the probability that it does."
+          }
+        },
+        {
+          "name": "prepare-variation",
+          "statement": {
+            "language": "sql",
+            "text": "EXEC analysis.objective_agent_step_typed_v1 @input=@input,@estate_model_pk=@estate_model_pk,@step=N'turn-select';"
+          }
+        },
+        {
+          "name": "compose-model",
+          "statement": {
+            "language": "sql",
+            "text": "EXEC analysis.objective_agent_step_typed_v1 @input=@input,@estate_model_pk=@estate_model_pk,@step=N'turn-variation';"
+          }
+        },
+        {
+          "name": "model",
+          "provider": "ask-model",
+          "role": {
+            "selection": "deepseek",
+            "instructions": "Supply the bounded arguments for the selected capability from the objective and the conversation so far."
+          }
+        },
+        {
+          "name": "decide",
+          "statement": {
+            "language": "sql",
+            "text": "DECLARE @i nvarchar(max)=COALESCE(JSON_QUERY(@input,N'$.result'),@input); EXEC analysis.objective_agent_step_typed_v1 @input=@i,@estate_model_pk=@estate_model_pk,@step=N'turn-plan';"
+          }
+        },
+        {
+          "name": "act",
+          "provider": "ScenarioKernel.NodePlatform"
+        },
+        {
+          "name": "observe",
+          "statement": {
+            "language": "sql",
+            "text": "EXEC analysis.objective_agent_step_typed_v1 @input=@input,@estate_model_pk=@estate_model_pk,@step=N'turn-observe';"
+          }
+        },
+        {
+          "name": "retain",
+          "provider": "ScenarioKernel.NodePlatform"
+        },
+        {
+          "name": "route",
+          "statement": {
+            "language": "sql",
+            "text": "EXEC analysis.objective_agent_step_typed_v1 @input=@input,@estate_model_pk=@estate_model_pk,@step=N'turn-route';"
+          }
+        }
+      ],
+      "outcomes": []
+    }
+  }
 }

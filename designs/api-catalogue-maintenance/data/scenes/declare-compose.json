@@ -440,6 +440,9 @@
                           "outcomes": 2
                         }
                       }
+                    },
+                    "expect": {
+                      "outcome": "COMPOSED"
                     }
                   },
                   {
@@ -553,6 +556,9 @@
                           "outcomes": 2
                         }
                       }
+                    },
+                    "expect": {
+                      "outcome": "INCOMPLETE"
                     }
                   },
                   {
@@ -681,11 +687,14 @@
                           "outcomes": 2
                         }
                       }
+                    },
+                    "expect": {
+                      "outcome": "NOT_COMPILED"
                     }
                   }
                 ]
               },
-              "note": "Naming it creates the capability with its inputs and examples, and no expression yet."
+              "note": "Naming it creates the capability with its inputs and the fixtures it comes with, and no expression yet."
             }
           ]
         }

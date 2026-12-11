@@ -36,16 +36,6 @@ export function programOfCircuit(c) {
   return { steps, outcomes };
 }
 
-/** A declaration's SEJ (its `sej`), or a source's (data/sej: a step that names a provider calls it), as steps and outcomes. @param {any} d */
-export function programOfDeclaration(d) {
-  const x = d?.sej?.steps ? d.sej : d;
-  /** @type {Step[]} */
-  const steps = (x?.steps ?? []).map((/** @type {any} */ s) => ({ name: s.name, kind: s.kind ?? (s.provider ? 'invocation' : 'transformation'), expr: s.expression ?? null, calls: s.calls ?? s.provider ?? null, raw: null }));
-  /** @type {Outcome[]} */
-  const outcomes = (x?.outcomes ?? []).map((/** @type {any} */ o) => ({ id: o.id, classification: o.classification, expr: o.when ?? null }));
-  return { steps, outcomes };
-}
-
 /** The template a circuit stands on: the one whose steps carry its step names, in order. @param {any} D @param {any} c */
 export const templateOf = (D, c) => D.kinds.templates.find((/** @type {any} */ t) => circuitDocOfSej(t.source, { derives: D.engine.sej.derives }).operations.map((/** @type {any} */ o) => o.name).join() === (c?.operations ?? []).map((/** @type {any} */ o) => o.name).join()) ?? null;
 

@@ -251,7 +251,8 @@ if (!(await loadEngine(D))) report('the chart and document engines of the capabi
       const at = beats.findIndex((/** @type {any} */ b) => b.do.some((/** @type {any} */ a) => a.click === 'changes:submit'));
       let s = initial(D, scene.start);
       for (const b of beats.slice(0, at)) for (const a of b.do) s = act(s, a, D);
-      const made = Object.keys(s.E.circuits).filter((c) => !D.circuits[c] && s.E.circuits[c]._state === 'added');
+      // A later scenario is declared within the capability whose source names it, not on its own.
+      const made = Object.keys(s.E.circuits).filter((c) => !D.circuits[c] && s.E.circuits[c]._state === 'added' && !s.E.circuits[c].scenarioOf);
       const v = validators.get(path.join(CONTRACTS, 'authority.draft.schema.json'));
       const problems = made.flatMap((c) => {
         const d = declarationOf(s.E, D, c);
@@ -338,7 +339,7 @@ if (!(await loadEngine(D))) report('the chart and document engines of the capabi
       for (const a of b.do) {
         const S0 = S;
         S = act(S0, a, D);
-        const caps = S.E === S0.E ? [] : Object.keys(S.E.circuits).filter((c) => { const x = declOf(S0.E, c), y = declOf(S.E, c); return y && x !== y && JSON.stringify(x) !== JSON.stringify(y); });
+        const caps = S.E === S0.E ? [] : Object.keys(S.E.circuits).filter((c) => { const x = declOf(S0.E, c), y = declOf(S.E, c); return (y && x !== y && JSON.stringify(x) !== JSON.stringify(y)) || (S0.E.circuits[c]?.fixtures !== S.E.circuits[c]?.fixtures && JSON.stringify(S0.E.circuits[c]?.fixtures ?? null) !== JSON.stringify(S.E.circuits[c]?.fixtures ?? null)); });
         if (!caps.length) { if (S.strip !== S0.strip) found.push(`beat ${i + 1} (${b.id}): the strip changed with no declaration changed`); continue; }
         changed = true;
         const strip = S.strip;
@@ -346,6 +347,8 @@ if (!(await loadEngine(D))) report('the chart and document engines of the capabi
         if (JSON.stringify(strip) !== JSON.stringify(stripOf(S0.E, S.E, D))) found.push(`beat ${i + 1} (${b.id}): the strip is not what the declarations before and after give`);
         last = strip;
         for (const it of strip.items) {
+          // What the source keeps beside its declaration (its fixtures, its providers' contracts) is held below, against the world it writes.
+          if (it.fixtures) { if (it.changes.length) sej = true; continue; }
           const was = declOf(S0.E, it.cap), now = declOf(S.E, it.cap);
           // Sound: every SEJ leaf that differs lies inside one change; each change's before and after are what the declarations hold there.
           const lb = was ? leaves(was, '', false, new Map()) : new Map(), la = leaves(now, '', false, new Map());
@@ -436,26 +439,44 @@ if (!(await loadEngine(D))) report('the chart and document engines of the capabi
 // ------------------------------------------------------------------ every beat that builds or updates a circuit carries its edits to the SEJ, and they make the world the engine holds
 {
   const { applySejEdits, circuitDocOfSej } = await import(pathToFileURL(path.join(DESIGN, 'js/from-sej.js')).href);
-  const { worldOf } = await import(pathToFileURL(path.join(DESIGN, 'scripts/sej-edits.mjs')).href);
+  const { worldOf, MEMBERS } = await import(pathToFileURL(path.join(DESIGN, 'scripts/sej-edits.mjs')).href);
   const { writtenOf } = await import(pathToFileURL(path.join(DESIGN, 'js/app.js')).href);
+  const { fixtureRunOf } = await import(pathToFileURL(path.join(DESIGN, 'js/from-sej.js')).href);
+  const { fixtureHtmlOf } = await import(pathToFileURL(path.join(DESIGN, 'js/sej-strip.js')).href);
+  const { paintOf } = await import(pathToFileURL(path.join(ROOT, 'designs/coding-agent/js/syntax.js')).href);
+  const { icon } = await import(pathToFileURL(path.join(DESIGN, 'js/lens.js')).href);
   const ids = (/** @type {any[]} */ l, /** @type {string} */ k) => (l ?? []).map((x) => x[k]).sort().join();
-  const norm = (/** @type {any} */ w) => JSON.stringify(Object.fromEntries(Object.entries(w).sort(([a], [b]) => (a < b ? -1 : 1)).map(([k, s]) => [k, { id: s.id, given: (s.given ?? []).map((/** @type {any} */ f) => ({ name: f.name, type: f.type ?? 'string', schema: f.schema ?? null })), steps: s.steps.map((/** @type {any} */ x) => ({ name: x.name, provider: x.provider ?? null, expression: x.expression })), outcomes: s.outcomes.map((/** @type {any} */ o) => ({ id: o.id, classification: o.classification ?? null, when: o.when })) }])));
+  const norm = (/** @type {any} */ w) => JSON.stringify(Object.fromEntries(Object.entries(w).sort(([a], [b]) => (a < b ? -1 : 1)).map(([k, s]) => [k, { id: s.id, given: (s.given ?? []).map((/** @type {any} */ f) => ({ name: f.name, type: f.type ?? 'string', schema: f.schema ?? null })), steps: s.steps.map((/** @type {any} */ x) => ({ name: x.name, provider: x.provider ?? null, expression: x.expression ?? null, each: x.each ?? null, as: x.as ?? null, limit: x.limit ?? null, role: x.role ?? null })), outcomes: s.outcomes.map((/** @type {any} */ o) => ({ id: o.id, classification: o.classification ?? null, when: o.when })), rest: MEMBERS.map(([m]) => s[m] ?? []), answer: s.answer ?? null }])));
   for (const id of D.sej.authors) {
     const found = [];
-    let S = initial(D, D.scenes[id].start), world = D.scenes[id].sejWorld ?? {}, edited = 0, drawn = 0;
+    let S = initial(D, D.scenes[id].start), world = D.scenes[id].sejWorld ?? {}, edited = 0, drawn = 0, fixtures = 0, panels = 0, eaches = 0, scenarios = 0;
     for (const [i, b] of beatsOf(D.scenes[id]).entries()) {
       for (const a of b.do) S = act(S, a, D);
       try { world = applySejEdits(world, b.sej ?? []); } catch (e) { found.push(`beat ${i + 1} (${b.id}): ${/** @type {Error} */ (e).message}`); continue; }
       if (b.sej?.length) edited += 1;
-      if (norm(world) !== norm(worldOf(S, D))) found.push(`beat ${i + 1} (${b.id}): the SEJ its edits make is not what the engine holds`);
+      if (norm(world) !== norm(worldOf(S, D, Object.keys(D.scenes[id].sejWorld ?? {})))) found.push(`beat ${i + 1} (${b.id}): the SEJ its edits make is not what the engine holds`);
       // The circuit is created from that SEJ: its operations, slots and outcomes are the ones circuitDocOfSej makes of the source.
       for (const [k, src] of Object.entries(world)) {
+        if (S.E.circuits[k]?._state !== 'added') continue;
+        // A scenario circuit is held to the capability's checks its kind lists, and no other capability-level finding is raised on it.
+        if (S.E.circuits[k].scenarioOf) { scenarios += 1; for (const f of findingsOf(S.E, k, D).filter((f) => f.kind === 'capability' && !(D.kinds.kinds.scenario.rules ?? []).includes(f.rule.id))) found.push(`beat ${i + 1} (${b.id}): the scenario ${k} raises the capability's finding ${f.rule.id}`); }
         const w = writtenOf(S.E, D, k), want = circuitDocOfSej(src, { derives: D.sej.derives });
         if (!w || ids(w.operations, 'name') !== ids(want.operations, 'name') || ids(w.slots, 'id') !== ids(want.slots, 'id') || ids(w.then.variants, 'id') !== ids(want.then.variants, 'id')) found.push(`beat ${i + 1} (${b.id}): the circuit of ${k} is not created from its expressions`);
         else drawn += 1;
+        // A call made once for each item (a later scenario's for-each) carries its list and its limit on the circuit drawn.
+        for (const st of /** @type {any} */ (src).steps.filter((/** @type {any} */ x) => x.each)) { eaches += 1; const op = w?.operations.find((/** @type {any} */ o) => o.name === st.name && o.kind === 'invocation'); if (JSON.stringify(op?.each ?? null) !== JSON.stringify({ items: st.each, as: st.as ?? 'item', limit: st.limit })) found.push(`beat ${i + 1} (${b.id}): the call ${st.name} of ${k} does not carry its each`); }
+        // Every fixture it keeps holds: run with every provider mocked, it ends where it expects.
+        for (const ex of /** @type {any} */ (src).examples ?? []) { fixtures += 1; if (!fixtureRunOf(src, ex, { world }).holds) found.push(`beat ${i + 1} (${b.id}): the fixture ${ex.label} of ${k} does not hold`); }
+      }
+      // The fixtures drawn are the runs of the world's fixtures, each as fixtureHtmlOf draws it.
+      if (S.run?.fixtures && S.panel === 'run' && world[S.cap]) {
+        panels += 1;
+        const want = (world[S.cap].examples ?? []).map((/** @type {any} */ ex) => fixtureRunOf(world[S.cap], ex, { world })), html = view(S, D);
+        if (JSON.stringify(want) !== JSON.stringify(S.run.fixtures)) found.push(`beat ${i + 1} (${b.id}): the fixture runs shown are not the runs of its fixtures`);
+        for (const r of want) if (!html.includes(fixtureHtmlOf(r, { D, W: D.surface.panels.fixture, paint: (/** @type {string} */ l, /** @type {string} */ t) => paintOf(D, l, t), icon }))) found.push(`beat ${i + 1} (${b.id}): the run of ${r.label} is not drawn as fixtureHtmlOf draws it`);
       }
     }
-    report(`scene ${id}: after every beat the SEJ the beats' edits make is the SEJ the engine holds (${edited} beats carry edits), and the circuit is created from it (${drawn} circuits)`, found);
+    report(`scene ${id}: after every beat the SEJ the beats' edits make is the SEJ the engine holds (${edited} beats carry edits), and the circuit is created from it (${drawn} circuits, ${eaches} calls made for each item carrying it, ${scenarios} scenario circuits raising no capability-only finding); ${fixtures} fixtures hold, ${panels} fixture panels drawn as fixtureHtmlOf draws them`, found);
   }
 }
 

@@ -103,7 +103,10 @@ const validators = new Map();
   const found = [], v = /** @type {any} */ (ajv.getSchema('https://www.sidefx.io/designs/circuit-maintenance/sej-source.draft.json'));
   const files = fs.readdirSync(path.join(DESIGN, 'data/sej')).filter((f) => f.endsWith('.json'));
   for (const f of files) { const doc = JSON.parse(fs.readFileSync(path.join(DESIGN, 'data/sej', f), 'utf8')); if (doc.id !== f.slice(0, -5)) found.push(`data/sej/${f}: holds ${doc.id}`); if (!v(doc)) for (const e of v.errors ?? []) found.push(`data/sej/${f}${e.instancePath}: ${e.message}`); }
-  report(`every one of the ${files.length} SEJ sources holds circuit maintenance's sej-source contract`, found);
+  // And every fixture of every source holds, run virtually (circuit maintenance's fixtureRunOf): each request and mocked answer held to its provider's contract, and the run ending as it expects.
+  const { fixtureRunOf } = await import(pathToFileURL(path.join(ENGINE, 'js/from-sej.js')).href);
+  for (const f of files) { const doc = JSON.parse(fs.readFileSync(path.join(DESIGN, 'data/sej', f), 'utf8')); for (const ex of doc.examples ?? []) { const r = fixtureRunOf(doc, ex); if (!r.holds) found.push(`data/sej/${f}: its fixture ${ex.label} ends ${r.outcome ?? JSON.stringify(r.caught)}, not as it expects`); } }
+  report(`every one of the ${files.length} SEJ sources holds circuit maintenance's sej-source contract, and every fixture it keeps holds when run with its providers mocked`, found);
 }
 
 const D = bundle();
@@ -258,10 +261,10 @@ const K = D.kinds;
       if (r.selected !== f.outcome) found.push(`${m.id} fixture ${i + 1}: its SEJ selects ${r.selected ?? 'no outcome'}, the fixture expects ${f.outcome}${r.steps.find((/** @type {any} */ s) => s.refused)?.refused ? ` (refused ${r.steps.find((/** @type {any} */ s) => s.refused).refused})` : ''}`);
     }
     if (m.kind === 'authored') {
-      const { programOfDeclaration } = await import(pathToFileURL(path.join(DESIGN, 'js/sej-view.js')).href);
+      const { fixtureRunOf } = await import(pathToFileURL(path.join(ROOT, 'designs/circuit-maintenance/js/from-sej.js')).href);
       for (const ex of m.source.examples) {
-        const r = worked(programOfDeclaration(m.source), ex.given, Object.fromEntries(Object.entries(ex.answers ?? {}).map(([k, v]) => [k, { op: 'literal', value: v }])));
-        if (!r.selected || r.steps.some((/** @type {any} */ s) => s.refused)) found.push(`${m.id}: its declaration's SEJ selects ${r.selected ?? 'no outcome'} on its example ${ex.label}`);
+        const r = fixtureRunOf(m.source, ex);
+        if (!r.outcome || !r.holds) found.push(`${m.id}: its declaration's SEJ selects ${r.outcome ?? 'no outcome'} on its example ${ex.label}`);
       }
     }
   }
@@ -311,7 +314,7 @@ const createdBy = (source) => {
       if (!D.needed.includes(dec.id)) w('no capability list names it as what the backend must add');
       if (!dec.source.steps.some((/** @type {any} */ s) => s.name === dec.returns)) w(`${dec.returns} is not one of its steps`);
       for (const c of checksOf(D, dec, dec.id)) if (!c.ok) w(`its check ${c.id} does not hold: ${JSON.stringify(c.found)}`);
-      dec.fixtures.forEach((/** @type {any} */ f, /** @type {number} */ i) => { const r = fixtureRun(dec, i); if (!r.ok) w(`fixture ${i + 1} selects ${r.selected ?? 'no outcome'} on the kernels' evaluator, not ${f.outcome}`); });
+      dec.source.examples.forEach((/** @type {any} */ f, /** @type {number} */ i) => { const r = fixtureRun(dec, i); if (!r.ok) w(`fixture ${f.label} ends ${r.selected ?? JSON.stringify(r.caught)}, not as it expects ${JSON.stringify(f.expect)}`); });
       continue;
     }
     // Every capability that is the provider of one of its call steps is declared behind the same command, before it.
@@ -324,16 +327,17 @@ const createdBy = (source) => {
     if (!D.needed.includes(dec.id)) w('no capability list names it as what the backend must add');
     if (!dec.source.steps.some((/** @type {any} */ s) => s.name === dec.returns)) w(`${dec.returns} is not one of its steps`);
     if (dec.source.id !== dec.id) w(`its source is named ${dec.source.id}`);
-    if (dec.source.examples?.length !== dec.fixtures.length) w(`its source keeps ${dec.source.examples?.length ?? 0} examples for its ${dec.fixtures.length} fixtures`);
-    for (const f of [...(dec.source.examples ?? []).map((/** @type {any} */ e) => ({ from: e.label, input: e.given })), dec.run]) {
+    if (dec.source.examples.some((/** @type {any} */ e) => !e.expect)) w('a fixture of its source expects nothing');
+    for (const p of dec.pasted ?? []) if (!dec.source.examples.some((/** @type {any} */ e) => e.label === p)) w(`it pastes ${p}, which its source keeps no fixture of`);
+    for (const f of [...(dec.source.examples ?? []).map((/** @type {any} */ e) => ({ from: dec.fixturesFrom?.[e.label] ?? e.label, input: e.given, caught: !!e.expect?.caught })), dec.run]) {
       const [design, rest] = f.from.split('/'), [scene, beat] = rest.split('#');
       const file = path.join(ROOT, 'designs', design, 'data/scenes', `${scene}.json`);
       if (!fs.existsSync(file) || !JSON.stringify(JSON.parse(fs.readFileSync(file, 'utf8'))).includes(`"id":"${beat}"`)) w(`a fixture comes from ${f.from}, which no scene holds`);
-      if (f.input.file && f.input.sha256) { const file2 = path.join(ROOT, C.design.path, 'data/code', f.input.file); if (!fs.existsSync(file2) || createHash('sha256').update(fs.readFileSync(file2)).digest('hex') !== f.input.sha256) w(`its fixture names ${f.input.file} by a digest it does not have`); }
+      if (f.input.file && f.input.sha256 && !f.caught) { const file2 = path.join(ROOT, C.design.path, 'data/code', f.input.file); if (!fs.existsSync(file2) || createHash('sha256').update(fs.readFileSync(file2)).digest('hex') !== f.input.sha256) w(`its fixture names ${f.input.file} by a digest it does not have`); }
     }
     for (const c of checksOf(D, dec, dec.id)) if (!c.ok) w(`its check ${c.id} does not hold: ${JSON.stringify(c.found)}`);
-    dec.fixtures.forEach((/** @type {any} */ f, /** @type {number} */ i) => { const r = fixtureRun(dec, i); if (!r.ok) w(`fixture ${i + 1} selects ${r.selected ?? 'no outcome'} on the kernels' evaluator, not ${f.outcome}`); });
-    if (!dec.fixtures[dec.run.use]) w('the run uses a fixture it does not have');
+    dec.source.examples.forEach((/** @type {any} */ f, /** @type {number} */ i) => { const r = fixtureRun(dec, i); if (!r.ok) w(`fixture ${f.label} ends ${r.selected ?? JSON.stringify(r.caught)}, not as it expects ${JSON.stringify(f.expect)}`); });
+    if (!dec.source.examples[dec.run.use]?.expect?.outcome) w('the run uses a fixture it does not have, or one that ends at no outcome');
     // The pin applies to the circuit the command is made from, which still holds the circuit contract, and the command ends where it should.
     const { circuit } = newCommandOf(D, { template: m.template, id: m.id, target: m.target ?? '', domain: m.domain, method: m.method, path: m.path, callers: m.callers });
     let E = { circuits: { [m.id]: { ...circuit, _state: 'added' } }, commands: [], roles: [] };
@@ -347,11 +351,24 @@ const createdBy = (source) => {
   // The circuit its editor draws once every expression is written is the circuit its expressions resolve into, drawn by the circuit engine.
   {
     const { openDeclare, declareEditorOf } = await import(pathToFileURL(path.join(DESIGN, 'js/declare-draw.js')).href);
+    const { writingsOf } = await import(pathToFileURL(path.join(DESIGN, 'js/declare.js')).href);
+    const { fixtureRunOf } = await import(pathToFileURL(path.join(ROOT, 'designs/circuit-maintenance/js/from-sej.js')).href);
+    const { fixtureHtmlOf } = await import(pathToFileURL(path.join(ROOT, 'designs/circuit-maintenance/js/sej-strip.js')).href);
+    const { paintOf } = await import(pathToFileURL(path.join(ROOT, 'designs/coding-agent/js/syntax.js')).href);
+    const { icon } = await import(pathToFileURL(path.join(ROOT, 'designs/circuit-maintenance/js/lens.js')).href);
     const S0 = initial(D);
     for (const dec of declsOf(D)) {
-      const n = dec.source.steps.length + dec.source.outcomes.length;
+      const n = writingsOf(D.flow, dec).length;
       const S1 = openDeclare(S0, dec.id, D); S1.editor = { ...S1.editor, tab: 'write', wrote: n };
       const drawn = drawnCircuit(declareEditorOf(S1, D)), made = createdBy(dec.source);
+      // Its fixtures tab draws every fixture's virtual run, as circuit maintenance's fixtureHtmlOf draws it.
+      const fx = declareEditorOf({ ...S1, editor: { ...S1.editor, tab: 'fixtures' } }, D), paint = (/** @type {string} */ l, /** @type {string} */ t) => paintOf(D, l, t);
+      // Its paste field stands on the fixtures tab only while a fixture it pastes is still to be written.
+      const field = `data-form="${D.flow.expression.field}"`, pasteAt = (/** @type {number} */ k) => declareEditorOf({ ...S1, editor: { ...S1.editor, tab: 'fixtures', wrote: k } }, D).includes(field);
+      if (!dec.pasted?.length && [0, n].some(pasteAt)) found.push(`${dec.id}: pastes no fixture, and its fixtures tab draws a paste field`);
+      if (dec.pasted?.length && (!pasteAt(n - dec.pasted.length) || pasteAt(n))) found.push(`${dec.id}: its fixtures tab draws its paste field other than while a fixture it pastes is still to be written`);
+      for (const l of Object.keys(dec.fixturesFrom ?? {})) if (!dec.source.examples.some((/** @type {any} */ e) => e.label === l)) found.push(`${dec.id}: says where ${l} comes from, which its source keeps no fixture of`);
+      for (const ex of dec.source.examples) if (!fx.includes(fixtureHtmlOf(fixtureRunOf(dec.source, ex), { D: D.engine, W: D.surface.fixture, paint, icon }))) found.push(`${dec.id}: its fixtures tab does not draw the run of ${ex.label}`);
       if (!drawn.found || JSON.stringify({ parts: drawn.parts, wires: drawn.wires }) !== JSON.stringify({ parts: made.parts, wires: made.wires })) found.push(`${dec.id}: the circuit its editor draws is not the circuit its expressions resolve into`);
       const shape = circuitOfSej(dec.source).wires.map((w) => `${w.from}>${w.to}`);
       if (!shape.length || dec.source.outcomes.some((/** @type {any} */ o) => !shape.some((w) => w.endsWith(`>variant:${o.id}`)))) found.push(`${dec.id}: an outcome is selected by an expression that reads no answer, so nothing is wired to it`);
@@ -397,7 +414,8 @@ const createdBy = (source) => {
     // and a typed or pasted expression is exactly its edit's.
     {
       const bad = [], builds = (/** @type {any} */ a) => D.flow.builds.some((/** @type {any} */ v) => Object.entries(v).every(([k, t]) => a[k] === t));
-      const typed = (/** @type {any} */ e) => { const x = e.step ?? e.outcome, get = (/** @type {any} */ o, /** @type {string} */ p) => p.split('.').reduce((v, k) => v?.[k], o); return JSON.stringify(Object.fromEntries(Object.entries(D.flow.written[e.step ? 'step' : 'outcome']).map(([k, p]) => [k, get(x, /** @type {string} */ (p))]).filter(([, v]) => v !== undefined)), null, D.flow.expression.indent); };
+      const kindOf = (/** @type {any} */ e) => Object.keys(D.flow.written).find((k) => e[k]);
+      const typed = (/** @type {any} */ e) => { const x = e[/** @type {string} */ (kindOf(e))], get = (/** @type {any} */ o, /** @type {string} */ p) => p.split('.').reduce((v, k) => v?.[k], o); return JSON.stringify(Object.fromEntries(Object.entries(D.flow.written[/** @type {string} */ (kindOf(e))]).map(([k, p]) => [k, get(x, /** @type {string} */ (p))]).filter(([, v]) => v !== undefined)), null, D.flow.expression.indent); };
       for (const [i, b] of beats.entries()) {
         if (b.do.some(builds) && !b.sej) bad.push(`beat ${b.id} builds a circuit and carries no edits`);
         if (!b.sej) continue;
@@ -406,7 +424,7 @@ const createdBy = (source) => {
         if (!views.length) bad.push(`beat ${b.id} carries edits that change nothing`);
         const html = stripAt(D, scene, i), drawn = view(after[b.id], D, html);
         if ([...html.matchAll(/class="strip-item" data-strip="([^"]*)"/g)].map((m) => m[1]).join() !== views.map((/** @type {any} */ v) => v.cap).join() || !drawn.includes('data-t="strip"')) bad.push(`beat ${b.id} does not show the strip its edits make under its work`);
-        const texts = b.do.filter((/** @type {any} */ a) => (a.type ?? a.paste) === 'input:expr').map((/** @type {any} */ a) => a.text), written = b.sej.filter((/** @type {any} */ e) => e.step || e.outcome).map(typed);
+        const texts = b.do.filter((/** @type {any} */ a) => (a.type ?? a.paste) === 'input:expr').map((/** @type {any} */ a) => a.text), written = b.sej.filter(kindOf).map(typed);
         if (texts.join('\u0000') !== written.join('\u0000')) bad.push(`beat ${b.id}: what it types or pastes is not its edits' expressions`);
       }
       // A source a scene starts from for a circuit read from sfx-api is that circuit's operations as read: each naming the port it calls, holding no expression.

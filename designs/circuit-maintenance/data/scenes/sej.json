@@ -481,6 +481,399 @@
       ]
     },
     {
+      "id": "fixtures",
+      "title": "Its fixtures, every provider mocked",
+      "beats": [
+        {
+          "id": "contracts",
+          "say": "Before we test it, the capability's source takes in the statements reader's contracts. What the reader takes comes from its kept input contract, and what it answers from the answer its kept run returned.",
+          "do": [
+            {
+              "click": "provider:read-yahoo-financial-statements"
+            },
+            {
+              "wait": 600
+            },
+            {
+              "click": "act:take-contracts"
+            },
+            {
+              "wait": 900
+            }
+          ],
+          "sej": [
+            {
+              "source": "assess-capital-intensity",
+              "provider": {
+                "id": "read-yahoo-financial-statements",
+                "request": {
+                  "type": "object",
+                  "required": [
+                    "ticker"
+                  ],
+                  "properties": {
+                    "ticker": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "answer": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "ticker",
+                    "companyName",
+                    "currency",
+                    "periods",
+                    "income",
+                    "cashFlow",
+                    "sources"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string"
+                    },
+                    "ticker": {
+                      "type": "string"
+                    },
+                    "companyName": {
+                      "type": "string"
+                    },
+                    "currency": {
+                      "type": "string"
+                    },
+                    "periods": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "income": {
+                      "type": "object",
+                      "required": [
+                        "netIncome"
+                      ],
+                      "properties": {
+                        "netIncome": {
+                          "type": "array",
+                          "items": {
+                            "type": "number"
+                          }
+                        }
+                      }
+                    },
+                    "cashFlow": {
+                      "type": "object",
+                      "required": [
+                        "operatingCashFlow",
+                        "capitalExpenditure",
+                        "dividendsPaid"
+                      ],
+                      "properties": {
+                        "operatingCashFlow": {
+                          "type": "array",
+                          "items": {
+                            "type": "number"
+                          }
+                        },
+                        "capitalExpenditure": {
+                          "type": "array",
+                          "items": {
+                            "type": "number"
+                          }
+                        },
+                        "dividendsPaid": {
+                          "type": "array",
+                          "items": {
+                            "type": "number"
+                          }
+                        }
+                      }
+                    },
+                    "sources": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "fx-light",
+          "say": "Fixtures let you test the circuit virtually. Each one gives the inputs and what every provider would answer, so no provider is ever called. The first is McDonald's, with the reader's kept answer, and it should end light.",
+          "do": [
+            {
+              "click": "top:run"
+            },
+            {
+              "wait": 600
+            },
+            {
+              "click": "fx:add"
+            },
+            {
+              "wait": 500
+            },
+            {
+              "type": "input:label",
+              "text": "McDonald's"
+            },
+            {
+              "type": "input:fx-given",
+              "text": "{\"ticker\": \"MCD\"}"
+            },
+            {
+              "type": "input:fx-answers",
+              "text": "{\"read-statements\": {\"status\": \"STATEMENTS_READ\", \"ticker\": \"MCD\", \"companyName\": \"McDonald's Corporation\", \"currency\": \"USD\", \"periods\": [\"FY2025\", \"FY2024\", \"FY2023\"], \"income\": {\"netIncome\": [8560000000, 8223000000, 8469000000]}, \"cashFlow\": {\"operatingCashFlow\": [10050000000, 9447000000, 9612000000], \"capitalExpenditure\": [-3050000000, -2775000000, -2357000000], \"dividendsPaid\": [-5010000000, -4870000000, -4533000000]}, \"sources\": [\"Income statement FY2025\", \"Cash flow statement FY2025\", \"Balance sheet FY2025\"]}}"
+            },
+            {
+              "type": "input:fx-outcome",
+              "text": "CAPITAL_LIGHT"
+            },
+            {
+              "click": "ok"
+            },
+            {
+              "wait": 700
+            }
+          ],
+          "sej": [
+            {
+              "source": "assess-capital-intensity",
+              "example": {
+                "label": "McDonald's",
+                "given": {
+                  "ticker": "MCD"
+                },
+                "answers": {
+                  "read-statements": {
+                    "status": "STATEMENTS_READ",
+                    "ticker": "MCD",
+                    "companyName": "McDonald's Corporation",
+                    "currency": "USD",
+                    "periods": [
+                      "FY2025",
+                      "FY2024",
+                      "FY2023"
+                    ],
+                    "income": {
+                      "netIncome": [
+                        8560000000,
+                        8223000000,
+                        8469000000
+                      ]
+                    },
+                    "cashFlow": {
+                      "operatingCashFlow": [
+                        10050000000,
+                        9447000000,
+                        9612000000
+                      ],
+                      "capitalExpenditure": [
+                        -3050000000,
+                        -2775000000,
+                        -2357000000
+                      ],
+                      "dividendsPaid": [
+                        -5010000000,
+                        -4870000000,
+                        -4533000000
+                      ]
+                    },
+                    "sources": [
+                      "Income statement FY2025",
+                      "Cash flow statement FY2025",
+                      "Balance sheet FY2025"
+                    ]
+                  }
+                },
+                "expect": {
+                  "outcome": "CAPITAL_LIGHT"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "fx-number",
+          "say": "The second sends the ticker as a number. Its request has to be caught at the reader's contract, before the reader is ever called.",
+          "do": [
+            {
+              "click": "fx:add"
+            },
+            {
+              "wait": 500
+            },
+            {
+              "type": "input:label",
+              "text": "A ticker sent as a number"
+            },
+            {
+              "type": "input:fx-given",
+              "text": "{\"ticker\": 42}"
+            },
+            {
+              "type": "input:fx-answers",
+              "text": "{}"
+            },
+            {
+              "type": "input:fx-step",
+              "text": "read-statements"
+            },
+            {
+              "click": "opt:fx-side:request"
+            },
+            {
+              "click": "ok"
+            },
+            {
+              "wait": 700
+            }
+          ],
+          "sej": [
+            {
+              "source": "assess-capital-intensity",
+              "example": {
+                "label": "A ticker sent as a number",
+                "given": {
+                  "ticker": 42
+                },
+                "answers": {},
+                "expect": {
+                  "caught": {
+                    "step": "read-statements",
+                    "side": "request"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "fx-short",
+          "say": "The third mocks an answer with no capital spending in it. That payload breaks what the reader answers, so it has to be caught at the answer.",
+          "do": [
+            {
+              "click": "fx:add"
+            },
+            {
+              "wait": 500
+            },
+            {
+              "type": "input:label",
+              "text": "An answer with no capital spending"
+            },
+            {
+              "type": "input:fx-given",
+              "text": "{\"ticker\": \"MCD\"}"
+            },
+            {
+              "type": "input:fx-answers",
+              "text": "{\"read-statements\": {\"status\": \"STATEMENTS_READ\", \"ticker\": \"MCD\", \"companyName\": \"McDonald's Corporation\", \"currency\": \"USD\", \"periods\": [\"FY2025\", \"FY2024\", \"FY2023\"], \"income\": {\"netIncome\": [8560000000, 8223000000, 8469000000]}, \"cashFlow\": {\"operatingCashFlow\": [10050000000, 9447000000, 9612000000], \"dividendsPaid\": [-5010000000, -4870000000, -4533000000]}, \"sources\": [\"Income statement FY2025\", \"Cash flow statement FY2025\", \"Balance sheet FY2025\"]}}"
+            },
+            {
+              "type": "input:fx-step",
+              "text": "read-statements"
+            },
+            {
+              "click": "opt:fx-side:answer"
+            },
+            {
+              "click": "ok"
+            },
+            {
+              "wait": 700
+            }
+          ],
+          "sej": [
+            {
+              "source": "assess-capital-intensity",
+              "example": {
+                "label": "An answer with no capital spending",
+                "given": {
+                  "ticker": "MCD"
+                },
+                "answers": {
+                  "read-statements": {
+                    "status": "STATEMENTS_READ",
+                    "ticker": "MCD",
+                    "companyName": "McDonald's Corporation",
+                    "currency": "USD",
+                    "periods": [
+                      "FY2025",
+                      "FY2024",
+                      "FY2023"
+                    ],
+                    "income": {
+                      "netIncome": [
+                        8560000000,
+                        8223000000,
+                        8469000000
+                      ]
+                    },
+                    "cashFlow": {
+                      "operatingCashFlow": [
+                        10050000000,
+                        9447000000,
+                        9612000000
+                      ],
+                      "dividendsPaid": [
+                        -5010000000,
+                        -4870000000,
+                        -4533000000
+                      ]
+                    },
+                    "sources": [
+                      "Income statement FY2025",
+                      "Cash flow statement FY2025",
+                      "Balance sheet FY2025"
+                    ]
+                  }
+                },
+                "expect": {
+                  "caught": {
+                    "step": "read-statements",
+                    "side": "answer"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "fx-run",
+          "say": "Now we run all three with every provider mocked. McDonald's goes out through the reader's port, comes back with its mocked answer and ends light. Each request and each answer is held to the reader's contracts.",
+          "do": [
+            {
+              "click": "fx:run"
+            },
+            {
+              "wait": 2600
+            },
+            {
+              "hover": "fixture"
+            }
+          ]
+        },
+        {
+          "id": "fx-caught",
+          "say": "Here's the run on the number. Its request breaks what the reader takes, so its port lights red and the reader stays dark. All three fixtures end the way we expected.",
+          "do": [
+            {
+              "click": "fx:a-ticker-sent-as-a-number"
+            },
+            {
+              "wait": 2200
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "declare",
       "title": "Submit",
       "beats": [

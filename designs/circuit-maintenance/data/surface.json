@@ -100,7 +100,14 @@
     "listedProvider": "LISTED PROVIDER",
     "undeclaredProvider": "NOT DECLARED",
     "through": "through {id}",
-    "kernel": "RUNTIME KERNEL"
+    "kernel": "RUNTIME KERNEL",
+    "eachWord": "For each",
+    "each": "once for each item of {items}, at most {limit} calls",
+    "eachGlyph": "loop",
+    "continuesWord": "Goes on to",
+    "continues": "the scenario {scenario}, in the edge group {group}",
+    "noGroup": "no group yet",
+    "continuesGlyph": "connect"
   },
   "lights": {
     "lt-ok": "passed",
@@ -505,6 +512,26 @@
         "word": "Selected when",
         "glyph": "target",
         "about": "The step whose answer decides this outcome, the member of the answer, and the value that selects it."
+      },
+      "sc-of": {
+        "word": "A scenario of",
+        "glyph": "cube",
+        "about": "The capability whose source declares this scenario. It is authored, stored and offered as that capability, never on its own."
+      },
+      "sc-contracts": {
+        "word": "Its contracts",
+        "glyph": "contract",
+        "about": "What it takes and what it hands back, each a contract of the capability's source."
+      },
+      "sc-continues": {
+        "word": "It starts after",
+        "glyph": "connect",
+        "about": "The outcomes of the capability that go on into this scenario, and the edge group they're selected in."
+      },
+      "sc-declared": {
+        "word": "Declared in",
+        "glyph": "layers",
+        "about": "Its declaration is a member of the capability's source bundle, so it changes with that capability's change set."
       }
     },
     "actions": {
@@ -896,6 +923,16 @@
         "glyph": "derive",
         "editor": "sej",
         "target": "new-outcome"
+      },
+      "add-fixture": {
+        "word": "Write a fixture",
+        "glyph": "fixture",
+        "editor": "fixture"
+      },
+      "take-contracts": {
+        "word": "Take its contracts",
+        "glyph": "contract",
+        "writes": "contracts"
       }
     },
     "values": {
@@ -998,7 +1035,11 @@
       "unselected": "Nothing selects it",
       "unselectedAbout": "No step's answer decides it, so a run can never end here.",
       "selectedByExpression": "selected by its own expression",
-      "selectedByOp": "{step} answers {path} {op} {is}"
+      "selectedByOp": "{step} answers {path} {op} {is}",
+      "scenarioSub": "a scenario of {root}",
+      "scenarioDeclared": "{root}'s source",
+      "scenarioMember": "its scenarios, contracts and execution authorities",
+      "noContinues": "no outcome goes on into it yet"
     },
     "sejLists": {
       "selects": "What selects each outcome",
@@ -1266,6 +1307,26 @@
       "title": "Where {target} runs",
       "note": "A call can run its target on a kernel of another language through the host. The crossing is kept in the source with the capability it names.",
       "same": "Its own language"
+    },
+    "fixture": {
+      "title": "A fixture",
+      "note": "Its inputs, the answer each call's provider would give, and how the run must end. Running it mocks every provider and holds each request and each answer to its provider's contracts.",
+      "label": "What it tries",
+      "labelHint": "a few words, told apart from the others",
+      "fx-given": "Its inputs, as JSON",
+      "fx-given-hint": "{\"ticker\": \"MCD\"}",
+      "fx-answers": "Each call's mocked answer, by its step, as JSON",
+      "fx-answers-hint": "{\"read-statements\": { … }}",
+      "outcome": "The outcome it ends at",
+      "outcomeHint": "an outcome's id",
+      "step": "Or the step a contract catches it at",
+      "stepHint": "a step's name",
+      "side": "Caught at",
+      "sides": {
+        "request": "its request",
+        "answer": "its answer"
+      },
+      "ok": "Keep the fixture"
     }
   },
   "panels": {
@@ -1370,7 +1431,11 @@
       },
       "noInput": "It takes no input.",
       "simulated": "The design simulates the run by the circuit's own rules. The build admits it as a trial run through the existing admission and reads its evidence.",
-      "through": "through its own UI/UX contract"
+      "through": "through its own UI/UX contract",
+      "fixtures": "Its fixtures",
+      "noFixtures": "No fixtures yet. A fixture gives the inputs and what each provider would answer, so the circuit is tested with every provider mocked.",
+      "addFixture": "Write a fixture",
+      "runFixtures": "Run the fixtures"
     },
     "catalogue": {
       "title": "Capabilities",
@@ -1435,7 +1500,40 @@
       "binds": "the call is bound to",
       "through": "through its port",
       "newInput": "an input",
-      "gone": "It left the circuit whole, and every expression it held left with it."
+      "gone": "It left the circuit whole, and every expression it held left with it.",
+      "provider": "The contracts of provider",
+      "example": "The fixture",
+      "named": "The named expression",
+      "continues": "Where it goes on after"
+    },
+    "fixture": {
+      "title": "Its fixtures, run with every provider mocked",
+      "about": "Each fixture runs the circuit on its inputs, and every call is answered by the fixture instead of its provider. Each request is held to what its provider takes and each mocked answer to what that provider answers, so the contracts and payloads are tested before anything runs for real.",
+      "of": "Fixture",
+      "given": "its inputs",
+      "request": "the request it composes",
+      "takes": "held to what {provider} takes",
+      "noContract": "{provider} declares no contract for what it takes",
+      "holds": "holds",
+      "breaks": "breaks it",
+      "mocked": "mocked answer, in place of {provider}",
+      "answers": "held to what {provider} answers",
+      "noAnswer": "{provider} declares no contract for what it answers",
+      "unmocked": "the fixture gives no answer for this call",
+      "each": "once for each item, at most {limit}",
+      "item": "item",
+      "value": "worked out",
+      "refused": "refused with",
+      "notCalled": "Caught at this request: {provider} is never called.",
+      "limit": "the list is longer than its limit of {limit}",
+      "ends": "ends at",
+      "none": "no outcome",
+      "expected": "expected",
+      "caughtAt": "caught at {step}",
+      "pass": "as expected",
+      "fail": "not as expected",
+      "statement": "a statement in {language}, which the design can't run: the fixture's answer stands in for it",
+      "statementMocked": "its answer, from the fixture"
     },
     "reveal": {
       "title": "The expression {part} holds",

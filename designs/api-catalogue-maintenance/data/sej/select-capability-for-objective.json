@@ -325,6 +325,9 @@
             "met": false
           }
         }
+      },
+      "expect": {
+        "outcome": "SELECTED"
       }
     },
     {
@@ -380,6 +383,9 @@
           "fulfilled": true,
           "unmet": null
         }
+      },
+      "expect": {
+        "outcome": "FULFILLED"
       }
     },
     {
@@ -422,6 +428,9 @@
             "met": false
           }
         }
+      },
+      "expect": {
+        "outcome": "NO_CANDIDATE"
       }
     }
   ]

@@ -15,6 +15,7 @@ import { shortPort } from './layout.js';
 import { clearedOf, reviewFinding } from './ontology.js';
 import { composed, named, previewOf, xpEditorOf, xpLensPreviewOf, xpTilesOf } from './experience.js';
 import { revealOf } from './strip.js';
+import { fixtureHtmlOf } from './sej-strip.js';
 import { codeOf, editOf, inlineOf, paintOf } from '../../coding-agent/js/syntax.js';
 
 /** A status word as the review's vocabulary holds it: its set and how often the catalogue uses it. @param {any} D @param {string} id */
@@ -70,6 +71,15 @@ function tilesOf(S, D, kind, key) {
       const sibs = c.identity?.siblings ?? [];
       t.push(['cap-versions', { value: String(sibs.length + 1), sub: c.identity?.disposition ? W.dispositions[c.identity.disposition] : c.identity?.family ?? cap, tone: found.some((f) => f.rule.id === 'version-suffix') ? 'info' : 'plain', pop: [c.identity?.family, ...sibs].join('\n'), go: { go: 'versions' } }]);
       t.push(['cap-callers', { value: String((c.identity?.callers ?? []).length), sub: (c.identity?.callers ?? []).slice(0, 3).join(', ') || W.noCallers, pop: (c.identity?.callers ?? []).join('\n') || W.noCallers, go: { go: 'around' } }]);
+      break;
+    }
+    case 'scenario': {
+      const R = E.circuits[c.scenarioOf], B = R?.bundle ?? {}, sc = (B.scenarios ?? []).find((/** @type {any} */ x) => x.scenarioId === cap), on = (B.transitions ?? []).filter((/** @type {any} */ x) => x.to?.scenarioId === cap && x.selectsVariant);
+      t.push(['sc-of', { value: c.scenarioOf, sub: R?.words?.intent, go: { open: c.scenarioOf } }]);
+      t.push(['cap-ops', { value: String(ops.length), sub: fill(W.shape, { p: (c.providers ?? []).filter(live).length, s: (c.slots ?? []).filter(live).length, i: (c.given?.fields ?? []).filter(live).length, o: (c.then?.variants ?? []).filter(live).length }) }]);
+      t.push(['sc-contracts', { value: sc?.input?.contract?.contractId ?? W.none, sub: sc?.outcome?.contract?.contractId, pop: [sc?.input?.contract?.contractId, sc?.outcome?.contract?.contractId].filter(Boolean).join('\n') }]);
+      t.push(['sc-continues', { value: on.map((/** @type {any} */ x) => x.selectsVariant).join(', ') || W.noContinues, sub: on[0]?.edgeGroupId, tone: on.length ? 'plain' : 'warn', go: on[0] ? { open: c.scenarioOf, sel: `variant:${on[0].selectsVariant}` } : undefined }]);
+      t.push(['sc-declared', { value: fill(W.scenarioDeclared, { root: c.scenarioOf }), sub: W.scenarioMember, go: { open: c.scenarioOf } }]);
       break;
     }
     case 'given':
@@ -238,6 +248,7 @@ function headOf(S, D, kind, key) {
   const k = K[kind];
   let title = k.label, sub = '';
   if (kind === 'capability') { title = c.name; sub = c.id; }
+  else if (kind === 'scenario') { title = c.id; sub = fill(W.values.scenarioSub, { root: c.scenarioOf }); }
   else if (kind === 'operation') { title = fill(W.opTitle, { n: (c.operations ?? []).indexOf(item) + 1, name: key }); sub = item.slot ?? ''; }
   else if (key) { title = `${k.label} · ${key}`; sub = kind === 'model' ? fill(W.values.via, { id: item.via }) : kind === 'field' ? c.given.contract : kind === 'variant' ? c.then.contract : kind === 'slot' ? item.platform : kind === 'provider' ? item.name : ''; }
   else { sub = item?.contract ?? item?.id ?? ''; }
@@ -275,7 +286,8 @@ function roleSejOf(S, D, key) {
 /** The lens of the open part (or the circuit's own when nothing is open). @param {any} S @param {any} D */
 export function lensOf(S, D) {
   const { kind, key } = partOf(S.sel ?? 'capability');
-  const k = ['named', 'unmatched'].includes(kind ?? '') ? 'then' : /** @type {string} */ (kind);
+  // A circuit a capability's source declares as a later scenario stands as that scenario, never as a capability of its own.
+  const k = ['named', 'unmatched'].includes(kind ?? '') ? 'then' : kind === 'capability' && S.E.circuits[S.cap]?.scenarioOf ? 'scenario' : /** @type {string} */ (kind);
   if (!D.kinds.kinds[k] || (D.kinds.kinds[k].many && !itemOf(S.E, S.cap, k, key, D))) return lensOf({ ...S, sel: null }, D);
   const tiles = tilesOf(S, D, k, D.kinds.kinds[k].many ? key : null).map(([id, v]) => tile(D, id, v));
   const acts = actionsOf(S, D, k, D.kinds.kinds[k].many ? key : null);
@@ -529,6 +541,15 @@ export function editorOf(S, D) {
       body.push(foot(D, W.save, !/^[A-Z][A-Z0-9_]*$/.test(S.form.id ?? '') || (S.form.id === v?.id && S.form.classification === v?.classification) || (S.form.classification === 'success' && /^(NO|NOT)_/.test(S.form.id ?? ''))));
       break;
     }
+    case 'fixture': {
+      const V = W.fixture, json = (/** @type {string} */ k) => { try { JSON.parse(String(S.form[k] ?? '').trim() || '{}'); return true; } catch { return false; } };
+      body.push(head(V.title, D.sej.fixture.glyphs.fixture), `<p class="ed-note">${esc(V.note)}</p>`, input(S, 'label', V.label, { hint: V.labelHint }));
+      for (const k of ['fx-given', 'fx-answers']) body.push(input(S, k, V[k], { area: true, lang: 'json', D, hint: V[`${k}-hint`] }));
+      body.push(input(S, 'fx-outcome', V.outcome, { mono: true, hint: V.outcomeHint }), input(S, 'fx-step', V.step, { mono: true, hint: V.stepHint }));
+      body.push(`<div class="fld"><span>${esc(V.side)}</span>${choices(S, 'fx-side', Object.entries(V.sides).map(([value, word]) => ({ value, word: /** @type {string} */ (word), glyph: D.sej.fixture.glyphs[value === 'request' ? 'request' : 'mocked'] })))}</div>`);
+      body.push(foot(D, V.ok, !String(S.form.label ?? '').trim() || !json('fx-given') || !json('fx-answers')));
+      break;
+    }
     case 'new': {
       body.push(head(W.create.title, K.kinds.capability.glyph));
       body.push(`<p class="ed-note">${esc(W.create.note)}</p>`);
@@ -775,7 +796,18 @@ export function runPanelOf(S, D) {
   const strip = r ? `<ol class="strip">${r.steps.map((/** @type {any} */ s, /** @type {number} */ i) => `<li class="rs-${s.result}">${btn(`ran:${s.op}`, { sel: `operation:${s.op}` }, `<i>${i + 1}</i><b>${esc(s.op)}</b><small>${esc(s.result === 'fail' ? s.code ?? '' : s.ms != null ? fill(D.surface.lens.values.ms, { s: (s.ms / 1000).toFixed(1) }) : s.result === 'skip' ? D.surface.lens.values.ran.skip : '')}</small>`, 'rs')}</li>`).join('')}<li class="rs-end ${r.outcome.classification}">${icon(r.outcome.classification === 'success' ? K.outcomes.success : r.outcome.classification === 'failure' ? K.outcomes.failure : K.outcomes.unmatched)}<b>${esc(r.outcome.id)}</b></li></ol>` : '';
   const res = r ? resolutionsOf(D, c, r) : '';
   const own = r && S.run?.own ? `<div class="fld"><span>${esc(W.worked)}</span><pre class="sej-out" data-t="run-worked">${paintOf(D, 'json', JSON.stringify(S.run.worked ?? {}, null, 2))}</pre></div><div class="fld"><span>${esc(W.returned)}</span><pre class="sej-out" data-t="run-result">${paintOf(D, 'json', JSON.stringify(S.run.own, null, 2))}</pre></div>` : '';
-  return `<section class="lens panel" aria-label="${esc(W.title)}"><header class="lens-head tone-green"><span class="medal">${icon('play')}</span><div class="lens-title"><h2>${esc(W.title)}</h2><p>${esc(S.changes.length ? fill(W.trial, { n: S.changes.length }) : W.asIs)}</p></div><div class="chips">${btn('run:go', { run: true }, `${icon('play')}<span>${esc(r ? W.again : W.go)}</span>`, 'act primary', missing.length > 0)}</div></header><div class="run-body"><div class="ins">${ins}<p class="ed-note">${icon('info')}${esc(W.simulated)}</p></div>${strip}${res}${own}</div></section>`;
+  return `<section class="lens panel" aria-label="${esc(W.title)}"><header class="lens-head tone-green"><span class="medal">${icon('play')}</span><div class="lens-title"><h2>${esc(W.title)}</h2><p>${esc(S.changes.length ? fill(W.trial, { n: S.changes.length }) : W.asIs)}</p></div><div class="chips">${btn('run:go', { run: true }, `${icon('play')}<span>${esc(r ? W.again : W.go)}</span>`, 'act primary', missing.length > 0)}</div></header><div class="run-body"><div class="ins">${ins}<p class="ed-note">${icon('info')}${esc(W.simulated)}</p></div>${strip}${res}${own}${fixturesOf(S, D)}</div></section>`;
+}
+
+/**
+ * Its fixtures, in the Run lens: each one a chip that lights the circuit along its run, one action to write another and one to run them all with
+ * every provider mocked, and each run drawn by js/sej-strip.js fixtureHtmlOf. @param {any} S @param {any} D
+ */
+function fixturesOf(S, D) {
+  const W = D.surface.panels.run, fx = S.E.circuits[S.cap].fixtures?.examples ?? [], runs = S.run?.cap === S.cap ? S.run.fixtures ?? [] : [];
+  const chips = fx.map((/** @type {any} */ x) => btn(`fx:${String(x.label).toLowerCase().replace(/[^a-z0-9]+/g, '-')}`, { fixtures: x.label }, `${icon(D.sej.fixture.glyphs.fixture)}<span>${esc(x.label)}</span>`, `chip${S.run?.result?.fixture === x.label ? ' on' : ''}`, !runs.length)).join('');
+  const drawn = runs.map((/** @type {any} */ r) => fixtureHtmlOf(r, { D, W: D.surface.panels.fixture, paint: (l, t) => paintOf(D, l, t), icon })).join('');
+  return `<div class="fx-panel" data-t="fixtures"><h3>${icon(D.sej.fixture.glyphs.fixture)}${esc(W.fixtures)}</h3><p class="ed-note">${esc(fx.length ? D.surface.panels.fixture.about : W.noFixtures)}</p><div class="chips">${chips}${btn('fx:add', { act: 'add-fixture' }, `${icon('plus')}<span>${esc(W.addFixture)}</span>`, 'act')}${btn('fx:run', { fixtures: true }, `${icon('play')}<span>${esc(W.runFixtures)}</span>`, 'act primary', !fx.length)}</div>${drawn}</div>`;
 }
 
 /** The catalogue: every circuit the design holds, to open one. @param {any} S @param {any} D */

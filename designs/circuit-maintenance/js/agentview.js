@@ -18,7 +18,7 @@ import { configurationOf } from './declaration.js';
 import { preview } from './sej.js';
 import { codeOf } from '../../coding-agent/js/syntax.js';
 import { layoutOf, runBuilt, buildEditsOf } from './agent.js';
-import { circuitOf, step } from './app.js';
+import { circuitOf, step, laterSync } from './app.js';
 import { sejFormOf } from './sejed.js';
 import { offerOf } from './mcp.js';
 import { previewOf, named } from './experience.js';
@@ -420,7 +420,7 @@ function requestEditsOf(S, D, cap, r) {
 function applied(T, D, edits) {
   let E = T.E, changes = T.changes;
   for (const e of edits) { const r = apply(E, e, D); E = r.estate; changes = stage(changes, r.changes); }
-  return { ...T, E, changes };
+  return laterSync({ ...T, E, changes }, D, edits);
 }
 
 /** The example run: the capability open on the workbench, its form filled with the description's example, run as Run it runs it. @param {any} T @param {any} D @param {any} s @param {string} cap @returns {any} */
@@ -471,7 +471,9 @@ function buildTurn(S, T, D, s) {
     const k = A.source ?? 0, m = B.source[k], c = T.E.circuits[cap];
     const value = m.member === 'contracts' ? { ...(c.bundle?.contracts ?? {}), ...m.value } : m.value;
     const edit = { verb: 'set', cap, kind: 'capability', field: `bundle.${m.member}`, value };
-    return done({ ...focus(applied(T, D, [edit]), 'capability'), panel: 'source' }, [fill(C.source, { member: m.member })], m.finds ?? null, { source: k + 1 });
+    // A later scenario the member lays out (or grows) is shown as its circuit, created from its SEJ, the root one crumb back.
+    const U = applied(T, D, [edit]), grown = Object.keys(U.E.circuits).find((x) => U.E.circuits[x]?.scenarioOf === cap && U.E.circuits[x] !== T.E.circuits[x]);
+    return done(grown ? { ...focus(U, null), cap: grown, trail: [cap, grown] } : { ...focus(U, 'capability'), panel: 'source' }, [fill(C.source, { member: m.member })], m.finds ?? null, { source: k + 1 });
   }
   if (now.id === 'offered') {
     /** @type {any} */

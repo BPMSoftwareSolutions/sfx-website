@@ -77,6 +77,11 @@
           "many": {
             "type": "boolean"
           },
+          "rules": {
+            "type": "array",
+            "items": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+            "description": "For a kind that stands in for another on some circuits (a scenario for a capability), the checks of that other kind that still hold for it; the rest are that kind's alone and are never raised on it."
+          },
           "key": {
             "type": "string",
             "minLength": 1,

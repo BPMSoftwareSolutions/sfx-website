@@ -235,6 +235,9 @@
             "byRule": 87
           }
         }
+      },
+      "expect": {
+        "outcome": "GROUPED"
       }
     },
     {
@@ -265,6 +268,9 @@
             "byRule": 87
           }
         }
+      },
+      "expect": {
+        "outcome": "SEPARATE"
       }
     }
   ]

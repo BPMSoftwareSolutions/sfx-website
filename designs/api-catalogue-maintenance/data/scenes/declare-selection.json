@@ -170,7 +170,10 @@
                         ]
                       }
                     },
-                    "answers": {}
+                    "answers": {},
+                    "expect": {
+                      "outcome": "UNMET"
+                    }
                   },
                   {
                     "label": "coding-agent/question#answered",
@@ -192,11 +195,14 @@
                         ]
                       }
                     },
-                    "answers": {}
+                    "answers": {},
+                    "expect": {
+                      "outcome": "ALL_MET"
+                    }
                   }
                 ]
               },
-              "note": "Naming it creates the capability with its inputs and examples, and no expression yet."
+              "note": "Naming it creates the capability with its inputs and the fixtures it comes with, and no expression yet."
             }
           ]
         },
@@ -545,6 +551,9 @@
                           "met": false
                         }
                       }
+                    },
+                    "expect": {
+                      "outcome": "SELECTED"
                     }
                   },
                   {
@@ -600,6 +609,9 @@
                         "fulfilled": true,
                         "unmet": null
                       }
+                    },
+                    "expect": {
+                      "outcome": "FULFILLED"
                     }
                   },
                   {
@@ -642,11 +654,14 @@
                           "met": false
                         }
                       }
+                    },
+                    "expect": {
+                      "outcome": "NO_CANDIDATE"
                     }
                   }
                 ]
               },
-              "note": "Naming it creates the capability with its inputs and examples, and no expression yet."
+              "note": "Naming it creates the capability with its inputs and the fixtures it comes with, and no expression yet."
             }
           ]
         },

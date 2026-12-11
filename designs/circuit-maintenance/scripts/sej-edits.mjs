@@ -16,25 +16,48 @@ import { DESIGN, bundle } from './bundle.mjs';
 const imp = (/** @type {string} */ p) => import(pathToFileURL(path.join(DESIGN, p)).href);
 const { beatsOf, act } = await imp('js/scene.js');
 const { initial, sourceOfWritten, newScaffoldOf } = await imp('js/app.js');
-const { live } = await imp('js/model.js');
+const { live, roleAt } = await imp('js/model.js');
 const P = await imp('js/providers.js');
 const D = bundle();
 
-/** The sources the engine holds for the capabilities a scene writes, each as the SEJ source contract has it. @param {any} S */
-export function worldOf(S, D) {
+/**
+ * The sources the engine holds for the capabilities a scene writes, each as the SEJ source contract has it, and for `keys` (capabilities the
+ * estate keeps that the scene changes) what of them SEJ holds: each step with an expression or a model role. What a circuit's source bundle
+ * keeps is read as the source members it is: its named transformations, where its outcomes continue (each later scenario is a circuit of its own, js/app.js
+ * laterOf, read as any other). @param {any} S @param {any} D @param {string[]} [keys]
+ */
+export function worldOf(S, D, keys = []) {
   /** @type {Record<string, any>} */ const w = {};
   for (const [cap, c] of Object.entries(S.E.circuits)) {
-    if (D.circuits[cap] || !live(c) || /** @type {any} */ (c)._state !== 'added') continue;
-    const src = sourceOfWritten(S.E, D, cap);
+    if (!live(c) || (!keys.includes(cap) && (D.circuits[cap] || /** @type {any} */ (c)._state !== 'added'))) continue;
+    const src = sourceOfWritten(S.E, D, cap), B = /** @type {any} */ (c).bundle ?? {}, ops = /** @type {any} */ (c).operations ?? [];
+    // Each step as the source holds it: its expression, the provider it calls with the role its model is chosen by, a list it calls once per item
+    // of, or the statement the estate keeps for it as written. A call the estate binds with no provider named of its own names its platform.
+    const stepOf = (/** @type {any} */ s) => {
+      const op = ops.find((/** @type {any} */ o) => o.name === s.name && live(o)), r = op?.kind === 'invocation' ? roleAt(S.E, cap, s.name) : null;
+      if (op?.kind === 'statement' && !s.expression) return { name: s.name, statement: { language: op.language, text: op.configuration?.statement ?? op.binding } };
+      const provider = s.provider ?? r?.via ?? (op?.kind === 'invocation' && keys.includes(cap) ? op.provider : null);
+      if (!s.expression && !provider) return null;
+      return { name: s.name, ...(provider ? { provider } : {}), ...(s.expression ? { expression: s.expression } : {}), ...(r ? { role: { selection: r.selection ?? null, ...(r.instructions ? { instructions: r.instructions } : {}) } } : {}), ...(op?.each ? { each: op.each.items, as: op.each.as, limit: op.each.limit } : {}) };
+    };
+    const continues = (B.transitions ?? []).filter((/** @type {any} */ t) => t.topologyKind === 'selection' && t.from?.scenarioId === cap).map((/** @type {any} */ t) => ({ outcome: t.selectsVariant, scenario: t.to.scenarioId, ...(t.edgeGroupId ? { group: t.edgeGroupId } : {}), ...((B.edgeGroups ?? []).find((/** @type {any} */ g) => g.groupId === t.edgeGroupId)?.policy ? { policy: B.edgeGroups.find((/** @type {any} */ g) => g.groupId === t.edgeGroupId).policy } : {}) }));
     w[cap] = {
       id: cap,
       given: src.given.map((/** @type {any} */ f) => ({ name: f.name, ...(f.type ? { type: f.type } : {}), ...(f.schema ? { schema: f.schema } : {}) })),
-      steps: src.steps.filter((/** @type {any} */ s) => s.expression).map((/** @type {any} */ s) => ({ name: s.name, ...(s.provider ? { provider: s.provider } : {}), expression: s.expression })),
+      steps: src.steps.map((/** @type {any} */ s) => stepOf(s)).filter(Boolean),
       outcomes: src.outcomes.filter((/** @type {any} */ o) => o.when).map((/** @type {any} */ o) => ({ id: o.id, ...(o.classification ? { classification: o.classification } : {}), when: o.when })),
+      ...Object.fromEntries(MEMBERS.filter(([m]) => src[m]?.length).map(([m]) => [m, src[m]])),
+      ...((B.semanticTransformations ?? []).length ? { named: B.semanticTransformations.map((/** @type {any} */ t) => ({ id: t.id, expression: t.expression })) } : {}),
+      ...(continues.length ? { continues } : {}),
+      ...(src.answer ? { answer: src.answer } : {}),
     };
   }
   return w;
 }
+
+/** The source's other lists: each by the member that tells its items apart, and the edit that writes one. */
+export const MEMBERS = /** @type {const} */ ([['providers', 'id', 'provider'], ['examples', 'label', 'example'], ['named', 'id', 'named'], ['continues', 'outcome', 'continues']]);
+const ptr = (/** @type {string} */ k) => k.replace(/~/g, '~0').replace(/\//g, '~1');
 
 /** The smallest leaf changes between two expressions, by pointer into them. @param {any} a @param {any} b @param {string} at @returns {{ at: string, to: any }[]} */
 function leaves(a, b, at) {
@@ -47,9 +70,11 @@ function leaves(a, b, at) {
 /**
  * The edits that take one world to the next. A step that calls a capability the scene wrote is written, then bound to it (`bind`); so is one
  * that calls any provider `binds` accepts (the fractal: a capability bound into the call step's slot through its port).
- * @param {any} w0 @param {any} w1 @param {Map<string, any>} specs caps this beat scaffolded, with their specs @param {(provider: string) => boolean} [binds]
+ * With `members`, the source's other lists (MEMBERS), its answer and each step's each, as, limit and role are written too (a caller that kept
+ * only steps and outcomes before passes none and gets what it got).
+ * @param {any} w0 @param {any} w1 @param {Map<string, any>} specs caps this beat scaffolded, with their specs @param {(provider: string) => boolean} [binds] @param {boolean} [members]
  */
-export function editsOf(w0, w1, specs, binds = () => false) {
+export function editsOf(w0, w1, specs, binds = () => false, members = false) {
   /** @type {any[]} */ const out = [];
   for (const [k, n] of Object.entries(w1)) {
     const p = w0[k];
@@ -65,8 +90,8 @@ export function editsOf(w0, w1, specs, binds = () => false) {
     for (const g of was.given) if (!n.given.some((/** @type {any} */ x) => x.name === g.name)) out.push({ source: k, remove: `/given/${g.name}` });
     for (const s of n.steps) {
       const q = was.steps.find((/** @type {any} */ x) => x.name === s.name);
-      if (!q) { const { provider, ...rest } = s; const known = provider && (w0[provider] || w1[provider] || binds(provider)); out.push({ source: k, step: known ? rest : s }); if (known) out.push({ source: k, bind: { step: s.name, provider } }); }
-      else for (const l of leaves(q.expression, s.expression, `/steps/${s.name}/expression`)) out.push({ source: k, change: l.at, to: l.to });
+      if (!q) { const { provider, ...rest } = s; const known = provider && s.expression && !s.each && (w0[provider] || w1[provider] || binds(provider)); out.push({ source: k, step: known ? rest : s }); if (known) out.push({ source: k, bind: { step: s.name, provider } }); }
+      else for (const m of members ? ['expression', 'each', 'as', 'limit', 'role'] : ['expression']) for (const l of leaves(q[m], s[m], `/steps/${s.name}/${m}`)) out.push({ source: k, change: l.at, to: l.to });
     }
     for (const s of was.steps) if (!n.steps.some((/** @type {any} */ x) => x.name === s.name)) out.push({ source: k, remove: `/steps/${s.name}` });
     for (const o of n.outcomes) {
@@ -75,6 +100,15 @@ export function editsOf(w0, w1, specs, binds = () => false) {
       else for (const l of leaves(q.when, o.when, `/outcomes/${o.id}/when`)) out.push({ source: k, change: l.at, to: l.to });
     }
     for (const o of was.outcomes) if (!n.outcomes.some((/** @type {any} */ x) => x.id === o.id)) out.push({ source: k, remove: `/outcomes/${o.id}` });
+    for (const [m, by, as] of members ? MEMBERS : []) {
+      for (const x of n[m] ?? []) {
+        const q = (was[m] ?? []).find((/** @type {any} */ y) => y[by] === x[by]);
+        if (!q) out.push({ source: k, [as]: x });
+        else for (const l of leaves(q, x, `/${m}/${ptr(x[by])}`)) out.push({ source: k, change: l.at, to: l.to });
+      }
+      for (const x of was[m] ?? []) if (!(n[m] ?? []).some((/** @type {any} */ y) => y[by] === x[by])) out.push({ source: k, remove: `/${m}/${ptr(x[by])}` });
+    }
+    if (members && n.answer && JSON.stringify(was.answer) !== JSON.stringify(n.answer)) out.push({ source: k, answer: n.answer });
   }
   for (const k of Object.keys(w0)) if (!w1[k]) out.push({ source: k, drop: true });
   return out;
@@ -85,7 +119,9 @@ if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) 
   for (const id of ids) {
     const file = path.join(DESIGN, 'data/scenes', id + '.json');
     const scene = JSON.parse(fs.readFileSync(file, 'utf8'));
-    let S = initial(D, D.scenes[id].start), w = worldOf(S, D);
+    const keys = Object.keys(scene.sejWorld ?? {});
+    let S = initial(D, D.scenes[id].start), w = worldOf(S, D, keys);
+    const start = w;
     const beats = beatsOf(D.scenes[id]);
     const edits = [];
     for (const b of beats) {
@@ -101,13 +137,13 @@ if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) 
         // A new capability is scaffolded from what it is named with.
         if (a.click === 'ok' && S0.editor?.id === 'new') { const spec = newScaffoldOf(S0, D); specs.set(spec.id, spec); }
       }
-      const w1 = worldOf(S, D), e = editsOf(w, w1, specs, (p) => !!D.circuits[p]);
+      const w1 = worldOf(S, D, keys), e = editsOf(w, w1, specs, (p) => !!D.circuits[p], true);
       edits.push(e);
       w = w1;
     }
     let i = 0;
     for (const c of scene.chapters) for (const b of c.beats) { const e = edits[i++]; if (e.length) b.sej = e; else delete b.sej; }
-    scene.sejWorld = {};
+    scene.sejWorld = start;
     fs.writeFileSync(file, JSON.stringify(scene, null, 2) + '\n');
     console.log(id + ': ' + edits.filter((e) => e.length).length + ' beats carry edits');
   }

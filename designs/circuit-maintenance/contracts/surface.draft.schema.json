@@ -261,6 +261,12 @@
                 ],
                 "description": "The view the action opens its editor in, when not the one it is pressed in: mcp, the MCP catalogue."
               },
+              "writes": {
+                "enum": [
+                  "contracts"
+                ],
+                "description": "An action that writes the selected provider's contracts into the capability's source, as the estate keeps them, with no editor."
+              },
               "move": {
                 "enum": [
                   -1,

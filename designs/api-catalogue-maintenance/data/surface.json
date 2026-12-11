@@ -1560,25 +1560,19 @@
       "write": {
         "note": "The capability is written as its expressions, one at a time, typed or pasted into the editor. Resolve reads the expression and puts what it creates on the circuit the circuit engine draws: the step and its slot, the provider bound there, a wire for each answer it reads, an outcome for each selection.",
         "field": "The next expression, typed or pasted",
-        "hint": "A step is its name, what it calls and its expression. An outcome is its id and what selects it.",
+        "hint": "A step is its name, what it calls and its expression. An outcome is its id and what selects it.", "by": { "example": { "field": "The next fixture, typed or pasted", "hint": "A fixture is its label, its inputs, each call's mocked answer and how it must end." } },
         "resolve": "Resolve into the circuit",
-        "done": "Every expression is written",
         "said": {
           "json": "That isn't JSON the kernels can read, so nothing was resolved.",
           "other": "That is not the next expression this capability is written with, so nothing was resolved.",
           "done": "Every expression is already written."
         },
-        "request": "{name}: the request it hands to {provider}", "value": "{name}: a value it works out", "selection": "{id}: what selects it",
+        "request": "{name}: the request it hands to {provider}", "provider": "{id}: what it takes and what it answers, as its contracts", "example": "Fixture {label} added", "value": "{name}: a value it works out", "selection": "{id}: what selects it",
         "circuit": "The circuit these expressions resolve into", "empty": "Nothing is on the circuit yet but its input and what it answers: each expression adds its parts as it is resolved.",
         "previewOn": "The fixture whose languages are shown", "fixture": "Fixture {n} · {outcome}"
       },
     "fixtures": {
-        "note": "Each fixture is an input, the answer each call would give as SEJ over what the run holds so far, and the outcome the SEJ must select. A file one reads is held by its SHA-256.",
-        "from": "from {at}",
-        "input": "Input",
-        "answer": "The answer of {step}",
-        "ends": "Ends at {outcome} on the kernels' evaluator",
-        "differs": "Should end at {outcome}, and ends at {got}"
+        "note": "Each fixture runs the circuit virtually: every provider is mocked by the answer the fixture gives, each request is held to what its provider takes and each mocked answer to what it answers, and the run ends where the fixture expects, so the contracts and payloads are tested before anything runs for real.", "caught": "caught at {step}", "circuit": "The circuit, run on {label}"
       },
       "checks": {
         "note": "Held before anything is staged.",
@@ -1636,6 +1630,33 @@
       "authored": "{id} authored by {by}, {outcome}: the estate stored it as {digest}"
     }
   },
+  "fixture": {
+      "title": "Its fixtures, run with every provider mocked",
+      "about": "Each fixture runs the circuit on its inputs, and every call is answered by the fixture instead of its provider. Each request is held to what its provider takes and each mocked answer to what that provider answers, so the contracts and payloads are tested before anything runs for real.",
+      "of": "Fixture",
+      "given": "its inputs",
+      "request": "the request it composes",
+      "takes": "held to what {provider} takes",
+      "noContract": "{provider} declares no contract for what it takes",
+      "holds": "holds",
+      "breaks": "breaks it",
+      "mocked": "mocked answer, in place of {provider}",
+      "answers": "held to what {provider} answers",
+      "noAnswer": "{provider} declares no contract for what it answers",
+      "unmocked": "the fixture gives no answer for this call",
+      "each": "once for each item, at most {limit}",
+      "item": "item",
+      "value": "worked out",
+      "refused": "refused with",
+      "notCalled": "Caught at this request: {provider} is never called.",
+      "limit": "the list is longer than its limit of {limit}",
+      "ends": "ends at",
+      "none": "no outcome",
+      "expected": "expected",
+      "caughtAt": "caught at {step}",
+      "pass": "as expected",
+      "fail": "not as expected"
+  },
   "strip": {
       "title": "What this step did to the SEJ",
       "of": "The SEJ of",
@@ -1665,6 +1686,10 @@
       "binds": "the call is bound to",
       "through": "through its port",
       "gone": "It is no longer in the circuit, so every expression it held is taken out.",
+      "provider": "The contracts of provider",
+      "example": "The fixture",
+      "named": "The named expression",
+      "continues": "Where it goes on after",
       "newInput": "an input",
       "scope": {
           "working": "In the change set",

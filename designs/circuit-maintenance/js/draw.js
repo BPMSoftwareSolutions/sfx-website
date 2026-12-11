@@ -76,7 +76,7 @@ function partOf(p, x, o) {
   const { x: X, y: Y, w, h } = p;
   const box = (/** @type {number} */ r, /** @type {string} */ extra = '') => g.push(`<rect class="box${extra}" x="${X}" y="${Y}" width="${w}" height="${h}" rx="${r}"/>`);
   const text = (/** @type {string} */ s, /** @type {number} */ tx, /** @type {number} */ ty, /** @type {number} */ size, /** @type {string} */ k = '', anchor = 'start') => g.push(`<text class="${k}" x="${tx}" y="${ty}" font-size="${size}" text-anchor="${anchor}">${s}</text>`);
-  let label = '';
+  let label = '', link = '';
   /** @type {any} */
   let act = { sel: p.t };
   switch (p.kind) {
@@ -148,7 +148,8 @@ function partOf(p, x, o) {
       text(esc(cut(op.name, w - 14, 10.5)), X + 7, Y + 34, 10.5, 'name');
       text(esc(cut(ok.word, w - 14, 8.5)), X + 7, Y + 46, 8.5, 'muted');
       text(esc(cut(op.calls ? fill(W.callsOp, { id: op.calls }) : shortPort(op.slot ?? '', cap), w - 14, 8)), X + 7, Y + 57, 8, 'muted');
-      label = `${K.kinds.operation.label} ${p.n} ${op.name}`;
+      if (op.each) g.push(glyph(W.eachGlyph, X + w - 38, Y + 5, 14));
+      label = `${K.kinds.operation.label} ${p.n} ${op.name}${op.each ? ` · ${fill(W.each, { limit: op.each.limit, items: '' })}` : ''}`;
       break;
     }
     case 'model': {
@@ -182,7 +183,10 @@ function partOf(p, x, o) {
       box(h / 2, none ? ' dashed' : failure ? ' failure' : ' success');
       g.push(glyph(none ? K.outcomes.unmatched : failure ? K.outcomes.failure : K.outcomes.success, X + 7, Y + (h - 12) / 2, 12));
       text(esc(cut(v.id, w - 30, 9.5)), X + 24, Y + h / 2 + 3.5, 9.5, 'name');
-      label = `${K.kinds.variant.label} ${v.id}`;
+      const on = (x.c?.bundle?.transitions ?? []).find((/** @type {any} */ t) => t.topologyKind === 'selection' && t.selectsVariant === v.id);
+      // Where it goes on is a link to the later scenario's circuit.
+      if (on && !x.mini) link = `<g class="part cont-link" data-t="continues:${esc(v.id)}" data-cmd="${cmd({ open: on.to.scenarioId })}" tabindex="0" role="button" aria-label="${esc(fill(W.continues, { scenario: on.to.scenarioId, group: on.edgeGroupId ?? W.noGroup }))}"><rect x="${X + w - 22}" y="${Y + 2}" width="20" height="${h - 4}" rx="${(h - 4) / 2}"/>${glyph(W.continuesGlyph, X + w - 18, Y + (h - 12) / 2, 12)}</g>`;
+      label = `${K.kinds.variant.label} ${v.id}${on ? ` · ${fill(W.continues, { scenario: on.to.scenarioId, group: on.edgeGroupId ?? W.noGroup })}` : ''}`;
       break;
     }
     case 'named': {
@@ -223,5 +227,5 @@ function partOf(p, x, o) {
   if (p.state === 'added' || p.state === 'edited') g.push(`<g class="mark"><circle cx="${X + 3}" cy="${Y + 3}" r="6"/>${glyph(p.state === 'added' ? 'plus' : 'pencil', X - 2, Y - 2, 10)}</g>`);
   if (sev) g.push(`<g class="badge sev-${sev}"><circle cx="${X + w - 3}" cy="${Y + 3}" r="7"/><text x="${X + w - 3}" y="${Y + 6.5}" text-anchor="middle" font-size="10">!</text></g>`);
   const live_ = x.mini ? '' : ` data-t="${esc(p.t)}" data-cmd="${cmd(act)}" tabindex="0" role="button" aria-label="${esc(label)}"`;
-  return `<g class="${cls.join(' ')}"${live_}>${g.join('')}</g>`;
+  return `<g class="${cls.join(' ')}"${live_}>${g.join('')}</g>${link}`;
 }

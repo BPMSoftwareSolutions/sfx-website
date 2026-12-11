@@ -28,11 +28,27 @@
         "type": "object",
         "additionalProperties": false,
         "required": ["name"],
-        "anyOf": [{ "required": ["expression"] }, { "required": ["provider"], "properties": { "provider": { "type": "string" } } }],
+        "anyOf": [{ "required": ["expression"] }, { "required": ["provider"], "properties": { "provider": { "type": "string" } } }, { "required": ["statement"] }],
+        "dependentRequired": { "each": ["provider", "limit"], "as": ["each"], "limit": ["each"] },
         "properties": {
           "name": { "type": "string", "pattern": "^[a-z][a-z0-9.-]*$", "maxLength": 80 },
           "provider": { "anyOf": [{ "type": "string", "pattern": "^[a-zA-Z][a-zA-Z0-9.-]*$" }, { "type": "null" }] },
-          "expression": { "$ref": "#/$defs/sej" }
+          "expression": { "$ref": "#/$defs/sej" },
+          "statement": { "type": "object", "additionalProperties": false, "required": ["language", "text"], "description": "A step the estate keeps as a statement (a stored procedure called in SQL, say), held as written, so a source is the whole circuit. The circuit draws it as a statement operation in its language; a fixture answers in its place, since the design can't run it.", "properties": { "language": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "maxLength": 40 }, "text": { "type": "string", "minLength": 1 } } },
+          "each": { "$ref": "#/$defs/sej", "description": "A call made once for each item of a list: this expression answers the list, and the request expression reads the item by the name `as` gives it ({\"op\":\"path\",\"from\":\"<as>\",\"path\":\"\"}). The step's answer is the list of what each call answered, in order." },
+          "as": { "type": "string", "pattern": "^[a-z][a-zA-Z0-9]*$", "maxLength": 40, "description": "The name an item is read by in the request expression; `item` when none is given." },
+          "limit": { "type": "integer", "minimum": 1, "description": "The most calls the list may make (the kernels' maximumIterations): a longer list is refused before the first call." },
+          "role": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["selection"],
+            "description": "A step that asks a model holds its role: which model provider answers it, what it is told and the shape its answer must take. The model is the role's selection, so swapping it is an edit at /steps/<name>/role/selection.",
+            "properties": {
+              "selection": { "anyOf": [{ "type": "string", "minLength": 1, "maxLength": 80 }, { "type": "null" }] },
+              "instructions": { "type": "string", "maxLength": 4000 },
+              "answers": { "type": "object", "description": "The JSON Schema the model's answer must hold." }
+            }
+          }
         }
       }
     },
@@ -50,14 +66,67 @@
         }
       }
     },
+    "named": {
+      "type": "array",
+      "description": "Its named transformations: an expression kept under a name, which any step reaches with {\"op\":\"call\",\"target\":\"<id>\",\"value\":…}. The circuit keeps them in its source bundle (semanticTransformations).",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "expression"],
+        "properties": { "id": { "type": "string", "pattern": "^[a-z][a-z0-9.-]*$", "maxLength": 120 }, "expression": { "$ref": "#/$defs/sej" } }
+      }
+    },
+    "continues": {
+      "type": "array",
+      "description": "Where it goes on to after an outcome: each outcome that continues names the scenario it starts (a source of its own, keyed by that scenario's id), and the edge group its selections share. The circuit keeps each as a selection transition and its group (bundle transitions and edgeGroups).",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["outcome", "scenario"],
+        "properties": {
+          "outcome": { "type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_]*$", "maxLength": 64 },
+          "scenario": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "maxLength": 120 },
+          "group": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "maxLength": 120 },
+          "policy": { "enum": ["first-match", "all-matching"] }
+        }
+      }
+    },
+    "answer": { "type": "object", "description": "The JSON Schema of what it hands back. When it is bound as another capability's provider, a fixture's mocked answer for that call is held to it." },
+    "providers": {
+      "type": "array",
+      "description": "The contracts of the providers its steps call, as the catalogue declares them: what each takes and what it answers. A fixture run holds each request a step composes to its provider's `request` and each mocked answer to its `answer`. A provider that is itself a source on the screen needs no entry: its inputs are what it takes and its `answer` what it answers.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-zA-Z][a-zA-Z0-9.-]*$" },
+          "request": { "type": "object", "description": "The JSON Schema of what it takes." },
+          "answer": { "type": "object", "description": "The JSON Schema of what it answers." }
+        }
+      }
+    },
     "examples": {
       "type": "array",
-      "description": "What every expression is previewed on: the given fields and each called step's answer, as the code or provider returned it.",
+      "description": "Its fixtures: what every expression is previewed on, and what the circuit is tested on virtually. Each gives the inputs and, for every call, the answer its provider would give, so the circuit runs with every provider mocked (js/from-sej.js fixtureRunOf): each request held to its provider's contract, each mocked answer to the contract of what that provider answers, and the run ending at the outcome it expects. A call made for each item of a list takes a list of answers, one per call.",
       "items": {
         "type": "object",
         "additionalProperties": false,
         "required": ["label", "given"],
-        "properties": { "label": { "type": "string", "minLength": 1, "maxLength": 120 }, "given": { "type": "object" }, "answers": { "type": "object" } }
+        "properties": {
+          "label": { "type": "string", "minLength": 1, "maxLength": 120 },
+          "given": { "type": "object" },
+          "answers": { "type": "object", "description": "Each call step's mocked answer, by the step's name." },
+          "expect": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "How the run on it must end: at an outcome (null: none selected), or caught at a contract before a provider is called.",
+            "properties": {
+              "outcome": { "anyOf": [{ "type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_]*$" }, { "type": "null" }] },
+              "caught": { "type": "object", "additionalProperties": false, "required": ["step"], "properties": { "step": { "type": "string" }, "side": { "enum": ["request", "answer"] } } }
+            }
+          }
+        }
       }
     }
   },
