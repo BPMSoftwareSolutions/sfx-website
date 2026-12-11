@@ -2,7 +2,7 @@
   "$schema": "../../contracts/run.draft.schema.json",
   "id": "parity-proposed",
   "use": "parity",
-  "digest": "sha256:0ba6d02a43325e63fba0ef7c891ca414f0f90e0909e1c1915ae5f04a0d3c27d3",
+  "digest": "sha256:1db8477f49d164fbd5a5b05bcf2ddb00e298c5ce19f6c55065d598f4b3d08e4e",
   "follows": {
     "run": "parity-held",
     "from": "execute",
@@ -115,7 +115,7 @@
       "receipt": {
         "id": "r-redeclare",
         "kind": "redeclaration-receipt.v1",
-        "digest": "sha256:688681f829cf348e5a8ef26d310f7a2c8995e1fd61b70ba0922d9c1f458c262f",
+        "digest": "sha256:43422680cd66f92bbab3957e35f260947a5cc67ad97b3ffb9767e44394a32e6e",
         "previous": "sha256:2a7eb0658da475081fc6ce5f5b860c8b14da6afc3cf9fb007e2e08a289805780"
       }
     },
@@ -133,8 +133,8 @@
       "receipt": {
         "id": "r-qualify",
         "kind": "qualification-receipt.v1",
-        "digest": "sha256:33ef9a2651f09d9401a752c1d1872dbabbe432096b03e035a3bc545231730c9d",
-        "previous": "sha256:688681f829cf348e5a8ef26d310f7a2c8995e1fd61b70ba0922d9c1f458c262f"
+        "digest": "sha256:fa8b503b92b5e03fe6f2c372a5d1b37eb93a89affa3f1c81d0d567751428f6ed",
+        "previous": "sha256:43422680cd66f92bbab3957e35f260947a5cc67ad97b3ffb9767e44394a32e6e"
       }
     },
     {
@@ -150,8 +150,8 @@
       "receipt": {
         "id": "r-candidate",
         "kind": "candidate-receipt.v1",
-        "digest": "sha256:b6d1e16f7d9cc1aa1b25e8b577c78dc8d2b8fb55468e9dce40522776a62556d6",
-        "previous": "sha256:33ef9a2651f09d9401a752c1d1872dbabbe432096b03e035a3bc545231730c9d"
+        "digest": "sha256:de42bdebf2a27fa04dc6d5940b7480368ebdbfad527d89ea87a9b6f15cc0df8c",
+        "previous": "sha256:fa8b503b92b5e03fe6f2c372a5d1b37eb93a89affa3f1c81d0d567751428f6ed"
       }
     },
     {
@@ -168,8 +168,8 @@
       "receipt": {
         "id": "r-reactivate",
         "kind": "reactivation-receipt.v1",
-        "digest": "sha256:2874c384f9ed96b5404bf03460f79467ce100f0024c5b315b6ce368423648287",
-        "previous": "sha256:b6d1e16f7d9cc1aa1b25e8b577c78dc8d2b8fb55468e9dce40522776a62556d6"
+        "digest": "sha256:99f5bfe1c3ef516b6a50b62e2507eafb3c46f55fa7364275d13895aaca55868c",
+        "previous": "sha256:de42bdebf2a27fa04dc6d5940b7480368ebdbfad527d89ea87a9b6f15cc0df8c"
       }
     },
     {
@@ -213,8 +213,8 @@
       "receipt": {
         "id": "r-observe",
         "kind": "run-observation.v1",
-        "digest": "sha256:5b9164e372f86e0b3ebb3eff7dd9a5ddbd6fb184d3057aa0ca72d71eaef10d9b",
-        "previous": "sha256:2874c384f9ed96b5404bf03460f79467ce100f0024c5b315b6ce368423648287"
+        "digest": "sha256:495ed18dc14285ef02e2a56d23751848a2abbe3d4fb7fb91a37c5718fc55bea1",
+        "previous": "sha256:99f5bfe1c3ef516b6a50b62e2507eafb3c46f55fa7364275d13895aaca55868c"
       }
     },
     {
@@ -232,8 +232,8 @@
         "id": "r-verify",
         "kind": "verification-receipt.v1",
         "proves": "verified",
-        "digest": "sha256:585c3c0d0f4b30c73c9b96e103cbffdb5c5f038445cc65371e6ad2e262da7b1a",
-        "previous": "sha256:5b9164e372f86e0b3ebb3eff7dd9a5ddbd6fb184d3057aa0ca72d71eaef10d9b"
+        "digest": "sha256:56cc736df4e02d47252b062902effec003d5d69140a77755cce76278f07d82f9",
+        "previous": "sha256:495ed18dc14285ef02e2a56d23751848a2abbe3d4fb7fb91a37c5718fc55bea1"
       }
     },
     {
@@ -252,8 +252,8 @@
         "id": "r-fulfill",
         "kind": "fulfillment-receipt.v1",
         "proves": "fulfilled",
-        "digest": "sha256:fd3f22bf63f3197afaa640d73875cc83efbaa9ec3e4f0ee1061869b5a136f770",
-        "previous": "sha256:585c3c0d0f4b30c73c9b96e103cbffdb5c5f038445cc65371e6ad2e262da7b1a"
+        "digest": "sha256:92998ff003b33e29f79a2397bde9a36b7d7e67803f58469a00d88c42bd2f7ada",
+        "previous": "sha256:56cc736df4e02d47252b062902effec003d5d69140a77755cce76278f07d82f9"
       }
     }
   ],
@@ -293,7 +293,8 @@
     {
       "key": "store",
       "word": "Store generation 55",
-      "observed": "The estate stores generation 55 as the catalogue composed it, with the capability that shows parity and the one that opens a pull request, and reads it back the same."
+      "observed": "The estate stores generation 55 as the catalogue composed it, with the capability that shows parity and the one that opens a pull request, and reads it back the same.",
+      "source": "api-catalogue-maintenance/declare-parity#bind-pr"
     },
     {
       "key": "qualify",

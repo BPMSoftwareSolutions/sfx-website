@@ -121,6 +121,20 @@
           "display": "estate"
         },
         {
+          "id": "authored",
+          "say": "Here’s how it was authored in the catalogue’s own screens. The sandbox runner is typed in, one expression at a time. Here it arrives as the provider of the command’s step, through its port.",
+          "through": {
+            "run": "sandbox-declared",
+            "execution": "store"
+          },
+          "do": [
+            {
+              "click": "frame:api-catalogue-maintenance/declare-sandbox#bind"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
           "id": "qualify",
           "say": "Every command of the new generation compiles, and the file’s command now has the capability it calls.",
           "through": {

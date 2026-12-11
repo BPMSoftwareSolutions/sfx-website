@@ -121,6 +121,20 @@
           "display": "estate"
         },
         {
+          "id": "authored",
+          "say": "Here’s how it was authored in the catalogue’s own screens. The parity check is typed in, one expression at a time. Then the pull request binds it, and the pull request arrives in the command’s step through its port.",
+          "through": {
+            "run": "parity-proposed",
+            "execution": "store"
+          },
+          "do": [
+            {
+              "click": "frame:api-catalogue-maintenance/declare-parity#bind-pr"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
           "id": "qualified",
           "say": "Every command compiles under it, so the qualification receipt names the new generation.",
           "through": {

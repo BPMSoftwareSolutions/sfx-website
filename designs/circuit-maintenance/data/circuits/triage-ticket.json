@@ -1,0 +1,488 @@
+{
+ "$schema": "../../contracts/circuit.draft.schema.json",
+ "source": {
+  "file": "designs/coding-agent/data/programs/triage-ticket.json",
+  "read": "2026-12-10T00:00:00.000Z",
+  "model": 0,
+  "definition": "sha256:4e8097217403bc3da0d208bcc26fe686e078a4d16b42041658165466ce80e155",
+  "authority": {
+   "id": "triage-ticket.v1",
+   "version": 0,
+   "digest": "sha256:4e8097217403bc3da0d208bcc26fe686e078a4d16b42041658165466ce80e155"
+  }
+ },
+ "id": "triage-ticket",
+ "name": "triage-ticket",
+ "namespace": "design:catalogue",
+ "emblem": null,
+ "words": {
+  "actor": "caller",
+  "intent": "triage-ticket",
+  "outcome": "PAGE_ON_CALL / QUEUE / MANUAL",
+  "promise": null,
+  "columns": "filled"
+ },
+ "label": "current",
+ "identity": {
+  "family": "triage-ticket",
+  "siblings": [],
+  "callers": [],
+  "product": false,
+  "domain": null,
+  "proposed": null,
+  "disposition": null
+ },
+ "experience": null,
+ "given": {
+  "contract": "triage-ticket-request.v1",
+  "fields": [
+   {
+    "name": "subject",
+    "type": "string",
+    "required": true
+   },
+   {
+    "name": "body",
+    "type": "string",
+    "required": true
+   },
+   {
+    "name": "tier",
+    "type": "enum",
+    "required": true
+   }
+  ]
+ },
+ "event": {
+  "id": "triage-ticket-requested",
+  "state": null
+ },
+ "providers": [
+  {
+   "id": "ask-model",
+   "name": "ask-model",
+   "role": "capability",
+   "declared": true,
+   "fixture": false,
+   "via": null,
+   "emblem": null
+  }
+ ],
+ "slots": [
+  {
+   "id": "triage-ticket-classify-ticket-request",
+   "platform": "sda-authority-transformation-port.v1"
+  },
+  {
+   "id": "triage-ticket-classify-ticket",
+   "platform": "generic-capability-invocation.v1"
+  },
+  {
+   "id": "triage-ticket-route-ticket",
+   "platform": "sda-authority-transformation-port.v1"
+  }
+ ],
+ "operations": [
+  {
+   "name": "classify-ticket-request",
+   "kind": "transformation",
+   "slot": "triage-ticket-classify-ticket-request",
+   "provider": null,
+   "calls": "ask-model",
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\"port\":\"sda-authority-transformation-port.v1\",\"composes\":\"dispatchRequest\",\"for\":\"classify-ticket\"}",
+   "configuration": {
+    "expression": {
+     "op": "object",
+     "fields": {
+      "executionTarget": {
+       "op": "literal",
+       "value": "ask-model"
+      },
+      "dispatchRequest": {
+       "op": "object",
+       "fields": {
+        "subject": {
+         "op": "path",
+         "path": "subject"
+        },
+        "body": {
+         "op": "path",
+         "path": "body"
+        }
+       }
+      }
+     }
+    }
+   },
+   "digest": "sha256:bc3e180e24bb0b53856bab4c29070f4b2b6c1cd004bbd6eadfb885ce76739083"
+  },
+  {
+   "name": "classify-ticket",
+   "kind": "invocation",
+   "slot": "triage-ticket-classify-ticket",
+   "provider": "ask-model",
+   "calls": "ask-model",
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\"providerId\":\"ask-model\",\"capabilityIdPath\":\"executionTarget\",\"requestPath\":\"dispatchRequest\",\"resultPath\":\"result\"}",
+   "request": "classify-ticket-request",
+   "digest": "sha256:16b08cff4e785e76ae123c81f753a222f038eb36d7b4fc32f712e4426910e2dc"
+  },
+  {
+   "name": "route-ticket",
+   "kind": "transformation",
+   "slot": "triage-ticket-route-ticket",
+   "provider": null,
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\"port\":\"sda-authority-transformation-port.v1\",\"computes\":\"route-ticket\"}",
+   "configuration": {
+    "expression": {
+     "op": "let",
+     "bindings": {
+      "answered": {
+       "op": "equals",
+       "left": {
+        "op": "path",
+        "path": "classify-ticket.status"
+       },
+       "right": {
+        "op": "literal",
+        "value": "RETURNED"
+       }
+      },
+      "ticket": {
+       "op": "path",
+       "path": "classify-ticket.normalizedResponse.structuredValue"
+      }
+     },
+     "value": {
+      "op": "if",
+      "when": {
+       "op": "path",
+       "from": "answered",
+       "path": ""
+      },
+      "then": {
+       "op": "let",
+       "bindings": {
+        "category": {
+         "op": "path",
+         "from": "ticket",
+         "path": "category"
+        },
+        "urgency": {
+         "op": "path",
+         "from": "ticket",
+         "path": "urgency"
+        },
+        "confidence": {
+         "op": "path",
+         "from": "ticket",
+         "path": "confidence"
+        }
+       },
+       "value": {
+        "op": "if",
+        "when": {
+         "op": "greater-than",
+         "left": {
+          "op": "literal",
+          "value": 0.6
+         },
+         "right": {
+          "op": "path",
+          "from": "confidence",
+          "path": ""
+         }
+        },
+        "then": {
+         "op": "object",
+         "fields": {
+          "route": {
+           "op": "literal",
+           "value": "MANUAL"
+          },
+          "reason": {
+           "op": "literal",
+           "value": "unsure"
+          },
+          "category": {
+           "op": "path",
+           "from": "category",
+           "path": ""
+          },
+          "urgency": {
+           "op": "literal",
+           "value": null
+          },
+          "queue": {
+           "op": "literal",
+           "value": null
+          }
+         }
+        },
+        "else": {
+         "op": "if",
+         "when": {
+          "op": "some",
+          "from": {
+           "op": "array",
+           "items": [
+            {
+             "op": "equals",
+             "left": {
+              "op": "path",
+              "from": "category",
+              "path": ""
+             },
+             "right": {
+              "op": "literal",
+              "value": "outage"
+             }
+            },
+            {
+             "op": "every",
+             "from": {
+              "op": "array",
+              "items": [
+               {
+                "op": "equals",
+                "left": {
+                 "op": "path",
+                 "from": "urgency",
+                 "path": ""
+                },
+                "right": {
+                 "op": "literal",
+                 "value": "high"
+                }
+               },
+               {
+                "op": "equals",
+                "left": {
+                 "op": "path",
+                 "path": "tier"
+                },
+                "right": {
+                 "op": "literal",
+                 "value": "enterprise"
+                }
+               }
+              ]
+             },
+             "as": "test",
+             "where": {
+              "op": "path",
+              "from": "test",
+              "path": ""
+             }
+            }
+           ]
+          },
+          "as": "test",
+          "where": {
+           "op": "path",
+           "from": "test",
+           "path": ""
+          }
+         },
+         "then": {
+          "op": "object",
+          "fields": {
+           "route": {
+            "op": "literal",
+            "value": "PAGE_ON_CALL"
+           },
+           "reason": {
+            "op": "literal",
+            "value": null
+           },
+           "category": {
+            "op": "path",
+            "from": "category",
+            "path": ""
+           },
+           "urgency": {
+            "op": "path",
+            "from": "urgency",
+            "path": ""
+           },
+           "queue": {
+            "op": "literal",
+            "value": null
+           }
+          }
+         },
+         "else": {
+          "op": "object",
+          "fields": {
+           "route": {
+            "op": "literal",
+            "value": "QUEUE"
+           },
+           "reason": {
+            "op": "literal",
+            "value": null
+           },
+           "category": {
+            "op": "path",
+            "from": "category",
+            "path": ""
+           },
+           "urgency": {
+            "op": "path",
+            "from": "urgency",
+            "path": ""
+           },
+           "queue": {
+            "op": "let",
+            "bindings": {
+             "queue": {
+              "op": "lookup",
+              "value": {
+               "op": "literal",
+               "value": {
+                "billing": "BILLING",
+                "bug": "ENGINEERING",
+                "how-to": "SUPPORT"
+               }
+              },
+              "path": {
+               "op": "path",
+               "from": "category",
+               "path": ""
+              }
+             }
+            },
+            "value": {
+             "op": "if",
+             "when": {
+              "op": "equals",
+              "left": {
+               "op": "type",
+               "value": {
+                "op": "path",
+                "from": "queue",
+                "path": ""
+               }
+              },
+              "right": {
+               "op": "literal",
+               "value": "null"
+              }
+             },
+             "then": {
+              "op": "literal",
+              "value": "SUPPORT"
+             },
+             "else": {
+              "op": "path",
+              "from": "queue",
+              "path": ""
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      },
+      "else": {
+       "op": "object",
+       "fields": {
+        "route": {
+         "op": "literal",
+         "value": "MANUAL"
+        },
+        "reason": {
+         "op": "literal",
+         "value": "model-failed"
+        },
+        "category": {
+         "op": "literal",
+         "value": null
+        },
+        "urgency": {
+         "op": "literal",
+         "value": null
+        },
+        "queue": {
+         "op": "literal",
+         "value": null
+        }
+       }
+      }
+     }
+    }
+   },
+   "digest": "sha256:5c910b4333d64d4d435cd0c87b96933b8b82f1dab258fc8794560686a99c5321"
+  }
+ ],
+ "then": {
+  "contract": "triage-ticket-result.v1",
+  "variants": [
+   {
+    "id": "PAGE_ON_CALL",
+    "classification": "success",
+    "when": {
+     "step": "route-ticket",
+     "path": "route",
+     "expression": {
+      "op": "equals",
+      "left": {
+       "op": "path",
+       "path": "route-ticket.route"
+      },
+      "right": {
+       "op": "literal",
+       "value": "PAGE_ON_CALL"
+      }
+     }
+    }
+   },
+   {
+    "id": "QUEUE",
+    "classification": "success",
+    "when": {
+     "step": "route-ticket",
+     "path": "route",
+     "expression": {
+      "op": "equals",
+      "left": {
+       "op": "path",
+       "path": "route-ticket.route"
+      },
+      "right": {
+       "op": "literal",
+       "value": "QUEUE"
+      }
+     }
+    }
+   },
+   {
+    "id": "MANUAL",
+    "classification": "success",
+    "when": {
+     "step": "route-ticket",
+     "path": "route",
+     "expression": {
+      "op": "equals",
+      "left": {
+       "op": "path",
+       "path": "route-ticket.route"
+      },
+      "right": {
+       "op": "literal",
+       "value": "MANUAL"
+      }
+     }
+    }
+   }
+  ],
+  "named": []
+ }
+}

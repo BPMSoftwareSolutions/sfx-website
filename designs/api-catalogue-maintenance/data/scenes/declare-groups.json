@@ -71,49 +71,69 @@
       "beats": [
         {
           "id": "read",
-          "say": "Writing the request to the model that reads the code puts the read step on the circuit. It hands over the archive and the profiles, and what comes back is every way in with what it reaches, and how many constructs the rules read.",
+          "say": "Pasting the request to the model that reads the code puts the read step on the circuit. It hands over the archive and the profiles, and what comes back is every way in with what it reaches, and how many constructs the rules read. The request lands on a transformation slot, and the call on an invocation slot to its provider.",
           "do": [
             {
               "click": "decl:tab:write"
             },
             {
-              "click": "decl:write"
+              "paste": "input:expr",
+              "text": "{\n \"name\": \"read\",\n \"calls\": \"ask-model\",\n \"expression\": {\n  \"op\": \"object\",\n  \"fields\": {\n   \"archive\": {\n    \"op\": \"path\",\n    \"path\": \"zip\"\n   },\n   \"profiles\": {\n    \"op\": \"path\",\n    \"path\": \"profiles\"\n   },\n   \"ask\": {\n    \"op\": \"literal\",\n    \"value\": \"Read every file by these profiles and answer each way in with what it reaches, and how many constructs were read by rule.\"\n   }\n  }\n }\n}"
+            },
+            {
+              "click": "decl:resolve"
             }
           ]
         },
         {
           "id": "shared",
-          "say": "The expression that finds what more than one way in reaches reads the programs and the ways in from the read step, so a wire runs from it to a new step. Orders and quotes both reach the pricing, so it comes out once.",
+          "say": "The expression that finds what more than one way in reaches reads the programs and the ways in from the read step, so a wire runs from it to a new step. Orders and quotes both reach the pricing, so it comes out once. It lands on a transformation slot.",
           "do": [
             {
-              "click": "decl:write"
+              "paste": "input:expr",
+              "text": "{\n \"name\": \"shared\",\n \"expression\": {\n  \"op\": \"filter\",\n  \"from\": {\n   \"op\": \"path\",\n   \"path\": \"read.programs\"\n  },\n  \"as\": \"p\",\n  \"where\": {\n   \"op\": \"greater-than\",\n   \"left\": {\n    \"op\": \"length\",\n    \"value\": {\n     \"op\": \"filter\",\n     \"from\": {\n      \"op\": \"path\",\n      \"path\": \"read.ways\"\n     },\n     \"as\": \"w\",\n     \"where\": {\n      \"op\": \"includes\",\n      \"in\": {\n       \"op\": \"path\",\n       \"from\": \"w\",\n       \"path\": \"reaches\"\n      },\n      \"value\": {\n       \"op\": \"path\",\n       \"from\": \"p\",\n       \"path\": \"\"\n      }\n     }\n    }\n   },\n   \"right\": {\n    \"op\": \"literal\",\n    \"value\": 1\n   }\n  }\n }\n}"
+            },
+            {
+              "click": "decl:resolve"
             }
           ]
         },
         {
           "id": "groups",
-          "say": "The expression that builds the group reads the read step and the shared step. Each way in lists the shared code it binds, so the pricing is declared once for all of them.",
+          "say": "The expression that builds the group reads the read step and the shared step. Each way in lists the shared code it binds, so the pricing is declared once for all of them. It lands on a transformation slot.",
           "do": [
             {
-              "click": "decl:write"
+              "paste": "input:expr",
+              "text": "{\n \"name\": \"groups\",\n \"expression\": {\n  \"op\": \"object\",\n  \"fields\": {\n   \"circuits\": {\n    \"op\": \"path\",\n    \"path\": \"read.programs\"\n   },\n   \"entries\": {\n    \"op\": \"map\",\n    \"from\": {\n     \"op\": \"path\",\n     \"path\": \"read.ways\"\n    },\n    \"as\": \"w\",\n    \"value\": {\n     \"op\": \"object\",\n     \"fields\": {\n      \"circuit\": {\n       \"op\": \"path\",\n       \"path\": \"id\",\n       \"from\": \"w\"\n      },\n      \"binds\": {\n       \"op\": \"filter\",\n       \"from\": {\n        \"op\": \"path\",\n        \"path\": \"shared\"\n       },\n       \"as\": \"s\",\n       \"where\": {\n        \"op\": \"includes\",\n        \"in\": {\n         \"op\": \"path\",\n         \"path\": \"reaches\",\n         \"from\": \"w\"\n        },\n        \"value\": {\n         \"op\": \"path\",\n         \"path\": \"\",\n         \"from\": \"s\"\n        }\n       }\n      }\n     }\n    }\n   },\n   \"shared\": {\n    \"op\": \"path\",\n    \"path\": \"shared\"\n   },\n   \"byRule\": {\n    \"op\": \"path\",\n    \"path\": \"read.constructs.byRule\"\n   },\n   \"constructs\": {\n    \"op\": \"path\",\n    \"path\": \"read.constructs.total\"\n   }\n  }\n }\n}"
+            },
+            {
+              "click": "decl:resolve"
             }
           ]
         },
         {
           "id": "sel-grouped",
-          "say": "Writing what selects grouped puts that outcome on the circuit, wired from the groups step. It holds when some code is shared.",
+          "say": "Pasting what selects grouped puts that outcome on the circuit, wired from the groups step. It holds when some code is shared. It lands on the circuit as an outcome.",
           "do": [
             {
-              "click": "decl:write"
+              "paste": "input:expr",
+              "text": "{\n \"outcome\": \"GROUPED\",\n \"when\": {\n  \"op\": \"greater-than\",\n  \"left\": {\n   \"op\": \"length\",\n   \"value\": {\n    \"op\": \"path\",\n    \"path\": \"groups.shared\"\n   }\n  },\n  \"right\": {\n   \"op\": \"literal\",\n   \"value\": 0\n  }\n }\n}"
+            },
+            {
+              "click": "decl:resolve"
             }
           ]
         },
         {
           "id": "sel-separate",
-          "say": "Writing what selects separate puts the second outcome on the circuit. It holds when nothing is shared. The first fixture selects grouped.",
+          "say": "Pasting what selects separate puts the second outcome on the circuit. It holds when nothing is shared. The first fixture selects grouped. It lands on the circuit as an outcome.",
           "do": [
             {
-              "click": "decl:write"
+              "paste": "input:expr",
+              "text": "{\n \"outcome\": \"SEPARATE\",\n \"when\": {\n  \"op\": \"equals\",\n  \"left\": {\n   \"op\": \"length\",\n   \"value\": {\n    \"op\": \"path\",\n    \"path\": \"groups.shared\"\n   }\n  },\n  \"right\": {\n   \"op\": \"literal\",\n   \"value\": 0\n  }\n }\n}"
+            },
+            {
+              "click": "decl:resolve"
             }
           ]
         }
@@ -158,7 +178,7 @@
         },
         {
           "id": "bind",
-          "say": "Binding pins the command’s circuit to the derivation by its name and its digest. This is the circuit before and after, at each pointer that changed, and the expression worked out again on the fixture.",
+          "say": "Binding makes the new capability the provider of the command's call step. It arrives in that step's slot through its port, drawn here before and after, and the command is pinned to its digest.",
           "do": [
             {
               "click": "decl:tab:bind"

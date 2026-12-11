@@ -1,0 +1,518 @@
+{
+ "$schema": "../../contracts/circuit.draft.schema.json",
+ "source": {
+  "file": "designs/coding-agent/data/programs/stock-reorder.json",
+  "read": "2026-12-10T00:00:00.000Z",
+  "model": 0,
+  "definition": "sha256:541f8045bed3c3c3637204f89383030acc42c48e3f84aaed9b2c9ac0b2b87aa1",
+  "authority": {
+   "id": "stock-reorder.v1",
+   "version": 0,
+   "digest": "sha256:541f8045bed3c3c3637204f89383030acc42c48e3f84aaed9b2c9ac0b2b87aa1"
+  }
+ },
+ "id": "stock-reorder",
+ "name": "stock-reorder",
+ "namespace": "design:catalogue",
+ "emblem": null,
+ "words": {
+  "actor": "caller",
+  "intent": "stock-reorder",
+  "outcome": "UNKNOWN_SKU / DISCONTINUED / IN_STOCK / REORDER",
+  "promise": null,
+  "columns": "filled"
+ },
+ "label": "current",
+ "identity": {
+  "family": "stock-reorder",
+  "siblings": [],
+  "callers": [],
+  "product": false,
+  "domain": null,
+  "proposed": null,
+  "disposition": null
+ },
+ "experience": null,
+ "given": {
+  "contract": "stock-reorder-request.v1",
+  "fields": [
+   {
+    "name": "sku",
+    "type": "string",
+    "required": true
+   },
+   {
+    "name": "safetyDays",
+    "type": "integer",
+    "required": true
+   },
+   {
+    "name": "coverDays",
+    "type": "integer",
+    "required": true
+   }
+  ]
+ },
+ "event": {
+  "id": "stock-reorder-requested",
+  "state": null
+ },
+ "providers": [
+  {
+   "id": "sql-database-reader",
+   "name": "sql-database-reader",
+   "role": "capability",
+   "declared": true,
+   "fixture": false,
+   "via": null,
+   "emblem": null
+  }
+ ],
+ "slots": [
+  {
+   "id": "stock-reorder-read-stock-request",
+   "platform": "sda-authority-transformation-port.v1"
+  },
+  {
+   "id": "stock-reorder-read-stock",
+   "platform": "generic-capability-invocation.v1"
+  },
+  {
+   "id": "stock-reorder-work-reorder",
+   "platform": "sda-authority-transformation-port.v1"
+  }
+ ],
+ "operations": [
+  {
+   "name": "read-stock-request",
+   "kind": "transformation",
+   "slot": "stock-reorder-read-stock-request",
+   "provider": null,
+   "calls": "sql-database-reader",
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\"port\":\"sda-authority-transformation-port.v1\",\"composes\":\"dispatchRequest\",\"for\":\"read-stock\"}",
+   "configuration": {
+    "expression": {
+     "op": "object",
+     "fields": {
+      "executionTarget": {
+       "op": "literal",
+       "value": "sql-database-reader"
+      },
+      "dispatchRequest": {
+       "op": "object",
+       "fields": {
+        "dataSource": {
+         "op": "literal",
+         "value": "warehouse"
+        },
+        "statement": {
+         "op": "literal",
+         "value": "SET NOCOUNT ON; SELECT (SELECT status, on_hand, reserved, daily_demand, lead_time_days, case_pack FROM inventory.stock WHERE sku = @sku FOR JSON PATH) AS value;"
+        },
+        "resultColumn": {
+         "op": "literal",
+         "value": "value"
+        },
+        "input": {
+         "op": "object",
+         "fields": {
+          "sku": {
+           "op": "path",
+           "path": "sku"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "digest": "sha256:9bd833b3139eac38c124aec0336386fde90656e8487f66c0e6c29dbaad0c790b"
+  },
+  {
+   "name": "read-stock",
+   "kind": "invocation",
+   "slot": "stock-reorder-read-stock",
+   "provider": "sql-database-reader",
+   "calls": "sql-database-reader",
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\"providerId\":\"sql-database-reader\",\"capabilityIdPath\":\"executionTarget\",\"requestPath\":\"dispatchRequest\",\"resultPath\":\"result\"}",
+   "request": "read-stock-request",
+   "digest": "sha256:46a7b7495fc62acd2c82b87af7204f836a966e5e03a2a81a86e4217ef0ddcf7b"
+  },
+  {
+   "name": "work-reorder",
+   "kind": "transformation",
+   "slot": "stock-reorder-work-reorder",
+   "provider": null,
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\"port\":\"sda-authority-transformation-port.v1\",\"computes\":\"work-reorder\"}",
+   "configuration": {
+    "expression": {
+     "op": "if",
+     "when": {
+      "op": "equals",
+      "left": {
+       "op": "path",
+       "path": "read-stock.status"
+      },
+      "right": {
+       "op": "literal",
+       "value": "READ"
+      }
+     },
+     "then": {
+      "op": "let",
+      "bindings": {
+       "row": {
+        "op": "path",
+        "path": "read-stock.value.0"
+       }
+      },
+      "value": {
+       "op": "if",
+       "when": {
+        "op": "equals",
+        "left": {
+         "op": "type",
+         "value": {
+          "op": "path",
+          "from": "row",
+          "path": ""
+         }
+        },
+        "right": {
+         "op": "literal",
+         "value": "null"
+        }
+       },
+       "then": {
+        "op": "object",
+        "fields": {
+         "decision": {
+          "op": "literal",
+          "value": "UNKNOWN_SKU"
+         },
+         "orderUnits": {
+          "op": "literal",
+          "value": 0
+         },
+         "available": {
+          "op": "literal",
+          "value": 0
+         }
+        }
+       },
+       "else": {
+        "op": "let",
+        "bindings": {
+         "available": {
+          "op": "subtract",
+          "left": {
+           "op": "path",
+           "from": "row",
+           "path": "on_hand"
+          },
+          "right": {
+           "op": "path",
+           "from": "row",
+           "path": "reserved"
+          }
+         }
+        },
+        "value": {
+         "op": "if",
+         "when": {
+          "op": "equals",
+          "left": {
+           "op": "lower-case",
+           "value": {
+            "op": "path",
+            "from": "row",
+            "path": "status"
+           }
+          },
+          "right": {
+           "op": "literal",
+           "value": "discontinued"
+          }
+         },
+         "then": {
+          "op": "object",
+          "fields": {
+           "decision": {
+            "op": "literal",
+            "value": "DISCONTINUED"
+           },
+           "orderUnits": {
+            "op": "literal",
+            "value": 0
+           },
+           "available": {
+            "op": "path",
+            "from": "available",
+            "path": ""
+           }
+          }
+         },
+         "else": {
+          "op": "let",
+          "bindings": {
+           "reorderPoint": {
+            "op": "multiply",
+            "left": {
+             "op": "path",
+             "from": "row",
+             "path": "daily_demand"
+            },
+            "right": {
+             "op": "add",
+             "left": {
+              "op": "path",
+              "from": "row",
+              "path": "lead_time_days"
+             },
+             "right": {
+              "op": "path",
+              "path": "safetyDays"
+             }
+            }
+           }
+          },
+          "value": {
+           "op": "if",
+           "when": {
+            "op": "greater-than",
+            "left": {
+             "op": "path",
+             "from": "available",
+             "path": ""
+            },
+            "right": {
+             "op": "path",
+             "from": "reorderPoint",
+             "path": ""
+            }
+           },
+           "then": {
+            "op": "object",
+            "fields": {
+             "decision": {
+              "op": "literal",
+              "value": "IN_STOCK"
+             },
+             "orderUnits": {
+              "op": "literal",
+              "value": 0
+             },
+             "available": {
+              "op": "path",
+              "from": "available",
+              "path": ""
+             }
+            }
+           },
+           "else": {
+            "op": "let",
+            "bindings": {
+             "target": {
+              "op": "add",
+              "left": {
+               "op": "path",
+               "from": "reorderPoint",
+               "path": ""
+              },
+              "right": {
+               "op": "multiply",
+               "left": {
+                "op": "path",
+                "from": "row",
+                "path": "daily_demand"
+               },
+               "right": {
+                "op": "path",
+                "path": "coverDays"
+               }
+              }
+             },
+             "cases": {
+              "op": "divide",
+              "left": {
+               "op": "add",
+               "left": {
+                "op": "subtract",
+                "left": {
+                 "op": "path",
+                 "from": "target",
+                 "path": ""
+                },
+                "right": {
+                 "op": "path",
+                 "from": "available",
+                 "path": ""
+                }
+               },
+               "right": {
+                "op": "subtract",
+                "left": {
+                 "op": "path",
+                 "from": "row",
+                 "path": "case_pack"
+                },
+                "right": {
+                 "op": "literal",
+                 "value": 1
+                }
+               }
+              },
+              "right": {
+               "op": "path",
+               "from": "row",
+               "path": "case_pack"
+              }
+             }
+            },
+            "value": {
+             "op": "object",
+             "fields": {
+              "decision": {
+               "op": "literal",
+               "value": "REORDER"
+              },
+              "orderUnits": {
+               "op": "multiply",
+               "left": {
+                "op": "path",
+                "from": "cases",
+                "path": ""
+               },
+               "right": {
+                "op": "path",
+                "from": "row",
+                "path": "case_pack"
+               }
+              },
+              "available": {
+               "op": "path",
+               "from": "available",
+               "path": ""
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "else": {
+      "op": "object",
+      "fields": {
+       "decision": {
+        "op": "literal",
+        "value": null
+       },
+       "orderUnits": {
+        "op": "literal",
+        "value": null
+       },
+       "available": {
+        "op": "literal",
+        "value": null
+       }
+      }
+     }
+    }
+   },
+   "digest": "sha256:2a3b5a762ad3700d01081cd52a8ae89c01cce34526435e3f1ac1f494e2e8fd37"
+  }
+ ],
+ "then": {
+  "contract": "stock-reorder-result.v1",
+  "variants": [
+   {
+    "id": "UNKNOWN_SKU",
+    "classification": "failure",
+    "when": {
+     "step": "work-reorder",
+     "path": "decision",
+     "expression": {
+      "op": "equals",
+      "left": {
+       "op": "path",
+       "path": "work-reorder.decision"
+      },
+      "right": {
+       "op": "literal",
+       "value": "UNKNOWN_SKU"
+      }
+     }
+    }
+   },
+   {
+    "id": "DISCONTINUED",
+    "classification": "success",
+    "when": {
+     "step": "work-reorder",
+     "path": "decision",
+     "expression": {
+      "op": "equals",
+      "left": {
+       "op": "path",
+       "path": "work-reorder.decision"
+      },
+      "right": {
+       "op": "literal",
+       "value": "DISCONTINUED"
+      }
+     }
+    }
+   },
+   {
+    "id": "IN_STOCK",
+    "classification": "success",
+    "when": {
+     "step": "work-reorder",
+     "path": "decision",
+     "expression": {
+      "op": "equals",
+      "left": {
+       "op": "path",
+       "path": "work-reorder.decision"
+      },
+      "right": {
+       "op": "literal",
+       "value": "IN_STOCK"
+      }
+     }
+    }
+   },
+   {
+    "id": "REORDER",
+    "classification": "success",
+    "when": {
+     "step": "work-reorder",
+     "path": "decision",
+     "expression": {
+      "op": "equals",
+      "left": {
+       "op": "path",
+       "path": "work-reorder.decision"
+      },
+      "right": {
+       "op": "literal",
+       "value": "REORDER"
+      }
+     }
+    }
+   }
+  ],
+  "named": []
+ }
+}

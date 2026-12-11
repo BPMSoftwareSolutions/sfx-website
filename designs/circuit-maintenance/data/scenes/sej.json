@@ -530,6 +530,248 @@
           ]
         }
       ]
+    },
+    {
+      "id": "fractal",
+      "title": "A capability bound as a provider",
+      "beats": [
+        {
+          "id": "fractal-new",
+          "say": "A capability can be another capability's provider. Let's author a second one that screens a company by calling the first.",
+          "do": [
+            {
+              "click": "top:new"
+            }
+          ]
+        },
+        {
+          "id": "fractal-name",
+          "say": "We name it, and it opens as an empty circuit.",
+          "do": [
+            {
+              "type": "input:id",
+              "text": "screen-capital-light-company"
+            },
+            {
+              "click": "ok"
+            }
+          ]
+        },
+        {
+          "id": "fractal-ticker",
+          "say": "It takes the same ticker.",
+          "do": [
+            {
+              "click": "add:field"
+            },
+            {
+              "type": "input:name",
+              "text": "ticker"
+            },
+            {
+              "click": "opt:required:yes"
+            },
+            {
+              "type": "input:f-pattern",
+              "text": "^[A-Z][A-Z.]{0,9}$"
+            },
+            {
+              "type": "input:description",
+              "text": "The company, as its exchange lists it"
+            },
+            {
+              "click": "ok"
+            }
+          ]
+        },
+        {
+          "id": "fractal-call",
+          "say": "The first step calls the capability we just stored. We name the step and the capability it calls, then type the request's expression, the ticker read from the input. Saving it draws the slot that composes the request, the slot that sends the call, and the provider. The provider is bound through its port, which is its request contract.",
+          "do": [
+            {
+              "click": "capability"
+            },
+            {
+              "click": "act:write-step"
+            },
+            {
+              "type": "input:stepName",
+              "text": "intensity"
+            },
+            {
+              "type": "input:stepCall",
+              "text": "assess-capital-intensity"
+            },
+            {
+              "type": "input:sej",
+              "text": "{\"op\":\"object\",\"fields\":{\"ticker\":{\"op\":\"path\",\"path\":\"ticker\"}}}"
+            },
+            {
+              "type": "input:sejInput",
+              "text": "{\"ticker\":\"MCD\"}"
+            },
+            {
+              "wait": 900
+            },
+            {
+              "hover": "sej-result"
+            },
+            {
+              "click": "ok"
+            },
+            {
+              "wait": 900
+            }
+          ]
+        },
+        {
+          "id": "fractal-light",
+          "say": "We write the first outcome as its expression. The capability we called must have answered capital light for it to be picked.",
+          "do": [
+            {
+              "click": "capability"
+            },
+            {
+              "click": "act:write-outcome"
+            },
+            {
+              "type": "input:outcomeId",
+              "text": "LIGHT"
+            },
+            {
+              "click": "opt:classification:success"
+            },
+            {
+              "type": "input:sej",
+              "text": "{\"op\":\"equals\",\"left\":{\"op\":\"path\",\"path\":\"intensity.status\"},\"right\":{\"op\":\"literal\",\"value\":\"CAPITAL_LIGHT\"}}"
+            },
+            {
+              "type": "input:sejInput",
+              "text": "{\"intensity\":{\"status\":\"CAPITAL_LIGHT\"}}"
+            },
+            {
+              "wait": 1200
+            },
+            {
+              "hover": "sej-result"
+            },
+            {
+              "click": "ok"
+            },
+            {
+              "wait": 900
+            }
+          ]
+        },
+        {
+          "id": "fractal-heavy",
+          "say": "A second outcome catches the rest, picked when that capability answered anything else.",
+          "do": [
+            {
+              "click": "capability"
+            },
+            {
+              "click": "act:write-outcome"
+            },
+            {
+              "type": "input:outcomeId",
+              "text": "NOT_LIGHT"
+            },
+            {
+              "click": "opt:classification:success"
+            },
+            {
+              "type": "input:sej",
+              "text": "{\"op\":\"if\",\"when\":{\"op\":\"equals\",\"left\":{\"op\":\"path\",\"path\":\"intensity.status\"},\"right\":{\"op\":\"literal\",\"value\":\"CAPITAL_LIGHT\"}},\"then\":{\"op\":\"literal\",\"value\":false},\"else\":{\"op\":\"literal\",\"value\":true}}"
+            },
+            {
+              "type": "input:sejInput",
+              "text": "{\"intensity\":{\"status\":\"CAPITAL_HEAVY\"}}"
+            },
+            {
+              "wait": 1200
+            },
+            {
+              "hover": "sej-result"
+            },
+            {
+              "click": "ok"
+            },
+            {
+              "wait": 900
+            }
+          ]
+        },
+        {
+          "id": "fractal-words",
+          "say": "Then come its words and its domain.",
+          "do": [
+            {
+              "click": "capability"
+            },
+            {
+              "click": "act:words"
+            },
+            {
+              "type": "input:promise",
+              "text": "Say whether a company is capital light, by asking assess capital intensity."
+            },
+            {
+              "type": "input:intent",
+              "text": "Screen one company as capital light from its ticker."
+            },
+            {
+              "type": "input:outcome",
+              "text": "LIGHT or NOT_LIGHT."
+            },
+            {
+              "type": "input:inquiry-1",
+              "text": "Is McDonald's a capital light company?"
+            },
+            {
+              "type": "input:inquiry-2",
+              "text": "Does this company screen as capital light?"
+            },
+            {
+              "type": "input:inquiry-3",
+              "text": "Is this company worth screening as capital light?"
+            },
+            {
+              "click": "opt:mcp:yes"
+            },
+            {
+              "click": "ok"
+            },
+            {
+              "click": "act:domain"
+            },
+            {
+              "click": "opt:domain:financial"
+            },
+            {
+              "click": "ok"
+            }
+          ]
+        },
+        {
+          "id": "fractal-submit",
+          "say": "Submit hands both to the catalogue. The capability we stored is now a provider, bound into the circuit of another through a port and a slot.",
+          "do": [
+            {
+              "click": "top:changes"
+            },
+            {
+              "wait": 900
+            },
+            {
+              "click": "changes:submit"
+            },
+            {
+              "wait": 1500
+            }
+          ]
+        }
+      ]
     }
   ]
 }

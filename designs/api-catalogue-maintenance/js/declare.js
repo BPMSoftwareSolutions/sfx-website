@@ -89,7 +89,7 @@ export const circuitOfDecl = (F, dec, k = Infinity) => circuitOfSej(sourceOf(F, 
 
 /** A declaration's fixture worked out on the kernels' evaluator. @param {any} dec @param {number} i */
 export function fixtureRun(dec, i) {
-  const f = dec.fixtures[i], r = worked(programOf(dec), f.input, f.answers);
+  const f = dec.fixtures[i], r = worked(programOfDeclaration(dec.declaration), f.input, f.answers);
   return { ...r, fixture: f, ok: r.selected === f.outcome && !r.steps.some((/** @type {any} */ s) => s.refused) };
 }
 

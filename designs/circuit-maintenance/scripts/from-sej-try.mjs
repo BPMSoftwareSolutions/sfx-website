@@ -39,7 +39,7 @@ const capital = {
 };
 const show = (name, doc) => {
   const ok = holds(doc),
-    l = layoutCircuit(doc, [], look.layout, { edit: false }),
+    l = layoutCircuit(doc, [], look.layout, { edit: false, kernels: JSON.parse(fs.readFileSync(here("../data/kernels.json"), "utf8")) }),
     kinds = {};
   for (const p of l.parts) kinds[p.kind] = (kinds[p.kind] || 0) + 1;
   console.log(`${ok ? 'holds' : 'DOES NOT HOLD'} ${name}: ${JSON.stringify(kinds)}, ${l.wires.length} wires`);

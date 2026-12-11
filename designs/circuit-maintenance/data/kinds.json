@@ -364,6 +364,15 @@
         "pv-refusal",
         "pv-api"
       ]
+    },
+    "kernel": {
+      "label": "Runtime kernel",
+      "glyph": "braces",
+      "tone": "green",
+      "where": "@kernels",
+      "many": true,
+      "key": "id",
+      "actions": []
     }
   },
   "languages": {
@@ -378,7 +387,8 @@
     "mcp.tools": "mcp.tools",
     "mcp.tooling": "mcp.tooling",
     "providers.list": "providers.list",
-    "providers.ports": "providers.ports"
+    "providers.ports": "providers.ports",
+    "kernels": "kernels.kernels"
   },
   "opKinds": {
     "statement": {

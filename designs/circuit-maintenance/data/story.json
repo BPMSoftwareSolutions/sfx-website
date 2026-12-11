@@ -61,7 +61,8 @@
     "provider-cloud",
     "source",
     "agent",
-    "sej"
+    "sej",
+    "kernels"
   ],
   "screens": [
     {

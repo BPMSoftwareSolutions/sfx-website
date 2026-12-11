@@ -135,6 +135,20 @@
           "display": "circuit"
         },
         {
+          "id": "authored",
+          "say": "Here’s how it was authored in the catalogue’s own screens. The evidence comparer is typed in, one expression at a time. Here it arrives as the provider of the command’s step, through its port.",
+          "through": {
+            "run": "languages-compared",
+            "execution": "store"
+          },
+          "do": [
+            {
+              "click": "frame:api-catalogue-maintenance/declare-kernel-evidence#bind"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
           "id": "qualified",
           "say": "Every command of generation 52 compiles, the new one included.",
           "through": {

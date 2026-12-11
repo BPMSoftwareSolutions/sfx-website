@@ -164,6 +164,20 @@
           "display": "circuit"
         },
         {
+          "id": "authored",
+          "say": "Here’s how it was authored in the catalogue’s own screens. The check across the circuits is typed in, one expression at a time. Here it arrives as the provider of the command’s step, through its port.",
+          "through": {
+            "run": "application-verified",
+            "execution": "store"
+          },
+          "do": [
+            {
+              "click": "frame:api-catalogue-maintenance/declare-application#bind"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
           "id": "qualify",
           "say": "Generation 54 is checked, and the new capability compiles against the circuits it calls.",
           "through": {

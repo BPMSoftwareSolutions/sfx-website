@@ -13,7 +13,7 @@
     "authored"
   ],
   "start": {
-    "after": "declare-sandbox"
+    "after": "declare-groups"
   },
   "chapters": [
     {
@@ -71,67 +71,95 @@
       "beats": [
         {
           "id": "service",
-          "say": "Writing the request to the sandbox declared before it puts the service step on the circuit. It runs the repository as its own application, its database seeded and every outside call answered by the example.",
+          "say": "Pasting the request to the sandbox declared before it puts the service step on the circuit. It runs the repository as its own application, its database seeded and every outside call answered by the example. The request lands on a transformation slot, and the call on an invocation slot to its provider.",
           "do": [
             {
               "click": "decl:tab:write"
             },
             {
-              "click": "decl:write"
+              "paste": "input:expr",
+              "text": "{\n \"name\": \"service\",\n \"calls\": \"run-in-sandbox\",\n \"expression\": {\n  \"op\": \"object\",\n  \"fields\": {\n   \"file\": {\n    \"op\": \"path\",\n    \"path\": \"file\"\n   },\n   \"sha256\": {\n    \"op\": \"path\",\n    \"path\": \"sha256\"\n   },\n   \"language\": {\n    \"op\": \"literal\",\n    \"value\": \"java\"\n   },\n   \"export\": {\n    \"op\": \"literal\",\n    \"value\": \"OrderController.place\"\n   },\n   \"network\": {\n    \"op\": \"literal\",\n    \"value\": \"none\"\n   },\n   \"database\": {\n    \"op\": \"literal\",\n    \"value\": \"seeded from each example's answers\"\n   },\n   \"examples\": {\n    \"op\": \"path\",\n    \"path\": \"examples\"\n   }\n  }\n }\n}"
+            },
+            {
+              "click": "decl:resolve"
             }
           ]
         },
         {
           "id": "group",
-          "say": "Writing the request to the estate's scenario verifier puts the group step on the circuit. It runs the circuit group on the same examples.",
+          "say": "Pasting the request to the estate's scenario verifier puts the group step on the circuit. It runs the circuit group on the same examples. The request lands on a transformation slot, and the call on an invocation slot to its provider.",
           "do": [
             {
-              "click": "decl:write"
+              "paste": "input:expr",
+              "text": "{\n \"name\": \"group\",\n \"calls\": \"verify-provider-scenario\",\n \"expression\": {\n  \"op\": \"object\",\n  \"fields\": {\n   \"capability\": {\n    \"op\": \"path\",\n    \"path\": \"circuit\"\n   },\n   \"scenarios\": {\n    \"op\": \"map\",\n    \"from\": {\n     \"op\": \"path\",\n     \"path\": \"examples\"\n    },\n    \"as\": \"e\",\n    \"value\": {\n     \"op\": \"object\",\n     \"fields\": {\n      \"id\": {\n       \"op\": \"path\",\n       \"path\": \"id\",\n       \"from\": \"e\"\n      },\n      \"input\": {\n       \"op\": \"path\",\n       \"path\": \"args.body\",\n       \"from\": \"e\"\n      },\n      \"answers\": {\n       \"op\": \"path\",\n       \"path\": \"answers\",\n       \"from\": \"e\"\n      }\n     }\n    }\n   }\n  }\n }\n}"
+            },
+            {
+              "click": "decl:resolve"
             }
           ]
         },
         {
           "id": "paired",
-          "say": "The expression that sets each example's two answers side by side reads both steps, so a wire runs from each of them to a new step.",
+          "say": "The expression that sets each example's two answers side by side reads both steps, so a wire runs from each of them to a new step. It lands on a transformation slot.",
           "do": [
             {
-              "click": "decl:write"
+              "paste": "input:expr",
+              "text": "{\n \"name\": \"paired\",\n \"expression\": {\n  \"op\": \"map\",\n  \"from\": {\n   \"op\": \"path\",\n   \"path\": \"examples\"\n  },\n  \"as\": \"e\",\n  \"value\": {\n   \"op\": \"let\",\n   \"bindings\": {\n    \"s\": {\n     \"op\": \"find\",\n     \"from\": {\n      \"op\": \"path\",\n      \"path\": \"service.results\"\n     },\n     \"as\": \"r\",\n     \"where\": {\n      \"op\": \"equals\",\n      \"left\": {\n       \"op\": \"path\",\n       \"path\": \"id\",\n       \"from\": \"r\"\n      },\n      \"right\": {\n       \"op\": \"path\",\n       \"path\": \"id\",\n       \"from\": \"e\"\n      }\n     }\n    },\n    \"g\": {\n     \"op\": \"find\",\n     \"from\": {\n      \"op\": \"path\",\n      \"path\": \"group.results\"\n     },\n     \"as\": \"r\",\n     \"where\": {\n      \"op\": \"equals\",\n      \"left\": {\n       \"op\": \"path\",\n       \"path\": \"id\",\n       \"from\": \"r\"\n      },\n      \"right\": {\n       \"op\": \"path\",\n       \"path\": \"id\",\n       \"from\": \"e\"\n      }\n     }\n    }\n   },\n   \"value\": {\n    \"op\": \"object\",\n    \"fields\": {\n     \"id\": {\n      \"op\": \"path\",\n      \"path\": \"id\",\n      \"from\": \"e\"\n     },\n     \"service\": {\n      \"op\": \"path\",\n      \"path\": \"answered\",\n      \"from\": \"s\"\n     },\n     \"group\": {\n      \"op\": \"path\",\n      \"path\": \"answered\",\n      \"from\": \"g\"\n     }\n    }\n   }\n  }\n }\n}"
+            },
+            {
+              "click": "decl:resolve"
             }
           ]
         },
         {
           "id": "agree",
-          "say": "Comparing each pair by structural equality puts the agree step on the circuit. It says for every example whether the service and the group answered alike.",
+          "say": "Comparing each pair by structural equality puts the agree step on the circuit. It says for every example whether the service and the group answered alike. It lands on a transformation slot.",
           "do": [
             {
-              "click": "decl:write"
+              "paste": "input:expr",
+              "text": "{\n \"name\": \"agree\",\n \"expression\": {\n  \"op\": \"map\",\n  \"from\": {\n   \"op\": \"path\",\n   \"path\": \"paired\"\n  },\n  \"as\": \"p\",\n  \"value\": {\n   \"op\": \"object\",\n   \"fields\": {\n    \"id\": {\n     \"op\": \"path\",\n     \"path\": \"id\",\n     \"from\": \"p\"\n    },\n    \"same\": {\n     \"op\": \"structural-equals\",\n     \"left\": {\n      \"op\": \"path\",\n      \"path\": \"service\",\n      \"from\": \"p\"\n     },\n     \"right\": {\n      \"op\": \"path\",\n      \"path\": \"group\",\n      \"from\": \"p\"\n     }\n    }\n   }\n  }\n }\n}"
+            },
+            {
+              "click": "decl:resolve"
             }
           ]
         },
         {
           "id": "verified",
-          "say": "What is kept reads the given file, its digest and the circuit, and counts from the pairs and the comparison. Each read is a wire.",
+          "say": "What is kept reads the given file, its digest and the circuit, and counts from the pairs and the comparison. Each read is a wire. It lands on a transformation slot.",
           "do": [
             {
-              "click": "decl:write"
+              "paste": "input:expr",
+              "text": "{\n \"name\": \"verified\",\n \"expression\": {\n  \"op\": \"object\",\n  \"fields\": {\n   \"file\": {\n    \"op\": \"path\",\n    \"path\": \"file\"\n   },\n   \"circuit\": {\n    \"op\": \"path\",\n    \"path\": \"circuit\"\n   },\n   \"digest\": {\n    \"op\": \"format\",\n    \"template\": \"sha256:{d}\",\n    \"values\": {\n     \"d\": {\n      \"op\": \"path\",\n      \"path\": \"sha256\"\n     }\n    }\n   },\n   \"examples\": {\n    \"op\": \"length\",\n    \"value\": {\n     \"op\": \"path\",\n     \"path\": \"agree\"\n    }\n   },\n   \"same\": {\n    \"op\": \"length\",\n    \"value\": {\n     \"op\": \"filter\",\n     \"from\": {\n      \"op\": \"path\",\n      \"path\": \"agree\"\n     },\n     \"as\": \"a\",\n     \"where\": {\n      \"op\": \"equals\",\n      \"left\": {\n       \"op\": \"path\",\n       \"path\": \"same\",\n       \"from\": \"a\"\n      },\n      \"right\": {\n       \"op\": \"literal\",\n       \"value\": true\n      }\n     }\n    }\n   },\n   \"parted\": {\n    \"op\": \"map\",\n    \"from\": {\n     \"op\": \"filter\",\n     \"from\": {\n      \"op\": \"path\",\n      \"path\": \"agree\"\n     },\n     \"as\": \"a\",\n     \"where\": {\n      \"op\": \"equals\",\n      \"left\": {\n       \"op\": \"path\",\n       \"path\": \"same\",\n       \"from\": \"a\"\n      },\n      \"right\": {\n       \"op\": \"literal\",\n       \"value\": false\n      }\n     }\n    },\n    \"as\": \"a\",\n    \"value\": {\n     \"op\": \"path\",\n     \"path\": \"id\",\n     \"from\": \"a\"\n    }\n   }\n  }\n }\n}"
+            },
+            {
+              "click": "decl:resolve"
             }
           ]
         },
         {
           "id": "sel-same",
-          "say": "Writing what selects same puts that outcome on the circuit, wired from the comparison. It holds only when every example agrees.",
+          "say": "Pasting what selects same puts that outcome on the circuit, wired from the comparison. It holds only when every example agrees. It lands on the circuit as an outcome.",
           "do": [
             {
-              "click": "decl:write"
+              "paste": "input:expr",
+              "text": "{\n \"outcome\": \"SAME\",\n \"when\": {\n  \"op\": \"every\",\n  \"from\": {\n   \"op\": \"path\",\n   \"path\": \"agree\"\n  },\n  \"as\": \"a\",\n  \"where\": {\n   \"op\": \"equals\",\n   \"left\": {\n    \"op\": \"path\",\n    \"path\": \"same\",\n    \"from\": \"a\"\n   },\n   \"right\": {\n    \"op\": \"literal\",\n    \"value\": true\n   }\n  }\n }\n}"
+            },
+            {
+              "click": "decl:resolve"
             }
           ]
         },
         {
           "id": "sel-differs",
-          "say": "Writing what selects differs puts the second outcome on the circuit. The first fixture selects same.",
+          "say": "Pasting what selects differs puts the second outcome on the circuit. The first fixture selects same. It lands on the circuit as an outcome.",
           "do": [
             {
-              "click": "decl:write"
+              "paste": "input:expr",
+              "text": "{\n \"outcome\": \"DIFFERS\",\n \"when\": {\n  \"op\": \"equals\",\n  \"left\": {\n   \"op\": \"every\",\n   \"from\": {\n    \"op\": \"path\",\n    \"path\": \"agree\"\n   },\n   \"as\": \"a\",\n   \"where\": {\n    \"op\": \"equals\",\n    \"left\": {\n     \"op\": \"path\",\n     \"path\": \"same\",\n     \"from\": \"a\"\n    },\n    \"right\": {\n     \"op\": \"literal\",\n     \"value\": true\n    }\n   }\n  },\n  \"right\": {\n   \"op\": \"literal\",\n   \"value\": false\n  }\n }\n}"
+            },
+            {
+              "click": "decl:resolve"
             }
           ]
         }
@@ -176,7 +204,7 @@
         },
         {
           "id": "bind",
-          "say": "Binding pins the command's circuit to the new capability by its name and its digest. This is the circuit before and after, at each pointer that changed, and the expression worked out again on the fixture.",
+          "say": "Binding makes the new capability the provider of the command's call step. It arrives in that step's slot through its port, drawn here before and after, and the command is pinned to its digest.",
           "do": [
             {
               "click": "decl:tab:bind"

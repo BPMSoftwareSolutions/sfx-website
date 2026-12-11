@@ -1,0 +1,20 @@
+{
+  "$schema": "../../contracts/trial.draft.schema.json",
+  "id": "screen-capital-light-company",
+  "simulated": true,
+  "capability": "screen-capital-light-company",
+  "about": "A trial run of the capability authored on the workbench that screens a company by calling assess-capital-intensity, simulated: what the call answers, by the step's name.",
+  "runs": [
+    {
+      "given": {
+        "ticker": "MCD"
+      },
+      "answers": {
+        "intensity": {
+          "contractId": "assess-capital-intensity-result.v1",
+          "status": "CAPITAL_LIGHT"
+        }
+      }
+    }
+  ]
+}

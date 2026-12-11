@@ -208,6 +208,7 @@ export function verifyOf(S, D, id) {
     const dec = declOf(D, did);
     if (!dec) continue;
     dec.fixtures.forEach((/** @type {any} */ f, /** @type {number} */ i) => { const r = fixtureRun(dec, i); fixtures.push({ cmd: did, i, expect: f.outcome, got: r.selected ?? 'none', ok: r.ok }); });
+    if (!dec.run) continue;
     const run = commandRun(D, snap.circuits[dec.command], dec, true);
     fixtures.push({ cmd: dec.command, i: snap.commands.find((/** @type {any} */ c) => c.id === dec.command)?.fixtures.length - 1, expect: dec.run.outcome, got: run.selected ?? 'none', ok: run.selected === dec.run.outcome && !run.holds });
   }

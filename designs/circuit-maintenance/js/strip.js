@@ -177,6 +177,26 @@ function answerRaw(decl, cap, ex, root, D) {
  * @param {any} E0 the estate before @param {any} E1 the estate after @param {any} D
  * @returns {{ items: any[] } | null} null when the step changed no declaration
  */
+/**
+ * What a step added to a circuit, as the circuit draws it: each new step on its slot (and the port that slot is on), each new provider, each new
+ * outcome, and each call bound to the capability it calls through that capability's request contract, the port. The same words bindAsProvider
+ * (js/from-sej.js) gives a binding.
+ * @param {any} E0 @param {any} E1 @param {any} D @param {string} cap
+ */
+export function drawnOf(E0, E1, D, cap) {
+  const was = E0.circuits[cap], now = E1.circuits[cap];
+  const ids = (/** @type {any[] | undefined} */ l, /** @type {string} */ k) => new Set((l ?? []).filter(live).map((/** @type {any} */ x) => x[k]));
+  const w = { ops: ids(was?.operations, 'name'), slots: ids(was?.slots, 'id'), providers: ids(was?.providers, 'id'), variants: ids(was?.then?.variants, 'id') };
+  const slots = (now.slots ?? []).filter(live);
+  const ops = (now.operations ?? []).filter(live).filter((/** @type {any} */ o) => !w.ops.has(o.name));
+  return {
+    steps: ops.map((/** @type {any} */ o) => ({ name: o.name, slot: o.slot, platform: slots.find((/** @type {any} */ s) => s.id === o.slot)?.platform ?? null })),
+    providers: (now.providers ?? []).filter(live).filter((/** @type {any} */ p) => !w.providers.has(p.id)).map((/** @type {any} */ p) => p.id),
+    outcomes: (now.then?.variants ?? []).filter(live).filter((/** @type {any} */ v) => !w.variants.has(v.id)).map((/** @type {any} */ v) => v.id),
+    bindings: ops.filter((/** @type {any} */ o) => o.dispatch && o.calls).map((/** @type {any} */ o) => ({ step: o.name, slot: o.slot, platform: slots.find((/** @type {any} */ s) => s.id === o.slot)?.platform ?? null, port: E1.circuits[o.calls]?.given?.contract ?? `${o.calls}-request.v1`, provider: o.calls })),
+  };
+}
+
 export function stripOf(E0, E1, D) {
   const items = [];
   // A capability's declaration is also read from the model roles the estate keeps for it.
@@ -199,7 +219,7 @@ export function stripOf(E0, E1, D) {
         after: r.after === undefined ? null : answerOf(sv1, cap, run, { at: r.at, node: r.after }, D),
       })),
     }));
-    items.push({ cap, changes: changes.map((ch) => ({ at: ch.at, via: ch.via, before: ch.before ?? null, after: ch.after ?? null, root: ch.root.at, has: { before: ch.before !== undefined, after: ch.after !== undefined } })), roots, example: ex?.label ?? null, others: otherParts(was ?? {}, now, D), isNew: !was });
+    items.push({ cap, changes: changes.map((ch) => ({ at: ch.at, via: ch.via, before: ch.before ?? null, after: ch.after ?? null, root: ch.root.at, has: { before: ch.before !== undefined, after: ch.after !== undefined } })), roots, example: ex?.label ?? null, others: otherParts(was ?? {}, now, D), isNew: !was, drawn: drawnOf(E0, E1, D, cap) });
   }
   return items.length ? { items } : null;
 }
@@ -239,7 +259,8 @@ export function stripPanelOf(S, D) {
       return `<li class="strip-ch" data-at="${esc(ch.at)}"><div class="strip-head"><span class="strip-kind">${esc(kind)}</span>${where ? `<b>${esc(where)}</b>` : ''}<code class="strip-at" data-t="strip-at">${esc(ch.at)}</code></div><div class="strip-cols">${ch.has.before && ch.before !== null ? `<div class="strip-b"><small>${esc(W.before)}</small>${json(D, ch.before)}</div>` : ''}${ch.has.after && ch.after !== null ? `<div class="strip-a"><small>${esc(W.after)}</small>${json(D, ch.after)}</div>` : ''}</div></li>`;
     }).join('');
     const answers = it.example ? `<div class="strip-answers"><small>${esc(W.on)} ${esc(it.example)}</small><ul>${it.roots.map((/** @type {any} */ r) => `<li data-root="${esc(r.at)}"><code class="strip-at">${esc(r.at)}</code><ul>${r.runs.map((/** @type {any} */ x) => `<li><span>${esc(Object.entries(x.given).map(([k, v]) => `${k} ${v}`).join(', '))}</span>${x.before !== null ? `<span>${esc(W.before)}</span>${answered(D, x.before, W)}` : ''}<span>${esc(W.after)}</span>${answered(D, x.after, W)}</li>`).join('')}</ul></li>`).join('')}</ul></div>` : `<p class="ed-note">${esc(W.noExample)}</p>`;
-    return `<section class="strip-item" data-strip="${esc(it.cap)}">${head}<ul class="strip-list" data-t="strip-changes">${rows}</ul>${answers}</section>`;
+    const d = it.drawn, drawn = d && (d.steps.length || d.providers.length || d.outcomes.length) ? `<div class="strip-drawn" data-t="strip-drawn"><small>${esc(W.drawn)}</small><ul>${d.steps.map((/** @type {any} */ s) => `<li>${esc(W.newStep)} <b>${esc(s.name)}</b> ${esc(W.on2)} <code>${esc(s.slot)}</code> ${esc(W.of2)} <code>${esc(s.platform ?? '')}</code></li>`).join('')}${d.bindings.map((/** @type {any} */ b) => `<li data-t="strip-binding">${esc(W.binds)} <b>${esc(b.provider)}</b> ${esc(W.through)} <code>${esc(b.port)}</code> ${esc(W.on2)} <code>${esc(b.slot)}</code></li>`).join('')}${d.providers.map((/** @type {any} */ p) => `<li>${esc(W.newProvider)} <b>${esc(p)}</b></li>`).join('')}${d.outcomes.map((/** @type {any} */ o) => `<li>${esc(W.newOutcome)} <b>${esc(o)}</b></li>`).join('')}</ul></div>` : '';
+    return `<section class="strip-item" data-strip="${esc(it.cap)}">${head}<ul class="strip-list" data-t="strip-changes">${rows}</ul>${drawn}${answers}</section>`;
   }).join('');
   return `<section class="lens panel strip" aria-label="${esc(W.title)}" data-t="strip"><header class="lens-head tone-violet"><div class="lens-title"><h2>${esc(W.title)}</h2></div></header>${body}</section>`;
 }

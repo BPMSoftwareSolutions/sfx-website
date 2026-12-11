@@ -3,7 +3,7 @@
   "id": "declare-selection",
   "short": "Declare: selection",
   "title": "Author the agent's selection and its fulfillment, so its turn answers the lease question and stops",
-  "about": "The agent's own decision making. It resumed a retained objective but, turn after turn, still hadn't answered the lease question, because its selection kept picking the evidence it had already read and nothing checked whether the objective was met. Send message starts its turn, and the turn's call goes to a capability the catalogue doesn't declare: select capability for objective. Its first expression is the old selection. The new one finds the first unmet obligation, chooses what answers it and says why it passed over the rest, and fulfillment checks every obligation every turn. Check it, pin the turn by digest, stage, publish and activate. Run the turn again and it answers the lease question and closes.",
+  "about": "The agent's own decision making. It resumed a retained objective but, turn after turn, still hadn't answered the lease question, because its selection kept picking the evidence it had already read and nothing checked whether the objective was met. Send message starts its turn, and the turn's call goes to a capability the catalogue doesn't declare: select capability for objective. It is two capabilities, fulfillment and the selection that calls it. Fulfillment checks every obligation every turn, and the selection binds it as the provider of its close step, then chooses what answers the first unmet obligation and says why it passed over the rest. Check it, pin the turn by digest, stage, publish and activate. Run the turn again and it answers the lease question and closes.",
   "covers": [
     "declare",
     "fixture",
@@ -41,12 +41,12 @@
       ]
     },
     {
-      "id": "contract",
-      "title": "Its contract",
+      "id": "fulfil",
+      "title": "First, fulfillment",
       "beats": [
         {
           "id": "open",
-          "say": "Author the capability opens its editor. The contract comes first, because the expressions read it.",
+          "say": "Fulfillment is its own capability, so author it first. The editor opens on its contract, because the expressions read it.",
           "do": [
             {
               "click": "act:declare"
@@ -55,65 +55,204 @@
         },
         {
           "id": "name",
-          "say": "Its name is the target the command already calls, so we type it. It's given the objective with its obligations and the candidates, each saying whether it was read and what it answers. It answers selected, fulfilled or no candidate.",
+          "say": "Its name is what the selection will call. It's given the objective with its obligations. It answers all met or unmet.",
           "do": [
             {
               "type": "input:cap",
-              "text": "select-capability-for-objective"
+              "text": "establish-fulfillment"
+            }
+          ]
+        },
+        {
+          "id": "met",
+          "say": "Pasting the check on every obligation puts the met step on the circuit, a transformation slot that reads the objective. It's true only when every obligation is met.",
+          "do": [
+            {
+              "click": "decl:tab:write"
+            },
+            {
+              "paste": "input:expr",
+              "text": "{\n \"name\": \"met\",\n \"expression\": {\n  \"op\": \"every\",\n  \"from\": {\n   \"op\": \"path\",\n   \"path\": \"objective.obligations\"\n  },\n  \"as\": \"o\",\n  \"where\": {\n   \"op\": \"equals\",\n   \"left\": {\n    \"op\": \"path\",\n    \"path\": \"met\",\n    \"from\": \"o\"\n   },\n   \"right\": {\n    \"op\": \"literal\",\n    \"value\": true\n   }\n  }\n }\n}"
+            },
+            {
+              "click": "decl:resolve"
+            }
+          ]
+        },
+        {
+          "id": "unmet",
+          "say": "Finding the first obligation that isn't met puts the next step on the circuit. It reads the objective too.",
+          "do": [
+            {
+              "paste": "input:expr",
+              "text": "{\n \"name\": \"unmet\",\n \"expression\": {\n  \"op\": \"find\",\n  \"from\": {\n   \"op\": \"path\",\n   \"path\": \"objective.obligations\"\n  },\n  \"as\": \"o\",\n  \"where\": {\n   \"op\": \"equals\",\n   \"left\": {\n    \"op\": \"path\",\n    \"path\": \"met\",\n    \"from\": \"o\"\n   },\n   \"right\": {\n    \"op\": \"literal\",\n    \"value\": false\n   }\n  }\n }\n}"
+            },
+            {
+              "click": "decl:resolve"
+            }
+          ]
+        },
+        {
+          "id": "verdict",
+          "say": "The verdict hands back whether the objective is met and the first obligation that isn't. It reads both steps, so each is wired to it.",
+          "do": [
+            {
+              "paste": "input:expr",
+              "text": "{\n \"name\": \"verdict\",\n \"expression\": {\n  \"op\": \"object\",\n  \"fields\": {\n   \"fulfilled\": {\n    \"op\": \"path\",\n    \"path\": \"met\"\n   },\n   \"unmet\": {\n    \"op\": \"path\",\n    \"path\": \"unmet\"\n   }\n  }\n }\n}"
+            },
+            {
+              "click": "decl:resolve"
+            }
+          ]
+        },
+        {
+          "id": "sel-all-met",
+          "say": "Pasting what selects all met puts that outcome on the circuit, wired from the met step.",
+          "do": [
+            {
+              "paste": "input:expr",
+              "text": "{\n \"outcome\": \"ALL_MET\",\n \"when\": {\n  \"op\": \"equals\",\n  \"left\": {\n   \"op\": \"path\",\n   \"path\": \"met\"\n  },\n  \"right\": {\n   \"op\": \"literal\",\n   \"value\": true\n  }\n }\n}"
+            },
+            {
+              "click": "decl:resolve"
+            }
+          ]
+        },
+        {
+          "id": "sel-one-unmet",
+          "say": "Pasting what selects unmet puts the second outcome on the circuit. The first fixture selects it.",
+          "do": [
+            {
+              "paste": "input:expr",
+              "text": "{\n \"outcome\": \"UNMET\",\n \"when\": {\n  \"op\": \"equals\",\n  \"left\": {\n   \"op\": \"path\",\n   \"path\": \"met\"\n  },\n  \"right\": {\n   \"op\": \"literal\",\n   \"value\": false\n  }\n }\n}"
+            },
+            {
+              "click": "decl:resolve"
+            }
+          ]
+        },
+        {
+          "id": "all-met",
+          "say": "A second fixture is the same objective with every obligation met. The met step answers true, and the selection picks all met.",
+          "do": [
+            {
+              "click": "decl:fx:1"
+            }
+          ]
+        },
+        {
+          "id": "fixtures",
+          "say": "The first fixture is the lease question mid turn, with its first obligation met and two not. The selection picks unmet.",
+          "do": [
+            {
+              "click": "decl:tab:fixtures"
+            }
+          ]
+        },
+        {
+          "id": "checks",
+          "say": "Nothing is staged yet, so every check runs first and shows its result. The operators, providers and contracts hold. So do the selections, the fixtures and the digest.",
+          "do": [
+            {
+              "click": "decl:tab:checks"
+            }
+          ]
+        },
+        {
+          "id": "bind",
+          "say": "This capability has no command to pin. It stands ready, drawn here with its own given contract as its port, to arrive as the provider of the selection's close step.",
+          "do": [
+            {
+              "click": "decl:tab:bind"
+            }
+          ]
+        },
+        {
+          "id": "stage",
+          "say": "Stage it. Nothing binds it yet, because the selection that calls it is written next.",
+          "do": [
+            {
+              "click": "ok"
             }
           ]
         }
       ]
     },
     {
-      "id": "expressions",
-      "title": "Write its expressions",
+      "id": "select",
+      "title": "Then the selection",
       "beats": [
         {
+          "id": "open-sel",
+          "say": "Now author the capability the turn calls. Its editor opens on its contract.",
+          "do": [
+            {
+              "click": "act:declare"
+            }
+          ]
+        },
+        {
+          "id": "name-sel",
+          "say": "Its name is the target the command already calls, so we type it. It's given the objective and the candidates, each saying whether it was read and what it answers. It answers selected, fulfilled or no candidate.",
+          "do": [
+            {
+              "type": "input:cap",
+              "text": "select-capability-for-objective"
+            }
+          ]
+        },
+        {
           "id": "held",
-          "say": "The first expression is the agent's selection as it stands. It keeps whatever candidate it already read, so a step that holds the read evidence goes on the circuit, and that's why it circled.",
+          "say": "The first expression pasted is the agent's selection as it stands. It keeps whatever candidate it already read, so a step that holds the read evidence goes on the circuit.",
           "do": [
             {
               "click": "decl:tab:write"
             },
             {
-              "click": "decl:write"
-            }
-          ]
-        },
-        {
-          "id": "unmet",
-          "say": "Finding the first obligation that isn't met puts the next step on the circuit. It reads the objective.",
-          "do": [
+              "paste": "input:expr",
+              "text": "{\n \"name\": \"held\",\n \"expression\": {\n  \"op\": \"map\",\n  \"from\": {\n   \"op\": \"filter\",\n   \"from\": {\n    \"op\": \"path\",\n    \"path\": \"candidates\"\n   },\n   \"as\": \"c\",\n   \"where\": {\n    \"op\": \"equals\",\n    \"left\": {\n     \"op\": \"path\",\n     \"path\": \"read\",\n     \"from\": \"c\"\n    },\n    \"right\": {\n     \"op\": \"literal\",\n     \"value\": true\n    }\n   }\n  },\n  \"as\": \"c\",\n  \"value\": {\n   \"op\": \"path\",\n   \"path\": \"id\",\n   \"from\": \"c\"\n  }\n }\n}"
+            },
             {
-              "click": "decl:write"
-            }
-          ]
-        },
-        {
-          "id": "choose",
-          "say": "Choosing the candidates whose answers meet that obligation reads it, so a wire runs from the unmet step to a new step. This is the new selection.",
-          "do": [
-            {
-              "click": "decl:write"
-            }
-          ]
-        },
-        {
-          "id": "passed",
-          "say": "Saying why each other candidate was passed over reads the choice and the old selection, so a wire runs from each. A candidate already read, or one that answers nothing unmet, says so.",
-          "do": [
-            {
-              "click": "decl:write"
+              "click": "decl:resolve"
             }
           ]
         },
         {
           "id": "close",
-          "say": "Fulfillment checks every obligation, every turn. Writing it reads the objective and puts the close step on the circuit.",
+          "say": "Pasting the call to fulfillment puts the close step on the circuit, a slot that composes the request and a slot that calls it. The provider is the capability we just authored, and the objective is wired in.",
           "do": [
             {
-              "click": "decl:write"
+              "paste": "input:expr",
+              "text": "{\n \"name\": \"close\",\n \"calls\": \"establish-fulfillment\",\n \"expression\": {\n  \"op\": \"object\",\n  \"fields\": {\n   \"objective\": {\n    \"op\": \"path\",\n    \"path\": \"objective\"\n   }\n  }\n }\n}"
+            },
+            {
+              "click": "decl:resolve"
+            }
+          ]
+        },
+        {
+          "id": "choose",
+          "say": "Choosing the candidates whose answers meet the first unmet obligation reads the close step's answer, so a wire runs from it to a new step.",
+          "do": [
+            {
+              "paste": "input:expr",
+              "text": "{\n \"name\": \"choose\",\n \"expression\": {\n  \"op\": \"map\",\n  \"from\": {\n   \"op\": \"filter\",\n   \"from\": {\n    \"op\": \"path\",\n    \"path\": \"candidates\"\n   },\n   \"as\": \"c\",\n   \"where\": {\n    \"op\": \"includes\",\n    \"in\": {\n     \"op\": \"path\",\n     \"path\": \"answers\",\n     \"from\": \"c\"\n    },\n    \"value\": {\n     \"op\": \"path\",\n     \"path\": \"close.unmet.id\"\n    }\n   }\n  },\n  \"as\": \"c\",\n  \"value\": {\n   \"op\": \"path\",\n   \"path\": \"id\",\n   \"from\": \"c\"\n  }\n }\n}"
+            },
+            {
+              "click": "decl:resolve"
+            }
+          ]
+        },
+        {
+          "id": "passed",
+          "say": "Pasting why each other candidate was passed over reads the choice and the old selection, so a wire runs from each. A candidate already read, or one that answers nothing unmet, says so.",
+          "do": [
+            {
+              "paste": "input:expr",
+              "text": "{\n \"name\": \"passed\",\n \"expression\": {\n  \"op\": \"map\",\n  \"from\": {\n   \"op\": \"filter\",\n   \"from\": {\n    \"op\": \"path\",\n    \"path\": \"candidates\"\n   },\n   \"as\": \"c\",\n   \"where\": {\n    \"op\": \"equals\",\n    \"left\": {\n     \"op\": \"includes\",\n     \"in\": {\n      \"op\": \"path\",\n      \"path\": \"choose\"\n     },\n     \"value\": {\n      \"op\": \"path\",\n      \"path\": \"id\",\n      \"from\": \"c\"\n     }\n    },\n    \"right\": {\n     \"op\": \"literal\",\n     \"value\": false\n    }\n   }\n  },\n  \"as\": \"c\",\n  \"value\": {\n   \"op\": \"object\",\n   \"fields\": {\n    \"id\": {\n     \"op\": \"path\",\n     \"path\": \"id\",\n     \"from\": \"c\"\n    },\n    \"why\": {\n     \"op\": \"if\",\n     \"when\": {\n      \"op\": \"includes\",\n      \"in\": {\n       \"op\": \"path\",\n       \"path\": \"held\"\n      },\n      \"value\": {\n       \"op\": \"path\",\n       \"path\": \"id\",\n       \"from\": \"c\"\n      }\n     },\n     \"then\": {\n      \"op\": \"literal\",\n      \"value\": \"already read\"\n     },\n     \"else\": {\n      \"op\": \"literal\",\n      \"value\": \"answers no obligation that is unmet\"\n     }\n    }\n   }\n  }\n }\n}"
+            },
+            {
+              "click": "decl:resolve"
             }
           ]
         },
@@ -122,46 +261,56 @@
           "say": "What the turn keeps reads the choice, the passed over and the close, and each read is a wire.",
           "do": [
             {
-              "click": "decl:write"
+              "paste": "input:expr",
+              "text": "{\n \"name\": \"turn\",\n \"expression\": {\n  \"op\": \"object\",\n  \"fields\": {\n   \"chosen\": {\n    \"op\": \"path\",\n    \"path\": \"choose\"\n   },\n   \"passed\": {\n    \"op\": \"path\",\n    \"path\": \"passed\"\n   },\n   \"fulfilled\": {\n    \"op\": \"path\",\n    \"path\": \"close.fulfilled\"\n   }\n  }\n }\n}"
+            },
+            {
+              "click": "decl:resolve"
             }
           ]
         },
         {
           "id": "sel-fulfilled",
-          "say": "Writing what selects fulfilled puts that outcome on the circuit, wired from the close step. Once every obligation is met the turn stops.",
+          "say": "Pasting what selects fulfilled puts that outcome on the circuit, wired from the close step. Once every obligation is met the turn stops.",
           "do": [
             {
-              "click": "decl:write"
+              "paste": "input:expr",
+              "text": "{\n \"outcome\": \"FULFILLED\",\n \"when\": {\n  \"op\": \"equals\",\n  \"left\": {\n   \"op\": \"path\",\n   \"path\": \"close.fulfilled\"\n  },\n  \"right\": {\n   \"op\": \"literal\",\n   \"value\": true\n  }\n }\n}"
+            },
+            {
+              "click": "decl:resolve"
             }
           ]
         },
         {
           "id": "sel-selected",
-          "say": "Writing what selects selected puts the second outcome on the circuit. An obligation is unmet and some candidate answers it. The first fixture selects it.",
+          "say": "Pasting what selects selected puts the second outcome on the circuit. An obligation is unmet and some candidate answers it.",
           "do": [
             {
-              "click": "decl:write"
+              "paste": "input:expr",
+              "text": "{\n \"outcome\": \"SELECTED\",\n \"when\": {\n  \"op\": \"if\",\n  \"when\": {\n   \"op\": \"path\",\n   \"path\": \"close.fulfilled\"\n  },\n  \"then\": {\n   \"op\": \"literal\",\n   \"value\": false\n  },\n  \"else\": {\n   \"op\": \"greater-than\",\n   \"left\": {\n    \"op\": \"length\",\n    \"value\": {\n     \"op\": \"path\",\n     \"path\": \"choose\"\n    }\n   },\n   \"right\": {\n    \"op\": \"literal\",\n    \"value\": 0\n   }\n  }\n }\n}"
+            },
+            {
+              "click": "decl:resolve"
             }
           ]
         },
         {
           "id": "sel-none",
-          "say": "Writing what selects no candidate puts the third outcome on the circuit. An obligation is unmet and nothing answers it.",
+          "say": "Pasting what selects no candidate puts the third outcome on the circuit. An obligation is unmet and nothing answers it.",
           "do": [
             {
-              "click": "decl:write"
+              "paste": "input:expr",
+              "text": "{\n \"outcome\": \"NO_CANDIDATE\",\n \"when\": {\n  \"op\": \"if\",\n  \"when\": {\n   \"op\": \"path\",\n   \"path\": \"close.fulfilled\"\n  },\n  \"then\": {\n   \"op\": \"literal\",\n   \"value\": false\n  },\n  \"else\": {\n   \"op\": \"equals\",\n   \"left\": {\n    \"op\": \"length\",\n    \"value\": {\n     \"op\": \"path\",\n     \"path\": \"choose\"\n    }\n   },\n   \"right\": {\n    \"op\": \"literal\",\n    \"value\": 0\n   }\n  }\n }\n}"
+            },
+            {
+              "click": "decl:resolve"
             }
           ]
-        }
-      ]
-    },
-    {
-      "id": "try",
-      "title": "Try it on its fixtures",
-      "beats": [
+        },
         {
           "id": "fulfilled",
-          "say": "A second fixture is the same objective with every obligation met. The close step answers true, and the selection picks fulfilled, so the turn stops.",
+          "say": "A second fixture is the same objective with every obligation met. The close step answers fulfilled, and the selection picks fulfilled, so the turn stops.",
           "do": [
             {
               "click": "decl:fx:1"
@@ -178,22 +327,16 @@
           ]
         },
         {
-          "id": "fixtures",
+          "id": "fixtures-sel",
           "say": "The first fixture is the lease question mid turn, with its first obligation met. The old selection would pick the evidence already read. The new one picks the two passages that answer the difference, and says why it passed over the rest.",
           "do": [
             {
               "click": "decl:tab:fixtures"
             }
           ]
-        }
-      ]
-    },
-    {
-      "id": "check",
-      "title": "Check it, then bind the command",
-      "beats": [
+        },
         {
-          "id": "checks",
+          "id": "checks-sel",
           "say": "Nothing is staged yet, so every check runs first and shows its result. The operators, providers and contracts hold. So do the selections, the fixtures and the digest.",
           "do": [
             {
@@ -202,8 +345,8 @@
           ]
         },
         {
-          "id": "bind",
-          "say": "Binding pins the command's circuit to the new capability by its name and its digest. This is the circuit before and after, at each pointer that changed, and the expression worked out again on the fixture.",
+          "id": "bind-sel",
+          "say": "Binding happens twice here. Fulfillment arrives in the close step's slot through its port, and then the selection arrives as the provider of the command's call step. Each is drawn before and after, and the command is pinned to the digest.",
           "do": [
             {
               "click": "decl:tab:bind"
@@ -211,8 +354,8 @@
           ]
         },
         {
-          "id": "stage",
-          "say": "Stage it. The declaration and the pin go into the change set together.",
+          "id": "stage-sel",
+          "say": "Stage it. The declaration and the pin go into the change set with fulfillment.",
           "do": [
             {
               "click": "ok"

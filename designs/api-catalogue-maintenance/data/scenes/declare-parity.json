@@ -3,7 +3,7 @@
   "id": "declare-parity",
   "short": "Declare: parity",
   "title": "Author the parity check and the pull request, so the command can propose a change that is proven first",
-  "about": "The sixth hard part. Propose repository change is served, and what it calls is a capability the catalogue doesn't declare: open pull request, which runs the codebase's own tests through the sandbox on the code as it was and as replaced, shows parity only when every test ends alike, and opens the pull request on the repository the code came from through the estate's exchange capability with the vault's credential for pull requests. Run the command on its fixture and it holds. Write the expressions, and the circuit is drawn from them. Check it, pin the command by digest, stage, publish and activate. Run the command again and it ends returned.",
+  "about": "The sixth hard part. Propose repository change is served, and what it calls is a capability the catalogue doesn't declare: open pull request, which runs the codebase's own tests through the sandbox on the code as it was and as replaced, shows parity only when every test ends alike, and opens the pull request on the repository the code came from through the estate's exchange capability with the vault's credential for pull requests. Run the command on its fixture and it holds. It is two capabilities, the proof of parity and the pull request that calls it. Paste each one's expressions, and the circuit is resolved from them, the proof arriving as the provider of the pull request's proof step. Check it, pin the command by digest, stage, publish and activate. Run the command again and it ends returned.",
   "covers": [
     "declare",
     "fixture",
@@ -22,7 +22,7 @@
       "beats": [
         {
           "id": "need",
-          "say": "Propose repository change is served too. But its call goes to a capability the catalogue doesn't declare yet, one that proves the replaced code behaves like the old and then opens the pull request, and the need says so.",
+          "say": "Propose repository change is served too. But its call goes to a capability the catalogue doesn't declare yet, one that proves the replaced code behaves like the old and then opens the pull request. It's two capabilities, the proof and the pull request, and the need says so.",
           "do": [
             {
               "click": "need:source-change"
@@ -41,12 +41,12 @@
       ]
     },
     {
-      "id": "contract",
-      "title": "Its contract",
+      "id": "proof",
+      "title": "First, the proof of parity",
       "beats": [
         {
           "id": "open",
-          "say": "Author the capability opens its editor. The contract comes first, because the expressions read it.",
+          "say": "The proof of parity is its own capability, so author it first. The editor opens on its contract, because the expressions read it.",
           "do": [
             {
               "click": "act:declare"
@@ -55,29 +55,27 @@
         },
         {
           "id": "name",
-          "say": "Its name is the target the command already calls, so we type it. It's given the repository and its folder, the commit it started from and the vault credential for pull requests. It's also given the codebase's own tests. It answers opened, opened as a draft, or refused.",
+          "say": "Its name is what the pull request capability will call. It's given the repository and its folder, the commit it started from and the codebase's own tests. It answers parity or differs.",
           "do": [
             {
               "type": "input:cap",
-              "text": "open-pull-request"
+              "text": "show-behavioral-parity"
             }
           ]
-        }
-      ]
-    },
-    {
-      "id": "expressions",
-      "title": "Write its expressions",
-      "beats": [
+        },
         {
           "id": "was",
-          "say": "Writing the request to the sandbox puts the first run on the circuit. It runs the codebase's own tests on the code as it was, with no network.",
+          "say": "Pasting the request to the sandbox puts the first run on the circuit, a transformation slot that composes it and an invocation slot that calls the sandbox. It runs the codebase's own tests on the code as it was.",
           "do": [
             {
               "click": "decl:tab:write"
             },
             {
-              "click": "decl:write"
+              "paste": "input:expr",
+              "text": "{\n \"name\": \"was\",\n \"calls\": \"run-in-sandbox\",\n \"expression\": {\n  \"op\": \"object\",\n  \"fields\": {\n   \"repository\": {\n    \"op\": \"path\",\n    \"path\": \"repository\"\n   },\n   \"folder\": {\n    \"op\": \"path\",\n    \"path\": \"folder\"\n   },\n   \"commit\": {\n    \"op\": \"path\",\n    \"path\": \"base\"\n   },\n   \"language\": {\n    \"op\": \"literal\",\n    \"value\": \"node\"\n   },\n   \"network\": {\n    \"op\": \"literal\",\n    \"value\": \"none\"\n   },\n   \"code\": {\n    \"op\": \"literal\",\n    \"value\": \"as it was\"\n   },\n   \"tests\": {\n    \"op\": \"map\",\n    \"from\": {\n     \"op\": \"path\",\n     \"path\": \"tests\"\n    },\n    \"as\": \"t\",\n    \"value\": {\n     \"op\": \"object\",\n     \"fields\": {\n      \"id\": {\n       \"op\": \"path\",\n       \"path\": \"id\",\n       \"from\": \"t\"\n      },\n      \"args\": {\n       \"op\": \"literal\",\n       \"value\": {}\n      },\n      \"answers\": {\n       \"op\": \"literal\",\n       \"value\": {}\n      }\n     }\n    }\n   }\n  }\n }\n}"
+            },
+            {
+              "click": "decl:resolve"
             }
           ]
         },
@@ -86,7 +84,11 @@
           "say": "The same request for the replaced code puts the second run on the circuit. Nothing reads the first run yet, so the two stand side by side.",
           "do": [
             {
-              "click": "decl:write"
+              "paste": "input:expr",
+              "text": "{\n \"name\": \"replaced\",\n \"calls\": \"run-in-sandbox\",\n \"expression\": {\n  \"op\": \"object\",\n  \"fields\": {\n   \"repository\": {\n    \"op\": \"path\",\n    \"path\": \"repository\"\n   },\n   \"folder\": {\n    \"op\": \"path\",\n    \"path\": \"folder\"\n   },\n   \"commit\": {\n    \"op\": \"path\",\n    \"path\": \"base\"\n   },\n   \"language\": {\n    \"op\": \"literal\",\n    \"value\": \"node\"\n   },\n   \"network\": {\n    \"op\": \"literal\",\n    \"value\": \"none\"\n   },\n   \"code\": {\n    \"op\": \"literal\",\n    \"value\": \"as replaced\"\n   },\n   \"tests\": {\n    \"op\": \"map\",\n    \"from\": {\n     \"op\": \"path\",\n     \"path\": \"tests\"\n    },\n    \"as\": \"t\",\n    \"value\": {\n     \"op\": \"object\",\n     \"fields\": {\n      \"id\": {\n       \"op\": \"path\",\n       \"path\": \"id\",\n       \"from\": \"t\"\n      },\n      \"args\": {\n       \"op\": \"literal\",\n       \"value\": {}\n      },\n      \"answers\": {\n       \"op\": \"literal\",\n       \"value\": {}\n      }\n     }\n    }\n   }\n  }\n }\n}"
+            },
+            {
+              "click": "decl:resolve"
             }
           ]
         },
@@ -95,70 +97,217 @@
           "say": "The expression that sets each test's two ends side by side reads both runs, so a wire runs from each of them to a new step.",
           "do": [
             {
-              "click": "decl:write"
+              "paste": "input:expr",
+              "text": "{\n \"name\": \"paired\",\n \"expression\": {\n  \"op\": \"map\",\n  \"from\": {\n   \"op\": \"path\",\n   \"path\": \"was.results\"\n  },\n  \"as\": \"t\",\n  \"value\": {\n   \"op\": \"let\",\n   \"bindings\": {\n    \"r\": {\n     \"op\": \"find\",\n     \"from\": {\n      \"op\": \"path\",\n      \"path\": \"replaced.results\"\n     },\n     \"as\": \"x\",\n     \"where\": {\n      \"op\": \"equals\",\n      \"left\": {\n       \"op\": \"path\",\n       \"path\": \"id\",\n       \"from\": \"x\"\n      },\n      \"right\": {\n       \"op\": \"path\",\n       \"path\": \"id\",\n       \"from\": \"t\"\n      }\n     }\n    }\n   },\n   \"value\": {\n    \"op\": \"object\",\n    \"fields\": {\n     \"name\": {\n      \"op\": \"path\",\n      \"path\": \"id\",\n      \"from\": \"t\"\n     },\n     \"code\": {\n      \"op\": \"object\",\n      \"fields\": {\n       \"outcome\": {\n        \"op\": \"path\",\n        \"path\": \"outcome\",\n        \"from\": \"t\"\n       }\n      }\n     },\n     \"replaced\": {\n      \"op\": \"object\",\n      \"fields\": {\n       \"outcome\": {\n        \"op\": \"path\",\n        \"path\": \"outcome\",\n        \"from\": \"r\"\n       }\n      }\n     }\n    }\n   }\n  }\n }\n}"
+            },
+            {
+              "click": "decl:resolve"
             }
           ]
         },
         {
           "id": "parity",
-          "say": "Parity is every test ending alike on the code as it was and as replaced. Writing it reads the pairs and puts the parity step on the circuit.",
+          "say": "Parity is every test ending alike on the code as it was and as replaced. Pasting it reads the pairs and puts the parity step on the circuit.",
           "do": [
             {
-              "click": "decl:write"
+              "paste": "input:expr",
+              "text": "{\n \"name\": \"parity\",\n \"expression\": {\n  \"op\": \"every\",\n  \"from\": {\n   \"op\": \"path\",\n   \"path\": \"paired\"\n  },\n  \"as\": \"t\",\n  \"where\": {\n   \"op\": \"structural-equals\",\n   \"left\": {\n    \"op\": \"path\",\n    \"path\": \"code.outcome\",\n    \"from\": \"t\"\n   },\n   \"right\": {\n    \"op\": \"path\",\n    \"path\": \"replaced.outcome\",\n    \"from\": \"t\"\n   }\n  }\n }\n}"
+            },
+            {
+              "click": "decl:resolve"
             }
           ]
         },
         {
-          "id": "request",
-          "say": "Writing the pull request's request to the estate's exchange capability puts the open step on the circuit. It carries the vault's credential for pull requests and reads the parity answer to decide whether it's a draft.",
+          "id": "verdict",
+          "say": "The verdict is what this capability hands back, the parity and the pairs. It reads both steps, so each is wired to it.",
           "do": [
             {
-              "click": "decl:write"
+              "paste": "input:expr",
+              "text": "{\n \"name\": \"verdict\",\n \"expression\": {\n  \"op\": \"object\",\n  \"fields\": {\n   \"parity\": {\n    \"op\": \"path\",\n    \"path\": \"parity\"\n   },\n   \"paired\": {\n    \"op\": \"path\",\n    \"path\": \"paired\"\n   }\n  }\n }\n}"
+            },
+            {
+              "click": "decl:resolve"
             }
           ]
         },
         {
-          "id": "opened",
-          "say": "What is kept reads the exchange's answer and the parity, and counts the tests. Each read is a wire.",
+          "id": "sel-parity",
+          "say": "Pasting what selects parity puts that outcome on the circuit, wired from the parity step.",
           "do": [
             {
-              "click": "decl:write"
+              "type": "input:expr",
+              "text": "{\n \"outcome\": \"PARITY\",\n \"when\": {\n  \"op\": \"path\",\n  \"path\": \"parity\"\n }\n}"
+            },
+            {
+              "click": "decl:resolve"
             }
           ]
         },
         {
-          "id": "sel-opened",
-          "say": "Writing what selects opened puts that outcome on the circuit. The exchange created the pull request and every test ended alike.",
+          "id": "sel-differs",
+          "say": "Pasting what selects differs puts the second outcome on the circuit. A test ended differently on the replaced code.",
           "do": [
             {
-              "click": "decl:write"
+              "paste": "input:expr",
+              "text": "{\n \"outcome\": \"DIFFERS\",\n \"when\": {\n  \"op\": \"equals\",\n  \"left\": {\n   \"op\": \"path\",\n   \"path\": \"parity\"\n  },\n  \"right\": {\n   \"op\": \"literal\",\n   \"value\": false\n  }\n }\n}"
+            },
+            {
+              "click": "decl:resolve"
             }
           ]
         },
         {
-          "id": "sel-draft",
-          "say": "Writing what selects opened as a draft puts the second outcome on the circuit. The pull request is created, but a test ended differently.",
+          "id": "differs",
+          "say": "A second fixture has one test that passes on the old code and fails on the replaced code. The parity step answers false, and the selection picks differs.",
           "do": [
             {
-              "click": "decl:write"
+              "click": "decl:fx:1"
             }
           ]
         },
         {
-          "id": "sel-refused",
-          "say": "Writing what selects refused puts the third outcome on the circuit. The exchange didn't create the pull request. The first fixture selects opened.",
+          "id": "fixtures",
+          "say": "The first fixture is the live circuit viewer at its base commit, with its own six tests. All six end alike on both, so the selection picks parity.",
           "do": [
             {
-              "click": "decl:write"
+              "click": "decl:tab:fixtures"
+            }
+          ]
+        },
+        {
+          "id": "checks",
+          "say": "Nothing is staged yet, so every check runs first and shows its result. The operators, providers and contracts hold. So do the selections, the fixtures and the digest.",
+          "do": [
+            {
+              "click": "decl:tab:checks"
+            }
+          ]
+        },
+        {
+          "id": "bind",
+          "say": "This capability has no command to pin. It stands ready, drawn here with its own given contract as its port, to arrive as the provider of the pull request capability's proof step.",
+          "do": [
+            {
+              "click": "decl:tab:bind"
+            }
+          ]
+        },
+        {
+          "id": "stage",
+          "say": "Stage it. Nothing binds it yet, because the capability that calls it is written next.",
+          "do": [
+            {
+              "click": "ok"
             }
           ]
         }
       ]
     },
     {
-      "id": "try",
-      "title": "Try it on its fixtures",
+      "id": "pull",
+      "title": "Then the pull request",
       "beats": [
+        {
+          "id": "open-pr",
+          "say": "Now author the capability the command calls. Its editor opens on its contract.",
+          "do": [
+            {
+              "click": "act:declare"
+            }
+          ]
+        },
+        {
+          "id": "name-pr",
+          "say": "Its name is the target the command already calls, so we type it. It's given the repository and folder, the base commit and the tests, plus the vault credential for pull requests. It answers opened, opened as a draft or refused.",
+          "do": [
+            {
+              "type": "input:cap",
+              "text": "open-pull-request"
+            }
+          ]
+        },
+        {
+          "id": "proof",
+          "say": "Pasting the call to the proof of parity puts the proof step on the circuit, a transformation slot that composes the request and an invocation slot that calls it. The provider is the capability we just authored.",
+          "do": [
+            {
+              "click": "decl:tab:write"
+            },
+            {
+              "paste": "input:expr",
+              "text": "{\n \"name\": \"proof\",\n \"calls\": \"show-behavioral-parity\",\n \"expression\": {\n  \"op\": \"object\",\n  \"fields\": {\n   \"repository\": {\n    \"op\": \"path\",\n    \"path\": \"repository\"\n   },\n   \"folder\": {\n    \"op\": \"path\",\n    \"path\": \"folder\"\n   },\n   \"base\": {\n    \"op\": \"path\",\n    \"path\": \"base\"\n   },\n   \"tests\": {\n    \"op\": \"path\",\n    \"path\": \"tests\"\n   }\n  }\n }\n}"
+            },
+            {
+              "click": "decl:resolve"
+            }
+          ]
+        },
+        {
+          "id": "request",
+          "say": "Pasting the pull request's request to the estate's exchange capability puts the open step on the circuit. It carries the vault's credential and reads the proof to decide whether it's a draft.",
+          "do": [
+            {
+              "paste": "input:expr",
+              "text": "{\n \"name\": \"open\",\n \"calls\": \"http-exchange\",\n \"expression\": {\n  \"op\": \"object\",\n  \"fields\": {\n   \"method\": {\n    \"op\": \"literal\",\n    \"value\": \"POST\"\n   },\n   \"path\": {\n    \"op\": \"format\",\n    \"template\": \"/repos/{repository}/pulls\",\n    \"values\": {\n     \"repository\": {\n      \"op\": \"path\",\n      \"path\": \"repository\"\n     }\n    }\n   },\n   \"credential\": {\n    \"op\": \"path\",\n    \"path\": \"credential\"\n   },\n   \"body\": {\n    \"op\": \"object\",\n    \"fields\": {\n     \"title\": {\n      \"op\": \"literal\",\n      \"value\": \"Call the run-row capabilities in place of their functions\"\n     },\n     \"head\": {\n      \"op\": \"literal\",\n      \"value\": \"sidefx/run-rows-as-capabilities\"\n     },\n     \"base\": {\n      \"op\": \"path\",\n      \"path\": \"base\"\n     },\n     \"folder\": {\n      \"op\": \"path\",\n      \"path\": \"folder\"\n     },\n     \"draft\": {\n      \"op\": \"equals\",\n      \"left\": {\n       \"op\": \"path\",\n       \"path\": \"proof.parity\"\n      },\n      \"right\": {\n       \"op\": \"literal\",\n       \"value\": false\n      }\n     },\n     \"parity\": {\n      \"op\": \"path\",\n      \"path\": \"proof.parity\"\n     },\n     \"tests\": {\n      \"op\": \"length\",\n      \"value\": {\n       \"op\": \"path\",\n       \"path\": \"proof.paired\"\n      }\n     }\n    }\n   }\n  }\n }\n}"
+            },
+            {
+              "click": "decl:resolve"
+            }
+          ]
+        },
+        {
+          "id": "opened",
+          "say": "What is kept reads the exchange's answer and the proof, and counts the tests. Each read is a wire.",
+          "do": [
+            {
+              "paste": "input:expr",
+              "text": "{\n \"name\": \"opened\",\n \"expression\": {\n  \"op\": \"object\",\n  \"fields\": {\n   \"repository\": {\n    \"op\": \"path\",\n    \"path\": \"repository\"\n   },\n   \"folder\": {\n    \"op\": \"path\",\n    \"path\": \"folder\"\n   },\n   \"base\": {\n    \"op\": \"path\",\n    \"path\": \"base\"\n   },\n   \"number\": {\n    \"op\": \"path\",\n    \"path\": \"open.body.number\"\n   },\n   \"branch\": {\n    \"op\": \"path\",\n    \"path\": \"open.body.branch\"\n   },\n   \"draft\": {\n    \"op\": \"path\",\n    \"path\": \"open.body.draft\"\n   },\n   \"parity\": {\n    \"op\": \"path\",\n    \"path\": \"proof.parity\"\n   },\n   \"tests\": {\n    \"op\": \"length\",\n    \"value\": {\n     \"op\": \"path\",\n     \"path\": \"proof.paired\"\n    }\n   },\n   \"passed\": {\n    \"op\": \"length\",\n    \"value\": {\n     \"op\": \"filter\",\n     \"from\": {\n      \"op\": \"path\",\n      \"path\": \"proof.paired\"\n     },\n     \"as\": \"t\",\n     \"where\": {\n      \"op\": \"equals\",\n      \"left\": {\n       \"op\": \"path\",\n       \"path\": \"replaced.outcome\",\n       \"from\": \"t\"\n      },\n      \"right\": {\n       \"op\": \"literal\",\n       \"value\": \"PASSED\"\n      }\n     }\n    }\n   }\n  }\n }\n}"
+            },
+            {
+              "click": "decl:resolve"
+            }
+          ]
+        },
+        {
+          "id": "sel-opened",
+          "say": "Pasting what selects opened puts that outcome on the circuit. The exchange created the pull request and every test ended alike.",
+          "do": [
+            {
+              "paste": "input:expr",
+              "text": "{\n \"outcome\": \"OPENED\",\n \"when\": {\n  \"op\": \"if\",\n  \"when\": {\n   \"op\": \"equals\",\n   \"left\": {\n    \"op\": \"path\",\n    \"path\": \"open.status\"\n   },\n   \"right\": {\n    \"op\": \"literal\",\n    \"value\": 201\n   }\n  },\n  \"then\": {\n   \"op\": \"path\",\n   \"path\": \"proof.parity\"\n  },\n  \"else\": {\n   \"op\": \"literal\",\n   \"value\": false\n  }\n }\n}"
+            },
+            {
+              "click": "decl:resolve"
+            }
+          ]
+        },
+        {
+          "id": "sel-draft",
+          "say": "Pasting what selects opened as a draft puts the second outcome on the circuit. The pull request is created, but a test ended differently.",
+          "do": [
+            {
+              "paste": "input:expr",
+              "text": "{\n \"outcome\": \"OPENED_AS_DRAFT\",\n \"when\": {\n  \"op\": \"if\",\n  \"when\": {\n   \"op\": \"equals\",\n   \"left\": {\n    \"op\": \"path\",\n    \"path\": \"open.status\"\n   },\n   \"right\": {\n    \"op\": \"literal\",\n    \"value\": 201\n   }\n  },\n  \"then\": {\n   \"op\": \"equals\",\n   \"left\": {\n    \"op\": \"path\",\n    \"path\": \"proof.parity\"\n   },\n   \"right\": {\n    \"op\": \"literal\",\n    \"value\": false\n   }\n  },\n  \"else\": {\n   \"op\": \"literal\",\n   \"value\": false\n  }\n }\n}"
+            },
+            {
+              "click": "decl:resolve"
+            }
+          ]
+        },
+        {
+          "id": "sel-refused",
+          "say": "Pasting what selects refused puts the third outcome on the circuit. The exchange didn't create the pull request.",
+          "do": [
+            {
+              "paste": "input:expr",
+              "text": "{\n \"outcome\": \"REFUSED\",\n \"when\": {\n  \"op\": \"equals\",\n  \"left\": {\n   \"op\": \"equals\",\n   \"left\": {\n    \"op\": \"path\",\n    \"path\": \"open.status\"\n   },\n   \"right\": {\n    \"op\": \"literal\",\n    \"value\": 201\n   }\n  },\n  \"right\": {\n   \"op\": \"literal\",\n   \"value\": false\n  }\n }\n}"
+            },
+            {
+              "click": "decl:resolve"
+            }
+          ]
+        },
         {
           "id": "draft",
           "say": "A second fixture has one test that passes on the old code and fails on the replaced code. Parity is false, and the pull request opens as a draft with the evidence.",
@@ -178,22 +327,16 @@
           ]
         },
         {
-          "id": "fixtures",
+          "id": "fixtures-pr",
           "say": "The first fixture is the live circuit viewer at its base commit, with its own six tests. All six end alike on both, so the pull request opens ready for review.",
           "do": [
             {
               "click": "decl:tab:fixtures"
             }
           ]
-        }
-      ]
-    },
-    {
-      "id": "check",
-      "title": "Check it, then bind the command",
-      "beats": [
+        },
         {
-          "id": "checks",
+          "id": "checks-pr",
           "say": "Nothing is staged yet, so every check runs first and shows its result. The operators, providers and contracts hold. So do the selections, the fixtures and the digest.",
           "do": [
             {
@@ -202,8 +345,8 @@
           ]
         },
         {
-          "id": "bind",
-          "say": "Binding pins the command's circuit to the new capability by its name and its digest. This is the circuit before and after, at each pointer that changed, and the expression worked out again on the fixture.",
+          "id": "bind-pr",
+          "say": "Binding happens twice here. The proof of parity arrives in the proof step's slot through its port, and then this capability arrives as the provider of the command's call step. Each is drawn before and after, and the command is pinned to the digest.",
           "do": [
             {
               "click": "decl:tab:bind"
@@ -211,8 +354,8 @@
           ]
         },
         {
-          "id": "stage",
-          "say": "Stage it. The declaration and the pin go into the change set together.",
+          "id": "stage-pr",
+          "say": "Stage it. The declaration and the pin go into the change set with the proof.",
           "do": [
             {
               "click": "ok"

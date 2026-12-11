@@ -1,0 +1,545 @@
+{
+ "$schema": "../../contracts/circuit.draft.schema.json",
+ "source": {
+  "file": "designs/coding-agent/data/programs/earnings-quality.json",
+  "read": "2026-12-10T00:00:00.000Z",
+  "model": 0,
+  "definition": "sha256:4a79943725350b6014a441a0b85918f7010c58aa81dc680046ff805557bda527",
+  "authority": {
+   "id": "earnings-quality.v1",
+   "version": 0,
+   "digest": "sha256:4a79943725350b6014a441a0b85918f7010c58aa81dc680046ff805557bda527"
+  }
+ },
+ "id": "earnings-quality",
+ "name": "earnings-quality",
+ "namespace": "design:catalogue",
+ "emblem": null,
+ "words": {
+  "actor": "caller",
+  "intent": "earnings-quality",
+  "outcome": "NO_STATEMENTS / LOSS_MAKING / STRONG / ADEQUATE / WEAK",
+  "promise": null,
+  "columns": "filled"
+ },
+ "label": "current",
+ "identity": {
+  "family": "earnings-quality",
+  "siblings": [],
+  "callers": [],
+  "product": false,
+  "domain": null,
+  "proposed": null,
+  "disposition": null
+ },
+ "experience": null,
+ "given": {
+  "contract": "earnings-quality-request.v1",
+  "fields": [
+   {
+    "name": "ticker",
+    "type": "string",
+    "required": true
+   },
+   {
+    "name": "strongAtPct",
+    "type": "integer",
+    "required": true
+   },
+   {
+    "name": "weakBelowPct",
+    "type": "integer",
+    "required": true
+   }
+  ]
+ },
+ "event": {
+  "id": "earnings-quality-requested",
+  "state": null
+ },
+ "providers": [
+  {
+   "id": "read-yahoo-financial-statements",
+   "name": "read-yahoo-financial-statements",
+   "role": "capability",
+   "declared": true,
+   "fixture": false,
+   "via": null,
+   "emblem": null
+  }
+ ],
+ "slots": [
+  {
+   "id": "earnings-quality-read-statements-request",
+   "platform": "sda-authority-transformation-port.v1"
+  },
+  {
+   "id": "earnings-quality-read-statements",
+   "platform": "generic-capability-invocation.v1"
+  },
+  {
+   "id": "earnings-quality-work-conversion",
+   "platform": "sda-authority-transformation-port.v1"
+  },
+  {
+   "id": "earnings-quality-grade-earnings",
+   "platform": "sda-authority-transformation-port.v1"
+  }
+ ],
+ "operations": [
+  {
+   "name": "read-statements-request",
+   "kind": "transformation",
+   "slot": "earnings-quality-read-statements-request",
+   "provider": null,
+   "calls": "read-yahoo-financial-statements",
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\"port\":\"sda-authority-transformation-port.v1\",\"composes\":\"dispatchRequest\",\"for\":\"read-statements\"}",
+   "configuration": {
+    "expression": {
+     "op": "object",
+     "fields": {
+      "executionTarget": {
+       "op": "literal",
+       "value": "read-yahoo-financial-statements"
+      },
+      "dispatchRequest": {
+       "op": "object",
+       "fields": {
+        "ticker": {
+         "op": "path",
+         "path": "ticker"
+        },
+        "strongAtPct": {
+         "op": "path",
+         "path": "strongAtPct"
+        },
+        "weakBelowPct": {
+         "op": "path",
+         "path": "weakBelowPct"
+        }
+       }
+      }
+     }
+    }
+   },
+   "digest": "sha256:3f71c73cf3beed0a330d15e7ce425d67888f548bedcb9f38b3a0182e64acb672"
+  },
+  {
+   "name": "read-statements",
+   "kind": "invocation",
+   "slot": "earnings-quality-read-statements",
+   "provider": "read-yahoo-financial-statements",
+   "calls": "read-yahoo-financial-statements",
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\"providerId\":\"read-yahoo-financial-statements\",\"capabilityIdPath\":\"executionTarget\",\"requestPath\":\"dispatchRequest\",\"resultPath\":\"result\"}",
+   "request": "read-statements-request",
+   "digest": "sha256:18b5cceb7213a56a796f64c5e4797b80f291202d611f3c1ba2ba2be8f071782d"
+  },
+  {
+   "name": "work-conversion",
+   "kind": "transformation",
+   "slot": "earnings-quality-work-conversion",
+   "provider": null,
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\"port\":\"sda-authority-transformation-port.v1\",\"computes\":\"work-conversion\"}",
+   "configuration": {
+    "expression": {
+     "op": "let",
+     "bindings": {
+      "read": {
+       "op": "includes",
+       "value": {
+        "op": "path",
+        "path": "read-statements.status"
+       },
+       "in": {
+        "op": "literal",
+        "value": [
+         "RETURNED",
+         "STATEMENTS_READ"
+        ]
+       }
+      }
+     },
+     "value": {
+      "op": "if",
+      "when": {
+       "op": "path",
+       "from": "read",
+       "path": ""
+      },
+      "then": {
+       "op": "let",
+       "bindings": {
+        "netIncome": {
+         "op": "path",
+         "path": "read-statements.income.netIncome.0"
+        },
+        "fromOperations": {
+         "op": "path",
+         "path": "read-statements.cashFlow.operatingCashFlow.0"
+        },
+        "capitalExpenditure": {
+         "op": "path",
+         "path": "read-statements.cashFlow.capitalExpenditure.0"
+        }
+       },
+       "value": {
+        "op": "object",
+        "fields": {
+         "netIncome": {
+          "op": "path",
+          "from": "netIncome",
+          "path": ""
+         },
+         "fromOperations": {
+          "op": "path",
+          "from": "fromOperations",
+          "path": ""
+         },
+         "freeCashFlow": {
+          "op": "add",
+          "left": {
+           "op": "path",
+           "from": "fromOperations",
+           "path": ""
+          },
+          "right": {
+           "op": "path",
+           "from": "capitalExpenditure",
+           "path": ""
+          }
+         },
+         "conversionPct": {
+          "op": "if",
+          "when": {
+           "op": "greater-than",
+           "left": {
+            "op": "path",
+            "from": "netIncome",
+            "path": ""
+           },
+           "right": {
+            "op": "literal",
+            "value": 0
+           }
+          },
+          "then": {
+           "op": "divide",
+           "left": {
+            "op": "add",
+            "left": {
+             "op": "multiply",
+             "left": {
+              "op": "path",
+              "from": "fromOperations",
+              "path": ""
+             },
+             "right": {
+              "op": "literal",
+              "value": 200
+             }
+            },
+            "right": {
+             "op": "path",
+             "from": "netIncome",
+             "path": ""
+            }
+           },
+           "right": {
+            "op": "multiply",
+            "left": {
+             "op": "path",
+             "from": "netIncome",
+             "path": ""
+            },
+            "right": {
+             "op": "literal",
+             "value": 2
+            }
+           }
+          },
+          "else": {
+           "op": "literal",
+           "value": null
+          }
+         }
+        }
+       }
+      },
+      "else": {
+       "op": "object",
+       "fields": {
+        "netIncome": {
+         "op": "literal",
+         "value": null
+        },
+        "fromOperations": {
+         "op": "literal",
+         "value": null
+        },
+        "freeCashFlow": {
+         "op": "literal",
+         "value": null
+        },
+        "conversionPct": {
+         "op": "literal",
+         "value": null
+        }
+       }
+      }
+     }
+    }
+   },
+   "digest": "sha256:4b97e0969ff2397a2017c6f32167a31c3df3d5f779c282d045c39a2fadf465c4"
+  },
+  {
+   "name": "grade-earnings",
+   "kind": "transformation",
+   "slot": "earnings-quality-grade-earnings",
+   "provider": null,
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\"port\":\"sda-authority-transformation-port.v1\",\"computes\":\"grade-earnings\"}",
+   "configuration": {
+    "expression": {
+     "op": "let",
+     "bindings": {
+      "netIncome": {
+       "op": "path",
+       "path": "work-conversion.netIncome"
+      }
+     },
+     "value": {
+      "op": "object",
+      "fields": {
+       "quality": {
+        "op": "if",
+        "when": {
+         "op": "equals",
+         "left": {
+          "op": "type",
+          "value": {
+           "op": "path",
+           "from": "netIncome",
+           "path": ""
+          }
+         },
+         "right": {
+          "op": "literal",
+          "value": "null"
+         }
+        },
+        "then": {
+         "op": "literal",
+         "value": null
+        },
+        "else": {
+         "op": "let",
+         "bindings": {
+          "cashTimes100": {
+           "op": "multiply",
+           "left": {
+            "op": "path",
+            "path": "work-conversion.fromOperations"
+           },
+           "right": {
+            "op": "literal",
+            "value": 100
+           }
+          }
+         },
+         "value": {
+          "op": "if",
+          "when": {
+           "op": "greater-than",
+           "left": {
+            "op": "path",
+            "from": "netIncome",
+            "path": ""
+           },
+           "right": {
+            "op": "literal",
+            "value": 0
+           }
+          },
+          "then": {
+           "op": "if",
+           "when": {
+            "op": "greater-than",
+            "left": {
+             "op": "multiply",
+             "left": {
+              "op": "path",
+              "path": "strongAtPct"
+             },
+             "right": {
+              "op": "path",
+              "from": "netIncome",
+              "path": ""
+             }
+            },
+            "right": {
+             "op": "path",
+             "from": "cashTimes100",
+             "path": ""
+            }
+           },
+           "then": {
+            "op": "if",
+            "when": {
+             "op": "greater-than",
+             "left": {
+              "op": "multiply",
+              "left": {
+               "op": "path",
+               "path": "weakBelowPct"
+              },
+              "right": {
+               "op": "path",
+               "from": "netIncome",
+               "path": ""
+              }
+             },
+             "right": {
+              "op": "path",
+              "from": "cashTimes100",
+              "path": ""
+             }
+            },
+            "then": {
+             "op": "literal",
+             "value": "WEAK"
+            },
+            "else": {
+             "op": "literal",
+             "value": "ADEQUATE"
+            }
+           },
+           "else": {
+            "op": "literal",
+            "value": "STRONG"
+           }
+          },
+          "else": {
+           "op": "literal",
+           "value": "LOSS_MAKING"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   },
+   "digest": "sha256:a0209f8b291ba6a8fbeb8c1b4db931f0efddce501f4d898c926522cf26d488d0"
+  }
+ ],
+ "then": {
+  "contract": "earnings-quality-result.v1",
+  "variants": [
+   {
+    "id": "NO_STATEMENTS",
+    "classification": "failure",
+    "when": {
+     "step": "grade-earnings",
+     "path": "quality",
+     "expression": {
+      "op": "equals",
+      "left": {
+       "op": "path",
+       "path": "grade-earnings.quality"
+      },
+      "right": {
+       "op": "literal",
+       "value": "NO_STATEMENTS"
+      }
+     }
+    }
+   },
+   {
+    "id": "LOSS_MAKING",
+    "classification": "success",
+    "when": {
+     "step": "grade-earnings",
+     "path": "quality",
+     "expression": {
+      "op": "equals",
+      "left": {
+       "op": "path",
+       "path": "grade-earnings.quality"
+      },
+      "right": {
+       "op": "literal",
+       "value": "LOSS_MAKING"
+      }
+     }
+    }
+   },
+   {
+    "id": "STRONG",
+    "classification": "success",
+    "when": {
+     "step": "grade-earnings",
+     "path": "quality",
+     "expression": {
+      "op": "equals",
+      "left": {
+       "op": "path",
+       "path": "grade-earnings.quality"
+      },
+      "right": {
+       "op": "literal",
+       "value": "STRONG"
+      }
+     }
+    }
+   },
+   {
+    "id": "ADEQUATE",
+    "classification": "success",
+    "when": {
+     "step": "grade-earnings",
+     "path": "quality",
+     "expression": {
+      "op": "equals",
+      "left": {
+       "op": "path",
+       "path": "grade-earnings.quality"
+      },
+      "right": {
+       "op": "literal",
+       "value": "ADEQUATE"
+      }
+     }
+    }
+   },
+   {
+    "id": "WEAK",
+    "classification": "success",
+    "when": {
+     "step": "grade-earnings",
+     "path": "quality",
+     "expression": {
+      "op": "equals",
+      "left": {
+       "op": "path",
+       "path": "grade-earnings.quality"
+      },
+      "right": {
+       "op": "literal",
+       "value": "WEAK"
+      }
+     }
+    }
+   }
+  ],
+  "named": []
+ }
+}

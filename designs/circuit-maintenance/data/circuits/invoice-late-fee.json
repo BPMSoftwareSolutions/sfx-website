@@ -1,0 +1,635 @@
+{
+ "$schema": "../../contracts/circuit.draft.schema.json",
+ "source": {
+  "file": "designs/coding-agent/data/programs/invoice-late-fee.json",
+  "read": "2026-12-10T00:00:00.000Z",
+  "model": 0,
+  "definition": "sha256:0b5b84135217229f0c770d5d3e92d02b0601ce6446597e5a4d558535ce704508",
+  "authority": {
+   "id": "invoice-late-fee.v1",
+   "version": 0,
+   "digest": "sha256:0b5b84135217229f0c770d5d3e92d02b0601ce6446597e5a4d558535ce704508"
+  }
+ },
+ "id": "invoice-late-fee",
+ "name": "invoice-late-fee",
+ "namespace": "design:catalogue",
+ "emblem": null,
+ "words": {
+  "actor": "caller",
+  "intent": "invoice-late-fee",
+  "outcome": "NOT_FOUND / NOT_DUE / IN_GRACE / FEE_CAPPED / FEE_DUE",
+  "promise": null,
+  "columns": "filled"
+ },
+ "label": "current",
+ "identity": {
+  "family": "invoice-late-fee",
+  "siblings": [],
+  "callers": [],
+  "product": false,
+  "domain": null,
+  "proposed": null,
+  "disposition": null
+ },
+ "experience": null,
+ "given": {
+  "contract": "invoice-late-fee-request.v1",
+  "fields": [
+   {
+    "name": "invoiceId",
+    "type": "string",
+    "required": true
+   },
+   {
+    "name": "annualRateBps",
+    "type": "integer",
+    "required": true
+   },
+   {
+    "name": "graceDays",
+    "type": "integer",
+    "required": true
+   },
+   {
+    "name": "maxFeeCents",
+    "type": "integer",
+    "required": true
+   }
+  ]
+ },
+ "event": {
+  "id": "invoice-late-fee-requested",
+  "state": null
+ },
+ "providers": [
+  {
+   "id": "http-exchange",
+   "name": "http-exchange",
+   "role": "capability",
+   "declared": true,
+   "fixture": false,
+   "via": null,
+   "emblem": null
+  }
+ ],
+ "slots": [
+  {
+   "id": "invoice-late-fee-read-invoice-request",
+   "platform": "sda-authority-transformation-port.v1"
+  },
+  {
+   "id": "invoice-late-fee-read-invoice",
+   "platform": "generic-capability-invocation.v1"
+  },
+  {
+   "id": "invoice-late-fee-work-fee",
+   "platform": "sda-authority-transformation-port.v1"
+  }
+ ],
+ "operations": [
+  {
+   "name": "read-invoice-request",
+   "kind": "transformation",
+   "slot": "invoice-late-fee-read-invoice-request",
+   "provider": null,
+   "calls": "http-exchange",
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\"port\":\"sda-authority-transformation-port.v1\",\"composes\":\"dispatchRequest\",\"for\":\"read-invoice\"}",
+   "configuration": {
+    "expression": {
+     "op": "object",
+     "fields": {
+      "executionTarget": {
+       "op": "literal",
+       "value": "http-exchange"
+      },
+      "dispatchRequest": {
+       "op": "object",
+       "fields": {
+        "method": {
+         "op": "literal",
+         "value": "GET"
+        },
+        "url": {
+         "op": "format",
+         "template": "https://billing.internal.example/v1/invoices/{invoiceId}",
+         "values": {
+          "invoiceId": {
+           "op": "path",
+           "path": "invoiceId"
+          }
+         }
+        },
+        "credentialReference": {
+         "op": "literal",
+         "value": "billing-api-key"
+        },
+        "credentialHeader": {
+         "op": "literal",
+         "value": "Authorization"
+        },
+        "credentialPrefix": {
+         "op": "literal",
+         "value": "Bearer"
+        },
+        "accept": {
+         "op": "literal",
+         "value": "application/json"
+        }
+       }
+      }
+     }
+    }
+   },
+   "digest": "sha256:806787669a2952d44990fd29d031b6c1d9b26f6eb9b4a1b55b4133fc0b915ba7"
+  },
+  {
+   "name": "read-invoice",
+   "kind": "invocation",
+   "slot": "invoice-late-fee-read-invoice",
+   "provider": "http-exchange",
+   "calls": "http-exchange",
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\"providerId\":\"http-exchange\",\"capabilityIdPath\":\"executionTarget\",\"requestPath\":\"dispatchRequest\",\"resultPath\":\"result\"}",
+   "request": "read-invoice-request",
+   "digest": "sha256:910ace13e1d30203d6e5b1e9ca3bdbb4622b2e618c8f551489d2736d00d6430f"
+  },
+  {
+   "name": "work-fee",
+   "kind": "transformation",
+   "slot": "invoice-late-fee-work-fee",
+   "provider": null,
+   "calls": null,
+   "dispatch": false,
+   "language": "plain",
+   "binding": "{\"port\":\"sda-authority-transformation-port.v1\",\"computes\":\"work-fee\"}",
+   "configuration": {
+    "expression": {
+     "op": "if",
+     "when": {
+      "op": "equals",
+      "left": {
+       "op": "path",
+       "path": "read-invoice.status"
+      },
+      "right": {
+       "op": "literal",
+       "value": "EXCHANGED"
+      }
+     },
+     "then": {
+      "op": "let",
+      "bindings": {
+       "invoice": {
+        "op": "parse-json",
+        "value": {
+         "op": "path",
+         "path": "read-invoice.body"
+        }
+       }
+      },
+      "value": {
+       "op": "if",
+       "when": {
+        "op": "equals",
+        "left": {
+         "op": "path",
+         "from": "invoice",
+         "path": "status"
+        },
+        "right": {
+         "op": "literal",
+         "value": "open"
+        }
+       },
+       "then": {
+        "op": "if",
+        "when": {
+         "op": "greater-than",
+         "left": {
+          "op": "path",
+          "from": "invoice",
+          "path": "amountRemaining"
+         },
+         "right": {
+          "op": "literal",
+          "value": 0
+         }
+        },
+        "then": {
+         "op": "let",
+         "bindings": {
+          "owed": {
+           "op": "path",
+           "from": "invoice",
+           "path": "amountRemaining"
+          },
+          "days": {
+           "op": "subtract",
+           "left": {
+            "op": "path",
+            "from": "invoice",
+            "path": "daysPastDue"
+           },
+           "right": {
+            "op": "path",
+            "path": "graceDays"
+           }
+          }
+         },
+         "value": {
+          "op": "if",
+          "when": {
+           "op": "greater-than",
+           "left": {
+            "op": "path",
+            "from": "days",
+            "path": ""
+           },
+           "right": {
+            "op": "literal",
+            "value": 0
+           }
+          },
+          "then": {
+           "op": "let",
+           "bindings": {
+            "scaled": {
+             "op": "multiply",
+             "left": {
+              "op": "multiply",
+              "left": {
+               "op": "path",
+               "from": "owed",
+               "path": ""
+              },
+              "right": {
+               "op": "path",
+               "path": "annualRateBps"
+              }
+             },
+             "right": {
+              "op": "path",
+              "from": "days",
+              "path": ""
+             }
+            },
+            "divisor": {
+             "op": "literal",
+             "value": 3650000
+            },
+            "whole": {
+             "op": "divide",
+             "left": {
+              "op": "path",
+              "from": "scaled",
+              "path": ""
+             },
+             "right": {
+              "op": "path",
+              "from": "divisor",
+              "path": ""
+             }
+            },
+            "twice": {
+             "op": "multiply",
+             "left": {
+              "op": "modulo",
+              "left": {
+               "op": "path",
+               "from": "scaled",
+               "path": ""
+              },
+              "right": {
+               "op": "path",
+               "from": "divisor",
+               "path": ""
+              }
+             },
+             "right": {
+              "op": "literal",
+              "value": 2
+             }
+            },
+            "fee": {
+             "op": "if",
+             "when": {
+              "op": "greater-than",
+              "left": {
+               "op": "path",
+               "from": "twice",
+               "path": ""
+              },
+              "right": {
+               "op": "path",
+               "from": "divisor",
+               "path": ""
+              }
+             },
+             "then": {
+              "op": "add",
+              "left": {
+               "op": "path",
+               "from": "whole",
+               "path": ""
+              },
+              "right": {
+               "op": "literal",
+               "value": 1
+              }
+             },
+             "else": {
+              "op": "if",
+              "when": {
+               "op": "equals",
+               "left": {
+                "op": "path",
+                "from": "twice",
+                "path": ""
+               },
+               "right": {
+                "op": "path",
+                "from": "divisor",
+                "path": ""
+               }
+              },
+              "then": {
+               "op": "add",
+               "left": {
+                "op": "path",
+                "from": "whole",
+                "path": ""
+               },
+               "right": {
+                "op": "modulo",
+                "left": {
+                 "op": "path",
+                 "from": "whole",
+                 "path": ""
+                },
+                "right": {
+                 "op": "literal",
+                 "value": 2
+                }
+               }
+              },
+              "else": {
+               "op": "path",
+               "from": "whole",
+               "path": ""
+              }
+             }
+            }
+           },
+           "value": {
+            "op": "if",
+            "when": {
+             "op": "greater-than",
+             "left": {
+              "op": "path",
+              "from": "fee",
+              "path": ""
+             },
+             "right": {
+              "op": "path",
+              "path": "maxFeeCents"
+             }
+            },
+            "then": {
+             "op": "object",
+             "fields": {
+              "assessment": {
+               "op": "literal",
+               "value": "FEE_CAPPED"
+              },
+              "feeCents": {
+               "op": "path",
+               "path": "maxFeeCents"
+              },
+              "owedCents": {
+               "op": "add",
+               "left": {
+                "op": "path",
+                "from": "owed",
+                "path": ""
+               },
+               "right": {
+                "op": "path",
+                "path": "maxFeeCents"
+               }
+              }
+             }
+            },
+            "else": {
+             "op": "object",
+             "fields": {
+              "assessment": {
+               "op": "literal",
+               "value": "FEE_DUE"
+              },
+              "feeCents": {
+               "op": "path",
+               "from": "fee",
+               "path": ""
+              },
+              "owedCents": {
+               "op": "add",
+               "left": {
+                "op": "path",
+                "from": "owed",
+                "path": ""
+               },
+               "right": {
+                "op": "path",
+                "from": "fee",
+                "path": ""
+               }
+              }
+             }
+            }
+           }
+          },
+          "else": {
+           "op": "object",
+           "fields": {
+            "assessment": {
+             "op": "literal",
+             "value": "IN_GRACE"
+            },
+            "feeCents": {
+             "op": "literal",
+             "value": 0
+            },
+            "owedCents": {
+             "op": "path",
+             "from": "owed",
+             "path": ""
+            }
+           }
+          }
+         }
+        },
+        "else": {
+         "op": "object",
+         "fields": {
+          "assessment": {
+           "op": "literal",
+           "value": "NOT_DUE"
+          },
+          "feeCents": {
+           "op": "literal",
+           "value": null
+          },
+          "owedCents": {
+           "op": "literal",
+           "value": null
+          }
+         }
+        }
+       },
+       "else": {
+        "op": "object",
+        "fields": {
+         "assessment": {
+          "op": "literal",
+          "value": "NOT_DUE"
+         },
+         "feeCents": {
+          "op": "literal",
+          "value": null
+         },
+         "owedCents": {
+          "op": "literal",
+          "value": null
+         }
+        }
+       }
+      }
+     },
+     "else": {
+      "op": "object",
+      "fields": {
+       "assessment": {
+        "op": "literal",
+        "value": null
+       },
+       "feeCents": {
+        "op": "literal",
+        "value": null
+       },
+       "owedCents": {
+        "op": "literal",
+        "value": null
+       }
+      }
+     }
+    }
+   },
+   "digest": "sha256:986787532ee12c6a1ceaba5c8fd1022f2a5fc1091fdca0269478a3c9fbac8060"
+  }
+ ],
+ "then": {
+  "contract": "invoice-late-fee-result.v1",
+  "variants": [
+   {
+    "id": "NOT_FOUND",
+    "classification": "failure",
+    "when": {
+     "step": "work-fee",
+     "path": "Status",
+     "expression": {
+      "op": "equals",
+      "left": {
+       "op": "path",
+       "path": "work-fee.Status"
+      },
+      "right": {
+       "op": "literal",
+       "value": "NotFound"
+      }
+     }
+    }
+   },
+   {
+    "id": "NOT_DUE",
+    "classification": "success",
+    "when": {
+     "step": "work-fee",
+     "path": "Status",
+     "expression": {
+      "op": "equals",
+      "left": {
+       "op": "path",
+       "path": "work-fee.Status"
+      },
+      "right": {
+       "op": "literal",
+       "value": "NotDue"
+      }
+     }
+    }
+   },
+   {
+    "id": "IN_GRACE",
+    "classification": "success",
+    "when": {
+     "step": "work-fee",
+     "path": "Status",
+     "expression": {
+      "op": "equals",
+      "left": {
+       "op": "path",
+       "path": "work-fee.Status"
+      },
+      "right": {
+       "op": "literal",
+       "value": "InGrace"
+      }
+     }
+    }
+   },
+   {
+    "id": "FEE_CAPPED",
+    "classification": "success",
+    "when": {
+     "step": "work-fee",
+     "path": "Status",
+     "expression": {
+      "op": "equals",
+      "left": {
+       "op": "path",
+       "path": "work-fee.Status"
+      },
+      "right": {
+       "op": "literal",
+       "value": "FeeCapped"
+      }
+     }
+    }
+   },
+   {
+    "id": "FEE_DUE",
+    "classification": "success",
+    "when": {
+     "step": "work-fee",
+     "path": "Status",
+     "expression": {
+      "op": "equals",
+      "left": {
+       "op": "path",
+       "path": "work-fee.Status"
+      },
+      "right": {
+       "op": "literal",
+       "value": "FeeDue"
+      }
+     }
+    }
+   }
+  ],
+  "named": []
+ }
+}

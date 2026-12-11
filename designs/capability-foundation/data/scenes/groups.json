@@ -121,6 +121,20 @@
           "display": "circuit"
         },
         {
+          "id": "authored",
+          "say": "Here’s how it was authored in the catalogue’s own screens. The group deriver is typed in, one expression at a time. Here it arrives as the provider of the command’s step, through its port.",
+          "through": {
+            "run": "groups-derived",
+            "execution": "store"
+          },
+          "do": [
+            {
+              "click": "frame:api-catalogue-maintenance/declare-groups#bind"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
           "id": "qualify",
           "say": "The candidate is checked, and every command compiles.",
           "through": {

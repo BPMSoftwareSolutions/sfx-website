@@ -13,6 +13,11 @@ export const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '
 export const cut = (s, w, size) => { const t = String(s ?? ''); const n = Math.max(3, Math.floor(w / (size * 0.56))); return t.length > n ? `${t.slice(0, n - 1)}…` : t; };
 /** A glyph from the app's sprite. @param {string} name @param {number} x @param {number} y @param {number} s @param {string} [cls] */
 export const glyph = (name, x, y, s, cls = '') => `<use href="#i-${name}" x="${x}" y="${y}" width="${s}" height="${s}" class="gl ${cls}"/>`;
+/** A picture a part's data names by asset id (D.art, resolved by the bundle from the retained artwork) on its plate, else the glyph. @param {any} D @param {string | undefined} art @param {string} g @param {number} x @param {number} y @param {number} size */
+export const pic = (D, art, g, x, y, size) => {
+  const A = art ? D.art?.[art] : null;
+  return A ? `<rect class="art-plate p-${A.plate}" x="${x - 3}" y="${y - 3}" width="${size + 6}" height="${size + 6}" rx="7"/><image class="art-img" href="${esc(A.url)}" x="${x}" y="${y}" width="${size}" height="${size}"/>` : glyph(g, x, y, size);
+};
 /** @param {any} v */
 const cmd = (v) => esc(JSON.stringify(v));
 
@@ -100,8 +105,20 @@ function partOf(p, x, o) {
       else g.push(glyph(capProv ? K.kinds.capability.glyph : K.kinds.provider.glyph, X + 12, Y + 22, 18));
       text(esc(cut(pr.name ?? pr.id, w - 50, 10.5)), X + 38, Y + 31, 10.5, 'name');
       text(esc(cut(capProv ? fill(W.opens, { id: pr.id }) : pr.via ? fill(W.through, { id: pr.via }) : pr.id, w - 50, 8.5)), X + 38, Y + 43, 8.5, 'muted');
+      { const prof = D.kernels?.profiles?.[pr.id], kern = prof && D.kernels.kernels.find((/** @type {any} */ k) => k.id === prof.kernel); if (kern) g.push(pic(D, kern.art, kern.glyph, X + w - 26, Y + h - 24, 15)); }
       if (!pr.role) text(esc(W.noRole), X + 10, Y + h - 8, 8, 'warn');
       label = `${capProv ? W.capabilityProvider : W.declaredProvider} ${pr.name ?? pr.id}`;
+      break;
+    }
+    case 'kernel': {
+      const k = p.item;
+      box(10);
+      g.push(pic(D, k.art, k.glyph, X + 12, Y + (h - 28) / 2, 28));
+      text(esc(W.kernel), X + 52, Y + 15, 7.5, 'cap-h');
+      text(esc(cut(k.word, w - 90, 12)), X + 52, Y + 31, 12, 'name');
+      text(esc(cut(k.runtime, w - 62, 8.5)), X + 52, Y + 45, 8.5, 'muted');
+      text(esc(`×${p.count}`), X + w - 10, Y + 15, 9, 'count', 'end');
+      label = `${K.kinds.kernel.label} ${k.word} ${k.runtime}`;
       break;
     }
     case 'slot': {

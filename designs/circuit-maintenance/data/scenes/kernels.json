@@ -1,0 +1,694 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "kernels",
+  "short": "Four kernels",
+  "title": "One circuit, four providers, each resolved by its own language kernel",
+  "about": "A coffee supplier's weekly review of one café chain customer, authored as expressions first. Its four questions are answered by code that already runs, each in a different language: a Node function, a C sharp method, a Java class and a Python function. Each is a capability of its own bound as a provider through its port, and the circuit draws a runtime kernel for each language under the providers, wired from the providers whose profiles name it. A provider's profile and a kernel's popup show what that kernel reads, and one run goes out through each provider into its kernel and back, with the profile read, the entry resolved, the code loaded by its digest and the answer the code itself returned.",
+  "covers": [
+    "capability",
+    "field",
+    "operation",
+    "slot",
+    "provider",
+    "variant",
+    "run",
+    "changes"
+  ],
+  "start": {},
+  "chapters": [
+    {
+      "id": "start",
+      "title": "Start",
+      "beats": [
+        {
+          "id": "new",
+          "say": "Every week an account manager at a coffee supplier reviews one café chain customer. We'll author that review as a capability.",
+          "do": [
+            {
+              "click": "top:new"
+            }
+          ]
+        },
+        {
+          "id": "name",
+          "say": "We name it, and it opens as an empty circuit. It's written as expressions first, and the circuit is drawn from them.",
+          "do": [
+            {
+              "type": "input:id",
+              "text": "review-customer-account"
+            },
+            {
+              "click": "ok"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "input",
+      "title": "Input",
+      "beats": [
+        {
+          "id": "ticket",
+          "say": "It takes what the review needs. First the billing ticket the customer sent, with its subject and its body.",
+          "do": [
+            {
+              "click": "add:field"
+            },
+            {
+              "type": "input:name",
+              "text": "subject"
+            },
+            {
+              "click": "opt:required:yes"
+            },
+            {
+              "type": "input:description",
+              "text": "The ticket's subject line"
+            },
+            {
+              "click": "ok"
+            },
+            {
+              "click": "add:field"
+            },
+            {
+              "type": "input:name",
+              "text": "body"
+            },
+            {
+              "click": "opt:required:yes"
+            },
+            {
+              "type": "input:description",
+              "text": "What the customer wrote"
+            },
+            {
+              "click": "ok"
+            }
+          ]
+        },
+        {
+          "id": "rest",
+          "say": "Then their overdue invoice, the beans they buy, and the parent company they belong to.",
+          "do": [
+            {
+              "click": "add:field"
+            },
+            {
+              "type": "input:name",
+              "text": "invoiceId"
+            },
+            {
+              "click": "opt:required:yes"
+            },
+            {
+              "type": "input:description",
+              "text": "The customer's overdue invoice"
+            },
+            {
+              "click": "ok"
+            },
+            {
+              "click": "add:field"
+            },
+            {
+              "type": "input:name",
+              "text": "sku"
+            },
+            {
+              "click": "opt:required:yes"
+            },
+            {
+              "type": "input:description",
+              "text": "The beans they buy, by stock number"
+            },
+            {
+              "click": "ok"
+            },
+            {
+              "click": "add:field"
+            },
+            {
+              "type": "input:name",
+              "text": "ticker"
+            },
+            {
+              "click": "opt:required:yes"
+            },
+            {
+              "type": "input:description",
+              "text": "Their parent company, as its exchange lists it"
+            },
+            {
+              "click": "ok"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "steps",
+      "title": "Its four questions, each a provider",
+      "beats": [
+        {
+          "id": "triage",
+          "say": "The first question is where the customer's ticket should go. We name the step and the capability it calls, and write its request. That capability is code written in Node.",
+          "do": [
+            {
+              "click": "capability"
+            },
+            {
+              "click": "act:write-step"
+            },
+            {
+              "type": "input:stepName",
+              "text": "triage"
+            },
+            {
+              "type": "input:stepCall",
+              "text": "triage-ticket"
+            },
+            {
+              "type": "input:sej",
+              "text": "{\"op\":\"object\",\"fields\":{\"subject\":{\"op\":\"path\",\"path\":\"subject\"},\"body\":{\"op\":\"path\",\"path\":\"body\"},\"tier\":{\"op\":\"literal\",\"value\":\"standard\"}}}"
+            },
+            {
+              "type": "input:sejInput",
+              "text": "{\"subject\":\"Charged twice for March\",\"body\":\"Two identical charges on the 3rd.\"}"
+            },
+            {
+              "wait": 900
+            },
+            {
+              "hover": "sej-result"
+            },
+            {
+              "click": "ok"
+            },
+            {
+              "wait": 900
+            }
+          ]
+        },
+        {
+          "id": "late-fee",
+          "say": "The second asks what their overdue invoice owes in fees. Its capability is a C sharp method, and its request carries the rate and the grace days.",
+          "do": [
+            {
+              "click": "capability"
+            },
+            {
+              "click": "act:write-step"
+            },
+            {
+              "type": "input:stepName",
+              "text": "late-fee"
+            },
+            {
+              "type": "input:stepCall",
+              "text": "invoice-late-fee"
+            },
+            {
+              "type": "input:sej",
+              "text": "{\"op\":\"object\",\"fields\":{\"invoiceId\":{\"op\":\"path\",\"path\":\"invoiceId\"},\"annualRateBps\":{\"op\":\"literal\",\"value\":1800},\"graceDays\":{\"op\":\"literal\",\"value\":10},\"maxFeeCents\":{\"op\":\"literal\",\"value\":5000}}}"
+            },
+            {
+              "type": "input:sejInput",
+              "text": "{\"invoiceId\":\"in_3QvB8nTx2LkP\"}"
+            },
+            {
+              "wait": 900
+            },
+            {
+              "hover": "sej-result"
+            },
+            {
+              "click": "ok"
+            },
+            {
+              "wait": 900
+            }
+          ]
+        },
+        {
+          "id": "reorder",
+          "say": "The third asks whether the beans they buy need reordering. Its capability is a Java class that reads the warehouse.",
+          "do": [
+            {
+              "click": "capability"
+            },
+            {
+              "click": "act:write-step"
+            },
+            {
+              "type": "input:stepName",
+              "text": "reorder"
+            },
+            {
+              "type": "input:stepCall",
+              "text": "stock-reorder"
+            },
+            {
+              "type": "input:sej",
+              "text": "{\"op\":\"object\",\"fields\":{\"sku\":{\"op\":\"path\",\"path\":\"sku\"},\"safetyDays\":{\"op\":\"literal\",\"value\":3},\"coverDays\":{\"op\":\"literal\",\"value\":14}}}"
+            },
+            {
+              "type": "input:sejInput",
+              "text": "{\"sku\":\"CAF-10442\"}"
+            },
+            {
+              "wait": 900
+            },
+            {
+              "hover": "sej-result"
+            },
+            {
+              "click": "ok"
+            },
+            {
+              "wait": 900
+            }
+          ]
+        },
+        {
+          "id": "credit",
+          "say": "The fourth asks how strong the parent company's earnings are. Its capability is a Python function, and the circuit now stands on four providers in four languages.",
+          "do": [
+            {
+              "click": "capability"
+            },
+            {
+              "click": "act:write-step"
+            },
+            {
+              "type": "input:stepName",
+              "text": "credit"
+            },
+            {
+              "type": "input:stepCall",
+              "text": "earnings-quality"
+            },
+            {
+              "type": "input:sej",
+              "text": "{\"op\":\"object\",\"fields\":{\"ticker\":{\"op\":\"path\",\"path\":\"ticker\"},\"strongAtPct\":{\"op\":\"literal\",\"value\":100},\"weakBelowPct\":{\"op\":\"literal\",\"value\":80}}}"
+            },
+            {
+              "type": "input:sejInput",
+              "text": "{\"ticker\":\"MCD\"}"
+            },
+            {
+              "wait": 900
+            },
+            {
+              "hover": "sej-result"
+            },
+            {
+              "click": "ok"
+            },
+            {
+              "wait": 900
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "outcomes",
+      "title": "Its outcomes, selected from the four answers",
+      "beats": [
+        {
+          "id": "priority",
+          "say": "An account is a priority when all four answers agree. The ticket is about billing, a fee is due, the beans need reordering, and the parent company is strong.",
+          "do": [
+            {
+              "click": "capability"
+            },
+            {
+              "click": "act:write-outcome"
+            },
+            {
+              "type": "input:outcomeId",
+              "text": "PRIORITY_ACCOUNT"
+            },
+            {
+              "click": "opt:classification:success"
+            },
+            {
+              "type": "input:sej",
+              "text": "{\"op\":\"every\",\"from\":{\"op\":\"array\",\"items\":[{\"op\":\"equals\",\"left\":{\"op\":\"path\",\"path\":\"triage.queue\"},\"right\":{\"op\":\"literal\",\"value\":\"BILLING\"}},{\"op\":\"equals\",\"left\":{\"op\":\"path\",\"path\":\"late-fee.Status\"},\"right\":{\"op\":\"literal\",\"value\":\"FeeDue\"}},{\"op\":\"equals\",\"left\":{\"op\":\"path\",\"path\":\"reorder.decision\"},\"right\":{\"op\":\"literal\",\"value\":\"REORDER\"}},{\"op\":\"equals\",\"left\":{\"op\":\"path\",\"path\":\"credit.quality\"},\"right\":{\"op\":\"literal\",\"value\":\"STRONG\"}}]},\"as\":\"test\",\"where\":{\"op\":\"path\",\"from\":\"test\",\"path\":\"\"}}"
+            },
+            {
+              "type": "input:sejInput",
+              "text": "{\"triage\":{\"route\":\"QUEUE\",\"queue\":\"BILLING\",\"category\":\"billing\",\"urgency\":\"normal\"},\"late-fee\":{\"Status\":\"FeeDue\",\"Fee\":15.45,\"Owed\":1858.05},\"reorder\":{\"decision\":\"REORDER\",\"orderUnits\":216,\"available\":90},\"credit\":{\"quality\":\"STRONG\",\"conversion\":1.17,\"free_cash_flow\":7000000000}}"
+            },
+            {
+              "wait": 1200
+            },
+            {
+              "hover": "sej-result"
+            },
+            {
+              "click": "ok"
+            },
+            {
+              "wait": 900
+            }
+          ]
+        },
+        {
+          "id": "standard",
+          "say": "Every other account is standard, selected by the same four answers read the other way.",
+          "do": [
+            {
+              "click": "capability"
+            },
+            {
+              "click": "act:write-outcome"
+            },
+            {
+              "type": "input:outcomeId",
+              "text": "STANDARD"
+            },
+            {
+              "click": "opt:classification:success"
+            },
+            {
+              "type": "input:sej",
+              "text": "{\"op\":\"equals\",\"left\":{\"op\":\"every\",\"from\":{\"op\":\"array\",\"items\":[{\"op\":\"equals\",\"left\":{\"op\":\"path\",\"path\":\"triage.queue\"},\"right\":{\"op\":\"literal\",\"value\":\"BILLING\"}},{\"op\":\"equals\",\"left\":{\"op\":\"path\",\"path\":\"late-fee.Status\"},\"right\":{\"op\":\"literal\",\"value\":\"FeeDue\"}},{\"op\":\"equals\",\"left\":{\"op\":\"path\",\"path\":\"reorder.decision\"},\"right\":{\"op\":\"literal\",\"value\":\"REORDER\"}},{\"op\":\"equals\",\"left\":{\"op\":\"path\",\"path\":\"credit.quality\"},\"right\":{\"op\":\"literal\",\"value\":\"STRONG\"}}]},\"as\":\"test\",\"where\":{\"op\":\"path\",\"from\":\"test\",\"path\":\"\"}},\"right\":{\"op\":\"literal\",\"value\":false}}"
+            },
+            {
+              "type": "input:sejInput",
+              "text": "{\"triage\":{\"queue\":\"SUPPORT\"},\"late-fee\":{\"Status\":\"FeeDue\"},\"reorder\":{\"decision\":\"REORDER\"},\"credit\":{\"quality\":\"STRONG\"}}"
+            },
+            {
+              "wait": 1200
+            },
+            {
+              "hover": "sej-result"
+            },
+            {
+              "click": "ok"
+            },
+            {
+              "wait": 900
+            }
+          ]
+        },
+        {
+          "id": "words",
+          "say": "Then come the promise, three inquiries and the domain, so the catalogue can find the capability.",
+          "do": [
+            {
+              "click": "capability"
+            },
+            {
+              "click": "act:words"
+            },
+            {
+              "type": "input:promise",
+              "text": "Say whether a café chain customer is a priority account, from their ticket, their invoice, their stock and their parent company's earnings."
+            },
+            {
+              "type": "input:intent",
+              "text": "Review one customer's account from four answers."
+            },
+            {
+              "type": "input:outcome",
+              "text": "PRIORITY_ACCOUNT or STANDARD."
+            },
+            {
+              "type": "input:inquiry-1",
+              "text": "Is this café chain a priority account?"
+            },
+            {
+              "type": "input:inquiry-2",
+              "text": "Which customers need attention this week?"
+            },
+            {
+              "type": "input:inquiry-3",
+              "text": "Should we reorder and collect for this customer?"
+            },
+            {
+              "click": "opt:mcp:yes"
+            },
+            {
+              "click": "ok"
+            },
+            {
+              "click": "act:domain"
+            },
+            {
+              "click": "opt:domain:composition"
+            },
+            {
+              "click": "ok"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "profiles",
+      "title": "Each provider names its kernel",
+      "beats": [
+        {
+          "id": "topology",
+          "say": "The circuit now draws a kernel for each language, in a row over the providers, with a wire from each provider to the kernel its profile names. Each kernel wears its own language mark and shows its runtime.",
+          "do": [
+            {
+              "click": "capability"
+            },
+            {
+              "wait": 1500
+            },
+            {
+              "hover": "kernel:node"
+            },
+            {
+              "hover": "kernel:csharp"
+            },
+            {
+              "hover": "kernel:java"
+            },
+            {
+              "hover": "kernel:python"
+            }
+          ]
+        },
+        {
+          "id": "profile-node",
+          "say": "Click the Node provider and its profile opens. It names the Node kernel, the module and export that kernel resolves, and the digest of the code it will load.",
+          "do": [
+            {
+              "click": "provider:triage-ticket"
+            },
+            {
+              "wait": 700
+            },
+            {
+              "hover": "tile:prov-profile"
+            },
+            {
+              "hover": "tile:prov-code"
+            }
+          ]
+        },
+        {
+          "id": "profile-csharp",
+          "say": "The C sharp provider names the type, the method and the assembly its kernel asks for.",
+          "do": [
+            {
+              "click": "provider:invoice-late-fee"
+            },
+            {
+              "wait": 700
+            },
+            {
+              "hover": "tile:prov-profile"
+            }
+          ]
+        },
+        {
+          "id": "profile-java",
+          "say": "The Java provider names its class and the method to call.",
+          "do": [
+            {
+              "click": "provider:stock-reorder"
+            },
+            {
+              "wait": 700
+            },
+            {
+              "hover": "tile:prov-profile"
+            }
+          ]
+        },
+        {
+          "id": "profile-python",
+          "say": "And the Python provider names a module and an export, the same two fields Node reads.",
+          "do": [
+            {
+              "click": "provider:earnings-quality"
+            },
+            {
+              "wait": 700
+            },
+            {
+              "hover": "tile:prov-profile"
+            }
+          ]
+        },
+        {
+          "id": "kernel",
+          "say": "Click a kernel and it shows the runtime it runs in and the profile schema its language asks for. That schema is what every profile is held to.",
+          "do": [
+            {
+              "click": "kernel:csharp"
+            },
+            {
+              "wait": 700
+            },
+            {
+              "hover": "tile:kernel-schema"
+            },
+            {
+              "hover": "tile:kernel-providers"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "run",
+      "title": "Run it",
+      "beats": [
+        {
+          "id": "run",
+          "say": "One run. The dot goes out through each call step to its provider and on into that provider's kernel, and each kernel lights while it runs the code and stays lit after.",
+          "do": [
+            {
+              "click": "top:run"
+            },
+            {
+              "type": "input:in-subject",
+              "text": "Charged twice for March"
+            },
+            {
+              "type": "input:in-body",
+              "text": "Two identical charges on the 3rd."
+            },
+            {
+              "type": "input:in-invoiceId",
+              "text": "in_3QvB8nTx2LkP"
+            },
+            {
+              "type": "input:in-sku",
+              "text": "CAF-10442"
+            },
+            {
+              "type": "input:in-ticker",
+              "text": "MCD"
+            },
+            {
+              "click": "run:go"
+            },
+            {
+              "wait": 3200
+            }
+          ]
+        },
+        {
+          "id": "resolved",
+          "say": "Each kernel read its provider's profile, resolved the entry, loaded the code once by its digest, ran it in its own runtime, and returned the answer the code itself gave. Node sends the ticket to billing and C sharp finds a fee due.",
+          "do": [
+            {
+              "hover": "resolved"
+            },
+            {
+              "hover": "res-answer:triage"
+            },
+            {
+              "hover": "res-answer:late-fee"
+            },
+            {
+              "wait": 1500
+            }
+          ]
+        },
+        {
+          "id": "resolved-rest",
+          "say": "Java says to reorder two hundred and sixteen units, and Python grades the parent company strong. Four languages answered through one circuit.",
+          "do": [
+            {
+              "hover": "res-answer:reorder"
+            },
+            {
+              "hover": "res-answer:credit"
+            },
+            {
+              "wait": 1500
+            },
+            {
+              "hover": "run-result"
+            }
+          ]
+        },
+        {
+          "id": "kernel-run",
+          "say": "Open a kernel after the run and it shows what it resolved. The profile it read, the entry it resolved, the code it loaded and the answer it returned.",
+          "do": [
+            {
+              "click": "kernel:java"
+            },
+            {
+              "wait": 700
+            },
+            {
+              "hover": "tile:kernel-resolved"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "title": "Click to reveal",
+      "beats": [
+        {
+          "id": "step",
+          "say": "Click a step and its expression opens, in colour. This one is the Python provider's request.",
+          "do": [
+            {
+              "click": "operation:credit-request"
+            },
+            {
+              "wait": 900
+            }
+          ]
+        },
+        {
+          "id": "declare",
+          "say": "The declaration is composed whole with every expression in it, and Submit hands it to the catalogue. The review is authored, and four kernels run it.",
+          "do": [
+            {
+              "click": "top:changes"
+            },
+            {
+              "wait": 900
+            },
+            {
+              "click": "changes:submit"
+            },
+            {
+              "wait": 1500
+            },
+            {
+              "hover": "rc-stage:readback"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

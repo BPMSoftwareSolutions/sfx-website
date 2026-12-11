@@ -1,0 +1,41 @@
+{
+ "$schema": "../../contracts/trial.draft.schema.json",
+ "id": "review-customer-account",
+ "simulated": true,
+ "capability": "review-customer-account",
+ "about": "A trial run of the weekly customer account review a person authors here, simulated: each step that calls a provider answers what that provider's code itself returned on its example (data/kernels.json profiles, read from the coding agent design's code-runs.json). The step that selects the outcome is worked out by the circuit's own expressions.",
+ "runs": [
+  {
+   "given": {
+    "subject": "Charged twice for March",
+    "body": "Two identical charges on the 3rd.",
+    "invoiceId": "in_3QvB8nTx2LkP",
+    "sku": "CAF-10442",
+    "ticker": "MCD"
+   },
+   "answers": {
+    "triage": {
+     "route": "QUEUE",
+     "queue": "BILLING",
+     "category": "billing",
+     "urgency": "normal"
+    },
+    "late-fee": {
+     "Status": "FeeDue",
+     "Fee": 15.45,
+     "Owed": 1858.05
+    },
+    "reorder": {
+     "decision": "REORDER",
+     "orderUnits": 216,
+     "available": 90
+    },
+    "credit": {
+     "quality": "STRONG",
+     "conversion": 1.17,
+     "free_cash_flow": 7000000000
+    }
+   }
+  }
+ ]
+}

@@ -529,7 +529,7 @@ export function circuitOf(S, D) {
   const roles = S.E.roles.filter((/** @type {any} */ r) => r.capability === S.cap);
   // A capability written as its expressions is drawn as the circuit those expressions create (js/written.js).
   const written = writtenOf(S.E, D, S.cap);
-  const lay = layoutCircuit(written ?? c, roles, D.look.layout, { edit: true });
+  const lay = layoutCircuit(written ?? c, roles, D.look.layout, { edit: true, kernels: D.kernels });
   const last = S.last[S.cap];
   const lights = last ? lightsOf(S.E, D, S.cap, last, null) : new Map();
   const W = D.surface.circuit;

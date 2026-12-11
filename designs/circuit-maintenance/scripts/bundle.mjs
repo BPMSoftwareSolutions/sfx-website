@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 export const DESIGN = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const ROOT = path.resolve(DESIGN, '../..');
 /** The documents, each by the name the pages read it under. */
-export const DOCUMENTS = ['kinds', 'checks', 'models', 'surface', 'look', 'run', 'story', 'experience', 'providers', 'authoring', 'declarations', 'kernel', 'needs', 'catalogue-index'];
+export const DOCUMENTS = ['kinds', 'checks', 'models', 'surface', 'look', 'run', 'story', 'experience', 'providers', 'authoring', 'declarations', 'kernel', 'needs', 'catalogue-index', 'kernels'];
 /** @param {string} p */
 export const readJson = (p) => JSON.parse(fs.readFileSync(path.join(DESIGN, p), 'utf8'));
 /** @param {string} dir */
@@ -28,6 +28,7 @@ export function bundle(opts = {}) {
   const D = {};
   for (const n of DOCUMENTS) D[n] = readJson(`data/${n}.json`);
   D.circuits = folder('data/circuits');
+  D.art = artOf(D);
   // The kernel schemas the raw editors check a member against, by file name (scripts/kernel-read.mjs keeps them).
   D.kernelSchemas = Object.fromEntries(fs.readdirSync(path.join(DESIGN, 'data/kernel')).filter((f) => f.endsWith('.schema.json')).sort().map((f) => [f, readJson(`data/kernel/${f}`)]));
   // The MCP catalogue as the estate declares it (data/mcp, read by scripts/mcp-read.mjs).
@@ -63,4 +64,32 @@ export function bundle(opts = {}) {
     providers: Object.fromEntries(Object.entries(subjects).filter(([k]) => k.startsWith('provider-')).map(([, v]) => [/** @type {any} */ (v).id, v])),
   };
   return D;
+}
+
+/**
+ * Every picture the data names by asset id (an `art` anywhere in the kernels document), resolved where the infographic layer retains it:
+ * { id: { kind, description, name, plate, url } }. A mark stands on a plate that sets it off (light behind a dark mark, dark behind a light
+ * one), named by its product, as the API catalogue maintenance bundle resolves its own.
+ * @param {any} D
+ */
+export function artOf(D) {
+  const A = D.kernels.art;
+  /** @type {Set<string>} */
+  const named = new Set();
+  /** @param {any} v */
+  const walk = (v) => { if (Array.isArray(v)) v.forEach(walk); else if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) { if (k === 'art' && typeof x === 'string') named.add(x); else walk(x); } };
+  walk(D.kernels.kernels);
+  /** @type {Record<string, { name: string, fill?: string }>} */
+  const marks = {};
+  const sets = path.join(ROOT, A.sets);
+  for (const f of fs.readdirSync(sets).filter((x) => x.endsWith('.json'))) for (const m of JSON.parse(fs.readFileSync(path.join(sets, f), 'utf8')).marks ?? []) marks[`mark-${m.id}`] ??= { name: m.title, fill: m.fill };
+  /** @param {string | undefined} hex */
+  const light = (hex) => { const m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex ?? ''); if (!m) return false; const [r, g, b] = m.slice(1).map((x) => { const c = parseInt(x, 16) / 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.45; };
+  /** @type {Record<string, any>} */
+  const out = {};
+  for (const [kind, file] of Object.entries(A.catalogs)) {
+    const assets = JSON.parse(fs.readFileSync(path.join(ROOT, /** @type {string} */ (file)), 'utf8')).assets;
+    for (const id of named) if (assets[id] && !out[id]) out[id] = { kind, description: assets[id].description, sha256: assets[id].sha256, url: A.url.replace('{sha256}', assets[id].sha256), name: marks[id]?.name ?? id, plate: light(marks[id]?.fill) ? 'dark' : 'light' };
+  }
+  return out;
 }

@@ -71,85 +71,121 @@
       "beats": [
         {
           "id": "compile",
-          "say": "Now the first expression. Writing the request to the platform's compiler puts the compile step on the circuit, with the source it reads wired in.",
+          "say": "Now the first expression. Writing the request to the platform's compiler puts the compile step on the circuit, with the source it reads wired in. The request lands on a transformation slot, and the call on an invocation slot to its provider.",
           "do": [
             {
               "click": "decl:tab:write"
             },
             {
-              "click": "decl:write"
+              "paste": "input:expr",
+              "text": "{\n \"name\": \"compile\",\n \"calls\": \"sda-semantic-execution-graph-compilation-port.v1\",\n \"expression\": {\n  \"op\": \"object\",\n  \"fields\": {\n   \"source\": {\n    \"op\": \"path\",\n    \"path\": \"source\"\n   }\n  }\n }\n}"
+            },
+            {
+              "click": "decl:resolve"
             }
           ]
         },
         {
           "id": "operators",
-          "say": "Next is the expression that asks whether every operator is one the kernels evaluate. It reads the compiler's answer, so a wire runs from the compile step to a new step.",
+          "say": "Next is the expression that asks whether every operator is one the kernels evaluate. It reads the compiler's answer, so a wire runs from the compile step to a new step. It lands on a transformation slot.",
           "do": [
             {
-              "click": "decl:write"
+              "paste": "input:expr",
+              "text": "{\n \"name\": \"operators\",\n \"expression\": {\n  \"op\": \"every\",\n  \"from\": {\n   \"op\": \"path\",\n   \"path\": \"compile.operators\"\n  },\n  \"as\": \"o\",\n  \"where\": {\n   \"op\": \"includes\",\n   \"in\": {\n    \"op\": \"literal\",\n    \"value\": [\n     \"literal\",\n     \"bind-path\",\n     \"path\",\n     \"object\",\n     \"array\",\n     \"object-values\",\n     \"merge\",\n     \"map\",\n     \"flat-map\",\n     \"filter\",\n     \"find\",\n     \"some\",\n     \"every\",\n     \"includes\",\n     \"intersects\",\n     \"equals\",\n     \"length\",\n     \"greater-than\",\n     \"add\",\n     \"subtract\",\n     \"multiply\",\n     \"divide\",\n     \"modulo\",\n     \"if\",\n     \"unique\",\n     \"join\",\n     \"format\",\n     \"trim\",\n     \"lower-case\",\n     \"escape-html\",\n     \"sha256\",\n     \"base64-decode-utf8\",\n     \"json-stringify\",\n     \"canonicalize\",\n     \"directed-graph-closure\",\n     \"parse-json\",\n     \"try-parse-json\",\n     \"let\",\n     \"structural-equals\",\n     \"lookup\",\n     \"call\",\n     \"refuse\",\n     \"matches\",\n     \"type\",\n     \"object-entries\",\n     \"object-from-entries\",\n     \"json-canonical\",\n     \"document-select\"\n    ]\n   },\n   \"value\": {\n    \"op\": \"path\",\n    \"from\": \"o\",\n    \"path\": \"\"\n   }\n  }\n }\n}"
+            },
+            {
+              "click": "decl:resolve"
             }
           ]
         },
         {
           "id": "complete",
-          "say": "Then the expression that asks whether every outcome has a selection. It reads the source's outcomes, so the source is wired to another new step.",
+          "say": "Then the expression that asks whether every outcome has a selection. It reads the source's outcomes, so the source is wired to another new step. It lands on a transformation slot.",
           "do": [
             {
-              "click": "decl:write"
+              "paste": "input:expr",
+              "text": "{\n \"name\": \"complete\",\n \"expression\": {\n  \"op\": \"every\",\n  \"from\": {\n   \"op\": \"path\",\n   \"path\": \"source.outcomes\"\n  },\n  \"as\": \"o\",\n  \"where\": {\n   \"op\": \"equals\",\n   \"left\": {\n    \"op\": \"type\",\n    \"value\": {\n     \"op\": \"path\",\n     \"from\": \"o\",\n     \"path\": \"when\"\n    }\n   },\n   \"right\": {\n    \"op\": \"literal\",\n    \"value\": \"object\"\n   }\n  }\n }\n}"
+            },
+            {
+              "click": "decl:resolve"
             }
           ]
         },
         {
           "id": "compose",
-          "say": "The declaration is composed whole from the source and the compiler's graph. That expression reads both, so both are wired in.",
+          "say": "The declaration is composed whole from the source and the compiler's graph. That expression reads both, so both are wired in. It lands on a transformation slot.",
           "do": [
             {
-              "click": "decl:write"
+              "paste": "input:expr",
+              "text": "{\n \"name\": \"compose\",\n \"expression\": {\n  \"op\": \"object\",\n  \"fields\": {\n   \"id\": {\n    \"op\": \"path\",\n    \"path\": \"source.id\"\n   },\n   \"revision\": {\n    \"op\": \"path\",\n    \"path\": \"source.revision\"\n   },\n   \"given\": {\n    \"op\": \"path\",\n    \"path\": \"source.given\"\n   },\n   \"steps\": {\n    \"op\": \"path\",\n    \"path\": \"source.steps\"\n   },\n   \"outcomes\": {\n    \"op\": \"path\",\n    \"path\": \"source.outcomes\"\n   },\n   \"graph\": {\n    \"op\": \"path\",\n    \"path\": \"compile.graph\"\n   }\n  }\n }\n}"
+            },
+            {
+              "click": "decl:resolve"
             }
           ]
         },
         {
           "id": "digest",
-          "say": "Its digest is the hash of the composed declaration in its canonical form. The expression reads only the composed declaration, so one wire joins them.",
+          "say": "Its digest is the hash of the composed declaration in its canonical form. The expression reads only the composed declaration, so one wire joins them. It lands on a transformation slot.",
           "do": [
             {
-              "click": "decl:write"
+              "paste": "input:expr",
+              "text": "{\n \"name\": \"digest\",\n \"expression\": {\n  \"op\": \"format\",\n  \"template\": \"sha256:{d}\",\n  \"values\": {\n   \"d\": {\n    \"op\": \"sha256\",\n    \"value\": {\n     \"op\": \"json-canonical\",\n     \"value\": {\n      \"op\": \"path\",\n      \"path\": \"compose\"\n     }\n    }\n   }\n  }\n }\n}"
+            },
+            {
+              "click": "decl:resolve"
             }
           ]
         },
         {
           "id": "answer",
-          "say": "The answer carries the declaration and its digest. It reads the composed declaration and the digest, and nothing else.",
+          "say": "The answer carries the declaration and its digest. It reads the composed declaration and the digest, and nothing else. It lands on a transformation slot.",
           "do": [
             {
-              "click": "decl:write"
+              "paste": "input:expr",
+              "text": "{\n \"name\": \"answer\",\n \"expression\": {\n  \"op\": \"object\",\n  \"fields\": {\n   \"document\": {\n    \"op\": \"path\",\n    \"path\": \"compose\"\n   },\n   \"composed\": {\n    \"op\": \"literal\",\n    \"value\": true\n   },\n   \"digest\": {\n    \"op\": \"path\",\n    \"path\": \"digest\"\n   }\n  }\n }\n}"
+            },
+            {
+              "click": "decl:resolve"
             }
           ]
         },
         {
           "id": "sel-not-compiled",
-          "say": "Now the selections. Writing what selects not compiled puts that outcome on the circuit, wired from the operator check.",
+          "say": "Now the selections. Writing what selects not compiled puts that outcome on the circuit, wired from the operator check. It lands on the circuit as an outcome.",
           "do": [
             {
-              "click": "decl:write"
+              "paste": "input:expr",
+              "text": "{\n \"outcome\": \"NOT_COMPILED\",\n \"when\": {\n  \"op\": \"if\",\n  \"when\": {\n   \"op\": \"path\",\n   \"path\": \"operators\"\n  },\n  \"then\": {\n   \"op\": \"literal\",\n   \"value\": false\n  },\n  \"else\": {\n   \"op\": \"literal\",\n   \"value\": true\n  }\n }\n}"
+            },
+            {
+              "click": "decl:resolve"
             }
           ]
         },
         {
           "id": "sel-incomplete",
-          "say": "Writing what selects incomplete puts the second outcome on the circuit, wired from both checks.",
+          "say": "Pasting what selects incomplete puts the second outcome on the circuit, wired from both checks. It lands on the circuit as an outcome.",
           "do": [
             {
-              "click": "decl:write"
+              "paste": "input:expr",
+              "text": "{\n \"outcome\": \"INCOMPLETE\",\n \"when\": {\n  \"op\": \"if\",\n  \"when\": {\n   \"op\": \"path\",\n   \"path\": \"operators\"\n  },\n  \"then\": {\n   \"op\": \"if\",\n   \"when\": {\n    \"op\": \"path\",\n    \"path\": \"complete\"\n   },\n   \"then\": {\n    \"op\": \"literal\",\n    \"value\": false\n   },\n   \"else\": {\n    \"op\": \"literal\",\n    \"value\": true\n   }\n  },\n  \"else\": {\n   \"op\": \"literal\",\n   \"value\": false\n  }\n }\n}"
+            },
+            {
+              "click": "decl:resolve"
             }
           ]
         },
         {
           "id": "sel-composed",
-          "say": "Writing what selects composed puts the last outcome on the circuit. Every outcome is there because an expression selects it, and the first fixture selects composed.",
+          "say": "Pasting what selects composed puts the last outcome on the circuit. Every outcome is there because an expression selects it, and the first fixture selects composed. It lands on the circuit as an outcome.",
           "do": [
             {
-              "click": "decl:write"
+              "paste": "input:expr",
+              "text": "{\n \"outcome\": \"COMPOSED\",\n \"when\": {\n  \"op\": \"if\",\n  \"when\": {\n   \"op\": \"path\",\n   \"path\": \"operators\"\n  },\n  \"then\": {\n   \"op\": \"path\",\n   \"path\": \"complete\"\n  },\n  \"else\": {\n   \"op\": \"literal\",\n   \"value\": false\n  }\n }\n}"
+            },
+            {
+              "click": "decl:resolve"
             }
           ]
         }
@@ -203,7 +239,7 @@
         },
         {
           "id": "bind",
-          "say": "Binding pins the command's circuit to the capability by its name and its digest. This is the circuit before and after, at each pointer that changed, and the expression worked out again on the fixture.",
+          "say": "Binding makes the new capability the provider of the command's call step. It arrives in that step's slot through its port, drawn here before and after, and the command is pinned to its digest.",
           "do": [
             {
               "click": "decl:tab:bind"

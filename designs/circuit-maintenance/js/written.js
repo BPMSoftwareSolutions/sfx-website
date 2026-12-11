@@ -36,6 +36,9 @@ export function writtenOf(E, D, cap) {
   const src = sourceOfWritten(E, D, cap);
   if (src.steps.some((/** @type {any} */ s) => !s.expression) || src.outcomes.some((/** @type {any} */ o) => !o.when)) return null;
   const doc = circuitDocOfSej(src, { namespace: c.namespace });
+  // Only a circuit whose steps are the ones its expressions create is drawn from them.
+  const mine = (c.operations ?? []).filter(live).map((/** @type {any} */ o) => o.name).sort().join(), theirs = doc.operations.map((/** @type {any} */ o) => o.name).sort().join();
+  if (mine !== theirs) return null;
   const mark = (/** @type {any[]} */ mine, /** @type {any[]} */ theirs, /** @type {string} */ key) => mine.map((x) => { const t = (theirs ?? []).find((/** @type {any} */ y) => y[key] === x[key] && live(y)); return t?._state ? { ...x, _state: t._state, ...(t._edits ? { _edits: t._edits } : {}) } : x; });
   return {
     ...doc,

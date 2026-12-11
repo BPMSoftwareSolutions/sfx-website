@@ -191,6 +191,20 @@
           "display": "estate"
         },
         {
+          "id": "authored",
+          "say": "Here’s how it was authored in the catalogue’s own screens. Fulfillment is typed in, one expression at a time. Then the selection binds it, and the selection arrives in the command’s step through its port.",
+          "through": {
+            "run": "selection-answered",
+            "execution": "store"
+          },
+          "do": [
+            {
+              "click": "frame:api-catalogue-maintenance/declare-selection#bind-sel"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
           "id": "qualified",
           "say": "Every command of the new generation compiles.",
           "through": {

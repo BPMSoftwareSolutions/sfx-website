@@ -424,7 +424,8 @@ if (!(await loadEngine(D))) report('the chart and document engines of the capabi
 
 // ------------------------------------------------------------------ the expressions come first: they create the circuit
 {
-  const { circuitOfSej } = await import(pathToFileURL(path.join(DESIGN, 'js/from-sej.js')).href);
+  const { circuitOfSej, circuitDocOfSej, bindAsProvider } = await import(pathToFileURL(path.join(DESIGN, 'js/from-sej.js')).href);
+  const { writtenOf, sourceOfWritten } = await import(pathToFileURL(path.join(DESIGN, 'js/written.js')).href);
   // The scenes that author a capability expressions first. No beat of one creates a step or an outcome by a form; each is made by saving the
   // expression that writes it, and the circuit it leaves is the one circuitOfSej draws from its expressions.
   const FIRST = ['sej'];
@@ -440,7 +441,7 @@ if (!(await loadEngine(D))) report('the chart and document engines of the capabi
   for (const id of FIRST) {
     const found = [];
     let S = initial(D, D.scenes[id].start);
-    let made = 0;
+    let made = 0, drawn_ = 0, bindings_ = 0;
     for (const [i, b] of beatsOf(D.scenes[id]).entries()) {
       for (const a of b.do) {
         const S0 = S;
@@ -462,7 +463,39 @@ if (!(await loadEngine(D))) report('the chart and document engines of the capabi
           if (drawn.steps.filter((x) => x.kind === 'invocation').map((x) => x.name).sort().join() !== call) found.push(`beat ${i + 1} (${b.id}): the steps that call a provider are not the ones its expressions create`);
         }
       }
+      // What is on the screen at the end of the beat: the circuit its saved expressions create, part for part.
+      if (S.view === 'circuit' && S.cap && S.E.circuits[S.cap]?._state === 'added' && !S.editor) {
+        const w = writtenOf(S.E, D, S.cap);
+        if (!w) { if ((S.E.circuits[S.cap].operations ?? []).filter(live).length) found.push(`beat ${i + 1} (${b.id}): the circuit is not drawn from its expressions`); }
+        else {
+          drawn_ += 1;
+          const want = circuitDocOfSej(sourceOfWritten(S.E, D, S.cap), { namespace: S.E.circuits[S.cap].namespace });
+          const mine = S.E.circuits[S.cap];
+          const ids = (/** @type {any[]} */ l, /** @type {string} */ k) => (l ?? []).filter(live).map((/** @type {any} */ x) => x[k]).sort().join();
+          if (ids(w.operations, 'name') !== ids(want.operations, 'name') || ids(w.slots, 'id') !== ids(want.slots, 'id') || ids(w.providers, 'id') !== ids(want.providers, 'id') || ids(w.then.variants, 'id') !== ids(want.then.variants, 'id')) found.push(`beat ${i + 1} (${b.id}): the drawn circuit is not circuitDocOfSej of what is saved`);
+          // The saved circuit holds what the document does: the slots with their ports, the providers, the outcomes.
+          for (const s of want.slots) if (!(mine.slots ?? []).filter(live).some((/** @type {any} */ x) => x.id === s.id && x.platform === s.platform)) found.push(`beat ${i + 1} (${b.id}): slot ${s.id} on ${s.platform} is not in the circuit`);
+          for (const p of want.providers) if (!(mine.providers ?? []).filter(live).some((/** @type {any} */ x) => x.id === p.id)) found.push(`beat ${i + 1} (${b.id}): provider ${p.id} is not in the circuit`);
+          for (const o of want.operations) { const x = (mine.operations ?? []).filter(live).find((/** @type {any} */ y) => y.name === o.name); if (!x || x.slot !== o.slot) found.push(`beat ${i + 1} (${b.id}): step ${o.name} is not on slot ${o.slot}`); }
+          // Every call is bound the way bindAsProvider binds it: the provider into the call step's slot, through the port its request contract gives.
+          let bound = 0;
+          for (const o of (mine.operations ?? []).filter(live).filter((/** @type {any} */ x) => x.dispatch && x.calls)) {
+            const src = sourceOfWritten(S.E, D, S.cap);
+            const placeholder = { ...src, steps: src.steps.map((/** @type {any} */ s) => (s.name === o.name ? { ...s, provider: 'a-capability-to-bind' } : s)) };
+            const r = bindAsProvider(circuitDocOfSej(placeholder, { namespace: mine.namespace }), o.name, { id: o.calls, given: { contract: S.E.circuits[o.calls]?.given?.contract } });
+            bound += 1;
+            const ids = (/** @type {any[]} */ l, /** @type {string} */ k) => l.map((/** @type {any} */ x) => x[k]).sort().join();
+            if (ids(r.doc.operations, 'name') !== ids(want.operations, 'name') || ids(r.doc.slots, 'id') !== ids(want.slots, 'id') || ids(r.doc.providers, 'id') !== ids(want.providers, 'id')) found.push(`beat ${i + 1} (${b.id}): the circuit bound to ${o.calls} is not the one bindAsProvider makes`);
+            if (r.binding.slot !== o.slot || r.binding.provider !== o.calls || r.binding.platform !== (mine.slots ?? []).find((/** @type {any} */ s) => s.id === o.slot)?.platform) found.push(`beat ${i + 1} (${b.id}): step ${o.name} is not bound on slot ${r.binding.slot} to ${r.binding.provider}`);
+            for (const x of (S.strip?.items ?? []).filter((/** @type {any} */ y) => y.cap === S.cap).flatMap((/** @type {any} */ y) => y.drawn?.bindings ?? [])) if (x.step === o.name && (x.port !== r.binding.port || x.slot !== r.binding.slot || x.platform !== r.binding.platform || x.provider !== r.binding.provider)) found.push(`beat ${i + 1} (${b.id}): the strip's binding of ${o.name} is not bindAsProvider's`);
+          }
+          bindings_ += bound;
+          const html = view(S, D);
+          for (const t of [...want.operations.map((/** @type {any} */ o) => `operation:${o.name}`), ...want.slots.map((/** @type {any} */ s) => `slot:${s.id}`), ...want.providers.map((/** @type {any} */ p) => `provider:${p.id}`), ...want.then.variants.map((/** @type {any} */ v) => `variant:${v.id}`)]) if (!html.includes(`data-t="${t}"`)) found.push(`beat ${i + 1} (${b.id}): ${t} is not drawn`);
+        }
+      }
     }
+    report(`scene ${id}: the circuit drawn is circuitDocOfSej of what is saved (${drawn_} drawings, ${bindings_} bindings each as bindAsProvider makes it), every step, slot, provider and outcome of it a part on the screen`, found);
     report(`scene ${id}: the expressions come first, ${made} steps and outcomes each made by saving the expression that writes it, and the circuit is what circuitOfSej draws from them`, [...found, ...(made ? [] : ['it makes no step or outcome'])]);
   }
 }

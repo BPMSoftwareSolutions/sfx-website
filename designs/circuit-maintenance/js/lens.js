@@ -125,7 +125,22 @@ function tilesOf(S, D, kind, key) {
       if (item.fixture) t.push(['prov-fixture', { value: W.fixture, tone: 'warn', pop: W.fixtureAbout }]);
       t.push(['prov-ops', { value: String(bound.length), sub: bound.map((o) => o.name).join(', ') || W.none, tone: bound.length ? 'plain' : 'warn', go: bound[0] ? { sel: `operation:${bound[0].name}` } : undefined }]);
       t.push(['prov-id', { value: item.id, sub: item.name }]);
+      { const pf = D.kernels?.profiles?.[key], kn = pf && D.kernels.kernels.find((/** @type {any} */ k) => k.id === pf.kernel);
+        if (kn) {
+          t.push(['prov-profile', { value: kn.word, sub: Object.entries(pf.entry).map(([a, b]) => `${a} ${b}`).join(' · '), glyph: kn.glyph, tone: kn.tone, pop: JSON.stringify({ kernel: pf.kernel, entry: pf.entry, host: pf.host }, null, 1), go: { sel: `kernel:${kn.id}` } }]);
+          t.push(['prov-code', { value: `${pf.digest.slice(0, 19)}…`, sub: pf.runtime, pop: JSON.stringify({ file: pf.file, digest: pf.digest, example: pf.example, given: pf.given, answer: pf.answer }, null, 1) }]);
+        } }
       if (E.circuits[key]) t.push(['prov-circuit', { value: E.circuits[key].name, sub: W.openCircuit, go: { open: key }, tone: 'violet' }]);
+      break;
+    }
+    case 'kernel': {
+      // A kernel of this circuit: the runtime, the profile schema its language asks for, the providers it runs and what it resolved on the last run.
+      const lang = D.kernel.languages[item.language], users = (c.providers ?? []).filter(live).filter((/** @type {any} */ p) => D.kernels.profiles[p.id]?.kernel === key);
+      t.push(['kernel-runtime', { value: item.runtime, sub: item.word, glyph: item.glyph, tone: item.tone }]);
+      t.push(['kernel-schema', { value: lang.entry.join(', '), sub: item.language, pop: JSON.stringify(lang, null, 1) }]);
+      t.push(['kernel-providers', { value: String(users.length), sub: users.map((/** @type {any} */ p) => p.id).join(', '), go: users[0] ? { sel: `provider:${users[0].id}` } : undefined }]);
+      const ran = (S.last?.[cap]?.steps ?? []).filter((/** @type {any} */ x) => x.result === 'ok').map((/** @type {any} */ x) => ops.find((o) => o.name === x.op)).filter((/** @type {any} */ o) => o && users.some((/** @type {any} */ p) => p.id === (o.provider ?? o.calls)));
+      if (ran[0]) { const pf = D.kernels.profiles[ran[0].provider ?? ran[0].calls]; t.push(['kernel-resolved', { value: pf.host.providerProfileId, sub: Object.entries(pf.entry).map(([a, b]) => `${a} ${b}`).join(' · '), tone: 'ok', pop: JSON.stringify({ read: pf.host, resolved: pf.entry, loaded: pf.digest, returned: pf.answer }, null, 1) }]); }
       break;
     }
     case 'model': {
@@ -231,7 +246,8 @@ function headOf(S, D, kind, key) {
   if (item?._state) chips.push(`<span class="chip st-${item._state}">${icon(D.surface.states[item._state].glyph)}${esc(D.surface.states[item._state].word)}</span>`);
   for (const f of found) chips.push(btn(`finding:${f.rule.id}`, { fix: { rule: f.rule.id, key } }, `${icon(D.checks.severity[f.rule.severity].glyph)}<span>${esc(fill(f.rule.short, { n: (c.then?.named ?? []).length }))}</span><span class="pop" role="tooltip"><b>${esc(f.rule.title)}</b><span>${esc(f.rule.about)}</span><em>${esc(fill(W.repairWith, { word: f.rule.repair.word }))}</em></span>`, `chip sev-${f.rule.severity}`));
   const art = kind === 'capability' ? c.emblem : kind === 'provider' ? item?.emblem : null;
-  const medal = art ? `<img class="medal-img" alt="" src="${esc(fill(D.look.art, { sha256: art.sha256 }))}">` : icon(kind === 'model' ? modelsOf(S.E, D).find((/** @type {any} */ q) => q.id === item?.selection)?.glyph ?? k.glyph : k.glyph);
+  const mark = kind === 'kernel' ? D.art?.[item?.art] : null;
+  const medal = mark ? `<img class="medal-img art-pic a-mark p-${mark.plate}" alt="" src="${esc(mark.url)}">` : art ? `<img class="medal-img" alt="" src="${esc(fill(D.look.art, { sha256: art.sha256 }))}">` : icon(kind === 'model' ? modelsOf(S.E, D).find((/** @type {any} */ q) => q.id === item?.selection)?.glyph ?? k.glyph : k.glyph);
   return `<header class="lens-head tone-${k.tone}"><span class="medal">${medal}</span><div class="lens-title"><h2>${esc(title)}</h2><p>${esc(sub)}</p></div><div class="chips">${chips.join('')}</div></header>`;
 }
 
@@ -722,6 +738,25 @@ export function declarationPanelOf(S, D) {
   return `<section class="lens panel" aria-label="${esc(W.title)}"><header class="lens-head tone-blue"><span class="medal">${icon(form.glyph)}</span><div class="lens-title"><h2>${esc(fill(W.title2, { id: cap }))}</h2><p>${esc(form.word)}</p></div></header><div class="cs"><ul class="cs-list"><li class="cs-cap"><p class="cs-how">${esc(form.about)}</p><ul>${facts.map((x) => `<li class="cs-row"><code>${esc(x)}</code></li>`).join('')}</ul><p class="cs-how">${esc(mine.length ? fill(W.staged, { n: mine.length }) : W.none)}</p></li></ul><ul class="cs-checks">${prof}<li class="note">${icon('info')}<span>${esc(fill(W.read, { model: D.declarations.read.model }))}</span></li></ul></div></section>`;
 }
 
+/**
+ * What each kernel resolved on a run, one block for each step whose provider's profile names a kernel: the profile it read, the entry it
+ * resolved, the code it loaded by its digest, the runtime it ran it in and the answer the code returned, in colour.
+ * @param {any} D @param {any} c the circuit @param {any} r a result of runOf
+ */
+function resolutionsOf(D, c, r) {
+  const W = D.surface.panels.run.resolution;
+  const rows = r.steps.filter((/** @type {any} */ s) => s.result === 'ok').map((/** @type {any} */ s) => {
+    const op = (c.operations ?? []).find((/** @type {any} */ o) => o.name === s.op), pf = D.kernels.profiles[op?.provider ?? op?.calls], kn = pf && D.kernels.kernels.find((/** @type {any} */ k) => k.id === pf.kernel);
+    return kn ? { s, pf, kn } : null;
+  }).filter(Boolean);
+  if (!rows.length) return '';
+  const li = rows.map((/** @type {any} */ { s, pf, kn }) => {
+    const A = D.art?.[kn.art], mark = A ? `<img class="art-pic a-mark p-${A.plate}" alt="" src="${esc(A.url)}">` : icon(kn.glyph);
+    return `<li class="res tone-${kn.tone}">${btn(`res:${s.op}`, { sel: `kernel:${kn.id}` }, `${mark}<b>${esc(kn.word)}</b><small>${esc(s.op)}</small>`, 'res-head')}<dl><dt>${esc(W.reads)}</dt><dd>${esc(pf.host.providerProfileId)}</dd><dt>${esc(W.resolves)}</dt><dd>${esc(Object.entries(pf.entry).map(([a, b]) => `${a} ${b}`).join(' · '))}</dd><dt>${esc(W.loads)}</dt><dd>${esc(pf.digest.slice(0, 19))}…</dd><dt>${esc(W.runs)}</dt><dd>${esc(kn.runtime)}</dd><dt>${esc(W.returns)}</dt><dd><pre class="sej-out" data-t="res-answer:${esc(s.op)}">${paintOf(D, 'json', JSON.stringify(pf.answer, null, 2))}</pre></dd></dl></li>`;
+  }).join('');
+  return `<div class="fld"><span>${esc(W.title)}</span><ol class="res-list" data-t="resolved">${li}</ol></div>`;
+}
+
 /** Run it: the input, then each step as the run went. @param {any} S @param {any} D */
 export function runPanelOf(S, D) {
   const W = D.surface.panels.run, c = S.E.circuits[S.cap], K = D.kinds;
@@ -732,8 +767,9 @@ export function runPanelOf(S, D) {
   // A capability with a composed UI/UX contract is run through its own microfrontend: its form takes the input, its card and outcome views show the run.
   if (composed(c.experience)) return `<section class="lens panel" aria-label="${esc(W.title)}"><header class="lens-head tone-green"><span class="medal">${icon('play')}</span><div class="lens-title"><h2>${esc(W.title)}</h2><p>${esc(S.changes.length ? fill(W.trial, { n: S.changes.length }) : W.asIs)} · ${esc(W.through)}</p></div></header>${previewOf(S, D, S.cap, { mode: 'run' })}<p class="ed-note">${icon('info')}${esc(W.simulated)}</p></section>`;
   const strip = r ? `<ol class="strip">${r.steps.map((/** @type {any} */ s, /** @type {number} */ i) => `<li class="rs-${s.result}">${btn(`ran:${s.op}`, { sel: `operation:${s.op}` }, `<i>${i + 1}</i><b>${esc(s.op)}</b><small>${esc(s.result === 'fail' ? s.code ?? '' : s.ms != null ? fill(D.surface.lens.values.ms, { s: (s.ms / 1000).toFixed(1) }) : s.result === 'skip' ? D.surface.lens.values.ran.skip : '')}</small>`, 'rs')}</li>`).join('')}<li class="rs-end ${r.outcome.classification}">${icon(r.outcome.classification === 'success' ? K.outcomes.success : r.outcome.classification === 'failure' ? K.outcomes.failure : K.outcomes.unmatched)}<b>${esc(r.outcome.id)}</b></li></ol>` : '';
+  const res = r ? resolutionsOf(D, c, r) : '';
   const own = r && S.run?.own ? `<div class="fld"><span>${esc(W.worked)}</span><pre class="sej-out" data-t="run-worked">${paintOf(D, 'json', JSON.stringify(S.run.worked ?? {}, null, 2))}</pre></div><div class="fld"><span>${esc(W.returned)}</span><pre class="sej-out" data-t="run-result">${paintOf(D, 'json', JSON.stringify(S.run.own, null, 2))}</pre></div>` : '';
-  return `<section class="lens panel" aria-label="${esc(W.title)}"><header class="lens-head tone-green"><span class="medal">${icon('play')}</span><div class="lens-title"><h2>${esc(W.title)}</h2><p>${esc(S.changes.length ? fill(W.trial, { n: S.changes.length }) : W.asIs)}</p></div><div class="chips">${btn('run:go', { run: true }, `${icon('play')}<span>${esc(r ? W.again : W.go)}</span>`, 'act primary', missing.length > 0)}</div></header><div class="run-body"><div class="ins">${ins}<p class="ed-note">${icon('info')}${esc(W.simulated)}</p></div>${strip}${own}</div></section>`;
+  return `<section class="lens panel" aria-label="${esc(W.title)}"><header class="lens-head tone-green"><span class="medal">${icon('play')}</span><div class="lens-title"><h2>${esc(W.title)}</h2><p>${esc(S.changes.length ? fill(W.trial, { n: S.changes.length }) : W.asIs)}</p></div><div class="chips">${btn('run:go', { run: true }, `${icon('play')}<span>${esc(r ? W.again : W.go)}</span>`, 'act primary', missing.length > 0)}</div></header><div class="run-body"><div class="ins">${ins}<p class="ed-note">${icon('info')}${esc(W.simulated)}</p></div>${strip}${res}${own}</div></section>`;
 }
 
 /** The catalogue: every circuit the design holds, to open one. @param {any} S @param {any} D */

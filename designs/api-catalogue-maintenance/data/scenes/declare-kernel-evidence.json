@@ -71,40 +71,56 @@
       "beats": [
         {
           "id": "evidence",
-          "say": "Writing the request to the estate’s scenario verifier puts the evidence step on the circuit. It hands over the capability and the kernels, and each kernel answers with its own observation in its own shape.",
+          "say": "Pasting the request to the estate’s scenario verifier puts the evidence step on the circuit. It hands over the capability and the kernels, and each kernel answers with its own observation in its own shape. The request lands on a transformation slot, and the call on an invocation slot to its provider.",
           "do": [
             {
               "click": "decl:tab:write"
             },
             {
-              "click": "decl:write"
+              "paste": "input:expr",
+              "text": "{\n \"name\": \"evidence\",\n \"calls\": \"verify-provider-scenario\",\n \"expression\": {\n  \"op\": \"object\",\n  \"fields\": {\n   \"capabilityId\": {\n    \"op\": \"path\",\n    \"path\": \"capabilityId\"\n   },\n   \"kernels\": {\n    \"op\": \"path\",\n    \"path\": \"kernels\"\n   }\n  }\n }\n}"
+            },
+            {
+              "click": "decl:resolve"
             }
           ]
         },
         {
           "id": "compare",
-          "say": "The expression that puts each observation in one shape reads what the verifier answered, so a wire runs from the evidence step to a new step. It maps the capitalised names the C sharp kernel answers and the different names Java uses, so every kernel ends with the same five members.",
+          "say": "The expression that puts each observation in one shape reads what the verifier answered, so a wire runs from the evidence step to a new step. It maps the capitalised names the C sharp kernel answers and the different names Java uses, so every kernel ends with the same five members. It lands on a transformation slot.",
           "do": [
             {
-              "click": "decl:write"
+              "paste": "input:expr",
+              "text": "{\n \"name\": \"compare\",\n \"expression\": {\n  \"op\": \"map\",\n  \"from\": {\n   \"op\": \"path\",\n   \"path\": \"evidence.observations\"\n  },\n  \"as\": \"o\",\n  \"value\": {\n   \"op\": \"if\",\n   \"when\": {\n    \"op\": \"equals\",\n    \"left\": {\n     \"op\": \"path\",\n     \"path\": \"Kernel\",\n     \"from\": \"o\"\n    },\n    \"right\": {\n     \"op\": \"literal\",\n     \"value\": \"csharp\"\n    }\n   },\n   \"then\": {\n    \"op\": \"object\",\n    \"fields\": {\n     \"kernel\": {\n      \"op\": \"path\",\n      \"path\": \"Kernel\",\n      \"from\": \"o\"\n     },\n     \"input\": {\n      \"op\": \"object\",\n      \"fields\": {\n       \"store\": {\n        \"op\": \"path\",\n        \"path\": \"Request.Store\",\n        \"from\": \"o\"\n       },\n       \"sku\": {\n        \"op\": \"path\",\n        \"path\": \"Request.Sku\",\n        \"from\": \"o\"\n       },\n       \"requested\": {\n        \"op\": \"path\",\n        \"path\": \"Request.Requested\",\n        \"from\": \"o\"\n       }\n      }\n     },\n     \"outcome\": {\n      \"op\": \"path\",\n      \"path\": \"Outcome\",\n      \"from\": \"o\"\n     },\n     \"value\": {\n      \"op\": \"object\",\n      \"fields\": {\n       \"unreserved\": {\n        \"op\": \"path\",\n        \"path\": \"Result.Unreserved\",\n        \"from\": \"o\"\n       }\n      }\n     },\n     \"runtime\": {\n      \"op\": \"path\",\n      \"path\": \"Host\",\n      \"from\": \"o\"\n     }\n    }\n   },\n   \"else\": {\n    \"op\": \"if\",\n    \"when\": {\n     \"op\": \"equals\",\n     \"left\": {\n      \"op\": \"path\",\n      \"path\": \"kernel\",\n      \"from\": \"o\"\n     },\n     \"right\": {\n      \"op\": \"literal\",\n      \"value\": \"java\"\n     }\n    },\n    \"then\": {\n     \"op\": \"object\",\n     \"fields\": {\n      \"kernel\": {\n       \"op\": \"path\",\n       \"path\": \"kernel\",\n       \"from\": \"o\"\n      },\n      \"input\": {\n       \"op\": \"object\",\n       \"fields\": {\n        \"store\": {\n         \"op\": \"path\",\n         \"path\": \"args.store\",\n         \"from\": \"o\"\n        },\n        \"sku\": {\n         \"op\": \"path\",\n         \"path\": \"args.sku\",\n         \"from\": \"o\"\n        },\n        \"requested\": {\n         \"op\": \"path\",\n         \"path\": \"args.requested\",\n         \"from\": \"o\"\n        }\n       }\n      },\n      \"outcome\": {\n       \"op\": \"path\",\n       \"path\": \"selected\",\n       \"from\": \"o\"\n      },\n      \"value\": {\n       \"op\": \"object\",\n       \"fields\": {\n        \"unreserved\": {\n         \"op\": \"path\",\n         \"path\": \"answer.unreserved\",\n         \"from\": \"o\"\n        }\n       }\n      },\n      \"runtime\": {\n       \"op\": \"path\",\n       \"path\": \"vm\",\n       \"from\": \"o\"\n      }\n     }\n    },\n    \"else\": {\n     \"op\": \"object\",\n     \"fields\": {\n      \"kernel\": {\n       \"op\": \"path\",\n       \"path\": \"kernel\",\n       \"from\": \"o\"\n      },\n      \"input\": {\n       \"op\": \"object\",\n       \"fields\": {\n        \"store\": {\n         \"op\": \"path\",\n         \"path\": \"input.store\",\n         \"from\": \"o\"\n        },\n        \"sku\": {\n         \"op\": \"path\",\n         \"path\": \"input.sku\",\n         \"from\": \"o\"\n        },\n        \"requested\": {\n         \"op\": \"path\",\n         \"path\": \"input.requested\",\n         \"from\": \"o\"\n        }\n       }\n      },\n      \"outcome\": {\n       \"op\": \"path\",\n       \"path\": \"outcome\",\n       \"from\": \"o\"\n      },\n      \"value\": {\n       \"op\": \"object\",\n       \"fields\": {\n        \"unreserved\": {\n         \"op\": \"path\",\n         \"path\": \"value.unreserved\",\n         \"from\": \"o\"\n        }\n       }\n      },\n      \"runtime\": {\n       \"op\": \"path\",\n       \"path\": \"runtime\",\n       \"from\": \"o\"\n      }\n     }\n    }\n   }\n  }\n }\n}"
+            },
+            {
+              "click": "decl:resolve"
             }
           ]
         },
         {
           "id": "sel-comparable",
-          "say": "Writing what selects comparable puts that outcome on the circuit, wired from the step that put the observations in one shape. It holds when every outcome equals the first one.",
+          "say": "Pasting what selects comparable puts that outcome on the circuit, wired from the step that put the observations in one shape. It holds when every outcome equals the first one. It lands on the circuit as an outcome.",
           "do": [
             {
-              "click": "decl:write"
+              "paste": "input:expr",
+              "text": "{\n \"outcome\": \"COMPARABLE\",\n \"when\": {\n  \"op\": \"every\",\n  \"from\": {\n   \"op\": \"path\",\n   \"path\": \"compare\"\n  },\n  \"as\": \"r\",\n  \"where\": {\n   \"op\": \"equals\",\n   \"left\": {\n    \"op\": \"path\",\n    \"path\": \"outcome\",\n    \"from\": \"r\"\n   },\n   \"right\": {\n    \"op\": \"path\",\n    \"path\": \"compare.0.outcome\"\n   }\n  }\n }\n}"
+            },
+            {
+              "click": "decl:resolve"
             }
           ]
         },
         {
           "id": "sel-differs",
-          "say": "Writing what selects differs puts the second outcome on the circuit. It holds when that same test is false. The first fixture selects comparable.",
+          "say": "Pasting what selects differs puts the second outcome on the circuit. It holds when that same test is false. The first fixture selects comparable. It lands on the circuit as an outcome.",
           "do": [
             {
-              "click": "decl:write"
+              "paste": "input:expr",
+              "text": "{\n \"outcome\": \"DIFFERS\",\n \"when\": {\n  \"op\": \"equals\",\n  \"left\": {\n   \"op\": \"every\",\n   \"from\": {\n    \"op\": \"path\",\n    \"path\": \"compare\"\n   },\n   \"as\": \"r\",\n   \"where\": {\n    \"op\": \"equals\",\n    \"left\": {\n     \"op\": \"path\",\n     \"path\": \"outcome\",\n     \"from\": \"r\"\n    },\n    \"right\": {\n     \"op\": \"path\",\n     \"path\": \"compare.0.outcome\"\n    }\n   }\n  },\n  \"right\": {\n   \"op\": \"literal\",\n   \"value\": false\n  }\n }\n}"
+            },
+            {
+              "click": "decl:resolve"
             }
           ]
         }
@@ -149,7 +165,7 @@
         },
         {
           "id": "bind",
-          "say": "Binding pins the command’s circuit to the comparison by its name and its digest. This is the circuit before and after, at each pointer that changed, and the expression worked out again on the fixture.",
+          "say": "Binding makes the new capability the provider of the command's call step. It arrives in that step's slot through its port, drawn here before and after, and the command is pinned to its digest.",
           "do": [
             {
               "click": "decl:tab:bind"

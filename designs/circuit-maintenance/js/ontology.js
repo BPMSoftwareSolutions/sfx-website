@@ -87,7 +87,7 @@ export function miniOf(S, D, cap, x, y, w, h, found = new Map()) {
   let m = byKey.get(key);
   if (!m) {
     const roles = S.E.roles.filter((/** @type {any} */ r) => r.capability === cap && live(r));
-    const lay = layoutCircuit(c, roles, D.look.layout, { edit: false });
+    const lay = layoutCircuit(c, roles, D.look.layout, { edit: false, kernels: D.kernels });
     m = { w: lay.w, h: lay.h, g: drawCircuit(lay, { D, c, cap, mini: true, findings: found }).replace(/^<svg[^>]*>/, '<g>').replace(/<\/svg>$/, '</g>') };
     byKey.set(key, m);
   }

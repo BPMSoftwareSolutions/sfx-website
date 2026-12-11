@@ -2,7 +2,7 @@
   "$schema": "../../contracts/run.draft.schema.json",
   "id": "groups-derived",
   "use": "groups",
-  "digest": "sha256:0a01331aedc6d6658152bd4c8c9cd81ee60ca07d44cdaced196992e7eaa4ffd2",
+  "digest": "sha256:44a81731be43b75350e7454d5cba9f0f0dde03ed73a3af3da246d66fcda56e3d",
   "follows": {
     "run": "groups-held",
     "from": "execute",
@@ -107,7 +107,7 @@
       "receipt": {
         "id": "r-redeclare",
         "kind": "redeclaration-receipt.v1",
-        "digest": "sha256:b1a346609aa7a1b550ab2640698f031b7942570f459ff7fa3d85447404718c74",
+        "digest": "sha256:380b5736db518bd206c962d48eac588fd6c22db66226608d43b26c6964709a68",
         "previous": "sha256:928f619e03f9e642e612cb7311ee5c5a700c7691c3906357158ed9135dd681f7"
       }
     },
@@ -124,8 +124,8 @@
       "receipt": {
         "id": "r-requalify",
         "kind": "qualification-receipt.v1",
-        "digest": "sha256:4777d0140357790fcfb3de3b2f23f5dadd197968af965babff6d9112b9de5812",
-        "previous": "sha256:b1a346609aa7a1b550ab2640698f031b7942570f459ff7fa3d85447404718c74"
+        "digest": "sha256:8b8d5fb70d262b49a3414bb2b517e5b5bfef38cf37ed13e557797964f8ea9a97",
+        "previous": "sha256:380b5736db518bd206c962d48eac588fd6c22db66226608d43b26c6964709a68"
       }
     },
     {
@@ -141,8 +141,8 @@
       "receipt": {
         "id": "r-republish",
         "kind": "candidate-receipt.v1",
-        "digest": "sha256:d71d96076f42675c4a22fb36a971343cabddcb1f6bdf34d101cf32b6bb7101bb",
-        "previous": "sha256:4777d0140357790fcfb3de3b2f23f5dadd197968af965babff6d9112b9de5812"
+        "digest": "sha256:17a241f21fced206f791c8fd04ed6db527175ba4a10cdd4a13da81f3e18540ba",
+        "previous": "sha256:8b8d5fb70d262b49a3414bb2b517e5b5bfef38cf37ed13e557797964f8ea9a97"
       }
     },
     {
@@ -158,8 +158,8 @@
       "receipt": {
         "id": "r-reactivate",
         "kind": "reactivation-receipt.v1",
-        "digest": "sha256:ceb6f567d28632300a43a8b3187354add5b9f12cd8da99e5225b852e4799414f",
-        "previous": "sha256:d71d96076f42675c4a22fb36a971343cabddcb1f6bdf34d101cf32b6bb7101bb"
+        "digest": "sha256:892e671647e8b01fb4ddf2d387e57187eb029456607526c678d5ea93e618cd1f",
+        "previous": "sha256:17a241f21fced206f791c8fd04ed6db527175ba4a10cdd4a13da81f3e18540ba"
       }
     },
     {
@@ -211,8 +211,8 @@
       "receipt": {
         "id": "r-verify",
         "kind": "verification-receipt.v1",
-        "digest": "sha256:103198b1ad3cb020212484f4eebfdef991349c62b96097332fbc2011776ccfdf",
-        "previous": "sha256:ceb6f567d28632300a43a8b3187354add5b9f12cd8da99e5225b852e4799414f",
+        "digest": "sha256:a13cc2e29634b7e9e48dd9a5f3b77dc7456485c619a9a175f9c7dd07a26f3322",
+        "previous": "sha256:892e671647e8b01fb4ddf2d387e57187eb029456607526c678d5ea93e618cd1f",
         "proves": "verified"
       }
     },
@@ -229,8 +229,8 @@
       "receipt": {
         "id": "r-fulfill",
         "kind": "fulfillment-receipt.v1",
-        "digest": "sha256:535bde063a5926c7c377bb455f259f38c749c3cd828ab62d1969105c38d6e8fa",
-        "previous": "sha256:103198b1ad3cb020212484f4eebfdef991349c62b96097332fbc2011776ccfdf",
+        "digest": "sha256:b8c8dc95cf234ef1f929cb6e7071533b5c6f63fdcc4557cf5d51734049c621bc",
+        "previous": "sha256:a13cc2e29634b7e9e48dd9a5f3b77dc7456485c619a9a175f9c7dd07a26f3322",
         "proves": "fulfilled"
       }
     }
@@ -271,7 +271,8 @@
     {
       "key": "store",
       "word": "Declare generation 53",
-      "observed": "The estate stores generation 53 as the catalogue composed it, with derive circuit group in it."
+      "observed": "The estate stores generation 53 as the catalogue composed it, with derive circuit group in it.",
+      "source": "api-catalogue-maintenance/declare-groups#bind"
     },
     {
       "key": "qualify",
