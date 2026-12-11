@@ -357,10 +357,10 @@ function waterfallOf(S, D, t, I, ex) {
     }
     if (on && x.unaccounted) rows.push(`<div class="wr ua" style="--d:${x.depth + 1}"><div class="wl">${icon('hourglass')}<span>${esc(R.unaccounted)}</span></div><div class="wt"></div><div class="wn">${esc(dur(x.unaccounted))}</div></div>`);
   }
-  const ticks = Array.from({ length: D.look.waterfall.ticks + 1 }, (_, i) => `<span style="left:${(i / D.look.waterfall.ticks) * 100}%">+${esc(dur((span * i) / D.look.waterfall.ticks))}</span>`).join('');
+  const ticks = Array.from({ length: D.look.waterfall.ticks + 1 }, (_, i) => `<span class="tax-e" style="left:${(i / D.look.waterfall.ticks) * 100}%">+${esc(dur((span * i) / D.look.waterfall.ticks))}</span>`).join('');
   const zooms = ['session', 'run', 'exec', 'call'].map((z) => btn(`zoom:${z}`, { zoom: z }, esc(R.zoom[z]), `seg-b${t.zoom === z ? ' on' : ''}`, { off: z === 'call' && !sel, pressed: t.zoom === z })).join('');
   if (t.zoom === 'session') return `<div class="wf-bar"><div class="seg sm">${zooms}</div></div>${sessionWaterfall(S, D, t, I)}`;
-  return `<div class="wf-bar"><div class="seg sm">${zooms}</div><span class="muted">${esc(word(D, 'run.wf.clock', { precision: '100 ns', clock: D.surface.run.wf.clockSource }))}</span><span class="grow"></span><span class="lg wf-q"><i></i>${esc(R.queue)}</span><span class="lg wf-x"><i></i>${esc(R.execution)}</span><span class="lg wf-v"><i></i>${esc(R.provider)}</span><span class="lg wf-p"><i></i>${esc(R.persist)}</span><span class="lg wf-u"><i></i>${esc(R.unknown)}</span></div><div class="wf"><div class="wf-axis">${ticks}</div>${rows.join('')}</div>`;
+  return `<div class="wf-bar"><div class="seg sm">${zooms}</div><span class="muted">${esc(word(D, 'run.wf.clock', { precision: '100 ns', clock: D.surface.run.wf.clockSource }))}</span><span class="grow"></span><span class="lg wf-q"><i></i>${esc(R.queue)}</span><span class="lg wf-x"><i></i>${esc(R.execution)}</span><span class="lg wf-v"><i></i>${esc(R.provider)}</span><span class="lg wf-p"><i></i>${esc(R.persist)}</span><span class="lg wf-u"><i></i>${esc(R.unknown)}</span></div><div class="wf"><div class="wf-axis"><span class="wf-lab"></span><div class="tax">${ticks}</div></div>${rows.join('')}</div>`;
 }
 /** The session the run was admitted in, every run in it on one axis. @param {any} S @param {any} D @param {any} t @param {any} I */
 function sessionWaterfall(S, D, t, I) {
@@ -370,7 +370,7 @@ function sessionWaterfall(S, D, t, I) {
   const a = Math.min(...runs.map((/** @type {any} */ x) => x.admitted)), b = Math.max(...runs.map((/** @type {any} */ x) => Math.min(at, x.completed ?? x.ended ?? at)));
   const span = Math.max(1, b - a);
   const pct = (/** @type {number} */ x) => ((x - a) / span) * 100;
-  return `<div class="wf">${runs.map((/** @type {any} */ x) => `<div class="wr ex${x.id === I.id ? ' on' : ''}">${btn(`wf:run:${x.id}`, { open: { kind: 'run', run: x.id } }, `${icon('route')}<code>${esc(x.id.slice(0, 8))}</code><span>${esc(x.cap)}</span>`, 'wl')}<div class="wt"><i class="wb x" style="left:${pct(x.admitted).toFixed(3)}%;width:${Math.max(0.2, pct(Math.min(at, x.completed ?? x.ended ?? at)) - pct(x.admitted)).toFixed(3)}%"></i></div><div class="wn">${esc(dur(x.ended != null && x.ended <= at ? x.ended - x.admitted : null))}</div></div>`).join('')}</div>`;
+  return `<div class="wf"><div class="wf-axis"><span class="wf-lab"></span></div>${runs.map((/** @type {any} */ x) => `<div class="wr ex${x.id === I.id ? ' on' : ''}">${btn(`wf:run:${x.id}`, { open: { kind: 'run', run: x.id } }, `${icon('route')}<code>${esc(x.id.slice(0, 8))}</code><span>${esc(x.cap)}</span>`, 'wl')}<div class="wt"><i class="wb x" style="left:${pct(x.admitted).toFixed(3)}%;width:${Math.max(0.2, pct(Math.min(at, x.completed ?? x.ended ?? at)) - pct(x.admitted)).toFixed(3)}%"></i></div><div class="wn">${esc(dur(x.ended != null && x.ended <= at ? x.ended - x.admitted : null))}</div></div>`).join('')}</div>`;
 }
 
 /* ------------------------------------------------------------------ calls, events, documents, raw */

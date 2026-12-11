@@ -3,6 +3,18 @@
   "descriptionLimit": 600,
   "runDelayMs": 900,
   "capability": "ask-system-one",
+  "panels": {
+    "words": {
+      "handle": "Drag to resize the {panel}. Arrow keys resize it, double click or Enter hides it and brings it back.",
+      "collapsed": "Hidden: double click the edge to bring it back"
+    },
+    "prototype": [
+      { "id": "assistant", "selector": ".assistant", "edge": "left", "variable": "--sb-assistant-w", "min": 280, "max": 760, "size": 400 }
+    ],
+    "review": [
+      { "id": "preview", "selector": ".review-preview", "edge": "bottom", "variable": "--sb-preview-h", "min": 320, "max": 1400, "size": 660 }
+    ]
+  },
   "typed": {
     "heading": "What System One chose",
     "shape": "The {pattern} scene shape, with probability {p}.",

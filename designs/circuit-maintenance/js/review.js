@@ -7,6 +7,7 @@
 import { view } from './app.js';
 import { beatsOf, replay } from './scene.js';
 import { fill } from './model.js';
+import { resizable } from './splitter.js';
 import { icon } from './lens.js';
 import { framing, setBox } from './camera.js';
 import { capabilityNeedsOf, providerNeedsOf } from './needs.js';
@@ -66,6 +67,9 @@ page.innerHTML = `<header class="rv-top"><span class="brand">${icon('brand')}<b>
   + `<h2>${esc(W.real)}</h2><ul class="real">${T.real.map((/** @type {any} */ r) => `<li>${icon(r.glyph)}<span>${esc(r.text)}</span></li>`).join('')}</ul>`;
 
 /** @type {HTMLElement} */ (document.getElementById('theme')).addEventListener('click', () => { root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark'; localStorage.setItem('cm-theme', root.dataset.theme); });
+
+// The page's own width is the reader's to set, as every panel is (data/look.json panels, js/splitter.js).
+resizable(document.body, D.look.panels.review, { key: 'cm-review-panels', words: D.surface.split });
 
 // Each screen: the workbench in its state, at a scale, framed by the workbench's camera once it is laid out.
 const screens = [...document.querySelectorAll('[data-shot]')];

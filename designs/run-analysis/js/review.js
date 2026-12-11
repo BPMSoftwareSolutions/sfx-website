@@ -14,6 +14,8 @@ const D = await fetch('bundle.json').then((r) => r.json());
 /** @type {HTMLElement} */ (document.getElementById('sprite')).innerHTML = await fetch('icons.svg').then((r) => r.text());
 const root = document.documentElement;
 root.dataset.theme = q.get('theme') ?? localStorage.getItem('ra-theme') ?? 'dark';
+// The screens are drawn at their panels' first sizes (data/look.json panels); the workspace itself resizes them.
+for (const p of D.look.panels) root.style.setProperty(p.variable, `${p.size}px`);
 const T = D.story, W = T.sections, N = D.needs;
 /** A sentence with its slots filled. @param {string} s @param {Record<string, any>} v */
 const fill = (s, v) => s.replace(/\{(\w+)\}/g, (_, k) => String(v[k] ?? ''));

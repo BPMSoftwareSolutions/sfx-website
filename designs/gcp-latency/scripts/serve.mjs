@@ -58,6 +58,7 @@ function handle(req, res) {
   const p = decodeURIComponent(url.pathname);
   if (p === '/' || p === '/designs/gcp-latency') { res.writeHead(302, { location: BASE }); return res.end(); }
   if (p === '/designs/templates/favicon.svg') return send(res, 200, TYPES['.svg'], fs.readFileSync(path.join(ROOT, 'designs/templates/favicon.svg')));
+  if (p === '/designs/circuit-maintenance/js/splitter.js') return send(res, 200, TYPES['.js'], fs.readFileSync(path.join(ROOT, 'designs/circuit-maintenance/js/splitter.js')));
   if (p.startsWith(ARTWORK)) {
     const name = p.slice(ARTWORK.length);
     if (!/^[0-9a-f]{64}\.png$/.test(name)) return send(res, 404, 'text/plain', 'not found');

@@ -11,6 +11,7 @@ import { sha256 } from '../../api-catalogue-maintenance/js/sha256.js';
 import { fold, connect } from './fold.js';
 import { endedRun, initial, main, seek, select, visible, viewOf, beatsOf, useScene, numbered, openWord } from './view.js';
 import { mount as mountPlayer } from './player.js';
+import { resizable } from '../../circuit-maintenance/js/splitter.js';
 const d = await fetch(new URL('../lifecycle.json', import.meta.url)).then((r) => r.json()),
   W = d.surface,
   L = d.lifecycle,
@@ -120,6 +121,11 @@ function startPlayer(at, play) {
     },
     { at, play, guided: q.get('guided') === '1' },
   );
+  panels();
+}
+// Every panel the person can resize, hide and bring back (look.json panels, circuit maintenance's shared splitter), after every redraw.
+function panels() {
+  resizable(document.body, d.look.panels, { key: 'capability-foundation-panels', words: W.panels });
 }
 const btn = (t, g, label, cls = '', inner = '') =>
   '<button type="button" class="' +
@@ -552,6 +558,7 @@ function render(move = false) {
   }
   history.replaceState(null, '', address());
   showModal();
+  panels();
   sync();
   host.dataset.view = 'sha256:' + sha256(JSON.stringify(v));
   const frameNode = host.querySelector('iframe');

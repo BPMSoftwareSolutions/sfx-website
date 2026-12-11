@@ -94,7 +94,8 @@ export async function launch({ webgl = false, args = [], executable = chromePath
         /** The mouse as a person moves and presses it (moved, pressed or released at x, y in the page): trusted input, hit-tested and captured as a real one is. */
         /** A key as a person presses it (keyDown or keyUp, to whatever has the focus): trusted input. */
         async key(kind, key) { await call('Input.dispatchKeyEvent', { type: kind, key, code: key, windowsVirtualKeyCode: { Enter: 13, ' ': 32 }[key] ?? 0 }); },
-        async mouse(kind, x, y) { await call('Input.dispatchMouseEvent', { type: kind, x, y, button: kind === 'mouseMoved' ? 'none' : 'left', buttons: kind === 'mousePressed' ? 1 : 0, clickCount: kind === 'mouseMoved' ? 0 : 1 }); },
+        /** The mouse as a person moves it: `held` moves with the left button down, so a drag is one press, held moves and a release. */
+        async mouse(kind, x, y, held = false) { await call('Input.dispatchMouseEvent', { type: kind, x, y, button: kind === 'mouseMoved' && !held ? 'none' : 'left', buttons: kind === 'mousePressed' || (kind === 'mouseMoved' && held) ? 1 : 0, clickCount: kind === 'mouseMoved' ? 0 : 1 }); },
         async screenshot(file, { transparent = false } = {}) {
           if (transparent) await call('Emulation.setDefaultBackgroundColorOverride', { color: { r: 0, g: 0, b: 0, a: 0 } });
           try {

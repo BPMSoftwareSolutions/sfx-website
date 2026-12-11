@@ -20,7 +20,8 @@
     "xp",
     "providers",
     "source",
-    "agent"
+    "agent",
+    "panels"
   ],
   "properties": {
     "$schema": {
@@ -454,6 +455,23 @@
           "type": "integer",
           "minimum": 1,
           "description": "How many of its last calls the agent's panel lists."
+        }
+      }
+    },
+    "panels": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "workbench",
+        "review"
+      ],
+      "description": "Every panel and sidebar of the workbench and of the review page, resizable by the shared splitter (js/splitter.js). The owner, 2026-12-11: “the UI should never have frozen panels or frozen sidebars that the user can't resize.”",
+      "properties": {
+        "workbench": {
+          "$ref": "https://www.sidefx.io/designs/circuit-maintenance/panels.draft.json"
+        },
+        "review": {
+          "$ref": "https://www.sidefx.io/designs/circuit-maintenance/panels.draft.json"
         }
       }
     }

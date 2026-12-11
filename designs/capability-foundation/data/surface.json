@@ -251,5 +251,9 @@
     "yourTurn": "Your turn: click the part that pulses",
     "ended": "End of the scene. Restart, step back, or keep working: the lifecycle is yours.",
     "scenes": "Scenes"
+  },
+  "panels": {
+    "handle": "Drag, or use the arrow keys, to resize the {panel}; double-click or Enter hides it and brings it back",
+    "collapsed": "Hidden: double-click or Enter brings it back"
   }
 }

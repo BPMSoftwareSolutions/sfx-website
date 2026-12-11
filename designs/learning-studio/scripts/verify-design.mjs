@@ -103,10 +103,22 @@ assert(!/!important/.test(studioCss),'learning-studio.css must not use !importan
 const compare=fs.readFileSync(path.join(root,'compare.html'),'utf8');
 const activities=read('activities.json');
 assert((compare.match(/class="ls-step ls-step-diverges"/g)||[]).length===1 && compare.includes(`class="ls-step ls-step-diverges" id="step-${activities.divergesAt}"`),'Compare must mark exactly the declared divergence');
+// No frozen panels: every declared panel is drawn on a page that loads the splitter, and its size comes from its variable.
+const {panels}=read('panels.json');
+const shellCss=fs.readFileSync(path.join(root,'../../public/css/workbench.css'),'utf8');
+const rendered=[...view.screens.map(({file})=>file),'project.html','projects.html'].map(file=>fs.readFileSync(path.join(root,file),'utf8'));
+assert(rendered.every(page=>page.includes('<script type="module" src="panels.js">')),'A page does not load its resizable panels');
+for(const p of panels){
+ const cls=p.selector.slice(1);
+ assert(rendered.some(page=>new RegExp(`class="(?:[^"]*\\s)?${cls}[\\s"]`).test(page)),'No page draws the declared panel '+p.id);
+ assert((studioCss+shellCss).includes(`var(${p.variable}`),'No layout reads the size of panel '+p.id+' from '+p.variable);
+ assert(!new RegExp(`\\${p.selector}\\{[^}]*(?:^|;)(?:width|height):\\s*\\d`).test(studioCss),'A fixed size on panel '+p.id);
+}
 assert(facts.facts.length>=26,'Missing acceptance facts');
 for(const name of ['PRINCIPAL-PATH.md','PRINCIPAL-CAPSTONE.md','RELIABILITY-CASES.md','INTEGRATION.md','COURSE.md','DESIGN.md','index.html','studio.css','principal.css'])assert(fs.existsSync(path.join(root,name)),'Missing design artifact: '+name);
 for(const script of ['studio.js','principal.js','design-data.js','learning-studio.js','scripts/render-design.mjs','scripts/screens.mjs']){const check=spawnSync(process.execPath,['--check',path.join(root,script)],{encoding:'utf8'});assert(check.status===0,`Invalid JS: ${script}\n${check.stderr}`)}
 console.log('DESIGN_ONLY_CHECKS_PASS');
 console.log('Principal competencies:',axisIds.size,'progression stages:',principal.stages.length,'demonstrations:',principal.demonstrations.length);
 console.log('Spring lessons crosswalked:',principal.springCrosswalk.length,'cases:',cases.cases.length,'screens:',expected.length,'acceptance facts:',facts.facts.length);
+console.log('Resizable panels:',panels.map(p=>p.id).join(', '));
 console.log('No compilation, Java tests, live SideFX estate call, production deployment, grade or credential is claimed.');

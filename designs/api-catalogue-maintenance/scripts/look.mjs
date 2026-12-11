@@ -14,6 +14,7 @@
  *                       logos, and the vault's storage editor with each choice's logo
  *   host                the catalogue's host row (GKE, Cloud Storage, the kernels' logos) hovered, its lens with a kernel hovered, the store's lens,
  *                       and the Engineering row
+ *   panels              the catalogue's lens handle hovered, then raised by the arrow keys (no frozen panels)
  *   sql                 SQL: Object Explorer and the toolbar's databases by the SQL Server logo
  *   estimate            the estimate: today's bill, stage 5 at 10K users for four hours a day with a line hovered, Cloud SQL's terms at stage 6,
  *                       and the vault's change with its finding, repaired in the estimate
@@ -96,6 +97,11 @@ const LOOKS = [
     await page.goto(`${page.base}prototype.html?view=estimate&sel=tier:vault&theme=${page.theme}`); await page.until(ready, 20000); await page.sleep(1600);
     await click(page, '[data-t="what:vault:storage:filestore-zonal"]'); await page.sleep(900); await shot('vault-finding');
     await click(page, '[data-t="finding:key-race"]'); await page.sleep(900); await shot('vault-repaired');
+  } },
+  { name: 'panels', address: 'prototype.html', async take(page, shot) {
+    // The lens handle hovered, then pressed and raised by the keys (the pipe driver moves the mouse with no button held, so it can't drag).
+    await page.sleep(2600); const h = await where(page, '[data-panel="lens-catalogue"]'); await page.mouse('mouseMoved', h.x, h.y); await page.sleep(400); await shot('lens-handle');
+    await page.mouse('mousePressed', h.x, h.y); await page.mouse('mouseReleased', h.x, h.y); for (let k = 0; k < 10; k += 1) { await page.key('keyDown', 'ArrowUp'); await page.key('keyUp', 'ArrowUp'); } await page.sleep(500); await shot('lens-raised');
   } },
   { name: 'sql', address: 'prototype.html?view=sql', async take(page, shot) {
     await page.sleep(2600); await shot('explorer');

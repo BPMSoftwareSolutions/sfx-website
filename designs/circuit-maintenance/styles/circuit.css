@@ -1191,3 +1191,17 @@ pre.agent-desc { margin: 10px 0 0; max-height: 320px; overflow: auto; padding: 1
 .split-top { left: 0; top: -3px; height: 6px; width: 100%; cursor: row-resize; }
 body.is-resizing { user-select: none; }
 .is-collapsed > :not(.split-handle) { display: none; }
+/* Every panel reads its size from the variable the splitter sets (data/look.json panels). */
+.stage > .below { position: relative; height: var(--below-h, auto); max-height: none; }
+.stage.has-below { grid-template-rows: minmax(160px, 1fr) minmax(0, var(--below-h, auto)); }
+.stage.has-dock { grid-template-columns: minmax(0, 1fr) var(--dock-w, 340px); }
+.stage > .ag-dock { position: relative; }
+.below > .sej-strip, .below .xp-board, .below > [data-t="source-panel"] { position: relative; overflow: auto; }
+.below > .sej-strip { max-height: var(--strip-h, none); }
+.below .xp-board { max-height: var(--xp-h, none); }
+.below > [data-t="source-panel"] { max-height: var(--source-h, none); }
+.rv { position: relative; max-width: var(--rv-w, 1240px); }
+/* A handle is always seen: a grip on the edge it drags, so no panel looks frozen. */
+.split-handle::after { content: ""; position: absolute; inset: 0; margin: auto; border-radius: 3px; background: color-mix(in srgb, var(--blue) 55%, var(--line2)); }
+.split-left::after, .split-right::after { width: 4px; height: 44px; }
+.split-top::after, .split-bottom::after { width: 44px; height: 4px; }

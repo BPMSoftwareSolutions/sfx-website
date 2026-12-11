@@ -133,6 +133,7 @@
   const ART = window.CC_ART;
   const C = DATA.copy;
   const CC = {};
+  const SPLITTER = import(new URL('../../circuit-maintenance/js/splitter.js', document.currentScript.src).href);
   window.CC = CC;
 
   /* ================================================================ helpers */
@@ -287,6 +288,8 @@
       if (target) el.scrollTop = Math.max(0, el.scrollTop + target.getBoundingClientRect().top - el.getBoundingClientRect().top - 16);
     });
     if (def && def.after) { try { def.after(main, { key: meta.key, variant: ROUTE.variant, flags: ROUTE.flags }); } catch (e) { console.error(e); } }
+    const P = window.CC_DATA.panels;
+    SPLITTER.then(({ resizable }) => resizable(main, P.list, P));
   }
 
   /* ============================================================ the resolver */

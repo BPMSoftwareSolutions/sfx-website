@@ -388,6 +388,8 @@
     "review.build.controller": "A controller's rounds run on a schedule you authorize once. Each read, plan and apply is an estate run kept by digest, and a round past its budget, or with a target its moves cannot reach, comes back to you.",
     "review.build.controller.glyph": "loop",
     "control.say.applied.budget": "It raised the spend from {from} to {to}, past the budget of {most}, so it waited. You approved plan {digest}…, and the estate applied it.",
-    "control.move.switch": "Turned {v} once, when a cause needs it"
+    "control.move.switch": "Turned {v} once, when a cause needs it",
+    "panel.handle": "Drag to resize the {panel} panel; arrow keys step it, double click or Enter hides it or brings it back",
+    "panel.collapsed": "Hidden: double click or Enter brings it back"
   }
 }

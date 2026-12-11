@@ -162,7 +162,7 @@ export const PAGES = [...STAGE_PAGES, ...KIT_PAGES, 'course'];
 
 /** What screens/world-data-<page>.js carries. The course page is not scripted, so it carries only the words, the cast, the episode and the editions. */
 export function pageData(page) {
-  if (page === 'course') return { page, words: B.words, cast: B.cast, episode: B.episode, editions: B.editions };
+  if (page === 'course') return { page, words: B.words, cast: B.cast, episode: B.episode, editions: B.editions, stage: { panels: B.stage.panels } };
   return { page, ...B };
 }
 
@@ -237,10 +237,11 @@ export function shellPage(page, { title, description, top, body }) {
 export function scriptsOf(page) {
   const engine = '../../../public/js/spatial-engine.js';
   const common = [engine, '../scripts/simulate.js', '../scripts/stage.js'];
-  if (page === 'course') return [`world-data-${page}.js`];
-  if (page === 'tabletop') return [...common, '../scripts/tabletop.js', `world-data-${page}.js`, '../scripts/kit.js'];
-  if (page === 'cast') return [...common, `world-data-${page}.js`, '../scripts/kit.js'];
-  return [...common, '../scripts/soundtrack.js', '../scripts/recorder.js', `world-data-${page}.js`, '../scripts/story.js', '../scripts/voice.js', '../scripts/episode.js'];
+  const panels = '../scripts/panels.js';
+  if (page === 'course') return [`world-data-${page}.js`, panels];
+  if (page === 'tabletop') return [...common, '../scripts/tabletop.js', `world-data-${page}.js`, '../scripts/kit.js', panels];
+  if (page === 'cast') return [...common, `world-data-${page}.js`, '../scripts/kit.js', panels];
+  return [...common, '../scripts/soundtrack.js', '../scripts/recorder.js', `world-data-${page}.js`, '../scripts/story.js', '../scripts/voice.js', '../scripts/episode.js', panels];
 }
 /** The stylesheets this design adds after the shell's. */
 export const stylesOf = (page) => ['../styles/episode.css', ...(page === 'tabletop' ? ['../styles/tabletop.css'] : [])];

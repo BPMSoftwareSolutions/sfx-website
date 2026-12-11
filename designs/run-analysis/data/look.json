@@ -14,7 +14,7 @@
     {"id":"newrun-preview","selector":".nr-side","edge":"left","variable":"--nr-side","min":300,"max":1100,"size":560},
     {"id":"newrun-circuit","selector":".nr-circuit","edge":"bottom","variable":"--nr-circuit","min":140,"max":900,"size":240},
     {"id":"session-authoring","selector":".ses-auth","edge":"right","variable":"--ses-auth","min":260,"max":1100,"size":560},
-    {"id":"date-presets","selector":".dtp-side","edge":"right","variable":"--dtp-side","min":180,"max":420,"size":300}
+    {"id":"calendar","selector":".dtp-cal","edge":"right","variable":"--dtp-cal","min":260,"max":520,"size":300}
   ],
   "zones": {
     "utc": { "id": "utc", "fixed": 0, "label": "UTC" },

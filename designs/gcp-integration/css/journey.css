@@ -254,7 +254,7 @@
 .wb-note-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 
 /* ================================================= the reader panel */
-.wb-main{--rd-w:min(60%,860px)}
+.wb-main{--rd-w:min(calc(100% - 240px),var(--reader-w,860px))}
 .wb-reading .wb-view,.wb-reading .wb-dock{margin-right:var(--rd-w)}
 .wb-reading .wb-thread{padding-left:20px;padding-right:20px}
 .wb-reading .wb-dock{padding:0 16px 12px}
@@ -642,6 +642,7 @@
   .wb-inspect{grid-template-columns:minmax(0,1fr)}
 }
 @media (max-width:767px){
+  .split-handle{display:none}
   .wb-reading .wb-view,.wb-reading .wb-dock{margin-right:0}
   .wb-reader{position:fixed;inset:0;z-index:46;width:auto;border-left:0;animation:wb-sheet-up .4s var(--ease) backwards}
   .wb-rd-head{padding:10px 8px 0 12px}
@@ -720,3 +721,17 @@
 .wb-gap-top{margin-top:12px}
 .wb-thread>.wb-sample{align-self:center}
 @media (max-width:900px){.wb-specs{grid-template-columns:minmax(0,1fr)}}
+
+/* ============================ the shared splitter's handles (copied from designs/circuit-maintenance/styles/circuit.css, its end) */
+.split-handle{position:absolute;z-index:30;background:transparent;touch-action:none}
+.split-handle:hover,.split-handle:focus-visible,body.is-resizing .split-handle{background:color-mix(in srgb,var(--accent) 45%,transparent);outline:none}
+.split-right{top:0;right:-3px;width:6px;height:100%;cursor:col-resize}
+.split-left{top:0;left:-3px;width:6px;height:100%;cursor:col-resize}
+.split-bottom{left:0;bottom:-3px;height:6px;width:100%;cursor:row-resize}
+.split-top{left:0;top:-3px;height:6px;width:100%;cursor:row-resize}
+body.is-resizing{user-select:none}
+body.is-resizing .wb-app,body.is-resizing .wb-side-inner{transition:none}
+.is-collapsed>:not(.split-handle){display:none}
+.wb-side .split-right{right:0}
+.wb-side.is-collapsed{overflow:visible}
+.wb-side.is-collapsed .split-right{right:-6px}

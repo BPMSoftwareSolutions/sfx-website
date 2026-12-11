@@ -3641,5 +3641,9 @@
       "pause": "Pause autopilot",
       "digest": "What autopilot did"
     }
+  },
+  "split": {
+    "handle": "Drag to resize the {panel} panel; double-click or press Enter to hide it",
+    "collapsed": "Hidden: double-click its edge to bring it back"
   }
 }

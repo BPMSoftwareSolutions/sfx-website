@@ -3,6 +3,10 @@
   "v": 1,
   "designStatus": "DRAFT_NOT_ADMITTED",
   "words": {
+    "panels": {
+      "handle": { "authored": "Drag to resize the {panel}; double click or Enter hides it and brings it back" },
+      "collapsed": { "authored": "hidden" }
+    },
     "elements": {
       "person": { "from": "design-discussion.md", "quote": "A person" },
       "personAsks": { "from": "design-discussion.md", "quote": "Who are we following?" },

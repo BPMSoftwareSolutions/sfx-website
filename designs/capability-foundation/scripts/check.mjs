@@ -267,6 +267,19 @@ const all = !process.env.LIFECYCLE_USES;
 const pins = read('data/screens.json');
 check('screens', pins);
 if (all) for (const p of pins.screens) assert.equal(p.facts.view, digest.get(p.scene + '#' + p.beat), p.id);
+// No frozen panel (look.json panels): each pinned screen draws its panels with their handles, and no stylesheet the view loads sizes a
+// declared panel along its dragged edge without reading its variable (a panel's element is its selector without :not() and :has()).
+const P = d.look.panels;
+assert.equal(P.find((p) => p.id === 'player').size, d.look.player.height);
+for (const p of pins.screens) assert(p.facts.panels.every((id) => P.some((x) => x.id === id)) && p.facts.panels.includes('canvas'), p.id);
+for (const css of ['styles/lifecycle.css', '../circuit-maintenance/styles/circuit.css', '../api-catalogue-maintenance/styles/catalogue.css'])
+  for (const [, sel, body] of fs.readFileSync(new URL('../' + css, import.meta.url), 'utf8').matchAll(/([^{}]+)\{([^{}]*)\}/g))
+    for (const p of P) {
+      const el = p.selector.replace(/:(not|has)\([^)]*\)\)?/g, ''), dims = /left|right/.test(p.edge) ? ['width'] : ['height', 'max-height'];
+      if (!sel.split(/,(?![^(]*\))/).some((x) => new RegExp(el.replace(/[.#()]/g, '\\$&') + '($|[.:\\[])').test(x.trim()))) continue;
+      for (const [, prop, value] of body.matchAll(/(?:^|;)\s*([a-z-]+)\s*:\s*([^;]+)/g))
+        assert(!dims.includes(prop) || P.some((x) => x.selector.startsWith(el) && value.includes('var(' + x.variable)), css + ' ' + sel.trim() + ' ' + prop + ' ignores ' + p.variable);
+    }
 // The review page (js/review.js): its words, its glyphs, and every scene and beat it opens.
 const story = read('data/story.json');
 check('story', story);

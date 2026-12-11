@@ -12,6 +12,7 @@ import { busyOf } from './sqlagent.js';
 import { PER_S } from './time.js';
 import { morph } from '../../circuit-maintenance/js/morph.js';
 import { setBox, wholeOf, framing } from '../../circuit-maintenance/js/camera.js';
+import { resizable } from '../../circuit-maintenance/js/splitter.js';
 
 const q = new URLSearchParams(location.search);
 const D = await fetch('bundle.json').then((r) => r.json());
@@ -36,7 +37,11 @@ const hooks = { speed: 1, scene: false, guard: null, onDispatch: null };
 function render() {
   const a = /** @type {any} */ (document.activeElement);
   const focus = a?.dataset?.form ? { name: a.dataset.form, s: a.selectionStart, e: a.selectionEnd } : null;
+  app.querySelectorAll('.split-handle').forEach((h) => h.remove()); // the drawing has none: morph must not reuse one as a part
   morph(app, view(S, D));
+  // Every panel inside a document resizes by the shared splitter (data/look.json panels), each handle titled with its own name.
+  const P = D.surface.shell.panel;
+  for (const p of D.look.panels) resizable(app, [p], { key: 'ra-panels', words: { handle: P.handle.replace('{panel}', P.names[p.id]), collapsed: P.collapsed } });
   if (focus) {
     const el = /** @type {HTMLInputElement | null} */ (app.querySelector(`[data-form="${CSS.escape(focus.name)}"]`));
     if (el && document.activeElement !== el) { el.focus({ preventScroll: true }); try { el.setSelectionRange(focus.s, focus.e); } catch { /* no caret */ } }
@@ -237,7 +242,7 @@ function controlKey(ev, k) {
   return false;
 }
 document.addEventListener('keydown', (ev) => {
-  if (hooks.guard) return;
+  if (hooks.guard || /** @type {HTMLElement} */ (ev.target).closest?.('.split-handle')) return; // a panel's handle keeps its own keys
   const k = keyName(ev);
   if (activeOf(S)?.kind === 'explorer' && controlKey(ev, ev.altKey && ev.key === 'ArrowDown' ? 'Alt+ArrowDown' : ev.key)) { ev.preventDefault(); return; }
   if (k === 'Ctrl+K') { ev.preventDefault(); dispatch({ palette: !S.palette }); return; }

@@ -13,7 +13,7 @@ export function validator() {
   const a = new Ajv({ strict: false, allErrors: true, code: { source: true, esm: true } });
   a.addFormat('date-time', /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d+)?Z$/);
   for (const [dir, names] of [
-    ['../circuit-maintenance', 'circuit run scene feature-spec sej-source sej-edit'],
+    ['../circuit-maintenance', 'circuit run scene feature-spec sej-source sej-edit panels'],
     ['../api-catalogue-maintenance', 'story look'],
     ['.', 'candidates bindings lifecycle circuit uses run scene needs view kinds surface look story screens'],
   ])

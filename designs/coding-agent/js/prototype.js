@@ -144,7 +144,7 @@ document.addEventListener('keydown', (ev) => {
   const el = /** @type {HTMLElement} */ (ev.target);
   // A drawn button (a chip of a circuit group, an SVG element) answers Enter and Space as a button does.
   if ((ev.key === 'Enter' || ev.key === ' ') && el.dataset?.cmd && el.tagName !== 'BUTTON' && el.getAttribute('role') === 'button' && app.contains(el)) { ev.preventDefault(); dispatch(JSON.parse(el.dataset.cmd), el.dataset.t); return; }
-  const where = el.dataset?.form === 'prompt' ? 'composer' : el.matches?.('input, textarea, select') ? null : 'page';
+  const where = el.dataset?.form === 'prompt' ? 'composer' : el.matches?.('input, textarea, select, .split-handle') ? null : 'page';
   if (!where) return;
   const c = keyCmd(S, D, keyName(ev), where);
   if (!c) return;

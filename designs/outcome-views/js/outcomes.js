@@ -38,6 +38,14 @@
 
   /* ========================================================= sample data */
   const VIEWER = { name: 'Sidney Jones', initials: 'SJ', principal: '565de6d4-ebcd-408b-9359-04d21dc62183' };
+  // The panels a person resizes (contract ../circuit-maintenance/contracts/panels.draft.schema.json; the shared splitter reads them).
+  const PANELS = [
+    { id: 'sidebar', selector: '.wb-side', edge: 'right', variable: '--side-w', min: 200, max: 480, size: 276 },
+    { id: 'reader', selector: '.wb-reader', edge: 'left', variable: '--ov-reader-w', min: 360, max: 1200, size: 880 },
+    { id: 'blocks', selector: '.wb-ed > .wb-ed-pane:first-child', edge: 'right', variable: '--ov-blocks-w', min: 200, max: 520, size: 300 },
+    { id: 'callout', selector: '.wb-ed > .wb-ed-pane:last-child', edge: 'left', variable: '--ov-form-w', min: 240, max: 600, size: 340 },
+  ];
+  const SPLIT_WORDS = { handle: 'Drag to resize the {panel}; double click or Enter hides it and brings it back', collapsed: 'hidden' };
   // The owner's real NVDA answer (2026-11-12, 07:19 AM), exactly as the reply carried it.
   const NVDA_TEXT = '{"contractId":"equity-market-price-evidence.v1","disposition":"EQUITY_MARKET_PRICE_EVIDENCE_RESOLVED","payload":{"symbol":"NVDA","region":"US","currency":"USD","observedPrice":173.73,"observedMarketTime":1794430800,"marketState":"PRE","exchange":"NMS","sourceAttribution":"Nasdaq Real Time Price"},"providerTestimony":{"bindingId":"rapidapi-davethebeast-yahoo-finance166-stock-price.v1-EDITED","providerId":"rapidapi/davethebeast/yahoo-finance166","nativeShape":"quoteSummary.result.0.price"}}';
   const NVDA = JSON.parse(NVDA_TEXT);
@@ -597,6 +605,7 @@
     document.body.classList.toggle('gx-still', still);
     document.getElementById('main').innerHTML = shell(s) + (embed ? '' : protoPanel(name));
     document.title = `${name.replace(/-/g, ' ')} · Outcome views prototype`;
+    split.then((m) => m?.resizable(document.body, PANELS, { key: 'outcome-views.panels', words: SPLIT_WORDS }));
     const view = document.getElementById('wb-view');
     view.scrollTop = 0;
     if (s.scrollTo) {
@@ -605,6 +614,8 @@
     }
   }
 
+  // No frozen panels: circuit maintenance's shared splitter, over PANELS.
+  const split = import('../../circuit-maintenance/js/splitter.js').catch(() => null);
   /* ========================================================= interactions */
   document.body.insertAdjacentHTML('afterbegin', ART.sprite);
   window.addEventListener('hashchange', render);

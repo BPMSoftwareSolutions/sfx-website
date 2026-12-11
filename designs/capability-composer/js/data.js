@@ -950,7 +950,23 @@
     return into;
   }
 
+  /* ==================================================================== panels */
+  // Every panel and sidebar the screens draw, resized, hidden and brought back by the one splitter the designs share
+  // (designs/circuit-maintenance/js/splitter.js; each entry holds its contracts/panels.draft.schema.json).
+  const panels = {
+    key: 'capability-composer:panels',
+    words: { handle: 'Drag to resize the {panel}; double click or Enter hides it', collapsed: 'Hidden' },
+    list: [
+      { id: 'sidebar', selector: '.wb-side', edge: 'right', variable: '--side-w', min: 200, max: 480, size: 276 },
+      { id: 'catalogue', selector: '.wb-cc-cat', edge: 'right', variable: '--cc-cat-w', min: 220, max: 560, size: 316 },
+      { id: 'inspector', selector: '.wb-cc-insp', edge: 'left', variable: '--cc-insp-w', min: 240, max: 640, size: 332 },
+      { id: 'ov3', selector: '.wb-cc-ov3', edge: 'left', variable: '--cc-ov3-w', min: 260, max: 680, size: 376 },
+      { id: 'promotion', selector: '.wb-pm-aside', edge: 'left', variable: '--cc-pm-w', min: 240, max: 560, size: 316 },
+    ],
+  };
+
   const DATA = {
+    panels,
     me: ME, ns: NS, D, ID, policy, copy, declarations, circuits, catalog, compositions, checks, projections, proposals,
     explanations, runs, turns, assemblies, views, variants, lists, base: BASE,
     composition, trail, layoutTrail, declared, clone, oversized,

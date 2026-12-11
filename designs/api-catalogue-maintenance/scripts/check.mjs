@@ -72,7 +72,7 @@ const rel = (/** @type {string} */ p) => path.relative(ROOT, p).replace(/\\/g, '
 const ajv = new Ajv2020({ allErrors: true, strict: false });
 ajv.addFormat('date-time', /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$/);
 const ENGINE = path.join(ROOT, 'designs/circuit-maintenance');
-for (const c of ['circuit', 'feature-spec', 'sej-source', 'sej-edit']) ajv.addSchema(JSON.parse(fs.readFileSync(path.join(ENGINE, `contracts/${c}.draft.schema.json`), 'utf8')));
+for (const c of ['circuit', 'feature-spec', 'sej-source', 'sej-edit', 'panels']) ajv.addSchema(JSON.parse(fs.readFileSync(path.join(ENGINE, `contracts/${c}.draft.schema.json`), 'utf8')));
 const CONTRACTS = path.join(DESIGN, 'contracts');
 /** @type {Map<string, any>} */
 const validators = new Map();
@@ -408,6 +408,12 @@ const createdBy = (source) => {
 }
 
 // ------------------------------------------------------------------ the scenes, played
+// No frozen panels: every panel data/look.json declares is drawn on a screen the scenes pass through (its selector's classes on one element
+// and its attributes, :not() aside), and the stylesheet sizes it by its variable, never by a fixed width or height of its own.
+/** @type {Map<string, boolean>} */
+const panelSeen = new Map(D.look.panels.map((/** @type {any} */ p) => [p.id, false]));
+const panelTokens = (/** @type {string} */ sel) => sel.replace(/:not\([^)]*\)/g, '').split(/\s*[>+~ ]\s*/).filter(Boolean).map((c) => ({ classes: [...c.matchAll(/\.([\w-]+)/g)].map((m) => m[1]), attrs: [...c.matchAll(/\[([^\]]+)\]/g)].map((m) => m[1]) }));
+const seePanels = (/** @type {string} */ html) => { for (const p of D.look.panels) if (!panelSeen.get(p.id) && panelTokens(p.selector).every((c) => c.attrs.every((a) => html.includes(a)) && (!c.classes.length || [...html.matchAll(/class="([^"]*)"/g)].some((m) => c.classes.every((k) => m[1].split(/\s+/).includes(k)))))) panelSeen.set(p.id, true); };
 {
   const bad = /undefined|NaN|\[object |\{\w+\|[^}]*\}/;
   const active = D.catalogue.generations.find((/** @type {any} */ g) => g.state === 'active').id;
@@ -424,6 +430,7 @@ const createdBy = (source) => {
     for (const [i, b] of beats.entries()) {
       for (const a of b.do) {
         const html = view(S, D);
+        seePanels(html);
         // Where a scene adds a command or authors a capability, the SEJ is on the screen it does it from, in colour.
         if (a.click === 'ok' && (S.editor?.id === 'new' || (S.editor?.id === 'fixture' && S.E.circuits[S.editor.key]?._state === 'added') || (S.editor?.make && consumerOf(S, D)?.makes.find((/** @type {any} */ m) => m.id === S.editor.make)?.kind === 'authored')) && !(html.includes('data-sej') && (/class="ca-json"/.test(html) || /class="strip-item" data-strip=/.test(html)))) sejFound.push(`beat ${i + 1} (${b.id}): ${S.editor.id} is committed with no SEJ on the screen`);
         screens += 1;
@@ -693,6 +700,18 @@ const createdBy = (source) => {
       ]);
     }
   }
+}
+
+{
+  const css = fs.readFileSync(path.join(DESIGN, 'styles/catalogue.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  const rules = [...css.matchAll(/([^{}]+)\{([^}]*)\}/g)].map((m) => ({ sel: m[1].trim(), body: m[2] }));
+  const bad = [...panelSeen].filter(([, s]) => !s).map(([id]) => `the panel ${id} is drawn on no screen the scenes pass through`);
+  for (const p of D.look.panels) {
+    const axis = p.edge === 'left' || p.edge === 'right' ? 'width' : 'height', last = p.selector.split(/\s*[>+~ ]\s*/).at(-1).replace(/:[\w-]+(\([^)]*\))?/g, '').match(/^[\w-]*(\.[\w-]+)?/)[0];
+    if (!rules.some((r) => r.body.includes(`var(${p.variable}`))) bad.push(`no rule sizes the panel ${p.id} by ${p.variable}`);
+    for (const r of rules) for (const s of r.sel.split(',')) if (s.trim().split(/\s*[>+~ ]\s*/).at(-1).replace(/:[\w-]+(\([^)]*\))?/g, '').endsWith(last.replace(/^[\w-]*(?=\.)/, ''))) for (const [, prop, v] of r.body.matchAll(/(?:^|;)\s*((?:max-)?(?:width|height))\s*:\s*([^;]+)/g)) if (prop.endsWith(axis) && /\d(px|vh|vw|%)/.test(v) && !v.includes('var(')) bad.push(`${s.trim()} gives the panel ${p.id} a fixed ${prop} (${v.trim()}), not its ${p.variable}`);
+  }
+  report(`no frozen panels: each of the ${D.look.panels.length} panels data/look.json declares is drawn on a screen the scenes pass through, and the stylesheet sizes it by its variable alone`, bad);
 }
 
 // ------------------------------------------------------------------ the reader

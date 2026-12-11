@@ -8,6 +8,7 @@
  *     objects name, every family and kind;
  *   - every glyph named, in the data and in the code, is one of the app's sprite (src/views/workbench/icons.js);
  *   - every word the pages read is in data/surface.json: the sweep of states (scripts/words.mjs), and every scene's every step;
+ *   - every panel the shared splitter resizes (data/look.json panels) is drawn by a view, and no rule fixes its size past its variable;
  *   - every scene holds, step by step, acting only through what the screen draws (scripts/scene.mjs);
  *   - every line of narration reads as speech under the repository's production policy (scripts/speech.mjs);
  *   - every component of every circuit a scene draws reveals the expression it exists because of when clicked, in colour, or says it holds none (a
@@ -22,7 +23,7 @@
  *
  *   node designs/run-analysis/scripts/check.mjs                      exits 1 on any finding
  *   node designs/run-analysis/scripts/check.mjs --only glyphs,words  only those sections, to rerun what a fix touched
- *   sections: contracts data agent names glyphs words scenes speech reveal steps sej sql engine
+ *   sections: contracts data agent names glyphs words panels scenes speech reveal steps sej sql engine
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -55,7 +56,7 @@ if (on('contracts') || on('data') || on('agent')) {
   const files = fs.readdirSync(CONTRACTS).filter((x) => x.endsWith('.draft.schema.json'));
   const schemas = files.map((f) => /** @type {[string, any]} */ ([f, JSON.parse(fs.readFileSync(path.join(CONTRACTS, f), 'utf8'))]));
   // Circuit maintenance's SEJ source and edit contracts, which a scene's starting sources and its beats' edits are held to.
-  for (const c of ['feature-spec', 'sej-source', 'sej-edit']) ajv.addSchema(JSON.parse(fs.readFileSync(path.join(ROOT, `designs/circuit-maintenance/contracts/${c}.draft.schema.json`), 'utf8')));
+  for (const c of ['feature-spec', 'sej-source', 'sej-edit', 'panels']) ajv.addSchema(JSON.parse(fs.readFileSync(path.join(ROOT, `designs/circuit-maintenance/contracts/${c}.draft.schema.json`), 'utf8')));
   for (const [, s] of schemas) ajv.addSchema(s);
   for (const [f, s] of schemas) {
     const n = f.replace('.draft.schema.json', '');
@@ -152,6 +153,21 @@ const { sweep, recorder } = await import('./words.mjs');
 if (on('words')) {
   const r = await sweep(bundle());
   report(`every word the sweep of ${r.read.length} paths reads is in data/surface.json`, [...r.errors, ...r.missing]);
+}
+if (on('panels')) {
+  // Every panel the shared splitter resizes (data/look.json panels) is drawn by a view of the sweep, and the stylesheet sizes it only through its variable.
+  const { SWEEP } = await import('./words.mjs');
+  const { initial, step } = await import('../js/app.js');
+  const R = bundle(), found = [];
+  const html = SWEEP.map(([, cmds]) => /** @type {any[]} */ (cmds).reduce((S, c) => step(S, c, R), initial(R))).map((S) => view(S, R)).join('');
+  const css = fs.readFileSync(path.join(DESIGN, 'styles/run-analysis.css'), 'utf8');
+  for (const p of R.look.panels) {
+    const cls = p.selector.slice(1), size = p.edge === 'left' || p.edge === 'right' ? 'width' : 'height';
+    if (!new RegExp(`class="(?:[^"]* )?${cls}[ "]`).test(html)) found.push(`${p.id}: no view draws ${p.selector}`);
+    if (!css.includes(`var(${p.variable})`)) found.push(`${p.id}: the stylesheet never reads ${p.variable}`);
+    for (const m of css.matchAll(/([^{}]+)\{([^}]*)\}/g)) if (m[1].split(',').some((x) => new RegExp(`\\.${cls}$`).test(x.trim())) && new RegExp(`(^|;)\\s*(max-)?${size}:\\s*[1-9]`).test(m[2])) found.push(`${p.id}: ${m[1].trim()} fixes its ${size}`);
+  }
+  report(`all ${R.look.panels.length} declared panels are drawn by a view and sized only by their variable, none frozen`, found);
 }
 if (on('scenes')) {
   const { holdScene } = await import('./scene.mjs');

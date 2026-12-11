@@ -24,6 +24,10 @@
   ],
   "additionalProperties": false,
   "properties": {
+    "panels": {
+      "description": "The panels a person resizes on these pages, under circuit maintenance's panels contract; the shared splitter (designs/circuit-maintenance/js/splitter.js) reads them. No panel is frozen.",
+      "$ref": "https://www.sidefx.io/designs/circuit-maintenance/panels.draft.json"
+    },
     "$schema": {
       "const": "../contracts/stage.draft.schema.json"
     },

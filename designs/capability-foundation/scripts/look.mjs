@@ -58,6 +58,9 @@ try {
       await wait('document.querySelector("#lc-dialog [role=status]").textContent.includes("sha256:")');
       await hit('dismiss');
       await bar('restart');
+      // The canvas drawn with its splitter handle lit under the pointer, as a person finds it.
+      const grip = await ev('(()=>{const r=document.querySelector("#lc .drawing>.split-handle").getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]})()');
+      await p.mouse('mouseMoved', ...grip);
       await shot('canvas');
       await bar('play');
       await wait('!!document.querySelector("#lc .drawing>.bp>circle")');
@@ -82,6 +85,8 @@ try {
         const facts = await ev(
           `(()=>{const all=q=>[...document.querySelectorAll('#lc '+q)],guides=all('.guide'),ops=all('.folded .k-operation'),lit=Object.fromEntries(ops.filter(x=>x.dataset.light!=='off').map(x=>[x.dataset.t.split(':')[1],x.dataset.light]));return {rows:Object.fromEntries(all('[data-row]').map(x=>[x.dataset.row,x.dataset.row==='circuit'?ops.length:x.querySelectorAll('.guide').length])),lit,states:all('[data-row=states] .done,#lc [data-row=states] .prior').map(x=>x.dataset.lc.split(':')[1]),estate:0,tiles:all('aside .guide').length,popups:guides.every(x=>x.title)?'every':'missing',prose:guides.filter(x=>!x.querySelector('svg use')).length,fits:document.documentElement.scrollWidth<=innerWidth&&all('.scroll,.folded,.lane,.providers,.boundary,.observation').every(x=>x.scrollWidth<=x.clientWidth+1),view:document.querySelector('#lc').dataset.view}})()`,
         );
+        // The panels drawn here with their handles (look.json panels: none frozen).
+        facts.panels = await ev('(' + JSON.stringify(d.look.panels) + ').filter(x=>document.querySelector(x.selector)?.querySelector(":scope>.split-handle[data-panel=\x27"+x.id+"\x27]")).map(x=>x.id)');
         assert(facts.fits);
         assert.equal(facts.popups, 'every');
         assert.equal(facts.prose, 0);

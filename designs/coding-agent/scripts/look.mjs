@@ -117,6 +117,18 @@ const LOOKS = [
   { name: 'restore', address: 'prototype.html', async take(page, shot) { await sleep(800); await shot(); } },
   { name: 'phone', address: sceneAt('pickup', 'finished'), width: 390, async take(page, shot) { await sleep(800); await click(page, '[data-pl="close"]'); await shot(); await click(page, 'side:open'); await shot('drawer'); } },
   { name: 'away', address: sceneAt('blocked', 'draft'), async take(page, shot) { await sleep(800); await click(page, 'go:c1.1/claim'); await sleep(4000); await shot(); await click(page, 'act:back'); await shot('back'); } },
+  // No frozen panels: the conversations' handle given the focus (as Tab gives it) and moved by the browser's own arrow keys (the pipe's mouse
+  // moves carry no held button, so a drag is the owner's to try), then the player's handle hovered with the browser's own mouse.
+  { name: 'panels', address: sceneAt('pickup', 'finished'), async take(page, shot, note) {
+    await sleep(800);
+    await page.evaluate(`document.querySelector('.wb-side > .split-handle').focus()`);
+    for (let k = 0; k < 6; k += 1) await key(page, 'ArrowRight');
+    note(`the conversations are ${await page.evaluate(`document.querySelector('.wb-side').getBoundingClientRect().width`)}px wide after six arrow keys`);
+    await shot('dragged');
+    const h = await where(page, '.player > .split-handle');
+    await page.mouse('mouseMoved', h.x, h.y); await sleep(300);
+    await shot('hover');
+  } },
   { name: 'player', address: 'prototype.html?scene=correction', async take(page, shot) { await sleep(9000); await shot(); await sleep(9000); await shot('later'); } },
 ];
 for (const id of Object.keys(D.scenes)) {

@@ -78,5 +78,9 @@
     "distance": 7,
     "ms": 240,
     "margin": 1.5
-  }
+  },
+  "panels": [
+    { "id": "sidebar", "selector": ".wb-side", "edge": "right", "variable": "--side-w", "min": 200, "max": 480, "size": 276 },
+    { "id": "inspector", "selector": ".bw-inspect", "edge": "left", "variable": "--bw-inspect-w", "min": 240, "max": 640, "size": 320 }
+  ]
 }

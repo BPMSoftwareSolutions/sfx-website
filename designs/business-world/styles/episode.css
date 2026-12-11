@@ -225,7 +225,7 @@ td[data-bw-state], .bw-event-state { font-weight: 600; }
 .bw-machine-pill .sp-pill-kind { display: block; }
 
 /* The inspector: one part's card over the scene, under the camera's tools; in Flat it sits under the drawing. */
-.bw-inspect { position: absolute; top: 64px; right: 12px; z-index: 5; width: min(320px, calc(100% - 24px)); max-height: calc(100% - 120px); overflow: auto; padding: 12px 14px;
+.bw-inspect { position: absolute; top: 64px; right: 12px; z-index: 5; width: min(var(--bw-inspect-w, 320px), calc(100% - 24px)); max-height: calc(100% - 120px); overflow: auto; padding: 12px 14px;
   border: 1px solid var(--line-2); border-radius: 12px; background: var(--bg-2); box-shadow: 0 8px 28px rgba(0, 0, 0, .35); }
 .bw-inspect[hidden], .bw-part[hidden] { display: none; }
 .bw-figure:not(.sp-on) .bw-inspect { position: static; width: auto; max-height: none; margin: 8px; box-shadow: none; }
@@ -289,3 +289,18 @@ li[data-bw-skipped] .bw-beat-btn { opacity: .5; }
 @media (prefers-reduced-motion: reduce) {
   .bw-edition, .bw-beat-btn { transition: none; }
 }
+
+/* No frozen panels: the sidebar and the inspector take the sizes the shared splitter sets (scripts/panels.js; the panels are data in
+   data/stage.json). Handle rules copied from designs/circuit-maintenance/styles/circuit.css (its end), which these pages do not load. */
+.bw-figure:not(.sp-on) .bw-inspect > .split-handle { display: none; }
+.wb-side { overflow: visible; }
+.wb-side-inner { overflow: hidden; }
+body.is-resizing .wb-app { transition: none; }
+.split-handle { position: absolute; z-index: 30; background: transparent; touch-action: none; }
+.split-handle:hover, .split-handle:focus-visible, body.is-resizing .split-handle { background: color-mix(in srgb, var(--accent) 45%, transparent); outline: none; }
+.split-right { top: 0; right: -3px; width: 6px; height: 100%; cursor: col-resize; }
+.split-left { top: 0; left: -3px; width: 6px; height: 100%; cursor: col-resize; }
+.split-bottom { left: 0; bottom: -3px; height: 6px; width: 100%; cursor: row-resize; }
+.split-top { left: 0; top: -3px; height: 6px; width: 100%; cursor: row-resize; }
+body.is-resizing { user-select: none; }
+.is-collapsed > :not(.split-handle) { display: none; }

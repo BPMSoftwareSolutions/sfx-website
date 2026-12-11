@@ -186,6 +186,9 @@ if (!(await loadEngine(D))) report('the chart and document engines of the capabi
     .replace(/(class="sej-at"(?:(?!<\/button>)[\s\S])*?<code>)[^<]*(<\/code>)/g, '$1$2')
     .replace(/<input data-t="[^"]*" data-form="[^"]*"[^>]*>/g, (t) => t.replace(/ (value|placeholder)="[^"]*"/g, ''))
     .replace(/(<textarea data-t="[^"]*" data-form="[^"]*"[^>]*?) placeholder="[^"]*">[^<]*<\/textarea>/g, '$1></textarea>');
+  // Every panel the workbench declares (data/look.json panels) is drawn by some screen of the scenes: its selector's last part is in the markup.
+  const probe = (/** @type {string} */ sel) => { const last = sel.trim().split(/\s+|>/).filter(Boolean).pop() ?? ''; const cls = [...last.matchAll(/\.([a-z][a-z0-9-]*)/g)].map((m) => m[1]), attr = /\[([a-z-]+)="([^"]+)"\]/.exec(last); return (/** @type {string} */ h) => cls.every((c) => new RegExp(`class="(?:[^"]* )?${c}[ "]`).test(h)) && (!attr || h.includes(`${attr[1]}="${attr[2]}"`)); };
+  const panels = D.look.panels.workbench.map((/** @type {any} */ p) => ({ id: p.id, test: probe(p.selector), seen: false }));
   for (const id of D.story.scenes) {
     const scene = D.scenes[id];
     const found = [];
@@ -196,6 +199,7 @@ if (!(await loadEngine(D))) report('the chart and document engines of the capabi
       for (const a of b.do) {
         const html = view(S, D);
         screens += 1;
+        for (const p of panels) if (!p.seen && p.test(html)) p.seen = true;
         const m = bad.exec(typed(html));
         if (m) found.push(`before beat ${i + 1} (${b.id}): the screen draws “${html.slice(Math.max(0, m.index - 60), m.index + 20).replace(/\s+/g, ' ')}”`);
         try { S = act(S, a, D, html); } catch (e) { found.push(`beat ${i + 1} (${b.id}): ${/** @type {Error} */ (e).message}`); break; }
@@ -290,6 +294,8 @@ if (!(await loadEngine(D))) report('the chart and document engines of the capabi
       report('scene compose: its new capability holds every check', left);
     }
   }
+  const page = fs.readFileSync(path.join(DESIGN, 'index.html'), 'utf8'), rv = D.look.panels.review.map((/** @type {any} */ p) => ({ id: p.id, test: probe(p.selector) }));
+  report(`every one of the ${panels.length + rv.length} panels the workbench and the review page declare is resizable and in the markup they draw`, [...panels.filter((p) => !p.seen).map((p) => `${p.id} is never drawn`), ...rv.filter((p) => !p.test(page)).map((p) => `${p.id} is not on the review page`)]);
 }
 
 // ------------------------------------------------------------------ the strip: what every step did to the expression

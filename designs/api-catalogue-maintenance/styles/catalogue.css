@@ -134,17 +134,18 @@ body.estate-intro .ac-cat .chip { animation-delay: calc(var(--i) * 16ms); }
 .v-area .canvas:has(.eg-frame) { overflow: auto; }
 
 /* The lens: a source whole with its line numbers, a change line by line, its lifecycle, its preflight. */
-.eg-src { border: 1px solid var(--line); border-radius: 12px; background: var(--bg); max-height: 520px; overflow: auto; }
+.eg-src { position: relative; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); max-height: var(--ac-source-h, 520px); overflow: auto; }
 .eg-src pre { margin: 0; padding: 10px 0; font-family: "JetBrains Mono", "Cascadia Code", Consolas, monospace; font-size: 12px; line-height: 1.55; color: var(--ink); }
 .eg-src .ln { display: block; padding: 0 14px 0 0; white-space: pre; }
 .eg-src .ln i { display: inline-block; width: 52px; padding-right: 12px; text-align: right; font-style: normal; color: var(--ink3); user-select: none; }
 .eg-stmt pre { padding: 10px 14px; white-space: pre-wrap; }
 .eg-area-src textarea { min-height: 300px; font-size: 12px; line-height: 1.5; white-space: pre; overflow: auto; tab-size: 2; }
 .eg-fr { display: grid; grid-template-columns: 1fr 1fr auto; gap: 10px; align-items: end; }
-.eg-diff { border: 1px solid var(--line); border-radius: 12px; background: var(--bg); overflow: hidden; }
+.eg-diff { position: relative; display: flex; flex-direction: column; max-height: var(--ac-diff-h, 300px); border: 1px solid var(--line); border-radius: 12px; background: var(--bg); overflow: hidden; }
+.eg-diff > * { flex: none; }
 .eg-diff-h { margin: 0; padding: 8px 12px; display: flex; gap: 8px; align-items: center; font-size: 12.5px; border-bottom: 1px solid var(--line); }
 .eg-diff-h .ic { color: var(--blue); }
-.eg-diff pre { margin: 0; padding: 8px 0; max-height: 260px; overflow: auto; font-family: "JetBrains Mono", "Cascadia Code", Consolas, monospace; font-size: 12px; line-height: 1.5; }
+.eg-diff > pre { flex: 1 1 auto; min-height: 0; margin: 0; padding: 8px 0; overflow: auto; font-family: "JetBrains Mono", "Cascadia Code", Consolas, monospace; font-size: 12px; line-height: 1.5; }
 .eg-diff .dl { display: block; white-space: pre; padding-right: 12px; }
 .eg-diff .dl i { display: inline-block; width: 26px; text-align: center; font-style: normal; color: var(--ink3); }
 .eg-diff .dl.o { background: color-mix(in srgb, var(--red) 14%, transparent); }
@@ -190,11 +191,9 @@ body.estate-intro .ac-cat .chip { animation-delay: calc(var(--i) * 16ms); }
 
 /* A source editor: the source on the left, what it would do on the right (its diff, refusals, lifecycle, preflight and buttons), both in view. */
 .editor.eg-editor:has(.eg-cols) { max-width: none; }
-.eg-cols { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(360px, 1fr); gap: 14px; align-items: start; }
-.eg-col { display: grid; gap: 12px; min-width: 0; }
-.eg-cols .eg-diff pre { max-height: 170px; }
+.eg-cols { display: grid; grid-template-columns: minmax(0, min(var(--ac-editor-left, 56%), calc(100% - 254px))) minmax(240px, 1fr); gap: 14px; align-items: start; }
+.eg-col { position: relative; display: grid; gap: 12px; min-width: 0; }
 .eg-cols .eg-step { min-width: 0; flex: 1 1 150px; }
-.v-area .below:has(.eg-editor) { max-height: 58vh; }
 
 /* ------------------------------------------------------------------ SQL, the way SSMS works it
  * The menu bar, the toolbar, then Object Explorer | the document well | Properties, each window sized by a variable its splitter moves
@@ -627,9 +626,12 @@ a.act { text-decoration: none; }
 .sej-handed { display: flex; gap: 6px; align-items: flex-start; }
 
 /* A capability's expressions resolved into a circuit, and a capability arriving as another's provider: drawn by the circuit engine. */
-.ac-circuit svg.bp, .ac-pair svg.bp { width: 100%; height: auto; max-height: 520px; }
-.ac-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.ac-pair figure { margin: 0; min-width: 0; display: grid; gap: 4px; }
+.ac-circuit { position: relative; display: flex; flex-direction: column; max-height: var(--ac-circuit-h, 560px); }
+.ac-circuit > * { flex: none; }
+.ac-circuit > svg.bp { flex: 1 1 auto; min-height: 0; width: 100%; height: auto; }
+.ac-pair svg.bp { width: 100%; height: auto; max-height: var(--ac-circuit-h, 520px); }
+.ac-pair { display: grid; grid-template-columns: minmax(0, min(var(--ac-pair-left, 50%), calc(100% - 210px))) minmax(200px, 1fr); gap: 10px; }
+.ac-pair figure { position: relative; margin: 0; min-width: 0; display: grid; gap: 4px; }
 .ac-pair figcaption { font-size: 11px; color: var(--ink2); text-transform: uppercase; letter-spacing: .06em; }
 .cn-ks { display: inline-flex; gap: 12px; flex-wrap: wrap; }
 .cn-ks .cn-k { width: auto; align-items: center; gap: 6px; }
@@ -639,9 +641,28 @@ a.act { text-decoration: none; }
 .below > .sej-strip { margin-bottom: 12px; }
 
 /* A feature spec on its tab: its outline beside its Gherkin, in the app's gherkin colours; findings between the spec and the SEJ. */
-.ac-spec-row { display: grid; grid-template-columns: minmax(180px, 240px) 1fr; gap: 10px; align-items: start; }
-.ac-outline { list-style: none; margin: 0; padding: 6px 8px; border-radius: 8px; background: var(--bg2); display: grid; gap: 3px; font-size: 12px; }
+.ac-spec-row { position: relative; display: grid; grid-template-columns: var(--ac-spec-outline, minmax(180px, 240px)) minmax(0, 1fr); gap: 10px; align-items: start; }
+.ac-outline { position: relative; list-style: none; margin: 0; padding: 6px 8px; border-radius: 8px; background: var(--bg2); display: grid; gap: 3px; font-size: 12px; }
 .ac-outline li { display: flex; align-items: center; gap: 6px; } .ac-outline li[data-depth="1"] { padding-left: 12px; } .ac-outline li[data-depth="2"], .ac-outline li[data-depth="3"] { padding-left: 24px; }
 .ac-outline small { margin-left: auto; color: var(--ink3); } .ac-outline .ic { width: 13px; height: 13px; flex: none; }
-.ac-gherkin { margin: 0; font-size: 12px; white-space: pre; overflow: auto; max-height: 420px; padding: 8px 10px; border-radius: 8px; background: var(--bg); }
+.ac-gherkin { margin: 0; font-size: 12px; white-space: pre; overflow: auto; max-height: var(--ac-spec-h, 420px); padding: 8px 10px; border-radius: 8px; background: var(--bg); }
 .ac-findings .lv-block { color: var(--red); } .ac-findings .lv-warn { color: var(--amber); }
+
+/*
+ * No frozen panels: the lens under each view's canvas is sized by its splitter (data/look.json panels; the splitter the designs share is
+ * circuit maintenance's js/splitter.js, its handles styled at the end of styles/circuit.css). The lens scrolls, so its handle stays on its
+ * top edge as it scrolls (sticky), and a scrolling source keeps its handle on its bottom edge the same way. SQL's windows keep their own.
+ */
+.stage.has-below > .below { position: relative; display: flex; flex-direction: column; }
+.stage.has-below > .below > * { flex: none; }
+.stage.v-catalogue > .below { height: var(--ac-lens-catalogue, auto); max-height: min(var(--ac-lens-catalogue, 44vh), calc(100vh - 320px)); }
+.stage.v-circuit > .below { height: var(--ac-lens-circuit, auto); max-height: min(var(--ac-lens-circuit, 44vh), calc(100vh - 320px)); }
+.stage.v-consumer > .below { height: var(--ac-lens-consumer, auto); max-height: min(var(--ac-lens-consumer, 44vh), calc(100vh - 320px)); }
+.stage.v-area > .below { height: var(--ac-lens-engineering, auto); max-height: min(var(--ac-lens-engineering, 44vh), calc(100vh - 320px)); }
+.stage.v-area > .canvas[data-canvas="area:gcp"] + .below { height: var(--ac-lens-gcp, auto); max-height: min(var(--ac-lens-gcp, 44vh), calc(100vh - 320px)); }
+.stage.v-area > .canvas[data-canvas="area:estimate"] + .below { height: var(--ac-lens-estimate, auto); max-height: min(var(--ac-lens-estimate, 44vh), calc(100vh - 320px)); }
+.stage.has-below > .below > .split-top { order: -1; position: sticky; top: 0; flex: 0 0 6px; margin-bottom: -6px; }
+.eg-src > .split-bottom { display: block; position: sticky; bottom: 0; margin-top: -6px; }
+.below.is-collapsed, .eg-src.is-collapsed { min-height: 8px; overflow: hidden; }
+.is-collapsed > .split-handle { margin: 0; }
+body.is-expanded .stage.has-below > .below { display: none; }

@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/designs/learning-studio/studio-panels.draft.json",
+  "title": "The Learning Studio's resizable panels",
+  "description": "Every panel the studio's pages draw, as data the shared splitter reads (designs/circuit-maintenance/js/splitter.js), and the words of its handle. No panel is frozen (docs/sdlc.md, No frozen panels).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["words", "panels"],
+  "properties": {
+    "words": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["handle", "collapsed"],
+      "properties": {
+        "handle": { "type": "string", "pattern": "\\{panel\\}" },
+        "collapsed": { "type": "string", "minLength": 1 }
+      }
+    },
+    "panels": { "$ref": "https://www.sidefx.io/designs/circuit-maintenance/panels.draft.json" }
+  }
+}

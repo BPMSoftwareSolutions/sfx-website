@@ -7,6 +7,7 @@
   "additionalProperties": false,
   "required": [
     "$schema",
+    "panels",
     "about",
     "canvas",
     "circuit",
@@ -31,6 +32,7 @@
     }
   },
   "properties": {
+    "panels": { "$ref": "https://www.sidefx.io/designs/circuit-maintenance/panels.draft.json", "description": "Every panel these screens draw, resized, hidden and brought back by the splitter the designs share (circuit maintenance’s js/splitter.js and its contracts/panels.draft.schema.json): the lens under each view’s canvas and the splits inside an editor. SQL’s windows keep their own splitters (sql). No panel is frozen." },
     "consumer": { "allOf": [{ "$ref": "#/$defs/sizes" }, { "required": ["caseH", "caseCols", "needH", "needCols", "gap", "bar", "pic", "row"] }] },
     "sql": {
       "allOf": [

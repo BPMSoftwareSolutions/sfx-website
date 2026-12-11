@@ -6,7 +6,7 @@
 .oc-bar { flex: none; display: flex; align-items: center; gap: 8px; padding: 2px 14px; border-bottom: 1px solid var(--line); }
 .oc-bar .wb-cc-status { justify-content: flex-start; }
 .oc-bar .wb-cc-sx code { font: 11px var(--mono); color: var(--text); }
-.oc-stage { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 344px; }
+.oc-stage { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) var(--oc-insp-w, 344px); }
 .oc-stage.is-wide { grid-template-columns: minmax(0, 1fr); }
 .oc-canvas { position: relative; min-width: 0; overflow: auto; background-color: var(--bg);
   background-image: radial-gradient(rgba(255,255,255,.07) 1px, transparent 1.2px); background-size: 22px 22px; scrollbar-width: thin; }
@@ -75,7 +75,7 @@
 .oc-col-label { font: 600 10.5px var(--font); letter-spacing: .08em; text-transform: uppercase; fill: var(--muted-2); }
 
 /* ------------------------------------------------------------------ the inspector */
-.oc-insp { min-width: 0; overflow-y: auto; border-left: 1px solid var(--line); background: var(--side); scrollbar-width: thin; }
+.oc-insp { position: relative; min-width: 0; overflow-y: auto; border-left: 1px solid var(--line); background: var(--side); scrollbar-width: thin; }
 .oc-insp-head { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: 8px; padding: 12px 16px; border-bottom: 1px solid var(--line); background: var(--side); }
 .oc-insp-head h2 { flex: 1; min-width: 0; margin: 0; font-size: 13.5px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .oc-insp-head .oc-eyebrow { display: block; font-size: 11px; font-weight: 500; color: var(--muted); letter-spacing: .02em; }

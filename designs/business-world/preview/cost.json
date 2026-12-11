@@ -3,17 +3,17 @@
   "pages": {
     "episode.html": {
       "page": {
-        "raw": 184582,
-        "gzip": 28256
+        "raw": 187580,
+        "gzip": 28594
       },
       "data": {
-        "raw": 86193,
-        "gzip": 18548
+        "raw": 111834,
+        "gzip": 21317
       },
       "loads": {
         "public/css/site.css": {
-          "raw": 40321,
-          "gzip": 9527
+          "raw": 38660,
+          "gzip": 9015
         },
         "public/css/workbench.css": {
           "raw": 126879,
@@ -28,36 +28,36 @@
           "gzip": 4013
         },
         "public/css/workbench-learning.css": {
-          "raw": 38183,
-          "gzip": 9202
+          "raw": 37078,
+          "gzip": 8882
         },
         "public/css/workbench-spatial.css": {
-          "raw": 9364,
-          "gzip": 2794
+          "raw": 4962,
+          "gzip": 1841
         },
         "public/js/site.js": {
           "raw": 9808,
           "gzip": 3037
         },
         "public/js/workbench.js": {
-          "raw": 47947,
-          "gzip": 13064
+          "raw": 44578,
+          "gzip": 11827
         },
         "designs/business-world/styles/episode.css": {
-          "raw": 22062,
-          "gzip": 5155
+          "raw": 24477,
+          "gzip": 5736
         },
         "public/js/spatial-engine.js": {
-          "raw": 28433,
-          "gzip": 9988
+          "raw": 29481,
+          "gzip": 10423
         },
         "designs/business-world/scripts/simulate.js": {
           "raw": 5629,
           "gzip": 1997
         },
         "designs/business-world/scripts/stage.js": {
-          "raw": 28701,
-          "gzip": 10024
+          "raw": 30762,
+          "gzip": 10686
         },
         "designs/business-world/scripts/soundtrack.js": {
           "raw": 9726,
@@ -68,40 +68,44 @@
           "gzip": 1156
         },
         "designs/business-world/screens/world-data-episode.js": {
-          "raw": 86193,
-          "gzip": 18548
+          "raw": 111834,
+          "gzip": 21317
         },
         "designs/business-world/scripts/story.js": {
-          "raw": 9152,
-          "gzip": 3593
+          "raw": 10176,
+          "gzip": 3910
         },
         "designs/business-world/scripts/voice.js": {
           "raw": 3557,
           "gzip": 1581
         },
         "designs/business-world/scripts/episode.js": {
-          "raw": 31128,
-          "gzip": 9589
+          "raw": 32602,
+          "gzip": 9900
+        },
+        "designs/business-world/scripts/panels.js": {
+          "raw": 676,
+          "gzip": 403
         }
       },
       "total": {
-        "raw": 826303,
-        "gzip": 181376
+        "raw": 853103,
+        "gzip": 184170
       }
     },
     "live.html": {
       "page": {
-        "raw": 187620,
-        "gzip": 28705
+        "raw": 190618,
+        "gzip": 29049
       },
       "data": {
-        "raw": 86190,
-        "gzip": 18549
+        "raw": 111831,
+        "gzip": 21318
       },
       "loads": {
         "public/css/site.css": {
-          "raw": 40321,
-          "gzip": 9527
+          "raw": 38660,
+          "gzip": 9015
         },
         "public/css/workbench.css": {
           "raw": 126879,
@@ -116,36 +120,36 @@
           "gzip": 4013
         },
         "public/css/workbench-learning.css": {
-          "raw": 38183,
-          "gzip": 9202
+          "raw": 37078,
+          "gzip": 8882
         },
         "public/css/workbench-spatial.css": {
-          "raw": 9364,
-          "gzip": 2794
+          "raw": 4962,
+          "gzip": 1841
         },
         "public/js/site.js": {
           "raw": 9808,
           "gzip": 3037
         },
         "public/js/workbench.js": {
-          "raw": 47947,
-          "gzip": 13064
+          "raw": 44578,
+          "gzip": 11827
         },
         "designs/business-world/styles/episode.css": {
-          "raw": 22062,
-          "gzip": 5155
+          "raw": 24477,
+          "gzip": 5736
         },
         "public/js/spatial-engine.js": {
-          "raw": 28433,
-          "gzip": 9988
+          "raw": 29481,
+          "gzip": 10423
         },
         "designs/business-world/scripts/simulate.js": {
           "raw": 5629,
           "gzip": 1997
         },
         "designs/business-world/scripts/stage.js": {
-          "raw": 28701,
-          "gzip": 10024
+          "raw": 30762,
+          "gzip": 10686
         },
         "designs/business-world/scripts/soundtrack.js": {
           "raw": 9726,
@@ -156,40 +160,44 @@
           "gzip": 1156
         },
         "designs/business-world/screens/world-data-live.js": {
-          "raw": 86190,
-          "gzip": 18549
+          "raw": 111831,
+          "gzip": 21318
         },
         "designs/business-world/scripts/story.js": {
-          "raw": 9152,
-          "gzip": 3593
+          "raw": 10176,
+          "gzip": 3910
         },
         "designs/business-world/scripts/voice.js": {
           "raw": 3557,
           "gzip": 1581
         },
         "designs/business-world/scripts/episode.js": {
-          "raw": 31128,
-          "gzip": 9589
+          "raw": 32602,
+          "gzip": 9900
+        },
+        "designs/business-world/scripts/panels.js": {
+          "raw": 676,
+          "gzip": 403
         }
       },
       "total": {
-        "raw": 829338,
-        "gzip": 181826
+        "raw": 856138,
+        "gzip": 184626
       }
     },
     "playback.html": {
       "page": {
-        "raw": 189484,
-        "gzip": 28884
+        "raw": 192482,
+        "gzip": 29221
       },
       "data": {
-        "raw": 86194,
-        "gzip": 18553
+        "raw": 111835,
+        "gzip": 21322
       },
       "loads": {
         "public/css/site.css": {
-          "raw": 40321,
-          "gzip": 9527
+          "raw": 38660,
+          "gzip": 9015
         },
         "public/css/workbench.css": {
           "raw": 126879,
@@ -204,36 +212,36 @@
           "gzip": 4013
         },
         "public/css/workbench-learning.css": {
-          "raw": 38183,
-          "gzip": 9202
+          "raw": 37078,
+          "gzip": 8882
         },
         "public/css/workbench-spatial.css": {
-          "raw": 9364,
-          "gzip": 2794
+          "raw": 4962,
+          "gzip": 1841
         },
         "public/js/site.js": {
           "raw": 9808,
           "gzip": 3037
         },
         "public/js/workbench.js": {
-          "raw": 47947,
-          "gzip": 13064
+          "raw": 44578,
+          "gzip": 11827
         },
         "designs/business-world/styles/episode.css": {
-          "raw": 22062,
-          "gzip": 5155
+          "raw": 24477,
+          "gzip": 5736
         },
         "public/js/spatial-engine.js": {
-          "raw": 28433,
-          "gzip": 9988
+          "raw": 29481,
+          "gzip": 10423
         },
         "designs/business-world/scripts/simulate.js": {
           "raw": 5629,
           "gzip": 1997
         },
         "designs/business-world/scripts/stage.js": {
-          "raw": 28701,
-          "gzip": 10024
+          "raw": 30762,
+          "gzip": 10686
         },
         "designs/business-world/scripts/soundtrack.js": {
           "raw": 9726,
@@ -244,40 +252,44 @@
           "gzip": 1156
         },
         "designs/business-world/screens/world-data-playback.js": {
-          "raw": 86194,
-          "gzip": 18553
+          "raw": 111835,
+          "gzip": 21322
         },
         "designs/business-world/scripts/story.js": {
-          "raw": 9152,
-          "gzip": 3593
+          "raw": 10176,
+          "gzip": 3910
         },
         "designs/business-world/scripts/voice.js": {
           "raw": 3557,
           "gzip": 1581
         },
         "designs/business-world/scripts/episode.js": {
-          "raw": 31128,
-          "gzip": 9589
+          "raw": 32602,
+          "gzip": 9900
+        },
+        "designs/business-world/scripts/panels.js": {
+          "raw": 676,
+          "gzip": 403
         }
       },
       "total": {
-        "raw": 831206,
-        "gzip": 182009
+        "raw": 858006,
+        "gzip": 184802
       }
     },
     "simulation.html": {
       "page": {
-        "raw": 188288,
-        "gzip": 28990
+        "raw": 191286,
+        "gzip": 29328
       },
       "data": {
-        "raw": 86196,
-        "gzip": 18550
+        "raw": 111837,
+        "gzip": 21320
       },
       "loads": {
         "public/css/site.css": {
-          "raw": 40321,
-          "gzip": 9527
+          "raw": 38660,
+          "gzip": 9015
         },
         "public/css/workbench.css": {
           "raw": 126879,
@@ -292,36 +304,36 @@
           "gzip": 4013
         },
         "public/css/workbench-learning.css": {
-          "raw": 38183,
-          "gzip": 9202
+          "raw": 37078,
+          "gzip": 8882
         },
         "public/css/workbench-spatial.css": {
-          "raw": 9364,
-          "gzip": 2794
+          "raw": 4962,
+          "gzip": 1841
         },
         "public/js/site.js": {
           "raw": 9808,
           "gzip": 3037
         },
         "public/js/workbench.js": {
-          "raw": 47947,
-          "gzip": 13064
+          "raw": 44578,
+          "gzip": 11827
         },
         "designs/business-world/styles/episode.css": {
-          "raw": 22062,
-          "gzip": 5155
+          "raw": 24477,
+          "gzip": 5736
         },
         "public/js/spatial-engine.js": {
-          "raw": 28433,
-          "gzip": 9988
+          "raw": 29481,
+          "gzip": 10423
         },
         "designs/business-world/scripts/simulate.js": {
           "raw": 5629,
           "gzip": 1997
         },
         "designs/business-world/scripts/stage.js": {
-          "raw": 28701,
-          "gzip": 10024
+          "raw": 30762,
+          "gzip": 10686
         },
         "designs/business-world/scripts/soundtrack.js": {
           "raw": 9726,
@@ -332,40 +344,44 @@
           "gzip": 1156
         },
         "designs/business-world/screens/world-data-simulation.js": {
-          "raw": 86196,
-          "gzip": 18550
+          "raw": 111837,
+          "gzip": 21320
         },
         "designs/business-world/scripts/story.js": {
-          "raw": 9152,
-          "gzip": 3593
+          "raw": 10176,
+          "gzip": 3910
         },
         "designs/business-world/scripts/voice.js": {
           "raw": 3557,
           "gzip": 1581
         },
         "designs/business-world/scripts/episode.js": {
-          "raw": 31128,
-          "gzip": 9589
+          "raw": 32602,
+          "gzip": 9900
+        },
+        "designs/business-world/scripts/panels.js": {
+          "raw": 676,
+          "gzip": 403
         }
       },
       "total": {
-        "raw": 830012,
-        "gzip": 182112
+        "raw": 856812,
+        "gzip": 184907
       }
     },
     "training.html": {
       "page": {
-        "raw": 192575,
-        "gzip": 29474
+        "raw": 195573,
+        "gzip": 29823
       },
       "data": {
-        "raw": 86194,
-        "gzip": 18550
+        "raw": 111835,
+        "gzip": 21319
       },
       "loads": {
         "public/css/site.css": {
-          "raw": 40321,
-          "gzip": 9527
+          "raw": 38660,
+          "gzip": 9015
         },
         "public/css/workbench.css": {
           "raw": 126879,
@@ -380,36 +396,36 @@
           "gzip": 4013
         },
         "public/css/workbench-learning.css": {
-          "raw": 38183,
-          "gzip": 9202
+          "raw": 37078,
+          "gzip": 8882
         },
         "public/css/workbench-spatial.css": {
-          "raw": 9364,
-          "gzip": 2794
+          "raw": 4962,
+          "gzip": 1841
         },
         "public/js/site.js": {
           "raw": 9808,
           "gzip": 3037
         },
         "public/js/workbench.js": {
-          "raw": 47947,
-          "gzip": 13064
+          "raw": 44578,
+          "gzip": 11827
         },
         "designs/business-world/styles/episode.css": {
-          "raw": 22062,
-          "gzip": 5155
+          "raw": 24477,
+          "gzip": 5736
         },
         "public/js/spatial-engine.js": {
-          "raw": 28433,
-          "gzip": 9988
+          "raw": 29481,
+          "gzip": 10423
         },
         "designs/business-world/scripts/simulate.js": {
           "raw": 5629,
           "gzip": 1997
         },
         "designs/business-world/scripts/stage.js": {
-          "raw": 28701,
-          "gzip": 10024
+          "raw": 30762,
+          "gzip": 10686
         },
         "designs/business-world/scripts/soundtrack.js": {
           "raw": 9726,
@@ -420,40 +436,44 @@
           "gzip": 1156
         },
         "designs/business-world/screens/world-data-training.js": {
-          "raw": 86194,
-          "gzip": 18550
+          "raw": 111835,
+          "gzip": 21319
         },
         "designs/business-world/scripts/story.js": {
-          "raw": 9152,
-          "gzip": 3593
+          "raw": 10176,
+          "gzip": 3910
         },
         "designs/business-world/scripts/voice.js": {
           "raw": 3557,
           "gzip": 1581
         },
         "designs/business-world/scripts/episode.js": {
-          "raw": 31128,
-          "gzip": 9589
+          "raw": 32602,
+          "gzip": 9900
+        },
+        "designs/business-world/scripts/panels.js": {
+          "raw": 676,
+          "gzip": 403
         }
       },
       "total": {
-        "raw": 834297,
-        "gzip": 182596
+        "raw": 861097,
+        "gzip": 185401
       }
     },
     "broadcast.html": {
       "page": {
-        "raw": 188344,
-        "gzip": 29204
+        "raw": 191363,
+        "gzip": 29537
       },
       "data": {
-        "raw": 86195,
-        "gzip": 18550
+        "raw": 111836,
+        "gzip": 21320
       },
       "loads": {
         "public/css/site.css": {
-          "raw": 40321,
-          "gzip": 9527
+          "raw": 38660,
+          "gzip": 9015
         },
         "public/css/workbench.css": {
           "raw": 126879,
@@ -468,36 +488,36 @@
           "gzip": 4013
         },
         "public/css/workbench-learning.css": {
-          "raw": 38183,
-          "gzip": 9202
+          "raw": 37078,
+          "gzip": 8882
         },
         "public/css/workbench-spatial.css": {
-          "raw": 9364,
-          "gzip": 2794
+          "raw": 4962,
+          "gzip": 1841
         },
         "public/js/site.js": {
           "raw": 9808,
           "gzip": 3037
         },
         "public/js/workbench.js": {
-          "raw": 47947,
-          "gzip": 13064
+          "raw": 44578,
+          "gzip": 11827
         },
         "designs/business-world/styles/episode.css": {
-          "raw": 22062,
-          "gzip": 5155
+          "raw": 24477,
+          "gzip": 5736
         },
         "public/js/spatial-engine.js": {
-          "raw": 28433,
-          "gzip": 9988
+          "raw": 29481,
+          "gzip": 10423
         },
         "designs/business-world/scripts/simulate.js": {
           "raw": 5629,
           "gzip": 1997
         },
         "designs/business-world/scripts/stage.js": {
-          "raw": 28701,
-          "gzip": 10024
+          "raw": 30762,
+          "gzip": 10686
         },
         "designs/business-world/scripts/soundtrack.js": {
           "raw": 9726,
@@ -508,40 +528,44 @@
           "gzip": 1156
         },
         "designs/business-world/screens/world-data-broadcast.js": {
-          "raw": 86195,
-          "gzip": 18550
+          "raw": 111836,
+          "gzip": 21320
         },
         "designs/business-world/scripts/story.js": {
-          "raw": 9152,
-          "gzip": 3593
+          "raw": 10176,
+          "gzip": 3910
         },
         "designs/business-world/scripts/voice.js": {
           "raw": 3557,
           "gzip": 1581
         },
         "designs/business-world/scripts/episode.js": {
-          "raw": 31128,
-          "gzip": 9589
+          "raw": 32602,
+          "gzip": 9900
+        },
+        "designs/business-world/scripts/panels.js": {
+          "raw": 676,
+          "gzip": 403
         }
       },
       "total": {
-        "raw": 830067,
-        "gzip": 182326
+        "raw": 856888,
+        "gzip": 185116
       }
     },
     "tabletop.html": {
       "page": {
-        "raw": 120385,
-        "gzip": 19763
+        "raw": 122458,
+        "gzip": 19986
       },
       "data": {
-        "raw": 86194,
-        "gzip": 18553
+        "raw": 111835,
+        "gzip": 21322
       },
       "loads": {
         "public/css/site.css": {
-          "raw": 40321,
-          "gzip": 9527
+          "raw": 38660,
+          "gzip": 9015
         },
         "public/css/workbench.css": {
           "raw": 126879,
@@ -556,72 +580,76 @@
           "gzip": 4013
         },
         "public/css/workbench-learning.css": {
-          "raw": 38183,
-          "gzip": 9202
+          "raw": 37078,
+          "gzip": 8882
         },
         "public/css/workbench-spatial.css": {
-          "raw": 9364,
-          "gzip": 2794
+          "raw": 4962,
+          "gzip": 1841
         },
         "public/js/site.js": {
           "raw": 9808,
           "gzip": 3037
         },
         "public/js/workbench.js": {
-          "raw": 47947,
-          "gzip": 13064
+          "raw": 44578,
+          "gzip": 11827
         },
         "designs/business-world/styles/episode.css": {
-          "raw": 22062,
-          "gzip": 5155
+          "raw": 24477,
+          "gzip": 5736
         },
         "designs/business-world/styles/tabletop.css": {
           "raw": 3196,
           "gzip": 1026
         },
         "public/js/spatial-engine.js": {
-          "raw": 28433,
-          "gzip": 9988
+          "raw": 29481,
+          "gzip": 10423
         },
         "designs/business-world/scripts/simulate.js": {
           "raw": 5629,
           "gzip": 1997
         },
         "designs/business-world/scripts/stage.js": {
-          "raw": 28701,
-          "gzip": 10024
+          "raw": 30762,
+          "gzip": 10686
         },
         "designs/business-world/scripts/tabletop.js": {
           "raw": 5313,
           "gzip": 2389
         },
         "designs/business-world/screens/world-data-tabletop.js": {
-          "raw": 86194,
-          "gzip": 18553
+          "raw": 111835,
+          "gzip": 21322
         },
         "designs/business-world/scripts/kit.js": {
           "raw": 2693,
           "gzip": 1130
+        },
+        "designs/business-world/scripts/panels.js": {
+          "raw": 676,
+          "gzip": 403
         }
       },
       "total": {
-        "raw": 716742,
-        "gzip": 158292
+        "raw": 740119,
+        "gzip": 160343
       }
     },
     "cast.html": {
       "page": {
-        "raw": 109160,
-        "gzip": 17288
+        "raw": 116058,
+        "gzip": 18103
       },
       "data": {
-        "raw": 86190,
-        "gzip": 18548
+        "raw": 111831,
+        "gzip": 21318
       },
       "loads": {
         "public/css/site.css": {
-          "raw": 40321,
-          "gzip": 9527
+          "raw": 38660,
+          "gzip": 9015
         },
         "public/css/workbench.css": {
           "raw": 126879,
@@ -636,64 +664,68 @@
           "gzip": 4013
         },
         "public/css/workbench-learning.css": {
-          "raw": 38183,
-          "gzip": 9202
+          "raw": 37078,
+          "gzip": 8882
         },
         "public/css/workbench-spatial.css": {
-          "raw": 9364,
-          "gzip": 2794
+          "raw": 4962,
+          "gzip": 1841
         },
         "public/js/site.js": {
           "raw": 9808,
           "gzip": 3037
         },
         "public/js/workbench.js": {
-          "raw": 47947,
-          "gzip": 13064
+          "raw": 44578,
+          "gzip": 11827
         },
         "designs/business-world/styles/episode.css": {
-          "raw": 22062,
-          "gzip": 5155
+          "raw": 24477,
+          "gzip": 5736
         },
         "public/js/spatial-engine.js": {
-          "raw": 28433,
-          "gzip": 9988
+          "raw": 29481,
+          "gzip": 10423
         },
         "designs/business-world/scripts/simulate.js": {
           "raw": 5629,
           "gzip": 1997
         },
         "designs/business-world/scripts/stage.js": {
-          "raw": 28701,
-          "gzip": 10024
+          "raw": 30762,
+          "gzip": 10686
         },
         "designs/business-world/screens/world-data-cast.js": {
-          "raw": 86190,
-          "gzip": 18548
+          "raw": 111831,
+          "gzip": 21318
         },
         "designs/business-world/scripts/kit.js": {
           "raw": 2693,
           "gzip": 1130
+        },
+        "designs/business-world/scripts/panels.js": {
+          "raw": 676,
+          "gzip": 403
         }
       },
       "total": {
-        "raw": 697004,
-        "gzip": 152397
+        "raw": 725206,
+        "gzip": 155041
       }
     },
     "course.html": {
       "page": {
-        "raw": 411910,
-        "gzip": 66726
+        "raw": 128708,
+        "gzip": 20882
       },
       "data": {
-        "raw": 28249,
-        "gzip": 8367
+        "raw": 30175,
+        "gzip": 9030
       },
       "loads": {
         "public/css/site.css": {
-          "raw": 40321,
-          "gzip": 9527
+          "raw": 38660,
+          "gzip": 9015
         },
         "public/css/workbench.css": {
           "raw": 126879,
@@ -708,41 +740,61 @@
           "gzip": 4013
         },
         "public/css/workbench-learning.css": {
-          "raw": 38183,
-          "gzip": 9202
+          "raw": 37078,
+          "gzip": 8882
         },
-        "public/css/workbench-spatial.css": {
-          "raw": 9364,
-          "gzip": 2794
+        "public/css/workbench-infographic.css": {
+          "raw": 10470,
+          "gzip": 3424
+        },
+        "public/css/workbench-scene.css": {
+          "raw": 8816,
+          "gzip": 2626
         },
         "public/js/site.js": {
           "raw": 9808,
           "gzip": 3037
         },
         "public/js/workbench.js": {
-          "raw": 47947,
-          "gzip": 13064
+          "raw": 44578,
+          "gzip": 11827
         },
         "public/js/spatial-engine.js": {
-          "raw": 28433,
-          "gzip": 9988
+          "raw": 29481,
+          "gzip": 10423
         },
-        "public/js/workbench-spatial.js": {
-          "raw": 42555,
-          "gzip": 14697
+        "public/js/scene-timeline.js": {
+          "raw": 23035,
+          "gzip": 7953
+        },
+        "public/js/simulation-model.js": {
+          "raw": 57045,
+          "gzip": 17888
+        },
+        "public/js/scene.js": {
+          "raw": 109363,
+          "gzip": 35898
+        },
+        "public/js/infographic.js": {
+          "raw": 38896,
+          "gzip": 12393
         },
         "designs/business-world/styles/episode.css": {
-          "raw": 22062,
-          "gzip": 5155
+          "raw": 24477,
+          "gzip": 5736
         },
         "designs/business-world/screens/world-data-course.js": {
-          "raw": 28249,
-          "gzip": 8367
+          "raw": 30175,
+          "gzip": 9030
+        },
+        "designs/business-world/scripts/panels.js": {
+          "raw": 676,
+          "gzip": 403
         }
       },
       "total": {
-        "raw": 947345,
-        "gzip": 193200
+        "raw": 859779,
+        "gzip": 210060
       }
     }
   }

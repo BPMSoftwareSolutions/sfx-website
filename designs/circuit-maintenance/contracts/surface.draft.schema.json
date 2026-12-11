@@ -327,6 +327,25 @@
     "agent": {
       "$ref": "#/$defs/words",
       "description": "The authoring agent's view: the conversation, each station and its rounds, the blueprint it specified, and approving it."
+    },
+    "split": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "handle",
+        "collapsed"
+      ],
+      "properties": {
+        "handle": {
+          "type": "string",
+          "minLength": 1
+        },
+        "collapsed": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "description": "The splitter's words (js/splitter.js): what a panel's handle says, and what a hidden panel says."
     }
   },
   "$defs": {

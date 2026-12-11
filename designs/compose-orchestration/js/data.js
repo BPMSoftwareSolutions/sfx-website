@@ -12,6 +12,16 @@
 // Samples (what the build will produce): the flight that pursues the objective, its run id and recording, the derived
 // composition, the promotion request and its answer. A sample flight's run carries the real run's call tree.
 window.OC_DATA = (() => {
+  // Every panel and sidebar the screens draw, resized, hidden and brought back by the one splitter the designs share
+  // (designs/circuit-maintenance/js/splitter.js; each entry holds its contracts/panels.draft.schema.json).
+  const panels = {
+    key: 'compose-orchestration:panels',
+    words: { handle: 'Drag to resize the {panel}; double click or Enter hides it', collapsed: 'Hidden' },
+    list: [
+      { id: 'sidebar', selector: '.wb-side', edge: 'right', variable: '--side-w', min: 200, max: 480, size: 276 },
+      { id: 'inspector', selector: '.oc-insp', edge: 'left', variable: '--oc-insp-w', min: 240, max: 680, size: 344 },
+    ],
+  };
   const caps = {
     'request-capability-from-objective-v3': { rev: '5253189', digest: 'sha256:d8ea216d16c4c884', input: 'objective-pursuit-request.v1', outcome: 'objective-pursuit.v1', intent: 'Pursue the unchanged objective: one System One selection per needed action, bounded generative arguments, direct capability invocation and outcome-driven completion.' },
     'ask-system-one': { rev: '4962895', digest: 'sha256:b78dcad106a425d7', input: 'system-one-request.v1', outcome: 'system-one-answers.v1', intent: 'Ask the System One model typed questions about a state and get typed answers back, with no text generation.' },
@@ -137,5 +147,5 @@ window.OC_DATA = (() => {
     answer: { status: 'PROMOTED', capabilityId: 'generate-financial-performance-report', revision: '5261408', documentDigest: 'sha256:3c8e1a5f7b9d2046e8c1a3f5b7d9e2046c8a1e3f5b7d9c2046e8a1c3f5b7d9e20', declaredCalls: 6, flightRun: 'e2b8f6a4-9c13-4d7e-b5a0-6f1c8d3e9b27', at: '2026-11-16T14:11:52Z' },
   };
 
-  return { caps, kinds, tree, reportOps, runs, comp, promotion, objective: 'Generate a financial performance report for MSFT', me: { name: 'Sidney Jones' } };
+  return { panels, caps, kinds, tree, reportOps, runs, comp, promotion, objective: 'Generate a financial performance report for MSFT', me: { name: 'Sidney Jones' } };
 })();

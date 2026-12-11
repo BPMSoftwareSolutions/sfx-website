@@ -24,6 +24,14 @@
   const mqMobile = window.matchMedia('(max-width: 767px)');
   const isMobile = () => mqMobile.matches;
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  /* Every panel the prototype draws can be resized, hidden and brought back by the one splitter the designs share
+     (designs/circuit-maintenance/js/splitter.js; the panels as data under its contracts/panels.draft.schema.json). */
+  const PANELS = {
+    key: 'agentic-workbench:panels',
+    words: { handle: 'Drag to resize the {panel}; double click or Enter hides it', collapsed: 'Hidden' },
+    list: [{ id: 'sidebar', selector: '#sidebar', edge: 'right', variable: '--side-w', min: 200, max: 480, size: 276 }],
+  };
+  const SPLITTER = import(new URL('../circuit-maintenance/js/splitter.js', document.currentScript.src).href);
   const slug = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
   function hashStr(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
@@ -569,6 +577,7 @@
     const sc = $('#side-scroll'); const top = sc ? sc.scrollTop : 0;
     $('#sidebar').innerHTML = sidebarHtml();
     const sc2 = $('#side-scroll'); if (sc2) sc2.scrollTop = top;
+    SPLITTER.then(({ resizable }) => resizable(app, PANELS.list, PANELS));
   }
 
   /* =================================================================== topbar */

@@ -29,12 +29,16 @@
   const writeHash = (h) => { const q = new URLSearchParams(Object.entries(h).filter(([, v]) => v !== undefined && v !== null && v !== '')).toString(); if (`#${q}` !== location.hash) location.hash = q; else render(); };
   const levelsOf = (h) => Object.fromEntries(Object.entries(h).filter(([k]) => !['case', 'tab', 'hop', 'probe', 'src', 'run'].includes(k)));
 
+  // No frozen panels (docs/sdlc.md): data/panels.json, under the shared splitter's contract (circuit maintenance), drawn by its one splitter.
+  const SPLITTER = import('/designs/circuit-maintenance/js/splitter.js').catch(() => null);
+  const resizeAll = () => SPLITTER.then((m) => m && S.panels && m.resizable(document.getElementById('gl-app'), S.panels, { key: 'gcp-latency.panels', words: { handle: word('panel.handle'), collapsed: word('panel.collapsed') } }));
+
   const get = async (p) => { const r = await fetch(BASE + p); if (!r.ok) throw new Error(`${p}: ${r.status}`); return p.startsWith('api/sprite') ? r.text() : r.json(); };
 
   async function boot() {
     try {
-      const [words, cases, sprite, marks, cat] = await Promise.all([get('api/words'), get('api/cases'), get('api/sprite'), get('api/marks'), get('api/catalogue')]);
-      Object.assign(S, { words, cases, marks, catalogue: cat.catalogue, methods: cat.methods, language: cat.language });
+      const [words, cases, sprite, marks, cat, panels] = await Promise.all([get('api/words'), get('api/cases'), get('api/sprite'), get('api/marks'), get('api/catalogue'), get('data/panels.json')]);
+      Object.assign(S, { words, cases, marks, panels, catalogue: cat.catalogue, methods: cat.methods, language: cat.language });
       const holder = document.createElement('div');
       holder.className = 'gl-sprite-holder';
       holder.innerHTML = sprite;
@@ -77,11 +81,12 @@
     const tab = TABS.includes(h.tab) ? h.tab : 'path';
     app.innerHTML = `${top(v)}
       <div class="gl-shell">
-        <aside class="gl-side" aria-label="${esc(word('side.title'))}">${side(v)}</aside>
+        <aside class="gl-side" aria-label="${esc(word('side.title'))}"><div class="gl-scroll">${side(v)}</div></aside>
         <main class="gl-main" id="gl-main">${head(v)}${tabs(v, tab)}<section class="gl-panel" role="tabpanel" id="gl-tab-${tab}" aria-labelledby="gl-tabbtn-${tab}">${({ path: pathTab, findings: findingsTab, change: changeTab, probes: probesTab, verify: verifyTab, control: controlTab })[tab](v, h)}</section></main>
-        <aside class="gl-drawer" aria-label="${esc(word('drawer.title'))}">${drawer(v)}</aside>
+        <aside class="gl-drawer" aria-label="${esc(word('drawer.title'))}"><div class="gl-scroll">${drawer(v)}</div></aside>
       </div>${S.palette ? palette(v) : ''}`;
     wire();
+    resizeAll();
   }
 
   function top(v) {

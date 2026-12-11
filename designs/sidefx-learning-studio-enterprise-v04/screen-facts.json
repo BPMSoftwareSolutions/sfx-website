@@ -273,6 +273,14 @@
         "C06"
       ],
       "observable": "No page says a lab, test or deployment passed, ran, succeeded or was deployed, except where the copy says it has not."
+    },
+    {
+      "id": "all-no-frozen-panels",
+      "screen": "all",
+      "gates": [
+        "rule-6"
+      ],
+      "observable": "Every page loads the designs’ splitter, every panel data/panels.json declares is drawn on a page, and a stylesheet sizes it from its variable: no frozen panel."
     }
   ]
 }

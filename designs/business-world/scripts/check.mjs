@@ -64,6 +64,7 @@ const sortedSteps = (steps) => JSON.stringify(steps.map((x) => [...x].sort()));
 function draftAjv() {
   const ajv = new Ajv({ allErrors: true, strict: false });
   for (const f of readdirSync(join(DESIGN, 'contracts')).filter((x) => x.endsWith('.draft.schema.json'))) ajv.addSchema(readDesign(`contracts/${f}`));
+  ajv.addSchema(readRoot('designs/circuit-maintenance/contracts/panels.draft.schema.json'));
   return ajv;
 }
 const errorsOf = (v) => (v.errors ?? []).map((e) => `${e.instancePath || '/'} ${e.message}${e.params?.allowedValues ? ` (${e.params.allowedValues.join(', ')})` : ''}${e.params?.additionalProperty ? ` (${e.params.additionalProperty})` : ''}`).slice(0, 6);
@@ -450,6 +451,23 @@ const checks = {
         [/['"`]#[0-9a-fA-F]{3}(?:[0-9a-fA-F]{3})?(?:[0-9a-fA-F]{2})?['"`]|rgba?\(\s*\d/, 'a colour'],
       ];
       for (const [re, what] of rules) if (re.test(src)) out.push(`scripts/${f} holds ${what}`);
+    }
+    return out;
+  },
+  'no-frozen-panels'() {
+    const out = [];
+    const dir = E.id === W.episodes[0].id ? 'screens' : `screens-${E.id}`;
+    const pages = readdirSync(join(DESIGN, dir)).filter((f) => f.endsWith('.html')).map((f) => readFileSync(join(DESIGN, dir, f), 'utf8'));
+    const css = readdirSync(join(DESIGN, 'styles')).map((f) => readFileSync(join(DESIGN, 'styles', f), 'utf8')).join('\n');
+    const has = (page, sel) => sel.split(/\s*>\s*|\s+/).every((part) => part.split('.').filter(Boolean).every((c) => new RegExp(`class="[^"]*\\b${c}\\b`).test(page)));
+    for (const p of W.stage.panels) {
+      if (!pages.some((page) => has(page, p.selector) && page.includes('scripts/panels.js'))) out.push(`${p.id}: ${p.selector} stands in no page of ${dir}/ that loads scripts/panels.js`);
+      for (const [, sel, body] of css.matchAll(/([^{}]+)\{([^}]*)\}/g)) {
+        if (!sel.split(',').some((s) => s.trim().endsWith(p.selector))) continue;
+        const prop = /left|right/.test(p.edge) ? 'width' : 'height';
+        const fixed = new RegExp(`(?:^|;)\\s*${prop}\\s*:\\s*(?![^;]*var\\(${p.variable})[^;]*\\d+px`).exec(body);
+        if (fixed) out.push(`${p.id}: "${sel.trim()}" fixes its ${prop} without ${p.variable}`);
+      }
     }
     return out;
   },

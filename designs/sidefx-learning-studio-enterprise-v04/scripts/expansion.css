@@ -54,7 +54,7 @@ a.lx-step-link:hover{color:var(--text)}
 
 /* The inspector on Predict, Compare, Explain and Check: after the activity, and docked at the bottom once a term is chosen. */
 .wb-ls-inspector.lx-dock{position:static;margin-top:18px}
-.wb-ls-inspector.lx-dock:has(.wb-ls-card:target,.wb-ls-card[data-wb-ls-chosen]){position:sticky;bottom:8px;z-index:3;max-height:38vh;overflow:auto;background:var(--raise);border-color:var(--line-2)}
+.wb-ls-inspector.lx-dock:has(.wb-ls-card:target,.wb-ls-card[data-wb-ls-chosen]){position:sticky;bottom:8px;z-index:3;background:var(--raise);border-color:var(--line-2)}
 .lx-term .wb-ls-pairs{margin-top:8px}
 .lx-term .wb-ls-pairs > div{grid-template-columns:minmax(0,1fr)}
 
@@ -102,3 +102,20 @@ a.lx-chip:hover{color:var(--text);border-color:var(--line-2)}
 }
 
 .lx-diagram-item{margin-bottom:14px}
+
+/* No frozen panels (docs/sdlc.md): the rail, the sidebar, the source inspector and the docked inspector resize by their edge, sizes
+   from data/panels.json, through the designs' shared splitter. Handle rules from designs/circuit-maintenance/styles/circuit.css (end). */
+.split-handle{position:absolute;z-index:30;background:transparent;touch-action:none}
+.split-handle:hover,.split-handle:focus-visible,body.is-resizing .split-handle{background:color-mix(in srgb,var(--accent) 45%,transparent);outline:none}
+.split-right{top:0;right:-3px;width:6px;height:100%;cursor:col-resize}
+.split-left{top:0;left:-3px;width:6px;height:100%;cursor:col-resize}
+.split-bottom{left:0;bottom:-3px;height:6px;width:100%;cursor:row-resize}
+.split-top{left:0;top:-3px;height:6px;width:100%;cursor:row-resize}
+body.is-resizing{user-select:none}
+body.is-resizing .wb-app{transition:none}
+.is-collapsed > :not(.split-handle){display:none}
+.wb-side > .split-right{right:0}
+.lx-page .wb-ls-source{grid-template-columns:minmax(0,1fr) var(--lx-inspector-w,340px)}
+@container (max-width:640px){.lx-page .wb-ls-source{grid-template-columns:minmax(0,1fr)}}
+.wb-ls-inspector.lx-dock{position:relative;max-height:var(--lx-dock-h,340px);overflow:auto}
+.wb-ls-inspector.is-collapsed{padding:0;border-color:transparent}

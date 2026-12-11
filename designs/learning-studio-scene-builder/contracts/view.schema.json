@@ -3,13 +3,29 @@
   "$id": "https://www.sidefx.io/designs/learning-studio-scene-builder/view.draft.schema.json",
   "title": "Scene Builder prototype view and state copy",
   "type": "object",
-  "required": ["defaultScene", "descriptionLimit", "runDelayMs", "capability", "states", "typed"],
+  "required": ["defaultScene", "descriptionLimit", "runDelayMs", "capability", "panels", "states", "typed"],
   "additionalProperties": false,
   "properties": {
     "defaultScene": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
     "descriptionLimit": { "type": "integer", "minimum": 1, "maximum": 600 },
     "runDelayMs": { "type": "integer", "minimum": 1, "maximum": 1500 },
     "capability": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+    "panels": {
+      "description": "No frozen panels (docs/sdlc.md): each page's resizable panels under the designs' shared panels contract, and the words of their handles.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["words", "prototype", "review"],
+      "properties": {
+        "words": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["handle", "collapsed"],
+          "properties": { "handle": { "type": "string", "pattern": "\\{panel\\}" }, "collapsed": { "type": "string", "minLength": 1 } }
+        },
+        "prototype": { "$ref": "https://www.sidefx.io/designs/circuit-maintenance/panels.draft.json" },
+        "review": { "$ref": "https://www.sidefx.io/designs/circuit-maintenance/panels.draft.json" }
+      }
+    },
     "typed": {
       "type": "object",
       "additionalProperties": false,

@@ -441,6 +441,16 @@ const checks = {
       if (!['projects.html', 'project.html'].includes(f)) expect(/<div class="wb-page-head"><div><p class="wb-kicker">[\s\S]*?<\/p><h1>/.test(p), f, 'no Workbench page head');
     }
   },
+  'all-no-frozen-panels'() {
+    const { panels } = JSON.parse(readFileSyncSafe(join(design, 'data/panels.json'), 'utf8'));
+    const css = ['scripts/expansion.css', '../../public/css/workbench.css'].map((f) => readFileSyncSafe(join(design, f), 'utf8')).join('\n');
+    for (const [f, p] of pages) expect(p.includes('<script type="module" src="panels.js"></script></body>'), f, 'does not load its resizable panels');
+    for (const panel of panels) {
+      const classes = panel.selector.split(/[\s>]+/).at(-1).split('.').filter(Boolean);
+      expect([...pages.values()].some((p) => all(p, /class="([^"]*)"/g).some(([, c]) => classes.every((k) => c.split(' ').includes(k)))), panel.id, 'no page draws the panel');
+      expect(css.includes(`var(${panel.variable}`), panel.id, `no stylesheet sizes it from ${panel.variable}`);
+    }
+  },
   'all-no-secrets'() {
     const patterns = [/Bearer\s+[A-Za-z0-9._~+/-]{20,}/, /-----BEGIN [A-Z ]*PRIVATE KEY-----/, /\bpassword\s*[:=]\s*["']?[^\s"'<]{6,}/i, /\bAKIA[0-9A-Z]{16}\b/, /\bAIza[0-9A-Za-z_-]{35}\b/, /\bya29\.[0-9A-Za-z_-]{20,}/, /\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\./];
     for (const [f, p] of pages) for (const re of patterns) expect(!re.test(p), f, `looks like a secret: ${re}`);

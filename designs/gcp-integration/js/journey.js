@@ -7,6 +7,15 @@
 (() => {
   'use strict';
   const ART = window.GCP_ART;
+  // No frozen panels (docs/sdlc.md): the sidebar and the reader are resized by the designs' one splitter (circuit maintenance
+  // js/splitter.js), declared as data under its contract (circuit-maintenance/contracts/panels.draft.schema.json). The rail is the
+  // live workbench's icon rail: its width is its buttons'. Opened from disk, the module can't load and the panels keep their first size.
+  const PANELS = [
+    { id: 'sidebar', selector: '.wb-side', edge: 'right', variable: '--side-w', min: 200, max: 480, size: 276 },
+    { id: 'reader', selector: '.wb-reader', edge: 'left', variable: '--reader-w', min: 360, max: 1200, size: 860 }
+  ];
+  const PANEL_WORDS = { handle: 'Drag to resize the {panel}, arrows to step, double click to hide or bring back', collapsed: 'Hidden: double click to bring back' };
+  const SPLITTER = import(new URL('../../circuit-maintenance/js/splitter.js', document.currentScript.src).href).catch(() => null);
 
   /* ============================================================ helpers */
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -924,6 +933,7 @@
     const main = document.getElementById('main');
     main.innerHTML = shell(s) + (embed ? '' : protoPanel(name));
     document.title = `${name.replace(/-/g, ' ')} · GCP integration prototype`;
+    SPLITTER.then((m) => m && m.resizable(document.getElementById('wb-app'), PANELS, { key: 'gcp-integration.panels', words: PANEL_WORDS }));
     const view = document.getElementById('wb-view');
     if (s.scrollEnd) requestAnimationFrame(() => { view.scrollTop = view.scrollHeight; });
     else view.scrollTop = 0;

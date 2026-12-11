@@ -11,6 +11,7 @@
  */
 import { initial, step, view, popupOf } from './app.js';
 import { drawEstate } from './estate.js';
+import { resizable } from './splitter.js';
 import { routeOf } from './lights.js';
 import { boxesOf, frameOf, framing, setBox, unionOf, wholeOf } from './camera.js';
 import { morph } from './morph.js';
@@ -76,6 +77,8 @@ function render(o = {}) {
   camera(o.glide !== false);
   for (const b of app.querySelectorAll('[data-t="cam:fit"]')) b.classList.toggle('on', cam.follow);
   for (const b of app.querySelectorAll('[data-t="cam:expand"]')) b.classList.toggle('on', document.body.classList.contains('is-expanded'));
+  // Every panel and sidebar the workbench draws can be resized, hidden and brought back (data/look.json panels, js/splitter.js).
+  resizable(app, D.look.panels.workbench, { key: 'cm-panels', words: D.surface.split });
 }
 
 // ------------------------------------------------------------------ camera

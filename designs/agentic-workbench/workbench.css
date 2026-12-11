@@ -935,3 +935,15 @@ kbd+kbd{margin-left:3px}
 .still .dlg::backdrop,.still .palette::backdrop{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(3,4,5,.72)}
 .still .palette,.still .scrim,.still .topbar.scrolled{-webkit-backdrop-filter:none;backdrop-filter:none}
 .still .palette{background:#15171c}
+
+/* The shared splitter's handle (rules copied from designs/circuit-maintenance/styles/circuit.css, end; js/splitter.js puts it on each panel) */
+.split-handle{position:absolute;z-index:30;background:transparent;touch-action:none}
+.split-handle:hover,.split-handle:focus-visible,body.is-resizing .split-handle{background:rgba(var(--accent-rgb),.45);outline:none}
+.split-right{top:0;right:0;width:6px;height:100%;cursor:col-resize}
+.split-left{top:0;left:0;width:6px;height:100%;cursor:col-resize}
+.split-bottom{left:0;bottom:0;height:6px;width:100%;cursor:row-resize}
+.split-top{left:0;top:0;height:6px;width:100%;cursor:row-resize}
+body.is-resizing{user-select:none}
+body.is-resizing .app{transition:none}
+.is-collapsed>:not(.split-handle){display:none}
+.sidebar.is-collapsed{overflow:visible}

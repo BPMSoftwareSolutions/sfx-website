@@ -21,6 +21,7 @@ import { posOf } from './sql-text.js';
 import { routeOf } from '../../circuit-maintenance/js/lights.js';
 import { boxesOf, frameOf, framing, setBox, unionOf, wholeOf } from '../../circuit-maintenance/js/camera.js';
 import { morph } from '../../circuit-maintenance/js/morph.js';
+import { resizable } from '../../circuit-maintenance/js/splitter.js';
 
 const q = new URLSearchParams(location.search);
 const D = await fetch('bundle.json').then((r) => r.json());
@@ -69,6 +70,8 @@ function render(o = {}) {
   // An editor opened scrolls into view; one that is always part of its lens (data-inline: the estimate's choices and settings) does not.
   const editorWas = !!app.querySelector('.editor:not([data-inline])');
   morph(app, view(S, D, hooks.strip));
+  // Every panel is the person's to size, hide and bring back (data/look.json panels, the splitter the designs share); SQL keeps its own.
+  resizable(app, D.look.panels, { key: 'ac-panels', words: D.surface.panels });
   const below = app.querySelector('.below');
   if (below) { below.setAttribute('data-key', scrollKey); if (scroll != null) below.scrollTop = scroll; else below.scrollTop = 0; }
   if (focus) {

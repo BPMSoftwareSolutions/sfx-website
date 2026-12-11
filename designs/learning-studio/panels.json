@@ -1,0 +1,11 @@
+{
+  "words": {
+    "handle": "Drag to resize the {panel}. Arrow keys resize it, double click or Enter hides it and brings it back.",
+    "collapsed": "Hidden: double click the edge to bring it back"
+  },
+  "panels": [
+    { "id": "rail", "selector": ".wb-rail", "edge": "right", "variable": "--rail-w", "min": 48, "max": 120, "size": 64 },
+    { "id": "sidebar", "selector": ".wb-side", "edge": "right", "variable": "--side-w", "min": 200, "max": 520, "size": 276 },
+    { "id": "inspector", "selector": ".ls-inspector", "edge": "left", "variable": "--ls-inspector-w", "min": 220, "max": 640, "size": 340 }
+  ]
+}

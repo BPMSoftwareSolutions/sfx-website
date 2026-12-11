@@ -5,7 +5,7 @@
   "description": "Pane sizes and their least, the zones times are shown in, the clock's step per command, the explorer's page, the waterfall's and the timeline's sizes, the analysis chart's sizes, how many result rows show, the tones each kind of thing takes, which tree branches start open, and how the scene player is paced (data/look.json).",
   "type": "object",
   "additionalProperties": false,
-  "required": ["$schema", "about", "layout", "zones", "clock", "explorer", "waterfall", "timeline", "analyze", "results", "tones", "tree", "player"],
+  "required": ["$schema", "about", "layout", "panels", "zones", "clock", "explorer", "waterfall", "timeline", "analyze", "results", "tones", "tree", "player"],
   "properties": {
     "$schema": { "const": "../contracts/look.draft.schema.json" },
     "about": { "type": "string", "minLength": 1 },
@@ -33,6 +33,7 @@
         "narrowBelow": { "type": "number", "minimum": 0, "description": "Window width below which the narrow layout is used." }
       }
     },
+    "panels": { "$ref": "https://www.sidefx.io/designs/circuit-maintenance/panels.draft.json", "description": "Every panel inside a document the person resizes with the shared splitter (circuit maintenance js/splitter.js): the circuit's side panel and its height over the lens, the waterfall's names, the SQL agent, New run's preview and its circuit, the session's authoring blueprint, the date picker's calendar. The tree, the inspector and the results keep the shell's own splitters (layout). No panel is frozen." },
     "zones": {
       "type": "object",
       "description": "The zones times can be shown in, keyed by id.",

@@ -26,6 +26,7 @@ const productContracts = [
   'content/workbench-learning-scene.schema.json',
 ];
 for (const name of productContracts) ajv.addSchema(json(`../../contracts/${name}`));
+ajv.addSchema(json('../circuit-maintenance/contracts/panels.draft.schema.json'));
 
 function checked(schema, data) {
   const validate = ajv.getSchema(schema.$id) || ajv.compile(schema);
@@ -35,6 +36,16 @@ function checked(schema, data) {
 
 const view = checked(json('contracts/view.schema.json'), json('data/view.json'));
 const facts = checked(json('contracts/screen-facts.schema.json'), json('data/screen-facts.json'));
+// No frozen panels: each page draws its declared panels and loads the splitter, and the stylesheet sizes each from its variable.
+const css = readFileSync(here('builder.css'), 'utf8');
+for (const [page, file] of [['prototype', 'prototype.html'], ['review', 'index.html']]) {
+  const markup = readFileSync(here(file), 'utf8');
+  assert(markup.includes(`<body data-panels="${page}">`) && markup.includes('<script type="module" src="panels.js">'), `${file} does not load its panels`);
+  for (const p of view.panels[page]) {
+    assert(new RegExp(`class="(?:[^"]*\\s)?${p.selector.slice(1)}[\\s"]`).test(markup), `${file} does not draw the panel ${p.id}`);
+    assert(css.includes(`var(${p.variable}`), `builder.css does not size the panel ${p.id} from ${p.variable}`);
+  }
+}
 // The examples: each one's typed answers, recorded from its run, assembled into its scene.
 const vocab = vocabulary();
 checked(json('contracts/roles.schema.json'), vocab.roles);

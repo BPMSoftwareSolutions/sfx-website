@@ -332,5 +332,22 @@ for (const [id, c] of Object.entries(D.cases)) {
   report('the pages carry no inline script or style', found);
 }
 
+// No frozen panels: data/panels.json holds the shared splitter's contract (circuit maintenance), each panel's element is one app.js draws,
+// and the stylesheet sizes it from its variable, never a fixed width of its own.
+{
+  const panels = read(path.join(DESIGN, 'data/panels.json'));
+  const v = ajv.compile(read(path.join(ROOT, 'designs/circuit-maintenance/contracts/panels.draft.schema.json')));
+  const found = v(panels) ? [] : errorsOf(v, 'panels');
+  const app = fs.readFileSync(path.join(DESIGN, 'app.js'), 'utf8'), css = fs.readFileSync(path.join(DESIGN, 'app.css'), 'utf8');
+  for (const p of panels) {
+    const cls = /\.([a-z][a-z0-9-]*)/.exec(p.selector.split(/\s|>/).filter(Boolean)[0])?.[1] ?? '';
+    if (!new RegExp(`class="${cls}[" ]`).test(app)) found.push(`${p.id}: app.js draws no ${cls}`);
+    if (!css.includes(`var(${p.variable}`)) found.push(`${p.id}: app.css never reads ${p.variable}`);
+    for (const m of css.matchAll(new RegExp(`(?:^|[,}]\\s*)\\.${cls}\\s*\\{([^}]*)\\}`, 'g'))) if (/(?:^|;)\s*(?:width|height)\s*:\s*\d+px/.test(m[1])) found.push(`${p.id}: app.css gives .${cls} a fixed size`);
+  }
+  if (!fs.readFileSync(path.join(DESIGN, 'scripts/serve.mjs'), 'utf8').includes('circuit-maintenance/js/splitter.js')) found.push('the server does not serve the shared splitter');
+  report(`no frozen panels: ${panels.length} panels resizable by the shared splitter, each drawn by app.js and sized by its variable`, found);
+}
+
 console.log(failed ? `${failed} findings.` : 'Everything holds.');
 process.exit(failed ? 1 : 0);

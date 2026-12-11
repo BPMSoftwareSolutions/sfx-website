@@ -112,8 +112,9 @@ body.has-player #lc:not([hidden]) {
   padding: 6px 8px;
 }
 #lc .drawing {
+  position: relative;
   overflow: auto;
-  max-height: 36vh;
+  max-height: var(--lc-canvas);
   border: 1px solid var(--line2);
   border-radius: 12px;
   background:
@@ -121,7 +122,7 @@ body.has-player #lc:not([hidden]) {
     var(--bg2);
 }
 #lc .drawing.expanded {
-  max-height: 80vh;
+  max-height: max(var(--lc-canvas), 80vh);
 }
 #lc .bp {
   display: block;
@@ -190,6 +191,9 @@ body.has-player #lc:not([hidden]) {
   margin-top: 6px;
 }
 #lc aside {
+  position: relative;
+  max-height: var(--lc-lens);
+  overflow: auto;
   margin-top: 10px;
   border: 1px solid var(--line2);
   border-radius: 12px;
@@ -292,7 +296,7 @@ body.has-player #lc:not([hidden]) {
   margin: auto;
   z-index: 70;
   height: fit-content;
-  width: min(650px, 95vw);
+  width: min(var(--lc-dialog), 95vw);
   max-height: calc(86vh - var(--player-h, 0px));
   overflow: auto;
   background: var(--panel);
@@ -383,12 +387,13 @@ body.has-player #lc-dialog {
   color: var(--cyan);
 }
 #lc-dialog:has(textarea) {
-  width: min(1050px, 95vw);
+  width: min(var(--lc-editor), 95vw);
 }
 #lc-dialog .ca-edit {
+  position: relative;
   display: grid;
   overflow: auto;
-  max-height: 56vh;
+  max-height: var(--lc-source);
   background: var(--bg);
   border: 1px solid var(--line2);
 }
@@ -432,9 +437,6 @@ body.has-player #lc-dialog {
   }
   #lc .bar strong {
     display: none;
-  }
-  #lc .drawing {
-    max-height: 23vh;
   }
   #lc .drawing > .bp {
     min-width: 690px;
@@ -522,7 +524,7 @@ body.has-player #lc-dialog {
 }
 /* The overview wraps the engine's operations. The boundary remains readable at every zoom. */
 #lc .drawing:is(.folded, .invocations) {
-  max-height: none;
+  max-height: var(--lc-canvas);
 }
 #lc .drawing.folded > .bp {
   min-width: 0;
@@ -774,6 +776,13 @@ body.has-player #lc-dialog {
   }
 }
 /* A capability's feature spec: its outline beside its Gherkin, then what is scaffolded from it. */
-.lc-spec { display: grid; grid-template-columns: minmax(140px, 220px) 1fr; gap: 12px; align-items: start; }
-.lc-outline { margin: 0; padding: 0 0 0 12px; font-size: 12px; line-height: 1.6; }
+.lc-spec { display: grid; grid-template-columns: var(--lc-outline) 1fr; gap: 12px; align-items: start; }
+.lc-outline { position: relative; margin: 0; padding: 0 0 0 12px; font-size: 12px; line-height: 1.6; }
 @media (max-width: 640px) { .lc-spec { grid-template-columns: 1fr; } }
+/* Every panel resizes (look.json panels, circuit maintenance's js/splitter.js and the .split-handle rules in its circuit.css, which this
+   page loads). The strip scrolls inside its own size; a handle on a scrolling panel sits on its inside edge, so it adds no scrollbar. */
+#lc .lc-strip { display: block; position: relative; max-height: var(--lc-strip); overflow: auto; }
+:is(#lc .drawing, #lc aside, #lc .lc-strip, #lc-dialog .ca-edit) > .split-bottom { bottom: 0; }
+#lc-dialog > .split-right, #lc-dialog .lc-outline > .split-right { right: 0; }
+/* The player's ticks run along its top edge, so its handle sits just above the bar and never covers a tick. */
+.player > .split-top { top: -7px; }

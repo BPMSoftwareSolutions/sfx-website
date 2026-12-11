@@ -287,7 +287,7 @@ export function mount(ca, q) {
   /** @param {KeyboardEvent} ev */
   function keys(ev) {
     const tgt = /** @type {HTMLElement} */ (ev.target);
-    if (tgt.matches?.('input, textarea, select')) return;
+    if (tgt.matches?.('input, textarea, select, .split-handle')) return; // a panel's handle keeps its own keys
     if (ev.key === 'Escape' && (ca.S.menu || ca.S.away)) return;
     const map = /** @type {Record<string, string>} */ ({ ' ': 'play', ArrowRight: 'next', ArrowLeft: 'prev', r: 'restart', R: 'restart', c: 'captions', C: 'captions', d: 'closed', D: 'closed', Escape: 'close' });
     if (map[ev.key] && !ev.ctrlKey && !ev.metaKey && !ev.altKey) { ev.preventDefault(); ev.stopPropagation(); command(map[ev.key]); }

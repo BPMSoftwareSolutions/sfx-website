@@ -1721,6 +1721,10 @@
       },
       "findings": "Where its feature spec and its expressions disagree: {n}"
   },
+  "panels": {
+    "handle": "Drag to resize the {panel} panel, or move it with the arrow keys; double click or Enter hides it and brings it back",
+    "collapsed": "Hidden: double click its edge to bring it back"
+  },
   "strip": {
       "title": "What this step did to the SEJ",
       "of": "The SEJ of",

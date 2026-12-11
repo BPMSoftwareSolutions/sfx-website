@@ -756,6 +756,22 @@ const CODE = /<(pre|code) class="(?:ca-code|ca-json)[^"]*"(?: data-language="([^
   report(`the ${n} answers a reveal works out on an example are the ones the runs kept`, found);
 }
 
+// ------------------------------------------------------------------ no frozen panels
+{
+  // Every declared panel stands in the markup its page part draws (the shell by js/app.js view, the player by js/player.js), and no stylesheet
+  // of this design gives it a fixed size along the edge it is dragged on that ignores its variable.
+  const found = [], css = ['coding-agent', 'blueprint'].map((f) => fs.readFileSync(path.join(DESIGN, `styles/${f}.css`), 'utf8')).join('\n');
+  /** @type {Record<string, string>} */
+  const drawn = { app: view(initial(D, {}), D), player: fs.readFileSync(path.join(DESIGN, 'js/player.js'), 'utf8').replace(/className = '([^']+)'/g, 'class="$1"') };
+  for (const [part, panels] of Object.entries(D.look.panels)) for (const p of /** @type {any[]} */ (panels)) {
+    const cls = p.selector.slice(1), axis = p.edge === 'left' || p.edge === 'right' ? 'width' : 'height';
+    if (!new RegExp(`class="(?:[^"]* )?${cls}[ "]`).test(drawn[part])) found.push(`${part}/${p.id}: ${p.selector} is not in the markup it is drawn by`);
+    for (const m of css.matchAll(/([^{}]+)\{([^}]*)\}/g)) if (m[1].split(',').some((x) => x.trim().endsWith(p.selector)))
+      for (const d of m[2].matchAll(new RegExp(`(?:^|;)\\s*((?:max-|min-)?${axis})\\s*:([^;]+)`, 'g'))) if (/\d(px|rem|em|vw|vh|dvh)\b/.test(d[2]) && !d[2].includes(p.variable)) found.push(`${part}/${p.id}: ${m[1].trim()} sets ${d[1]}:${d[2].trim()}, not ${p.variable}`);
+  }
+  report(`the ${Object.values(D.look.panels).flat().length} panels the person resizes are drawn, and no stylesheet freezes one`, found);
+}
+
 // ------------------------------------------------------------------ pinned observations
 {
   const file = path.join(DESIGN, 'data/observed.json');

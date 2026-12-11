@@ -7,6 +7,7 @@
   'use strict';
   const D = window.OC_DATA;
   const ART = window.CC_ART;
+  const SPLITTER = import(new URL('../../circuit-maintenance/js/splitter.js', document.currentScript.src).href);
 
   /* ================================================================ helpers */
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -384,6 +385,7 @@
     const i = ORDER.indexOf(key);
     main.innerHTML = s.render() + `<nav class="gx-bar" aria-label="Prototype"><a href="#">Screens</a><a href="#${ORDER[(i + ORDER.length - 1) % ORDER.length]}">‹ Previous</a><span class="gx-where">${i + 1} / ${ORDER.length} · ${esc(s.t)}</span><a href="#${ORDER[(i + 1) % ORDER.length]}">Next ›</a></nav>`;
     document.title = `${s.t} · Compose orchestrations`;
+    SPLITTER.then(({ resizable }) => resizable(main, D.panels.list, D.panels));
   }
   window.OC = { screens: S, order: ORDER };
   document.body.insertAdjacentHTML('afterbegin', ART.sprite);
