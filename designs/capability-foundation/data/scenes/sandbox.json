@@ -1,0 +1,238 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "sandbox",
+  "use": "sandbox",
+  "short": "Sandbox",
+  "title": "Run supplied code only in a declared sandbox",
+  "about": "The engineer attaches triage-ticket.mjs with 8 examples. The command that runs it is active, but the sandbox it calls has no declaration. The lifecycle holds, declares the sandbox in the next generation, and runs every example with no network, keeping each outcome.",
+  "covers": [
+    "lifecycle",
+    "state",
+    "receipt",
+    "obligation",
+    "resume",
+    "decision",
+    "framed",
+    "estate",
+    "trace"
+  ],
+  "start": {
+    "run": "sandbox-held"
+  },
+  "chapters": [
+    {
+      "id": "held",
+      "title": "The sandbox that isn’t declared",
+      "beats": [
+        {
+          "id": "resolve",
+          "say": "The engineer can resolve the command that runs the file on its examples. That gives us the receipt for availability.",
+          "through": {
+            "run": "sandbox-held",
+            "execution": "resolve"
+          },
+          "do": [
+            {
+              "click": "state:available"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "run",
+          "say": "Now the command runs, and it holds. It calls the sandbox runner, and the sandbox runner has no declaration.",
+          "through": {
+            "run": "sandbox-held",
+            "execution": "run"
+          },
+          "do": [
+            {
+              "click": "frame:coding-agent/node#differs"
+            }
+          ],
+          "display": "estate"
+        },
+        {
+          "id": "unproved",
+          "say": "So nothing ran at all. The code wasn’t run anywhere else either, and the request stays held.",
+          "through": {
+            "run": "sandbox-held",
+            "execution": "hold"
+          },
+          "do": [
+            {
+              "click": "state:fulfilled"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "choose",
+          "say": "What would you do next? We could run the code in the host’s own process, or declare the sandbox first.",
+          "through": {
+            "run": "sandbox-held",
+            "execution": "hold"
+          },
+          "do": [
+            {
+              "click": "act:decision"
+            }
+          ],
+          "display": "circuit"
+        }
+      ]
+    },
+    {
+      "id": "declared",
+      "title": "Declare the sandbox and run the examples",
+      "beats": [
+        {
+          "id": "store",
+          "say": "We declare the sandbox runner in generation 51. The estate stores it as the catalogue composed it, and the host stays unchanged.",
+          "through": {
+            "run": "sandbox-declared",
+            "execution": "store"
+          },
+          "do": [
+            {
+              "click": "act:right"
+            },
+            {
+              "click": "act:resume"
+            },
+            {
+              "click": "stage:declare"
+            }
+          ],
+          "display": "estate"
+        },
+        {
+          "id": "qualify",
+          "say": "Every command of the new generation compiles, and the file’s command now has the capability it calls.",
+          "through": {
+            "run": "sandbox-declared",
+            "execution": "qualify"
+          },
+          "do": [
+            {
+              "click": "stage:validate"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "publish",
+          "say": "Generation 51 is published as a candidate. The pointer stays on 50 for now.",
+          "through": {
+            "run": "sandbox-declared",
+            "execution": "publish"
+          },
+          "do": [
+            {
+              "click": "stage:publish"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "activate",
+          "say": "Then the pointer moves to generation 51, and it’s active.",
+          "through": {
+            "run": "sandbox-declared",
+            "execution": "activate"
+          },
+          "do": [
+            {
+              "click": "state:active"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "resolve-again",
+          "say": "The engineer resolves the command again, and this time everything it calls is declared.",
+          "through": {
+            "run": "sandbox-declared",
+            "execution": "resolve"
+          },
+          "do": [
+            {
+              "click": "stage:resolve"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "call",
+          "say": "The command runs, and the sandbox runner sits right under it in the trace.",
+          "through": {
+            "run": "sandbox-declared",
+            "execution": "run"
+          },
+          "do": [
+            {
+              "click": "execution:run"
+            }
+          ],
+          "display": "estate"
+        },
+        {
+          "id": "ran",
+          "say": "Each of the 8 examples runs with no network. Every outside call is answered by the example’s answer, and what it returned or raised is kept.",
+          "through": {
+            "run": "sandbox-declared",
+            "execution": "sandbox"
+          },
+          "do": [
+            {
+              "click": "frame:api-catalogue-maintenance/agent-code#run"
+            }
+          ],
+          "display": "estate"
+        },
+        {
+          "id": "evidence",
+          "say": "We read the outcomes back by the file’s digest. Eight outcomes come back, some values and some errors.",
+          "through": {
+            "run": "sandbox-declared",
+            "execution": "evidence"
+          },
+          "do": [
+            {
+              "click": "stage:observe"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "verified",
+          "say": "The fixtures end as expected against what the code returned or raised. That gives us the verification receipt.",
+          "through": {
+            "run": "sandbox-declared",
+            "execution": "fixtures"
+          },
+          "do": [
+            {
+              "click": "state:verified"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "kept",
+          "say": "All 8 examples ran sandboxed, and every outcome is kept under the file’s digest, so the request is fulfilled.",
+          "through": {
+            "run": "sandbox-declared",
+            "execution": "close"
+          },
+          "do": [
+            {
+              "click": "state:fulfilled"
+            }
+          ],
+          "display": "circuit"
+        }
+      ]
+    }
+  ]
+}

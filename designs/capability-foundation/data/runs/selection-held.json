@@ -1,0 +1,296 @@
+{
+  "$schema": "../../contracts/run.draft.schema.json",
+  "id": "selection-held",
+  "use": "selection",
+  "digest": "sha256:c4a431fc863ea9416b36d9f8dab8f0d6d8bae856bb3a8c2bb7f590988397a285",
+  "follows": null,
+  "subject": {
+    "kind": "generation",
+    "id": "coding-agent",
+    "revision": 55,
+    "source": "reusable-foundational-capabilities.md: after 64 turns it still hadn’t answered the lease question"
+  },
+  "executions": [
+    {
+      "key": "e0",
+      "capability": "capability-lifecycle",
+      "parent": null,
+      "by": null,
+      "depth": 0
+    },
+    {
+      "key": "select",
+      "capability": "list-capabilities",
+      "parent": "e0",
+      "by": "discover",
+      "depth": 1
+    },
+    {
+      "key": "resolve",
+      "capability": "resolve-as-caller",
+      "parent": "e0",
+      "by": "resolve",
+      "depth": 1
+    },
+    {
+      "key": "turns",
+      "capability": "execute-declared-capability",
+      "parent": "e0",
+      "by": "execute",
+      "depth": 1
+    },
+    {
+      "key": "turn",
+      "capability": "run-conversation-turn",
+      "parent": "turns",
+      "by": "execute",
+      "depth": 2
+    },
+    {
+      "key": "read",
+      "capability": "read-run-evidence",
+      "parent": "e0",
+      "by": "observe",
+      "depth": 1
+    },
+    {
+      "key": "fixtures",
+      "capability": "run-host-catalog-fixture",
+      "parent": "e0",
+      "by": "verify",
+      "depth": 1
+    },
+    {
+      "key": "hold",
+      "capability": "establish-fulfillment",
+      "parent": "e0",
+      "by": "fulfill",
+      "depth": 1
+    }
+  ],
+  "stages": [
+    {
+      "stage": "declare",
+      "calls": [],
+      "invoked": [],
+      "light": "prior",
+      "observed": "The catalogue retained the declaration used by generation 55.",
+      "receipt": {
+        "id": "r-declare",
+        "kind": "declaration-receipt.v1",
+        "proves": "declared",
+        "run": "generation-preparation",
+        "digest": "sha256:da6d2806cb7a9c5fdffcbebcc9e3a755aa640fdb16084bfee94d1a194d5d490e",
+        "previous": null
+      }
+    },
+    {
+      "stage": "validate",
+      "calls": [],
+      "invoked": [],
+      "light": "prior",
+      "observed": "The declaration passed its completeness check before publication.",
+      "receipt": {
+        "id": "r-validate",
+        "kind": "completeness-receipt.v1",
+        "proves": "complete",
+        "run": "generation-preparation",
+        "digest": "sha256:174284cd21449e8a2760aa0185f26703d8659256b8a8489eb18c4ce2f7e24647",
+        "previous": "sha256:da6d2806cb7a9c5fdffcbebcc9e3a755aa640fdb16084bfee94d1a194d5d490e"
+      }
+    },
+    {
+      "stage": "publish",
+      "calls": [],
+      "invoked": [],
+      "light": "prior",
+      "observed": "The catalogue published generation 55 before activation.",
+      "receipt": {
+        "id": "r-publish",
+        "kind": "publication-receipt.v1",
+        "proves": "published",
+        "run": "generation-preparation",
+        "digest": "sha256:261a1899e63a742743c647c1b8cbbee87644805f8dd13d972b7c8246ce61466d",
+        "previous": "sha256:174284cd21449e8a2760aa0185f26703d8659256b8a8489eb18c4ce2f7e24647"
+      }
+    },
+    {
+      "stage": "activate",
+      "calls": [],
+      "invoked": [],
+      "light": "prior",
+      "observed": "Generation 55 is active and the pointer names it.",
+      "receipt": {
+        "id": "r-activate",
+        "kind": "activation-receipt.v1",
+        "proves": "active",
+        "run": "generation-preparation",
+        "digest": "sha256:e550eca649816b9d1631bd9d5d61972eb738c26635cdb01d65a7262e81c9a3bb",
+        "previous": "sha256:261a1899e63a742743c647c1b8cbbee87644805f8dd13d972b7c8246ce61466d"
+      }
+    },
+    {
+      "stage": "discover",
+      "calls": [
+        "list-capabilities"
+      ],
+      "invoked": [
+        "select"
+      ],
+      "light": "done",
+      "observed": "OV3 lists the capabilities and picks from them, turn after turn.",
+      "expected": "OV3 picks the capabilities that answer the question."
+    },
+    {
+      "stage": "resolve",
+      "calls": [
+        "resolve-as-caller"
+      ],
+      "invoked": [
+        "resolve"
+      ],
+      "light": "done",
+      "observed": "The engineer can resolve generation 55 and its conversation binding under the same grant.",
+      "expected": "Resolve the same generation for the engineer who asked.",
+      "receipt": {
+        "id": "r-resolve",
+        "kind": "resolution-receipt.v1",
+        "proves": "available",
+        "digest": "sha256:eb39abbd6e5aa172aa925b1a1e10005730e7faa85f964b79e838c9f27877883d",
+        "previous": "sha256:e550eca649816b9d1631bd9d5d61972eb738c26635cdb01d65a7262e81c9a3bb"
+      }
+    },
+    {
+      "stage": "execute",
+      "calls": [
+        "execute-declared-capability"
+      ],
+      "invoked": [
+        "turns",
+        "turn"
+      ],
+      "light": "done",
+      "observed": "64 turns ran in the conversation and OV3 kept choosing the same evidence.",
+      "expected": "Run the turns until the question is answered.",
+      "beat": "coding-agent/question#ask"
+    },
+    {
+      "stage": "observe",
+      "calls": [
+        "read-run-evidence"
+      ],
+      "invoked": [
+        "read"
+      ],
+      "light": "done",
+      "observed": "The conversation holds 64 turns and no answer to the lease question.",
+      "expected": "Read the answer back from the conversation."
+    },
+    {
+      "stage": "verify",
+      "calls": [
+        "run-host-catalog-fixture"
+      ],
+      "invoked": [
+        "fixtures"
+      ],
+      "light": "done",
+      "observed": "Every fixture holds.",
+      "expected": "Every fixture ends at its declared outcome.",
+      "receipt": {
+        "id": "r-verify",
+        "kind": "verification-receipt.v1",
+        "proves": "verified",
+        "digest": "sha256:36a953e2a78762b3699ee66e35ae75c97ebfce60921902fe810c93e23a5fe338",
+        "previous": "sha256:eb39abbd6e5aa172aa925b1a1e10005730e7faa85f964b79e838c9f27877883d"
+      }
+    },
+    {
+      "stage": "fulfill",
+      "calls": [
+        "establish-fulfillment"
+      ],
+      "invoked": [
+        "hold"
+      ],
+      "light": "held",
+      "code": "OBJECTIVE_UNANSWERED",
+      "observed": "No turn selected what answers the question, so the engineer has no answer after 64 turns.",
+      "expected": "A cited answer read by the engineer in the conversation where they asked.",
+      "beat": "coding-agent/question#ask"
+    }
+  ],
+  "end": {
+    "outcome": "HELD",
+    "states": [
+      "declared",
+      "complete",
+      "published",
+      "active",
+      "available",
+      "verified"
+    ],
+    "obligations": [
+      {
+        "id": "resolve",
+        "word": "The engineer can resolve generation 55",
+        "met": true,
+        "receipt": "r-resolve"
+      },
+      {
+        "id": "verify",
+        "word": "Every fixture holds",
+        "met": true,
+        "receipt": "r-verify"
+      },
+      {
+        "id": "select",
+        "word": "OV3 picks the passages that answer the question",
+        "met": false
+      },
+      {
+        "id": "answer",
+        "word": "A cited answer reaches the engineer in the same conversation",
+        "met": false
+      }
+    ]
+  },
+  "work": [
+    {
+      "key": "select",
+      "word": "Pick capabilities",
+      "observed": "OV3 lists the capabilities and picks from them, turn after turn."
+    },
+    {
+      "key": "resolve",
+      "word": "Resolve as the engineer",
+      "observed": "The engineer can resolve generation 55 and its conversation binding under the same grant."
+    },
+    {
+      "key": "turns",
+      "word": "Run the turns",
+      "observed": "The conversation runs 64 turns under the turn limit.",
+      "source": "coding-agent/question#ask"
+    },
+    {
+      "key": "turn",
+      "word": "Run each turn",
+      "observed": "Each turn re-reads the same evidence and none of them answers the question."
+    },
+    {
+      "key": "read",
+      "word": "Read the conversation",
+      "observed": "The conversation holds 64 turns and no answer to the lease question."
+    },
+    {
+      "key": "fixtures",
+      "word": "Run the fixtures",
+      "observed": "Every fixture holds."
+    },
+    {
+      "key": "hold",
+      "word": "Hold the request",
+      "observed": "No turn selected what answers the question, so the engineer has no answer after 64 turns."
+    }
+  ]
+}

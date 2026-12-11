@@ -109,6 +109,104 @@
       "outcomes": [
         "REPINNED"
       ]
+    },
+    {
+      "capability": "compose-declaration",
+      "fields": [
+        "source",
+        "choices"
+      ],
+      "operation": "compose",
+      "outcomes": [
+        "COMPOSED"
+      ]
+    },
+    {
+      "capability": "run-in-sandbox",
+      "fields": [
+        "code",
+        "language",
+        "examples"
+      ],
+      "operation": "run",
+      "outcomes": [
+        "RETURNED",
+        "RAISED"
+      ]
+    },
+    {
+      "capability": "derive-circuit-group",
+      "fields": [
+        "repository",
+        "profiles"
+      ],
+      "operation": "derive",
+      "outcomes": [
+        "DERIVED"
+      ]
+    },
+    {
+      "capability": "show-behavioral-parity",
+      "fields": [
+        "repository",
+        "base",
+        "tests"
+      ],
+      "operation": "run-both",
+      "outcomes": [
+        "SAME",
+        "DIFFERS"
+      ]
+    },
+    {
+      "capability": "open-pull-request",
+      "fields": [
+        "repository",
+        "base",
+        "credential",
+        "parity"
+      ],
+      "operation": "open",
+      "outcomes": [
+        "OPENED"
+      ]
+    },
+    {
+      "capability": "compare-kernel-evidence",
+      "fields": [
+        "capability",
+        "kernels",
+        "scenarios"
+      ],
+      "operation": "compare",
+      "outcomes": [
+        "COMPARABLE"
+      ]
+    },
+    {
+      "capability": "verify-application-behavior",
+      "fields": [
+        "repository",
+        "circuit",
+        "examples"
+      ],
+      "operation": "run-application",
+      "outcomes": [
+        "SAME",
+        "DIFFERS"
+      ]
+    },
+    {
+      "capability": "select-capability-for-objective",
+      "fields": [
+        "objective",
+        "obligations",
+        "turn"
+      ],
+      "operation": "select",
+      "outcomes": [
+        "SELECTED"
+      ]
     }
   ],
   "commands": [

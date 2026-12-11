@@ -20,6 +20,7 @@ for (const f of [
   'designs/circuit-maintenance/contracts/run.draft.schema.json',
   'designs/circuit-maintenance/contracts/scene.draft.schema.json',
   'designs/api-catalogue-maintenance/contracts/story.draft.schema.json',
+  'designs/api-catalogue-maintenance/contracts/look.draft.schema.json',
 ]) ajv.addSchema(json(path.join(ROOT, f)));
 
 const dir = path.join(DESIGN, 'contracts');

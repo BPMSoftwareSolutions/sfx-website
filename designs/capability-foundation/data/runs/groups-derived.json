@@ -1,0 +1,324 @@
+{
+  "$schema": "../../contracts/run.draft.schema.json",
+  "id": "groups-derived",
+  "use": "groups",
+  "digest": "sha256:38c018d8f9ea09a504bcde7d028223cd5ac77e37f23358b44dd995b424b744ac",
+  "follows": {
+    "run": "groups-held",
+    "from": "execute",
+    "digest": "sha256:797ca65d2037fcc8ba3d89cdaac9542f4eb177e6cc6dc9c28335dc2dea7423f1"
+  },
+  "subject": {
+    "kind": "generation",
+    "id": "coding-agent",
+    "revision": 52,
+    "source": "designs/api-catalogue-maintenance/data/consumers/coding-agent.json"
+  },
+  "executions": [
+    {
+      "key": "e0",
+      "capability": "capability-lifecycle",
+      "parent": null,
+      "by": null,
+      "depth": 0
+    },
+    {
+      "key": "store",
+      "capability": "store-declaration",
+      "parent": "e0",
+      "by": "declare",
+      "depth": 1
+    },
+    {
+      "key": "qualify",
+      "capability": "trial",
+      "parent": "e0",
+      "by": "validate",
+      "depth": 1
+    },
+    {
+      "key": "publish",
+      "capability": "publish-host-capabilities",
+      "parent": "e0",
+      "by": "publish",
+      "depth": 1
+    },
+    {
+      "key": "activate",
+      "capability": "publish-host-capabilities",
+      "parent": "e0",
+      "by": "activate",
+      "depth": 1
+    },
+    {
+      "key": "resolve",
+      "capability": "resolve-as-caller",
+      "parent": "e0",
+      "by": "resolve",
+      "depth": 1
+    },
+    {
+      "key": "read",
+      "capability": "execute-declared-capability",
+      "parent": "e0",
+      "by": "execute",
+      "depth": 1
+    },
+    {
+      "key": "derive",
+      "capability": "derive-circuit-group",
+      "parent": "read",
+      "by": "execute",
+      "depth": 2
+    },
+    {
+      "key": "evidence",
+      "capability": "read-run-evidence",
+      "parent": "e0",
+      "by": "observe",
+      "depth": 1
+    },
+    {
+      "key": "fixtures",
+      "capability": "run-host-catalog-fixture",
+      "parent": "e0",
+      "by": "verify",
+      "depth": 1
+    },
+    {
+      "key": "close",
+      "capability": "establish-fulfillment",
+      "parent": "e0",
+      "by": "fulfill",
+      "depth": 1
+    }
+  ],
+  "stages": [
+    {
+      "stage": "declare",
+      "calls": [
+        "store-declaration"
+      ],
+      "invoked": [
+        "store"
+      ],
+      "light": "done",
+      "observed": "Generation 53 is declared with derive circuit group in it, against its expected digest.",
+      "receipt": {
+        "id": "r-redeclare",
+        "kind": "redeclaration-receipt.v1",
+        "digest": "sha256:b1a346609aa7a1b550ab2640698f031b7942570f459ff7fa3d85447404718c74",
+        "previous": "sha256:928f619e03f9e642e612cb7311ee5c5a700c7691c3906357158ed9135dd681f7"
+      }
+    },
+    {
+      "stage": "validate",
+      "calls": [
+        "trial"
+      ],
+      "invoked": [
+        "qualify"
+      ],
+      "light": "done",
+      "observed": "Every command of generation 53 compiles, and derive circuit group takes the reading's constructs as input.",
+      "receipt": {
+        "id": "r-requalify",
+        "kind": "qualification-receipt.v1",
+        "digest": "sha256:4777d0140357790fcfb3de3b2f23f5dadd197968af965babff6d9112b9de5812",
+        "previous": "sha256:b1a346609aa7a1b550ab2640698f031b7942570f459ff7fa3d85447404718c74"
+      }
+    },
+    {
+      "stage": "publish",
+      "calls": [
+        "publish-host-capabilities"
+      ],
+      "invoked": [
+        "publish"
+      ],
+      "light": "done",
+      "observed": "Generation 53 is published as a new candidate with its own digest.",
+      "receipt": {
+        "id": "r-republish",
+        "kind": "candidate-receipt.v1",
+        "digest": "sha256:d71d96076f42675c4a22fb36a971343cabddcb1f6bdf34d101cf32b6bb7101bb",
+        "previous": "sha256:4777d0140357790fcfb3de3b2f23f5dadd197968af965babff6d9112b9de5812"
+      }
+    },
+    {
+      "stage": "activate",
+      "calls": [
+        "publish-host-capabilities"
+      ],
+      "invoked": [
+        "activate"
+      ],
+      "light": "done",
+      "observed": "Generation 53 is active and the pointer names it.",
+      "receipt": {
+        "id": "r-reactivate",
+        "kind": "reactivation-receipt.v1",
+        "digest": "sha256:ceb6f567d28632300a43a8b3187354add5b9f12cd8da99e5225b852e4799414f",
+        "previous": "sha256:d71d96076f42675c4a22fb36a971343cabddcb1f6bdf34d101cf32b6bb7101bb"
+      }
+    },
+    {
+      "stage": "resolve",
+      "calls": [
+        "resolve-as-caller"
+      ],
+      "invoked": [
+        "resolve"
+      ],
+      "light": "done",
+      "observed": "The engineer's session resolves generation 53 under its own grant."
+    },
+    {
+      "stage": "execute",
+      "calls": [
+        "execute-declared-capability"
+      ],
+      "invoked": [
+        "read",
+        "derive"
+      ],
+      "light": "done",
+      "observed": "All 20 files are read, and derive circuit group groups what each way in reaches. Three ways in, two routes and a schedule, and the pricing both routes reach becomes one capability.",
+      "expected": "Four circuits in one group, with the pricing declared once.",
+      "beat": "coding-agent/repository#group"
+    },
+    {
+      "stage": "observe",
+      "calls": [
+        "read-run-evidence"
+      ],
+      "invoked": [
+        "evidence"
+      ],
+      "light": "done",
+      "observed": "The evidence shows 87 of 89 constructs read by rule, and four circuits in one group."
+    },
+    {
+      "stage": "verify",
+      "calls": [
+        "run-host-catalog-fixture"
+      ],
+      "invoked": [
+        "fixtures"
+      ],
+      "light": "done",
+      "observed": "The fixtures end as expected: every file is read, every way in is a circuit, and the pricing is declared once.",
+      "receipt": {
+        "id": "r-verify",
+        "kind": "verification-receipt.v1",
+        "digest": "sha256:103198b1ad3cb020212484f4eebfdef991349c62b96097332fbc2011776ccfdf",
+        "previous": "sha256:ceb6f567d28632300a43a8b3187354add5b9f12cd8da99e5225b852e4799414f",
+        "proves": "verified"
+      }
+    },
+    {
+      "stage": "fulfill",
+      "calls": [
+        "establish-fulfillment"
+      ],
+      "invoked": [
+        "close"
+      ],
+      "light": "done",
+      "observed": "The repository is four circuits in one group, with the pricing declared once.",
+      "receipt": {
+        "id": "r-fulfill",
+        "kind": "fulfillment-receipt.v1",
+        "digest": "sha256:535bde063a5926c7c377bb455f259f38c749c3cd828ab62d1969105c38d6e8fa",
+        "previous": "sha256:103198b1ad3cb020212484f4eebfdef991349c62b96097332fbc2011776ccfdf",
+        "proves": "fulfilled"
+      }
+    }
+  ],
+  "end": {
+    "outcome": "FULFILLED",
+    "states": [
+      "declared",
+      "complete",
+      "published",
+      "active",
+      "available",
+      "verified",
+      "fulfilled"
+    ],
+    "obligations": [
+      {
+        "id": "resolve",
+        "word": "The engineer can resolve read repository into circuits",
+        "met": true,
+        "receipt": "r-resolve"
+      },
+      {
+        "id": "groups",
+        "word": "The ways in form circuit groups, with shared code declared once",
+        "met": true,
+        "receipt": "r-verify"
+      },
+      {
+        "id": "answer",
+        "word": "Every file is read and every way in is a circuit",
+        "met": true,
+        "receipt": "r-fulfill"
+      }
+    ]
+  },
+  "work": [
+    {
+      "key": "store",
+      "word": "Declare generation 53",
+      "observed": "The estate stores generation 53 as the catalogue composed it, with derive circuit group in it."
+    },
+    {
+      "key": "qualify",
+      "word": "Qualify the candidate",
+      "observed": "Every command of the new candidate compiles."
+    },
+    {
+      "key": "publish",
+      "word": "Publish it",
+      "observed": "Published as a new candidate with its own digest. The pointer stays on 52."
+    },
+    {
+      "key": "activate",
+      "word": "Activate generation 53",
+      "observed": "The pointer moves to generation 53."
+    },
+    {
+      "key": "resolve",
+      "word": "Resolve as the engineer",
+      "observed": "The engineer's session resolves generation 53 under its own grant."
+    },
+    {
+      "key": "read",
+      "word": "Read the repository",
+      "observed": "All 20 files are read, and the ways in are found: two routes and a schedule.",
+      "source": "coding-agent/repository#entries"
+    },
+    {
+      "key": "derive",
+      "word": "Derive the circuit groups",
+      "observed": "87 of 89 constructs are read by rule. The pricing both routes reach becomes one capability, and the four circuits form one group.",
+      "source": "coding-agent/repository#group"
+    },
+    {
+      "key": "evidence",
+      "word": "Read the evidence back",
+      "observed": "87 of 89 constructs by rule, three ways in, and four circuits in one group."
+    },
+    {
+      "key": "fixtures",
+      "word": "Run the fixtures",
+      "observed": "The fixtures end as expected, with the pricing declared once."
+    },
+    {
+      "key": "close",
+      "word": "Confirm the group",
+      "observed": "The repository is four circuits in one group, and the pricing is declared once."
+    }
+  ]
+}

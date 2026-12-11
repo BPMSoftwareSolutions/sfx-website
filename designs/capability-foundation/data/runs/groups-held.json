@@ -1,0 +1,198 @@
+{
+  "$schema": "../../contracts/run.draft.schema.json",
+  "id": "groups-held",
+  "use": "groups",
+  "digest": "sha256:797ca65d2037fcc8ba3d89cdaac9542f4eb177e6cc6dc9c28335dc2dea7423f1",
+  "follows": null,
+  "subject": {
+    "kind": "generation",
+    "id": "coding-agent",
+    "revision": 52,
+    "source": "designs/api-catalogue-maintenance/data/consumers/coding-agent.json"
+  },
+  "executions": [
+    {
+      "key": "e0",
+      "capability": "capability-lifecycle",
+      "parent": null,
+      "by": null,
+      "depth": 0
+    },
+    {
+      "key": "resolve",
+      "capability": "resolve-as-caller",
+      "parent": "e0",
+      "by": "resolve",
+      "depth": 1
+    },
+    {
+      "key": "read",
+      "capability": "execute-declared-capability",
+      "parent": "e0",
+      "by": "execute",
+      "depth": 1
+    },
+    {
+      "key": "hold",
+      "capability": "establish-fulfillment",
+      "parent": "e0",
+      "by": "fulfill",
+      "depth": 1
+    }
+  ],
+  "stages": [
+    {
+      "stage": "declare",
+      "calls": [],
+      "invoked": [],
+      "light": "prior",
+      "observed": "The catalogue retained generation 52 of the coding agent.",
+      "receipt": {
+        "id": "r-declare",
+        "kind": "declaration-receipt.v1",
+        "proves": "declared",
+        "run": "capability-preparation",
+        "digest": "sha256:3021116016117778e97d87587b33f1440dccc5e71e329949fbd5d979676c22f4",
+        "previous": null
+      }
+    },
+    {
+      "stage": "validate",
+      "calls": [],
+      "invoked": [],
+      "light": "prior",
+      "observed": "Generation 52 passed its completeness check before publication.",
+      "receipt": {
+        "id": "r-validate",
+        "kind": "completeness-receipt.v1",
+        "proves": "complete",
+        "run": "capability-preparation",
+        "digest": "sha256:c3096fb38abff8a57348e24dd829433b609195658d78f4e3678e380126624ed9",
+        "previous": "sha256:3021116016117778e97d87587b33f1440dccc5e71e329949fbd5d979676c22f4"
+      }
+    },
+    {
+      "stage": "publish",
+      "calls": [],
+      "invoked": [],
+      "light": "prior",
+      "observed": "The catalogue published generation 52 under its digest.",
+      "receipt": {
+        "id": "r-publish",
+        "kind": "publication-receipt.v1",
+        "proves": "published",
+        "run": "capability-preparation",
+        "digest": "sha256:f7891f02f5b3d57f92f899ed8c4e45ee3a33382d08a41cd3aa0149fe6f3faac4",
+        "previous": "sha256:c3096fb38abff8a57348e24dd829433b609195658d78f4e3678e380126624ed9"
+      }
+    },
+    {
+      "stage": "activate",
+      "calls": [],
+      "invoked": [],
+      "light": "prior",
+      "observed": "Generation 52 is the selected generation for the coding agent.",
+      "receipt": {
+        "id": "r-activate",
+        "kind": "activation-receipt.v1",
+        "proves": "active",
+        "run": "capability-preparation",
+        "digest": "sha256:1866cacad5acc41ea4e63510c1b7aced7d07bdc8a866d82417749fd0d643a5f1",
+        "previous": "sha256:f7891f02f5b3d57f92f899ed8c4e45ee3a33382d08a41cd3aa0149fe6f3faac4"
+      }
+    },
+    {
+      "stage": "resolve",
+      "calls": [
+        "resolve-as-caller"
+      ],
+      "invoked": [
+        "resolve"
+      ],
+      "light": "done",
+      "observed": "The warehouse engineer's session can resolve read repository into circuits at generation 52.",
+      "expected": "Resolve the same generation for the engineer who attaches the repository.",
+      "receipt": {
+        "id": "r-resolve",
+        "kind": "resolution-receipt.v1",
+        "proves": "available",
+        "digest": "sha256:928f619e03f9e642e612cb7311ee5c5a700c7691c3906357158ed9135dd681f7",
+        "previous": "sha256:1866cacad5acc41ea4e63510c1b7aced7d07bdc8a866d82417749fd0d643a5f1"
+      }
+    },
+    {
+      "stage": "execute",
+      "calls": [
+        "execute-declared-capability"
+      ],
+      "invoked": [
+        "read"
+      ],
+      "light": "held",
+      "code": "GROUPS_NOT_DERIVED",
+      "expected": "Four circuits in one group, with the pricing declared once.",
+      "observed": "All 20 files are read, but nothing derives the groups. Each way in comes back alone with its own copy of the pricing.",
+      "beat": "coding-agent/repository#read"
+    },
+    {
+      "stage": "fulfill",
+      "calls": [
+        "establish-fulfillment"
+      ],
+      "invoked": [
+        "hold"
+      ],
+      "light": "held",
+      "code": "OBLIGATION_UNMET",
+      "expected": "Every way in is a circuit, and the pricing both routes reach is one capability.",
+      "observed": "The warehouse service's repository isn't circuits as far as we can prove. Three ways in stand alone, and the pricing is copied into two of them.",
+      "beat": "coding-agent/repository#read"
+    }
+  ],
+  "end": {
+    "outcome": "HELD",
+    "states": [
+      "declared",
+      "complete",
+      "published",
+      "active",
+      "available"
+    ],
+    "obligations": [
+      {
+        "id": "resolve",
+        "word": "The engineer can resolve read repository into circuits",
+        "met": true,
+        "receipt": "r-resolve"
+      },
+      {
+        "id": "groups",
+        "word": "The ways in form circuit groups, with shared code declared once",
+        "met": false
+      },
+      {
+        "id": "answer",
+        "word": "Every file is read and every way in is a circuit",
+        "met": false
+      }
+    ]
+  },
+  "work": [
+    {
+      "key": "resolve",
+      "word": "Resolve as the engineer",
+      "observed": "The warehouse engineer's session can resolve read repository into circuits at generation 52."
+    },
+    {
+      "key": "read",
+      "word": "Read the repository",
+      "observed": "All 20 files of Java and Spring Boot are read with the java and spring profiles, but nothing derives the groups. Each way in comes back alone with its own copy of the pricing.",
+      "source": "coding-agent/repository#read"
+    },
+    {
+      "key": "hold",
+      "word": "Hold the request",
+      "observed": "The repository isn't circuits as far as we can prove. The ways in stand alone until groups are derived."
+    }
+  ]
+}

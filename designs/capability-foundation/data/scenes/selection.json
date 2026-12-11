@@ -1,0 +1,280 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "selection",
+  "use": "selection",
+  "short": "Selection",
+  "title": "Select toward the objective, and stop when it’s met",
+  "about": "After 64 turns OV3 still hadn’t answered the lease question. The fix is a revised selection and fulfillment in the next generation, not a higher turn limit.",
+  "covers": [
+    "lifecycle",
+    "state",
+    "receipt",
+    "obligation",
+    "resume",
+    "decision",
+    "framed",
+    "estate",
+    "trace"
+  ],
+  "start": {
+    "run": "selection-held"
+  },
+  "chapters": [
+    {
+      "id": "held",
+      "title": "Sixty four turns and no answer",
+      "beats": [
+        {
+          "id": "select",
+          "say": "OV3 lists the capabilities and picks from them, turn after turn.",
+          "through": {
+            "run": "selection-held",
+            "execution": "select"
+          },
+          "do": [
+            {
+              "click": "stage:discover"
+            }
+          ],
+          "display": "estate"
+        },
+        {
+          "id": "available",
+          "say": "The engineer can resolve generation 55 under their own grant. That gives us the receipt for availability.",
+          "through": {
+            "run": "selection-held",
+            "execution": "resolve"
+          },
+          "do": [
+            {
+              "click": "state:available"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "turns",
+          "say": "The turns run in the conversation, and OV3 keeps reading the same evidence.",
+          "through": {
+            "run": "selection-held",
+            "execution": "turns"
+          },
+          "do": [
+            {
+              "click": "frame:coding-agent/question#ask"
+            }
+          ],
+          "display": "estate"
+        },
+        {
+          "id": "turn",
+          "say": "Each turn re-reads the same evidence, and none of them answers the question.",
+          "through": {
+            "run": "selection-held",
+            "execution": "turn"
+          },
+          "do": [
+            {
+              "click": "execution:turn"
+            }
+          ],
+          "display": "estate"
+        },
+        {
+          "id": "read",
+          "say": "We read the conversation back. It holds 64 turns and no answer.",
+          "through": {
+            "run": "selection-held",
+            "execution": "read"
+          },
+          "do": [
+            {
+              "click": "stage:observe"
+            }
+          ],
+          "display": "estate"
+        },
+        {
+          "id": "verified",
+          "say": "All the fixtures hold, and that gives us the verification receipt.",
+          "through": {
+            "run": "selection-held",
+            "execution": "fixtures"
+          },
+          "do": [
+            {
+              "click": "state:verified"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "unanswered",
+          "say": "Still, no turn picked what answers the question. So the request stays held.",
+          "through": {
+            "run": "selection-held",
+            "execution": "hold"
+          },
+          "do": [
+            {
+              "click": "state:fulfilled"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "choose",
+          "say": "What would you do next? We can raise the turn limit and resume, or revise how OV3 selects and when it stops.",
+          "through": {
+            "run": "selection-held",
+            "execution": "hold"
+          },
+          "do": [
+            {
+              "click": "act:decision"
+            }
+          ],
+          "display": "circuit"
+        }
+      ]
+    },
+    {
+      "id": "revised",
+      "title": "Revise selection and fulfillment",
+      "beats": [
+        {
+          "id": "declared",
+          "say": "We declare generation 56 with the revised selection and fulfillment. The estate only stores what the catalogue composed.",
+          "through": {
+            "run": "selection-answered",
+            "execution": "store"
+          },
+          "do": [
+            {
+              "click": "act:right"
+            },
+            {
+              "click": "act:resume"
+            },
+            {
+              "click": "stage:declare"
+            }
+          ],
+          "display": "estate"
+        },
+        {
+          "id": "qualified",
+          "say": "Every command of the new generation compiles.",
+          "through": {
+            "run": "selection-answered",
+            "execution": "qualify"
+          },
+          "do": [
+            {
+              "click": "stage:validate"
+            }
+          ],
+          "display": "estate"
+        },
+        {
+          "id": "published",
+          "say": "The catalogue publishes it as a candidate.",
+          "through": {
+            "run": "selection-answered",
+            "execution": "publish"
+          },
+          "do": [
+            {
+              "click": "stage:publish"
+            }
+          ],
+          "display": "estate"
+        },
+        {
+          "id": "active",
+          "say": "Then it becomes the active generation.",
+          "through": {
+            "run": "selection-answered",
+            "execution": "activate"
+          },
+          "do": [
+            {
+              "click": "stage:activate"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "reselect",
+          "say": "OV3 lists the capabilities again, this time with the new selection.",
+          "through": {
+            "run": "selection-answered",
+            "execution": "reselect"
+          },
+          "do": [
+            {
+              "click": "stage:discover"
+            }
+          ],
+          "display": "estate"
+        },
+        {
+          "id": "selected",
+          "say": "OV3 picks the passages that answer the first unmet obligation. It also says why it passed over each other candidate.",
+          "through": {
+            "run": "selection-answered",
+            "execution": "choose"
+          },
+          "do": [
+            {
+              "click": "execution:choose"
+            }
+          ],
+          "display": "estate"
+        },
+        {
+          "id": "produce",
+          "say": "Now OV3 answers the question, and it explains the two mechanisms from the passages it picked.",
+          "through": {
+            "run": "selection-answered",
+            "execution": "answer"
+          },
+          "do": [
+            {
+              "click": "frame:coding-agent/question#answered"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "observe",
+          "say": "We read the answer back, and each part opens onto the passage it rests on.",
+          "through": {
+            "run": "selection-answered",
+            "execution": "observe"
+          },
+          "do": [
+            {
+              "click": "frame:coding-agent/question#source"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "closed",
+          "say": "The answer’s obligation is met, so OV3 stops. The engineer reads it, and the request is fulfilled.",
+          "through": {
+            "run": "selection-answered",
+            "execution": "close"
+          },
+          "do": [
+            {
+              "click": "state:fulfilled"
+            }
+          ],
+          "display": "circuit"
+        }
+      ]
+    }
+  ]
+}

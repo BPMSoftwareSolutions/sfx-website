@@ -28,7 +28,7 @@
   "$defs": {
     "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "maxLength": 80 },
     "glyph": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "maxLength": 40 },
-    "group": { "enum": ["build", "reuse", "protect", "recover", "evolve", "deliver"] },
+    "group": { "enum": ["build", "reuse", "protect", "recover", "evolve", "deliver", "declare"] },
     "design": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "maxLength": 80, "description": "A design folder under designs/." },
     "beat": { "type": "string", "pattern": "^[a-z][a-z0-9-]*/[a-z][a-z0-9-]*#[a-z][a-z0-9-]*$", "maxLength": 160, "description": "A beat a design's scene holds: <design>/<scene>#<beat>." },
     "state": { "$ref": "https://www.sidefx.io/designs/capability-foundation/lifecycle.draft.json#/$defs/state" },

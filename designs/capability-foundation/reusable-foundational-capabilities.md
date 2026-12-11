@@ -93,3 +93,25 @@ Each foundation must be verified through the declarations that provide it and th
 **The coding agent should consume these same foundations that every other capability uses.** Once established, implementing another capability becomes predominantly a matter of declaring its particular behavior, composing existing capabilities and proving its acceptance criteria.
 
 That is the architectural leverage we should be pursuing.
+## 6. The hard parts
+
+The owner, 2026-12-10, asking for a use case and a scene for each:
+
+> The hardest part is **declaring the underlying capabilities that make each catalogue command genuinely executable**.
+>
+> Publishing and activating commands is straightforward. We've proven that through generation 49. The remaining complexity lies in the declarations behind them.
+>
+> | Command | Main implementation challenge |
+> |---|---|
+> | `author-capability` | Compile, validate, compose and store complete declarations with authoritative digests. |
+> | `verify` | Execute declared scenarios across supported languages and retain comparable evidence. |
+> | `run-code-on-examples` | Safely evaluate supplied code and capture actual outcomes. |
+> | `read-repository-into-circuits` | Derive capabilities, dependencies and circuit groups from an entire repository. |
+> | `run-application-on-examples` | Verify application behavior across interconnected capabilities. |
+> | `propose-repository-change` | Demonstrate behavioral parity and produce an authorized pull request. |
+>
+> The other significant challenge is the agent's own decision-making. We proved that it can resume a retained objective, but after 64 turns it still hadn't answered the lease question. Its selection and fulfillment declarations need improvement.
+>
+> **There is no architectural ambiguity.** All of this belongs in catalogue and estate declarations. The API host and SDA kernel remain unchanged.
+>
+> I've spent too much time validating existing functionality relative to implementing the missing declarations. That balance needs to change.

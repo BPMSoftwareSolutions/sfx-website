@@ -42,13 +42,8 @@
       "properties": { "chip": { "$ref": "#/$defs/box" }, "gap": { "$ref": "#/$defs/px" }, "appear": { "$ref": "#/$defs/ms" } }
     },
     "player": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": ["beat", "speeds"],
-      "properties": {
-        "beat": { "$ref": "#/$defs/ms" },
-        "speeds": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "number", "exclusiveMinimum": 0, "maximum": 8 } }
-      }
+      "$ref": "https://www.sidefx.io/designs/api-catalogue-maintenance/look.draft.json#/properties/player",
+      "description": "The scene player's pace and size, in API catalogue maintenance's terms, since it is the same player: the cursor's least and most travel, a press, a character typed, a hover, the hold on each beat and per word said, the gap between actions, the speeds and the bar's height."
     },
     "fold": {"type":"object","additionalProperties":false,"required":["width","height","gap","pad","callWidth","callHeight","portWidth","breakpoint","columns","mobileColumns"],"properties":{"width":{"type":"integer","minimum":1},"height":{"type":"integer","minimum":1},"gap":{"type":"integer","minimum":1},"pad":{"type":"integer","minimum":1},"callWidth":{"type":"integer","minimum":1},"callHeight":{"type":"integer","minimum":1},"portWidth":{"type":"integer","minimum":1},"breakpoint":{"type":"integer","minimum":1},"columns":{"type":"integer","minimum":1},"mobileColumns":{"type":"integer","minimum":1}}},
     "phone": { "type": "integer", "minimum": 320, "maximum": 480, "description": "The width the phone layout is drawn and checked at." }

@@ -1,0 +1,244 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "compose",
+  "use": "compose",
+  "short": "Compose",
+  "title": "Compose a declaration whole, with a digest the catalogue minted",
+  "about": "Generation 49 has author-capability active, but the database writer it authors carries a digest the agent supplied, so the estate can’t store it as authoritative. The lifecycle keeps Available and Verified apart, declares compose-declaration in generation 50, and has the catalogue mint the digest the estate stores the writer against.",
+  "covers": [
+    "lifecycle",
+    "state",
+    "receipt",
+    "obligation",
+    "resume",
+    "decision",
+    "framed",
+    "estate",
+    "trace"
+  ],
+  "start": {
+    "run": "compose-held"
+  },
+  "chapters": [
+    {
+      "id": "held",
+      "title": "Available, not verified",
+      "beats": [
+        {
+          "id": "resolved",
+          "say": "The coding agent resolves the command that authors a capability. At generation 49 it’s active, and that’s all the availability receipt says.",
+          "through": {
+            "run": "compose-held",
+            "execution": "resolve"
+          },
+          "do": [
+            {
+              "click": "state:available"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "author",
+          "say": "Now it authors the database writer. The estate is asked to store the declaration, and the editor shows what it was given.",
+          "through": {
+            "run": "compose-held",
+            "execution": "author"
+          },
+          "do": [
+            {
+              "click": "stage:execute"
+            },
+            {
+              "click": "frame:api-catalogue-maintenance/agent-authoring#author"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "hold",
+          "say": "The agent wrote the writer’s digest itself, so the estate can’t take it as authoritative. The request is held, and nothing is verified.",
+          "through": {
+            "run": "compose-held",
+            "execution": "hold"
+          },
+          "do": [
+            {
+              "click": "stage:fulfill"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "choose",
+          "say": "The command is active, but the digest came from the agent. So what gets declared?",
+          "through": {
+            "run": "compose-held",
+            "execution": "hold"
+          },
+          "do": [
+            {
+              "click": "act:decision"
+            }
+          ],
+          "display": "circuit"
+        }
+      ]
+    },
+    {
+      "id": "compose",
+      "title": "The catalogue mints the digest",
+      "beats": [
+        {
+          "id": "declare",
+          "say": "Declare the catalogue’s own composer in generation 50. The estate stores it as the catalogue composed it, and the catalogue authors while the estate only stores.",
+          "through": {
+            "run": "compose-declared",
+            "execution": "store"
+          },
+          "do": [
+            {
+              "click": "act:right"
+            },
+            {
+              "click": "act:resume"
+            },
+            {
+              "click": "stage:declare"
+            }
+          ],
+          "display": "estate"
+        },
+        {
+          "id": "qualify",
+          "say": "Qualify it, and every command of the candidate compiles, the composer included.",
+          "through": {
+            "run": "compose-declared",
+            "execution": "qualify"
+          },
+          "do": [
+            {
+              "click": "stage:validate"
+            }
+          ],
+          "display": "estate"
+        },
+        {
+          "id": "publish",
+          "say": "It’s published as a candidate under a digest of its own.",
+          "through": {
+            "run": "compose-declared",
+            "execution": "publish"
+          },
+          "do": [
+            {
+              "click": "stage:publish"
+            }
+          ],
+          "display": "estate"
+        },
+        {
+          "id": "activate",
+          "say": "Activate it, and the pointer moves to generation 50.",
+          "through": {
+            "run": "compose-declared",
+            "execution": "activate"
+          },
+          "do": [
+            {
+              "click": "stage:activate"
+            }
+          ],
+          "display": "estate"
+        },
+        {
+          "id": "resolve",
+          "say": "The coding agent resolves generation 50 under its own grant, and nothing new is proved yet.",
+          "through": {
+            "run": "compose-declared",
+            "execution": "resolve"
+          },
+          "do": [
+            {
+              "click": "stage:resolve"
+            }
+          ],
+          "display": "estate"
+        },
+        {
+          "id": "authored",
+          "say": "Author the writer again, and this time the estate stores it as given, under its digest.",
+          "through": {
+            "run": "compose-declared",
+            "execution": "author"
+          },
+          "do": [
+            {
+              "click": "execution:author"
+            },
+            {
+              "click": "frame:api-catalogue-maintenance/agent-authoring#authored"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "composed",
+          "say": "Under it the composer runs. It compiles and validates the writer, composes the whole thing, mints the digest and checks the result is complete.",
+          "through": {
+            "run": "compose-declared",
+            "execution": "compose"
+          },
+          "do": [
+            {
+              "click": "execution:compose"
+            }
+          ],
+          "display": "estate"
+        },
+        {
+          "id": "evidence",
+          "say": "Read the run’s evidence, and the stored digest is the one the catalogue minted.",
+          "through": {
+            "run": "compose-declared",
+            "execution": "evidence"
+          },
+          "do": [
+            {
+              "click": "stage:observe"
+            }
+          ],
+          "display": "estate"
+        },
+        {
+          "id": "examples",
+          "say": "The writer runs on its examples and ends as expected. That gives us the verification receipt.",
+          "through": {
+            "run": "compose-declared",
+            "execution": "fixtures"
+          },
+          "do": [
+            {
+              "click": "state:verified"
+            }
+          ],
+          "display": "estate"
+        },
+        {
+          "id": "close",
+          "say": "The estate holds the database writer against the catalogue’s digest, and it runs. That fulfills the request.",
+          "through": {
+            "run": "compose-declared",
+            "execution": "close"
+          },
+          "do": [
+            {
+              "click": "state:fulfilled"
+            }
+          ],
+          "display": "circuit"
+        }
+      ]
+    }
+  ]
+}

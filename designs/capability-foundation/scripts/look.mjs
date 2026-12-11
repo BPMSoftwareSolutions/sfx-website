@@ -1,4 +1,6 @@
 // node designs/capability-foundation/scripts/look.mjs [--record] [--out directory]
+//   one walk of the lease with real pointer input at 1360 and 390 pixels in both themes, through the scene player's own bar
+//   (circuit maintenance's player, js/player.js): its ticks, play and restart
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -25,21 +27,23 @@ try {
       ev = p.evaluate;
     try {
       const wait = async (x) => assert(await p.until(x, 6500), x + ' ' + p.errors.join(' '));
+      // A selector, or a list tried in order: what an open dialog shows comes before the view behind it, as a person sees it.
       const click = async (sel) => {
         const pt = await ev(
-          '(()=>{const x=document.querySelector(' +
-            JSON.stringify(sel) +
-            ');if(!x)return null;x.scrollIntoView({block:"center",inline:"center"});const r=x.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]})()',
+          '(()=>{const x=' +
+            JSON.stringify([sel].flat()) +
+            '.map(s=>document.querySelector(s)).find(Boolean);if(!x)return null;x.scrollIntoView({block:"center",inline:"center"});const r=x.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]})()',
         );
         assert(pt, sel + ' ' + (await ev('document.body.innerText.slice(-420)')));
         for (const k of ['mouseMoved', 'mousePressed', 'mouseReleased']) await p.mouse(k, ...pt);
       };
-      const hit = (t) => click('[data-lc="' + t + '"]');
+      const hit = (t) => click(['dialog[open] [data-lc="' + t + '"]', '[data-lc="' + t + '"]']);
+      const bar = (t) => click('.player [data-pl="' + t + '"]');
       const shot = async (id) => {
         if (out) await p.screenshot(path.join(out, id + '-' + width + '-' + theme + '.png'));
       };
       await p.goto(h.url + '&theme=' + theme);
-      assert(await p.until('!!document.querySelector("#lc footer")', 30000), p.errors.join(' '));
+      assert(await p.until('!!document.querySelector(".player")', 30000), p.errors.join(' '));
       await click('[data-t="view:consumer"]');
       await wait('!!document.querySelector(".v-consumer")');
       await click('#lc-tab');
@@ -53,17 +57,19 @@ try {
       await hit('store');
       await wait('document.querySelector("#lc-dialog [role=status]").textContent.includes("sha256:")');
       await hit('dismiss');
-      await hit('restart');
+      await bar('restart');
       await shot('canvas');
-      await hit('toggle');
+      await bar('play');
       await wait('!!document.querySelector("#lc .drawing>.bp>circle")');
-      await hit('toggle');
-      await hit('restart');
+      await wait('!!document.querySelector(".ghost[style*=translate]")');
+      await bar('play');
+      await bar('restart');
       const at = (id) => beats.findIndex((x) => x.id === id) + 1;
       const advance = async (id) => {
         const n = at(id);
         assert(n);
-        while ((await ev('Number(document.querySelector("#lc input[type=range]").value)')) < n) await hit('next');
+        await click('.player .pl-tick[data-k="' + (n - 1) + '"]');
+        await wait('new URL(location.href).searchParams.get("at")==="' + n + '"');
       };
       const tree = async () => {
         const links = await ev(
@@ -154,7 +160,7 @@ try {
   const result = {
     $schema: '../contracts/screens.draft.schema.json',
     about:
-      'The lease held and completed in both themes and at both widths. The first design keeps its own screens until retirement.',
+      'The lease held and completed in both themes and at both widths, moved through the scene player\'s own ticks.',
     screens,
   };
   if (args.includes('--record'))

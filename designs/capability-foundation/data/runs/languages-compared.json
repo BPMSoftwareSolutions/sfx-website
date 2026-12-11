@@ -1,0 +1,279 @@
+{
+  "$schema": "../../contracts/run.draft.schema.json",
+  "id": "languages-compared",
+  "use": "languages",
+  "digest": "sha256:426c5c01d5b7b6d670b64f193df5dcbb383f4186ca695402a39bd0637374347e",
+  "follows": {
+    "run": "languages-held",
+    "from": "verify",
+    "digest": "sha256:17c3ad77f84280b1a499e62037748366c9d9ebcceb22c0cdb54337a90a1fcb76"
+  },
+  "subject": {
+    "kind": "generation",
+    "id": "coding-agent",
+    "revision": 51,
+    "source": "designs/api-catalogue-maintenance/data/consumers/coding-agent.json"
+  },
+  "executions": [
+    {
+      "key": "e0",
+      "capability": "capability-lifecycle",
+      "parent": null,
+      "by": null,
+      "depth": 0
+    },
+    {
+      "key": "store",
+      "capability": "store-declaration",
+      "parent": "e0",
+      "by": "declare",
+      "depth": 1
+    },
+    {
+      "key": "qualify",
+      "capability": "trial",
+      "parent": "e0",
+      "by": "validate",
+      "depth": 1
+    },
+    {
+      "key": "publish",
+      "capability": "publish-host-capabilities",
+      "parent": "e0",
+      "by": "publish",
+      "depth": 1
+    },
+    {
+      "key": "activate",
+      "capability": "publish-host-capabilities",
+      "parent": "e0",
+      "by": "activate",
+      "depth": 1
+    },
+    {
+      "key": "resolve",
+      "capability": "resolve-as-caller",
+      "parent": "e0",
+      "by": "resolve",
+      "depth": 1
+    },
+    {
+      "key": "fixtures",
+      "capability": "run-host-catalog-fixture",
+      "parent": "e0",
+      "by": "verify",
+      "depth": 1
+    },
+    {
+      "key": "compare",
+      "capability": "compare-kernel-evidence",
+      "parent": "fixtures",
+      "by": "verify",
+      "depth": 2
+    },
+    {
+      "key": "close",
+      "capability": "establish-fulfillment",
+      "parent": "e0",
+      "by": "fulfill",
+      "depth": 1
+    }
+  ],
+  "stages": [
+    {
+      "stage": "declare",
+      "calls": [
+        "store-declaration"
+      ],
+      "invoked": [
+        "store"
+      ],
+      "light": "done",
+      "observed": "Generation 52 is declared with compare-kernel-evidence in it, as the catalogue composed it.",
+      "receipt": {
+        "id": "r-redeclare",
+        "kind": "redeclaration-receipt.v1",
+        "digest": "sha256:5a4834091109ec07377c7d6f82fddb984f2775477e090314c3112f4273c41101",
+        "previous": "sha256:c3a3e0be687206ec3e5d9380994636c1e5d44b32a0f7e46c00d214bded8191bc"
+      }
+    },
+    {
+      "stage": "validate",
+      "calls": [
+        "trial"
+      ],
+      "invoked": [
+        "qualify"
+      ],
+      "light": "done",
+      "observed": "Every command of generation 52 compiles, the new one included.",
+      "receipt": {
+        "id": "r-requalify",
+        "kind": "qualification-receipt.v1",
+        "digest": "sha256:b212c81e6b20c51fde16208fbec7f0987b05e4938d37a13a92a3771b953e1f1b",
+        "previous": "sha256:5a4834091109ec07377c7d6f82fddb984f2775477e090314c3112f4273c41101"
+      }
+    },
+    {
+      "stage": "publish",
+      "calls": [
+        "publish-host-capabilities"
+      ],
+      "invoked": [
+        "publish"
+      ],
+      "light": "done",
+      "observed": "Generation 52 is published under its own digest as a candidate.",
+      "receipt": {
+        "id": "r-republish",
+        "kind": "candidate-receipt.v1",
+        "digest": "sha256:e82cce57d632ec90b602f16a1620bfbdf837968f1b5f36e4dd98893e36150c71",
+        "previous": "sha256:b212c81e6b20c51fde16208fbec7f0987b05e4938d37a13a92a3771b953e1f1b"
+      }
+    },
+    {
+      "stage": "activate",
+      "calls": [
+        "publish-host-capabilities"
+      ],
+      "invoked": [
+        "activate"
+      ],
+      "light": "done",
+      "observed": "The pointer names generation 52.",
+      "receipt": {
+        "id": "r-reactivate",
+        "kind": "reactivation-receipt.v1",
+        "digest": "sha256:a901900793a9eecd48fb6c139a8d73fd5cfa320a9931ebc72ec219f645786035",
+        "previous": "sha256:e82cce57d632ec90b602f16a1620bfbdf837968f1b5f36e4dd98893e36150c71"
+      }
+    },
+    {
+      "stage": "resolve",
+      "calls": [
+        "resolve-as-caller"
+      ],
+      "invoked": [
+        "resolve"
+      ],
+      "light": "done",
+      "observed": "The engineer resolves the pickup check at generation 52."
+    },
+    {
+      "stage": "verify",
+      "calls": [
+        "run-host-catalog-fixture"
+      ],
+      "invoked": [
+        "fixtures",
+        "compare"
+      ],
+      "light": "done",
+      "observed": "Every scenario ends as declared in all four languages, each kernel’s evidence in one shape.",
+      "expected": "Every scenario ends as declared in all four languages, with evidence of one shape from each.",
+      "receipt": {
+        "id": "r-verify",
+        "kind": "verification-receipt.v1",
+        "proves": "verified",
+        "digest": "sha256:bd16bc9b20e4e292d451c0cf9c3de04375983d8ea922ec10f173dc4e09ce9c5f",
+        "previous": "sha256:a901900793a9eecd48fb6c139a8d73fd5cfa320a9931ebc72ec219f645786035"
+      },
+      "beat": "api-catalogue-maintenance/agent-conversations#verify"
+    },
+    {
+      "stage": "fulfill",
+      "calls": [
+        "establish-fulfillment"
+      ],
+      "invoked": [
+        "close"
+      ],
+      "light": "done",
+      "observed": "The pickup check ends as declared in Node, Python, C sharp and Java, and the four stand side by side.",
+      "receipt": {
+        "id": "r-fulfill",
+        "kind": "fulfillment-receipt.v1",
+        "proves": "fulfilled",
+        "digest": "sha256:cf5a64cb3e9be62e753eb246e64b09e3e848ac6e084f667fd39c482e3ee4b52a",
+        "previous": "sha256:bd16bc9b20e4e292d451c0cf9c3de04375983d8ea922ec10f173dc4e09ce9c5f"
+      },
+      "beat": "coding-agent/pickup#finished"
+    }
+  ],
+  "end": {
+    "outcome": "FULFILLED",
+    "states": [
+      "declared",
+      "complete",
+      "published",
+      "active",
+      "available",
+      "verified",
+      "fulfilled"
+    ],
+    "obligations": [
+      {
+        "id": "resolve",
+        "word": "The engineer can resolve the pickup check",
+        "met": true,
+        "receipt": "r-resolve"
+      },
+      {
+        "id": "compare",
+        "word": "Every scenario ends as declared in all four languages, with evidence of one shape",
+        "met": true,
+        "receipt": "r-verify"
+      },
+      {
+        "id": "answer",
+        "word": "The pickup check is verified in Node, Python, C sharp and Java",
+        "met": true,
+        "receipt": "r-fulfill"
+      }
+    ]
+  },
+  "work": [
+    {
+      "key": "store",
+      "word": "Declare generation 52",
+      "observed": "Generation 52 is stored as composed, with compare-kernel-evidence added to generation 51."
+    },
+    {
+      "key": "qualify",
+      "word": "Qualify it",
+      "observed": "Every command of generation 52 compiles."
+    },
+    {
+      "key": "publish",
+      "word": "Publish it",
+      "observed": "Published under its own digest. The pointer stays on 51."
+    },
+    {
+      "key": "activate",
+      "word": "Activate it",
+      "observed": "The pointer moves to generation 52."
+    },
+    {
+      "key": "resolve",
+      "word": "Resolve as the engineer",
+      "observed": "The engineer resolves the pickup check at generation 52."
+    },
+    {
+      "key": "fixtures",
+      "word": "Run the fixtures in four languages",
+      "observed": "The fixtures run in Node, Python, C sharp and Java and every scenario ends as declared.",
+      "source": "api-catalogue-maintenance/agent-conversations#verify"
+    },
+    {
+      "key": "compare",
+      "word": "Compare the kernels’ evidence",
+      "observed": "Each kernel’s observation is kept in one shape with input, outcome, value and runtime, so the four stand side by side."
+    },
+    {
+      "key": "close",
+      "word": "Confirm the four languages",
+      "observed": "The pickup check is verified in all four languages with comparable evidence.",
+      "source": "coding-agent/pickup#finished"
+    }
+  ]
+}

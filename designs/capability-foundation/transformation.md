@@ -2,7 +2,7 @@
 
 ## Review checkpoint, 2026-12-10
 
-Steps 1 to 4 are ready for the owner's walk. [Start the design](README.md#open-it). All twelve use cases play as scenes of their own on the Lifecycle view (step 3), each from its held run to FULFILLED. The first version is removed (step 4), and the review page and the prototype stand at this design's own address, so Workbench › Designs serves them.
+Steps 1 to 4 are ready for the owner's walk, and step 5 adds the hard parts. [Start the design](README.md#open-it). All nineteen use cases play as scenes of their own on the Lifecycle view (steps 3 and 5), each from its held run to FULFILLED. The first version is removed (step 4), and the review page and the prototype stand at this design's own address, so Workbench › Designs serves them.
 
 The SELECT read found all 32 candidates in model 34. [The read](data/candidates.json) pins versions and installed definition digests. [Lifecycle](data/lifecycle.json) places 15 estate providers in the lanes for the parts they perform. The read records why the other 17 stay outside. The 19 estate writers remain excluded separately. Served here means the installed declaration supplies the named part. This read did not execute the providers.
 
@@ -71,7 +71,7 @@ It also replayed, generically, five use cases that sibling designs already play 
    - **Try a revision**, now the whole declaration in the app's one editor renderer, in colour, held to the circuit contract before it's stored, stored in the tab only, and never qualified by a run made on another revision;
    - **Save evidence**, marked as a simulation;
    - the coverage of use cases against foundational capabilities, now the use-case row lighting the lanes each one relies on, as Consumers does;
-   - the player: restart, step, play and pause, scrub, speed, captions off (kept in the browser), Your turn, the keys, Find (Ctrl K), Copy the address, the phone layout and both themes.
+   - the player, now the scene player the sibling designs share (circuit maintenance's, [js/player.js](js/player.js)): a cursor works the view as a person would, pressing each stage, state, chip and choice a beat names, on the same bar (ticks by chapter, restart, step, play and pause, speed, captions off kept in the browser, Your turn, leave) with the same keys and address; Find (Ctrl K), Copy the address, the phone layout and both themes stay the view's. The owner, 2026-12-10: “the others are more realistic like a user is actually navigating the application”.
 
 ## The screens, narrow and deep
 
@@ -140,7 +140,7 @@ What provides each one, read from what the repository keeps. Needs another desig
 
 ## The use cases
 
-All twelve play as scenes of their own on the Lifecycle view, each from its held run, through its decision, to its last run's FULFILLED. Where a sibling design already plays a moment in depth, the scene opens that sibling's beat framed at that moment, and closing it comes back to the same place. Nothing is replayed generically, and no use case points elsewhere in place of a scene. The owner, 2026-12-10: “I'm expecting to scenes for all of these use cases. Something is drastically incomplete”.
+All nineteen play as scenes of their own on the Lifecycle view, each from its held run, through its decision, to its last run's FULFILLED. Where a sibling design already plays a moment in depth, the scene opens that sibling's beat framed at that moment, and closing it comes back to the same place. Nothing is replayed generically, and no use case points elsewhere in place of a scene. The owner, 2026-12-10: “I'm expecting to scenes for all of these use cases. Something is drastically incomplete”.
 
 | Use case | Held at | Sibling beats it opens framed | What closes it |
 | --- | --- | --- | --- |
@@ -156,6 +156,15 @@ All twelve play as scenes of their own on the Lifecycle view, each from its held
 | Revise the verifier through the catalogue (`verifier`) | evolve | none: no sibling plays it | Both controls agree on revision 211, and every dependant resolves it |
 | Restore service and retire a revision (`restore`) | verify | API catalogue maintenance's `catalogue`: withdrawn, active, rolled-back, pointer | The pointer is on the republished 20, the withdrawn one is still readable, and its writers run on the governed lane |
 | Prove the recipient can open the result (`delivery`) | fulfill | none: no sibling plays it | The analyst opens the original report, and a request to calculate it again is refused |
+| Compose a declaration whole, with its digest (`compose`) | execute | API catalogue maintenance's `agent-authoring`: author, authored | The estate stores the SQL database writer against the digest the catalogue minted |
+| Run supplied code safely on its examples (`sandbox`) | execute | the coding agent's `node`: differs; API catalogue maintenance's `agent-code`: run | All 8 examples of triage-ticket.mjs run sandboxed, each outcome kept under the file's digest |
+| Verify one capability in four languages (`languages`) | verify | API catalogue maintenance's `agent-conversations`: verify; the coding agent's `pickup`: finished | Every scenario ends as declared in Node, Python, C# and Java, the evidence in one shape |
+| Read a whole repository into circuit groups (`groups`) | execute | the coding agent's `repository`: read, entries, group | All 20 files read, 87 of 89 constructs by rule, four circuits in one group with the pricing declared once |
+| Verify an application across its circuits (`application`) | verify | the coding agent's `repository`: differs, same; API catalogue maintenance's `agent-repository`: run | All 8 examples of place order agree between the running service and the circuit group |
+| Show parity before a pull request (`parity`) | execute | the coding agent's `reuse`: tests, proposed, pr | 6 of 6 tests pass on the code as it was and as replaced, and the pull request is open through the vault's credential |
+| Select toward the objective, and stop when it's met (`selection`) | fulfill | the coding agent's `question`: answered, source | OV3 answers the lease question in the same conversation, and fulfillment closes it on the engineer's read |
+
+The last seven are the hard parts ([the commission, §6](reusable-foundational-capabilities.md#6-the-hard-parts)). The owner, 2026-12-10: “There is no architectural ambiguity. All of this belongs in catalogue and estate declarations. The API host and SDA kernel remain unchanged.” And: “I've spent too much time validating existing functionality relative to implementing the missing declarations. That balance needs to change.” So each one starts where validation already holds: its command is published and active, and its run holds where the capability behind the command has no declaration. Its decision declares that capability through the catalogue, never in the host or the kernel and never through the estate's own writers, and the next generation carries it, one after another from 49 to 56. The wrong choice in each is the one that validates again or works around the gap. The eight capabilities they declare are needs of this design: `compose-declaration`, `run-in-sandbox`, `compare-kernel-evidence`, `derive-circuit-group`, `verify-application-behavior`, `show-behavioral-parity`, `open-pull-request` and `select-capability-for-objective`.
 
 Every scene ends complete: its last run's obligations are all met, and its finish says what changed and what was checked.
 
@@ -238,7 +247,8 @@ The page loads one bundle of about 0.5 MB, made once per load. No read and no ru
    You try both. Nothing more is built until you say so.
 3. **The other eleven use cases**, as data under the approved contracts, every one a scene of its own that opens its sibling's beats framed, each shown on the review page, with `needs.json`. Done on 2026-12-10.
 4. **Remove the first version** (below). Done on 2026-12-10, with the review page.
-5. **Fold this document into the README** once the twelve use cases stand.
+5. **The hard parts**, seven more use cases as data under the same contracts, each a scene of its own, with the eight capabilities they declare in `needs.json`. Done on 2026-12-10.
+6. **Fold this document into the README** once the nineteen use cases stand.
 
 ## What the first version left
 

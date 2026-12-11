@@ -6,10 +6,10 @@ export const numbered = (W, subject) => (subject.kind === 'generation' ? W.lens.
 // The word that opens a sibling's beat names the design it opens in (verbs.open<Design>), or says where it happened.
 export const openWord = (W, ref) =>
   W.verbs['open' + ref.split('/')[0].replace(/(?:^|-)([a-z])/g, (_, c) => c.toUpperCase())] ?? W.verbs.open;
-// A use case opens its own scene at its start; the person's settings for the player stay as they were.
+// A use case opens its own scene at its start; the player (js/player.js) keeps its own settings.
 export function useScene(d, s, id) {
   d.scene = d.scenes[id];
-  Object.assign(s, { ...initial(d), speed: s.speed, captions: s.captions, yourTurn: s.yourTurn });
+  Object.assign(s, initial(d));
 }
 export function initial(d) {
   return {
@@ -22,10 +22,6 @@ export function initial(d) {
     modal: null,
     frame: null,
     estate: false,
-    playing: false,
-    speed: 1,
-    captions: true,
-    yourTurn: false,
   };
 }
 export function select(d, s, t) {
@@ -52,10 +48,6 @@ export function seek(d, s, at) {
   const beats = beatsOf(d);
   Object.assign(s, {
     ...initial(d),
-    playing: s.playing,
-    speed: s.speed,
-    captions: s.captions,
-    yourTurn: s.yourTurn,
     estate: s.estate,
     at: Math.max(0, Math.min(at, beats.length)),
   });
@@ -430,10 +422,6 @@ export function viewOf(d, s) {
       beat: b?.id || null,
       at: s.at,
       of: beats.length,
-      playing: s.playing,
-      speed: s.speed,
-      captions: s.captions,
-      yourTurn: s.yourTurn,
       say: b?.say || d.scene.about,
     },
   };

@@ -1,0 +1,198 @@
+{
+  "$schema": "../../contracts/run.draft.schema.json",
+  "id": "compose-held",
+  "use": "compose",
+  "digest": "sha256:94c2c1edd4cf08b6be1cfd7966c2910936b049321b1749fef28d3a2987dbb273",
+  "follows": null,
+  "subject": {
+    "kind": "generation",
+    "id": "coding-agent",
+    "revision": 49,
+    "source": "designs/api-catalogue-maintenance/data/consumers/coding-agent.json"
+  },
+  "executions": [
+    {
+      "key": "e0",
+      "capability": "capability-lifecycle",
+      "parent": null,
+      "by": null,
+      "depth": 0
+    },
+    {
+      "key": "resolve",
+      "capability": "resolve-as-caller",
+      "parent": "e0",
+      "by": "resolve",
+      "depth": 1
+    },
+    {
+      "key": "author",
+      "capability": "execute-declared-capability",
+      "parent": "e0",
+      "by": "execute",
+      "depth": 1
+    },
+    {
+      "key": "hold",
+      "capability": "establish-fulfillment",
+      "parent": "e0",
+      "by": "fulfill",
+      "depth": 1
+    }
+  ],
+  "stages": [
+    {
+      "stage": "declare",
+      "calls": [],
+      "invoked": [],
+      "light": "prior",
+      "observed": "The catalogue retained generation 49 of the coding agent, with author-capability in it.",
+      "receipt": {
+        "id": "r-declare",
+        "kind": "declaration-receipt.v1",
+        "proves": "declared",
+        "run": "capability-preparation",
+        "digest": "sha256:0dd87b76ca884addaed36ed63587f23b38bcb9595bcff71b9a21d168d0115fee",
+        "previous": null
+      }
+    },
+    {
+      "stage": "validate",
+      "calls": [],
+      "invoked": [],
+      "light": "prior",
+      "observed": "Generation 49 passed its completeness check before publication.",
+      "receipt": {
+        "id": "r-validate",
+        "kind": "completeness-receipt.v1",
+        "proves": "complete",
+        "run": "capability-preparation",
+        "digest": "sha256:6815c2db0bb094d8330de8ec45f8378d5c76b94d20f9c9a0dcd4d4dcb049a6d9",
+        "previous": "sha256:0dd87b76ca884addaed36ed63587f23b38bcb9595bcff71b9a21d168d0115fee"
+      }
+    },
+    {
+      "stage": "publish",
+      "calls": [],
+      "invoked": [],
+      "light": "prior",
+      "observed": "The catalogue published generation 49 under its digest.",
+      "receipt": {
+        "id": "r-publish",
+        "kind": "publication-receipt.v1",
+        "proves": "published",
+        "run": "capability-preparation",
+        "digest": "sha256:c5e5949000a71dcaa5209159b52a2f9da761f225238af8533f29875e2637c450",
+        "previous": "sha256:6815c2db0bb094d8330de8ec45f8378d5c76b94d20f9c9a0dcd4d4dcb049a6d9"
+      }
+    },
+    {
+      "stage": "activate",
+      "calls": [],
+      "invoked": [],
+      "light": "prior",
+      "observed": "Generation 49 is the selected generation for the coding agent.",
+      "receipt": {
+        "id": "r-activate",
+        "kind": "activation-receipt.v1",
+        "proves": "active",
+        "run": "capability-preparation",
+        "digest": "sha256:d10054bee1dca547b67fb5a1968ff10e8713bc39d9d7c975dcb01815e619a50e",
+        "previous": "sha256:c5e5949000a71dcaa5209159b52a2f9da761f225238af8533f29875e2637c450"
+      }
+    },
+    {
+      "stage": "resolve",
+      "calls": [
+        "resolve-as-caller"
+      ],
+      "invoked": [
+        "resolve"
+      ],
+      "light": "done",
+      "observed": "The coding agent resolves author-capability at generation 49 under its own grant.",
+      "expected": "Resolve the command that authors a capability.",
+      "receipt": {
+        "id": "r-resolve",
+        "kind": "resolution-receipt.v1",
+        "proves": "available",
+        "digest": "sha256:96f9f40a5cb86022decc96d788aded0a76ab4b769f689f6a82eaa19eb6a43951",
+        "previous": "sha256:d10054bee1dca547b67fb5a1968ff10e8713bc39d9d7c975dcb01815e619a50e"
+      }
+    },
+    {
+      "stage": "execute",
+      "calls": [
+        "execute-declared-capability"
+      ],
+      "invoked": [
+        "author"
+      ],
+      "light": "held",
+      "code": "DIGEST_NOT_AUTHORITATIVE",
+      "expected": "Author the database writer whole, and have the estate store it against a digest the catalogue minted.",
+      "observed": "The agent supplied the writer’s digest itself, so the estate can’t store the declaration as authoritative.",
+      "beat": "api-catalogue-maintenance/agent-authoring#author"
+    },
+    {
+      "stage": "fulfill",
+      "calls": [
+        "establish-fulfillment"
+      ],
+      "invoked": [
+        "hold"
+      ],
+      "light": "held",
+      "code": "OBLIGATION_UNMET",
+      "expected": "The writer is stored under the catalogue’s digest and runs on its examples.",
+      "observed": "The database writer isn’t stored as authoritative, and nothing proves it runs.",
+      "beat": "api-catalogue-maintenance/agent-authoring#author"
+    }
+  ],
+  "end": {
+    "outcome": "HELD",
+    "states": [
+      "declared",
+      "complete",
+      "published",
+      "active",
+      "available"
+    ],
+    "obligations": [
+      {
+        "id": "resolve",
+        "word": "The coding agent can resolve author-capability",
+        "met": true,
+        "receipt": "r-resolve"
+      },
+      {
+        "id": "digest",
+        "word": "The writer is stored against a digest the catalogue minted",
+        "met": false
+      },
+      {
+        "id": "answer",
+        "word": "The writer runs on its examples",
+        "met": false
+      }
+    ]
+  },
+  "work": [
+    {
+      "key": "resolve",
+      "word": "Resolve as the coding agent",
+      "observed": "The coding agent resolves author-capability at generation 49 under its own grant."
+    },
+    {
+      "key": "author",
+      "word": "Author the database writer",
+      "observed": "The writer’s declaration came with a digest the agent supplied, and the estate can’t store it as authoritative.",
+      "source": "api-catalogue-maintenance/agent-authoring#author"
+    },
+    {
+      "key": "hold",
+      "word": "Hold the request",
+      "observed": "The writer isn’t stored as authoritative, so nothing it authors can be verified."
+    }
+  ]
+}

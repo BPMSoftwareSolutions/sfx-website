@@ -1,6 +1,6 @@
 {
   "$schema": "../contracts/story.draft.schema.json",
-  "about": "The review page's words and what it shows: the twelve scenes and their chapters, the screens they pass through (the prototype itself at that beat, never a picture), what you maintain on the Lifecycle view and where, what the backend must add, and what is read where it is kept and what is simulated.",
+  "about": "The review page's words and what it shows: the nineteen scenes and their chapters, the screens they pass through (the prototype itself at that beat, never a picture), what you maintain on the Lifecycle view and where, what the backend must add, and what is read where it is kept and what is simulated.",
   "title": "Capability foundation",
   "lede": "The Lifecycle view of API catalogue maintenance, beside Consumers. One request is followed through the thirteen stages of a capability's life, drawn as a scenario circuit that the run lights. The seven readiness states each light from their own receipt, and the nine foundational capabilities are lanes of the estate's own declarations.",
   "how": [
@@ -22,7 +22,11 @@
     },
     {
       "glyph": "question",
-      "text": "Twelve use cases play on the screen itself, each held where its request stopped. The decision carries it on, and the scene ends when the request is fulfilled."
+      "text": "Nineteen use cases play on the screen itself, each held where its request stopped. The decision carries it on, and the scene ends when the request is fulfilled."
+    },
+    {
+      "glyph": "braces",
+      "text": "The last seven are the hard parts. Each catalogue command is already active, its run holds where the capability behind it has no declaration, and the next generation declares that capability through the catalogue. The API host and the kernel stay as they are."
     },
     {
       "glyph": "chat",
@@ -31,13 +35,13 @@
   ],
   "sections": {
     "scenes": "The use cases",
-    "scenesSub": "Twelve requests, each played on the Lifecycle view from where it was held to the run that fulfills it. Open a chapter to start there.",
+    "scenesSub": "Nineteen requests, each played on the Lifecycle view from where it was held to the run that fulfills it. Open a chapter to start there.",
     "screens": "Screens",
     "screensSub": "The prototype at that moment of a scene, live. The lease's six moments come first, then the decision every other scene holds at. Select one to open it there.",
     "parts": "What you look after, and where",
     "partsSub": "Each part of the Lifecycle view, with the moments in the scenes that work on it.",
     "needs": "What the backend must add",
-    "needsSub": "The six needs this design adds, then the ones it shares with the designs that record them, read there. Each names the moments in the scenes that rely on it. The icon is the backend that owns it.",
+    "needsSub": "The fourteen needs this design adds, then the ones it shares with the designs that record them, read there. Each names the moments in the scenes that rely on it. The icon is the backend that owns it.",
     "real": "What's real and what's simulated",
     "open": "Open the Lifecycle view",
     "play": "Play",
@@ -58,7 +62,14 @@
     "repository",
     "verifier",
     "restore",
-    "delivery"
+    "delivery",
+    "compose",
+    "sandbox",
+    "languages",
+    "groups",
+    "application",
+    "parity",
+    "selection"
   ],
   "screens": [
     {
@@ -162,6 +173,48 @@
       "after": "choose",
       "title": "Verified, not Fulfilled",
       "note": "The report's bytes are retained and verified, and the analyst still can't open them."
+    },
+    {
+      "scene": "compose",
+      "after": "choose",
+      "title": "Active, but the digest isn’t the catalogue’s",
+      "note": "author-capability is active at generation 49. The writer it hands the estate carries a digest the agent supplied, so it can’t be stored as authoritative."
+    },
+    {
+      "scene": "sandbox",
+      "after": "choose",
+      "title": "Active, with nothing to run the code",
+      "note": "run-code-on-examples is active at generation 50, and run-in-sandbox, the capability it calls, has no declaration. None of the 8 examples ran."
+    },
+    {
+      "scene": "languages",
+      "after": "choose",
+      "title": "Four languages, two evidence shapes",
+      "note": "Node and Python answer in one evidence shape, C# and Java in their own. The store pickup check can’t be verified across the four."
+    },
+    {
+      "scene": "groups",
+      "after": "choose",
+      "title": "Every way in comes back alone",
+      "note": "read-repository-into-circuits reads all 20 files, but nothing derives the groups, so each way in carries its own copy of the pricing."
+    },
+    {
+      "scene": "application",
+      "after": "choose",
+      "title": "Each circuit passes, the application unchecked",
+      "note": "The warehouse service runs sandboxed on place order’s 8 examples, but its answers are never held against the circuit group."
+    },
+    {
+      "scene": "parity",
+      "after": "choose",
+      "title": "No parity, no pull request",
+      "note": "propose-repository-change is active, but nothing runs the codebase’s 6 tests on the code as it was, so the pull request can’t be authorized."
+    },
+    {
+      "scene": "selection",
+      "after": "choose",
+      "title": "64 turns and no answer",
+      "note": "Every fixture holds and OV3 keeps turning, but no turn selects what answers the lease question."
     }
   ],
   "parts": [
@@ -334,6 +387,46 @@
         [
           "repository",
           "mended"
+        ]
+      ]
+    },
+    {
+      "glyph": "braces",
+      "word": "The hard parts",
+      "tone": "amber",
+      "does": "Each published command runs only once the capability behind it is declared. The catalogue composes it, the estate stores it, and the next generation carries it, with the API host and the kernel unchanged.",
+      "beats": [
+        [
+          "compose",
+          "composed"
+        ],
+        [
+          "sandbox",
+          "ran"
+        ],
+        [
+          "languages",
+          "compared"
+        ],
+        [
+          "groups",
+          "grouped"
+        ],
+        [
+          "application",
+          "agreed"
+        ],
+        [
+          "parity",
+          "parity"
+        ],
+        [
+          "parity",
+          "opened"
+        ],
+        [
+          "selection",
+          "selected"
         ]
       ]
     }

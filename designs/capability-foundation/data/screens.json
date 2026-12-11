@@ -1,6 +1,6 @@
 {
   "$schema": "../contracts/screens.draft.schema.json",
-  "about": "The lease held and completed in both themes and at both widths. The first design keeps its own screens until retirement.",
+  "about": "The lease held and completed in both themes and at both widths, moved through the scene player's own ticks.",
   "screens": [
     {
       "id": "unfulfilled-1360-dark",
@@ -13,7 +13,7 @@
           "circuit": 13,
           "states": 7,
           "foundations": 9,
-          "uses": 12,
+          "uses": 19,
           "components": 5
         },
         "lit": {
@@ -37,7 +37,7 @@
         "popups": "every",
         "prose": 0,
         "fits": true,
-        "view": "sha256:93d540de9e57d6176fc6c70c9db686c582b4ea7310cd3e5e98dbb26c53fa1b2c"
+        "view": "sha256:1ea91e60f500b42750bec53ffba8e61954cfaf749e6f488ccf45e13b4070a491"
       }
     },
     {
@@ -51,7 +51,7 @@
           "circuit": 13,
           "states": 7,
           "foundations": 9,
-          "uses": 12,
+          "uses": 19,
           "components": 5
         },
         "lit": {
@@ -79,7 +79,7 @@
         "popups": "every",
         "prose": 0,
         "fits": true,
-        "view": "sha256:99513dc2b09c21978c7424a662bc55a2b42f77943300ac02728fcd38d4b46ec9"
+        "view": "sha256:cb396bd40c3f9b4078d4d027b97e5cc3d49c73a9431d4750a9a9a0af6f2c6a3e"
       }
     },
     {
@@ -93,7 +93,7 @@
           "circuit": 13,
           "states": 7,
           "foundations": 9,
-          "uses": 12,
+          "uses": 19,
           "components": 5
         },
         "lit": {
@@ -117,7 +117,7 @@
         "popups": "every",
         "prose": 0,
         "fits": true,
-        "view": "sha256:93d540de9e57d6176fc6c70c9db686c582b4ea7310cd3e5e98dbb26c53fa1b2c"
+        "view": "sha256:1ea91e60f500b42750bec53ffba8e61954cfaf749e6f488ccf45e13b4070a491"
       }
     },
     {
@@ -131,7 +131,7 @@
           "circuit": 13,
           "states": 7,
           "foundations": 9,
-          "uses": 12,
+          "uses": 19,
           "components": 5
         },
         "lit": {
@@ -159,7 +159,7 @@
         "popups": "every",
         "prose": 0,
         "fits": true,
-        "view": "sha256:99513dc2b09c21978c7424a662bc55a2b42f77943300ac02728fcd38d4b46ec9"
+        "view": "sha256:cb396bd40c3f9b4078d4d027b97e5cc3d49c73a9431d4750a9a9a0af6f2c6a3e"
       }
     },
     {
@@ -173,7 +173,7 @@
           "circuit": 13,
           "states": 7,
           "foundations": 9,
-          "uses": 12,
+          "uses": 19,
           "components": 5
         },
         "lit": {
@@ -197,7 +197,7 @@
         "popups": "every",
         "prose": 0,
         "fits": true,
-        "view": "sha256:93d540de9e57d6176fc6c70c9db686c582b4ea7310cd3e5e98dbb26c53fa1b2c"
+        "view": "sha256:1ea91e60f500b42750bec53ffba8e61954cfaf749e6f488ccf45e13b4070a491"
       }
     },
     {
@@ -211,7 +211,7 @@
           "circuit": 13,
           "states": 7,
           "foundations": 9,
-          "uses": 12,
+          "uses": 19,
           "components": 5
         },
         "lit": {
@@ -239,7 +239,7 @@
         "popups": "every",
         "prose": 0,
         "fits": true,
-        "view": "sha256:99513dc2b09c21978c7424a662bc55a2b42f77943300ac02728fcd38d4b46ec9"
+        "view": "sha256:cb396bd40c3f9b4078d4d027b97e5cc3d49c73a9431d4750a9a9a0af6f2c6a3e"
       }
     },
     {
@@ -253,7 +253,7 @@
           "circuit": 13,
           "states": 7,
           "foundations": 9,
-          "uses": 12,
+          "uses": 19,
           "components": 5
         },
         "lit": {
@@ -277,7 +277,7 @@
         "popups": "every",
         "prose": 0,
         "fits": true,
-        "view": "sha256:93d540de9e57d6176fc6c70c9db686c582b4ea7310cd3e5e98dbb26c53fa1b2c"
+        "view": "sha256:1ea91e60f500b42750bec53ffba8e61954cfaf749e6f488ccf45e13b4070a491"
       }
     },
     {
@@ -291,7 +291,7 @@
           "circuit": 13,
           "states": 7,
           "foundations": 9,
-          "uses": 12,
+          "uses": 19,
           "components": 5
         },
         "lit": {
@@ -319,7 +319,7 @@
         "popups": "every",
         "prose": 0,
         "fits": true,
-        "view": "sha256:99513dc2b09c21978c7424a662bc55a2b42f77943300ac02728fcd38d4b46ec9"
+        "view": "sha256:cb396bd40c3f9b4078d4d027b97e5cc3d49c73a9431d4750a9a9a0af6f2c6a3e"
       }
     }
   ]

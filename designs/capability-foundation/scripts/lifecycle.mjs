@@ -12,7 +12,7 @@ export function validator() {
   a.addFormat('date-time', /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d+)?Z$/);
   for (const [dir, names] of [
     ['../circuit-maintenance', 'circuit run scene'],
-    ['../api-catalogue-maintenance', 'story'],
+    ['../api-catalogue-maintenance', 'story look'],
     ['.', 'candidates bindings lifecycle circuit uses run scene needs view kinds surface look story screens'],
   ])
     for (const n of names.split(' ')) a.addSchema(read(dir + '/contracts/' + n + '.draft.schema.json'));

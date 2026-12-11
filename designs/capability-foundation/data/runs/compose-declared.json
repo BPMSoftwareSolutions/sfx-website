@@ -1,0 +1,324 @@
+{
+  "$schema": "../../contracts/run.draft.schema.json",
+  "id": "compose-declared",
+  "use": "compose",
+  "digest": "sha256:06e36f06881a705470f16082057812f23df8efbd205f498ded9b0bde20a12ae1",
+  "follows": {
+    "run": "compose-held",
+    "from": "execute",
+    "digest": "sha256:94c2c1edd4cf08b6be1cfd7966c2910936b049321b1749fef28d3a2987dbb273"
+  },
+  "subject": {
+    "kind": "generation",
+    "id": "coding-agent",
+    "revision": 49,
+    "source": "designs/api-catalogue-maintenance/data/consumers/coding-agent.json"
+  },
+  "executions": [
+    {
+      "key": "e0",
+      "capability": "capability-lifecycle",
+      "parent": null,
+      "by": null,
+      "depth": 0
+    },
+    {
+      "key": "store",
+      "capability": "store-declaration",
+      "parent": "e0",
+      "by": "declare",
+      "depth": 1
+    },
+    {
+      "key": "qualify",
+      "capability": "trial",
+      "parent": "e0",
+      "by": "validate",
+      "depth": 1
+    },
+    {
+      "key": "publish",
+      "capability": "publish-host-capabilities",
+      "parent": "e0",
+      "by": "publish",
+      "depth": 1
+    },
+    {
+      "key": "activate",
+      "capability": "publish-host-capabilities",
+      "parent": "e0",
+      "by": "activate",
+      "depth": 1
+    },
+    {
+      "key": "resolve",
+      "capability": "resolve-as-caller",
+      "parent": "e0",
+      "by": "resolve",
+      "depth": 1
+    },
+    {
+      "key": "author",
+      "capability": "execute-declared-capability",
+      "parent": "e0",
+      "by": "execute",
+      "depth": 1
+    },
+    {
+      "key": "compose",
+      "capability": "compose-declaration",
+      "parent": "author",
+      "by": "execute",
+      "depth": 2
+    },
+    {
+      "key": "evidence",
+      "capability": "read-run-evidence",
+      "parent": "e0",
+      "by": "observe",
+      "depth": 1
+    },
+    {
+      "key": "fixtures",
+      "capability": "run-host-catalog-fixture",
+      "parent": "e0",
+      "by": "verify",
+      "depth": 1
+    },
+    {
+      "key": "close",
+      "capability": "establish-fulfillment",
+      "parent": "e0",
+      "by": "fulfill",
+      "depth": 1
+    }
+  ],
+  "stages": [
+    {
+      "stage": "declare",
+      "calls": [
+        "store-declaration"
+      ],
+      "invoked": [
+        "store"
+      ],
+      "light": "done",
+      "observed": "Generation 50 is declared with compose-declaration in it, stored as the catalogue composed it.",
+      "receipt": {
+        "id": "r-store",
+        "kind": "redeclaration-receipt.v1",
+        "digest": "sha256:cb5fefb8a722dc67fa9411f84d8ed35b8a6eae2c1641377b7ff2bc3d8e601379",
+        "previous": "sha256:96f9f40a5cb86022decc96d788aded0a76ab4b769f689f6a82eaa19eb6a43951"
+      }
+    },
+    {
+      "stage": "validate",
+      "calls": [
+        "trial"
+      ],
+      "invoked": [
+        "qualify"
+      ],
+      "light": "done",
+      "observed": "Every command of generation 50 compiles, compose-declaration included.",
+      "receipt": {
+        "id": "r-qualify",
+        "kind": "qualification-receipt.v1",
+        "digest": "sha256:dba06d710833b96abf1a346838fb8a666e66595ffb22105cf6109691c20b8ec7",
+        "previous": "sha256:cb5fefb8a722dc67fa9411f84d8ed35b8a6eae2c1641377b7ff2bc3d8e601379"
+      }
+    },
+    {
+      "stage": "publish",
+      "calls": [
+        "publish-host-capabilities"
+      ],
+      "invoked": [
+        "publish"
+      ],
+      "light": "done",
+      "observed": "Generation 50 is published as a candidate under its own digest.",
+      "receipt": {
+        "id": "r-publish2",
+        "kind": "candidate-receipt.v1",
+        "digest": "sha256:5c2ee848725072765aa215c806d4a96f832b99098300698cf0cc8c0711846e22",
+        "previous": "sha256:dba06d710833b96abf1a346838fb8a666e66595ffb22105cf6109691c20b8ec7"
+      }
+    },
+    {
+      "stage": "activate",
+      "calls": [
+        "publish-host-capabilities"
+      ],
+      "invoked": [
+        "activate"
+      ],
+      "light": "done",
+      "observed": "Generation 50 is the selected generation for the coding agent.",
+      "receipt": {
+        "id": "r-activate2",
+        "kind": "reactivation-receipt.v1",
+        "digest": "sha256:33a8dd5fb63d7ad37dd68d5c90a3f66e021b1b10e9e7aea04fc3b629d9d2854d",
+        "previous": "sha256:5c2ee848725072765aa215c806d4a96f832b99098300698cf0cc8c0711846e22"
+      }
+    },
+    {
+      "stage": "resolve",
+      "calls": [
+        "resolve-as-caller"
+      ],
+      "invoked": [
+        "resolve"
+      ],
+      "light": "done",
+      "observed": "The coding agent resolves generation 50 under its own grant."
+    },
+    {
+      "stage": "execute",
+      "calls": [
+        "execute-declared-capability"
+      ],
+      "invoked": [
+        "author",
+        "compose"
+      ],
+      "light": "done",
+      "expected": "Author the database writer whole, with a digest the catalogue minted.",
+      "observed": "The catalogue composes the writer, mints its digest and checks it complete, and the estate stores it as given.",
+      "beat": "api-catalogue-maintenance/agent-authoring#authored"
+    },
+    {
+      "stage": "observe",
+      "calls": [
+        "read-run-evidence"
+      ],
+      "invoked": [
+        "evidence"
+      ],
+      "light": "done",
+      "observed": "The run’s evidence names the writer’s stored digest, and it’s the one the catalogue minted."
+    },
+    {
+      "stage": "verify",
+      "calls": [
+        "run-host-catalog-fixture"
+      ],
+      "invoked": [
+        "fixtures"
+      ],
+      "light": "done",
+      "observed": "The writer runs on its examples and ends as expected.",
+      "expected": "The writer runs on its examples.",
+      "receipt": {
+        "id": "r-verify",
+        "kind": "verification-receipt.v1",
+        "proves": "verified",
+        "digest": "sha256:bf8ddcf43b3ee978a1a43fb8a11a5a3bee584cff5b8ed8e112e15d64005de368",
+        "previous": "sha256:33a8dd5fb63d7ad37dd68d5c90a3f66e021b1b10e9e7aea04fc3b629d9d2854d"
+      }
+    },
+    {
+      "stage": "fulfill",
+      "calls": [
+        "establish-fulfillment"
+      ],
+      "invoked": [
+        "close"
+      ],
+      "light": "done",
+      "observed": "The estate stores the database writer against the catalogue’s digest, and it runs on its examples.",
+      "receipt": {
+        "id": "r-fulfill",
+        "kind": "fulfillment-receipt.v1",
+        "proves": "fulfilled",
+        "digest": "sha256:8eee4cda756e63479851c962e801f749e88817c46562ee4db753f7bb82db7c90",
+        "previous": "sha256:bf8ddcf43b3ee978a1a43fb8a11a5a3bee584cff5b8ed8e112e15d64005de368"
+      }
+    }
+  ],
+  "end": {
+    "outcome": "FULFILLED",
+    "states": [
+      "declared",
+      "complete",
+      "published",
+      "active",
+      "available",
+      "verified",
+      "fulfilled"
+    ],
+    "obligations": [
+      {
+        "id": "resolve",
+        "word": "The coding agent can resolve author-capability",
+        "met": true,
+        "receipt": "r-resolve"
+      },
+      {
+        "id": "digest",
+        "word": "The writer is stored against a digest the catalogue minted",
+        "met": true,
+        "receipt": "r-store"
+      },
+      {
+        "id": "answer",
+        "word": "The writer runs on its examples",
+        "met": true,
+        "receipt": "r-verify"
+      }
+    ]
+  },
+  "work": [
+    {
+      "key": "store",
+      "word": "Declare generation 50",
+      "observed": "The estate stores generation 50 as the catalogue composed it, against its expected digest."
+    },
+    {
+      "key": "qualify",
+      "word": "Qualify the candidate",
+      "observed": "Every command of the candidate compiles."
+    },
+    {
+      "key": "publish",
+      "word": "Publish it",
+      "observed": "Published as a candidate under its own digest."
+    },
+    {
+      "key": "activate",
+      "word": "Activate generation 50",
+      "observed": "The pointer moves to generation 50."
+    },
+    {
+      "key": "resolve",
+      "word": "Resolve as the coding agent",
+      "observed": "The coding agent resolves generation 50 under its own grant."
+    },
+    {
+      "key": "author",
+      "word": "Author the database writer",
+      "observed": "author-capability runs and ends AUTHORED, and the estate stores the writer as given.",
+      "source": "api-catalogue-maintenance/agent-authoring#authored"
+    },
+    {
+      "key": "compose",
+      "word": "Compose the writer whole",
+      "observed": "The catalogue compiles and validates the writer, composes it whole, mints its digest and checks it complete."
+    },
+    {
+      "key": "evidence",
+      "word": "Read the run’s evidence",
+      "observed": "The evidence names the stored digest, and it matches the one the catalogue minted."
+    },
+    {
+      "key": "fixtures",
+      "word": "Run the writer’s examples",
+      "observed": "The examples end as expected."
+    },
+    {
+      "key": "close",
+      "word": "Confirm the writer",
+      "observed": "The writer is stored under the catalogue’s digest and runs on its examples."
+    }
+  ]
+}

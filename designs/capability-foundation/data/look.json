@@ -40,14 +40,17 @@
     "appear": 220
   },
   "player": {
-    "beat": 6300,
-    "speeds": [
-      0.5,
-      1,
-      1.5,
-      2,
-      4
-    ]
+    "speed": 1,
+    "least": 260,
+    "most": 900,
+    "click": 260,
+    "cps": 38,
+    "hover": 1900,
+    "hold": 1200,
+    "perWord": 250,
+    "gap": 260,
+    "speeds": [1, 1.5, 2, 0.5],
+    "height": 140
   },
   "phone": 390,
   "fold": {

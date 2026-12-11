@@ -7,6 +7,7 @@ import { editOf, paintOf, codeOf } from '../../coding-agent/js/syntax.js';
 import { sha256 } from '../../api-catalogue-maintenance/js/sha256.js';
 import { fold, connect } from './fold.js';
 import { endedRun, initial, main, seek, select, visible, viewOf, beatsOf, useScene, numbered, openWord } from './view.js';
+import { mount as mountPlayer } from './player.js';
 const d = await fetch(new URL('../lifecycle.json', import.meta.url)).then((r) => r.json()),
   W = d.surface,
   L = d.lifecycle,
@@ -33,19 +34,85 @@ dialog.id = 'lc-dialog';
 document.body.append(host, dialog);
 let active = q.get('view') === 'lifecycle',
   v,
-  timer,
   zoom = 1,
   follow = true,
   expanded = false,
   full = false,
-  manualEstate = null,
   editor,
   validation,
   notice = '',
   animation = 0;
-s.captions = localStorage.getItem('lc-captions') !== 'off';
-seek(d, s, Number(q.get('step')) || 0);
+seek(d, s, Number(q.get('at')) || 0);
 s.estate = B[s.at - 1]?.display === 'estate';
+// The scene player: circuit maintenance's, as the sibling designs play theirs (js/player.js). It is handed the parts it presses, the
+// state each beat leaves (the scene replayed to there, js/view.js seek), and hooks for Your turn and the run's pace.
+const hooks = { speed: 1, guard: null, onDispatch: null };
+let player = null;
+/** The element a beat's click names, as a person would find it on the screen: an open dialog first, then the view. */
+function targetEl(t) {
+  const sel = '[data-lc="' + CSS.escape(t) + '"]' + (t.startsWith('stage:') ? ',.drawing [data-t="operation:' + CSS.escape(t.slice(6)) + '"]' : '');
+  const shown = (root) => [...root.querySelectorAll(sel)].find((x) => x.getClientRects().length);
+  return (dialog.open && shown(dialog)) || shown(host);
+}
+/** The target a person's click names, in the beats' terms. */
+const targetOf = (el) => el.dataset.lc ?? (el.dataset.t?.startsWith('operation:') ? 'stage:' + el.dataset.t.slice(10) : el.dataset.t);
+/** A beat's click, done as the replay does it, with the run's dot along the wires where a stage or a state is pressed. */
+function dispatch(t) {
+  if (t === 'estate') s.estate = !s.estate;
+  else if (t === 'closeFrame') s.frame = null;
+  else select(d, s, t);
+  render(/^(stage|state|foundation|component|capability|execution|use):/.test(t));
+  if (/^(stage|state):|^act:resume$/.test(t)) travel();
+}
+function startPlayer(at, play) {
+  player?.leave();
+  player = mountPlayer(
+    {
+      words: P,
+      look: d.look.player,
+      scene: d.scene,
+      beats: B,
+      hooks,
+      switcher: 'estate',
+      el: targetEl,
+      reveal: async (el) => {
+        el.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        await new Promise((done) => requestAnimationFrame(done));
+      },
+      display: () => (s.estate ? 'estate' : 'circuit'),
+      show: (display) => {
+        s.estate = display === 'estate';
+        render();
+      },
+      // What covers the view before a press: a sibling's screen opened framed, closed by its own button, unless the press opens one.
+      cover: (t) => (s.frame && !t.startsWith('frame:') ? 'closeFrame' : null),
+      // The part a press opens from when it is not on the screen yet: the decision from the stage the request is held at, and a
+      // sibling's screen from the execution or the stage that ran it.
+      via: (t) => {
+        if (t === 'act:decision') return 'stage:' + d.uses.uses.find((u) => u.id === d.scene.use).decision.stage;
+        if (!t.startsWith('frame:')) return null;
+        const run = d.runs[s.run], source = t.slice(6),
+          work = run.work.find((x) => x.source === source),
+          step = run.stages.find((x) => x.beat === source);
+        return work ? 'execution:' + work.key : step ? 'stage:' + step.stage : null;
+      },
+      covered: () => !!s.frame || dialog.open,
+      begin: (k) => {
+        s.run = B[k].through.run;
+        s.through = B[k].through.execution;
+        s.at = k + 1;
+        render();
+      },
+      dispatch,
+      setState: go,
+      left: () => {
+        player = null;
+        history.replaceState(null, '', address());
+      },
+    },
+    { at, play, guided: q.get('guided') === '1' },
+  );
+}
 const btn = (t, g, label, cls = '', inner = '') =>
   '<button type="button" class="' +
   cls +
@@ -156,10 +223,13 @@ function address() {
   if (active) {
     url.searchParams.set('view', 'lifecycle');
     url.searchParams.set('scene', u.id);
-    url.searchParams.set('step', s.at);
+    url.searchParams.set('at', player ? player.at : s.at);
+    url.searchParams.set('play', '0');
+    if (player?.guided) url.searchParams.set('guided', '1');
+    else url.searchParams.delete('guided');
     url.searchParams.set('openPart', s.open);
   } else {
-    for (const k of ['view', 'scene', 'step', 'openPart']) url.searchParams.delete(k);
+    for (const k of ['view', 'scene', 'at', 'play', 'guided', 'openPart']) url.searchParams.delete(k);
   }
   return url;
 }
@@ -387,42 +457,7 @@ function boundary() {
     '</div>'
   );
 }
-function player() {
-  const p = v.player;
-  return (
-    '<footer>' +
-    (p.captions
-      ? '<div class="caption"><b>' + e(p.chapters.find((c) => c.id === p.chapter).title) + '</b> ' + e(p.say) + '</div>'
-      : '') +
-    '<div class="controls">' +
-    tool('restart', 'restart', P.restart) +
-    tool('prev', 'step-back', P.back) +
-    tool('toggle', s.playing ? 'pause' : 'play', s.playing ? P.pause : P.play) +
-    tool('next', 'step-fwd', P.forward) +
-    '<input aria-label="' +
-    P.step +
-    '" type="range" min="0" max="' +
-    p.of +
-    '" value="' +
-    s.at +
-    '"><small>' +
-    s.at +
-    ' / ' +
-    p.of +
-    '</small><select aria-label="' +
-    P.speed +
-    '">' +
-    d.look.player.speeds
-      .map((n) => '<option ' + (s.speed === n ? 'selected' : '') + ' value="' + n + '">' + n + '×</option>')
-      .join('') +
-    '</select>' +
-    tool('captions', s.captions ? 'eye' : 'eye-off', s.captions ? P.captionsOff : P.captionsOn) +
-    btn('your', 'pointer', P.yourTurn, s.yourTurn ? 'selected' : '') +
-    '</div></footer>'
-  );
-}
 function render(move = false) {
-  clearTimeout(timer);
   animation++;
   v = viewOf(d, s);
   if (!active) return;
@@ -481,8 +516,7 @@ function render(move = false) {
     lens() +
     rows.map(row).join('') +
     '</div>' +
-    frame +
-    player();
+    frame;
   const svg = $('#lc .drawing>.bp');
   if (svg) svg.style.width = zoom * 100 + '%';
   const tree = host.querySelector('.tree');
@@ -501,7 +535,6 @@ function render(move = false) {
   showModal();
   sync();
   host.dataset.view = 'sha256:' + sha256(JSON.stringify(v));
-  host.style.setProperty('--footer', host.querySelector('footer').offsetHeight + 'px');
   const frameNode = host.querySelector('iframe');
   if (frameNode)
     frameNode.addEventListener('load', () => {
@@ -519,25 +552,21 @@ function render(move = false) {
       observer.observe(doc.documentElement, { subtree: true, childList: true });
       focus();
     });
-  if (move && s.playing && B[s.at - 1]?.do.some((a) => /^(stage|state):|^act:resume$/.test(a.click))) travel();
   if (move && (laneOf() || s.open.startsWith('execution:') || s.open.startsWith('component:')))
     host.querySelector('aside').scrollIntoView({ block: 'start' });
-  if (s.playing) {
-    if (s.at >= B.length || (s.yourTurn && s.modal === 'decision')) {
-      s.playing = false;
-      $(' #lc footer').outerHTML = player();
-    } else timer = setTimeout(() => go(s.at + 1, true), d.look.player.beat / s.speed);
-  }
 }
 function travel() {
   const svg = $('#lc .drawing>.bp'),
     last = visible(d, s).at(-1);
   if (!svg || !last || s.cap !== root || s.frame || s.modal) return;
+  const wire = (a, b) => svg.querySelector('[data-from="' + a + '"][data-to="' + b + '"]');
+  // The stage's own wires and its providers' that the drawing draws: a provider two stages share is wired from one slot.
   let edges = v.circuit.route.filter(
     (x) =>
-      x.from === 'operation:' + last.stage ||
-      x.to === 'operation:' + last.stage ||
-      [x.from, x.to].some((t) => last.calls.some((p) => t === 'provider:' + p)),
+      (x.from === 'operation:' + last.stage ||
+        x.to === 'operation:' + last.stage ||
+        [x.from, x.to].some((t) => last.calls.some((p) => t === 'provider:' + p))) &&
+      (wire(x.from, x.to) || wire(x.to, x.from)),
   );
   if (!full && s.open.startsWith('stage:') && s.open.slice(6) !== last.stage) return;
   if (!edges.length) return;
@@ -554,7 +583,7 @@ function travel() {
   function tick(now) {
     if (token !== animation) return;
     start ??= now;
-    const progress = ((now - start) * s.speed) / d.look.run.call,
+    const progress = ((now - start) * hooks.speed) / d.look.run.call,
       i = Math.floor(progress),
       edge = edges[i];
     if (!edge) {
@@ -562,10 +591,8 @@ function travel() {
       if (original) op.setAttribute('class', original);
       return;
     }
-    const wire = (a, b) => svg.querySelector('[data-from="' + a + '"][data-to="' + b + '"]'),
-      forward = wire(edge.from, edge.to),
+    const forward = wire(edge.from, edge.to),
       path = forward || wire(edge.to, edge.from);
-    if (!path) throw Error('Missing wire ' + edge.from + ' ' + edge.to);
     op?.classList.toggle('lt-busy', i > 0);
     path.classList.add('w-lit');
     const t = progress - i,
@@ -582,15 +609,15 @@ function travel() {
   }
   requestAnimationFrame(tick);
 }
-function go(at, play = false) {
-  s.playing = play;
+function go(at) {
   seek(d, s, at);
-  s.estate = manualEstate ?? B[s.at - 1]?.display === 'estate';
+  s.estate = B[s.at - 1]?.display === 'estate';
   render(true);
 }
 function modal(title, body) {
   dialog.innerHTML = '<header><strong>' + e(title) + '</strong>' + tool('dismiss', 'x', A.close) + '</header>' + body;
-  if (!dialog.open) dialog.showModal();
+  // Beside the scene player a dialog opens without making the rest inert, so the player's bar stays in reach.
+  if (!dialog.open) player ? dialog.show() : dialog.showModal();
 }
 function showModal() {
   const m = s.modal,
@@ -654,7 +681,13 @@ function showModal() {
         ' / ' +
         P.pause +
         '</p>← → · ' +
-        P.step +
+        P.prev +
+        ' / ' +
+        P.next +
+        '<p>R · ' +
+        P.restart +
+        '</p>C · ' +
+        P.captions +
         '<p>Ctrl K · ' +
         W.top.find +
         '</p>Esc · ' +
@@ -707,36 +740,22 @@ function part(t) {
   render();
 }
 async function act(t) {
-  if (t === 'toggle' || t === 'play') {
-    if (t === 'play' || s.at === B.length) return go(1, true);
-    s.playing = !s.playing;
-    if (s.playing && !s.at) return go(1, true);
-    return render();
+  // Your turn: the part the player cued does what the replay does, and the scene goes on.
+  if (hooks.onDispatch) {
+    dispatch(t);
+    return hooks.onDispatch(t);
   }
-  if (t === 'restart') {
-    manualEstate = null;
-    full = false;
-    follow = true;
-    zoom = 1;
-    s.estate = false;
+  if (t === 'play') return startPlayer(0, true);
+  if (t === 'act:resume') {
+    const k = B.findIndex((b) => b.do.some((a) => a.click === t));
+    return player ? player.jump(k) : go(k + 1);
   }
-  if (t === 'next' || t === 'prev' || t === 'restart') return go(t === 'restart' ? 0 : s.at + (t === 'next' ? 1 : -1));
-  if (t === 'act:resume') return go(B.findIndex((b) => b.do.some((a) => a.click === t)) + 1);
-  s.playing = false;
-  if (t === 'captions') {
-    s.captions = !s.captions;
-    localStorage.setItem('lc-captions', s.captions ? 'on' : 'off');
-  } else if (t === 'your') {
-    s.yourTurn = !s.yourTurn;
-    if (s.yourTurn && !s.at) return go(1);
-  } else if (t === 'theme') {
+  if (t === 'theme') {
     const r = document.documentElement;
     r.dataset.theme = r.dataset.theme === 'dark' ? 'light' : 'dark';
     localStorage.setItem('cm-theme', r.dataset.theme);
-  } else if (t === 'estate') {
-    s.estate = !s.estate;
-    manualEstate = s.estate ? true : null;
-  } else if (t === 'full') {
+  } else if (t === 'estate') s.estate = !s.estate;
+  else if (t === 'full') {
     full = !full;
     zoom = 1;
   } else if (t.startsWith('part:')) return part(t.slice(5));
@@ -753,7 +772,6 @@ async function act(t) {
     s.modal = 'part';
   } else if (t === 'home') {
     s.cap = root;
-    manualEstate = null;
     s.estate = false;
     s.open = 'use:' + u.id;
   } else if (t === 'plus' || t === 'minus') {
@@ -824,16 +842,13 @@ async function act(t) {
     return;
   } else if (['keys', 'find'].includes(t) || /^(receipt|detail):/.test(t)) s.modal = t;
   else {
-    if (s.yourTurn && B[s.at]?.do.some((a) => a.click === t)) return go(s.at + 1);
     if (t.startsWith('use:') && t.slice(4) !== u.id && d.scenes[t.slice(4)]) {
-      clearTimeout(timer);
-      manualEstate = null;
       full = false;
       follow = true;
       zoom = 1;
       useCase(t.slice(4));
       s.estate = false;
-      return render(true);
+      return startPlayer(0, false);
     }
     select(d, s, t);
     if (t.startsWith('state:')) {
@@ -842,7 +857,6 @@ async function act(t) {
     }
     if (t.startsWith('capability:')) {
       s.estate = false;
-      manualEstate = null;
       if (!d.circuits[t.slice(11)]) s.cap = root;
     }
   }
@@ -857,19 +871,21 @@ document.addEventListener(
       active = true;
       sync();
       render();
+      if (!player) startPlayer(s.at, false);
       return;
     }
     if (!active) return;
     if (host.contains(el) || dialog.contains(el)) {
       ev.stopImmediatePropagation();
+      // Your turn: only the part the player cued answers.
+      if (hooks.guard && !hooks.guard(targetOf(el))) return;
       if (el.dataset.lc) act(el.dataset.lc);
       else if (el.dataset.t) part(el.dataset.t);
       return;
     }
     if (el.closest('#app') && !el.matches('[data-t="top:theme"]')) {
       active = false;
-      s.playing = false;
-      clearTimeout(timer);
+      player?.leave();
       sync();
       history.replaceState(null, '', address());
     }
@@ -890,13 +906,6 @@ dialog.addEventListener('input', (ev) => {
     dialog.querySelector('[role=status]').textContent = W.empty.draft;
   }
 });
-host.addEventListener('input', (ev) => {
-  if (ev.target.type === 'range') go(+ev.target.value);
-  if (ev.target.matches('select')) {
-    s.speed = +ev.target.value;
-    render();
-  }
-});
 window.addEventListener(
   'keydown',
   (ev) => {
@@ -904,15 +913,13 @@ window.addEventListener(
     ev.stopImmediatePropagation();
     if (ev.target.matches('input,textarea,select')) return;
     if (ev.key === 'Escape' && s.frame) act('closeFrame');
-    if (dialog.open) return;
-    const t =
-      ev.ctrlKey && ev.key.toLowerCase() === 'k'
-        ? 'find'
-        : { ' ': 'toggle', ArrowRight: 'next', ArrowLeft: 'prev', Home: 'restart' }[ev.key];
-    if (t && !(ev.key === ' ' && ev.target.closest('button'))) {
+    if (ev.key === 'Escape' && dialog.open && !dialog.matches(':modal')) act('dismiss');
+    if (dialog.open && dialog.matches(':modal')) return;
+    if (ev.ctrlKey && ev.key.toLowerCase() === 'k') {
       ev.preventDefault();
-      act(t);
+      return act('find');
     }
+    if (player && !(ev.key === ' ' && ev.target.closest('button')) && player.key(ev)) return;
     if (ev.key === 'Enter' && ev.target.closest('.drawing [data-t]')) part(ev.target.closest('[data-t]').dataset.t);
   },
   true,
@@ -947,6 +954,8 @@ host.addEventListener(
   },
   { passive: true },
 );
+// The scene opens in the player where the address says: playing when it names a scene, unless play=0 holds it.
+if (active) startPlayer(s.at, q.has('scene') && q.get('play') !== '0');
 if (
   q.get('openPart') &&
   [

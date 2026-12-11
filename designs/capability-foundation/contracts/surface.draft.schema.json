@@ -59,7 +59,8 @@
     "player": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["restart", "back", "play", "pause", "forward", "speed", "captionsOn", "captionsOff", "yourTurn", "close", "step", "chapter"],
+      "required": ["aria", "restart", "prev", "play", "pause", "next", "speed", "captions", "guided", "close", "step", "yourTurn", "ended", "scenes"],
+      "description": "The scene player's words, the ones circuit maintenance's player draws (js/player.js), in the same keys as API catalogue maintenance's player. {n} and {of} are filled from the scene.",
       "patternProperties": { "": { "$ref": "#/$defs/text" } }
     }
   },

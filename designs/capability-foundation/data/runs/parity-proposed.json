@@ -1,0 +1,353 @@
+{
+  "$schema": "../../contracts/run.draft.schema.json",
+  "id": "parity-proposed",
+  "use": "parity",
+  "digest": "sha256:e1da8145047ccd0ba7ee26338c530e6c829bbc9b928b92ebc9fc715439516754",
+  "follows": {
+    "run": "parity-held",
+    "from": "execute",
+    "digest": "sha256:9029e3f04d2445b08b5878795f977623b199a06112fc8930eb0d754fac381961"
+  },
+  "subject": {
+    "kind": "generation",
+    "id": "coding-agent",
+    "revision": 54,
+    "source": "designs/api-catalogue-maintenance/data/consumers/coding-agent.json"
+  },
+  "executions": [
+    {
+      "key": "e0",
+      "capability": "capability-lifecycle",
+      "parent": null,
+      "by": null,
+      "depth": 0
+    },
+    {
+      "key": "store",
+      "capability": "store-declaration",
+      "parent": "e0",
+      "by": "declare",
+      "depth": 1
+    },
+    {
+      "key": "qualify",
+      "capability": "trial",
+      "parent": "e0",
+      "by": "validate",
+      "depth": 1
+    },
+    {
+      "key": "publish",
+      "capability": "publish-host-capabilities",
+      "parent": "e0",
+      "by": "publish",
+      "depth": 1
+    },
+    {
+      "key": "activate",
+      "capability": "publish-host-capabilities",
+      "parent": "e0",
+      "by": "activate",
+      "depth": 1
+    },
+    {
+      "key": "resolve",
+      "capability": "resolve-as-caller",
+      "parent": "e0",
+      "by": "resolve",
+      "depth": 1
+    },
+    {
+      "key": "propose",
+      "capability": "execute-declared-capability",
+      "parent": "e0",
+      "by": "execute",
+      "depth": 1
+    },
+    {
+      "key": "parity",
+      "capability": "show-behavioral-parity",
+      "parent": "propose",
+      "by": "execute",
+      "depth": 2
+    },
+    {
+      "key": "open",
+      "capability": "open-pull-request",
+      "parent": "propose",
+      "by": "execute",
+      "depth": 2
+    },
+    {
+      "key": "evidence",
+      "capability": "read-run-evidence",
+      "parent": "e0",
+      "by": "observe",
+      "depth": 1
+    },
+    {
+      "key": "fixtures",
+      "capability": "run-host-catalog-fixture",
+      "parent": "e0",
+      "by": "verify",
+      "depth": 1
+    },
+    {
+      "key": "close",
+      "capability": "establish-fulfillment",
+      "parent": "e0",
+      "by": "fulfill",
+      "depth": 1
+    }
+  ],
+  "stages": [
+    {
+      "stage": "declare",
+      "calls": [
+        "store-declaration"
+      ],
+      "invoked": [
+        "store"
+      ],
+      "light": "done",
+      "observed": "The estate stores generation 55 as the catalogue composed it, with the capability that shows parity and the one that opens a pull request, and reads it back the same.",
+      "expected": "Generation 55 is stored against its expected digest.",
+      "receipt": {
+        "id": "r-redeclare",
+        "kind": "redeclaration-receipt.v1",
+        "digest": "sha256:688681f829cf348e5a8ef26d310f7a2c8995e1fd61b70ba0922d9c1f458c262f",
+        "previous": "sha256:2a7eb0658da475081fc6ce5f5b860c8b14da6afc3cf9fb007e2e08a289805780"
+      }
+    },
+    {
+      "stage": "validate",
+      "calls": [
+        "trial"
+      ],
+      "invoked": [
+        "qualify"
+      ],
+      "light": "done",
+      "observed": "Every command compiles under generation 55, and the two new capabilities resolve to executable steps.",
+      "expected": "Generation 55 is structurally complete.",
+      "receipt": {
+        "id": "r-qualify",
+        "kind": "qualification-receipt.v1",
+        "digest": "sha256:33ef9a2651f09d9401a752c1d1872dbabbe432096b03e035a3bc545231730c9d",
+        "previous": "sha256:688681f829cf348e5a8ef26d310f7a2c8995e1fd61b70ba0922d9c1f458c262f"
+      }
+    },
+    {
+      "stage": "publish",
+      "calls": [
+        "publish-host-capabilities"
+      ],
+      "invoked": [
+        "publish"
+      ],
+      "light": "done",
+      "observed": "Generation 55 is published as a candidate under its own digest. The pointer hasn’t moved.",
+      "receipt": {
+        "id": "r-candidate",
+        "kind": "candidate-receipt.v1",
+        "digest": "sha256:b6d1e16f7d9cc1aa1b25e8b577c78dc8d2b8fb55468e9dce40522776a62556d6",
+        "previous": "sha256:33ef9a2651f09d9401a752c1d1872dbabbe432096b03e035a3bc545231730c9d"
+      }
+    },
+    {
+      "stage": "activate",
+      "calls": [
+        "publish-host-capabilities"
+      ],
+      "invoked": [
+        "activate"
+      ],
+      "light": "done",
+      "observed": "Generation 55 is the selected generation for the coding agent, and the pointer names it.",
+      "expected": "The selected generation is 55.",
+      "receipt": {
+        "id": "r-reactivate",
+        "kind": "reactivation-receipt.v1",
+        "digest": "sha256:2874c384f9ed96b5404bf03460f79467ce100f0024c5b315b6ce368423648287",
+        "previous": "sha256:b6d1e16f7d9cc1aa1b25e8b577c78dc8d2b8fb55468e9dce40522776a62556d6"
+      }
+    },
+    {
+      "stage": "resolve",
+      "calls": [
+        "resolve-as-caller"
+      ],
+      "invoked": [
+        "resolve"
+      ],
+      "light": "done",
+      "observed": "The coding agent resolves the command again and gets generation 55 with parity and the pull request in it.",
+      "expected": "The engineer resolves the active generation."
+    },
+    {
+      "stage": "execute",
+      "calls": [
+        "execute-declared-capability"
+      ],
+      "invoked": [
+        "propose",
+        "parity",
+        "open"
+      ],
+      "light": "done",
+      "expected": "Open a pull request for the live circuit viewer that shows the replacement behaves as the code did.",
+      "observed": "The 6 tests pass on the code as it was and as replaced, then the pull request opens on the platform repository through the vault’s credential, carrying that evidence.",
+      "beat": "coding-agent/reuse#proposed"
+    },
+    {
+      "stage": "observe",
+      "calls": [
+        "read-run-evidence"
+      ],
+      "invoked": [
+        "evidence"
+      ],
+      "light": "done",
+      "observed": "The run evidence holds both test runs and the pull request’s address, with the credential named and never its value.",
+      "beat": "coding-agent/reuse#pr",
+      "receipt": {
+        "id": "r-observe",
+        "kind": "run-observation.v1",
+        "digest": "sha256:5b9164e372f86e0b3ebb3eff7dd9a5ddbd6fb184d3057aa0ca72d71eaef10d9b",
+        "previous": "sha256:2874c384f9ed96b5404bf03460f79467ce100f0024c5b315b6ce368423648287"
+      }
+    },
+    {
+      "stage": "verify",
+      "calls": [
+        "run-host-catalog-fixture"
+      ],
+      "invoked": [
+        "fixtures"
+      ],
+      "light": "done",
+      "expected": "The command ends at its declared outcome on generation 55.",
+      "observed": "The command that proposes a repository change returns its declared outcome on generation 55.",
+      "receipt": {
+        "id": "r-verify",
+        "kind": "verification-receipt.v1",
+        "proves": "verified",
+        "digest": "sha256:585c3c0d0f4b30c73c9b96e103cbffdb5c5f038445cc65371e6ad2e262da7b1a",
+        "previous": "sha256:5b9164e372f86e0b3ebb3eff7dd9a5ddbd6fb184d3057aa0ca72d71eaef10d9b"
+      }
+    },
+    {
+      "stage": "fulfill",
+      "calls": [
+        "establish-fulfillment"
+      ],
+      "invoked": [
+        "close"
+      ],
+      "light": "done",
+      "expected": "An authorized pull request is open on the platform repository with parity shown.",
+      "observed": "The pull request is open for the live circuit viewer, with parity shown on both versions of the code.",
+      "beat": "coding-agent/reuse#pr",
+      "receipt": {
+        "id": "r-fulfill",
+        "kind": "fulfillment-receipt.v1",
+        "proves": "fulfilled",
+        "digest": "sha256:fd3f22bf63f3197afaa640d73875cc83efbaa9ec3e4f0ee1061869b5a136f770",
+        "previous": "sha256:585c3c0d0f4b30c73c9b96e103cbffdb5c5f038445cc65371e6ad2e262da7b1a"
+      }
+    }
+  ],
+  "end": {
+    "outcome": "FULFILLED",
+    "states": [
+      "declared",
+      "complete",
+      "published",
+      "active",
+      "available",
+      "verified",
+      "fulfilled"
+    ],
+    "obligations": [
+      {
+        "id": "available",
+        "word": "The coding agent can resolve the command that proposes a change",
+        "met": true,
+        "receipt": "r-resolve"
+      },
+      {
+        "id": "parity",
+        "word": "The codebase’s 6 tests pass on the code as it was and as replaced",
+        "met": true,
+        "receipt": "r-observe"
+      },
+      {
+        "id": "pr",
+        "word": "An authorized pull request is open on the platform repository",
+        "met": true,
+        "receipt": "r-fulfill"
+      }
+    ]
+  },
+  "work": [
+    {
+      "key": "store",
+      "word": "Store generation 55",
+      "observed": "The estate stores generation 55 as the catalogue composed it, with the capability that shows parity and the one that opens a pull request, and reads it back the same."
+    },
+    {
+      "key": "qualify",
+      "word": "Check generation 55 is complete",
+      "observed": "Every command compiles under generation 55, and the two new capabilities resolve to executable steps."
+    },
+    {
+      "key": "publish",
+      "word": "Publish generation 55",
+      "observed": "Generation 55 is published as a candidate under its own digest. The pointer hasn’t moved."
+    },
+    {
+      "key": "activate",
+      "word": "Activate generation 55",
+      "observed": "Generation 55 is the selected generation for the coding agent, and the pointer names it."
+    },
+    {
+      "key": "resolve",
+      "word": "Resolve the command again",
+      "observed": "The coding agent resolves the command again and gets generation 55 with parity and the pull request in it."
+    },
+    {
+      "key": "propose",
+      "word": "Propose the replacement as a pull request",
+      "observed": "The command runs with parity and the pull request nested under it."
+    },
+    {
+      "key": "parity",
+      "word": "Show behavioral parity",
+      "observed": "6 of 6 tests pass on the code as it was and as replaced.",
+      "source": "coding-agent/reuse#tests"
+    },
+    {
+      "key": "open",
+      "word": "Open the pull request",
+      "observed": "The pull request opens on the repository the code came from, through the vault’s credential for pull requests, carrying the parity evidence.",
+      "source": "coding-agent/reuse#proposed"
+    },
+    {
+      "key": "evidence",
+      "word": "Read the run’s evidence",
+      "observed": "The run evidence holds both test runs and the pull request’s address, with the credential named and never its value.",
+      "source": "coding-agent/reuse#pr"
+    },
+    {
+      "key": "fixtures",
+      "word": "Check the command’s fixture",
+      "observed": "The command that proposes a repository change returns its declared outcome on generation 55."
+    },
+    {
+      "key": "close",
+      "word": "Confirm the open pull request",
+      "observed": "The pull request is open for the live circuit viewer, with parity shown on both versions of the code.",
+      "source": "coding-agent/reuse#pr"
+    }
+  ]
+}

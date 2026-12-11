@@ -218,17 +218,19 @@
     "done": "The engineer read the cited answer. Earlier receipts still trace to their original runs."
   },
   "player": {
+    "aria": "Scene player",
     "restart": "Restart",
-    "back": "Previous step",
+    "prev": "Previous step",
     "play": "Play",
     "pause": "Pause",
-    "forward": "Next step",
+    "next": "Next step",
     "speed": "Speed",
-    "captionsOn": "Show captions",
-    "captionsOff": "Hide captions",
-    "yourTurn": "Your turn",
-    "close": "Close",
-    "step": "Step",
-    "chapter": "Chapter"
+    "captions": "Captions",
+    "guided": "Your turn",
+    "close": "Leave the scene",
+    "step": "Step {n} of {of}",
+    "yourTurn": "Your turn: click the part that pulses",
+    "ended": "End of the scene. Restart, step back, or keep working: the lifecycle is yours.",
+    "scenes": "Scenes"
   }
 }

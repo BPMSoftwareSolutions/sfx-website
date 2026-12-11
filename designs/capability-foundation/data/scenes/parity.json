@@ -1,0 +1,261 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "parity",
+  "use": "parity",
+  "short": "Parity",
+  "title": "Show parity before a pull request",
+  "about": "The coding agent is asked to replace the live circuit viewer’s code with its circuits and propose it as a pull request. Nothing runs the codebase’s tests on the code as it was, so the lifecycle holds at execution until parity is shown and the request is authorized.",
+  "covers": [
+    "lifecycle",
+    "state",
+    "receipt",
+    "obligation",
+    "resume",
+    "decision",
+    "framed",
+    "estate",
+    "trace"
+  ],
+  "start": {
+    "run": "parity-held"
+  },
+  "chapters": [
+    {
+      "id": "held",
+      "title": "No parity, no pull request",
+      "beats": [
+        {
+          "id": "resolve",
+          "say": "The coding agent can resolve the command that proposes a change. That gives us the receipt for availability.",
+          "through": {
+            "run": "parity-held",
+            "execution": "resolve"
+          },
+          "do": [
+            {
+              "click": "state:available"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "tests",
+          "say": "The command runs, and nothing runs the codebase’s own tests on the code as it was. Without that there’s no parity to show.",
+          "through": {
+            "run": "parity-held",
+            "execution": "propose"
+          },
+          "do": [
+            {
+              "click": "frame:coding-agent/reuse#tests"
+            }
+          ],
+          "display": "estate"
+        },
+        {
+          "id": "unproved",
+          "say": "So the pull request can’t be authorized, and the request stays held. The command is available, but nothing about the change is verified.",
+          "through": {
+            "run": "parity-held",
+            "execution": "hold"
+          },
+          "do": [
+            {
+              "click": "state:verified"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "choose",
+          "say": "What would you do next? We could open the pull request now, or show parity first.",
+          "through": {
+            "run": "parity-held",
+            "execution": "hold"
+          },
+          "do": [
+            {
+              "click": "act:decision"
+            }
+          ],
+          "display": "circuit"
+        }
+      ]
+    },
+    {
+      "id": "proposed",
+      "title": "Parity first, then the pull request",
+      "beats": [
+        {
+          "id": "declared",
+          "say": "We declare the next generation with a capability that shows parity and one that opens the pull request. The estate stores it as the catalogue composed it.",
+          "through": {
+            "run": "parity-proposed",
+            "execution": "store"
+          },
+          "do": [
+            {
+              "click": "act:right"
+            },
+            {
+              "click": "act:resume"
+            },
+            {
+              "click": "stage:declare"
+            }
+          ],
+          "display": "estate"
+        },
+        {
+          "id": "qualified",
+          "say": "Every command compiles under it, so the qualification receipt names the new generation.",
+          "through": {
+            "run": "parity-proposed",
+            "execution": "qualify"
+          },
+          "do": [
+            {
+              "click": "stage:validate"
+            }
+          ],
+          "display": "estate"
+        },
+        {
+          "id": "published",
+          "say": "It’s published as a candidate under its own digest, and the pointer hasn’t moved.",
+          "through": {
+            "run": "parity-proposed",
+            "execution": "publish"
+          },
+          "do": [
+            {
+              "click": "stage:publish"
+            }
+          ],
+          "display": "estate"
+        },
+        {
+          "id": "activated",
+          "say": "Activating selects it, and the coding agent is served the new generation.",
+          "through": {
+            "run": "parity-proposed",
+            "execution": "activate"
+          },
+          "do": [
+            {
+              "click": "stage:activate"
+            }
+          ],
+          "display": "estate"
+        },
+        {
+          "id": "again",
+          "say": "The coding agent resolves the command again and gets the new generation.",
+          "through": {
+            "run": "parity-proposed",
+            "execution": "resolve"
+          },
+          "do": [
+            {
+              "click": "state:available"
+            }
+          ],
+          "display": "estate"
+        },
+        {
+          "id": "propose",
+          "say": "Now the command runs, and the parity and the pull request are nested under it.",
+          "through": {
+            "run": "parity-proposed",
+            "execution": "propose"
+          },
+          "do": [
+            {
+              "click": "stage:execute"
+            }
+          ],
+          "display": "estate"
+        },
+        {
+          "id": "parity",
+          "say": "The tests run on the code as it was and on the code as replaced. All 6 of 6 pass on both.",
+          "through": {
+            "run": "parity-proposed",
+            "execution": "parity"
+          },
+          "do": [
+            {
+              "click": "execution:parity"
+            },
+            {
+              "click": "frame:coding-agent/reuse#tests"
+            }
+          ],
+          "display": "estate"
+        },
+        {
+          "id": "opened",
+          "say": "Then the pull request opens on the platform repository, through the vault’s credential for pull requests, carrying that evidence.",
+          "through": {
+            "run": "parity-proposed",
+            "execution": "open"
+          },
+          "do": [
+            {
+              "click": "execution:open"
+            },
+            {
+              "click": "frame:coding-agent/reuse#proposed"
+            }
+          ],
+          "display": "estate"
+        },
+        {
+          "id": "evidence",
+          "say": "We read the evidence back. It holds both test runs and the pull request, and names the credential without its value.",
+          "through": {
+            "run": "parity-proposed",
+            "execution": "evidence"
+          },
+          "do": [
+            {
+              "click": "stage:observe"
+            },
+            {
+              "click": "frame:coding-agent/reuse#pr"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "verified",
+          "say": "The command ends at its declared outcome on the new generation. That gives us the verification receipt.",
+          "through": {
+            "run": "parity-proposed",
+            "execution": "fixtures"
+          },
+          "do": [
+            {
+              "click": "state:verified"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "fulfilled",
+          "say": "The pull request is open for the live circuit viewer, with parity shown on both versions, so the request is fulfilled.",
+          "through": {
+            "run": "parity-proposed",
+            "execution": "close"
+          },
+          "do": [
+            {
+              "click": "state:fulfilled"
+            }
+          ],
+          "display": "circuit"
+        }
+      ]
+    }
+  ]
+}

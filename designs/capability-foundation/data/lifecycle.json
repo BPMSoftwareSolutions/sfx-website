@@ -482,6 +482,14 @@
           "need": "capability-foundation#resolve-as-caller",
           "does": "Select the revision, input and bindings under the named caller’s grants, or return their refusal.",
           "circuit": "designs/capability-foundation/data/circuits/resolve-as-caller.json"
+        },
+        {
+          "capability": "select-capability-for-objective",
+          "where": "catalogue",
+          "standing": "add",
+          "need": "capability-foundation#select-capability-for-objective",
+          "does": "Selects the capability that answers the objective’s first unmet obligation, from the catalogue, and says why each other one was passed over.",
+          "circuit": "designs/capability-foundation/data/circuits/select-capability-for-objective.json"
         }
       ],
       "context": []
@@ -755,6 +763,46 @@
           "circuit": "designs/capability-foundation/data/circuits/read-invocation-evidence.json",
           "digest": "sha256:e7f5ceb510d05d85338e2fedcf26e3d80bf96ad82543dee45f1410e267bdf3e0",
           "does": "expose the contract-specific invocation evidence recorded for a delegation: instruction sources, response artifacts and configured model where retained, with timing, token usage and vendor-reported model shown as NOT_RETAINED when this host does not retain them"
+        },
+        {
+          "capability": "compose-declaration",
+          "where": "catalogue",
+          "standing": "add",
+          "need": "capability-foundation#compose-declaration",
+          "does": "Compiles, validates and composes a declaration whole, mints its digests and checks it complete, so the estate stores it as given against the expected digest.",
+          "circuit": "designs/capability-foundation/data/circuits/compose-declaration.json"
+        },
+        {
+          "capability": "run-in-sandbox",
+          "where": "catalogue",
+          "standing": "add",
+          "need": "capability-foundation#run-in-sandbox",
+          "does": "Runs a file in its own language, or a repository as its application, sandboxed: no network, every outside call answered by the example, every outcome kept.",
+          "circuit": "designs/capability-foundation/data/circuits/run-in-sandbox.json"
+        },
+        {
+          "capability": "derive-circuit-group",
+          "where": "catalogue",
+          "standing": "add",
+          "need": "capability-foundation#derive-circuit-group",
+          "does": "Derives a repository’s capabilities, their dependencies and the circuit groups they form, by the reading profiles its build names.",
+          "circuit": "designs/capability-foundation/data/circuits/derive-circuit-group.json"
+        },
+        {
+          "capability": "show-behavioral-parity",
+          "where": "catalogue",
+          "standing": "add",
+          "need": "capability-foundation#show-behavioral-parity",
+          "does": "Runs the codebase’s own tests on the code as it was and as replaced, and answers SAME only when every test ends alike.",
+          "circuit": "designs/capability-foundation/data/circuits/show-behavioral-parity.json"
+        },
+        {
+          "capability": "open-pull-request",
+          "where": "catalogue",
+          "standing": "add",
+          "need": "capability-foundation#open-pull-request",
+          "does": "Opens the pull request on the repository the code came from, carrying its parity evidence, through a credential the vault holds.",
+          "circuit": "designs/capability-foundation/data/circuits/open-pull-request.json"
         }
       ],
       "context": [
@@ -844,6 +892,22 @@
           "standing": "add",
           "need": "circuit-maintenance#verify",
           "does": "Runs a port's scenarios against what its provider is pinned to, in each language it has an entry for."
+        },
+        {
+          "capability": "compare-kernel-evidence",
+          "where": "catalogue",
+          "standing": "add",
+          "need": "capability-foundation#compare-kernel-evidence",
+          "does": "Keeps every kernel’s observation of a scenario in one evidence shape, so Node, Python, C# and Java can be compared.",
+          "circuit": "designs/capability-foundation/data/circuits/compare-kernel-evidence.json"
+        },
+        {
+          "capability": "verify-application-behavior",
+          "where": "catalogue",
+          "standing": "add",
+          "need": "capability-foundation#verify-application-behavior",
+          "does": "Holds the running application’s answer on each example against the circuit group it calls, across every capability reached.",
+          "circuit": "designs/capability-foundation/data/circuits/verify-application-behavior.json"
         }
       ],
       "context": []

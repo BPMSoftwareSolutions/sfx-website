@@ -1,0 +1,246 @@
+{
+  "$schema": "../../contracts/run.draft.schema.json",
+  "id": "application-held",
+  "use": "application",
+  "digest": "sha256:fd0523b621e089afb697f2d76f451ccd0df4d6dc30727ef6d7bcb8d2c3fea318",
+  "follows": null,
+  "subject": {
+    "kind": "generation",
+    "id": "coding-agent",
+    "revision": 53,
+    "source": "designs/api-catalogue-maintenance/data/consumers/coding-agent.json"
+  },
+  "executions": [
+    {
+      "key": "e0",
+      "capability": "capability-lifecycle",
+      "parent": null,
+      "by": null,
+      "depth": 0
+    },
+    {
+      "key": "resolve",
+      "capability": "resolve-as-caller",
+      "parent": "e0",
+      "by": "resolve",
+      "depth": 1
+    },
+    {
+      "key": "run",
+      "capability": "execute-declared-capability",
+      "parent": "e0",
+      "by": "execute",
+      "depth": 1
+    },
+    {
+      "key": "sandbox",
+      "capability": "run-in-sandbox",
+      "parent": "run",
+      "by": "execute",
+      "depth": 2
+    },
+    {
+      "key": "evidence",
+      "capability": "read-run-evidence",
+      "parent": "e0",
+      "by": "observe",
+      "depth": 1
+    },
+    {
+      "key": "fixtures",
+      "capability": "run-host-catalog-fixture",
+      "parent": "e0",
+      "by": "verify",
+      "depth": 1
+    }
+  ],
+  "stages": [
+    {
+      "stage": "declare",
+      "calls": [],
+      "invoked": [],
+      "light": "prior",
+      "observed": "The catalogue retained generation 53 of the coding agent, with the sandbox runner and the circuit group deriver in it.",
+      "receipt": {
+        "id": "r-declare",
+        "kind": "declaration-receipt.v1",
+        "proves": "declared",
+        "digest": "sha256:8de7bf8826bb6d042bf28826c6deb53b510f76e621390ccfc093ff7a9cad1af3",
+        "previous": null,
+        "run": "capability-preparation"
+      }
+    },
+    {
+      "stage": "validate",
+      "calls": [],
+      "invoked": [],
+      "light": "prior",
+      "observed": "Generation 53 passed its completeness check before publication.",
+      "receipt": {
+        "id": "r-validate",
+        "kind": "completeness-receipt.v1",
+        "proves": "complete",
+        "digest": "sha256:108d9c04ef164c4d0088e703e5849d0683ca37d6ff9e864d89fd3b473fa51f9e",
+        "previous": "sha256:8de7bf8826bb6d042bf28826c6deb53b510f76e621390ccfc093ff7a9cad1af3",
+        "run": "capability-preparation"
+      }
+    },
+    {
+      "stage": "publish",
+      "calls": [],
+      "invoked": [],
+      "light": "prior",
+      "observed": "The catalogue published generation 53 under its digest.",
+      "receipt": {
+        "id": "r-publish",
+        "kind": "publication-receipt.v1",
+        "proves": "published",
+        "digest": "sha256:842cf3bbc37b90f3842fee6eed51c07bfb22af0122f98acc9efe1352b79f131d",
+        "previous": "sha256:108d9c04ef164c4d0088e703e5849d0683ca37d6ff9e864d89fd3b473fa51f9e",
+        "run": "capability-preparation"
+      }
+    },
+    {
+      "stage": "activate",
+      "calls": [],
+      "invoked": [],
+      "light": "prior",
+      "observed": "Generation 53 is the selected generation for the coding agent.",
+      "receipt": {
+        "id": "r-activate",
+        "kind": "activation-receipt.v1",
+        "proves": "active",
+        "digest": "sha256:8a75574711b70fd19183f8bf34909bb46fdc669780809c1a1639f9b9809bb04c",
+        "previous": "sha256:842cf3bbc37b90f3842fee6eed51c07bfb22af0122f98acc9efe1352b79f131d",
+        "run": "capability-preparation"
+      }
+    },
+    {
+      "stage": "resolve",
+      "calls": [
+        "resolve-as-caller"
+      ],
+      "invoked": [
+        "resolve"
+      ],
+      "light": "done",
+      "observed": "The warehouse engineer can resolve the command that runs an application on examples, at generation 53.",
+      "expected": "Resolve the same generation for the engineer who asks.",
+      "receipt": {
+        "id": "r-resolve",
+        "kind": "resolution-receipt.v1",
+        "proves": "available",
+        "digest": "sha256:585fb0dbf25bde626e5b18681cd87ac0dc9f25e16f1858574332ba56815934c8",
+        "previous": "sha256:8a75574711b70fd19183f8bf34909bb46fdc669780809c1a1639f9b9809bb04c"
+      }
+    },
+    {
+      "stage": "execute",
+      "calls": [
+        "execute-declared-capability"
+      ],
+      "invoked": [
+        "run",
+        "sandbox"
+      ],
+      "light": "done",
+      "observed": "The warehouse service ran as its own application on all 8 examples of place order, its database stood up and seeded and every remote answered by a stub.",
+      "expected": "Run the service on place order’s 8 examples.",
+      "beat": "api-catalogue-maintenance/agent-repository#run",
+      "receipt": {
+        "id": "r-run",
+        "kind": "sandbox-run.v1",
+        "digest": "sha256:85b0b45840186a8d5b761e986f4c693a1930a429476bddf4e1b1cc93479a8d40",
+        "previous": "sha256:585fb0dbf25bde626e5b18681cd87ac0dc9f25e16f1858574332ba56815934c8"
+      }
+    },
+    {
+      "stage": "observe",
+      "calls": [
+        "read-run-evidence"
+      ],
+      "invoked": [
+        "evidence"
+      ],
+      "light": "done",
+      "observed": "Each example’s request, the service’s answer and the rows it wrote are kept under the service’s digest."
+    },
+    {
+      "stage": "verify",
+      "calls": [
+        "run-host-catalog-fixture"
+      ],
+      "invoked": [
+        "fixtures"
+      ],
+      "light": "held",
+      "code": "CROSS_CAPABILITY_UNVERIFIED",
+      "observed": "Each circuit passes on its own, but nothing holds the running service’s answers against the group. Place order reaches the pricing and the reservation, and no check says they agree together.",
+      "expected": "All 8 examples agree between the running service and the circuit group.",
+      "beat": "coding-agent/repository#differs"
+    }
+  ],
+  "end": {
+    "outcome": "HELD",
+    "states": [
+      "declared",
+      "complete",
+      "published",
+      "active",
+      "available"
+    ],
+    "obligations": [
+      {
+        "id": "resolve",
+        "word": "The engineer can resolve the command that runs an application",
+        "met": true,
+        "receipt": "r-resolve"
+      },
+      {
+        "id": "ran",
+        "word": "The warehouse service runs on place order’s 8 examples",
+        "met": true,
+        "receipt": "r-run"
+      },
+      {
+        "id": "agree",
+        "word": "The service agrees with the circuits across every capability they call",
+        "met": false
+      },
+      {
+        "id": "answer",
+        "word": "All 8 examples agree between the running service and the circuit group",
+        "met": false
+      }
+    ]
+  },
+  "work": [
+    {
+      "key": "resolve",
+      "word": "Resolve as the engineer",
+      "observed": "The warehouse engineer can resolve the command that runs an application on examples, at generation 53."
+    },
+    {
+      "key": "run",
+      "word": "Run the application on 8 examples",
+      "observed": "The command admits the warehouse service and place order’s 8 examples, and runs each in its own sandbox."
+    },
+    {
+      "key": "sandbox",
+      "word": "Run the service sandboxed",
+      "observed": "The service runs as its own application on every example, its database stood up and seeded and every remote answered by a stub. All 8 answers are kept.",
+      "source": "api-catalogue-maintenance/agent-repository#run"
+    },
+    {
+      "key": "evidence",
+      "word": "Read the run’s evidence",
+      "observed": "Each example’s request, the service’s answer and the rows it wrote are kept under the service’s digest."
+    },
+    {
+      "key": "fixtures",
+      "word": "Check the examples against the circuits",
+      "observed": "Each circuit passes on its own, but nothing holds the service’s answers against the group, so place order’s pricing and reservation are never checked together.",
+      "source": "coding-agent/repository#differs"
+    }
+  ]
+}

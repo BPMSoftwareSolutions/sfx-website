@@ -1,0 +1,238 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "languages",
+  "use": "languages",
+  "short": "Languages",
+  "title": "Verify one capability in four languages",
+  "about": "The store pickup check runs in Node, Python, C sharp and Java. Node and Python answer in one evidence shape and C sharp and Java in their own, so the lifecycle holds at verify until one shape is declared for every kernel.",
+  "covers": [
+    "lifecycle",
+    "state",
+    "receipt",
+    "obligation",
+    "resume",
+    "decision",
+    "framed",
+    "estate",
+    "trace"
+  ],
+  "start": {
+    "run": "languages-held"
+  },
+  "chapters": [
+    {
+      "id": "held",
+      "title": "Four languages, two shapes",
+      "beats": [
+        {
+          "id": "resolve",
+          "say": "The engineer can resolve the pickup check at generation 51. That gives us the receipt for availability.",
+          "through": {
+            "run": "languages-held",
+            "execution": "resolve"
+          },
+          "do": [
+            {
+              "click": "state:available"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "ran",
+          "say": "Next we run the pickup check in four languages. Node, Python, C sharp and Java all answer.",
+          "through": {
+            "run": "languages-held",
+            "execution": "run"
+          },
+          "do": [
+            {
+              "click": "stage:execute"
+            }
+          ],
+          "display": "estate"
+        },
+        {
+          "id": "read",
+          "say": "We read the evidence back. There’s one observation from each of the four kernels.",
+          "through": {
+            "run": "languages-held",
+            "execution": "evidence"
+          },
+          "do": [
+            {
+              "click": "stage:observe"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "compare-fixtures",
+          "say": "Now the fixtures compare them. Node and Python agree on one shape, but C sharp and Java answer in their own.",
+          "through": {
+            "run": "languages-held",
+            "execution": "fixtures"
+          },
+          "do": [
+            {
+              "click": "frame:api-catalogue-maintenance/agent-conversations#verify"
+            }
+          ],
+          "display": "estate"
+        },
+        {
+          "id": "choose",
+          "say": "So what do we declare? We can verify in Node and Python alone, or declare one evidence shape for every kernel.",
+          "through": {
+            "run": "languages-held",
+            "execution": "fixtures"
+          },
+          "do": [
+            {
+              "click": "act:decision"
+            }
+          ],
+          "display": "circuit"
+        }
+      ]
+    },
+    {
+      "id": "compared",
+      "title": "One shape for every kernel",
+      "beats": [
+        {
+          "id": "declared",
+          "say": "Leaving two languages out would break the promise to verify them all. So generation 52 is declared with one evidence shape for every kernel.",
+          "through": {
+            "run": "languages-compared",
+            "execution": "store"
+          },
+          "do": [
+            {
+              "click": "act:right"
+            },
+            {
+              "click": "act:resume"
+            },
+            {
+              "click": "stage:declare"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "qualified",
+          "say": "Every command of generation 52 compiles, the new one included.",
+          "through": {
+            "run": "languages-compared",
+            "execution": "qualify"
+          },
+          "do": [
+            {
+              "click": "stage:validate"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "published",
+          "say": "Publishing puts it under its own digest as a candidate. The pointer hasn’t moved yet.",
+          "through": {
+            "run": "languages-compared",
+            "execution": "publish"
+          },
+          "do": [
+            {
+              "click": "state:published"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "activated",
+          "say": "Once it’s activated, the pointer names generation 52.",
+          "through": {
+            "run": "languages-compared",
+            "execution": "activate"
+          },
+          "do": [
+            {
+              "click": "state:active"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "resolved",
+          "say": "Back as the engineer, we resolve the pickup check again at generation 52.",
+          "through": {
+            "run": "languages-compared",
+            "execution": "resolve"
+          },
+          "do": [
+            {
+              "click": "state:available"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "fixtures",
+          "say": "Now the fixtures run in all four languages again, and each scenario ends as declared.",
+          "through": {
+            "run": "languages-compared",
+            "execution": "fixtures"
+          },
+          "do": [
+            {
+              "click": "stage:verify"
+            }
+          ],
+          "display": "estate"
+        },
+        {
+          "id": "compared",
+          "say": "Here the comparison keeps every kernel’s observation in one shape. Each has input, outcome, value and runtime. So the four stand side by side.",
+          "through": {
+            "run": "languages-compared",
+            "execution": "compare"
+          },
+          "do": [
+            {
+              "click": "execution:compare"
+            }
+          ],
+          "display": "estate"
+        },
+        {
+          "id": "verified",
+          "say": "Since the four compare, we get the verification receipt.",
+          "through": {
+            "run": "languages-compared",
+            "execution": "fixtures"
+          },
+          "do": [
+            {
+              "click": "state:verified"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "closed",
+          "say": "Every scenario ends as declared in all four languages. That fulfills the request.",
+          "through": {
+            "run": "languages-compared",
+            "execution": "close"
+          },
+          "do": [
+            {
+              "click": "frame:coding-agent/pickup#finished"
+            }
+          ],
+          "display": "circuit"
+        }
+      ]
+    }
+  ]
+}

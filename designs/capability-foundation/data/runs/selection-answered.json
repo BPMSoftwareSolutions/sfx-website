@@ -1,0 +1,303 @@
+{
+  "$schema": "../../contracts/run.draft.schema.json",
+  "id": "selection-answered",
+  "use": "selection",
+  "digest": "sha256:f613ed88ad3ed95f9e440a99143d2d143b0910a5a8fcbe9f11796f5119eed8d4",
+  "follows": {
+    "run": "selection-held",
+    "from": "fulfill",
+    "digest": "sha256:c4a431fc863ea9416b36d9f8dab8f0d6d8bae856bb3a8c2bb7f590988397a285"
+  },
+  "subject": {
+    "kind": "generation",
+    "id": "coding-agent",
+    "revision": 55,
+    "source": "reusable-foundational-capabilities.md: after 64 turns it still hadn’t answered the lease question"
+  },
+  "executions": [
+    {
+      "key": "e0",
+      "capability": "capability-lifecycle",
+      "parent": null,
+      "by": null,
+      "depth": 0
+    },
+    {
+      "key": "store",
+      "capability": "store-declaration",
+      "parent": "e0",
+      "by": "declare",
+      "depth": 1
+    },
+    {
+      "key": "qualify",
+      "capability": "trial",
+      "parent": "e0",
+      "by": "validate",
+      "depth": 1
+    },
+    {
+      "key": "publish",
+      "capability": "publish-host-capabilities",
+      "parent": "e0",
+      "by": "publish",
+      "depth": 1
+    },
+    {
+      "key": "activate",
+      "capability": "publish-host-capabilities",
+      "parent": "e0",
+      "by": "activate",
+      "depth": 1
+    },
+    {
+      "key": "reselect",
+      "capability": "list-capabilities",
+      "parent": "e0",
+      "by": "discover",
+      "depth": 1
+    },
+    {
+      "key": "choose",
+      "capability": "select-capability-for-objective",
+      "parent": "reselect",
+      "by": "discover",
+      "depth": 2
+    },
+    {
+      "key": "answer",
+      "capability": "execute-declared-capability",
+      "parent": "e0",
+      "by": "execute",
+      "depth": 1
+    },
+    {
+      "key": "observe",
+      "capability": "read-run-evidence",
+      "parent": "e0",
+      "by": "observe",
+      "depth": 1
+    },
+    {
+      "key": "close",
+      "capability": "establish-fulfillment",
+      "parent": "e0",
+      "by": "fulfill",
+      "depth": 1
+    }
+  ],
+  "stages": [
+    {
+      "stage": "declare",
+      "calls": [
+        "store-declaration"
+      ],
+      "invoked": [
+        "store"
+      ],
+      "light": "done",
+      "observed": "Generation 56 is declared with OV3’s revised selection and fulfillment.",
+      "receipt": {
+        "id": "r-redeclare",
+        "kind": "redeclaration-receipt.v1",
+        "digest": "sha256:845d8438972f2059eb30dbdb96bf1255e8c745b7b21068fc269b7a4d4a53af24",
+        "previous": "sha256:36a953e2a78762b3699ee66e35ae75c97ebfce60921902fe810c93e23a5fe338"
+      }
+    },
+    {
+      "stage": "validate",
+      "calls": [
+        "trial"
+      ],
+      "invoked": [
+        "qualify"
+      ],
+      "light": "done",
+      "observed": "Every command of generation 56 compiles.",
+      "receipt": {
+        "id": "r-requalify",
+        "kind": "qualification-receipt.v1",
+        "digest": "sha256:841c56d0b1b194c2bb93aa91535dc8c7948089794192b5edcc45ccbd0df84a9c",
+        "previous": "sha256:845d8438972f2059eb30dbdb96bf1255e8c745b7b21068fc269b7a4d4a53af24"
+      }
+    },
+    {
+      "stage": "publish",
+      "calls": [
+        "publish-host-capabilities"
+      ],
+      "invoked": [
+        "publish"
+      ],
+      "light": "done",
+      "observed": "Generation 56 is published as a new candidate.",
+      "receipt": {
+        "id": "r-republish",
+        "kind": "candidate-receipt.v1",
+        "digest": "sha256:007a4752b8e01d25230d4de7297bc13f25771373c82fd175b841383fbcb1934c",
+        "previous": "sha256:841c56d0b1b194c2bb93aa91535dc8c7948089794192b5edcc45ccbd0df84a9c"
+      }
+    },
+    {
+      "stage": "activate",
+      "calls": [
+        "publish-host-capabilities"
+      ],
+      "invoked": [
+        "activate"
+      ],
+      "light": "done",
+      "observed": "Generation 56 is active and the pointer names it.",
+      "expected": "The selected generation is 56.",
+      "receipt": {
+        "id": "r-reactivate",
+        "kind": "reactivation-receipt.v1",
+        "digest": "sha256:fefb134351b5ce06b5b4e99c78b90e0aaa86252d2d320fd493f61fb5e877134e",
+        "previous": "sha256:007a4752b8e01d25230d4de7297bc13f25771373c82fd175b841383fbcb1934c"
+      }
+    },
+    {
+      "stage": "discover",
+      "calls": [
+        "list-capabilities"
+      ],
+      "invoked": [
+        "reselect",
+        "choose"
+      ],
+      "light": "done",
+      "observed": "OV3 picks the Run Analysis passages that answer the first unmet obligation and says why it passed over each other candidate.",
+      "expected": "Select what answers the question."
+    },
+    {
+      "stage": "execute",
+      "calls": [
+        "execute-declared-capability"
+      ],
+      "invoked": [
+        "answer"
+      ],
+      "light": "done",
+      "observed": "OV3 distinguishes the platform lease from the database lock and cites the passages it picked.",
+      "expected": "Answer the question from the selected passages.",
+      "beat": "coding-agent/question#answered"
+    },
+    {
+      "stage": "observe",
+      "calls": [
+        "read-run-evidence"
+      ],
+      "invoked": [
+        "observe"
+      ],
+      "light": "done",
+      "observed": "The answer is in the conversation and each part opens onto its passage.",
+      "beat": "coding-agent/question#source"
+    },
+    {
+      "stage": "fulfill",
+      "calls": [
+        "establish-fulfillment"
+      ],
+      "invoked": [
+        "close"
+      ],
+      "light": "done",
+      "observed": "The answer’s obligation is met, OV3 stops, and the engineer reads it.",
+      "receipt": {
+        "id": "r-fulfill",
+        "kind": "fulfillment-receipt.v1",
+        "proves": "fulfilled",
+        "digest": "sha256:f57ab97372250eb391dbe1ddfb03ec63cfe6d858cd5dce8788a629f458987e62",
+        "previous": "sha256:fefb134351b5ce06b5b4e99c78b90e0aaa86252d2d320fd493f61fb5e877134e"
+      }
+    }
+  ],
+  "end": {
+    "outcome": "FULFILLED",
+    "states": [
+      "declared",
+      "complete",
+      "published",
+      "active",
+      "available",
+      "verified",
+      "fulfilled"
+    ],
+    "obligations": [
+      {
+        "id": "resolve",
+        "word": "The engineer can resolve generation 55",
+        "met": true,
+        "receipt": "r-resolve"
+      },
+      {
+        "id": "verify",
+        "word": "Every fixture holds",
+        "met": true,
+        "receipt": "r-verify"
+      },
+      {
+        "id": "select",
+        "word": "OV3 picks the passages that answer the question",
+        "met": true,
+        "receipt": "r-reactivate"
+      },
+      {
+        "id": "answer",
+        "word": "A cited answer reaches the engineer in the same conversation",
+        "met": true,
+        "receipt": "r-fulfill"
+      }
+    ]
+  },
+  "work": [
+    {
+      "key": "store",
+      "word": "Declare generation 56",
+      "observed": "The estate stores generation 56 as the catalogue composed it, against its expected digest."
+    },
+    {
+      "key": "qualify",
+      "word": "Qualify it",
+      "observed": "Every command of generation 56 compiles."
+    },
+    {
+      "key": "publish",
+      "word": "Publish it",
+      "observed": "Generation 56 is published as a new candidate."
+    },
+    {
+      "key": "activate",
+      "word": "Activate it",
+      "observed": "The pointer moves to generation 56."
+    },
+    {
+      "key": "reselect",
+      "word": "Pick capabilities again",
+      "observed": "OV3 lists the capabilities with its revised selection."
+    },
+    {
+      "key": "choose",
+      "word": "Choose the passages",
+      "observed": "OV3 picks the Run Analysis passages that answer the first unmet obligation and says why it passed over each other candidate."
+    },
+    {
+      "key": "answer",
+      "word": "Produce the answer",
+      "observed": "OV3 distinguishes the platform lease from the database lock and cites the passages it picked.",
+      "source": "coding-agent/question#answered"
+    },
+    {
+      "key": "observe",
+      "word": "Read the answer back",
+      "observed": "The answer is in the conversation and each part opens onto its passage.",
+      "source": "coding-agent/question#source"
+    },
+    {
+      "key": "close",
+      "word": "Close the request",
+      "observed": "The answer’s obligation is met, OV3 stops, and the engineer reads it."
+    }
+  ]
+}

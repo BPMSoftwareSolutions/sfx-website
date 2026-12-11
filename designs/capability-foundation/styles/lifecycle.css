@@ -20,6 +20,33 @@ body:has(#lc-tab) .viewbar {
   background: var(--bg);
   z-index: 4;
 }
+/* The scene player is circuit maintenance's bar (its stylesheet), fixed under the view. */
+body.has-player #lc:not([hidden]) {
+  bottom: var(--player-h);
+}
+/* A long line (a scene's opening says what it's about) scrolls inside its row, never over the ticks. */
+.pl-say {
+  overflow: hidden;
+}
+.pl-say p {
+  max-height: 100%;
+  overflow: auto;
+}
+/* On a phone the bar keeps its buttons, as the coding agent's does: the badge, the title and the buttons' words give way. */
+@media (max-width: 560px) {
+  .pl-badge,
+  .pl-bar .pl-title,
+  .pl-b span {
+    display: none;
+  }
+  .pl-say {
+    padding: 2px 12px;
+  }
+  .pl-say p {
+    font-size: 13px;
+    line-height: 1.35;
+  }
+}
 :is(#lc, #lc-dialog) button {
   display: inline-flex;
   align-items: center;
@@ -39,8 +66,7 @@ body:has(#lc-tab) .viewbar {
   background: var(--raise);
   border-color: var(--cyan);
 }
-:is(#lc, #lc-dialog) button.primary,
-#lc button[data-lc='toggle'] {
+:is(#lc, #lc-dialog) button.primary {
   background: var(--accent);
   color: white;
   border-color: transparent;
@@ -53,7 +79,6 @@ body:has(#lc-tab) .viewbar {
 }
 #lc .bar,
 #lc header,
-#lc .controls,
 #lc-dialog header {
   display: flex;
   align-items: center;
@@ -239,23 +264,6 @@ body:has(#lc-tab) .viewbar {
   height: 105px;
   width: 100%;
 }
-#lc footer {
-  border-top: 1px solid var(--line2);
-  background: var(--panel);
-  padding: 9px 20px 3px;
-  box-shadow: var(--shadow);
-  z-index: 2;
-}
-#lc .caption b {
-  color: var(--cyan);
-  margin-right: 10px;
-}
-#lc input[type='range'] {
-  flex: 1;
-  min-width: 80px;
-  accent-color: var(--blue);
-}
-#lc select,
 #lc-dialog input {
   background: var(--panel2);
   color: var(--ink);
@@ -278,14 +286,26 @@ body:has(#lc-tab) .viewbar {
   border: 0;
 }
 #lc-dialog {
+  /* Centred whether it opens modal, or beside the scene player, which a modal dialog would make inert. */
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  z-index: 70;
+  height: fit-content;
   width: min(650px, 95vw);
-  max-height: 86vh;
+  max-height: calc(86vh - var(--player-h, 0px));
+  overflow: auto;
   background: var(--panel);
   color: var(--ink);
   border: 1px solid var(--line2);
   border-radius: 14px;
   box-shadow: var(--shadow);
   overflow-wrap: anywhere;
+}
+body.has-player #lc-dialog {
+  /* Centred in the space above the scene player's bar, never under it. */
+  bottom: var(--player-h);
+  max-height: calc(100vh - var(--player-h) - 32px);
 }
 #lc-dialog::backdrop {
   background: #020713ab;
@@ -348,12 +368,10 @@ body:has(#lc-tab) .viewbar {
   #lc .scroll {
     padding: 0 10px 25px;
   }
-  #lc .bar,
-  #lc footer {
+  #lc .bar {
     padding: 6px 9px;
   }
-  #lc .bar strong,
-  #lc .controls [data-lc='your'] span {
+  #lc .bar strong {
     display: none;
   }
   #lc .drawing {
@@ -361,19 +379,6 @@ body:has(#lc-tab) .viewbar {
   }
   #lc .drawing > .bp {
     min-width: 690px;
-  }
-  #lc .controls {
-    gap: 4px;
-  }
-  #lc input[type='range'] {
-    order: 2;
-    flex-basis: 100%;
-  }
-  #lc .frame {
-    bottom: 172px;
-  }
-  #lc .caption {
-    font-size: 13px;
   }
   #lc .guides:not([data-row='circuit'] .guides) {
     flex-wrap: wrap;
@@ -389,7 +394,7 @@ body:has(#lc-tab) .viewbar {
   }
 }
 #lc .frame {
-  bottom: var(--footer);
+  bottom: 0;
 }
 #lc-tip {
   position: fixed;

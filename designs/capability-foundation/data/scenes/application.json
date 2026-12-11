@@ -1,0 +1,298 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "application",
+  "use": "application",
+  "short": "Application",
+  "title": "Verify an application across its circuits",
+  "about": "The warehouse service runs as its own application on place order’s 8 examples. Each circuit passes alone, so the lifecycle holds at verification, because nothing checks the service against the group. Generation 54 declares the check, and all 8 examples agree.",
+  "covers": [
+    "lifecycle",
+    "stage",
+    "state",
+    "receipt",
+    "obligation",
+    "resume",
+    "decision",
+    "framed",
+    "estate",
+    "trace"
+  ],
+  "start": {
+    "run": "application-held"
+  },
+  "chapters": [
+    {
+      "id": "held",
+      "title": "Each circuit passes alone",
+      "beats": [
+        {
+          "id": "resolve",
+          "say": "The warehouse engineer can resolve the command that runs an application on examples. That gives us the receipt for availability.",
+          "through": {
+            "run": "application-held",
+            "execution": "resolve"
+          },
+          "do": [
+            {
+              "click": "state:available"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "send",
+          "say": "The command is admitted with the warehouse service and place order’s 8 examples, and runs each in its own sandbox.",
+          "through": {
+            "run": "application-held",
+            "execution": "run"
+          },
+          "do": [
+            {
+              "click": "stage:execute"
+            }
+          ],
+          "display": "estate"
+        },
+        {
+          "id": "ran",
+          "say": "Then the service runs as its own application on place order’s 8 examples. Its database is stood up and seeded, and every remote is answered by a stub.",
+          "through": {
+            "run": "application-held",
+            "execution": "sandbox"
+          },
+          "do": [
+            {
+              "click": "frame:api-catalogue-maintenance/agent-repository#run"
+            }
+          ],
+          "display": "estate"
+        },
+        {
+          "id": "evidence",
+          "say": "Each example’s request, the service’s answer and the rows it wrote are read back and kept.",
+          "through": {
+            "run": "application-held",
+            "execution": "evidence"
+          },
+          "do": [
+            {
+              "click": "stage:observe"
+            }
+          ],
+          "display": "estate"
+        },
+        {
+          "id": "fixtures",
+          "say": "But the circuits are only checked one at a time. Nothing holds the service’s answers against the group they form.",
+          "through": {
+            "run": "application-held",
+            "execution": "fixtures"
+          },
+          "do": [
+            {
+              "click": "frame:coding-agent/repository#differs"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "unverified",
+          "say": "Place order reaches the pricing and the reservation. Each passing alone doesn’t prove they agree, so Verified stays dark and the lifecycle holds.",
+          "through": {
+            "run": "application-held",
+            "execution": "fixtures"
+          },
+          "do": [
+            {
+              "click": "state:verified"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "choose",
+          "say": "What would you do next? We could call it verified because each circuit passes, or declare a check across the circuits it calls.",
+          "through": {
+            "run": "application-held",
+            "execution": "fixtures"
+          },
+          "do": [
+            {
+              "click": "act:decision"
+            }
+          ],
+          "display": "circuit"
+        }
+      ]
+    },
+    {
+      "id": "verified",
+      "title": "Declare the check across the group",
+      "beats": [
+        {
+          "id": "declare",
+          "say": "We declare the check across the circuits, and the estate stores generation 54 as the catalogue composed it.",
+          "through": {
+            "run": "application-verified",
+            "execution": "store"
+          },
+          "do": [
+            {
+              "click": "act:right"
+            },
+            {
+              "click": "act:resume"
+            },
+            {
+              "click": "stage:declare"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "qualify",
+          "say": "Generation 54 is checked, and the new capability compiles against the circuits it calls.",
+          "through": {
+            "run": "application-verified",
+            "execution": "qualify"
+          },
+          "do": [
+            {
+              "click": "state:complete"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "publish",
+          "say": "It’s published as a candidate under its own digest.",
+          "through": {
+            "run": "application-verified",
+            "execution": "publish"
+          },
+          "do": [
+            {
+              "click": "state:published"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "activate",
+          "say": "Activating moves the pointer to generation 54.",
+          "through": {
+            "run": "application-verified",
+            "execution": "activate"
+          },
+          "do": [
+            {
+              "click": "state:active"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "resolve-again",
+          "say": "The engineer resolves generation 54 under their own grant, with nothing new to prove.",
+          "through": {
+            "run": "application-verified",
+            "execution": "resolve"
+          },
+          "do": [
+            {
+              "click": "stage:resolve"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "rerun",
+          "say": "The service runs again on the same 8 examples, sandboxed as before.",
+          "through": {
+            "run": "application-verified",
+            "execution": "rerun"
+          },
+          "do": [
+            {
+              "click": "stage:execute"
+            }
+          ],
+          "display": "estate"
+        },
+        {
+          "id": "app",
+          "say": "Here’s the sandbox run again, the database seeded and the remotes stubbed.",
+          "through": {
+            "run": "application-verified",
+            "execution": "app"
+          },
+          "do": [
+            {
+              "click": "frame:api-catalogue-maintenance/agent-repository#run"
+            }
+          ],
+          "display": "estate"
+        },
+        {
+          "id": "reread",
+          "say": "The answers and the rows are read back from the run’s evidence.",
+          "through": {
+            "run": "application-verified",
+            "execution": "reread"
+          },
+          "do": [
+            {
+              "click": "stage:observe"
+            }
+          ],
+          "display": "estate"
+        },
+        {
+          "id": "refixtures",
+          "say": "Now the fixtures run, and the service’s answers are held against the group.",
+          "through": {
+            "run": "application-verified",
+            "execution": "refixtures"
+          },
+          "do": [
+            {
+              "click": "stage:verify"
+            }
+          ],
+          "display": "estate"
+        },
+        {
+          "id": "agreed",
+          "say": "All 8 examples agree across the pricing, the reservation and the rows, so Verified lights.",
+          "through": {
+            "run": "application-verified",
+            "execution": "agree"
+          },
+          "do": [
+            {
+              "click": "frame:coding-agent/repository#same"
+            },
+            {
+              "click": "state:verified"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "close",
+          "say": "All 8 examples of place order agree between the running service and the circuit group, and that closes the request.",
+          "through": {
+            "run": "application-verified",
+            "execution": "close"
+          },
+          "do": [
+            {
+              "click": "state:fulfilled"
+            }
+          ],
+          "display": "circuit"
+        }
+      ]
+    }
+  ]
+}

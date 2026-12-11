@@ -1,0 +1,352 @@
+{
+  "$schema": "../../contracts/run.draft.schema.json",
+  "id": "application-verified",
+  "use": "application",
+  "digest": "sha256:f23a359c3c197a15dbd2b4c9a6364a89876ae8a0004c0b3e19fdc3761b8a94e2",
+  "follows": {
+    "run": "application-held",
+    "from": "verify",
+    "digest": "sha256:fd0523b621e089afb697f2d76f451ccd0df4d6dc30727ef6d7bcb8d2c3fea318"
+  },
+  "subject": {
+    "kind": "generation",
+    "id": "coding-agent",
+    "revision": 53,
+    "source": "designs/api-catalogue-maintenance/data/consumers/coding-agent.json"
+  },
+  "executions": [
+    {
+      "key": "e0",
+      "capability": "capability-lifecycle",
+      "parent": null,
+      "by": null,
+      "depth": 0
+    },
+    {
+      "key": "store",
+      "capability": "store-declaration",
+      "parent": "e0",
+      "by": "declare",
+      "depth": 1
+    },
+    {
+      "key": "qualify",
+      "capability": "trial",
+      "parent": "e0",
+      "by": "validate",
+      "depth": 1
+    },
+    {
+      "key": "publish",
+      "capability": "publish-host-capabilities",
+      "parent": "e0",
+      "by": "publish",
+      "depth": 1
+    },
+    {
+      "key": "activate",
+      "capability": "publish-host-capabilities",
+      "parent": "e0",
+      "by": "activate",
+      "depth": 1
+    },
+    {
+      "key": "resolve",
+      "capability": "resolve-as-caller",
+      "parent": "e0",
+      "by": "resolve",
+      "depth": 1
+    },
+    {
+      "key": "rerun",
+      "capability": "execute-declared-capability",
+      "parent": "e0",
+      "by": "execute",
+      "depth": 1
+    },
+    {
+      "key": "app",
+      "capability": "run-in-sandbox",
+      "parent": "rerun",
+      "by": "execute",
+      "depth": 2
+    },
+    {
+      "key": "reread",
+      "capability": "read-run-evidence",
+      "parent": "e0",
+      "by": "observe",
+      "depth": 1
+    },
+    {
+      "key": "refixtures",
+      "capability": "run-host-catalog-fixture",
+      "parent": "e0",
+      "by": "verify",
+      "depth": 1
+    },
+    {
+      "key": "agree",
+      "capability": "verify-application-behavior",
+      "parent": "refixtures",
+      "by": "verify",
+      "depth": 2
+    },
+    {
+      "key": "close",
+      "capability": "establish-fulfillment",
+      "parent": "e0",
+      "by": "fulfill",
+      "depth": 1
+    }
+  ],
+  "stages": [
+    {
+      "stage": "declare",
+      "calls": [
+        "store-declaration"
+      ],
+      "invoked": [
+        "store"
+      ],
+      "light": "done",
+      "observed": "Generation 54 is declared with verify-application-behavior in it, stored as the catalogue composed it against its expected digest.",
+      "receipt": {
+        "id": "r-redeclare",
+        "kind": "redeclaration-receipt.v1",
+        "digest": "sha256:27d017d7a70e8ee1e95ab3d5c0531d5011e44fec33c9cbb723506b84f3d6d152",
+        "previous": "sha256:85b0b45840186a8d5b761e986f4c693a1930a429476bddf4e1b1cc93479a8d40"
+      }
+    },
+    {
+      "stage": "validate",
+      "calls": [
+        "trial"
+      ],
+      "invoked": [
+        "qualify"
+      ],
+      "light": "done",
+      "observed": "Generation 54 qualifies, and verify-application-behavior compiles against the circuits it calls.",
+      "receipt": {
+        "id": "r-requalify",
+        "kind": "qualification-receipt.v1",
+        "digest": "sha256:8b63959042573c8b0fc9a845e65e6f2c6a4dbdff3308af2716fd699229c4dd7c",
+        "previous": "sha256:27d017d7a70e8ee1e95ab3d5c0531d5011e44fec33c9cbb723506b84f3d6d152"
+      }
+    },
+    {
+      "stage": "publish",
+      "calls": [
+        "publish-host-capabilities"
+      ],
+      "invoked": [
+        "publish"
+      ],
+      "light": "done",
+      "observed": "Generation 54 is published as a candidate under its own digest.",
+      "receipt": {
+        "id": "r-republish",
+        "kind": "candidate-receipt.v1",
+        "digest": "sha256:abce5b03a8537ca25b65e3a8618bb9776dcf9967d28aaac49614f7300f513852",
+        "previous": "sha256:8b63959042573c8b0fc9a845e65e6f2c6a4dbdff3308af2716fd699229c4dd7c"
+      }
+    },
+    {
+      "stage": "activate",
+      "calls": [
+        "publish-host-capabilities"
+      ],
+      "invoked": [
+        "activate"
+      ],
+      "light": "done",
+      "observed": "Generation 54 is the selected generation for the coding agent.",
+      "expected": "The selected generation is 54.",
+      "receipt": {
+        "id": "r-reactivate",
+        "kind": "reactivation-receipt.v1",
+        "digest": "sha256:3cf671deb8e882aef229a668ee1ca1abafb5461aaca5e674ec87f99946a47eb4",
+        "previous": "sha256:abce5b03a8537ca25b65e3a8618bb9776dcf9967d28aaac49614f7300f513852"
+      }
+    },
+    {
+      "stage": "resolve",
+      "calls": [
+        "resolve-as-caller"
+      ],
+      "invoked": [
+        "resolve"
+      ],
+      "light": "done",
+      "observed": "The engineer resolves generation 54 under their own grant."
+    },
+    {
+      "stage": "execute",
+      "calls": [
+        "execute-declared-capability"
+      ],
+      "invoked": [
+        "rerun",
+        "app"
+      ],
+      "light": "done",
+      "observed": "The service runs again as its own application on the 8 examples, its database seeded and its remotes stubbed.",
+      "expected": "Run the service on place order’s 8 examples.",
+      "beat": "api-catalogue-maintenance/agent-repository#run",
+      "receipt": {
+        "id": "r-rerun",
+        "kind": "sandbox-run.v1",
+        "digest": "sha256:482ff2d82dfe676c5db478f25f26cc682a165451127e540324390e85145a6ee1",
+        "previous": "sha256:3cf671deb8e882aef229a668ee1ca1abafb5461aaca5e674ec87f99946a47eb4"
+      }
+    },
+    {
+      "stage": "observe",
+      "calls": [
+        "read-run-evidence"
+      ],
+      "invoked": [
+        "reread"
+      ],
+      "light": "done",
+      "observed": "The 8 answers and the rows they wrote are read back from the run’s evidence."
+    },
+    {
+      "stage": "verify",
+      "calls": [
+        "run-host-catalog-fixture"
+      ],
+      "invoked": [
+        "refixtures",
+        "agree"
+      ],
+      "light": "done",
+      "observed": "All 8 examples agree across the pricing, the reservation and the rows.",
+      "expected": "All 8 examples agree between the running service and the circuit group.",
+      "beat": "coding-agent/repository#same",
+      "receipt": {
+        "id": "r-verify",
+        "kind": "verification-receipt.v1",
+        "proves": "verified",
+        "digest": "sha256:779600cba20abccfe796e132f8cab4ac8271a2019cee7e0fcd2487b3d82d0a7e",
+        "previous": "sha256:482ff2d82dfe676c5db478f25f26cc682a165451127e540324390e85145a6ee1"
+      }
+    },
+    {
+      "stage": "fulfill",
+      "calls": [
+        "establish-fulfillment"
+      ],
+      "invoked": [
+        "close"
+      ],
+      "light": "done",
+      "observed": "All 8 examples of place order agree between the running service and the circuit group.",
+      "receipt": {
+        "id": "r-fulfill",
+        "kind": "fulfillment-receipt.v1",
+        "proves": "fulfilled",
+        "digest": "sha256:fa539cfaa690fd98e40014e601cf4a368b9c045c50dbd917d75d10bac4633623",
+        "previous": "sha256:779600cba20abccfe796e132f8cab4ac8271a2019cee7e0fcd2487b3d82d0a7e"
+      }
+    }
+  ],
+  "end": {
+    "outcome": "FULFILLED",
+    "states": [
+      "declared",
+      "complete",
+      "published",
+      "active",
+      "available",
+      "verified",
+      "fulfilled"
+    ],
+    "obligations": [
+      {
+        "id": "resolve",
+        "word": "The engineer can resolve the command that runs an application",
+        "met": true,
+        "receipt": "r-resolve"
+      },
+      {
+        "id": "ran",
+        "word": "The warehouse service runs on place order’s 8 examples",
+        "met": true,
+        "receipt": "r-rerun"
+      },
+      {
+        "id": "agree",
+        "word": "The service agrees with the circuits across every capability they call",
+        "met": true,
+        "receipt": "r-verify"
+      },
+      {
+        "id": "answer",
+        "word": "All 8 examples agree between the running service and the circuit group",
+        "met": true,
+        "receipt": "r-fulfill"
+      }
+    ]
+  },
+  "work": [
+    {
+      "key": "store",
+      "word": "Declare generation 54",
+      "observed": "The estate stores generation 54 as the catalogue composed it, with verify-application-behavior in it, against its expected digest."
+    },
+    {
+      "key": "qualify",
+      "word": "Qualify generation 54",
+      "observed": "Generation 54 qualifies, and the new capability compiles against the circuits it calls."
+    },
+    {
+      "key": "publish",
+      "word": "Publish it",
+      "observed": "Generation 54 is published as a candidate under its own digest."
+    },
+    {
+      "key": "activate",
+      "word": "Activate generation 54",
+      "observed": "The pointer moves to generation 54."
+    },
+    {
+      "key": "resolve",
+      "word": "Resolve as the engineer",
+      "observed": "The engineer resolves generation 54 under their own grant."
+    },
+    {
+      "key": "rerun",
+      "word": "Run the application again",
+      "observed": "The command runs the service on place order’s 8 examples once more."
+    },
+    {
+      "key": "app",
+      "word": "Run the service sandboxed",
+      "observed": "The service runs as its own application on every example, its database seeded and its remotes stubbed. All 8 answers are kept.",
+      "source": "api-catalogue-maintenance/agent-repository#run"
+    },
+    {
+      "key": "reread",
+      "word": "Read the evidence back",
+      "observed": "The 8 answers and the rows they wrote are read back from the run’s evidence."
+    },
+    {
+      "key": "refixtures",
+      "word": "Check the examples against the circuits",
+      "observed": "The fixtures run on all 8 examples, and the running service’s answers are held against the group."
+    },
+    {
+      "key": "agree",
+      "word": "Hold the service against the group",
+      "observed": "All 8 examples agree across the pricing, the reservation and the rows. No example parts from the circuits at any capability.",
+      "source": "coding-agent/repository#same"
+    },
+    {
+      "key": "close",
+      "word": "Confirm the application agrees",
+      "observed": "All 8 examples of place order agree between the running service and the circuit group."
+    }
+  ]
+}

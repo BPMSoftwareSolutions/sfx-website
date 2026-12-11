@@ -24,14 +24,14 @@ const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').
 const beatsOf = (id) => scenes[id].chapters.flatMap((/** @type {any} */ c) => c.beats);
 /** The step that shows a beat done: its place in the scene, counted from one. @param {string} id @param {string} beat */
 const stepOf = (id, beat) => beatsOf(id).findIndex((b) => b.id === beat) + 1;
-/** The prototype playing a scene, at a step. @param {string} scene @param {number} step @param {string} [theme] */
-const at = (scene, step, theme) => `prototype.html?view=lifecycle&scene=${scene}&step=${step}${theme ? `&theme=${theme}` : ''}`;
+/** The prototype at a scene's step, in the scene player's terms: playing from there, or still. @param {string} scene @param {number} step @param {{ still?: boolean, theme?: string }} [o] */
+const at = (scene, step, { still = true, theme = '' } = {}) => `prototype.html?view=lifecycle&scene=${scene}&at=${step}${still ? '&play=0' : ''}${theme ? `&theme=${theme}` : ''}`;
 
 const cards = T.scenes.map((/** @type {string} */ id) => {
   const s = scenes[id];
   let k = 0;
-  const chapters = s.chapters.map((/** @type {any} */ c) => { const from = k; k += c.beats.length; return `<li><a href="${at(id, from)}">${esc(c.title)}</a></li>`; }).join('');
-  return `<article class="card" id="scene-${esc(id)}"><h3>${esc(s.title)}</h3><p>${esc(s.about)}</p><p class="meta">${esc(fill(W.steps, { n: beatsOf(id).length }))} · ${esc(fill(W.chapters, { n: s.chapters.length }))}</p><ol>${chapters}</ol><div class="do"><a class="act primary" href="${at(id, 0)}">${icon('play')}<span>${esc(W.play)}</span></a></div></article>`;
+  const chapters = s.chapters.map((/** @type {any} */ c) => { const from = k; k += c.beats.length; return `<li><a href="${at(id, from, { still: false })}">${esc(c.title)}</a></li>`; }).join('');
+  return `<article class="card" id="scene-${esc(id)}"><h3>${esc(s.title)}</h3><p>${esc(s.about)}</p><p class="meta">${esc(fill(W.steps, { n: beatsOf(id).length }))} · ${esc(fill(W.chapters, { n: s.chapters.length }))}</p><ol>${chapters}</ol><div class="do"><a class="act primary" href="${at(id, 0, { still: false })}">${icon('play')}<span>${esc(W.play)}</span></a></div></article>`;
 }).join('');
 
 const shots = T.screens.map((/** @type {any} */ x, /** @type {number} */ i) => {
@@ -75,7 +75,7 @@ page.innerHTML = `<header class="rv-top"><span class="brand">${icon('brand')}<b>
 
 // Each screen: the prototype at its step, in the page's theme, drawn at the pinned desktop width and scaled to its frame.
 const screens = /** @type {HTMLIFrameElement[]} */ ([...document.querySelectorAll('[data-shot]')]);
-const load = () => { for (const [i, f] of screens.entries()) f.src = at(T.screens[i].scene, stepOf(T.screens[i].scene, T.screens[i].after), root.dataset.theme); };
+const load = () => { for (const [i, f] of screens.entries()) f.src = at(T.screens[i].scene, stepOf(T.screens[i].scene, T.screens[i].after), { theme: root.dataset.theme }); };
 const scale = () => { for (const f of screens) f.style.transform = `scale(${/** @type {HTMLElement} */ (f.parentElement).clientWidth / f.offsetWidth})`; };
 new ResizeObserver(scale).observe(page);
 load();

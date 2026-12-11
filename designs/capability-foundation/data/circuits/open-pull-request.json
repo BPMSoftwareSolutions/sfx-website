@@ -1,0 +1,96 @@
+{
+  "$schema": "../../contracts/circuit.draft.schema.json",
+  "source": {
+    "file": "designs/capability-foundation/data/bindings.json",
+    "read": "2026-12-10T23:36:48.317Z",
+    "model": 0,
+    "definition": "sha256:c19f12037e2f95cb07f0c9959f10a9f05a1b82e2419b575b8968d4237c634596",
+    "authority": {
+      "id": "open-pull-request.v1",
+      "version": 0,
+      "digest": "sha256:fed2c26a2dad3d0be793c53021be748af88d83bf891be1a0bdf2637564ae8cab"
+    }
+  },
+  "id": "open-pull-request",
+  "name": "open-pull-request",
+  "namespace": "design:catalogue",
+  "emblem": null,
+  "words": {
+    "actor": "caller",
+    "intent": "Opens the pull request on the repository the code came from, carrying its parity evidence, through a credential the vault holds.",
+    "outcome": "OPENED / HELD",
+    "promise": null,
+    "columns": "filled"
+  },
+  "label": "current",
+  "identity": {
+    "family": "open-pull-request",
+    "siblings": [],
+    "callers": [
+      "capability-lifecycle"
+    ],
+    "product": false,
+    "domain": null,
+    "proposed": null,
+    "disposition": null
+  },
+  "experience": null,
+  "given": {
+    "contract": "open-pull-request-request.v1",
+    "fields": [
+      {
+        "name": "repository",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "base",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "credential",
+        "type": "string",
+        "required": true
+      },
+      {
+        "name": "parity",
+        "type": "string",
+        "required": true
+      }
+    ]
+  },
+  "event": {
+    "id": "open-pull-request-requested",
+    "state": null
+  },
+  "providers": [],
+  "slots": [],
+  "operations": [
+    {
+      "name": "open",
+      "kind": "other",
+      "slot": null,
+      "provider": null,
+      "calls": null,
+      "dispatch": false,
+      "language": "plain",
+      "binding": "{\"need\":\"capability-foundation#open-pull-request\",\"accept\":\"Opens the pull request on the repository the code came from, carrying its parity evidence, through a credential the vault holds.\"}",
+      "digest": "sha256:6ab323cf7f058ba9c979389de3506fab76366ce53832e9e35ab6c4ff242ac64a"
+    }
+  ],
+  "then": {
+    "contract": "open-pull-request-result.v1",
+    "variants": [
+      {
+        "id": "OPENED",
+        "classification": "success"
+      },
+      {
+        "id": "HELD",
+        "classification": "failure"
+      }
+    ],
+    "named": []
+  }
+}

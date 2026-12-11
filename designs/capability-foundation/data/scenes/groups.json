@@ -1,0 +1,238 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "groups",
+  "use": "groups",
+  "short": "Groups",
+  "title": "Read a whole repository into circuit groups",
+  "about": "The warehouse engineer's repository is read whole, but nothing derives the groups, so each way in comes back alone with its own pricing. The lifecycle holds at execution. A derive circuit group capability is declared in generation 53, and the four circuits form one group with the pricing declared once.",
+  "covers": [
+    "lifecycle",
+    "state",
+    "receipt",
+    "obligation",
+    "resume",
+    "decision",
+    "framed",
+    "estate",
+    "trace"
+  ],
+  "start": {
+    "run": "groups-held"
+  },
+  "chapters": [
+    {
+      "id": "held",
+      "title": "Every way in comes back alone",
+      "beats": [
+        {
+          "id": "resolve",
+          "say": "The engineer's session can resolve the repository reader. That gives us the receipt for availability.",
+          "through": {
+            "run": "groups-held",
+            "execution": "resolve"
+          },
+          "do": [
+            {
+              "click": "state:available"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "read",
+          "say": "It reads all 20 files of the warehouse service, with the java and spring profiles. Nothing derives the groups, so each way in comes back alone.",
+          "through": {
+            "run": "groups-held",
+            "execution": "read"
+          },
+          "do": [
+            {
+              "click": "frame:coding-agent/repository#read"
+            }
+          ],
+          "display": "estate"
+        },
+        {
+          "id": "unmet",
+          "say": "The pricing is copied into two of the ways in. So the request stays held, and nothing is guessed.",
+          "through": {
+            "run": "groups-held",
+            "execution": "hold"
+          },
+          "do": [
+            {
+              "click": "state:fulfilled"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "choose",
+          "say": "What would you do next? We can ask the model to write the circuits freehand, or declare something that derives the groups.",
+          "through": {
+            "run": "groups-held",
+            "execution": "hold"
+          },
+          "do": [
+            {
+              "click": "act:decision"
+            }
+          ],
+          "display": "circuit"
+        }
+      ]
+    },
+    {
+      "id": "derived",
+      "title": "Groups come from the code's dependencies",
+      "beats": [
+        {
+          "id": "declare",
+          "say": "We declare the capability that derives the groups, and the estate stores generation 53 as the catalogue composed it. A model's freehand circuits couldn't be checked against the reading.",
+          "through": {
+            "run": "groups-derived",
+            "execution": "store"
+          },
+          "do": [
+            {
+              "click": "act:right"
+            },
+            {
+              "click": "act:resume"
+            },
+            {
+              "click": "stage:declare"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "qualify",
+          "say": "The candidate is checked, and every command compiles.",
+          "through": {
+            "run": "groups-derived",
+            "execution": "qualify"
+          },
+          "do": [
+            {
+              "click": "state:complete"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "publish",
+          "say": "It's published as a new candidate with its own digest.",
+          "through": {
+            "run": "groups-derived",
+            "execution": "publish"
+          },
+          "do": [
+            {
+              "click": "state:published"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "activate",
+          "say": "Generation 53 is activated, and the pointer names it.",
+          "through": {
+            "run": "groups-derived",
+            "execution": "activate"
+          },
+          "do": [
+            {
+              "click": "state:active"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "resolve2",
+          "say": "The engineer's session resolves the new generation under its own grant.",
+          "through": {
+            "run": "groups-derived",
+            "execution": "resolve"
+          },
+          "do": [
+            {
+              "click": "stage:resolve"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "again",
+          "say": "The repository is read again, and this time the ways in are found. Two routes and a schedule enter the code.",
+          "through": {
+            "run": "groups-derived",
+            "execution": "read"
+          },
+          "do": [
+            {
+              "click": "frame:coding-agent/repository#entries"
+            }
+          ],
+          "display": "estate"
+        },
+        {
+          "id": "grouped",
+          "say": "Now the new capability runs nested under the read. The pricing both routes reach becomes one capability, and the four circuits form one group.",
+          "through": {
+            "run": "groups-derived",
+            "execution": "derive"
+          },
+          "do": [
+            {
+              "click": "frame:coding-agent/repository#group"
+            }
+          ],
+          "display": "estate"
+        },
+        {
+          "id": "evidence",
+          "say": "We read the evidence back. It shows 87 of 89 constructs read by rule, with four circuits in one group.",
+          "through": {
+            "run": "groups-derived",
+            "execution": "evidence"
+          },
+          "do": [
+            {
+              "click": "stage:observe"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "verified",
+          "say": "The fixtures end as expected, with the pricing declared once. That gives us the verification receipt.",
+          "through": {
+            "run": "groups-derived",
+            "execution": "fixtures"
+          },
+          "do": [
+            {
+              "click": "state:verified"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "done",
+          "say": "All 20 files are read, and every way in is a circuit. The pricing is declared once, so the request is fulfilled.",
+          "through": {
+            "run": "groups-derived",
+            "execution": "close"
+          },
+          "do": [
+            {
+              "click": "state:fulfilled"
+            }
+          ],
+          "display": "circuit"
+        }
+      ]
+    }
+  ]
+}

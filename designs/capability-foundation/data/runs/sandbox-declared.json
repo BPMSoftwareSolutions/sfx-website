@@ -1,0 +1,325 @@
+{
+  "$schema": "../../contracts/run.draft.schema.json",
+  "id": "sandbox-declared",
+  "use": "sandbox",
+  "digest": "sha256:72427b9d3c89cbc6638e1ee434cae07fb1dfaa5a75b120191813f89d480a8c54",
+  "follows": {
+    "run": "sandbox-held",
+    "from": "execute",
+    "digest": "sha256:e08ea726f96016696619f2620836c1362bef6c235123d3b1c2dfcbcb753a4323"
+  },
+  "subject": {
+    "kind": "generation",
+    "id": "coding-agent",
+    "revision": 50,
+    "source": "designs/api-catalogue-maintenance/data/consumers/coding-agent.json"
+  },
+  "executions": [
+    {
+      "key": "e0",
+      "capability": "capability-lifecycle",
+      "parent": null,
+      "by": null,
+      "depth": 0
+    },
+    {
+      "key": "store",
+      "capability": "store-declaration",
+      "parent": "e0",
+      "by": "declare",
+      "depth": 1
+    },
+    {
+      "key": "qualify",
+      "capability": "trial",
+      "parent": "e0",
+      "by": "validate",
+      "depth": 1
+    },
+    {
+      "key": "publish",
+      "capability": "publish-host-capabilities",
+      "parent": "e0",
+      "by": "publish",
+      "depth": 1
+    },
+    {
+      "key": "activate",
+      "capability": "publish-host-capabilities",
+      "parent": "e0",
+      "by": "activate",
+      "depth": 1
+    },
+    {
+      "key": "resolve",
+      "capability": "resolve-as-caller",
+      "parent": "e0",
+      "by": "resolve",
+      "depth": 1
+    },
+    {
+      "key": "run",
+      "capability": "execute-declared-capability",
+      "parent": "e0",
+      "by": "execute",
+      "depth": 1
+    },
+    {
+      "key": "sandbox",
+      "capability": "run-in-sandbox",
+      "parent": "run",
+      "by": "execute",
+      "depth": 2
+    },
+    {
+      "key": "evidence",
+      "capability": "read-run-evidence",
+      "parent": "e0",
+      "by": "observe",
+      "depth": 1
+    },
+    {
+      "key": "fixtures",
+      "capability": "run-host-catalog-fixture",
+      "parent": "e0",
+      "by": "verify",
+      "depth": 1
+    },
+    {
+      "key": "close",
+      "capability": "establish-fulfillment",
+      "parent": "e0",
+      "by": "fulfill",
+      "depth": 1
+    }
+  ],
+  "stages": [
+    {
+      "stage": "declare",
+      "calls": [
+        "store-declaration"
+      ],
+      "invoked": [
+        "store"
+      ],
+      "light": "done",
+      "observed": "Generation 51 is declared with run in sandbox in it, as the catalogue composed it, against its expected digest.",
+      "receipt": {
+        "id": "r-redeclare",
+        "kind": "redeclaration-receipt.v1",
+        "digest": "sha256:5cc8d134a1e83bf972b95fcd89f6b3637582f7951e6eaef90548cab2418d5f39",
+        "previous": "sha256:f9b7902aa3d559b121aec8e37a300ce77f6eb7cfd94969967045f68b0bf4633c"
+      }
+    },
+    {
+      "stage": "validate",
+      "calls": [
+        "trial"
+      ],
+      "invoked": [
+        "qualify"
+      ],
+      "light": "done",
+      "observed": "Every command of generation 51 compiles, and run code on examples now has the capability it calls.",
+      "receipt": {
+        "id": "r-requalify",
+        "kind": "qualification-receipt.v1",
+        "digest": "sha256:bc9c4f8e0321c379853372606550a5dbab23159fe4fff020cbe3407fdad8db91",
+        "previous": "sha256:5cc8d134a1e83bf972b95fcd89f6b3637582f7951e6eaef90548cab2418d5f39"
+      }
+    },
+    {
+      "stage": "publish",
+      "calls": [
+        "publish-host-capabilities"
+      ],
+      "invoked": [
+        "publish"
+      ],
+      "light": "done",
+      "observed": "Generation 51 is published as a candidate under its own digest.",
+      "receipt": {
+        "id": "r-republish",
+        "kind": "candidate-receipt.v1",
+        "digest": "sha256:b677e99ba56eaa491341f9b636fbc863f08808b689809a4c5cc53c64af932880",
+        "previous": "sha256:bc9c4f8e0321c379853372606550a5dbab23159fe4fff020cbe3407fdad8db91"
+      }
+    },
+    {
+      "stage": "activate",
+      "calls": [
+        "publish-host-capabilities"
+      ],
+      "invoked": [
+        "activate"
+      ],
+      "light": "done",
+      "observed": "The pointer moves to generation 51.",
+      "expected": "The selected generation is 51.",
+      "receipt": {
+        "id": "r-reactivate",
+        "kind": "reactivation-receipt.v1",
+        "digest": "sha256:c89cfdc125f060a6aac53341136e5ed1cf8dd2404fe9f3fdb9f2ba26b932b6c9",
+        "previous": "sha256:b677e99ba56eaa491341f9b636fbc863f08808b689809a4c5cc53c64af932880"
+      }
+    },
+    {
+      "stage": "resolve",
+      "calls": [
+        "resolve-as-caller"
+      ],
+      "invoked": [
+        "resolve"
+      ],
+      "light": "done",
+      "observed": "The engineer resolves run code on examples at generation 51 under their own grant."
+    },
+    {
+      "stage": "execute",
+      "calls": [
+        "execute-declared-capability"
+      ],
+      "invoked": [
+        "run",
+        "sandbox"
+      ],
+      "light": "done",
+      "observed": "All 8 examples of triage-ticket.mjs ran in the sandbox with no network, and each outcome is kept under the file’s digest.",
+      "expected": "Run triage-ticket.mjs on its 8 examples, sandboxed.",
+      "beat": "api-catalogue-maintenance/agent-code#run"
+    },
+    {
+      "stage": "observe",
+      "calls": [
+        "read-run-evidence"
+      ],
+      "invoked": [
+        "evidence"
+      ],
+      "light": "done",
+      "observed": "The 8 outcomes read back by the file’s digest, each a returned value or a raised error."
+    },
+    {
+      "stage": "verify",
+      "calls": [
+        "run-host-catalog-fixture"
+      ],
+      "invoked": [
+        "fixtures"
+      ],
+      "light": "done",
+      "observed": "The fixtures end as expected against what the code returned or raised.",
+      "expected": "The circuit agrees with the code on all 8 examples.",
+      "receipt": {
+        "id": "r-verify",
+        "kind": "verification-receipt.v1",
+        "proves": "verified",
+        "digest": "sha256:a2776649ed87df025e91cfe0fbfbf1fa652db6520f4db9fe1c24b1a74ad9669d",
+        "previous": "sha256:c89cfdc125f060a6aac53341136e5ed1cf8dd2404fe9f3fdb9f2ba26b932b6c9"
+      }
+    },
+    {
+      "stage": "fulfill",
+      "calls": [
+        "establish-fulfillment"
+      ],
+      "invoked": [
+        "close"
+      ],
+      "light": "done",
+      "observed": "All 8 examples ran sandboxed with no network, and every outcome is kept under the file’s digest.",
+      "receipt": {
+        "id": "r-fulfill",
+        "kind": "fulfillment-receipt.v1",
+        "proves": "fulfilled",
+        "digest": "sha256:d7b8cb6a7578b5154a544efba5765ddf294f426c2a9365affda205acabb57cea",
+        "previous": "sha256:a2776649ed87df025e91cfe0fbfbf1fa652db6520f4db9fe1c24b1a74ad9669d"
+      }
+    }
+  ],
+  "end": {
+    "outcome": "FULFILLED",
+    "states": [
+      "declared",
+      "complete",
+      "published",
+      "active",
+      "available",
+      "verified",
+      "fulfilled"
+    ],
+    "obligations": [
+      {
+        "id": "resolve",
+        "word": "The engineer can resolve run code on examples",
+        "met": true,
+        "receipt": "r-resolve"
+      },
+      {
+        "id": "ran",
+        "word": "The 8 examples run sandboxed with no network",
+        "met": true,
+        "receipt": "r-verify"
+      },
+      {
+        "id": "answer",
+        "word": "Each outcome is kept under the file’s digest",
+        "met": true,
+        "receipt": "r-fulfill"
+      }
+    ]
+  },
+  "work": [
+    {
+      "key": "store",
+      "word": "Declare generation 51",
+      "observed": "The estate stores generation 51 as the catalogue composed it, with run in sandbox declared."
+    },
+    {
+      "key": "qualify",
+      "word": "Qualify the candidate",
+      "observed": "Every command of generation 51 compiles."
+    },
+    {
+      "key": "publish",
+      "word": "Publish it",
+      "observed": "Published as a candidate on its own digest. The pointer stays on 50."
+    },
+    {
+      "key": "activate",
+      "word": "Activate 51",
+      "observed": "The pointer moves to generation 51."
+    },
+    {
+      "key": "resolve",
+      "word": "Resolve as the engineer",
+      "observed": "The engineer resolves run code on examples at generation 51."
+    },
+    {
+      "key": "run",
+      "word": "Run triage-ticket.mjs on its examples",
+      "observed": "Run code on examples now calls a declared sandbox."
+    },
+    {
+      "key": "sandbox",
+      "word": "Run each example in the sandbox",
+      "observed": "Each of the 8 examples ran with no network. Every outside call was answered by the example’s answer, and what it returned or raised is kept under the file’s digest.",
+      "source": "api-catalogue-maintenance/agent-code#run"
+    },
+    {
+      "key": "evidence",
+      "word": "Read the outcomes back",
+      "observed": "The 8 outcomes read back by the file’s digest."
+    },
+    {
+      "key": "fixtures",
+      "word": "Run the fixtures",
+      "observed": "The fixtures end as expected against what the code returned or raised."
+    },
+    {
+      "key": "close",
+      "word": "Confirm the outcomes are kept",
+      "observed": "All 8 outcomes are kept under the file’s digest."
+    }
+  ]
+}

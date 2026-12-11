@@ -1,6 +1,6 @@
 {
   "$schema": "../contracts/uses.draft.schema.json",
-  "about": "Every use case the commission names, each played on the Lifecycle view as its own scene: the request kept whole, what the lifecycle runs for, the runs that carry it, the decision where its outcome changes, and what closes it. Lease comes first, as the commission's own example; the rest follow the lifecycle.",
+  "about": "Every use case the commission names, each played on the Lifecycle view as its own scene: the request kept whole, what the lifecycle runs for, the runs that carry it, the decision where its outcome changes, and what closes it. Lease comes first, as the commission's own example; the rest follow the lifecycle. The last seven are the hard parts: each declares, through the catalogue, what a published command needs to run, one generation after another from 49.",
   "groups": [
     {
       "id": "recover",
@@ -31,6 +31,11 @@
       "id": "deliver",
       "word": "Deliver",
       "glyph": "envelope"
+    },
+    {
+      "id": "declare",
+      "word": "Declare",
+      "glyph": "braces"
     }
   ],
   "uses": [
@@ -642,6 +647,366 @@
         "proved": "verified",
         "unproved": "fulfilled",
         "why": "The report’s bytes are retained and verified. The request is not fulfilled until the analyst can open them."
+      }
+    },
+    {
+      "id": "compose",
+      "word": "Compose a declaration whole, with its digest",
+      "glyph": "compose",
+      "group": "declare",
+      "consumer": "coding-agent",
+      "request": {
+        "promise": "Author the SQL database writer whole in the catalogue: compiled, validated and composed, its digest minted, and stored by the estate as given.",
+        "audience": "The engineer who asked the coding agent for it",
+        "criterion": "The estate stores the writer against the digest the catalogue minted, and the writer runs on its examples"
+      },
+      "subject": {
+        "kind": "generation",
+        "id": "coding-agent",
+        "revision": 49,
+        "source": "designs/api-catalogue-maintenance/data/consumers/coding-agent.json"
+      },
+      "plays": {
+        "scene": "compose",
+        "opens": [
+          "api-catalogue-maintenance/agent-authoring#author",
+          "api-catalogue-maintenance/agent-authoring#authored"
+        ]
+      },
+      "runs": [
+        "compose-held",
+        "compose-declared"
+      ],
+      "decision": {
+        "stage": "execute",
+        "question": "author-capability is active, but the writer’s digest came from the agent, so the estate can’t store it as authoritative. What is declared?",
+        "right": "Declare compose-declaration, so the catalogue mints the digest",
+        "wrong": "Let the estate compute the digest as it stores the writer",
+        "reason": "The catalogue authors and the estate only stores. A digest the agent supplies or the estate computes proves nothing about what was composed. Only the catalogue’s own composer makes it authoritative."
+      },
+      "closes": "The estate stores the SQL database writer against the digest the catalogue minted, and the writer runs on its examples.",
+      "shows": [
+        "declared",
+        "complete",
+        "published",
+        "active",
+        "available",
+        "verified",
+        "fulfilled"
+      ],
+      "distinction": {
+        "proved": "available",
+        "unproved": "verified",
+        "why": "author-capability resolves at generation 49, but what it hands the estate has no digest the catalogue minted, so nothing it authors can be verified."
+      }
+    },
+    {
+      "id": "sandbox",
+      "word": "Run supplied code safely on its examples",
+      "glyph": "cube",
+      "group": "declare",
+      "consumer": "coding-agent",
+      "request": {
+        "promise": "Run the attached triage-ticket.mjs on its 8 examples, sandboxed, and keep what it returned or raised, so its circuit is checked against the code itself.",
+        "audience": "The engineer who attached the file",
+        "criterion": "All 8 examples run sandboxed with no network, and each outcome is kept under the file’s digest"
+      },
+      "subject": {
+        "kind": "generation",
+        "id": "coding-agent",
+        "revision": 50,
+        "source": "designs/api-catalogue-maintenance/data/consumers/coding-agent.json"
+      },
+      "plays": {
+        "scene": "sandbox",
+        "opens": [
+          "coding-agent/node#differs",
+          "api-catalogue-maintenance/agent-code#run"
+        ]
+      },
+      "runs": [
+        "sandbox-held",
+        "sandbox-declared"
+      ],
+      "decision": {
+        "stage": "execute",
+        "question": "run-code-on-examples is active, but run-in-sandbox, the capability it calls, has no declaration. Where does the code run?",
+        "right": "Declare run-in-sandbox, with no network and every call answered",
+        "wrong": "Run the code in the API host’s own process",
+        "reason": "The API host and the SDA kernel stay unchanged. Supplied code runs only where a declared sandbox holds it: no network, every outside call answered by the example’s answer, and every outcome kept."
+      },
+      "closes": "All 8 examples of triage-ticket.mjs run sandboxed, and what each returned or raised is kept under the file’s digest.",
+      "shows": [
+        "declared",
+        "complete",
+        "published",
+        "active",
+        "available",
+        "verified",
+        "fulfilled"
+      ],
+      "distinction": {
+        "proved": "available",
+        "unproved": "verified",
+        "why": "run-code-on-examples resolves at generation 50, but nothing it calls can run the code, so there’s no outcome to verify."
+      }
+    },
+    {
+      "id": "languages",
+      "word": "Verify one capability in four languages",
+      "glyph": "comparison",
+      "group": "declare",
+      "consumer": "coding-agent",
+      "request": {
+        "promise": "Verify the store pickup check in Node, Python, C# and Java, and keep each language’s evidence so the four can be compared.",
+        "audience": "The store pickup page’s engineer",
+        "criterion": "Every scenario ends as declared in all four languages, with evidence of one shape from each"
+      },
+      "subject": {
+        "kind": "generation",
+        "id": "coding-agent",
+        "revision": 51,
+        "source": "designs/api-catalogue-maintenance/data/consumers/coding-agent.json"
+      },
+      "plays": {
+        "scene": "languages",
+        "opens": [
+          "api-catalogue-maintenance/agent-conversations#verify",
+          "coding-agent/pickup#finished"
+        ]
+      },
+      "runs": [
+        "languages-held",
+        "languages-compared"
+      ],
+      "decision": {
+        "stage": "verify",
+        "question": "Node and Python answer in evidence the check can compare, but C# and Java answer in their own shapes. What is declared?",
+        "right": "Declare compare-kernel-evidence, one evidence shape for every kernel",
+        "wrong": "Verify in Node and Python, and leave C# and Java out",
+        "reason": "verify promises every supported language. Evidence that can’t be compared proves nothing across them, and leaving two out breaks the promise. One declared shape lets the four stand side by side."
+      },
+      "closes": "Every scenario of the store pickup check ends as declared in Node, Python, C# and Java, each kernel’s evidence kept in one shape.",
+      "shows": [
+        "declared",
+        "complete",
+        "published",
+        "active",
+        "available",
+        "verified",
+        "fulfilled"
+      ],
+      "distinction": {
+        "proved": "available",
+        "unproved": "verified",
+        "why": "The check runs in all four languages, but two kernels’ evidence can’t be compared with the others, so it isn’t verified."
+      }
+    },
+    {
+      "id": "groups",
+      "word": "Read a whole repository into circuit groups",
+      "glyph": "cluster",
+      "group": "declare",
+      "consumer": "coding-agent",
+      "request": {
+        "promise": "Read the warehouse service’s repository into its capabilities, their dependencies and the circuit groups they form.",
+        "audience": "The warehouse service’s engineer",
+        "criterion": "Every file is read, every way in becomes a circuit, and the pricing both routes reach is one capability"
+      },
+      "subject": {
+        "kind": "generation",
+        "id": "coding-agent",
+        "revision": 52,
+        "source": "designs/api-catalogue-maintenance/data/consumers/coding-agent.json"
+      },
+      "plays": {
+        "scene": "groups",
+        "opens": [
+          "coding-agent/repository#read",
+          "coding-agent/repository#entries",
+          "coding-agent/repository#group"
+        ]
+      },
+      "runs": [
+        "groups-held",
+        "groups-derived"
+      ],
+      "decision": {
+        "stage": "execute",
+        "question": "read-repository-into-circuits reads all 20 files, but nothing derives the groups, so each way in comes back alone with its own pricing. What is declared?",
+        "right": "Declare derive-circuit-group, grouping what each way in reaches",
+        "wrong": "Ask the model to write the four circuits freehand",
+        "reason": "Groups come from the code’s own dependencies, read by rule. Circuits a model writes freehand can’t be checked against the reading, and two copies of the pricing would drift apart."
+      },
+      "closes": "All 20 files are read, 87 of 89 constructs by rule, and the four circuits form one group with the pricing declared once.",
+      "shows": [
+        "declared",
+        "complete",
+        "published",
+        "active",
+        "available",
+        "verified",
+        "fulfilled"
+      ],
+      "distinction": {
+        "proved": "available",
+        "unproved": "verified",
+        "why": "read-repository-into-circuits resolves and reads every file, but with no groups derived there’s nothing whole to verify."
+      }
+    },
+    {
+      "id": "application",
+      "word": "Verify an application across its circuits",
+      "glyph": "layers",
+      "group": "declare",
+      "consumer": "coding-agent",
+      "request": {
+        "promise": "Run the warehouse service as its own application on place order’s 8 examples, and check it agrees with the circuits across every capability they call.",
+        "audience": "The warehouse service’s engineer",
+        "criterion": "All 8 examples agree between the running service and the circuit group, database and remotes included"
+      },
+      "subject": {
+        "kind": "generation",
+        "id": "coding-agent",
+        "revision": 53,
+        "source": "designs/api-catalogue-maintenance/data/consumers/coding-agent.json"
+      },
+      "plays": {
+        "scene": "application",
+        "opens": [
+          "coding-agent/repository#differs",
+          "coding-agent/repository#same",
+          "api-catalogue-maintenance/agent-repository#run"
+        ]
+      },
+      "runs": [
+        "application-held",
+        "application-verified"
+      ],
+      "decision": {
+        "stage": "verify",
+        "question": "Each circuit passes on its own, but nothing checks the running service against the group they form. What is declared?",
+        "right": "Declare verify-application-behavior across the circuits it calls",
+        "wrong": "Call the application verified because each circuit passes",
+        "reason": "Place order reaches the pricing and the reservation. Each passing alone doesn’t prove they agree together. Only the running application, its database seeded and its remotes stubbed, shows that."
+      },
+      "closes": "All 8 examples of place order agree between the running service and the circuit group.",
+      "shows": [
+        "declared",
+        "complete",
+        "published",
+        "active",
+        "available",
+        "verified",
+        "fulfilled"
+      ],
+      "distinction": {
+        "proved": "available",
+        "unproved": "verified",
+        "why": "The application runs sandboxed on every example, but its answers are never held against the group, so it isn’t verified."
+      }
+    },
+    {
+      "id": "parity",
+      "word": "Show parity before a pull request",
+      "glyph": "equal",
+      "group": "declare",
+      "consumer": "coding-agent",
+      "request": {
+        "promise": "Replace the live circuit viewer’s code with its circuits, and propose it as a pull request on sfx-platform once parity is shown.",
+        "audience": "The live circuit viewer’s maintainers",
+        "criterion": "The codebase’s own 6 tests pass on the code as it was and as replaced, and an authorized pull request is open"
+      },
+      "subject": {
+        "kind": "generation",
+        "id": "coding-agent",
+        "revision": 54,
+        "source": "designs/api-catalogue-maintenance/data/consumers/coding-agent.json"
+      },
+      "plays": {
+        "scene": "parity",
+        "opens": [
+          "coding-agent/reuse#tests",
+          "coding-agent/reuse#proposed",
+          "coding-agent/reuse#pr"
+        ]
+      },
+      "runs": [
+        "parity-held",
+        "parity-proposed"
+      ],
+      "decision": {
+        "stage": "execute",
+        "question": "propose-repository-change is active, but nothing runs the codebase’s tests on the code as it was. Is the pull request opened?",
+        "right": "Declare show-behavioral-parity, then open the pull request",
+        "wrong": "Open the pull request and let the reviewers find the difference",
+        "reason": "A pull request without parity hands the proof to its reviewers. The codebase’s own tests, run on both versions, show the replacement behaves the same, and the vault’s credential authorizes the request."
+      },
+      "closes": "6 of 6 tests pass on the code as it was and as replaced, and the pull request is open on sfx-platform through the vault’s credential.",
+      "shows": [
+        "declared",
+        "complete",
+        "published",
+        "active",
+        "available",
+        "verified",
+        "fulfilled"
+      ],
+      "distinction": {
+        "proved": "available",
+        "unproved": "verified",
+        "why": "propose-repository-change resolves at generation 54, but no parity is shown, so nothing about the change is verified."
+      }
+    },
+    {
+      "id": "selection",
+      "word": "Select toward the objective, and stop when it’s met",
+      "glyph": "target",
+      "group": "declare",
+      "consumer": "coding-agent",
+      "request": {
+        "promise": "What’s the difference between an application lease and a database lock?",
+        "audience": "The engineer who asked",
+        "criterion": "An answer in the conversation where it was asked, each part opening onto the passage it rests on"
+      },
+      "subject": {
+        "kind": "generation",
+        "id": "coding-agent",
+        "revision": 55,
+        "source": "reusable-foundational-capabilities.md: after 64 turns it still hadn’t answered the lease question"
+      },
+      "plays": {
+        "scene": "selection",
+        "opens": [
+          "coding-agent/question#answered",
+          "coding-agent/question#source"
+        ]
+      },
+      "runs": [
+        "selection-held",
+        "selection-answered"
+      ],
+      "decision": {
+        "stage": "fulfill",
+        "question": "OV3 resumed the objective and ran 64 turns, and the lease question is still unanswered. What changes?",
+        "right": "Revise OV3’s selection and fulfillment declarations",
+        "wrong": "Raise the turn limit and resume again",
+        "reason": "More turns repeat the same choices. Selection has to pick what answers the objective, and fulfillment has to check the answer’s obligation every turn, so OV3 stops once it’s answered."
+      },
+      "closes": "OV3 answers the lease question in the same conversation, each part cited, and fulfillment closes it on the engineer’s read.",
+      "shows": [
+        "declared",
+        "complete",
+        "published",
+        "active",
+        "available",
+        "verified",
+        "fulfilled"
+      ],
+      "distinction": {
+        "proved": "verified",
+        "unproved": "fulfilled",
+        "why": "Every fixture holds and OV3 keeps turning, but no turn selects what answers the question, so the request isn’t fulfilled."
       }
     }
   ]
