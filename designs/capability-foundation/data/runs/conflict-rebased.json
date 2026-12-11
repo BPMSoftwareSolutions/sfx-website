@@ -2,11 +2,11 @@
   "$schema": "../../contracts/run.draft.schema.json",
   "id": "conflict-rebased",
   "use": "conflict",
-  "digest": "sha256:e4e5f3e11053effcc200dbcca23578beede0401631595b874f3398e39a4bad53",
+  "digest": "sha256:464eca0e3657690e5677d187ac6317fc332f95d9f6759a09a0df7b9d781b6f9e",
   "follows": {
     "run": "conflict-held",
     "from": "activate",
-    "digest": "sha256:faa0f04970b7033c16c195977c1c4a07ab0bb994b773a490f91e2a6c497a2868"
+    "digest": "sha256:dd7031d99a2e9503e2d96859a00d637208e1ba017adb0d0d071e14eb83a02c32"
   },
   "subject": {
     "kind": "generation",
@@ -100,8 +100,8 @@
       "receipt": {
         "id": "r-rebase",
         "kind": "rebase-receipt.v1",
-        "digest": "sha256:11a8092f2c5d43a68bcc50060f14bf135dbafe67e793bbaca2e9c1f34acffa6e",
-        "previous": "sha256:44fa9c689eab22caf2db34713711c2acd87867d6ee666e89cd45afc0acfa66e0"
+        "digest": "sha256:c16273c670c56e80e347f66329e64645b1bf7f762e46dfbd395ce00ab5b04573",
+        "previous": "sha256:162991cdfcd8ab8ca222ef4fcdd05644f3aa58a8f82a1f3638656c658b4b341d"
       }
     },
     {
@@ -117,8 +117,8 @@
       "receipt": {
         "id": "r-requalify",
         "kind": "qualification-receipt.v1",
-        "digest": "sha256:00278817b54240c9606e2cdd41b599a0349d7e9fda573a302c1759f3c803f071",
-        "previous": "sha256:11a8092f2c5d43a68bcc50060f14bf135dbafe67e793bbaca2e9c1f34acffa6e"
+        "digest": "sha256:a1c6e1e351dbae113eece086d63ff263aeb65356998c26cfeed77362fb8e2792",
+        "previous": "sha256:c16273c670c56e80e347f66329e64645b1bf7f762e46dfbd395ce00ab5b04573"
       }
     },
     {
@@ -134,8 +134,8 @@
       "receipt": {
         "id": "r-republish",
         "kind": "candidate-receipt.v1",
-        "digest": "sha256:2ab4e968647ab1ce15f64f97a012f37282e0c122ceedb15e42f2166fc2b0c8f4",
-        "previous": "sha256:00278817b54240c9606e2cdd41b599a0349d7e9fda573a302c1759f3c803f071"
+        "digest": "sha256:7259e0a541ec99b48d285757a9b4d5032d80ac8393f7e6cc867dc878eae348db",
+        "previous": "sha256:a1c6e1e351dbae113eece086d63ff263aeb65356998c26cfeed77362fb8e2792"
       }
     },
     {
@@ -154,8 +154,8 @@
         "id": "r-activate",
         "kind": "activation-receipt.v1",
         "proves": "active",
-        "digest": "sha256:739aa73cd4bd5b1030fcc31f22aa0964efd3cd16017f378fc42f0b8769d303df",
-        "previous": "sha256:2ab4e968647ab1ce15f64f97a012f37282e0c122ceedb15e42f2166fc2b0c8f4"
+        "digest": "sha256:0a93e95113b0723a1ae98408a2a90afb5cb2922d0229e3a016a37633bd4314c6",
+        "previous": "sha256:7259e0a541ec99b48d285757a9b4d5032d80ac8393f7e6cc867dc878eae348db"
       },
       "beat": "api-catalogue-maintenance/catalogue#activated"
     },
@@ -173,8 +173,8 @@
         "id": "r-resolve",
         "kind": "resolution-receipt.v1",
         "proves": "available",
-        "digest": "sha256:e33a3910d7a3259701864535e118d3b8d8bbef7f45de89cc337cc692b8a5eda7",
-        "previous": "sha256:739aa73cd4bd5b1030fcc31f22aa0964efd3cd16017f378fc42f0b8769d303df"
+        "digest": "sha256:eb8836047f91160b28007597a77d34059c57e4b1705790930f6da6d2cff3229b",
+        "previous": "sha256:0a93e95113b0723a1ae98408a2a90afb5cb2922d0229e3a016a37633bd4314c6"
       }
     },
     {
@@ -205,8 +205,8 @@
         "id": "r-verify",
         "kind": "verification-receipt.v1",
         "proves": "verified",
-        "digest": "sha256:441fdb6af31b2c6c0bc7dce0e4783fbbaec609edc23fb3ed0d24f761df06fc99",
-        "previous": "sha256:e33a3910d7a3259701864535e118d3b8d8bbef7f45de89cc337cc692b8a5eda7"
+        "digest": "sha256:f363bce3494ad1f6844ddf8003624ab0d498eba3f5a42bc67f3ecb49db2d05de",
+        "previous": "sha256:eb8836047f91160b28007597a77d34059c57e4b1705790930f6da6d2cff3229b"
       }
     },
     {
@@ -224,8 +224,8 @@
         "id": "r-fulfill",
         "kind": "fulfillment-receipt.v1",
         "proves": "fulfilled",
-        "digest": "sha256:85d7b810e0d901e73315fc9bcbcd1dc7041816d4259f73586975e4a8cf4b3557",
-        "previous": "sha256:441fdb6af31b2c6c0bc7dce0e4783fbbaec609edc23fb3ed0d24f761df06fc99"
+        "digest": "sha256:76852d269567b2a2da784a392b2dfb144f2357bc91e82c01d84dd462170d2f6a",
+        "previous": "sha256:f363bce3494ad1f6844ddf8003624ab0d498eba3f5a42bc67f3ecb49db2d05de"
       },
       "beat": "api-catalogue-maintenance/retire#activated"
     }
@@ -279,7 +279,8 @@
       "key": "rebase",
       "word": "Rebase the retirement on 21",
       "observed": "The retirement is stored again with generation 21 as its parent. It keeps 21’s fixture and its new command.",
-      "source": "api-catalogue-maintenance/retire#retire"
+      "source": "api-catalogue-maintenance/retire#retire",
+      "unchanged": true
     },
     {
       "key": "requalify",

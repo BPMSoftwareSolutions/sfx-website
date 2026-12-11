@@ -2,11 +2,11 @@
   "$schema": "../../contracts/run.draft.schema.json",
   "id": "restore-republished",
   "use": "restore",
-  "digest": "sha256:e09e5314c0edb40547020d34c7a77df6d671b4fc5c4137d69958c916a5a58ce0",
+  "digest": "sha256:261babb7a41a56bf4e504c1ee95788ecbf03e6ae665d4283569a64afe99b2ea8",
   "follows": {
     "run": "restore-held",
     "from": "verify",
-    "digest": "sha256:d604d75311c7408163138be8f4165b228dc1a09dd61b0a650716b271ec2b2592"
+    "digest": "sha256:7879f41857ff5a1cba6b81f630985e6ac5d210c4b3a0e5dedf13832e48f39a53"
   },
   "subject": {
     "kind": "generation",
@@ -108,8 +108,8 @@
       "receipt": {
         "id": "r-rollback",
         "kind": "rollback-receipt.v1",
-        "digest": "sha256:3ce7516c50ab998497852f26bad53a1e5ac04a3edc4f56c5dd68f5dc6075310f",
-        "previous": "sha256:96103b0d7ba4f7198f34af02a4d1fec0a8461763fe0b8d6023661d2db96ee557"
+        "digest": "sha256:f275a308dc15e67b9fb4f407e9157008c17d8b8f8533372fdcf23c2624e501d3",
+        "previous": "sha256:5fa05292762227db1803ee9dfdad1fa71c4f3082e5c393b96abdee83e422734d"
       },
       "beat": "api-catalogue-maintenance/catalogue#rolled-back"
     },
@@ -126,8 +126,8 @@
       "receipt": {
         "id": "r-redeclare",
         "kind": "redeclaration-receipt.v1",
-        "digest": "sha256:f59d7ea37a27a4c07dddda72e5d8d127776ea8bd7b61b00d9c454ee0c0a0ae4e",
-        "previous": "sha256:3ce7516c50ab998497852f26bad53a1e5ac04a3edc4f56c5dd68f5dc6075310f"
+        "digest": "sha256:d155109a38ecd5957d3fa0d0f775d9ee8125cdc11dd069084a53c04068bbeb19",
+        "previous": "sha256:f275a308dc15e67b9fb4f407e9157008c17d8b8f8533372fdcf23c2624e501d3"
       }
     },
     {
@@ -143,8 +143,8 @@
       "receipt": {
         "id": "r-requalify",
         "kind": "qualification-receipt.v1",
-        "digest": "sha256:5adf75b2152421799a196b792d751adfd7e2a1a1dbe3c3e12fcfbb4eac8c5480",
-        "previous": "sha256:f59d7ea37a27a4c07dddda72e5d8d127776ea8bd7b61b00d9c454ee0c0a0ae4e"
+        "digest": "sha256:463b4d541e0f027b0eb90ad7644ebc578c03d182adade2c9ff75c5e96b448b1d",
+        "previous": "sha256:d155109a38ecd5957d3fa0d0f775d9ee8125cdc11dd069084a53c04068bbeb19"
       }
     },
     {
@@ -160,8 +160,8 @@
       "receipt": {
         "id": "r-republish",
         "kind": "candidate-receipt.v1",
-        "digest": "sha256:1649c20e8e26b6a755352ef1adc5daa35bea12d2bb87be8b61f859f21fc10bed",
-        "previous": "sha256:5adf75b2152421799a196b792d751adfd7e2a1a1dbe3c3e12fcfbb4eac8c5480"
+        "digest": "sha256:709e340da28083966faf04ac6a47c433df2d7e02ad1761f5d9e7f303e5c2bd6a",
+        "previous": "sha256:463b4d541e0f027b0eb90ad7644ebc578c03d182adade2c9ff75c5e96b448b1d"
       }
     },
     {
@@ -179,8 +179,8 @@
       "receipt": {
         "id": "r-reactivate",
         "kind": "reactivation-receipt.v1",
-        "digest": "sha256:495495f0468799bcfef718d5b728b5e2eda1b55a967c59de41ff3f44de79b62e",
-        "previous": "sha256:1649c20e8e26b6a755352ef1adc5daa35bea12d2bb87be8b61f859f21fc10bed"
+        "digest": "sha256:2681a404fb8e1d90748ce38b34cbb4f3fe804a15d481b9a5e6209b0e364bdc07",
+        "previous": "sha256:709e340da28083966faf04ac6a47c433df2d7e02ad1761f5d9e7f303e5c2bd6a"
       },
       "beat": "api-catalogue-maintenance/catalogue#active"
     },
@@ -198,8 +198,8 @@
         "id": "r-resolve",
         "kind": "resolution-receipt.v1",
         "proves": "available",
-        "digest": "sha256:57ccefe6a47284da36fc830dc8a2cefd6fa953cfb0386470dc85a028d9a260ba",
-        "previous": "sha256:495495f0468799bcfef718d5b728b5e2eda1b55a967c59de41ff3f44de79b62e"
+        "digest": "sha256:319176d6ca48fdb73ae1dcdef28ed4ef51f2a16df0915695c4798c9bdda20ea5",
+        "previous": "sha256:2681a404fb8e1d90748ce38b34cbb4f3fe804a15d481b9a5e6209b0e364bdc07"
       }
     },
     {
@@ -229,8 +229,8 @@
         "id": "r-verify",
         "kind": "verification-receipt.v1",
         "proves": "verified",
-        "digest": "sha256:b2b5a3681f7de6b8ad583586a58910edfa22fbfaef28fd6d2cb04bb80e5a9e9c",
-        "previous": "sha256:57ccefe6a47284da36fc830dc8a2cefd6fa953cfb0386470dc85a028d9a260ba"
+        "digest": "sha256:3065f244d4e556d52e5c4c9db115bb2aa45c520cd603b756630a857472a3d8d2",
+        "previous": "sha256:319176d6ca48fdb73ae1dcdef28ed4ef51f2a16df0915695c4798c9bdda20ea5"
       }
     },
     {
@@ -247,8 +247,8 @@
         "id": "r-fulfill",
         "kind": "fulfillment-receipt.v1",
         "proves": "fulfilled",
-        "digest": "sha256:8ba376abe633c7c73635b978993cee678341d5d37ba591406dc39810246b4dd3",
-        "previous": "sha256:b2b5a3681f7de6b8ad583586a58910edfa22fbfaef28fd6d2cb04bb80e5a9e9c"
+        "digest": "sha256:34a6bb0dcc92b3a0e34a52c288d02e12cabf247584463ace85c5a409551e7076",
+        "previous": "sha256:3065f244d4e556d52e5c4c9db115bb2aa45c520cd603b756630a857472a3d8d2"
       },
       "beat": "api-catalogue-maintenance/catalogue#pointer"
     }
@@ -307,7 +307,26 @@
     {
       "key": "store",
       "word": "Declare 20 again",
-      "observed": "Generation 20 is declared again with submit-ontology-change-set, which runs on the governed lane, in place of the preview command."
+      "observed": "Generation 20 is declared again with submit-ontology-change-set, which runs on the governed lane, in place of the preview command.",
+      "sej": [
+        {
+          "word": "The command’s call, composed",
+          "at": "/operations/prepare/configuration/expression/fields/executionTarget",
+          "before": {
+            "op": "literal",
+            "value": "preview-ontology-change-set"
+          },
+          "after": {
+            "op": "literal",
+            "value": "submit-ontology-change-set"
+          },
+          "example": {
+            "input": {}
+          },
+          "answer": "submit-ontology-change-set",
+          "was": "preview-ontology-change-set"
+        }
+      ]
     },
     {
       "key": "qualify",

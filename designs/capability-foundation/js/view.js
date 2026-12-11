@@ -413,6 +413,20 @@ export function viewOf(d, s) {
           route.push({ from, to });
       }
     }
+  // What this step did to the expressions of the circuit it builds or updates, on the screen at every such step, without a click.
+  const doing = R.work.find((w) => w.key === s.through),
+    strip =
+      doing && (doing.sej || doing.unchanged) && s.at
+        ? {
+            work: doing.key,
+            word: doing.word,
+            unchanged: !doing.sej,
+            expressions: (doing.sej ?? []).map((x) =>
+              x.example && x.after !== null && !('answer' in x) ? { ...x, answer: preview(x.after, x.example).value ?? null } : x,
+            ),
+            changes: (doing.sej ?? []).flatMap((x) => (x.before === null || x.after === null ? [] : changesOf(x.before, x.after, x.at))),
+          }
+        : null;
   const beats = beatsOf(d),
     b = beats[s.at - 1];
   let dialog = null;
@@ -491,6 +505,7 @@ export function viewOf(d, s) {
     estate: { run: R.id, chips: executions },
     lens,
     dialog,
+    strip,
     player: {
       scene: d.scene.id,
       chapters: d.scene.chapters.map((c) => ({ id: c.id, title: c.title, beats: c.beats.length })),

@@ -2,7 +2,7 @@
   "$schema": "../../contracts/run.draft.schema.json",
   "id": "sandbox-declared",
   "use": "sandbox",
-  "digest": "sha256:e0a57b56bb1807e250e6af5f67962802f526b569d752648f5831f8db12a6a301",
+  "digest": "sha256:f7890ece2991257132ba71d92ce7c942bc3c494a8997f6a6d0083fb996c268c5",
   "follows": {
     "run": "sandbox-held",
     "from": "execute",
@@ -107,7 +107,7 @@
       "receipt": {
         "id": "r-redeclare",
         "kind": "redeclaration-receipt.v1",
-        "digest": "sha256:eb81507bee60926897572c0fd4a14ebfee5e2e9978e96e28e9a64652f1c0a3d7",
+        "digest": "sha256:747ba378c9cd905ce78a6683e760f35be745bad62b92750cae4b78636f3611f6",
         "previous": "sha256:f9b7902aa3d559b121aec8e37a300ce77f6eb7cfd94969967045f68b0bf4633c"
       }
     },
@@ -124,8 +124,8 @@
       "receipt": {
         "id": "r-requalify",
         "kind": "qualification-receipt.v1",
-        "digest": "sha256:e69dde2098fecaba2a45f30daa67bc303453ecdcb8a69278c0b36a3e23efc4d1",
-        "previous": "sha256:eb81507bee60926897572c0fd4a14ebfee5e2e9978e96e28e9a64652f1c0a3d7"
+        "digest": "sha256:9dd1989e899f94e78bedbadc54e2f2c5f332472411af544a55a827044694c707",
+        "previous": "sha256:747ba378c9cd905ce78a6683e760f35be745bad62b92750cae4b78636f3611f6"
       }
     },
     {
@@ -141,8 +141,8 @@
       "receipt": {
         "id": "r-republish",
         "kind": "candidate-receipt.v1",
-        "digest": "sha256:dff3e950f67aa50e4a663dd5ba9266c006cd1fa778ef512225df9114653d8b53",
-        "previous": "sha256:e69dde2098fecaba2a45f30daa67bc303453ecdcb8a69278c0b36a3e23efc4d1"
+        "digest": "sha256:200ce55099a327c1fedea7b6eb814eaab5743e380b430881ccf67f975a02a998",
+        "previous": "sha256:9dd1989e899f94e78bedbadc54e2f2c5f332472411af544a55a827044694c707"
       }
     },
     {
@@ -159,8 +159,8 @@
       "receipt": {
         "id": "r-reactivate",
         "kind": "reactivation-receipt.v1",
-        "digest": "sha256:132afd1776eea0b1b517cb8362216bd7e93c43dce895bbb2954299abd491ac63",
-        "previous": "sha256:dff3e950f67aa50e4a663dd5ba9266c006cd1fa778ef512225df9114653d8b53"
+        "digest": "sha256:356f6bffa74158126b1d49beeabc558d9ad4092071358d1e48b6e592817e55be",
+        "previous": "sha256:200ce55099a327c1fedea7b6eb814eaab5743e380b430881ccf67f975a02a998"
       }
     },
     {
@@ -214,8 +214,8 @@
         "id": "r-verify",
         "kind": "verification-receipt.v1",
         "proves": "verified",
-        "digest": "sha256:aa3f22aa1cd248682e0c08d05cf29bc1d38764387b0416907d785e5b292793df",
-        "previous": "sha256:132afd1776eea0b1b517cb8362216bd7e93c43dce895bbb2954299abd491ac63"
+        "digest": "sha256:fe0c91cf661318182a956c1c2ef04678e5b2f7ee26df97babe5e0c64e298da8c",
+        "previous": "sha256:356f6bffa74158126b1d49beeabc558d9ad4092071358d1e48b6e592817e55be"
       }
     },
     {
@@ -232,8 +232,8 @@
         "id": "r-fulfill",
         "kind": "fulfillment-receipt.v1",
         "proves": "fulfilled",
-        "digest": "sha256:057879466ecdeec7041acea34c0a928149471384e4fb8ca4d5ab2002fb856eea",
-        "previous": "sha256:aa3f22aa1cd248682e0c08d05cf29bc1d38764387b0416907d785e5b292793df"
+        "digest": "sha256:9eba930e445e335245b477f55535273192ea32d277f05dac3ac8d5ed875c6621",
+        "previous": "sha256:fe0c91cf661318182a956c1c2ef04678e5b2f7ee26df97babe5e0c64e298da8c"
       }
     }
   ],
@@ -274,7 +274,246 @@
       "key": "store",
       "word": "Declare generation 51",
       "observed": "The estate stores generation 51 as the catalogue composed it, with run in sandbox declared.",
-      "source": "api-catalogue-maintenance/declare-sandbox#bind"
+      "source": "api-catalogue-maintenance/declare-sandbox#bind",
+      "sej": [
+        {
+          "word": "Its step run",
+          "at": "/operations/run/configuration/expression",
+          "before": null,
+          "after": {
+            "$ref": "designs/api-catalogue-maintenance/data/consumers/coding-agent.json#/declarations/1/declaration/sej/steps/0/expression"
+          },
+          "example": {
+            "input": {
+              "$ref": "designs/api-catalogue-maintenance/data/consumers/coding-agent.json#/declarations/1/fixtures/0/input"
+            }
+          },
+          "answer": [
+            {
+              "language": "node",
+              "entry": {
+                "module": "triage-ticket.mjs",
+                "export": "triageTicket"
+              },
+              "digest": "1a344571f41937d8e110d2612e16baceaa23db7cb6195511562d4d926df01c55",
+              "arguments": {
+                "subject": "Checkout is down for every customer",
+                "body": "Since 09:40 every card payment fails with a 502.",
+                "tier": "standard"
+              },
+              "network": "none",
+              "answers": {
+                "classify-ticket": {
+                  "status": "RETURNED",
+                  "normalizedResponse": {
+                    "structuredValue": {
+                      "category": "outage",
+                      "urgency": "high",
+                      "confidence": 0.94
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "language": "node",
+              "entry": {
+                "module": "triage-ticket.mjs",
+                "export": "triageTicket"
+              },
+              "digest": "1a344571f41937d8e110d2612e16baceaa23db7cb6195511562d4d926df01c55",
+              "arguments": {
+                "subject": "Invoice export fails for our finance team",
+                "body": "Every export since Monday stops at 40% and our month end is Friday.",
+                "tier": "enterprise"
+              },
+              "network": "none",
+              "answers": {
+                "classify-ticket": {
+                  "status": "RETURNED",
+                  "normalizedResponse": {
+                    "structuredValue": {
+                      "category": "bug",
+                      "urgency": "high",
+                      "confidence": 0.81
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "language": "node",
+              "entry": {
+                "module": "triage-ticket.mjs",
+                "export": "triageTicket"
+              },
+              "digest": "1a344571f41937d8e110d2612e16baceaa23db7cb6195511562d4d926df01c55",
+              "arguments": {
+                "subject": "Invoice export fails",
+                "body": "Every export stops at 40%.",
+                "tier": "standard"
+              },
+              "network": "none",
+              "answers": {
+                "classify-ticket": {
+                  "status": "RETURNED",
+                  "normalizedResponse": {
+                    "structuredValue": {
+                      "category": "bug",
+                      "urgency": "high",
+                      "confidence": 0.86
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "language": "node",
+              "entry": {
+                "module": "triage-ticket.mjs",
+                "export": "triageTicket"
+              },
+              "digest": "1a344571f41937d8e110d2612e16baceaa23db7cb6195511562d4d926df01c55",
+              "arguments": {
+                "subject": "Charged twice for March",
+                "body": "Two identical charges on the 3rd.",
+                "tier": "standard"
+              },
+              "network": "none",
+              "answers": {
+                "classify-ticket": {
+                  "status": "RETURNED",
+                  "normalizedResponse": {
+                    "structuredValue": {
+                      "category": "billing",
+                      "urgency": "normal",
+                      "confidence": 0.9
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "language": "node",
+              "entry": {
+                "module": "triage-ticket.mjs",
+                "export": "triageTicket"
+              },
+              "digest": "1a344571f41937d8e110d2612e16baceaa23db7cb6195511562d4d926df01c55",
+              "arguments": {
+                "subject": "Can you send us your W-9?",
+                "body": "Our accounts team needs it on file.",
+                "tier": "standard"
+              },
+              "network": "none",
+              "answers": {
+                "classify-ticket": {
+                  "status": "RETURNED",
+                  "normalizedResponse": {
+                    "structuredValue": {
+                      "category": "other",
+                      "urgency": "low",
+                      "confidence": 0.77
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "language": "node",
+              "entry": {
+                "module": "triage-ticket.mjs",
+                "export": "triageTicket"
+              },
+              "digest": "1a344571f41937d8e110d2612e16baceaa23db7cb6195511562d4d926df01c55",
+              "arguments": {
+                "subject": "Something looks off",
+                "body": "Not sure what happened, but the numbers seem wrong.",
+                "tier": "standard"
+              },
+              "network": "none",
+              "answers": {
+                "classify-ticket": {
+                  "status": "RETURNED",
+                  "normalizedResponse": {
+                    "structuredValue": {
+                      "category": "bug",
+                      "urgency": "normal",
+                      "confidence": 0.41
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "language": "node",
+              "entry": {
+                "module": "triage-ticket.mjs",
+                "export": "triageTicket"
+              },
+              "digest": "1a344571f41937d8e110d2612e16baceaa23db7cb6195511562d4d926df01c55",
+              "arguments": {
+                "subject": "Password reset email never arrives",
+                "body": "Tried three times today.",
+                "tier": "standard"
+              },
+              "network": "none",
+              "answers": {
+                "classify-ticket": {
+                  "status": "PROVIDER_UNAVAILABLE"
+                }
+              }
+            },
+            {
+              "language": "node",
+              "entry": {
+                "module": "triage-ticket.mjs",
+                "export": "triageTicket"
+              },
+              "digest": "1a344571f41937d8e110d2612e16baceaa23db7cb6195511562d4d926df01c55",
+              "arguments": {
+                "subject": "   ",
+                "body": "Please help",
+                "tier": "standard"
+              },
+              "network": "none",
+              "answers": {}
+            }
+          ]
+        },
+        {
+          "word": "Its step ended",
+          "at": "/operations/ended/configuration/expression",
+          "before": null,
+          "after": {
+            "$ref": "designs/api-catalogue-maintenance/data/consumers/coding-agent.json#/declarations/1/declaration/sej/steps/1/expression"
+          }
+        },
+        {
+          "word": "Its step kept",
+          "at": "/operations/kept/configuration/expression",
+          "before": null,
+          "after": {
+            "$ref": "designs/api-catalogue-maintenance/data/consumers/coding-agent.json#/declarations/1/declaration/sej/steps/2/expression"
+          }
+        },
+        {
+          "word": "What selects RAN",
+          "at": "/then/variants/RAN/when",
+          "before": null,
+          "after": {
+            "$ref": "designs/api-catalogue-maintenance/data/consumers/coding-agent.json#/declarations/1/declaration/sej/outcomes/0/when"
+          }
+        },
+        {
+          "word": "What selects NOT_RUN",
+          "at": "/then/variants/NOT_RUN/when",
+          "before": null,
+          "after": {
+            "$ref": "designs/api-catalogue-maintenance/data/consumers/coding-agent.json#/declarations/1/declaration/sej/outcomes/1/when"
+          }
+        }
+      ]
     },
     {
       "key": "qualify",

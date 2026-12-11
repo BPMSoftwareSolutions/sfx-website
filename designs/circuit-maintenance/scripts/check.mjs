@@ -425,10 +425,11 @@ if (!(await loadEngine(D))) report('the chart and document engines of the capabi
 // ------------------------------------------------------------------ the expressions come first: they create the circuit
 {
   const { circuitOfSej, circuitDocOfSej, bindAsProvider } = await import(pathToFileURL(path.join(DESIGN, 'js/from-sej.js')).href);
-  const { writtenOf, sourceOfWritten } = await import(pathToFileURL(path.join(DESIGN, 'js/written.js')).href);
+  const { writtenOf, sourceOfWritten } = await import(pathToFileURL(path.join(DESIGN, 'js/from-sej.js')).href);
   // The scenes that author a capability expressions first. No beat of one creates a step or an outcome by a form; each is made by saving the
   // expression that writes it, and the circuit it leaves is the one circuitOfSej draws from its expressions.
-  const FIRST = ['sej'];
+  const FIRST = ['sej', 'kernels'];
+  report('the ports and slots an expression lands on (data/sej.json derives) are the ones js/from-sej.js gives a caller that reads no data', JSON.stringify((await import(pathToFileURL(path.join(DESIGN, 'js/from-sej.js')).href)).DERIVES) === JSON.stringify(D.sej.derives) ? [] : ['they differ']);
   const sourceOf_ = (/** @type {any} */ E, /** @type {string} */ cap) => {
     const c = E.circuits[cap];
     const ops = (c.operations ?? []).filter(live);
@@ -469,7 +470,7 @@ if (!(await loadEngine(D))) report('the chart and document engines of the capabi
         if (!w) { if ((S.E.circuits[S.cap].operations ?? []).filter(live).length) found.push(`beat ${i + 1} (${b.id}): the circuit is not drawn from its expressions`); }
         else {
           drawn_ += 1;
-          const want = circuitDocOfSej(sourceOfWritten(S.E, D, S.cap), { namespace: S.E.circuits[S.cap].namespace });
+          const want = circuitDocOfSej(sourceOfWritten(S.E, D, S.cap), { namespace: S.E.circuits[S.cap].namespace, derives: D.sej.derives });
           const mine = S.E.circuits[S.cap];
           const ids = (/** @type {any[]} */ l, /** @type {string} */ k) => (l ?? []).filter(live).map((/** @type {any} */ x) => x[k]).sort().join();
           if (ids(w.operations, 'name') !== ids(want.operations, 'name') || ids(w.slots, 'id') !== ids(want.slots, 'id') || ids(w.providers, 'id') !== ids(want.providers, 'id') || ids(w.then.variants, 'id') !== ids(want.then.variants, 'id')) found.push(`beat ${i + 1} (${b.id}): the drawn circuit is not circuitDocOfSej of what is saved`);
@@ -482,7 +483,7 @@ if (!(await loadEngine(D))) report('the chart and document engines of the capabi
           for (const o of (mine.operations ?? []).filter(live).filter((/** @type {any} */ x) => x.dispatch && x.calls)) {
             const src = sourceOfWritten(S.E, D, S.cap);
             const placeholder = { ...src, steps: src.steps.map((/** @type {any} */ s) => (s.name === o.name ? { ...s, provider: 'a-capability-to-bind' } : s)) };
-            const r = bindAsProvider(circuitDocOfSej(placeholder, { namespace: mine.namespace }), o.name, { id: o.calls, given: { contract: S.E.circuits[o.calls]?.given?.contract } });
+            const r = bindAsProvider(circuitDocOfSej(placeholder, { namespace: mine.namespace, derives: D.sej.derives }), o.name, { id: o.calls, given: { contract: S.E.circuits[o.calls]?.given?.contract } }, D.sej.derives);
             bound += 1;
             const ids = (/** @type {any[]} */ l, /** @type {string} */ k) => l.map((/** @type {any} */ x) => x[k]).sort().join();
             if (ids(r.doc.operations, 'name') !== ids(want.operations, 'name') || ids(r.doc.slots, 'id') !== ids(want.slots, 'id') || ids(r.doc.providers, 'id') !== ids(want.providers, 'id')) found.push(`beat ${i + 1} (${b.id}): the circuit bound to ${o.calls} is not the one bindAsProvider makes`);
@@ -497,6 +498,93 @@ if (!(await loadEngine(D))) report('the chart and document engines of the capabi
     }
     report(`scene ${id}: the circuit drawn is circuitDocOfSej of what is saved (${drawn_} drawings, ${bindings_} bindings each as bindAsProvider makes it), every step, slot, provider and outcome of it a part on the screen`, found);
     report(`scene ${id}: the expressions come first, ${made} steps and outcomes each made by saving the expression that writes it, and the circuit is what circuitOfSej draws from them`, [...found, ...(made ? [] : ['it makes no step or outcome'])]);
+  }
+}
+
+// ------------------------------------------------------------------ the kernels: each provider's profile names the kernel that runs it
+{
+  const { layoutCircuit } = await import(pathToFileURL(path.join(DESIGN, 'js/layout.js')).href);
+  const { drawCircuit, esc } = await import(pathToFileURL(path.join(DESIGN, 'js/draw.js')).href);
+  const { routeOf, lightsOf } = await import(pathToFileURL(path.join(DESIGN, 'js/lights.js')).href);
+  const { writtenOf } = await import(pathToFileURL(path.join(DESIGN, 'js/from-sej.js')).href);
+  const { replay } = await import(pathToFileURL(path.join(DESIGN, 'js/scene.js')).href);
+  const KN = D.kernels, runs = JSON.parse(fs.readFileSync(path.join(ROOT, 'designs/coding-agent/data/code-runs.json'), 'utf8')).programs;
+  {
+    // The profiles: a language the kernels know, exactly the entry fields its schema asks for, and what the code itself kept.
+    const found = [];
+    const languages = D.kernel.languages;
+    for (const k of KN.kernels) {
+      if (!languages[k.language]) found.push(`kernel ${k.id}: no language ${k.language} in data/kernel.json`);
+      if (!D.art[k.art]) found.push(`kernel ${k.id}: its mark ${k.art} is not one the infographic layer keeps`);
+      if (![...iconNames].includes(k.glyph)) found.push(`kernel ${k.id}: no glyph ${k.glyph}`);
+    }
+    for (const [id, p] of Object.entries(KN.profiles)) {
+      const k = KN.kernels.find((/** @type {any} */ x) => x.id === p.kernel), lang = k && languages[k.language], kept = runs[p.source];
+      if (!k) { found.push(`profile ${id}: names no kernel ${p.kernel}`); continue; }
+      const asked = lang.entry, extra = k.language === 'java' ? ['method', 'export'] : [];
+      for (const f of asked) if (!(f in p.entry)) found.push(`profile ${id}: its ${k.language} entry lacks ${f}`);
+      for (const f of Object.keys(p.entry)) if (!asked.includes(f) && !extra.includes(f)) found.push(`profile ${id}: its ${k.language} entry holds ${f}, which that schema doesn't ask for`);
+      if (!D.circuits[id]) found.push(`profile ${id}: no circuit wraps its code`);
+      if (!kept) { found.push(`profile ${id}: code-runs.json keeps no program ${p.source}`); continue; }
+      if (p.runtime !== k.runtime || kept.runtime !== k.runtime) found.push(`profile ${id}: ran in ${kept.runtime}, its kernel is ${k.runtime}`);
+      if (p.digest !== kept.digest) found.push(`profile ${id}: digest ${p.digest} is not the kept ${kept.digest}`);
+      if (JSON.stringify(p.answer) !== JSON.stringify(kept.observed[p.example]?.returned)) found.push(`profile ${id}: its answer is not what the code returned on ${p.example}`);
+    }
+    report(`every one of the ${Object.keys(KN.profiles).length} provider profiles names a kernel of ${KN.kernels.length}, asks for the entry fields its language's schema does, and keeps the code's own digest, runtime and answer`, found);
+  }
+  {
+    // The kernels scene's circuit, as it ends: every provider with a profile wired to exactly the kernel its language designates; each kernel in its
+    // own row with its language's mark; every part inside the drawing; the dot's route walking only wires the drawing has.
+    const found = [];
+    const S = replay(D, D.scenes.kernels);
+    const cap = 'review-customer-account', c = writtenOf(S.E, D, cap) ?? S.E.circuits[cap];
+    const lay = layoutCircuit(c, [], D.look.layout, { edit: true, kernels: KN });
+    const svg = drawCircuit(lay, { D, c, cap, mini: false });
+    const kernels = lay.parts.filter((/** @type {any} */ p) => p.kind === 'kernel'), provs = lay.parts.filter((/** @type {any} */ p) => p.kind === 'provider');
+    const wanted = new Set(provs.filter((/** @type {any} */ p) => KN.profiles[p.key]).map((/** @type {any} */ p) => KN.profiles[p.key]?.kernel).filter(Boolean));
+    if (kernels.length !== wanted.size || kernels.length !== 4) found.push(`${kernels.length} kernels drawn, ${wanted.size} designated, 4 languages in the scene`);
+    const called = new Set((c.operations ?? []).filter(live).map((/** @type {any} */ o) => o.calls).filter(Boolean));
+    for (const p of provs.filter((/** @type {any} */ x) => called.has(x.key))) {
+      const want = KN.profiles[p.key]?.kernel, into = lay.wires.filter((/** @type {any} */ w) => w.from === p.t && w.kind === 'kernel');
+      if (!want) { found.push(`provider ${p.key}: no profile`); continue; }
+      if (into.length !== 1 || into[0].to !== `kernel:${want}`) found.push(`provider ${p.key}: wired to ${into.map((/** @type {any} */ w) => w.to).join(', ') || 'no kernel'}, its profile names ${want}`);
+    }
+    for (const k of kernels) {
+      if (!svg.includes(esc(D.art[k.item.art].url))) found.push(`kernel ${k.key}: its mark ${k.item.art} is not drawn`);
+      if (!svg.includes(esc(k.item.runtime))) found.push(`kernel ${k.key}: its runtime ${k.item.runtime} is not drawn`);
+    }
+    for (const p of lay.parts) if (p.x < 0 || p.y < 0 || p.x + p.w > lay.w || p.y + p.h > lay.h) found.push(`${p.t} lies outside the drawing`);
+    const ks = kernels.map((/** @type {any} */ k) => k).sort((/** @type {any} */ a, /** @type {any} */ b) => a.x - b.x);
+    for (let i = 0; i + 1 < ks.length; i += 1) if (ks[i].x + ks[i].w > ks[i + 1].x) found.push(`kernels ${ks[i].key} and ${ks[i + 1].key} overlap`);
+    // The run: its route goes provider to kernel and back along wires the drawing has, each kernel ends lit, every answer is the code's own.
+    const run = S.last[cap];
+    if (!run) found.push('the scene ends with no run of the circuit');
+    else {
+      const route = routeOf(S.E, D, cap, run), hops = new Set(lay.wires.flatMap((/** @type {any} */ w) => [`${w.from}>${w.to}`, `${w.to}>${w.from}`]));
+      const walked = route.filter((/** @type {any} */ r) => /^(operation|slot|provider|kernel):/.test(r.t));
+      for (let i = 0; i + 1 < walked.length; i += 1) { const a = walked[i].t, b = walked[i + 1].t; if (a !== b && (a.startsWith('kernel:') || b.startsWith('kernel:')) && !hops.has(`${a}>${b}`)) found.push(`the dot goes from ${a} to ${b}, which no wire draws`); }
+      const lights = lightsOf(S.E, D, cap, run, null);
+      for (const k of kernels) if (lights.get(k.t) !== 'lt-ok') found.push(`${k.t} ends ${lights.get(k.t) ?? 'dark'}, not lit as done`);
+      const trial = D.trials['review-customer-account'].runs[0].answers;
+      for (const op of (c.operations ?? []).filter((/** @type {any} */ o) => o.kind === 'invocation')) {
+        const id = [op.provider, op.calls].find((p) => KN.profiles[p]);
+        if (!id) { found.push(`step ${op.name}: its provider has no profile`); continue; }
+        const step = run.steps.find((/** @type {any} */ s) => s.op === op.name);
+        if (step?.result !== 'ok') found.push(`step ${op.name}: ${step?.result ?? 'not run'}`);
+        if (JSON.stringify(trial[op.name]) !== JSON.stringify(runs[KN.profiles[id].source].observed[KN.profiles[id].example].returned)) found.push(`step ${op.name}: the answer it takes is not what ${id}'s code returned`);
+      }
+      if (run.outcome.id !== 'PRIORITY_ACCOUNT') found.push(`the review ends ${run.outcome.id}, not PRIORITY_ACCOUNT`);
+    }
+    report(`scene kernels: its circuit draws ${kernels.length} kernels, each provider wired to the one its profile names, the dot going out to each and back along those wires, every answer the code's own`, found);
+  }
+  {
+    // Every other circuit lays out inside its drawing with the kernels in the engine, as it did without them.
+    const found = [];
+    for (const c of Object.values(D.circuits)) {
+      const lay = layoutCircuit(c, [], D.look.layout, { edit: false, kernels: KN });
+      for (const p of lay.parts) if (p.x < 0 || p.y < 0 || p.x + p.w > lay.w || p.y + p.h > lay.h) found.push(`${c.id}: ${p.t} lies outside the drawing`);
+    }
+    report(`every one of the ${Object.keys(D.circuits).length} circuits lays out inside its drawing, kernels included`, found);
   }
 }
 

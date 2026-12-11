@@ -343,6 +343,34 @@ function lens() {
     '</div></aside>'
   );
 }
+// The step's transformation of the expressions, under the step's own line at every step that builds or updates a circuit: each change at its pointer,
+// before beside after, then each expression in colour with what it answers on its example; the whole set opens from it.
+function strip() {
+  const z = v.strip;
+  if (!z) return '';
+  if (z.unchanged) return '<section class="strip"><h3>' + icon('braces') + e(F.stripNone) + '</h3></section>';
+  const side = (word, x) => '<div><small>' + e(word) + '</small>' + (x === null ? '<p>' + e(F.removed) + '</p>' : codeOf(d, x)) + '</div>';
+  const shown = z.changes.length
+    ? z.changes.map((c) => '<div><em>' + e(c.at) + '</em><div class="sej-pair">' + side(F.before, c.before) + side(F.after, c.after) + '</div></div>')
+    : z.expressions.map(
+        (x) =>
+          '<div><em>' +
+          e(x.word) +
+          '</em>' +
+          side(x.before === null ? F.written : F.after, x.after) +
+          ('answer' in x ? '<p>' + e(F.answers) + ' ' + inlineOf(d, x.answer) + '</p>' : '') +
+          '</div>',
+      );
+  return (
+    '<section class="strip"><h3>' +
+    icon('braces') +
+    e(F.strip) +
+    '</h3>' +
+    shown.join('') +
+    btn('sej:' + z.work, 'expand', F.stripAll) +
+    '</section>'
+  );
+}
 function workDetail(x, current) {
   const w = x.work,
     r = d.runs[s.run];
@@ -457,7 +485,8 @@ function boundary() {
     e(last?.observed || W.empty.ready) +
     '</span>' +
     (point ? btn('checkpoint', 'pin', point.id || point.checkpoint) : '') +
-    '</div>'
+    '</div>' +
+    strip()
   );
 }
 function render(move = false) {

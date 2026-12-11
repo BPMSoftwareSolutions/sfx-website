@@ -18,7 +18,7 @@ import { composed, isXpEditor, xpCommit, xpFormOf } from './experience.js';
 import { crumbOf as pvCrumbOf, drawProviders, providersLensOf, pvCheck, pvCommit, pvFormOf, pvPopupOf, writeDirect } from './providers.js';
 import { aroundPopupOf, checkPopupOf, drawAround, drawReview, drawVersions, partsOfLevel, reviewLensOf, traceOf, versionPopupOf, versionsLensOf } from './ontology.js';
 import { stripOf, stripPanelOf } from './strip.js';
-import { writtenOf } from './written.js';
+import { writtenOf, slotId } from './from-sej.js';
 import { agentCanvasOf, agentLensOf, agentDockOf, agentStep, simulatedRunOf } from './agentview.js';
 
 /** The views of a capability, each drawn from its circuit. */
@@ -184,7 +184,7 @@ function commit(S, D) {
     const name = String(f.stepName).trim(), call = String(f.stepCall ?? '').trim();
     const made = stepEditsOf(S, D, cap, { step: call ? 'invocation' : 'transform', name, target: call || null }, null);
     // Each step has the slots its expressions need: the request composed on one, the call sent from another, a value worked out on its own.
-    const slotOf = (/** @type {string} */ id) => id === `${cap}-${name}-request-port` ? `${cap}-${name}-request` : id === `${cap}-dispatch-port` || id === `${cap}-${name}-port` ? `${cap}-${name}` : id;
+    const V = D.sej.derives, slotOf = (/** @type {string} */ id) => { const t = V.fromTemplate.find((/** @type {any} */ x) => slotId(x.id, { cap, step: name }) === id); return t ? slotId(V.slots[t.slot], { cap, step: name }) : id; };
     for (const e of made.edits) { if (e.kind === 'slot') e.value = { ...e.value, id: slotOf(e.value.id) }; if (e.kind === 'operation') e.value = { ...e.value, slot: slotOf(e.value.slot) }; }
     const S1 = edit(S, made.edits, D);
     const r = sejCommit({ ...S1, editor: { ...ed, key: `op:${call ? `${name}-request` : name}` } }, D);
@@ -527,7 +527,7 @@ function foundOf(S, D) {
 export function circuitOf(S, D) {
   const c = S.E.circuits[S.cap];
   const roles = S.E.roles.filter((/** @type {any} */ r) => r.capability === S.cap);
-  // A capability written as its expressions is drawn as the circuit those expressions create (js/written.js).
+  // A capability written as its expressions is drawn as the circuit those expressions create (js/from-sej.js writtenOf).
   const written = writtenOf(S.E, D, S.cap);
   const lay = layoutCircuit(written ?? c, roles, D.look.layout, { edit: true, kernels: D.kernels });
   const last = S.last[S.cap];

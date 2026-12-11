@@ -22,7 +22,7 @@
       "beats": [
         {
           "id": "new",
-          "say": "Every week an account manager at a coffee supplier reviews one café chain customer. We'll author that review as a capability.",
+          "say": "Every week an account manager at a coffee supplier reviews one cafe chain customer. We'll author that review as a capability.",
           "do": [
             {
               "click": "top:new"
@@ -149,7 +149,7 @@
     },
     {
       "id": "steps",
-      "title": "Its four questions, each a provider",
+      "title": "Its four questions",
       "beats": [
         {
           "id": "triage",
@@ -233,7 +233,7 @@
         },
         {
           "id": "reorder",
-          "say": "The third asks whether the beans they buy need reordering. Its capability is a Java class that reads the warehouse.",
+          "say": "Next we ask whether the beans they buy need reordering. Its capability is a Java class that reads the warehouse.",
           "do": [
             {
               "click": "capability"
@@ -273,7 +273,7 @@
         },
         {
           "id": "credit",
-          "say": "The fourth asks how strong the parent company's earnings are. Its capability is a Python function, and the circuit now stands on four providers in four languages.",
+          "say": "Last we ask how strong the parent company's earnings are. Its capability is a Python function. The circuit now stands on four providers in four languages.",
           "do": [
             {
               "click": "capability"
@@ -315,11 +315,11 @@
     },
     {
       "id": "outcomes",
-      "title": "Its outcomes, selected from the four answers",
+      "title": "Its outcomes",
       "beats": [
         {
           "id": "priority",
-          "say": "An account is a priority when all four answers agree. The ticket is about billing, a fee is due, the beans need reordering, and the parent company is strong.",
+          "say": "An account is a priority when all four answers agree. The ticket is about billing and a fee is due. The beans need reordering and the parent company is strong.",
           "do": [
             {
               "click": "capability"
@@ -454,7 +454,7 @@
       "beats": [
         {
           "id": "topology",
-          "say": "The circuit now draws a kernel for each language, in a row over the providers, with a wire from each provider to the kernel its profile names. Each kernel wears its own language mark and shows its runtime.",
+          "say": "The circuit now draws a kernel for each language. They stand in a row over the providers. A wire runs from each provider to the kernel its profile names. Each kernel wears its own language mark and shows its runtime.",
           "do": [
             {
               "click": "capability"
@@ -478,7 +478,7 @@
         },
         {
           "id": "profile-node",
-          "say": "Click the Node provider and its profile opens. It names the Node kernel, the module and export that kernel resolves, and the digest of the code it will load.",
+          "say": "Click the Node provider and its profile opens. It names the Node kernel and the module and export that kernel resolves. It also holds the digest of the code that gets loaded.",
           "do": [
             {
               "click": "provider:triage-ticket"
@@ -565,7 +565,7 @@
       "beats": [
         {
           "id": "run",
-          "say": "One run. The dot goes out through each call step to its provider and on into that provider's kernel, and each kernel lights while it runs the code and stays lit after.",
+          "say": "Now we run it once. The dot goes out through each call step to its provider. Then it goes on into that provider's kernel, which lights while it runs the code and stays lit after.",
           "do": [
             {
               "click": "top:run"
@@ -600,7 +600,7 @@
         },
         {
           "id": "resolved",
-          "say": "Each kernel read its provider's profile, resolved the entry, loaded the code once by its digest, ran it in its own runtime, and returned the answer the code itself gave. Node sends the ticket to billing and C sharp finds a fee due.",
+          "say": "Each kernel read the profile of its provider and resolved the entry. Then it loaded the code by digest and ran it in its own runtime. The answer is what the code itself returned. Node sends the ticket to billing and C sharp finds a fee due.",
           "do": [
             {
               "hover": "resolved"
@@ -636,7 +636,7 @@
         },
         {
           "id": "kernel-run",
-          "say": "Open a kernel after the run and it shows what it resolved. The profile it read, the entry it resolved, the code it loaded and the answer it returned.",
+          "say": "Open a kernel after the run to see what happened in it. The profile was read and the entry was resolved. The code was loaded and its answer came back.",
           "do": [
             {
               "click": "kernel:java"

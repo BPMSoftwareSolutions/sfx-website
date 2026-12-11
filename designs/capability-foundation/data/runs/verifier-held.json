@@ -2,7 +2,7 @@
   "$schema": "../../contracts/run.draft.schema.json",
   "id": "verifier-held",
   "use": "verifier",
-  "digest": "sha256:24ce2a03c813f1153a8a5b3990c2fb4860f98ab6a9bffa212a61f1e620c0fde0",
+  "digest": "sha256:8514ba773873493845c961e3d23c86c83ec9d2653a4394230023f2152237f17c",
   "follows": null,
   "subject": {
     "kind": "capability",
@@ -145,7 +145,7 @@
         "id": "r-declare",
         "kind": "declaration-receipt.v1",
         "proves": "declared",
-        "digest": "sha256:9af7b3b31a4b6ce509864a78f24436080b8cce39072e1625e222213fe1486902",
+        "digest": "sha256:0cf987e473a6e0943f5943ff581532baa05739ac7089b2159a29405b94b732a1",
         "previous": "sha256:81ed1d7c17b09d41c122fd2813c1363950aea11ee48bbd4682ed6132b4de1593"
       }
     },
@@ -163,8 +163,8 @@
         "id": "r-validate",
         "kind": "completeness-receipt.v1",
         "proves": "complete",
-        "digest": "sha256:b3c960be6bb216743d31886b1c531cd33178d8d9afac3248a34737dcb69cc589",
-        "previous": "sha256:9af7b3b31a4b6ce509864a78f24436080b8cce39072e1625e222213fe1486902"
+        "digest": "sha256:e1ad6f82dcf054b07f4005f58393c02a3da70103072e7b91110183705eca88c4",
+        "previous": "sha256:0cf987e473a6e0943f5943ff581532baa05739ac7089b2159a29405b94b732a1"
       }
     },
     {
@@ -181,8 +181,8 @@
         "id": "r-publish",
         "kind": "publication-receipt.v1",
         "proves": "published",
-        "digest": "sha256:68322d75a7bc0fc02b2ee4c9ef3b8d2d75679ded34385faf2c066360c4784144",
-        "previous": "sha256:b3c960be6bb216743d31886b1c531cd33178d8d9afac3248a34737dcb69cc589"
+        "digest": "sha256:0a73aae3c2d5e20c01b3022f3cf91484e720bbf835967130dd19620f5efda773",
+        "previous": "sha256:e1ad6f82dcf054b07f4005f58393c02a3da70103072e7b91110183705eca88c4"
       }
     },
     {
@@ -200,8 +200,8 @@
         "id": "r-activate",
         "kind": "activation-receipt.v1",
         "proves": "active",
-        "digest": "sha256:bad948d6acc783cf05c374336e363e23c5820705b581240fc1af0553b631aaa9",
-        "previous": "sha256:68322d75a7bc0fc02b2ee4c9ef3b8d2d75679ded34385faf2c066360c4784144"
+        "digest": "sha256:fb5911c64b8aaa23f8c90762776df36aa80c63e4a67cfc3cfd2f473256750d23",
+        "previous": "sha256:0a73aae3c2d5e20c01b3022f3cf91484e720bbf835967130dd19620f5efda773"
       }
     },
     {
@@ -218,8 +218,8 @@
         "id": "r-resolve",
         "kind": "resolution-receipt.v1",
         "proves": "available",
-        "digest": "sha256:f9f0894a1f3e323f0df20c9639af4f6e44774375c54e49b0bf80f83b48d5323d",
-        "previous": "sha256:bad948d6acc783cf05c374336e363e23c5820705b581240fc1af0553b631aaa9"
+        "digest": "sha256:f6acfc7aef501589c2007772ce83a77626e260d9a2d3ce9f4c6ed1110ab5ac18",
+        "previous": "sha256:fb5911c64b8aaa23f8c90762776df36aa80c63e4a67cfc3cfd2f473256750d23"
       }
     },
     {
@@ -239,8 +239,8 @@
         "id": "r-verify",
         "kind": "verification-receipt.v1",
         "proves": "verified",
-        "digest": "sha256:dd79ad0101537ed53684395bcc2022e118e1531de9909a5f082ab83c3c86226d",
-        "previous": "sha256:f9f0894a1f3e323f0df20c9639af4f6e44774375c54e49b0bf80f83b48d5323d"
+        "digest": "sha256:fdc6dee55c4e78deac1ae0d33efffc6989eade31596debd3050dd47ca2c0bc1d",
+        "previous": "sha256:f6acfc7aef501589c2007772ce83a77626e260d9a2d3ce9f4c6ed1110ab5ac18"
       }
     },
     {
@@ -364,7 +364,12 @@
     {
       "key": "store",
       "word": "Store revision 211",
-      "observed": "The estate stores revision 211 against its expected digest and reads it back the same. Version 210 stays readable."
+      "observed": "The estate stores revision 211 against its expected digest and reads it back the same. Version 210 stays readable.",
+      "sej": [
+        {
+          "$ref": "designs/capability-foundation/data/runs/verifier-held.json#/work/1/sej/0"
+        }
+      ]
     },
     {
       "key": "qualify",
@@ -404,7 +409,8 @@
     {
       "key": "pins",
       "word": "Look for dependants",
-      "observed": "Every capability that verifies with the scenario verifier still pins version 210. Nothing has moved."
+      "observed": "Every capability that verifies with the scenario verifier still pins version 210. Nothing has moved.",
+      "unchanged": true
     }
   ]
 }

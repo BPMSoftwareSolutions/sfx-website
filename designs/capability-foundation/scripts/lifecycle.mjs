@@ -37,6 +37,29 @@ export function data() {
     'data/runs/',
     d.uses.uses.flatMap((u) => u.runs),
   );
+  // An expression a run shows is kept where it was written, by reference ({"$ref": "designs/<file>#<pointer>"}), and read from there.
+  const kept = new Map(),
+    at = (ref) => {
+      const [file, pointer = ''] = ref.split('#');
+      if (!kept.has(file)) kept.set(file, read('../../' + file));
+      return pointer
+        .split('/')
+        .slice(1)
+        .map((x) => x.replace(/~1/g, '/').replace(/~0/g, '~'))
+        .reduce((v, k) => {
+          if (v === undefined || v === null || !(k in Object(v))) throw Error('Nothing kept at ' + ref);
+          return v[k];
+        }, kept.get(file));
+    },
+    resolve = (v) =>
+      Array.isArray(v)
+        ? v.map(resolve)
+        : v && typeof v === 'object'
+          ? Object.keys(v).length === 1 && typeof v.$ref === 'string'
+            ? resolve(structuredClone(at(v.$ref)))
+            : Object.fromEntries(Object.entries(v).map(([k, x]) => [k, resolve(x)]))
+          : v;
+  for (const r of Object.values(d.runs)) for (const w of r.work) if (w.sej) w.sej = resolve(w.sej);
   d.paths = Object.fromEntries(
     [
       'designs/capability-foundation/' + d.lifecycle.circuit,

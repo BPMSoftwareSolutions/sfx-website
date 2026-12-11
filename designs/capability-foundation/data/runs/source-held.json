@@ -2,7 +2,7 @@
   "$schema": "../../contracts/run.draft.schema.json",
   "id": "source-held",
   "use": "source",
-  "digest": "sha256:142ca033530087e620b6477a7619ad1476b44bca1258beac9de3adebc3a5b679",
+  "digest": "sha256:cb46742c26ef33cb188eb46f468fa2b8933a87c82094e68bffbc033417dfe794",
   "follows": null,
   "subject": {
     "kind": "capability",
@@ -98,7 +98,7 @@
         "id": "r-declare",
         "kind": "declaration-receipt.v1",
         "proves": "declared",
-        "digest": "sha256:11974ad18003693dbe2072595bc3b32d4c458972ddd0de5f47f9c934d0c35666",
+        "digest": "sha256:708cb3eab310cbea7a2bf7333d586aba188eb96fca5a23980b85025e019dde0f",
         "previous": "sha256:d27498796def2d1b3dd3b44db5c5a28cfa2d83871ba7e6b20622eef5d1ada0a3"
       }
     },
@@ -226,7 +226,12 @@
     {
       "key": "store",
       "word": "Store the twelve at revision 1",
-      "observed": "The estate stores the twelve at revision 1 against their expected digests and reads each back the same."
+      "observed": "The estate stores the twelve at revision 1 against their expected digests and reads each back the same.",
+      "sej": [
+        {
+          "$ref": "designs/capability-foundation/data/runs/source-held.json#/work/1/sej/0"
+        }
+      ]
     },
     {
       "key": "trial",

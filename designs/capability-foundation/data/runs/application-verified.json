@@ -2,7 +2,7 @@
   "$schema": "../../contracts/run.draft.schema.json",
   "id": "application-verified",
   "use": "application",
-  "digest": "sha256:b1b11d26f3b968167cab0c07e84b6812291350ba16b22bc69283d52c39c70905",
+  "digest": "sha256:3f7c03bd70e6e7c32b702cb143ee5dd292a41def1817336765613d353fb46945",
   "follows": {
     "run": "application-held",
     "from": "verify",
@@ -114,7 +114,7 @@
       "receipt": {
         "id": "r-redeclare",
         "kind": "redeclaration-receipt.v1",
-        "digest": "sha256:08208831d919a64bbd1497639ca4d05b56fa22bea2cc4f7762d893ce1600dfab",
+        "digest": "sha256:644af8a2f83ac181a72c102b4cad547da057381384ab018111f5d5d2ef7b3781",
         "previous": "sha256:85b0b45840186a8d5b761e986f4c693a1930a429476bddf4e1b1cc93479a8d40"
       }
     },
@@ -131,8 +131,8 @@
       "receipt": {
         "id": "r-requalify",
         "kind": "qualification-receipt.v1",
-        "digest": "sha256:9c4068bb7bb296b882f3b5157a0c53e58202f6ee1d033e9292fda931192c57f1",
-        "previous": "sha256:08208831d919a64bbd1497639ca4d05b56fa22bea2cc4f7762d893ce1600dfab"
+        "digest": "sha256:f24e96dc3863d3469d35e92fc4800bcf9e6ee7761f1aa929f5aef88ce5ccdc83",
+        "previous": "sha256:644af8a2f83ac181a72c102b4cad547da057381384ab018111f5d5d2ef7b3781"
       }
     },
     {
@@ -148,8 +148,8 @@
       "receipt": {
         "id": "r-republish",
         "kind": "candidate-receipt.v1",
-        "digest": "sha256:9b3c43d4dbdf560e1cfc3c7f21f3bed3d7af647229ad7cb521d4c21604646f0c",
-        "previous": "sha256:9c4068bb7bb296b882f3b5157a0c53e58202f6ee1d033e9292fda931192c57f1"
+        "digest": "sha256:3548293a827d93976cbbc3e4dae2c36cdd235e2408b86c615000ffd938eb50fd",
+        "previous": "sha256:f24e96dc3863d3469d35e92fc4800bcf9e6ee7761f1aa929f5aef88ce5ccdc83"
       }
     },
     {
@@ -166,8 +166,8 @@
       "receipt": {
         "id": "r-reactivate",
         "kind": "reactivation-receipt.v1",
-        "digest": "sha256:1db9f5e6398ee042f5150373be974bedabc88391b40f9e073cca26adc7bff068",
-        "previous": "sha256:9b3c43d4dbdf560e1cfc3c7f21f3bed3d7af647229ad7cb521d4c21604646f0c"
+        "digest": "sha256:386d0e4adbd8346f2bbe43a054b7b347854b4b154790d9fc31a9f11a91239ad0",
+        "previous": "sha256:3548293a827d93976cbbc3e4dae2c36cdd235e2408b86c615000ffd938eb50fd"
       }
     },
     {
@@ -197,8 +197,8 @@
       "receipt": {
         "id": "r-rerun",
         "kind": "sandbox-run.v1",
-        "digest": "sha256:c391a0c5447607ee462f6e9260e07b432cdd7de356f27001d203a069ba239d4b",
-        "previous": "sha256:1db9f5e6398ee042f5150373be974bedabc88391b40f9e073cca26adc7bff068"
+        "digest": "sha256:04fb5b098cfaf2b154837966dc4efdfa6b0ec01a1d41a711c429afb174f86d4f",
+        "previous": "sha256:386d0e4adbd8346f2bbe43a054b7b347854b4b154790d9fc31a9f11a91239ad0"
       }
     },
     {
@@ -229,8 +229,8 @@
         "id": "r-verify",
         "kind": "verification-receipt.v1",
         "proves": "verified",
-        "digest": "sha256:debf999cdc1bff07219707f20a55b3fcaff21da44e841626c0e520cdc6fdeb32",
-        "previous": "sha256:c391a0c5447607ee462f6e9260e07b432cdd7de356f27001d203a069ba239d4b"
+        "digest": "sha256:2fc3841da9655a013b35997f1b3fa626affce96bd38e21efe67f67899dd2f864",
+        "previous": "sha256:04fb5b098cfaf2b154837966dc4efdfa6b0ec01a1d41a711c429afb174f86d4f"
       }
     },
     {
@@ -247,8 +247,8 @@
         "id": "r-fulfill",
         "kind": "fulfillment-receipt.v1",
         "proves": "fulfilled",
-        "digest": "sha256:893b70dbec316f6c966e83123deacb7ea2be76b91a2d4460cc24a85d994d099e",
-        "previous": "sha256:debf999cdc1bff07219707f20a55b3fcaff21da44e841626c0e520cdc6fdeb32"
+        "digest": "sha256:2024280d87501a79d2b26ae7c27cdaa25338e60d2f0c09dbe6a2e06570595d38",
+        "previous": "sha256:2fc3841da9655a013b35997f1b3fa626affce96bd38e21efe67f67899dd2f864"
       }
     }
   ],
@@ -295,7 +295,306 @@
       "key": "store",
       "word": "Declare generation 54",
       "observed": "The estate stores generation 54 as the catalogue composed it, with verify-application-behavior in it, against its expected digest.",
-      "source": "api-catalogue-maintenance/declare-application#bind"
+      "source": "api-catalogue-maintenance/declare-application#bind",
+      "sej": [
+        {
+          "word": "Its step service",
+          "at": "/operations/service/configuration/expression",
+          "before": null,
+          "after": {
+            "$ref": "designs/api-catalogue-maintenance/data/consumers/coding-agent.json#/declarations/4/declaration/sej/steps/0/expression"
+          },
+          "example": {
+            "input": {
+              "$ref": "designs/api-catalogue-maintenance/data/consumers/coding-agent.json#/declarations/4/fixtures/0/input"
+            }
+          },
+          "answer": {
+            "file": "warehouse-service.zip",
+            "sha256": "be104cb0dcd49cd7a6f6841287ef2edde0852cd2f81ff16e7b0837f5e1d7219e",
+            "language": "java",
+            "export": "OrderController.place",
+            "network": "none",
+            "database": "seeded from each example's answers",
+            "examples": [
+              {
+                "id": "ritual",
+                "label": "Café Ritual's 50 bags",
+                "args": {
+                  "body": {
+                    "orderRef": "RITUAL-77812",
+                    "customerId": "cafe-ritual",
+                    "sku": "CAF-10442",
+                    "quantity": 50
+                  }
+                },
+                "answers": {
+                  "read-stock": {
+                    "status": "READ",
+                    "value": [
+                      {
+                        "sku": "CAF-10442",
+                        "status": "ACTIVE",
+                        "on_hand": 130,
+                        "reserved": 40,
+                        "daily_demand": 12,
+                        "lead_time_days": 7,
+                        "case_pack": 24
+                      }
+                    ]
+                  },
+                  "price": {
+                    "read-price": {
+                      "status": "READ",
+                      "value": [
+                        {
+                          "sku": "CAF-10442",
+                          "unit_cents": 1849,
+                          "tax_bp": 825
+                        }
+                      ]
+                    }
+                  },
+                  "record-order": {
+                    "status": "WROTE",
+                    "rows": 1
+                  },
+                  "reserve-stock": {
+                    "status": "WROTE",
+                    "rows": 1
+                  }
+                }
+              },
+              {
+                "id": "over",
+                "label": "120 bags, with 90 available",
+                "args": {
+                  "body": {
+                    "orderRef": "RITUAL-77813",
+                    "customerId": "cafe-ritual",
+                    "sku": "CAF-10442",
+                    "quantity": 120
+                  }
+                },
+                "answers": {
+                  "read-stock": {
+                    "status": "READ",
+                    "value": [
+                      {
+                        "sku": "CAF-10442",
+                        "status": "ACTIVE",
+                        "on_hand": 130,
+                        "reserved": 40,
+                        "daily_demand": 12,
+                        "lead_time_days": 7,
+                        "case_pack": 24
+                      }
+                    ]
+                  },
+                  "price": {
+                    "read-price": {
+                      "status": "READ",
+                      "value": [
+                        {
+                          "sku": "CAF-10442",
+                          "unit_cents": 1849,
+                          "tax_bp": 825
+                        }
+                      ]
+                    }
+                  }
+                }
+              },
+              {
+                "id": "decaf",
+                "label": "Decaf beans, DISCONTINUED",
+                "args": {
+                  "body": {
+                    "orderRef": "RITUAL-77814",
+                    "customerId": "cafe-ritual",
+                    "sku": "DEC-10443",
+                    "quantity": 10
+                  }
+                },
+                "answers": {
+                  "read-stock": {
+                    "status": "READ",
+                    "value": [
+                      {
+                        "sku": "DEC-10443",
+                        "status": "DISCONTINUED",
+                        "on_hand": 30,
+                        "reserved": 0,
+                        "daily_demand": 4,
+                        "lead_time_days": 7,
+                        "case_pack": 12
+                      }
+                    ]
+                  },
+                  "price": {
+                    "read-price": {
+                      "status": "READ",
+                      "value": [
+                        {
+                          "sku": "DEC-10443",
+                          "unit_cents": 1599,
+                          "tax_bp": 825
+                        }
+                      ]
+                    }
+                  }
+                }
+              },
+              {
+                "id": "unknown",
+                "label": "Mugs the warehouse doesn't hold",
+                "args": {
+                  "body": {
+                    "orderRef": "RITUAL-77815",
+                    "customerId": "cafe-ritual",
+                    "sku": "MUG-30001",
+                    "quantity": 6
+                  }
+                },
+                "answers": {
+                  "read-stock": {
+                    "status": "READ",
+                    "value": null
+                  }
+                }
+              },
+              {
+                "id": "unpriced",
+                "label": "Paper cups in stock, never priced",
+                "args": {
+                  "body": {
+                    "orderRef": "RITUAL-77816",
+                    "customerId": "cafe-ritual",
+                    "sku": "CUP-30012",
+                    "quantity": 10
+                  }
+                },
+                "answers": {
+                  "read-stock": {
+                    "status": "READ",
+                    "value": [
+                      {
+                        "sku": "CUP-30012",
+                        "status": "ACTIVE",
+                        "on_hand": 400,
+                        "reserved": 20,
+                        "daily_demand": 50,
+                        "lead_time_days": 5,
+                        "case_pack": 50
+                      }
+                    ]
+                  },
+                  "price": {
+                    "read-price": {
+                      "status": "READ",
+                      "value": null
+                    }
+                  }
+                }
+              },
+              {
+                "id": "zero",
+                "label": "An order for no units",
+                "args": {
+                  "body": {
+                    "orderRef": "RITUAL-77817",
+                    "customerId": "cafe-ritual",
+                    "sku": "CAF-10442",
+                    "quantity": 0
+                  }
+                },
+                "answers": {}
+              },
+              {
+                "id": "lowercase",
+                "label": "A lowercase SKU",
+                "args": {
+                  "body": {
+                    "orderRef": "RITUAL-77818",
+                    "customerId": "cafe-ritual",
+                    "sku": "caf-10442",
+                    "quantity": 50
+                  }
+                },
+                "answers": {}
+              },
+              {
+                "id": "down",
+                "label": "The database is down",
+                "args": {
+                  "body": {
+                    "orderRef": "RITUAL-77819",
+                    "customerId": "cafe-ritual",
+                    "sku": "CAF-10442",
+                    "quantity": 50
+                  }
+                },
+                "answers": {
+                  "read-stock": {
+                    "status": "FAILED",
+                    "refusal": {
+                      "code": "SQL_CONNECTION_FAILED"
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "word": "Its step group",
+          "at": "/operations/group/configuration/expression",
+          "before": null,
+          "after": {
+            "$ref": "designs/api-catalogue-maintenance/data/consumers/coding-agent.json#/declarations/4/declaration/sej/steps/1/expression"
+          }
+        },
+        {
+          "word": "Its step paired",
+          "at": "/operations/paired/configuration/expression",
+          "before": null,
+          "after": {
+            "$ref": "designs/api-catalogue-maintenance/data/consumers/coding-agent.json#/declarations/4/declaration/sej/steps/2/expression"
+          }
+        },
+        {
+          "word": "Its step agree",
+          "at": "/operations/agree/configuration/expression",
+          "before": null,
+          "after": {
+            "$ref": "designs/api-catalogue-maintenance/data/consumers/coding-agent.json#/declarations/4/declaration/sej/steps/3/expression"
+          }
+        },
+        {
+          "word": "Its step verified",
+          "at": "/operations/verified/configuration/expression",
+          "before": null,
+          "after": {
+            "$ref": "designs/api-catalogue-maintenance/data/consumers/coding-agent.json#/declarations/4/declaration/sej/steps/4/expression"
+          }
+        },
+        {
+          "word": "What selects SAME",
+          "at": "/then/variants/SAME/when",
+          "before": null,
+          "after": {
+            "$ref": "designs/api-catalogue-maintenance/data/consumers/coding-agent.json#/declarations/4/declaration/sej/outcomes/0/when"
+          }
+        },
+        {
+          "word": "What selects DIFFERS",
+          "at": "/then/variants/DIFFERS/when",
+          "before": null,
+          "after": {
+            "$ref": "designs/api-catalogue-maintenance/data/consumers/coding-agent.json#/declarations/4/declaration/sej/outcomes/1/when"
+          }
+        }
+      ]
     },
     {
       "key": "qualify",

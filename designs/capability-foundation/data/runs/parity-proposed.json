@@ -2,7 +2,7 @@
   "$schema": "../../contracts/run.draft.schema.json",
   "id": "parity-proposed",
   "use": "parity",
-  "digest": "sha256:1db8477f49d164fbd5a5b05bcf2ddb00e298c5ce19f6c55065d598f4b3d08e4e",
+  "digest": "sha256:10f3d0430331fc740dfed75c9ba4872460fb49a0b6c4ac2aeb0cb74ecdad0f72",
   "follows": {
     "run": "parity-held",
     "from": "execute",
@@ -115,7 +115,7 @@
       "receipt": {
         "id": "r-redeclare",
         "kind": "redeclaration-receipt.v1",
-        "digest": "sha256:43422680cd66f92bbab3957e35f260947a5cc67ad97b3ffb9767e44394a32e6e",
+        "digest": "sha256:788405453efa7edab3f57d4d2c2cb0d28d0fdf57a6bc59563553468dea1ce1db",
         "previous": "sha256:2a7eb0658da475081fc6ce5f5b860c8b14da6afc3cf9fb007e2e08a289805780"
       }
     },
@@ -133,8 +133,8 @@
       "receipt": {
         "id": "r-qualify",
         "kind": "qualification-receipt.v1",
-        "digest": "sha256:fa8b503b92b5e03fe6f2c372a5d1b37eb93a89affa3f1c81d0d567751428f6ed",
-        "previous": "sha256:43422680cd66f92bbab3957e35f260947a5cc67ad97b3ffb9767e44394a32e6e"
+        "digest": "sha256:a405a687578e2c8676fdf7c511eff30f940f6082dcc6cb65f8beab3320fe8e28",
+        "previous": "sha256:788405453efa7edab3f57d4d2c2cb0d28d0fdf57a6bc59563553468dea1ce1db"
       }
     },
     {
@@ -150,8 +150,8 @@
       "receipt": {
         "id": "r-candidate",
         "kind": "candidate-receipt.v1",
-        "digest": "sha256:de42bdebf2a27fa04dc6d5940b7480368ebdbfad527d89ea87a9b6f15cc0df8c",
-        "previous": "sha256:fa8b503b92b5e03fe6f2c372a5d1b37eb93a89affa3f1c81d0d567751428f6ed"
+        "digest": "sha256:aef8f4fd9b68d72d93d27dd74ac54da0136cdf5b5af8258ba79e967f7da7f689",
+        "previous": "sha256:a405a687578e2c8676fdf7c511eff30f940f6082dcc6cb65f8beab3320fe8e28"
       }
     },
     {
@@ -168,8 +168,8 @@
       "receipt": {
         "id": "r-reactivate",
         "kind": "reactivation-receipt.v1",
-        "digest": "sha256:99f5bfe1c3ef516b6a50b62e2507eafb3c46f55fa7364275d13895aaca55868c",
-        "previous": "sha256:de42bdebf2a27fa04dc6d5940b7480368ebdbfad527d89ea87a9b6f15cc0df8c"
+        "digest": "sha256:3da51252d9418bbdb771f211ae257a40a9fbd85a2f373221358158c8c91425e5",
+        "previous": "sha256:aef8f4fd9b68d72d93d27dd74ac54da0136cdf5b5af8258ba79e967f7da7f689"
       }
     },
     {
@@ -213,8 +213,8 @@
       "receipt": {
         "id": "r-observe",
         "kind": "run-observation.v1",
-        "digest": "sha256:495ed18dc14285ef02e2a56d23751848a2abbe3d4fb7fb91a37c5718fc55bea1",
-        "previous": "sha256:99f5bfe1c3ef516b6a50b62e2507eafb3c46f55fa7364275d13895aaca55868c"
+        "digest": "sha256:6da1f35bc48325207ef8d48cc6280928e2fe4f048cb5b49a73766c7ad8f8400a",
+        "previous": "sha256:3da51252d9418bbdb771f211ae257a40a9fbd85a2f373221358158c8c91425e5"
       }
     },
     {
@@ -232,8 +232,8 @@
         "id": "r-verify",
         "kind": "verification-receipt.v1",
         "proves": "verified",
-        "digest": "sha256:56cc736df4e02d47252b062902effec003d5d69140a77755cce76278f07d82f9",
-        "previous": "sha256:495ed18dc14285ef02e2a56d23751848a2abbe3d4fb7fb91a37c5718fc55bea1"
+        "digest": "sha256:20edb91b72816dfe4d87b48bbea0ad01c4f99497ad144b10196d708edc5e29fe",
+        "previous": "sha256:6da1f35bc48325207ef8d48cc6280928e2fe4f048cb5b49a73766c7ad8f8400a"
       }
     },
     {
@@ -252,8 +252,8 @@
         "id": "r-fulfill",
         "kind": "fulfillment-receipt.v1",
         "proves": "fulfilled",
-        "digest": "sha256:92998ff003b33e29f79a2397bde9a36b7d7e67803f58469a00d88c42bd2f7ada",
-        "previous": "sha256:56cc736df4e02d47252b062902effec003d5d69140a77755cce76278f07d82f9"
+        "digest": "sha256:da1f113992ac6151d86db922137f90cd014779921d86a79da44458d5f4f4a056",
+        "previous": "sha256:20edb91b72816dfe4d87b48bbea0ad01c4f99497ad144b10196d708edc5e29fe"
       }
     }
   ],
@@ -294,7 +294,188 @@
       "key": "store",
       "word": "Store generation 55",
       "observed": "The estate stores generation 55 as the catalogue composed it, with the capability that shows parity and the one that opens a pull request, and reads it back the same.",
-      "source": "api-catalogue-maintenance/declare-parity#bind-pr"
+      "source": "api-catalogue-maintenance/declare-parity#bind-pr",
+      "sej": [
+        {
+          "word": "Its step was",
+          "at": "/operations/was/configuration/expression",
+          "before": null,
+          "after": {
+            "$ref": "designs/api-catalogue-maintenance/data/consumers/coding-agent.json#/declarations/5/declaration/sej/steps/0/expression"
+          },
+          "example": {
+            "input": {
+              "$ref": "designs/api-catalogue-maintenance/data/consumers/coding-agent.json#/declarations/5/fixtures/0/input"
+            }
+          },
+          "answer": {
+            "repository": "sfx-platform",
+            "folder": "live-circuit",
+            "commit": "dca3fb7",
+            "language": "node",
+            "network": "none",
+            "code": "as it was",
+            "tests": [
+              {
+                "id": "host times keep their UTC instant with seven fractional digits or no zone",
+                "args": {},
+                "answers": {}
+              },
+              {
+                "id": "a live run is named by the channel record itself, before any graph is captured",
+                "args": {},
+                "answers": {}
+              },
+              {
+                "id": "a run joined part-way is listed by its own identity and never as held",
+                "args": {},
+                "answers": {}
+              },
+              {
+                "id": "live and retained rows merge by run, live state first, newest first",
+                "args": {},
+                "answers": {}
+              },
+              {
+                "id": "the API host list of retained runs becomes one row per run, never inferring completion",
+                "args": {},
+                "answers": {}
+              },
+              {
+                "id": "a run ID names its capability only through its own retained record",
+                "args": {},
+                "answers": {}
+              }
+            ]
+          }
+        },
+        {
+          "word": "Its step replaced",
+          "at": "/operations/replaced/configuration/expression",
+          "before": null,
+          "after": {
+            "$ref": "designs/api-catalogue-maintenance/data/consumers/coding-agent.json#/declarations/5/declaration/sej/steps/1/expression"
+          }
+        },
+        {
+          "word": "Its step paired",
+          "at": "/operations/paired/configuration/expression",
+          "before": null,
+          "after": {
+            "$ref": "designs/api-catalogue-maintenance/data/consumers/coding-agent.json#/declarations/5/declaration/sej/steps/2/expression"
+          }
+        },
+        {
+          "word": "Its step parity",
+          "at": "/operations/parity/configuration/expression",
+          "before": null,
+          "after": {
+            "$ref": "designs/api-catalogue-maintenance/data/consumers/coding-agent.json#/declarations/5/declaration/sej/steps/3/expression"
+          }
+        },
+        {
+          "word": "Its step verdict",
+          "at": "/operations/verdict/configuration/expression",
+          "before": null,
+          "after": {
+            "$ref": "designs/api-catalogue-maintenance/data/consumers/coding-agent.json#/declarations/5/declaration/sej/steps/4/expression"
+          }
+        },
+        {
+          "word": "What selects PARITY",
+          "at": "/then/variants/PARITY/when",
+          "before": null,
+          "after": {
+            "$ref": "designs/api-catalogue-maintenance/data/consumers/coding-agent.json#/declarations/5/declaration/sej/outcomes/0/when"
+          }
+        },
+        {
+          "word": "What selects DIFFERS",
+          "at": "/then/variants/DIFFERS/when",
+          "before": null,
+          "after": {
+            "$ref": "designs/api-catalogue-maintenance/data/consumers/coding-agent.json#/declarations/5/declaration/sej/outcomes/1/when"
+          }
+        },
+        {
+          "word": "Its step proof",
+          "at": "/operations/proof/configuration/expression",
+          "before": null,
+          "after": {
+            "$ref": "designs/api-catalogue-maintenance/data/consumers/coding-agent.json#/declarations/6/declaration/sej/steps/0/expression"
+          },
+          "example": {
+            "input": {
+              "$ref": "designs/api-catalogue-maintenance/data/consumers/coding-agent.json#/declarations/6/fixtures/0/input"
+            }
+          },
+          "answer": {
+            "repository": "sfx-platform",
+            "folder": "live-circuit",
+            "base": "dca3fb7",
+            "tests": [
+              {
+                "id": "host times keep their UTC instant with seven fractional digits or no zone"
+              },
+              {
+                "id": "a live run is named by the channel record itself, before any graph is captured"
+              },
+              {
+                "id": "a run joined part-way is listed by its own identity and never as held"
+              },
+              {
+                "id": "live and retained rows merge by run, live state first, newest first"
+              },
+              {
+                "id": "the API host list of retained runs becomes one row per run, never inferring completion"
+              },
+              {
+                "id": "a run ID names its capability only through its own retained record"
+              }
+            ]
+          }
+        },
+        {
+          "word": "Its step open",
+          "at": "/operations/open/configuration/expression",
+          "before": null,
+          "after": {
+            "$ref": "designs/api-catalogue-maintenance/data/consumers/coding-agent.json#/declarations/6/declaration/sej/steps/1/expression"
+          }
+        },
+        {
+          "word": "Its step opened",
+          "at": "/operations/opened/configuration/expression",
+          "before": null,
+          "after": {
+            "$ref": "designs/api-catalogue-maintenance/data/consumers/coding-agent.json#/declarations/6/declaration/sej/steps/2/expression"
+          }
+        },
+        {
+          "word": "What selects OPENED",
+          "at": "/then/variants/OPENED/when",
+          "before": null,
+          "after": {
+            "$ref": "designs/api-catalogue-maintenance/data/consumers/coding-agent.json#/declarations/6/declaration/sej/outcomes/0/when"
+          }
+        },
+        {
+          "word": "What selects OPENED_AS_DRAFT",
+          "at": "/then/variants/OPENED_AS_DRAFT/when",
+          "before": null,
+          "after": {
+            "$ref": "designs/api-catalogue-maintenance/data/consumers/coding-agent.json#/declarations/6/declaration/sej/outcomes/1/when"
+          }
+        },
+        {
+          "word": "What selects REFUSED",
+          "at": "/then/variants/REFUSED/when",
+          "before": null,
+          "after": {
+            "$ref": "designs/api-catalogue-maintenance/data/consumers/coding-agent.json#/declarations/6/declaration/sej/outcomes/2/when"
+          }
+        }
+      ]
     },
     {
       "key": "qualify",

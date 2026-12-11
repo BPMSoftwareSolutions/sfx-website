@@ -5,7 +5,7 @@
   "description": "data/lifecycle.json: the commission (reusable-foundational-capabilities.md) as data. The thirteen invariants, the thirteen stages every capability passes through, the seven readiness states, the five components and what each owns, and the nine foundational capabilities. Each foundational capability says the stages it serves, the invariants it holds, its contract (input, result, effect, acceptance, failure response) and every capability that provides it, named by identity and drawn from where it is kept: nothing is copied here (composition by reference, CE1 to CE8). A readiness state is proved by a receipt of its own kind, never inferred from another state's receipt; scripts/check.mjs holds that no two states share a receipt kind. The lifecycle's own scenario circuit is data/circuits/capability-lifecycle.json, under circuit maintenance's circuit contract, with one operation for each stage, each calling the foundational capability that stage names. A capability the authoring decision excludes (one that authors through the estate's own writers) is listed under excluded with the rule it breaks, and never stands as a provider. Draft: the design's, never shipped.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["$schema", "about", "brief", "read", "circuit", "invariants", "stages", "selects", "guards", "nested", "throughout", "states", "components", "foundations", "excluded"],
+  "required": ["$schema", "about", "brief", "read", "circuit", "invariants", "stages", "selects", "builds", "guards", "nested", "throughout", "states", "components", "foundations", "excluded"],
   "properties": {
     "$schema": { "const": "../contracts/lifecycle.draft.schema.json" },
     "about": { "type": "string", "minLength": 1, "maxLength": 900 },
@@ -50,6 +50,13 @@
           "foundations": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/foundation" }, "description": "The foundational capabilities that hold it." }
         }
       }
+    },
+    "builds": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+      "description": "The capabilities whose steps build or update a circuit (author, compose, store, re-pin). At every step of every scene through one of them, the view draws that step's transformation of the expressions, and scripts/check.mjs holds it."
     },
     "selects": {
       "type": "object",

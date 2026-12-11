@@ -228,6 +228,12 @@
       }
     }
   },
+  "builds": [
+    "author-capability",
+    "compose-declaration",
+    "store-declaration",
+    "re-pin"
+  ],
   "stages": [
     {
       "id": "discover",

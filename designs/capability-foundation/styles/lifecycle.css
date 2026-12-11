@@ -314,6 +314,28 @@ body.has-player #lc-dialog {
   margin: 4px;
 }
 /* The SEJ a work wrote or changed: each expression in colour, before and after side by side, then its example and answer. */
+#lc .strip {
+  display: grid;
+  gap: 8px;
+  margin: 8px 0;
+  padding: 10px 12px;
+  border: 1px solid var(--line2);
+  border-left: 3px solid var(--cyan);
+  border-radius: 10px;
+  background: var(--panel);
+}
+#lc .strip h3 {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin: 0;
+  font-size: 13px;
+}
+#lc .strip .sej-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 8px;
+}
 #lc-dialog .sej-x {
   display: grid;
   gap: 8px;

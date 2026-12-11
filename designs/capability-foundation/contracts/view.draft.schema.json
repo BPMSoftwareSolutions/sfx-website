@@ -5,7 +5,7 @@
   "description": "js/view.js viewOf(state): the trail, the view bar, what is open, the canvas's rows and every chip on them (its kind, words, glyph or artwork, light, standing, the circuit blueprint it holds, where it links and its popup's facts), the open circuit with the parts the run has lit and the route it took along the drawing's own wires, the estate view's chips as the run invokes them, the lens (a few big tiles and its actions), the open dialog and the scene player. Every word in it comes from surface.json or the data, every glyph from kinds.json. scripts/check.mjs holds it at every beat of every scene, and the view's data-driven test draws it from this contract's example. The build draws the same view from the same data. Draft: the design's, never shipped.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["trail", "viewbar", "open", "canvas", "circuit", "estate", "lens", "dialog", "player"],
+  "required": ["trail", "viewbar", "open", "canvas", "circuit", "estate", "lens", "dialog", "strip", "player"],
   "properties": {
     "trail": {
       "type": "array",
@@ -176,6 +176,24 @@
                 }
               }
             }
+          }
+        }
+      ]
+    },
+    "strip": {
+      "description": "What the step the run is at did to the expressions of the circuit it builds or updates, drawn under the step's own line, above the circuit, at every such step without a click: each change at its pointer before beside after, each expression it wrote or changed in colour with its preview, or one line saying it changed none. Null at a step that builds or updates no circuit.",
+      "anyOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["work", "word", "unchanged", "expressions", "changes"],
+          "properties": {
+            "work": { "$ref": "#/$defs/id" },
+            "word": { "$ref": "#/$defs/text" },
+            "unchanged": { "type": "boolean" },
+            "expressions": { "type": "array", "items": { "$ref": "https://www.sidefx.io/designs/capability-foundation/run.draft.json#/properties/work/items/properties/sej/items" } },
+            "changes": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["at", "before", "after"], "properties": { "at": { "type": "string", "maxLength": 300 }, "before": {}, "after": {} } } }
           }
         }
       ]
@@ -395,6 +413,7 @@
         "actions": [{ "id": "resume", "word": "Resume the request", "glyph": "resume", "target": "act:resume", "primary": true }]
       },
       "dialog": null,
+      "strip": null,
       "player": {
         "scene": "lease",
         "chapters": [{ "id": "held", "title": "Ready, and not done", "beats": 2 }],

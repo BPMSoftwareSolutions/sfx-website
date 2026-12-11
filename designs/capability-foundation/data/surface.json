@@ -145,7 +145,11 @@
     "answers": "Answers",
     "was": "Answered before",
     "changed": "What changed",
-    "expression": "Its expression"
+    "expression": "Its expression",
+    "strip": "What this step did to its expressions",
+    "stripNone": "This step changes no expression",
+    "stripAll": "Every expression, before and after",
+    "removed": "Removed"
   },
   "verbs": {
     "circuit": "Open circuit",

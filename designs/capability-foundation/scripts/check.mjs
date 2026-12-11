@@ -121,8 +121,11 @@ for (const r of Object.values(d.runs)) {
   for (const w of r.work)
     for (const x of w.sej ?? []) {
       const at = r.id + '/' + w.key + ' ' + x.word;
-      assert.deepEqual(preview(x.after, x.example), { value: x.answer }, at);
-      if (x.before !== null && x.was !== undefined) assert.deepEqual(preview(x.before, x.example), { value: x.was }, at + ' before');
+      if (x.example) {
+        assert.ok(x.after === null || 'answer' in x, at + ' has an example and no answer');
+        if (x.after !== null) assert.deepEqual(preview(x.after, x.example), { value: x.answer }, at);
+        if (x.before !== null && x.was !== undefined) assert.deepEqual(preview(x.before, x.example), { value: x.was }, at + ' before');
+      }
       if (x.before !== null) assert.notDeepEqual(x.before, x.after, at);
     }
   for (const x of r.executions) {
@@ -199,6 +202,10 @@ for (let i = 0; i <= beats.length; i++) {
   const v = viewOf(d, s),
     r = d.runs[s.run];
   check('view', v);
+  // Every step that builds or updates a circuit shows what it did to the expressions, no exception.
+  const doing = r.executions.find((x) => x.key === s.through);
+  if (i && L.builds.includes(doing?.capability))
+    assert(v.strip && (v.strip.unchanged || v.strip.expressions.length), u.id + ' beat ' + i + ': ' + s.through + ' builds or updates a circuit and shows no transformation');
   if (i) {
     assert.equal(v.estate.chips.at(-1).key, s.through);
     encountered.add(s.run + '/' + s.through);

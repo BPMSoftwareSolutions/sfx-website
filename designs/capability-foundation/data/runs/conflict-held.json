@@ -2,7 +2,7 @@
   "$schema": "../../contracts/run.draft.schema.json",
   "id": "conflict-held",
   "use": "conflict",
-  "digest": "sha256:faa0f04970b7033c16c195977c1c4a07ab0bb994b773a490f91e2a6c497a2868",
+  "digest": "sha256:dd7031d99a2e9503e2d96859a00d637208e1ba017adb0d0d071e14eb83a02c32",
   "follows": null,
   "subject": {
     "kind": "generation",
@@ -62,7 +62,7 @@
         "id": "r-declare",
         "kind": "declaration-receipt.v1",
         "proves": "declared",
-        "digest": "sha256:5ea5234d0a99dbeb5525345d9c060f68bfe020457faed41254ed1956bd428de6",
+        "digest": "sha256:3b853d76bd3465386190e3c558d014874c14a32003e9165e9234265732e812ac",
         "previous": null
       }
     },
@@ -80,8 +80,8 @@
         "id": "r-validate",
         "kind": "completeness-receipt.v1",
         "proves": "complete",
-        "digest": "sha256:61dee0dd6b507170a752544f360739f24ea76aa4b6e5d1416963e0e3a9f9fc7a",
-        "previous": "sha256:5ea5234d0a99dbeb5525345d9c060f68bfe020457faed41254ed1956bd428de6"
+        "digest": "sha256:bf19bf4b3c7fdb0cc1d5164007b239ce403bf8801947f0dff03ff144c052a01e",
+        "previous": "sha256:3b853d76bd3465386190e3c558d014874c14a32003e9165e9234265732e812ac"
       }
     },
     {
@@ -98,8 +98,8 @@
         "id": "r-publish",
         "kind": "publication-receipt.v1",
         "proves": "published",
-        "digest": "sha256:44fa9c689eab22caf2db34713711c2acd87867d6ee666e89cd45afc0acfa66e0",
-        "previous": "sha256:61dee0dd6b507170a752544f360739f24ea76aa4b6e5d1416963e0e3a9f9fc7a"
+        "digest": "sha256:162991cdfcd8ab8ca222ef4fcdd05644f3aa58a8f82a1f3638656c658b4b341d",
+        "previous": "sha256:bf19bf4b3c7fdb0cc1d5164007b239ce403bf8801947f0dff03ff144c052a01e"
       }
     },
     {
@@ -158,7 +158,8 @@
       "key": "store",
       "word": "Store the retirement",
       "observed": "The retirement of read-api-retained-content-asset is stored as a change set on generation 20. Nothing is deleted: the next catalogue simply does not name it.",
-      "source": "api-catalogue-maintenance/retire#retire"
+      "source": "api-catalogue-maintenance/retire#retire",
+      "unchanged": true
     },
     {
       "key": "qualify",

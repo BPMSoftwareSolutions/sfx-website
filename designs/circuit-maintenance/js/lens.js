@@ -139,8 +139,8 @@ function tilesOf(S, D, kind, key) {
       t.push(['kernel-runtime', { value: item.runtime, sub: item.word, glyph: item.glyph, tone: item.tone }]);
       t.push(['kernel-schema', { value: lang.entry.join(', '), sub: item.language, pop: JSON.stringify(lang, null, 1) }]);
       t.push(['kernel-providers', { value: String(users.length), sub: users.map((/** @type {any} */ p) => p.id).join(', '), go: users[0] ? { sel: `provider:${users[0].id}` } : undefined }]);
-      const ran = (S.last?.[cap]?.steps ?? []).filter((/** @type {any} */ x) => x.result === 'ok').map((/** @type {any} */ x) => ops.find((o) => o.name === x.op)).filter((/** @type {any} */ o) => o && users.some((/** @type {any} */ p) => p.id === (o.provider ?? o.calls)));
-      if (ran[0]) { const pf = D.kernels.profiles[ran[0].provider ?? ran[0].calls]; t.push(['kernel-resolved', { value: pf.host.providerProfileId, sub: Object.entries(pf.entry).map(([a, b]) => `${a} ${b}`).join(' · '), tone: 'ok', pop: JSON.stringify({ read: pf.host, resolved: pf.entry, loaded: pf.digest, returned: pf.answer }, null, 1) }]); }
+      const ran = (S.last?.[cap]?.steps ?? []).filter((/** @type {any} */ x) => x.result === 'ok').map((/** @type {any} */ x) => ops.find((o) => o.name === x.op)).filter((/** @type {any} */ o) => o && users.some((/** @type {any} */ p) => p.id === o.provider || p.id === o.calls));
+      if (ran[0]) { const pf = D.kernels.profiles[users.find((/** @type {any} */ p) => p.id === ran[0].provider || p.id === ran[0].calls).id]; t.push(['kernel-resolved', { value: pf.host.providerProfileId, sub: Object.entries(pf.entry).map(([a, b]) => `${a} ${b}`).join(' · '), tone: 'ok', pop: JSON.stringify({ read: pf.host, resolved: pf.entry, loaded: pf.digest, returned: pf.answer }, null, 1) }]); }
       break;
     }
     case 'model': {
@@ -744,9 +744,10 @@ export function declarationPanelOf(S, D) {
  * @param {any} D @param {any} c the circuit @param {any} r a result of runOf
  */
 function resolutionsOf(D, c, r) {
+  const byOp = (/** @type {any} */ op) => [op?.provider, op?.calls].map((p) => D.kernels.profiles[p]).find(Boolean);
   const W = D.surface.panels.run.resolution;
   const rows = r.steps.filter((/** @type {any} */ s) => s.result === 'ok').map((/** @type {any} */ s) => {
-    const op = (c.operations ?? []).find((/** @type {any} */ o) => o.name === s.op), pf = D.kernels.profiles[op?.provider ?? op?.calls], kn = pf && D.kernels.kernels.find((/** @type {any} */ k) => k.id === pf.kernel);
+    const op = (c.operations ?? []).find((/** @type {any} */ o) => o.name === s.op), pf = byOp(op), kn = pf && D.kernels.kernels.find((/** @type {any} */ k) => k.id === pf.kernel);
     return kn ? { s, pf, kn } : null;
   }).filter(Boolean);
   if (!rows.length) return '';

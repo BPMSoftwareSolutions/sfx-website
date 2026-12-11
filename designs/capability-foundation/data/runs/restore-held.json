@@ -2,7 +2,7 @@
   "$schema": "../../contracts/run.draft.schema.json",
   "id": "restore-held",
   "use": "restore",
-  "digest": "sha256:d604d75311c7408163138be8f4165b228dc1a09dd61b0a650716b271ec2b2592",
+  "digest": "sha256:7879f41857ff5a1cba6b81f630985e6ac5d210c4b3a0e5dedf13832e48f39a53",
   "follows": null,
   "subject": {
     "kind": "generation",
@@ -69,7 +69,7 @@
         "id": "r-declare",
         "kind": "declaration-receipt.v1",
         "proves": "declared",
-        "digest": "sha256:a494b9e8f12cd89c6e79599911123207db6bf7f4c079a4d6c3d6a2a1d16ce174",
+        "digest": "sha256:8fcffebfa56920e8a318095e2588176158fbcb2cebd01128129ffba111e77098",
         "previous": null
       }
     },
@@ -87,8 +87,8 @@
         "id": "r-validate",
         "kind": "completeness-receipt.v1",
         "proves": "complete",
-        "digest": "sha256:434c4a869425d1436f0ad63c3f980eae024fbec4ead9f5d02b13095a80e3d926",
-        "previous": "sha256:a494b9e8f12cd89c6e79599911123207db6bf7f4c079a4d6c3d6a2a1d16ce174"
+        "digest": "sha256:de5b73716b13789db38cd600dbe1ece028fa23290b4750ebc9b9b122357a5a48",
+        "previous": "sha256:8fcffebfa56920e8a318095e2588176158fbcb2cebd01128129ffba111e77098"
       }
     },
     {
@@ -105,8 +105,8 @@
         "id": "r-publish",
         "kind": "publication-receipt.v1",
         "proves": "published",
-        "digest": "sha256:670c1219afa1ca402be3cefaf89c8998cb625bf33904232ff8ee740452869b62",
-        "previous": "sha256:434c4a869425d1436f0ad63c3f980eae024fbec4ead9f5d02b13095a80e3d926"
+        "digest": "sha256:032e27ca598453e27c5211e5b5223b44154fdfa501576b9772c772fc959a04e7",
+        "previous": "sha256:de5b73716b13789db38cd600dbe1ece028fa23290b4750ebc9b9b122357a5a48"
       }
     },
     {
@@ -124,8 +124,8 @@
         "id": "r-activate",
         "kind": "activation-receipt.v1",
         "proves": "active",
-        "digest": "sha256:96103b0d7ba4f7198f34af02a4d1fec0a8461763fe0b8d6023661d2db96ee557",
-        "previous": "sha256:670c1219afa1ca402be3cefaf89c8998cb625bf33904232ff8ee740452869b62"
+        "digest": "sha256:5fa05292762227db1803ee9dfdad1fa71c4f3082e5c393b96abdee83e422734d",
+        "previous": "sha256:032e27ca598453e27c5211e5b5223b44154fdfa501576b9772c772fc959a04e7"
       }
     },
     {
@@ -184,7 +184,22 @@
     {
       "key": "store",
       "word": "Store generation 20",
-      "observed": "Generation 20 as first published adds one command, preview-ontology-change-set. Its declaration is stored and reads back the same."
+      "observed": "Generation 20 as first published adds one command, preview-ontology-change-set. Its declaration is stored and reads back the same.",
+      "sej": [
+        {
+          "word": "The command’s call, composed",
+          "at": "/operations/prepare/configuration/expression/fields/executionTarget",
+          "before": null,
+          "after": {
+            "op": "literal",
+            "value": "preview-ontology-change-set"
+          },
+          "example": {
+            "input": {}
+          },
+          "answer": "preview-ontology-change-set"
+        }
+      ]
     },
     {
       "key": "qualify",

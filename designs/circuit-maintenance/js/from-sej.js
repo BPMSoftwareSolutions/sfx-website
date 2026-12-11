@@ -73,9 +73,22 @@ export function circuitOfSej(source) {
  *                                of `step`: the invocation's provider is that capability, its port is that capability's given contract,
  *                                and the provider list holds it as a capability. → { doc, binding: { slot, platform, port, provider } }
  */
-const TRANSFORM = 'sda-authority-transformation-port.v1',
-  INVOKE = 'generic-capability-invocation.v1';
-import { canonical, sha256 } from './declaration.js';
+import { canonical, sha256, configurationOf, selectsOf } from './declaration.js';
+import { live } from './model.js';
+
+/**
+ * Where an expression's step, call and value land: the ports and slots, as data/sej.json derives holds them. Every caller hands the document's
+ * (D.sej.derives); the one here is only what a caller that reads no data gets (scripts/from-sej-try.mjs), and scripts/check.mjs holds it equal.
+ */
+export const DERIVES = {
+  ports: { transform: 'sda-authority-transformation-port.v1', invoke: 'generic-capability-invocation.v1' },
+  slots: { request: '{cap}-{step}-request', call: '{cap}-{step}', value: '{cap}-{step}' },
+  fromTemplate: [{ id: '{cap}-{step}-request-port', slot: 'request' }, { id: '{cap}-dispatch-port', slot: 'call' }, { id: '{cap}-{step}-port', slot: 'call' }],
+  requestSuffix: '-request',
+  composes: { target: 'executionTarget', request: 'dispatchRequest', result: 'result' },
+};
+/** @param {string} t @param {Record<string, string>} v */
+export const slotId = (t, v) => t.replace(/\{(\w+)\}/g, (_, k) => v[k] ?? '');
 
 /** @param {any} x */
 const firstRead = (x) => {
@@ -98,8 +111,9 @@ const firstRead = (x) => {
   return null;
 };
 
-/** @param {any} source @param {{ namespace?: string, file?: string, read?: string }} [o] */
+/** @param {any} source @param {{ namespace?: string, file?: string, read?: string, derives?: typeof DERIVES }} [o] */
 export function circuitDocOfSej(source, o = {}) {
+  const V = o.derives ?? DERIVES, TRANSFORM = V.ports.transform, INVOKE = V.ports.invoke;
   const id = source.id,
     shape = circuitOfSej(source),
     digest = (/** @type {any} */ v) => {
@@ -111,34 +125,34 @@ export function circuitDocOfSej(source, o = {}) {
     providers = [];
   for (const s of source.steps ?? []) {
     if (s.provider) {
-      const compose = { expression: { op: 'object', fields: { executionTarget: { op: 'literal', value: s.provider }, dispatchRequest: s.expression } } };
+      const compose = { expression: { op: 'object', fields: { [V.composes.target]: { op: 'literal', value: s.provider }, [V.composes.request]: s.expression } } };
       operations.push({
-        name: s.name + '-request',
+        name: s.name + V.requestSuffix,
         kind: 'transformation',
-        slot: id + '-' + s.name + '-request',
+        slot: slotId(V.slots.request, { cap: id, step: s.name }),
         provider: null,
         calls: s.provider,
         dispatch: false,
         language: 'plain',
-        binding: JSON.stringify({ port: TRANSFORM, composes: 'dispatchRequest', for: s.name }),
+        binding: JSON.stringify({ port: TRANSFORM, composes: V.composes.request, for: s.name }),
         configuration: compose,
         digest: digest(compose),
       });
-      slots.push({ id: id + '-' + s.name + '-request', platform: TRANSFORM });
-      const binding = { providerId: s.provider, capabilityIdPath: 'executionTarget', requestPath: 'dispatchRequest', resultPath: 'result' };
+      slots.push({ id: slotId(V.slots.request, { cap: id, step: s.name }), platform: TRANSFORM });
+      const binding = { providerId: s.provider, capabilityIdPath: V.composes.target, requestPath: V.composes.request, resultPath: V.composes.result };
       operations.push({
         name: s.name,
         kind: 'invocation',
-        slot: id + '-' + s.name,
+        slot: slotId(V.slots.call, { cap: id, step: s.name }),
         provider: s.provider,
         calls: s.provider,
         dispatch: false,
         language: 'plain',
         binding: JSON.stringify(binding),
-        request: s.name + '-request',
+        request: s.name + V.requestSuffix,
         digest: digest(binding),
       });
-      slots.push({ id: id + '-' + s.name, platform: INVOKE });
+      slots.push({ id: slotId(V.slots.call, { cap: id, step: s.name }), platform: INVOKE });
       if (!providers.some((p) => p.id === s.provider))
         providers.push({ id: s.provider, name: s.provider, role: 'capability', declared: true, fixture: false, via: null, emblem: null });
     } else {
@@ -146,7 +160,7 @@ export function circuitDocOfSej(source, o = {}) {
       operations.push({
         name: s.name,
         kind: 'transformation',
-        slot: id + '-' + s.name,
+        slot: slotId(V.slots.value, { cap: id, step: s.name }),
         provider: null,
         calls: null,
         dispatch: false,
@@ -155,7 +169,7 @@ export function circuitDocOfSej(source, o = {}) {
         configuration: compute,
         digest: digest(compute),
       });
-      slots.push({ id: id + '-' + s.name, platform: TRANSFORM });
+      slots.push({ id: slotId(V.slots.value, { cap: id, step: s.name }), platform: TRANSFORM });
     }
   }
   const variants = (source.outcomes ?? []).map((x) => {
@@ -190,7 +204,7 @@ export function circuitDocOfSej(source, o = {}) {
 }
 
 /** @param {any} doc @param {string} step @param {any} provider */
-export function bindAsProvider(doc, step, provider) {
+export function bindAsProvider(doc, step, provider, V = DERIVES) {
   const next = structuredClone(doc),
     op = next.operations.find((/** @type {any} */ x) => x.name === step && x.kind === 'invocation');
   if (!op) throw Error('No call step ' + step);
@@ -198,11 +212,96 @@ export function bindAsProvider(doc, step, provider) {
   op.calls = provider.id;
   op.binding = JSON.stringify({ ...JSON.parse(op.binding), providerId: provider.id });
   const compose = next.operations.find((/** @type {any} */ x) => x.name === op.request);
-  if (compose?.configuration?.expression?.fields?.executionTarget) compose.configuration.expression.fields.executionTarget = { op: 'literal', value: provider.id };
+  if (compose?.configuration?.expression?.fields?.[V.composes.target]) compose.configuration.expression.fields[V.composes.target] = { op: 'literal', value: provider.id };
   if (compose) compose.calls = provider.id;
   if (!next.providers.some((/** @type {any} */ p) => p.id === provider.id))
     next.providers.push({ id: provider.id, name: provider.name ?? provider.id, role: 'capability', declared: false, fixture: false, via: null, emblem: null });
   next.providers = next.providers.filter((/** @type {any} */ p) => next.operations.some((/** @type {any} */ x) => x.provider === p.id));
   const slot = next.slots.find((/** @type {any} */ x) => x.id === op.slot);
-  return { doc: next, binding: { slot: op.slot, platform: slot?.platform ?? INVOKE, port: provider.given?.contract ?? provider.id + '-request.v1', provider: provider.id } };
+  return { doc: next, binding: { slot: op.slot, platform: slot?.platform ?? V.ports.invoke, port: provider.given?.contract ?? provider.id + '-request.v1', provider: provider.id } };
+}
+
+/**
+ * The expressions a circuit is written as, read from the circuit as it stands (each step's expression, each outcome's selection, the request's
+ * fields). Nothing here names a capability. @param {any} E @param {any} D @param {string} cap */
+export function sourceOfWritten(E, D, cap) {
+  const c = E.circuits[cap];
+  const ops = (c.operations ?? []).filter(live);
+  const steps = ops.filter((/** @type {any} */ o) => !o.for).map((/** @type {any} */ o) => {
+    const writer = o.dispatch ? ops.find((/** @type {any} */ x) => x.name === o.request) : o;
+    return { name: o.name, provider: o.dispatch ? o.calls : null, expression: writer ? configurationOf(E, D, cap, writer)?.expression ?? null : null };
+  });
+  return {
+    id: cap,
+    given: (c.given?.fields ?? []).filter(live).map((/** @type {any} */ f) => ({ name: f.name, type: f.type, ...(f.schema ? { schema: f.schema } : {}) })),
+    steps,
+    outcomes: (c.then?.variants ?? []).filter(live).map((/** @type {any} */ v) => ({ id: v.id, classification: v.classification, when: v.when ? selectsOf(v.when) : null })),
+  };
+}
+
+/**
+ * The circuit its expressions create, for a capability composed here whose every step and outcome is written as an expression; null for any
+ * other. The workbench's marks (what is staged) and the capability's own words are carried over onto it.
+ * @param {any} E @param {any} D @param {string} cap
+ */
+export function writtenOf(E, D, cap) {
+  const c = E.circuits[cap];
+  if (!c || c._state !== 'added') return null;
+  const src = sourceOfWritten(E, D, cap);
+  if (src.steps.some((/** @type {any} */ s) => !s.expression) || src.outcomes.some((/** @type {any} */ o) => !o.when)) return null;
+  const doc = circuitDocOfSej(src, { namespace: c.namespace, derives: D.sej.derives });
+  // Only a circuit whose steps are the ones its expressions create is drawn from them.
+  const mine = (c.operations ?? []).filter(live).map((/** @type {any} */ o) => o.name).sort().join(), theirs = doc.operations.map((/** @type {any} */ o) => o.name).sort().join();
+  if (mine !== theirs) return null;
+  const mark = (/** @type {any[]} */ mine, /** @type {any[]} */ theirs, /** @type {string} */ key) => mine.map((x) => { const t = (theirs ?? []).find((/** @type {any} */ y) => y[key] === x[key] && live(y)); return t?._state ? { ...x, _state: t._state, ...(t._edits ? { _edits: t._edits } : {}) } : x; });
+  return {
+    ...doc,
+    namespace: c.namespace ?? doc.namespace,
+    words: c.words ?? doc.words,
+    event: c.event ?? doc.event,
+    identity: c.identity ?? doc.identity,
+    experience: c.experience ?? null,
+    emblem: c.emblem ?? null,
+    given: { ...doc.given, ...(c.given?.contract ? { contract: c.given.contract } : {}), fields: mark(doc.given.fields, c.given?.fields, 'name') },
+    operations: mark(doc.operations, c.operations, 'name'),
+    slots: mark(doc.slots, c.slots, 'id'),
+    providers: mark(doc.providers, c.providers, 'id'),
+    then: { ...doc.then, ...(c.then?.contract ? { contract: c.then.contract } : {}), named: c.then?.named ?? [], variants: mark(doc.then.variants, c.then?.variants, 'id') },
+  };
+}
+
+/**
+ * A new capability's initial body of SEJ, scaffolded so most of its first expressions are written for it: each call step's request is
+ * composed field by field (every field the provider's port takes, read from the given field of the same name, or left null for the person
+ * to complete), and each outcome's selection is the answer that decides it (the step, the member, the value). The scaffold is SEJ first:
+ * the circuit is resolved from what it writes (circuitDocOfSej), never drawn before it.
+ *
+ *   scaffoldSej(spec)   spec: { id, intent?, given: [{ name, type?, schema? }], calls: [{ name, provider, takes: [field names] }],
+ *                       outcomes: [{ id, step, path, is, classification? }] } → a source circuitDocOfSej takes, with `open`: the
+ *                       pointers the person still has to complete (each field no given field fills)
+ */
+/** @param {any} spec */
+export function scaffoldSej(spec) {
+  const given = new Set((spec.given ?? []).map((/** @type {any} */ f) => f.name)),
+    open = /** @type {string[]} */ ([]);
+  const steps = (spec.calls ?? []).map((/** @type {any} */ c) => ({
+    name: c.name,
+    provider: c.provider,
+    expression: {
+      op: 'object',
+      fields: Object.fromEntries(
+        (c.takes ?? []).map((/** @type {string} */ f) => {
+          if (given.has(f)) return [f, { op: 'path', path: f }];
+          open.push('/steps/' + c.name + '/expression/fields/' + f);
+          return [f, { op: 'literal', value: null }];
+        }),
+      ),
+    },
+  }));
+  const outcomes = (spec.outcomes ?? []).map((/** @type {any} */ o) => ({
+    id: o.id,
+    classification: o.classification ?? null,
+    when: { op: 'equals', left: { op: 'path', path: o.step + '.' + o.path }, right: { op: 'literal', value: o.is } },
+  }));
+  return { id: spec.id, ...(spec.intent ? { intent: spec.intent } : {}), given: spec.given ?? [], steps, outcomes, open };
 }

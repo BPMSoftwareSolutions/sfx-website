@@ -2,11 +2,11 @@
   "$schema": "../../contracts/run.draft.schema.json",
   "id": "verifier-repinned",
   "use": "verifier",
-  "digest": "sha256:b6127cd8d32a7e2d66163e2ba9dc8877cc4e98f0eb44aaab62b7e5086ed92528",
+  "digest": "sha256:53e4d4b63213ac73ec1b3e548992077e2dbf3f536c057f6ba07332a3e35aa2ed",
   "follows": {
     "run": "verifier-held",
     "from": "evolve",
-    "digest": "sha256:24ce2a03c813f1153a8a5b3990c2fb4860f98ab6a9bffa212a61f1e620c0fde0"
+    "digest": "sha256:8514ba773873493845c961e3d23c86c83ec9d2653a4394230023f2152237f17c"
   },
   "subject": {
     "kind": "capability",
@@ -66,8 +66,8 @@
       "receipt": {
         "id": "r-repin",
         "kind": "repin-receipt.v1",
-        "digest": "sha256:306d185ce290c1eb4473f996ed39f789f3d25c55c0538c4c114f4da03f74f165",
-        "previous": "sha256:dd79ad0101537ed53684395bcc2022e118e1531de9909a5f082ab83c3c86226d"
+        "digest": "sha256:cb3498b18442a98a0efa3c3c8e8959bdf4fd0e21ac4dc2921d5670ed7be2a128",
+        "previous": "sha256:fdc6dee55c4e78deac1ae0d33efffc6989eade31596debd3050dd47ca2c0bc1d"
       }
     },
     {
@@ -84,8 +84,8 @@
       "receipt": {
         "id": "r-observe",
         "kind": "answer-observation.v1",
-        "digest": "sha256:c0ddc94f02f47a4f38fc118e43caac47086aad8c7902d43a0cffc4889b746119",
-        "previous": "sha256:306d185ce290c1eb4473f996ed39f789f3d25c55c0538c4c114f4da03f74f165"
+        "digest": "sha256:231171e4d9365df55e8eb2be79b58096c862dbda70917c942d178df781ba4657",
+        "previous": "sha256:cb3498b18442a98a0efa3c3c8e8959bdf4fd0e21ac4dc2921d5670ed7be2a128"
       }
     },
     {
@@ -103,8 +103,8 @@
         "id": "r-fulfill",
         "kind": "fulfillment-receipt.v1",
         "proves": "fulfilled",
-        "digest": "sha256:71ef3dc9f786bc1618cbeafdd4b3ff3fa67167077a87280258033ef8d897b101",
-        "previous": "sha256:c0ddc94f02f47a4f38fc118e43caac47086aad8c7902d43a0cffc4889b746119"
+        "digest": "sha256:59432e374d662a88237acbe401a242e1c8d527d4f1910fc985c33df22701e35a",
+        "previous": "sha256:231171e4d9365df55e8eb2be79b58096c862dbda70917c942d178df781ba4657"
       }
     }
   ],
@@ -150,7 +150,50 @@
     {
       "key": "repin",
       "word": "Re-pin every dependant",
-      "observed": "Every dependant moves from version 210 to revision 211 in one operation. Version 210 stays readable."
+      "observed": "Every dependant moves from version 210 to revision 211 in one operation. Version 210 stays readable.",
+      "sej": [
+        {
+          "word": "Each dependant’s call to the verifier",
+          "at": "/operations/verify-request/configuration/expression",
+          "before": {
+            "op": "object",
+            "fields": {
+              "executionTarget": {
+                "op": "literal",
+                "value": "verify-capability-scenario-outcomes"
+              },
+              "executionRevision": {
+                "op": "literal",
+                "value": 210
+              }
+            }
+          },
+          "after": {
+            "op": "object",
+            "fields": {
+              "executionTarget": {
+                "op": "literal",
+                "value": "verify-capability-scenario-outcomes"
+              },
+              "executionRevision": {
+                "op": "literal",
+                "value": 211
+              }
+            }
+          },
+          "example": {
+            "input": {}
+          },
+          "answer": {
+            "executionTarget": "verify-capability-scenario-outcomes",
+            "executionRevision": 211
+          },
+          "was": {
+            "executionTarget": "verify-capability-scenario-outcomes",
+            "executionRevision": 210
+          }
+        }
+      ]
     },
     {
       "key": "observe",

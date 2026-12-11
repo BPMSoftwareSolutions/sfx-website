@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 export const DESIGN = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const ROOT = path.resolve(DESIGN, '../..');
 /** The documents, each by the name the pages read it under. */
-export const DOCUMENTS = ['kinds', 'checks', 'models', 'surface', 'look', 'run', 'story', 'experience', 'providers', 'authoring', 'declarations', 'kernel', 'needs', 'catalogue-index', 'kernels'];
+export const DOCUMENTS = ['kinds', 'checks', 'models', 'surface', 'look', 'run', 'story', 'experience', 'providers', 'authoring', 'declarations', 'kernel', 'needs', 'catalogue-index', 'kernels', 'sej'];
 /** @param {string} p */
 export const readJson = (p) => JSON.parse(fs.readFileSync(path.join(DESIGN, p), 'utf8'));
 /** @param {string} dir */

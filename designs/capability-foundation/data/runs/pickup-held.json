@@ -2,7 +2,7 @@
   "$schema": "../../contracts/run.draft.schema.json",
   "id": "pickup-held",
   "use": "pickup",
-  "digest": "sha256:4f193580ce7900a37ffed665d9b1dc8d5bf73b1f8ff2cb4b22a65e448aa34583",
+  "digest": "sha256:707ceea2114ee06bb97948e99f7ba41d192586ad853b84e76b252ba4c300639d",
   "follows": null,
   "subject": {
     "kind": "capability",
@@ -98,7 +98,7 @@
         "id": "r-declare",
         "kind": "declaration-receipt.v1",
         "proves": "declared",
-        "digest": "sha256:1868f6a5c6dd4cc07a17cc2633da138679841cec7beb5656c0b8529e8d5dfe2a",
+        "digest": "sha256:117017d6c75c14b2c7bd461c5734b0b4350858481841648e1eb841fd6c7f5ca2",
         "previous": "sha256:c838a63238fa99a185413d39c2525199978b77d7e33fa7b43c120aec04fdfb1b"
       }
     },
@@ -223,7 +223,12 @@
     {
       "key": "store",
       "word": "Store revision 1",
-      "observed": "The estate stores revision 1 against its expected digest and reads it back the same."
+      "observed": "The estate stores revision 1 against its expected digest and reads it back the same.",
+      "sej": [
+        {
+          "$ref": "designs/capability-foundation/data/runs/pickup-held.json#/work/1/sej/0"
+        }
+      ]
     },
     {
       "key": "trial",

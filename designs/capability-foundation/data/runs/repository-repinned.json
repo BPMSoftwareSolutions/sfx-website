@@ -2,11 +2,11 @@
   "$schema": "../../contracts/run.draft.schema.json",
   "id": "repository-repinned",
   "use": "repository",
-  "digest": "sha256:4c0b0ba8f6f719697d23d837d3610b7360c81ac3adb60b6edb2e46aa084b726d",
+  "digest": "sha256:689fbef33ce5824cc47578b5e837902f2cf7101b4a15fd97778c410084473123",
   "follows": {
     "run": "repository-held",
     "from": "verify",
-    "digest": "sha256:5f99d3cb26e397bd6e082572ed2385ccbbd90b30c10b00e21f264d23b0ea402f"
+    "digest": "sha256:af321e116d7c8ca4eaea1c38f0adfc0e03ef5bbdc4b2256259d23da1d752a845"
   },
   "subject": {
     "kind": "capability",
@@ -68,8 +68,8 @@
         "id": "r-verify",
         "kind": "verification-receipt.v1",
         "proves": "verified",
-        "digest": "sha256:03d6b380b7a9ea608b2c533568bd1b14e6d5cc9c83df5227e6f50ffcc29a0272",
-        "previous": "sha256:4de53a48da38bf783a92ac2ed22b9bc470748dc96e85794ecc5e7ba6d4161cb0"
+        "digest": "sha256:58bfe5abc388835b7846841dcf87cc9b26c1aa35c603ffd1399fdadce1942639",
+        "previous": "sha256:d6c480eecd18ab49b8719026e9d581348925ef4e6d6e39bb4909d24e3b1f0aab"
       },
       "beat": "coding-agent/repository#mended"
     },
@@ -88,8 +88,8 @@
         "id": "r-fulfill",
         "kind": "fulfillment-receipt.v1",
         "proves": "fulfilled",
-        "digest": "sha256:6d387bddb462b4742e6d9afd8cd08162e688e79c20beff674d1d0f6ed5c43db8",
-        "previous": "sha256:03d6b380b7a9ea608b2c533568bd1b14e6d5cc9c83df5227e6f50ffcc29a0272"
+        "digest": "sha256:7df2109aceae2610ad6c61c1d8d6652d1ad29f74c7c44645ba34375d77285a89",
+        "previous": "sha256:58bfe5abc388835b7846841dcf87cc9b26c1aa35c603ffd1399fdadce1942639"
       }
     },
     {
@@ -106,8 +106,8 @@
       "receipt": {
         "id": "r-evolve",
         "kind": "re-pin-receipt.v1",
-        "digest": "sha256:21bfdd19cafd903f1b318c9233b1d7e0e1ce14c4b184a138d5bef731778ac73a",
-        "previous": "sha256:6d387bddb462b4742e6d9afd8cd08162e688e79c20beff674d1d0f6ed5c43db8"
+        "digest": "sha256:af55744f7820c6f1002e5c14669f4b535d5ae762a7488e60949c79517bc5da1b",
+        "previous": "sha256:7df2109aceae2610ad6c61c1d8d6652d1ad29f74c7c44645ba34375d77285a89"
       }
     }
   ],
@@ -510,7 +510,91 @@
     {
       "key": "repin",
       "word": "Re-pin the orders and the quotes",
-      "observed": "The orders and the quotes are re-pinned to revision 2 of the shared pricing in one operation, and the nightly reorder keeps its schedule."
+      "observed": "The orders and the quotes are re-pinned to revision 2 of the shared pricing in one operation, and the nightly reorder keeps its schedule.",
+      "sej": [
+        {
+          "word": "Place order’s call to the pricing",
+          "at": "/operations/price-request/configuration/expression",
+          "before": {
+            "op": "object",
+            "fields": {
+              "executionTarget": {
+                "op": "literal",
+                "value": "price-order-line"
+              },
+              "executionRevision": {
+                "op": "literal",
+                "value": 1
+              }
+            }
+          },
+          "after": {
+            "op": "object",
+            "fields": {
+              "executionTarget": {
+                "op": "literal",
+                "value": "price-order-line"
+              },
+              "executionRevision": {
+                "op": "literal",
+                "value": 2
+              }
+            }
+          },
+          "example": {
+            "input": {}
+          },
+          "answer": {
+            "executionTarget": "price-order-line",
+            "executionRevision": 2
+          },
+          "was": {
+            "executionTarget": "price-order-line",
+            "executionRevision": 1
+          }
+        },
+        {
+          "word": "Quote order’s call to the pricing",
+          "at": "/operations/price-request/configuration/expression",
+          "before": {
+            "op": "object",
+            "fields": {
+              "executionTarget": {
+                "op": "literal",
+                "value": "price-order-line"
+              },
+              "executionRevision": {
+                "op": "literal",
+                "value": 1
+              }
+            }
+          },
+          "after": {
+            "op": "object",
+            "fields": {
+              "executionTarget": {
+                "op": "literal",
+                "value": "price-order-line"
+              },
+              "executionRevision": {
+                "op": "literal",
+                "value": 2
+              }
+            }
+          },
+          "example": {
+            "input": {}
+          },
+          "answer": {
+            "executionTarget": "price-order-line",
+            "executionRevision": 2
+          },
+          "was": {
+            "executionTarget": "price-order-line",
+            "executionRevision": 1
+          }
+        }
+      ]
     }
   ]
 }

@@ -174,6 +174,7 @@
             "type": "string",
             "pattern": "^[a-z][a-z0-9-]*/[a-z][a-z0-9-]*#[a-z][a-z0-9-]*$"
           },
+          "unchanged": { "const": true, "description": "This work changes no expression of the circuit it touches (a pin looked up, a check run): the strip says so in one line." },
           "sej": {
             "type": "array",
             "minItems": 1,
@@ -181,13 +182,13 @@
             "items": {
               "type": "object",
               "additionalProperties": false,
-              "required": ["word", "at", "before", "after", "example", "answer"],
+              "required": ["word", "at", "before", "after"],
               "properties": {
                 "word": { "type": "string", "minLength": 1, "maxLength": 120, "description": "What the expression works out, in words." },
                 "at": { "type": "string", "pattern": "^/[A-Za-z0-9_./~-]*$", "maxLength": 200, "description": "Where it sits in the capability's source, as a JSON pointer." },
-                "before": { "description": "The expression before this work, or null when the work wrote it." },
-                "after": { "type": "object", "required": ["op"], "description": "The expression as this work left it: an SEJ node." },
-                "example": { "type": "object", "description": "The scope it was previewed in (input and whatever it binds)." },
+                "before": { "description": "The expression before this work, or null when the work wrote it; or a reference to where it's kept ({\"$ref\": \"designs/<file>#<JSON pointer>\"}), resolved when the data loads (scripts/lifecycle.mjs), so an expression kept elsewhere is never copied here." },
+                "after": { "anyOf": [{ "type": "object", "required": ["op"] }, { "type": "object", "required": ["$ref"], "additionalProperties": false, "properties": { "$ref": { "$ref": "#/$defs/ref" } } }, { "type": "null" }], "description": "The expression as this work left it (an SEJ node), a reference to where it's kept, or null when the work removed it." },
+                "example": { "type": "object", "description": "The scope it was previewed in (input and whatever it binds); a member may be a reference. With no example the expression is shown without a preview." },
                 "answer": { "description": "What the expression after answers on the example." },
                 "was": { "description": "What the expression before answered on the same example." },
                 "source": { "type": "string", "pattern": "^[a-z][a-z0-9-]*/[a-z][a-z0-9-]*#[a-z][a-z0-9-]*$", "description": "The sibling's beat where this expression was written, opened framed from the panel." }
@@ -345,6 +346,7 @@
     }
   },
   "$defs": {
+    "ref": { "type": "string", "pattern": "^designs/[a-z0-9-]+/[A-Za-z0-9_./-]+\\.json#(/[^#]*)?$", "description": "A file in the repository's designs and a JSON pointer into it." },
     "id": {
       "type": "string",
       "pattern": "^[a-z][a-z0-9-]*$",

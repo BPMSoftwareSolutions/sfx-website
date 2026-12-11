@@ -2,7 +2,7 @@
   "$schema": "../../contracts/run.draft.schema.json",
   "id": "compose-held",
   "use": "compose",
-  "digest": "sha256:04d5337abc86ccc2c70765018a17f9c8c145cc5053ee77f78d3201b366582b8f",
+  "digest": "sha256:8ac3d590eed129e6b055c438113de3828467d7fc22d1e266a100ee90f18e5511",
   "follows": null,
   "subject": {
     "kind": "capability",
@@ -93,7 +93,7 @@
         "id": "r-declare",
         "kind": "declaration-receipt.v1",
         "proves": "declared",
-        "digest": "sha256:69589225f540688e8c3007635ec5422addfa464997a64d07b68d1c5d6871aa58",
+        "digest": "sha256:9a500ca8306d4dda6acae287af3fcff8e7ad6910a645fb2300000983cbfa5646",
         "previous": null
       },
       "beat": "circuit-maintenance/sej#submitted"
@@ -290,13 +290,41 @@
       "key": "compose",
       "word": "Compose the declaration whole",
       "observed": "The declaration is composed whole, its contracts and every expression in it, and the catalogue mints its digest.",
-      "source": "circuit-maintenance/sej#declaration"
+      "source": "circuit-maintenance/sej#declaration",
+      "sej": [
+        {
+          "$ref": "designs/capability-foundation/data/runs/compose-held.json#/work/1/sej/0"
+        },
+        {
+          "$ref": "designs/capability-foundation/data/runs/compose-held.json#/work/1/sej/1"
+        },
+        {
+          "$ref": "designs/capability-foundation/data/runs/compose-held.json#/work/1/sej/2"
+        },
+        {
+          "$ref": "designs/capability-foundation/data/runs/compose-held.json#/work/1/sej/3"
+        }
+      ]
     },
     {
       "key": "store",
       "word": "Store revision 1",
       "observed": "The estate stores revision 1 as given against the expected digest, and reads it back by that digest.",
-      "source": "circuit-maintenance/sej#submitted"
+      "source": "circuit-maintenance/sej#submitted",
+      "sej": [
+        {
+          "$ref": "designs/capability-foundation/data/runs/compose-held.json#/work/1/sej/0"
+        },
+        {
+          "$ref": "designs/capability-foundation/data/runs/compose-held.json#/work/1/sej/1"
+        },
+        {
+          "$ref": "designs/capability-foundation/data/runs/compose-held.json#/work/1/sej/2"
+        },
+        {
+          "$ref": "designs/capability-foundation/data/runs/compose-held.json#/work/1/sej/3"
+        }
+      ]
     },
     {
       "key": "trial",

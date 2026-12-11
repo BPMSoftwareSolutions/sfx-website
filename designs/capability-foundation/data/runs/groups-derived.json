@@ -2,7 +2,7 @@
   "$schema": "../../contracts/run.draft.schema.json",
   "id": "groups-derived",
   "use": "groups",
-  "digest": "sha256:44a81731be43b75350e7454d5cba9f0f0dde03ed73a3af3da246d66fcda56e3d",
+  "digest": "sha256:b32f54c0957b6fc98190958a22408c173b4c2c622a594d72ecbd812ed04ac6ec",
   "follows": {
     "run": "groups-held",
     "from": "execute",
@@ -107,7 +107,7 @@
       "receipt": {
         "id": "r-redeclare",
         "kind": "redeclaration-receipt.v1",
-        "digest": "sha256:380b5736db518bd206c962d48eac588fd6c22db66226608d43b26c6964709a68",
+        "digest": "sha256:ecb6e8c1ac25f16457f99b4514cc7e30aae3bcbad0e6e667e2b8b30b0c75a574",
         "previous": "sha256:928f619e03f9e642e612cb7311ee5c5a700c7691c3906357158ed9135dd681f7"
       }
     },
@@ -124,8 +124,8 @@
       "receipt": {
         "id": "r-requalify",
         "kind": "qualification-receipt.v1",
-        "digest": "sha256:8b8d5fb70d262b49a3414bb2b517e5b5bfef38cf37ed13e557797964f8ea9a97",
-        "previous": "sha256:380b5736db518bd206c962d48eac588fd6c22db66226608d43b26c6964709a68"
+        "digest": "sha256:549a18fcb215a578e6a19004577ef8cb06cbc6d4ae7e4316bd401b642ebd530e",
+        "previous": "sha256:ecb6e8c1ac25f16457f99b4514cc7e30aae3bcbad0e6e667e2b8b30b0c75a574"
       }
     },
     {
@@ -141,8 +141,8 @@
       "receipt": {
         "id": "r-republish",
         "kind": "candidate-receipt.v1",
-        "digest": "sha256:17a241f21fced206f791c8fd04ed6db527175ba4a10cdd4a13da81f3e18540ba",
-        "previous": "sha256:8b8d5fb70d262b49a3414bb2b517e5b5bfef38cf37ed13e557797964f8ea9a97"
+        "digest": "sha256:73723372b04995fc8d8a6c937a9ebe485c1d88d93a112012b39c89172ebc6163",
+        "previous": "sha256:549a18fcb215a578e6a19004577ef8cb06cbc6d4ae7e4316bd401b642ebd530e"
       }
     },
     {
@@ -158,8 +158,8 @@
       "receipt": {
         "id": "r-reactivate",
         "kind": "reactivation-receipt.v1",
-        "digest": "sha256:892e671647e8b01fb4ddf2d387e57187eb029456607526c678d5ea93e618cd1f",
-        "previous": "sha256:17a241f21fced206f791c8fd04ed6db527175ba4a10cdd4a13da81f3e18540ba"
+        "digest": "sha256:29f4f1e0722585698e107aff013734b2451e4bee783d88be17e7dbd8e46aced5",
+        "previous": "sha256:73723372b04995fc8d8a6c937a9ebe485c1d88d93a112012b39c89172ebc6163"
       }
     },
     {
@@ -211,8 +211,8 @@
       "receipt": {
         "id": "r-verify",
         "kind": "verification-receipt.v1",
-        "digest": "sha256:a13cc2e29634b7e9e48dd9a5f3b77dc7456485c619a9a175f9c7dd07a26f3322",
-        "previous": "sha256:892e671647e8b01fb4ddf2d387e57187eb029456607526c678d5ea93e618cd1f",
+        "digest": "sha256:6fe01688c6ee57eb26db467f92a3c12aaa68663cbf55f5610d3f730580a95162",
+        "previous": "sha256:29f4f1e0722585698e107aff013734b2451e4bee783d88be17e7dbd8e46aced5",
         "proves": "verified"
       }
     },
@@ -229,8 +229,8 @@
       "receipt": {
         "id": "r-fulfill",
         "kind": "fulfillment-receipt.v1",
-        "digest": "sha256:b8c8dc95cf234ef1f929cb6e7071533b5c6f63fdcc4557cf5d51734049c621bc",
-        "previous": "sha256:a13cc2e29634b7e9e48dd9a5f3b77dc7456485c619a9a175f9c7dd07a26f3322",
+        "digest": "sha256:81b4ffa2de0b1870b6bd8e21fecd1395302fd0ab6cc2806fbbb4fa20e5c968a8",
+        "previous": "sha256:6fe01688c6ee57eb26db467f92a3c12aaa68663cbf55f5610d3f730580a95162",
         "proves": "fulfilled"
       }
     }
@@ -272,7 +272,62 @@
       "key": "store",
       "word": "Declare generation 53",
       "observed": "The estate stores generation 53 as the catalogue composed it, with derive circuit group in it.",
-      "source": "api-catalogue-maintenance/declare-groups#bind"
+      "source": "api-catalogue-maintenance/declare-groups#bind",
+      "sej": [
+        {
+          "word": "Its step read",
+          "at": "/operations/read/configuration/expression",
+          "before": null,
+          "after": {
+            "$ref": "designs/api-catalogue-maintenance/data/consumers/coding-agent.json#/declarations/3/declaration/sej/steps/0/expression"
+          },
+          "example": {
+            "input": {
+              "$ref": "designs/api-catalogue-maintenance/data/consumers/coding-agent.json#/declarations/3/fixtures/0/input"
+            }
+          },
+          "answer": {
+            "archive": "warehouse-service.zip",
+            "profiles": [
+              "java",
+              "spring"
+            ],
+            "ask": "Read every file by these profiles and answer each way in with what it reaches, and how many constructs were read by rule."
+          }
+        },
+        {
+          "word": "Its step shared",
+          "at": "/operations/shared/configuration/expression",
+          "before": null,
+          "after": {
+            "$ref": "designs/api-catalogue-maintenance/data/consumers/coding-agent.json#/declarations/3/declaration/sej/steps/1/expression"
+          }
+        },
+        {
+          "word": "Its step groups",
+          "at": "/operations/groups/configuration/expression",
+          "before": null,
+          "after": {
+            "$ref": "designs/api-catalogue-maintenance/data/consumers/coding-agent.json#/declarations/3/declaration/sej/steps/2/expression"
+          }
+        },
+        {
+          "word": "What selects GROUPED",
+          "at": "/then/variants/GROUPED/when",
+          "before": null,
+          "after": {
+            "$ref": "designs/api-catalogue-maintenance/data/consumers/coding-agent.json#/declarations/3/declaration/sej/outcomes/0/when"
+          }
+        },
+        {
+          "word": "What selects SEPARATE",
+          "at": "/then/variants/SEPARATE/when",
+          "before": null,
+          "after": {
+            "$ref": "designs/api-catalogue-maintenance/data/consumers/coding-agent.json#/declarations/3/declaration/sej/outcomes/1/when"
+          }
+        }
+      ]
     },
     {
       "key": "qualify",

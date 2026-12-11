@@ -2,7 +2,7 @@
   "$schema": "../../contracts/run.draft.schema.json",
   "id": "repository-held",
   "use": "repository",
-  "digest": "sha256:5f99d3cb26e397bd6e082572ed2385ccbbd90b30c10b00e21f264d23b0ea402f",
+  "digest": "sha256:af321e116d7c8ca4eaea1c38f0adfc0e03ef5bbdc4b2256259d23da1d752a845",
   "follows": null,
   "subject": {
     "kind": "capability",
@@ -147,7 +147,7 @@
         "id": "r-declare",
         "kind": "declaration-receipt.v1",
         "proves": "declared",
-        "digest": "sha256:6274167a799c4488bb2dd32894079be2372c93c8c4e3fc901d904a11e34c6dae",
+        "digest": "sha256:3e9b0af4057296b581ad1d97a4283adf11e8fbdbacfa079f894a4122005e922b",
         "previous": "sha256:f79ebe9ad5e918e45529a4b41d369624161920f1b4062622de41496e71967ec1"
       }
     },
@@ -166,8 +166,8 @@
         "id": "r-validate",
         "kind": "completeness-receipt.v1",
         "proves": "complete",
-        "digest": "sha256:375dce63f9cdd869bed4da693817c262ddbdc2de4cee4d6b23b7fcbfbf8b1fa4",
-        "previous": "sha256:6274167a799c4488bb2dd32894079be2372c93c8c4e3fc901d904a11e34c6dae"
+        "digest": "sha256:487054e6c36bc8ccc3ccbade147ed361963d4d46b3b5974acf160ea658f4ebe7",
+        "previous": "sha256:3e9b0af4057296b581ad1d97a4283adf11e8fbdbacfa079f894a4122005e922b"
       }
     },
     {
@@ -184,8 +184,8 @@
         "id": "r-publish",
         "kind": "publication-receipt.v1",
         "proves": "published",
-        "digest": "sha256:bd94725602eb9c26a662c3b3936521342e065465a474c93f5103e2b2ee50c4ce",
-        "previous": "sha256:375dce63f9cdd869bed4da693817c262ddbdc2de4cee4d6b23b7fcbfbf8b1fa4"
+        "digest": "sha256:3bab5b15fe289029abfb3a1e0570623a4988f382b232286e1b8ee733eafa3cf1",
+        "previous": "sha256:487054e6c36bc8ccc3ccbade147ed361963d4d46b3b5974acf160ea658f4ebe7"
       }
     },
     {
@@ -203,8 +203,8 @@
         "id": "r-activate",
         "kind": "activation-receipt.v1",
         "proves": "active",
-        "digest": "sha256:1dc6a9c5c5ea97d4be1c1abf8b30ecebb3bbc189834bea2c689ebfc87ea85152",
-        "previous": "sha256:bd94725602eb9c26a662c3b3936521342e065465a474c93f5103e2b2ee50c4ce"
+        "digest": "sha256:7015df842b0e110079b38a6448f57974e16f720d753fc10d525e0b307def46d5",
+        "previous": "sha256:3bab5b15fe289029abfb3a1e0570623a4988f382b232286e1b8ee733eafa3cf1"
       }
     },
     {
@@ -222,8 +222,8 @@
         "id": "r-resolve",
         "kind": "resolution-receipt.v1",
         "proves": "available",
-        "digest": "sha256:7ab64a467e13e41880e9ddf4c4baab3fe333449ff37b1340f643de5aabb06092",
-        "previous": "sha256:1dc6a9c5c5ea97d4be1c1abf8b30ecebb3bbc189834bea2c689ebfc87ea85152"
+        "digest": "sha256:672383caf90ea93735a2a3640ffff0896f3fad5ffc7a75b89b7dd18118c1a56e",
+        "previous": "sha256:7015df842b0e110079b38a6448f57974e16f720d753fc10d525e0b307def46d5"
       }
     },
     {
@@ -250,8 +250,8 @@
       "receipt": {
         "id": "r-observe",
         "kind": "run-observation.v1",
-        "digest": "sha256:4de53a48da38bf783a92ac2ed22b9bc470748dc96e85794ecc5e7ba6d4161cb0",
-        "previous": "sha256:7ab64a467e13e41880e9ddf4c4baab3fe333449ff37b1340f643de5aabb06092"
+        "digest": "sha256:d6c480eecd18ab49b8719026e9d581348925ef4e6d6e39bb4909d24e3b1f0aab",
+        "previous": "sha256:672383caf90ea93735a2a3640ffff0896f3fad5ffc7a75b89b7dd18118c1a56e"
       }
     },
     {
@@ -426,7 +426,15 @@
     {
       "key": "store",
       "word": "Store revision 1 of the four",
-      "observed": "The estate stores the four circuits at revision 1 against their expected digests, and reads each back the same."
+      "observed": "The estate stores the four circuits at revision 1 against their expected digests, and reads each back the same.",
+      "sej": [
+        {
+          "$ref": "designs/capability-foundation/data/runs/repository-held.json#/work/1/sej/0"
+        },
+        {
+          "$ref": "designs/capability-foundation/data/runs/repository-held.json#/work/1/sej/1"
+        }
+      ]
     },
     {
       "key": "trial",

@@ -2,7 +2,7 @@
   "$schema": "../../contracts/run.draft.schema.json",
   "id": "languages-compared",
   "use": "languages",
-  "digest": "sha256:e09213a9b0ca6137c8fc401ee66fd57e3691868477dcb74ed8db2b63a4bf55ba",
+  "digest": "sha256:4fa5e4a3619046186f1a3b338d2bfbcd763c99f8f29d177cde77712bde7dcec2",
   "follows": {
     "run": "languages-held",
     "from": "verify",
@@ -93,7 +93,7 @@
       "receipt": {
         "id": "r-redeclare",
         "kind": "redeclaration-receipt.v1",
-        "digest": "sha256:7b830533a47ba0b837806b82d093e899d051233478d0e43f9651825392930e80",
+        "digest": "sha256:57af7ef7167e575862775f253e125216aedf4c205af515f7594ba117522a0b5a",
         "previous": "sha256:c3a3e0be687206ec3e5d9380994636c1e5d44b32a0f7e46c00d214bded8191bc"
       }
     },
@@ -110,8 +110,8 @@
       "receipt": {
         "id": "r-requalify",
         "kind": "qualification-receipt.v1",
-        "digest": "sha256:9b783ad889119a2ecf4f252f5949ecc23413fa1b6084e45df74ded0a0fb24a34",
-        "previous": "sha256:7b830533a47ba0b837806b82d093e899d051233478d0e43f9651825392930e80"
+        "digest": "sha256:fff847f9bc001839e6a064d18f40178b776d43494c07b54d6df1690300db8fb9",
+        "previous": "sha256:57af7ef7167e575862775f253e125216aedf4c205af515f7594ba117522a0b5a"
       }
     },
     {
@@ -127,8 +127,8 @@
       "receipt": {
         "id": "r-republish",
         "kind": "candidate-receipt.v1",
-        "digest": "sha256:4514e06548d85da8fd87f2e22d84de5f07b02c3b796e9d2401a9fcf1065ce119",
-        "previous": "sha256:9b783ad889119a2ecf4f252f5949ecc23413fa1b6084e45df74ded0a0fb24a34"
+        "digest": "sha256:89f44c541b5dadfa2dbaa84e6fce0bbd7eceb7d52ffa97b941e731590dbcc73e",
+        "previous": "sha256:fff847f9bc001839e6a064d18f40178b776d43494c07b54d6df1690300db8fb9"
       }
     },
     {
@@ -144,8 +144,8 @@
       "receipt": {
         "id": "r-reactivate",
         "kind": "reactivation-receipt.v1",
-        "digest": "sha256:899bdd2442158d3897f7e5755104b98e6d7c4d92d38f5d7f16991a08e9d4d140",
-        "previous": "sha256:4514e06548d85da8fd87f2e22d84de5f07b02c3b796e9d2401a9fcf1065ce119"
+        "digest": "sha256:722e18775db04983df34127f28ee75e2661ad635006c700565c7fecbec982140",
+        "previous": "sha256:89f44c541b5dadfa2dbaa84e6fce0bbd7eceb7d52ffa97b941e731590dbcc73e"
       }
     },
     {
@@ -175,8 +175,8 @@
         "id": "r-verify",
         "kind": "verification-receipt.v1",
         "proves": "verified",
-        "digest": "sha256:4430f3d2ce19297a8518c95a85b9a8f08f61d02a629039b399b5f12d81e91ca1",
-        "previous": "sha256:899bdd2442158d3897f7e5755104b98e6d7c4d92d38f5d7f16991a08e9d4d140"
+        "digest": "sha256:6ad0e43ef1023f3dcfd9723531eb0686156e90d6ee34d137c165cd27e3ab26ed",
+        "previous": "sha256:722e18775db04983df34127f28ee75e2661ad635006c700565c7fecbec982140"
       },
       "beat": "api-catalogue-maintenance/agent-conversations#verify"
     },
@@ -194,8 +194,8 @@
         "id": "r-fulfill",
         "kind": "fulfillment-receipt.v1",
         "proves": "fulfilled",
-        "digest": "sha256:a59254c650e4569d5bb18dc077379a55e671f9e4c2c4020e149870a731ef0616",
-        "previous": "sha256:4430f3d2ce19297a8518c95a85b9a8f08f61d02a629039b399b5f12d81e91ca1"
+        "digest": "sha256:d559f6f797dd3f0d5ff6404548b17b6ae3bba2e489d0888d0fad0c2e945cabaf",
+        "previous": "sha256:6ad0e43ef1023f3dcfd9723531eb0686156e90d6ee34d137c165cd27e3ab26ed"
       },
       "beat": "coding-agent/pickup#finished"
     }
@@ -237,7 +237,55 @@
       "key": "store",
       "word": "Declare generation 52",
       "observed": "Generation 52 is stored as composed, with compare-kernel-evidence added to generation 51.",
-      "source": "api-catalogue-maintenance/declare-kernel-evidence#bind"
+      "source": "api-catalogue-maintenance/declare-kernel-evidence#bind",
+      "sej": [
+        {
+          "word": "Its step evidence",
+          "at": "/operations/evidence/configuration/expression",
+          "before": null,
+          "after": {
+            "$ref": "designs/api-catalogue-maintenance/data/consumers/coding-agent.json#/declarations/2/declaration/sej/steps/0/expression"
+          },
+          "example": {
+            "input": {
+              "$ref": "designs/api-catalogue-maintenance/data/consumers/coding-agent.json#/declarations/2/fixtures/0/input"
+            }
+          },
+          "answer": {
+            "capabilityId": "assess-pickup-availability",
+            "kernels": [
+              "csharp",
+              "java",
+              "node",
+              "python"
+            ]
+          }
+        },
+        {
+          "word": "Its step compare",
+          "at": "/operations/compare/configuration/expression",
+          "before": null,
+          "after": {
+            "$ref": "designs/api-catalogue-maintenance/data/consumers/coding-agent.json#/declarations/2/declaration/sej/steps/1/expression"
+          }
+        },
+        {
+          "word": "What selects COMPARABLE",
+          "at": "/then/variants/COMPARABLE/when",
+          "before": null,
+          "after": {
+            "$ref": "designs/api-catalogue-maintenance/data/consumers/coding-agent.json#/declarations/2/declaration/sej/outcomes/0/when"
+          }
+        },
+        {
+          "word": "What selects DIFFERS",
+          "at": "/then/variants/DIFFERS/when",
+          "before": null,
+          "after": {
+            "$ref": "designs/api-catalogue-maintenance/data/consumers/coding-agent.json#/declarations/2/declaration/sej/outcomes/1/when"
+          }
+        }
+      ]
     },
     {
       "key": "qualify",

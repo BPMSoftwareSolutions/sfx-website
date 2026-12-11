@@ -2,11 +2,11 @@
   "$schema": "../../contracts/run.draft.schema.json",
   "id": "compose-declared",
   "use": "compose",
-  "digest": "sha256:f66e3f80662e418700be15cf8a06a3e09738ab3834d1734ebebc9db0ceada79e",
+  "digest": "sha256:a2f02c1573087de97de42349c172e49a58727ba6268ad45a183b252fadcdc1d4",
   "follows": {
     "run": "compose-held",
     "from": "validate",
-    "digest": "sha256:04d5337abc86ccc2c70765018a17f9c8c145cc5053ee77f78d3201b366582b8f"
+    "digest": "sha256:8ac3d590eed129e6b055c438113de3828467d7fc22d1e266a100ee90f18e5511"
   },
   "subject": {
     "kind": "capability",
@@ -127,8 +127,8 @@
       "receipt": {
         "id": "r-redeclare",
         "kind": "redeclaration-receipt.v1",
-        "digest": "sha256:720cefdaa75a1a4b6fb99f1f31f59fbc80c0411d34accd0a219d34866159d557",
-        "previous": "sha256:69589225f540688e8c3007635ec5422addfa464997a64d07b68d1c5d6871aa58"
+        "digest": "sha256:a172623ce978a7f37a637314aefb0f0125375fe907222b3d4f5e7909d49e03c5",
+        "previous": "sha256:9a500ca8306d4dda6acae287af3fcff8e7ad6910a645fb2300000983cbfa5646"
       },
       "beat": "circuit-maintenance/sej#resubmitted"
     },
@@ -146,8 +146,8 @@
         "id": "r-validate",
         "kind": "completeness-receipt.v1",
         "proves": "complete",
-        "digest": "sha256:df602d13fd9694e35e590979cf55996b700f2717ba62fe5afcba3a751a0be66f",
-        "previous": "sha256:720cefdaa75a1a4b6fb99f1f31f59fbc80c0411d34accd0a219d34866159d557"
+        "digest": "sha256:8c9825d8c9415fb305d7acc1cbf770496e18c47dc7597b0c45b2c2233bf0c03f",
+        "previous": "sha256:a172623ce978a7f37a637314aefb0f0125375fe907222b3d4f5e7909d49e03c5"
       }
     },
     {
@@ -164,8 +164,8 @@
         "id": "r-publish",
         "kind": "publication-receipt.v1",
         "proves": "published",
-        "digest": "sha256:e47b61c5163ff8154e6c91add4f4e87f9ace0565c2b6bd5e8340068897d072e6",
-        "previous": "sha256:df602d13fd9694e35e590979cf55996b700f2717ba62fe5afcba3a751a0be66f"
+        "digest": "sha256:29adae8f0ac18ac59c877e679a2b95d3f42d788bd28ca23c8f375584f182af7f",
+        "previous": "sha256:8c9825d8c9415fb305d7acc1cbf770496e18c47dc7597b0c45b2c2233bf0c03f"
       }
     },
     {
@@ -182,8 +182,8 @@
         "id": "r-activate",
         "kind": "activation-receipt.v1",
         "proves": "active",
-        "digest": "sha256:c3126243bc4689eb678cb4a02be4a400cec9c3b99d4e19793cc9371fc191d3eb",
-        "previous": "sha256:e47b61c5163ff8154e6c91add4f4e87f9ace0565c2b6bd5e8340068897d072e6"
+        "digest": "sha256:988f4f69fe17c1397685791195fa4a34ea2ea68ac9f536585c2bd2cc016024af",
+        "previous": "sha256:29adae8f0ac18ac59c877e679a2b95d3f42d788bd28ca23c8f375584f182af7f"
       }
     },
     {
@@ -200,8 +200,8 @@
         "id": "r-resolve",
         "kind": "resolution-receipt.v1",
         "proves": "available",
-        "digest": "sha256:d97737ec8832bf7634eea3376714dc76b3808f44ea17a551f24fad6b57dd734f",
-        "previous": "sha256:c3126243bc4689eb678cb4a02be4a400cec9c3b99d4e19793cc9371fc191d3eb"
+        "digest": "sha256:7a27f70e1b3c9331fa112f62d30ab45182e99ab9e5647b6d5acf42f6d1b4c6b6",
+        "previous": "sha256:988f4f69fe17c1397685791195fa4a34ea2ea68ac9f536585c2bd2cc016024af"
       }
     },
     {
@@ -229,8 +229,8 @@
       "receipt": {
         "id": "r-observe",
         "kind": "evidence-receipt.v1",
-        "digest": "sha256:fea6203789a260f7ec00c3a132743a30a46138e9242b3d374af0a0abfd299393",
-        "previous": "sha256:d97737ec8832bf7634eea3376714dc76b3808f44ea17a551f24fad6b57dd734f"
+        "digest": "sha256:7da938d4aa5ad016fe63fb29d68e8f98a314611a5abeeb3c2603bd36024ff79b",
+        "previous": "sha256:7a27f70e1b3c9331fa112f62d30ab45182e99ab9e5647b6d5acf42f6d1b4c6b6"
       }
     },
     {
@@ -247,8 +247,8 @@
         "id": "r-verify",
         "kind": "verification-receipt.v1",
         "proves": "verified",
-        "digest": "sha256:aa211d4e61e58dbe281b77c099f99effe45cacb5d52681e02974da5fe9fbc3a3",
-        "previous": "sha256:fea6203789a260f7ec00c3a132743a30a46138e9242b3d374af0a0abfd299393"
+        "digest": "sha256:eb29da414020e5753f7922f1b61005190e98275f9ad748af29b46313b12f0566",
+        "previous": "sha256:7da938d4aa5ad016fe63fb29d68e8f98a314611a5abeeb3c2603bd36024ff79b"
       }
     },
     {
@@ -265,8 +265,8 @@
         "id": "r-fulfill",
         "kind": "fulfillment-receipt.v1",
         "proves": "fulfilled",
-        "digest": "sha256:3bb1d6b102f5934b4bb68b1048338a86b6b4905b04b42fe3403050da2006abc0",
-        "previous": "sha256:aa211d4e61e58dbe281b77c099f99effe45cacb5d52681e02974da5fe9fbc3a3"
+        "digest": "sha256:6cc7b52b03afe60bb9547da76b39d20efc7e0cea5287c0bfcfd08ed8e0b58aa1",
+        "previous": "sha256:eb29da414020e5753f7922f1b61005190e98275f9ad748af29b46313b12f0566"
       }
     }
   ],
@@ -354,13 +354,23 @@
     {
       "key": "compose",
       "word": "Compose revision 2 whole",
-      "observed": "Revision 2 is composed whole and the catalogue mints its digest."
+      "observed": "Revision 2 is composed whole and the catalogue mints its digest.",
+      "sej": [
+        {
+          "$ref": "designs/capability-foundation/data/runs/compose-declared.json#/work/0/sej/0"
+        }
+      ]
     },
     {
       "key": "store",
       "word": "Store revision 2",
       "observed": "The estate stores revision 2 as given against its expected digest, and reads it back by that digest.",
-      "source": "circuit-maintenance/sej#resubmitted"
+      "source": "circuit-maintenance/sej#resubmitted",
+      "sej": [
+        {
+          "$ref": "designs/capability-foundation/data/runs/compose-declared.json#/work/0/sej/0"
+        }
+      ]
     },
     {
       "key": "retrial",
