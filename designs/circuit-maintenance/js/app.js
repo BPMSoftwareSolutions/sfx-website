@@ -169,7 +169,7 @@ export function stepEditsOf(S, D, cap, form, afterOp) {
 /**
  * A step written as its expression: saving it makes the step, the slots it needs (the request composed on one, the call sent from another, a
  * value worked out on its own, as data/sej.json derives says), what it calls and the role a model's capability holds. Used by the editor's save
- * and by a scaffold, which writes the expressions the same way.
+ * and by a scaffold, which writes the expressions the same way. Answers the state and the engine edits it applied, in order.
  * @param {any} S @param {any} D @param {string} cap @param {string} name @param {string} call @param {string} sejText
  */
 function writeStep(S, D, cap, name, call, sejText) {
@@ -181,16 +181,30 @@ function writeStep(S, D, cap, name, call, sejText) {
   if (asks) made.edits.push({ verb: 'add', cap, kind: 'model', value: { ...fillAll(asks.role, { role: name, model: '' }), ops: [`${name}-request`, name], selection: null } });
   const S1 = edit({ ...S, cap }, made.edits, D);
   const r = sejCommit({ ...S1, form: { ...S1.form, sej: sejText }, editor: { id: 'sej', key: `op:${call ? `${name}-request` : name}` } }, D);
-  return edit(S1, r.edits, D);
+  return { S: edit(S1, r.edits, D), edits: [...made.edits, ...r.edits] };
 }
 
 /** An outcome written as the expression that selects it. @param {any} S @param {any} D @param {string} cap @param {string} id @param {string} classification @param {string} sejText */
 function writeOutcome(S, D, cap, id, classification, sejText) {
   // An outcome the circuit's words name but its Then did not declare is declared by writing it: it leaves the list of names.
   const named = S.E.circuits[cap]?.then?.named ?? [];
-  const S1 = edit({ ...S, cap }, [{ verb: 'add', cap, kind: 'variant', value: { id, classification } }, ...(named.includes(id) ? [{ verb: 'set', cap, kind: 'then', field: 'named', value: named.filter((/** @type {string} */ n) => n !== id) }] : [])], D);
+  const made = [{ verb: 'add', cap, kind: 'variant', value: { id, classification } }, ...(named.includes(id) ? [{ verb: 'set', cap, kind: 'then', field: 'named', value: named.filter((/** @type {string} */ n) => n !== id) }] : [])];
+  const S1 = edit({ ...S, cap }, made, D);
   const r = sejCommit({ ...S1, form: { ...S1.form, sej: sejText }, editor: { id: 'sej', key: `when:${id}` } }, D);
-  return edit(S1, r.edits, D);
+  return { S: edit(S1, r.edits, D), edits: [...made, ...r.edits] };
+}
+
+/**
+ * A whole SEJ source written into a circuit, its steps and then its outcomes, each saved as the editor saves it (writeStep, writeOutcome): the
+ * expressions create the circuit. One path for a scaffold, a new capability and the authoring agent. Answers the state and the edits applied.
+ * @param {any} S @param {any} D @param {string} cap @param {{ steps?: any[], outcomes?: any[] }} source
+ */
+export function writeSej(S, D, cap, source) {
+  let next = S;
+  const edits = /** @type {any[]} */ ([]), took = (/** @type {{ S: any, edits: any[] }} */ r) => { next = r.S; edits.push(...r.edits); };
+  for (const st of source.steps ?? []) took(writeStep(next, D, cap, st.name, st.provider ?? '', JSON.stringify(st.expression)));
+  for (const o of source.outcomes ?? []) took(writeOutcome(next, D, cap, o.id, o.classification, JSON.stringify(o.when)));
+  return { S: next, edits };
 }
 
 /**
@@ -213,18 +227,18 @@ function commit(S, D) {
     let next = edit(S, r.edits, D);
     for (const w of r.direct) next = { ...next, E: writeDirect(next.E, D, w.kind, w.key, w.patch) };
     // A new capability is scaffolded in SEJ: its first expressions are written for it (js/from-sej.js scaffoldSej), then saved like any other.
-    if (r.scaffold) { const src = scaffoldSej(r.scaffold); for (const st of src.steps) next = writeStep(next, D, r.open, st.name, st.provider, JSON.stringify(st.expression)); for (const o of src.outcomes) next = writeOutcome(next, D, r.open, o.id, o.classification, JSON.stringify(o.when)); }
+    if (r.scaffold) next = writeSej(next, D, r.open, scaffoldSej(r.scaffold)).S;
     if (r.open) return { ...next, view: 'circuit', cap: r.open, trail: [r.open], from: 'providers', sel: null, editor: null, panel: null, form: {}, toast: r.toast ?? null };
     return { ...next, editor: null, form: {}, sel: r.sel, toast: r.toast ?? null };
   }
   if (isXpEditor(ed.id)) { const r = xpCommit(S, D); return { ...edit(S, r.edits, D), editor: null, form: {}, sel: r.sel }; }
   if (ed.id === 'sej' && ed.key === 'new-step') {
     const name = String(f.stepName).trim();
-    return { ...writeStep(S, D, cap, name, String(f.stepCall ?? '').trim(), f.sej), editor: null, form: {}, sel: `operation:${name}` };
+    return { ...writeStep(S, D, cap, name, String(f.stepCall ?? '').trim(), f.sej).S, editor: null, form: {}, sel: `operation:${name}` };
   }
   if (ed.id === 'sej' && ed.key === 'new-outcome') {
     const id = String(f.outcomeId).trim();
-    return { ...writeOutcome(S, D, cap, id, f.classification, f.sej), editor: null, form: {}, sel: `variant:${id}` };
+    return { ...writeOutcome(S, D, cap, id, f.classification, f.sej).S, editor: null, form: {}, sel: `variant:${id}` };
   }
   if (ed.id === 'sej') { const r = sejCommit(S, D); return { ...edit(S, r.edits, D), editor: null, form: {}, sel: r.sel ?? S.sel }; }
   if (ed.id === 'raw' || ed.id === 'raw-member') { const r = rawCommit(S, D); return { ...edit(S, r.edits, D), editor: null, form: {}, sel: ed.id === 'raw-member' ? S.sel : r.sel }; }
@@ -357,7 +371,7 @@ function commit(S, D) {
       // A new capability starts scaffolded in SEJ from what it is named with: its inputs, and the provider its first step calls (scaffoldSej).
       const spec = newScaffoldOf(S, D), id = spec.id;
       let next = edit(S, [{ verb: 'create', cap: id }, ...(f.namespace && f.namespace !== D.kinds.blank.namespace ? [{ verb: 'set', cap: id, kind: 'capability', field: 'namespace', value: f.namespace }] : []), ...spec.given.map((/** @type {any} */ g) => ({ verb: 'add', cap: id, kind: 'field', value: { ...g, required: true } }))], D);
-      for (const st of scaffoldSej(spec).steps) next = writeStep(next, D, id, st.name, st.provider, JSON.stringify(st.expression));
+      next = writeSej(next, D, id, scaffoldSej(spec)).S;
       return { ...next, view: 'circuit', cap: id, trail: [id], sel: null, editor: null, panel: null, form: {} };
     }
     default:

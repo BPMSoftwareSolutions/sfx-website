@@ -435,19 +435,27 @@ if (!(await loadEngine(D))) report('the chart and document engines of the capabi
 
 // ------------------------------------------------------------------ every beat that builds or updates a circuit carries its edits to the SEJ, and they make the world the engine holds
 {
-  const { applySejEdits } = await import(pathToFileURL(path.join(DESIGN, 'js/from-sej.js')).href);
+  const { applySejEdits, circuitDocOfSej } = await import(pathToFileURL(path.join(DESIGN, 'js/from-sej.js')).href);
   const { worldOf } = await import(pathToFileURL(path.join(DESIGN, 'scripts/sej-edits.mjs')).href);
+  const { writtenOf } = await import(pathToFileURL(path.join(DESIGN, 'js/app.js')).href);
+  const ids = (/** @type {any[]} */ l, /** @type {string} */ k) => (l ?? []).map((x) => x[k]).sort().join();
   const norm = (/** @type {any} */ w) => JSON.stringify(Object.fromEntries(Object.entries(w).sort(([a], [b]) => (a < b ? -1 : 1)).map(([k, s]) => [k, { id: s.id, given: (s.given ?? []).map((/** @type {any} */ f) => ({ name: f.name, type: f.type ?? 'string', schema: f.schema ?? null })), steps: s.steps.map((/** @type {any} */ x) => ({ name: x.name, provider: x.provider ?? null, expression: x.expression })), outcomes: s.outcomes.map((/** @type {any} */ o) => ({ id: o.id, classification: o.classification ?? null, when: o.when })) }])));
   for (const id of D.sej.authors) {
     const found = [];
-    let S = initial(D, D.scenes[id].start), world = D.scenes[id].sejWorld ?? {}, edited = 0;
+    let S = initial(D, D.scenes[id].start), world = D.scenes[id].sejWorld ?? {}, edited = 0, drawn = 0;
     for (const [i, b] of beatsOf(D.scenes[id]).entries()) {
       for (const a of b.do) S = act(S, a, D);
       try { world = applySejEdits(world, b.sej ?? []); } catch (e) { found.push(`beat ${i + 1} (${b.id}): ${/** @type {Error} */ (e).message}`); continue; }
       if (b.sej?.length) edited += 1;
       if (norm(world) !== norm(worldOf(S, D))) found.push(`beat ${i + 1} (${b.id}): the SEJ its edits make is not what the engine holds`);
+      // The circuit is created from that SEJ: its operations, slots and outcomes are the ones circuitDocOfSej makes of the source.
+      for (const [k, src] of Object.entries(world)) {
+        const w = writtenOf(S.E, D, k), want = circuitDocOfSej(src, { derives: D.sej.derives });
+        if (!w || ids(w.operations, 'name') !== ids(want.operations, 'name') || ids(w.slots, 'id') !== ids(want.slots, 'id') || ids(w.then.variants, 'id') !== ids(want.then.variants, 'id')) found.push(`beat ${i + 1} (${b.id}): the circuit of ${k} is not created from its expressions`);
+        else drawn += 1;
+      }
     }
-    report(`scene ${id}: after every beat the SEJ the beats' edits make is the SEJ the engine holds (${edited} beats carry edits)`, found);
+    report(`scene ${id}: after every beat the SEJ the beats' edits make is the SEJ the engine holds (${edited} beats carry edits), and the circuit is created from it (${drawn} circuits)`, found);
   }
 }
 

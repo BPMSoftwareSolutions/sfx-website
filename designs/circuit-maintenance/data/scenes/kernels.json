@@ -3,7 +3,7 @@
   "id": "kernels",
   "short": "Four kernels",
   "title": "One circuit, four providers, each resolved by its own language kernel",
-  "about": "A coffee supplier's weekly review of one café chain customer, authored as expressions first. Its four questions are answered by code that already runs, each in a different language: a Node function, a C sharp method, a Java class and a Python function. Each is a capability of its own bound as a provider through its port, and the circuit draws a runtime kernel for each language under the providers, wired from the providers whose profiles name it. A provider's profile and a kernel's popup show what that kernel reads, and one run goes out through each provider into its kernel and back, with the profile read, the entry resolved, the code loaded by its digest and the answer the code itself returned.",
+  "about": "A coffee supplier's weekly review of one café chain customer, authored as expressions first. Its four questions are answered by code that already runs, each in a different language: a Node function, a C sharp method, a Java class and a Python function. Each is a capability of its own bound as a provider through its port, and the circuit draws a runtime kernel for each language over the providers, wired from the providers whose profiles name it. A provider's profile and a kernel's popup show what that kernel reads, and one run goes out through each provider into its kernel and back, with the profile read, the entry resolved, the code loaded by its digest and the answer the code itself returned.",
   "covers": [
     "capability",
     "field",

@@ -48,6 +48,8 @@ let S = initial(D, { ...(q.get('open') ? { cap: q.get('open') } : {}), ...(q.get
 /** The camera: which drawing and framing it holds, its box, whether it follows what is open. */
 const cam = { drawing: '', key: '', /** @type {any} */ box: null, follow: true, glide: 0 };
 let runTok = 0;
+/** What the lens last lit on a circuit, so a part that comes into view does so once. */
+let litWas = '';
 /** @type {Promise<void>} */
 let running = Promise.resolve();
 
@@ -75,6 +77,11 @@ function render(o = {}) {
   }
   const ed = app.querySelector('.editor:not([data-inline])');
   if (ed && !editorWas) ed.scrollIntoView({ block: 'nearest' });
+  // What an expression just created is lit on the circuit it resolves into: when that changes, the part comes into view, so the person sees
+  // the circuit the expression made, not the emptied field it was pasted into.
+  const lit = [...app.querySelectorAll(`.below .${D.flow.lit}`)], litNow = lit.map((e) => e.getAttribute('data-t')).join(' ');
+  if (lit.length && litNow !== litWas) lit[0].scrollIntoView({ block: 'center' });
+  litWas = litNow;
   camera(o.glide !== false);
   for (const b of app.querySelectorAll('[data-t="cam:fit"]')) b.classList.toggle('on', cam.follow);
   for (const b of app.querySelectorAll('[data-t="cam:expand"]')) b.classList.toggle('on', document.body.classList.contains('is-expanded'));

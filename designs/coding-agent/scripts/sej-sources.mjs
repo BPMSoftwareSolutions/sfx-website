@@ -77,7 +77,7 @@ function programSource(id, n, only) {
     id,
     given: given.map((/** @type {any} */ f) => ({ name: f.name, ...(f.type ? { type: f.type } : {}) })),
     steps: only ? steps.filter((s) => only.has(s.name)) : steps,
-    outcomes: c.then.variants.map((/** @type {any} */ v) => ({ id: v.id, ...(v.classification ? { classification: v.classification } : {}), when: selects(v.when.step, v.when.path ?? null, v.when.is) })),
+    outcomes: c.then.variants.map((/** @type {any} */ v) => ({ id: v.id, ...(v.classification ? { classification: v.classification } : {}), when: v.when.expression })),
     examples,
   };
 }
@@ -199,7 +199,8 @@ export async function editsOfScene(D, scene) {
   return { world, edits: out };
 }
 
-if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
+// Run as a tool: not awaited at the top, since scripts/bundle.mjs imports this module and would wait on it forever.
+if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) (async () => {
   const { bundle } = await import('./bundle.mjs');
   const { reach } = await import('../js/operators.js');
   const D = bundle();
@@ -238,4 +239,4 @@ if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) 
     fs.writeFileSync(file, text);
     console.log(`${id}: ${edits.filter((e) => e.length).length} of ${beats.length} beats carry edits${edits.some((e) => e.length) ? ` (${beats.filter((_b, i) => edits[i].length).map((b) => b.id).join(' ')})` : ''}`);
   }
-}
+})().catch((e) => { console.error(e); process.exit(1); });

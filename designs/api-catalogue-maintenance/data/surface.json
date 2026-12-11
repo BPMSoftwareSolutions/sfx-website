@@ -1665,6 +1665,7 @@
       "binds": "the call is bound to",
       "through": "through its port",
       "gone": "It is no longer in the circuit, so every expression it held is taken out.",
+      "newInput": "an input",
       "scope": {
           "working": "In the change set",
           "served": "As the active generation serves it",

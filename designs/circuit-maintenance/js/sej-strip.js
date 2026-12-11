@@ -232,9 +232,11 @@ export function stripHtmlOf(item, o) {
   const d = item.drawn;
   const line = (/** @type {any[]} */ parts, /** @type {any} */ x) => parts.map((p) => (p.w ? esc(W[p.w]) : p.b ? `<b>${esc(p.b === '.' ? x : x[p.b])}</b>` : `<code>${esc(x[p.code] ?? '')}</code>`)).join(' ');
   const drawn = d && (d.steps.length || d.providers.length || d.outcomes.length || d.inputs?.length || d.bindings?.length) ? `<div class="strip-drawn" data-t="strip-drawn"><small>${esc(W.drawn)}</small><ul>${D.sej.strip.drawn.map((/** @type {any} */ g) => (d[g.of] ?? []).map((/** @type {any} */ x) => `<li${g.t ? ` data-t="${g.t}"` : ''}>${line(g.line, x)}</li>`).join('')).join('')}</ul></div>` : '';
-  if (!item.changes.length) return `<section class="strip-item" data-strip="${esc(item.cap)}">${head}${none}${drawn}</section>`;
+  // A source that left the screen whole (a command retired, a draft discarded) says so, whatever expressions it held.
+  const gone = item.removed ? `<p class="ed-note" data-t="strip-gone">${esc(W.gone)}</p>` : '';
+  if (!item.changes.length) return `<section class="strip-item" data-strip="${esc(item.cap)}">${head}${gone || none}${drawn}</section>`;
   const blocks = { changes: `<ul class="strip-list" data-t="strip-changes">${rows}</ul>`, drawn, answers };
-  return `<section class="strip-item" data-strip="${esc(item.cap)}">${head}${D.sej.strip.blocks.map((/** @type {string} */ k) => /** @type {any} */ (blocks)[k]).join('')}</section>`;
+  return `<section class="strip-item" data-strip="${esc(item.cap)}">${head}${gone}${D.sej.strip.blocks.map((/** @type {string} */ k) => /** @type {any} */ (blocks)[k]).join('')}</section>`;
 }
 
 /**

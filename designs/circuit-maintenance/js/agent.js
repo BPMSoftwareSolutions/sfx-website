@@ -9,9 +9,9 @@
  *   const { S: laid, findings } = layoutOf(S, D, spec);   // the specification laid out as the blueprint, its changes staged
  *   const ran = runBuilt(E, D, cap, given, answer);         // the built capability run on a given input, each call answered by answer(op)
  */
-import { apply, stage, itemOf, blankOf } from './model.js';
+import { apply, stage, blankOf } from './model.js';
 import { sourceOf } from './source.js';
-import { stepEditsOf } from './app.js';
+import { writeSej } from './app.js';
 import { deriveOf } from './experience.js';
 import { configurationOf, returnOf } from './declaration.js';
 import { preview } from './sej.js';
@@ -31,50 +31,64 @@ const fieldSchemaOf = (f) => ({ ...(f.items ? { items: { type: f.items } } : {})
 /** A model role's answer, as a JSON Schema: an object holding each member the step lists, each of its type. @param {any[]} answers @param {any} D */
 const answerSchemaOf = (answers, D) => ({ type: 'object', additionalProperties: false, required: answers.map((a) => a.name), properties: Object.fromEntries(answers.map((a) => [a.name, { type: D.kinds.types[a.type]?.json ?? 'string', ...(a.values ? { enum: a.values } : {}), description: a.description }])) });
 
-/** The operation a specification's step stands as: a model or System One step by its role, any other by its name. @param {any} sc @param {string} step */
-const opNameOf = (sc, step) => { const st = sc.event.steps.find((/** @type {any} */ s) => s.name === step); return st?.role ?? step; };
 
 /** A path into a step's answer, from where the model capability it asks keeps the members its role was asked for (data/authoring.json answers.values). @param {any} D @param {any} sc @param {string} step @param {string} path */
 const answerPath = (D, sc, step, path) => { const st = sc.event.steps.find((/** @type {any} */ s) => s.name === step); const via = st ? D.kinds.steps.find((/** @type {any} */ k) => k.id === st.kind)?.via : null; const at = via ? D.authoring.answers.values?.[via] : null; return [at, path].filter(Boolean).join('.'); };
 
 /**
- * One scenario laid out as a lane, into the circuit `into` (which exists), with the engine's own edits: the given's fields, each step from its kind's
- * template (js/app.js stepEditsOf) with its request composed from what it passes and its model role told what to do and what to answer, each outcome
- * selected by its step's answer, and what the result carries. Answers the model answers' contracts it named.
+ * A scenario as its SEJ source (contracts/sej-source.draft.schema.json): each step a request expression to its provider (what it passes, else what
+ * its kind's template composes, data/kinds.json) or a value to work out, and each outcome selected by an expression over the answer that decides
+ * it. Its circuit is created from this source (js/app.js writeSej), so the beats' edits and the circuit read one source.
+ * @param {any} sc @param {any} D
+ */
+export function sourceOfSpec(sc, D) {
+  const lit = (/** @type {any} */ value) => ({ op: 'literal', value }), at = (/** @type {string} */ path) => ({ op: 'path', path });
+  const valueOf = (/** @type {any} */ v, /** @type {any} */ st) => ('input' in v ? at(v.input) : 'role' in v ? (v.role === 'material' ? at('') : lit(v.role === 'id' ? st.role : st[v.role] ?? '')) : lit(fill(v.value, { source: st.provider, statement: st.statement ?? '' })));
+  const steps = sc.event.steps.flatMap((/** @type {any} */ st) => {
+    const k = D.kinds.steps.find((/** @type {any} */ x) => x.id === st.kind), compose = k?.ops.find((/** @type {any} */ o) => o.compose)?.compose;
+    if (!k) return [];
+    const provider = st.provider ?? k.via ?? compose?.target ?? null;
+    const fields = st.passes ? st.passes.map((/** @type {any} */ p) => [p.to, at(p.from)]) : compose ? Object.entries(compose.fields).map(([f, v]) => [f, valueOf(v, st)]) : null;
+    return [{ name: st.name, ...(provider ? { provider } : {}), expression: fields ? { op: 'object', fields: Object.fromEntries(fields) } : k.ops[0].configuration.expression }];
+  });
+  const outcomes = sc.then.outcomes.flatMap((/** @type {any} */ o) => {
+    const s = steps.find((/** @type {any} */ x) => x.name === o.step);
+    const path = o.path ? answerPath(D, sc, o.step, o.path) : fill(D.authoring.answers.byTarget?.[s?.provider ?? ''] ?? D.authoring.answers.default, { step: o.step });
+    return s ? [{ id: o.id, classification: o.classification, when: { op: o.test ?? 'equals', left: at(`${o.step}.${path}`), right: lit(typed(o.is)) } }] : [];
+  });
+  return { id: sc.id, given: sc.given.fields.map((/** @type {any} */ f) => ({ name: f.name, type: f.type, schema: fieldSchemaOf(f) })), steps, outcomes };
+}
+
+/**
+ * One scenario laid out as a lane, into the circuit `into` (which exists), with the engine's own edits: the given's fields, then its SEJ source
+ * written step by step and outcome by outcome as the editor saves it (writeSej), each model role told what to do, what to answer and who answers
+ * it, and what the result carries. Answers the model answers' contracts it named.
  * @param {(edits: any[]) => void} edit @param {() => any} now the state as it stands @param {any} D @param {string} into @param {any} sc
  * @param {(where: string, f: () => void) => void} part
  */
 function laneOf(edit, now, D, into, sc, part) {
-  const fields = sc.given.fields.map((/** @type {any} */ f) => f.name);
+  const fields = sc.given.fields.map((/** @type {any} */ f) => f.name), src = sourceOfSpec(sc, D);
   for (const f of sc.given.fields) part(`field ${f.name}`, () => edit([{ verb: 'add', cap: into, kind: 'field', value: { name: f.name, type: f.type, required: f.required, schema: fieldSchemaOf(f) } }]));
   /** @type {Record<string, any>} */
   const contracts = {};
   for (const st of sc.event.steps) {
     part(`step ${st.name}`, () => {
-      const kind = D.kinds.steps.find((/** @type {any} */ k) => k.id === st.kind);
-      const model = (D.models.providers ?? []).find((/** @type {any} */ m) => m.via === kind?.via)?.id ?? '';
-      const form = { step: st.kind, name: st.name, target: st.kind === 'invocation' ? st.provider : null, role: st.role ?? '', model, source: st.kind === 'read' ? st.provider : '', statement: st.statement ?? '' };
-      edit(stepEditsOf(now(), D, into, form, null).edits);
-      if (st.kind === 'invocation') {
-        const composer = (now().E.circuits[into].operations ?? []).find((/** @type {any} */ o) => o.for === st.name);
-        if (composer) edit([{ verb: 'set', cap: into, kind: 'operation', key: composer.name, field: 'compose', value: { target: st.provider, fields: Object.fromEntries((st.passes ?? []).map((/** @type {any} */ p) => [p.to, { input: p.from }])) } }]);
-      }
+      const one = src.steps.find((/** @type {any} */ x) => x.name === st.name);
+      if (!one) throw new Error(`no step kind ${st.kind}`);
+      edit(writeSej(now(), D, into, { steps: [one] }).edits);
       if (st.role) {
-        const id = `${into}.${st.role}-answer.v1`;
+        const id = `${into}.${st.role}-answer.v1`, model = (D.models.providers ?? []).find((/** @type {any} */ m) => m.via === one.provider)?.id ?? '';
         if (st.answers) contracts[id] = answerSchemaOf(st.answers, D);
-        edit([{ verb: 'set', cap: into, kind: 'model', key: st.role, field: 'instructions', value: st.instructions ?? '' }, ...(st.answers ? [{ verb: 'set', cap: into, kind: 'model', key: st.role, field: 'schema', value: id }] : [])]);
+        edit([{ verb: 'set', cap: into, kind: 'model', key: st.name, field: 'instructions', value: st.instructions ?? '' }, { verb: 'set', cap: into, kind: 'model', key: st.name, field: 'selection', value: model }, ...(st.answers ? [{ verb: 'set', cap: into, kind: 'model', key: st.name, field: 'schema', value: id }] : [])]);
       }
     });
   }
-  for (const o of sc.then.outcomes) {
-    part(`outcome ${o.id}`, () => {
-      const op = itemOf(now().E, into, 'operation', opNameOf(sc, o.step), D);
-      if (!op) throw new Error(`no step ${o.step}`);
-      const path = o.path ? answerPath(D, sc, o.step, o.path) : fill((D.authoring.answers.byTarget?.[op.calls ?? ''] ?? D.authoring.answers.default), { step: op.name });
-      edit([{ verb: 'add', cap: into, kind: 'variant', value: { id: o.id, classification: o.classification, when: { step: op.name, path, is: typed(o.is), ...(o.test !== 'equals' ? { op: o.test } : {}) } } }]);
-    });
-  }
-  part('what the result carries', () => edit([{ verb: 'set', cap: into, kind: 'then', field: 'members', value: sc.then.carries.map((/** @type {any} */ c) => (fields.includes(c.from) ? { name: c.name, from: 'input', path: [c.from, c.path].filter(Boolean).join('.') } : (({ p }) => ({ name: c.name, from: opNameOf(sc, c.from), ...(p ? { path: p } : {}) }))({ p: answerPath(D, sc, c.from, c.path ?? '') }))) }]));
+  for (const o of sc.then.outcomes) part(`outcome ${o.id}`, () => {
+    const one = src.outcomes.find((/** @type {any} */ x) => x.id === o.id);
+    if (!one) throw new Error(`no step ${o.step}`);
+    edit(writeSej(now(), D, into, { outcomes: [one] }).edits);
+  });
+  part('what the result carries', () => edit([{ verb: 'set', cap: into, kind: 'then', field: 'members', value: sc.then.carries.map((/** @type {any} */ c) => (fields.includes(c.from) ? { name: c.name, from: 'input', path: [c.from, c.path].filter(Boolean).join('.') } : (({ p }) => ({ name: c.name, from: c.from, ...(p ? { path: p } : {}) }))({ p: answerPath(D, sc, c.from, c.path ?? '') }))) }]));
   return contracts;
 }
 
@@ -154,9 +168,8 @@ export function layoutOf(S, D, spec) {
       x.component.stages = [...(x.component.stages ?? []), { id: op.name, label: op.name, glyph: V.derive.glyph }];
     }
     for (const sc of later) for (const o of sc.then.outcomes) x.outcomes.splice(x.outcomes.length - 1, 0, { variant: o.id, tone: V.tones[o.classification], say: o.id, glyph: V.derive.ends[V.tones[o.classification]], offers: D.experience.derive.offers[V.tones[o.classification]] });
-    const scOf = (/** @type {string} */ step) => spec.scenarios.find((/** @type {any} */ sc) => sc.event.steps.some((/** @type {any} */ s) => s.name === step)) ?? root;
     for (const b of X.steps) {
-      const e = x.events.find((/** @type {any} */ y) => y.on === opNameOf(scOf(b.step), b.step));
+      const e = x.events.find((/** @type {any} */ y) => y.on === b.step);
       if (!e) throw new Error(`no beat for ${b.step}`);
       e.say = { doing: b.doing, done: b.done, ...(b.failed ? { failed: b.failed } : {}) };
     }

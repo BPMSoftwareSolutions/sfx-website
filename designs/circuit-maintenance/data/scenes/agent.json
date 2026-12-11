@@ -275,7 +275,7 @@
         },
         {
           "id": "operations",
-          "say": "Then its expressions write the five steps. Each one puts a step on the circuit, and the calls bind the statements reader and System One into their slots. A model writes the explanation.",
+          "say": "Then its expressions write the five steps, and each one puts a step on the circuit. Its calls bind the statements reader, a model and System One into their slots.",
           "do": [
             {
               "turn": "agent"
@@ -317,31 +317,9 @@
                 "expression": {
                   "op": "object",
                   "fields": {
-                    "executionTarget": {
-                      "op": "literal",
-                      "value": "read-yahoo-financial-statements"
-                    },
-                    "executionNamespace": {
-                      "op": "literal",
-                      "value": "sidefx:capabilities"
-                    },
-                    "executionScenario": {
-                      "op": "literal",
-                      "value": "read-yahoo-financial-statements"
-                    },
-                    "inputType": {
-                      "op": "literal",
-                      "value": "json"
-                    },
-                    "dispatchRequest": {
-                      "op": "object",
-                      "fields": {
-                        "ticker": {
-                          "op": "path",
-                          "from": "input",
-                          "path": "ticker"
-                        }
-                      }
+                    "ticker": {
+                      "op": "path",
+                      "path": "ticker"
                     }
                   }
                 }
@@ -381,37 +359,23 @@
                 "expression": {
                   "op": "object",
                   "fields": {
-                    "executionTarget": {
+                    "modelRequest": {
                       "op": "literal",
-                      "value": "ask-model"
+                      "value": "Explain a dividend verdict to a retail investor in two or three plain sentences. Cite the payout ratio and the free cash flow cover it rests on, exactly as given. Use no other figure."
                     },
-                    "executionNamespace": {
+                    "modelRole": {
                       "op": "literal",
-                      "value": "sidefx:capabilities"
-                    },
-                    "executionScenario": {
-                      "op": "literal",
-                      "value": "ask-model"
-                    },
-                    "inputType": {
-                      "op": "literal",
-                      "value": "json"
-                    },
-                    "dispatchRequest": {
-                      "op": "object",
-                      "fields": {
-                        "modelRequest": {
-                          "op": "literal",
-                          "value": "Explain a dividend verdict to a retail investor in two or three plain sentences. Cite the payout ratio and the free cash flow cover it rests on, exactly as given. Use no other figure."
-                        },
-                        "modelRole": {
-                          "op": "literal",
-                          "value": "explain-verdict"
-                        }
-                      }
+                      "value": "explain-verdict"
                     }
                   }
                 }
+              }
+            },
+            {
+              "source": "check-dividend-safety",
+              "bind": {
+                "step": "explain-verdict",
+                "provider": "ask-model"
               }
             },
             {
@@ -421,35 +385,13 @@
                 "expression": {
                   "op": "object",
                   "fields": {
-                    "executionTarget": {
-                      "op": "literal",
-                      "value": "ask-system-one"
+                    "state": {
+                      "op": "path",
+                      "path": ""
                     },
-                    "executionNamespace": {
+                    "questions": {
                       "op": "literal",
-                      "value": "sidefx:capabilities"
-                    },
-                    "executionScenario": {
-                      "op": "literal",
-                      "value": "ask-system-one"
-                    },
-                    "inputType": {
-                      "op": "literal",
-                      "value": "json"
-                    },
-                    "dispatchRequest": {
-                      "op": "object",
-                      "fields": {
-                        "state": {
-                          "op": "path",
-                          "from": "input",
-                          "path": ""
-                        },
-                        "questions": {
-                          "op": "literal",
-                          "value": "Is every figure in the explanation one of the ratios it was given?"
-                        }
-                      }
+                      "value": "Is every figure in the explanation one of the ratios it was given?"
                     }
                   }
                 }
@@ -1103,7 +1045,6 @@
                   "op": "equals",
                   "left": {
                     "op": "path",
-                    "from": "input",
                     "path": "fetch-statements.status"
                   },
                   "right": {
@@ -1122,7 +1063,6 @@
                   "op": "equals",
                   "left": {
                     "op": "path",
-                    "from": "input",
                     "path": "fetch-statements.status"
                   },
                   "right": {
@@ -1141,7 +1081,6 @@
                   "op": "equals",
                   "left": {
                     "op": "path",
-                    "from": "input",
                     "path": "grounding-check.answers.grounding-check"
                   },
                   "right": {
@@ -1160,7 +1099,6 @@
                   "op": "equals",
                   "left": {
                     "op": "path",
-                    "from": "input",
                     "path": "classify-dividend.verdict"
                   },
                   "right": {
@@ -1179,7 +1117,6 @@
                   "op": "equals",
                   "left": {
                     "op": "path",
-                    "from": "input",
                     "path": "classify-dividend.verdict"
                   },
                   "right": {
@@ -1198,7 +1135,6 @@
                   "op": "equals",
                   "left": {
                     "op": "path",
-                    "from": "input",
                     "path": "classify-dividend.verdict"
                   },
                   "right": {
@@ -1217,7 +1153,6 @@
                   "op": "equals",
                   "left": {
                     "op": "path",
-                    "from": "input",
                     "path": "classify-dividend.verdict"
                   },
                   "right": {
@@ -1236,7 +1171,6 @@
                   "op": "equals",
                   "left": {
                     "op": "path",
-                    "from": "input",
                     "path": "classify-dividend.verdict"
                   },
                   "right": {

@@ -1434,7 +1434,8 @@
       "of2": "on port",
       "binds": "the call is bound to",
       "through": "through its port",
-      "newInput": "an input"
+      "newInput": "an input",
+      "gone": "It left the circuit whole, and every expression it held left with it."
     },
     "reveal": {
       "title": "The expression {part} holds",
