@@ -8,13 +8,13 @@ Feature: Generate executive financial report v2
 
   Background:
     Given the input executive-financial-report-request.v3
-      | field            | type    | what it is |
-      | ticker           | string  |            |
-      | scenarioCount    | integer |            |
-      | ownerPrincipalId | string  |            |
-      | workspaceId      | string  |            |
-      | rulesDigest      | string  |            |
-      | trial            | boolean |            |
+      | field            | type    | what it is | schema |
+      | ticker           | string  |            |        |
+      | scenarioCount    | integer |            |        |
+      | ownerPrincipalId | string  |            |        |
+      | workspaceId      | string  |            |        |
+      | rulesDigest      | string  |            |        |
+      | trial            | boolean |            |        |
     When Generate a professional executive financial report for one ticker - analyze its financial position from fetched evidence, name the company, and have the governed model lane write the analyst commentary and a second governed pass review it against every writing rule, validate every calculation and the mechanical writing rules deterministically, and run as a trial of candidate rules (headline, executive summary, insights, strengths, risks, what to watch, bottom line, data caveats) from that analysis only, around computed tables (scorecard, valuation, reference DCF, scenario grid, liquidity and leverage, health checks, inputs and sources, reference deviations, evidence chain, model testimony); the report is retained as an owned markdown artifact
     Then it ends at one of its outcomes in executive-financial-report.v1
       | outcome      | classification | what it means | decided by |

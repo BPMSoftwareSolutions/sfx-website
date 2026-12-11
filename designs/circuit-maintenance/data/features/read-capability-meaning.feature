@@ -8,10 +8,10 @@ Feature: Read one capability meaning
 
   Background:
     Given the input read-capability-meaning-request.v1
-      | field        | type   | what it is |
-      | capabilityId | string |            |
-      | namespaceId  | string |            |
-      | scenarioId   | string |            |
+      | field        | type   | what it is | schema |
+      | capabilityId | string |            |        |
+      | namespaceId  | string |            |        |
+      | scenarioId   | string |            |        |
     When write a database-defined message to standard output
     Then it ends at one of its outcomes in read-capability-meaning-result.v1
       | outcome | classification | what it means | decided by |

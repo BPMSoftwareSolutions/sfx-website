@@ -8,8 +8,8 @@ Feature: Read the process arguments
 
   Background:
     Given the input argv-provider-request.v1
-      | field      | type  | what it is |
-      | contractId | const |            |
+      | field      | type  | what it is | schema |
+      | contractId | const |            |        |
     When Read the process arguments through the declared port
     Then it ends at one of its outcomes in argv-provider-result.v1
       | outcome | classification | what it means | decided by |

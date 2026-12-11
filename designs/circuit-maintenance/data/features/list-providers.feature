@@ -8,7 +8,7 @@ Feature: List the declared providers
 
   Background:
     Given the input provider-catalogue-request.v1
-      | field | type | what it is |
+      | field | type | what it is | schema |
     When write a database-defined message to standard output
     Then it ends at one of its outcomes in provider-catalogue-result.v1
       | outcome | classification | what it means | decided by |

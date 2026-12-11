@@ -8,18 +8,18 @@ Feature: Http exchange
 
   Background:
     Given the input http-exchange-request.v1
-      | field               | type   | what it is |
-      | method              | enum   |            |
-      | url                 | string |            |
-      | credentialReference | string |            |
-      | credentialHeader    | string |            |
-      | credentialPrefix    | string |            |
-      | safeHeaderName      | string |            |
-      | safeHeaderValue     | string |            |
-      | accept              | string |            |
-      | body                | string |            |
-      | mediaType           | string |            |
-      | context             | object |            |
+      | field               | type   | what it is | schema |
+      | method              | enum   |            |        |
+      | url                 | string |            |        |
+      | credentialReference | string |            |        |
+      | credentialHeader    | string |            |        |
+      | credentialPrefix    | string |            |        |
+      | safeHeaderName      | string |            |        |
+      | safeHeaderValue     | string |            |        |
+      | accept              | string |            |        |
+      | body                | string |            |        |
+      | mediaType           | string |            |        |
+      | context             | object |            |        |
     When the credential is released and the request is exchanged with the endpoint
     Then it ends at one of its outcomes in http-exchange-result.v1
       | outcome    | classification | what it means | decided by |

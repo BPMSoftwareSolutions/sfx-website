@@ -127,7 +127,7 @@
           "do": [
             {
               "paste": "input:spec",
-              "text": "@capability:run-in-sandbox @status:proposed-for-review\nFeature: A file runs in its own language on each of its examples, sandboxed, and what each did is kept\n  As a coding agent checking code it was handed\n  I want the file run in its own language on each of its examples, with no network\n  So that what each example returned or raised is kept, held by the file's digest and the runtime that ran it\n\n  Run a file in its own language on each example with no network, every call outside it answered by the example, and keep what each example returned or raised under the digest of the file and the runtime that ran it.\n\n  Background:\n    Given the input run-in-sandbox-request.v1\n      | field    | type   | what it is                                                          |\n      | file     | string | The file to run, by its name                                        |\n      | sha256   | string | The file's digest, which holds it to exactly this code              |\n      | language | string | The language the file is written in                                 |\n      | export   | string | The function the file exports that each example calls               |\n      | examples | array  | Each example, its arguments and the answer every outside call gives |\n    When each example is run on the language port with no network, and how each one ended is worked out\n    Then it ends at one of its outcomes in run-in-sandbox-result.v1\n      | outcome | classification | what it means                                                       | decided by |\n      | RAN     | success        | Every example ended, returned or raised, and what each did is kept. |            |\n      | NOT_RUN | failure        | An example did not end, so the file is not held to what it did.     |            |\n    And it calls its providers\n      | step | provider                     | kind     | takes                                                | spec              | what it is asked for                                                                                    |\n      | run  | sfx-api-run-language-port.v1 | platform | language, entry, digest, arguments, network, answers | run-language-port | each example run in the file's own language with no network, every outside call answered by the example |\n\n  @scenario:ran @status:proposed-for-review\n  Scenario: Every example ends, so the run is kept\n    Given the triage file in Node, held by its digest, with its eight examples\n    When each example is run on the language port\n    Then seven return and one raises a type error\n    And it ends RAN\n\n    Examples: the fixtures that prove it\n      | fixture                               |\n      | The triage file on its eight examples |\n\n  @scenario:not-run @status:proposed-for-review\n  Scenario: An example that never ends leaves the file unheld\n    Given the same file with one example that times out\n    When each example is run on the language port\n    Then it ends NOT_RUN\n\n    Examples: the fixtures that prove it\n      | fixture                    |\n      | An example that never ends |\n\n  @slo:run-time\n  Scenario: its run-time service level is met\n    Given the service level:\n      | SLI                                                             | SLO target                    | baseline | measures |\n      | p95 time of the run step, from its request to the port's answer | under 30 s for eight examples | proposed | step:run |\n"
+              "text": "@capability:run-in-sandbox @status:proposed-for-review\nFeature: A file runs in its own language on each of its examples, sandboxed, and what each did is kept\n  As a coding agent checking code it was handed\n  I want the file run in its own language on each of its examples, with no network\n  So that what each example returned or raised is kept, held by the file's digest and the runtime that ran it\n\n  Run a file in its own language on each example with no network, every call outside it answered by the example, and keep what each example returned or raised under the digest of the file and the runtime that ran it.\n\n  Background:\n    Given the input run-in-sandbox-request.v1\n      | field    | type   | what it is                                                          | schema                                                                                     |\n      | file     | string | The file to run, by its name                                        | {\"type\":\"string\",\"pattern\":\"^[A-Za-z0-9_.-]+$\"}                                            |\n      | sha256   | string | The file's digest, which holds it to exactly this code              | {\"type\":\"string\",\"pattern\":\"^[0-9a-f]{64}$\"}                                               |\n      | language | string | The language the file is written in                                 | {\"enum\":[\"node\",\"python\",\"csharp\",\"java\"]}                                                 |\n      | export   | string | The function the file exports that each example calls               | {\"type\":\"string\",\"minLength\":1}                                                            |\n      | examples | array  | Each example, its arguments and the answer every outside call gives | {\"type\":\"array\",\"minItems\":1,\"items\":{\"type\":\"object\",\"required\":[\"id\",\"args\",\"answers\"]}} |\n    When each example is run on the language port with no network, and how each one ended is worked out\n    Then it ends at one of its outcomes in run-in-sandbox-result.v1\n      | outcome | classification | what it means                                                       | decided by |\n      | RAN     | success        | Every example ended, returned or raised, and what each did is kept. |            |\n      | NOT_RUN | failure        | An example did not end, so the file is not held to what it did.     |            |\n    And it calls its providers\n      | step | provider                     | kind     | takes                                                | spec              | what it is asked for                                                                                    |\n      | run  | sfx-api-run-language-port.v1 | platform | language, entry, digest, arguments, network, answers | run-language-port | each example run in the file's own language with no network, every outside call answered by the example |\n\n  @scenario:ran @status:proposed-for-review\n  Scenario: Every example ends, so the run is kept\n    Given the triage file in Node, held by its digest, with its eight examples\n    When each example is run on the language port\n    Then seven return and one raises a type error\n    And it ends RAN\n\n    Examples: the fixtures that prove it\n      | fixture                               |\n      | The triage file on its eight examples |\n\n  @scenario:not-run @status:proposed-for-review\n  Scenario: An example that never ends leaves the file unheld\n    Given the same file with one example that times out\n    When each example is run on the language port\n    Then it ends NOT_RUN\n\n    Examples: the fixtures that prove it\n      | fixture                    |\n      | An example that never ends |\n\n  @scenario:contract-caught @status:proposed-for-review\n  Scenario: A contract the port can't take is caught before it runs\n    Given a request or an answer that breaks the port's contract\n    When the fixture runs with the port mocked\n    Then it is caught at that side\n    And the port is never called\n\n    Examples: the fixtures that prove it\n      | fixture                            |\n      | The digest pasted with its prefix  |\n      | The port answering with no runtime |\n\n  @slo:run-time\n  Scenario: its run-time service level is met\n    Given the service level:\n      | SLI                                                             | SLO target                    | baseline | measures |\n      | p95 time of the run step, from its request to the port's answer | under 30 s for eight examples | proposed | step:run |\n"
             },
             {
               "click": "decl:resolve"
@@ -273,6 +273,25 @@
                     ],
                     "fixtures": [
                       "An example that never ends"
+                    ]
+                  },
+                  {
+                    "id": "contract-caught",
+                    "status": "proposed-for-review",
+                    "title": "A contract the port can't take is caught before it runs",
+                    "given": [
+                      "a request or an answer that breaks the port's contract"
+                    ],
+                    "when": [
+                      "the fixture runs with the port mocked"
+                    ],
+                    "then": [
+                      "it is caught at that side",
+                      "the port is never called"
+                    ],
+                    "fixtures": [
+                      "The digest pasted with its prefix",
+                      "The port answering with no runtime"
                     ]
                   }
                 ],
@@ -760,162 +779,6 @@
                   "outcome": "NOT_RUN"
                 }
               }
-            },
-            {
-              "source": "run-in-sandbox",
-              "feature": {
-                "id": "run-in-sandbox",
-                "title": "A file runs in its own language on each of its examples, sandboxed, and what each did is kept",
-                "story": {
-                  "as": "a coding agent checking code it was handed",
-                  "want": "the file run in its own language on each of its examples, with no network",
-                  "soThat": "what each example returned or raised is kept, held by the file's digest and the runtime that ran it"
-                },
-                "input": {
-                  "contract": "run-in-sandbox-request.v1",
-                  "fields": [
-                    {
-                      "name": "file",
-                      "type": "string",
-                      "says": "The file to run, by its name",
-                      "schema": {
-                        "type": "string",
-                        "pattern": "^[A-Za-z0-9_.-]+$"
-                      }
-                    },
-                    {
-                      "name": "sha256",
-                      "type": "string",
-                      "says": "The file's digest, which holds it to exactly this code",
-                      "schema": {
-                        "type": "string",
-                        "pattern": "^[0-9a-f]{64}$"
-                      }
-                    },
-                    {
-                      "name": "language",
-                      "type": "string",
-                      "says": "The language the file is written in",
-                      "schema": {
-                        "enum": [
-                          "node",
-                          "python",
-                          "csharp",
-                          "java"
-                        ]
-                      }
-                    },
-                    {
-                      "name": "export",
-                      "type": "string",
-                      "says": "The function the file exports that each example calls",
-                      "schema": {
-                        "type": "string",
-                        "minLength": 1
-                      }
-                    },
-                    {
-                      "name": "examples",
-                      "type": "array",
-                      "says": "Each example, its arguments and the answer every outside call gives",
-                      "schema": {
-                        "type": "array",
-                        "minItems": 1,
-                        "items": {
-                          "type": "object",
-                          "required": [
-                            "id",
-                            "args",
-                            "answers"
-                          ]
-                        }
-                      }
-                    }
-                  ]
-                },
-                "event": {
-                  "id": "run-in-sandbox-requested",
-                  "responsibility": "each example is run on the language port with no network, and how each one ended is worked out"
-                },
-                "outcomes": [
-                  {
-                    "id": "RAN",
-                    "classification": "success",
-                    "says": "Every example ended, returned or raised, and what each did is kept."
-                  },
-                  {
-                    "id": "NOT_RUN",
-                    "classification": "failure",
-                    "says": "An example did not end, so the file is not held to what it did."
-                  }
-                ],
-                "providers": [
-                  {
-                    "step": "run",
-                    "id": "sfx-api-run-language-port.v1",
-                    "kind": "platform",
-                    "takes": [
-                      "language",
-                      "entry",
-                      "digest",
-                      "arguments",
-                      "network",
-                      "answers"
-                    ],
-                    "spec": "run-language-port",
-                    "says": "each example run in the file's own language with no network, every outside call answered by the example"
-                  }
-                ],
-                "scenarios": [
-                  {
-                    "id": "ran",
-                    "title": "Every example ends, so the run is kept",
-                    "status": "proposed-for-review",
-                    "given": [
-                      "the triage file in Node, held by its digest, with its eight examples"
-                    ],
-                    "when": [
-                      "each example is run on the language port"
-                    ],
-                    "then": [
-                      "seven return and one raises a type error",
-                      "it ends RAN"
-                    ],
-                    "fixtures": [
-                      "The triage file on its eight examples"
-                    ]
-                  },
-                  {
-                    "id": "not-run",
-                    "title": "An example that never ends leaves the file unheld",
-                    "status": "proposed-for-review",
-                    "given": [
-                      "the same file with one example that times out"
-                    ],
-                    "when": [
-                      "each example is run on the language port"
-                    ],
-                    "then": [
-                      "it ends NOT_RUN"
-                    ],
-                    "fixtures": [
-                      "An example that never ends"
-                    ]
-                  }
-                ],
-                "levels": [
-                  {
-                    "id": "run-time",
-                    "sli": "p95 time of the run step, from its request to the port's answer",
-                    "slo": "under 30 s for eight examples",
-                    "baseline": "proposed",
-                    "measures": "step:run"
-                  }
-                ],
-                "status": "proposed-for-review",
-                "outcomeContract": "run-in-sandbox-result.v1",
-                "purpose": "Run a file in its own language on each example with no network, every call outside it answered by the example, and keep what each example returned or raised under the digest of the file and the runtime that ran it."
-              }
             }
           ]
         },
@@ -1371,7 +1234,7 @@
         },
         {
           "id": "broken",
-          "say": "Now paste a fixture whose digest still carries its prefix. Its request breaks what the port takes, so it's caught right there and the port is never called. The circuit lights that request in red, a bad payload found without running anything.",
+          "say": "Now paste a fixture whose digest still carries its prefix. Its request breaks what the port takes, so it's caught right there and the port is never called. The circuit lights that request in red, a bad payload found without running anything. Pasting it clears the spec's finding that its scenario named a fixture not kept yet.",
           "do": [
             {
               "paste": "input:expr",

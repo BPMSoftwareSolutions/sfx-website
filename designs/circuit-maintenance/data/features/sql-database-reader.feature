@@ -8,11 +8,11 @@ Feature: Sql database reader
 
   Background:
     Given the input sql-database-reader-request.v1
-      | field        | type   | what it is |
-      | dataSource   | string |            |
-      | statement    | string |            |
-      | resultColumn | string |            |
-      | input        | any    |            |
+      | field        | type   | what it is | schema |
+      | dataSource   | string |            |        |
+      | statement    | string |            |        |
+      | resultColumn | string |            |        |
+      | input        | any    |            |        |
     When Run one declared statement on a declared DATA_SOURCE and return its result, through our own providers: the host vault is read (sfx-vault-file), the estate database credential is opened (sfx-vault-secret-service) to resolve the DATA_SOURCE the request names (sfx-estate-database), its credential is opened, and the statement runs on its connection with the request input bound to @input and its declared command timeout (sql-server-client)
     Then it ends at one of its outcomes in sql-database-reader-result.v1
       | outcome | classification | what it means | decided by |

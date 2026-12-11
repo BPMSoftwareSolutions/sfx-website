@@ -8,11 +8,11 @@ Feature: Analysis draw seeded range
 
   Background:
     Given the input analysis-draw-seeded-range-request.v1
-      | field | type    | what it is |
-      | seed  | integer |            |
-      | count | integer |            |
-      | low   | integer |            |
-      | high  | integer |            |
+      | field | type    | what it is | schema |
+      | seed  | integer |            |        |
+      | count | integer |            |        |
+      | low   | integer |            |        |
+      | high  | integer |            |        |
     When Invoke the existing stored procedure analysis.draw_seeded_range through a governed capability without rewriting its SQL logic
     Then it ends at one of its outcomes in analysis-draw-seeded-range-result.v1
       | outcome  | classification | what it means | decided by |

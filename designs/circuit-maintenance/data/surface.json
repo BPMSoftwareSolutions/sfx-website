@@ -1177,7 +1177,7 @@
     },
     "create": {
       "title": "New capability",
-      "note": "It starts scaffolded in its expressions: the inputs you name, and its first step's request to the provider it calls, composed from them. The circuit is drawn from what the scaffold writes, and you write the rest.",
+      "note": "It begins from its feature spec: paste its Gherkin and resolve it, and the first expressions are scaffolded from it and the circuit drawn from them. Without a spec, name its inputs and the provider its first step calls.",
       "id": "Capability",
       "hint": "kebab-case, what it does",
       "inputs": "Its inputs",
@@ -1686,6 +1686,10 @@
       "physical": {
         "word": "Physical",
         "glyph": "cluster"
+      },
+      "spec": {
+        "word": "Spec and SEJ",
+        "glyph": "file"
       }
     },
     "levelN": "{n} checks found something",
@@ -1790,7 +1794,8 @@
       "where": "Repaired on",
       "open": "Click to open the check"
     },
-    "subject": "On {id}"
+    "subject": "On {id}",
+    "specLine": "{n} findings on {caps} circuits"
   },
   "versions": {
     "aria": "The versions of {id}",

@@ -8,9 +8,9 @@ Feature: Analyze financial position
 
   Background:
     Given the input financial-position-request.v2
-      | field         | type    | what it is |
-      | ticker        | string  |            |
-      | scenarioCount | integer |            |
+      | field         | type    | what it is | schema |
+      | ticker        | string  |            |        |
+      | scenarioCount | integer |            |        |
     When the position is normalized from fetched evidence, scored, analyzed and checked
     Then it ends at one of its outcomes in financial-analysis-result.v2
       | outcome     | classification | what it means | decided by |

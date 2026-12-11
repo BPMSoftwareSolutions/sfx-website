@@ -28,8 +28,8 @@
           ]
         },
         {
-          "id": "name",
-          "say": "We paste its feature spec, and the editor lays out the Gherkin in colour with its outline beside it. Resolving it scaffolds the first expressions from the spec. The circuit appears with the reader's call and the two outcomes it still has to decide.",
+          "id": "paste",
+          "say": "We paste its feature spec. The editor lays out the Gherkin in colour, with its outline beside it.",
           "do": [
             {
               "type": "input:feature",
@@ -56,7 +56,13 @@
             },
             {
               "wait": 1500
-            },
+            }
+          ]
+        },
+        {
+          "id": "name",
+          "say": "Resolving it scaffolds the first expressions from the spec. The circuit appears with the reader's call and the two outcomes it still has to decide.",
+          "do": [
             {
               "click": "ok"
             },
@@ -446,6 +452,39 @@
                   "value": 4000
                 }
               }
+            }
+          ]
+        },
+        {
+          "id": "spec-link",
+          "say": "Click the light outcome and its expression opens beside the line of the spec it comes from. That's the link from what the spec says to what the expression decides.",
+          "do": [
+            {
+              "click": "variant:CAPITAL_LIGHT"
+            },
+            {
+              "wait": 1500
+            },
+            {
+              "hover": "reveal-spec"
+            }
+          ]
+        },
+        {
+          "id": "spec-view",
+          "say": "The capability's feature spec stays in step with its expressions. Here's the spec as Gherkin with its outline, as a document, and as the telemetry it emits.",
+          "do": [
+            {
+              "click": "capability"
+            },
+            {
+              "click": "act:feature"
+            },
+            {
+              "wait": 1500
+            },
+            {
+              "hover": "feature-document"
             }
           ]
         }

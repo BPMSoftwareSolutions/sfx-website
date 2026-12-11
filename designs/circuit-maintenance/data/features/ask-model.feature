@@ -8,12 +8,12 @@ Feature: Ask model
 
   Background:
     Given the input model-ask-request.v1
-      | field          | type   | what it is |
-      | requestId      | string |            |
-      | requestLineage | array  |            |
-      | modelRequest   | object |            |
-      | modelRole      | string |            |
-      | modelProvider  | string |            |
+      | field          | type   | what it is | schema |
+      | requestId      | string |            |        |
+      | requestLineage | array  |            |        |
+      | modelRequest   | object |            |        |
+      | modelRole      | string |            |        |
+      | modelProvider  | string |            |        |
     When the provider request is composed from the selection, exchanged with the provider and its answer read
     Then it ends at one of its outcomes in model-ask-evidence.v1
       | outcome  | classification | what it means | decided by |

@@ -52,10 +52,10 @@ export const writingsOf = (F, dec) => F.writings.flatMap((/** @type {any} */ w) 
  */
 export function editsOf(F, dec, k = Infinity) {
   // Created with everything its source keeps that nobody writes: its inputs, and the contracts and fixtures it comes with. A capability its
-  // feature spec begins is scaffolded by the spec instead; the fixtures it comes with join it, and the spec is set once more to name them.
+  // feature spec begins is scaffolded by the spec instead, and the fixtures it comes with join it.
   const ws = writingsOf(F, dec), written = new Set(ws.map((w) => Object.values(w)[0])), id = dec.id, body = ws.slice(0, k).map((w) => ({ source: id, ...w }));
   const unwritten = (/** @type {string} */ n) => (dec.source[n] ?? []).filter((/** @type {any} */ x) => !written.has(x));
-  if (dec.source.feature) return body.length ? [body[0], ...unwritten('examples').map((/** @type {any} */ example) => ({ source: id, example })), { source: id, feature: dec.source.feature }, ...body.slice(1)] : [];
+  if (dec.source.feature) return body.length ? [body[0], ...unwritten('examples').map((/** @type {any} */ example) => ({ source: id, example })), ...body.slice(1)] : [];
   const create = Object.fromEntries(Object.entries(dec.source).map(([n, v]) => [n, Array.isArray(v) && F.writings.some((/** @type {any} */ w) => w.from === n) ? unwritten(n) : v]));
   return [{ source: id, create }, ...body];
 }

@@ -8,9 +8,9 @@ Feature: Fetch finance15 module
 
   Background:
     Given the input fetch-finance15-module-request.v1
-      | field  | type   | what it is |
-      | ticker | string |            |
-      | module | enum   |            |
+      | field  | type   | what it is | schema |
+      | ticker | string |            |        |
+      | module | enum   |            |        |
     When the named HTTP capability receives the module request and performs its vault-held credential exchange
     Then it ends at one of its outcomes in fetch-finance15-module-result.v1
       | outcome | classification | what it means | decided by |

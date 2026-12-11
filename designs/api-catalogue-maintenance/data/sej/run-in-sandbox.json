@@ -1107,6 +1107,25 @@
         "fixtures": [
           "An example that never ends"
         ]
+      },
+      {
+        "id": "contract-caught",
+        "status": "proposed-for-review",
+        "title": "A contract the port can't take is caught before it runs",
+        "given": [
+          "a request or an answer that breaks the port's contract"
+        ],
+        "when": [
+          "the fixture runs with the port mocked"
+        ],
+        "then": [
+          "it is caught at that side",
+          "the port is never called"
+        ],
+        "fixtures": [
+          "The digest pasted with its prefix",
+          "The port answering with no runtime"
+        ]
       }
     ],
     "levels": [

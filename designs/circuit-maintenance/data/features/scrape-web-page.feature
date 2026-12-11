@@ -8,8 +8,8 @@ Feature: Scrape web page
 
   Background:
     Given the input scrape-web-page-request.v1
-      | field | type   | what it is |
-      | url   | string |            |
+      | field | type   | what it is | schema |
+      | url   | string |            |        |
     When the page is fetched through the governed exchange and its content is extracted
     Then it ends at one of its outcomes in web-page.v1
       | outcome  | classification | what it means | decided by |

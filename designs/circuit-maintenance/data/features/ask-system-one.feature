@@ -8,11 +8,11 @@ Feature: Ask system one
 
   Background:
     Given the input system-one-request.v1
-      | field     | type   | what it is |
-      | state     | string |            |
-      | questions | object |            |
-      | model     | string |            |
-      | context   | object |            |
+      | field     | type   | what it is | schema |
+      | state     | string |            |        |
+      | questions | object |            |        |
+      | model     | string |            |        |
+      | context   | object |            |        |
     When the request is composed, exchanged with System One and its response read
     Then it ends at one of its outcomes in system-one-answers.v1
       | outcome          | classification | what it means | decided by |

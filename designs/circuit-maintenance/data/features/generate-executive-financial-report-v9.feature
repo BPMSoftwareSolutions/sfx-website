@@ -8,7 +8,7 @@ Feature: generate-executive-financial-report-v9
 
   Background:
     Given the input generate-executive-financial-report-v9-request.v1
-      | field | type | what it is |
+      | field | type | what it is | schema |
     When the executive financial report flow of run 321bffd5: handle the request, select the tooling, construct the tooling input, act, retain, remember and record, each step bound to its provider capability
     Then it ends at one of its outcomes
       | outcome  | classification | what it means | decided by |

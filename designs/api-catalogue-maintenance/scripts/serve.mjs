@@ -8,7 +8,7 @@
  * capability console's read-only window on the estate database, signed in as your Azure CLI sign-in, held in memory); and the circuit
  * maintenance workbench, whose server it starts beside itself and answers /designs/circuit-maintenance/ from, so the declarations area
  * frames the workbench on this page's own address. Code and JSON are drawn in colour by the coding agent's renderer of the app's editor
- * (designs/coding-agent/js/syntax.js), with the app's lexer it imports and the shared palette, each answered where the repository keeps it.
+ * (designs/coding-agent/js/syntax.js), with the app's lexer it imports and the shared palette, each answered where the repository keeps it, and so is the app's markdown renderer (src/lib/markdown.js) circuit maintenance's lens imports.
  * Nothing is written for a page. Ctrl+C stops both.
  *
  *   node designs/api-catalogue-maintenance/scripts/serve.mjs [--port <port>]    default 4193
@@ -32,7 +32,7 @@ const ENGINE = '/designs/circuit-maintenance/';
 const ENGINE_SERVED = ['js/', 'styles/circuit.css'];
 const ART = '/designs/infographic-layer/data/artwork/';
 // Code in colour, as the app's one editor renderer draws it: the coding agent's renderer of it, the app's lexer it imports, and the shared palette.
-const COLOUR = { '/designs/coding-agent/js/syntax.js': 'designs/coding-agent/js/syntax.js', '/src/lib/source-syntax.js': 'src/lib/source-syntax.js', '/css/workbench-learning.css': 'public/css/workbench-learning.css' };
+const COLOUR = { '/designs/coding-agent/js/syntax.js': 'designs/coding-agent/js/syntax.js', '/src/lib/source-syntax.js': 'src/lib/source-syntax.js', '/css/workbench-learning.css': 'public/css/workbench-learning.css', '/src/lib/markdown.js': 'src/lib/markdown.js', '/src/lib/html.js': 'src/lib/html.js' };
 const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.mp3': 'audio/mpeg', '.wav': 'audio/wav' };
 const SERVED = ['index.html', 'prototype.html', 'js/', 'styles/', 'data/', 'contracts/'];
 const { iconSprite } = await import(pathToFileURL(path.join(ROOT, 'src/views/workbench/icons.js')).href);

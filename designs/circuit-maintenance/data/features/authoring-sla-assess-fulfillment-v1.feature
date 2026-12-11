@@ -8,10 +8,10 @@ Feature: Assess remaining fulfillment work
 
   Background:
     Given the input authoring-sla-assess-fulfillment-v1-request.v1
-      | field       | type   | what it is |
-      | principalId | string |            |
-      | runKey      | string |            |
-      | parameters  | object |            |
+      | field       | type   | what it is | schema |
+      | principalId | string |            |        |
+      | runKey      | string |            |        |
+      | parameters  | object |            |        |
     When Use System One to compare the original promise with retained criterion and delivery evidence. Return assessment only; deterministic owners retain completion authority. Invoking this capability records a flight through start-workflow-run; it does not execute its stages or fulfill the original request.
     Then it ends at one of its outcomes in workflow-run.v1
       | outcome   | classification | what it means | decided by |

@@ -8,10 +8,10 @@ Feature: Apply declared change
 
   Background:
     Given the input declared-change.v1
-      | field      | type   | what it is |
-      | contractId | const  |            |
-      | changeKind | string |            |
-      | payload    | object |            |
+      | field      | type   | what it is | schema |
+      | contractId | const  |            |        |
+      | changeKind | string |            |        |
+      | payload    | object |            |        |
     When model.apply_declared_change runs the change on the estate DATA_SOURCE through the execute operation of the DEPENDENCY sql-server-client
     Then it ends at one of its outcomes in declared-change-receipt.v1
       | outcome  | classification | what it means | decided by |

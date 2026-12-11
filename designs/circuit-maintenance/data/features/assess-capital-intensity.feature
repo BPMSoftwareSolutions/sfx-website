@@ -8,8 +8,8 @@ Feature: A company is judged capital light or capital heavy from its latest stat
 
   Background:
     Given the input assess-capital-intensity-request.v1
-      | field  | type   | what it is                 |
-      | ticker | string | The company, by its ticker |
+      | field  | type   | what it is                 | schema |
+      | ticker | string | The company, by its ticker |        |
     When its latest statements are read and capital spending is worked out as a share of operating cash
     Then it ends at one of its outcomes in assess-capital-intensity-result.v1
       | outcome       | classification | what it means                                                   | decided by |

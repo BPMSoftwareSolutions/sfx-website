@@ -8,12 +8,12 @@ Feature: Generate executive financial report v3
 
   Background:
     Given the input generate-executive-financial-report-v3-request.v1
-      | field          | type   | what it is |
-      | objective      | string |            |
-      | principalId    | string |            |
-      | conversationId | string |            |
-      | contractId     | string |            |
-      | payload        | object |            |
+      | field          | type   | what it is | schema |
+      | objective      | string |            |        |
+      | principalId    | string |            |        |
+      | conversationId | string |            |        |
+      | contractId     | string |            |        |
+      | payload        | object |            |        |
     When generate financial performance report
     Then it ends at one of its outcomes in generate-executive-financial-report-v3-result.v1
       | outcome | classification | what it means | decided by |

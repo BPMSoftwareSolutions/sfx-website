@@ -8,7 +8,7 @@ Feature: Admit Capability Authority
 
   Background:
     Given the input admit-capability-authority-request.v1
-      | field | type | what it is |
+      | field | type | what it is | schema |
     When admit exact proof-complete capability authority
     Then it ends at one of its outcomes
       | outcome                       | classification | what it means | decided by |

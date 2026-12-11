@@ -8,8 +8,8 @@ Feature: Score financial performance
 
   Background:
     Given the input score-financial-performance-request.v1
-      | field  | type   | what it is |
-      | ticker | string |            |
+      | field  | type   | what it is | schema |
+      | ticker | string |            |        |
     When the financial position is normalized, valued by the DCF and weighed into the FPA score
     Then it ends at one of its outcomes in fpa-score.v1
       | outcome     | classification | what it means | decided by |

@@ -12,7 +12,7 @@
  *                                the fields that provider takes, and its outcomes, each decided as the spec says or left for the author.
  *                                o: { world } (a provider's own source gives the fields it takes when the spec doesn't)
  *   featureOfSource(spec, src)   the spec in step with its SEJ: its inputs, providers and outcomes as the SEJ has them (what each says
- *                                kept), and each scenario's fixtures those the SEJ still keeps
+ *                                kept); its scenarios as they are, a fixture the SEJ doesn't keep left for featureFindingsOf to name
  *   telemetryOf(spec, src)       the signals it emits: a span for the run and for each step, a count of each outcome, and each service
  *                                level's SLI bound to the signal it reads (or broken, when that signal is gone)
  *   gherkinOf(spec)              the canonical feature file, as Gherkin text
@@ -63,8 +63,8 @@ export function featureOfSource(spec, src) {
   });
   const outcomes = keep(spec.outcomes, 'id');
   next.outcomes = (src.outcomes ?? []).map((/** @type {any} */ x) => ({ ...(outcomes.get(x.id) ?? {}), id: x.id, classification: x.classification ?? outcomes.get(x.id)?.classification ?? null }));
-  const labels = new Set((src.examples ?? []).map((/** @type {any} */ e) => e.label));
-  next.scenarios = (spec.scenarios ?? []).map((/** @type {any} */ s) => (s.fixtures ? { ...s, fixtures: s.fixtures.filter((/** @type {string} */ l) => labels.has(l)) } : s));
+  // A scenario's fixtures are the spec's own: a label the SEJ doesn't keep (yet) stays, and featureFindingsOf names it.
+  next.scenarios = clone(spec.scenarios ?? []);
   return next;
 }
 
@@ -100,8 +100,8 @@ export function gherkinOf(spec) {
   if (spec.purpose) L.push('', '  ' + spec.purpose);
   L.push('', '  Background:');
   L.push('    Given the input ' + spec.input.contract);
-  L.push('      ' + rowOf(['field', 'type', 'what it is']));
-  for (const f of spec.input.fields ?? []) L.push('      ' + rowOf([f.name, f.type ?? '', f.says ?? '']));
+  L.push('      ' + rowOf(['field', 'type', 'what it is', 'schema']));
+  for (const f of spec.input.fields ?? []) L.push('      ' + rowOf([f.name, f.type ?? '', f.says ?? '', f.schema ? JSON.stringify(f.schema) : '']));
   L.push('    When ' + spec.event.responsibility);
   L.push('    Then it ends at one of its outcomes' + (spec.outcomeContract ? ' in ' + spec.outcomeContract : ''));
   L.push('      ' + rowOf(['outcome', 'classification', 'what it means', 'decided by']));
@@ -150,7 +150,7 @@ export function featureOfGherkin(text) {
       if (!table) return { refused: 'a table with no step before it', line: n + 1 };
       // A table's first row is its head, whatever a later row's first cell says (a step may be named outcome).
       if (!rows) { rows = true; continue; }
-      if (table === 'fields') spec.input.fields.push({ name: c[0], ...(c[1] ? { type: c[1] } : {}), ...(c[2] ? { says: c[2] } : {}) });
+      if (table === 'fields') spec.input.fields.push({ name: c[0], ...(c[1] ? { type: c[1] } : {}), ...(c[2] ? { says: c[2] } : {}), ...(c[3] ? { schema: JSON.parse(c[3]) } : {}) });
       else if (table === 'outcomes') {
         const m = /^([\w.-]+?)\.(.+) is (.+)$/.exec(c[3] ?? '');
         spec.outcomes.push({ id: c[0], classification: c[1] || null, ...(c[2] ? { says: c[2] } : {}), ...(m ? { decidedBy: { step: m[1], path: m[2], is: JSON.parse(m[3]) } } : {}) });
@@ -249,28 +249,32 @@ export function specOfPart(spec, part, o = {}) {
   const [kind, ...rest] = part.split(':'), key = rest.join(':');
   const lines = gherkinOf(spec).split('\n');
   const said = (/** @type {(l: string) => boolean} */ f) => lines.filter((l) => l.trim() && f(l)).map((l) => l.trim());
+  // A table row by its cells: the row of the table whose first cell is the name, and every other cell given matching.
+  const cellsOf = (/** @type {string} */ l) => l.trim().replace(/^\|/, '').replace(/\|$/, '').split(/(?<!\\)\|/).map((c) => c.trim());
+  const row = (/** @type {string[]} */ want) => said((l) => l.trim().startsWith('|') && want.every((w, i) => (w === '*' ? true : cellsOf(l)[i] === w)));
+  const head = (/** @type {string} */ first) => said((l) => l.trim().startsWith('|') && cellsOf(l)[0] === first);
   const levels = (/** @type {string} */ signal) => (spec.levels ?? []).filter((/** @type {any} */ l) => l.measures === signal).map((/** @type {any} */ l) => ({ id: l.id, sli: l.sli, slo: l.slo }));
   const base = { part, at: null, says: null, entry: null, lines: /** @type {string[]} */ ([]), levels: /** @type {any[]} */ ([]), scenarios: /** @type {string[]} */ ([]), spec: null };
   if (kind === 'field') {
     const i = (spec.input?.fields ?? []).findIndex((/** @type {any} */ f) => f.name === key);
     const f = spec.input?.fields?.[i];
-    return { ...base, at: i < 0 ? null : '/input/fields/' + i, says: f?.says ?? null, entry: f ?? null, lines: said((l) => l.includes('Given the input ')) };
+    return { ...base, at: i < 0 ? null : '/input/fields/' + i, says: f?.says ?? null, entry: f ?? null, lines: [...said((l) => l.includes('Given the input ')), ...head('field'), ...row([key])] };
   }
   if (kind === 'operation' || kind === 'provider') {
     const suffix = o.requestSuffix ?? '-request';
     const step = kind === 'operation' && key.endsWith(suffix) && (spec.providers ?? []).some((/** @type {any} */ p) => p.step === key.slice(0, -suffix.length)) ? key.slice(0, -suffix.length) : key;
     const i = (spec.providers ?? []).findIndex((/** @type {any} */ p) => (kind === 'provider' ? p.id === key : p.step === step));
     const p = spec.providers?.[i];
-    if (!p) return { ...base, at: '/event', says: spec.event.responsibility, entry: spec.event, lines: said((l) => l.trim().startsWith('When ')), levels: levels('step:' + step) };
-    return { ...base, at: '/providers/' + i, says: p.says ?? null, entry: p, lines: said((l) => l.includes('@provider:' + p.id) || l.includes(' ' + p.step + ' calls ' + p.id)), levels: levels('step:' + p.step), spec: p.spec ?? null };
+    if (!p) return { ...base, at: '/event', says: spec.event.responsibility, entry: spec.event, lines: said((l) => l.trim().startsWith('When ')).slice(0, 1), levels: levels('step:' + step) };
+    return { ...base, at: '/providers/' + i, says: p.says ?? null, entry: p, lines: [...said((l) => l.trim() === 'And it calls its providers'), ...head('step'), ...row([p.step, p.id])], levels: levels('step:' + p.step), spec: p.spec ?? null };
   }
   if (kind === 'variant') {
     const i = (spec.outcomes ?? []).findIndex((/** @type {any} */ x) => x.id === key);
     const x = spec.outcomes?.[i];
     const scenarios = (spec.scenarios ?? []).filter((/** @type {any} */ s) => s.then.some((/** @type {string} */ t) => t.includes(key))).map((/** @type {any} */ s) => s.title);
-    return { ...base, at: i < 0 ? null : '/outcomes/' + i, says: x?.says ?? null, entry: x ?? null, lines: said((l) => l.includes(key)), levels: levels('outcome:' + key), scenarios };
+    return { ...base, at: i < 0 ? null : '/outcomes/' + i, says: x?.says ?? null, entry: x ?? null, lines: [...said((l) => l.trim().startsWith('Then it ends at one of its outcomes')), ...head('outcome'), ...row([key])], levels: levels('outcome:' + key), scenarios };
   }
-  if (kind === 'event') return { ...base, at: '/event', says: spec.event.responsibility, entry: spec.event, lines: said((l) => l.trim().startsWith('When ')), levels: levels('run') };
+  if (kind === 'event') return { ...base, at: '/event', says: spec.event.responsibility, entry: spec.event, lines: said((l) => l.trim().startsWith('When ')).slice(0, 1), levels: levels('run') };
   return { ...base, at: '/outcomes', says: spec.outcomeContract ?? null, entry: { outcomeContract: spec.outcomeContract ?? null, outcomes: spec.outcomes }, lines: said((l) => l.includes('Then it ends')), levels: levels('run') };
 }
 

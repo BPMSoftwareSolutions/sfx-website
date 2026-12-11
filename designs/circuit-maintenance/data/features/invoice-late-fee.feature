@@ -8,11 +8,11 @@ Feature: invoice-late-fee
 
   Background:
     Given the input invoice-late-fee-request.v1
-      | field         | type    | what it is |
-      | invoiceId     | string  |            |
-      | annualRateBps | integer |            |
-      | graceDays     | integer |            |
-      | maxFeeCents   | integer |            |
+      | field         | type    | what it is | schema |
+      | invoiceId     | string  |            |        |
+      | annualRateBps | integer |            |        |
+      | graceDays     | integer |            |        |
+      | maxFeeCents   | integer |            |        |
     When invoice-late-fee
     Then it ends at one of its outcomes in invoice-late-fee-result.v1
       | outcome    | classification | what it means | decided by |

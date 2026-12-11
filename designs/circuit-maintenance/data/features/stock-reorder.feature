@@ -8,10 +8,10 @@ Feature: stock-reorder
 
   Background:
     Given the input stock-reorder-request.v1
-      | field      | type    | what it is |
-      | sku        | string  |            |
-      | safetyDays | integer |            |
-      | coverDays  | integer |            |
+      | field      | type    | what it is | schema |
+      | sku        | string  |            |        |
+      | safetyDays | integer |            |        |
+      | coverDays  | integer |            |        |
     When stock-reorder
     Then it ends at one of its outcomes in stock-reorder-result.v1
       | outcome      | classification | what it means | decided by |

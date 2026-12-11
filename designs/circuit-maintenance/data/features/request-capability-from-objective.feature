@@ -8,9 +8,9 @@ Feature: Resolve one objective through the governed lane
 
   Background:
     Given the input agent-objective-request.v1
-      | field      | type   | what it is |
-      | contractId | const  |            |
-      | payload    | object |            |
+      | field      | type   | what it is | schema |
+      | contractId | const  |            |        |
+      | payload    | object |            |        |
     When write a database-defined message to standard output
     Then it ends at one of its outcomes in invoke-database-capability-result.v1
       | outcome | classification | what it means | decided by |

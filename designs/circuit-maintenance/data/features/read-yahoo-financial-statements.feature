@@ -8,8 +8,8 @@ Feature: Read yahoo financial statements
 
   Background:
     Given the input read-yahoo-financial-statements-request.v1
-      | field  | type   | what it is |
-      | ticker | string |            |
+      | field  | type   | what it is | schema |
+      | ticker | string |            |        |
     When each statement page is scraped and parsed into periods and rows
     Then it ends at one of its outcomes in financial-statements.v1
       | outcome         | classification | what it means | decided by |

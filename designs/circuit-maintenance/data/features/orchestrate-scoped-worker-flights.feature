@@ -8,12 +8,12 @@ Feature: Orchestrate scoped worker flights
 
   Background:
     Given the input orchestrate-scoped-worker-flights-request.v1
-      | field             | type   | what it is |
-      | principalId       | string |            |
-      | watcherId         | string |            |
-      | watcherProfileKey | string |            |
-      | watcherProfileId  | string |            |
-      | event             | object |            |
+      | field             | type   | what it is | schema |
+      | principalId       | string |            |        |
+      | watcherId         | string |            |        |
+      | watcherProfileKey | string |            |        |
+      | watcherProfileId  | string |            |        |
+      | event             | object |            |        |
     When Route one event of a watcher profile to its assigned worker flights: the enabled assignments whose event type, source capability and scope (SUBTREE, EXACT, the root holding every path; a path-less event is not narrowed by scope) match the event bind their worker flights and record PENDING handoffs, once per profile, source run and event type, so the watcher hands each off asynchronously and keeps listening; kept in the sfx-identity identity schema by identity.orchestrate_scoped_worker_flights through sql-database-reader on the declared DATA_SOURCE sfx-identity-database
     Then it ends at one of its outcomes in orchestrate-scoped-worker-flights-result.v1
       | outcome   | classification | what it means | decided by |

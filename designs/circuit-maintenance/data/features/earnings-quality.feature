@@ -8,10 +8,10 @@ Feature: earnings-quality
 
   Background:
     Given the input earnings-quality-request.v1
-      | field        | type    | what it is |
-      | ticker       | string  |            |
-      | strongAtPct  | integer |            |
-      | weakBelowPct | integer |            |
+      | field        | type    | what it is | schema |
+      | ticker       | string  |            |        |
+      | strongAtPct  | integer |            |        |
+      | weakBelowPct | integer |            |        |
     When earnings-quality
     Then it ends at one of its outcomes in earnings-quality-result.v1
       | outcome       | classification | what it means | decided by |

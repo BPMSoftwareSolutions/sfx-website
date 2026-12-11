@@ -399,12 +399,15 @@ if (!(await loadEngine(D))) report('the chart and document engines of the capabi
 {
   const { paintOf } = await import(pathToFileURL(path.join(ROOT, 'designs/coding-agent/js/syntax.js')).href);
   const PART = /^(operation|variant|then|named|unmatched|given|event|slot|provider|model|field)(:.*)?$/;
+  const { sourceOfWritten } = await import(pathToFileURL(path.join(DESIGN, 'js/app.js')).href);
+  const { specOfPart } = await import(pathToFileURL(path.join(DESIGN, 'js/feature.js')).href);
+  const { esc } = await import(pathToFileURL(path.join(DESIGN, 'js/draw.js')).href);
   for (const id of D.story.scenes) {
     const found = [];
     /** @type {Map<string, any>} */
     const seen = new Map();
     let S = initial(D, D.scenes[id].start);
-    let revealed = 0, clicks = 0;
+    let revealed = 0, clicks = 0, linked = 0;
     for (const [i, b] of beatsOf(D.scenes[id]).entries()) {
       for (const a of b.do) S = act(S, a, D);
       if (S.view === 'circuit' && S.cap) seen.set(S.cap, S);
@@ -426,6 +429,9 @@ if (!(await loadEngine(D))) report('the chart and document engines of the capabi
         if (kind === 'operation') { const op = (c.operations ?? []).filter(live).find((/** @type {any} */ o) => o.name === key); expr = op ? configurationOf(S2.E, D, cap, op)?.expression ?? null : null; }
         else if (kind === 'variant') { const v = (c.then?.variants ?? []).filter(live).find((/** @type {any} */ x) => x.id === key); expr = v?.when ? selectsOf(v.when) : null; }
         else if (kind === 'then' || kind === 'named' || kind === 'unmatched') expr = { then: true };
+        // A capability that keeps its spec reveals the piece of it the part comes from beside its SEJ, linked (linkedRevealHtmlOf of specOfPart).
+        const spec = sourceOfWritten(S2.E, D, cap).feature;
+        if (spec) { linked += 1; const piece = specOfPart(spec, t, { requestSuffix: D.sej.derives.requestSuffix }); if (!h2.includes(`data-t="reveal-linked" data-part="${esc(t)}"`) || !h2.includes(`data-t="reveal-spec" data-at="${esc(piece?.at ?? '')}"`)) found.push(`${cap}: ${t} does not reveal the spec it comes from beside its SEJ`); }
         if (expr) {
           if (!/data-t="reveal"/.test(h2) || /data-reveal="none"/.test(h2)) found.push(`${cap}: ${t} holds an expression and its click reveals none`);
           else if (!expr.then && !h2.includes(paintOf(D, 'json', JSON.stringify(expr, null, 2)))) found.push(`${cap}: ${t}: the expression it reveals is not the one it holds, in colour`);
@@ -433,7 +439,7 @@ if (!(await loadEngine(D))) report('the chart and document engines of the capabi
         } else if (!/data-reveal="none"/.test(h2)) found.push(`${cap}: ${t} holds no expression and its click does not say so`);
       }
     }
-    if (seen.size) report(`scene ${id}: every component of the ${seen.size} circuit(s) it draws reveals what it holds on a click (${parts} parts, ${revealed} reveal an expression in colour), and a beat clicks one`, [...found, ...(clicks ? [] : ['no beat clicks a component and has its expression revealed'])]);
+    if (seen.size) report(`scene ${id}: every component of the ${seen.size} circuit(s) it draws reveals what it holds on a click (${parts} parts, ${revealed} reveal an expression in colour, ${linked} beside the piece of its spec it comes from), and a beat clicks one`, [...found, ...(clicks ? [] : ['no beat clicks a component and has its expression revealed'])]);
   }
 }
 

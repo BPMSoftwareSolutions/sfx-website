@@ -8,8 +8,8 @@ Feature: Normalize financial position
 
   Background:
     Given the input normalize-financial-position-request.v1
-      | field  | type   | what it is |
-      | ticker | string |            |
+      | field  | type   | what it is | schema |
+      | ticker | string |            |        |
     When each source is read in turn and the inputs are normalized with their sources
     Then it ends at one of its outcomes in financial-position-inputs.v1
       | outcome     | classification | what it means | decided by |

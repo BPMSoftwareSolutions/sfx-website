@@ -8,9 +8,9 @@ Feature: Author and preflight one provider binding change
 
   Background:
     Given the input provider-binding-change-request.v1
-      | field      | type   | what it is |
-      | providerId | string |            |
-      | input      | object |            |
+      | field      | type   | what it is | schema |
+      | providerId | string |            |        |
+      | input      | object |            |        |
     When write a database-defined message to standard output
     Then it ends at one of its outcomes in provider-binding-change-result.v1
       | outcome | classification | what it means | decided by |

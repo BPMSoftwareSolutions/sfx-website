@@ -8,9 +8,9 @@ Feature: Preserve flow mechanics for projection
 
   Background:
     Given the input project-flow-composition-input.v1
-      | field      | type   | what it is |
-      | contractId | const  |            |
-      | payload    | object |            |
+      | field      | type   | what it is | schema |
+      | contractId | const  |            |        |
+      | payload    | object |            |        |
     When preserve flow mechanics for portable projection
     Then it ends at one of its outcomes in flow-composition-projection-evidence.v1
       | outcome   | classification | what it means | decided by |

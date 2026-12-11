@@ -8,12 +8,12 @@ Feature: Deliver estate artifact
 
   Background:
     Given the input artifact-delivery-request.v1
-      | field          | type   | what it is |
-      | artifactRef    | string |            |
-      | surface        | string |            |
-      | destinationRef | string |            |
-      | name           | string |            |
-      | mediaType      | string |            |
+      | field          | type   | what it is | schema |
+      | artifactRef    | string |            |        |
+      | surface        | string |            |        |
+      | destinationRef | string |            |        |
+      | name           | string |            |        |
+      | mediaType      | string |            |        |
     When the delivery request is built against the authorized surfaces and destinations and the deliverer re-reads and re-hashes the artifact
     Then it ends at one of its outcomes in artifact-delivery-receipt.v1
       | outcome  | classification | what it means | decided by |

@@ -8,8 +8,8 @@ Feature: Read dsl authoring fingerprint
 
   Background:
     Given the input read-dsl-authoring-fingerprint-request.v1
-      | field        | type   | what it is |
-      | capabilityId | string |            |
+      | field        | type   | what it is | schema |
+      | capabilityId | string |            |        |
     When every capability with a retained DSL source is read for the four authoring findings from base tables
     Then it ends at one of its outcomes in read-dsl-authoring-fingerprint-result.v1
       | outcome | classification | what it means | decided by |

@@ -26,7 +26,7 @@ const SERVED = ['index.html', 'prototype.html', 'js/', 'styles/', 'data/', 'cont
 /** What it reads from elsewhere, by reference: a path under the repository's root, and the folders or files under it it may serve. */
 const BORROWED = [
   { base: '/designs/circuit-maintenance/', dir: CM, served: ['js/', 'styles/'] },
-  { base: '/src/lib/', dir: path.join(ROOT, 'src/lib'), served: ['run-calls.js', 'source-syntax.js'] },
+  { base: '/src/lib/', dir: path.join(ROOT, 'src/lib'), served: ['run-calls.js', 'source-syntax.js', 'markdown.js', 'html.js'] },
   { base: '/designs/coding-agent/', dir: path.join(ROOT, 'designs/coding-agent'), served: ['js/syntax.js'] },
   { base: '/css/', dir: path.join(ROOT, 'public/css'), served: ['workbench-learning.css'] },
 ];

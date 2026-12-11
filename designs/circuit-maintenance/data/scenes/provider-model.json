@@ -229,25 +229,6 @@
               "source": "request-capability-from-objective-v3",
               "change": "/steps/model/role/selection",
               "to": "mistral"
-            },
-            {
-              "source": "request-capability-from-objective-v3",
-              "change": "/feature/outcomes",
-              "to": [
-                {
-                  "id": "CONTINUE",
-                  "classification": "success"
-                },
-                {
-                  "id": "STOP",
-                  "classification": "success"
-                }
-              ]
-            },
-            {
-              "source": "request-capability-from-objective-v3",
-              "change": "/feature/providers",
-              "to": []
             }
           ]
         },
@@ -529,17 +510,69 @@
           "id": "request-capability-from-objective-v3-requested",
           "responsibility": "System One selects the capability once, bounded argument variation supplies its input, and the selected capability executes directly"
         },
-        "outcomes": [
+        "outcomes": [],
+        "providers": [
           {
-            "id": "CONTINUE",
-            "classification": "success"
+            "spec": null,
+            "id": "sql",
+            "step": "compose",
+            "kind": "statement"
           },
           {
-            "id": "STOP",
-            "classification": "success"
+            "spec": null,
+            "id": "ask-system-one",
+            "step": "select",
+            "kind": "model"
+          },
+          {
+            "spec": null,
+            "id": "sql",
+            "step": "prepare-variation",
+            "kind": "statement"
+          },
+          {
+            "spec": null,
+            "id": "sql",
+            "step": "compose-model",
+            "kind": "statement"
+          },
+          {
+            "spec": null,
+            "id": "ask-model",
+            "step": "model",
+            "kind": "model"
+          },
+          {
+            "spec": null,
+            "id": "sql",
+            "step": "decide",
+            "kind": "statement"
+          },
+          {
+            "step": "act",
+            "id": "ScenarioKernel.NodePlatform",
+            "kind": "platform",
+            "spec": null
+          },
+          {
+            "spec": null,
+            "id": "sql",
+            "step": "observe",
+            "kind": "statement"
+          },
+          {
+            "step": "retain",
+            "id": "ScenarioKernel.NodePlatform",
+            "kind": "platform",
+            "spec": null
+          },
+          {
+            "spec": null,
+            "id": "sql",
+            "step": "route",
+            "kind": "statement"
           }
         ],
-        "providers": [],
         "scenarios": [
           {
             "id": "request-capability-from-objective-v3",

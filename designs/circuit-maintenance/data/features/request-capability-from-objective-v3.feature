@@ -8,12 +8,12 @@ Feature: Request capability from objective v3
 
   Background:
     Given the input objective-pursuit-request.v1
-      | field          | type   | what it is |
-      | objective      | string |            |
-      | principalId    | string |            |
-      | conversationId | string |            |
-      | contractId     | string |            |
-      | payload        | object |            |
+      | field          | type   | what it is | schema |
+      | objective      | string |            |        |
+      | principalId    | string |            |        |
+      | conversationId | string |            |        |
+      | contractId     | string |            |        |
+      | payload        | object |            |        |
     When System One selects the capability once, bounded argument variation supplies its input, and the selected capability executes directly
     Then it ends at one of its outcomes in objective-pursuit-request.v1
       | outcome  | classification | what it means | decided by |

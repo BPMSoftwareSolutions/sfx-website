@@ -25,8 +25,8 @@
   ],
   "properties": {
     "feature": {
-      "$ref": "https://www.sidefx.io/designs/circuit-maintenance/feature-spec.draft.json",
-      "description": "Its canonical feature spec, kept with it: the workbench reads it for every circuit from data/features (scripts/features-read.mjs), and an authored capability begins from it."
+      "type": "object",
+      "description": "Its canonical feature spec (contracts/feature-spec.draft.schema.json, which scripts/check.mjs holds every spec to), kept with it: the workbench reads it for every circuit from data/features (scripts/features-read.mjs), and an authored capability begins from it."
     },
     "$schema": {
       "const": "../../contracts/circuit.draft.schema.json"

@@ -20,7 +20,7 @@ import { edit, short } from './model.js';
 import { sejOf } from './sej-view.js';
 import { fixtureHtmlOf, linkedRevealHtmlOf, revealOfDoc } from '../../circuit-maintenance/js/sej-strip.js';
 import { fill } from './sql.js';
-import { bindingsOf, docOf, providedTo, writtenOf, canonical, writingsOf, bindEdits, checksOf, commandRun, declOf, declStatus, digestOf, findingsOf, providersOf, textOf, worldOf, writingOf } from './declare.js';
+import { bindingsOf, docOf, providedTo, writtenOf, canonical, writingsOf, bindEdits, checksOf, commandRun, declOf, declStatus, digestOf, findingsOf, providersOf, worldOf, writingOf } from './declare.js';
 
 /** The tabs of the editor, in the order the person goes through them (data/flow.json). @param {any} D @returns {string[]} */
 export const tabsOf = (D, dec) => D.flow.tabs.filter((/** @type {any} */ t) => (t.only ? !!dec?.source?.[t.only] : t.unless ? !dec?.source?.[t.unless] : true)).map((/** @type {any} */ t) => t.id);
@@ -45,7 +45,7 @@ export function declareStep(T, c, D) {
     let said = 'json', got = null;
     if (w.in === 'gherkin') { got = featureOfGherkin(text).spec ?? null; said = got ? 'other' : 'gherkin'; } else try { got = JSON.parse(text); said = 'other'; } catch { /* not JSON */ }
     if (!next) said = 'done';
-    else if (got !== null && canonical(got) === canonical(w.in === 'gherkin' ? featureOfGherkin(textOf(F, next)).spec : writtenOf(F, next))) return { ...T, editor: { ...T.editor, wrote: T.editor.wrote + 1, said: null }, form: { ...T.form, [field]: '' } };
+    else if (got !== null && canonical(got) === canonical(w.in === 'gherkin' ? Object.values(next)[0] : writtenOf(F, next))) return { ...T, editor: { ...T.editor, wrote: T.editor.wrote + 1, said: null }, form: { ...T.form, [field]: '' } };
     return { ...T, editor: { ...T.editor, said }, form: w.in === 'gherkin' ? { ...T.form, [field]: formatGherkin(text) } : T.form };
   }
   if (c.declFx != null && T.editor?.declare) return { ...T, editor: { ...T.editor, fx: c.declFx } };

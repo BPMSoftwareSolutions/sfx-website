@@ -32,6 +32,7 @@ const SHARED = [
   { at: '/css/workbench-learning.css', file: 'public/css/workbench-learning.css' },
   { at: '/fonts/', dir: 'public/fonts/' },
   { at: '/src/lib/html.js', file: 'src/lib/html.js' },
+  { at: '/src/lib/markdown.js', file: 'src/lib/markdown.js' },
   { at: '/src/lib/source-syntax.js', file: 'src/lib/source-syntax.js' },
   { at: '/src/generated/tokens.js', file: 'src/generated/tokens.js' },
   { at: '/src/views/workbench/icons.js', file: 'src/views/workbench/icons.js' },

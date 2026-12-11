@@ -8,10 +8,10 @@ Feature: triage-ticket
 
   Background:
     Given the input triage-ticket-request.v1
-      | field   | type   | what it is |
-      | subject | string |            |
-      | body    | string |            |
-      | tier    | enum   |            |
+      | field   | type   | what it is | schema |
+      | subject | string |            |        |
+      | body    | string |            |        |
+      | tier    | enum   |            |        |
     When triage-ticket
     Then it ends at one of its outcomes in triage-ticket-result.v1
       | outcome      | classification | what it means | decided by |

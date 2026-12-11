@@ -8,7 +8,7 @@ Feature: generic-capability-invocation.v1
 
   Background:
     Given the input generic-capability-invocation.v1-request.v1
-      | field | type | what it is |
+      | field | type | what it is | schema |
     When invoke another declared capability from a cell or a for-each body, the target named at capabilityIdPath
     Then it ends at one of its outcomes
       | outcome | classification | what it means | decided by |

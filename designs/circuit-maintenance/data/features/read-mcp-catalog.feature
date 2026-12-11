@@ -8,7 +8,7 @@ Feature: Read mcp catalog
 
   Background:
     Given the input read-mcp-catalog-request.v1
-      | field | type | what it is |
+      | field | type | what it is | schema |
     When Read the MCP catalog - every capability declared as MCP tooling, with its capability identity and its relevant inquiry examples - by invoking the existing read_mcp_catalog stored procedure without rewriting its SQL logic
     Then it ends at one of its outcomes in read-mcp-catalog-result.v1
       | outcome  | classification | what it means | decided by |

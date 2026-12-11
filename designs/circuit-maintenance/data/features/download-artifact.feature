@@ -8,9 +8,9 @@ Feature: Download artifact
 
   Background:
     Given the input artifact-download-request.v1
-      | field            | type   | what it is |
-      | ownerPrincipalId | string |            |
-      | artifactId       | string |            |
+      | field            | type   | what it is | schema |
+      | ownerPrincipalId | string |            |        |
+      | artifactId       | string |            |        |
     When the artifact is resolved from the store and its bytes are delivered on stdio
     Then it ends at one of its outcomes in artifact-download.v1
       | outcome  | classification | what it means | decided by |

@@ -19,6 +19,7 @@ const { initial, sourceOfWritten, newScaffoldOf } = await imp('js/app.js');
 const { live, roleAt } = await imp('js/model.js');
 const P = await imp('js/providers.js');
 const { applySejEdits } = await imp('js/from-sej.js');
+const { featureOfSource } = await imp('js/feature.js');
 const D = bundle();
 
 /**
@@ -51,8 +52,9 @@ export function worldOf(S, D, keys = []) {
       ...((B.semanticTransformations ?? []).length ? { named: B.semanticTransformations.map((/** @type {any} */ t) => ({ id: t.id, expression: t.expression })) } : {}),
       ...(continues.length ? { continues } : {}),
       ...(src.answer ? { answer: src.answer } : {}),
-      ...(src.feature ? { feature: src.feature } : {}),
     };
+    // Its spec, in step with what the source holds (js/feature.js featureOfSource), as applySejEdits keeps it.
+    if (/** @type {any} */ (c).feature) w[cap].feature = featureOfSource(/** @type {any} */ (c).feature, w[cap]);
   }
   return w;
 }

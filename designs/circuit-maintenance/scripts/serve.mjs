@@ -26,7 +26,7 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=
 const SERVED = ['index.html', 'prototype.html', 'js/', 'styles/', 'data/', 'contracts/', 'voice/'];
 /** Code and JSON in colour, as the app's one editor renderer draws them, answered where the repository keeps them: the coding agent design's
  * js/syntax.js, the app's lexer it imports, and the app's palette. */
-const COLOUR = { '/designs/coding-agent/js/syntax.js': 'designs/coding-agent/js/syntax.js', '/src/lib/source-syntax.js': 'src/lib/source-syntax.js', '/css/workbench-learning.css': 'public/css/workbench-learning.css' };
+const COLOUR = { '/designs/coding-agent/js/syntax.js': 'designs/coding-agent/js/syntax.js', '/src/lib/source-syntax.js': 'src/lib/source-syntax.js', '/src/lib/markdown.js': 'src/lib/markdown.js', '/src/lib/html.js': 'src/lib/html.js', '/css/workbench-learning.css': 'public/css/workbench-learning.css' };
 const { iconSprite } = await import(pathToFileURL(path.join(ROOT, 'src/views/workbench/icons.js')).href);
 
 /** The kept run the preview reads, read once when the server starts and held in memory only. @type {any} */

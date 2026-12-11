@@ -230,29 +230,6 @@
                 "outcome": "VALIDATED",
                 "scenario": "analyze-peers"
               }
-            },
-            {
-              "source": "analyze-financial-position",
-              "change": "/feature/outcomes",
-              "to": [
-                {
-                  "id": "VALIDATED",
-                  "classification": "success"
-                },
-                {
-                  "id": "REFUSED",
-                  "classification": "failure"
-                },
-                {
-                  "id": "NO_EVIDENCE",
-                  "classification": "failure"
-                }
-              ]
-            },
-            {
-              "source": "analyze-financial-position",
-              "change": "/feature/providers",
-              "to": []
             }
           ]
         },
@@ -294,29 +271,6 @@
                 "group": "after-analysis",
                 "policy": "first-match"
               }
-            },
-            {
-              "source": "analyze-financial-position",
-              "change": "/feature/outcomes",
-              "to": [
-                {
-                  "id": "VALIDATED",
-                  "classification": "success"
-                },
-                {
-                  "id": "REFUSED",
-                  "classification": "failure"
-                },
-                {
-                  "id": "NO_EVIDENCE",
-                  "classification": "failure"
-                }
-              ]
-            },
-            {
-              "source": "analyze-financial-position",
-              "change": "/feature/providers",
-              "to": []
             }
           ]
         }
@@ -452,29 +406,6 @@
                   }
                 }
               }
-            },
-            {
-              "source": "analyze-financial-position",
-              "change": "/feature/outcomes",
-              "to": [
-                {
-                  "id": "VALIDATED",
-                  "classification": "success"
-                },
-                {
-                  "id": "REFUSED",
-                  "classification": "failure"
-                },
-                {
-                  "id": "NO_EVIDENCE",
-                  "classification": "failure"
-                }
-              ]
-            },
-            {
-              "source": "analyze-financial-position",
-              "change": "/feature/providers",
-              "to": []
             }
           ]
         }
@@ -517,29 +448,6 @@
                   "description": "How many price scenarios to simulate"
                 }
               }
-            },
-            {
-              "source": "analyze-financial-position",
-              "change": "/feature/outcomes",
-              "to": [
-                {
-                  "id": "VALIDATED",
-                  "classification": "success"
-                },
-                {
-                  "id": "REFUSED",
-                  "classification": "failure"
-                },
-                {
-                  "id": "NO_EVIDENCE",
-                  "classification": "failure"
-                }
-              ]
-            },
-            {
-              "source": "analyze-financial-position",
-              "change": "/feature/providers",
-              "to": []
             }
           ]
         },
@@ -669,21 +577,27 @@
           "id": "analyze-financial-position-requested",
           "responsibility": "the position is normalized from fetched evidence, scored, analyzed and checked"
         },
-        "outcomes": [
+        "outcomes": [],
+        "providers": [
           {
-            "id": "VALIDATED",
-            "classification": "success"
+            "spec": null,
+            "id": "sql",
+            "step": "prepare",
+            "kind": "statement"
           },
           {
-            "id": "REFUSED",
-            "classification": "failure"
+            "step": "score",
+            "id": "ScenarioKernel.NodePlatform",
+            "kind": "platform",
+            "spec": null
           },
           {
-            "id": "NO_EVIDENCE",
-            "classification": "failure"
+            "spec": null,
+            "id": "sql",
+            "step": "analyze",
+            "kind": "statement"
           }
         ],
-        "providers": [],
         "scenarios": [
           {
             "id": "analyze-financial-position",

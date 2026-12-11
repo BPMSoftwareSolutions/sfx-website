@@ -8,7 +8,7 @@ Feature: authority-read-provider greeting
 
   Background:
     Given the input authority-read-provider-request.v1
-      | field | type | what it is |
+      | field | type | what it is | schema |
     When authority-read-provider greeting
     Then it ends at one of its outcomes in authority-read-provider-greeting.v1
       | outcome | classification | what it means | decided by |

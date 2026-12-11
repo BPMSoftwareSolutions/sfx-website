@@ -8,13 +8,13 @@ Feature: The host runs a file's function in the file's own language on each requ
 
   Background:
     Given the input sfx-api-run-language-port.v1
-      | field     | type   | what it is                                        |
-      | language  | string | The kernel language to run it in                  |
-      | entry     | object | The module and the function it exports            |
-      | digest    | string | The module's digest, which the kernel holds it to |
-      | arguments | object | What the function is called with                  |
-      | network   | string | none: nothing it calls leaves the sandbox         |
-      | answers   | object | The answer each outside call gives                |
+      | field     | type   | what it is                                        | schema |
+      | language  | string | The kernel language to run it in                  |        |
+      | entry     | object | The module and the function it exports            |        |
+      | digest    | string | The module's digest, which the kernel holds it to |        |
+      | arguments | object | What the function is called with                  |        |
+      | network   | string | none: nothing it calls leaves the sandbox         |        |
+      | answers   | object | The answer each outside call gives                |        |
     When the module is run on a kernel of its language, sandboxed
     Then it ends at one of its outcomes in sfx-api-run-language-port-result.v1
       | outcome  | classification | what it means                                                                   | decided by |
