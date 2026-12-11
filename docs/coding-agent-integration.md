@@ -2,9 +2,9 @@
 
 **As of:** 2026-12-11. **For:** sfx-platform's coding agent.
 
-**The design:** [`designs/coding-agent/`](../designs/coding-agent/README.md) in sfx-website, at `53a53a62` (2026-12-11), the commit that last changed it. For how each of its backend needs is made, the catalogue design's Consumers view: [`designs/api-catalogue-maintenance/`](../designs/api-catalogue-maintenance/README.md#a-consumers-needs-the-coding-agents-thirteen-use-cases), `data/consumers/coding-agent.json`, which [the API catalogue's plan](api-catalogue-maintenance-integration.md) adopts (its decision 5).
+**The design:** [`designs/coding-agent/`](../designs/coding-agent/README.md) in sfx-website, at `9ddfbb27` (2026-12-11), the commit that last changed it. For how each of its backend needs is made, the catalogue design's Consumers view: [`designs/api-catalogue-maintenance/`](../designs/api-catalogue-maintenance/README.md#a-consumers-needs-the-coding-agents-thirteen-use-cases), `data/consumers/coding-agent.json`, which [the API catalogue's plan](api-catalogue-maintenance-integration.md) adopts (its decision 5).
 
-**Depends on:** [the shared SEJ engine plan](sej-engine-integration.md). sfx-platform adopts it first, once. It builds `live-circuit/circuit/sej/`: the SEJ source and edit, the canonical feature spec, the strip, the linked reveal, fixture runs, findings, the repair agent's dock and the splitter. This plan uses that engine, names what the page takes from it, and builds none of it again. Where this plan says "the shared plan's decision N", it means a decision of that plan.
+**Depends on:** [the shared SEJ engine plan](sej-engine-integration.md). sfx-platform adopts it first, once. It builds `live-circuit/circuit/sej/`: the SEJ source and edit, the canonical feature spec, the strip, the linked reveal, fixture runs resolved through the kernels, findings, the repair agent's dock module, the splitter and the engine's security (a field's class, and the `redact` operator). This plan uses that engine, names what the page takes from it, and builds none of it again. Where this plan names "the shared plan's" decision by its topic (its fixtures, its dock, its panels, its security), it means that decision of that plan.
 
 **Read against:** sfx-platform at `f310649` (2026-12-09, “Record code read into circuits from its own syntax, on staging and in both apps”), with a clean working tree. sfx-platform's own record of the coding agent at that commit:
 
@@ -22,9 +22,9 @@ Read this plan whole before you change anything. It makes every choice the work 
 - no tool pointed at sfx-website;
 - no path or URL to it in any file.
 
-Read this plan and the design once, as the specification, and write what they say into sfx-platform's own source. Take the design's JSON and stylesheet as text, changed only where a decision below says. From then on those files are sfx-platform's, changed in place. The adoption commit's message names `53a53a62`. No file does.
+Read this plan and the design once, as the specification, and write what they say into sfx-platform's own source. Take the design's JSON and stylesheet as text, changed only where a decision below says. From then on those files are sfx-platform's, changed in place. The adoption commit's message names `9ddfbb27`. No file does.
 
-**The design's generator.** The design's scenes, their SEJ (each scene's `sejWorld` and each beat's `sej` edits) and its 20 feature files (`data/features/*.feature`) are written by the design's `scripts/sej-sources.mjs`. That script is the generator of the evidence the page's scene replays are held to (`scenes.json.gz`, [Tests](#tests)). sfx-platform never runs it, imports it, ports it or points at it. Its output is taken once, as data, at `53a53a62`, like the rest of the evidence.
+**The design's generator.** The design's scenes, their SEJ (each scene's `sejWorld` and each beat's `sej` edits) and its 20 feature files (`data/features/*.feature`) are written by the design's `scripts/sej-sources.mjs`. That script is the generator of the evidence the page's scene replays are held to (`scenes.json.gz`, [Tests](#tests)). sfx-platform never runs it, imports it, ports it or points at it. Its output is taken once, as data, at `9ddfbb27`, like the rest of the evidence.
 
 ## What the owner asked for
 
@@ -45,6 +45,9 @@ What the design answers, in the owner's words:
 - 2026-12-11, of every circuit: “when I click on any component in the circuit, that component's specification should be revealed along with it's SEJ. There should be a clear linkage.” And: “Validation issues between the feature write-up and the SEJ needs to be surfaced in circuits, ontology, and anywhere a capability/circuit is inspected.”
 - 2026-12-11, of fixtures: “Fixtures are powerful because it enables virtualized testing of the data contracts, even for mocking external providers to ensure the circuit executes on the write contract and payloads.”
 - 2026-12-11, of every screen: “On any screen, the user should have access to an agent that can assist in the authoring and repair of a circuit.” And: “the UI should never have frozen panels or frozen sidebars that the user can't resize.”
+- 2026-12-11, after trying circuit maintenance's repair scenes: “the repair scenes look good, roll the dock out everywhere, and make sure the integration documents are updated.”
+- 2026-12-11, of fixtures: “make sure that when something runs on its fixture that it gets resolved through a kernel. That's critical because it establishes execution integrity.” And: “make sure every scene that has fixtures holds true to these principles.”
+- 2026-12-11, of security: “We need to establish the ability for the user to manage secrets in the security vault and show how that is done by the user and separated from model access.” And: “as well as how to handle PII and PHI in the feature spec, SEJ, and contracts.”
 - 2026-12-10, of every step: “every step in each of the scenes shows the SEJ transformation as the circuit is being built or updated, period. There are no exceptions to this.”
 - 2026-12-04, of every integration plan: “There should be no ambiguity in the integration plan and documentation that will confuse an agent or make the agent prompt me for questions.”
 
@@ -89,7 +92,7 @@ At `f310649` it has, in both apps:
 
 ## What the design adds since sfx-platform adopted it
 
-| Area | The design at `53a53a62` | sfx-platform at `f310649` | Decision |
+| Area | The design at `9ddfbb27` | sfx-platform at `f310649` | Decision |
 |---|---|---|---|
 | Projects | Conversations kept in projects: the sidebar's projects, a conversation's menu, a project's page, a composer that starts a conversation inside the project | Not drawn. `arrange-agent-conversation` is served but not drawn | 4 |
 | A repository | A zip attached and read with the profiles its build names into a circuit group: its ways in, what two share, coverage, a learned rule, every circuit checked against the application, run live with the shared circuit nested | Not built | 5, 6 |
@@ -105,10 +108,12 @@ At `f310649` it has, in both apps:
 | The feature spec | Every program's capability begins from the canonical feature spec the agent writes from the code (20 specs); the code line, the circuit line and each chip of a group open it; the pickup and dividend capabilities carry theirs | None | 17 |
 | The linked reveal | A click on any part of a circuit opens the expression it holds beside the piece of the spec it comes from | Not built | 18 |
 | Fixtures | A program's examples run virtually through its circuit, every call mocked, each request held to its provider's contract; a conditional call (`calls[].when`) not made where its request is null | None | 19 |
+| Fixtures through a kernel | Every fixture run resolved through the kernel its capability's profile selects, each call's resolution named: 189 runs and 146 calls, every one drawn with its kernel | None | 23 |
 | Spec findings | Where the spec and the SEJ disagree, raised in the spec's level (`stock-reorder` and `run-executed` at revision 1, cleared at 2) | None | 20 |
-| The repair agent | The shell's dock on this page, over the capability a line opened | Not built | 21 |
-| Panels | The rail, the conversations and the conversation resizable, hidden and brought back, their sizes kept | Not built | 22 |
-| The scenes as tests | All 13 scenes, 274 beats, each held to the facts the design pins, with each beat's SEJ edits | The four code scenes, and no scene replayed against the page's step | Tests |
+| The repair agent | *Agent* in the top bar of every screen; the dock beside the conversation over the capability open in it, drawn by circuit maintenance's one dock module through the page's own `js/repairs.js`; repairs approved as a pattern, and "Repair across the estate" over the workspace's capabilities; the new `repair` scene | Not built | 21 |
+| Security | A secret read by the code becomes a credential named by reference; every fixture level says its values are synthetic and a classified field reaches a model only redacted; no scene ends with a classified input reaching a model | Not recorded in sfx-platform's record of the page | 24 |
+| Panels | The dock, the rail, the conversations and the conversation resizable, hidden and brought back, their sizes kept | Not built | 22 |
+| The scenes as tests | All 14 scenes, 282 beats, each held to the facts the design pins, with each beat's SEJ edits | The four code scenes, and no scene replayed against the page's step | Tests |
 | The backend | 32 needs of the coding agent's own and 6 shared with circuit maintenance, each made one way | 9 commands and `read-code-into-circuit` served | 13, 14 |
 
 ## What you must not do
@@ -121,7 +126,7 @@ At `f310649` it has, in both apps:
    - `scripts/sej-sources.mjs` and `scripts/programs.mjs`.
 
    They are the design's simulation of the backend and its generators. Their data is the worked example of what the backend answers. The design's `js/operators.js` is not among them: decision 19 adopts it as the page's evaluator operators.
-3. **Keep no SEJ code of the page's own.** No SEJ evaluator, diff, strip, reveal, spec, fixture runner, finding rule, repair or splitter is written in `agent/`. The page imports them from `live-circuit/circuit/sej/` (decision 15). The design's `js/sej.js` and `js/scene.js` are not ported: the first is the design's traces over the shared evaluator, the second the design's player.
+3. **Keep no SEJ code of the page's own.** No SEJ evaluator, diff, strip, reveal, spec, fixture runner, kernel resolution, finding rule, repair, repair plan, dock view or splitter is written in `agent/`. `agent/js/repairs.js` (decision 21) only hands the shared dock module its world and its open capability, and keeps the person's choices. The page imports them from `live-circuit/circuit/sej/` (decision 15). The design's `js/sej.js` and `js/scene.js` are not ported: the first is the design's traces over the shared evaluator, the second the design's player.
 4. **Name nothing particular in code.** No module of the page names any of these as a string literal. The guard test enforces it from the data ([Tests](#tests), 4):
    - a language or a framework;
    - a file, or an extension;
@@ -145,7 +150,7 @@ Each decision is made. Its reason follows it.
 
 ### 1. The page grows in place
 
-The page keeps its address, its files and its modules. It gains four modules and three contracts. It also imports the shared engine (decision 15).
+The page keeps its address, its files and its modules. It gains five modules and three contracts. It also imports the shared engine (decision 15).
 
 | sfx-platform | From the design | What it does |
 |---|---|---|
@@ -153,6 +158,7 @@ The page keeps its address, its files and its modules. It gains four modules and
 | `agent/js/group.js` | `js/group.js` | The circuit group, drawn with Maintenance's estate drawing (`workbench/js/estate.js`) and its circuits with `layout.js`, `draw.js` and `lights.js`, as `run-circuits.js` already reaches them |
 | `agent/js/reuse.js` | `js/reuse.js` | What a line about a codebase whose functions become capabilities opens onto: the graph, every member weighed, the replacement, the tests, the proposal |
 | `agent/js/operators.js` | `js/operators.js` | The SEJ operators `transform.json` `operators` declares, registered with `sej/js/sej.js` `declare`, so the page's fixture runs and reveals evaluate a capability made from code (decision 19) |
+| `agent/js/repairs.js` | `js/repairs.js` | The page's side of the repair agent's dock: its world, the capability open, the person's commands, the dock drawn into the shell's dock slot (decision 21) |
 | `agent/contracts/repository.schema.json` | `contracts/repo.draft.schema.json`, and the readings `js/reading.js` answers | `agent-repository.v1`, decision 5 |
 | `agent/contracts/code-run.schema.json` | `contracts/code-runs.draft.schema.json` | `agent-code-run.v1`, decision 8 |
 | `agent/contracts/proposal.schema.json` | `contracts/repo.draft.schema.json` `replace` | `agent-proposal.v1`, decision 7 |
@@ -161,13 +167,13 @@ The page keeps its address, its files and its modules. It gains four modules and
 These revise in place:
 
 - `program.schema.json` (decision 2);
-- `conversation.schema.json`, `list.schema.json`, `view.schema.json`, `surface.schema.json` and `look.schema.json` (decisions 4 to 7, 17 to 19 and 22);
+- `conversation.schema.json`, `list.schema.json`, `view.schema.json`, `surface.schema.json` and `look.schema.json` (decisions 4 to 7, 17 to 19 and 21 to 24);
 - `languages.json` (decision 11);
 - `commands.json` (decision 5).
 
 `web-assets.mjs`:
 
-- `agentModules` gains `repo`, `group`, `reuse` and `operators`;
+- `agentModules` gains `repo`, `group`, `reuse`, `operators` and `repairs`;
 - the page loads `sej/` as the shell serves it to every page (the shared plan's files);
 - the registry's new documents and contracts are served as its others are.
 
@@ -423,7 +429,7 @@ A line that names a destination opens that place at what the line names, and the
 
 ### 11. Code in colour: YAML, XML and SQL
 
-`agent/data/languages.json` adopts the app's `yaml`, `xml` and `sql` profiles value for value, from the app's `src/policy/learning-source.json` at `53a53a62`, the way it adopted Java and Gherkin. `adopted` names that revision.
+`agent/data/languages.json` adopts the app's `yaml`, `xml` and `sql` profiles value for value, from the app's `src/policy/learning-source.json` at `9ddfbb27`, the way it adopted Java and Gherkin. `adopted` names that revision.
 
 A repository's files are drawn in the profile that lists their extension. A file no profile lists is drawn as text, and named as such.
 
@@ -530,12 +536,15 @@ What the page uses, by module:
 | `sej/` | What the page uses | Where (decision) |
 |---|---|---|
 | `js/sej.js` | `evaluate` for every value a level works out on an example; `declare` for the page's operators | 18, 19 |
-| `js/from-sej.js` | `fixtureRunOf` | 19 |
-| `js/feature.js` | `gherkinOf`, `structureOfGherkin`, `specOfPart`, `featureFindingsOf` | 17, 18, 20 |
-| `js/sej-strip.js` | `stripOfSources`, `stripHtmlOf`, `fixtureHtmlOf`, `linkedRevealHtmlOf` | 16, 18, 19 |
-| `js/repair.js` | through the shell's dock: `repairOf`, `proveRepair` | 21 |
+| `js/from-sej.js` | `fixtureRunOf` with `{world, kernels, kernel}`; `applySejEdits` for an approved repair | 19, 21, 23 |
+| `data/kernels.json` | the kernels and the provider profiles every fixture run is resolved through | 23 |
+| `js/feature.js` | `gherkinOf`, `featureOfGherkin`, `structureOfGherkin`, `specOfPart`, `featureFindingsOf` | 17, 18, 20, 21, 24 |
+| `js/sej-strip.js` | `stripOfSources`, `stripHtmlOf`, `fixtureHtmlOf`, `linkedRevealHtmlOf` | 16, 18, 19, 21 |
+| `js/repair.js` | `repairPlanOf`, `proveRepair` | 21 |
+| `js/dock.js` | `dockViewOf`, `dockHtmlOf`, `estateViewOf`, `estateHtmlOf`, `patternOf`, `stableOf`, `draftOf`, `varsOf`, `wordsOf`, `rid` | 21 |
+| `data/repairs.json` | the recipes, the held reasons, the learned examples, the stability threshold | 21 |
 | `js/splitter.js` | `resizable` | 22 |
-| `data/sej.json` | the strip's blocks and lines, the fixture panel's glyphs, `feature.rules` and their levels | 16 to 20 |
+| `data/sej.json` | the strip's blocks and lines, the fixture panel's glyphs, `feature.rules` and their levels | 16 to 21, 24 |
 
 The circuit itself is still drawn by Maintenance's `layout.js`, `draw.js` and `lights.js`, as `program.js` and `run-circuits.js` draw it today, and a group by Maintenance's estate drawing (decision 6).
 
@@ -543,7 +552,7 @@ What moves onto `sej/` and is deleted from `agent/`:
 
 - **A revision compared.** Wherever `program.js` compares two revisions of a program's SEJ today, it draws the shared strip instead (decision 16), and its own comparison is deleted.
 - **A value worked out.** Wherever `agent/js/` evaluates SEJ today, it calls `sej/js/sej.js` `evaluate`, and any evaluator of its own is deleted.
-- **The look.** The strip, fixture, reveal, spec and splitter rules come from `sej/sej.css`. `agent.css` keeps none of them.
+- **The look.** The strip, fixture, reveal, spec, dock and splitter rules come from `sej/sej.css` and the shell. `agent.css` keeps none of them.
 
 The design's `js/sej.js` (its traces over the shared evaluator) and `js/scene.js` (its player's replay) are not ported. The page's own code for these levels is only where each is opened and what it is handed: decisions 16 to 22 name each.
 
@@ -551,7 +560,7 @@ The design's `js/sej.js` (its traces over the shared evaluator) and `js/scene.js
 
 ### 16. SEJ by revision, and the strip
 
-A program's SEJ source at each revision is `revisions[].source` (decision 2). A declared capability's SEJ source at a revision is its declaration's, read once by its digest with `read-declaration`, as a line's pinned object is read today. Its feature spec is the declaration's FEATURE definition (the shared plan's decision 3).
+A program's SEJ source at each revision is `revisions[].source` (decision 2). A declared capability's SEJ source at a revision is its declaration's, read once by its digest with `read-declaration`, as a line's pinned object is read today. Its feature spec is the declaration's FEATURE definition (the shared plan's feature spec decision).
 
 The page draws the shared strip wherever a line compares two revisions. The design does it at three places:
 
@@ -559,7 +568,7 @@ The page draws the shared strip wherever a line compares two revisions. The desi
 - **A capability's revisions** (the pickup check's earlier edit, and the correction's revisions compared through the edit): the strip of the revision before against the revision after.
 - **An expression's tries** (the dividend's selection, each try against the one before it).
 
-Each strip shows every changed expression previewed on the capability's examples, the spec lines it changed and the telemetry it changed, or that each is unchanged. That is the shared engine's (the shared plan's decision 2).
+Each strip shows every changed expression previewed on the capability's examples, the spec lines it changed and the telemetry it changed, or that each is unchanged. That is the shared engine's (the shared plan's decision on the SEJ source and the edit).
 
 The strip under each beat while a scene plays is the design's player's (`stripAt`, in the `pl-strip` panel). The page has no player, and draws no strip under a line that compares nothing. The scenes' per-beat edits are held by the replay test instead ([Tests](#tests), 5).
 
@@ -627,8 +636,10 @@ The fixtures level runs each of a source's fixtures with `fixtureRunOf(source, e
 
 - **Which run.** Every example with an `expect`. A source with no example that has one runs them all.
 - **The world.** The world is every program of the same repository reading the page has read, at its last revision. A request a step sends to another circuit of the group is held to what that circuit takes.
-- **Mocking.** Every provider is mocked by the example's answer, and each request is held to its provider's contract, as the shared plan's decision 5 says.
+- **Mocking.** Every provider is mocked by the example's answer, and each request is held to its provider's contract, as the shared plan's fixtures decision says.
 - **A conditional call.** A call whose `calls[].when` member is null where it runs is drawn as not called.
+- **A kernel.** Every run is resolved through a kernel, and drawn with it (decision 23).
+- **Its words.** Above the runs, the level says that its values are synthetic (decision 24).
 
 **Where the page draws it.** It is one level, named by the shared words' fixture-panel title:
 
@@ -660,27 +671,48 @@ In the design, `stock-reorder` and `run-executed` raise one at revision 1: a fix
 
 ### 21. The repair agent's dock
 
-The shell's repair agent dock (the shared plan's decision 6) is on `/circuit/agent`, reached from the top bar as on every page. The design draws no repair view of its own, and the page adds none.
+The repair agent stands beside the conversation's own agent: the conversation's agent authors, the repair agent repairs. It is the shared plan's dock (its dock decision), drawn by the shared dock module `sej/js/dock.js`. The page keeps no repair code of its own.
 
-**Its open capability.** On this page, that is the capability whose circuit or spec level the person last opened: a program at its revision, or a declared capability at the revision its line pins. With none open, the dock says so in the shared words.
+**Where it is.**
 
-**What it offers.** It lists that capability's findings (decision 20). Each has its repair (`repairOf`, drawn as the strip draws it) and its proof (`proveRepair`).
+- **The button.** *Agent* is in the shell's top bar on every page, this one included. The design draws it at the right of the top bar, before *New conversation* (`top:agent`, `{ repair: { open: 'toggle' } }`), lit while the dock is open. The page draws no second button.
+- **The dock.** Open, it is a column of its own at the right of the conversation, beside the thread, in the shell's dock slot. It is the shell's panel `agent` (decision 22).
+- **Under the dock's panel,** for each repair the agent has opened and the person has not yet approved, the shared strip of what it does: the capability before against after (`stripOfSources` of the capability against `proveRepair`'s world), each changed part previewed on its examples, drawn by `stripHtmlOf`.
 
-**Approving a repair:**
+**The page's own module, `agent/js/repairs.js`.** It is the design's `js/repairs.js`, taken as it stands, with its imports pointed at `sej/` and the page's own `inspect.js`, `syntax.js`, `stream.js` and `program.js`. It holds no repair, proof, plan or view of its own. It gives the shared module three things:
 
-- **A declared capability:** authored through `author-capability`, as the shared plan says.
-- **A program not yet declared:** sent to the conversation as the person's message (`send-agent-message`, a steer while the turn works and a new turn otherwise). The turn mends it at the next revision, as any mend.
+- **The world** (`worldOf`): the page's SEJ sources, each with its feature spec. These are every program the page has read at its last revision (its `revisions[].source`, decision 2), and every declared capability a line has opened, at the revision the line pins. Every repair approved so far is applied to it with `applySejEdits`, the one edit path every SEJ edit takes, so the world the dock reads next is the world with them. The specs a finding reads are the world's own, and the shared engine's kept specs of the providers they name.
+- **The open capability** (`capOf`), in this order: the one the person inspected from the dock's cards; else the one the line the person opened names; else the one the conversation is about (its program, the pickup check for a conversation about it, or the dividend check for the dividend conversation). With none, the dock says so in the shared words.
+- **The person's commands** (`repairStep`): `repair: { open | start | approve | approveRule | auto | pilot | pause | inspect | visit | estate }`, as the shared plan's dock decision lists them. A word the person types into a repair's draft field (`rp-<id>`) is the dock's, never the composer's. The page's `step` hands every `repair` command to `repairStep`.
 
-*Repair across the estate* is not offered here. The shared plan names the pages that review many capabilities, and this one is not among them.
+**What the dock offers.**
 
-**Reason:** the owner: “On any screen, the user should have access to an agent that can assist in the authoring and repair of a circuit.” A program's SEJ is the reading's until it is declared, and only the turn makes its next revision. Sending the approved repair as a message keeps that one author.
+- **On the open capability:** each finding (decision 20) with its repair and its proof, drawn by `dockViewOf` and `dockHtmlOf`. A repair only a person can word is drafted from the learned examples (`draftOf`).
+- **Approval by pattern:** the proved repairs of one rule on the capability approved as one (`approveRule`).
+- **Across the estate:** *Repair across the estate* (`estateViewOf`, `estateHtmlOf`) over the page's world: each rule's counts from `repairPlanOf`, one pattern card per rule (`patternOf`, the capabilities as chips, at most `look.json` `agent.chips` of them), the queue of what is held with why, and what was learned. A pattern is approved across every capability at once (`auto`), and a stable one (`stableOf`) can go on autopilot (`pilot`) and be paused. Only repairs whose proof holds go in.
+
+**Approving a repair, for real.** The design applies an approved repair to its world and writes nothing. The page does the same at once, so the dock and the strip show the world with it, and then sends it:
+
+- **A declared capability:** authored through `author-capability`, one admission per capability, as the shared plan says.
+- **A program not yet declared:** sent to its conversation as the person's message (`send-agent-message`, a steer while the turn works and a new turn otherwise), one message per conversation. The turn mends it at the next revision, as any mend.
+
+**The `repair` scene** (8 beats, three chapters) plays it. It starts from the Node conversation built and run.
+
+1. *The agent beside it:* the person opens the ticket router's conversation from the sidebar (`thread:c1`), then the agent from the top bar (`top:agent`). The dock lists two findings on `triage-support-ticket`.
+2. *The agent repairs:* two beats by the agent (`"by": "repair"`, its own cursor) open each `scenario-unproved` finding (`rp-open:triage-support-ticket:scenario-unproved:.scenarios.0` and `.1`): the spec names a scenario no fixture proves, and the repair names the examples that end there. Each proof holds, and the strip shows the spec before and after. The person approves both as one (`rp-approve-rule:scenario-unproved`).
+3. *Across the estate:* the person opens *Repair across the estate* (`rp-estate`). The pattern card shows eight repairs on four capabilities, every one proved. The person approves the pattern across them (`rp-auto:scenario-unproved`). Two findings stay held, each with its reason. The person closes the agent (`rp-close`).
+
+It ends with nothing open: the dock closed, and no repair it opened left unapproved. The design's check counts 6 screens with the dock open, 6 repairs and 6 proofs drawn, 1 pattern card, and 10 repairs approved as a pattern, every one holding.
+
+**Reason:** the owner: “On any screen, the user should have access to an agent that can assist in the authoring and repair of a circuit.” And: “roll the dock out everywhere”. The dock is one module so every page repairs alike; what differs per page is only its world and what is open, which is all the page's module gives. A program's SEJ is the reading's until it is declared, and only the turn makes its next revision. Sending the approved repair as a message keeps that one author.
 
 ### 22. No frozen panels
 
-The design declares five panels in `data/look.json` `panels`, each held to circuit maintenance's panels contract:
+The design declares six panels in `data/look.json` `panels`, each held to circuit maintenance's panels contract:
 
 | List | Id | Selector | Edge | Variable | Least | Greatest | First |
 |---|---|---|---|---|---|---|---|
+| `app` | `agent` | `.ca-agent` | left | `--dock-w` | 260 | 900 | 380 |
 | `app` | `rail` | `.wb-rail` | right | `--rail-w` | 48 | 120 | 64 |
 | `app` | `conversations` | `.wb-side` | right | `--side-w` | 200 | 520 | 276 |
 | `app` | `conversation` | `.wb-thread` | right | `--thread-w` | 480 | 1400 | 800 |
@@ -689,12 +721,39 @@ The design declares five panels in `data/look.json` `panels`, each held to circu
 
 In sfx-platform:
 
-- **The rail and the conversations list** are the shell's, drawn on every page. They are declared once in a new `shell/data/panels.json`, held by `sej/contracts/panels.schema.json`, with the design's ids, edges, variables and sizes, and the shell's redraw runs `resizable` over them (the shared plan's decision 7).
+- **The rail and the conversations list** are the shell's, drawn on every page. They are declared once in a new `shell/data/panels.json`, held by `sej/contracts/panels.schema.json`, with the design's ids, edges, variables and sizes, and the shell's redraw runs `resizable` over them (the shared plan's panels decision).
+- **The dock** is the shell's too. Its `agent` entry in `shell/data/panels.json` is the shared plan's, and governs its size on every page. The design's `agent` row above is that same panel drawn in this design's look, and the page declares it no second time.
 - **The conversation** is the page's. `agent/data/look.json` gains `panels`, held by `look.schema.json` through `sej/contracts/panels.schema.json`. It declares `conversation`, with the selector of the element the page draws the thread in. The page runs `resizable` over it after every redraw, with the key `ca-panels` and the words `agent/data/surface.json` `split` (`handle`, `collapsed`).
 - **The `player` list** is the design's scene player, which ships nowhere. It is not adopted.
 - **A handle keeps its own keys.** The page's keys do nothing while a `.split-handle` has focus.
 
-**Reason:** the owner: “the UI should never have frozen panels or frozen sidebars that the user can't resize.” The rail and the list are the shell's, so declaring them once in the shell keeps them the same size on every page. The thread is the page's, so the page declares it.
+**Reason:** the owner: “the UI should never have frozen panels or frozen sidebars that the user can't resize.” The rail and the list are the shell's, so declaring them once in the shell keeps them the same size on every page. The thread is the page's, so the page declares it. The dock is one dock on every page, so it has one size, declared once.
+
+### 23. Every fixture run is resolved through a kernel
+
+Every fixture run on the page is resolved through a kernel, as a real run is (the shared plan's fixtures decision). The page calls `fixtureRunOf(source, example, {world, kernels, kernel})`:
+
+- **`kernels`** is `sej/data/kernels.json`: its `kernels` and its `profiles`. In the design, these are circuit maintenance's `data/kernels.json`: the Node, C#, Java and Python kernels, and the profiles of the four code programs (`triage-ticket` on Node, `invoice-late-fee` on C#, `stock-reorder` on Java, `earnings-quality` on Python).
+- **`kernel`**, the run's kernel, is chosen as the design's `kernelOfSource` chooses it, in this order: the kernel the profile of the source's own program selects; else the kernel the source's profiled providers run on; else the first kernel the host keeps.
+- **Each call's resolution.** A provider with a profile is resolved by that profile's kernel, entry and digest. Any other is invoked by the run's kernel through the generic capability invocation. Only the provider's answer is the fixture's.
+
+**Where it is drawn.** Every fixtures level (decision 19) draws, with `fixtureHtmlOf` handed the kernels, the kernel that resolved each run and each call's resolution. The words are the page's `agent/data/surface.json` `fixture`: `kernel`, `resolves`, `through` (and `synthetic`, decision 24), with the shared engine's fixture words where the page keeps none.
+
+**What the design holds.** Every fixture run it draws (each program at each revision, the pickup check at each revision, the dividend check as built) is 189 runs and 146 calls. Each run names the kernel its profile selects, each call its resolution, and each is drawn with them.
+
+**Reason:** the owner: “make sure that when something runs on its fixture that it gets resolved through a kernel. That's critical because it establishes execution integrity.” And: “make sure every scene that has fixtures holds true to these principles.” Every fixture level on this page is a scene's fixture run, so every one resolves through a kernel.
+
+### 24. Security, where the page touches it
+
+The design draws three things about security, and the page draws exactly these.
+
+- **A secret stays a reference.** A secret the code reads becomes the credential reference the provider resolves, and its value never enters the circuit (`transform.json` construct kind `secret`). The design shows it in the Node scene (`OPENAI_API_KEY`, read from the host vault by `ask-model`) and the C# scene (the billing key named in the vault, released inside `http-exchange`'s call). Nothing on the page holds a secret's value: no reading, source, fixture, reveal, strip, dock or line. The person enters, rotates and revokes values in the vault, which is not on this page.
+- **Fixtures are synthetic.** Every fixtures level says, above its runs, `surface.json` `fixture.synthetic`: “Synthetic values only: no fixture holds a real person's data, and a classified field reaches a model only redacted.”
+- **A classified field never reaches a model unredacted.** The spec level raises the shared engine's `classified-to-model` finding as it raises every finding (decision 20), and the dock offers its `redact` repair as it offers every repair (decision 21), both the shared plan's security decision. No source in the design classifies a field, so no scene raises it, and no scene ends with a classified input reaching a model unredacted.
+
+The page draws no vault and no classification editor. The design draws neither.
+
+**Reason:** the owner: “We need to establish the ability for the user to manage secrets in the security vault and show how that is done by the user and separated from model access.” On this page the agent reads code, so the separation it shows is that a secret in the code becomes a reference, and that a fixture holds no real person's data. The rest is the engine's, and comes with it.
 
 ## Step 1: the governing documents, in sfx-platform
 
@@ -703,29 +762,30 @@ In sfx-platform, only `docs/sla/` governs. Correct these first, so that no rule 
 1. **`docs/sla/product-contract.md`, the row *The coding agent*:**
    - After “in both clients;”, add: “a conversation can be kept in a project, whose page (`/circuit/agent?project=<id>`) holds its source and its circuit group;”.
    - After its sentence about the three reads, add, as written: “A code file or a repository attached is sent through `read-code-into-circuit` or `read-repository-into-circuits`, and every reading, circuit group, code run and proposal a line names is read once, from its run's output, when the line is opened or shown. Capabilities are declared and code is replaced only on the person's word, and the change goes as a pull request to the repository the code came from.”
-   - After that, add, as written: “Every capability the agent reads from code begins from the canonical feature spec it writes, and every circuit, strip, reveal, fixture run, finding and repair on the page is drawn by `live-circuit/circuit/sej/`. A click on any part of a circuit shows its piece of the spec beside its SEJ, a capability's fixtures run with every provider mocked, and where the spec and the SEJ disagree it is said. The repair agent's dock is on the page, and every panel resizes.”
-   - Its acceptance gains: “The design's 13 scenes, replayed against the page's step, hold the facts the design pins at every beat, and each beat's SEJ edits (`agent/scenes.test.mjs`); every spec, reveal, fixture run, finding and strip the scenes open is the shared engine's (`agent/spec.test.mjs`).”
+   - After that, add, as written: “Every capability the agent reads from code begins from the canonical feature spec it writes, and every circuit, strip, reveal, fixture run, finding and repair on the page is drawn by `live-circuit/circuit/sej/`. A click on any part of a circuit shows its piece of the spec beside its SEJ, a capability's fixtures run with every provider mocked and are resolved through a kernel, as a real run is, and where the spec and the SEJ disagree it is said. The repair agent's dock is on the page, over the capability open in the conversation, with its repairs approved by pattern and across the estate, and every panel resizes. A secret the code reads stays a reference, and no fixture holds a real person's data.”
+   - Its acceptance gains: “The design's 14 scenes, replayed against the page's step, hold the facts the design pins at every beat, and each beat's SEJ edits (`agent/scenes.test.mjs`); every spec, reveal, fixture run, finding and strip the scenes open is the shared engine's, and every fixture run is resolved through the kernel its profile selects (`agent/spec.test.mjs`); every repair, proof and pattern the dock draws is the shared engine's (`agent/repairs.test.mjs`).”
 2. **`docs/sla/authoring-sla.md`, *Source into declarations*:**
    - The routes that read code gain “the coding agent reading a repository into a circuit group, and a codebase's functions into reusable capabilities”.
    - SRC-03's evidence gains: “C#'s, Java's and Spring Boot's authorities are declared for the coding agent (see the coding agent's integration record).”
    - Add this paragraph, as written: “The coding agent's reading profiles are these authorities. A construct read by a rule is a derived element, one left to the model is an inferred element, and a rule learned is a forward revision of the authority, with the example that proved it.”
 3. **`AGENTS.md`, the coding agent bullet.** After “A command not yet published is drawn as not available yet.”, add: “Conversations can be kept in projects; a repository attached becomes a circuit group; a codebase's functions become capabilities and its code is replaced only on the person's word, proposed as a pull request where the code lives. The page never reads code itself. Every capability it reads begins from the feature spec the agent writes, and every circuit, spec, reveal, fixture run and finding is drawn by `live-circuit/circuit/sej/`.”
 4. **`docs/implementation-skills/coding-agent/README.md`:** write in it, as sfx-platform's own guide naming no sfx-website path:
-   - decisions 1 to 12 and 15 to 22;
+   - decisions 1 to 12 and 15 to 24;
    - the module table;
    - the contracts;
    - the tests.
 5. **`docs/request-coding-agent-backends-2026-12-08.md`:**
    - Add a dated section, *What the coding agent needs since 2026-12-10*, with decision 13's tables, decision 8's sandbox as decided, and each need's specification by reference to the consumer's `makes`.
    - In *Where the code commands stand*, the sentence “Where that code may run is the owner's decision, and it has not been made” becomes “It runs in a GKE Sandbox Pod with no egress (see *What the coding agent needs since 2026-12-10*).”
-6. **`docs/coding-agent/README.md`:** a dated section for this adoption, naming `53a53a62`, kept as each step lands.
+6. **`docs/coding-agent/README.md`:** a dated section for this adoption, naming `9ddfbb27`, kept as each step lands.
 
 ## Files, in sfx-platform
 
 ```
 live-circuit/circuit/
   agent.css                         gains the design's styles for projects, the repository, the group and reuse; keeps no
-                                    strip, fixture, reveal, spec or splitter rule (those are sej/sej.css)
+                                    strip, fixture, kernel, reveal, spec, dock or splitter rule (those are sej/sej.css
+                                    and the shell's); the design's .ca-agent rules are not ported
   agent/
     registry.json                   gains the new documents and contracts
     contracts/
@@ -738,38 +798,44 @@ live-circuit/circuit/
                                     replace, tests and proposal; object.repo, object.rule, object.ran, object.live
       list.schema.json              projects
       view.schema.json              projects, naming, page, away, the conversation menu
-      surface.schema.json           projects, repo and reuse words; program.reveal; split
-      look.schema.json              projects' colours; panels, through sej/contracts/panels.schema.json
+      surface.schema.json           projects, repo and reuse words; program.reveal; split; spec (the outline's and
+                                    the findings' glyphs); fixture (synthetic, kernel, resolves, through)
+      look.schema.json              projects' colours; spec.indent; agent.chips; panels, through
+                                    sej/contracts/panels.schema.json
     data/
       transform.json                the design's data/transform.json
       surface.json                  the design's words for projects, repo and reuse, composer.accept with .zip,
-                                    program.reveal and split
-      look.json                     projects.colors; panels (the conversation, decision 22)
+                                    program.reveal, split, spec and fixture
+      look.json                     projects.colors; spec.indent; agent.chips; panels (the conversation, decision 22)
       languages.json                yaml, xml and sql adopted
       commands.json                 read-repository-into-circuits
     js/
       repo.js  group.js  reuse.js   new (decision 1)
       operators.js                  new: the declared operators, registered with sej/js/sej.js (decision 19)
+      repairs.js                    new: the page's side of the dock, over sej/js/dock.js (decision 21)
       app.js  page.js  program.js   projects, the zip, the new line kinds, object.ran, destinations; the spec, reveal,
                                     fixture and findings levels and the strip, from sej/ (decisions 15 to 20);
-                                    resizable after every redraw (decision 22); any SEJ code of their own deleted
+                                    each fixture run through its kernel (decision 23); every repair command to
+                                    repairs.js (decision 21); resizable after every redraw (decision 22); any SEJ
+                                    code of their own deleted
     agent.test.mjs  program.test.mjs  syntax.test.mjs   extended
-    repository.test.mjs  reuse.test.mjs  scenes.test.mjs  guard.test.mjs  spec.test.mjs   new (Tests)
+    repository.test.mjs  reuse.test.mjs  scenes.test.mjs  guard.test.mjs  spec.test.mjs  repairs.test.mjs   new (Tests)
   shell/contracts/navigation.schema.json   a list's groups
   shell/data/navigation.json        the agent place's groups
   shell.js                          pp-list draws groups and a row's menu
-  shell/data/panels.json            new: the rail and the conversations list, under sej/contracts/panels.schema.json (decision 22)
+  shell/data/panels.json            new: the rail and the conversations list, beside the shared plan's agent
+                                    entry, under sej/contracts/panels.schema.json (decision 22)
   web-assets.mjs                    the new modules and files
 docs/coding-agent/design/
-  scenes.json.gz                    the design's 13 scenes at 53a53a62, with each scene's sejWorld, each beat's sej
+  scenes.json.gz                    the design's 14 scenes at 9ddfbb27, with each scene's sejWorld, each beat's sej
                                     edits, the 20 feature files and each program's source at every revision,
                                     mapped to the page's contracts; never served
 docs/app-parity/observed/           both apps recorded again
 ```
 
-`docs/coding-agent/design/code-scenes.json.gz` is removed in the same change. `scenes.json.gz` holds its four scenes again, at `53a53a62`.
+`docs/coding-agent/design/code-scenes.json.gz` is removed in the same change. `scenes.json.gz` holds its four scenes again, at `9ddfbb27`.
 
-The SEJ in `scenes.json.gz` (each scene's `sejWorld`, each beat's `sej`, the feature files and each program's sources, the design bundle's `sej.programs`) is what the design's generator, `scripts/sej-sources.mjs`, wrote at `53a53a62`. It is taken as data. Nothing in sfx-platform runs that script or refers to it.
+The SEJ in `scenes.json.gz` (each scene's `sejWorld`, each beat's `sej`, the feature files and each program's sources, the design bundle's `sej.programs`) is what the design's generator, `scripts/sej-sources.mjs`, wrote at `9ddfbb27`. It is taken as data. Nothing in sfx-platform runs that script or refers to it.
 
 The Consumers view's files are the API catalogue plan's (decision 14).
 
@@ -828,11 +894,22 @@ Build every item. Each is in the design's data and modules, and its README descr
 
 - the spec level on the code line, the circuit line, each chip, the dividend's blueprint and the pickup capability (decision 17);
 - every part of every circuit a button, revealing its spec row beside its SEJ (decision 18);
-- the fixtures level on a parity, a repository's checks, the dividend's run and the pickup check's examples (decision 19);
+- the fixtures level on a parity, a repository's checks, the dividend's run and the pickup check's examples (decision 19), under the words that its values are synthetic (decision 24), each run with the kernel that resolved it and each call with its resolution (decision 23);
 - the findings in the spec level, and an approval held back by a block-level one (decision 20);
 - the shared strip wherever a line compares two revisions (decision 16).
 
-**The repair agent's dock** over the capability opened (decision 21), and **every panel resizable** (decision 22).
+**The repair agent** (decision 21):
+
+- *Agent* in the top bar of every screen, lit while the dock is open;
+- the dock beside the conversation, over the capability open in it, each finding with its repair and its proof, and a draft where only a person can word it;
+- under it, the shared strip of each repair opened and not yet approved;
+- the proved repairs of one rule approved as one;
+- *Repair across the estate*: each rule's counts, a pattern card with its capabilities as chips and a sample before and after, the held queue with why, what was learned, autopilot and its pause;
+- the agent's own cursor on its beats.
+
+**A secret** drawn as the credential reference it becomes, never its value (decision 24).
+
+**Every panel resizable** (decision 22).
 
 **Destinations:** decision 10.
 
@@ -862,20 +939,33 @@ All of these are driven by the contracts, the data and the kept evidence. None t
 
    It fails when any `agent/js/*.js` module holds one of them as a string literal.
 5. **`scenes.test.mjs`.** This is what the coding agent's record lists as not yet built.
-   - It replays each of the design's 13 scenes the way `api-catalogue/scenes.test.mjs` replays the catalogue's. The person's clicks, keys and typing go through the page's own `step`, each one held to the screen the state before it draws. The turns and lines the design's simulation answers arrive through the page's own `apply`, as stream events, when the scene's clock reaches them. Where a scene sends, the replay takes the design's simulated answer, and the page admits the command instead (`agent.test.mjs`).
+   - It replays each of the design's 14 scenes the way `api-catalogue/scenes.test.mjs` replays the catalogue's. The person's clicks, keys and typing go through the page's own `step`, each one held to the screen the state before it draws. The turns and lines the design's simulation answers arrive through the page's own `apply`, as stream events, when the scene's clock reaches them. Where a scene sends, the replay takes the design's simulated answer, and the page admits the command instead (`agent.test.mjs`).
    - At every step, it holds the page's view to the facts the design pins there: turns, entries, open lines, the live line, latest, queued, the draft, the link, away, working and the revisions.
    - It plays each scene with its details open and with them closed.
+   - A beat by the agent (`"by": "repair"`) is played as the person's are, through the page's `step`, its clicks being the dock's own commands; the replay marks it as the agent's.
    - At every beat that carries `sej` edits, `applySejEdits` of the world before (the scene's `sejWorld` and every earlier beat's edits) applies them all, and every beat in which an occurrence whose object kind is in `transform.json` `builds` lands carries edits. So every step that builds or updates a circuit has its transformation, as the design's generator (`scripts/sej-sources.mjs`) wrote it.
 
-   The scenes, their conversations, their simulated answers, their pinned facts and their SEJ are in `scenes.json.gz`, mapped to the page's contracts. The number of scenes and beats is read from it, never typed (at `53a53a62`: 13 scenes, 274 beats).
+   The scenes, their conversations, their simulated answers, their pinned facts and their SEJ are in `scenes.json.gz`, mapped to the page's contracts. The number of scenes and beats is read from it, never typed (at `9ddfbb27`: 14 scenes, 282 beats, 36 of them carrying SEJ edits).
 6. **`shell.test.mjs` and `shell-parity.test.mjs`.** The agent place draws its groups, and both apps' recordings hold.
 7. **`spec.test.mjs`**, over `scenes.json.gz`, with the shared engine's functions:
    - **The spec.** Every kept program has a spec at revision 1, so every capability begins from its spec. Each spec's `gherkinOf` is its kept feature file, and `featureOfGherkin` reads it back as itself. Every spec level a scene opens draws the outline, the feature file in colour and its findings.
    - **The findings.** Each source's findings are `featureFindingsOf` over its kept fixture runs. No scene ends with a block-level finding on a capability it shows, and an approval line is not offered while a capability it declares has one.
    - **The reveal.** Every reveal a scene clicks is `linkedRevealHtmlOf` of the part's piece of the spec and the SEJ it holds. Each value it previews is the shared evaluator's answer on the program's example and equals the kept run's value.
-   - **The fixtures.** Every fixture run ends at its `expect`, a call whose `when` is null is drawn as not called, and every operator `transform.json` `operators` names is answered by `agent/js/operators.js`.
+   - **The fixtures.** Every fixture run ends at its `expect`, a call whose `when` is null is drawn as not called, and every operator `transform.json` `operators` names is answered by `agent/js/operators.js`. Every fixtures level carries `fixture.synthetic`.
+   - **The kernels.** Every fixture run of every kept source (each program at each revision, the pickup check at each, the dividend check as built) is resolved through the kernel `kernelOfSource`'s order selects. Each call to a profiled provider is resolved by that profile's kernel and digest, and every other call by the run's kernel through the generic capability invocation. Each run is drawn with its kernel and each call with its resolution. The count is read from the evidence (at `9ddfbb27`: 189 runs, 146 calls).
+   - **Classified fields.** No scene ends with a source whose findings include `classified-to-model`.
    - **The strip.** Every strip a line draws is `stripHtmlOf` of `stripOfSources` over the kept sources it compares.
    - **No copy.** No `agent/js/*.js` module defines a function `sej/` exports.
+
+8. **`repairs.test.mjs`**, over `scenes.json.gz`, with the shared engine's functions, at every screen of every scene where the dock is open:
+   - the dock is drawn in the shell's dock slot as the declared `agent` panel, and *Agent* is in the top bar of every screen;
+   - each repair drawn is `repairOf`'s, each proof `proveRepair`'s, and each strip under the dock `stripOfSources` of the capability before against `proveRepair`'s world;
+   - no pattern card is drawn empty, each card's proved count is how many of its repairs `proveRepair` proves, and each rule's row is `repairPlanOf`'s;
+   - every repair approved, one by one, as a rule or as a pattern across the estate, holds under `proveRepair`;
+   - a scene with a beat by the agent ends with the dock closed and no repair it opened left unapproved;
+   - approving a repair on a declared capability admits one `author-capability`, and on a program not yet declared sends one `send-agent-message` to its conversation.
+
+   The counts are read from the evidence (at `9ddfbb27`: 6 screens with the dock open, 6 repairs, 6 proofs, 1 pattern card, 10 repairs approved as a pattern).
 
 The Consumers view's tests are the API catalogue plan's.
 
@@ -886,25 +976,27 @@ The Consumers view's tests are the API catalogue plan's.
 2. **The page's data and contracts.**
    - The vocabulary and the program's revision 2.
    - The repository, code-run and proposal contracts.
-   - The words, colours and languages, `program.reveal`, `split` and the panels.
-   - `agent/js/operators.js`.
-   - `scenes.json.gz` made from the design at `53a53a62`, with its SEJ, and `code-scenes.json.gz` removed.
+   - The words, colours and languages, `program.reveal`, `split`, `spec`, `fixture`, `agent.chips` and the panels.
+   - `agent/js/operators.js` and `agent/js/repairs.js`.
+   - `scenes.json.gz` made from the design at `9ddfbb27`, with its SEJ, and `code-scenes.json.gz` removed.
 
    Tests 1, 3 and 4 pass, and every test that passed before still passes.
 3. **The new screens, from the kept evidence.**
    - Projects in the shell's list, and a project's page.
    - The repository's lines, the group, and reuse's lines.
-   - The spec, reveal, fixture and findings levels, the strip, and the panels (decisions 15 to 20 and 22). The dock comes with the shell (decision 21).
-   - Tests 2, 5, 6 and 7 pass.
+   - The spec, reveal, fixture and findings levels, the strip, each fixture run through its kernel, and the panels (decisions 15 to 20, 22 and 23).
+   - The dock on the page: the shell's slot filled by `agent/js/repairs.js`, and the `repair` scene (decision 21).
+   - Tests 2, 5, 6, 7 and 8 pass.
 
-   **This is the first thing the owner sees of this plan.** Answer the reads from the kept scenes inside an inspection browser only, as sfx-platform's skill describes. As soon as it can be seen, tell the owner, with the addresses of the Node, repository, project and reuse conversations in both apps, and carry on. Show the spec first: in the Node conversation, open the code line's spec, click the PAGE_ON_CALL outcome to see its spec row beside its SEJ, and open the parity's fixtures. Your walk:
+   **This is the first thing the owner sees of this plan.** Answer the reads from the kept scenes inside an inspection browser only, as sfx-platform's skill describes. As soon as it can be seen, tell the owner, with the addresses of the Node, repository, project and reuse conversations in both apps, and carry on. Show the spec first: in the Node conversation, open the code line's spec, click the PAGE_ON_CALL outcome to see its spec row beside its SEJ, and open the parity's fixtures, each run naming its kernel. Then open *Agent* and play the `repair` scene's clicks. Your walk:
    - both themes, and 390 px wide;
    - every level of each new line;
    - the group at rest and live;
    - a conversation moved into a project and back;
    - every spec, reveal and fixture level a scene opens, and `run-executed`'s finding at revision 1, cleared at 2;
-   - the dock on the page, over an opened program;
-   - the rail, the list and the thread dragged, hidden and brought back, and their sizes kept on reload.
+   - the dock on the page, over an opened program, and the `repair` scene's clicks: two repairs proved, approved as one, then the pattern across the estate, and the dock closed with nothing open;
+   - every fixture run naming its kernel, and each call its resolution;
+   - the rail, the list, the thread and the dock dragged, hidden and brought back, and their sizes kept on reload.
 4. **The Consumers view,** once the API catalogue's plan has built it (decision 14). Tell the owner the coding agent's use cases can be seen there, and carry on.
 5. **The needs, made in the order of the consumer's four scenes:**
    1. the conversation's turn: `checkpoints`, `pins`, `told-as-it-lands`, `verify` and `read-declaration`;
@@ -931,7 +1023,7 @@ The coding agent runs on inference, so its live verification is planned now, bef
    - the code and the circuit run on the same examples;
    - the spec is the first thing the reading answers, and the SEJ is scaffolded from it;
    - a click on a step, an outcome and a binding shows each one's spec row beside its SEJ;
-   - the fixtures run every example with the call mocked, each ending where the code does;
+   - the fixtures run every example with the call mocked, each ending where the code does, each run resolved through the Python kernel and each call with its resolution;
    - a difference is said with its rows and mended at the next revision, and the strip shows the change;
    - the run plays lit, ending as the code ends.
 
@@ -952,7 +1044,12 @@ The coding agent runs on inference, so its live verification is planned now, bef
    - the pull request opens on sfx-platform against that commit.
 
    Whether to merge it is the owner's.
-5. **Away and back.** The dividend's beat opens in Maintenance, and *Back to {title}* returns to the conversation, with its lines open, its anchor and its draft as they were.
+5. **The repair agent, for real**, once `author-capability` and `agent-turns` are active. The owner opens the Node conversation whose ticket router was declared, and opens *Agent*:
+   - the dock lists the declared capability's findings, each with its repair and its proof;
+   - the owner approves a rule's repairs as one, and one `author-capability` is admitted; read again by its digest, the capability's finding is cleared;
+   - *Repair across the estate* over the capabilities the page has read: the owner approves a pattern, each declared capability is authored once, and each program not yet declared gets one message in its conversation, which its turn mends at the next revision;
+   - the dock is closed with nothing open.
+6. **Away and back.** The dividend's beat opens in Maintenance, and *Back to {title}* returns to the conversation, with its lines open, its anchor and its draft as they were.
 
 **Who:** the owner, in the desktop app and the web app on staging, and then in the local proof. You admit no run. Your own walks use the kept scenes, retained runs and reads only.
 
@@ -962,9 +1059,11 @@ Every item below holds:
 
 - Everything in [Everything the design draws](#everything-the-design-draws) is drawn in both apps and both themes, from real reads, for every language and repository the authorities read.
 - The page does everything it did at `f310649`, and its tests pass, extended as named.
-- Tests 1 to 7 pass.
+- Tests 1 to 8 pass.
 - The page draws every circuit, strip, reveal, fixture run, finding and repair with `live-circuit/circuit/sej/`, and keeps no copy of its own.
-- The dock is on the page, and no panel is frozen, in both apps and both themes.
+- The dock is on the page, over the capability open in the conversation, with its repairs approved by pattern and across the estate, and no panel is frozen, in both apps and both themes.
+- Every fixture run on the page is resolved through a kernel and drawn with it.
+- No secret's value and no unredacted classified field reaches the page, a model or a fixture.
 - All 38 needs are served on staging, and the API catalogue's Consumers view shows all 13 use cases ready.
 - The owner has run each part of the live verification.
 - The governing documents say what this plan says.
@@ -985,7 +1084,9 @@ Every item below holds:
 | A sandbox run | One Pod per request, for its length. Measured on the first `run-code-on-examples` and recorded in the skill | The examples and the toolchain |
 | A program's sources | `revisions[].source` in the reading's answer, read with the program. The design's sources measure 216 KB for its twenty programs at every revision, with the pickup and dividend checks, and its 20 feature files 54 KB | The program's steps, examples and revisions |
 | A spec, reveal, fixture run, finding or strip | Computed in the page from the program already read, by the shared engine; no read and no run. Fixtures read the programs a revision pins, once each | The capability's size |
-| A repair approved | One `author-capability` admission for a declared capability, or one `send-agent-message` for a program not yet declared | The repairs approved |
+| A fixture run's kernel | Chosen in the page from `sej/data/kernels.json`, loaded once with `sej/`; no read and no run | Nothing |
+| The dock opened | Computed in the page by the shared engine from the world already read: the open capability's findings, repairs and proofs, and the estate's plan once per world. The design's dock data is about 26 KB, loaded with `sej/`, and its plan over its 22 sources about 90 ms | The capabilities the page has read |
+| A repair approved | One `author-capability` admission per declared capability, or one `send-agent-message` per conversation of a program not yet declared. A pattern approved across the estate costs that once per capability it repairs | The capabilities repaired |
 | A panel resized | Kept in the browser; nothing read or written elsewhere | Nothing |
 | The kept evidence | `scenes.json.gz`, measured when made and recorded in the skill. Its SEJ alone (each scene's world and each beat's edits) is 256 KB uncompressed in the design | The design's scenes |
 

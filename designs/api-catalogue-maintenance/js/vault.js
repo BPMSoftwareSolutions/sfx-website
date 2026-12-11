@@ -18,7 +18,6 @@ import { fill } from './sql.js';
 import { applySejEdits, circuitDocOfSej } from '../../circuit-maintenance/js/from-sej.js';
 import { featureFindingsOf, specOfPart, telemetryOf } from '../../circuit-maintenance/js/feature.js';
 import { codeOf } from '../../coding-agent/js/syntax.js';
-import { declare } from '../../circuit-maintenance/js/sej.js';
 import { tile } from './lens.js';
 import { headOf } from './areas.js';
 import { rowTile } from './art.js';
@@ -30,17 +29,8 @@ import { findingsHtmlOf, fixtureView, revealHtmlOf, specHtmlOf, specLinkOf } fro
 /** What this session did in the vault, never a value. @param {any} S */
 const V = (S) => ({ secrets: {}, turn: 0, edits: [], pii: [], refused: false, classified: false, ...S.V });
 
-/**
- * redact, the operator a classified free text is sent to a model through: each class it names (an email address, a phone number, a person's
- * name) masked where it stands, so the rest of the text still reads. Declared here with circuit maintenance's evaluator, as the coding agent
- * declares its own; the kernels meet it as the need security.json `classified.needs` records. A value that isn't text is refused.
- */
-const MASKS = /** @type {Record<string, (t: string) => string>} */ ({
-  email: (t) => t.replace(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g, '[email]'),
-  phone: (t) => t.replace(/\+?\d[\d ().-]{6,}\d/g, '[phone]'),
-  name: (t) => t.replace(/\b(I'm|I’m|I am|my name is|This is|Thanks,|Regards,)\s+[A-Z][a-z]+(\s[A-Z][a-z]+)?/g, '$1 [name]'),
-});
-declare({ redact: (/** @type {any} */ x, /** @type {any} */ ev) => { const v = ev(x.value); if (typeof v !== 'string') { const e = /** @type {any} */ (new Error('OPERAND_NOT_TEXT')); e.code = 'OPERAND_NOT_TEXT'; throw e; } return (x.classes ?? []).reduce((t, c) => (MASKS[c] ? MASKS[c](t) : t), v); } });
+// redact, the operator a classified free text is sent to a model through, is declared by the shared engine (circuit-maintenance
+// js/operators.js); the kernels meet it as the need security.json `classified.needs` records.
 /** Whether an area is the vault. @param {any} D @param {string | null} id */
 export const isVault = (D, id) => !!id && D.kinds.areas[id]?.kind === 'vault';
 /** @param {string | null | undefined} t */

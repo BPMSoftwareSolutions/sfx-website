@@ -1,6 +1,8 @@
 # The capability experience in sfx-platform: the integration plan
 
-**As of:** 2026-12-04. **For:** sfx-platform's coding agent. **The design:** [`designs/capability-experience/`](../designs/capability-experience/README.md) in sfx-website, at the commit that adds this plan (`git log -1 --format=%H -- docs/capability-experience-integration.md`). **Read against:** sfx-platform at `6bf5e4e` (2026-12-04, “Fit now keeps everything in the window…”), with a clean working tree.
+**As of:** 2026-12-11 (first written 2026-12-04). **For:** sfx-platform's coding agent. **The design:** [`designs/capability-experience/`](../designs/capability-experience/README.md) in sfx-website. The latest commit touching it is `9ddfbb27` (2026-12-11), and the working tree holds more beyond it: the docks worked out in memory when the server starts, with `data/docks/` removed. This plan describes the design with those changes, as the commit that adds this plan carries them (`git log -1 --format=%H -- docs/capability-experience-integration.md`). **Read against:** sfx-platform at `6bf5e4e` (2026-12-04, “Fit now keeps everything in the window…”), with a clean working tree, plus [the shared SEJ engine plan](sej-engine-integration.md) adopted.
+
+**Adopt the shared SEJ engine plan first.** It builds `live-circuit/circuit/sej/`: the findings, the repairs and their proofs, the repair agent's dock module and the one splitter. This plan uses them on the experience's two pages and builds none of them again. Where this plan says “the shared plan's decision N”, it means a decision of that plan, and that decision says what the function or module is.
 
 Read this plan whole before you change anything. It makes every choice the work needs and gives each one its reason. Nothing in it is open, and nothing in it is for you to decide or to ask the owner about. Where a document in sfx-platform says otherwise, step 1 corrects that document as written here. Where this plan says nothing, the design is the answer: do what it does.
 
@@ -30,6 +32,14 @@ The owner, 2026-12-04:
 - “the agent repo must implement an export feature of the playback that ties out the UX/UI contract with the capability scenario circuit contract, and evidence runs, similar to how the "in the estate" playback has that export validation capability.”
 - “There should be no ambiguity in the integration plan and documentation that will confuse an agent or make the agent prompt me for questions.”
 
+The owner, 2026-12-11:
+
+- “On any screen, the user should have access to an agent that can assist in the authoring and repair of a circuit.”
+- After circuit maintenance's repair scenes: “the repair scenes look good, roll the dock out everywhere, and make sure the integration documents are updated.”
+- “the approval process needs to be smart so that the user isn't inundated with a boatload of approvals.”
+- “the UI should never have frozen panels or frozen sidebars that the user can't resize. Our designs should never suggest such a rigid interface.”
+- “We need new integration specs for all these changes we've made so that sfx-platform can align.”
+
 ## What you are building
 
 The capability experience shows a run the way the person who asked for it lives it:
@@ -48,7 +58,25 @@ It is the design's two pages:
 
 One generic engine draws them from data, for any run of any of the estate's 800+ capabilities. With them comes an export of the playback. The export ties the UI/UX contracts out against the scenario circuits and the run's evidence.
 
+Both pages also carry the repair agent: an Agent button in the top row opens its dock on the capability the page shows, and the person walks a repair from the findings to a pattern approved across the estate (decision 12). Every panel on both pages resizes (decision 13).
+
 The design's README says what the person sees and how each part is drawn. This plan says how that goes into sfx-platform.
+
+## What the design gained since 2026-12-04
+
+The plan of 2026-12-04, with its update of 2026-12-05 (the value box), covered everything up to `96e6007d`. Since then the design gained these, all on 2026-12-11. Each is built here.
+
+| Addition | Where it is drawn | What it reads |
+|---|---|---|
+| **The Agent button** (block `agent-button`) | The top row of both pages, after the crumbs. A link that opens the dock, or closes it when it is open (`data-t="top:agent"`), with the `sparkle` glyph and the shared dock's words for opening it | The dock's state for the page's capability (its `toggle` and `on`) |
+| **The repair dock** (block `repair-dock`) | An `aside` (`.ag-dock`) on the right edge of both pages, hidden while closed. Its head (title, what it asks, close), the step said in the walk's current state and who acts, each repair with its SEJ edits in colour, its proof and what holds it for a person, the approve-as-one action, what the agent wrote before and after, and the way across the estate | One capability's dock in one state of the walk, and its code by key |
+| **Repair across the estate** (block `dock-estate`) | In the page body, after the read notes on the run page and after the page head on the alignment page, only in the walk's `estate` and `done` states. The counts by rule (`data-t="rp-rule:<rule>"`), each pattern a card with its tiles, proof totals, capabilities as chips and one sample before and after (`rp-card:<rule>`), approved as one, the queue held for a person with each reason, and what the agent learned | The same state's `across`, and the walk's words for a sample's before and after |
+| **The repair walk** (`data/repair/walk.json`, contract `walk.draft.schema.json`) | The `agent` input on both pages, set by link: closed, open, written, approved, estate, done. Each state but closed says who acts (the agent or you) and what is said | The walk's rule (`outcome-by-status`), its states and their words |
+| **The dock's states, worked out at start** (`scripts/dock.mjs`, contract `dock.draft.schema.json`) | Behind the three blocks above. The design's server works out every capability's dock in every state when it starts, with circuit maintenance's shared dock, and holds it in memory as the live document `live/docks.json` (`data/layer.json` `live`). Nothing is written to disk. While nothing is held (`absent`: `{ "caps": {} }`), the three blocks draw nothing | The world of the 15 circuits of run 321bffd5 and their kept feature specs, made into SEJ sources by the shared dock's `worldOfCircuits`; its recipes, learned examples and words |
+| **No frozen panels** (block `panels`, from capability maintenance's blocks, and `panels.js` handing them to the shared splitter) | A hidden list on each page. Run page: the stage (`run`) and the dock (`agent`). Alignment page: the alignment stage (`alignment`), the vocabulary (`vocabulary`) and the dock (`agent`). Each stage frame takes its width from its variable, and the handle's grip stays in view on a stage taller than the window | Each page's `panels` (decision 13), and `kinds.json` `words.panelHandle` for a handle's name |
+| **The handle's look** | `styles/experience.css`: the splitter's handle rules copied from circuit maintenance's stylesheet, the stage frames' widths, and the dock's and the estate's look (`.cx-agent`, `.ag-dock`, `.rp-*`), in Dark and Light | Nothing |
+
+The design's own check holds all of it (`scripts/check.mjs`, measured 2026-12-11): 5 declared panels, each drawn on its page and sized by its variable; the dock drawn on all 96 pages of the walk (15 capabilities on the alignment page and OV3 on the run page, each in 6 states); 130 repairs, each `repairOf`'s, and 130 proofs, each `proveRepair`'s; 414 approved repairs that hold; 16 pattern cards and 160 rule rows, each the shared functions' counts; the walk's 5 lines held to the speech rules.
 
 ## What stays exactly as it is
 
@@ -100,7 +128,7 @@ Every console test that passes today passes after the work, unchanged. A change 
 5. **Put no words in code.** Every word the pages draw is in the experience's words (`data/words.json`), the vocabulary (`data/kinds.json` `words`), a UI/UX contract or a capability document.
 6. **Invent no reads.**
    - No new API operation or endpoint.
-   - Opening, switching, refreshing or exporting admits no run.
+   - Opening, switching, refreshing, exporting and walking the dock admit no run. The only admissions the page makes are the dock's two approvals, each on the person's own press, through `author-capability` (decision 12).
    - No polling and no reader job.
 7. **Ship nothing synthetic.** The kept evidence and the example values the tests use stay in tests and `docs/`, and neither client serves them.
 8. **Change nothing of the design's look:**
@@ -112,6 +140,8 @@ Every console test that passes today passes after the work, unchanged. A change 
    The design is the specification, value for value (decision 3).
 9. **Write no test that restates a schema rule, or types an expected word, value, selector or count.** The contracts and the kept evidence drive the tests.
 10. **Change nothing in sfx-website.**
+11. **Build no second dock, repair engine or splitter.** The findings, repairs, proofs, plans across the estate and the splitter are the shared engine's (`live-circuit/circuit/sej/`). The experience keeps only its walk, its view of the dock in the design's blocks, and its panels' data (decisions 12 and 13).
+12. **Keep no dock on disk.** The dock's states are worked out in the page's memory and never stored, served or kept as a file (decision 12).
 
 ## Decisions
 
@@ -226,9 +256,10 @@ The engine is the design's scripts, taken as sfx-platform modules. They are envi
 | `scripts/stage.mjs` | `experience-stage.js` | The run's stage, a capability's alignment stage, and the vocabulary's stage |
 | `scripts/document.mjs` | `experience-document.js` | A markdown document as blocks, and a selection's part of it |
 | `scripts/chart.mjs` | `experience-chart.js` | The twelve chart forms laid out from figures |
+| `scripts/dock.mjs` | `experience-dock.js` | `docksOf(world, capability, walk)`: one capability's dock in each state of the walk, as the view data the dock's blocks draw, under `experience/contracts/dock.schema.json`. Worked out with the shared engine's dock module and repair functions (decision 12). The design's `example()` stays, for the tests only; neither client calls it |
 | `scripts/live.mjs` | `experience-values.js` | `valuesOf(stage, sources)`: the value at every pointer the stage names. Reads the output, or the kept outcome a panel names, then sets documents and draws charts. The design's `example()` (made-up figures, every status, figures below zero) stays, for the tests only ([Tests](#tests), 3); neither client calls it |
-| the workspace layer's server and `scripts/serve.mjs` | `experience.html`, `experience.js` | The page and its controller: mounts, reads (decision 7), lays out, draws with `console-blocks.js`, follows a live run (decision 8), switches, sets the theme and exports (decision 11) |
-| `scripts/check.mjs`, `derive.mjs --check`, `stage.mjs --check` | the tests | [Tests](#tests) |
+| the workspace layer's server and `scripts/serve.mjs` | `experience.html`, `experience.js` | The page and its controller: mounts, reads (decision 7), lays out, draws with `console-blocks.js`, follows a live run (decision 8), switches, sets the theme, exports (decision 11), walks the dock (decision 12) and hands the panels to the splitter (decision 13) |
+| `scripts/check.mjs`, `derive.mjs --check`, `stage.mjs --check`, `dock-check.mjs`, capability maintenance's `panels-check.mjs` | the tests | [Tests](#tests) |
 
 Only the boundaries differ from the design's scripts:
 
@@ -302,8 +333,10 @@ The card is drawn from the chosen capability's own contract, authored or derived
 | The run's output | `/workspace/runs/<runId>/output` | Once, when the run has returned and its output is available |
 | Each capability's document | `capabilityDocument` over the console's own scenario and details reads, through the same cache | Once per capability the run executed, as each first appears |
 | A kept outcome (a region panel's `kept`) | The inline `outcomeShape.payload` of the cell testimony it names, in the records already read | No further read |
+| Each capability's canonical feature spec | The estate's FEATURE definition of the capability, the read every page uses for a kept spec (the shared plan's decision 3), through the same cache | Once per capability in the dock's world, when the dock first opens |
+| The catalogue's count of entries (the estate counts' `{entries}`) | The console's own catalogue read, through its cache | Once, when the dock first reaches its estate state |
 
-There is no other read. A read that fails is drawn as unread, with its reason (decision 10).
+There is no other read. The dock's two approvals admit `author-capability` (decision 12); they are the person's acts, not reads. A read that fails is drawn as unread, with its reason (decision 10).
 
 **Reason:** these are the reads the console already makes. sfx-platform's only data dependency is the API host, and “opening, refreshing or selecting a view must not admit capability runs, launch reader jobs or poll for those jobs.”
 
@@ -417,6 +450,68 @@ It prints one line per rule and each finding, and exits:
 
 **Reason:** the owner asked for an export “that ties out the UX/UI contract with the capability scenario circuit contract, and evidence runs, similar to how the "in the estate" playback has that export validation capability.” The rules tie each pair the owner named: contract to circuit, contract to evidence, and playback to both.
 
+### 12. The repair agent's dock, on both pages
+
+**Which capability it opens on.**
+
+- **The run page:** the run's root capability. In the design that is OV3, `request-capability-from-objective-v3`.
+- **The alignment page:** the capability it shows (`cap`).
+- **The empty state:** no Agent button and no dock. The design draws neither while it holds no dock (the blocks' `when`).
+
+**Its world.** The dock repairs over the capabilities the page has read:
+
+- on the run page, and on the alignment page with a `run`, every capability the run executed (in the design, the 15 of run 321bffd5);
+- on the alignment page with `cap` alone, that capability.
+
+Each is made into its SEJ source by the shared dock module's `worldOfCircuits`, from its capability document (decision 7) and its canonical feature spec (decision 7's spec read). A capability whose spec read fails stays out of the world, and the dock's head carries the page's `warn` note with the reason, in the words of `data/words.json`: “The feature spec of {capability} could not be read: {why}”. On a running run, the world is what the page has read when the dock opens. Opening the dock again works it out over what has been read since.
+
+**The walk.** The dock's states are the design's six, in the order of `experience/data/repair/walk.json`. The walk's rule is that file's `rule` (`outcome-by-status`), never a literal in code. The step line (`.rp-step`, its `data-by`) says each state's `say`, with who acts in the walk's words (`by`: the agent, or you).
+
+| State | Who acts | What the dock shows | Worked out with (the shared plan's decision 6) | Admits |
+|---|---|---|---|---|
+| `closed` | | The Agent button; the dock hidden | Nothing | Nothing |
+| `open` | You | The capability's findings, each with its repair and its proof | `dockViewOf` | Nothing |
+| `written` | The agent | Every repair of the walk's rule on the capability, opened with its SEJ edits, its proof (cleared, raised, fixtures unchanged) and what it wrote before and after | `repairOf`, `proveRepair`, `stripOfSources` | Nothing |
+| `approved` | You | Those repairs approved as one pattern. The words only a person can give stay drafted, each citing the learned examples it came from | `dockViewOf` over the world with the repairs applied | One `author-capability`, for this capability with its approved repairs |
+| `estate` | You | The dock, and *Repair across the estate* in the page body: each rule's counts, each pattern's card with one sample before and after, the queue held for a person with each reason, and what was learned | `estateViewOf`, `repairPlanOf`, `patternOf` | Nothing |
+| `done` | The agent | The pattern approved across the estate: each repair whose proof holds applied, each one that does not left in the queue with its reason. Each rule's row counts what was repaired | `patternOf`, `proveRepair` | One `author-capability` per capability the pattern repairs |
+
+**How the walk moves.**
+
+- The address carries the state as `agent=<state>` (`/circuit/experience?run=<id>&agent=open`, `?cap=<id>&agent=estate`), and leaves it out for `closed`.
+- The Agent button and the links to `open`, `written` and `estate` are plain links, as the design's are. The keyboard, a new tab and the back button work, and following one admits nothing.
+- The two approvals (*Approve* on a capability's repairs, and the pattern card's approval across the estate) keep the design's markup and classes. The controller takes the person's press, admits the authoring, and then sets the address to `approved` or `done`. No address admits anything: opening an address that names `approved` or `done` without that press draws `open`, over the world as the estate now holds it.
+- When the authoring returns, the page reads again the documents and specs of the capabilities it authored, and only those. A repair the estate did not store stays in the queue with the reason, in the words of `data/words.json`: “The estate did not store this repair: {why}”.
+- What the person approves is kept as a learned example, as the shared plan's decision 6 says.
+
+**Worked out in memory, nothing on disk.** The design's server works out every capability's dock in every state when it starts, because its pages have no runtime. The experience page has one, so `experience-dock.js` works out the open capability's states when the dock first opens, and the estate view when the walk first reaches `estate`. The page holds them in its memory while it is open. Nothing is stored, served, cached on disk or kept as a file, in either client. Opening the page again works them out again.
+
+**The look.** The three blocks are the design's (`agent-button`, `repair-dock`, `dock-estate`), drawn with `console-blocks.js` from the view data `experience-dock.js` makes, in the rules `experience.css` holds (decision 3). Each code the dock shows is kept once per capability and named by key (`codes`), drawn as lines of tokens in the app's JSON profile (`wb-ls-syn-<role>`), so every JSON value is in colour. Every word is the shared dock's (the shared engine's surface words, `agent.repair`), the walk's or `data/words.json`. None is in code.
+
+**What this page does not draw.** No SEJ reveal, fixture panel, strip outside the dock, or autopilot. The design draws none of them on these pages, and the shared dock offers autopilot on the pages whose designs draw it. The fixture runs a proof makes are resolved through kernels, as the shared plan's decision 5 says, and are not drawn here.
+
+**Reason:** the owner: “On any screen, the user should have access to an agent that can assist in the authoring and repair of a circuit,” and “roll the dock out everywhere.” The walk is the design's, and approval by pattern keeps the person from “a boatload of approvals.” The design works its docks out at start only because it has no runtime; the page works them out when they are asked for, which costs nothing until the person opens the dock.
+
+### 13. No frozen panels
+
+Every panel on both pages is declared as data under the shared engine's panels contract (the shared plan's decision 7), in the experience's own page data (`pages/run.json` and `pages/alignment.json` `panels`), with the design's values:
+
+| Page | Panel | Selector | Edge | Variable | Least | Greatest | First |
+|---|---|---|---|---|---|---|---|
+| Run | `run` | `.cx-run` | right | `--cx-run-w` | 960 | 2600 | 1200 |
+| Run | `agent` | `.ag-dock` | left | `--dock-w` | 240 | 900 | 340 |
+| Alignment | `alignment` | `.cx-alignment` | right | `--cx-alignment-w` | 900 | 2600 | 1200 |
+| Alignment | `vocabulary` | `.cx-vocabulary` | right | `--cx-vocabulary-w` | 900 | 2600 | 1200 |
+| Alignment | `agent` | `.ag-dock` | left | `--dock-w` | 240 | 900 | 340 |
+
+- The sizes are kept in the browser under the key `capability-experience-panels`, one key for both pages.
+- A handle's name on hover is `kinds.json` `words.panelHandle`, `{panel}` its panel.
+- `.cx-run`, `.cx-alignment` and `.cx-vocabulary` are the stage frames (`cx-<stage kind>`). Each takes its width from its variable, and the drawing fills it.
+- The controller calls the shared `resizable` after every redraw, including each layout of a running run (decision 8). The redraw leaves each handle where it is.
+- A stage taller than the window keeps its handle's grip in view as the page scrolls, by the design's rule.
+
+**Reason:** the owner: “the UI should never have frozen panels or frozen sidebars that the user can't resize.” The design declares these five, and its check holds each drawn on its page and sized by its variable.
+
 ## Step 1: the governing documents, in sfx-platform
 
 In sfx-platform, only `docs/sla/` governs. Correct these first, so that no rule there contradicts the work:
@@ -426,12 +521,12 @@ In sfx-platform, only `docs/sla/` governs. Correct these first, so that no rule 
    - After that row, add this row, as written:
 
      ```
-     | The capability experience | A run is also shown as the person who asked for it lives it. Every capability it executed stands as the UI component its UI/UX contract describes: an authored contract where one is registered, otherwise one derived from the capability's declaration, each aligned with the capability's contract and scenario circuit. Its steps light on the run's clock, the capability a step hands the work to opens as its own card, and its values appear as they are read. One data-driven engine draws it for any capability, at `/circuit/experience` in both clients. The experience switch reaches it from the console and leads back. It reads only the run's published reads, admits nothing, and exports its playback tied out against the scenario circuits and the run's evidence | SFX platform build | `/circuit/experience?run=<id>` draws any retained or running run, and `?cap=<id>` any capability's alignment, in both clients. The experience switch moves between the console and the experience on the same run or capability. The console behaves as before. An ended run's experience playback export reproduces from its sources and its tie-out holds (`verify-experience-export.mjs`) |
+     | The capability experience | A run is also shown as the person who asked for it lives it. Every capability it executed stands as the UI component its UI/UX contract describes: an authored contract where one is registered, otherwise one derived from the capability's declaration, each aligned with the capability's contract and scenario circuit. Its steps light on the run's clock, the capability a step hands the work to opens as its own card, and its values appear as they are read. One data-driven engine draws it for any capability, at `/circuit/experience` in both clients. The experience switch reaches it from the console and leads back. It reads only the run's published reads, admits nothing but the person's repair approvals, and exports its playback tied out against the scenario circuits and the run's evidence. Both pages carry the repair agent's dock, worked out by `live-circuit/circuit/sej/`, and no panel on them is frozen | SFX platform build | `/circuit/experience?run=<id>` draws any retained or running run, and `?cap=<id>` any capability's alignment, in both clients. The experience switch moves between the console and the experience on the same run or capability. The console behaves as before. An ended run's experience playback export reproduces from its sources and its tie-out holds (`verify-experience-export.mjs`). On both pages the Agent button opens the dock on the page's capability, its walk reaches a pattern approved across the estate, and only the two approvals admit `author-capability`. Every panel resizes and keeps its size |
      ```
 
 2. **`AGENTS.md`:** after the Explorer bullet, add a bullet:
 
-   > The capability experience (`/circuit/experience`) is the second way to watch a run, beside the console in both clients. The experience switch in the console bar and on its page moves between them. The switch is not a retired view switch. The experience's contracts, data and artwork are its own source in `live-circuit/circuit/experience/`, shared by both clients. Read the capability experience skill before working on it.
+   > The capability experience (`/circuit/experience`) is the second way to watch a run, beside the console in both clients. The experience switch in the console bar and on its page moves between them. The switch is not a retired view switch. Both of its pages carry the repair agent's dock, worked out in memory by `live-circuit/circuit/sej/` and never stored, and every panel on them resizes. The experience's contracts, data and artwork are its own source in `live-circuit/circuit/experience/`, shared by both clients. Read the capability experience skill before working on it.
 
 3. **`docs/implementation-skills/capability-experience/README.md`:** write it as sfx-platform's own guide, naming no sfx-website path. It holds this plan's decisions, module table, tie-out rules and tests. Add a row for it to `docs/implementation-skills/README.md`.
 4. **`docs/implementation-skills/capability-maintenance/README.md`:** after “No legacy Explorer presentation runs beside it: …”, add: “The capability experience is not one: the experience switch reaches it (see the capability experience skill).”
@@ -453,12 +548,14 @@ live-circuit/circuit/
   experience-chart.js
   experience-values.js
   experience-export.js             the playback export and its tie-out (decision 11)
+  experience-dock.js               the dock's states, in memory, with sej/ (decision 12)
   experience-observe.mjs           what a browser check reads of the page shown (Tests, 4)
   verify-experience-export.mjs     Node: verifies an export from its sources alone
   experience-sweep.mjs             Node, reads only: derive and align across the estate's catalogue (Tests, 5)
   experience-contracts.test.mjs
   experience-export.test.mjs
   experience-guard.test.mjs
+  experience-dock.test.mjs
   experience/
     registry.json                  every document and contract, and which are served
     contracts/
@@ -469,14 +566,19 @@ live-circuit/circuit/
       live.schema.json
       tie-out.schema.json          the export's rules and their words
       experience-export.schema.json
+      walk.schema.json             the repair walk (decision 12)
+      dock.schema.json             the dock's view data, held in memory and never stored (decision 12)
     data/
-      kinds.json                   the design's data/kinds/kinds.json
-      words.json                   the pages' words, the switch's, the export's, the empty state's and the reasons'
+      kinds.json                   the design's data/kinds/kinds.json, with words.panelHandle
+      words.json                   the pages' words, the switch's, the export's, the empty state's, the reasons'
+                                   and the dock's two reasons (decision 12)
       tie-out.json                 the export's rules (decision 11)
-      pages/run.json               the design's data/workspaces/objective.json
-      pages/alignment.json         the design's data/workspaces/alignment.json
-      blocks/                      stage, cap-strip (the design's); crumbs, page-head, note, section, actions
-                                   (the workspace layer's, as the design's pages draw them); experience-switch
+      repair/walk.json             the design's data/repair/walk.json (decision 12)
+      pages/run.json               the design's data/workspaces/objective.json, with its panels (decision 13)
+      pages/alignment.json         the design's data/workspaces/alignment.json, with its panels (decision 13)
+      blocks/                      stage, cap-strip, agent-button, repair-dock, dock-estate (the design's);
+                                   crumbs, page-head, note, section, actions (the workspace layer's, as the
+                                   design's pages draw them); experience-switch
       experiences/
         request-capability-from-objective-v3.json
         generate-executive-financial-report.json
@@ -488,7 +590,8 @@ desktop/test/experience-desktop.mjs   the drawing check, in Electron (Tests, 4)
 
 **How the contracts carry over:**
 
-- The design's five contracts drop `.draft`.
+- The design's seven contracts (`kinds`, `experience`, `timeline`, `stage`, `live`, `walk`, `dock`) drop `.draft`. The dock contract's root stays `caps`, each capability's dock by its id, as the view data `experience-dock.js` makes in memory.
+- The panels are held to the shared engine's `sej/contracts/panels.schema.json`, not copied.
 - Descriptions that name the design's scripts or folders name the platform's modules instead. Every constraint stays as it is.
 - The experience's blocks and pages are held to the console's own `console/contracts/block.schema.json` and `workspace.schema.json`. These hold every block and page the design draws, unchanged (checked 2026-12-04).
 
@@ -504,6 +607,9 @@ desktop/test/experience-desktop.mjs   the drawing check, in Electron (Tests, 4)
 - “The estate” crumb links to `/circuit/explorer`.
 - A part that opens links to the alignment page through a template in `data/words.json`, `/circuit/experience?cap={capability}&run={run}`, never a literal in the engine.
 - The alignment page's strip lists the capabilities the run executed: data at run time, in place of the design's fixed list.
+- **The dock's pointers.** The design's run page names OV3 in its dock pointers (`@docks/caps/request-capability-from-objective-v3/...`). In `pages/run.json` they name the run's root capability, data at run time, so no capability is named (decision 12). The alignment page's already name `cap`.
+- **The dock's links.** The design's `base` (`objective?agent=`, `alignment?cap={cap}&agent=`) becomes two templates in `data/words.json`: `/circuit/experience?run={run}&agent=` and `/circuit/experience?cap={capability}&run={run}&agent=` (without `&run={run}` when no run is open).
+- **The panels.** The design's `panels` block entry on each page becomes that page's `panels` (decision 13). The controller hands them to the shared splitter; no hidden list is drawn.
 
 ## Everything the design draws
 
@@ -513,7 +619,8 @@ Build every item. Each is in the design's data and engine, and the design's READ
 
 - The top row:
   - crumbs: The estate, then the run's root title, then Run {short};
-  - at the right: Export experience playback (ended runs), the experience switch, and Dark and Light.
+  - at the right, in this order: the Agent button on the run's root capability (decision 12; the design pushes it to the right with `margin-left: auto`), Export experience playback (ended runs), the experience switch, and Dark and Light. The alignment page's top row has the same order, without the export.
+- *Repair across the estate*, after the read notes, in the walk's `estate` and `done` states (decision 12).
 - The page head: its glyph, kicker, title and lede.
 - The read note:
   - when the run's output was read: `quiet`, with the `verified` glyph and the moment it was read;
@@ -546,7 +653,7 @@ Build every item. Each is in the design's data and engine, and the design's READ
 
 **The alignment page**
 
-- Its crumbs, page head and capability strip.
+- Its crumbs, the Agent button on its capability, its page head, *Repair across the estate* in the walk's `estate` and `done` states, and its capability strip.
 - Its stage:
   - the contract's head: Authored or Derived, its component, and what it aligns with (version, authority, scenario, input, output);
   - the scenario circuit's operations, each wired to the beat it stands as, with its status (aligned, as it ran, no step);
@@ -559,7 +666,9 @@ Build every item. Each is in the design's data and engine, and the design's READ
 - Dark and Light, with every control obeying the theme it stands in.
 - Every interactive part reachable by keyboard, with its focus visible.
 - The motion as the design's stylesheet plays it.
-- The empty state (decision 1).
+- The repair dock on the right edge, hidden while closed, in each of the walk's six states (decision 12).
+- Every panel resizable by its handle, by the arrow keys, hidden and brought back with a double click or Enter, its size kept (decision 13).
+- The empty state (decision 1), with no Agent button and no dock.
 
 ## Tests
 
@@ -598,13 +707,25 @@ All of these are driven by the contracts, the data and the kept evidence. None t
    It also holds that every value stands whole at the end of the clock: no value box clips its label or its value, across or below.
 
    It also holds that the theme carries across the switch both ways.
+
+   It also walks the dock on each kept run's run page and on the alignment page of each capability the run executed, through every state of `walk.json` by the dock's own links, and holds what the page shows to `experience-dock.js`'s view data for that state: the dock hidden only while closed, the Agent button on each, *Repair across the estate* only where the state has `across`. It drags each panel of each page's `panels` by its handle and by the arrow keys, hides it and brings it back, reloads, and holds its size kept. It makes neither approval, so it admits nothing.
 5. **`experience-sweep.mjs`** (Node, reads only, with the session the installed SideFX CLI keeps from `sfx login`; the bearer is never printed) reads the estate's catalogue. For every capability, it builds the capability document through `capabilityDocument` and derives its UI/UX contract. It aligns every authored contract against its capability's current document.
    - It prints every refusal and every alignment problem, and exits 1 when there is any.
    - Run it at adoption, and whenever `kinds.json` `derive` or an authored contract changes. It never runs in CI and never on a schedule.
    - Its first run's count of capabilities, its reads and its time go into the skill (step 1), as measurements.
+6. **`experience-dock.test.mjs`** is the design's `dock-check.mjs` and `panels-check.mjs`, over the kept evidence of both runs (the capability documents and feature specs kept with them, and the dock's world made from those by `worldOfCircuits`). For every capability of each run and every state of `walk.json`, it builds the page's view data with `experience-dock.js` and draws it with `console-blocks.js`, then holds:
+   - the view data to `dock.schema.json`, and `walk.json` to `walk.schema.json`;
+   - the dock drawn on every page and state with the Agent button, hidden only while closed, and declared in both pages' `panels`;
+   - each repair drawn as `repairOf`'s edits for its finding, and each proof's counts as `proveRepair`'s;
+   - every repair approved as a pattern holding, each pattern card's counts as `patternOf`'s and `proveRepair`'s, and each rule's counts as `repairPlanOf`'s;
+   - in `done`, every repair whose proof holds applied and every other still found;
+   - every declared panel drawn on its page and sized by its variable, none frozen.
+
+   It reads its rule, states, capabilities and panels from the data and the kept evidence, and types none. The guard (test 3) also fails when an `experience*.js` module holds the walk's rule, a state id or a panel's selector or variable as a string literal.
 
 ## Order of work
 
+0. **The shared SEJ engine,** by [its plan](sej-engine-integration.md), through its step 4: `sej/` with its dock module and splitter, Maintenance on it, and the shell's dock. Its first screens are what the owner sees first. Nothing below starts before it.
 1. **The governing documents** (step 1).
 2. **The experience's own source.** The registry, contracts, vocabulary, words, pages, blocks, authored contracts and stylesheet, served in both clients. Test 1 passes and the console's tests still pass.
 3. **The engine.** The modules in decision 4, and the kept evidence of both runs.
@@ -617,7 +738,7 @@ All of these are driven by the contracts, the data and the kept evidence. None t
    - the alignment page for OV3 and for the report;
    - the empty state.
 
-   **This is the first thing the owner sees.** Tell the owner as soon as it can be seen, with those addresses, and carry on.
+   **This is the first thing of the experience the owner sees,** after the shared engine's screens (step 0). Tell the owner as soon as it can be seen, with those addresses, and carry on.
 
    Your walk:
    - open both runs in both themes, in the desktop app and the web app;
@@ -627,8 +748,16 @@ All of these are driven by the contracts, the data and the kept evidence. None t
 5. **The switch, both ways.** Walk it from the console with a run open, with only a capability selected, and from the estate home. The console's tests and walk show every function as before.
 6. **Running runs** (decision 8). The live check is the owner's ([Live verification](#live-verification)).
 7. **The export and its verifier** (decision 11). Test 2 runs the export's own path, and `verify-experience-export.mjs` runs on an export downloaded from each client.
-8. **The drawing check** (test 4) and **the estate sweep** (test 5). Close every refusal the sweep finds with a `kinds.json` `derive` entry, and record its measurements in the skill.
-9. **The owner's local proof,** then one push, on the owner's word. Everything in this plan is delivered together in that push.
+8. **The dock and the panels** (decisions 12 and 13), with the walk, `experience-dock.js`, its view data and the three blocks. Test 6 passes. Tell the owner as soon as the dock can be seen on run 321bffd5's run page, with the address `/circuit/experience?run=321bffd5-2dc3-7ed3-c468-1eaba69bf3b1&agent=open`, and carry on.
+
+   Your walk, on retained runs, in both clients and both themes:
+   - open the dock from the Agent button on both pages, and step it through `open`, `written` and `estate` by its links;
+   - read a repair's edits in colour, its proof and what it wrote before and after;
+   - drag, key, hide and bring back every panel, and reload to see its size kept.
+
+   You make neither approval: each admits `author-capability` into the real estate, and that is the owner's (Live verification).
+9. **The drawing check** (test 4) and **the estate sweep** (test 5). Close every refusal the sweep finds with a `kinds.json` `derive` entry, and record its measurements in the skill.
+10. **The owner's local proof,** then one push, on the owner's word. Everything in this plan is delivered together in that push.
 
 ## Live verification
 
@@ -646,8 +775,12 @@ OV3 runs on inference, so live verification is planned before building. It runs 
    Then the owner exports the playback. `verify-experience-export.mjs` exits 0, or 1 with findings that are that run's facts, each said.
 2. The owner admits “What's MSFT market price today?” and watches the capability OV3 chooses stand as its card, drawn from its own contract.
 3. The owner switches back and forth during each run. Each page follows the same run, and the console behaves as it does today.
+4. **The dock, at step 8.** On the AVGO run's page, once it has returned, the owner opens the Agent button and walks the dock: its findings, the repairs the agent writes with their proofs, approves them as one pattern, then *Repair across the estate*, and approves the pattern there. The things to see:
+   - each approval admits `author-capability`, one for the capability and then one per capability the pattern repairs, and nothing else is admitted;
+   - after each, the dock is worked out again over what the estate now stores, and the repaired findings no longer stand;
+   - a repair the estate did not store stays in the queue with its reason.
 
-**Who:** the owner, in the desktop app or the local web gateway, as sfx-platform's live-app inspection skill describes. You admit no run. Your own walks (steps 4, 5 and 7) use retained runs and reads only.
+**Who:** the owner, in the desktop app or the local web gateway, as sfx-platform's live-app inspection skill describes. You admit no run and make no approval. Your own walks (steps 4, 5, 7 and 8) use retained runs and reads only.
 
 ## Done
 
@@ -657,8 +790,10 @@ Every item below holds:
   - in both clients and both themes;
   - for retained and running runs;
   - for any capability, authored or derived.
+- The repair dock is on both pages in all six states of the walk, worked out in memory with `sej/` and kept nowhere, and every panel of both pages resizes and keeps its size, in both clients and both themes.
+- The experience keeps no copy of the shared engine.
 - The console behaves as it does today, and its tests pass unchanged.
-- Tests 1 to 4 pass. The sweep finds no refusal, and no problem with an authored contract.
+- Tests 1 to 4 and 6 pass. The sweep finds no refusal, and no problem with an authored contract.
 - Both kept exports reproduce and keep their recorded tie-out. The owner's live run's export verifies.
 - The governing documents say what this plan says.
 - The owner has used it locally and given the word to push.
@@ -674,5 +809,9 @@ Every item below holds:
 | The kept evidence of a run | ebf2933f's reads are 3.7 MB. 321bffd5's are measured when kept, at step 3, and recorded in the skill | The run's records |
 | An export | Its sources plus its layers, measured at the first export, at step 7, and recorded in the skill | The run's records |
 | The sweep | One capability read per capability in the catalogue, measured at its first run (test 5) | The catalogue |
+| Opening the dock | One feature spec read per capability in its world, through the cache (15 for run 321bffd5). Nothing until the person opens it | The capabilities the run executed |
+| The dock's states, in memory | One capability's six states: 18 to 98 KB of view data (54 KB for OV3); all 15 of run 321bffd5 together 617 KB, worked out in about 1.5 s (measured on the design, 2026-12-11). Nothing on disk | The capability's findings |
+| The dock's approvals | One `author-capability` for a capability's pattern; one per capability the pattern repairs across the estate (in the design, 16 to 24 repairs a pattern) | The repairs approved |
+| The panels | Five entries of data; one size per panel kept in the browser | Nothing |
 
-Opening, switching and exporting admit no run, start no reader job and poll nothing.
+Opening, switching, exporting and walking the dock admit no run, start no reader job and poll nothing. Only the person's two approvals admit, through `author-capability`.

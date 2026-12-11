@@ -75,6 +75,8 @@ export function circuitOfSej(source) {
  */
 import { canonical, sha256 } from './declaration.js';
 import { preview } from './sej.js';
+// The engine's declared operators (redact), so every preview and fixture run meets them.
+import './operators.js';
 import { validate } from './schema.js';
 import { scaffoldOfFeature, undecidedOf, featureOfSource } from './feature.js';
 

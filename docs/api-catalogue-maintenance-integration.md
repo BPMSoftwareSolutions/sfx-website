@@ -4,7 +4,7 @@
 
 Read this plan whole before you change anything. It makes every choice the work needs and gives each one its reason. Nothing in it is open, and nothing in it is for you to decide or to ask the owner about. Where a document in sfx-platform says otherwise, step 1 corrects that document as written here. Where this plan says nothing, the design is the answer: do what it does.
 
-**The shared engine comes first.** [The shared SEJ engine plan](sej-engine-integration.md) builds `live-circuit/circuit/sej/`: the SEJ source and edit, the canonical feature spec, the linked reveal, the virtual fixture runs, the findings, the repair agent's dock and the splitter. Adopt it once, before this plan. This plan never describes that engine again. It names what this page uses from it, by that plan's decision numbers, and builds none of it here.
+**The shared engine comes first.** [The shared SEJ engine plan](sej-engine-integration.md) builds `live-circuit/circuit/sej/`: the SEJ source and edit, the canonical feature spec, the linked reveal, the virtual fixture runs resolved through a kernel, the findings, the repair agent's dock module, the splitter, and the engine's share of security (a field's class in its schema, the `classified-to-model` finding, the `redact` repair and operator). Adopt it once, before this plan. This plan never describes that engine again. It names what this page uses from it, by that plan's decision numbers, and builds none of it here.
 
 **sfx-website is not the change surface.** Every change this plan names is made in sfx-platform. Change nothing in sfx-website. Nothing in sfx-platform reads, imports, links or pins sfx-website, during the work or after it:
 
@@ -21,6 +21,9 @@ The owner, 2026-12-10: “What we need is to create an integration document for 
 
 What the design added since sfx-platform last adopted it was asked for in these words:
 
+- 2026-12-11, on security: “there is one important (extremely important) element of the application and use cases that we missed: security. We need to establish the ability for the user to manage secrets in the security vault and show how that is done by the user and separated from model access.” And: “as well as how to handle PII and PHI in the feature spec, SEJ, and contracts.”
+- 2026-12-11, on the dock: “the repair scenes look good, roll the dock out everywhere, and make sure the integration documents are updated.”
+- 2026-12-11, on fixtures and kernels: “make sure that when something runs on its fixture that it gets resolved through a kernel. That's critical because it establishes execution integrity.” And: “make sure every scene that has fixtures holds true to these principles.”
 - 2026-12-11, on the feature spec: “the initial SEJ authoring must be derived from the feature spec in the scenes so that we see the connection. If you make a change to the SEJ, it will also drive change in the upstream feature spec, which also changes downstream obsverability/telemetry.” And: “Every capability gets its own spec, and every internal provider is essentially a capability, which gets speced as well.”
 - 2026-12-11, on a click: “when I click on any component in the circuit, that component's specification should be revealed along with it's SEJ. There should be a clear linkage.”
 - 2026-12-11, on findings: “the Gherkin code needs to have colour and structure in the editor. Validation issues between the feature write-up and the SEJ needs to be surfaced in circuits, ontology, and anywhere a capability/circuit is inspected.”
@@ -55,7 +58,7 @@ sfx-platform also built these of its own, and they stay:
 - following a run's stream after it ends early (`d07a4e6`);
 - the commands a command invokes, across languages (`996c59e`).
 
-The design has since gained seven things. This plan adds them:
+The design has since gained nine things. This plan adds them:
 
 1. **The estimate**, one level under Google Cloud. It shows what the platform costs today beside what a configuration you build would cost, line by line. Beside it are the platform **scaled down** (at rest) and **scaled up** (at the peak).
 2. **Google's own prices.** Two commands, `read-gcp-sku-prices` and `estimate-gcp-cost`, are developed from New command. Once they are served, the estimate reads every Google price from the Cloud Billing Catalog, and puts Azure SQL today beside Cloud SQL tomorrow.
@@ -69,10 +72,12 @@ The design has since gained seven things. This plan adds them:
 5. **The hard parts, authored spec first.** The capabilities behind six catalogue commands, and OV3's selection and fulfillment, are each authored in the page. Each starts from its canonical feature spec, pasted as Gherkin, which scaffolds its first SEJ. Each expression is then pasted or typed and resolved into the circuit the engine draws. Each capability runs its fixtures virtually, every provider mocked, and is bound as the provider of its command's call step, through its port into that step's slot (decisions 10 and 12).
 6. **A feature spec for everything the page shows.** Every command and capability carries its canonical feature spec. New command writes one from its template. Every step that changes SEJ shows what it did to the spec and the telemetry. Every circuit reveals a clicked part's spec beside its SEJ. Every lens, the change set and the editors raise where a spec and its SEJ disagree. The spec audit holds every beat of every scene to the spec of what it touches (decision 11).
 7. **The Lifecycle view**, beside Consumers. One request followed through the thirteen stages of a capability's life, drawn as a scenario circuit: the seven readiness states, the nine foundational capabilities as lanes, and nineteen use cases (decision 14).
+8. **Security, a place of its own.** The Credentials area becomes **Security**, a tab of the view bar: the vault, where a person adds, grants, rotates and revokes the platform's secrets and reads who used each one. Everything a model or an agent can read holds a secret's reference, never its value (decision 15).
+9. **Classified data.** A field that holds personal or health information says so in its schema, in the spec, the SEJ and the contract. A model step that reads it as written is a blocking finding, and the repair agent redacts it for a person to approve (decision 16).
 
-Every panel the page draws is now resizable, and the repair agent's dock stands on the page (decision 13).
+Every panel the page draws is now resizable. The repair agent's dock stands on every view, reached by **Agent** on the top bar, and "Repair across the estate" stands on Consumers and on the catalogue's commands (decision 13). Every fixture the page runs is resolved through a kernel (decisions 10 and 12).
 
-The design's scenes go from 6 to 21: estimate, scaled-up, scaled-down, real-prices, agent-conversations, agent-authoring, agent-code, agent-repository, declare-compose, declare-sandbox, declare-kernel-evidence, declare-groups, declare-application, declare-parity and declare-selection. The last eleven chain: each one starts where the one before ends. The Lifecycle view adds its own 19 scenes (decision 14).
+The design's scenes go from 6 to 24: estimate, scaled-up, scaled-down, real-prices, agent-conversations, agent-authoring, agent-code, agent-repository, declare-compose, declare-sandbox, declare-kernel-evidence, declare-groups, declare-application, declare-parity, declare-selection, vault, vault-agent and pii. From agent-conversations to declare-selection, each starts where the one before ends. vault and vault-agent each start where declare-selection ends, and pii starts where vault ends. The Lifecycle view adds its own 19 scenes (decision 14).
 
 ## What stays exactly as it is
 
@@ -81,7 +86,7 @@ Everything the API catalogue does today stays, and behaves as it does now, in bo
 - the catalogue's canvas, lens, editors and change set;
 - Publish, Activate, Roll back and Read again;
 - New command, *Declare the steps* and *Revise its steps*;
-- the Engineering row and its areas;
+- the Engineering row and its areas, the Credentials area included: it becomes Security (decision 15), and storing a value stays `store-credential`, as it is today;
 - the SQL view, every key and window of it, with its own splitters;
 - Google Cloud and OpenTofu;
 - the pictures;
@@ -115,21 +120,24 @@ Every check that passes today still passes after the work. `scenes.test.mjs`, `e
    - a contract's name;
    - a tier, setting, price, bill line or SKU;
    - a capability's SEJ or spec, a declare scene's step, or the flow's tabs and panels;
-   - a lifecycle stage, readiness state, lane, provider or use case.
+   - a lifecycle stage, readiness state, lane, provider or use case;
+   - a secret's reference, a capability that uses one, a field's class, or the capability a scene classifies.
 
-   The coding agent is entirely the data of its consumer document. The bill is entirely `scale.json` `bill`. The Lifecycle is entirely its data (decision 14).
+   The coding agent is entirely the data of its consumer document. The bill is entirely `scale.json` `bill`. The Lifecycle is entirely its data (decision 14). The vault is entirely `security.json` and what it reads (decision 15).
 5. **Put no words in code.** Every word is in `data/surface.json`, the Lifecycle's surface, a document, or a read.
 6. **Invent no API operation.** The page reads published reads and admits runs through `POST /sfx/v1/runs`, as it does today. Opening, switching, choosing and reloading admit no run. Changing an estimate's choices admits nothing (decision 3). Resolving an expression, running a fixture, raising a finding and drawing a spec admit nothing.
 7. **Ship nothing synthetic.** The designs' catalogue, estate, scenes, Lifecycle runs and simulated runs stay in the tests. Neither client serves them.
-8. **Admit only on the person's word.** This plan adds three admissions:
+8. **Admit only on the person's word.** This plan adds these admissions:
    - **Author it** admits `author-capability`;
    - **F5** on a store's script admits `execute-estate-sql`, as F5 does today;
-   - **Run it** on a use case of the Lifecycle admits `capability-lifecycle`, once it is served (decision 14).
+   - **Run it** on a use case of the Lifecycle admits `capability-lifecycle`, once it is served (decision 14);
+   - in Security, **Seal** admits `store-credential`, as storing a credential does today; **Rotate**, **Grant** and **Revoke** admit `rotate-credential`, `grant-credential` and `revoke-credential`, once each is served; **Run it** on a capability that uses a secret admits that capability, once the estate's catalogue lists it (decision 15).
 
-   Nothing else is added. The repair agent's approvals admit `author-capability`, as the shared plan's decision 6 says.
+   Nothing else is added. The repair agent's approvals, a rebinding in the vault and a classification admit `author-capability`, as the shared plan's decision 6 says.
 9. **Change nothing of the designs' look:** their sizes (`look.json`), their glyphs and pictures, their tones, and their words.
 10. **Write no test that restates a schema rule, or types an expected word, amount, count or id.** The contracts, the designs' bundles and the retained evidence drive the tests.
 11. **Change nothing in sfx-website.**
+12. **Hold no secret's value anywhere but the masked field, and only until it is sealed.** Not in the state, the change set's session storage, an address, a log, the SEJ, a spec, a fixture, a strip, a run, the telemetry, the dock or anything a model or an agent reads. The request that stores it is the one place it goes (decision 15).
 
 ## Decisions
 
@@ -140,7 +148,7 @@ Each decision is made. Its reason follows it.
 Adopt the designs at the sfx-website commit that adds this revision of the plan, the way `e534a699` was adopted:
 
 - **The bundles.**
-  - `docs/maintenance/design/api-catalogue.json.gz` is regenerated by the design's own `bundle()` from a clean export of that commit. It holds 21 scenes, one consumer resolved whole (decision 5), the SEJ sources its declarations and templates keep, the flow, and the 42 feature specs the design keeps (decisions 11 and 12).
+  - `docs/maintenance/design/api-catalogue.json.gz` is regenerated by the design's own `bundle()` from a clean export of that commit. It holds 24 scenes, one consumer resolved whole (decision 5), the SEJ sources its declarations and templates keep, the flow, the 50 feature specs the design keeps (decisions 11 and 12), and `security.json` with the source the pii scene classifies (`classifiedSource`, decisions 15 and 16).
   - `docs/maintenance/design/lifecycle.json.gz` is new. It is the Lifecycle view's data as the capability foundation design's `scripts/lifecycle.mjs` `data()` assembles it, from the same export: its lifecycle, use cases, needs, circuits, specs, sources, kinds, words, look and its 19 scenes with their runs (decision 14).
 - **The modules.** They are merged three ways with the platform's, keeping its unread and live handling:
 
@@ -148,22 +156,24 @@ Adopt the designs at the sfx-website commit that adds this revision of the plan,
 |---|---|---|
 | `js/bill.js` | `api-catalogue/js/bill.js`, new | The bill for any configuration, a tier's month, and the estimate: today beside the configuration made, scaled down and scaled up |
 | `js/estimate-draw.js` | `api-catalogue/js/estimate-draw.js`, new | The estimate's canvas, lens, popups and commands |
-| `js/consumer.js` | `api-catalogue/js/consumer.js`, new | A consumer's use cases and needs, whether each can run, its canvas, lens, popups and editors, each need's spec link and findings |
+| `js/consumer.js` | `api-catalogue/js/consumer.js`, new | A consumer's use cases and needs, whether each can run, its canvas, lens, popups and editors, each need's spec link and findings, and "Repair across the estate" on the consumer's lens (`cn-repairs`) |
 | `js/gcp.js` | merged | `monthOf` moves to `bill.js`. `podsIn` and `loadTestOn` take any configuration. Prices are read from `scale.json` `bill.prices` |
 | `js/gcp-draw.js` | merged | **Estimate the cost** on Google Cloud's lens. The month tiles open the estimate. A capability's status comes from `capOf`, and its spec link is drawn |
 | `js/model.js` | merged | `capOf`; foundations in a generation; `foundationOf`; a new command's fixtures from its make; `addCommand` keeps the new command's source, with its spec |
-| `js/lens.js` | merged | The generation lens's foundations tile and its spec links; foundations in Changes; Publish counts them; a command's lens heads with its spec's description, its input tile from the spec's tool, its spec (linked, or whole on its circuit) and its findings; each change set row with its spec link and findings |
+| `js/dock.js` | `api-catalogue/js/dock.js`, new | The page's adapter over the shared dock: its world, the capability the screen is on, and each approved repair landed through the page's own edit paths (decision 13) |
+| `js/vault.js` | `api-catalogue/js/vault.js`, new | Security: the vault's canvas, lens, editors and step, the credential findings and their rebinding, what a model is handed, and the classified data (decisions 15 and 16) |
+| `js/lens.js` | merged | "Repair across the estate" on the catalogue's overview (`ov-repairs`); the generation lens's foundations tile and its spec links; foundations in Changes; Publish counts them; a command's lens heads with its spec's description, its input tile from the spec's tool, its spec (linked, or whole on its circuit) and its findings; each change set row with its spec link and findings |
 | `js/canvas.js` | merged | The Consumers row, before Engineering |
-| `js/app.js` | merged | The Consumers and Lifecycle views, their crumbs and view-bar tabs; the estimate area; `found`, `authored` and `sources` in the state; every popup ends with the spec line of the capability it names |
-| `js/areas.js` | merged | The OpenTofu area is the area within Google Cloud whose kind is `files` |
+| `js/app.js` | merged | The Consumers, Security and Lifecycle views, their crumbs and view-bar tabs; **Agent** on the top bar, between SQL and New, and the dock on every view, SQL's included; the estimate area; `found`, `authored` and `sources` in the state; every popup ends with the spec line of the capability it names |
+| `js/areas.js` | merged | The OpenTofu area is the area within Google Cloud whose kind is `files`; the Security area (kind `vault`) is drawn by `vault.js`, its chip counting the secrets the vault holds |
 | `js/sql.js` | merged | `{ draft }` opens a new query tab with a script, on its database |
 | `js/scene.js` | merged | `startOf`: a scene with `start.after` starts where that scene ends; `worldAt` and `stripAt` from the shared engine |
 | `js/prototype.js` | `js/page.js`, merged | The camera's drawing key for a consumer; the address (decisions 5 and 14); `resizable` after every redraw (decision 13) |
 | `js/declare.js`, `js/declare-draw.js` | `api-catalogue/js/declare.js`, `declare-draw.js`, new | Authoring a capability behind a command, read from `flow.json`: its tabs, its panels, what is pasted or typed, Resolve, the fixtures, the checks before Stage, the bind (decision 12); where a capability's spec is kept and the specs that name a provider (`specOf`, `specsNaming`), drawn with the engine (decision 11) |
 | `js/sej-view.js` | `api-catalogue/js/sej-view.js`, new | The SEJ panel of a command or declaration, and a command worked out on its fixture, drawn with the engine (decision 10) |
-| capability foundation's `js/view.js`, `js/fold.js` | `api-catalogue/js/lifecycle.js`, `lifecycle-fold.js`, new | The Lifecycle view's state and what it draws (`viewOf`), and the circuit's responsive placement (decision 14) |
-| capability foundation's `js/mount.js` | `api-catalogue/js/lifecycle-draw.js`, new | The Lifecycle view drawn in the page: its canvas, lens, dialogs and popups (decision 14) |
-| `styles/catalogue.css`, capability foundation's `styles/lifecycle.css` | `api-catalogue.css`, merged | The estimate's, the consumers', the authoring editor's and the Lifecycle's rules, scoped to the page's surface, each panel sized by its variable (decision 13) |
+| capability foundation's `js/view.js`, `js/fold.js` | `api-catalogue/js/lifecycle.js`, `lifecycle-fold.js`, new | The Lifecycle view's state and what it draws (`viewOf`), its fixture runs through a kernel (`fixtureOf`), its dock's world and steps, and the circuit's responsive placement (decision 14) |
+| capability foundation's `js/mount.js` | `api-catalogue/js/lifecycle-draw.js`, new | The Lifecycle view drawn in the page: its canvas, lens, dialogs, popups, **Agent** in its bar and the dock (decision 14) |
+| `styles/catalogue.css`, capability foundation's `styles/lifecycle.css` | `api-catalogue.css`, merged | The estimate's, the consumers', the authoring editor's, the vault's and the Lifecycle's rules, scoped to the page's surface, each panel sized by its variable (decision 13) |
 
 The design's `player.js`, `review.js`, `look.mjs`, `hands.mjs` and the capability foundation's `player.js`, `review.js` and `walk.mjs` are not taken: the scene player and the review pages are the designs'. The scene replays in the tests use the page's own step.
 
@@ -174,24 +184,26 @@ The design's `player.js`, `review.js`, `look.mjs`, `hands.mjs` and the capabilit
 | Document | Change |
 |---|---|
 | `data/scale.json` | The design's, whole. Its `prices` move under `bill.prices`, each with its value, unit, source and SKU. `bill` holds the 16 lines, the 20 prices, the peaks, the commitments, how the price read is made (`reads`) and what scales each tier (`scaling`) |
-| `data/kinds.json` | The design's domains `cloud`, `agent`, `authoring` and `code`; the area `estimate` (within `gcp`, kind `estimate`); the capabilities `estimate-gcp-cost` and `read-gcp-sku-prices`; `languages` (decision 8); each template as its SEJ source with its feature spec (`templates[].source`, `source.feature`) |
-| `data/look.json` | The design's `estimate` and `consumer` sizes, and its 13 `panels` (decision 13) |
-| `data/surface.json` | The design's `estimate`, `consumer`, `feature`, `fixture`, `strip` and `panels` words; `viewbar.consumer` and its hint; `catalogue.rows.consumers`. Also the one status decision 5 adds, `unread`, and the Lifecycle's tab and crumb (decision 14) |
+| `data/kinds.json` | The design's domains `cloud`, `agent`, `authoring` and `code`; the area `estimate` (within `gcp`, kind `estimate`); the area `credentials` as the design has it: word *Security*, glyph `lock`, kind `vault`, and its seven capabilities (`store-credential`, `read-credential-non-disclosure`, `list-credential-references`, `grant-credential`, `rotate-credential`, `revoke-credential`, `read-credential-uses`, each with its status and what it does); the capabilities `estimate-gcp-cost` and `read-gcp-sku-prices`; `languages` (decision 8); each template as its SEJ source with its feature spec (`templates[].source`, `source.feature`) |
+| `data/look.json` | The design's `estimate` and `consumer` sizes, and its 14 `panels`, the dock's `agent` among them (decision 13) |
+| `data/surface.json` | The design's `estimate`, `consumer`, `feature`, `fixture`, `strip`, `panels` and `security` words; `top.agent`, `consumer.repairs` and `lens.repairs`; `viewbar.consumer`, `viewbar.vault` and their hints; `catalogue.rows.consumers`. Also the one status decision 5 adds, `unread`, and the Lifecycle's tab and crumb (decision 14) |
 | `data/consumers/coding-agent.json` | New: the consumer, resolved whole, with its declarations (decisions 5 and 12) |
 | `data/art.json` and `art/` | `mark-google-cloud-nat`, the one picture the bill names that the platform lacks. Its file is taken as the bundle resolves it, and its SHA-256 recorded, as the other 24 were |
 | `data/commands.json` | `read-gcp-sku-prices` (decision 4). `author-capability` and `store-declaration` are already in it, unchanged |
-| `data/features/*.feature` | New: the canonical feature spec of each of the 31 circuits the catalogue serves (its 28 commands and the three capabilities that change it), beside `data/commands.json`, as Gherkin (decision 11) |
+| `data/features/*.feature` | New: the canonical feature spec of each of the 31 circuits the catalogue serves (its 28 commands and the three capabilities that change it), and of the vault's seven capabilities, beside `data/commands.json`, as Gherkin (decisions 11 and 15) |
+| `data/security.json` | New: the vault's canonical spec in sfx-api (`canonical`), its capabilities, the providers a secret may be granted to, the reference pattern, how the host puts a value in place at the exchange (`exchange`), the vault's refusal (`refusal`), the order of the agent's and the person's turns (`agent.turns`), and the needs classified data puts on the backend (`classified.needs`) (decisions 15 and 16) |
 | `data/sej/*.json` | New: the SEJ source of each capability the hard parts author, and of `sql-database-writer`, kept once each, its spec in its `feature` (decision 12) |
 | `data/flow.json` | New: the authoring flow the editor reads: its five tabs and their panels, what each writes, the actions that write SEJ (`builds`), the fixture lights, the outline's glyphs, the findings' levels and what Stage waits for |
 | `data/lifecycle/` | New: the Lifecycle view's data (decision 14) |
-| `registry.json` | The consumer document, the specs, the SEJ sources, the flow, the Lifecycle's data, with their contracts |
+| `registry.json` | The consumer document, the specs, the SEJ sources, the flow, `security.json`, the Lifecycle's data, with their contracts |
 
 The contracts change with the data:
 
 - **`contracts/consumer.schema.json`** is the design's `consumer.draft.schema.json`, without `.draft`. It also holds the members the bundle resolves, `cases` and `needs`, and has `place` (a navigation place's id) where the design has `design` (decision 5). It holds `declarations`.
 - **`kinds`, `look`, `surface`, `scale` and `scene`** take the design's changes. The scene contract's `start` gains `consumer` and `after`, and a scene gains `sejWorld` and each beat's `sej` edits. A template holds `source`, and no longer `circuit`. `look`'s `panels` is the shared engine's `sej/contracts/panels.schema.json`, by `$ref`.
 - **`contracts/flow.schema.json`** is the design's `flow.draft.schema.json`.
-- **A spec, an SEJ source and an SEJ edit** are held to the shared engine's `feature-spec`, `sej-source` and `sej-edit` contracts, by `$ref` from `registry.json`. The page keeps no copy of them.
+- **A spec, an SEJ source and an SEJ edit** are held to the shared engine's `feature-spec`, `sej-source` and `sej-edit` contracts, by `$ref` from `registry.json`. The page keeps no copy of them. A field's class (`x-classification`, `x-redact`, `x-redact-classes`) and an optional input (`required: false`) are those contracts' members: the page holds its classified fields by them and adds no rule of its own (decision 16).
+- **`contracts/security.schema.json`** is the design's `security.draft.schema.json`, without the members decision 9 leaves in the tests.
 - **`contracts/spec-audit.schema.json`** is the design's `spec-audit.draft.schema.json`: what the spec audit test computes (decision 11).
 - **`engineering.schema.json`** gains `read-gcp-sku-prices`'s request and answer, `read-gcp-sku-prices-request.v1` and `read-gcp-sku-prices-result.v1`. These are the names the design's *Answer from an estate capability* template gives every command.
 - **The Lifecycle's contracts** (decision 14).

@@ -18,7 +18,7 @@
         "type": "object",
         "additionalProperties": false,
         "required": ["name"],
-        "properties": { "name": { "type": "string", "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$" }, "type": { "type": "string" }, "schema": { "type": "object" }, "required": { "const": false, "description": "An input the capability may be given without: what it takes doesn't require it (a fixture run holds a request without it). Left out, the input is required." } }
+        "properties": { "name": { "type": "string", "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$" }, "type": { "type": "string" }, "schema": { "type": "object", "description": "The input's JSON Schema. A field that holds personal or health data says so here: `x-classification` (public, internal, pii, phi), and how it is redacted before a model reads it, `x-redact` (digest, the default: an identifier sent as its sha256; mask: free text with `x-redact-classes` masked where they stand). A pii or phi value reaches no model, log or fixture unredacted (the finding classified-to-model).", "properties": { "x-classification": { "enum": ["public", "internal", "pii", "phi"] }, "x-redact": { "enum": ["digest", "mask"] }, "x-redact-classes": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "enum": ["email", "phone", "name"] } } } }, "required": { "const": false, "description": "An input the capability may be given without: what it takes doesn't require it (a fixture run holds a request without it). Left out, the input is required." } }
       }
     },
     "steps": {
