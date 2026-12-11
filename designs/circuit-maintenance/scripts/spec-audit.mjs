@@ -49,8 +49,8 @@ function auditBeat(S0, S, D, html) {
   }
   const { kind } = partOf(S.sel);
   if (S.view === 'circuit' && S.cap && S.E.circuits[S.cap]?.feature) {
-    if (kind && PART.test(kind) && !S.editor) return { kind: 'part', caps: [S.cap], missing: has(html, 'reveal-linked') || /data-reveal="none"/.test(html) ? [] : ['the part\'s spec beside its SEJ'] };
-    return { kind: 'capability', caps: [S.cap], missing: /data-t="(act:feature|feature|reveal-linked|strip-spec|feature-gherkin)"/.test(html) ? [] : ['its spec, or a link to it'] };
+    if (kind && PART.test(kind) && !S.editor && !S.panel) return { kind: 'part', caps: [S.cap], missing: has(html, 'reveal-linked') || /data-reveal="none"/.test(html) ? [] : ['the part\'s spec beside its SEJ'] };
+    return { kind: 'capability', caps: [S.cap], missing: /data-t="(top:feature|act:feature|feature|reveal-linked|strip-spec|feature-gherkin)"/.test(html) ? [] : ['its spec, or a link to it'] };
   }
   if (S.view === 'review') return { kind: 'ontology', caps: [], missing: /data-t="(spec-check:[^"]+|spec:[^"]+|rv:repair-estate)"/.test(html) ? [] : ['the spec and SEJ the review holds'] };
   if (S.view === 'mcp' && /^(entry|tool):/.test(S.sel ?? '')) {

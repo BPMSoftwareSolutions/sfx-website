@@ -407,6 +407,12 @@ const createdBy = (source) => {
   report('every capability authored and every command template carries its feature spec, each scenario names its fixtures, and every one a scene creates or authors begins from its spec', bad);
 }
 
+// The spec audit (scripts/spec-audit.mjs): every beat of every scene reaches the feature spec of what it changes, inspects or offers.
+{
+  const { auditOf } = await import(pathToFileURL(path.join(DESIGN, 'scripts/spec-audit.mjs')).href), R = auditOf(D);
+  report(`the spec audit: all ${R.length} beats reach the spec of what they change, inspect or offer (${['a', 'b', 'c', 'd'].map((k) => `${k} ${R.filter((r) => r.kind === k).length}`).join(', ')})`, R.flatMap((r) => r.short.map((s) => `${r.scene} ${r.beat} [${r.kind}]: ${s}`)));
+}
+
 // ------------------------------------------------------------------ the scenes, played
 // No frozen panels: every panel data/look.json declares is drawn on a screen the scenes pass through (its selector's classes on one element
 // and its attributes, :not() aside), and the stylesheet sizes it by its variable, never by a fixed width or height of its own.

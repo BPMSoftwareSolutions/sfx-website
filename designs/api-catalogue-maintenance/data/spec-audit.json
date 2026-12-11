@@ -4,7 +4,7 @@
   {
    "scene": "catalogue",
    "beat": "open",
-   "kind": "d",
+   "kind": "c",
    "ids": [],
    "short": []
   },
@@ -582,7 +582,7 @@
   {
    "scene": "engineering",
    "beat": "author",
-   "kind": "d",
+   "kind": "c",
    "ids": [],
    "short": []
   },
@@ -1246,7 +1246,7 @@
   {
    "scene": "real-prices",
    "beat": "served",
-   "kind": "d",
+   "kind": "c",
    "ids": [],
    "short": []
   },
@@ -2107,9 +2107,7 @@
     "author-capability",
     "compose-declaration"
    ],
-   "short": [
-    "author-capability: the screen doesn't reach its spec"
-   ]
+   "short": []
   },
   {
    "scene": "declare-compose",
@@ -2358,9 +2356,7 @@
     "run-code-on-examples",
     "run-in-sandbox"
    ],
-   "short": [
-    "run-code-on-examples: the screen doesn't reach its spec"
-   ]
+   "short": []
   },
   {
    "scene": "declare-sandbox",
@@ -2546,9 +2542,7 @@
     "verify",
     "compare-kernel-evidence"
    ],
-   "short": [
-    "verify: the screen doesn't reach its spec"
-   ]
+   "short": []
   },
   {
    "scene": "declare-kernel-evidence",
@@ -2752,9 +2746,7 @@
     "read-repository-into-circuits",
     "derive-circuit-group"
    ],
-   "short": [
-    "read-repository-into-circuits: the screen doesn't reach its spec"
-   ]
+   "short": []
   },
   {
    "scene": "declare-groups",
@@ -2976,9 +2968,7 @@
     "run-application-on-examples",
     "verify-application-behavior"
    ],
-   "short": [
-    "run-application-on-examples: the screen doesn't reach its spec"
-   ]
+   "short": []
   },
   {
    "scene": "declare-application",
@@ -3344,9 +3334,7 @@
     "show-behavioral-parity",
     "open-pull-request"
    ],
-   "short": [
-    "propose-repository-change: the screen doesn't reach its spec"
-   ]
+   "short": []
   },
   {
    "scene": "declare-parity",
@@ -3714,9 +3702,7 @@
     "establish-fulfillment",
     "select-capability-for-objective"
    ],
-   "short": [
-    "send-agent-message: the screen doesn't reach its spec"
-   ]
+   "short": []
   },
   {
    "scene": "declare-selection",

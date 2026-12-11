@@ -21,7 +21,7 @@ import { DESIGN, bundle } from './bundle.mjs';
 
 const at = (/** @type {string} */ p) => pathToFileURL(path.join(DESIGN, p)).href;
 const { beatsOf, act, startOf, stripAt } = await import(at('js/scene.js'));
-const { view } = await import(at('js/app.js'));
+const { view, popupOf } = await import(at('js/app.js'));
 const { partOf } = await import(at('js/lens.js'));
 const { consumerOf, makeFor, makeOf } = await import(at('js/consumer.js'));
 const { declBehind } = await import(at('js/declare.js'));
@@ -66,6 +66,10 @@ export function auditOf(D) {
         const reached = L.part ? html.includes('class="lk-') : L.circuit ? html.includes('data-t="spec-text"') : html.includes(`data-spec-of="${x}"`);
         if (!reached) short.push(`${x}: the screen doesn't reach its spec`);
       }
+      // A capability hovered: its popup says the tool it is offered as, from its spec.
+      const h = b.do.at(-1)?.hover, hid = h?.split(':').at(-1);
+      if (h && specOf(S, D, hid) && !popupOf(S, D, h).includes(`data-spec-of="${hid}"`)) short.push(`${hid}: its popup doesn't reach its spec`);
+      if (h && specOf(S, D, hid) && L.kind === 'd') L.kind = 'c';
       if (L.whole && html.includes('data-sej') && !html.includes('data-t="spec-text"')) short.push('the new command shows no spec beside its SEJ');
       out.push({ scene: id, beat: b.id, kind: b.sej ? 'a' : L.kind, ids: L.ids, short });
     }

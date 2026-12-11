@@ -25,6 +25,7 @@ import { engineeringOf } from './engineering.js';
 import { sqlOf, sqlStep, tabOf } from './sql.js';
 import { drawSql } from './sql-draw.js';
 import { consumerLensOf, consumerOf, consumerPopupOf, consumerStep, drawConsumer, makeOf } from './consumer.js';
+import { specOf, specPopOf } from './declare-draw.js';
 
 /** The state a scene (or the prototype) starts from. @param {any} D @param {any} [start] */
 export function initial(D, start = {}) {
@@ -141,8 +142,10 @@ export function circuitOf(S, D) {
   return { lay, svg, lights };
 }
 
-/** The popup a part opens on hover or focus. @param {any} S @param {any} D @param {string} t */
-export function popupOf(S, D, t) {
+/** The popup a part opens on hover or focus, with the tool a capability it names is offered as, from its spec. @param {any} S @param {any} D @param {string} t */
+export const popupOf = (S, D, t) => popOf(S, D, t) + specPopOf(specOf(S, D, t.split(':').at(-1) ?? null));
+/** @param {any} S @param {any} D @param {string} t */
+function popOf(S, D, t) {
   if (S.view === 'area' && areaOf(D, S.area).kind === 'gcp') return gcpPopupOf(S, D, t);
   if (S.view === 'area' && areaOf(D, S.area).kind === 'estimate') return estimatePopupOf(S, D, t);
   if (S.view === 'area' || S.view === 'sql') return areaPopupOf(S, D, t);

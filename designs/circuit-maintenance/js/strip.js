@@ -86,9 +86,14 @@ export function stripOf(E0, E1, D) {
  */
 export function stripPanelOf(S, D) {
   const W = D.surface.panels.strip;
-  const items = (S.strip?.items ?? []).filter((/** @type {any} */ i) => S.view === 'agent' || S.panel === 'repairs' || i.cap === S.cap);
+  // Off a capability's own views (providers, the catalogues, the review, the agent) every capability the step changed is shown; on them, that
+  // capability's and its later scenarios'.
+  const own = (/** @type {any} */ i) => i.cap === S.cap || S.E.circuits[i.cap]?.scenarioOf === S.cap;
+  const items = (S.strip?.items ?? []).filter((/** @type {any} */ i) => !['circuit', 'around', 'versions'].includes(S.view) || S.panel === 'repairs' || own(i));
   if (!items.length) return '';
-  const body = items.map((/** @type {any} */ it) => stripHtmlOf(it, { D, W, paint: (/** @type {string} */ l, /** @type {string} */ t) => paintOf(D, l, t) })).join('');
+  // A capability that keeps a spec says so when the step left its spec or its telemetry as they were.
+  const same = (/** @type {any} */ it, /** @type {string} */ k) => ('spec' in it && !it[k] ? `<p class="ed-note" data-t="strip-${k}-same">${esc(W[`${k}Same`])}</p>` : '');
+  const body = items.map((/** @type {any} */ it) => stripHtmlOf(it, { D, W, paint: (/** @type {string} */ l, /** @type {string} */ t) => paintOf(D, l, t) }) + same(it, 'spec') + same(it, 'telemetry')).join('');
   return `<section class="lens panel sej-strip" aria-label="${esc(W.title)}" data-t="strip"><header class="lens-head tone-violet"><div class="lens-title"><h2>${esc(W.title)}</h2></div></header>${body}</section>`;
 }
 

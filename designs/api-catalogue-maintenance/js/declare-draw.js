@@ -198,6 +198,9 @@ export function specLinkOf(S, D, spec) {
   return `<div class="fld ac-speclink" data-spec-of="${esc(t.name)}" title="${esc(ins || W.noInput)}"><span>${esc(W.link)}</span>${S.E.circuits[t.name] && S.cap !== t.name ? btn(`spec:${t.name}`, { open: t.name }, body, 'opt') : `<p class="ed-note">${body}</p>`}</div>`;
 }
 
+/** A popup's line for a capability with a spec: the tool it is offered as. @param {any} spec */
+export const specPopOf = (spec) => (spec ? `<p class="ac-pop-spec" data-spec-of="${esc(spec.id)}">${icon('outline')}${esc(cut(toolOfFeature(spec).description, 300, 10))}</p>` : '');
+
 /** Where a capability's feature spec and its SEJ disagree, each finding at its level in its words (data/sej.json feature.rules, surface.json feature.rules). @param {any} D @param {any} dec @param {any} [src] */
 export function findingsHtmlOf(D, dec, src = dec.source) {
   if (!src?.feature) return '';

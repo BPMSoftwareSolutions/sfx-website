@@ -16,7 +16,8 @@
     "review": "Review {day}",
     "mcp": "MCP catalogue",
     "providers": "Providers",
-    "agent": "Authoring agent"
+    "agent": "Authoring agent",
+    "spec": "Spec"
   },
   "viewbar": {
     "estate": "In the estate",
@@ -1521,7 +1522,9 @@
       "provider": "The contracts of provider",
       "example": "The fixture",
       "named": "The named expression",
-      "continues": "Where it goes on after"
+      "continues": "Where it goes on after",
+      "specSame": "Its feature spec is unchanged: this step touched nothing the spec says.",
+      "telemetrySame": "Its telemetry is unchanged: the same signals, and every service level reads the same one."
     },
     "feature": {
       "title": "Its feature spec",
@@ -2353,7 +2356,9 @@
       "openCircuit": "Click to open its circuit"
     },
     "few": "other verbs",
-    "fewSub": "{n} tools whose verb has only one or two"
+    "fewSub": "{n} tools whose verb has only one or two",
+    "toolFrom": "Its feature spec",
+    "toolBecomes": "projects the tool models are offered"
   },
   "xp": {
     "cols": {
@@ -2929,7 +2934,9 @@
       "importId": "its id is lower-case, like market-holidays",
       "importTaken": "a provider already has this id",
       "importKind": "its kind is one of {kinds}"
-    }
+    },
+    "specKept": "The feature spec of {cap}, the capability that exposes this port",
+    "specWrites": "The feature spec its contract writes for {cap}, once it is scaffolded"
   },
   "source": {
     "title": "Its source",

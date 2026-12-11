@@ -11,7 +11,9 @@
  */
 import { esc, cut, glyph } from './draw.js';
 import { estateFindingsOf, fill, findingsOf, itemOf, itemsOf, live, modelsOf } from './model.js';
-import { btn, choices, foot, icon, input, partOf } from './lens.js';
+import { btn, choices, foot, gherkinFileOf, icon, input, partOf } from './lens.js';
+import { gherkinOf, toolOfFeature } from './feature.js';
+import { paintOf } from '../../coding-agent/js/syntax.js';
 import { chipBox, miniOf } from './ontology.js';
 
 /** @param {any} v */
@@ -395,6 +397,9 @@ export function mcpLensOf(S, D) {
       const at = o.order.findIndex((x) => x.e.id === e.id);
       tiles.push(tile(`en-offer:${r.id}`, { ...T.offer, value: at < 0 ? T.offer.out : fill(T.offer.value, { n: at + 1, page: Math.floor(at / r.tools.page) + 1 }), sub: S.form?.objective ? fill(T.offer.for, { objective: S.form.objective }) : T.offer.byId, tone: at >= 0 && at < r.tools.page ? 'ok' : 'plain', go: { mcp: `model:${r.id}` } }));
     }
+    // A capability offered to models is its tool, projected from its feature spec (js/feature.js toolOfFeature): the tool beside the spec.
+    const sp = S.E.circuits[e.id]?.feature;
+    if (sp) extra += `<section class="lk-reveal" data-t="mcp-tool-spec"><div class="lk-spec"><small>${icon('file')}${esc(W.toolFrom)}</small>${gherkinFileOf(D, gherkinOf(sp))}</div><div class="lk-arrow" aria-hidden="true">${icon('arrow-right')}<small>${esc(W.toolBecomes)}</small></div><div class="lk-sej"><pre class="sej-out">${paintOf(D, 'json', JSON.stringify(toolOfFeature(sp), null, 2))}</pre></div></section>`;
     acts.push(act(S, D, 'mcp-examples'));
     acts.push(act(S, D, 'mcp-keywords'));
     if (S.E.circuits[e.id]) acts.push(act(S, D, 'mcp-open', { open: e.id, from: 'mcp' }));

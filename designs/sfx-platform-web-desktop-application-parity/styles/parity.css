@@ -54,7 +54,7 @@ html[data-theme="light"] {
 .pp-frame-caption { display: inline-flex; align-items: center; gap: .4rem; justify-self: start; margin: 0; color: var(--pp-muted); font-size: .9rem; cursor: help; }
 .pp-frame-caption strong { color: var(--pp-ink); }
 .pp-chrome { background: var(--pp-chrome); color: var(--pp-chrome-ink); border: 1px solid var(--pp-chrome-line); border-bottom: 0; border-radius: .7rem .7rem 0 0; font-size: .8rem; }
-.pp-viewport { position: relative; height: var(--pp-viewport-h, clamp(34rem, 78vh, 54rem)); overflow: hidden; border: 1px solid var(--pp-chrome-line); border-top: 0; border-radius: 0 0 .7rem .7rem; box-shadow: var(--pp-shadow); background: var(--pp-bg); container-type: inline-size; container-name: pp-app; }
+.pp-viewport { position: relative; box-sizing: border-box; height: var(--pp-viewport-h, clamp(34rem, 78vh, 54rem)); overflow: hidden; border: 1px solid var(--pp-chrome-line); border-top: 0; border-radius: 0 0 .7rem .7rem; box-shadow: var(--pp-shadow); background: var(--pp-bg); container-type: inline-size; container-name: pp-app; }
 .pp-frame-browser .pp-chrome { border-radius: .7rem .7rem 0 0; }
 .pp-frame-window .pp-chrome { border-radius: .55rem .55rem 0 0; }
 .pp-frame-window .pp-viewport { border-radius: 0 0 .55rem .55rem; }

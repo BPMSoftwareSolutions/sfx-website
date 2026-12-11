@@ -192,7 +192,7 @@ export function providersLensOf(S, D) {
   const tiles = [];
   /** @type {string[]} */
   const acts = [];
-  let head = '';
+  let head = '', spec = '';
   const of = (/** @type {string} */ t) => found.filter((f) => f.t === t);
   const toneOf = (/** @type {any[]} */ fs) => (fs.some((f) => f.rule.severity === 'danger') ? 'danger' : fs.some((f) => f.rule.severity === 'warn') ? 'warn' : 'ok');
   if (kind === 'dependency') {
@@ -243,6 +243,9 @@ export function providersLensOf(S, D) {
     }
     tiles.push(tile('pt-circuit', { ...T.circuit, value: p.circuit ?? T.circuit.none, tone: p.circuit ? 'plain' : 'warn', go: p.circuit && S.E.circuits[p.circuit] ? { open: p.circuit, from: VIEW } : undefined }));
     if (p.observed) tiles.push(tile('pt-observed', { ...T.observed, value: p.observed.unmatched ? `${p.observed.unmatched.code} · ${p.observed.unmatched.runs}` : '—', tone: fs.length ? 'warn' : 'ok', pop: p.observed.why ?? '' }));
+    // The port's spec: the one the capability that exposes it keeps, or the one its contract writes when it is scaffolded.
+    const kept = p.circuit ? S.E.circuits[p.circuit]?.feature : null, o = offerOf(D, d, p);
+    if (kept || o) spec = `<div class="fld" data-t="pv-spec"><span>${esc(fill(kept ? W.specKept : W.specWrites, { cap: p.circuit ?? o.circuit }))}</span>${gherkinFileOf(D, gherkinOf(kept ?? specOfPort(D, p, d, o.circuit)))}</div>`;
     if (k.languages.length) acts.push(act(S, D, 'pv-entry'));
     acts.push(act(S, D, 'pv-scenario'));
     if ((p.scenarios ?? []).length) acts.push(act(S, D, 'pv-verify'));
@@ -262,7 +265,7 @@ export function providersLensOf(S, D) {
     acts.push(act(S, D, 'pv-new', { providers: null, ed: 'pv-new' }), act(S, D, 'pv-import', { providers: null, ed: 'pv-import' }));
   }
   const ed = S.editor ? pvEditorOf(S, D) : '';
-  return `<section class="lens" aria-label="${esc(W.lensAria)}">${head}<div class="tiles">${tiles.join('')}</div>${acts.length ? `<div class="acts">${acts.join('')}</div>` : ''}${ed}</section>`;
+  return `<section class="lens" aria-label="${esc(W.lensAria)}">${head}<div class="tiles">${tiles.join('')}</div>${spec}${acts.length ? `<div class="acts">${acts.join('')}</div>` : ''}${ed}</section>`;
 }
 
 // ------------------------------------------------------------------ editors

@@ -1,0 +1,3094 @@
+{
+  "$schema": "../contracts/spec-audit.draft.schema.json",
+  "about": "Each beat of every scene, classed by what it does, and what it shows of the feature spec and the SEJ (scripts/spec-audit.mjs).",
+  "beats": 393,
+  "byKind": {
+    "none": {
+      "beats": 88,
+      "short": 0
+    },
+    "capability": {
+      "beats": 62,
+      "short": 36
+    },
+    "part": {
+      "beats": 108,
+      "short": 35
+    },
+    "change": {
+      "beats": 89,
+      "short": 69
+    },
+    "ontology": {
+      "beats": 16,
+      "short": 0
+    },
+    "mcp": {
+      "beats": 2,
+      "short": 2
+    },
+    "provider": {
+      "beats": 28,
+      "short": 28
+    }
+  },
+  "scenes": [
+    {
+      "scene": "troubleshoot",
+      "beats": [
+        {
+          "id": "estate",
+          "kind": "none"
+        },
+        {
+          "id": "ask-model",
+          "kind": "none"
+        },
+        {
+          "id": "open-report",
+          "kind": "capability",
+          "capabilities": [
+            "generate-executive-financial-report"
+          ]
+        },
+        {
+          "id": "step",
+          "kind": "part",
+          "capabilities": [
+            "generate-executive-financial-report"
+          ]
+        },
+        {
+          "id": "model",
+          "kind": "part",
+          "capabilities": [
+            "generate-executive-financial-report"
+          ]
+        },
+        {
+          "id": "schema",
+          "kind": "part",
+          "capabilities": [
+            "generate-executive-financial-report"
+          ]
+        },
+        {
+          "id": "instructions",
+          "kind": "capability",
+          "capabilities": [
+            "generate-executive-financial-report"
+          ],
+          "missing": [
+            "its spec, or a link to it"
+          ]
+        },
+        {
+          "id": "say-json",
+          "kind": "capability",
+          "capabilities": [
+            "generate-executive-financial-report"
+          ],
+          "missing": [
+            "its spec, or a link to it"
+          ]
+        },
+        {
+          "id": "name-schema",
+          "kind": "change",
+          "capabilities": [
+            "generate-executive-financial-report"
+          ],
+          "missing": [
+            "generate-executive-financial-report: the spec it changed, or that it's unchanged",
+            "generate-executive-financial-report: the telemetry it changed, or that it's unchanged"
+          ]
+        },
+        {
+          "id": "to-ask-model",
+          "kind": "capability",
+          "capabilities": [
+            "ask-model"
+          ]
+        },
+        {
+          "id": "then",
+          "kind": "part",
+          "capabilities": [
+            "ask-model"
+          ]
+        },
+        {
+          "id": "declare",
+          "kind": "change",
+          "capabilities": [
+            "ask-model"
+          ]
+        },
+        {
+          "id": "declare-selected",
+          "kind": "part",
+          "capabilities": [
+            "ask-model"
+          ]
+        },
+        {
+          "id": "spec-link",
+          "kind": "part",
+          "capabilities": [
+            "ask-model"
+          ]
+        },
+        {
+          "id": "back",
+          "kind": "capability",
+          "capabilities": [
+            "generate-executive-financial-report"
+          ]
+        },
+        {
+          "id": "cleanup",
+          "kind": "capability",
+          "capabilities": [
+            "generate-executive-financial-report"
+          ],
+          "missing": [
+            "its spec, or a link to it"
+          ]
+        },
+        {
+          "id": "fix",
+          "kind": "capability",
+          "capabilities": [
+            "generate-executive-financial-report"
+          ],
+          "missing": [
+            "its spec, or a link to it"
+          ]
+        },
+        {
+          "id": "input",
+          "kind": "capability",
+          "capabilities": [
+            "generate-executive-financial-report"
+          ],
+          "missing": [
+            "its spec, or a link to it"
+          ]
+        },
+        {
+          "id": "go",
+          "kind": "capability",
+          "capabilities": [
+            "generate-executive-financial-report"
+          ],
+          "missing": [
+            "its spec, or a link to it"
+          ]
+        },
+        {
+          "id": "changes",
+          "kind": "capability",
+          "capabilities": [
+            "generate-executive-financial-report"
+          ],
+          "missing": [
+            "its spec, or a link to it"
+          ]
+        },
+        {
+          "id": "submitted",
+          "kind": "capability",
+          "capabilities": [
+            "generate-executive-financial-report"
+          ],
+          "missing": [
+            "its spec, or a link to it"
+          ]
+        }
+      ]
+    },
+    {
+      "scene": "compose",
+      "beats": [
+        {
+          "id": "new",
+          "kind": "none"
+        },
+        {
+          "id": "paste",
+          "kind": "none"
+        },
+        {
+          "id": "name",
+          "kind": "change",
+          "capabilities": [
+            "explain-financial-position"
+          ]
+        },
+        {
+          "id": "lacks",
+          "kind": "capability",
+          "capabilities": [
+            "explain-financial-position"
+          ]
+        },
+        {
+          "id": "ticker",
+          "kind": "change",
+          "capabilities": [
+            "explain-financial-position"
+          ],
+          "missing": [
+            "explain-financial-position: the telemetry it changed, or that it's unchanged"
+          ]
+        },
+        {
+          "id": "event",
+          "kind": "part",
+          "capabilities": [
+            "explain-financial-position"
+          ]
+        },
+        {
+          "id": "prepare",
+          "kind": "change",
+          "capabilities": [
+            "explain-financial-position"
+          ],
+          "missing": [
+            "explain-financial-position: the spec it changed, or that it's unchanged",
+            "explain-financial-position: the telemetry it changed, or that it's unchanged"
+          ]
+        },
+        {
+          "id": "analyze-request",
+          "kind": "part",
+          "capabilities": [
+            "explain-financial-position"
+          ]
+        },
+        {
+          "id": "binding",
+          "kind": "part",
+          "capabilities": [
+            "explain-financial-position"
+          ]
+        },
+        {
+          "id": "explain",
+          "kind": "change",
+          "capabilities": [
+            "explain-financial-position"
+          ],
+          "missing": [
+            "explain-financial-position: the spec it changed, or that it's unchanged",
+            "explain-financial-position: the telemetry it changed, or that it's unchanged"
+          ]
+        },
+        {
+          "id": "explain-instructions",
+          "kind": "change",
+          "capabilities": [
+            "explain-financial-position"
+          ],
+          "missing": [
+            "explain-financial-position: the spec it changed, or that it's unchanged",
+            "explain-financial-position: the telemetry it changed, or that it's unchanged"
+          ]
+        },
+        {
+          "id": "judge",
+          "kind": "change",
+          "capabilities": [
+            "explain-financial-position"
+          ],
+          "missing": [
+            "explain-financial-position: the spec it changed, or that it's unchanged",
+            "explain-financial-position: the telemetry it changed, or that it's unchanged"
+          ]
+        },
+        {
+          "id": "judge-question",
+          "kind": "change",
+          "capabilities": [
+            "explain-financial-position"
+          ],
+          "missing": [
+            "explain-financial-position: the spec it changed, or that it's unchanged",
+            "explain-financial-position: the telemetry it changed, or that it's unchanged"
+          ]
+        },
+        {
+          "id": "explained",
+          "kind": "change",
+          "capabilities": [
+            "explain-financial-position"
+          ],
+          "missing": [
+            "explain-financial-position: the spec it changed, or that it's unchanged",
+            "explain-financial-position: the telemetry it changed, or that it's unchanged"
+          ]
+        },
+        {
+          "id": "failures",
+          "kind": "change",
+          "capabilities": [
+            "explain-financial-position"
+          ],
+          "missing": [
+            "explain-financial-position: the spec it changed, or that it's unchanged",
+            "explain-financial-position: the telemetry it changed, or that it's unchanged"
+          ]
+        },
+        {
+          "id": "explained-sej",
+          "kind": "part",
+          "capabilities": [
+            "explain-financial-position"
+          ]
+        },
+        {
+          "id": "spec-link",
+          "kind": "part",
+          "capabilities": [
+            "explain-financial-position"
+          ]
+        },
+        {
+          "id": "promise",
+          "kind": "change",
+          "capabilities": [
+            "explain-financial-position"
+          ],
+          "missing": [
+            "explain-financial-position: the spec it changed, or that it's unchanged",
+            "explain-financial-position: the telemetry it changed, or that it's unchanged"
+          ]
+        },
+        {
+          "id": "domain",
+          "kind": "capability",
+          "capabilities": [
+            "explain-financial-position"
+          ]
+        },
+        {
+          "id": "experience",
+          "kind": "capability",
+          "capabilities": [
+            "explain-financial-position"
+          ]
+        },
+        {
+          "id": "ask",
+          "kind": "part",
+          "capabilities": [
+            "explain-financial-position"
+          ]
+        },
+        {
+          "id": "request",
+          "kind": "part",
+          "capabilities": [
+            "explain-financial-position"
+          ]
+        },
+        {
+          "id": "analyze-view",
+          "kind": "part",
+          "capabilities": [
+            "explain-financial-position"
+          ]
+        },
+        {
+          "id": "analyze-score",
+          "kind": "part",
+          "capabilities": [
+            "explain-financial-position"
+          ]
+        },
+        {
+          "id": "analyze-gauge",
+          "kind": "part",
+          "capabilities": [
+            "explain-financial-position"
+          ]
+        },
+        {
+          "id": "analyze-valuation",
+          "kind": "part",
+          "capabilities": [
+            "explain-financial-position"
+          ]
+        },
+        {
+          "id": "sources",
+          "kind": "capability",
+          "capabilities": [
+            "explain-financial-position"
+          ]
+        },
+        {
+          "id": "sources-panels",
+          "kind": "capability",
+          "capabilities": [
+            "explain-financial-position"
+          ]
+        },
+        {
+          "id": "explain-view",
+          "kind": "part",
+          "capabilities": [
+            "explain-financial-position"
+          ]
+        },
+        {
+          "id": "judge-view",
+          "kind": "part",
+          "capabilities": [
+            "explain-financial-position"
+          ]
+        },
+        {
+          "id": "explained-view",
+          "kind": "part",
+          "capabilities": [
+            "explain-financial-position"
+          ]
+        },
+        {
+          "id": "not-grounded-view",
+          "kind": "part",
+          "capabilities": [
+            "explain-financial-position"
+          ]
+        },
+        {
+          "id": "no-evidence",
+          "kind": "change",
+          "capabilities": [
+            "explain-financial-position"
+          ],
+          "missing": [
+            "explain-financial-position: the spec it changed, or that it's unchanged",
+            "explain-financial-position: the telemetry it changed, or that it's unchanged"
+          ]
+        },
+        {
+          "id": "no-evidence-sej",
+          "kind": "part",
+          "capabilities": [
+            "explain-financial-position"
+          ]
+        },
+        {
+          "id": "no-evidence-view",
+          "kind": "part",
+          "capabilities": [
+            "explain-financial-position"
+          ]
+        },
+        {
+          "id": "carried",
+          "kind": "change",
+          "capabilities": [
+            "explain-financial-position"
+          ],
+          "missing": [
+            "explain-financial-position: the spec it changed, or that it's unchanged",
+            "explain-financial-position: the telemetry it changed, or that it's unchanged"
+          ]
+        },
+        {
+          "id": "whole",
+          "kind": "capability",
+          "capabilities": [
+            "explain-financial-position"
+          ]
+        },
+        {
+          "id": "horizon-before",
+          "kind": "part",
+          "capabilities": [
+            "explain-financial-position"
+          ]
+        },
+        {
+          "id": "horizon-goes",
+          "kind": "change",
+          "capabilities": [
+            "explain-financial-position"
+          ],
+          "missing": [
+            "explain-financial-position: the telemetry it changed, or that it's unchanged"
+          ]
+        },
+        {
+          "id": "horizon-after",
+          "kind": "part",
+          "capabilities": [
+            "explain-financial-position"
+          ]
+        },
+        {
+          "id": "prepare-before",
+          "kind": "part",
+          "capabilities": [
+            "explain-financial-position"
+          ]
+        },
+        {
+          "id": "prepare-goes",
+          "kind": "change",
+          "capabilities": [
+            "explain-financial-position"
+          ]
+        },
+        {
+          "id": "prepare-after",
+          "kind": "part",
+          "capabilities": [
+            "explain-financial-position"
+          ]
+        },
+        {
+          "id": "tidy",
+          "kind": "part",
+          "capabilities": [
+            "explain-financial-position"
+          ],
+          "missing": [
+            "the part's spec beside its SEJ"
+          ]
+        },
+        {
+          "id": "go",
+          "kind": "part",
+          "capabilities": [
+            "explain-financial-position"
+          ],
+          "missing": [
+            "the part's spec beside its SEJ"
+          ]
+        },
+        {
+          "id": "contracts",
+          "kind": "change",
+          "capabilities": [
+            "explain-financial-position"
+          ],
+          "missing": [
+            "explain-financial-position: the spec it changed, or that it's unchanged",
+            "explain-financial-position: the telemetry it changed, or that it's unchanged"
+          ]
+        },
+        {
+          "id": "fx-explained",
+          "kind": "change",
+          "capabilities": [
+            "explain-financial-position"
+          ],
+          "missing": [
+            "explain-financial-position: the telemetry it changed, or that it's unchanged"
+          ]
+        },
+        {
+          "id": "fx-not-grounded",
+          "kind": "change",
+          "capabilities": [
+            "explain-financial-position"
+          ],
+          "missing": [
+            "explain-financial-position: the telemetry it changed, or that it's unchanged"
+          ]
+        },
+        {
+          "id": "fx-no-evidence",
+          "kind": "change",
+          "capabilities": [
+            "explain-financial-position"
+          ],
+          "missing": [
+            "explain-financial-position: the telemetry it changed, or that it's unchanged"
+          ]
+        },
+        {
+          "id": "fx-number",
+          "kind": "change",
+          "capabilities": [
+            "explain-financial-position"
+          ],
+          "missing": [
+            "explain-financial-position: the spec it changed, or that it's unchanged",
+            "explain-financial-position: the telemetry it changed, or that it's unchanged"
+          ]
+        },
+        {
+          "id": "fx-run",
+          "kind": "part",
+          "capabilities": [
+            "explain-financial-position"
+          ],
+          "missing": [
+            "the part's spec beside its SEJ"
+          ]
+        },
+        {
+          "id": "fx-caught",
+          "kind": "part",
+          "capabilities": [
+            "explain-financial-position"
+          ],
+          "missing": [
+            "the part's spec beside its SEJ"
+          ]
+        },
+        {
+          "id": "changes",
+          "kind": "part",
+          "capabilities": [
+            "explain-financial-position"
+          ],
+          "missing": [
+            "the part's spec beside its SEJ"
+          ]
+        },
+        {
+          "id": "declaration",
+          "kind": "capability",
+          "capabilities": [
+            "explain-financial-position"
+          ],
+          "missing": [
+            "its spec, or a link to it"
+          ]
+        },
+        {
+          "id": "submitted",
+          "kind": "capability",
+          "capabilities": [
+            "explain-financial-position"
+          ],
+          "missing": [
+            "its spec, or a link to it"
+          ]
+        }
+      ]
+    },
+    {
+      "scene": "ontology",
+      "beats": [
+        {
+          "id": "open-review",
+          "kind": "ontology"
+        },
+        {
+          "id": "overview",
+          "kind": "ontology"
+        },
+        {
+          "id": "spec",
+          "kind": "ontology"
+        },
+        {
+          "id": "template",
+          "kind": "ontology"
+        },
+        {
+          "id": "open-list",
+          "kind": "capability",
+          "capabilities": [
+            "list-providers"
+          ]
+        },
+        {
+          "id": "words",
+          "kind": "change",
+          "capabilities": [
+            "list-providers"
+          ],
+          "missing": [
+            "list-providers: the spec it changed, or that it's unchanged",
+            "list-providers: the telemetry it changed, or that it's unchanged"
+          ]
+        },
+        {
+          "id": "fixture",
+          "kind": "part",
+          "capabilities": [
+            "list-providers"
+          ]
+        },
+        {
+          "id": "role",
+          "kind": "part",
+          "capabilities": [
+            "list-providers"
+          ]
+        },
+        {
+          "id": "trace",
+          "kind": "capability",
+          "capabilities": [
+            "list-providers"
+          ],
+          "missing": [
+            "its spec, or a link to it"
+          ]
+        },
+        {
+          "id": "execution",
+          "kind": "capability",
+          "capabilities": [
+            "list-providers"
+          ],
+          "missing": [
+            "its spec, or a link to it"
+          ]
+        },
+        {
+          "id": "garbled",
+          "kind": "ontology"
+        },
+        {
+          "id": "open-v14",
+          "kind": "capability",
+          "capabilities": [
+            "generate-executive-financial-report-v14"
+          ]
+        },
+        {
+          "id": "fix-words",
+          "kind": "change",
+          "capabilities": [
+            "generate-executive-financial-report-v14"
+          ],
+          "missing": [
+            "generate-executive-financial-report-v14: the spec it changed, or that it's unchanged",
+            "generate-executive-financial-report-v14: the telemetry it changed, or that it's unchanged"
+          ]
+        },
+        {
+          "id": "reveal-step",
+          "kind": "part",
+          "capabilities": [
+            "generate-executive-financial-report-v14"
+          ]
+        },
+        {
+          "id": "lineage",
+          "kind": "none"
+        },
+        {
+          "id": "compare",
+          "kind": "none"
+        },
+        {
+          "id": "reconcile",
+          "kind": "none"
+        },
+        {
+          "id": "relationships",
+          "kind": "ontology"
+        },
+        {
+          "id": "callers",
+          "kind": "none"
+        },
+        {
+          "id": "caller",
+          "kind": "none"
+        },
+        {
+          "id": "changes",
+          "kind": "none"
+        },
+        {
+          "id": "keep",
+          "kind": "none"
+        },
+        {
+          "id": "submitted",
+          "kind": "none"
+        }
+      ]
+    },
+    {
+      "scene": "mcp",
+      "beats": [
+        {
+          "id": "open-mcp",
+          "kind": "none"
+        },
+        {
+          "id": "overview",
+          "kind": "none"
+        },
+        {
+          "id": "connected",
+          "kind": "none"
+        },
+        {
+          "id": "nws",
+          "kind": "none"
+        },
+        {
+          "id": "reread",
+          "kind": "none"
+        },
+        {
+          "id": "reread-done",
+          "kind": "none"
+        },
+        {
+          "id": "geocode",
+          "kind": "none"
+        },
+        {
+          "id": "scenario",
+          "kind": "none"
+        },
+        {
+          "id": "declared",
+          "kind": "none"
+        },
+        {
+          "id": "role",
+          "kind": "none"
+        },
+        {
+          "id": "try",
+          "kind": "none"
+        },
+        {
+          "id": "call-tool",
+          "kind": "mcp",
+          "capabilities": [
+            "call-mcp-tool"
+          ],
+          "missing": [
+            "its tool beside the spec it comes from"
+          ]
+        },
+        {
+          "id": "keywords",
+          "kind": "mcp",
+          "capabilities": [
+            "call-mcp-tool"
+          ],
+          "missing": [
+            "its tool beside the spec it comes from"
+          ]
+        },
+        {
+          "id": "ranked",
+          "kind": "none"
+        },
+        {
+          "id": "servers",
+          "kind": "none"
+        },
+        {
+          "id": "named",
+          "kind": "none"
+        },
+        {
+          "id": "forecast",
+          "kind": "none"
+        },
+        {
+          "id": "go",
+          "kind": "capability",
+          "capabilities": [
+            "call-mcp-tool"
+          ],
+          "missing": [
+            "its spec, or a link to it"
+          ]
+        },
+        {
+          "id": "reveal-lift",
+          "kind": "part",
+          "capabilities": [
+            "call-mcp-tool"
+          ]
+        },
+        {
+          "id": "changes",
+          "kind": "part",
+          "capabilities": [
+            "call-mcp-tool"
+          ],
+          "missing": [
+            "the part's spec beside its SEJ"
+          ]
+        },
+        {
+          "id": "submitted",
+          "kind": "part",
+          "capabilities": [
+            "call-mcp-tool"
+          ],
+          "missing": [
+            "the part's spec beside its SEJ"
+          ]
+        }
+      ]
+    },
+    {
+      "scene": "provider-model",
+      "beats": [
+        {
+          "id": "open",
+          "kind": "none"
+        },
+        {
+          "id": "new",
+          "kind": "none"
+        },
+        {
+          "id": "name",
+          "kind": "none"
+        },
+        {
+          "id": "source",
+          "kind": "none"
+        },
+        {
+          "id": "endpoint",
+          "kind": "none"
+        },
+        {
+          "id": "dialect",
+          "kind": "none"
+        },
+        {
+          "id": "credential",
+          "kind": "none"
+        },
+        {
+          "id": "vault",
+          "kind": "none"
+        },
+        {
+          "id": "port",
+          "kind": "provider",
+          "missing": [
+            "the spec its circuit is written from"
+          ]
+        },
+        {
+          "id": "scenario",
+          "kind": "provider",
+          "missing": [
+            "the spec its circuit is written from"
+          ]
+        },
+        {
+          "id": "verify",
+          "kind": "provider",
+          "missing": [
+            "the spec its circuit is written from"
+          ]
+        },
+        {
+          "id": "circuit",
+          "kind": "capability",
+          "capabilities": [
+            "ask-model"
+          ]
+        },
+        {
+          "id": "reveal-return",
+          "kind": "part",
+          "capabilities": [
+            "ask-model"
+          ]
+        },
+        {
+          "id": "roles",
+          "kind": "none"
+        },
+        {
+          "id": "role",
+          "kind": "part",
+          "capabilities": [
+            "request-capability-from-objective-v3"
+          ]
+        },
+        {
+          "id": "role-declared",
+          "kind": "part",
+          "capabilities": [
+            "request-capability-from-objective-v3"
+          ]
+        },
+        {
+          "id": "swap",
+          "kind": "change",
+          "capabilities": [
+            "request-capability-from-objective-v3"
+          ],
+          "missing": [
+            "request-capability-from-objective-v3: the spec it changed, or that it's unchanged",
+            "request-capability-from-objective-v3: the telemetry it changed, or that it's unchanged"
+          ]
+        },
+        {
+          "id": "swap-declared",
+          "kind": "part",
+          "capabilities": [
+            "request-capability-from-objective-v3"
+          ]
+        },
+        {
+          "id": "spec-link",
+          "kind": "part",
+          "capabilities": [
+            "request-capability-from-objective-v3"
+          ]
+        },
+        {
+          "id": "run",
+          "kind": "part",
+          "capabilities": [
+            "request-capability-from-objective-v3"
+          ],
+          "missing": [
+            "the part's spec beside its SEJ"
+          ]
+        },
+        {
+          "id": "submit",
+          "kind": "part",
+          "capabilities": [
+            "request-capability-from-objective-v3"
+          ],
+          "missing": [
+            "the part's spec beside its SEJ"
+          ]
+        },
+        {
+          "id": "check",
+          "kind": "none"
+        },
+        {
+          "id": "refused",
+          "kind": "part",
+          "capabilities": [
+            "request-capability-from-objective-v3"
+          ],
+          "missing": [
+            "the part's spec beside its SEJ"
+          ]
+        },
+        {
+          "id": "rotate",
+          "kind": "none"
+        },
+        {
+          "id": "pin",
+          "kind": "none"
+        },
+        {
+          "id": "reverify",
+          "kind": "provider",
+          "missing": [
+            "the spec its circuit is written from"
+          ]
+        },
+        {
+          "id": "answers",
+          "kind": "part",
+          "capabilities": [
+            "request-capability-from-objective-v3"
+          ],
+          "missing": [
+            "the part's spec beside its SEJ"
+          ]
+        },
+        {
+          "id": "done",
+          "kind": "part",
+          "capabilities": [
+            "request-capability-from-objective-v3"
+          ],
+          "missing": [
+            "the part's spec beside its SEJ"
+          ]
+        }
+      ]
+    },
+    {
+      "scene": "provider-scraper",
+      "beats": [
+        {
+          "id": "open",
+          "kind": "none"
+        },
+        {
+          "id": "new",
+          "kind": "none"
+        },
+        {
+          "id": "source",
+          "kind": "none"
+        },
+        {
+          "id": "setting",
+          "kind": "none"
+        },
+        {
+          "id": "credential",
+          "kind": "none"
+        },
+        {
+          "id": "port",
+          "kind": "provider",
+          "missing": [
+            "the spec its circuit is written from"
+          ]
+        },
+        {
+          "id": "entry",
+          "kind": "provider",
+          "missing": [
+            "the spec its circuit is written from"
+          ]
+        },
+        {
+          "id": "scenario",
+          "kind": "provider",
+          "missing": [
+            "the spec its circuit is written from"
+          ]
+        },
+        {
+          "id": "verify",
+          "kind": "provider",
+          "missing": [
+            "the spec its circuit is written from"
+          ]
+        },
+        {
+          "id": "scaffold",
+          "kind": "change",
+          "capabilities": [
+            "render-web-page"
+          ]
+        },
+        {
+          "id": "scaffold-request",
+          "kind": "part",
+          "capabilities": [
+            "render-web-page"
+          ]
+        },
+        {
+          "id": "scaffold-selects",
+          "kind": "part",
+          "capabilities": [
+            "render-web-page"
+          ]
+        },
+        {
+          "id": "spec-link",
+          "kind": "part",
+          "capabilities": [
+            "render-web-page"
+          ]
+        },
+        {
+          "id": "run",
+          "kind": "part",
+          "capabilities": [
+            "render-web-page"
+          ],
+          "missing": [
+            "the part's spec beside its SEJ"
+          ]
+        },
+        {
+          "id": "contracts",
+          "kind": "change",
+          "capabilities": [
+            "render-web-page"
+          ],
+          "missing": [
+            "render-web-page: the spec it changed, or that it's unchanged",
+            "render-web-page: the telemetry it changed, or that it's unchanged"
+          ]
+        },
+        {
+          "id": "fx-render",
+          "kind": "change",
+          "capabilities": [
+            "render-web-page"
+          ],
+          "missing": [
+            "render-web-page: the telemetry it changed, or that it's unchanged"
+          ]
+        },
+        {
+          "id": "fx-run",
+          "kind": "part",
+          "capabilities": [
+            "render-web-page"
+          ],
+          "missing": [
+            "the part's spec beside its SEJ"
+          ]
+        },
+        {
+          "id": "submit",
+          "kind": "part",
+          "capabilities": [
+            "render-web-page"
+          ],
+          "missing": [
+            "the part's spec beside its SEJ"
+          ]
+        },
+        {
+          "id": "check",
+          "kind": "none"
+        },
+        {
+          "id": "slow",
+          "kind": "none"
+        },
+        {
+          "id": "wait",
+          "kind": "none"
+        },
+        {
+          "id": "pin",
+          "kind": "none"
+        },
+        {
+          "id": "reverify",
+          "kind": "provider",
+          "missing": [
+            "the spec its circuit is written from"
+          ]
+        },
+        {
+          "id": "done",
+          "kind": "provider",
+          "missing": [
+            "the spec its circuit is written from"
+          ]
+        }
+      ]
+    },
+    {
+      "scene": "provider-library",
+      "beats": [
+        {
+          "id": "open",
+          "kind": "none"
+        },
+        {
+          "id": "new",
+          "kind": "none"
+        },
+        {
+          "id": "source",
+          "kind": "none"
+        },
+        {
+          "id": "port",
+          "kind": "provider",
+          "missing": [
+            "the spec its circuit is written from"
+          ]
+        },
+        {
+          "id": "entry",
+          "kind": "provider",
+          "missing": [
+            "the spec its circuit is written from"
+          ]
+        },
+        {
+          "id": "scenario",
+          "kind": "provider",
+          "missing": [
+            "the spec its circuit is written from"
+          ]
+        },
+        {
+          "id": "verify",
+          "kind": "provider",
+          "missing": [
+            "the spec its circuit is written from"
+          ]
+        },
+        {
+          "id": "scaffold",
+          "kind": "change",
+          "capabilities": [
+            "compute-internal-rate-of-return"
+          ]
+        },
+        {
+          "id": "scaffold-request",
+          "kind": "part",
+          "capabilities": [
+            "compute-internal-rate-of-return"
+          ]
+        },
+        {
+          "id": "scaffold-selects",
+          "kind": "part",
+          "capabilities": [
+            "compute-internal-rate-of-return"
+          ]
+        },
+        {
+          "id": "spec-link",
+          "kind": "part",
+          "capabilities": [
+            "compute-internal-rate-of-return"
+          ]
+        },
+        {
+          "id": "run",
+          "kind": "part",
+          "capabilities": [
+            "compute-internal-rate-of-return"
+          ],
+          "missing": [
+            "the part's spec beside its SEJ"
+          ]
+        },
+        {
+          "id": "contracts",
+          "kind": "change",
+          "capabilities": [
+            "compute-internal-rate-of-return"
+          ],
+          "missing": [
+            "compute-internal-rate-of-return: the spec it changed, or that it's unchanged",
+            "compute-internal-rate-of-return: the telemetry it changed, or that it's unchanged"
+          ]
+        },
+        {
+          "id": "fx-irr",
+          "kind": "change",
+          "capabilities": [
+            "compute-internal-rate-of-return"
+          ],
+          "missing": [
+            "compute-internal-rate-of-return: the telemetry it changed, or that it's unchanged"
+          ]
+        },
+        {
+          "id": "fx-run",
+          "kind": "part",
+          "capabilities": [
+            "compute-internal-rate-of-return"
+          ],
+          "missing": [
+            "the part's spec beside its SEJ"
+          ]
+        },
+        {
+          "id": "submit",
+          "kind": "part",
+          "capabilities": [
+            "compute-internal-rate-of-return"
+          ],
+          "missing": [
+            "the part's spec beside its SEJ"
+          ]
+        },
+        {
+          "id": "check",
+          "kind": "none"
+        },
+        {
+          "id": "unnamed",
+          "kind": "provider",
+          "missing": [
+            "the spec its circuit is written from"
+          ]
+        },
+        {
+          "id": "unnamed-selects",
+          "kind": "part",
+          "capabilities": [
+            "compute-internal-rate-of-return"
+          ]
+        },
+        {
+          "id": "refusal",
+          "kind": "change",
+          "capabilities": [
+            "compute-internal-rate-of-return"
+          ],
+          "missing": [
+            "compute-internal-rate-of-return: no strip"
+          ]
+        },
+        {
+          "id": "refusal-selects",
+          "kind": "part",
+          "capabilities": [
+            "compute-internal-rate-of-return"
+          ]
+        },
+        {
+          "id": "lock",
+          "kind": "none"
+        },
+        {
+          "id": "reverify",
+          "kind": "provider",
+          "missing": [
+            "the spec its circuit is written from"
+          ]
+        },
+        {
+          "id": "done",
+          "kind": "provider",
+          "missing": [
+            "the spec its circuit is written from"
+          ]
+        }
+      ]
+    },
+    {
+      "scene": "provider-service",
+      "beats": [
+        {
+          "id": "open",
+          "kind": "none"
+        },
+        {
+          "id": "new",
+          "kind": "none"
+        },
+        {
+          "id": "source",
+          "kind": "none"
+        },
+        {
+          "id": "credential",
+          "kind": "none"
+        },
+        {
+          "id": "port",
+          "kind": "provider",
+          "missing": [
+            "the spec its circuit is written from"
+          ]
+        },
+        {
+          "id": "scenario",
+          "kind": "provider",
+          "missing": [
+            "the spec its circuit is written from"
+          ]
+        },
+        {
+          "id": "verify",
+          "kind": "provider",
+          "missing": [
+            "the spec its circuit is written from"
+          ]
+        },
+        {
+          "id": "scaffold",
+          "kind": "change",
+          "capabilities": [
+            "read-last-market-session"
+          ]
+        },
+        {
+          "id": "scaffold-request",
+          "kind": "part",
+          "capabilities": [
+            "read-last-market-session"
+          ]
+        },
+        {
+          "id": "scaffold-selects",
+          "kind": "part",
+          "capabilities": [
+            "read-last-market-session"
+          ]
+        },
+        {
+          "id": "spec-link",
+          "kind": "part",
+          "capabilities": [
+            "read-last-market-session"
+          ]
+        },
+        {
+          "id": "run",
+          "kind": "part",
+          "capabilities": [
+            "read-last-market-session"
+          ],
+          "missing": [
+            "the part's spec beside its SEJ"
+          ]
+        },
+        {
+          "id": "contracts",
+          "kind": "change",
+          "capabilities": [
+            "read-last-market-session"
+          ],
+          "missing": [
+            "read-last-market-session: the spec it changed, or that it's unchanged",
+            "read-last-market-session: the telemetry it changed, or that it's unchanged"
+          ]
+        },
+        {
+          "id": "fx-last-session",
+          "kind": "change",
+          "capabilities": [
+            "read-last-market-session"
+          ],
+          "missing": [
+            "read-last-market-session: the telemetry it changed, or that it's unchanged"
+          ]
+        },
+        {
+          "id": "fx-run",
+          "kind": "part",
+          "capabilities": [
+            "read-last-market-session"
+          ],
+          "missing": [
+            "the part's spec beside its SEJ"
+          ]
+        },
+        {
+          "id": "submit",
+          "kind": "part",
+          "capabilities": [
+            "read-last-market-session"
+          ],
+          "missing": [
+            "the part's spec beside its SEJ"
+          ]
+        },
+        {
+          "id": "check",
+          "kind": "none"
+        },
+        {
+          "id": "carries-before",
+          "kind": "part",
+          "capabilities": [
+            "read-last-market-session"
+          ]
+        },
+        {
+          "id": "api",
+          "kind": "none"
+        },
+        {
+          "id": "take",
+          "kind": "change",
+          "capabilities": [
+            "read-last-market-session"
+          ],
+          "missing": [
+            "read-last-market-session: no strip"
+          ]
+        },
+        {
+          "id": "carries-after",
+          "kind": "part",
+          "capabilities": [
+            "read-last-market-session"
+          ]
+        },
+        {
+          "id": "reverify",
+          "kind": "provider",
+          "missing": [
+            "the spec its circuit is written from"
+          ]
+        },
+        {
+          "id": "done",
+          "kind": "provider",
+          "missing": [
+            "the spec its circuit is written from"
+          ]
+        }
+      ]
+    },
+    {
+      "scene": "provider-cloud",
+      "beats": [
+        {
+          "id": "open",
+          "kind": "none"
+        },
+        {
+          "id": "new",
+          "kind": "none"
+        },
+        {
+          "id": "source",
+          "kind": "none"
+        },
+        {
+          "id": "credential",
+          "kind": "none"
+        },
+        {
+          "id": "settings",
+          "kind": "none"
+        },
+        {
+          "id": "port",
+          "kind": "provider",
+          "missing": [
+            "the spec its circuit is written from"
+          ]
+        },
+        {
+          "id": "entry",
+          "kind": "provider",
+          "missing": [
+            "the spec its circuit is written from"
+          ]
+        },
+        {
+          "id": "scenario",
+          "kind": "provider",
+          "missing": [
+            "the spec its circuit is written from"
+          ]
+        },
+        {
+          "id": "verify",
+          "kind": "provider",
+          "missing": [
+            "the spec its circuit is written from"
+          ]
+        },
+        {
+          "id": "scaffold",
+          "kind": "change",
+          "capabilities": [
+            "read-bucket-object"
+          ]
+        },
+        {
+          "id": "scaffold-request",
+          "kind": "part",
+          "capabilities": [
+            "read-bucket-object"
+          ]
+        },
+        {
+          "id": "scaffold-selects",
+          "kind": "part",
+          "capabilities": [
+            "read-bucket-object"
+          ]
+        },
+        {
+          "id": "spec-link",
+          "kind": "part",
+          "capabilities": [
+            "read-bucket-object"
+          ]
+        },
+        {
+          "id": "run",
+          "kind": "part",
+          "capabilities": [
+            "read-bucket-object"
+          ],
+          "missing": [
+            "the part's spec beside its SEJ"
+          ]
+        },
+        {
+          "id": "contracts",
+          "kind": "change",
+          "capabilities": [
+            "read-bucket-object"
+          ],
+          "missing": [
+            "read-bucket-object: the spec it changed, or that it's unchanged",
+            "read-bucket-object: the telemetry it changed, or that it's unchanged"
+          ]
+        },
+        {
+          "id": "fx-read",
+          "kind": "change",
+          "capabilities": [
+            "read-bucket-object"
+          ],
+          "missing": [
+            "read-bucket-object: the telemetry it changed, or that it's unchanged"
+          ]
+        },
+        {
+          "id": "fx-run",
+          "kind": "part",
+          "capabilities": [
+            "read-bucket-object"
+          ],
+          "missing": [
+            "the part's spec beside its SEJ"
+          ]
+        },
+        {
+          "id": "submit",
+          "kind": "part",
+          "capabilities": [
+            "read-bucket-object"
+          ],
+          "missing": [
+            "the part's spec beside its SEJ"
+          ]
+        },
+        {
+          "id": "check",
+          "kind": "none"
+        },
+        {
+          "id": "bucket",
+          "kind": "none"
+        },
+        {
+          "id": "pin",
+          "kind": "none"
+        },
+        {
+          "id": "reverify",
+          "kind": "provider",
+          "missing": [
+            "the spec its circuit is written from"
+          ]
+        },
+        {
+          "id": "done",
+          "kind": "provider",
+          "missing": [
+            "the spec its circuit is written from"
+          ]
+        }
+      ]
+    },
+    {
+      "scene": "source",
+      "beats": [
+        {
+          "id": "open",
+          "kind": "capability",
+          "capabilities": [
+            "analyze-financial-position"
+          ]
+        },
+        {
+          "id": "source",
+          "kind": "capability",
+          "capabilities": [
+            "analyze-financial-position"
+          ],
+          "missing": [
+            "its spec, or a link to it"
+          ]
+        },
+        {
+          "id": "scenario",
+          "kind": "change",
+          "capabilities": [
+            "analyze-peers"
+          ]
+        },
+        {
+          "id": "contracts",
+          "kind": "change",
+          "capabilities": [
+            "analyze-peers"
+          ],
+          "missing": [
+            "analyze-peers: no strip"
+          ]
+        },
+        {
+          "id": "each",
+          "kind": "change",
+          "capabilities": [
+            "analyze-peers"
+          ]
+        },
+        {
+          "id": "select",
+          "kind": "capability",
+          "capabilities": [
+            "analyze-financial-position"
+          ],
+          "missing": [
+            "its spec, or a link to it"
+          ]
+        },
+        {
+          "id": "group",
+          "kind": "capability",
+          "capabilities": [
+            "analyze-financial-position"
+          ],
+          "missing": [
+            "its spec, or a link to it"
+          ]
+        },
+        {
+          "id": "named",
+          "kind": "capability",
+          "capabilities": [
+            "analyze-financial-position"
+          ],
+          "missing": [
+            "its spec, or a link to it"
+          ]
+        },
+        {
+          "id": "field",
+          "kind": "capability",
+          "capabilities": [
+            "analyze-financial-position"
+          ],
+          "missing": [
+            "its spec, or a link to it"
+          ]
+        },
+        {
+          "id": "map",
+          "kind": "capability",
+          "capabilities": [
+            "analyze-financial-position"
+          ],
+          "missing": [
+            "its spec, or a link to it"
+          ]
+        },
+        {
+          "id": "preview",
+          "kind": "capability",
+          "capabilities": [
+            "analyze-financial-position"
+          ],
+          "missing": [
+            "its spec, or a link to it"
+          ]
+        },
+        {
+          "id": "saved",
+          "kind": "change",
+          "capabilities": [
+            "analyze-financial-position"
+          ],
+          "missing": [
+            "analyze-financial-position: the spec it changed, or that it's unchanged",
+            "analyze-financial-position: the telemetry it changed, or that it's unchanged"
+          ]
+        },
+        {
+          "id": "keyword",
+          "kind": "change",
+          "capabilities": [
+            "analyze-financial-position"
+          ],
+          "missing": [
+            "analyze-financial-position: the telemetry it changed, or that it's unchanged"
+          ]
+        },
+        {
+          "id": "step-ends",
+          "kind": "part",
+          "capabilities": [
+            "analyze-financial-position"
+          ]
+        },
+        {
+          "id": "spec-link",
+          "kind": "part",
+          "capabilities": [
+            "analyze-financial-position"
+          ]
+        },
+        {
+          "id": "fx-kept",
+          "kind": "change",
+          "capabilities": [
+            "analyze-financial-position"
+          ],
+          "missing": [
+            "analyze-financial-position: the spec it changed, or that it's unchanged",
+            "analyze-financial-position: the telemetry it changed, or that it's unchanged"
+          ]
+        },
+        {
+          "id": "fx-run",
+          "kind": "capability",
+          "capabilities": [
+            "analyze-financial-position"
+          ],
+          "missing": [
+            "its spec, or a link to it"
+          ]
+        },
+        {
+          "id": "changes",
+          "kind": "capability",
+          "capabilities": [
+            "analyze-financial-position"
+          ],
+          "missing": [
+            "its spec, or a link to it"
+          ]
+        },
+        {
+          "id": "submitted",
+          "kind": "capability",
+          "capabilities": [
+            "analyze-financial-position"
+          ],
+          "missing": [
+            "its spec, or a link to it"
+          ]
+        }
+      ]
+    },
+    {
+      "scene": "agent",
+      "beats": [
+        {
+          "id": "ask",
+          "kind": "none"
+        },
+        {
+          "id": "searched",
+          "kind": "none"
+        },
+        {
+          "id": "describe",
+          "kind": "none"
+        },
+        {
+          "id": "read",
+          "kind": "none"
+        },
+        {
+          "id": "settle",
+          "kind": "none"
+        },
+        {
+          "id": "period",
+          "kind": "none"
+        },
+        {
+          "id": "reuse",
+          "kind": "none"
+        },
+        {
+          "id": "reuse-sej",
+          "kind": "none"
+        },
+        {
+          "id": "written",
+          "kind": "none"
+        },
+        {
+          "id": "spec",
+          "kind": "none"
+        },
+        {
+          "id": "written-sej",
+          "kind": "none"
+        },
+        {
+          "id": "drawn",
+          "kind": "none"
+        },
+        {
+          "id": "approve",
+          "kind": "none"
+        },
+        {
+          "id": "start",
+          "kind": "change",
+          "capabilities": [
+            "check-dividend-safety"
+          ]
+        },
+        {
+          "id": "inputs",
+          "kind": "change",
+          "capabilities": [
+            "check-dividend-safety"
+          ],
+          "missing": [
+            "check-dividend-safety: the telemetry it changed, or that it's unchanged"
+          ]
+        },
+        {
+          "id": "operations",
+          "kind": "change",
+          "capabilities": [
+            "check-dividend-safety"
+          ]
+        },
+        {
+          "id": "ratios",
+          "kind": "change",
+          "capabilities": [
+            "check-dividend-safety"
+          ],
+          "missing": [
+            "check-dividend-safety: the spec it changed, or that it's unchanged",
+            "check-dividend-safety: the telemetry it changed, or that it's unchanged"
+          ]
+        },
+        {
+          "id": "caught",
+          "kind": "capability",
+          "capabilities": [
+            "check-dividend-safety"
+          ],
+          "missing": [
+            "its spec, or a link to it"
+          ]
+        },
+        {
+          "id": "mended",
+          "kind": "change",
+          "capabilities": [
+            "check-dividend-safety"
+          ],
+          "missing": [
+            "check-dividend-safety: the spec it changed, or that it's unchanged",
+            "check-dividend-safety: the telemetry it changed, or that it's unchanged"
+          ]
+        },
+        {
+          "id": "verdict",
+          "kind": "change",
+          "capabilities": [
+            "check-dividend-safety"
+          ],
+          "missing": [
+            "check-dividend-safety: the spec it changed, or that it's unchanged",
+            "check-dividend-safety: the telemetry it changed, or that it's unchanged"
+          ]
+        },
+        {
+          "id": "ends",
+          "kind": "change",
+          "capabilities": [
+            "check-dividend-safety"
+          ]
+        },
+        {
+          "id": "ends-selected",
+          "kind": "part",
+          "capabilities": [
+            "check-dividend-safety"
+          ]
+        },
+        {
+          "id": "ends-grounded",
+          "kind": "part",
+          "capabilities": [
+            "check-dividend-safety"
+          ]
+        },
+        {
+          "id": "spec-link",
+          "kind": "part",
+          "capabilities": [
+            "check-dividend-safety"
+          ]
+        },
+        {
+          "id": "result",
+          "kind": "change",
+          "capabilities": [
+            "check-dividend-safety"
+          ],
+          "missing": [
+            "check-dividend-safety: the spec it changed, or that it's unchanged",
+            "check-dividend-safety: the telemetry it changed, or that it's unchanged"
+          ]
+        },
+        {
+          "id": "generated",
+          "kind": "capability",
+          "capabilities": [
+            "check-dividend-safety"
+          ]
+        },
+        {
+          "id": "run",
+          "kind": "capability",
+          "capabilities": [
+            "check-dividend-safety"
+          ],
+          "missing": [
+            "its spec, or a link to it"
+          ]
+        },
+        {
+          "id": "xp-ready",
+          "kind": "capability",
+          "capabilities": [
+            "check-dividend-safety"
+          ],
+          "missing": [
+            "its spec, or a link to it"
+          ]
+        },
+        {
+          "id": "xp-change",
+          "kind": "capability",
+          "capabilities": [
+            "check-dividend-safety"
+          ],
+          "missing": [
+            "its spec, or a link to it"
+          ]
+        },
+        {
+          "id": "component",
+          "kind": "change",
+          "capabilities": [
+            "check-dividend-safety"
+          ],
+          "missing": [
+            "check-dividend-safety: the spec it changed, or that it's unchanged",
+            "check-dividend-safety: the telemetry it changed, or that it's unchanged"
+          ]
+        },
+        {
+          "id": "xp-approve",
+          "kind": "capability",
+          "capabilities": [
+            "check-dividend-safety"
+          ],
+          "missing": [
+            "its spec, or a link to it"
+          ]
+        },
+        {
+          "id": "scenario",
+          "kind": "change",
+          "capabilities": [
+            "check-peers"
+          ]
+        },
+        {
+          "id": "refused",
+          "kind": "capability",
+          "capabilities": [
+            "check-dividend-safety"
+          ],
+          "missing": [
+            "its spec, or a link to it"
+          ]
+        },
+        {
+          "id": "grouped",
+          "kind": "capability",
+          "capabilities": [
+            "check-dividend-safety"
+          ],
+          "missing": [
+            "its spec, or a link to it"
+          ]
+        },
+        {
+          "id": "peers",
+          "kind": "none"
+        },
+        {
+          "id": "back",
+          "kind": "capability",
+          "capabilities": [
+            "check-dividend-safety"
+          ]
+        },
+        {
+          "id": "named",
+          "kind": "change",
+          "capabilities": [
+            "check-dividend-safety"
+          ],
+          "missing": [
+            "check-dividend-safety: the spec it changed, or that it's unchanged",
+            "check-dividend-safety: the telemetry it changed, or that it's unchanged"
+          ]
+        },
+        {
+          "id": "contracts",
+          "kind": "change",
+          "capabilities": [
+            "check-dividend-safety"
+          ],
+          "missing": [
+            "check-dividend-safety: the spec it changed, or that it's unchanged",
+            "check-dividend-safety: the telemetry it changed, or that it's unchanged"
+          ]
+        },
+        {
+          "id": "fx-msft",
+          "kind": "change",
+          "capabilities": [
+            "check-dividend-safety"
+          ],
+          "missing": [
+            "check-dividend-safety: the telemetry it changed, or that it's unchanged"
+          ]
+        },
+        {
+          "id": "fx-mcd",
+          "kind": "change",
+          "capabilities": [
+            "check-dividend-safety"
+          ],
+          "missing": [
+            "check-dividend-safety: the telemetry it changed, or that it's unchanged"
+          ]
+        },
+        {
+          "id": "fx-run",
+          "kind": "part",
+          "capabilities": [
+            "check-dividend-safety"
+          ],
+          "missing": [
+            "the part's spec beside its SEJ"
+          ]
+        },
+        {
+          "id": "offered",
+          "kind": "none"
+        },
+        {
+          "id": "authored",
+          "kind": "capability",
+          "capabilities": [
+            "check-dividend-safety"
+          ]
+        },
+        {
+          "id": "run-it",
+          "kind": "capability",
+          "capabilities": [
+            "check-dividend-safety"
+          ]
+        }
+      ]
+    },
+    {
+      "scene": "sej",
+      "beats": [
+        {
+          "id": "new",
+          "kind": "none"
+        },
+        {
+          "id": "paste",
+          "kind": "none"
+        },
+        {
+          "id": "name",
+          "kind": "change",
+          "capabilities": [
+            "assess-capital-intensity"
+          ]
+        },
+        {
+          "id": "ticker",
+          "kind": "change",
+          "capabilities": [
+            "assess-capital-intensity"
+          ],
+          "missing": [
+            "assess-capital-intensity: the telemetry it changed, or that it's unchanged"
+          ]
+        },
+        {
+          "id": "read",
+          "kind": "capability",
+          "capabilities": [
+            "assess-capital-intensity"
+          ]
+        },
+        {
+          "id": "request",
+          "kind": "part",
+          "capabilities": [
+            "assess-capital-intensity"
+          ]
+        },
+        {
+          "id": "share",
+          "kind": "capability",
+          "capabilities": [
+            "assess-capital-intensity"
+          ]
+        },
+        {
+          "id": "preview",
+          "kind": "capability",
+          "capabilities": [
+            "assess-capital-intensity"
+          ]
+        },
+        {
+          "id": "kept",
+          "kind": "change",
+          "capabilities": [
+            "assess-capital-intensity"
+          ],
+          "missing": [
+            "assess-capital-intensity: the spec it changed, or that it's unchanged"
+          ]
+        },
+        {
+          "id": "light-add",
+          "kind": "capability",
+          "capabilities": [
+            "assess-capital-intensity"
+          ],
+          "missing": [
+            "its spec, or a link to it"
+          ]
+        },
+        {
+          "id": "light",
+          "kind": "change",
+          "capabilities": [
+            "assess-capital-intensity"
+          ],
+          "missing": [
+            "assess-capital-intensity: the spec it changed, or that it's unchanged",
+            "assess-capital-intensity: the telemetry it changed, or that it's unchanged"
+          ]
+        },
+        {
+          "id": "heavy-add",
+          "kind": "capability",
+          "capabilities": [
+            "assess-capital-intensity"
+          ],
+          "missing": [
+            "its spec, or a link to it"
+          ]
+        },
+        {
+          "id": "heavy",
+          "kind": "change",
+          "capabilities": [
+            "assess-capital-intensity"
+          ],
+          "missing": [
+            "assess-capital-intensity: the spec it changed, or that it's unchanged",
+            "assess-capital-intensity: the telemetry it changed, or that it's unchanged"
+          ]
+        },
+        {
+          "id": "spec-link",
+          "kind": "part",
+          "capabilities": [
+            "assess-capital-intensity"
+          ]
+        },
+        {
+          "id": "spec-view",
+          "kind": "capability",
+          "capabilities": [
+            "assess-capital-intensity"
+          ]
+        },
+        {
+          "id": "promise",
+          "kind": "change",
+          "capabilities": [
+            "assess-capital-intensity"
+          ],
+          "missing": [
+            "assess-capital-intensity: the spec it changed, or that it's unchanged",
+            "assess-capital-intensity: the telemetry it changed, or that it's unchanged"
+          ]
+        },
+        {
+          "id": "run",
+          "kind": "capability",
+          "capabilities": [
+            "assess-capital-intensity"
+          ],
+          "missing": [
+            "its spec, or a link to it"
+          ]
+        },
+        {
+          "id": "contracts",
+          "kind": "change",
+          "capabilities": [
+            "assess-capital-intensity"
+          ],
+          "missing": [
+            "assess-capital-intensity: the spec it changed, or that it's unchanged",
+            "assess-capital-intensity: the telemetry it changed, or that it's unchanged"
+          ]
+        },
+        {
+          "id": "fx-light",
+          "kind": "change",
+          "capabilities": [
+            "assess-capital-intensity"
+          ],
+          "missing": [
+            "assess-capital-intensity: the telemetry it changed, or that it's unchanged"
+          ]
+        },
+        {
+          "id": "fx-number",
+          "kind": "change",
+          "capabilities": [
+            "assess-capital-intensity"
+          ],
+          "missing": [
+            "assess-capital-intensity: the spec it changed, or that it's unchanged",
+            "assess-capital-intensity: the telemetry it changed, or that it's unchanged"
+          ]
+        },
+        {
+          "id": "fx-short",
+          "kind": "change",
+          "capabilities": [
+            "assess-capital-intensity"
+          ],
+          "missing": [
+            "assess-capital-intensity: the spec it changed, or that it's unchanged",
+            "assess-capital-intensity: the telemetry it changed, or that it's unchanged"
+          ]
+        },
+        {
+          "id": "fx-run",
+          "kind": "part",
+          "capabilities": [
+            "assess-capital-intensity"
+          ],
+          "missing": [
+            "the part's spec beside its SEJ"
+          ]
+        },
+        {
+          "id": "fx-caught",
+          "kind": "part",
+          "capabilities": [
+            "assess-capital-intensity"
+          ],
+          "missing": [
+            "the part's spec beside its SEJ"
+          ]
+        },
+        {
+          "id": "declaration",
+          "kind": "capability",
+          "capabilities": [
+            "assess-capital-intensity"
+          ],
+          "missing": [
+            "its spec, or a link to it"
+          ]
+        },
+        {
+          "id": "submitted",
+          "kind": "capability",
+          "capabilities": [
+            "assess-capital-intensity"
+          ],
+          "missing": [
+            "its spec, or a link to it"
+          ]
+        },
+        {
+          "id": "gap",
+          "kind": "part",
+          "capabilities": [
+            "assess-capital-intensity"
+          ]
+        },
+        {
+          "id": "mend",
+          "kind": "change",
+          "capabilities": [
+            "assess-capital-intensity"
+          ],
+          "missing": [
+            "assess-capital-intensity: the spec it changed, or that it's unchanged",
+            "assess-capital-intensity: the telemetry it changed, or that it's unchanged"
+          ]
+        },
+        {
+          "id": "resubmitted",
+          "kind": "part",
+          "capabilities": [
+            "assess-capital-intensity"
+          ],
+          "missing": [
+            "the part's spec beside its SEJ"
+          ]
+        },
+        {
+          "id": "fractal-new",
+          "kind": "capability",
+          "capabilities": [
+            "assess-capital-intensity"
+          ],
+          "missing": [
+            "its spec, or a link to it"
+          ]
+        },
+        {
+          "id": "fractal-name",
+          "kind": "change",
+          "capabilities": [
+            "screen-capital-light-company"
+          ]
+        },
+        {
+          "id": "fractal-ticker",
+          "kind": "change",
+          "capabilities": [
+            "screen-capital-light-company"
+          ]
+        },
+        {
+          "id": "fractal-call",
+          "kind": "none"
+        },
+        {
+          "id": "fractal-light",
+          "kind": "change",
+          "capabilities": [
+            "screen-capital-light-company"
+          ]
+        },
+        {
+          "id": "fractal-heavy",
+          "kind": "change",
+          "capabilities": [
+            "screen-capital-light-company"
+          ]
+        },
+        {
+          "id": "fractal-words",
+          "kind": "change",
+          "capabilities": [
+            "screen-capital-light-company"
+          ]
+        },
+        {
+          "id": "fractal-submit",
+          "kind": "none"
+        }
+      ]
+    },
+    {
+      "scene": "kernels",
+      "beats": [
+        {
+          "id": "new",
+          "kind": "none"
+        },
+        {
+          "id": "paste",
+          "kind": "none"
+        },
+        {
+          "id": "name",
+          "kind": "change",
+          "capabilities": [
+            "review-customer-account"
+          ]
+        },
+        {
+          "id": "ticket",
+          "kind": "part",
+          "capabilities": [
+            "review-customer-account"
+          ]
+        },
+        {
+          "id": "triage",
+          "kind": "change",
+          "capabilities": [
+            "review-customer-account"
+          ],
+          "missing": [
+            "review-customer-account: the spec it changed, or that it's unchanged",
+            "review-customer-account: the telemetry it changed, or that it's unchanged"
+          ]
+        },
+        {
+          "id": "late-fee",
+          "kind": "change",
+          "capabilities": [
+            "review-customer-account"
+          ],
+          "missing": [
+            "review-customer-account: the spec it changed, or that it's unchanged",
+            "review-customer-account: the telemetry it changed, or that it's unchanged"
+          ]
+        },
+        {
+          "id": "reorder",
+          "kind": "change",
+          "capabilities": [
+            "review-customer-account"
+          ],
+          "missing": [
+            "review-customer-account: the spec it changed, or that it's unchanged",
+            "review-customer-account: the telemetry it changed, or that it's unchanged"
+          ]
+        },
+        {
+          "id": "credit",
+          "kind": "change",
+          "capabilities": [
+            "review-customer-account"
+          ],
+          "missing": [
+            "review-customer-account: the spec it changed, or that it's unchanged",
+            "review-customer-account: the telemetry it changed, or that it's unchanged"
+          ]
+        },
+        {
+          "id": "priority",
+          "kind": "change",
+          "capabilities": [
+            "review-customer-account"
+          ],
+          "missing": [
+            "review-customer-account: the spec it changed, or that it's unchanged",
+            "review-customer-account: the telemetry it changed, or that it's unchanged"
+          ]
+        },
+        {
+          "id": "standard",
+          "kind": "change",
+          "capabilities": [
+            "review-customer-account"
+          ],
+          "missing": [
+            "review-customer-account: the spec it changed, or that it's unchanged",
+            "review-customer-account: the telemetry it changed, or that it's unchanged"
+          ]
+        },
+        {
+          "id": "words",
+          "kind": "change",
+          "capabilities": [
+            "review-customer-account"
+          ],
+          "missing": [
+            "review-customer-account: the spec it changed, or that it's unchanged",
+            "review-customer-account: the telemetry it changed, or that it's unchanged"
+          ]
+        },
+        {
+          "id": "topology",
+          "kind": "capability",
+          "capabilities": [
+            "review-customer-account"
+          ]
+        },
+        {
+          "id": "profile-node",
+          "kind": "part",
+          "capabilities": [
+            "review-customer-account"
+          ]
+        },
+        {
+          "id": "profile-csharp",
+          "kind": "part",
+          "capabilities": [
+            "review-customer-account"
+          ]
+        },
+        {
+          "id": "profile-java",
+          "kind": "part",
+          "capabilities": [
+            "review-customer-account"
+          ]
+        },
+        {
+          "id": "profile-python",
+          "kind": "part",
+          "capabilities": [
+            "review-customer-account"
+          ]
+        },
+        {
+          "id": "kernel",
+          "kind": "capability",
+          "capabilities": [
+            "review-customer-account"
+          ]
+        },
+        {
+          "id": "contracts",
+          "kind": "change",
+          "capabilities": [
+            "review-customer-account"
+          ],
+          "missing": [
+            "review-customer-account: the spec it changed, or that it's unchanged",
+            "review-customer-account: the telemetry it changed, or that it's unchanged"
+          ]
+        },
+        {
+          "id": "fx-priority",
+          "kind": "change",
+          "capabilities": [
+            "review-customer-account"
+          ],
+          "missing": [
+            "review-customer-account: the telemetry it changed, or that it's unchanged"
+          ]
+        },
+        {
+          "id": "fx-standard",
+          "kind": "change",
+          "capabilities": [
+            "review-customer-account"
+          ],
+          "missing": [
+            "review-customer-account: the telemetry it changed, or that it's unchanged"
+          ]
+        },
+        {
+          "id": "fx-sku",
+          "kind": "change",
+          "capabilities": [
+            "review-customer-account"
+          ],
+          "missing": [
+            "review-customer-account: the spec it changed, or that it's unchanged",
+            "review-customer-account: the telemetry it changed, or that it's unchanged"
+          ]
+        },
+        {
+          "id": "fx-run",
+          "kind": "part",
+          "capabilities": [
+            "review-customer-account"
+          ],
+          "missing": [
+            "the part's spec beside its SEJ"
+          ]
+        },
+        {
+          "id": "fx-caught",
+          "kind": "part",
+          "capabilities": [
+            "review-customer-account"
+          ],
+          "missing": [
+            "the part's spec beside its SEJ"
+          ]
+        },
+        {
+          "id": "run",
+          "kind": "part",
+          "capabilities": [
+            "review-customer-account"
+          ],
+          "missing": [
+            "the part's spec beside its SEJ"
+          ]
+        },
+        {
+          "id": "resolved",
+          "kind": "part",
+          "capabilities": [
+            "review-customer-account"
+          ],
+          "missing": [
+            "the part's spec beside its SEJ"
+          ]
+        },
+        {
+          "id": "resolved-rest",
+          "kind": "part",
+          "capabilities": [
+            "review-customer-account"
+          ],
+          "missing": [
+            "the part's spec beside its SEJ"
+          ]
+        },
+        {
+          "id": "kernel-run",
+          "kind": "capability",
+          "capabilities": [
+            "review-customer-account"
+          ]
+        },
+        {
+          "id": "step",
+          "kind": "part",
+          "capabilities": [
+            "review-customer-account"
+          ]
+        },
+        {
+          "id": "declare",
+          "kind": "part",
+          "capabilities": [
+            "review-customer-account"
+          ],
+          "missing": [
+            "the part's spec beside its SEJ"
+          ]
+        }
+      ]
+    },
+    {
+      "scene": "repair",
+      "beats": [
+        {
+          "id": "open",
+          "kind": "capability",
+          "capabilities": [
+            "fetch-finance15-module"
+          ]
+        },
+        {
+          "id": "agent",
+          "kind": "capability",
+          "capabilities": [
+            "fetch-finance15-module"
+          ]
+        },
+        {
+          "id": "fetched",
+          "kind": "change",
+          "capabilities": [
+            "fetch-finance15-module"
+          ],
+          "missing": [
+            "fetch-finance15-module: the spec it changed, or that it's unchanged",
+            "fetch-finance15-module: the telemetry it changed, or that it's unchanged"
+          ]
+        },
+        {
+          "id": "failed",
+          "kind": "change",
+          "capabilities": [
+            "fetch-finance15-module"
+          ],
+          "missing": [
+            "fetch-finance15-module: the spec it changed, or that it's unchanged",
+            "fetch-finance15-module: the telemetry it changed, or that it's unchanged"
+          ]
+        },
+        {
+          "id": "selections-ok",
+          "kind": "part",
+          "capabilities": [
+            "fetch-finance15-module"
+          ]
+        },
+        {
+          "id": "fetched-words",
+          "kind": "part",
+          "capabilities": [
+            "fetch-finance15-module"
+          ]
+        },
+        {
+          "id": "failed-words",
+          "kind": "part",
+          "capabilities": [
+            "fetch-finance15-module"
+          ]
+        },
+        {
+          "id": "fields",
+          "kind": "part",
+          "capabilities": [
+            "fetch-finance15-module"
+          ]
+        },
+        {
+          "id": "provider-words",
+          "kind": "part",
+          "capabilities": [
+            "fetch-finance15-module"
+          ]
+        },
+        {
+          "id": "stale",
+          "kind": "part",
+          "capabilities": [
+            "fetch-finance15-module"
+          ]
+        },
+        {
+          "id": "spec-link",
+          "kind": "part",
+          "capabilities": [
+            "fetch-finance15-module"
+          ]
+        },
+        {
+          "id": "submitted",
+          "kind": "part",
+          "capabilities": [
+            "fetch-finance15-module"
+          ],
+          "missing": [
+            "the part's spec beside its SEJ"
+          ]
+        }
+      ]
+    },
+    {
+      "scene": "repair-estate",
+      "beats": [
+        {
+          "id": "review",
+          "kind": "ontology"
+        },
+        {
+          "id": "open",
+          "kind": "ontology"
+        },
+        {
+          "id": "approve-all",
+          "kind": "change",
+          "capabilities": [
+            "accept-worker-handoff",
+            "analyze-financial-position",
+            "ask-model",
+            "ask-system-one",
+            "authoring-sla-assess-fulfillment-v1",
+            "call-mcp-tool",
+            "connect-mcp-server",
+            "download-artifact",
+            "fetch-finance15-module",
+            "generate-executive-financial-report-v10",
+            "generate-executive-financial-report-v11",
+            "generate-executive-financial-report-v12",
+            "generate-executive-financial-report-v13",
+            "generate-executive-financial-report-v14",
+            "generate-executive-financial-report-v15",
+            "generate-executive-financial-report-v17",
+            "generate-executive-financial-report-v2",
+            "generate-executive-financial-report-v3",
+            "generate-executive-financial-report-v4",
+            "generate-executive-financial-report-v5",
+            "generate-executive-financial-report-v8",
+            "generate-executive-financial-report-v9",
+            "normalize-financial-position",
+            "request-capability-from-objective-v3"
+          ],
+          "missing": [
+            "accept-worker-handoff: the spec it changed, or that it's unchanged",
+            "accept-worker-handoff: the telemetry it changed, or that it's unchanged",
+            "analyze-financial-position: the spec it changed, or that it's unchanged",
+            "analyze-financial-position: the telemetry it changed, or that it's unchanged",
+            "ask-model: the spec it changed, or that it's unchanged",
+            "ask-model: the telemetry it changed, or that it's unchanged",
+            "ask-system-one: the spec it changed, or that it's unchanged",
+            "ask-system-one: the telemetry it changed, or that it's unchanged",
+            "authoring-sla-assess-fulfillment-v1: the spec it changed, or that it's unchanged",
+            "authoring-sla-assess-fulfillment-v1: the telemetry it changed, or that it's unchanged",
+            "call-mcp-tool: the spec it changed, or that it's unchanged",
+            "call-mcp-tool: the telemetry it changed, or that it's unchanged",
+            "connect-mcp-server: the spec it changed, or that it's unchanged",
+            "connect-mcp-server: the telemetry it changed, or that it's unchanged",
+            "download-artifact: the spec it changed, or that it's unchanged",
+            "download-artifact: the telemetry it changed, or that it's unchanged",
+            "fetch-finance15-module: the spec it changed, or that it's unchanged",
+            "fetch-finance15-module: the telemetry it changed, or that it's unchanged",
+            "generate-executive-financial-report-v10: the spec it changed, or that it's unchanged",
+            "generate-executive-financial-report-v10: the telemetry it changed, or that it's unchanged",
+            "generate-executive-financial-report-v11: the spec it changed, or that it's unchanged",
+            "generate-executive-financial-report-v11: the telemetry it changed, or that it's unchanged",
+            "generate-executive-financial-report-v12: the spec it changed, or that it's unchanged",
+            "generate-executive-financial-report-v12: the telemetry it changed, or that it's unchanged",
+            "generate-executive-financial-report-v13: the spec it changed, or that it's unchanged",
+            "generate-executive-financial-report-v13: the telemetry it changed, or that it's unchanged",
+            "generate-executive-financial-report-v14: the spec it changed, or that it's unchanged",
+            "generate-executive-financial-report-v14: the telemetry it changed, or that it's unchanged",
+            "generate-executive-financial-report-v15: the spec it changed, or that it's unchanged",
+            "generate-executive-financial-report-v15: the telemetry it changed, or that it's unchanged",
+            "generate-executive-financial-report-v17: the spec it changed, or that it's unchanged",
+            "generate-executive-financial-report-v17: the telemetry it changed, or that it's unchanged",
+            "generate-executive-financial-report-v2: the spec it changed, or that it's unchanged",
+            "generate-executive-financial-report-v2: the telemetry it changed, or that it's unchanged",
+            "generate-executive-financial-report-v3: the spec it changed, or that it's unchanged",
+            "generate-executive-financial-report-v3: the telemetry it changed, or that it's unchanged",
+            "generate-executive-financial-report-v4: the spec it changed, or that it's unchanged",
+            "generate-executive-financial-report-v4: the telemetry it changed, or that it's unchanged",
+            "generate-executive-financial-report-v5: the spec it changed, or that it's unchanged",
+            "generate-executive-financial-report-v5: the telemetry it changed, or that it's unchanged",
+            "generate-executive-financial-report-v8: the spec it changed, or that it's unchanged",
+            "generate-executive-financial-report-v8: the telemetry it changed, or that it's unchanged",
+            "generate-executive-financial-report-v9: the spec it changed, or that it's unchanged",
+            "generate-executive-financial-report-v9: the telemetry it changed, or that it's unchanged",
+            "normalize-financial-position: the spec it changed, or that it's unchanged",
+            "normalize-financial-position: the telemetry it changed, or that it's unchanged",
+            "request-capability-from-objective-v3: the spec it changed, or that it's unchanged",
+            "request-capability-from-objective-v3: the telemetry it changed, or that it's unchanged"
+          ]
+        },
+        {
+          "id": "working",
+          "kind": "ontology"
+        },
+        {
+          "id": "first",
+          "kind": "ontology"
+        },
+        {
+          "id": "second",
+          "kind": "ontology"
+        },
+        {
+          "id": "pilot",
+          "kind": "ontology"
+        },
+        {
+          "id": "queue",
+          "kind": "ontology"
+        },
+        {
+          "id": "pause",
+          "kind": "ontology"
+        },
+        {
+          "id": "submitted",
+          "kind": "ontology"
+        },
+        {
+          "id": "done",
+          "kind": "ontology"
+        }
+      ]
+    }
+  ]
+}
