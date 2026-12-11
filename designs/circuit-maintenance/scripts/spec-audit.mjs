@@ -57,7 +57,7 @@ function auditBeat(S0, S, D, html) {
     const id = String(S.sel).split(':').slice(1).join(':'), cap = S.E.circuits[id] ? id : null;
     if (cap) return { kind: 'mcp', caps: [cap], missing: has(html, 'mcp-tool-spec') ? [] : ['its tool beside the spec it comes from'] };
   }
-  if (S.view === 'providers' && kind === 'port') return { kind: 'provider', caps: [], missing: has(html, 'pv-spec') ? [] : ['the spec its circuit is written from'] };
+  if (S.view === 'providers' && kind === 'port' && !S.panel) return { kind: 'provider', caps: [], missing: has(html, 'pv-spec') ? [] : ['the spec its circuit is written from'] };
   return { kind: 'none', caps: [], missing: [] };
 }
 

@@ -1,4 +1,5 @@
 {
+ "$schema": "../contracts/spec-audit.draft.schema.json",
  "about": "Every beat of every scene held to the feature spec it touches (scripts/spec-audit.mjs): a changes, b inspects, c offers elsewhere, d touches no capability.",
  "beats": [
   {

@@ -79,7 +79,7 @@ export function auditOf(D) {
 
 if (process.argv[1] && pathToFileURL(path.resolve(process.argv[1])).href === import.meta.url) {
   const R = auditOf(bundle()), bad = R.filter((r) => r.short.length);
-  fs.writeFileSync(path.join(DESIGN, 'data/spec-audit.json'), JSON.stringify({ about: 'Every beat of every scene held to the feature spec it touches (scripts/spec-audit.mjs): a changes, b inspects, c offers elsewhere, d touches no capability.', beats: R }, null, 1) + '\n');
+  fs.writeFileSync(path.join(DESIGN, 'data/spec-audit.json'), JSON.stringify({ $schema: '../contracts/spec-audit.draft.schema.json', about: 'Every beat of every scene held to the feature spec it touches (scripts/spec-audit.mjs): a changes, b inspects, c offers elsewhere, d touches no capability.', beats: R }, null, 1) + '\n');
   const by = (/** @type {string} */ k) => `${k} ${R.filter((r) => r.kind === k).length} (${bad.filter((r) => r.kind === k).length} short)`;
   for (const r of bad) console.log(`${r.scene} ${r.beat} [${r.kind}]: ${r.short.join('; ')}`);
   console.log(`${R.length} beats: ${['a', 'b', 'c', 'd'].map(by).join(', ')}`);

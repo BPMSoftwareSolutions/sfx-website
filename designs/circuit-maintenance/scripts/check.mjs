@@ -780,6 +780,14 @@ if (!(await loadEngine(D))) report('the chart and document engines of the capabi
   }
 }
 
+// ------------------------------------------------------------------ every beat shows the spec and the SEJ it touches (scripts/spec-audit.mjs)
+{
+  const { auditOf } = await import(pathToFileURL(path.join(DESIGN, 'scripts/spec-audit.mjs')).href);
+  const r = auditOf(D), kept = fs.readFileSync(path.join(DESIGN, 'data/spec-audit.json'), 'utf8');
+  const short = r.scenes.flatMap((/** @type {any} */ s) => s.beats.filter((/** @type {any} */ b) => b.missing).map((/** @type {any} */ b) => `${s.scene} ${b.id} (${b.kind}): ${b.missing.join('; ')}`));
+  report(`every one of the ${r.beats} beats shows the feature spec and the SEJ it touches (${Object.entries(r.byKind).map(([k, v]) => `${k} ${/** @type {any} */ (v).beats}`).join(', ')}), and data/spec-audit.json is that audit`, [...short, ...(kept === JSON.stringify(r, null, 2) + '\n' ? [] : ['data/spec-audit.json is not what the scenes show now (node designs/circuit-maintenance/scripts/spec-audit.mjs)'])]);
+}
+
 // ------------------------------------------------------------------ the narration, as it is heard
 for (const id of D.story.scenes) report(`scene ${id}: its narration reads as speech (the production policy's speech rules)`, heardFindingsOf(id));
 

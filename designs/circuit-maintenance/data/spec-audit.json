@@ -4,20 +4,20 @@
   "beats": 393,
   "byKind": {
     "none": {
-      "beats": 88,
+      "beats": 92,
       "short": 0
     },
     "capability": {
-      "beats": 62,
-      "short": 36
+      "beats": 97,
+      "short": 0
     },
     "part": {
-      "beats": 108,
-      "short": 35
+      "beats": 73,
+      "short": 0
     },
     "change": {
       "beats": 89,
-      "short": 69
+      "short": 0
     },
     "ontology": {
       "beats": 16,
@@ -25,11 +25,11 @@
     },
     "mcp": {
       "beats": 2,
-      "short": 2
+      "short": 0
     },
     "provider": {
-      "beats": 28,
-      "short": 28
+      "beats": 24,
+      "short": 0
     }
   },
   "scenes": [
@@ -77,9 +77,6 @@
           "kind": "capability",
           "capabilities": [
             "generate-executive-financial-report"
-          ],
-          "missing": [
-            "its spec, or a link to it"
           ]
         },
         {
@@ -87,9 +84,6 @@
           "kind": "capability",
           "capabilities": [
             "generate-executive-financial-report"
-          ],
-          "missing": [
-            "its spec, or a link to it"
           ]
         },
         {
@@ -97,10 +91,6 @@
           "kind": "change",
           "capabilities": [
             "generate-executive-financial-report"
-          ],
-          "missing": [
-            "generate-executive-financial-report: the spec it changed, or that it's unchanged",
-            "generate-executive-financial-report: the telemetry it changed, or that it's unchanged"
           ]
         },
         {
@@ -150,9 +140,6 @@
           "kind": "capability",
           "capabilities": [
             "generate-executive-financial-report"
-          ],
-          "missing": [
-            "its spec, or a link to it"
           ]
         },
         {
@@ -160,9 +147,6 @@
           "kind": "capability",
           "capabilities": [
             "generate-executive-financial-report"
-          ],
-          "missing": [
-            "its spec, or a link to it"
           ]
         },
         {
@@ -170,9 +154,6 @@
           "kind": "capability",
           "capabilities": [
             "generate-executive-financial-report"
-          ],
-          "missing": [
-            "its spec, or a link to it"
           ]
         },
         {
@@ -180,9 +161,6 @@
           "kind": "capability",
           "capabilities": [
             "generate-executive-financial-report"
-          ],
-          "missing": [
-            "its spec, or a link to it"
           ]
         },
         {
@@ -190,9 +168,6 @@
           "kind": "capability",
           "capabilities": [
             "generate-executive-financial-report"
-          ],
-          "missing": [
-            "its spec, or a link to it"
           ]
         },
         {
@@ -200,9 +175,6 @@
           "kind": "capability",
           "capabilities": [
             "generate-executive-financial-report"
-          ],
-          "missing": [
-            "its spec, or a link to it"
           ]
         }
       ]
@@ -237,9 +209,6 @@
           "kind": "change",
           "capabilities": [
             "explain-financial-position"
-          ],
-          "missing": [
-            "explain-financial-position: the telemetry it changed, or that it's unchanged"
           ]
         },
         {
@@ -254,10 +223,6 @@
           "kind": "change",
           "capabilities": [
             "explain-financial-position"
-          ],
-          "missing": [
-            "explain-financial-position: the spec it changed, or that it's unchanged",
-            "explain-financial-position: the telemetry it changed, or that it's unchanged"
           ]
         },
         {
@@ -279,10 +244,6 @@
           "kind": "change",
           "capabilities": [
             "explain-financial-position"
-          ],
-          "missing": [
-            "explain-financial-position: the spec it changed, or that it's unchanged",
-            "explain-financial-position: the telemetry it changed, or that it's unchanged"
           ]
         },
         {
@@ -290,10 +251,6 @@
           "kind": "change",
           "capabilities": [
             "explain-financial-position"
-          ],
-          "missing": [
-            "explain-financial-position: the spec it changed, or that it's unchanged",
-            "explain-financial-position: the telemetry it changed, or that it's unchanged"
           ]
         },
         {
@@ -301,10 +258,6 @@
           "kind": "change",
           "capabilities": [
             "explain-financial-position"
-          ],
-          "missing": [
-            "explain-financial-position: the spec it changed, or that it's unchanged",
-            "explain-financial-position: the telemetry it changed, or that it's unchanged"
           ]
         },
         {
@@ -312,10 +265,6 @@
           "kind": "change",
           "capabilities": [
             "explain-financial-position"
-          ],
-          "missing": [
-            "explain-financial-position: the spec it changed, or that it's unchanged",
-            "explain-financial-position: the telemetry it changed, or that it's unchanged"
           ]
         },
         {
@@ -323,10 +272,6 @@
           "kind": "change",
           "capabilities": [
             "explain-financial-position"
-          ],
-          "missing": [
-            "explain-financial-position: the spec it changed, or that it's unchanged",
-            "explain-financial-position: the telemetry it changed, or that it's unchanged"
           ]
         },
         {
@@ -334,10 +279,6 @@
           "kind": "change",
           "capabilities": [
             "explain-financial-position"
-          ],
-          "missing": [
-            "explain-financial-position: the spec it changed, or that it's unchanged",
-            "explain-financial-position: the telemetry it changed, or that it's unchanged"
           ]
         },
         {
@@ -359,10 +300,6 @@
           "kind": "change",
           "capabilities": [
             "explain-financial-position"
-          ],
-          "missing": [
-            "explain-financial-position: the spec it changed, or that it's unchanged",
-            "explain-financial-position: the telemetry it changed, or that it's unchanged"
           ]
         },
         {
@@ -468,10 +405,6 @@
           "kind": "change",
           "capabilities": [
             "explain-financial-position"
-          ],
-          "missing": [
-            "explain-financial-position: the spec it changed, or that it's unchanged",
-            "explain-financial-position: the telemetry it changed, or that it's unchanged"
           ]
         },
         {
@@ -493,10 +426,6 @@
           "kind": "change",
           "capabilities": [
             "explain-financial-position"
-          ],
-          "missing": [
-            "explain-financial-position: the spec it changed, or that it's unchanged",
-            "explain-financial-position: the telemetry it changed, or that it's unchanged"
           ]
         },
         {
@@ -518,9 +447,6 @@
           "kind": "change",
           "capabilities": [
             "explain-financial-position"
-          ],
-          "missing": [
-            "explain-financial-position: the telemetry it changed, or that it's unchanged"
           ]
         },
         {
@@ -553,22 +479,16 @@
         },
         {
           "id": "tidy",
-          "kind": "part",
+          "kind": "capability",
           "capabilities": [
             "explain-financial-position"
-          ],
-          "missing": [
-            "the part's spec beside its SEJ"
           ]
         },
         {
           "id": "go",
-          "kind": "part",
+          "kind": "capability",
           "capabilities": [
             "explain-financial-position"
-          ],
-          "missing": [
-            "the part's spec beside its SEJ"
           ]
         },
         {
@@ -576,10 +496,6 @@
           "kind": "change",
           "capabilities": [
             "explain-financial-position"
-          ],
-          "missing": [
-            "explain-financial-position: the spec it changed, or that it's unchanged",
-            "explain-financial-position: the telemetry it changed, or that it's unchanged"
           ]
         },
         {
@@ -587,9 +503,6 @@
           "kind": "change",
           "capabilities": [
             "explain-financial-position"
-          ],
-          "missing": [
-            "explain-financial-position: the telemetry it changed, or that it's unchanged"
           ]
         },
         {
@@ -597,9 +510,6 @@
           "kind": "change",
           "capabilities": [
             "explain-financial-position"
-          ],
-          "missing": [
-            "explain-financial-position: the telemetry it changed, or that it's unchanged"
           ]
         },
         {
@@ -607,9 +517,6 @@
           "kind": "change",
           "capabilities": [
             "explain-financial-position"
-          ],
-          "missing": [
-            "explain-financial-position: the telemetry it changed, or that it's unchanged"
           ]
         },
         {
@@ -617,40 +524,27 @@
           "kind": "change",
           "capabilities": [
             "explain-financial-position"
-          ],
-          "missing": [
-            "explain-financial-position: the spec it changed, or that it's unchanged",
-            "explain-financial-position: the telemetry it changed, or that it's unchanged"
           ]
         },
         {
           "id": "fx-run",
-          "kind": "part",
+          "kind": "capability",
           "capabilities": [
             "explain-financial-position"
-          ],
-          "missing": [
-            "the part's spec beside its SEJ"
           ]
         },
         {
           "id": "fx-caught",
-          "kind": "part",
+          "kind": "capability",
           "capabilities": [
             "explain-financial-position"
-          ],
-          "missing": [
-            "the part's spec beside its SEJ"
           ]
         },
         {
           "id": "changes",
-          "kind": "part",
+          "kind": "capability",
           "capabilities": [
             "explain-financial-position"
-          ],
-          "missing": [
-            "the part's spec beside its SEJ"
           ]
         },
         {
@@ -658,9 +552,6 @@
           "kind": "capability",
           "capabilities": [
             "explain-financial-position"
-          ],
-          "missing": [
-            "its spec, or a link to it"
           ]
         },
         {
@@ -668,9 +559,6 @@
           "kind": "capability",
           "capabilities": [
             "explain-financial-position"
-          ],
-          "missing": [
-            "its spec, or a link to it"
           ]
         }
       ]
@@ -706,10 +594,6 @@
           "kind": "change",
           "capabilities": [
             "list-providers"
-          ],
-          "missing": [
-            "list-providers: the spec it changed, or that it's unchanged",
-            "list-providers: the telemetry it changed, or that it's unchanged"
           ]
         },
         {
@@ -731,9 +615,6 @@
           "kind": "capability",
           "capabilities": [
             "list-providers"
-          ],
-          "missing": [
-            "its spec, or a link to it"
           ]
         },
         {
@@ -741,9 +622,6 @@
           "kind": "capability",
           "capabilities": [
             "list-providers"
-          ],
-          "missing": [
-            "its spec, or a link to it"
           ]
         },
         {
@@ -762,10 +640,6 @@
           "kind": "change",
           "capabilities": [
             "generate-executive-financial-report-v14"
-          ],
-          "missing": [
-            "generate-executive-financial-report-v14: the spec it changed, or that it's unchanged",
-            "generate-executive-financial-report-v14: the telemetry it changed, or that it's unchanged"
           ]
         },
         {
@@ -865,9 +739,6 @@
           "kind": "mcp",
           "capabilities": [
             "call-mcp-tool"
-          ],
-          "missing": [
-            "its tool beside the spec it comes from"
           ]
         },
         {
@@ -875,9 +746,6 @@
           "kind": "mcp",
           "capabilities": [
             "call-mcp-tool"
-          ],
-          "missing": [
-            "its tool beside the spec it comes from"
           ]
         },
         {
@@ -901,9 +769,6 @@
           "kind": "capability",
           "capabilities": [
             "call-mcp-tool"
-          ],
-          "missing": [
-            "its spec, or a link to it"
           ]
         },
         {
@@ -915,22 +780,16 @@
         },
         {
           "id": "changes",
-          "kind": "part",
+          "kind": "capability",
           "capabilities": [
             "call-mcp-tool"
-          ],
-          "missing": [
-            "the part's spec beside its SEJ"
           ]
         },
         {
           "id": "submitted",
-          "kind": "part",
+          "kind": "capability",
           "capabilities": [
             "call-mcp-tool"
-          ],
-          "missing": [
-            "the part's spec beside its SEJ"
           ]
         }
       ]
@@ -972,24 +831,15 @@
         },
         {
           "id": "port",
-          "kind": "provider",
-          "missing": [
-            "the spec its circuit is written from"
-          ]
+          "kind": "provider"
         },
         {
           "id": "scenario",
-          "kind": "provider",
-          "missing": [
-            "the spec its circuit is written from"
-          ]
+          "kind": "provider"
         },
         {
           "id": "verify",
-          "kind": "provider",
-          "missing": [
-            "the spec its circuit is written from"
-          ]
+          "kind": "provider"
         },
         {
           "id": "circuit",
@@ -1028,10 +878,6 @@
           "kind": "change",
           "capabilities": [
             "request-capability-from-objective-v3"
-          ],
-          "missing": [
-            "request-capability-from-objective-v3: the spec it changed, or that it's unchanged",
-            "request-capability-from-objective-v3: the telemetry it changed, or that it's unchanged"
           ]
         },
         {
@@ -1050,22 +896,16 @@
         },
         {
           "id": "run",
-          "kind": "part",
+          "kind": "capability",
           "capabilities": [
             "request-capability-from-objective-v3"
-          ],
-          "missing": [
-            "the part's spec beside its SEJ"
           ]
         },
         {
           "id": "submit",
-          "kind": "part",
+          "kind": "capability",
           "capabilities": [
             "request-capability-from-objective-v3"
-          ],
-          "missing": [
-            "the part's spec beside its SEJ"
           ]
         },
         {
@@ -1074,12 +914,9 @@
         },
         {
           "id": "refused",
-          "kind": "part",
+          "kind": "capability",
           "capabilities": [
             "request-capability-from-objective-v3"
-          ],
-          "missing": [
-            "the part's spec beside its SEJ"
           ]
         },
         {
@@ -1092,29 +929,20 @@
         },
         {
           "id": "reverify",
-          "kind": "provider",
-          "missing": [
-            "the spec its circuit is written from"
-          ]
+          "kind": "provider"
         },
         {
           "id": "answers",
-          "kind": "part",
+          "kind": "capability",
           "capabilities": [
             "request-capability-from-objective-v3"
-          ],
-          "missing": [
-            "the part's spec beside its SEJ"
           ]
         },
         {
           "id": "done",
-          "kind": "part",
+          "kind": "capability",
           "capabilities": [
             "request-capability-from-objective-v3"
-          ],
-          "missing": [
-            "the part's spec beside its SEJ"
           ]
         }
       ]
@@ -1144,31 +972,19 @@
         },
         {
           "id": "port",
-          "kind": "provider",
-          "missing": [
-            "the spec its circuit is written from"
-          ]
+          "kind": "provider"
         },
         {
           "id": "entry",
-          "kind": "provider",
-          "missing": [
-            "the spec its circuit is written from"
-          ]
+          "kind": "provider"
         },
         {
           "id": "scenario",
-          "kind": "provider",
-          "missing": [
-            "the spec its circuit is written from"
-          ]
+          "kind": "provider"
         },
         {
           "id": "verify",
-          "kind": "provider",
-          "missing": [
-            "the spec its circuit is written from"
-          ]
+          "kind": "provider"
         },
         {
           "id": "scaffold",
@@ -1200,12 +1016,9 @@
         },
         {
           "id": "run",
-          "kind": "part",
+          "kind": "capability",
           "capabilities": [
             "render-web-page"
-          ],
-          "missing": [
-            "the part's spec beside its SEJ"
           ]
         },
         {
@@ -1213,10 +1026,6 @@
           "kind": "change",
           "capabilities": [
             "render-web-page"
-          ],
-          "missing": [
-            "render-web-page: the spec it changed, or that it's unchanged",
-            "render-web-page: the telemetry it changed, or that it's unchanged"
           ]
         },
         {
@@ -1224,29 +1033,20 @@
           "kind": "change",
           "capabilities": [
             "render-web-page"
-          ],
-          "missing": [
-            "render-web-page: the telemetry it changed, or that it's unchanged"
           ]
         },
         {
           "id": "fx-run",
-          "kind": "part",
+          "kind": "capability",
           "capabilities": [
             "render-web-page"
-          ],
-          "missing": [
-            "the part's spec beside its SEJ"
           ]
         },
         {
           "id": "submit",
-          "kind": "part",
+          "kind": "capability",
           "capabilities": [
             "render-web-page"
-          ],
-          "missing": [
-            "the part's spec beside its SEJ"
           ]
         },
         {
@@ -1267,17 +1067,11 @@
         },
         {
           "id": "reverify",
-          "kind": "provider",
-          "missing": [
-            "the spec its circuit is written from"
-          ]
+          "kind": "provider"
         },
         {
           "id": "done",
-          "kind": "provider",
-          "missing": [
-            "the spec its circuit is written from"
-          ]
+          "kind": "none"
         }
       ]
     },
@@ -1298,31 +1092,19 @@
         },
         {
           "id": "port",
-          "kind": "provider",
-          "missing": [
-            "the spec its circuit is written from"
-          ]
+          "kind": "provider"
         },
         {
           "id": "entry",
-          "kind": "provider",
-          "missing": [
-            "the spec its circuit is written from"
-          ]
+          "kind": "provider"
         },
         {
           "id": "scenario",
-          "kind": "provider",
-          "missing": [
-            "the spec its circuit is written from"
-          ]
+          "kind": "provider"
         },
         {
           "id": "verify",
-          "kind": "provider",
-          "missing": [
-            "the spec its circuit is written from"
-          ]
+          "kind": "provider"
         },
         {
           "id": "scaffold",
@@ -1354,12 +1136,9 @@
         },
         {
           "id": "run",
-          "kind": "part",
+          "kind": "capability",
           "capabilities": [
             "compute-internal-rate-of-return"
-          ],
-          "missing": [
-            "the part's spec beside its SEJ"
           ]
         },
         {
@@ -1367,10 +1146,6 @@
           "kind": "change",
           "capabilities": [
             "compute-internal-rate-of-return"
-          ],
-          "missing": [
-            "compute-internal-rate-of-return: the spec it changed, or that it's unchanged",
-            "compute-internal-rate-of-return: the telemetry it changed, or that it's unchanged"
           ]
         },
         {
@@ -1378,29 +1153,20 @@
           "kind": "change",
           "capabilities": [
             "compute-internal-rate-of-return"
-          ],
-          "missing": [
-            "compute-internal-rate-of-return: the telemetry it changed, or that it's unchanged"
           ]
         },
         {
           "id": "fx-run",
-          "kind": "part",
+          "kind": "capability",
           "capabilities": [
             "compute-internal-rate-of-return"
-          ],
-          "missing": [
-            "the part's spec beside its SEJ"
           ]
         },
         {
           "id": "submit",
-          "kind": "part",
+          "kind": "capability",
           "capabilities": [
             "compute-internal-rate-of-return"
-          ],
-          "missing": [
-            "the part's spec beside its SEJ"
           ]
         },
         {
@@ -1409,10 +1175,7 @@
         },
         {
           "id": "unnamed",
-          "kind": "provider",
-          "missing": [
-            "the spec its circuit is written from"
-          ]
+          "kind": "provider"
         },
         {
           "id": "unnamed-selects",
@@ -1426,9 +1189,6 @@
           "kind": "change",
           "capabilities": [
             "compute-internal-rate-of-return"
-          ],
-          "missing": [
-            "compute-internal-rate-of-return: no strip"
           ]
         },
         {
@@ -1444,17 +1204,11 @@
         },
         {
           "id": "reverify",
-          "kind": "provider",
-          "missing": [
-            "the spec its circuit is written from"
-          ]
+          "kind": "provider"
         },
         {
           "id": "done",
-          "kind": "provider",
-          "missing": [
-            "the spec its circuit is written from"
-          ]
+          "kind": "none"
         }
       ]
     },
@@ -1479,24 +1233,15 @@
         },
         {
           "id": "port",
-          "kind": "provider",
-          "missing": [
-            "the spec its circuit is written from"
-          ]
+          "kind": "provider"
         },
         {
           "id": "scenario",
-          "kind": "provider",
-          "missing": [
-            "the spec its circuit is written from"
-          ]
+          "kind": "provider"
         },
         {
           "id": "verify",
-          "kind": "provider",
-          "missing": [
-            "the spec its circuit is written from"
-          ]
+          "kind": "provider"
         },
         {
           "id": "scaffold",
@@ -1528,12 +1273,9 @@
         },
         {
           "id": "run",
-          "kind": "part",
+          "kind": "capability",
           "capabilities": [
             "read-last-market-session"
-          ],
-          "missing": [
-            "the part's spec beside its SEJ"
           ]
         },
         {
@@ -1541,10 +1283,6 @@
           "kind": "change",
           "capabilities": [
             "read-last-market-session"
-          ],
-          "missing": [
-            "read-last-market-session: the spec it changed, or that it's unchanged",
-            "read-last-market-session: the telemetry it changed, or that it's unchanged"
           ]
         },
         {
@@ -1552,29 +1290,20 @@
           "kind": "change",
           "capabilities": [
             "read-last-market-session"
-          ],
-          "missing": [
-            "read-last-market-session: the telemetry it changed, or that it's unchanged"
           ]
         },
         {
           "id": "fx-run",
-          "kind": "part",
+          "kind": "capability",
           "capabilities": [
             "read-last-market-session"
-          ],
-          "missing": [
-            "the part's spec beside its SEJ"
           ]
         },
         {
           "id": "submit",
-          "kind": "part",
+          "kind": "capability",
           "capabilities": [
             "read-last-market-session"
-          ],
-          "missing": [
-            "the part's spec beside its SEJ"
           ]
         },
         {
@@ -1597,9 +1326,6 @@
           "kind": "change",
           "capabilities": [
             "read-last-market-session"
-          ],
-          "missing": [
-            "read-last-market-session: no strip"
           ]
         },
         {
@@ -1611,17 +1337,11 @@
         },
         {
           "id": "reverify",
-          "kind": "provider",
-          "missing": [
-            "the spec its circuit is written from"
-          ]
+          "kind": "provider"
         },
         {
           "id": "done",
-          "kind": "provider",
-          "missing": [
-            "the spec its circuit is written from"
-          ]
+          "kind": "none"
         }
       ]
     },
@@ -1650,31 +1370,19 @@
         },
         {
           "id": "port",
-          "kind": "provider",
-          "missing": [
-            "the spec its circuit is written from"
-          ]
+          "kind": "provider"
         },
         {
           "id": "entry",
-          "kind": "provider",
-          "missing": [
-            "the spec its circuit is written from"
-          ]
+          "kind": "provider"
         },
         {
           "id": "scenario",
-          "kind": "provider",
-          "missing": [
-            "the spec its circuit is written from"
-          ]
+          "kind": "provider"
         },
         {
           "id": "verify",
-          "kind": "provider",
-          "missing": [
-            "the spec its circuit is written from"
-          ]
+          "kind": "provider"
         },
         {
           "id": "scaffold",
@@ -1706,12 +1414,9 @@
         },
         {
           "id": "run",
-          "kind": "part",
+          "kind": "capability",
           "capabilities": [
             "read-bucket-object"
-          ],
-          "missing": [
-            "the part's spec beside its SEJ"
           ]
         },
         {
@@ -1719,10 +1424,6 @@
           "kind": "change",
           "capabilities": [
             "read-bucket-object"
-          ],
-          "missing": [
-            "read-bucket-object: the spec it changed, or that it's unchanged",
-            "read-bucket-object: the telemetry it changed, or that it's unchanged"
           ]
         },
         {
@@ -1730,29 +1431,20 @@
           "kind": "change",
           "capabilities": [
             "read-bucket-object"
-          ],
-          "missing": [
-            "read-bucket-object: the telemetry it changed, or that it's unchanged"
           ]
         },
         {
           "id": "fx-run",
-          "kind": "part",
+          "kind": "capability",
           "capabilities": [
             "read-bucket-object"
-          ],
-          "missing": [
-            "the part's spec beside its SEJ"
           ]
         },
         {
           "id": "submit",
-          "kind": "part",
+          "kind": "capability",
           "capabilities": [
             "read-bucket-object"
-          ],
-          "missing": [
-            "the part's spec beside its SEJ"
           ]
         },
         {
@@ -1769,17 +1461,11 @@
         },
         {
           "id": "reverify",
-          "kind": "provider",
-          "missing": [
-            "the spec its circuit is written from"
-          ]
+          "kind": "provider"
         },
         {
           "id": "done",
-          "kind": "provider",
-          "missing": [
-            "the spec its circuit is written from"
-          ]
+          "kind": "none"
         }
       ]
     },
@@ -1798,9 +1484,6 @@
           "kind": "capability",
           "capabilities": [
             "analyze-financial-position"
-          ],
-          "missing": [
-            "its spec, or a link to it"
           ]
         },
         {
@@ -1815,9 +1498,6 @@
           "kind": "change",
           "capabilities": [
             "analyze-peers"
-          ],
-          "missing": [
-            "analyze-peers: no strip"
           ]
         },
         {
@@ -1832,9 +1512,6 @@
           "kind": "capability",
           "capabilities": [
             "analyze-financial-position"
-          ],
-          "missing": [
-            "its spec, or a link to it"
           ]
         },
         {
@@ -1842,9 +1519,6 @@
           "kind": "capability",
           "capabilities": [
             "analyze-financial-position"
-          ],
-          "missing": [
-            "its spec, or a link to it"
           ]
         },
         {
@@ -1852,9 +1526,6 @@
           "kind": "capability",
           "capabilities": [
             "analyze-financial-position"
-          ],
-          "missing": [
-            "its spec, or a link to it"
           ]
         },
         {
@@ -1862,9 +1533,6 @@
           "kind": "capability",
           "capabilities": [
             "analyze-financial-position"
-          ],
-          "missing": [
-            "its spec, or a link to it"
           ]
         },
         {
@@ -1872,9 +1540,6 @@
           "kind": "capability",
           "capabilities": [
             "analyze-financial-position"
-          ],
-          "missing": [
-            "its spec, or a link to it"
           ]
         },
         {
@@ -1882,9 +1547,6 @@
           "kind": "capability",
           "capabilities": [
             "analyze-financial-position"
-          ],
-          "missing": [
-            "its spec, or a link to it"
           ]
         },
         {
@@ -1892,10 +1554,6 @@
           "kind": "change",
           "capabilities": [
             "analyze-financial-position"
-          ],
-          "missing": [
-            "analyze-financial-position: the spec it changed, or that it's unchanged",
-            "analyze-financial-position: the telemetry it changed, or that it's unchanged"
           ]
         },
         {
@@ -1903,9 +1561,6 @@
           "kind": "change",
           "capabilities": [
             "analyze-financial-position"
-          ],
-          "missing": [
-            "analyze-financial-position: the telemetry it changed, or that it's unchanged"
           ]
         },
         {
@@ -1927,10 +1582,6 @@
           "kind": "change",
           "capabilities": [
             "analyze-financial-position"
-          ],
-          "missing": [
-            "analyze-financial-position: the spec it changed, or that it's unchanged",
-            "analyze-financial-position: the telemetry it changed, or that it's unchanged"
           ]
         },
         {
@@ -1938,9 +1589,6 @@
           "kind": "capability",
           "capabilities": [
             "analyze-financial-position"
-          ],
-          "missing": [
-            "its spec, or a link to it"
           ]
         },
         {
@@ -1948,9 +1596,6 @@
           "kind": "capability",
           "capabilities": [
             "analyze-financial-position"
-          ],
-          "missing": [
-            "its spec, or a link to it"
           ]
         },
         {
@@ -1958,9 +1603,6 @@
           "kind": "capability",
           "capabilities": [
             "analyze-financial-position"
-          ],
-          "missing": [
-            "its spec, or a link to it"
           ]
         }
       ]
@@ -2032,9 +1674,6 @@
           "kind": "change",
           "capabilities": [
             "check-dividend-safety"
-          ],
-          "missing": [
-            "check-dividend-safety: the telemetry it changed, or that it's unchanged"
           ]
         },
         {
@@ -2049,10 +1688,6 @@
           "kind": "change",
           "capabilities": [
             "check-dividend-safety"
-          ],
-          "missing": [
-            "check-dividend-safety: the spec it changed, or that it's unchanged",
-            "check-dividend-safety: the telemetry it changed, or that it's unchanged"
           ]
         },
         {
@@ -2060,9 +1695,6 @@
           "kind": "capability",
           "capabilities": [
             "check-dividend-safety"
-          ],
-          "missing": [
-            "its spec, or a link to it"
           ]
         },
         {
@@ -2070,10 +1702,6 @@
           "kind": "change",
           "capabilities": [
             "check-dividend-safety"
-          ],
-          "missing": [
-            "check-dividend-safety: the spec it changed, or that it's unchanged",
-            "check-dividend-safety: the telemetry it changed, or that it's unchanged"
           ]
         },
         {
@@ -2081,10 +1709,6 @@
           "kind": "change",
           "capabilities": [
             "check-dividend-safety"
-          ],
-          "missing": [
-            "check-dividend-safety: the spec it changed, or that it's unchanged",
-            "check-dividend-safety: the telemetry it changed, or that it's unchanged"
           ]
         },
         {
@@ -2120,10 +1744,6 @@
           "kind": "change",
           "capabilities": [
             "check-dividend-safety"
-          ],
-          "missing": [
-            "check-dividend-safety: the spec it changed, or that it's unchanged",
-            "check-dividend-safety: the telemetry it changed, or that it's unchanged"
           ]
         },
         {
@@ -2138,9 +1758,6 @@
           "kind": "capability",
           "capabilities": [
             "check-dividend-safety"
-          ],
-          "missing": [
-            "its spec, or a link to it"
           ]
         },
         {
@@ -2148,9 +1765,6 @@
           "kind": "capability",
           "capabilities": [
             "check-dividend-safety"
-          ],
-          "missing": [
-            "its spec, or a link to it"
           ]
         },
         {
@@ -2158,9 +1772,6 @@
           "kind": "capability",
           "capabilities": [
             "check-dividend-safety"
-          ],
-          "missing": [
-            "its spec, or a link to it"
           ]
         },
         {
@@ -2168,10 +1779,6 @@
           "kind": "change",
           "capabilities": [
             "check-dividend-safety"
-          ],
-          "missing": [
-            "check-dividend-safety: the spec it changed, or that it's unchanged",
-            "check-dividend-safety: the telemetry it changed, or that it's unchanged"
           ]
         },
         {
@@ -2179,9 +1786,6 @@
           "kind": "capability",
           "capabilities": [
             "check-dividend-safety"
-          ],
-          "missing": [
-            "its spec, or a link to it"
           ]
         },
         {
@@ -2196,9 +1800,6 @@
           "kind": "capability",
           "capabilities": [
             "check-dividend-safety"
-          ],
-          "missing": [
-            "its spec, or a link to it"
           ]
         },
         {
@@ -2206,9 +1807,6 @@
           "kind": "capability",
           "capabilities": [
             "check-dividend-safety"
-          ],
-          "missing": [
-            "its spec, or a link to it"
           ]
         },
         {
@@ -2227,10 +1825,6 @@
           "kind": "change",
           "capabilities": [
             "check-dividend-safety"
-          ],
-          "missing": [
-            "check-dividend-safety: the spec it changed, or that it's unchanged",
-            "check-dividend-safety: the telemetry it changed, or that it's unchanged"
           ]
         },
         {
@@ -2238,10 +1832,6 @@
           "kind": "change",
           "capabilities": [
             "check-dividend-safety"
-          ],
-          "missing": [
-            "check-dividend-safety: the spec it changed, or that it's unchanged",
-            "check-dividend-safety: the telemetry it changed, or that it's unchanged"
           ]
         },
         {
@@ -2249,9 +1839,6 @@
           "kind": "change",
           "capabilities": [
             "check-dividend-safety"
-          ],
-          "missing": [
-            "check-dividend-safety: the telemetry it changed, or that it's unchanged"
           ]
         },
         {
@@ -2259,19 +1846,13 @@
           "kind": "change",
           "capabilities": [
             "check-dividend-safety"
-          ],
-          "missing": [
-            "check-dividend-safety: the telemetry it changed, or that it's unchanged"
           ]
         },
         {
           "id": "fx-run",
-          "kind": "part",
+          "kind": "capability",
           "capabilities": [
             "check-dividend-safety"
-          ],
-          "missing": [
-            "the part's spec beside its SEJ"
           ]
         },
         {
@@ -2317,9 +1898,6 @@
           "kind": "change",
           "capabilities": [
             "assess-capital-intensity"
-          ],
-          "missing": [
-            "assess-capital-intensity: the telemetry it changed, or that it's unchanged"
           ]
         },
         {
@@ -2355,9 +1933,6 @@
           "kind": "change",
           "capabilities": [
             "assess-capital-intensity"
-          ],
-          "missing": [
-            "assess-capital-intensity: the spec it changed, or that it's unchanged"
           ]
         },
         {
@@ -2365,9 +1940,6 @@
           "kind": "capability",
           "capabilities": [
             "assess-capital-intensity"
-          ],
-          "missing": [
-            "its spec, or a link to it"
           ]
         },
         {
@@ -2375,10 +1947,6 @@
           "kind": "change",
           "capabilities": [
             "assess-capital-intensity"
-          ],
-          "missing": [
-            "assess-capital-intensity: the spec it changed, or that it's unchanged",
-            "assess-capital-intensity: the telemetry it changed, or that it's unchanged"
           ]
         },
         {
@@ -2386,9 +1954,6 @@
           "kind": "capability",
           "capabilities": [
             "assess-capital-intensity"
-          ],
-          "missing": [
-            "its spec, or a link to it"
           ]
         },
         {
@@ -2396,10 +1961,6 @@
           "kind": "change",
           "capabilities": [
             "assess-capital-intensity"
-          ],
-          "missing": [
-            "assess-capital-intensity: the spec it changed, or that it's unchanged",
-            "assess-capital-intensity: the telemetry it changed, or that it's unchanged"
           ]
         },
         {
@@ -2421,10 +1982,6 @@
           "kind": "change",
           "capabilities": [
             "assess-capital-intensity"
-          ],
-          "missing": [
-            "assess-capital-intensity: the spec it changed, or that it's unchanged",
-            "assess-capital-intensity: the telemetry it changed, or that it's unchanged"
           ]
         },
         {
@@ -2432,9 +1989,6 @@
           "kind": "capability",
           "capabilities": [
             "assess-capital-intensity"
-          ],
-          "missing": [
-            "its spec, or a link to it"
           ]
         },
         {
@@ -2442,10 +1996,6 @@
           "kind": "change",
           "capabilities": [
             "assess-capital-intensity"
-          ],
-          "missing": [
-            "assess-capital-intensity: the spec it changed, or that it's unchanged",
-            "assess-capital-intensity: the telemetry it changed, or that it's unchanged"
           ]
         },
         {
@@ -2453,9 +2003,6 @@
           "kind": "change",
           "capabilities": [
             "assess-capital-intensity"
-          ],
-          "missing": [
-            "assess-capital-intensity: the telemetry it changed, or that it's unchanged"
           ]
         },
         {
@@ -2463,10 +2010,6 @@
           "kind": "change",
           "capabilities": [
             "assess-capital-intensity"
-          ],
-          "missing": [
-            "assess-capital-intensity: the spec it changed, or that it's unchanged",
-            "assess-capital-intensity: the telemetry it changed, or that it's unchanged"
           ]
         },
         {
@@ -2474,30 +2017,20 @@
           "kind": "change",
           "capabilities": [
             "assess-capital-intensity"
-          ],
-          "missing": [
-            "assess-capital-intensity: the spec it changed, or that it's unchanged",
-            "assess-capital-intensity: the telemetry it changed, or that it's unchanged"
           ]
         },
         {
           "id": "fx-run",
-          "kind": "part",
+          "kind": "capability",
           "capabilities": [
             "assess-capital-intensity"
-          ],
-          "missing": [
-            "the part's spec beside its SEJ"
           ]
         },
         {
           "id": "fx-caught",
-          "kind": "part",
+          "kind": "capability",
           "capabilities": [
             "assess-capital-intensity"
-          ],
-          "missing": [
-            "the part's spec beside its SEJ"
           ]
         },
         {
@@ -2505,9 +2038,6 @@
           "kind": "capability",
           "capabilities": [
             "assess-capital-intensity"
-          ],
-          "missing": [
-            "its spec, or a link to it"
           ]
         },
         {
@@ -2515,9 +2045,6 @@
           "kind": "capability",
           "capabilities": [
             "assess-capital-intensity"
-          ],
-          "missing": [
-            "its spec, or a link to it"
           ]
         },
         {
@@ -2532,20 +2059,13 @@
           "kind": "change",
           "capabilities": [
             "assess-capital-intensity"
-          ],
-          "missing": [
-            "assess-capital-intensity: the spec it changed, or that it's unchanged",
-            "assess-capital-intensity: the telemetry it changed, or that it's unchanged"
           ]
         },
         {
           "id": "resubmitted",
-          "kind": "part",
+          "kind": "capability",
           "capabilities": [
             "assess-capital-intensity"
-          ],
-          "missing": [
-            "the part's spec beside its SEJ"
           ]
         },
         {
@@ -2553,9 +2073,6 @@
           "kind": "capability",
           "capabilities": [
             "assess-capital-intensity"
-          ],
-          "missing": [
-            "its spec, or a link to it"
           ]
         },
         {
@@ -2633,10 +2150,6 @@
           "kind": "change",
           "capabilities": [
             "review-customer-account"
-          ],
-          "missing": [
-            "review-customer-account: the spec it changed, or that it's unchanged",
-            "review-customer-account: the telemetry it changed, or that it's unchanged"
           ]
         },
         {
@@ -2644,10 +2157,6 @@
           "kind": "change",
           "capabilities": [
             "review-customer-account"
-          ],
-          "missing": [
-            "review-customer-account: the spec it changed, or that it's unchanged",
-            "review-customer-account: the telemetry it changed, or that it's unchanged"
           ]
         },
         {
@@ -2655,10 +2164,6 @@
           "kind": "change",
           "capabilities": [
             "review-customer-account"
-          ],
-          "missing": [
-            "review-customer-account: the spec it changed, or that it's unchanged",
-            "review-customer-account: the telemetry it changed, or that it's unchanged"
           ]
         },
         {
@@ -2666,10 +2171,6 @@
           "kind": "change",
           "capabilities": [
             "review-customer-account"
-          ],
-          "missing": [
-            "review-customer-account: the spec it changed, or that it's unchanged",
-            "review-customer-account: the telemetry it changed, or that it's unchanged"
           ]
         },
         {
@@ -2677,10 +2178,6 @@
           "kind": "change",
           "capabilities": [
             "review-customer-account"
-          ],
-          "missing": [
-            "review-customer-account: the spec it changed, or that it's unchanged",
-            "review-customer-account: the telemetry it changed, or that it's unchanged"
           ]
         },
         {
@@ -2688,10 +2185,6 @@
           "kind": "change",
           "capabilities": [
             "review-customer-account"
-          ],
-          "missing": [
-            "review-customer-account: the spec it changed, or that it's unchanged",
-            "review-customer-account: the telemetry it changed, or that it's unchanged"
           ]
         },
         {
@@ -2699,10 +2192,6 @@
           "kind": "change",
           "capabilities": [
             "review-customer-account"
-          ],
-          "missing": [
-            "review-customer-account: the spec it changed, or that it's unchanged",
-            "review-customer-account: the telemetry it changed, or that it's unchanged"
           ]
         },
         {
@@ -2752,10 +2241,6 @@
           "kind": "change",
           "capabilities": [
             "review-customer-account"
-          ],
-          "missing": [
-            "review-customer-account: the spec it changed, or that it's unchanged",
-            "review-customer-account: the telemetry it changed, or that it's unchanged"
           ]
         },
         {
@@ -2763,9 +2248,6 @@
           "kind": "change",
           "capabilities": [
             "review-customer-account"
-          ],
-          "missing": [
-            "review-customer-account: the telemetry it changed, or that it's unchanged"
           ]
         },
         {
@@ -2773,9 +2255,6 @@
           "kind": "change",
           "capabilities": [
             "review-customer-account"
-          ],
-          "missing": [
-            "review-customer-account: the telemetry it changed, or that it's unchanged"
           ]
         },
         {
@@ -2783,60 +2262,41 @@
           "kind": "change",
           "capabilities": [
             "review-customer-account"
-          ],
-          "missing": [
-            "review-customer-account: the spec it changed, or that it's unchanged",
-            "review-customer-account: the telemetry it changed, or that it's unchanged"
           ]
         },
         {
           "id": "fx-run",
-          "kind": "part",
+          "kind": "capability",
           "capabilities": [
             "review-customer-account"
-          ],
-          "missing": [
-            "the part's spec beside its SEJ"
           ]
         },
         {
           "id": "fx-caught",
-          "kind": "part",
+          "kind": "capability",
           "capabilities": [
             "review-customer-account"
-          ],
-          "missing": [
-            "the part's spec beside its SEJ"
           ]
         },
         {
           "id": "run",
-          "kind": "part",
+          "kind": "capability",
           "capabilities": [
             "review-customer-account"
-          ],
-          "missing": [
-            "the part's spec beside its SEJ"
           ]
         },
         {
           "id": "resolved",
-          "kind": "part",
+          "kind": "capability",
           "capabilities": [
             "review-customer-account"
-          ],
-          "missing": [
-            "the part's spec beside its SEJ"
           ]
         },
         {
           "id": "resolved-rest",
-          "kind": "part",
+          "kind": "capability",
           "capabilities": [
             "review-customer-account"
-          ],
-          "missing": [
-            "the part's spec beside its SEJ"
           ]
         },
         {
@@ -2855,12 +2315,9 @@
         },
         {
           "id": "declare",
-          "kind": "part",
+          "kind": "capability",
           "capabilities": [
             "review-customer-account"
-          ],
-          "missing": [
-            "the part's spec beside its SEJ"
           ]
         }
       ]
@@ -2887,10 +2344,6 @@
           "kind": "change",
           "capabilities": [
             "fetch-finance15-module"
-          ],
-          "missing": [
-            "fetch-finance15-module: the spec it changed, or that it's unchanged",
-            "fetch-finance15-module: the telemetry it changed, or that it's unchanged"
           ]
         },
         {
@@ -2898,10 +2351,6 @@
           "kind": "change",
           "capabilities": [
             "fetch-finance15-module"
-          ],
-          "missing": [
-            "fetch-finance15-module: the spec it changed, or that it's unchanged",
-            "fetch-finance15-module: the telemetry it changed, or that it's unchanged"
           ]
         },
         {
@@ -2955,12 +2404,9 @@
         },
         {
           "id": "submitted",
-          "kind": "part",
+          "kind": "capability",
           "capabilities": [
             "fetch-finance15-module"
-          ],
-          "missing": [
-            "the part's spec beside its SEJ"
           ]
         }
       ]
@@ -3004,56 +2450,6 @@
             "generate-executive-financial-report-v9",
             "normalize-financial-position",
             "request-capability-from-objective-v3"
-          ],
-          "missing": [
-            "accept-worker-handoff: the spec it changed, or that it's unchanged",
-            "accept-worker-handoff: the telemetry it changed, or that it's unchanged",
-            "analyze-financial-position: the spec it changed, or that it's unchanged",
-            "analyze-financial-position: the telemetry it changed, or that it's unchanged",
-            "ask-model: the spec it changed, or that it's unchanged",
-            "ask-model: the telemetry it changed, or that it's unchanged",
-            "ask-system-one: the spec it changed, or that it's unchanged",
-            "ask-system-one: the telemetry it changed, or that it's unchanged",
-            "authoring-sla-assess-fulfillment-v1: the spec it changed, or that it's unchanged",
-            "authoring-sla-assess-fulfillment-v1: the telemetry it changed, or that it's unchanged",
-            "call-mcp-tool: the spec it changed, or that it's unchanged",
-            "call-mcp-tool: the telemetry it changed, or that it's unchanged",
-            "connect-mcp-server: the spec it changed, or that it's unchanged",
-            "connect-mcp-server: the telemetry it changed, or that it's unchanged",
-            "download-artifact: the spec it changed, or that it's unchanged",
-            "download-artifact: the telemetry it changed, or that it's unchanged",
-            "fetch-finance15-module: the spec it changed, or that it's unchanged",
-            "fetch-finance15-module: the telemetry it changed, or that it's unchanged",
-            "generate-executive-financial-report-v10: the spec it changed, or that it's unchanged",
-            "generate-executive-financial-report-v10: the telemetry it changed, or that it's unchanged",
-            "generate-executive-financial-report-v11: the spec it changed, or that it's unchanged",
-            "generate-executive-financial-report-v11: the telemetry it changed, or that it's unchanged",
-            "generate-executive-financial-report-v12: the spec it changed, or that it's unchanged",
-            "generate-executive-financial-report-v12: the telemetry it changed, or that it's unchanged",
-            "generate-executive-financial-report-v13: the spec it changed, or that it's unchanged",
-            "generate-executive-financial-report-v13: the telemetry it changed, or that it's unchanged",
-            "generate-executive-financial-report-v14: the spec it changed, or that it's unchanged",
-            "generate-executive-financial-report-v14: the telemetry it changed, or that it's unchanged",
-            "generate-executive-financial-report-v15: the spec it changed, or that it's unchanged",
-            "generate-executive-financial-report-v15: the telemetry it changed, or that it's unchanged",
-            "generate-executive-financial-report-v17: the spec it changed, or that it's unchanged",
-            "generate-executive-financial-report-v17: the telemetry it changed, or that it's unchanged",
-            "generate-executive-financial-report-v2: the spec it changed, or that it's unchanged",
-            "generate-executive-financial-report-v2: the telemetry it changed, or that it's unchanged",
-            "generate-executive-financial-report-v3: the spec it changed, or that it's unchanged",
-            "generate-executive-financial-report-v3: the telemetry it changed, or that it's unchanged",
-            "generate-executive-financial-report-v4: the spec it changed, or that it's unchanged",
-            "generate-executive-financial-report-v4: the telemetry it changed, or that it's unchanged",
-            "generate-executive-financial-report-v5: the spec it changed, or that it's unchanged",
-            "generate-executive-financial-report-v5: the telemetry it changed, or that it's unchanged",
-            "generate-executive-financial-report-v8: the spec it changed, or that it's unchanged",
-            "generate-executive-financial-report-v8: the telemetry it changed, or that it's unchanged",
-            "generate-executive-financial-report-v9: the spec it changed, or that it's unchanged",
-            "generate-executive-financial-report-v9: the telemetry it changed, or that it's unchanged",
-            "normalize-financial-position: the spec it changed, or that it's unchanged",
-            "normalize-financial-position: the telemetry it changed, or that it's unchanged",
-            "request-capability-from-objective-v3: the spec it changed, or that it's unchanged",
-            "request-capability-from-objective-v3: the telemetry it changed, or that it's unchanged"
           ]
         },
         {

@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/designs/circuit-maintenance/spec-audit.draft.json",
+  "title": "How every scene shows the feature spec and the SEJ, beat by beat",
+  "description": "The audit scripts/spec-audit.mjs keeps: each beat of each scene, classed by what it does (it changes a capability, opens a part or a capability, is an ontology, MCP or provider step, or touches no capability), the capabilities it touches and what it fails to show of their spec and SEJ. scripts/check.mjs fails on any shortfall. The owner, 2026-12-11: “do an audit on all scenes … to ensure that feature spec and SEJ has clear representation and connection to each of the steps”.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "about", "beats", "byKind", "scenes"],
+  "properties": {
+    "$schema": { "const": "../contracts/spec-audit.draft.schema.json" },
+    "about": { "type": "string", "minLength": 1 },
+    "beats": { "type": "integer", "minimum": 0 },
+    "byKind": { "type": "object", "additionalProperties": { "type": "object", "additionalProperties": false, "required": ["beats", "short"], "properties": { "beats": { "type": "integer" }, "short": { "type": "integer" } } } },
+    "scenes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["scene", "beats"],
+        "properties": {
+          "scene": { "type": "string" },
+          "beats": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["id", "kind"], "properties": { "id": { "type": "string" }, "kind": { "enum": ["change", "part", "capability", "ontology", "mcp", "provider", "none"] }, "capabilities": { "type": "array", "items": { "type": "string" } }, "missing": { "type": "array", "items": { "type": "string" } } } } }
+        }
+      }
+    }
+  }
+}
