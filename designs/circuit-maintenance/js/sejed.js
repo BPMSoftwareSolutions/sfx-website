@@ -9,8 +9,8 @@
  */
 import { esc, cut } from './draw.js';
 import { fill, itemOf, live } from './model.js';
-import { btn, foot, icon } from './lens.js';
-import { configurationOf } from './declaration.js';
+import { answerPathOf, btn, foot, icon } from './lens.js';
+import { configurationOf, selectsOf } from './declaration.js';
 import { preview } from './sej.js';
 import { editOf, paintOf } from '../../coding-agent/js/syntax.js';
 
@@ -172,7 +172,7 @@ function sampleOf(S, D) {
 function expressionOf(S, D, target) {
   const [kind, ...rest] = target.split(':'), key = rest.join(':');
   if (kind === 'op') { const op = itemOf(S.E, S.cap, 'operation', key, D); return op ? configurationOf(S.E, D, S.cap, op)?.expression ?? { op: 'object', fields: {} } : null; }
-  if (kind === 'when') return itemOf(S.E, S.cap, 'variant', key, D)?.when?.expression ?? { op: 'equals', left: { op: 'path', from: 'input', path: '' }, right: { op: 'literal', value: true } };
+  if (kind === 'when') { const w = itemOf(S.E, S.cap, 'variant', key, D)?.when; return w && (w.expression || w.step) ? selectsOf(w) : { op: 'equals', left: { op: 'path', from: 'input', path: '' }, right: { op: 'literal', value: true } }; }
   if (kind === 'tx') return (S.E.circuits[S.cap]?.bundle?.semanticTransformations ?? [])[Number(key)]?.expression ?? { op: 'object', fields: {} };
   return { op: 'object', fields: {} };
 }
@@ -181,7 +181,8 @@ function expressionOf(S, D, target) {
 export function sejFormOf(S, D, target) {
   const [kind, key] = target.split(':');
   const tx = kind === 'tx' ? (S.E.circuits[S.cap]?.bundle?.semanticTransformations ?? [])[Number(key)] : null;
-  return { sej: JSON.stringify(expressionOf(S, D, target), null, 2), sejAt: '', sejInput: JSON.stringify(sampleOf(S, D), null, 2), sejKey: '', txId: tx?.id ?? '' };
+  const was = JSON.stringify(expressionOf(S, D, target), null, 2);
+  return { sej: was, sejWas: was, sejAt: '', sejInput: JSON.stringify(sampleOf(S, D), null, 2), sejKey: '', txId: tx?.id ?? '' };
 }
 
 /** The edits a save makes, by what the editor holds. @param {any} S @param {any} D @returns {{ edits: any[], sel: string | null }} */
@@ -193,7 +194,18 @@ export function sejCommit(S, D) {
     const configuration = { ...(op.configuration ?? {}), expression: tree };
     return { edits: [{ verb: 'set', cap, kind: 'operation', key, field: 'configuration', value: configuration }, { verb: 'set', cap, kind: 'operation', key, field: 'compose', value: null }, { verb: 'set', cap, kind: 'operation', key, field: 'binding', value: JSON.stringify(configuration) }], sel: `operation:${key}` };
   }
-  if (kind === 'when') { const v = itemOf(S.E, cap, 'variant', key, D); return { edits: [{ verb: 'set', cap, kind: 'variant', key, field: 'when', value: { ...(v.when ?? { step: '', path: '' }), expression: tree } }], sel: `variant:${key}` }; }
+  if (kind === 'when') {
+    // What it selects on: the step whose answer the expression reads (its first path into a step), else the circuit's last step and where its answer is.
+    const v = itemOf(S.E, cap, 'variant', key, D);
+    const steps = (S.E.circuits[cap].operations ?? []).filter(live).filter((/** @type {any} */ o) => !o.for).map((/** @type {any} */ o) => o.name);
+    /** @type {any} */
+    let found = null;
+    /** @param {any} n */
+    const walk = (n) => { if (!n || typeof n !== 'object' || found) return; if (Array.isArray(n)) { n.forEach(walk); return; } if (n.op === 'path' && typeof n.path === 'string' && (n.from ?? 'input') === 'input') { const [head, ...tail] = n.path.split('.'); if (steps.includes(head)) { found = { step: head, path: tail.join('.') || answerPathOf(S, D, head) }; return; } } Object.values(n).forEach(walk); };
+    walk(tree);
+    const base = v.when?.step ? { step: v.when.step, path: v.when.path } : found ?? { step: steps[steps.length - 1] ?? '', path: answerPathOf(S, D, steps[steps.length - 1] ?? '') };
+    return { edits: [{ verb: 'set', cap, kind: 'variant', key, field: 'when', value: { ...base, expression: tree } }], sel: `variant:${key}` };
+  }
   const list = [...(S.E.circuits[cap].bundle?.semanticTransformations ?? [])];
   const entry = { id: String(S.form.txId).trim(), expression: tree };
   if (kind === 'tx') list[Number(key)] = entry; else list.push(entry);
@@ -205,7 +217,7 @@ export function sejCommit(S, D) {
 /** One node of the tree, and its children under the members that hold them. @param {any} D @param {any} n @param {string} at @param {string} sel @param {string} label @returns {string} */
 function treeOf(D, n, at, sel, label) {
   const W = D.surface.sej, G = W.groups;
-  if (!n || typeof n !== 'object' || Array.isArray(n)) return `<li class="sej-n bare">${btn(`sej-node:${at || '/'}`, { sej: { select: at } }, `<small>${esc(label)}</small><code>${esc(cut(JSON.stringify(n), 60, 8))}</code>`, `sej-at${sel === at ? ' on' : ''}`)}</li>`;
+  if (!n || typeof n !== 'object' || Array.isArray(n)) return `<li class="sej-n bare">${btn(`sej-node:${at || '/'}`, { sej: { select: at } }, `<small>${esc(label)}</small>${paintOf(D, 'json', cut(JSON.stringify(n), 60, 8))}`, `sej-at${sel === at ? ' on' : ''}`)}</li>`;
   const group = G.find((/** @type {any} */ g) => g.ops.includes(n.op));
   const sh = shapeOf(D, n.op);
   const brief = n.op === 'literal' ? cut(JSON.stringify(n.value), 48, 8) : n.op === 'path' ? `${n.from ?? 'input'}.${n.path ?? ''}` : ['as', 'target', 'code', 'pattern', 'template', 'separator', 'document'].map((m) => n[m]).filter((v) => typeof v === 'string' && v).join(' · ');
@@ -215,7 +227,7 @@ function treeOf(D, n, at, sel, label) {
     ...sh.lists.flatMap((m) => (n[m] ?? []).map((/** @type {any} */ x, /** @type {number} */ i) => treeOf(D, x, sub(`${m}/${i}`), sel, `${m} ${i + 1}`))),
     ...sh.maps.flatMap((m) => Object.entries(n[m] ?? {}).map(([k, x]) => treeOf(D, x, sub(`${m}/${k}`), sel, `${m} · ${k}`))),
   ];
-  return `<li class="sej-n g-${esc(group?.id ?? 'other')}">${btn(`sej-node:${at || '/'}`, { sej: { select: at } }, `<small>${esc(label)}</small>${icon(group?.glyph ?? 'braces')}<b>${esc(n.op)}</b>${sh && !sh.pure ? `<i class="impure">${esc(W.impureMark)}</i>` : ''}${brief ? `<code>${esc(brief)}</code>` : ''}`, `sej-at${sel === at ? ' on' : ''}`)}${kids.length ? `<ul>${kids.join('')}</ul>` : ''}</li>`;
+  return `<li class="sej-n g-${esc(group?.id ?? 'other')}">${btn(`sej-node:${at || '/'}`, { sej: { select: at } }, `<small>${esc(label)}</small>${icon(group?.glyph ?? 'braces')}<b>${esc(n.op)}</b>${sh && !sh.pure ? `<i class="impure">${esc(W.impureMark)}</i>` : ''}${brief ? (n.op === 'literal' ? paintOf(D, 'json', brief) : `<code>${esc(brief)}</code>`) : ''}`, `sej-at${sel === at ? ' on' : ''}`)}${kids.length ? `<ul>${kids.join('')}</ul>` : ''}</li>`;
 }
 
 /** The open node: its operator, picked from the 48 by group, and its members by their shape. @param {any} S @param {any} D @param {any} tree */
@@ -251,5 +263,5 @@ export function sejEditorOf(S, D) {
   const out = result ? (result.refused !== undefined ? `<p class="sej-out refused">${icon('alert')}<span>${esc(fill(W.refused, { code: result.refused }))}</span></p>` : `<pre class="sej-out" data-t="sej-result">${paintOf(D, 'json', JSON.stringify(result.value, null, 2))}</pre>`) : `<p class="ed-note">${esc(W.noPreview)}</p>`;
   const finds = found.length ? `<ul class="raw-errors">${found.slice(0, 12).map((x) => `<li class="sev-${x.severity === 'danger' ? 'danger' : 'need'}">${icon(x.severity === 'danger' ? 'alert' : 'info')}<code>${esc(x.at)}</code><span>${esc(x.message)}</span></li>`).join('')}</ul>` : `<p class="ed-note ok">${icon('check-circle')}${esc(W.holds)}</p>`;
   const calls = reached.length ? `<p class="ed-note">${icon('connect')}${esc(fill(W.calls, { list: reached.join(', ') }))}</p>` : '';
-  return `<div class="editor sej" data-editor="sej">${head}${txId}<div class="sej-cols"><div>${tree_}${bad ? '' : nodePanelOf(S, D, tree)}</div><div><label class="fld"><span>${esc(W.input)}</span>${editOf(D, 'json', S.form.sejInput ?? '', 'data-t="input:sejInput" data-form="sejInput" rows="5"')}</label><div class="fld"><span>${esc(W.result)}</span>${out}</div>${finds}${calls}<label class="fld"><span>${esc(W.json)}</span>${editOf(D, 'json', S.form.sej ?? '', 'data-t="input:sej" data-form="sej" rows="8"')}</label></div></div>${foot(D, W.ok, found.some((x) => x.severity === 'danger'))}</div>`;
+  return `<div class="editor sej" data-editor="sej">${head}${txId}<div class="sej-cols"><div>${tree_}${bad ? '' : nodePanelOf(S, D, tree)}</div><div><label class="fld"><span>${esc(W.input)}</span>${editOf(D, 'json', S.form.sejInput ?? '', 'data-t="input:sejInput" data-form="sejInput" rows="5"')}</label><div class="fld"><span>${esc(W.result)}</span>${out}</div>${finds}${calls}${S.form.sejWas && S.form.sejWas !== S.form.sej ? `<div class="fld"><span>${esc(W.before)}</span><pre class="sej-out sej-was" data-t="sej-before">${paintOf(D, 'json', S.form.sejWas)}</pre></div>` : ''}<label class="fld"><span>${esc(W.json)}</span>${editOf(D, 'json', S.form.sej ?? '', 'data-t="input:sej" data-form="sej" rows="8"')}</label></div></div>${foot(D, W.ok, found.some((x) => x.severity === 'danger'))}</div>`;
 }

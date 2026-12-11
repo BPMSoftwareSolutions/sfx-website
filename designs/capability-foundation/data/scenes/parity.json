@@ -194,6 +194,20 @@
           "display": "estate"
         },
         {
+          "id": "parity-written",
+          "say": "Here’s the expression that shows the parity. For each of the six tests, it asks whether the outcome on the replaced code equals the outcome on the code as it was. The answer is true when all six do.",
+          "through": {
+            "run": "parity-proposed",
+            "execution": "parity"
+          },
+          "do": [
+            {
+              "click": "sej:parity"
+            }
+          ],
+          "display": "estate"
+        },
+        {
           "id": "opened",
           "say": "Then the pull request opens on the platform repository, through the vault’s credential for pull requests, carrying that evidence.",
           "through": {
@@ -206,6 +220,20 @@
             },
             {
               "click": "frame:coding-agent/reuse#proposed"
+            }
+          ],
+          "display": "estate"
+        },
+        {
+          "id": "opened-written",
+          "say": "And here’s the request the pull request opens with. It’s composed from the command’s input and the parity answer. It names the repository, the branch and the title. It’s never a draft while the tests agree.",
+          "through": {
+            "run": "parity-proposed",
+            "execution": "open"
+          },
+          "do": [
+            {
+              "click": "sej:open"
             }
           ],
           "display": "estate"

@@ -191,6 +191,84 @@
           ]
         },
         {
+          "id": "scaffold-request",
+          "say": "The scaffold wrote the step's request in S E J. It reads the bucket and the object from the capability's input and hands both to the port. On our scenario's own values the preview shows the request the port gets.",
+          "do": [
+            {
+              "click": "operation:read-object"
+            },
+            {
+              "click": "act:sej"
+            },
+            {
+              "wait": 600
+            },
+            {
+              "type": "input:sejInput",
+              "text": "{\"bucket\":\"sidefx-514513-content-development\",\"object\":\"artwork/e7ca7c3741b380811a5986dc484dd2cd1436eaca71c20b91d087b064443eb996.png\"}"
+            },
+            {
+              "wait": 1000
+            },
+            {
+              "hover": "sej-result"
+            },
+            {
+              "click": "cancel"
+            }
+          ]
+        },
+        {
+          "id": "scaffold-selects",
+          "say": "It also wrote what selects each outcome, from the status the port answers. On the answer our scenario gets, the read outcome is selected, and a missing object isn't.",
+          "do": [
+            {
+              "click": "variant:READ"
+            },
+            {
+              "click": "act:sej"
+            },
+            {
+              "wait": 600
+            },
+            {
+              "type": "input:sejInput",
+              "text": "{\"read-object\":{\"status\":\"READ\"}}"
+            },
+            {
+              "wait": 1000
+            },
+            {
+              "hover": "sej-result"
+            },
+            {
+              "click": "cancel"
+            },
+            {
+              "click": "variant:OBJECT_NOT_FOUND"
+            },
+            {
+              "click": "act:sej"
+            },
+            {
+              "wait": 600
+            },
+            {
+              "type": "input:sejInput",
+              "text": "{\"read-object\":{\"status\":\"READ\"}}"
+            },
+            {
+              "wait": 1000
+            },
+            {
+              "hover": "sej-result"
+            },
+            {
+              "click": "cancel"
+            }
+          ]
+        },
+        {
           "id": "run",
           "say": "Running it with the scenario's values ends read.",
           "do": [

@@ -2,11 +2,11 @@
   "$schema": "../../contracts/run.draft.schema.json",
   "id": "repository-repinned",
   "use": "repository",
-  "digest": "sha256:df07bb11dd2b387858e6892b6c8b2ebc2ed92b1ae93afa4e843e09be4e37cbe5",
+  "digest": "sha256:d7b9175cba54a6021278b59700598ddfe1f2c46765a06fa27c5394781a8dccab",
   "follows": {
     "run": "repository-held",
     "from": "verify",
-    "digest": "sha256:a16511af064d1884b5f5428900ab0cccb7fe5bd5a6cb4562534b2f0c71a07182"
+    "digest": "sha256:2f03dae69ea4153047c9e88d4ff196f78743125acedc9116a853d85c0700f13b"
   },
   "subject": {
     "kind": "capability",
@@ -68,8 +68,8 @@
         "id": "r-verify",
         "kind": "verification-receipt.v1",
         "proves": "verified",
-        "digest": "sha256:5031e78b3eff7e207f34d3b493732720a7a4966b4aa2879ed62a1f713e16a213",
-        "previous": "sha256:c48bfce5f5bfcd72c59f95078c4862636cae8e9efff9916668ca689a58d83d80"
+        "digest": "sha256:03d6b380b7a9ea608b2c533568bd1b14e6d5cc9c83df5227e6f50ffcc29a0272",
+        "previous": "sha256:4de53a48da38bf783a92ac2ed22b9bc470748dc96e85794ecc5e7ba6d4161cb0"
       },
       "beat": "coding-agent/repository#mended"
     },
@@ -88,8 +88,8 @@
         "id": "r-fulfill",
         "kind": "fulfillment-receipt.v1",
         "proves": "fulfilled",
-        "digest": "sha256:fcb370468b4cdac8f1df31bbb6f27ba962d1fbb27e58e00a677020a838d0bf78",
-        "previous": "sha256:5031e78b3eff7e207f34d3b493732720a7a4966b4aa2879ed62a1f713e16a213"
+        "digest": "sha256:6d387bddb462b4742e6d9afd8cd08162e688e79c20beff674d1d0f6ed5c43db8",
+        "previous": "sha256:03d6b380b7a9ea608b2c533568bd1b14e6d5cc9c83df5227e6f50ffcc29a0272"
       }
     },
     {
@@ -106,8 +106,8 @@
       "receipt": {
         "id": "r-evolve",
         "kind": "re-pin-receipt.v1",
-        "digest": "sha256:4581af9d38435705911ae622de33cfe4604ceefa8bd4dc47ca4f7f8c092786c8",
-        "previous": "sha256:fcb370468b4cdac8f1df31bbb6f27ba962d1fbb27e58e00a677020a838d0bf78"
+        "digest": "sha256:21bfdd19cafd903f1b318c9233b1d7e0e1ce14c4b184a138d5bef731778ac73a",
+        "previous": "sha256:6d387bddb462b4742e6d9afd8cd08162e688e79c20beff674d1d0f6ed5c43db8"
       }
     }
   ],
@@ -154,7 +154,347 @@
       "key": "refixtures",
       "word": "Mend the shared pricing and run the 25 again",
       "observed": "The shared pricing is mended once, so the discount and the tax round a half cent to the even cent, and it is revision 2. The circuits are read again, every construct by rule, and the learned rule means no model reads half to even again.",
-      "source": "coding-agent/repository#mended"
+      "source": "coding-agent/repository#mended",
+      "sej": [
+        {
+          "word": "The discount in cents, from the subtotal and the discount rate",
+          "at": "/operations/work-price/discount",
+          "before": {
+            "op": "divide",
+            "left": {
+              "op": "add",
+              "left": {
+                "op": "multiply",
+                "left": {
+                  "op": "multiply",
+                  "left": {
+                    "op": "path",
+                    "from": "subtotal",
+                    "path": ""
+                  },
+                  "right": {
+                    "op": "path",
+                    "from": "rate",
+                    "path": ""
+                  }
+                },
+                "right": {
+                  "op": "literal",
+                  "value": 2
+                }
+              },
+              "right": {
+                "op": "literal",
+                "value": 10000
+              }
+            },
+            "right": {
+              "op": "multiply",
+              "left": {
+                "op": "literal",
+                "value": 10000
+              },
+              "right": {
+                "op": "literal",
+                "value": 2
+              }
+            }
+          },
+          "after": {
+            "op": "let",
+            "bindings": {
+              "n": {
+                "op": "multiply",
+                "left": {
+                  "op": "path",
+                  "from": "subtotal",
+                  "path": ""
+                },
+                "right": {
+                  "op": "path",
+                  "from": "rate",
+                  "path": ""
+                }
+              },
+              "q": {
+                "op": "divide",
+                "left": {
+                  "op": "path",
+                  "from": "n",
+                  "path": ""
+                },
+                "right": {
+                  "op": "literal",
+                  "value": 10000
+                }
+              },
+              "twice": {
+                "op": "multiply",
+                "left": {
+                  "op": "modulo",
+                  "left": {
+                    "op": "path",
+                    "from": "n",
+                    "path": ""
+                  },
+                  "right": {
+                    "op": "literal",
+                    "value": 10000
+                  }
+                },
+                "right": {
+                  "op": "literal",
+                  "value": 2
+                }
+              }
+            },
+            "value": {
+              "op": "if",
+              "when": {
+                "op": "greater-than",
+                "left": {
+                  "op": "path",
+                  "from": "twice",
+                  "path": ""
+                },
+                "right": {
+                  "op": "literal",
+                  "value": 10000
+                }
+              },
+              "then": {
+                "op": "add",
+                "left": {
+                  "op": "path",
+                  "from": "q",
+                  "path": ""
+                },
+                "right": {
+                  "op": "literal",
+                  "value": 1
+                }
+              },
+              "else": {
+                "op": "if",
+                "when": {
+                  "op": "equals",
+                  "left": {
+                    "op": "path",
+                    "from": "twice",
+                    "path": ""
+                  },
+                  "right": {
+                    "op": "literal",
+                    "value": 10000
+                  }
+                },
+                "then": {
+                  "op": "add",
+                  "left": {
+                    "op": "path",
+                    "from": "q",
+                    "path": ""
+                  },
+                  "right": {
+                    "op": "modulo",
+                    "left": {
+                      "op": "path",
+                      "from": "q",
+                      "path": ""
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": 2
+                    }
+                  }
+                },
+                "else": {
+                  "op": "path",
+                  "from": "q",
+                  "path": ""
+                }
+              }
+            }
+          },
+          "example": {
+            "input": {},
+            "subtotal": 92450,
+            "rate": 500
+          },
+          "answer": 4622,
+          "was": 4623
+        },
+        {
+          "word": "The tax in cents, from the taxable amount and the tax rate",
+          "at": "/operations/work-price/tax",
+          "before": {
+            "op": "divide",
+            "left": {
+              "op": "add",
+              "left": {
+                "op": "multiply",
+                "left": {
+                  "op": "multiply",
+                  "left": {
+                    "op": "path",
+                    "from": "taxable",
+                    "path": ""
+                  },
+                  "right": {
+                    "op": "path",
+                    "from": "row",
+                    "path": "tax_bp"
+                  }
+                },
+                "right": {
+                  "op": "literal",
+                  "value": 2
+                }
+              },
+              "right": {
+                "op": "literal",
+                "value": 10000
+              }
+            },
+            "right": {
+              "op": "multiply",
+              "left": {
+                "op": "literal",
+                "value": 10000
+              },
+              "right": {
+                "op": "literal",
+                "value": 2
+              }
+            }
+          },
+          "after": {
+            "op": "let",
+            "bindings": {
+              "n": {
+                "op": "multiply",
+                "left": {
+                  "op": "path",
+                  "from": "taxable",
+                  "path": ""
+                },
+                "right": {
+                  "op": "path",
+                  "from": "row",
+                  "path": "tax_bp"
+                }
+              },
+              "q": {
+                "op": "divide",
+                "left": {
+                  "op": "path",
+                  "from": "n",
+                  "path": ""
+                },
+                "right": {
+                  "op": "literal",
+                  "value": 10000
+                }
+              },
+              "twice": {
+                "op": "multiply",
+                "left": {
+                  "op": "modulo",
+                  "left": {
+                    "op": "path",
+                    "from": "n",
+                    "path": ""
+                  },
+                  "right": {
+                    "op": "literal",
+                    "value": 10000
+                  }
+                },
+                "right": {
+                  "op": "literal",
+                  "value": 2
+                }
+              }
+            },
+            "value": {
+              "op": "if",
+              "when": {
+                "op": "greater-than",
+                "left": {
+                  "op": "path",
+                  "from": "twice",
+                  "path": ""
+                },
+                "right": {
+                  "op": "literal",
+                  "value": 10000
+                }
+              },
+              "then": {
+                "op": "add",
+                "left": {
+                  "op": "path",
+                  "from": "q",
+                  "path": ""
+                },
+                "right": {
+                  "op": "literal",
+                  "value": 1
+                }
+              },
+              "else": {
+                "op": "if",
+                "when": {
+                  "op": "equals",
+                  "left": {
+                    "op": "path",
+                    "from": "twice",
+                    "path": ""
+                  },
+                  "right": {
+                    "op": "literal",
+                    "value": 10000
+                  }
+                },
+                "then": {
+                  "op": "add",
+                  "left": {
+                    "op": "path",
+                    "from": "q",
+                    "path": ""
+                  },
+                  "right": {
+                    "op": "modulo",
+                    "left": {
+                      "op": "path",
+                      "from": "q",
+                      "path": ""
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": 2
+                    }
+                  }
+                },
+                "else": {
+                  "op": "path",
+                  "from": "q",
+                  "path": ""
+                }
+              }
+            }
+          },
+          "example": {
+            "input": {},
+            "taxable": 87828,
+            "row": {
+              "tax_bp": 825
+            }
+          },
+          "answer": 7246,
+          "was": 7246
+        }
+      ]
     },
     {
       "key": "rescenarios",

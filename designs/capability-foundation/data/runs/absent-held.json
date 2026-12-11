@@ -2,7 +2,7 @@
   "$schema": "../../contracts/run.draft.schema.json",
   "id": "absent-held",
   "use": "absent",
-  "digest": "sha256:6061d64368d9b40ed6d4e7affcd8c68ee27b169bb3e58e35e1cde33e1057f9cf",
+  "digest": "sha256:b225c211c7e978d28adccd4e72641d484a8da04bf709188b21452a354e1c99d7",
   "follows": null,
   "subject": {
     "kind": "capability",

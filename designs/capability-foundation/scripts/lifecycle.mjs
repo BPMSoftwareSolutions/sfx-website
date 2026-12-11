@@ -72,6 +72,7 @@ export function data() {
     ...Object.values(d.runs).flatMap((r) => [
       ...r.stages.map((s) => s.beat),
       ...r.work.map((w) => w.source),
+      ...r.work.flatMap((w) => (w.sej ?? []).map((x) => x.source)),
     ]),
   ].filter(Boolean))) {
     const [design, scene, beat] = ref.split(/[/#]/),

@@ -547,6 +547,14 @@
           "need": "circuit-maintenance#store-declaration",
           "does": "Stores a finished declaration, or one level of a pin chain, as given against its expected digest, and returns it by its digest. It holds no authoring logic.",
           "circuit": "designs/capability-foundation/data/circuits/store-declaration.json"
+        },
+        {
+          "capability": "compose-declaration",
+          "where": "catalogue",
+          "standing": "add",
+          "need": "capability-foundation#compose-declaration",
+          "does": "What author-capability composes with: compiles the SEJ of a capability’s source, validates it against the kernels, composes the declaration whole, mints its digests and checks every input ends in a declared outcome.",
+          "circuit": "designs/capability-foundation/data/circuits/compose-declaration.json"
         }
       ],
       "context": []
@@ -763,14 +771,6 @@
           "circuit": "designs/capability-foundation/data/circuits/read-invocation-evidence.json",
           "digest": "sha256:e7f5ceb510d05d85338e2fedcf26e3d80bf96ad82543dee45f1410e267bdf3e0",
           "does": "expose the contract-specific invocation evidence recorded for a delegation: instruction sources, response artifacts and configured model where retained, with timing, token usage and vendor-reported model shown as NOT_RETAINED when this host does not retain them"
-        },
-        {
-          "capability": "compose-declaration",
-          "where": "catalogue",
-          "standing": "add",
-          "need": "capability-foundation#compose-declaration",
-          "does": "Compiles, validates and composes a declaration whole, mints its digests and checks it complete, so the estate stores it as given against the expected digest.",
-          "circuit": "designs/capability-foundation/data/circuits/compose-declaration.json"
         },
         {
           "capability": "run-in-sandbox",

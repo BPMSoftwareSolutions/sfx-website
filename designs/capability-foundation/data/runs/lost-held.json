@@ -2,7 +2,7 @@
   "$schema": "../../contracts/run.draft.schema.json",
   "id": "lost-held",
   "use": "lost",
-  "digest": "sha256:39823846d734a34fd3c7335829637bf7090eea562e37c6eeb8fad49ef66f9d47",
+  "digest": "sha256:22c31fbf8d291df3fce42ad883ddb7a9c433b8571ce0794afad6cb2ee1fbe38c",
   "follows": null,
   "subject": {
     "kind": "capability",

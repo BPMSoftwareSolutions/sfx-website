@@ -2,11 +2,11 @@
   "$schema": "../../contracts/run.draft.schema.json",
   "id": "verifier-repinned",
   "use": "verifier",
-  "digest": "sha256:01fa49d77696dd82c894a600d13403aaca769fb1ead5e672dfd8795f72b6b9ec",
+  "digest": "sha256:7f7dd0ba8ab44880676af8d3b1a1600bae5b272e10f4a8ed172cb9d6cf11f5a0",
   "follows": {
     "run": "verifier-held",
     "from": "evolve",
-    "digest": "sha256:0a250d21dfa3f76ed9df9e64805db54f00cb820ba597f9be111768543d0b7738"
+    "digest": "sha256:f3f6ea9f1c0d30462a7ad8ce8c7029a040688c99fdffa58ec1ee7611d5b914f9"
   },
   "subject": {
     "kind": "capability",
@@ -66,8 +66,8 @@
       "receipt": {
         "id": "r-repin",
         "kind": "repin-receipt.v1",
-        "digest": "sha256:e67661ff235e7f8e77246cd6b52898b911b1c736c65bbcd5484db62bc19954c8",
-        "previous": "sha256:e01d9947b1183dab712075e090ed3684df5f9e7f05c1324078f690862affacce"
+        "digest": "sha256:306d185ce290c1eb4473f996ed39f789f3d25c55c0538c4c114f4da03f74f165",
+        "previous": "sha256:dd79ad0101537ed53684395bcc2022e118e1531de9909a5f082ab83c3c86226d"
       }
     },
     {
@@ -84,8 +84,8 @@
       "receipt": {
         "id": "r-observe",
         "kind": "answer-observation.v1",
-        "digest": "sha256:d1a6e62a9814c692969ecf253b24d03c9ee95351bfdbeae5c7ae91e23b554b1d",
-        "previous": "sha256:e67661ff235e7f8e77246cd6b52898b911b1c736c65bbcd5484db62bc19954c8"
+        "digest": "sha256:c0ddc94f02f47a4f38fc118e43caac47086aad8c7902d43a0cffc4889b746119",
+        "previous": "sha256:306d185ce290c1eb4473f996ed39f789f3d25c55c0538c4c114f4da03f74f165"
       }
     },
     {
@@ -103,8 +103,8 @@
         "id": "r-fulfill",
         "kind": "fulfillment-receipt.v1",
         "proves": "fulfilled",
-        "digest": "sha256:1f1a866914eb5e5db90137d2aa668293ab7a0f1be8a5fbec1799d83bf6ce6f55",
-        "previous": "sha256:d1a6e62a9814c692969ecf253b24d03c9ee95351bfdbeae5c7ae91e23b554b1d"
+        "digest": "sha256:71ef3dc9f786bc1618cbeafdd4b3ff3fa67167077a87280258033ef8d897b101",
+        "previous": "sha256:c0ddc94f02f47a4f38fc118e43caac47086aad8c7902d43a0cffc4889b746119"
       }
     }
   ],

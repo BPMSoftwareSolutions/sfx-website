@@ -2,197 +2,307 @@
   "$schema": "../../contracts/run.draft.schema.json",
   "id": "compose-held",
   "use": "compose",
-  "digest": "sha256:94c2c1edd4cf08b6be1cfd7966c2910936b049321b1749fef28d3a2987dbb273",
+  "digest": "sha256:64adb585fa224a6915eea69678f2a6785cc2b4d572adf1bf423ea218d051ad84",
   "follows": null,
   "subject": {
-    "kind": "generation",
-    "id": "coding-agent",
-    "revision": 49,
-    "source": "designs/api-catalogue-maintenance/data/consumers/coding-agent.json"
+    "kind": "capability",
+    "id": "assess-capital-intensity",
+    "revision": 2,
+    "source": "designs/circuit-maintenance/data/scenes/sej.json"
   },
   "executions": [
     {
       "key": "e0",
       "capability": "capability-lifecycle",
       "parent": null,
-      "by": null,
-      "depth": 0
+      "depth": 0,
+      "by": null
     },
     {
-      "key": "resolve",
-      "capability": "resolve-as-caller",
+      "key": "find",
+      "capability": "list-capabilities",
       "parent": "e0",
-      "by": "resolve",
-      "depth": 1
+      "depth": 1,
+      "by": "discover"
     },
     {
       "key": "author",
-      "capability": "execute-declared-capability",
+      "capability": "author-capability",
       "parent": "e0",
-      "by": "execute",
-      "depth": 1
+      "depth": 1,
+      "by": "specify"
     },
     {
-      "key": "hold",
-      "capability": "establish-fulfillment",
+      "key": "compose",
+      "capability": "compose-declaration",
+      "parent": "author",
+      "depth": 2,
+      "by": "compose"
+    },
+    {
+      "key": "store",
+      "capability": "store-declaration",
       "parent": "e0",
-      "by": "fulfill",
-      "depth": 1
+      "depth": 1,
+      "by": "declare"
+    },
+    {
+      "key": "trial",
+      "capability": "trial",
+      "parent": "e0",
+      "depth": 1,
+      "by": "validate"
     }
   ],
   "stages": [
     {
+      "stage": "discover",
+      "calls": [
+        "list-capabilities"
+      ],
+      "invoked": [
+        "find"
+      ],
+      "light": "done",
+      "observed": "Nothing in the catalogue measures capital spending against operating cash, so the capability is authored from scratch."
+    },
+    {
+      "stage": "specify",
+      "calls": [
+        "author-capability"
+      ],
+      "invoked": [
+        "author",
+        "compose"
+      ],
+      "light": "done",
+      "observed": "Revision 1 is compiled from its expressions: the request from the ticker, the share in whole basis points and each outcome’s selection.",
+      "beat": "circuit-maintenance/sej#share"
+    },
+    {
       "stage": "declare",
-      "calls": [],
-      "invoked": [],
-      "light": "prior",
-      "observed": "The catalogue retained generation 49 of the coding agent, with author-capability in it.",
+      "calls": [
+        "store-declaration"
+      ],
+      "invoked": [
+        "store"
+      ],
+      "light": "done",
+      "observed": "The estate stores revision 1 as the catalogue composed it, against the digest the catalogue minted.",
       "receipt": {
         "id": "r-declare",
         "kind": "declaration-receipt.v1",
         "proves": "declared",
-        "run": "capability-preparation",
-        "digest": "sha256:0dd87b76ca884addaed36ed63587f23b38bcb9595bcff71b9a21d168d0115fee",
+        "digest": "sha256:69589225f540688e8c3007635ec5422addfa464997a64d07b68d1c5d6871aa58",
         "previous": null
-      }
+      },
+      "beat": "circuit-maintenance/sej#submitted"
     },
     {
       "stage": "validate",
-      "calls": [],
-      "invoked": [],
-      "light": "prior",
-      "observed": "Generation 49 passed its completeness check before publication.",
-      "receipt": {
-        "id": "r-validate",
-        "kind": "completeness-receipt.v1",
-        "proves": "complete",
-        "run": "capability-preparation",
-        "digest": "sha256:6815c2db0bb094d8330de8ec45f8378d5c76b94d20f9c9a0dcd4d4dcb049a6d9",
-        "previous": "sha256:0dd87b76ca884addaed36ed63587f23b38bcb9595bcff71b9a21d168d0115fee"
-      }
-    },
-    {
-      "stage": "publish",
-      "calls": [],
-      "invoked": [],
-      "light": "prior",
-      "observed": "The catalogue published generation 49 under its digest.",
-      "receipt": {
-        "id": "r-publish",
-        "kind": "publication-receipt.v1",
-        "proves": "published",
-        "run": "capability-preparation",
-        "digest": "sha256:c5e5949000a71dcaa5209159b52a2f9da761f225238af8533f29875e2637c450",
-        "previous": "sha256:6815c2db0bb094d8330de8ec45f8378d5c76b94d20f9c9a0dcd4d4dcb049a6d9"
-      }
-    },
-    {
-      "stage": "activate",
-      "calls": [],
-      "invoked": [],
-      "light": "prior",
-      "observed": "Generation 49 is the selected generation for the coding agent.",
-      "receipt": {
-        "id": "r-activate",
-        "kind": "activation-receipt.v1",
-        "proves": "active",
-        "run": "capability-preparation",
-        "digest": "sha256:d10054bee1dca547b67fb5a1968ff10e8713bc39d9d7c975dcb01815e619a50e",
-        "previous": "sha256:c5e5949000a71dcaa5209159b52a2f9da761f225238af8533f29875e2637c450"
-      }
-    },
-    {
-      "stage": "resolve",
       "calls": [
-        "resolve-as-caller"
+        "trial"
       ],
       "invoked": [
-        "resolve"
-      ],
-      "light": "done",
-      "observed": "The coding agent resolves author-capability at generation 49 under its own grant.",
-      "expected": "Resolve the command that authors a capability.",
-      "receipt": {
-        "id": "r-resolve",
-        "kind": "resolution-receipt.v1",
-        "proves": "available",
-        "digest": "sha256:96f9f40a5cb86022decc96d788aded0a76ab4b769f689f6a82eaa19eb6a43951",
-        "previous": "sha256:d10054bee1dca547b67fb5a1968ff10e8713bc39d9d7c975dcb01815e619a50e"
-      }
-    },
-    {
-      "stage": "execute",
-      "calls": [
-        "execute-declared-capability"
-      ],
-      "invoked": [
-        "author"
+        "trial"
       ],
       "light": "held",
-      "code": "DIGEST_NOT_AUTHORITATIVE",
-      "expected": "Author the database writer whole, and have the estate store it against a digest the catalogue minted.",
-      "observed": "The agent supplied the writer’s digest itself, so the estate can’t store the declaration as authoritative.",
-      "beat": "api-catalogue-maintenance/agent-authoring#author"
-    },
-    {
-      "stage": "fulfill",
-      "calls": [
-        "establish-fulfillment"
-      ],
-      "invoked": [
-        "hold"
-      ],
-      "light": "held",
-      "code": "OBLIGATION_UNMET",
-      "expected": "The writer is stored under the catalogue’s digest and runs on its examples.",
-      "observed": "The database writer isn’t stored as authoritative, and nothing proves it runs.",
-      "beat": "api-catalogue-maintenance/agent-authoring#author"
+      "code": "SELECTION_NOT_TOTAL",
+      "observed": "McDonald’s ends capital light at 30.34 percent, but at exactly 40 percent neither selection answers true.",
+      "expected": "Every value of the share ends in a declared outcome.",
+      "beat": "circuit-maintenance/sej#gap"
     }
   ],
   "end": {
     "outcome": "HELD",
     "states": [
-      "declared",
-      "complete",
-      "published",
-      "active",
-      "available"
+      "declared"
     ],
     "obligations": [
       {
-        "id": "resolve",
-        "word": "The coding agent can resolve author-capability",
+        "id": "declared",
+        "word": "Revision 1 is stored as the catalogue composed it",
         "met": true,
-        "receipt": "r-resolve"
+        "receipt": "r-declare"
       },
       {
-        "id": "digest",
-        "word": "The writer is stored against a digest the catalogue minted",
+        "id": "complete",
+        "word": "Every value of the share selects an outcome",
         "met": false
       },
       {
         "id": "answer",
-        "word": "The writer runs on its examples",
+        "word": "McDonald’s capital intensity is answered by a complete revision",
         "met": false
       }
     ]
   },
   "work": [
     {
-      "key": "resolve",
-      "word": "Resolve as the coding agent",
-      "observed": "The coding agent resolves author-capability at generation 49 under its own grant."
+      "key": "find",
+      "word": "Search the catalogue",
+      "observed": "No capability measures capital spending as a share of operating cash. The statements reader is there to bind."
     },
     {
       "key": "author",
-      "word": "Author the database writer",
-      "observed": "The writer’s declaration came with a digest the agent supplied, and the estate can’t store it as authoritative.",
-      "source": "api-catalogue-maintenance/agent-authoring#author"
+      "word": "Compile revision 1’s expressions",
+      "observed": "The engineer’s expressions are compiled against the kernels’ operators: the statements request from the ticker, the share in whole basis points, and what selects light and heavy.",
+      "source": "circuit-maintenance/sej#request",
+      "sej": [
+        {
+          "word": "The statements request, from the ticker",
+          "at": "/operations/read-statements/binding",
+          "before": null,
+          "after": {
+            "op": "object",
+            "fields": {
+              "ticker": {
+                "op": "path",
+                "path": "ticker"
+              }
+            }
+          },
+          "example": {
+            "input": {
+              "ticker": "MCD"
+            }
+          },
+          "answer": {
+            "ticker": "MCD"
+          },
+          "source": "circuit-maintenance/sej#request"
+        },
+        {
+          "word": "Capital spending as a share of operating cash, in basis points",
+          "at": "/operations/work-share/binding",
+          "before": null,
+          "after": {
+            "op": "let",
+            "bindings": {
+              "cfo": {
+                "op": "path",
+                "path": "read-statements.cashFlow.operatingCashFlow.0"
+              },
+              "capex": {
+                "op": "subtract",
+                "left": {
+                  "op": "literal",
+                  "value": 0
+                },
+                "right": {
+                  "op": "path",
+                  "path": "read-statements.cashFlow.capitalExpenditure.0"
+                }
+              }
+            },
+            "value": {
+              "op": "divide",
+              "left": {
+                "op": "multiply",
+                "left": {
+                  "op": "path",
+                  "from": "capex",
+                  "path": ""
+                },
+                "right": {
+                  "op": "literal",
+                  "value": 10000
+                }
+              },
+              "right": {
+                "op": "path",
+                "from": "cfo",
+                "path": ""
+              }
+            }
+          },
+          "example": {
+            "input": {
+              "ticker": "MCD",
+              "read-statements": {
+                "cashFlow": {
+                  "operatingCashFlow": [
+                    10050000000,
+                    9447000000,
+                    9612000000
+                  ],
+                  "capitalExpenditure": [
+                    -3050000000,
+                    -2775000000,
+                    -2357000000
+                  ]
+                }
+              }
+            }
+          },
+          "answer": 3034,
+          "source": "circuit-maintenance/sej#share"
+        },
+        {
+          "word": "What selects capital light",
+          "at": "/then/variants/CAPITAL_LIGHT/when",
+          "before": null,
+          "after": {
+            "op": "greater-than",
+            "left": {
+              "op": "literal",
+              "value": 4000
+            },
+            "right": {
+              "op": "path",
+              "path": "work-share"
+            }
+          },
+          "example": {
+            "input": {
+              "work-share": 3034
+            }
+          },
+          "answer": true,
+          "source": "circuit-maintenance/sej#light"
+        },
+        {
+          "word": "What selects capital heavy",
+          "at": "/then/variants/CAPITAL_HEAVY/when",
+          "before": null,
+          "after": {
+            "op": "greater-than",
+            "left": {
+              "op": "path",
+              "path": "work-share"
+            },
+            "right": {
+              "op": "literal",
+              "value": 4000
+            }
+          },
+          "example": {
+            "input": {
+              "work-share": 3034
+            }
+          },
+          "answer": false,
+          "source": "circuit-maintenance/sej#heavy"
+        }
+      ]
     },
     {
-      "key": "hold",
-      "word": "Hold the request",
-      "observed": "The writer isn’t stored as authoritative, so nothing it authors can be verified."
+      "key": "compose",
+      "word": "Compose the declaration whole",
+      "observed": "The declaration is composed whole, its contracts and every expression in it, and the catalogue mints its digest.",
+      "source": "circuit-maintenance/sej#declaration"
+    },
+    {
+      "key": "store",
+      "word": "Store revision 1",
+      "observed": "The estate stores revision 1 as given against the expected digest, and reads it back by that digest.",
+      "source": "circuit-maintenance/sej#submitted"
+    },
+    {
+      "key": "trial",
+      "word": "Run the examples and check every value selects",
+      "observed": "McDonald’s ends capital light at 30.34 percent. At exactly 40 percent both selections answer false, so no outcome is selected.",
+      "source": "circuit-maintenance/sej#gap"
     }
   ]
 }

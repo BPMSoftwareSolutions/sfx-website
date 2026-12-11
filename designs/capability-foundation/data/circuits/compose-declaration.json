@@ -4,11 +4,11 @@
     "file": "designs/capability-foundation/data/bindings.json",
     "read": "2026-12-10T23:36:48.317Z",
     "model": 0,
-    "definition": "sha256:a349cf0c12e51b3e4082e0117b20b3f977c62289fc369313d353ef550f150a80",
+    "definition": "sha256:0a67b07785e1d6dd31cb7a0c590454d9dce9569ddd01c87f5fb71cbbc43318e5",
     "authority": {
       "id": "compose-declaration.v1",
       "version": 0,
-      "digest": "sha256:4fe5c8875c20e195af9e0dc3dd830a690e5923349cc277cfcbe650e2b295a979"
+      "digest": "sha256:725c7b87626e18aa01d4f5cf21ad702f56e439fabfb6fac9eedecb435f5738c2"
     }
   },
   "id": "compose-declaration",
@@ -17,7 +17,7 @@
   "emblem": null,
   "words": {
     "actor": "caller",
-    "intent": "Compiles, validates and composes a declaration whole, mints its digests and checks it complete, so the estate stores it as given against the expected digest.",
+    "intent": "What author-capability composes with: compiles the SEJ of a capability’s source, validates it against the kernels, composes the declaration whole, mints its digests and checks every input ends in a declared outcome.",
     "outcome": "COMPOSED / HELD",
     "promise": null,
     "columns": "filled"
@@ -65,8 +65,8 @@
       "calls": null,
       "dispatch": false,
       "language": "plain",
-      "binding": "{\"need\":\"capability-foundation#compose-declaration\",\"accept\":\"Compiles, validates and composes a declaration whole, mints its digests and checks it complete, so the estate stores it as given against the expected digest.\"}",
-      "digest": "sha256:c0e5ea6c071aec407152e4fd2d1054ada2e1b4354d020166c18f6b8189c20b43"
+      "binding": "{\"need\":\"capability-foundation#compose-declaration\",\"accept\":\"What author-capability composes with: compiles the SEJ of a capability’s source, validates it against the kernels, composes the declaration whole, mints its digests and checks every input ends in a declared outcome.\"}",
+      "digest": "sha256:56659b6b07aa6c0bfa9659ed542d36767f6b856c2f5e5349e35befe445d2d2a0"
     }
   ],
   "then": {

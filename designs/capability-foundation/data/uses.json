@@ -1,6 +1,6 @@
 {
   "$schema": "../contracts/uses.draft.schema.json",
-  "about": "Every use case the commission names, each played on the Lifecycle view as its own scene: the request kept whole, what the lifecycle runs for, the runs that carry it, the decision where its outcome changes, and what closes it. Lease comes first, as the commission's own example; the rest follow the lifecycle. The last seven are the hard parts: each declares, through the catalogue, what a published command needs to run, one generation after another from 49.",
+  "about": "Every use case the commission names, each played on the Lifecycle view as its own scene: the request kept whole, what the lifecycle runs for, the runs that carry it, the decision where its outcome changes, and what closes it. Lease comes first, as the commission's own example; the rest follow the lifecycle. The last seven are the hard parts: the first authors a capability from scratch in SEJ, and each of the rest declares, through the catalogue, what a published command needs to run, one generation after another from 50.",
   "groups": [
     {
       "id": "recover",
@@ -651,26 +651,29 @@
     },
     {
       "id": "compose",
-      "word": "Compose a declaration whole, with its digest",
-      "glyph": "compose",
+      "word": "Author a capability from scratch in SEJ",
+      "glyph": "braces",
       "group": "declare",
       "consumer": "coding-agent",
       "request": {
-        "promise": "Author the SQL database writer whole in the catalogue: compiled, validated and composed, its digest minted, and stored by the estate as given.",
-        "audience": "The engineer who asked the coding agent for it",
-        "criterion": "The estate stores the writer against the digest the catalogue minted, and the writer runs on its examples"
+        "promise": "Author a capability that says how much of a company’s operating cash goes to capital spending, its logic written in SEJ.",
+        "audience": "The engineer authoring it by hand",
+        "criterion": "The catalogue compiles the SEJ and stores it complete, and McDonald’s ends capital light at 30.34%"
       },
       "subject": {
-        "kind": "generation",
-        "id": "coding-agent",
-        "revision": 49,
-        "source": "designs/api-catalogue-maintenance/data/consumers/coding-agent.json"
+        "kind": "capability",
+        "id": "assess-capital-intensity",
+        "revision": 2,
+        "source": "designs/circuit-maintenance/data/scenes/sej.json"
       },
       "plays": {
         "scene": "compose",
         "opens": [
-          "api-catalogue-maintenance/agent-authoring#author",
-          "api-catalogue-maintenance/agent-authoring#authored"
+          "circuit-maintenance/sej#request",
+          "circuit-maintenance/sej#share",
+          "circuit-maintenance/sej#heavy",
+          "circuit-maintenance/sej#gap",
+          "circuit-maintenance/sej#mend"
         ]
       },
       "runs": [
@@ -678,13 +681,13 @@
         "compose-declared"
       ],
       "decision": {
-        "stage": "execute",
-        "question": "author-capability is active, but the writer’s digest came from the agent, so the estate can’t store it as authoritative. What is declared?",
-        "right": "Declare compose-declaration, so the catalogue mints the digest",
-        "wrong": "Let the estate compute the digest as it stores the writer",
-        "reason": "The catalogue authors and the estate only stores. A digest the agent supplies or the estate computes proves nothing about what was composed. Only the catalogue’s own composer makes it authoritative."
+        "stage": "validate",
+        "question": "At exactly 40 percent neither SEJ selection answers true, so no outcome is selected. What changes?",
+        "right": "Select capital heavy at 40 percent and above, in SEJ",
+        "wrong": "Store it as it is, since no example lands on 40 percent",
+        "reason": "A declaration is complete only when every input ends in a declared outcome. Examples can’t show that, the catalogue’s check over the SEJ does, and one comparison mends it."
       },
-      "closes": "The estate stores the SQL database writer against the digest the catalogue minted, and the writer runs on its examples.",
+      "closes": "Revision 2 is stored complete, every value selects an outcome, and McDonald’s ends capital light at 30.34%.",
       "shows": [
         "declared",
         "complete",
@@ -695,9 +698,9 @@
         "fulfilled"
       ],
       "distinction": {
-        "proved": "available",
-        "unproved": "verified",
-        "why": "author-capability resolves at generation 49, but what it hands the estate has no digest the catalogue minted, so nothing it authors can be verified."
+        "proved": "declared",
+        "unproved": "complete",
+        "why": "The catalogue compiled the SEJ, composed the declaration and minted its digest, and the estate stored it. One value still selects no outcome, so it isn’t complete."
       }
     },
     {

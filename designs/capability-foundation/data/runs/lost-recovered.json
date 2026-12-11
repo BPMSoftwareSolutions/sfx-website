@@ -2,11 +2,11 @@
   "$schema": "../../contracts/run.draft.schema.json",
   "id": "lost-recovered",
   "use": "lost",
-  "digest": "sha256:41b946bf9a15f991c36c6537228ba767b393c3f82c9941bb2d87f9ccf31c4510",
+  "digest": "sha256:a5bf00c99933fcd989440057ff64f91670d03efa2375cbeff6b31b098ac6c507",
   "follows": {
     "run": "lost-held",
     "from": "execute",
-    "digest": "sha256:39823846d734a34fd3c7335829637bf7090eea562e37c6eeb8fad49ef66f9d47"
+    "digest": "sha256:22c31fbf8d291df3fce42ad883ddb7a9c433b8571ce0794afad6cb2ee1fbe38c"
   },
   "subject": {
     "kind": "capability",

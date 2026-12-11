@@ -38,7 +38,8 @@ const { initial, view } = await import(pathToFileURL(path.join(DESIGN, 'js/app.j
 const { estateFindingsOf, findingsOf } = await import(pathToFileURL(path.join(DESIGN, 'js/model.js')).href);
 const { offerOf } = await import(pathToFileURL(path.join(DESIGN, 'js/mcp.js')).href);
 const { clearedOf } = await import(pathToFileURL(path.join(DESIGN, 'js/ontology.js')).href);
-const { declarationOf, profileOf, providerRequestOf } = await import(pathToFileURL(path.join(DESIGN, 'js/declaration.js')).href);
+const { sejPreview } = { sejPreview: (await import(pathToFileURL(path.join(DESIGN, 'js/sej.js')).href)).preview };
+const { declarationOf, profileOf, providerRequestOf, selectsOf, configurationOf } = await import(pathToFileURL(path.join(DESIGN, 'js/declaration.js')).href);
 const { loadEngine } = await import(pathToFileURL(path.join(DESIGN, 'js/panels.js')).href);
 
 let failed = 0;
@@ -71,7 +72,7 @@ const validators = new Map();
 }
 {
   const found = [];
-  const files = [...['data'], 'data/circuits', 'data/scenes', 'data/mcp', 'data/agent/sessions'].filter((d) => fs.existsSync(path.join(DESIGN, d))).flatMap((d) => fs.readdirSync(path.join(DESIGN, d)).filter((f) => f.endsWith('.json')).map((f) => path.join(DESIGN, d, f)));
+  const files = [...['data'], 'data/circuits', 'data/scenes', 'data/mcp', 'data/agent/sessions', 'data/trials'].filter((d) => fs.existsSync(path.join(DESIGN, d))).flatMap((d) => fs.readdirSync(path.join(DESIGN, d)).filter((f) => f.endsWith('.json')).map((f) => path.join(DESIGN, d, f)));
   for (const file of files) {
     const doc = JSON.parse(fs.readFileSync(file, 'utf8'));
     if (!doc.$schema) { found.push(`${rel(file)}: names no $schema`); continue; }
@@ -263,6 +264,24 @@ if (!(await loadEngine(D))) report('the chart and document engines of the capabi
       // Every provider it changes goes to author-provider with every level of its pin chain whole.
       const pvs = [...new Set(s.changes.filter((/** @type {any} */ ch) => ch.kind === 'dependency' || ch.kind === 'port').map((/** @type {any} */ ch) => ch.cap))];
       if (pvs.length) report(`scene ${id}: every provider it changes is authored with its whole pin chain (${pvs.join(', ')})`, pvs.flatMap((p) => providerRequestOf(s.E, D, p, s.changes).levels.filter((/** @type {any} */ l) => l.missing.length).map((/** @type {any} */ l) => `${p}: level ${l.n}, ${l.word}, lacks its ${l.missing.join(', ')}`)));
+    }
+    if (!found.length && id === 'sej') {
+      // The capability authored in SEJ does what the scene says: its step answers 3034 on McDonald's kept statements, its trial run ends light, the
+      // gap at exactly 4000 is real in revision 1 and mended in revision 2, and both revisions are submitted.
+      const cap = 'assess-capital-intensity';
+      const upTo = (/** @type {string} */ b) => { let s = initial(D, scene.start); for (const x of beats.slice(0, beats.findIndex((/** @type {any} */ y) => y.id === b) + 1)) for (const a of x.do) s = act(s, a, D); return s; };
+      const kept = D.trials[cap].runs[0].answers;
+      const at = (/** @type {any} */ s, /** @type {string} */ v, /** @type {number} */ n) => sejPreview(selectsOf(s.E.circuits[cap].then.variants.find((/** @type {any} */ x) => x.id === v).when), { input: { 'work-share': n } }).value;
+      const r1 = upTo('submitted'), r2 = upTo('resubmitted'), ran = upTo('run');
+      const step = r1.E.circuits[cap].operations.find((/** @type {any} */ o) => o.name === 'work-share');
+      report('scene sej: its step answers 3034 on the kept statements, its trial ends light, the gap at 4000 is found and mended, and both revisions are submitted', [
+        ...(sejPreview(configurationOf(r1.E, D, cap, step).expression, { input: { ticker: 'MCD', 'read-statements': kept['read-statements'] } }).value === 3034 ? [] : ['the share is not 3034']),
+        ...(ran.run?.result.outcome.id === 'CAPITAL_LIGHT' && ran.run.worked?.['work-share'] === 3034 ? [] : ['the trial run does not end CAPITAL_LIGHT at 3034']),
+        ...(at(r1, 'CAPITAL_HEAVY', 4000) === false && at(r1, 'CAPITAL_LIGHT', 4000) === false ? [] : ['revision 1 selects an outcome at 4000']),
+        ...(at(r1, 'CAPITAL_LIGHT', 3999) === true && at(r1, 'CAPITAL_HEAVY', 4001) === true ? [] : ['revision 1 does not select at 3999 and 4001']),
+        ...(at(r2, 'CAPITAL_HEAVY', 4000) === true && at(r2, 'CAPITAL_LIGHT', 4000) === false && at(r2, 'CAPITAL_LIGHT', 3999) === true ? [] : ['revision 2 does not select exactly one outcome at 4000']),
+        ...(r1.serial === D.surface.serial + 1 && r2.serial === D.surface.serial + 2 ? [] : ['the two revisions are not both submitted']),
+      ]);
     }
     if (!found.length && id === 'compose') {
       const cap = Object.keys(S.E.circuits).find((c) => !D.circuits[c]);

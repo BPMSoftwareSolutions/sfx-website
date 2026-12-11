@@ -4,7 +4,19 @@
   "short": "The catalogue",
   "title": "Keep the API's catalogue: a fixture, a new command, publish, activate, roll back",
   "about": "The API's capability catalogue as sfx-api keeps it on staging: its own circuits, 19 published generations with the pointer on 20@329cf3c8, 28 commands and the host that serves them. Generation 20's withdrawal and why. A command opened down to its circuit, tried, and given the fixture none of the 28 has. A new command that answers sfx-platform's MCP screens from the estate's read-mcp-catalog, refused at first for a route the image keeps. Then the change set published as a candidate, activated once every command compiles and every fixture ends as it expects, and rolled back by its digest.",
-  "covers": ["circuits", "generation", "command", "circuit", "fixture", "new", "changes", "publish", "activate", "rollback", "host"],
+  "covers": [
+    "circuits",
+    "generation",
+    "command",
+    "circuit",
+    "fixture",
+    "new",
+    "changes",
+    "publish",
+    "activate",
+    "rollback",
+    "host"
+  ],
   "start": {},
   "chapters": [
     {
@@ -14,12 +26,20 @@
         {
           "id": "open",
           "say": "The API catalogue opens on what changes it: its own three circuits, the capabilities that publish and activate it, prove an evolution and run a fixture. Below them every generation, every command and the host that serves them.",
-          "do": [{ "hover": "op:publish-host-capabilities" }]
+          "do": [
+            {
+              "hover": "op:publish-host-capabilities"
+            }
+          ]
         },
         {
           "id": "overview",
           "say": "Beneath, the catalogue itself. Twenty-eight commands, and not one carries a fixture: activating a catalogue proves each command compiles, and nothing more.",
-          "do": [{ "hover": "tile:ov-fixtures" }]
+          "do": [
+            {
+              "hover": "tile:ov-fixtures"
+            }
+          ]
         }
       ]
     },
@@ -30,12 +50,20 @@
         {
           "id": "withdrawn",
           "say": "Generation 20 as first published was withdrawn. Its preview command's writers committed on an ordinary worker and set sql-database-reader's provider role to platform, so the pointer went back to 19.",
-          "do": [{ "click": "gen:20@52624341" }]
+          "do": [
+            {
+              "click": "gen:20@52624341"
+            }
+          ]
         },
         {
           "id": "active",
           "say": "The active catalogue: generation 20 again, published with submit-ontology-change-set, which runs on the governed lane.",
-          "do": [{ "click": "gen:20@329cf3c8" }]
+          "do": [
+            {
+              "click": "gen:20@329cf3c8"
+            }
+          ]
         }
       ]
     },
@@ -46,30 +74,51 @@
         {
           "id": "command",
           "say": "list-ontology-reviews: GET /ontology/reviews for people signed in, the history the ontology screens' Quality trend draws. No fixture proves it answers.",
-          "do": [{ "click": "command:list-ontology-reviews" }]
+          "do": [
+            {
+              "click": "command:list-ontology-reviews"
+            }
+          ]
         },
         {
           "id": "circuit",
           "say": "Its scenario circuit, as its document declares it: the request prepared as a call, list-retained-runs called through the generic invocation port, the runs read and answered.",
-          "do": [{ "click": "act:open-circuit" }]
+          "do": [
+            {
+              "click": "act:open-circuit"
+            }
+          ]
         },
         {
           "id": "try",
           "say": "Try it. The dot goes through each step, out to the capability it calls and back, and each part stays lit: it returns RETURNED.",
-          "do": [{ "click": "act:try" }]
+          "do": [
+            {
+              "click": "act:try"
+            }
+          ]
         },
         {
           "id": "fixture",
           "say": "Give it the fixture it lacks: the caller's principal as its input, ending at RETURNED. Activation runs it under every candidate from now on.",
           "do": [
-            { "click": "act:fixture" },
-            { "type": "input:input", "text": "{\"principalId\": \"principal-0001\"}" }
+            {
+              "click": "act:fixture"
+            },
+            {
+              "type": "input:input",
+              "text": "{\"principalId\": \"principal-0001\"}"
+            }
           ]
         },
         {
           "id": "fixture-staged",
           "say": "Staged in the change set.",
-          "do": [{ "click": "ok" }]
+          "do": [
+            {
+              "click": "ok"
+            }
+          ]
         }
       ]
     },
@@ -81,39 +130,74 @@
           "id": "new",
           "say": "A new command: sfx-platform's MCP catalogue screens need a backend. It answers from the estate's own read-mcp-catalog.",
           "do": [
-            { "click": "top:new" },
-            { "type": "input:id", "text": "read-mcp-catalogue" },
-            { "type": "input:target", "text": "mcp-catalog" }
+            {
+              "click": "top:new"
+            },
+            {
+              "type": "input:id",
+              "text": "read-mcp-catalogue"
+            },
+            {
+              "type": "input:target",
+              "text": "mcp-catalog"
+            }
           ]
         },
         {
           "id": "shadow",
-          "say": "Put it on POST /runs, and it would be refused: that route is admit-api-run-live's, kept by the image as the way back.",
+          "say": "Put it on POST /runs, and it would be refused: that route is admit-api-run-live's, kept by the image as the way back. Choosing the other name changes the SEJ at one pointer, and the editor shows it before and after.",
           "do": [
-            { "click": "opt:target:read-mcp-catalog" },
-            { "click": "opt:domain:estate" },
-            { "click": "opt:method:POST" },
-            { "type": "input:path", "text": "/runs" }
+            {
+              "click": "opt:target:read-mcp-catalog"
+            },
+            {
+              "click": "opt:domain:estate"
+            },
+            {
+              "click": "opt:method:POST"
+            },
+            {
+              "type": "input:path",
+              "text": "/runs"
+            }
           ]
         },
         {
           "id": "route",
-          "say": "GET /mcp/catalogue instead, for people signed in and for machines. Nothing would refuse it.",
+          "say": "GET /mcp/catalogue instead, for people signed in and for machines. Nothing would refuse it. The SEJ of the new circuit stays open beside the fields, worked out on an example.",
           "do": [
-            { "click": "opt:method:GET" },
-            { "type": "input:path", "text": "/mcp/catalogue" },
-            { "click": "opt:who:machine" }
+            {
+              "click": "opt:method:GET"
+            },
+            {
+              "type": "input:path",
+              "text": "/mcp/catalogue"
+            },
+            {
+              "click": "opt:who:machine"
+            }
           ]
         },
         {
           "id": "added",
           "say": "Added: a chip of its own, holding the circuit it starts with.",
-          "do": [{ "click": "ok" }]
+          "do": [
+            {
+              "click": "ok"
+            }
+          ]
         },
         {
           "id": "its-fixture",
           "say": "And its fixture: no input, ending at RETURNED.",
-          "do": [{ "click": "act:fixture" }, { "click": "ok" }]
+          "do": [
+            {
+              "click": "act:fixture"
+            },
+            {
+              "click": "ok"
+            }
+          ]
         }
       ]
     },
@@ -124,27 +208,50 @@
         {
           "id": "changes",
           "say": "The change set: a fixture and a new command. Nothing would refuse its activation.",
-          "do": [{ "click": "top:changes" }]
+          "do": [
+            {
+              "click": "top:changes"
+            }
+          ]
         },
         {
           "id": "published",
           "say": "Published: generation 21, stored under its digest. The pointer does not move and nothing is served from it.",
-          "do": [{ "click": "changes:publish" }]
+          "do": [
+            {
+              "click": "changes:publish"
+            }
+          ]
         },
         {
           "id": "activated",
           "say": "Activate it. All 29 commands compile, both fixtures end as they expect, and the pointer moves: the host serves it within ten seconds.",
-          "do": [{ "click": "act:activate" }]
+          "do": [
+            {
+              "click": "act:activate"
+            }
+          ]
         },
         {
           "id": "rolled-back",
           "say": "And the way back: roll back to 20 by its digest. Every document it names is still stored, so it serves exactly what it served before.",
-          "do": [{ "click": "gen:20@329cf3c8" }, { "click": "act:rollback" }]
+          "do": [
+            {
+              "click": "gen:20@329cf3c8"
+            },
+            {
+              "click": "act:rollback"
+            }
+          ]
         },
         {
           "id": "pointer",
           "say": "The pointer is on 20 again, and 21 stays published, ready to activate again.",
-          "do": [{ "hover": "host:store" }]
+          "do": [
+            {
+              "hover": "host:store"
+            }
+          ]
         }
       ]
     }

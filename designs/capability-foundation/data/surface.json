@@ -136,7 +136,15 @@
     "actor": "Actor",
     "command": "Command",
     "target": "Target",
-    "passage": "Cited passage"
+    "passage": "Cited passage",
+    "sej": "SEJ",
+    "written": "Written",
+    "before": "Before",
+    "after": "After",
+    "example": "Previewed on",
+    "answers": "Answers",
+    "was": "Answered before",
+    "changed": "What changed"
   },
   "verbs": {
     "circuit": "Open circuit",

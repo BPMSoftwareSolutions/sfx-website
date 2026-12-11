@@ -105,6 +105,7 @@ const typed = (v) => { const x = String(v ?? '').trim(); return x === 'true' ? t
 
 /** What selects an outcome, from its editor: the step, the member and how it compares with the value, or any expression. @param {any} S @param {any} D */
 const whenFrom = (S, D) => {
+  if (!S.form.wstep && S.form.wop !== 'expression') return undefined;
   const base = { step: S.form.wstep, path: String(S.form.wpath ?? '').trim() || answerPathOf(S, D, S.form.wstep) };
   if (S.form.wop === 'expression') { try { return { ...base, is: null, expression: JSON.parse(S.form.wexpr) }; } catch { return { ...base, is: null }; } }
   return { ...base, is: typed(S.form.wis), ...(S.form.wop && S.form.wop !== 'equals' ? { op: S.form.wop } : {}) };
@@ -442,7 +443,7 @@ export function step(S, c, D) {
     // A capability an authoring agent built runs on its session's simulated answers, its figures worked out by its own expressions.
     const sim = simulatedRunOf(S, D, S.cap);
     const result = runOf(S.E, D, S.cap, key, sim?.outcome ? { returns: sim.outcome } : {});
-    return { ...T, panel: 'run', run: { cap: S.cap, result, own: sim?.result ?? null, n: (S.run?.n ?? 0) + 1 }, last: { ...S.last, [S.cap]: result } };
+    return { ...T, panel: 'run', run: { cap: S.cap, result, own: sim?.result ?? null, worked: sim?.worked ?? null, n: (S.run?.n ?? 0) + 1 }, last: { ...S.last, [S.cap]: result } };
   }
   // The expression editor: its own commands, what is typed into a node, and where it opens (a step, an outcome, a named transformation).
   if (c.sej) return { ...T, form: sejStep(S.form, D, c.sej) };

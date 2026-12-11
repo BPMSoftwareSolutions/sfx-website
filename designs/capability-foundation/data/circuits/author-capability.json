@@ -4,11 +4,11 @@
     "file": "designs/capability-foundation/data/bindings.json",
     "read": "2026-12-10T23:36:48.317Z",
     "model": 0,
-    "definition": "sha256:b77988a294cecb8ea3aaa59a54c0372a45b6c64b3fafafb0fbaf027fc60969f0",
+    "definition": "sha256:68e7d34fca4d2127ba841a3ccf1a0b952dda7a48bf08acac2f0185e8a00ab92c",
     "authority": {
       "id": "author-capability.v1",
       "version": 0,
-      "digest": "sha256:4c52fef94549d5f9316e2fc0010ca6b6697d792be7bfef82bb057d0dfb99f56a"
+      "digest": "sha256:ce4779e1fd81dba92a58f62a05fbaf4999876672c9cfc807925a8786150ab7d0"
     }
   },
   "id": "author-capability",
@@ -54,19 +54,34 @@
     "id": "author-capability-requested",
     "state": null
   },
-  "providers": [],
-  "slots": [],
+  "providers": [
+    {
+      "id": "compose-declaration",
+      "name": "compose-declaration",
+      "role": "capability",
+      "declared": false,
+      "fixture": false,
+      "via": null,
+      "emblem": null
+    }
+  ],
+  "slots": [
+    {
+      "id": "author-capability-compose",
+      "platform": "catalogue"
+    }
+  ],
   "operations": [
     {
       "name": "compose",
-      "kind": "other",
-      "slot": null,
-      "provider": null,
+      "kind": "invocation",
+      "slot": "author-capability-compose",
+      "provider": "compose-declaration",
       "calls": null,
       "dispatch": false,
       "language": "plain",
-      "binding": "{\"need\":\"circuit-maintenance#author-capability\",\"accept\":\"Takes a capability's whole source and its choices, fills in the mechanics, composes the declaration, mints its digests, checks it's complete, has the estate store it and reads it back.\"}",
-      "digest": "sha256:499917743b168ad071bac3c40acf40884442ac83b65a069c4de09f96f6802fc9"
+      "binding": "{\"need\":\"circuit-maintenance#author-capability\",\"accept\":\"Takes a capability's whole source and its choices, fills in the mechanics, composes the declaration, mints its digests, checks it's complete, has the estate store it and reads it back.\",\"target\":[\"compose-declaration\",\"sha256:0a67b07785e1d6dd31cb7a0c590454d9dce9569ddd01c87f5fb71cbbc43318e5\"]}",
+      "digest": "sha256:9e270a83105a9c92542a3db669f764af3c74cea20063eba8e8f1d120939b139e"
     }
   ],
   "then": {

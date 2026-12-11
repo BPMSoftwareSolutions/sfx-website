@@ -2,7 +2,7 @@
   "$schema": "../../contracts/run.draft.schema.json",
   "id": "groups-held",
   "use": "groups",
-  "digest": "sha256:797ca65d2037fcc8ba3d89cdaac9542f4eb177e6cc6dc9c28335dc2dea7423f1",
+  "digest": "sha256:e40e32e468397080694a9fcabc06821f651c0f32430486d0ead5fcf8ed1ca684",
   "follows": null,
   "subject": {
     "kind": "generation",

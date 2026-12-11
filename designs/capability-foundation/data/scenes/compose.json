@@ -3,14 +3,14 @@
   "id": "compose",
   "use": "compose",
   "short": "Compose",
-  "title": "Compose a declaration whole, with a digest the catalogue minted",
-  "about": "Generation 49 has author-capability active, but the database writer it authors carries a digest the agent supplied, so the estate can’t store it as authoritative. The lifecycle keeps Available and Verified apart, declares compose-declaration in generation 50, and has the catalogue mint the digest the estate stores the writer against.",
+  "title": "Author a capability from scratch in the kernels’ expression language",
+  "about": "The engineer authors capital intensity from an empty capability, every rule an expression. The catalogue compiles the expressions, composes the declaration and mints its digest, and the estate stores it. The completeness check finds that at exactly 40 percent no outcome is selected, so one comparison is mended and revision 2 is stored complete.",
   "covers": [
     "lifecycle",
+    "stage",
     "state",
     "receipt",
     "obligation",
-    "resume",
     "decision",
     "framed",
     "estate",
@@ -21,60 +21,141 @@
   },
   "chapters": [
     {
-      "id": "held",
-      "title": "Available, not verified",
+      "id": "written",
+      "title": "Written from scratch, not complete",
       "beats": [
         {
-          "id": "resolved",
-          "say": "The coding agent resolves the command that authors a capability. At generation 49 it’s active, and that’s all the availability receipt says.",
+          "id": "find",
+          "say": "The engineer wants to know how much of a company’s operating cash goes to capital spending. Nothing in the catalogue measures that, so it’s authored from scratch.",
           "through": {
             "run": "compose-held",
-            "execution": "resolve"
+            "execution": "find"
           },
           "do": [
             {
-              "click": "state:available"
+              "click": "stage:discover"
             }
           ],
           "display": "circuit"
         },
         {
-          "id": "author",
-          "say": "Now it authors the database writer. The estate is asked to store the declaration, and the editor shows what it was given.",
+          "id": "request",
+          "say": "The capability starts empty, and its first step binds the statements reader. Its request is an expression, composed from the ticker.",
           "through": {
             "run": "compose-held",
             "execution": "author"
           },
           "do": [
             {
-              "click": "stage:execute"
-            },
-            {
-              "click": "frame:api-catalogue-maintenance/agent-authoring#author"
+              "click": "frame:circuit-maintenance/sej#request"
             }
           ],
           "display": "circuit"
         },
         {
-          "id": "hold",
-          "say": "The agent wrote the writer’s digest itself, so the estate can’t take it as authoritative. The request is held, and nothing is verified.",
+          "id": "share",
+          "say": "Next comes the share, and it’s an expression too. Capital spending times ten thousand, over operating cash, kept in whole basis points.",
           "through": {
             "run": "compose-held",
-            "execution": "hold"
+            "execution": "author"
           },
           "do": [
             {
-              "click": "stage:fulfill"
+              "click": "frame:circuit-maintenance/sej#share"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "selections",
+          "say": "Each outcome is selected by an expression. Light is below forty percent, and heavy is above it.",
+          "through": {
+            "run": "compose-held",
+            "execution": "author"
+          },
+          "do": [
+            {
+              "click": "frame:circuit-maintenance/sej#heavy"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "written",
+          "say": "Here’s everything the catalogue is handed, in the kernels’ expression language. On McDonald’s statements the share answers three thousand and thirty four.",
+          "through": {
+            "run": "compose-held",
+            "execution": "author"
+          },
+          "do": [
+            {
+              "click": "sej:author"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "composed",
+          "say": "The catalogue’s authoring compiles those expressions. Its composer builds the declaration whole and mints its digest.",
+          "through": {
+            "run": "compose-held",
+            "execution": "compose"
+          },
+          "do": [
+            {
+              "click": "execution:compose"
+            }
+          ],
+          "display": "estate"
+        },
+        {
+          "id": "declared",
+          "say": "The estate stores revision 1 as given, against that digest, and Declared lights.",
+          "through": {
+            "run": "compose-held",
+            "execution": "store"
+          },
+          "do": [
+            {
+              "click": "state:declared"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "gap",
+          "say": "Now the trial runs McDonald’s to capital light. Then the check finds that at exactly forty percent neither selection answers true.",
+          "through": {
+            "run": "compose-held",
+            "execution": "trial"
+          },
+          "do": [
+            {
+              "click": "frame:circuit-maintenance/sej#gap"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "incomplete",
+          "say": "So Complete stays dark. The declaration is stored, but one value ends in no outcome.",
+          "through": {
+            "run": "compose-held",
+            "execution": "trial"
+          },
+          "do": [
+            {
+              "click": "state:complete"
             }
           ],
           "display": "circuit"
         },
         {
           "id": "choose",
-          "say": "The command is active, but the digest came from the agent. So what gets declared?",
+          "say": "What would you do next? We could store it as it is, or mend the selection so every value ends somewhere.",
           "through": {
             "run": "compose-held",
-            "execution": "hold"
+            "execution": "trial"
           },
           "do": [
             {
@@ -86,15 +167,15 @@
       ]
     },
     {
-      "id": "compose",
-      "title": "The catalogue mints the digest",
+      "id": "mended",
+      "title": "One comparison mends it",
       "beats": [
         {
-          "id": "declare",
-          "say": "Declare the catalogue’s own composer in generation 50. The estate stores it as the catalogue composed it, and the catalogue authors while the estate only stores.",
+          "id": "mend",
+          "say": "Heavy is now selected at forty percent and above. The comparison moves from more than to at least, and the preview at forty percent answers true.",
           "through": {
             "run": "compose-declared",
-            "execution": "store"
+            "execution": "author"
           },
           "do": [
             {
@@ -104,87 +185,28 @@
               "click": "act:resume"
             },
             {
-              "click": "stage:declare"
+              "click": "frame:circuit-maintenance/sej#mend"
             }
           ],
-          "display": "estate"
+          "display": "circuit"
         },
         {
-          "id": "qualify",
-          "say": "Qualify it, and every command of the candidate compiles, the composer included.",
-          "through": {
-            "run": "compose-declared",
-            "execution": "qualify"
-          },
-          "do": [
-            {
-              "click": "stage:validate"
-            }
-          ],
-          "display": "estate"
-        },
-        {
-          "id": "publish",
-          "say": "It’s published as a candidate under a digest of its own.",
-          "through": {
-            "run": "compose-declared",
-            "execution": "publish"
-          },
-          "do": [
-            {
-              "click": "stage:publish"
-            }
-          ],
-          "display": "estate"
-        },
-        {
-          "id": "activate",
-          "say": "Activate it, and the pointer moves to generation 50.",
-          "through": {
-            "run": "compose-declared",
-            "execution": "activate"
-          },
-          "do": [
-            {
-              "click": "stage:activate"
-            }
-          ],
-          "display": "estate"
-        },
-        {
-          "id": "resolve",
-          "say": "The coding agent resolves generation 50 under its own grant, and nothing new is proved yet.",
-          "through": {
-            "run": "compose-declared",
-            "execution": "resolve"
-          },
-          "do": [
-            {
-              "click": "stage:resolve"
-            }
-          ],
-          "display": "estate"
-        },
-        {
-          "id": "authored",
-          "say": "Author the writer again, and this time the estate stores it as given, under its digest.",
+          "id": "changed",
+          "say": "Here’s the change, before and after. At exactly forty percent revision 1 selected nothing, and revision 2 selects heavy.",
           "through": {
             "run": "compose-declared",
             "execution": "author"
           },
           "do": [
             {
-              "click": "execution:author"
-            },
-            {
-              "click": "frame:api-catalogue-maintenance/agent-authoring#authored"
+              "click": "sej:author"
             }
           ],
           "display": "circuit"
         },
         {
-          "id": "composed",
-          "say": "Under it the composer runs. It compiles and validates the writer, composes the whole thing, mints the digest and checks the result is complete.",
+          "id": "recomposed",
+          "say": "The composer builds revision 2 whole and mints its digest again.",
           "through": {
             "run": "compose-declared",
             "execution": "compose"
@@ -197,8 +219,92 @@
           "display": "estate"
         },
         {
+          "id": "stored",
+          "say": "The estate stores revision 2 against its new digest and reads it back.",
+          "through": {
+            "run": "compose-declared",
+            "execution": "store"
+          },
+          "do": [
+            {
+              "click": "frame:circuit-maintenance/sej#resubmitted"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "complete",
+          "say": "Now every value of the share selects one outcome, and Complete lights.",
+          "through": {
+            "run": "compose-declared",
+            "execution": "retrial"
+          },
+          "do": [
+            {
+              "click": "state:complete"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "published",
+          "say": "Revision 2 is published under its digest.",
+          "through": {
+            "run": "compose-declared",
+            "execution": "publish"
+          },
+          "do": [
+            {
+              "click": "state:published"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "active",
+          "say": "Activating it makes revision 2 what callers resolve.",
+          "through": {
+            "run": "compose-declared",
+            "execution": "activate"
+          },
+          "do": [
+            {
+              "click": "state:active"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "available",
+          "say": "The engineer resolves it under their own grant, and Available lights.",
+          "through": {
+            "run": "compose-declared",
+            "execution": "resolve"
+          },
+          "do": [
+            {
+              "click": "state:available"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "run",
+          "say": "Run on McDonald’s, it ends capital light. Capital spending is thirty point three four percent of operating cash.",
+          "through": {
+            "run": "compose-declared",
+            "execution": "run"
+          },
+          "do": [
+            {
+              "click": "frame:circuit-maintenance/sej#run"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
           "id": "evidence",
-          "say": "Read the run’s evidence, and the stored digest is the one the catalogue minted.",
+          "say": "The run evidence holds the statements it read, the share and the outcome.",
           "through": {
             "run": "compose-declared",
             "execution": "evidence"
@@ -208,11 +314,11 @@
               "click": "stage:observe"
             }
           ],
-          "display": "estate"
+          "display": "circuit"
         },
         {
-          "id": "examples",
-          "say": "The writer runs on its examples and ends as expected. That gives us the verification receipt.",
+          "id": "verified",
+          "say": "Every fixture ends where it’s declared, the one at exactly forty percent included, and Verified lights.",
           "through": {
             "run": "compose-declared",
             "execution": "fixtures"
@@ -222,11 +328,11 @@
               "click": "state:verified"
             }
           ],
-          "display": "estate"
+          "display": "circuit"
         },
         {
-          "id": "close",
-          "say": "The estate holds the database writer against the catalogue’s digest, and it runs. That fulfills the request.",
+          "id": "fulfilled",
+          "say": "The engineer has a complete capability, written from scratch, and McDonald’s answer. That fulfills the request.",
           "through": {
             "run": "compose-declared",
             "execution": "close"

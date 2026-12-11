@@ -523,24 +523,6 @@
       "facts": {
         "turns": 1,
         "entries": 6,
-        "open": 5,
-        "live": "Laying out the circuit 8s",
-        "latest": true,
-        "queued": 0,
-        "draft": "",
-        "link": "live",
-        "away": null,
-        "working": 1,
-        "revisions": []
-      }
-    },
-    {
-      "scene": "csharp",
-      "after": "beside",
-      "closed": false,
-      "facts": {
-        "turns": 1,
-        "entries": 6,
         "open": 6,
         "live": "Laying out the circuit 8s",
         "latest": true,
@@ -550,6 +532,27 @@
         "away": null,
         "working": 1,
         "revisions": [
+          1
+        ]
+      }
+    },
+    {
+      "scene": "csharp",
+      "after": "beside",
+      "closed": false,
+      "facts": {
+        "turns": 1,
+        "entries": 6,
+        "open": 7,
+        "live": "Laying out the circuit 8s",
+        "latest": true,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 1,
+        "revisions": [
+          1,
           1
         ]
       }
@@ -561,7 +564,7 @@
       "facts": {
         "turns": 1,
         "entries": 8,
-        "open": 6,
+        "open": 7,
         "live": "Running the code and the circuit on 10 examples 11s",
         "latest": true,
         "queued": 0,
@@ -570,6 +573,7 @@
         "away": null,
         "working": 1,
         "revisions": [
+          1,
           1
         ]
       }
@@ -581,7 +585,7 @@
       "facts": {
         "turns": 1,
         "entries": 8,
-        "open": 7,
+        "open": 8,
         "live": "Running the code and the circuit on 10 examples 11s",
         "latest": true,
         "queued": 0,
@@ -591,26 +595,6 @@
         "working": 1,
         "revisions": [
           1,
-          1
-        ]
-      }
-    },
-    {
-      "scene": "csharp",
-      "after": "differs",
-      "closed": false,
-      "facts": {
-        "turns": 1,
-        "entries": 10,
-        "open": 7,
-        "live": "Rounding the fee as Math.Round does 15s",
-        "latest": true,
-        "queued": 0,
-        "draft": "",
-        "link": "live",
-        "away": null,
-        "working": 1,
-        "revisions": [
           1,
           1
         ]
@@ -618,7 +602,7 @@
     },
     {
       "scene": "csharp",
-      "after": "northwind",
+      "after": "differs",
       "closed": false,
       "facts": {
         "turns": 1,
@@ -633,13 +617,14 @@
         "working": 1,
         "revisions": [
           1,
+          1,
           1
         ]
       }
     },
     {
       "scene": "csharp",
-      "after": "where",
+      "after": "northwind",
       "closed": false,
       "facts": {
         "turns": 1,
@@ -654,6 +639,29 @@
         "working": 1,
         "revisions": [
           1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "scene": "csharp",
+      "after": "where",
+      "closed": false,
+      "facts": {
+        "turns": 1,
+        "entries": 10,
+        "open": 10,
+        "live": "Rounding the fee as Math.Round does 15s",
+        "latest": true,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 1,
+        "revisions": [
+          1,
+          1,
           1
         ]
       }
@@ -665,7 +673,7 @@
       "facts": {
         "turns": 1,
         "entries": 11,
-        "open": 9,
+        "open": 11,
         "live": "Running both again 17s",
         "latest": true,
         "queued": 0,
@@ -675,7 +683,9 @@
         "working": 1,
         "revisions": [
           1,
-          1
+          1,
+          1,
+          2
         ]
       }
     },
@@ -686,7 +696,7 @@
       "facts": {
         "turns": 1,
         "entries": 13,
-        "open": 9,
+        "open": 11,
         "live": "Worked for 20s",
         "latest": true,
         "queued": 0,
@@ -696,7 +706,9 @@
         "working": 0,
         "revisions": [
           1,
-          1
+          1,
+          1,
+          2
         ]
       }
     },
@@ -707,7 +719,7 @@
       "facts": {
         "turns": 2,
         "entries": 13,
-        "open": 9,
+        "open": 11,
         "live": "Working 0s",
         "latest": false,
         "queued": 0,
@@ -717,7 +729,9 @@
         "working": 1,
         "revisions": [
           1,
-          1
+          1,
+          1,
+          2
         ]
       }
     },
@@ -728,7 +742,7 @@
       "facts": {
         "turns": 2,
         "entries": 14,
-        "open": 9,
+        "open": 11,
         "live": "Working 1s",
         "latest": false,
         "queued": 0,
@@ -738,7 +752,9 @@
         "working": 1,
         "revisions": [
           1,
-          1
+          1,
+          1,
+          2
         ]
       }
     },
@@ -749,7 +765,7 @@
       "facts": {
         "turns": 2,
         "entries": 16,
-        "open": 9,
+        "open": 11,
         "live": "Working 3s",
         "latest": false,
         "queued": 0,
@@ -759,7 +775,9 @@
         "working": 1,
         "revisions": [
           1,
-          1
+          1,
+          1,
+          2
         ]
       }
     },
@@ -770,7 +788,7 @@
       "facts": {
         "turns": 2,
         "entries": 18,
-        "open": 9,
+        "open": 11,
         "live": "Working 5s",
         "latest": false,
         "queued": 0,
@@ -780,7 +798,9 @@
         "working": 1,
         "revisions": [
           1,
-          1
+          1,
+          1,
+          2
         ]
       }
     },
@@ -791,7 +811,7 @@
       "facts": {
         "turns": 2,
         "entries": 19,
-        "open": 9,
+        "open": 11,
         "live": "Working 6s",
         "latest": false,
         "queued": 0,
@@ -801,7 +821,9 @@
         "working": 1,
         "revisions": [
           1,
-          1
+          1,
+          1,
+          2
         ]
       }
     },
@@ -812,7 +834,7 @@
       "facts": {
         "turns": 2,
         "entries": 20,
-        "open": 9,
+        "open": 11,
         "live": "Worked for 7s",
         "latest": false,
         "queued": 0,
@@ -822,7 +844,9 @@
         "working": 0,
         "revisions": [
           1,
-          1
+          1,
+          1,
+          2
         ]
       }
     },
@@ -923,9 +947,9 @@
       "facts": {
         "turns": 2,
         "entries": 8,
-        "open": 0,
+        "open": 3,
         "live": "Working 9s",
-        "latest": false,
+        "latest": true,
         "queued": 0,
         "draft": "",
         "link": "live",
@@ -941,9 +965,9 @@
       "facts": {
         "turns": 2,
         "entries": 10,
-        "open": 0,
+        "open": 3,
         "live": "Worked for 12s",
-        "latest": false,
+        "latest": true,
         "queued": 0,
         "draft": "",
         "link": "live",
@@ -959,7 +983,7 @@
       "facts": {
         "turns": 3,
         "entries": 10,
-        "open": 0,
+        "open": 3,
         "live": "Working 0s",
         "latest": false,
         "queued": 0,
@@ -977,9 +1001,9 @@
       "facts": {
         "turns": 3,
         "entries": 14,
-        "open": 0,
+        "open": 5,
         "live": "Working 5s",
-        "latest": false,
+        "latest": true,
         "queued": 0,
         "draft": "",
         "link": "live",
@@ -995,9 +1019,9 @@
       "facts": {
         "turns": 3,
         "entries": 16,
-        "open": 0,
+        "open": 5,
         "live": "Working 8s",
-        "latest": false,
+        "latest": true,
         "queued": 0,
         "draft": "",
         "link": "live",
@@ -1013,9 +1037,9 @@
       "facts": {
         "turns": 3,
         "entries": 17,
-        "open": 0,
+        "open": 5,
         "live": "Working 10s",
-        "latest": false,
+        "latest": true,
         "queued": 0,
         "draft": "",
         "link": "live",
@@ -1031,7 +1055,7 @@
       "facts": {
         "turns": 3,
         "entries": 17,
-        "open": 2,
+        "open": 7,
         "live": "Working 10s",
         "latest": true,
         "queued": 0,
@@ -1049,7 +1073,7 @@
       "facts": {
         "turns": 3,
         "entries": 17,
-        "open": 0,
+        "open": 5,
         "live": "Working 10s",
         "latest": true,
         "queued": 0,
@@ -1067,7 +1091,7 @@
       "facts": {
         "turns": 3,
         "entries": 23,
-        "open": 0,
+        "open": 5,
         "live": "Worked for 21s",
         "latest": true,
         "queued": 0,
@@ -1085,7 +1109,7 @@
       "facts": {
         "turns": 4,
         "entries": 23,
-        "open": 0,
+        "open": 5,
         "live": "Working 0s",
         "latest": false,
         "queued": 0,
@@ -1103,9 +1127,9 @@
       "facts": {
         "turns": 4,
         "entries": 28,
-        "open": 0,
+        "open": 7,
         "live": "Worked for 7s",
-        "latest": false,
+        "latest": true,
         "queued": 0,
         "draft": "",
         "link": "live",
@@ -1121,7 +1145,7 @@
       "facts": {
         "turns": 5,
         "entries": 28,
-        "open": 0,
+        "open": 7,
         "live": "Working 0s",
         "latest": false,
         "queued": 0,
@@ -1139,9 +1163,9 @@
       "facts": {
         "turns": 5,
         "entries": 38,
-        "open": 0,
+        "open": 8,
         "live": "Offering it to models 10s",
-        "latest": false,
+        "latest": true,
         "queued": 0,
         "draft": "",
         "link": "live",
@@ -1157,9 +1181,9 @@
       "facts": {
         "turns": 5,
         "entries": 41,
-        "open": 0,
+        "open": 9,
         "live": "Worked for 14s",
-        "latest": false,
+        "latest": true,
         "queued": 0,
         "draft": "",
         "link": "live",
@@ -1175,7 +1199,7 @@
       "facts": {
         "turns": 6,
         "entries": 43,
-        "open": 0,
+        "open": 9,
         "live": "Worked for 4s",
         "latest": false,
         "queued": 0,
@@ -1193,7 +1217,7 @@
       "facts": {
         "turns": 7,
         "entries": 45,
-        "open": 0,
+        "open": 9,
         "live": "Worked for 1s",
         "latest": false,
         "queued": 0,
@@ -1211,7 +1235,7 @@
       "facts": {
         "turns": 7,
         "entries": 45,
-        "open": 0,
+        "open": 9,
         "live": "Worked for 1s",
         "latest": false,
         "queued": 0,
@@ -1229,7 +1253,7 @@
       "facts": {
         "turns": 7,
         "entries": 45,
-        "open": 0,
+        "open": 9,
         "live": "Worked for 1s",
         "latest": false,
         "queued": 0,
@@ -1427,24 +1451,6 @@
       "facts": {
         "turns": 1,
         "entries": 6,
-        "open": 5,
-        "live": "Laying out the circuit 8s",
-        "latest": true,
-        "queued": 0,
-        "draft": "",
-        "link": "live",
-        "away": null,
-        "working": 1,
-        "revisions": []
-      }
-    },
-    {
-      "scene": "java",
-      "after": "beside",
-      "closed": false,
-      "facts": {
-        "turns": 1,
-        "entries": 6,
         "open": 6,
         "live": "Laying out the circuit 8s",
         "latest": true,
@@ -1454,6 +1460,27 @@
         "away": null,
         "working": 1,
         "revisions": [
+          1
+        ]
+      }
+    },
+    {
+      "scene": "java",
+      "after": "beside",
+      "closed": false,
+      "facts": {
+        "turns": 1,
+        "entries": 6,
+        "open": 7,
+        "live": "Laying out the circuit 8s",
+        "latest": true,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 1,
+        "revisions": [
+          1,
           1
         ]
       }
@@ -1465,7 +1492,7 @@
       "facts": {
         "turns": 1,
         "entries": 8,
-        "open": 6,
+        "open": 7,
         "live": "Running the code and the circuit on 9 examples 11s",
         "latest": true,
         "queued": 0,
@@ -1474,6 +1501,7 @@
         "away": null,
         "working": 1,
         "revisions": [
+          1,
           1
         ]
       }
@@ -1485,7 +1513,7 @@
       "facts": {
         "turns": 1,
         "entries": 8,
-        "open": 7,
+        "open": 8,
         "live": "Running the code and the circuit on 9 examples 11s",
         "latest": true,
         "queued": 0,
@@ -1495,26 +1523,6 @@
         "working": 1,
         "revisions": [
           1,
-          1
-        ]
-      }
-    },
-    {
-      "scene": "java",
-      "after": "differs",
-      "closed": false,
-      "facts": {
-        "turns": 1,
-        "entries": 10,
-        "open": 7,
-        "live": "Comparing the status as equalsIgnoreCase does 15s",
-        "latest": true,
-        "queued": 0,
-        "draft": "",
-        "link": "live",
-        "away": null,
-        "working": 1,
-        "revisions": [
           1,
           1
         ]
@@ -1522,7 +1530,7 @@
     },
     {
       "scene": "java",
-      "after": "decaf",
+      "after": "differs",
       "closed": false,
       "facts": {
         "turns": 1,
@@ -1537,13 +1545,14 @@
         "working": 1,
         "revisions": [
           1,
+          1,
           1
         ]
       }
     },
     {
       "scene": "java",
-      "after": "where",
+      "after": "decaf",
       "closed": false,
       "facts": {
         "turns": 1,
@@ -1558,6 +1567,29 @@
         "working": 1,
         "revisions": [
           1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "scene": "java",
+      "after": "where",
+      "closed": false,
+      "facts": {
+        "turns": 1,
+        "entries": 10,
+        "open": 10,
+        "live": "Comparing the status as equalsIgnoreCase does 15s",
+        "latest": true,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 1,
+        "revisions": [
+          1,
+          1,
           1
         ]
       }
@@ -1569,7 +1601,7 @@
       "facts": {
         "turns": 1,
         "entries": 11,
-        "open": 9,
+        "open": 11,
         "live": "Running both again 17s",
         "latest": true,
         "queued": 0,
@@ -1579,7 +1611,9 @@
         "working": 1,
         "revisions": [
           1,
-          1
+          1,
+          1,
+          2
         ]
       }
     },
@@ -1590,7 +1624,7 @@
       "facts": {
         "turns": 1,
         "entries": 13,
-        "open": 9,
+        "open": 11,
         "live": "Worked for 20s",
         "latest": true,
         "queued": 0,
@@ -1600,7 +1634,9 @@
         "working": 0,
         "revisions": [
           1,
-          1
+          1,
+          1,
+          2
         ]
       }
     },
@@ -1611,7 +1647,7 @@
       "facts": {
         "turns": 2,
         "entries": 13,
-        "open": 9,
+        "open": 11,
         "live": "Working 0s",
         "latest": false,
         "queued": 0,
@@ -1621,7 +1657,9 @@
         "working": 1,
         "revisions": [
           1,
-          1
+          1,
+          1,
+          2
         ]
       }
     },
@@ -1632,7 +1670,7 @@
       "facts": {
         "turns": 2,
         "entries": 14,
-        "open": 9,
+        "open": 11,
         "live": "Working 1s",
         "latest": false,
         "queued": 0,
@@ -1642,7 +1680,9 @@
         "working": 1,
         "revisions": [
           1,
-          1
+          1,
+          1,
+          2
         ]
       }
     },
@@ -1653,7 +1693,7 @@
       "facts": {
         "turns": 2,
         "entries": 16,
-        "open": 9,
+        "open": 11,
         "live": "Working 3s",
         "latest": false,
         "queued": 0,
@@ -1663,7 +1703,9 @@
         "working": 1,
         "revisions": [
           1,
-          1
+          1,
+          1,
+          2
         ]
       }
     },
@@ -1674,7 +1716,7 @@
       "facts": {
         "turns": 2,
         "entries": 18,
-        "open": 9,
+        "open": 11,
         "live": "Working 5s",
         "latest": false,
         "queued": 0,
@@ -1684,7 +1726,9 @@
         "working": 1,
         "revisions": [
           1,
-          1
+          1,
+          1,
+          2
         ]
       }
     },
@@ -1695,7 +1739,7 @@
       "facts": {
         "turns": 2,
         "entries": 19,
-        "open": 9,
+        "open": 11,
         "live": "Working 6s",
         "latest": false,
         "queued": 0,
@@ -1705,7 +1749,9 @@
         "working": 1,
         "revisions": [
           1,
-          1
+          1,
+          1,
+          2
         ]
       }
     },
@@ -1716,7 +1762,7 @@
       "facts": {
         "turns": 2,
         "entries": 20,
-        "open": 9,
+        "open": 11,
         "live": "Worked for 7s",
         "latest": false,
         "queued": 0,
@@ -1726,7 +1772,9 @@
         "working": 0,
         "revisions": [
           1,
-          1
+          1,
+          1,
+          2
         ]
       }
     },
@@ -1917,7 +1965,7 @@
       "facts": {
         "turns": 1,
         "entries": 5,
-        "open": 5,
+        "open": 6,
         "live": "Working 7s",
         "latest": true,
         "queued": 0,
@@ -1925,7 +1973,9 @@
         "link": "live",
         "away": null,
         "working": 1,
-        "revisions": []
+        "revisions": [
+          1
+        ]
       }
     },
     {
@@ -1935,7 +1985,7 @@
       "facts": {
         "turns": 1,
         "entries": 5,
-        "open": 6,
+        "open": 7,
         "live": "Working 7s",
         "latest": true,
         "queued": 0,
@@ -1955,7 +2005,7 @@
       "facts": {
         "turns": 1,
         "entries": 7,
-        "open": 6,
+        "open": 7,
         "live": "Working 11s",
         "latest": true,
         "queued": 0,
@@ -1975,7 +2025,7 @@
       "facts": {
         "turns": 1,
         "entries": 7,
-        "open": 7,
+        "open": 8,
         "live": "Working 11s",
         "latest": true,
         "queued": 0,
@@ -1996,7 +2046,7 @@
       "facts": {
         "turns": 1,
         "entries": 9,
-        "open": 7,
+        "open": 8,
         "live": "Working 14s",
         "latest": true,
         "queued": 0,
@@ -2017,7 +2067,7 @@
       "facts": {
         "turns": 1,
         "entries": 9,
-        "open": 8,
+        "open": 9,
         "live": "Working 14s",
         "latest": true,
         "queued": 0,
@@ -2038,7 +2088,7 @@
       "facts": {
         "turns": 1,
         "entries": 9,
-        "open": 9,
+        "open": 10,
         "live": "Working 14s",
         "latest": true,
         "queued": 0,
@@ -2059,7 +2109,7 @@
       "facts": {
         "turns": 1,
         "entries": 10,
-        "open": 9,
+        "open": 11,
         "live": "Working 16s",
         "latest": true,
         "queued": 0,
@@ -2069,7 +2119,8 @@
         "working": 1,
         "revisions": [
           1,
-          1
+          1,
+          2
         ]
       }
     },
@@ -2080,7 +2131,7 @@
       "facts": {
         "turns": 1,
         "entries": 12,
-        "open": 9,
+        "open": 11,
         "live": "Worked for 20s",
         "latest": true,
         "queued": 0,
@@ -2090,7 +2141,8 @@
         "working": 0,
         "revisions": [
           1,
-          1
+          1,
+          2
         ]
       }
     },
@@ -2101,7 +2153,7 @@
       "facts": {
         "turns": 2,
         "entries": 12,
-        "open": 9,
+        "open": 11,
         "live": "Working 0s",
         "latest": false,
         "queued": 0,
@@ -2111,7 +2163,8 @@
         "working": 1,
         "revisions": [
           1,
-          1
+          1,
+          2
         ]
       }
     },
@@ -2122,7 +2175,7 @@
       "facts": {
         "turns": 2,
         "entries": 13,
-        "open": 9,
+        "open": 11,
         "live": "Working 1s",
         "latest": false,
         "queued": 0,
@@ -2132,7 +2185,8 @@
         "working": 1,
         "revisions": [
           1,
-          1
+          1,
+          2
         ]
       }
     },
@@ -2143,7 +2197,7 @@
       "facts": {
         "turns": 2,
         "entries": 14,
-        "open": 9,
+        "open": 11,
         "live": "Working 3s",
         "latest": false,
         "queued": 0,
@@ -2153,7 +2207,8 @@
         "working": 1,
         "revisions": [
           1,
-          1
+          1,
+          2
         ]
       }
     },
@@ -2164,7 +2219,7 @@
       "facts": {
         "turns": 2,
         "entries": 16,
-        "open": 9,
+        "open": 11,
         "live": "Working 5s",
         "latest": false,
         "queued": 0,
@@ -2174,7 +2229,8 @@
         "working": 1,
         "revisions": [
           1,
-          1
+          1,
+          2
         ]
       }
     },
@@ -2185,7 +2241,7 @@
       "facts": {
         "turns": 2,
         "entries": 17,
-        "open": 9,
+        "open": 11,
         "live": "Working 6s",
         "latest": false,
         "queued": 0,
@@ -2195,7 +2251,8 @@
         "working": 1,
         "revisions": [
           1,
-          1
+          1,
+          2
         ]
       }
     },
@@ -2206,7 +2263,7 @@
       "facts": {
         "turns": 2,
         "entries": 18,
-        "open": 9,
+        "open": 11,
         "live": "Worked for 7s",
         "latest": false,
         "queued": 0,
@@ -2216,7 +2273,8 @@
         "working": 0,
         "revisions": [
           1,
-          1
+          1,
+          2
         ]
       }
     },
@@ -2992,24 +3050,6 @@
       "facts": {
         "turns": 1,
         "entries": 6,
-        "open": 5,
-        "live": "Working 8s",
-        "latest": true,
-        "queued": 0,
-        "draft": "",
-        "link": "live",
-        "away": null,
-        "working": 1,
-        "revisions": []
-      }
-    },
-    {
-      "scene": "python",
-      "after": "beside",
-      "closed": false,
-      "facts": {
-        "turns": 1,
-        "entries": 6,
         "open": 6,
         "live": "Working 8s",
         "latest": true,
@@ -3019,6 +3059,27 @@
         "away": null,
         "working": 1,
         "revisions": [
+          1
+        ]
+      }
+    },
+    {
+      "scene": "python",
+      "after": "beside",
+      "closed": false,
+      "facts": {
+        "turns": 1,
+        "entries": 6,
+        "open": 7,
+        "live": "Working 8s",
+        "latest": true,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 1,
+        "revisions": [
+          1,
           1
         ]
       }
@@ -3030,7 +3091,7 @@
       "facts": {
         "turns": 1,
         "entries": 8,
-        "open": 6,
+        "open": 7,
         "live": "Working 11s",
         "latest": true,
         "queued": 0,
@@ -3039,6 +3100,7 @@
         "away": null,
         "working": 1,
         "revisions": [
+          1,
           1
         ]
       }
@@ -3050,7 +3112,7 @@
       "facts": {
         "turns": 1,
         "entries": 8,
-        "open": 7,
+        "open": 8,
         "live": "Working 11s",
         "latest": true,
         "queued": 0,
@@ -3060,26 +3122,6 @@
         "working": 1,
         "revisions": [
           1,
-          1
-        ]
-      }
-    },
-    {
-      "scene": "python",
-      "after": "differs",
-      "closed": false,
-      "facts": {
-        "turns": 1,
-        "entries": 10,
-        "open": 7,
-        "live": "Working 15s",
-        "latest": true,
-        "queued": 0,
-        "draft": "",
-        "link": "live",
-        "away": null,
-        "working": 1,
-        "revisions": [
           1,
           1
         ]
@@ -3087,7 +3129,7 @@
     },
     {
       "scene": "python",
-      "after": "msft",
+      "after": "differs",
       "closed": false,
       "facts": {
         "turns": 1,
@@ -3102,13 +3144,14 @@
         "working": 1,
         "revisions": [
           1,
+          1,
           1
         ]
       }
     },
     {
       "scene": "python",
-      "after": "where",
+      "after": "msft",
       "closed": false,
       "facts": {
         "turns": 1,
@@ -3123,6 +3166,29 @@
         "working": 1,
         "revisions": [
           1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "scene": "python",
+      "after": "where",
+      "closed": false,
+      "facts": {
+        "turns": 1,
+        "entries": 10,
+        "open": 10,
+        "live": "Working 15s",
+        "latest": true,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 1,
+        "revisions": [
+          1,
+          1,
           1
         ]
       }
@@ -3134,7 +3200,7 @@
       "facts": {
         "turns": 1,
         "entries": 11,
-        "open": 9,
+        "open": 11,
         "live": "Working 17s",
         "latest": true,
         "queued": 0,
@@ -3144,7 +3210,9 @@
         "working": 1,
         "revisions": [
           1,
-          1
+          1,
+          1,
+          2
         ]
       }
     },
@@ -3155,7 +3223,7 @@
       "facts": {
         "turns": 1,
         "entries": 13,
-        "open": 9,
+        "open": 11,
         "live": "Worked for 21s",
         "latest": true,
         "queued": 0,
@@ -3165,7 +3233,9 @@
         "working": 0,
         "revisions": [
           1,
-          1
+          1,
+          1,
+          2
         ]
       }
     },
@@ -3176,7 +3246,7 @@
       "facts": {
         "turns": 2,
         "entries": 13,
-        "open": 9,
+        "open": 11,
         "live": "Working 0s",
         "latest": false,
         "queued": 0,
@@ -3186,7 +3256,9 @@
         "working": 1,
         "revisions": [
           1,
-          1
+          1,
+          1,
+          2
         ]
       }
     },
@@ -3197,7 +3269,7 @@
       "facts": {
         "turns": 2,
         "entries": 14,
-        "open": 9,
+        "open": 11,
         "live": "Working 1s",
         "latest": false,
         "queued": 0,
@@ -3207,7 +3279,9 @@
         "working": 1,
         "revisions": [
           1,
-          1
+          1,
+          1,
+          2
         ]
       }
     },
@@ -3218,7 +3292,7 @@
       "facts": {
         "turns": 2,
         "entries": 15,
-        "open": 9,
+        "open": 11,
         "live": "Working 3s",
         "latest": false,
         "queued": 0,
@@ -3228,7 +3302,9 @@
         "working": 1,
         "revisions": [
           1,
-          1
+          1,
+          1,
+          2
         ]
       }
     },
@@ -3239,7 +3315,7 @@
       "facts": {
         "turns": 2,
         "entries": 18,
-        "open": 9,
+        "open": 11,
         "live": "Working 5s",
         "latest": false,
         "queued": 0,
@@ -3249,7 +3325,9 @@
         "working": 1,
         "revisions": [
           1,
-          1
+          1,
+          1,
+          2
         ]
       }
     },
@@ -3260,7 +3338,7 @@
       "facts": {
         "turns": 2,
         "entries": 19,
-        "open": 9,
+        "open": 11,
         "live": "Working 6s",
         "latest": false,
         "queued": 0,
@@ -3270,7 +3348,9 @@
         "working": 1,
         "revisions": [
           1,
-          1
+          1,
+          1,
+          2
         ]
       }
     },
@@ -3281,7 +3361,7 @@
       "facts": {
         "turns": 2,
         "entries": 20,
-        "open": 9,
+        "open": 11,
         "live": "Worked for 7s",
         "latest": false,
         "queued": 0,
@@ -3291,7 +3371,9 @@
         "working": 0,
         "revisions": [
           1,
-          1
+          1,
+          1,
+          2
         ]
       }
     },
@@ -3632,26 +3714,6 @@
       "facts": {
         "turns": 1,
         "entries": 11,
-        "open": 5,
-        "live": "Working 15s",
-        "latest": true,
-        "queued": 0,
-        "draft": "",
-        "link": "live",
-        "away": null,
-        "working": 1,
-        "revisions": [
-          1
-        ]
-      }
-    },
-    {
-      "scene": "repository",
-      "after": "group",
-      "closed": false,
-      "facts": {
-        "turns": 1,
-        "entries": 11,
         "open": 6,
         "live": "Working 15s",
         "latest": true,
@@ -3668,7 +3730,7 @@
     },
     {
       "scene": "repository",
-      "after": "chip",
+      "after": "group",
       "closed": false,
       "facts": {
         "turns": 1,
@@ -3683,6 +3745,29 @@
         "working": 1,
         "revisions": [
           1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "scene": "repository",
+      "after": "chip",
+      "closed": false,
+      "facts": {
+        "turns": 1,
+        "entries": 11,
+        "open": 8,
+        "live": "Working 15s",
+        "latest": true,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 1,
+        "revisions": [
+          1,
+          1,
           1
         ]
       }
@@ -3694,7 +3779,7 @@
       "facts": {
         "turns": 1,
         "entries": 13,
-        "open": 7,
+        "open": 8,
         "live": "Working 19s",
         "latest": true,
         "queued": 0,
@@ -3703,6 +3788,7 @@
         "away": null,
         "working": 1,
         "revisions": [
+          1,
           1,
           1
         ]
@@ -3715,7 +3801,7 @@
       "facts": {
         "turns": 1,
         "entries": 13,
-        "open": 8,
+        "open": 9,
         "live": "Working 19s",
         "latest": true,
         "queued": 0,
@@ -3724,6 +3810,7 @@
         "away": null,
         "working": 1,
         "revisions": [
+          1,
           1,
           1
         ]
@@ -3736,7 +3823,7 @@
       "facts": {
         "turns": 1,
         "entries": 14,
-        "open": 8,
+        "open": 10,
         "live": "Working 22s",
         "latest": true,
         "queued": 0,
@@ -3746,7 +3833,9 @@
         "working": 1,
         "revisions": [
           1,
-          1
+          1,
+          1,
+          2
         ]
       }
     },
@@ -3757,7 +3846,7 @@
       "facts": {
         "turns": 1,
         "entries": 16,
-        "open": 8,
+        "open": 10,
         "live": "Working 23s",
         "latest": true,
         "queued": 0,
@@ -3767,7 +3856,9 @@
         "working": 1,
         "revisions": [
           1,
-          1
+          1,
+          1,
+          2
         ]
       }
     },
@@ -3778,7 +3869,7 @@
       "facts": {
         "turns": 1,
         "entries": 16,
-        "open": 9,
+        "open": 11,
         "live": "Working 23s",
         "latest": true,
         "queued": 0,
@@ -3789,6 +3880,8 @@
         "revisions": [
           1,
           1,
+          1,
+          2,
           2
         ]
       }
@@ -3800,7 +3893,7 @@
       "facts": {
         "turns": 1,
         "entries": 19,
-        "open": 9,
+        "open": 11,
         "live": "Worked for 30s",
         "latest": true,
         "queued": 0,
@@ -3811,6 +3904,8 @@
         "revisions": [
           1,
           1,
+          1,
+          2,
           2
         ]
       }
@@ -3822,7 +3917,7 @@
       "facts": {
         "turns": 2,
         "entries": 19,
-        "open": 9,
+        "open": 11,
         "live": "Working 0s",
         "latest": false,
         "queued": 0,
@@ -3833,6 +3928,8 @@
         "revisions": [
           1,
           1,
+          1,
+          2,
           2
         ]
       }
@@ -3844,7 +3941,7 @@
       "facts": {
         "turns": 2,
         "entries": 20,
-        "open": 9,
+        "open": 11,
         "live": "Working 1s",
         "latest": false,
         "queued": 0,
@@ -3855,6 +3952,8 @@
         "revisions": [
           1,
           1,
+          1,
+          2,
           2
         ]
       }
@@ -3866,7 +3965,7 @@
       "facts": {
         "turns": 2,
         "entries": 23,
-        "open": 9,
+        "open": 11,
         "live": "Working 5s",
         "latest": false,
         "queued": 0,
@@ -3877,6 +3976,8 @@
         "revisions": [
           1,
           1,
+          1,
+          2,
           2
         ]
       }
@@ -3888,7 +3989,7 @@
       "facts": {
         "turns": 2,
         "entries": 26,
-        "open": 9,
+        "open": 11,
         "live": "Working 8s",
         "latest": false,
         "queued": 0,
@@ -3899,6 +4000,8 @@
         "revisions": [
           1,
           1,
+          1,
+          2,
           2
         ]
       }
@@ -3910,7 +4013,7 @@
       "facts": {
         "turns": 2,
         "entries": 27,
-        "open": 9,
+        "open": 11,
         "live": "Working 9s",
         "latest": false,
         "queued": 0,
@@ -3921,6 +4024,8 @@
         "revisions": [
           1,
           1,
+          1,
+          2,
           2
         ]
       }
@@ -3932,7 +4037,7 @@
       "facts": {
         "turns": 2,
         "entries": 28,
-        "open": 9,
+        "open": 11,
         "live": "Worked for 10s",
         "latest": false,
         "queued": 0,
@@ -3943,6 +4048,8 @@
         "revisions": [
           1,
           1,
+          1,
+          2,
           2
         ]
       }
@@ -4444,24 +4551,6 @@
       "facts": {
         "turns": 1,
         "entries": 8,
-        "open": 6,
-        "live": "Working 10s",
-        "latest": true,
-        "queued": 0,
-        "draft": "",
-        "link": "live",
-        "away": null,
-        "working": 1,
-        "revisions": []
-      }
-    },
-    {
-      "scene": "reuse",
-      "after": "group",
-      "closed": false,
-      "facts": {
-        "turns": 1,
-        "entries": 8,
         "open": 7,
         "live": "Working 10s",
         "latest": true,
@@ -4471,6 +4560,27 @@
         "away": null,
         "working": 1,
         "revisions": [
+          1
+        ]
+      }
+    },
+    {
+      "scene": "reuse",
+      "after": "group",
+      "closed": false,
+      "facts": {
+        "turns": 1,
+        "entries": 8,
+        "open": 9,
+        "live": "Working 10s",
+        "latest": true,
+        "queued": 0,
+        "draft": "",
+        "link": "live",
+        "away": null,
+        "working": 1,
+        "revisions": [
+          1,
           1
         ]
       }
@@ -4482,7 +4592,7 @@
       "facts": {
         "turns": 1,
         "entries": 10,
-        "open": 7,
+        "open": 9,
         "live": "Working 14s",
         "latest": true,
         "queued": 0,
@@ -4491,6 +4601,7 @@
         "away": null,
         "working": 1,
         "revisions": [
+          1,
           1
         ]
       }
@@ -4502,7 +4613,7 @@
       "facts": {
         "turns": 1,
         "entries": 10,
-        "open": 8,
+        "open": 10,
         "live": "Working 14s",
         "latest": true,
         "queued": 0,
@@ -4511,6 +4622,7 @@
         "away": null,
         "working": 1,
         "revisions": [
+          1,
           1
         ]
       }
@@ -4522,7 +4634,7 @@
       "facts": {
         "turns": 1,
         "entries": 12,
-        "open": 8,
+        "open": 11,
         "live": "Working 17s",
         "latest": true,
         "queued": 0,
@@ -4531,7 +4643,9 @@
         "away": null,
         "working": 1,
         "revisions": [
-          1
+          1,
+          1,
+          2
         ]
       }
     },
@@ -4542,7 +4656,7 @@
       "facts": {
         "turns": 1,
         "entries": 12,
-        "open": 9,
+        "open": 12,
         "live": "Working 17s",
         "latest": true,
         "queued": 0,
@@ -4552,6 +4666,8 @@
         "working": 1,
         "revisions": [
           1,
+          1,
+          2,
           2
         ]
       }
@@ -4563,7 +4679,7 @@
       "facts": {
         "turns": 1,
         "entries": 15,
-        "open": 9,
+        "open": 12,
         "live": "Worked for 23s",
         "latest": true,
         "queued": 0,
@@ -4573,6 +4689,8 @@
         "working": 0,
         "revisions": [
           1,
+          1,
+          2,
           2
         ]
       }
@@ -4584,7 +4702,7 @@
       "facts": {
         "turns": 2,
         "entries": 15,
-        "open": 9,
+        "open": 12,
         "live": "Working 0s",
         "latest": false,
         "queued": 0,
@@ -4594,6 +4712,8 @@
         "working": 1,
         "revisions": [
           1,
+          1,
+          2,
           2
         ]
       }
@@ -4605,7 +4725,7 @@
       "facts": {
         "turns": 2,
         "entries": 16,
-        "open": 9,
+        "open": 12,
         "live": "Working 1s",
         "latest": false,
         "queued": 0,
@@ -4615,6 +4735,8 @@
         "working": 1,
         "revisions": [
           1,
+          1,
+          2,
           2
         ]
       }
@@ -4626,7 +4748,7 @@
       "facts": {
         "turns": 2,
         "entries": 17,
-        "open": 9,
+        "open": 12,
         "live": "Working 3s",
         "latest": false,
         "queued": 0,
@@ -4636,6 +4758,8 @@
         "working": 1,
         "revisions": [
           1,
+          1,
+          2,
           2
         ]
       }
@@ -4647,7 +4771,7 @@
       "facts": {
         "turns": 2,
         "entries": 17,
-        "open": 10,
+        "open": 13,
         "live": "Working 3s",
         "latest": true,
         "queued": 0,
@@ -4657,6 +4781,8 @@
         "working": 1,
         "revisions": [
           1,
+          1,
+          2,
           2
         ]
       }
@@ -4668,7 +4794,7 @@
       "facts": {
         "turns": 2,
         "entries": 17,
-        "open": 11,
+        "open": 14,
         "live": "Working 3s",
         "latest": true,
         "queued": 0,
@@ -4678,6 +4804,8 @@
         "working": 1,
         "revisions": [
           1,
+          1,
+          2,
           2
         ]
       }
@@ -4689,7 +4817,7 @@
       "facts": {
         "turns": 2,
         "entries": 18,
-        "open": 11,
+        "open": 14,
         "live": "Working 6s",
         "latest": true,
         "queued": 0,
@@ -4699,6 +4827,8 @@
         "working": 1,
         "revisions": [
           1,
+          1,
+          2,
           2
         ]
       }
@@ -4710,7 +4840,7 @@
       "facts": {
         "turns": 2,
         "entries": 18,
-        "open": 12,
+        "open": 15,
         "live": "Working 6s",
         "latest": true,
         "queued": 0,
@@ -4720,6 +4850,8 @@
         "working": 1,
         "revisions": [
           1,
+          1,
+          2,
           2
         ]
       }
@@ -4731,7 +4863,7 @@
       "facts": {
         "turns": 2,
         "entries": 19,
-        "open": 12,
+        "open": 15,
         "live": "Working 8s",
         "latest": true,
         "queued": 0,
@@ -4741,6 +4873,8 @@
         "working": 1,
         "revisions": [
           1,
+          1,
+          2,
           2
         ]
       }
@@ -4752,7 +4886,7 @@
       "facts": {
         "turns": 2,
         "entries": 19,
-        "open": 13,
+        "open": 16,
         "live": "Working 8s",
         "latest": true,
         "queued": 0,
@@ -4762,6 +4896,8 @@
         "working": 1,
         "revisions": [
           1,
+          1,
+          2,
           2
         ]
       }
@@ -4773,7 +4909,7 @@
       "facts": {
         "turns": 2,
         "entries": 20,
-        "open": 13,
+        "open": 16,
         "live": "Worked for 9s",
         "latest": true,
         "queued": 0,
@@ -4783,6 +4919,8 @@
         "working": 0,
         "revisions": [
           1,
+          1,
+          2,
           2
         ]
       }

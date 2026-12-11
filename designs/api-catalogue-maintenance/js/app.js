@@ -15,6 +15,7 @@ import { btn, icon } from '../../circuit-maintenance/js/lens.js';
 import { popupOf as enginePopupOf } from '../../circuit-maintenance/js/app.js';
 import { drawCatalogue } from './canvas.js';
 import { activate, activeOf, addCommand, catalogueOf, commandOf, edit, findingsOf, genOf, publish, stateOf, tryOf } from './model.js';
+import { trackOf } from './sej-view.js';
 import { catalogPopupOf, cmdKey, commitOf, formOf, lensOf, partOf } from './lens.js';
 import { areaLensOf, areaOf, areaPopupOf, drawArea, engStep } from './areas.js';
 import { drawGcp, gcpCrumbOf, gcpLensOf, gcpPopupOf, gcpStep, isGcp } from './gcp-draw.js';
@@ -106,8 +107,8 @@ export function step(S, c, D) {
     if (A.editor) return openEditor(T, D, A.editor);
     return T;
   }
-  if (c.opt) return { ...T, form: { ...S.form, [c.opt.name]: c.opt.value } };
-  if (c.form) return { ...T, form: { ...S.form, ...c.form } };
+  if (c.opt) return { ...T, form: trackOf(S.form, { [c.opt.name]: c.opt.value }, true) };
+  if (c.form) return { ...T, form: trackOf(S.form, c.form, false) };
   if (c.cancel) return { ...T, editor: null, form: {} };
   if (c.commit) {
     const r = commitOf(S, D);

@@ -2,11 +2,11 @@
   "$schema": "../../contracts/run.draft.schema.json",
   "id": "grant-scoped",
   "use": "grant",
-  "digest": "sha256:b09f5a77f9d36f61b777b2bacb088a7da301bf5a190925599b08a3d0bad29e6b",
+  "digest": "sha256:3e464591a93320b850ebb2a01e01ae65683d7acd2d82dfc9c0a58337df7d19c7",
   "follows": {
     "run": "grant-held",
     "from": "authorize",
-    "digest": "sha256:2c2559d0e6bfb3e701eaa4192a2b2047902d949c99f310900fb0c5a2afe89346"
+    "digest": "sha256:cea7fe48e150b4b7920d25381d5b4844f5146b33b0bf11fb5934560578a1a64f"
   },
   "subject": {
     "kind": "capability",

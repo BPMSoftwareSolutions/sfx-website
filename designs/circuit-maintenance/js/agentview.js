@@ -14,6 +14,9 @@
 import { esc, cut } from './draw.js';
 import { fill, itemOf, findingsOf, blankOf, apply, stage } from './model.js';
 import { btn, icon } from './lens.js';
+import { configurationOf } from './declaration.js';
+import { preview } from './sej.js';
+import { codeOf } from '../../coding-agent/js/syntax.js';
 import { layoutOf, runBuilt, buildEditsOf } from './agent.js';
 import { circuitOf, step } from './app.js';
 import { sejFormOf } from './sejed.js';
@@ -174,6 +177,20 @@ function settledOf(S, D, s) {
   }).join('')}</div>`;
 }
 
+
+/**
+ * A step's request as the build writes it in SEJ (what it passes, each from the input), in colour, and what it comes to on the example the
+ * session kept: the given and each step's kept answer.
+ * @param {any} S @param {any} D @param {any} s @param {any} st
+ */
+function requestSejOf(S, D, s, st) {
+  const W = D.surface.agent.request, spec = approvedOf(S, s);
+  const compose = { target: st.provider, fields: Object.fromEntries((st.passes ?? []).map((/** @type {any} */ p) => [p.to, { input: p.from }])) };
+  const expression = configurationOf(S.E, D, spec.capability.id, { name: st.name, compose }).expression;
+  const run = s.runs[0], r = preview(expression, { input: { ...run.given, ...run.answers } }, {});
+  return `<div class="ag-sej" data-t="ag-sej:${esc(st.name)}"><div class="fld"><span>${esc(fill(W.written, { step: st.name }))}</span>${codeOf(D, expression)}</div><div class="fld"><span>${esc(fill(W.previewed, { given: JSON.stringify(run.given) }))}</span><div data-t="ag-sej-result:${esc(st.name)}">${r.refused !== undefined ? esc(r.refused) : codeOf(D, r.value)}</div></div></div>`;
+}
+
 /** How each step is done: a capability from the catalogue (the others that could, in its popup), an expression, or a model. @param {any} S @param {any} D @param {any} s */
 function reuseOf(S, D, s) {
   const W = D.surface.agent, steps = stepsOf(approvedOf(S, s));
@@ -183,7 +200,8 @@ function reuseOf(S, D, s) {
     const others = (b.others ?? []).map((/** @type {any} */ o) => `${o.capability}: ${o.why}`).join('\n');
     const part = st?.scenario === approvedOf(S, s).scenarios[0].id ? `operation:${opOf(st ?? { name: b.step })}` : null;
     const on = !!part && S.sel === part;
-    return btn(`bind:${b.step}`, { agent: { sel: on ? null : part } }, `<span class="ag-bind-step">${icon(k?.glyph ?? (st?.kind === 'for-each' ? 'rows' : 'stages'))}<b>${esc(b.step)}</b><small>${esc(k?.word ?? W.forEachWord)}</small></span><span class="ag-bind-arrow">${icon('arrow-right')}</span><span class="ag-bind-to tone-${how.tone}">${icon(how.glyph)}<b>${esc(b.provider ?? how.word)}</b><small>${esc(b.provider ? how.word : W.noProvider)}</small></span><span class="ag-bind-why">${esc(b.why)}</span>${others ? `<span class="ag-bind-others">${icon('cluster')}<span>${esc(fill(W.others, { n: b.others.length }))}</span></span>` : ''}<span class="pop" role="tooltip"><b>${esc(b.step)}</b><span>${esc(b.why)}${others ? `\n\n${W.othersHead}\n${others}` : ''}</span></span>`, `ag-bind${on ? ' on' : ''}`);
+    const sej = on && st?.passes?.length ? requestSejOf(S, D, s, st) : '';
+    return `${btn(`bind:${b.step}`, { agent: { sel: on ? null : part } }, `<span class="ag-bind-step">${icon(k?.glyph ?? (st?.kind === 'for-each' ? 'rows' : 'stages'))}<b>${esc(b.step)}</b><small>${esc(k?.word ?? W.forEachWord)}</small></span><span class="ag-bind-arrow">${icon('arrow-right')}</span><span class="ag-bind-to tone-${how.tone}">${icon(how.glyph)}<b>${esc(b.provider ?? how.word)}</b><small>${esc(b.provider ? how.word : W.noProvider)}</small></span><span class="ag-bind-why">${esc(b.why)}</span>${others ? `<span class="ag-bind-others">${icon('cluster')}<span>${esc(fill(W.others, { n: b.others.length }))}</span></span>` : ''}<span class="pop" role="tooltip"><b>${esc(b.step)}</b><span>${esc(b.why)}${others ? `\n\n${W.othersHead}\n${others}` : ''}</span></span>`, `ag-bind${on ? ' on' : ''}`)}${sej}`;
   }).join('')}</div>`;
 }
 
@@ -195,13 +213,13 @@ function featureOf(D, spec) {
 }
 
 /** Each step's provider binding: what it calls, through which kind, with what its request is composed from. @param {any} D @param {any} spec */
-function bindingsOf(D, spec) {
+function bindingsOf(S, D, s, spec) {
   const W = D.surface.agent;
   return `<table class="ag-bindings"><thead><tr><th>${esc(W.cols.step)}</th><th>${esc(W.cols.kind)}</th><th>${esc(W.cols.provider)}</th><th>${esc(W.cols.request)}</th></tr></thead><tbody>${stepsOf(spec).map((/** @type {any} */ st) => {
     const k = D.kinds.steps.find((/** @type {any} */ x) => x.id === st.kind);
     const req = st.kind === 'for-each' ? fill(W.forEachReq, { over: st.over, bound: st.bound }) : st.passes ? st.passes.map((/** @type {any} */ p) => `${p.to} ← ${p.from ?? JSON.stringify(p.value)}`).join(', ') : st.uses ? fill(W.uses, { list: st.uses.join(', ') }) : '—';
     return `<tr><td><code>${esc(opOf(st))}</code>${st.scenario !== spec.scenarios[0].id ? `<small>${esc(st.scenario)}</small>` : ''}</td><td>${esc(k?.word ?? W.forEachWord)}</td><td>${st.provider ? `<code>${esc(st.provider)}</code>` : esc(W.noProvider)}</td><td>${esc(req)}</td></tr>`;
-  }).join('')}</tbody></table>`;
+  }).join('')}</tbody></table>${stepsOf(spec).filter((/** @type {any} */ st) => st.passes?.length).map((/** @type {any} */ st) => requestSejOf(S, D, s, st)).join('')}`;
 }
 
 /** Where a part came from: the passages of the description it was taken from, else that the agent added it. @param {any} D @param {any} s @param {string | null} part */
@@ -228,7 +246,7 @@ function blueprintOf(S, D, s) {
   // The rest of the blueprint is there to open, never in the way: the feature, the provider bindings, what was settled, the experience.
   const looks = ['feature', 'bindings', 'settled', 'experience'].map((k) => btn(`look:${k}`, { agent: { look: open === k ? null : k } }, `${icon(W.looks[k].glyph)}<span>${esc(W.looks[k].word)}</span>`, `chip${open === k ? ' on' : ''}`)).join('');
   const L = laidOf(S, D);
-  const body = open === 'feature' ? featureOf(D, spec) : open === 'bindings' ? bindingsOf(D, spec) : open === 'settled' ? settledOf(S, D, s) : open === 'experience' && L ? `<div class="ag-xp">${previewOf(L.S, D, spec.capability.id, { mode: 'design' })}</div>` : '';
+  const body = open === 'feature' ? featureOf(D, spec) : open === 'bindings' ? bindingsOf(S, D, s, spec) : open === 'settled' ? settledOf(S, D, s) : open === 'experience' && L ? `<div class="ag-xp">${previewOf(L.S, D, spec.capability.id, { mode: 'design' })}</div>` : '';
   const acts = `<div class="acts">${btn('agent:approve', { agent: { approve: true } }, `${icon('check')}<span>${esc(W.approve)}</span>`, 'act primary', !!L?.findings.length || reached(S, 'building'))}<p class="ed-note">${esc(W.approveNote)}</p></div>`;
   return `<div class="ag-looks">${looks}</div>${body}<div class="tiles">${tiles.join('')}</div>${traceOf(D, s, S.sel)}${acts}`;
 }
@@ -506,12 +524,13 @@ export function agentStep(S, T, D, c) {
  * @param {any} S @param {any} D @param {string} cap @returns {{ result: any, outcome: string | null } | null}
  */
 export function simulatedRunOf(S, D, cap) {
-  for (const s of Object.values(D.sessions ?? {})) {
-    if (!s.drafts.some((/** @type {any} */ d) => d.specification.capability.id === cap)) continue;
+  // Sources of simulated runs: an authoring agent's session (by the capability it built) and a trial kept for a capability (data/trials).
+  const sources = [...Object.values(D.sessions ?? {}).filter((/** @type {any} */ s) => s.drafts.some((/** @type {any} */ d) => d.specification.capability.id === cap)), ...Object.values(D.trials ?? {}).filter((/** @type {any} */ t) => t.capability === cap)];
+  for (const s of sources) {
     const run = s.runs.find((/** @type {any} */ r) => Object.entries(r.given).every(([k, v]) => String(S.form?.[`in-${k}`] ?? '').trim().toUpperCase() === String(v).toUpperCase()));
     if (!run) return null;
     const ran = runBuilt(S.E, D, cap, { ...run.given }, (/** @type {any} */ op) => run.answers[op.name]);
-    return { result: ran.result, outcome: ran.result?.status ?? null };
+    return { result: ran.result, outcome: ran.result?.status ?? null, worked: Object.fromEntries(ran.steps.filter((/** @type {any} */ x) => x.kind === 'transform' && x.state === 'done').map((/** @type {any} */ x) => [x.op, ran.state[x.op]])) };
   }
   return null;
 }

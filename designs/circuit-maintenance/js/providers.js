@@ -552,7 +552,9 @@ export function pvCommit(S, D) {
     edits.push({ verb: 'add', cap, kind: 'slot', value: { id: slot, platform: p.id } });
     edits.push({ verb: 'add', cap, kind: 'provider', value: { id: p.provider, name: `${dep.name} · ${p.word}`, role: 'platform', declared: true, fixture: false, via: null, emblem: null } });
     // Its one step is the provider's port, bound by a typed reference to the provider's dependency; the request it sends is the capability's input.
-    const configuration = { providerId: p.provider, platformPort: p.id, dependency: { objectKind: 'DEPENDENCY', namespace: 'sidefx:dependencies', id: dep.id }, authoritySource: 'DATABASE', requestPath: 'input', resultPath: 'result' };
+    const configuration = { providerId: p.provider, platformPort: p.id, dependency: { objectKind: 'DEPENDENCY', namespace: 'sidefx:dependencies', id: dep.id }, authoritySource: 'DATABASE', requestPath: D.authoring.answers.request, resultPath: 'result' };
+    // The request it sends is composed in SEJ: an object of the port's input, each field read from the capability's own input.
+    configuration.expression = { op: 'object', fields: { [D.authoring.answers.request]: { op: 'object', fields: Object.fromEntries(p.given.map((/** @type {any} */ x) => [x.name, { op: 'path', path: x.name }])) } } };
     edits.push({ verb: 'add', cap, kind: 'operation', value: { name: p.op, kind: 'other', slot, provider: p.provider, calls: null, dispatch: false, language: 'plain', configuration, binding: JSON.stringify(configuration), digest: null } });
     // Each way it ends is selected by the status the port answers; the result carries every member of its answer.
     for (const e of p.ends) edits.push({ verb: 'add', cap, kind: 'variant', value: { id: e.id, classification: e.classification, when: { step: p.op, path: D.authoring.answers.default, is: e.id } } });
@@ -573,7 +575,13 @@ export function pvCommit(S, D) {
   if (ed.id === 'pv-api' && d) {
     const obs = d.observed ?? {};
     edits.push({ verb: 'set', cap: d.id, kind: 'dependency', key: d.id, field: 'source', value: { ...d.source, ...(obs.api ?? {}) } });
-    for (const x of obs.adds ?? []) { const q = P.ports.find((/** @type {any} */ y) => y.id === x.port); if (q && !q.answers.some((/** @type {any} */ a) => a.name === x.name)) edits.push({ verb: 'set', cap: q.dependency, kind: 'port', key: q.id, field: 'answers', value: [...q.answers, { name: x.name, type: x.type }] }); }
+    for (const x of obs.adds ?? []) { const q = P.ports.find((/** @type {any} */ y) => y.id === x.port); if (q && !q.answers.some((/** @type {any} */ a) => a.name === x.name)) {
+        edits.push({ verb: 'set', cap: q.dependency, kind: 'port', key: q.id, field: 'answers', value: [...q.answers, { name: x.name, type: x.type }] });
+        // The circuit that exposes the port carries the new answer in its result: one more member, read from the step's answer.
+        const carried = S.E.circuits[q.circuit ?? ''];
+        if (carried) edits.push({ verb: 'set', cap: q.circuit, kind: 'then', field: 'members', value: [...(carried.then?.members ?? []).filter((/** @type {any} */ m) => m._state !== 'removed'), { name: x.name, from: q.op, path: x.name }] });
+      }
+    }
     unverify(d.id);
     return { edits, direct, sel: `dependency:${d.id}` };
   }

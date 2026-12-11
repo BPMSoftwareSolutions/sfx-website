@@ -40,8 +40,8 @@
         },
         {
           "id": "bindings",
-          "say": "It chooses how each of the six steps is done: two reuse the catalogue, expressions work out the ratios and the verdict, and a model writes the explanation.",
-          "do": [{ "clock": 2.8 }]
+          "say": "It chooses how each of the six steps is done: two reuse the catalogue, expressions work out the ratios and the verdict, and a model writes the explanation. The engineer opens the group: for the ratios and for the verdict, the SEJ as first written, run on the example.",
+          "do": [{ "clock": 2.8 }, { "click": "open:c1.2/bindings" }, { "click": "open:c1.2/bindings/m1" }, { "click": "open:c1.2/bindings/m2" }]
         },
         {
           "id": "blueprint",
@@ -61,8 +61,8 @@
         },
         {
           "id": "laid-out",
-          "say": "The capability is laid out: created, its input fields, and its steps, each bound as the blueprint says.",
-          "do": [{ "clock": 5.6 }]
+          "say": "The capability is laid out: created, its input fields, and its steps, each bound as the blueprint says. Opened: the ratios step, with the SEJ it is bound to.",
+          "do": [{ "clock": 5.6 }, { "click": "open:c1.3/steps" }, { "click": "open:c1.3/steps/m1" }]
         },
         {
           "id": "caught",
@@ -102,8 +102,8 @@
         },
         {
           "id": "component",
-          "say": "There was no such component, so the agent makes one, places it on the three views and runs the example again.",
-          "do": [{ "clock": 7.4 }]
+          "say": "There was no such component, so the agent makes one, places it on the three views and runs the example again. Opened: the values the gauge carries, each a path SEJ reads out of the ratios, run on the example.",
+          "do": [{ "clock": 7.4 }, { "click": "open:c1.4/placed" }, { "click": "open:c1.4/placed/carries" }]
         },
         {
           "id": "xp-approve",
@@ -118,13 +118,13 @@
       "beats": [
         {
           "id": "source",
-          "say": "The source for the peers, one member at a time. One member is kept for the backend to admit, and one refusal is repaired.",
-          "do": [{ "clock": 10.0 }]
+          "say": "The source for the peers, one member at a time. One member is kept for the backend to admit, and one refusal is repaired. The first member opens: what it wrote.",
+          "do": [{ "clock": 10.0 }, { "click": "open:c1.5/source0" }]
         },
         {
           "id": "built",
-          "say": "It's offered to models and authored through the catalogue. The finish says what changed and what was checked.",
-          "do": [{ "clock": 4.5 }]
+          "say": "It's offered to models and authored through the catalogue. The finish says what changed and what was checked. Opened: what the catalogue's authoring compiles, the SEJ of the ratios and the verdict as they were finally written, run on the example.",
+          "do": [{ "clock": 4.5 }, { "click": "open:c1.5/authored" }]
         }
       ]
     },

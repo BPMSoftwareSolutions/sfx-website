@@ -11,7 +11,7 @@
  */
 import { esc, icon, fill } from './inspect.js';
 import { codeOf, sourceOf } from './syntax.js';
-import { programNode, liveAt, codeView } from './program.js';
+import { programNode, liveAt, codeView, sejSheet } from './program.js';
 import { groupSvg, pinsOf, bindingsOf, triggerWords } from './group.js';
 
 /** The kinds this module answers for. */
@@ -150,6 +150,7 @@ export function repoNode(o, ctx) {
         body: `<div class="ca-bp ca-group-wrap">${groupSvg(ctx, R, n, { live, key: ctx.key ?? null })}</div>`,
         more: [
           ...R.programs.map((/** @type {string} */ id) => rel(`c-${id}`, fill(W.group.circuit, { id, trigger: triggerWords(W.group, D.programs[id], [...new Set(binds.filter((b) => b.to === id).map((b) => b.from))]), n: pins[id] }), () => programNode({ kind: 'built', program: id, revision: pins[id] }, ctx) ?? { body: '', more: [] })),
+          rel('sej', fill(W.group.sej, { n: R.programs.length }), () => ({ body: R.programs.map((/** @type {string} */ id) => sejSheet(ctx, D.programs[id], pins[id])).join(''), more: [] })),
           rel('bindings', W.group.bindings, () => ({ body: `${p(D.transform.kinds.shared.says)}<table class="ca-table"><thead><tr><th>${esc(W.group.from)}</th><th>${esc(W.group.step)}</th><th>${esc(W.group.to)}</th></tr></thead><tbody>${binds.map((b) => `<tr><td><b>${esc(b.from)}</b> r${pins[b.from]}</td><td><code>${esc(b.by)}</code></td><td><b>${esc(b.to)}</b> r${pins[b.to]}</td></tr>`).join('')}</tbody></table>`, more: [] })),
         ],
       };

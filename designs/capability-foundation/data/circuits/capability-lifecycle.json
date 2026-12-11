@@ -4,11 +4,11 @@
     "file": "designs/capability-foundation/data/lifecycle.json",
     "read": "2026-12-10T23:36:48.317Z",
     "model": 0,
-    "definition": "sha256:0f53474deca499f5deb73237193957021744f4dcfa8d7e5bb8b9b9cba15bbafb",
+    "definition": "sha256:0d3131d2685a05ca6da5836327c8ca1da33dccd01de5ff67691838850a18488a",
     "authority": {
       "id": "capability-lifecycle.v1",
       "version": 0,
-      "digest": "sha256:be37931770403989f3792ec34983c2d29764f7ea853d6c8560d39d6b3a94053e"
+      "digest": "sha256:bf30111c9b3ff48263f701bfdb8eb5e529ccbbfe869c6e0b88fcdb760ce74bdf"
     }
   },
   "id": "capability-lifecycle",
@@ -255,8 +255,8 @@
       "calls": null,
       "dispatch": false,
       "language": "plain",
-      "binding": "{\"provider\":[\"author-capability\",\"sha256:b77988a294cecb8ea3aaa59a54c0372a45b6c64b3fafafb0fbaf027fc60969f0\"],\"guards\":[[\"scoped-grant\",\"sha256:c8d547eb45d5575567dfba7d59c59f41e772f62e5ebfe5c061467cb4188f2e5c\"],[\"reconcile-effect\",\"sha256:d8167354f86369e94cd1ec1341fa20bafd913909c1493a94d174ba56ea17966b\"]]}",
-      "digest": "sha256:a869da51366243d4d65fe3bcb8fbd785617b69fe70e07e273fd281792801e972"
+      "binding": "{\"provider\":[\"author-capability\",\"sha256:68e7d34fca4d2127ba841a3ccf1a0b952dda7a48bf08acac2f0185e8a00ab92c\"],\"guards\":[[\"scoped-grant\",\"sha256:c8d547eb45d5575567dfba7d59c59f41e772f62e5ebfe5c061467cb4188f2e5c\"],[\"reconcile-effect\",\"sha256:d8167354f86369e94cd1ec1341fa20bafd913909c1493a94d174ba56ea17966b\"]]}",
+      "digest": "sha256:fa75b0896c8b2d80e7d772a997eb283817e418e3b3c2d1597386034994b9f2df"
     },
     {
       "name": "declare",

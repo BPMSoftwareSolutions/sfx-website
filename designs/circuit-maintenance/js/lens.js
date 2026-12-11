@@ -10,11 +10,11 @@ import { estateFindingsOf, fill, findingsOf, impactOf, itemOf, itemsOf, live, mo
 import { rawEditorOf } from './raw.js';
 import { sejEditorOf } from './sejed.js';
 import { capabilityNeedsOf, providerNeedsOf } from './needs.js';
-import { bindingText, declarationOf, expectedOf, profileOf, providerRequestOf, requestOf, retainedOf, schemaOf } from './declaration.js';
+import { bindingText, declarationOf, expectedOf, profileOf, providerRequestOf, requestOf, retainedOf, returnOf, schemaOf, selectsOf } from './declaration.js';
 import { shortPort } from './layout.js';
 import { clearedOf, reviewFinding } from './ontology.js';
 import { composed, named, previewOf, xpEditorOf, xpLensPreviewOf, xpTilesOf } from './experience.js';
-import { editOf, paintOf } from '../../coding-agent/js/syntax.js';
+import { codeOf, editOf, inlineOf, paintOf } from '../../coding-agent/js/syntax.js';
 
 /** A status word as the review's vocabulary holds it: its set and how often the catalogue uses it. @param {any} D @param {string} id */
 const termOf = (D, id) => { for (const s of D.review.vocabulary.sets) { const t = s.terms.find((/** @type {any} */ x) => x.term === id); if (t) return { set: s, term: t }; } return null; };
@@ -31,10 +31,17 @@ export const btn = (t, c, inner, cls = '', off = false) => `<button type="button
 /** Parse a target into its kind and key. @param {string | null} t */
 export const partOf = (t) => { if (!t) return { kind: null, key: null }; const i = t.indexOf(':'); return i < 0 ? { kind: t, key: null } : { kind: t.slice(0, i), key: t.slice(i + 1) }; };
 
+/** A popup's text: JSON (an expression, a configuration) in colour as the app's one editor renderer draws it, anything else as its words. @param {any} D @param {string} text */
+function popOf(D, text) {
+  const t = String(text ?? '');
+  if (/^\s*[{[]/.test(t)) { try { return paintOf(D, 'json', JSON.stringify(JSON.parse(t), null, 2)); } catch { /* words */ } }
+  return esc(t);
+}
+
 /** One tile. @param {any} D @param {string} id @param {{ value: string, sub?: string, tone?: string, go?: any, pop?: string, glyph?: string }} v */
 function tile(D, id, v) {
   const w = D.surface.lens.tiles[id];
-  const inner = `${icon(v.glyph ?? w.glyph, `tone-${v.tone ?? 'plain'}`)}<span class="tile-l">${esc(w.word)}</span><b class="tile-v">${esc(cut(v.value, 220, 13))}</b>${v.sub ? `<small class="tile-s">${esc(cut(v.sub, 220, 10))}</small>` : ''}<span class="pop" role="tooltip"><b>${esc(w.word)}</b><span>${esc(v.pop ?? v.value)}</span>${w.about ? `<em>${esc(w.about)}</em>` : ''}</span>`;
+  const inner = `${icon(v.glyph ?? w.glyph, `tone-${v.tone ?? 'plain'}`)}<span class="tile-l">${esc(w.word)}</span><b class="tile-v">${esc(cut(v.value, 220, 13))}</b>${v.sub ? `<small class="tile-s">${esc(cut(v.sub, 220, 10))}</small>` : ''}<span class="pop" role="tooltip"><b>${esc(w.word)}</b><span>${popOf(D, v.pop ?? v.value)}</span>${w.about ? `<em>${esc(w.about)}</em>` : ''}</span>`;
   return v.go ? btn(`tile:${id}`, v.go, inner, `tile tone-${v.tone ?? 'plain'}`) : `<div class="tile tone-${v.tone ?? 'plain'}" tabindex="0" data-t="tile:${esc(id)}">${inner}</div>`;
 }
 
@@ -227,6 +234,27 @@ function headOf(S, D, kind, key) {
   return `<header class="lens-head tone-${k.tone}"><span class="medal">${medal}</span><div class="lens-title"><h2>${esc(title)}</h2><p>${esc(sub)}</p></div><div class="chips">${chips.join('')}</div></header>`;
 }
 
+/**
+ * The SEJ a Then step holds, in colour: what selects each outcome, one line each, and what the result carries from the steps' answers.
+ * @param {any} S @param {any} D
+ */
+function thenSejOf(S, D) {
+  const W = D.surface.lens.sejLists, c = S.E.circuits[S.cap];
+  const variants = (c.then?.variants ?? []).filter(live).filter((/** @type {any} */ v) => v.when);
+  if (!variants.length) return '';
+  const carried = returnOf(c).fields;
+  const { status: _status, contractId: _contract, ...members } = carried;
+  return `<div class="sej-lists"><div class="fld"><span>${esc(W.selects)}</span><ul class="sej-sel" data-t="then-selects">${variants.map((/** @type {any} */ v) => `<li><b>${esc(v.id)}</b>${inlineOf(D, selectsOf(v.when))}</li>`).join('')}</ul></div>${Object.keys(members).length ? `<div class="fld"><span>${esc(W.carries)}</span><div data-t="then-carries">${codeOf(D, { op: 'object', fields: members })}</div></div>` : ''}</div>`;
+}
+
+/** A model role as the declaration holds it, in colour: the selection ask-model reads to pick the provider is one member of it. @param {any} S @param {any} D @param {string | null} key */
+function roleSejOf(S, D, key) {
+  const r = itemOf(S.E, S.cap, 'model', key, D);
+  if (!r) return '';
+  const { id, via, ops, selection, format, schema, instructions } = r;
+  return `<div class="sej-lists"><div class="fld"><span>${esc(D.surface.lens.sejLists.role)}</span><div data-t="role-declared">${codeOf(D, { id, via, ops, selection, format, schema, instructions })}</div></div></div>`;
+}
+
 /** The lens of the open part (or the circuit's own when nothing is open). @param {any} S @param {any} D */
 export function lensOf(S, D) {
   const { kind, key } = partOf(S.sel ?? 'capability');
@@ -237,7 +265,7 @@ export function lensOf(S, D) {
   // The UI/UX contract's lens leads with the page it composes; a part's lens shows the page below its tiles, its own view lit.
   const page = S.editor ? '' : xpLensPreviewOf(S, D, k, D.kinds.kinds[k].many ? key : null);
   const first = k === 'experience' ? page : '';
-  return `<section class="lens" aria-label="${esc(D.surface.lens.aria)}">${headOf(S, D, k, D.kinds.kinds[k].many ? key : null)}${first}<div class="tiles">${tiles.join('')}</div>${acts.length ? `<div class="acts">${acts.join('')}</div>` : ''}${S.editor ? editorOf(S, D) : first ? '' : page}</section>`;
+  return `<section class="lens" aria-label="${esc(D.surface.lens.aria)}">${headOf(S, D, k, D.kinds.kinds[k].many ? key : null)}${first}<div class="tiles">${tiles.join('')}</div>${acts.length ? `<div class="acts">${acts.join('')}</div>` : ''}${k === 'then' && !S.editor ? thenSejOf(S, D) : ''}${k === 'model' && !S.editor ? roleSejOf(S, D, key) : ''}${S.editor ? editorOf(S, D) : first ? '' : page}</section>`;
 }
 
 // -------------------------------------------------------------------- editors
@@ -330,7 +358,7 @@ export function editorOf(S, D) {
       body.push(input(S, 'id', W.variant.id, { mono: true, hint: W.variant.hint }));
       body.push(`<div class="fld"><span>${esc(W.variant.cls)}</span>${choices(S, 'classification', [{ value: 'success', word: D.surface.lens.values.cls.success, glyph: K.outcomes.success }, { value: 'failure', word: D.surface.lens.values.cls.failure, glyph: K.outcomes.failure }])}</div>`);
       body.push(...whenFields(S, D));
-      body.push(foot(D, W.variant.ok, !/^[A-Z][A-Z0-9_]*$/.test(S.form.id ?? '') || !S.form.classification || !S.form.wstep || !String(S.form.wis ?? '').trim()));
+      body.push(foot(D, W.variant.ok, !/^[A-Z][A-Z0-9_]*$/.test(S.form.id ?? '') || !S.form.classification));
       break;
     }
     case 'selected-when': {
@@ -703,7 +731,8 @@ export function runPanelOf(S, D) {
   // A capability with a composed UI/UX contract is run through its own microfrontend: its form takes the input, its card and outcome views show the run.
   if (composed(c.experience)) return `<section class="lens panel" aria-label="${esc(W.title)}"><header class="lens-head tone-green"><span class="medal">${icon('play')}</span><div class="lens-title"><h2>${esc(W.title)}</h2><p>${esc(S.changes.length ? fill(W.trial, { n: S.changes.length }) : W.asIs)} · ${esc(W.through)}</p></div></header>${previewOf(S, D, S.cap, { mode: 'run' })}<p class="ed-note">${icon('info')}${esc(W.simulated)}</p></section>`;
   const strip = r ? `<ol class="strip">${r.steps.map((/** @type {any} */ s, /** @type {number} */ i) => `<li class="rs-${s.result}">${btn(`ran:${s.op}`, { sel: `operation:${s.op}` }, `<i>${i + 1}</i><b>${esc(s.op)}</b><small>${esc(s.result === 'fail' ? s.code ?? '' : s.ms != null ? fill(D.surface.lens.values.ms, { s: (s.ms / 1000).toFixed(1) }) : s.result === 'skip' ? D.surface.lens.values.ran.skip : '')}</small>`, 'rs')}</li>`).join('')}<li class="rs-end ${r.outcome.classification}">${icon(r.outcome.classification === 'success' ? K.outcomes.success : r.outcome.classification === 'failure' ? K.outcomes.failure : K.outcomes.unmatched)}<b>${esc(r.outcome.id)}</b></li></ol>` : '';
-  return `<section class="lens panel" aria-label="${esc(W.title)}"><header class="lens-head tone-green"><span class="medal">${icon('play')}</span><div class="lens-title"><h2>${esc(W.title)}</h2><p>${esc(S.changes.length ? fill(W.trial, { n: S.changes.length }) : W.asIs)}</p></div><div class="chips">${btn('run:go', { run: true }, `${icon('play')}<span>${esc(r ? W.again : W.go)}</span>`, 'act primary', missing.length > 0)}</div></header><div class="run-body"><div class="ins">${ins}<p class="ed-note">${icon('info')}${esc(W.simulated)}</p></div>${strip}</div></section>`;
+  const own = r && S.run?.own ? `<div class="fld"><span>${esc(W.worked)}</span><pre class="sej-out" data-t="run-worked">${paintOf(D, 'json', JSON.stringify(S.run.worked ?? {}, null, 2))}</pre></div><div class="fld"><span>${esc(W.returned)}</span><pre class="sej-out" data-t="run-result">${paintOf(D, 'json', JSON.stringify(S.run.own, null, 2))}</pre></div>` : '';
+  return `<section class="lens panel" aria-label="${esc(W.title)}"><header class="lens-head tone-green"><span class="medal">${icon('play')}</span><div class="lens-title"><h2>${esc(W.title)}</h2><p>${esc(S.changes.length ? fill(W.trial, { n: S.changes.length }) : W.asIs)}</p></div><div class="chips">${btn('run:go', { run: true }, `${icon('play')}<span>${esc(r ? W.again : W.go)}</span>`, 'act primary', missing.length > 0)}</div></header><div class="run-body"><div class="ins">${ins}<p class="ed-note">${icon('info')}${esc(W.simulated)}</p></div>${strip}${own}</div></section>`;
 }
 
 /** The catalogue: every circuit the design holds, to open one. @param {any} S @param {any} D */

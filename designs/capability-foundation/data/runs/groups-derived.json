@@ -2,11 +2,11 @@
   "$schema": "../../contracts/run.draft.schema.json",
   "id": "groups-derived",
   "use": "groups",
-  "digest": "sha256:38c018d8f9ea09a504bcde7d028223cd5ac77e37f23358b44dd995b424b744ac",
+  "digest": "sha256:7f3e5cb414fc260d8069886efd226747e3c62603831b94a5da17c90633ac834f",
   "follows": {
     "run": "groups-held",
     "from": "execute",
-    "digest": "sha256:797ca65d2037fcc8ba3d89cdaac9542f4eb177e6cc6dc9c28335dc2dea7423f1"
+    "digest": "sha256:e40e32e468397080694a9fcabc06821f651c0f32430486d0ead5fcf8ed1ca684"
   },
   "subject": {
     "kind": "generation",
@@ -303,7 +303,84 @@
       "key": "derive",
       "word": "Derive the circuit groups",
       "observed": "87 of 89 constructs are read by rule. The pricing both routes reach becomes one capability, and the four circuits form one group.",
-      "source": "coding-agent/repository#group"
+      "source": "coding-agent/repository#group",
+      "sej": [
+        {
+          "word": "What more than one way in reaches, which is the shared code",
+          "at": "/operations/derive/shared",
+          "before": null,
+          "after": {
+            "op": "filter",
+            "from": {
+              "op": "path",
+              "path": "programs"
+            },
+            "as": "p",
+            "where": {
+              "op": "greater-than",
+              "left": {
+                "op": "length",
+                "value": {
+                  "op": "filter",
+                  "from": {
+                    "op": "path",
+                    "path": "ways"
+                  },
+                  "as": "w",
+                  "where": {
+                    "op": "includes",
+                    "in": {
+                      "op": "path",
+                      "from": "w",
+                      "path": "reaches"
+                    },
+                    "value": {
+                      "op": "path",
+                      "from": "p",
+                      "path": ""
+                    }
+                  }
+                }
+              },
+              "right": {
+                "op": "literal",
+                "value": 1
+              }
+            }
+          },
+          "example": {
+            "input": {
+              "ways": [
+                {
+                  "id": "place-order",
+                  "reaches": [
+                    "price-order-line"
+                  ]
+                },
+                {
+                  "id": "quote-order",
+                  "reaches": [
+                    "price-order-line"
+                  ]
+                },
+                {
+                  "id": "reorder-nightly",
+                  "reaches": []
+                }
+              ],
+              "programs": [
+                "price-order-line",
+                "place-order",
+                "quote-order",
+                "reorder-nightly"
+              ]
+            }
+          },
+          "answer": [
+            "price-order-line"
+          ]
+        }
+      ]
     },
     {
       "key": "evidence",

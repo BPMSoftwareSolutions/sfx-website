@@ -63,6 +63,7 @@
       "glyph": "connect",
       "about": "The shape the catalogue's ontology commands have: the request prepared as a call, the estate capability called through the generic invocation port, its result answered as an API response.",
       "calls": "{target}",
+      "handed": "command",
       "circuit": {
         "$schema": "../../contracts/circuit.draft.schema.json",
         "id": "{id}",
@@ -130,17 +131,22 @@
             "calls": null,
             "dispatch": false,
             "language": "plain",
-            "binding": "{\"expression\":{\"op\":\"object\",\"fields\":{\"contractId\":{\"op\":\"literal\",\"value\":\"api-response.v1\"},\"status\":{\"op\":\"literal\",\"value\":200},\"body\":{\"op\":\"path\",\"path\":\"result\"}}}}",
+            "binding": "{\"expression\":{\"op\":\"object\",\"fields\":{\"contractId\":{\"op\":\"literal\",\"value\":\"api-response.v1\"},\"status\":{\"op\":\"literal\",\"value\":200},\"body\":{\"op\":\"path\",\"path\":\"call\"}}}}",
             "digest": null
           }
         ],
         "then": {
           "contract": "{id}-result.v1",
           "variants": [
-            { "id": "RETURNED", "classification": "success" }
+            { "id": "RETURNED", "classification": "success", "when": {"step":"answer","path":"status","op":"equals","is":200,"expression":{"op":"equals","left":{"op":"path","path":"answer.status"},"right":{"op":"literal","value":200}}} }
           ],
           "named": []
         }
+      },
+      "trial": {
+        "about": "What the circuit is tried on when no fixture is named: an example request, and the answer the call would give, written as SEJ over what the run holds so far.",
+        "input": { "example": "request" },
+        "answers": { "call": {"op":"object","fields":{"target":{"op":"literal","value":"{target}"},"returned":{"op":"literal","value":true}}} }
       }
     },
     {
@@ -149,6 +155,7 @@
       "glyph": "assembly",
       "about": "The shape the catalogue's authoring capabilities have (author-capability, author-provider): the declaration compiled and composed whole, its digests minted and its completeness checked by the host's own operations, then stored through the estate's one persistence contract against its expected digest and read back by its digest. Nothing in it calls an estate writer.",
       "calls": "store-declaration",
+      "handed": "author",
       "circuit": {
         "$schema": "../../contracts/circuit.draft.schema.json",
         "id": "{id}",
@@ -240,7 +247,7 @@
             "calls": null,
             "dispatch": false,
             "language": "plain",
-            "binding": "{\"expression\":{\"op\":\"object\",\"fields\":{\"document\":{\"op\":\"path\",\"path\":\"document\"},\"digest\":{\"op\":\"canonicalize\",\"value\":{\"op\":\"path\",\"path\":\"document\"}}}}}",
+            "binding": "{\"expression\":{\"op\":\"object\",\"fields\":{\"document\":{\"op\":\"path\",\"path\":\"compose.document\"},\"digest\":{\"op\":\"format\",\"template\":\"sha256:{h}\",\"values\":{\"h\":{\"op\":\"sha256\",\"value\":{\"op\":\"json-canonical\",\"value\":{\"op\":\"path\",\"path\":\"compose.document\"}}}}}}}}",
             "digest": null
           },
           {
@@ -251,7 +258,7 @@
             "calls": null,
             "dispatch": false,
             "language": "plain",
-            "binding": "{\"expression\":{\"op\":\"object\",\"fields\":{\"document\":{\"op\":\"path\",\"path\":\"document\"},\"digest\":{\"op\":\"path\",\"path\":\"digest\"},\"complete\":{\"op\":\"every\",\"items\":{\"op\":\"path\",\"path\":\"checks\"},\"test\":{\"op\":\"path\",\"path\":\"holds\"}}}}}",
+            "binding": "{\"expression\":{\"op\":\"object\",\"fields\":{\"document\":{\"op\":\"path\",\"path\":\"compose.document\"},\"digest\":{\"op\":\"path\",\"path\":\"digest.digest\"},\"complete\":{\"op\":\"matches\",\"value\":{\"op\":\"path\",\"path\":\"compose.document.id\"},\"pattern\":\"^[a-z][a-z0-9-]*$\"}}}}",
             "digest": null
           },
           {
@@ -262,7 +269,7 @@
             "calls": null,
             "dispatch": false,
             "language": "plain",
-            "binding": "{\"expression\":{\"op\":\"object\",\"fields\":{\"executionTarget\":{\"op\":\"literal\",\"value\":\"store-declaration\"},\"executionNamespace\":{\"op\":\"literal\",\"value\":\"sidefx:capabilities\"},\"dispatchRequest\":{\"op\":\"object\",\"fields\":{\"document\":{\"op\":\"path\",\"path\":\"document\"},\"digest\":{\"op\":\"path\",\"path\":\"digest\"},\"expectedDigest\":{\"op\":\"path\",\"path\":\"expectedDigest\"}}}}}}",
+            "binding": "{\"expression\":{\"op\":\"object\",\"fields\":{\"executionTarget\":{\"op\":\"literal\",\"value\":\"store-declaration\"},\"executionNamespace\":{\"op\":\"literal\",\"value\":\"sidefx:capabilities\"},\"dispatchRequest\":{\"op\":\"object\",\"fields\":{\"document\":{\"op\":\"path\",\"path\":\"compose.document\"},\"digest\":{\"op\":\"path\",\"path\":\"digest.digest\"},\"expectedDigest\":{\"op\":\"path\",\"path\":\"expectedDigest\"}}}}}}",
             "digest": null
           },
           {
@@ -284,20 +291,25 @@
             "calls": null,
             "dispatch": false,
             "language": "plain",
-            "binding": "{\"expression\":{\"op\":\"object\",\"fields\":{\"contractId\":{\"op\":\"literal\",\"value\":\"{id}-result.v1\"},\"status\":{\"op\":\"path\",\"path\":\"result.status\"},\"digest\":{\"op\":\"path\",\"path\":\"result.digest\"}}}}",
+            "binding": "{\"expression\":{\"op\":\"object\",\"fields\":{\"contractId\":{\"op\":\"literal\",\"value\":\"{id}-result.v1\"},\"status\":{\"op\":\"path\",\"path\":\"store.status\"},\"digest\":{\"op\":\"path\",\"path\":\"store.digest\"}}}}",
             "digest": null
           }
         ],
         "then": {
           "contract": "{id}-result.v1",
           "variants": [
-            { "id": "AUTHORED", "classification": "success" },
-            { "id": "UNCHANGED", "classification": "success" },
-            { "id": "INCOMPLETE", "classification": "failure" },
-            { "id": "STALE_DIGEST", "classification": "failure" }
+            { "id": "AUTHORED", "classification": "success", "when": {"step":"answer","path":"status","op":"equals","is":"STORED","expression":{"op":"equals","left":{"op":"path","path":"answer.status"},"right":{"op":"literal","value":"STORED"}}} },
+            { "id": "UNCHANGED", "classification": "success", "when": {"step":"answer","path":"status","op":"equals","is":"UNCHANGED","expression":{"op":"equals","left":{"op":"path","path":"answer.status"},"right":{"op":"literal","value":"UNCHANGED"}}} },
+            { "id": "INCOMPLETE", "classification": "failure", "when": {"step":"complete","path":"complete","op":"equals","is":false,"expression":{"op":"equals","left":{"op":"path","path":"complete.complete"},"right":{"op":"literal","value":false}}} },
+            { "id": "STALE_DIGEST", "classification": "failure", "when": {"step":"answer","path":"status","op":"equals","is":"STALE_DIGEST","expression":{"op":"equals","left":{"op":"path","path":"answer.status"},"right":{"op":"literal","value":"STALE_DIGEST"}}} }
           ],
           "named": []
         }
+      },
+      "trial": {
+        "about": "What the circuit is tried on when no fixture is named: a declaration to author, and the answer the estate's store would give, written as SEJ over what the run holds so far.",
+        "input": { "declaration": { "id": "example-capability", "intent": "An example declaration" }, "expectedDigest": null },
+        "answers": { "store": {"op":"object","fields":{"status":{"op":"literal","value":"STORED"},"digest":{"op":"path","path":"digest.digest"}}} }
       }
     }
   ],

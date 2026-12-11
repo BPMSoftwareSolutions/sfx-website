@@ -233,6 +233,29 @@ function besideView(ctx, P, step, n) {
   return `<table class="ca-table ca-beside"><thead><tr><th>${esc(W.code)}</th><th>${esc(fill(W.sej, { n }))}</th></tr></thead><tbody>${rows.join('')}</tbody></table>`;
 }
 
+/**
+ * A step's SEJ run on an example the way the kernels evaluate it (the program's own run, worked out by scripts/programs.mjs): its answer at the
+ * revision, and with a base revision its answer there too, on the example the code and the circuit differed on at the base, else the program's own.
+ * @param {any} ctx @param {any} P @param {string} step @param {number} n @param {number | null} base
+ */
+function previewView(ctx, P, step, n, base) {
+  const W = ctx.D.surface.program.sej;
+  const ex = (base && P.examples.find((/** @type {any} */ x) => P.built.revisions[base]?.runs[x.id] && !P.built.revisions[base].runs[x.id].parity.same)) || exampleOf(P, P.run);
+  const at = (/** @type {number} */ k) => P.built.revisions[k].runs[ex.id].values[step] ?? null;
+  const head = `<p class="ca-p"><b>${esc(fill(W.preview, { example: ex.label }))}</b></p><dl class="ca-kv"><dt>${esc(W.input)}</dt><dd>${inlineOf(ctx.D, ex.given)}</dd></dl>`;
+  if (!base) return `${head}<div class="ca-ba"><div><b>${esc(fill(W.after, { n }))}</b>${codeOf(ctx.D, at(n))}</div></div>`;
+  return `${head}<div class="ca-ba"><div><b>${esc(fill(W.before, { n: base }))}</b>${codeOf(ctx.D, at(base))}</div><div><b>${esc(fill(W.after, { n }))}</b>${codeOf(ctx.D, at(n))}</div></div>`;
+}
+
+/**
+ * Every step of a circuit's SEJ at a revision, whole and in colour, each run on the program's own example the way the kernels evaluate it.
+ * @param {any} ctx @param {any} P @param {number} n
+ */
+export function sejSheet(ctx, P, n) {
+  const W = ctx.D.surface.program.sej, r = revOf(P, n), ex = exampleOf(P, P.run), run = P.built.revisions[n].runs[ex.id];
+  return `<p class="ca-p"><b>${esc(fill(W.sej, { n }))}</b> · <code>${esc(P.id)}</code></p>${Object.entries(r.sej).map(([step, x]) => `<p class="ca-p"><code>${esc(step)}</code></p>${codeOf(ctx.D, x)}<p class="ca-p ca-quiet">${esc(fill(W.preview, { example: ex.label }))}</p>${codeOf(ctx.D, run.values[step] ?? null)}`).join('')}`;
+}
+
 /** The members the code and the circuit returned, as one cell. @param {any} ctx @param {any} par @param {'codeValue' | 'circuitValue'} side @param {any} run */
 function cell(ctx, par, side, run) {
   const W = ctx.D.surface.program.parity;
@@ -319,8 +342,8 @@ export function programNode(o, ctx) {
       const before = o.base ? revOf(P, o.base).sej[o.step] : null, ptrs = before ? changesOf(before, x) : [];
       return {
         body: before
-          ? `${p(r.note)}${ptrs.map((q) => `<p class="ca-p"><code>${esc(q)}</code></p><div class="ca-ba"><div><b>${esc(fill(W.sej.before, { n: o.base }))}</b>${codeOf(ctx.D, pointer(before, q) ?? null)}</div><div><b>${esc(fill(W.sej.after, { n }))}</b>${codeOf(ctx.D, pointer(x, q) ?? null)}</div></div>`).join('')}`
-          : `${p(r.note)}${besideView(ctx, P, o.step, n)}`,
+          ? `${p(r.note)}${ptrs.map((q) => `<p class="ca-p"><code>${esc(q)}</code></p><div class="ca-ba"><div><b>${esc(fill(W.sej.before, { n: o.base }))}</b>${codeOf(ctx.D, pointer(before, q) ?? null)}</div><div><b>${esc(fill(W.sej.after, { n }))}</b>${codeOf(ctx.D, pointer(x, q) ?? null)}</div></div>`).join('')}${previewView(ctx, P, o.step, n, o.base)}`
+          : `${p(r.note)}${besideView(ctx, P, o.step, n)}${previewView(ctx, P, o.step, n, null)}`,
         more: [
           ...(before ? [rel('beside', fill(W.sej.besideWord, { n }), () => ({ body: besideView(ctx, P, o.step, n), more: [] }))] : []),
           rel('whole', fill(W.sej.whole, { n }), () => ({ body: codeOf(ctx.D, x), more: [] })),

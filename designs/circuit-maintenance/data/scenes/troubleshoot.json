@@ -4,56 +4,281 @@
   "short": "Troubleshoot",
   "title": "A failed run, repaired from its circuits",
   "about": "From the estate view to the step that failed, to the model it dispatched and the outcome ask-model never declared, repaired on both circuits, cleaned up, run as a trial and submitted. Which capability called which, and from which step, is run 321bffd5's; its failure is staged by this design's data: the commentary role names no response schema, and the design's run fails the step on it.",
-  "covers": ["estate", "operation", "model", "instructions", "provider", "then", "variant", "capability", "run", "changes"],
+  "covers": [
+    "estate",
+    "operation",
+    "model",
+    "instructions",
+    "provider",
+    "then",
+    "variant",
+    "capability",
+    "run",
+    "changes"
+  ],
   "start": {},
   "chapters": [
     {
-      "id": "find", "title": "Find it",
+      "id": "find",
+      "title": "Find it",
       "beats": [
-        { "id": "estate", "say": "This run ended without a declared outcome. In the estate, every capability it reached stands as its own circuit, and red and amber chips mark the path the failure took.", "do": [{ "hover": "chip:request-capability-from-objective-v3" }] },
-        { "id": "ask-model", "say": "The report's commentary call to the capability that asks a model came back saying the response format wasn't satisfied. That capability never declares that outcome, so its chip is amber and the defect is the platform's.", "do": [{ "hover": "chip:ask-model" }] },
-        { "id": "open-report", "say": "The report made that call, so let's open its circuit. The run stays lit there, green through step 6 and red at step 7.", "do": [{ "click": "chip:generate-executive-financial-report" }] }
+        {
+          "id": "estate",
+          "say": "This run ended without a declared outcome. In the estate, every capability it reached stands as its own circuit, and red and amber chips mark the path the failure took.",
+          "do": [
+            {
+              "hover": "chip:request-capability-from-objective-v3"
+            }
+          ]
+        },
+        {
+          "id": "ask-model",
+          "say": "The report's commentary call to the capability that asks a model came back saying the response format wasn't satisfied. That capability never declares that outcome, so its chip is amber and the defect is the platform's.",
+          "do": [
+            {
+              "hover": "chip:ask-model"
+            }
+          ]
+        },
+        {
+          "id": "open-report",
+          "say": "The report made that call, so let's open its circuit. The run stays lit there, green through step 6 and red at step 7.",
+          "do": [
+            {
+              "click": "chip:generate-executive-financial-report"
+            }
+          ]
+        }
       ]
     },
     {
-      "id": "diagnose", "title": "Diagnose",
+      "id": "diagnose",
+      "title": "Diagnose",
       "beats": [
-        { "id": "step", "say": "Step 7 is where the model gets called. The lens shows the slot and the provider that answers, then the model the role picks and how the last run went.", "do": [{ "click": "operation:model" }] },
-        { "id": "model", "say": "The model tile is red, and the commentary role runs on DeepSeek Flash and asks for JSON.", "do": [{ "click": "tile:op-model" }] },
-        { "id": "schema", "say": "The instructions never name a response schema, so the model call had nothing to hold the answer to.", "do": [{ "hover": "tile:model-schema" }] }
+        {
+          "id": "step",
+          "say": "Step 7 is where the model gets called. The lens shows the slot and the provider that answers, then the model the role picks and how the last run went.",
+          "do": [
+            {
+              "click": "operation:model"
+            }
+          ]
+        },
+        {
+          "id": "model",
+          "say": "The model tile is red, and the commentary role runs on DeepSeek Flash and asks for JSON.",
+          "do": [
+            {
+              "click": "tile:op-model"
+            }
+          ]
+        },
+        {
+          "id": "schema",
+          "say": "The instructions never name a response schema, so the model call had nothing to hold the answer to.",
+          "do": [
+            {
+              "hover": "tile:model-schema"
+            }
+          ]
+        }
       ]
     },
     {
-      "id": "repair", "title": "Repair",
+      "id": "repair",
+      "title": "Repair",
       "beats": [
-        { "id": "instructions", "say": "Let's open the instructions.", "do": [{ "click": "act:instructions" }] },
-        { "id": "say-json", "say": "First we say what the answer has to be.", "do": [{ "type": "input:instructions", "text": " Answer only with JSON that holds executive-commentary.v1.", "append": true }] },
-        { "id": "name-schema", "say": "Then we name the schema it's held to, and the red badge clears.", "do": [{ "type": "input:schema", "text": "executive-commentary.v1" }, { "click": "ok" }] },
-        { "id": "to-ask-model", "say": "That capability never declared the outcomes it returns, so we open its circuit from its provider box on the report.", "do": [{ "click": "provider:ask-model" }, { "wait": 900 }, { "click": "tile:prov-circuit" }] },
-        { "id": "then", "say": "Its Then step declares only the Returned outcome, yet its words name seven outcomes. The failed call ended here without a match.", "do": [{ "click": "then" }] },
-        { "id": "declare", "say": "So we declare them all, and each gets classified by what its word says. The model response obtained outcome is a success and the other six are failures.", "do": [{ "click": "act:declare-named" }, { "wait": 1400 }, { "click": "ok" }] }
+        {
+          "id": "instructions",
+          "say": "Let's open the instructions.",
+          "do": [
+            {
+              "click": "act:instructions"
+            }
+          ]
+        },
+        {
+          "id": "say-json",
+          "say": "First we say what the answer has to be.",
+          "do": [
+            {
+              "type": "input:instructions",
+              "text": " Answer only with JSON that holds executive-commentary.v1.",
+              "append": true
+            }
+          ]
+        },
+        {
+          "id": "name-schema",
+          "say": "Then we name the schema it's held to, and the red badge clears.",
+          "do": [
+            {
+              "type": "input:schema",
+              "text": "executive-commentary.v1"
+            },
+            {
+              "click": "ok"
+            }
+          ]
+        },
+        {
+          "id": "to-ask-model",
+          "say": "That capability never declared the outcomes it returns, so we open its circuit from its provider box on the report.",
+          "do": [
+            {
+              "click": "provider:ask-model"
+            },
+            {
+              "wait": 900
+            },
+            {
+              "click": "tile:prov-circuit"
+            }
+          ]
+        },
+        {
+          "id": "then",
+          "say": "Its Then step declares only the Returned outcome, yet its words name seven outcomes. The failed call ended here without a match.",
+          "do": [
+            {
+              "click": "then"
+            }
+          ]
+        },
+        {
+          "id": "declare",
+          "say": "So we declare them all, and each gets classified by what its word says. The model response obtained outcome is a success and the other six are failures.",
+          "do": [
+            {
+              "click": "act:declare-named"
+            },
+            {
+              "wait": 1400
+            },
+            {
+              "click": "ok"
+            }
+          ]
+        },
+        {
+          "id": "declare-selected",
+          "say": "Each outcome it declared is selected by what the normalizing step answers. The list shows all seven in S E J. We open the one the failed call needed, and on that run's answer the preview says yes.",
+          "do": [
+            {
+              "click": "then"
+            },
+            {
+              "hover": "then-selects"
+            },
+            {
+              "click": "variant:RESPONSE_FORMAT_NOT_SATISFIED"
+            },
+            {
+              "click": "act:sej"
+            },
+            {
+              "wait": 600
+            },
+            {
+              "type": "input:sejInput",
+              "text": "{\"normalize\":{\"status\":\"RESPONSE_FORMAT_NOT_SATISFIED\"}}"
+            },
+            {
+              "wait": 1000
+            },
+            {
+              "hover": "sej-result"
+            },
+            {
+              "click": "cancel"
+            }
+          ]
+        }
       ]
     },
     {
-      "id": "clean", "title": "Clean up",
+      "id": "clean",
+      "title": "Clean up",
       "beats": [
-        { "id": "back", "say": "Now we go back to the report by the trail.", "do": [{ "click": "crumb:0" }] },
-        { "id": "cleanup", "say": "Clean up shows what else is off on that circuit. The version label is behind the newest definition, and the words live only in the definition. Ten of its steps still run on the platform's own reader, which the estate's ledger holds as debt to move.", "do": [{ "click": "top:cleanup" }] },
-        { "id": "fix", "say": "The first two need no choice, so we fix both and each joins the change set. Moving the ten steps is a change of its own, for another day.", "do": [{ "click": "fix:all" }] }
+        {
+          "id": "back",
+          "say": "Now we go back to the report by the trail.",
+          "do": [
+            {
+              "click": "crumb:0"
+            }
+          ]
+        },
+        {
+          "id": "cleanup",
+          "say": "Clean up shows what else is off on that circuit. The version label is behind the newest definition, and the words live only in the definition. Ten of its steps still run on the platform's own reader, which the estate's ledger holds as debt to move.",
+          "do": [
+            {
+              "click": "top:cleanup"
+            }
+          ]
+        },
+        {
+          "id": "fix",
+          "say": "The first two need no choice, so we fix both and each joins the change set. Moving the ten steps is a change of its own, for another day.",
+          "do": [
+            {
+              "click": "fix:all"
+            }
+          ]
+        }
       ]
     },
     {
-      "id": "run", "title": "Run it",
+      "id": "run",
+      "title": "Run it",
       "beats": [
-        { "id": "input", "say": "Let's run it as a trial, so the staged changes apply to this run only.", "do": [{ "click": "top:run" }, { "type": "input:in-ticker", "text": "MSFT" }] },
-        { "id": "go", "say": "The run goes out through each slot to its provider and back. Step 7 comes back green, and the report ends with the Generated outcome.", "do": [{ "click": "run:go" }] }
+        {
+          "id": "input",
+          "say": "Let's run it as a trial, so the staged changes apply to this run only.",
+          "do": [
+            {
+              "click": "top:run"
+            },
+            {
+              "type": "input:in-ticker",
+              "text": "MSFT"
+            }
+          ]
+        },
+        {
+          "id": "go",
+          "say": "The run goes out through each slot to its provider and back. Step 7 comes back green, and the report ends with the Generated outcome.",
+          "do": [
+            {
+              "click": "run:go"
+            }
+          ]
+        }
       ]
     },
     {
-      "id": "submit", "title": "Submit",
+      "id": "submit",
+      "title": "Submit",
       "beats": [
-        { "id": "changes", "say": "The change set holds every edit across both circuits, along with what each one was before.", "do": [{ "click": "top:changes" }] },
-        { "id": "submitted", "say": "Nothing blocks a run and the trial ended with the Generated outcome. So we submit it, and the API's catalogue authors each capability it changes.", "do": [{ "click": "changes:submit" }] }
+        {
+          "id": "changes",
+          "say": "The change set holds every edit across both circuits, along with what each one was before.",
+          "do": [
+            {
+              "click": "top:changes"
+            }
+          ]
+        },
+        {
+          "id": "submitted",
+          "say": "Nothing blocks a run and the trial ended with the Generated outcome. So we submit it, and the API's catalogue authors each capability it changes.",
+          "do": [
+            {
+              "click": "changes:submit"
+            }
+          ]
+        }
       ]
     }
   ]

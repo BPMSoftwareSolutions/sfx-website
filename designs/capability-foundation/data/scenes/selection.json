@@ -39,6 +39,20 @@
           "display": "estate"
         },
         {
+          "id": "select-written",
+          "say": "Here’s the selection OV3 used for all 64 turns. The selection keeps only the candidates already read. So the same evidence gets chosen every time.",
+          "through": {
+            "run": "selection-held",
+            "execution": "select"
+          },
+          "do": [
+            {
+              "click": "sej:select"
+            }
+          ],
+          "display": "estate"
+        },
+        {
           "id": "available",
           "say": "The engineer can resolve generation 55 under their own grant. That gives us the receipt for availability.",
           "through": {
@@ -233,6 +247,20 @@
           "display": "estate"
         },
         {
+          "id": "selected-written",
+          "say": "Here’s the revision, before and after. Instead of the evidence already read, OV3 finds the first obligation still unmet and picks the passages whose answers meet that obligation.",
+          "through": {
+            "run": "selection-answered",
+            "execution": "choose"
+          },
+          "do": [
+            {
+              "click": "sej:choose"
+            }
+          ],
+          "display": "estate"
+        },
+        {
           "id": "produce",
           "say": "Now OV3 answers the question, and it explains the two mechanisms from the passages it picked.",
           "through": {
@@ -270,6 +298,20 @@
           "do": [
             {
               "click": "state:fulfilled"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "closed-written",
+          "say": "And here’s what fulfillment checks on every turn. The request closes only when every obligation is met, and on this turn they all are.",
+          "through": {
+            "run": "selection-answered",
+            "execution": "close"
+          },
+          "do": [
+            {
+              "click": "sej:close"
             }
           ],
           "display": "circuit"

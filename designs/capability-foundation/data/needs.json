@@ -240,13 +240,13 @@
       "kind": "catalogue",
       "capability": "compose-declaration",
       "word": "Compose a declaration whole",
-      "what": "What author-capability runs when it executes. Takes a capability’s source and the author’s choices, compiles, validates and composes the declaration whole, mints its digests and checks it complete. Answers COMPOSED with the declaration and its expected digest, which store-declaration takes as given, or HELD with the first construct it can’t compile.",
+      "what": "What author-capability composes with. Takes a capability’s source, its SEJ and the author’s choices, compiles the SEJ against the kernels’ operators, validates the contracts, composes the declaration whole, mints its digests and checks that every input ends in a declared outcome. Answers COMPOSED with the declaration and its expected digest, which store-declaration takes as given, or HELD with the first construct it can’t compile.",
       "answers": [
         "COMPOSED",
         "HELD"
       ],
       "foundations": [
-        "execute"
+        "declare"
       ],
       "seen": [
         "capability-foundation/compose#composed"

@@ -279,6 +279,20 @@
           "display": "circuit"
         },
         {
+          "id": "agreed-written",
+          "say": "Here’s the expression that holds them together. For each example it asks whether the service’s answer equals the group’s answer, and it’s true only when every example says yes.",
+          "through": {
+            "run": "application-verified",
+            "execution": "agree"
+          },
+          "do": [
+            {
+              "click": "sej:agree"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
           "id": "close",
           "say": "All 8 examples of place order agree between the running service and the circuit group, and that closes the request.",
           "through": {

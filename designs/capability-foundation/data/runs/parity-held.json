@@ -2,7 +2,7 @@
   "$schema": "../../contracts/run.draft.schema.json",
   "id": "parity-held",
   "use": "parity",
-  "digest": "sha256:9029e3f04d2445b08b5878795f977623b199a06112fc8930eb0d754fac381961",
+  "digest": "sha256:038cb6df59a36bec02153f7724d557e272215d39fa0d24a8c0f09bcc7f8abb2a",
   "follows": null,
   "subject": {
     "kind": "generation",

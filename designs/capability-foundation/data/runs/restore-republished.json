@@ -2,11 +2,11 @@
   "$schema": "../../contracts/run.draft.schema.json",
   "id": "restore-republished",
   "use": "restore",
-  "digest": "sha256:2dc04d4a297b65ad096ed385ceb009a0577858319d12d8cb0a7f985b96ecc62b",
+  "digest": "sha256:5436a9f03d6cb5b5a04afe8cefcc98ffd678b6bfa9c66138a76e50bbdaecf7d3",
   "follows": {
     "run": "restore-held",
     "from": "verify",
-    "digest": "sha256:fabbe8ab00c5910e88b09ae382054500502047796cb3ed4efa84592a5a61b794"
+    "digest": "sha256:640bbbe895809c73ae7e7f10227fbe0793fb63206f8832219280d12181de526c"
   },
   "subject": {
     "kind": "generation",

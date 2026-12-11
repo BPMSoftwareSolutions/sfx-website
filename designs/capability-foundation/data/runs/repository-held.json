@@ -2,7 +2,7 @@
   "$schema": "../../contracts/run.draft.schema.json",
   "id": "repository-held",
   "use": "repository",
-  "digest": "sha256:a16511af064d1884b5f5428900ab0cccb7fe5bd5a6cb4562534b2f0c71a07182",
+  "digest": "sha256:2f03dae69ea4153047c9e88d4ff196f78743125acedc9116a853d85c0700f13b",
   "follows": null,
   "subject": {
     "kind": "capability",
@@ -129,7 +129,7 @@
       "receipt": {
         "id": "r-specify",
         "kind": "specification-receipt.v1",
-        "digest": "sha256:54635321a652d42d96f0748e99a412d56ca81e620743aed71337f0528dfd9453",
+        "digest": "sha256:f79ebe9ad5e918e45529a4b41d369624161920f1b4062622de41496e71967ec1",
         "previous": "sha256:33404b57ec48130521985596d9f0c6928ac472ec06b82cc57df3697c7fc71d09"
       }
     },
@@ -147,8 +147,8 @@
         "id": "r-declare",
         "kind": "declaration-receipt.v1",
         "proves": "declared",
-        "digest": "sha256:dea7c89fc34e2e97347ce3a658d8805ae573f4adca8a348088f07e38668ba113",
-        "previous": "sha256:54635321a652d42d96f0748e99a412d56ca81e620743aed71337f0528dfd9453"
+        "digest": "sha256:6274167a799c4488bb2dd32894079be2372c93c8c4e3fc901d904a11e34c6dae",
+        "previous": "sha256:f79ebe9ad5e918e45529a4b41d369624161920f1b4062622de41496e71967ec1"
       }
     },
     {
@@ -166,8 +166,8 @@
         "id": "r-validate",
         "kind": "completeness-receipt.v1",
         "proves": "complete",
-        "digest": "sha256:11b2ab007390caa6c9ed27170b38f82a9eddbd07145dc36b7a6b3fc5c617d7eb",
-        "previous": "sha256:dea7c89fc34e2e97347ce3a658d8805ae573f4adca8a348088f07e38668ba113"
+        "digest": "sha256:375dce63f9cdd869bed4da693817c262ddbdc2de4cee4d6b23b7fcbfbf8b1fa4",
+        "previous": "sha256:6274167a799c4488bb2dd32894079be2372c93c8c4e3fc901d904a11e34c6dae"
       }
     },
     {
@@ -184,8 +184,8 @@
         "id": "r-publish",
         "kind": "publication-receipt.v1",
         "proves": "published",
-        "digest": "sha256:d2e1a742927eb081873507f2642c609f3555ccfc9e64d46cd45100ce2761a4cc",
-        "previous": "sha256:11b2ab007390caa6c9ed27170b38f82a9eddbd07145dc36b7a6b3fc5c617d7eb"
+        "digest": "sha256:bd94725602eb9c26a662c3b3936521342e065465a474c93f5103e2b2ee50c4ce",
+        "previous": "sha256:375dce63f9cdd869bed4da693817c262ddbdc2de4cee4d6b23b7fcbfbf8b1fa4"
       }
     },
     {
@@ -203,8 +203,8 @@
         "id": "r-activate",
         "kind": "activation-receipt.v1",
         "proves": "active",
-        "digest": "sha256:d277e1b3b860664f240b9c7e10505b3f0ea13e5b499ac22ecb88955740e43da0",
-        "previous": "sha256:d2e1a742927eb081873507f2642c609f3555ccfc9e64d46cd45100ce2761a4cc"
+        "digest": "sha256:1dc6a9c5c5ea97d4be1c1abf8b30ecebb3bbc189834bea2c689ebfc87ea85152",
+        "previous": "sha256:bd94725602eb9c26a662c3b3936521342e065465a474c93f5103e2b2ee50c4ce"
       }
     },
     {
@@ -222,8 +222,8 @@
         "id": "r-resolve",
         "kind": "resolution-receipt.v1",
         "proves": "available",
-        "digest": "sha256:b27ba595ec6cfdd2fb185692fcc72beda716e415cf1666ba5d0b037834d97d71",
-        "previous": "sha256:d277e1b3b860664f240b9c7e10505b3f0ea13e5b499ac22ecb88955740e43da0"
+        "digest": "sha256:7ab64a467e13e41880e9ddf4c4baab3fe333449ff37b1340f643de5aabb06092",
+        "previous": "sha256:1dc6a9c5c5ea97d4be1c1abf8b30ecebb3bbc189834bea2c689ebfc87ea85152"
       }
     },
     {
@@ -250,8 +250,8 @@
       "receipt": {
         "id": "r-observe",
         "kind": "run-observation.v1",
-        "digest": "sha256:c48bfce5f5bfcd72c59f95078c4862636cae8e9efff9916668ca689a58d83d80",
-        "previous": "sha256:b27ba595ec6cfdd2fb185692fcc72beda716e415cf1666ba5d0b037834d97d71"
+        "digest": "sha256:4de53a48da38bf783a92ac2ed22b9bc470748dc96e85794ecc5e7ba6d4161cb0",
+        "previous": "sha256:7ab64a467e13e41880e9ddf4c4baab3fe333449ff37b1340f643de5aabb06092"
       }
     },
     {
@@ -313,7 +313,115 @@
     {
       "key": "author",
       "word": "Compose four circuits from the repository",
-      "observed": "The agent reads 20 files of Java 21 and Spring Boot. Two routes and a schedule are the ways in, and the pricing both routes reach is one capability the orders and the quotes bind by reference, so four circuits."
+      "observed": "The agent reads 20 files of Java 21 and Spring Boot. Two routes and a schedule are the ways in, and the pricing both routes reach is one capability the orders and the quotes bind by reference, so four circuits.",
+      "sej": [
+        {
+          "word": "The discount in cents, from the subtotal and the discount rate",
+          "at": "/operations/work-price/discount",
+          "before": null,
+          "after": {
+            "op": "divide",
+            "left": {
+              "op": "add",
+              "left": {
+                "op": "multiply",
+                "left": {
+                  "op": "multiply",
+                  "left": {
+                    "op": "path",
+                    "from": "subtotal",
+                    "path": ""
+                  },
+                  "right": {
+                    "op": "path",
+                    "from": "rate",
+                    "path": ""
+                  }
+                },
+                "right": {
+                  "op": "literal",
+                  "value": 2
+                }
+              },
+              "right": {
+                "op": "literal",
+                "value": 10000
+              }
+            },
+            "right": {
+              "op": "multiply",
+              "left": {
+                "op": "literal",
+                "value": 10000
+              },
+              "right": {
+                "op": "literal",
+                "value": 2
+              }
+            }
+          },
+          "example": {
+            "input": {},
+            "subtotal": 92450,
+            "rate": 500
+          },
+          "answer": 4623
+        },
+        {
+          "word": "The tax in cents, from the taxable amount and the tax rate",
+          "at": "/operations/work-price/tax",
+          "before": null,
+          "after": {
+            "op": "divide",
+            "left": {
+              "op": "add",
+              "left": {
+                "op": "multiply",
+                "left": {
+                  "op": "multiply",
+                  "left": {
+                    "op": "path",
+                    "from": "taxable",
+                    "path": ""
+                  },
+                  "right": {
+                    "op": "path",
+                    "from": "row",
+                    "path": "tax_bp"
+                  }
+                },
+                "right": {
+                  "op": "literal",
+                  "value": 2
+                }
+              },
+              "right": {
+                "op": "literal",
+                "value": 10000
+              }
+            },
+            "right": {
+              "op": "multiply",
+              "left": {
+                "op": "literal",
+                "value": 10000
+              },
+              "right": {
+                "op": "literal",
+                "value": 2
+              }
+            }
+          },
+          "example": {
+            "input": {},
+            "taxable": 87828,
+            "row": {
+              "tax_bp": 825
+            }
+          },
+          "answer": 7246
+        }
+      ]
     },
     {
       "key": "store",

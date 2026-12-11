@@ -178,7 +178,7 @@
         {
           "type": "object",
           "additionalProperties": false,
-          "required": ["id", "kind", "meets", "by", "after", "about", "declaration"],
+          "required": ["id", "kind", "meets", "by", "after", "about", "declaration", "trial"],
           "description": "A capability authored through the catalogue's own authoring command (by) once what it needs is served (after), the estate storing the declaration as given.",
           "properties": {
             "id": { "$ref": "#/$defs/id" },
@@ -187,7 +187,30 @@
             "by": { "$ref": "#/$defs/id" },
             "after": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/id" } },
             "about": { "type": "string", "minLength": 1, "maxLength": 600 },
-            "declaration": { "type": "object", "required": ["id"], "properties": { "id": { "$ref": "#/$defs/id" } } }
+            "declaration": {
+              "type": "object",
+              "required": ["id", "sej"],
+              "properties": {
+                "id": { "$ref": "#/$defs/id" },
+                "sej": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["steps", "outcomes"],
+                  "description": "The SEJ the declaration carries, stored with it: each step (a transformation with the expression composing its request or answer, or an invocation of the port it calls), and what selects each outcome, an expression over what the run holds, the first that holds winning. author-capability compiles it; the view previews it on the make trial.",
+                  "properties": {
+                    "steps": { "type": "array", "minItems": 1, "items": { "type": "object", "required": ["name", "kind"], "properties": { "name": { "type": "string" }, "kind": { "enum": ["transformation", "invocation"] }, "expression": { "type": "object", "required": ["op"] }, "calls": { "type": "string" } } } },
+                    "outcomes": { "type": "array", "minItems": 1, "items": { "type": "object", "additionalProperties": false, "required": ["id", "classification", "when"], "properties": { "id": { "type": "string" }, "classification": { "enum": ["success", "failure"] }, "when": { "type": "object", "required": ["op"] } } } }
+                  }
+                }
+              }
+            },
+            "trial": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["about", "input", "answers"],
+              "description": "What the declaration SEJ is previewed on: an example request and the answer each invocation step would give, written as SEJ over what the run holds so far.",
+              "properties": { "about": { "type": "string" }, "input": { "type": "object" }, "answers": { "type": "object", "additionalProperties": { "type": "object", "required": ["op"] } } }
+            }
           }
         },
         {

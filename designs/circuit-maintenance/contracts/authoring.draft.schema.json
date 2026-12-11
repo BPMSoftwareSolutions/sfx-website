@@ -341,11 +341,18 @@
       "additionalProperties": false,
       "required": [
         "default",
+        "request",
         "byTarget",
         "values"
       ],
       "description": "Where a step's answer decides an outcome when its editor names no member: by what the step calls, else the default. {step} is the step's name. values: where, in the answer of a step that calls it, a model capability keeps the members its role was asked for, so a selection or a member the result carries reads the model's answer, not the evidence around it.",
       "properties": {
+        "request": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "The member of a composed step's expression that holds the request it sends; the step's requestPath names it."
+        },
         "default": {
           "type": "string",
           "minLength": 1,

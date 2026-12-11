@@ -2,11 +2,11 @@
   "$schema": "../../contracts/run.draft.schema.json",
   "id": "application-verified",
   "use": "application",
-  "digest": "sha256:f23a359c3c197a15dbd2b4c9a6364a89876ae8a0004c0b3e19fdc3761b8a94e2",
+  "digest": "sha256:9e4ca5d54e88ffdf31a2c147b0e2ff8a8863519abca00c3ea5f100a4e1edc1da",
   "follows": {
     "run": "application-held",
     "from": "verify",
-    "digest": "sha256:fd0523b621e089afb697f2d76f451ccd0df4d6dc30727ef6d7bcb8d2c3fea318"
+    "digest": "sha256:a7f13aa2f59d523c0f82df4df0218409baee7e14547e3de0aeb5c3f34f210781"
   },
   "subject": {
     "kind": "generation",
@@ -229,7 +229,7 @@
         "id": "r-verify",
         "kind": "verification-receipt.v1",
         "proves": "verified",
-        "digest": "sha256:779600cba20abccfe796e132f8cab4ac8271a2019cee7e0fcd2487b3d82d0a7e",
+        "digest": "sha256:02f0ac269633e74f5e3f6b1ecb3952369e2930f50cae489a1cbac01d995ed92d",
         "previous": "sha256:482ff2d82dfe676c5db478f25f26cc682a165451127e540324390e85145a6ee1"
       }
     },
@@ -247,8 +247,8 @@
         "id": "r-fulfill",
         "kind": "fulfillment-receipt.v1",
         "proves": "fulfilled",
-        "digest": "sha256:fa539cfaa690fd98e40014e601cf4a368b9c045c50dbd917d75d10bac4633623",
-        "previous": "sha256:779600cba20abccfe796e132f8cab4ac8271a2019cee7e0fcd2487b3d82d0a7e"
+        "digest": "sha256:f8320c73c328fdeced7a8a07d9cd542ae3a4563384da19d8af074284d7e188f7",
+        "previous": "sha256:02f0ac269633e74f5e3f6b1ecb3952369e2930f50cae489a1cbac01d995ed92d"
       }
     }
   ],
@@ -341,7 +341,144 @@
       "key": "agree",
       "word": "Hold the service against the group",
       "observed": "All 8 examples agree across the pricing, the reservation and the rows. No example parts from the circuits at any capability.",
-      "source": "coding-agent/repository#same"
+      "source": "coding-agent/repository#same",
+      "sej": [
+        {
+          "word": "The service’s answer equals the group’s on every example",
+          "at": "/operations/agree/binding",
+          "before": null,
+          "after": {
+            "op": "let",
+            "bindings": {
+              "per": {
+                "op": "map",
+                "from": {
+                  "op": "path",
+                  "path": "examples"
+                },
+                "as": "e",
+                "value": {
+                  "op": "structural-equals",
+                  "left": {
+                    "op": "path",
+                    "path": "service",
+                    "from": "e"
+                  },
+                  "right": {
+                    "op": "path",
+                    "path": "group",
+                    "from": "e"
+                  }
+                }
+              }
+            },
+            "value": {
+              "op": "every",
+              "from": {
+                "op": "path",
+                "path": "",
+                "from": "per"
+              },
+              "as": "p",
+              "where": {
+                "op": "equals",
+                "left": {
+                  "op": "path",
+                  "path": "",
+                  "from": "p"
+                },
+                "right": {
+                  "op": "literal",
+                  "value": true
+                }
+              }
+            }
+          },
+          "example": {
+            "input": {
+              "examples": [
+                {
+                  "id": "ritual",
+                  "service": {
+                    "status": "PLACED",
+                    "orderRef": "RITUAL-77812",
+                    "totalCents": 95074
+                  },
+                  "group": {
+                    "status": "PLACED",
+                    "orderRef": "RITUAL-77812",
+                    "totalCents": 95074
+                  }
+                },
+                {
+                  "id": "over",
+                  "service": {
+                    "status": "OUT_OF_STOCK"
+                  },
+                  "group": {
+                    "status": "OUT_OF_STOCK"
+                  }
+                },
+                {
+                  "id": "decaf",
+                  "service": {
+                    "status": "DISCONTINUED"
+                  },
+                  "group": {
+                    "status": "DISCONTINUED"
+                  }
+                },
+                {
+                  "id": "unknown",
+                  "service": {
+                    "status": "UNKNOWN_SKU"
+                  },
+                  "group": {
+                    "status": "UNKNOWN_SKU"
+                  }
+                },
+                {
+                  "id": "unpriced",
+                  "service": {
+                    "status": "UNPRICED"
+                  },
+                  "group": {
+                    "status": "UNPRICED"
+                  }
+                },
+                {
+                  "id": "zero",
+                  "service": {
+                    "status": "INVALID_QUANTITY"
+                  },
+                  "group": {
+                    "status": "INVALID_QUANTITY"
+                  }
+                },
+                {
+                  "id": "lowercase",
+                  "service": {
+                    "status": "admission"
+                  },
+                  "group": {
+                    "status": "admission"
+                  }
+                },
+                {
+                  "id": "down",
+                  "service": {
+                    "status": "WAREHOUSE_UNAVAILABLE"
+                  },
+                  "group": {
+                    "status": "WAREHOUSE_UNAVAILABLE"
+                  }
+                }
+              ]
+            }
+          },
+          "answer": true
+        }
+      ]
     },
     {
       "key": "close",

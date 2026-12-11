@@ -313,6 +313,25 @@ body.has-player #lc-dialog {
 #lc-dialog button {
   margin: 4px;
 }
+/* The SEJ a work wrote or changed: each expression in colour, before and after side by side, then its example and answer. */
+#lc-dialog .sej-x {
+  display: grid;
+  gap: 8px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+#lc-dialog .sej-x h3 {
+  margin: 0;
+  font-size: 14px;
+}
+#lc-dialog .sej-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 10px;
+}
+#lc-dialog .sej-try p {
+  margin: 6px 0 0;
+}
 #lc-dialog .fact {
   display: flex;
   gap: 12px;

@@ -66,7 +66,7 @@
         },
         {
           "id": "route",
-          "say": "It’s a Google Cloud command, on GET /gcp/prices, for people signed in and for machines. Nothing would refuse it.",
+          "say": "It’s a Google Cloud command, on GET /gcp/prices, for people signed in and for machines. Nothing would refuse it. The circuit's SEJ is written as the name is typed, and the change in it shows before and after.",
           "do": [
             {
               "click": "opt:domain:cloud"
@@ -130,7 +130,7 @@
         },
         {
           "id": "route-estimate",
-          "say": "On POST /gcp/estimates: a configuration in, its bill out, line by line.",
+          "say": "On POST /gcp/estimates: a configuration in, its bill out, line by line. Its circuit's SEJ is open, worked out on an example.",
           "do": [
             {
               "click": "opt:domain:cloud"

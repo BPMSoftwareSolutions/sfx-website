@@ -191,6 +191,20 @@
           "display": "estate"
         },
         {
+          "id": "written",
+          "say": "Here’s the expression that finds the group. It keeps each part of the repository that more than one way in reaches. The orders and the quotes both reach the pricing, so it answers the pricing alone.",
+          "through": {
+            "run": "groups-derived",
+            "execution": "derive"
+          },
+          "do": [
+            {
+              "click": "sej:derive"
+            }
+          ],
+          "display": "estate"
+        },
+        {
           "id": "evidence",
           "say": "We read the evidence back. It shows 87 of 89 constructs read by rule, with four circuits in one group.",
           "through": {

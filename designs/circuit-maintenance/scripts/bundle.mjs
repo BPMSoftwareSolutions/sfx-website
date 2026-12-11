@@ -34,6 +34,8 @@ export function bundle(opts = {}) {
   D.mcp = readJson('data/mcp/catalogue.json');
   D.scenes = folder('data/scenes');
   // The authoring agent's simulated sessions (data/agent/sessions), each with the description the person gave, as it is kept beside them.
+  // Trial runs of capabilities a person authors on the workbench (data/trials): the answers each step that calls out is simulated to give.
+  D.trials = fs.existsSync(path.join(DESIGN, 'data/trials')) ? folder('data/trials') : {};
   D.sessions = fs.existsSync(path.join(DESIGN, 'data/agent/sessions')) ? Object.fromEntries(Object.entries(folder('data/agent/sessions')).map(([k, s]) => [k, { ...s, description: { ...s.description, text: fs.readFileSync(path.join(DESIGN, s.description.file), 'utf8') } }])) : {};
   // The capability experience's vocabulary, by reference: the components, beats, kinds of value, tones and derive rules a UI/UX contract is
   // composed in, as much of it as the composer draws. data/experience.json names where it is kept.

@@ -2,11 +2,11 @@
   "$schema": "../../contracts/run.draft.schema.json",
   "id": "pickup-mended",
   "use": "pickup",
-  "digest": "sha256:917598d922d0a896fc6af0a0940acd4b29022e3fe0ac0cba5bf801b592d64e52",
+  "digest": "sha256:1a7359b68c700f523052909e45f67afa144b0cf8824b933cf573a7aa2e781098",
   "follows": {
     "run": "pickup-held",
     "from": "validate",
-    "digest": "sha256:22464262765859ff6a92cfd8b4985a77da4d92aa327fc5866dad791c9158ed8e"
+    "digest": "sha256:bd92b177d027612aef91473b0245fa566e4596fe5d069696a0fa325e75632e71"
   },
   "subject": {
     "kind": "capability",
@@ -102,8 +102,8 @@
         "id": "r-validate",
         "kind": "completeness-receipt.v1",
         "proves": "complete",
-        "digest": "sha256:1acf15b170c3d24c2a5c39bd5b4aabf1bac063dea056a12c8aa13d7b32903161",
-        "previous": "sha256:0c9ab793a9caa39ce834e989ea117460f9928c512a1a8fb15aa845a485de9b65"
+        "digest": "sha256:bb9e0c06bed9e8dcbf4bedc4c51c77470c64902410fba8bb93443edbc033ced5",
+        "previous": "sha256:1868f6a5c6dd4cc07a17cc2633da138679841cec7beb5656c0b8529e8d5dfe2a"
       },
       "beat": "coding-agent/pickup#edited"
     },
@@ -121,8 +121,8 @@
         "id": "r-publish",
         "kind": "publication-receipt.v1",
         "proves": "published",
-        "digest": "sha256:28734b95072239c5f9ad90a13261b4d5069bb63488d9537812a5a63cc62643b9",
-        "previous": "sha256:1acf15b170c3d24c2a5c39bd5b4aabf1bac063dea056a12c8aa13d7b32903161"
+        "digest": "sha256:3bcb43ee637265fd3114943fa5f26b7ffe41d2943b0c283b493d39f2a02e7937",
+        "previous": "sha256:bb9e0c06bed9e8dcbf4bedc4c51c77470c64902410fba8bb93443edbc033ced5"
       }
     },
     {
@@ -140,8 +140,8 @@
         "id": "r-activate",
         "kind": "activation-receipt.v1",
         "proves": "active",
-        "digest": "sha256:3677819e9fdf7850fdd82eaf934cb392a06884506bf75eea3846e65777817454",
-        "previous": "sha256:28734b95072239c5f9ad90a13261b4d5069bb63488d9537812a5a63cc62643b9"
+        "digest": "sha256:be50f8912a96c09ae7b073c8d1bd3f731bcacf3bc5939d0e18572fe944d99a5b",
+        "previous": "sha256:3bcb43ee637265fd3114943fa5f26b7ffe41d2943b0c283b493d39f2a02e7937"
       }
     },
     {
@@ -159,8 +159,8 @@
         "id": "r-resolve",
         "kind": "resolution-receipt.v1",
         "proves": "available",
-        "digest": "sha256:58032a5abf38b46b5ba234c85c7272d37d0414872325e915eed3555fffca585c",
-        "previous": "sha256:3677819e9fdf7850fdd82eaf934cb392a06884506bf75eea3846e65777817454"
+        "digest": "sha256:2aa1538050189ea1148f1aa293258b9087deff94a973807a54f4e62578448d94",
+        "previous": "sha256:be50f8912a96c09ae7b073c8d1bd3f731bcacf3bc5939d0e18572fe944d99a5b"
       }
     },
     {
@@ -188,8 +188,8 @@
       "receipt": {
         "id": "r-observe",
         "kind": "run-observation.v1",
-        "digest": "sha256:d602369509edc3d4bdf3305d3069b81ae2b4620a697fc86514821f1f3a3ff1bb",
-        "previous": "sha256:58032a5abf38b46b5ba234c85c7272d37d0414872325e915eed3555fffca585c"
+        "digest": "sha256:3f33dde01d4f29adda4a08aae3e5eb942fa8f967f43e2935a52fe94cbf07569f",
+        "previous": "sha256:2aa1538050189ea1148f1aa293258b9087deff94a973807a54f4e62578448d94"
       }
     },
     {
@@ -208,8 +208,8 @@
         "id": "r-verify",
         "kind": "verification-receipt.v1",
         "proves": "verified",
-        "digest": "sha256:fb00c751ef7d3ad80c5b1d41ba3206d8e818820aeef5daee04246076bac43739",
-        "previous": "sha256:d602369509edc3d4bdf3305d3069b81ae2b4620a697fc86514821f1f3a3ff1bb"
+        "digest": "sha256:7009f3f80644bf6c9fc7559c68f12e2d824b1f003ba9ec4f565bc4a6d673cd23",
+        "previous": "sha256:3f33dde01d4f29adda4a08aae3e5eb942fa8f967f43e2935a52fe94cbf07569f"
       }
     },
     {
@@ -227,8 +227,8 @@
         "id": "r-fulfill",
         "kind": "fulfillment-receipt.v1",
         "proves": "fulfilled",
-        "digest": "sha256:1ecea83efe88ee12a6e7df8e6e981825763006881773734a978d2fee08c4590f",
-        "previous": "sha256:fb00c751ef7d3ad80c5b1d41ba3206d8e818820aeef5daee04246076bac43739"
+        "digest": "sha256:78de7b82ad87fba30265f56ad078e3500de47cf1411a821527698a75a47655ff",
+        "previous": "sha256:7009f3f80644bf6c9fc7559c68f12e2d824b1f003ba9ec4f565bc4a6d673cd23"
       },
       "beat": "coding-agent/pickup#ran"
     }
@@ -276,7 +276,113 @@
       "key": "retrial",
       "word": "Run the five examples on revision 2",
       "observed": "Revision 2 selects available when the units left equal the units asked for, and all five examples end as declared.",
-      "source": "coding-agent/pickup#edited"
+      "source": "coding-agent/pickup#edited",
+      "sej": [
+        {
+          "word": "Whether the order fits, from the store’s unreserved stock",
+          "at": "/then/selection",
+          "before": {
+            "op": "if",
+            "when": {
+              "op": "path",
+              "from": "inventory",
+              "path": "found"
+            },
+            "then": {
+              "op": "if",
+              "when": {
+                "op": "greater-than",
+                "left": {
+                  "op": "subtract",
+                  "left": {
+                    "op": "path",
+                    "from": "inventory",
+                    "path": "onHand"
+                  },
+                  "right": {
+                    "op": "path",
+                    "from": "inventory",
+                    "path": "reserved"
+                  }
+                },
+                "right": {
+                  "op": "path",
+                  "path": "requested"
+                }
+              },
+              "then": {
+                "op": "literal",
+                "value": "AVAILABLE"
+              },
+              "else": {
+                "op": "literal",
+                "value": "SHORT"
+              }
+            },
+            "else": {
+              "op": "literal",
+              "value": "UNKNOWN"
+            }
+          },
+          "after": {
+            "op": "if",
+            "when": {
+              "op": "path",
+              "from": "inventory",
+              "path": "found"
+            },
+            "then": {
+              "op": "if",
+              "when": {
+                "op": "greater-than",
+                "left": {
+                  "op": "path",
+                  "path": "requested"
+                },
+                "right": {
+                  "op": "subtract",
+                  "left": {
+                    "op": "path",
+                    "from": "inventory",
+                    "path": "onHand"
+                  },
+                  "right": {
+                    "op": "path",
+                    "from": "inventory",
+                    "path": "reserved"
+                  }
+                }
+              },
+              "then": {
+                "op": "literal",
+                "value": "SHORT"
+              },
+              "else": {
+                "op": "literal",
+                "value": "AVAILABLE"
+              }
+            },
+            "else": {
+              "op": "literal",
+              "value": "UNKNOWN"
+            }
+          },
+          "example": {
+            "input": {
+              "store": "417",
+              "sku": "TRAIL-RUNNER-9",
+              "requested": 1
+            },
+            "inventory": {
+              "found": true,
+              "onHand": 5,
+              "reserved": 4
+            }
+          },
+          "answer": "AVAILABLE",
+          "was": "SHORT"
+        }
+      ]
     },
     {
       "key": "publish",

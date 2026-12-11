@@ -186,6 +186,7 @@
   },
   "answers": {
     "default": "status",
+    "request": "dispatchRequest",
     "byTarget": {
       "ask-system-one": "answers.{step}"
     },

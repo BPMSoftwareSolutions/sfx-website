@@ -232,6 +232,25 @@ const K = D.kinds;
   report(`every consumer's need is met by exactly one make, and every beat, file digest, capability, domain, contract and object its makes name resolves`, found);
 }
 
+// ------------------------------------------------------------------ the SEJ of every command a consumer makes
+{
+  const { programOfCircuit, trialOfCircuit, worked } = await import(pathToFileURL(path.join(DESIGN, 'js/sej-view.js')).href);
+  const found = [];
+  for (const C of Object.values(D.consumers)) for (const m of C.makes) {
+    if (m.kind === 'command') for (const [i, f] of m.fixtures.entries()) {
+      const { circuit } = newCommandOf(D, { template: m.template, id: m.id, target: m.target ?? '', domain: m.domain, method: m.method, path: m.path, callers: m.callers });
+      const r = worked(programOfCircuit(circuit), f.input, trialOfCircuit(D, circuit).answers);
+      if (r.selected !== f.outcome) found.push(`${m.id} fixture ${i + 1}: its SEJ selects ${r.selected ?? 'no outcome'}, the fixture expects ${f.outcome}${r.steps.find((/** @type {any} */ s) => s.refused)?.refused ? ` (refused ${r.steps.find((/** @type {any} */ s) => s.refused).refused})` : ''}`);
+    }
+    if (m.kind === 'authored') {
+      const { programOfDeclaration } = await import(pathToFileURL(path.join(DESIGN, 'js/sej-view.js')).href);
+      const r = worked(programOfDeclaration(m.declaration), m.trial.input, m.trial.answers);
+      if (!r.selected || r.steps.some((/** @type {any} */ s) => s.refused)) found.push(`${m.id}: its declaration's SEJ selects ${r.selected ?? 'no outcome'} on its example`);
+    }
+  }
+  report('the SEJ of every command and declaration a consumer makes selects the outcome its fixture expects, on the kernels\' evaluator', found);
+}
+
 // ------------------------------------------------------------------ the scenes, played
 {
   const bad = /undefined|NaN|\[object |\{\w+\|[^}]*\}/;
@@ -244,9 +263,13 @@ const K = D.kinds;
     /** @type {Record<string, any>} */
     const after = {};
     let screens = 0;
+    /** @type {string[]} */
+    const sejFound = [];
     for (const [i, b] of beats.entries()) {
       for (const a of b.do) {
         const html = view(S, D);
+        // Where a scene adds a command or authors a capability, the SEJ is on the screen it does it from, in colour.
+        if (a.click === 'ok' && (S.editor?.id === 'new' || (S.editor?.id === 'fixture' && S.E.circuits[S.editor.key]?._state === 'added') || (S.editor?.make && consumerOf(S, D)?.makes.find((/** @type {any} */ m) => m.id === S.editor.make)?.kind === 'authored')) && !(html.includes('data-sej') && /class="ca-json"/.test(html))) sejFound.push(`beat ${i + 1} (${b.id}): ${S.editor.id} is committed with no SEJ on the screen`);
         screens += 1;
         const m = bad.exec(html);
         if (m) found.push(`before beat ${i + 1} (${b.id}): the screen draws “${html.slice(Math.max(0, m.index - 60), m.index + 20).replace(/\s+/g, ' ')}”`);
@@ -257,6 +280,7 @@ const K = D.kinds;
     }
     if (!found.length) { const m = bad.exec(view(S, D)); if (m) found.push(`the last screen draws ${m[0]}`); }
     report(`scene ${id}: all ${beats.length} beats play, every target drawn and enabled, ${screens} screens clean`, found);
+    if (!found.length) report(`scene ${id}: every command it adds and every capability it authors shows its SEJ, in colour, where it does it`, sejFound);
     if (found.length) continue;
     // A consumer's scene ends complete: everything it makes is served (commands with their fixtures), nothing is left staged, more of the
     // consumer's use cases can run than when it started, and the last scene of a chain ends with every one ready.

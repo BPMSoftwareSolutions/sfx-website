@@ -73,7 +73,8 @@
       "operation": "compose",
       "outcomes": [
         "AUTHORED"
-      ]
+      ],
+      "target": "compose-declaration"
     },
     {
       "capability": "store-declaration",

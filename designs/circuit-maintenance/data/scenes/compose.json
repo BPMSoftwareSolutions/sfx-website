@@ -175,9 +175,40 @@
           ]
         },
         {
+          "id": "analyze-request",
+          "say": "That request is composed in S E J. It names the capability to call, then hands it the ticker, read from our own input. On McDonald's the preview shows exactly the request that goes out.",
+          "do": [
+            {
+              "click": "operation:analyze-request"
+            },
+            {
+              "click": "act:sej"
+            },
+            {
+              "wait": 600
+            },
+            {
+              "type": "input:sejInput",
+              "text": "{\"ticker\":\"MCD\"}"
+            },
+            {
+              "wait": 1000
+            },
+            {
+              "hover": "sej-result"
+            },
+            {
+              "click": "cancel"
+            }
+          ]
+        },
+        {
           "id": "binding",
           "say": "It's bound through its own slot to the node platform, and that's what actually invokes the analysis. Its whole binding is right there to read.",
           "do": [
+            {
+              "click": "operation:analyze"
+            },
             {
               "hover": "tile:op-binding"
             }
@@ -318,6 +349,56 @@
             },
             {
               "click": "ok"
+            }
+          ]
+        },
+        {
+          "id": "explained-sej",
+          "say": "The form wrote what selects each outcome, and here it is. Explained is selected when the judge's answer is true. On a grounded answer the preview says yes for Explained and no for Not grounded.",
+          "do": [
+            {
+              "click": "variant:EXPLAINED"
+            },
+            {
+              "click": "act:sej"
+            },
+            {
+              "wait": 600
+            },
+            {
+              "type": "input:sejInput",
+              "text": "{\"grounding-check\":{\"answers\":{\"grounding-check\":true}}}"
+            },
+            {
+              "wait": 1000
+            },
+            {
+              "hover": "sej-result"
+            },
+            {
+              "click": "cancel"
+            },
+            {
+              "click": "variant:NOT_GROUNDED"
+            },
+            {
+              "click": "act:sej"
+            },
+            {
+              "wait": 600
+            },
+            {
+              "type": "input:sejInput",
+              "text": "{\"grounding-check\":{\"answers\":{\"grounding-check\":true}}}"
+            },
+            {
+              "wait": 1000
+            },
+            {
+              "hover": "sej-result"
+            },
+            {
+              "click": "cancel"
             }
           ]
         }
@@ -874,6 +955,34 @@
           ]
         },
         {
+          "id": "no-evidence-sej",
+          "say": "Its selection reads the analysis step's status. On an answer of no evidence the preview says yes.",
+          "do": [
+            {
+              "click": "variant:NO_EVIDENCE"
+            },
+            {
+              "click": "act:sej"
+            },
+            {
+              "wait": 600
+            },
+            {
+              "type": "input:sejInput",
+              "text": "{\"analyze\":{\"status\":\"NO_EVIDENCE\"}}"
+            },
+            {
+              "wait": 1000
+            },
+            {
+              "hover": "sej-result"
+            },
+            {
+              "click": "cancel"
+            }
+          ]
+        },
+        {
           "id": "no-evidence-view",
           "say": "So we give the No evidence outcome a view of its own, and the check clears.",
           "do": [
@@ -941,6 +1050,34 @@
       "title": "Change and clean up",
       "beats": [
         {
+          "id": "horizon-before",
+          "say": "Before we remove the horizon, let's see whether anything reads it. Given a horizon and a ticker, the analysis request still carries only the ticker.",
+          "do": [
+            {
+              "click": "operation:analyze-request"
+            },
+            {
+              "click": "act:sej"
+            },
+            {
+              "wait": 600
+            },
+            {
+              "type": "input:sejInput",
+              "text": "{\"ticker\":\"MCD\",\"horizon\":\"year\"}"
+            },
+            {
+              "wait": 1000
+            },
+            {
+              "hover": "sej-result"
+            },
+            {
+              "click": "cancel"
+            }
+          ]
+        },
+        {
           "id": "horizon-goes",
           "say": "No step ever reads the horizon, so let's remove it. The lens first shows what it touches, and its form input on the page goes with it.",
           "do": [
@@ -959,6 +1096,62 @@
           ]
         },
         {
+          "id": "horizon-after",
+          "say": "With the horizon gone, the same request on the same ticker is unchanged, so no binding needed to change.",
+          "do": [
+            {
+              "click": "operation:analyze-request"
+            },
+            {
+              "click": "act:sej"
+            },
+            {
+              "wait": 600
+            },
+            {
+              "type": "input:sejInput",
+              "text": "{\"ticker\":\"MCD\"}"
+            },
+            {
+              "wait": 1000
+            },
+            {
+              "hover": "sej-result"
+            },
+            {
+              "click": "cancel"
+            }
+          ]
+        },
+        {
+          "id": "prepare-before",
+          "say": "The judge is handed the whole input. With the prepare step still there, its answer travels in that input beside the ticker and the analysis.",
+          "do": [
+            {
+              "click": "operation:grounding-check-ask"
+            },
+            {
+              "click": "act:sej"
+            },
+            {
+              "wait": 600
+            },
+            {
+              "type": "input:sejInput",
+              "text": "{\"ticker\":\"MCD\",\"prepare\":{\"ticker\":\"MCD\"},\"analyze\":{\"status\":\"VALIDATED\"}}"
+            },
+            {
+              "wait": 1000
+            },
+            {
+              "hover": "sej-result"
+            },
+            {
+              "click": "cancel"
+            }
+          ]
+        },
+        {
           "id": "prepare-goes",
           "say": "The analysis capability prepares its own evidence, so we don't need the prepare step either. Removing it takes the step that composed its request along, with its event view. Its two slots and its provider are left unused.",
           "do": [
@@ -973,6 +1166,34 @@
             },
             {
               "click": "ok"
+            }
+          ]
+        },
+        {
+          "id": "prepare-after",
+          "say": "Now the same binding hands the judge an input without the prepare step. The expression is the same, and what it carries is smaller.",
+          "do": [
+            {
+              "click": "operation:grounding-check-ask"
+            },
+            {
+              "click": "act:sej"
+            },
+            {
+              "wait": 600
+            },
+            {
+              "type": "input:sejInput",
+              "text": "{\"ticker\":\"MCD\",\"analyze\":{\"status\":\"VALIDATED\"}}"
+            },
+            {
+              "wait": 1000
+            },
+            {
+              "hover": "sej-result"
+            },
+            {
+              "click": "cancel"
             }
           ]
         },

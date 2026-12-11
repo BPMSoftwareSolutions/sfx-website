@@ -191,6 +191,20 @@
           "display": "estate"
         },
         {
+          "id": "written",
+          "say": "Here are the two expressions the sandbox is declared with. The first builds its request from the command’s input, the file and its language and the examples. The second says an example raised when the sandbox’s answer holds a raise, and returned when it doesn’t. The blank subject raised.",
+          "through": {
+            "run": "sandbox-declared",
+            "execution": "sandbox"
+          },
+          "do": [
+            {
+              "click": "sej:sandbox"
+            }
+          ],
+          "display": "estate"
+        },
+        {
           "id": "evidence",
           "say": "We read the outcomes back by the file’s digest. Eight outcomes come back, some values and some errors.",
           "through": {

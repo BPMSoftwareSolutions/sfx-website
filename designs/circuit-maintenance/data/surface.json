@@ -956,6 +956,11 @@
       "unselectedAbout": "No step's answer decides it, so a run can never end here.",
       "selectedByExpression": "selected by its own expression",
       "selectedByOp": "{step} answers {path} {op} {is}"
+    },
+    "sejLists": {
+      "selects": "What selects each outcome",
+      "carries": "What the result carries",
+      "role": "The role as the declaration holds it"
     }
   },
   "editor": {
@@ -1304,6 +1309,8 @@
       "asIs": "A run of the circuit as declared",
       "go": "Run",
       "again": "Run again",
+      "returned": "What it returned",
+      "worked": "What its steps worked out",
       "noInput": "It takes no input.",
       "simulated": "The design simulates the run by the circuit's own rules. The build admits it as a trial run through the existing admission and reads its evidence.",
       "through": "through its own UI/UX contract"
@@ -2777,6 +2784,7 @@
     "holds": "The kernels evaluate all of it.",
     "calls": "It calls {list}.",
     "json": "As JSON",
+    "before": "Before",
     "txId": "Its id",
     "txHint": "a lower-case id, like peer-request",
     "ok": "Save it",
@@ -3251,6 +3259,10 @@
       "author": "catalogue.author {cap} → stored by its digest"
     },
     "tasksHead": "Tasks",
-    "workingHead": "Working"
+    "workingHead": "Working",
+    "request": {
+      "written": "The request of {step}, written in SEJ",
+      "previewed": "What it comes to on the example {given}"
+    }
   }
 }

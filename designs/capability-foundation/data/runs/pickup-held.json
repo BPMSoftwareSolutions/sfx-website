@@ -2,7 +2,7 @@
   "$schema": "../../contracts/run.draft.schema.json",
   "id": "pickup-held",
   "use": "pickup",
-  "digest": "sha256:22464262765859ff6a92cfd8b4985a77da4d92aa327fc5866dad791c9158ed8e",
+  "digest": "sha256:bd92b177d027612aef91473b0245fa566e4596fe5d069696a0fa325e75632e71",
   "follows": null,
   "subject": {
     "kind": "capability",
@@ -80,7 +80,7 @@
       "receipt": {
         "id": "r-specify",
         "kind": "specification-receipt.v1",
-        "digest": "sha256:6d40fe80094d2ba659f6aeb717309822fffc17ca02e4ac91b4984571c984c303",
+        "digest": "sha256:c838a63238fa99a185413d39c2525199978b77d7e33fa7b43c120aec04fdfb1b",
         "previous": "sha256:7273c75e86e7d52ac12dae1dd2fe9c78da0228a9bd40a8b5e1a71a9720cb851b"
       }
     },
@@ -98,8 +98,8 @@
         "id": "r-declare",
         "kind": "declaration-receipt.v1",
         "proves": "declared",
-        "digest": "sha256:0c9ab793a9caa39ce834e989ea117460f9928c512a1a8fb15aa845a485de9b65",
-        "previous": "sha256:6d40fe80094d2ba659f6aeb717309822fffc17ca02e4ac91b4984571c984c303"
+        "digest": "sha256:1868f6a5c6dd4cc07a17cc2633da138679841cec7beb5656c0b8529e8d5dfe2a",
+        "previous": "sha256:c838a63238fa99a185413d39c2525199978b77d7e33fa7b43c120aec04fdfb1b"
       }
     },
     {
@@ -155,7 +155,70 @@
     {
       "key": "author",
       "word": "Compose the pickup check",
-      "observed": "The check, its outcomes and its five examples are composed as revision 1."
+      "observed": "The check, its outcomes and its five examples are composed as revision 1.",
+      "sej": [
+        {
+          "word": "Whether the order fits, from the store’s unreserved stock",
+          "at": "/then/selection",
+          "before": null,
+          "after": {
+            "op": "if",
+            "when": {
+              "op": "path",
+              "from": "inventory",
+              "path": "found"
+            },
+            "then": {
+              "op": "if",
+              "when": {
+                "op": "greater-than",
+                "left": {
+                  "op": "subtract",
+                  "left": {
+                    "op": "path",
+                    "from": "inventory",
+                    "path": "onHand"
+                  },
+                  "right": {
+                    "op": "path",
+                    "from": "inventory",
+                    "path": "reserved"
+                  }
+                },
+                "right": {
+                  "op": "path",
+                  "path": "requested"
+                }
+              },
+              "then": {
+                "op": "literal",
+                "value": "AVAILABLE"
+              },
+              "else": {
+                "op": "literal",
+                "value": "SHORT"
+              }
+            },
+            "else": {
+              "op": "literal",
+              "value": "UNKNOWN"
+            }
+          },
+          "example": {
+            "input": {
+              "store": "417",
+              "sku": "TRAIL-RUNNER-9",
+              "requested": 1
+            },
+            "inventory": {
+              "found": true,
+              "onHand": 5,
+              "reserved": 4
+            }
+          },
+          "answer": "SHORT"
+        }
+      ]
     },
     {
       "key": "store",

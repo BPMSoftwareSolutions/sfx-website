@@ -53,6 +53,20 @@
           "display": "circuit"
         },
         {
+          "id": "written",
+          "say": "Here’s the one change. Revision 210 passed a run when its outcome matched the expected one. Revision 211 also asks that the effect is there. On the right outcome with no effect it used to answer true and now answers false.",
+          "through": {
+            "run": "verifier-held",
+            "execution": "author"
+          },
+          "do": [
+            {
+              "click": "sej:author"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
           "id": "stored",
           "say": "The estate stores revision 211 against its expected digest. It reads back the same, and 210 stays readable.",
           "through": {

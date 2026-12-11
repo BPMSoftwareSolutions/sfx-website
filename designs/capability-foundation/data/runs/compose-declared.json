@@ -2,98 +2,118 @@
   "$schema": "../../contracts/run.draft.schema.json",
   "id": "compose-declared",
   "use": "compose",
-  "digest": "sha256:06e36f06881a705470f16082057812f23df8efbd205f498ded9b0bde20a12ae1",
+  "digest": "sha256:cf5b50733ac4c91480391fbc40528a86353590f31728e8da27bb73283d9c51ae",
   "follows": {
     "run": "compose-held",
-    "from": "execute",
-    "digest": "sha256:94c2c1edd4cf08b6be1cfd7966c2910936b049321b1749fef28d3a2987dbb273"
+    "from": "validate",
+    "digest": "sha256:64adb585fa224a6915eea69678f2a6785cc2b4d572adf1bf423ea218d051ad84"
   },
   "subject": {
-    "kind": "generation",
-    "id": "coding-agent",
-    "revision": 49,
-    "source": "designs/api-catalogue-maintenance/data/consumers/coding-agent.json"
+    "kind": "capability",
+    "id": "assess-capital-intensity",
+    "revision": 2,
+    "source": "designs/circuit-maintenance/data/scenes/sej.json"
   },
   "executions": [
     {
       "key": "e0",
       "capability": "capability-lifecycle",
       "parent": null,
-      "by": null,
-      "depth": 0
-    },
-    {
-      "key": "store",
-      "capability": "store-declaration",
-      "parent": "e0",
-      "by": "declare",
-      "depth": 1
-    },
-    {
-      "key": "qualify",
-      "capability": "trial",
-      "parent": "e0",
-      "by": "validate",
-      "depth": 1
-    },
-    {
-      "key": "publish",
-      "capability": "publish-host-capabilities",
-      "parent": "e0",
-      "by": "publish",
-      "depth": 1
-    },
-    {
-      "key": "activate",
-      "capability": "publish-host-capabilities",
-      "parent": "e0",
-      "by": "activate",
-      "depth": 1
-    },
-    {
-      "key": "resolve",
-      "capability": "resolve-as-caller",
-      "parent": "e0",
-      "by": "resolve",
-      "depth": 1
+      "depth": 0,
+      "by": null
     },
     {
       "key": "author",
-      "capability": "execute-declared-capability",
+      "capability": "author-capability",
       "parent": "e0",
-      "by": "execute",
-      "depth": 1
+      "depth": 1,
+      "by": "specify"
     },
     {
       "key": "compose",
       "capability": "compose-declaration",
       "parent": "author",
-      "by": "execute",
-      "depth": 2
+      "depth": 2,
+      "by": "compose"
+    },
+    {
+      "key": "store",
+      "capability": "store-declaration",
+      "parent": "e0",
+      "depth": 1,
+      "by": "declare"
+    },
+    {
+      "key": "retrial",
+      "capability": "trial",
+      "parent": "e0",
+      "depth": 1,
+      "by": "validate"
+    },
+    {
+      "key": "publish",
+      "capability": "publish-host-capabilities",
+      "parent": "e0",
+      "depth": 1,
+      "by": "publish"
+    },
+    {
+      "key": "activate",
+      "capability": "publish-host-capabilities",
+      "parent": "e0",
+      "depth": 1,
+      "by": "activate"
+    },
+    {
+      "key": "resolve",
+      "capability": "resolve-as-caller",
+      "parent": "e0",
+      "depth": 1,
+      "by": "resolve"
+    },
+    {
+      "key": "run",
+      "capability": "execute-declared-capability",
+      "parent": "e0",
+      "depth": 1,
+      "by": "execute"
     },
     {
       "key": "evidence",
       "capability": "read-run-evidence",
       "parent": "e0",
-      "by": "observe",
-      "depth": 1
+      "depth": 1,
+      "by": "observe"
     },
     {
       "key": "fixtures",
       "capability": "run-host-catalog-fixture",
       "parent": "e0",
-      "by": "verify",
-      "depth": 1
+      "depth": 1,
+      "by": "verify"
     },
     {
       "key": "close",
       "capability": "establish-fulfillment",
       "parent": "e0",
-      "by": "fulfill",
-      "depth": 1
+      "depth": 1,
+      "by": "fulfill"
     }
   ],
   "stages": [
+    {
+      "stage": "specify",
+      "calls": [
+        "author-capability"
+      ],
+      "invoked": [
+        "author",
+        "compose"
+      ],
+      "light": "done",
+      "observed": "Revision 2 is compiled with capital heavy selected at 40 percent and above.",
+      "beat": "circuit-maintenance/sej#mend"
+    },
     {
       "stage": "declare",
       "calls": [
@@ -103,13 +123,14 @@
         "store"
       ],
       "light": "done",
-      "observed": "Generation 50 is declared with compose-declaration in it, stored as the catalogue composed it.",
+      "observed": "The estate stores revision 2 against the digest the catalogue minted for it.",
       "receipt": {
-        "id": "r-store",
+        "id": "r-redeclare",
         "kind": "redeclaration-receipt.v1",
-        "digest": "sha256:cb5fefb8a722dc67fa9411f84d8ed35b8a6eae2c1641377b7ff2bc3d8e601379",
-        "previous": "sha256:96f9f40a5cb86022decc96d788aded0a76ab4b769f689f6a82eaa19eb6a43951"
-      }
+        "digest": "sha256:720cefdaa75a1a4b6fb99f1f31f59fbc80c0411d34accd0a219d34866159d557",
+        "previous": "sha256:69589225f540688e8c3007635ec5422addfa464997a64d07b68d1c5d6871aa58"
+      },
+      "beat": "circuit-maintenance/sej#resubmitted"
     },
     {
       "stage": "validate",
@@ -117,15 +138,16 @@
         "trial"
       ],
       "invoked": [
-        "qualify"
+        "retrial"
       ],
       "light": "done",
-      "observed": "Every command of generation 50 compiles, compose-declaration included.",
+      "observed": "Every value of the share now selects one outcome, and McDonald’s ends capital light.",
       "receipt": {
-        "id": "r-qualify",
-        "kind": "qualification-receipt.v1",
-        "digest": "sha256:dba06d710833b96abf1a346838fb8a666e66595ffb22105cf6109691c20b8ec7",
-        "previous": "sha256:cb5fefb8a722dc67fa9411f84d8ed35b8a6eae2c1641377b7ff2bc3d8e601379"
+        "id": "r-validate",
+        "kind": "completeness-receipt.v1",
+        "proves": "complete",
+        "digest": "sha256:df602d13fd9694e35e590979cf55996b700f2717ba62fe5afcba3a751a0be66f",
+        "previous": "sha256:720cefdaa75a1a4b6fb99f1f31f59fbc80c0411d34accd0a219d34866159d557"
       }
     },
     {
@@ -137,12 +159,13 @@
         "publish"
       ],
       "light": "done",
-      "observed": "Generation 50 is published as a candidate under its own digest.",
+      "observed": "Revision 2 is published under its digest.",
       "receipt": {
-        "id": "r-publish2",
-        "kind": "candidate-receipt.v1",
-        "digest": "sha256:5c2ee848725072765aa215c806d4a96f832b99098300698cf0cc8c0711846e22",
-        "previous": "sha256:dba06d710833b96abf1a346838fb8a666e66595ffb22105cf6109691c20b8ec7"
+        "id": "r-publish",
+        "kind": "publication-receipt.v1",
+        "proves": "published",
+        "digest": "sha256:e47b61c5163ff8154e6c91add4f4e87f9ace0565c2b6bd5e8340068897d072e6",
+        "previous": "sha256:df602d13fd9694e35e590979cf55996b700f2717ba62fe5afcba3a751a0be66f"
       }
     },
     {
@@ -154,12 +177,13 @@
         "activate"
       ],
       "light": "done",
-      "observed": "Generation 50 is the selected generation for the coding agent.",
+      "observed": "Revision 2 is selected for callers.",
       "receipt": {
-        "id": "r-activate2",
-        "kind": "reactivation-receipt.v1",
-        "digest": "sha256:33a8dd5fb63d7ad37dd68d5c90a3f66e021b1b10e9e7aea04fc3b629d9d2854d",
-        "previous": "sha256:5c2ee848725072765aa215c806d4a96f832b99098300698cf0cc8c0711846e22"
+        "id": "r-activate",
+        "kind": "activation-receipt.v1",
+        "proves": "active",
+        "digest": "sha256:c3126243bc4689eb678cb4a02be4a400cec9c3b99d4e19793cc9371fc191d3eb",
+        "previous": "sha256:e47b61c5163ff8154e6c91add4f4e87f9ace0565c2b6bd5e8340068897d072e6"
       }
     },
     {
@@ -171,7 +195,14 @@
         "resolve"
       ],
       "light": "done",
-      "observed": "The coding agent resolves generation 50 under its own grant."
+      "observed": "The engineer resolves revision 2 under their own grant.",
+      "receipt": {
+        "id": "r-resolve",
+        "kind": "resolution-receipt.v1",
+        "proves": "available",
+        "digest": "sha256:d97737ec8832bf7634eea3376714dc76b3808f44ea17a551f24fad6b57dd734f",
+        "previous": "sha256:c3126243bc4689eb678cb4a02be4a400cec9c3b99d4e19793cc9371fc191d3eb"
+      }
     },
     {
       "stage": "execute",
@@ -179,13 +210,11 @@
         "execute-declared-capability"
       ],
       "invoked": [
-        "author",
-        "compose"
+        "run"
       ],
       "light": "done",
-      "expected": "Author the database writer whole, with a digest the catalogue minted.",
-      "observed": "The catalogue composes the writer, mints its digest and checks it complete, and the estate stores it as given.",
-      "beat": "api-catalogue-maintenance/agent-authoring#authored"
+      "observed": "Run on McDonald’s, it ends capital light at 30.34 percent.",
+      "beat": "circuit-maintenance/sej#run"
     },
     {
       "stage": "observe",
@@ -196,7 +225,13 @@
         "evidence"
       ],
       "light": "done",
-      "observed": "The run’s evidence names the writer’s stored digest, and it’s the one the catalogue minted."
+      "observed": "The run evidence holds the statements read, the share of 3034 basis points and the outcome.",
+      "receipt": {
+        "id": "r-observe",
+        "kind": "evidence-receipt.v1",
+        "digest": "sha256:fea6203789a260f7ec00c3a132743a30a46138e9242b3d374af0a0abfd299393",
+        "previous": "sha256:d97737ec8832bf7634eea3376714dc76b3808f44ea17a551f24fad6b57dd734f"
+      }
     },
     {
       "stage": "verify",
@@ -207,14 +242,13 @@
         "fixtures"
       ],
       "light": "done",
-      "observed": "The writer runs on its examples and ends as expected.",
-      "expected": "The writer runs on its examples.",
+      "observed": "Every fixture ends at its declared outcome, the one at exactly 40 percent included.",
       "receipt": {
         "id": "r-verify",
         "kind": "verification-receipt.v1",
         "proves": "verified",
-        "digest": "sha256:bf8ddcf43b3ee978a1a43fb8a11a5a3bee584cff5b8ed8e112e15d64005de368",
-        "previous": "sha256:33a8dd5fb63d7ad37dd68d5c90a3f66e021b1b10e9e7aea04fc3b629d9d2854d"
+        "digest": "sha256:aa211d4e61e58dbe281b77c099f99effe45cacb5d52681e02974da5fe9fbc3a3",
+        "previous": "sha256:fea6203789a260f7ec00c3a132743a30a46138e9242b3d374af0a0abfd299393"
       }
     },
     {
@@ -226,13 +260,13 @@
         "close"
       ],
       "light": "done",
-      "observed": "The estate stores the database writer against the catalogue’s digest, and it runs on its examples.",
+      "observed": "The engineer has a complete capability, and McDonald’s answer is capital light.",
       "receipt": {
         "id": "r-fulfill",
         "kind": "fulfillment-receipt.v1",
         "proves": "fulfilled",
-        "digest": "sha256:8eee4cda756e63479851c962e801f749e88817c46562ee4db753f7bb82db7c90",
-        "previous": "sha256:bf8ddcf43b3ee978a1a43fb8a11a5a3bee584cff5b8ed8e112e15d64005de368"
+        "digest": "sha256:3bb1d6b102f5934b4bb68b1048338a86b6b4905b04b42fe3403050da2006abc0",
+        "previous": "sha256:aa211d4e61e58dbe281b77c099f99effe45cacb5d52681e02974da5fe9fbc3a3"
       }
     }
   ],
@@ -249,76 +283,125 @@
     ],
     "obligations": [
       {
-        "id": "resolve",
-        "word": "The coding agent can resolve author-capability",
+        "id": "declared",
+        "word": "Revision 1 is stored as the catalogue composed it",
         "met": true,
-        "receipt": "r-resolve"
+        "receipt": "r-declare"
       },
       {
-        "id": "digest",
-        "word": "The writer is stored against a digest the catalogue minted",
+        "id": "complete",
+        "word": "Every value of the share selects an outcome",
         "met": true,
-        "receipt": "r-store"
+        "receipt": "r-validate"
+      },
+      {
+        "id": "verify",
+        "word": "Every fixture ends at its declared outcome",
+        "met": true,
+        "receipt": "r-verify"
       },
       {
         "id": "answer",
-        "word": "The writer runs on its examples",
+        "word": "McDonald’s capital intensity is answered by a complete revision",
         "met": true,
-        "receipt": "r-verify"
+        "receipt": "r-fulfill"
       }
     ]
   },
   "work": [
     {
-      "key": "store",
-      "word": "Declare generation 50",
-      "observed": "The estate stores generation 50 as the catalogue composed it, against its expected digest."
-    },
-    {
-      "key": "qualify",
-      "word": "Qualify the candidate",
-      "observed": "Every command of the candidate compiles."
-    },
-    {
-      "key": "publish",
-      "word": "Publish it",
-      "observed": "Published as a candidate under its own digest."
-    },
-    {
-      "key": "activate",
-      "word": "Activate generation 50",
-      "observed": "The pointer moves to generation 50."
-    },
-    {
-      "key": "resolve",
-      "word": "Resolve as the coding agent",
-      "observed": "The coding agent resolves generation 50 under its own grant."
-    },
-    {
       "key": "author",
-      "word": "Author the database writer",
-      "observed": "author-capability runs and ends AUTHORED, and the estate stores the writer as given.",
-      "source": "api-catalogue-maintenance/agent-authoring#authored"
+      "word": "Compile revision 2’s expressions",
+      "observed": "One comparison changes. Capital heavy is selected at 40 percent and above, and the preview at exactly 40 percent answers true.",
+      "source": "circuit-maintenance/sej#mend",
+      "sej": [
+        {
+          "word": "What selects capital heavy",
+          "at": "/then/variants/CAPITAL_HEAVY/when",
+          "before": {
+            "op": "greater-than",
+            "left": {
+              "op": "path",
+              "path": "work-share"
+            },
+            "right": {
+              "op": "literal",
+              "value": 4000
+            }
+          },
+          "after": {
+            "op": "greater-than",
+            "left": {
+              "op": "path",
+              "path": "work-share"
+            },
+            "right": {
+              "op": "literal",
+              "value": 3999
+            }
+          },
+          "example": {
+            "input": {
+              "work-share": 4000
+            }
+          },
+          "answer": true,
+          "was": false,
+          "source": "circuit-maintenance/sej#mend"
+        }
+      ]
     },
     {
       "key": "compose",
-      "word": "Compose the writer whole",
-      "observed": "The catalogue compiles and validates the writer, composes it whole, mints its digest and checks it complete."
+      "word": "Compose revision 2 whole",
+      "observed": "Revision 2 is composed whole and the catalogue mints its digest."
+    },
+    {
+      "key": "store",
+      "word": "Store revision 2",
+      "observed": "The estate stores revision 2 as given against its expected digest, and reads it back by that digest.",
+      "source": "circuit-maintenance/sej#resubmitted"
+    },
+    {
+      "key": "retrial",
+      "word": "Run the examples and check every value selects",
+      "observed": "McDonald’s ends capital light, and at exactly 40 percent capital heavy is selected. Every value now ends in one outcome."
+    },
+    {
+      "key": "publish",
+      "word": "Publish revision 2",
+      "observed": "Revision 2 is published under its digest. Nothing selects it yet."
+    },
+    {
+      "key": "activate",
+      "word": "Activate revision 2",
+      "observed": "Revision 2 is what callers resolve now."
+    },
+    {
+      "key": "resolve",
+      "word": "Resolve as the engineer",
+      "observed": "The engineer resolves revision 2 under their own grant."
+    },
+    {
+      "key": "run",
+      "word": "Run it on McDonald’s",
+      "observed": "McDonald’s ends capital light. Capital spending is 30.34 percent of operating cash.",
+      "source": "circuit-maintenance/sej#run"
     },
     {
       "key": "evidence",
-      "word": "Read the run’s evidence",
-      "observed": "The evidence names the stored digest, and it matches the one the catalogue minted."
+      "word": "Read the run evidence",
+      "observed": "The evidence holds the statements read, the share of 3034 basis points and the outcome."
     },
     {
       "key": "fixtures",
-      "word": "Run the writer’s examples",
-      "observed": "The examples end as expected."
+      "word": "Run the fixtures",
+      "observed": "Every fixture ends at its declared outcome, the one at exactly 40 percent included."
     },
     {
       "key": "close",
-      "word": "Confirm the writer",
-      "observed": "The writer is stored under the catalogue’s digest and runs on its examples."
+      "word": "Hand the engineer the capability",
+      "observed": "The engineer has a complete capability, and McDonald’s answer is capital light."
     }
   ]
 }

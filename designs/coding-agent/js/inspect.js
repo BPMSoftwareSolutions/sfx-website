@@ -201,6 +201,21 @@ function dividendTry(D, ref) {
   return { step: e.step, k, t, prev: k > 0 ? e.tries[k - 1] : null, on: e.on, result: run(t.expression, { input: e.on }), i };
 }
 
+/**
+ * An expression step's SEJ as written, run on the example the way the kernels evaluate it: the expression in colour, what it is given, and its
+ * answer. With the try before it, the pointers that changed, before and after.
+ * @param {any} D @param {string} ref a pointer to the session's expressions, or to one of them @param {string} step @param {number} k the try
+ */
+function sejSheet(D, ref, step, k) {
+  const list = sourceAt(D, ref.replace(/\/\d+(\/tries\/\d+)?$/, '').replace(/\/build\/expressions$/, '') + '/build/expressions');
+  const e = list.find((/** @type {any} */ x) => x.step === step);
+  if (!e) return '';
+  const W = D.surface.inspect.selection, t = e.tries[k], prev = k > 0 ? e.tries[k - 1] : null, res = run(t.expression, { input: e.on });
+  const d = prev ? diffOf(prev.expression, t.expression) : [];
+  const changed = d.map((/** @type {string} */ x) => `<p class="ca-p"><code>${esc(x)}</code></p><div class="ca-ba"><div>${codeOf(D, nodeAt(prev.expression, x))}</div><div>${codeOf(D, nodeAt(t.expression, x))}</div></div>`).join('');
+  return `${p(fill(W.written, { step }))}${codeOf(D, t.expression)}${changed}<p class="ca-p"><b>${esc(W.on)}</b></p>${codeOf(D, e.on)}<p class="ca-p"><b>${esc(fill(W.worked, { step }))}</b></p>${res.refused ? p(res.refused, 'ca-warn') : codeOf(D, res.value)}`;
+}
+
 /** A run the session keeps, worked out: each step answered as the session says, the ratios and the verdict by the session's own final expressions. @param {any} D @param {string} ref */
 export function dividendRun(D, ref) {
   const r = sourceAt(D, ref), s = D.sources.dividend.doc;
@@ -303,7 +318,7 @@ export function nodeOf(o, ctx) {
       const t = dividendTry(D, o.from);
       const d = t.prev ? diffOf(t.prev.expression, t.t.expression) : [];
       return {
-        body: `${t.t.finds ? p(t.t.finds, 'ca-warn') : ''}${p(fill(W.selection.worked, { step: t.step }))}${t.result.refused ? p(t.result.refused, 'ca-warn') : codeOf(D, t.result.value)}`,
+        body: `${t.t.finds ? p(t.t.finds, 'ca-warn') : ''}${sejSheet(D, o.from, t.step, t.k)}`,
         more: [
           rel('sej', W.selection.sej, () => ({ body: codeOf(D, t.t.expression), more: [] })),
           ...(t.prev ? [rel('changed', fill(W.selection.changedFrom, { k: t.k }), () => ({ body: d.map((x) => `<p class="ca-p"><code>${esc(x)}</code></p><div class="ca-ba"><div>${codeOf(D, nodeAt(t.prev.expression, x))}</div><div>${codeOf(D, nodeAt(t.t.expression, x))}</div></div>`).join(''), more: [] }))] : []),
@@ -400,7 +415,7 @@ export function nodeOf(o, ctx) {
     }
     case 'binding': {
       const b = sourceAt(D, o.from);
-      return { body: `${kv([[W.binding.step, b.step], [W.binding.provider, b.provider ?? W.binding.expression]])}${p(b.why)}`, more: [...(b.others?.length ? [rel('others', fill(W.binding.others, { n: b.others.length }), () => ({ body: ul(b.others.map((/** @type {any} */ x) => `<b>${esc(x.capability)}</b> ${esc(x.why)}`)), more: [] }))] : []), ...cm] };
+      return { body: `${kv([[W.binding.step, b.step], [W.binding.provider, b.provider ?? W.binding.expression]])}${p(b.why)}${b.provider ? '' : sejSheet(D, `${String(o.from).split('#')[0]}#/build/expressions`, b.step, 0)}`, more: [...(b.others?.length ? [rel('others', fill(W.binding.others, { n: b.others.length }), () => ({ body: ul(b.others.map((/** @type {any} */ x) => `<b>${esc(x.capability)}</b> ${esc(x.why)}`)), more: [] }))] : []), ...cm] };
     }
     case 'reading': {
       const t = sourceAt(D, o.from);
@@ -427,7 +442,11 @@ export function nodeOf(o, ctx) {
       const r = sourceAt(D, o.from);
       return {
         body: `${p(r.component.about)}${kv([[W.component.places, r.places.join(', ')], [W.component.replaces, r.replaces], [W.component.made, r.component.made]])}`,
-        more: [rel('thoughts', fill(W.component.thoughts, { n: r.thoughts.length }), () => ({ body: ul(r.thoughts.map(esc)), more: [] })), rel('carries', W.component.carries, () => ({ body: codeOf(D, r.carries), more: [] })), rel('whole', W.component.whole, () => ({ body: codeOf(D, r.component), more: [] })), ...cm],
+        more: [rel('thoughts', fill(W.component.thoughts, { n: r.thoughts.length }), () => ({ body: ul(r.thoughts.map(esc)), more: [] })), rel('carries', W.component.carries, () => {
+          // Each value the component carries is a path SEJ reads out of the step's answer, run on the example the way the kernels evaluate it.
+          const input = Object.fromEntries(sourceAt(D, `${String(o.from).split('#')[0]}#/build/expressions`).map((/** @type {any} */ e) => [e.step, run(e.tries[e.tries.length - 1].expression, { input: e.on }).value]));
+          return { body: r.carries.map((/** @type {any} */ c) => { const x = { op: 'path', path: `${c.from}.${c.path}` }; return `<p class="ca-p"><code>${esc(c.name)}</code></p>${codeOf(D, x)}${codeOf(D, run(x, { input }).value)}`; }).join(''), more: [] };
+        }), rel('whole', W.component.whole, () => ({ body: codeOf(D, r.component), more: [] })), ...cm],
       };
     }
     case 'source': {
@@ -440,7 +459,8 @@ export function nodeOf(o, ctx) {
     }
     case 'authored': {
       const ids = (o.needs ?? []).map((/** @type {string} */ id) => D.needs.needs.find((/** @type {any} */ x) => x.id === id) ?? D.needs.shared[id]).filter(Boolean);
-      return { body: `${p(W.authored.body)}${ids.length ? ul(ids.map((/** @type {any} */ x) => `<b>${esc(x.word ?? x.id)}</b> ${esc(x.what)}`)) : ''}`, more: cm };
+      const steps = o.from ? sourceAt(D, o.from).map((/** @type {any} */ e) => e.step) : [];
+      return { body: `${p(W.authored.body)}${ids.length ? ul(ids.map((/** @type {any} */ x) => `<b>${esc(x.word ?? x.id)}</b> ${esc(x.what)}`)) : ''}${steps.map((/** @type {string} */ st) => sejSheet(D, o.from, st, sourceAt(D, o.from).find((/** @type {any} */ e) => e.step === st).tries.length - 1)).join('')}`, more: cm };
     }
     case 'claim': {
       const c = sourceAt(D, o.from), story = D.sources.blocker.doc;
@@ -470,7 +490,7 @@ export function nodeOf(o, ctx) {
     }
     case 'thought': return { body: p(sourceAt(D, o.from)), more: [] };
     case 'field': { const f = sourceAt(D, o.from); return { body: kv(Object.entries(f).map(([k, v]) => [k, typeof v === 'string' ? v : { html: inlineOf(D, v) }])), more: cm }; }
-    case 'step': { const st = sourceAt(D, o.from); return { body: `${p(st.does ?? '')}${kv([[W.binding.provider, st.provider ?? W.binding.expression], [W.step.kind, st.kind]])}`, more: [rel('whole', W.step.whole, () => ({ body: codeOf(D, st), more: [] })), ...cm] }; }
+    case 'step': { const st = sourceAt(D, o.from); return { body: `${p(st.does ?? '')}${kv([[W.binding.provider, st.provider ?? W.binding.expression], [W.step.kind, st.kind]])}${st.provider ? '' : sejSheet(D, `${String(o.from).split('#')[0]}#/build/expressions`, st.name, 0)}`, more: [rel('whole', W.step.whole, () => ({ body: codeOf(D, st), more: [] })), ...cm] }; }
     case 'outcome': { const x = sourceAt(D, o.from); return { body: kv([[W.outcome.id, x.id], [W.outcome.classification, x.classification], [W.outcome.when, x.when]]), more: cm }; }
     case 'json': return { body: codeOf(D, sourceAt(D, o.from)), more: cm };
     default: break;

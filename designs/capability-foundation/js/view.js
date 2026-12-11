@@ -24,12 +24,29 @@ export function initial(d) {
     estate: false,
   };
 }
+/**
+ * Where two SEJ expressions part, as the smallest nodes that differ: the same operator with the same members is walked into, and
+ * anything else (another operator, a member added or gone, another value) is one change at its JSON pointer.
+ */
+export function changesOf(before, after, at = '') {
+  const node = (x) => x !== null && typeof x === 'object';
+  if (JSON.stringify(before) === JSON.stringify(after)) return [];
+  if (!node(before) || !node(after) || Array.isArray(before) !== Array.isArray(after) || before.op !== after.op)
+    return [{ at: at || '/', before, after }];
+  const keys = [...new Set([...Object.keys(before), ...Object.keys(after)])];
+  if (keys.some((k) => !(k in before) || !(k in after))) return [{ at: at || '/', before, after }];
+  return keys.flatMap((k) => changesOf(before[k], after[k], at + '/' + k));
+}
 export function select(d, s, t) {
   const [kind, id] = t.split(':');
   s.frame = null;
   s.modal = null;
   if (kind === 'frame') {
     s.frame = id;
+    return;
+  }
+  if (kind === 'sej') {
+    s.modal = t;
     return;
   }
   if (kind === 'act') {
@@ -325,6 +342,24 @@ export function viewOf(d, s) {
     action('circuit', W.verbs.circuit, 'route', 'capability:' + focused.capability);
     if (work?.source) action('open', openWord(W, work.source), 'external', 'frame:' + work.source);
   }
+  // The SEJ a work wrote or changed: on its own lens, and on its stage's, opened whole in colour with its before, after and preview.
+  const sejOf = (key) => R.work.find((w) => w.key === key && w.sej);
+  const written =
+    kind === 'execution' && focused
+      ? sejOf(focused.key)
+      : (kind === 'stage' || kind === 'state') && active
+        ? active.invoked.map(sejOf).find(Boolean)
+        : null;
+  if (written)
+    tile(
+      'sej',
+      F.sej,
+      'braces',
+      written.sej[0].word,
+      written.sej.map((x) => fact(x.word, x.at, 'braces')),
+      'sej:' + written.key,
+      'blue',
+    );
   if (['execution', 'stage', 'state'].includes(kind) && checkpoint) {
     const fields = [
       fact(F.conversation, checkpoint.conversation, 'chat'),
@@ -385,6 +420,16 @@ export function viewOf(d, s) {
       wrong: U.decision.wrong,
       reason: s.choice ? U.decision.reason : null,
     };
+  if (s.modal?.startsWith('sej:')) {
+    const w = R.work.find((x) => x.key === s.modal.slice(4));
+    dialog = {
+      is: 'sej',
+      work: w.key,
+      word: w.word,
+      expressions: w.sej,
+      changes: w.sej.flatMap((x) => (x.before === null ? [] : changesOf(x.before, x.after, x.at))),
+    };
+  }
   if (s.modal?.startsWith('receipt:')) {
     const list = steps.filter((x) => x.receipt),
       i = list.findIndex((x) => x.receipt.id === s.modal.split(':')[1]),

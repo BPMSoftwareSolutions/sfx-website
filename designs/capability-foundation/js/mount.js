@@ -3,7 +3,7 @@ import '../../api-catalogue-maintenance/js/prototype.js';
 import { layoutCircuit } from '../../circuit-maintenance/js/layout.js';
 import { drawCircuit, esc as e } from '../../circuit-maintenance/js/draw.js';
 import { icon } from '../../circuit-maintenance/js/lens.js';
-import { editOf, paintOf, codeOf } from '../../coding-agent/js/syntax.js';
+import { editOf, paintOf, codeOf, inlineOf } from '../../coding-agent/js/syntax.js';
 import { sha256 } from '../../api-catalogue-maintenance/js/sha256.js';
 import { fold, connect } from './fold.js';
 import { endedRun, initial, main, seek, select, visible, viewOf, beatsOf, useScene, numbered, openWord } from './view.js';
@@ -90,11 +90,13 @@ function startPlayer(at, play) {
       // sibling's screen from the execution or the stage that ran it.
       via: (t) => {
         if (t === 'act:decision') return 'stage:' + d.uses.uses.find((u) => u.id === d.scene.use).decision.stage;
+        if (t.startsWith('sej:')) return 'execution:' + t.slice(4);
         if (!t.startsWith('frame:')) return null;
         const run = d.runs[s.run], source = t.slice(6),
           work = run.work.find((x) => x.source === source),
+          written = run.work.find((x) => x.sej?.some((y) => y.source === source)),
           step = run.stages.find((x) => x.beat === source);
-        return work ? 'execution:' + work.key : step ? 'stage:' + step.stage : null;
+        return work ? 'execution:' + work.key : written ? 'sej:' + written.key : step ? 'stage:' + step.stage : null;
       },
       covered: () => !!s.frame || dialog.open,
       begin: (k) => {
@@ -626,6 +628,51 @@ function showModal() {
     dialog.close();
     return;
   }
+  if (z?.is === 'sej') {
+    // Each expression in colour where it sits: before and after side by side where the work changed it, then the example it was
+    // previewed on and what it answered, as the kernels evaluate it.
+    const side = (word, x) => '<div><small>' + e(word) + '</small>' + codeOf(d, x) + '</div>';
+    modal(
+      F.sej + ' · ' + z.word,
+      (z.changes.length
+        ? '<section class="sej-x sej-changes"><h3>' +
+          e(F.changed) +
+          '</h3>' +
+          z.changes
+            .map(
+              (c) =>
+                '<div><em>' + e(c.at) + '</em><div class="sej-pair">' + side(F.before, c.before) + side(F.after, c.after) + '</div></div>',
+            )
+            .join('') +
+          '</section>'
+        : '') +
+      z.expressions
+        .map(
+          (x) =>
+            '<section class="sej-x"><h3>' +
+            e(x.word) +
+            ' <em>' +
+            e(x.at) +
+            '</em></h3>' +
+            (x.source ? btn('frame:' + x.source, 'external', openWord(W, x.source)) : '') +
+            (x.before === null
+              ? side(F.written, x.after)
+              : '<div class="sej-pair">' + side(F.before, x.before) + side(F.after, x.after) + '</div>') +
+            '<div class="sej-try"><small>' +
+            e(F.example) +
+            '</small>' +
+            codeOf(d, x.example) +
+            '<p>' +
+            e(F.answers) +
+            ' ' +
+            inlineOf(d, x.answer) +
+            (x.was === undefined ? '' : ' · ' + e(F.was) + ' ' + inlineOf(d, x.was)) +
+            '</p></div></section>',
+        )
+        .join(''),
+    );
+    return;
+  }
   if (z?.is === 'decision') {
     modal(
       z.question,
@@ -840,7 +887,7 @@ async function act(t) {
     }
     dialog.querySelector('[role=status]').textContent = notice;
     return;
-  } else if (['keys', 'find'].includes(t) || /^(receipt|detail):/.test(t)) s.modal = t;
+  } else if (['keys', 'find'].includes(t) || /^(receipt|detail|sej):/.test(t)) s.modal = t;
   else {
     if (t.startsWith('use:') && t.slice(4) !== u.id && d.scenes[t.slice(4)]) {
       full = false;

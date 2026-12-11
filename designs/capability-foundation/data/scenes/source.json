@@ -53,6 +53,20 @@
           "display": "circuit"
         },
         {
+          "id": "written",
+          "say": "Here’s the circuit’s answer as the model read it. The run’s own capability counts as executed, and otherwise it asks whether the run’s list of capabilities includes the one asked about.",
+          "through": {
+            "run": "source-held",
+            "execution": "author"
+          },
+          "do": [
+            {
+              "click": "sej:author"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
           "id": "store",
           "say": "Revision 1 of the twelve is stored by the estate against their expected digests, and Declared lights.",
           "through": {
@@ -144,6 +158,20 @@
             },
             {
               "click": "state:complete"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "rewritten",
+          "say": "And here’s what changed. A row with no list used to stop the first version. Now the expression checks that the list is there first. That row answers false.",
+          "through": {
+            "run": "source-mended",
+            "execution": "retrial"
+          },
+          "do": [
+            {
+              "click": "sej:retrial"
             }
           ],
           "display": "circuit"

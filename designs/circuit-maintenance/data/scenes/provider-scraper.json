@@ -180,6 +180,84 @@
           ]
         },
         {
+          "id": "scaffold-request",
+          "say": "The scaffold wrote the step's request in S E J. It reads the page's address and what to wait for from the capability's input, and hands both to the port. On our page the preview shows the request it sends.",
+          "do": [
+            {
+              "click": "operation:render"
+            },
+            {
+              "click": "act:sej"
+            },
+            {
+              "wait": 600
+            },
+            {
+              "type": "input:sejInput",
+              "text": "{\"url\":\"https://www.sidefx.io/\",\"waitFor\":\"main\"}"
+            },
+            {
+              "wait": 1000
+            },
+            {
+              "hover": "sej-result"
+            },
+            {
+              "click": "cancel"
+            }
+          ]
+        },
+        {
+          "id": "scaffold-selects",
+          "say": "It also wrote what selects each outcome, from the status the port answers. On a timed out answer the timeout outcome is selected, and the rendered one isn't.",
+          "do": [
+            {
+              "click": "variant:NAVIGATION_TIMEOUT"
+            },
+            {
+              "click": "act:sej"
+            },
+            {
+              "wait": 600
+            },
+            {
+              "type": "input:sejInput",
+              "text": "{\"render\":{\"status\":\"NAVIGATION_TIMEOUT\"}}"
+            },
+            {
+              "wait": 1000
+            },
+            {
+              "hover": "sej-result"
+            },
+            {
+              "click": "cancel"
+            },
+            {
+              "click": "variant:RENDERED"
+            },
+            {
+              "click": "act:sej"
+            },
+            {
+              "wait": 600
+            },
+            {
+              "type": "input:sejInput",
+              "text": "{\"render\":{\"status\":\"NAVIGATION_TIMEOUT\"}}"
+            },
+            {
+              "wait": 1000
+            },
+            {
+              "hover": "sej-result"
+            },
+            {
+              "click": "cancel"
+            }
+          ]
+        },
+        {
           "id": "run",
           "say": "The new circuit runs with the scenario's page and ends rendered.",
           "do": [

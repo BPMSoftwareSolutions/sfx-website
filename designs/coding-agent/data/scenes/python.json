@@ -71,8 +71,8 @@
       "beats": [
         {
           "id": "sej",
-          "say": "It writes two steps as SEJ: work-conversion for the arithmetic, grade-earnings for the grading.",
-          "do": [{ "clock": 3.1 }]
+          "say": "It writes two steps as SEJ: work-conversion for the arithmetic, grade-earnings for the grading. The engineer opens it: the SEJ as written, beside the code it came from, run on the example.",
+          "do": [{ "clock": 3.1 }, { "click": "open:c1.1/sej-grade" }]
         },
         {
           "id": "beside",
@@ -118,8 +118,8 @@
         },
         {
           "id": "edited",
-          "say": "It edits work-conversion: half is added before dividing, so it rounds the way round() does. Revision 2.",
-          "do": [{ "clock": 2.1 }]
+          "say": "It edits work-conversion: half is added before dividing, so it rounds the way round() does. Revision 2. Opened: the SEJ before and after at the pointer that changed, run again on the example that differed.",
+          "do": [{ "clock": 2.1 }, { "click": "open:c1.1/sej2" }]
         },
         {
           "id": "same",

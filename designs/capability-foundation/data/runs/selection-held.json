@@ -2,7 +2,7 @@
   "$schema": "../../contracts/run.draft.schema.json",
   "id": "selection-held",
   "use": "selection",
-  "digest": "sha256:c4a431fc863ea9416b36d9f8dab8f0d6d8bae856bb3a8c2bb7f590988397a285",
+  "digest": "sha256:d30043a819b58547e975cd54f4da2798631cb09dced033ccf9d27ed00388a3a1",
   "follows": null,
   "subject": {
     "kind": "generation",
@@ -259,7 +259,94 @@
     {
       "key": "select",
       "word": "Pick capabilities",
-      "observed": "OV3 lists the capabilities and picks from them, turn after turn."
+      "observed": "OV3 lists the capabilities and picks from them, turn after turn.",
+      "sej": [
+        {
+          "word": "The evidence it already read, turn after turn",
+          "at": "/selection/choose",
+          "before": null,
+          "after": {
+            "op": "map",
+            "from": {
+              "op": "filter",
+              "from": {
+                "op": "path",
+                "path": "candidates"
+              },
+              "as": "c",
+              "where": {
+                "op": "equals",
+                "left": {
+                  "op": "path",
+                  "path": "read",
+                  "from": "c"
+                },
+                "right": {
+                  "op": "literal",
+                  "value": true
+                }
+              }
+            },
+            "as": "c",
+            "value": {
+              "op": "path",
+              "path": "id",
+              "from": "c"
+            }
+          },
+          "example": {
+            "input": {
+              "objective": {
+                "obligations": [
+                  {
+                    "id": "question-asked",
+                    "met": true
+                  },
+                  {
+                    "id": "difference-drawn",
+                    "met": false
+                  },
+                  {
+                    "id": "answer-cited",
+                    "met": false
+                  }
+                ]
+              },
+              "candidates": [
+                {
+                  "id": "read-run-evidence",
+                  "read": true,
+                  "answers": []
+                },
+                {
+                  "id": "run-analysis-lease",
+                  "read": false,
+                  "answers": [
+                    "difference-drawn",
+                    "answer-cited"
+                  ]
+                },
+                {
+                  "id": "run-analysis-lock",
+                  "read": false,
+                  "answers": [
+                    "difference-drawn",
+                    "answer-cited"
+                  ]
+                },
+                {
+                  "id": "run-analysis-index",
+                  "read": false,
+                  "answers": []
+                }
+              ]
+            }
+          },
+          "answer": [
+            "read-run-evidence"
+          ]
+        }
+      ]
     },
     {
       "key": "resolve",

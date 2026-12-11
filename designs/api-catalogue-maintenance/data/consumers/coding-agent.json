@@ -417,8 +417,13 @@
         "intent": "Run a parameterised INSERT, UPDATE or DELETE against a database, in a unit when one is named, and answer the rows it changed.",
         "given": { "fields": [{ "name": "database", "type": "string", "required": true }, { "name": "statement", "type": "string", "required": true }, { "name": "parameters", "type": "object", "required": false }, { "name": "unit", "type": "string", "required": false }] },
         "then": { "variants": ["WRITTEN", "ROLLED_BACK", "REFUSED"] },
-        "port": "sfx-sqlserver-write-provider-port.v1"
-      }
+        "port": "sfx-sqlserver-write-provider-port.v1",
+        "sej": {
+          "steps": [{"name":"request","kind":"transformation","expression":{"op":"object","fields":{"database":{"op":"path","path":"database"},"statement":{"op":"path","path":"statement"},"parameters":{"op":"if","when":{"op":"path","path":"parameters"},"then":{"op":"path","path":"parameters"},"else":{"op":"object","fields":{}}},"unit":{"op":"path","path":"unit"}}}},{"name":"write","kind":"invocation","calls":"sfx-sqlserver-write-provider-port.v1"},{"name":"answer","kind":"transformation","expression":{"op":"object","fields":{"contractId":{"op":"literal","value":"sql-database-writer-result.v1"},"rowsChanged":{"op":"path","path":"write.rowsChanged"},"unit":{"op":"path","path":"unit"}}}}],
+          "outcomes": [{"id":"REFUSED","classification":"failure","when":{"op":"path","path":"write.refused"}},{"id":"ROLLED_BACK","classification":"failure","when":{"op":"equals","left":{"op":"path","path":"write.rolledBack"},"right":{"op":"literal","value":true}}},{"id":"WRITTEN","classification":"success","when":{"op":"equals","left":{"op":"path","path":"write.rolledBack"},"right":{"op":"literal","value":false}}}]
+        }
+      },
+      "trial": {"about":"The example the SEJ is previewed on: the warehouse service reserving stock for an order, and the answer the write port would give, written as SEJ over what the run holds so far.","input":{"database":"orders","statement":"UPDATE stock SET reserved = reserved + @qty WHERE sku = @sku","parameters":{"qty":2,"sku":"A-100"},"unit":"order-1042"},"answers":{"write":{"op":"object","fields":{"rowsChanged":{"op":"literal","value":1},"rolledBack":{"op":"literal","value":false},"refused":{"op":"literal","value":null}}}}}
     },
     { "id": "destination-at", "kind": "own", "meets": ["destination-at"], "about": "Circuit Maintenance opens at a beat of an authoring and Run Analysis at a claim, and both hand the person back to the conversation where they left it: a change to the app's routing, drawn on the coding agent's own screens." },
     { "id": "code-colour", "kind": "own", "meets": ["code-colour"], "about": "The app's one editor renderer gains the profiles the coding agent drafts (JavaScript, Python, C#, JSON, SEJ's decisions), so code in every language it shows is in colour: drawn on its own screens." }

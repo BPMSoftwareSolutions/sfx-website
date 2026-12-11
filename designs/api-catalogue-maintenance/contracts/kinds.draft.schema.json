@@ -558,13 +558,25 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["id", "word", "glyph", "about", "calls", "circuit"],
+        "required": ["id", "word", "glyph", "about", "calls", "handed", "circuit", "trial"],
         "properties": {
           "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
           "word": { "type": "string" },
           "glyph": { "$ref": "#/$defs/glyph" },
           "about": { "type": "string" },
           "calls": { "type": "string" },
+          "handed": { "enum": ["command", "author"], "description": "What the circuit SEJ is handed to (surface.editors.sej.handed): the catalogue publication, or author-capability." },
+          "trial": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["about", "input", "answers"],
+            "description": "What the template circuit is previewed on when no fixture names an input: an example request, and the answer each invocation step would give, written as SEJ over what the run holds so far ({id} and {target} filled as in the circuit). The preview evaluates them with the kernels evaluator; nothing is called.",
+            "properties": {
+              "about": { "type": "string" },
+              "input": { "type": "object" },
+              "answers": { "type": "object", "additionalProperties": { "type": "object", "required": ["op"] } }
+            }
+          },
           "circuit": {
             "type": "object",
             "description": "The circuit a new command starts as, its {id}, {name}, {target} and the like filled from what is typed; once filled it holds the circuit maintenance design's circuit contract (scripts/check.mjs fills it and holds it).",

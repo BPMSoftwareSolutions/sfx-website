@@ -2,11 +2,11 @@
   "$schema": "../../contracts/run.draft.schema.json",
   "id": "sandbox-declared",
   "use": "sandbox",
-  "digest": "sha256:72427b9d3c89cbc6638e1ee434cae07fb1dfaa5a75b120191813f89d480a8c54",
+  "digest": "sha256:07f6295bbf38e4a8b7d014c11fb7b8a824f82063d5fe7a7028b88eeea7dead36",
   "follows": {
     "run": "sandbox-held",
     "from": "execute",
-    "digest": "sha256:e08ea726f96016696619f2620836c1362bef6c235123d3b1c2dfcbcb753a4323"
+    "digest": "sha256:a350d029a8c1090e657e70c003a0c3d11d2b6995c72466686cf3ed0f2d3e8cb4"
   },
   "subject": {
     "kind": "generation",
@@ -304,7 +304,91 @@
       "key": "sandbox",
       "word": "Run each example in the sandbox",
       "observed": "Each of the 8 examples ran with no network. Every outside call was answered by the example’s answer, and what it returned or raised is kept under the file’s digest.",
-      "source": "api-catalogue-maintenance/agent-code#run"
+      "source": "api-catalogue-maintenance/agent-code#run",
+      "sej": [
+        {
+          "word": "The sandbox’s request, from the command’s input",
+          "at": "/operations/run/request",
+          "before": null,
+          "after": {
+            "op": "object",
+            "fields": {
+              "code": {
+                "op": "path",
+                "path": "file"
+              },
+              "language": {
+                "op": "path",
+                "path": "language"
+              },
+              "examples": {
+                "op": "path",
+                "path": "examples"
+              }
+            }
+          },
+          "example": {
+            "input": {
+              "file": "triage-ticket.mjs",
+              "sha256": "1a344571f41937d8e110d2612e16baceaa23db7cb6195511562d4d926df01c55",
+              "language": "node",
+              "examples": 8
+            }
+          },
+          "answer": {
+            "code": "triage-ticket.mjs",
+            "language": "node",
+            "examples": 8
+          }
+        },
+        {
+          "word": "Whether an example returned or raised, from the sandbox’s answer",
+          "at": "/then/selection",
+          "before": null,
+          "after": {
+            "op": "if",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "type",
+                "value": {
+                  "op": "path",
+                  "path": "sandbox.raised"
+                }
+              },
+              "right": {
+                "op": "literal",
+                "value": "null"
+              }
+            },
+            "then": {
+              "op": "literal",
+              "value": "RETURNED"
+            },
+            "else": {
+              "op": "literal",
+              "value": "RAISED"
+            }
+          },
+          "example": {
+            "input": {
+              "file": "triage-ticket.mjs",
+              "sha256": "1a344571f41937d8e110d2612e16baceaa23db7cb6195511562d4d926df01c55",
+              "language": "node",
+              "examples": 8,
+              "sandbox": {
+                "status": "RAN",
+                "returned": null,
+                "raised": {
+                  "type": "TypeError",
+                  "message": "subject is blank"
+                }
+              }
+            }
+          },
+          "answer": "RAISED"
+        }
+      ]
     },
     {
       "key": "evidence",

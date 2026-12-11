@@ -41,8 +41,8 @@
       "id": "circuits",
       "title": "Write each as a circuit",
       "beats": [
-        { "id": "written", "say": "It reads the twelve functions' constructs, 126 of 127 by rule, writes each as SEJ, and lays out twelve circuits.", "do": [{ "clock": 4.2 }] },
-        { "id": "group", "say": "The twelve, drawn by Circuit Maintenance's engine: each says the function it came from and the modules that call it. An arrow runs where one uses another: joined-row binds bare-run-id, and execution-cursors runs scenario-caller.", "do": [{ "click": "open:c1.1/group1" }] }
+        { "id": "written", "say": "It reads the twelve functions' constructs, 126 of 127 by rule, writes each as SEJ, and lays out twelve circuits. The engineer opens run-executed's SEJ as written, the one that is mended next, run on an example.", "do": [{ "clock": 4.2 }, { "click": "open:c1.1/sej1" }] },
+        { "id": "group", "say": "The twelve, drawn by Circuit Maintenance's engine: each says the function it came from and the modules that call it. An arrow runs where one uses another: joined-row binds bare-run-id, and execution-cursors runs scenario-caller. Then the SEJ of all twelve, each run on its example.", "do": [{ "click": "open:c1.1/group1" }, { "click": "open:c1.1/group1/sej" }] }
       ]
     },
     {
@@ -51,7 +51,7 @@
       "beats": [
         { "id": "differs", "say": "It runs your code in Node and the circuits on the same 62 examples. One differs, and it says why: the model read a call on a list that may be missing as though the list were always there.", "do": [{ "clock": 4.0 }] },
         { "id": "joined", "say": "The example opened: false from the code, nothing from the circuit, which stopped where there's no list.", "do": [{ "click": "open:c1.1/difficulty" }] },
-        { "id": "mended", "say": "It mends run-executed: it looks in the list only when there is one. Revision 2. And it learns a JavaScript rule, so no model reads that again.", "do": [{ "clock": 2.7 }] },
+        { "id": "mended", "say": "It mends run-executed: it looks in the list only when there is one. Revision 2. And it learns a JavaScript rule, so no model reads that again. Opened: its SEJ before and after at the pointer that changed, run again on the example that differed.", "do": [{ "clock": 2.7 }, { "click": "open:c1.1/sej2" }] },
         { "id": "rule", "say": "The rule opened: what it reads, and the example that taught it.", "do": [{ "click": "open:c1.1/rule" }] },
         { "id": "same", "say": "It reads the twelve again, every construct by rule, and runs both again: all 62 the same. It asks before declaring anything.", "do": [{ "clock": 5.2 }] }
       ]

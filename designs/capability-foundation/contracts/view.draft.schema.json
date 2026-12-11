@@ -199,6 +199,23 @@
         {
           "type": "object",
           "additionalProperties": false,
+          "required": ["is", "work", "word", "expressions", "changes"],
+          "description": "The SEJ a work item wrote or changed, in colour: each expression before and after where it changed, previewed on its example, as the run's data keeps it.",
+          "properties": {
+            "is": { "const": "sej" },
+            "work": { "$ref": "#/$defs/id" },
+            "word": { "$ref": "#/$defs/text" },
+            "expressions": { "type": "array", "minItems": 1, "items": { "$ref": "https://www.sidefx.io/designs/capability-foundation/run.draft.json#/properties/work/items/properties/sej/items" } },
+            "changes": {
+              "type": "array",
+              "description": "Where each changed expression parts from its before, as the smallest nodes that differ, each at its JSON pointer (js/view.js changesOf).",
+              "items": { "type": "object", "additionalProperties": false, "required": ["at", "before", "after"], "properties": { "at": { "type": "string", "maxLength": 300 }, "before": {}, "after": {} } }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
           "required": ["is", "document", "errors", "digest", "stored"],
           "description": "A trial revision: the whole declaration in the app's one editor renderer, in colour, checked against the circuit contract before anything is stored, stored only in this tab, and never qualified by the run it came from.",
           "properties": {

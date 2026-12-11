@@ -7,6 +7,7 @@ import { iconNames } from '../../../src/views/workbench/icons.js';
 import { measure, said } from '../../../scripts/video/speech.mjs';
 import { layoutCircuit } from '../../circuit-maintenance/js/layout.js';
 import { sha256 } from '../../api-catalogue-maintenance/js/sha256.js';
+import { preview } from '../../circuit-maintenance/js/sej.js';
 import { data, read, validator } from './lifecycle.mjs';
 import { fold } from '../js/fold.js';
 import { visible, endedRun, inherited, beatsOf, initial, main, seek, viewOf, useScene } from '../js/view.js';
@@ -116,6 +117,14 @@ for (const r of Object.values(d.runs)) {
     r.work.map((x) => x.key),
     r.executions.slice(1).map((x) => x.key),
   );
+  // Every SEJ a work wrote or changed answers, on its example, what the run says it answered, by the kernels' own evaluator.
+  for (const w of r.work)
+    for (const x of w.sej ?? []) {
+      const at = r.id + '/' + w.key + ' ' + x.word;
+      assert.deepEqual(preview(x.after, x.example), { value: x.answer }, at);
+      if (x.before !== null && x.was !== undefined) assert.deepEqual(preview(x.before, x.example), { value: x.was }, at + ' before');
+      if (x.before !== null) assert.notDeepEqual(x.before, x.after, at);
+    }
   for (const x of r.executions) {
     assert(d.circuits[x.capability], x.capability);
     assert(!seen.has(x.key));

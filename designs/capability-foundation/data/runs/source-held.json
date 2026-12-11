@@ -2,7 +2,7 @@
   "$schema": "../../contracts/run.draft.schema.json",
   "id": "source-held",
   "use": "source",
-  "digest": "sha256:b0078237a9c00faea3513bd90d174525d94490255db3d5716a4ab5ce89583d8b",
+  "digest": "sha256:0122839b48016270b1f982e6def60271fb339afcdda8bf50cfe54e9d125450b9",
   "follows": null,
   "subject": {
     "kind": "capability",
@@ -80,7 +80,7 @@
       "receipt": {
         "id": "r-specify",
         "kind": "specification-receipt.v1",
-        "digest": "sha256:0bd41aeeb110c0f4720e80083e86804dd3a8c90a771b8670bff9c42b2fbfac53",
+        "digest": "sha256:d27498796def2d1b3dd3b44db5c5a28cfa2d83871ba7e6b20622eef5d1ada0a3",
         "previous": "sha256:bf4271fa16e0b0b35d927c8c20e2ffc1bbcbf17c6a7d34b44144e5bf86927ced"
       }
     },
@@ -98,8 +98,8 @@
         "id": "r-declare",
         "kind": "declaration-receipt.v1",
         "proves": "declared",
-        "digest": "sha256:26bb3f34697b4364e2290365fdb0e3b41bd29edc9febaf7195d6758f5c189bb6",
-        "previous": "sha256:0bd41aeeb110c0f4720e80083e86804dd3a8c90a771b8670bff9c42b2fbfac53"
+        "digest": "sha256:11974ad18003693dbe2072595bc3b32d4c458972ddd0de5f47f9c934d0c35666",
+        "previous": "sha256:d27498796def2d1b3dd3b44db5c5a28cfa2d83871ba7e6b20622eef5d1ada0a3"
       }
     },
     {
@@ -160,7 +160,68 @@
     {
       "key": "author",
       "word": "Compose twelve capabilities from the code",
-      "observed": "The agent reads 23 modules and weighs 265 functions. Twelve take and give data and other modules call them, so only those twelve are composed as capabilities."
+      "observed": "The agent reads 23 modules and weighs 265 functions. Twelve take and give data and other modules call them, so only those twelve are composed as capabilities.",
+      "sej": [
+        {
+          "word": "Whether the run executed the capability, as the model read it",
+          "at": "/then/executed",
+          "before": null,
+          "after": {
+            "op": "object",
+            "fields": {
+              "executed": {
+                "op": "if",
+                "when": {
+                  "op": "equals",
+                  "left": {
+                    "op": "path",
+                    "path": "row.capabilityId"
+                  },
+                  "right": {
+                    "op": "path",
+                    "path": "capabilityId"
+                  }
+                },
+                "then": {
+                  "op": "literal",
+                  "value": true
+                },
+                "else": {
+                  "op": "includes",
+                  "in": {
+                    "op": "path",
+                    "path": "row.capabilities"
+                  },
+                  "value": {
+                    "op": "path",
+                    "path": "capabilityId"
+                  }
+                }
+              }
+            }
+          },
+          "example": {
+            "input": {
+              "row": {
+                "runId": "a",
+                "capabilityId": "x",
+                "startedAt": "2026-11-26T01:44:19.1890000Z",
+                "state": "ended",
+                "capabilities": [
+                  "x",
+                  "y"
+                ],
+                "source": "live",
+                "held": true
+              },
+              "capabilityId": "y"
+            }
+          },
+          "answer": {
+            "executed": true
+          }
+        }
+      ]
     },
     {
       "key": "store",

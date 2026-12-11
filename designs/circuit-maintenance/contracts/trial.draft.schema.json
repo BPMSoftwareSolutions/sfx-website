@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/designs/circuit-maintenance/trial.draft.json",
+  "title": "A trial run of a capability authored on the workbench",
+  "description": "The answers a trial run of a capability needs from outside its circuit (data/trials/<id>.json): for an input, what each step that calls a capability or a model answers, by the step's name. Everything else the circuit works out with its own expressions. The design simulates; no run is admitted.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "id",
+    "simulated",
+    "capability",
+    "about",
+    "runs"
+  ],
+  "properties": {
+    "$schema": {
+      "const": "../../contracts/trial.draft.schema.json"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "maxLength": 80
+    },
+    "simulated": {
+      "const": true
+    },
+    "capability": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "maxLength": 80,
+      "description": "The capability the trial is of, by the id a person gives it on the workbench."
+    },
+    "about": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 600
+    },
+    "runs": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "given",
+          "answers"
+        ],
+        "properties": {
+          "given": {
+            "type": "object",
+            "minProperties": 1,
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "answers": {
+            "type": "object",
+            "minProperties": 1
+          }
+        }
+      }
+    }
+  }
+}

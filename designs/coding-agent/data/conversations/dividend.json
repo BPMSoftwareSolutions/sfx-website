@@ -612,6 +612,7 @@
           "line": "Authored check-dividend-safety through the catalogue",
           "object": {
             "kind": "authored",
+            "from": "dividend#/build/expressions",
             "needs": [
               "author-capability",
               "store-declaration"

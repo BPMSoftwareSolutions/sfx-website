@@ -60,7 +60,8 @@
     "provider-service",
     "provider-cloud",
     "source",
-    "agent"
+    "agent",
+    "sej"
   ],
   "screens": [
     {
@@ -314,6 +315,48 @@
       "after": "keyword",
       "title": "A raw editor for every part",
       "note": "A field's whole schema in JSON Schema. A keyword the kernels don't admit yet goes on the list of what the backend must add."
+    },
+    {
+      "scene": "sej",
+      "after": "request",
+      "title": "A request written in SEJ",
+      "note": "The statements reader bound, its request composed from the ticker in the guided editor."
+    },
+    {
+      "scene": "sej",
+      "after": "preview",
+      "title": "A step worked out in SEJ",
+      "note": "Capital spending as a share of operating cash in whole basis points, built node by node and previewed on McDonald's kept statements."
+    },
+    {
+      "scene": "sej",
+      "after": "heavy",
+      "title": "An outcome selected by SEJ",
+      "note": "What selects each outcome, written in the editor and previewed on a sample."
+    },
+    {
+      "scene": "sej",
+      "after": "run",
+      "title": "A trial run",
+      "note": "The run ends CAPITAL_LIGHT, with what each step worked out beside it."
+    },
+    {
+      "scene": "sej",
+      "after": "declaration",
+      "title": "Its declaration, SEJ in it",
+      "note": "The declaration composed whole, every expression as it was written."
+    },
+    {
+      "scene": "sej",
+      "after": "gap",
+      "title": "A gap found",
+      "note": "A sample of exactly 4000 selects no outcome."
+    },
+    {
+      "scene": "sej",
+      "after": "mend",
+      "title": "The expression, before and after",
+      "note": "The comparison mended, both versions on the screen, the preview now true at 4000."
     }
   ],
   "parts": [
@@ -354,6 +397,22 @@
         [
           "compose",
           "prepare-goes"
+        ],
+        [
+          "sej",
+          "read"
+        ],
+        [
+          "sej",
+          "request"
+        ],
+        [
+          "sej",
+          "share"
+        ],
+        [
+          "sej",
+          "preview"
         ]
       ]
     },
@@ -386,6 +445,10 @@
         [
           "compose",
           "horizon-goes"
+        ],
+        [
+          "sej",
+          "ticker"
         ]
       ]
     },
@@ -418,6 +481,18 @@
         [
           "compose",
           "no-evidence"
+        ],
+        [
+          "sej",
+          "light"
+        ],
+        [
+          "sej",
+          "heavy"
+        ],
+        [
+          "sej",
+          "mend"
         ]
       ]
     },
@@ -576,6 +651,10 @@
         [
           "compose",
           "go"
+        ],
+        [
+          "sej",
+          "run"
         ]
       ]
     },
@@ -600,6 +679,10 @@
         [
           "compose",
           "domain"
+        ],
+        [
+          "sej",
+          "promise"
         ]
       ]
     },
@@ -883,6 +966,22 @@
         [
           "source",
           "step-ends"
+        ],
+        [
+          "sej",
+          "read"
+        ],
+        [
+          "sej",
+          "request"
+        ],
+        [
+          "sej",
+          "share"
+        ],
+        [
+          "sej",
+          "preview"
         ]
       ]
     }

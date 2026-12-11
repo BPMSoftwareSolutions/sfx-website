@@ -4,8 +4,20 @@
   "short": "Agent: repositories",
   "title": "Make what whole repositories need: five circuit additions, SEJ for text and time, profiles, runtime, projects",
   "about": "Picks up where code ends. A whole repository becomes a group of circuits, and existing code is replaced by the capabilities it declares. The circuit specification gains five additions: a step that runs only when asked, steps as one unit, a run on a schedule, a capability with no provider, and a circuit bound by reference. SEJ gains text, time and ordering. The reading profiles learn by revision, and an in-process runtime runs capabilities where the code runs. Three commands read a repository, run it as its own application and propose the change. The identity database keeps projects. All of it is published and activated, and all 13 use cases can run.",
-  "covers": ["consumer", "foundation", "sql", "execute", "new", "fixture", "changes", "publish", "activate"],
-  "start": { "after": "agent-code" },
+  "covers": [
+    "consumer",
+    "foundation",
+    "sql",
+    "execute",
+    "new",
+    "fixture",
+    "changes",
+    "publish",
+    "activate"
+  ],
+  "start": {
+    "after": "agent-code"
+  },
   "chapters": [
     {
       "id": "circuit",
@@ -14,32 +26,86 @@
         {
           "id": "when",
           "say": "The warehouse service prices, records and reserves only an order it can fill. A step needs a when: false, or a request that isn't composed, and the step answers SKIPPED and calls nothing.",
-          "do": [{ "click": "view:consumer" }, { "click": "need:conditional-step" }, { "click": "act:make" }]
+          "do": [
+            {
+              "click": "view:consumer"
+            },
+            {
+              "click": "need:conditional-step"
+            },
+            {
+              "click": "act:make"
+            }
+          ]
         },
         {
           "id": "when-staged",
           "say": "Stage it. Every command still compiles under it, and each kernel skips the step on the over example.",
-          "do": [{ "click": "ok" }]
+          "do": [
+            {
+              "click": "ok"
+            }
+          ]
         },
         {
           "id": "unit",
           "say": "@Transactional makes the order's row and its reservation one unit. Steps marked as a unit commit together or roll back together.",
-          "do": [{ "click": "need:steps-as-one-unit" }, { "click": "act:make" }, { "click": "ok" }]
+          "do": [
+            {
+              "click": "need:steps-as-one-unit"
+            },
+            {
+              "click": "act:make"
+            },
+            {
+              "click": "ok"
+            }
+          ]
         },
         {
           "id": "schedule",
           "say": "The reorder runs at 2:00 every night, Chicago time. A circuit declares its cron and zone, and the catalogue admits its run on that schedule.",
-          "do": [{ "click": "need:schedule-trigger" }, { "click": "act:make" }, { "click": "ok" }]
+          "do": [
+            {
+              "click": "need:schedule-trigger"
+            },
+            {
+              "click": "act:make"
+            },
+            {
+              "click": "ok"
+            }
+          ]
         },
         {
           "id": "no-provider",
           "say": "A capability whose every step is a transformation needs no provider, and the catalogue runs it alone.",
-          "do": [{ "click": "need:pure-capability" }, { "click": "act:make" }, { "click": "ok" }]
+          "do": [
+            {
+              "click": "need:pure-capability"
+            },
+            {
+              "click": "act:make"
+            },
+            {
+              "click": "ok"
+            }
+          ]
         },
         {
           "id": "nested",
           "say": "A step binds another circuit of its group at a pinned revision and digest, and the run invokes it nested.",
-          "do": [{ "click": "need:nested-circuit" }, { "click": "act:make" }, { "click": "ok" }]
+          "do": [
+            {
+              "click": "need:nested-circuit"
+            },
+            {
+              "click": "act:make"
+            },
+            {
+              "click": "ok"
+            }
+          ]
         }
       ]
     },
@@ -50,17 +116,47 @@
         {
           "id": "text",
           "say": "58 functions of the live circuit's viewer could become capabilities, but SEJ can't say what they do yet. It gains replace, substring, split, instants, sort and fold.",
-          "do": [{ "click": "need:sej-text-time-order" }, { "click": "act:make" }, { "click": "ok" }]
+          "do": [
+            {
+              "click": "need:sej-text-time-order"
+            },
+            {
+              "click": "act:make"
+            },
+            {
+              "click": "ok"
+            }
+          ]
         },
         {
           "id": "profiles",
           "say": "The reading profiles learn. When the circuit and the code agree on every example, a construct the model read becomes a rule, kept by revision with the example that taught it.",
-          "do": [{ "click": "need:reading-profiles" }, { "click": "act:make" }, { "click": "ok" }]
+          "do": [
+            {
+              "click": "need:reading-profiles"
+            },
+            {
+              "click": "act:make"
+            },
+            {
+              "click": "ok"
+            }
+          ]
         },
         {
           "id": "runtime",
           "say": "Replaced code calls each capability through one module in its own language. The module reads the declaration once by its digest and runs it in the code's own process.",
-          "do": [{ "click": "need:in-process-capability" }, { "click": "act:make" }, { "click": "ok" }]
+          "do": [
+            {
+              "click": "need:in-process-capability"
+            },
+            {
+              "click": "act:make"
+            },
+            {
+              "click": "ok"
+            }
+          ]
         }
       ]
     },
@@ -70,18 +166,48 @@
       "beats": [
         {
           "id": "read",
-          "say": "read-repository-into-circuits reads a whole repository with the profiles its build names: the warehouse service's zip, and the live circuit at commit dca3fb7.",
-          "do": [{ "click": "need:read-repository" }, { "click": "act:make" }, { "click": "ok" }]
+          "say": "read-repository-into-circuits reads a whole repository with the profiles its build names: the warehouse service's zip, and the live circuit at commit dca3fb7. Its circuit's SEJ is open on one of its fixtures.",
+          "do": [
+            {
+              "click": "need:read-repository"
+            },
+            {
+              "click": "act:make"
+            },
+            {
+              "click": "ok"
+            }
+          ]
         },
         {
           "id": "run",
-          "say": "run-application-on-examples runs the repository as its own application, its database stood up and seeded for each example.",
-          "do": [{ "click": "need:run-application" }, { "click": "act:make" }, { "click": "ok" }]
+          "say": "run-application-on-examples runs the repository as its own application, its database stood up and seeded for each example. Its circuit's SEJ is open on one of its fixtures.",
+          "do": [
+            {
+              "click": "need:run-application"
+            },
+            {
+              "click": "act:make"
+            },
+            {
+              "click": "ok"
+            }
+          ]
         },
         {
           "id": "propose",
-          "say": "propose-repository-change opens the pull request on the repository the code came from, through a credential the vault holds.",
-          "do": [{ "click": "need:source-change" }, { "click": "act:make" }, { "click": "ok" }]
+          "say": "propose-repository-change opens the pull request on the repository the code came from, through a credential the vault holds. Its circuit's SEJ is open on its fixture.",
+          "do": [
+            {
+              "click": "need:source-change"
+            },
+            {
+              "click": "act:make"
+            },
+            {
+              "click": "ok"
+            }
+          ]
         }
       ]
     },
@@ -92,12 +218,23 @@
         {
           "id": "projects",
           "say": "A project keeps its conversations and what it holds: the source by its digest and the circuit group by its revision, never a copy.",
-          "do": [{ "click": "need:project-store" }, { "click": "act:make" }]
+          "do": [
+            {
+              "click": "need:project-store"
+            },
+            {
+              "click": "act:make"
+            }
+          ]
         },
         {
           "id": "run-projects",
           "say": "F5. Both tables and the procedure stand in the identity database's agent schema.",
-          "do": [{ "click": "sql:exec" }]
+          "do": [
+            {
+              "click": "sql:exec"
+            }
+          ]
         }
       ]
     },
@@ -108,22 +245,41 @@
         {
           "id": "changes",
           "say": "Three commands and eight additions: five to the circuit specification, one to SEJ, one to the profiles and one to the runtime.",
-          "do": [{ "click": "view:consumer" }, { "click": "top:changes" }]
+          "do": [
+            {
+              "click": "view:consumer"
+            },
+            {
+              "click": "top:changes"
+            }
+          ]
         },
         {
           "id": "published",
           "say": "Published as generation 24.",
-          "do": [{ "click": "changes:publish" }]
+          "do": [
+            {
+              "click": "changes:publish"
+            }
+          ]
         },
         {
           "id": "activated",
           "say": "Activated. Every command compiles, every fixture holds, and every kernel answers each addition alike.",
-          "do": [{ "click": "act:activate" }]
+          "do": [
+            {
+              "click": "act:activate"
+            }
+          ]
         },
         {
           "id": "foundations",
           "say": "The generation's foundations: everything the catalogue now publishes for the coding agent, each by its digest.",
-          "do": [{ "hover": "tile:g-found" }]
+          "do": [
+            {
+              "hover": "tile:g-found"
+            }
+          ]
         }
       ]
     },
@@ -134,12 +290,23 @@
         {
           "id": "ready",
           "say": "All thirteen use cases can run, and all 38 of the coding agent's needs are met.",
-          "do": [{ "click": "view:consumer" }]
+          "do": [
+            {
+              "click": "view:consumer"
+            }
+          ]
         },
         {
           "id": "reuse",
           "say": "Reuse relies on the most: reading the live circuit, SEJ for text and time, a capability with no provider, the in-process runtime and the pull request. Every one is served.",
-          "do": [{ "click": "case:reuse" }, { "hover": "act:visit" }]
+          "do": [
+            {
+              "click": "case:reuse"
+            },
+            {
+              "hover": "act:visit"
+            }
+          ]
         }
       ]
     }

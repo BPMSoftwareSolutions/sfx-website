@@ -2,11 +2,11 @@
   "$schema": "../../contracts/run.draft.schema.json",
   "id": "source-mended",
   "use": "source",
-  "digest": "sha256:92a0a768f45e0a7bb044f137f9690e01e73fad663204b17e0cfd77b0546b3752",
+  "digest": "sha256:3182754318dfe3427519ab15fd7c81e31dddca463e2993d2bf32c50bf8387289",
   "follows": {
     "run": "source-held",
     "from": "validate",
-    "digest": "sha256:b0078237a9c00faea3513bd90d174525d94490255db3d5716a4ab5ce89583d8b"
+    "digest": "sha256:0122839b48016270b1f982e6def60271fb339afcdda8bf50cfe54e9d125450b9"
   },
   "subject": {
     "kind": "capability",
@@ -102,8 +102,8 @@
         "id": "r-validate",
         "kind": "completeness-receipt.v1",
         "proves": "complete",
-        "digest": "sha256:60df4b503c2ab4f31e76dbedce892580557568ba896c3ce1698d991cade772a1",
-        "previous": "sha256:26bb3f34697b4364e2290365fdb0e3b41bd29edc9febaf7195d6758f5c189bb6"
+        "digest": "sha256:80264c60143b1be1bd9b8bd1702ab3b448cb6213f2ae0488c2f66b47f351bf92",
+        "previous": "sha256:11974ad18003693dbe2072595bc3b32d4c458972ddd0de5f47f9c934d0c35666"
       },
       "beat": "coding-agent/reuse#mended"
     },
@@ -121,8 +121,8 @@
         "id": "r-publish",
         "kind": "publication-receipt.v1",
         "proves": "published",
-        "digest": "sha256:d6504b4ea21fab97b250151a39a52fd377fade3fa8949e43a4093f21443e59bb",
-        "previous": "sha256:60df4b503c2ab4f31e76dbedce892580557568ba896c3ce1698d991cade772a1"
+        "digest": "sha256:b6dd7beae5f48f11c53445f80a1140b36a89f5c981058f88d9e6ba4622d53285",
+        "previous": "sha256:80264c60143b1be1bd9b8bd1702ab3b448cb6213f2ae0488c2f66b47f351bf92"
       }
     },
     {
@@ -140,8 +140,8 @@
         "id": "r-activate",
         "kind": "activation-receipt.v1",
         "proves": "active",
-        "digest": "sha256:fe6f70fe6499f76b0953f0a9d8c0e9535975e5380115cac887732903ccb1d7ae",
-        "previous": "sha256:d6504b4ea21fab97b250151a39a52fd377fade3fa8949e43a4093f21443e59bb"
+        "digest": "sha256:787e18f6c95df8ae00cf6cd9efe9e5d0b616f8a23ed55fc2611608aceb09b290",
+        "previous": "sha256:b6dd7beae5f48f11c53445f80a1140b36a89f5c981058f88d9e6ba4622d53285"
       }
     },
     {
@@ -159,8 +159,8 @@
         "id": "r-resolve",
         "kind": "resolution-receipt.v1",
         "proves": "available",
-        "digest": "sha256:43c63f0e186c39c0b16bc18b6f391bec8fe525393695d02b4e3608a07099ef5d",
-        "previous": "sha256:fe6f70fe6499f76b0953f0a9d8c0e9535975e5380115cac887732903ccb1d7ae"
+        "digest": "sha256:255bc149b801d20be1f88ba799568b2ba61b2e1d3b5e1bc719f844a620c4bb99",
+        "previous": "sha256:787e18f6c95df8ae00cf6cd9efe9e5d0b616f8a23ed55fc2611608aceb09b290"
       }
     },
     {
@@ -188,8 +188,8 @@
       "receipt": {
         "id": "r-observe",
         "kind": "run-observation.v1",
-        "digest": "sha256:a8f3b3ea03b0a63e0362bafa877d2fff67562b2b3b2f913daa1e2fc811cd5e12",
-        "previous": "sha256:43c63f0e186c39c0b16bc18b6f391bec8fe525393695d02b4e3608a07099ef5d"
+        "digest": "sha256:235dde52d7e0d1a71c9fcb77f07cdbfa502754e73b4cb2ba7ceba033b9fc974c",
+        "previous": "sha256:255bc149b801d20be1f88ba799568b2ba61b2e1d3b5e1bc719f844a620c4bb99"
       }
     },
     {
@@ -208,8 +208,8 @@
         "id": "r-verify",
         "kind": "verification-receipt.v1",
         "proves": "verified",
-        "digest": "sha256:40f304d76705ede2a7dd5ed7efea9640ca85b473307ce1137812e2872392b237",
-        "previous": "sha256:a8f3b3ea03b0a63e0362bafa877d2fff67562b2b3b2f913daa1e2fc811cd5e12"
+        "digest": "sha256:e0115c6077f1dcdb22643720c89c516a7b1d27264ebfda2db8e0fb7026bf4199",
+        "previous": "sha256:235dde52d7e0d1a71c9fcb77f07cdbfa502754e73b4cb2ba7ceba033b9fc974c"
       }
     },
     {
@@ -227,8 +227,8 @@
         "id": "r-fulfill",
         "kind": "fulfillment-receipt.v1",
         "proves": "fulfilled",
-        "digest": "sha256:2f01551b90a160e23afbf4e4ddc648d23f4a4eeb5ee9ddd3b5a18b4289fa9af6",
-        "previous": "sha256:40f304d76705ede2a7dd5ed7efea9640ca85b473307ce1137812e2872392b237"
+        "digest": "sha256:9634e608fa69cec2bedff111cad81c5acac45e58890e6a50357375be10ce2ad9",
+        "previous": "sha256:e0115c6077f1dcdb22643720c89c516a7b1d27264ebfda2db8e0fb7026bf4199"
       },
       "beat": "coding-agent/reuse#pr"
     }
@@ -282,7 +282,119 @@
       "key": "retrial",
       "word": "Run the 62 examples on the mended circuit",
       "observed": "Run executed is mended to look in the list only when there is one, and becomes revision 2. All 62 examples now agree, and the agent learns the rule so no model reads that call again.",
-      "source": "coding-agent/reuse#mended"
+      "source": "coding-agent/reuse#mended",
+      "sej": [
+        {
+          "word": "Whether the run executed the capability, looking in the list only when there is one",
+          "at": "/then/executed",
+          "before": {
+            "op": "object",
+            "fields": {
+              "executed": {
+                "op": "if",
+                "when": {
+                  "op": "equals",
+                  "left": {
+                    "op": "path",
+                    "path": "row.capabilityId"
+                  },
+                  "right": {
+                    "op": "path",
+                    "path": "capabilityId"
+                  }
+                },
+                "then": {
+                  "op": "literal",
+                  "value": true
+                },
+                "else": {
+                  "op": "includes",
+                  "in": {
+                    "op": "path",
+                    "path": "row.capabilities"
+                  },
+                  "value": {
+                    "op": "path",
+                    "path": "capabilityId"
+                  }
+                }
+              }
+            }
+          },
+          "after": {
+            "op": "object",
+            "fields": {
+              "executed": {
+                "op": "if",
+                "when": {
+                  "op": "equals",
+                  "left": {
+                    "op": "path",
+                    "path": "row.capabilityId"
+                  },
+                  "right": {
+                    "op": "path",
+                    "path": "capabilityId"
+                  }
+                },
+                "then": {
+                  "op": "literal",
+                  "value": true
+                },
+                "else": {
+                  "op": "if",
+                  "when": {
+                    "op": "equals",
+                    "left": {
+                      "op": "type",
+                      "value": {
+                        "op": "path",
+                        "path": "row.capabilities"
+                      }
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": "array"
+                    }
+                  },
+                  "then": {
+                    "op": "includes",
+                    "in": {
+                      "op": "path",
+                      "path": "row.capabilities"
+                    },
+                    "value": {
+                      "op": "path",
+                      "path": "capabilityId"
+                    }
+                  },
+                  "else": {
+                    "op": "literal",
+                    "value": false
+                  }
+                }
+              }
+            }
+          },
+          "example": {
+            "input": {
+              "row": {
+                "runId": "c",
+                "capabilityId": "z",
+                "startedAt": null,
+                "seenAt": "2026-12-03T00:00:00Z",
+                "state": "running",
+                "source": "live",
+                "joined": true
+              },
+              "capabilityId": "x"
+            }
+          },
+          "answer": {
+            "executed": false
+          }
+        }
+      ]
     },
     {
       "key": "publish",

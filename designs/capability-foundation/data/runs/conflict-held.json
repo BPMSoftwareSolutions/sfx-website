@@ -2,7 +2,7 @@
   "$schema": "../../contracts/run.draft.schema.json",
   "id": "conflict-held",
   "use": "conflict",
-  "digest": "sha256:16fe3f922af3344e9667b81f42d2c625cd60f6d10ee1ce134d710dce03ddc91e",
+  "digest": "sha256:30bf7ad20e838998860f714365084f70e3f75604275c195a7989a7a840f707ae",
   "follows": null,
   "subject": {
     "kind": "generation",

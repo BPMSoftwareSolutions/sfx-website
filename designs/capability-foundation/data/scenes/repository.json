@@ -53,6 +53,20 @@
           "display": "circuit"
         },
         {
+          "id": "written",
+          "say": "Here’s the pricing as it’s written for the shared circuit. The discount is the subtotal times the rate, over ten thousand, rounded up at a half cent. On fifty bags it answers four thousand six hundred twenty three cents.",
+          "through": {
+            "run": "repository-held",
+            "execution": "author"
+          },
+          "do": [
+            {
+              "click": "sej:author"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
           "id": "store",
           "say": "Revision 1 of the four circuits is stored by the estate against their expected digests, and Declared lights.",
           "through": {
@@ -242,6 +256,20 @@
             },
             {
               "click": "stage:verify"
+            }
+          ],
+          "display": "estate"
+        },
+        {
+          "id": "rewritten",
+          "say": "And here’s the mend. The discount now keeps the remainder and rounds a half to the even number. The same fifty bags answer one cent less, as the service does. The tax is written the same way and still answers the same.",
+          "through": {
+            "run": "repository-repinned",
+            "execution": "refixtures"
+          },
+          "do": [
+            {
+              "click": "sej:refixtures"
             }
           ],
           "display": "estate"

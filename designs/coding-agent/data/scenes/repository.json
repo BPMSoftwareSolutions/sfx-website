@@ -41,7 +41,7 @@
       "beats": [
         { "id": "bound", "say": "Each call is bound: the reads to sql-database-reader, the pricing to the group's own circuit, the purchase order to http-exchange. Nothing in the catalogue writes rows yet.", "do": [{ "clock": 3.6 }] },
         { "id": "writer", "say": "The order's INSERT: what it weighed, and why none fits. It binds sql-database-writer, which the catalogue is asked to add.", "do": [{ "click": "open:c1.1/record" }] },
-        { "id": "drawn", "say": "It writes the rules as SEJ, lays out four circuits with Circuit Maintenance's engine, and draws them as a group.", "do": [{ "clock": 5.1 }] },
+        { "id": "drawn", "say": "It writes the rules as SEJ, lays out four circuits with Circuit Maintenance's engine, and draws them as a group. The engineer opens the pricing's SEJ as written, beside the code it came from, run on an example.", "do": [{ "clock": 5.1 }, { "click": "open:c1.1/sej1" }] },
         { "id": "group", "say": "The group: the orders, the quotes and the nightly reorder in a column, and the pricing to their right, an arrow from each step that binds it.", "do": [{ "click": "open:c1.1/group1" }] },
         { "id": "chip", "say": "A chip opened: the pricing's own circuit, every field, step and outcome.", "do": [{ "click": "chip:c1.1/group1/c-price-order-line" }] }
       ]
@@ -52,7 +52,7 @@
       "beats": [
         { "id": "differs", "say": "It runs the service in Spring Boot and the circuits on the same 25 examples. Three differ, and it says why: the model read HALF_EVEN as rounding a half cent up.", "do": [{ "clock": 4.7 }] },
         { "id": "test", "say": "The service's own test opened: 950.74 from the code, 950.73 from the circuit, member by member.", "do": [{ "click": "open:c1.1/difficulty" }] },
-        { "id": "mended", "say": "It mends the shared pricing once: the discount and the tax round a half cent to the even cent. Revision 2.", "do": [{ "clock": 2.1 }] },
+        { "id": "mended", "say": "It mends the shared pricing once: the discount and the tax round a half cent to the even cent. Revision 2. Opened: the pricing's SEJ before and after at the pointer that changed, run again on the example that differed by a cent.", "do": [{ "clock": 2.1 }, { "click": "open:c1.1/sej2" }] },
         { "id": "learned", "say": "It pins the orders and the quotes to the new pricing, and learns a Java rule, so no model reads HALF_EVEN again.", "do": [{ "clock": 1.8 }] },
         { "id": "rule", "say": "The rule opened: its pattern, the SEJ every half-even rounding becomes, and the example that taught it.", "do": [{ "click": "open:c1.1/rule" }] },
         { "id": "same", "say": "It reads the repository again, every construct by rule, and runs both again: all 25 the same. It asks before running live.", "do": [{ "clock": 6.3 }] }

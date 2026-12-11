@@ -1,0 +1,746 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "sej",
+  "short": "Authored in SEJ",
+  "title": "A capability authored from nothing, its logic written in SEJ",
+  "about": "A person authors assess-capital-intensity from an empty circuit, and every piece of its logic is written in the guided expression editor and shown: the request to the statements reader, the step that works out capital spending as a share of operating cash in whole basis points (previewed on McDonald's kept statements), and what selects each outcome. A trial run ends light, the declaration is shown whole with its expressions, and Submit hands it to the catalogue's author-capability. Then a gap is found with a sample of exactly four thousand, no outcome selected, and mended with the expression before and after beside each other, and the second revision is submitted.",
+  "covers": [
+    "capability",
+    "field",
+    "operation",
+    "variant",
+    "run",
+    "changes"
+  ],
+  "start": {},
+  "chapters": [
+    {
+      "id": "start",
+      "title": "Start",
+      "beats": [
+        {
+          "id": "new",
+          "say": "Let's author a capability from nothing. It should tell us how much of a company's operating cash goes to capital spending.",
+          "do": [
+            {
+              "click": "top:new"
+            }
+          ]
+        },
+        {
+          "id": "name",
+          "say": "We name it, and it opens as an empty circuit. Everything it does will be written in S E J, the expression language the kernels run.",
+          "do": [
+            {
+              "type": "input:id",
+              "text": "assess-capital-intensity"
+            },
+            {
+              "click": "ok"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "input",
+      "title": "Input",
+      "beats": [
+        {
+          "id": "ticker",
+          "say": "It takes one thing, the company's ticker, and it's required. The pattern keeps anything but a ticker out.",
+          "do": [
+            {
+              "click": "add:field"
+            },
+            {
+              "type": "input:name",
+              "text": "ticker"
+            },
+            {
+              "click": "opt:required:yes"
+            },
+            {
+              "type": "input:f-pattern",
+              "text": "^[A-Z][A-Z.]{0,9}$"
+            },
+            {
+              "type": "input:description",
+              "text": "The company, as its exchange lists it"
+            },
+            {
+              "click": "ok"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "steps",
+      "title": "Its steps, written in S E J",
+      "beats": [
+        {
+          "id": "read",
+          "say": "The first step calls the statements reader, a capability the catalogue already has, so we bind it and write nothing of our own.",
+          "do": [
+            {
+              "click": "add:operation"
+            },
+            {
+              "click": "opt:step:invocation"
+            },
+            {
+              "type": "input:find",
+              "text": "read-yahoo"
+            },
+            {
+              "click": "pick:read-yahoo-financial-statements"
+            },
+            {
+              "type": "input:name",
+              "text": "read-statements"
+            },
+            {
+              "click": "ok"
+            }
+          ]
+        },
+        {
+          "id": "request",
+          "say": "Its request is composed in S E J. The form wrote a first version, and the editor shows it. We cut it down to what the reader needs, the ticker, read from the input.",
+          "do": [
+            {
+              "click": "tile:op-request"
+            },
+            {
+              "click": "act:sej"
+            },
+            {
+              "wait": 700
+            },
+            {
+              "click": "sej-remove:fields/executionTarget"
+            },
+            {
+              "click": "sej-remove:fields/executionNamespace"
+            },
+            {
+              "click": "sej-remove:fields/executionScenario"
+            },
+            {
+              "click": "sej-remove:fields/inputType"
+            },
+            {
+              "click": "sej-remove:fields/dispatchRequest"
+            },
+            {
+              "type": "input:sejKey",
+              "text": "ticker"
+            },
+            {
+              "click": "sej-add:fields"
+            },
+            {
+              "click": "sej-op:path"
+            },
+            {
+              "type": "input:sej@fields/ticker@path",
+              "text": "ticker"
+            },
+            {
+              "type": "input:sejInput",
+              "text": "{\"ticker\":\"MCD\"}"
+            },
+            {
+              "wait": 900
+            },
+            {
+              "hover": "sej-result"
+            }
+          ]
+        },
+        {
+          "id": "saved",
+          "say": "Saving it makes that expression the step's request, and the preview showed the reader gets the ticker.",
+          "do": [
+            {
+              "click": "ok"
+            },
+            {
+              "wait": 900
+            }
+          ]
+        },
+        {
+          "id": "share",
+          "say": "The second step works out the share. It names the operating cash, and capital spending taken from zero to make it positive. Then it multiplies by ten thousand and divides.",
+          "do": [
+            {
+              "click": "add:operation"
+            },
+            {
+              "click": "opt:step:transform"
+            },
+            {
+              "type": "input:name",
+              "text": "work-share"
+            },
+            {
+              "click": "ok"
+            },
+            {
+              "click": "act:sej"
+            },
+            {
+              "wait": 500
+            },
+            {
+              "click": "sej-op:let"
+            },
+            {
+              "type": "input:sejKey",
+              "text": "cfo"
+            },
+            {
+              "click": "sej-add:bindings"
+            },
+            {
+              "click": "sej-op:path"
+            },
+            {
+              "type": "input:sej@bindings/cfo@path",
+              "text": "read-statements.cashFlow.operatingCashFlow.0"
+            },
+            {
+              "click": "sej-up"
+            },
+            {
+              "type": "input:sejKey",
+              "text": "capex"
+            },
+            {
+              "click": "sej-add:bindings"
+            },
+            {
+              "click": "sej-op:subtract"
+            },
+            {
+              "click": "sej-go:bindings/capex/left"
+            },
+            {
+              "type": "input:sej@bindings/capex/left@value",
+              "text": "0"
+            },
+            {
+              "click": "sej-up"
+            },
+            {
+              "click": "sej-go:bindings/capex/right"
+            },
+            {
+              "click": "sej-op:path"
+            },
+            {
+              "type": "input:sej@bindings/capex/right@path",
+              "text": "read-statements.cashFlow.capitalExpenditure.0"
+            },
+            {
+              "click": "sej-up"
+            },
+            {
+              "click": "sej-up"
+            },
+            {
+              "click": "sej-go:value"
+            },
+            {
+              "click": "sej-op:divide"
+            },
+            {
+              "click": "sej-go:value/left"
+            },
+            {
+              "click": "sej-op:multiply"
+            },
+            {
+              "click": "sej-go:value/left/left"
+            },
+            {
+              "click": "sej-op:path"
+            },
+            {
+              "type": "input:sej@value/left/left@from",
+              "text": "capex"
+            },
+            {
+              "click": "sej-up"
+            },
+            {
+              "click": "sej-go:value/left/right"
+            },
+            {
+              "type": "input:sej@value/left/right@value",
+              "text": "10000"
+            },
+            {
+              "click": "sej-up"
+            },
+            {
+              "click": "sej-up"
+            },
+            {
+              "click": "sej-go:value/right"
+            },
+            {
+              "click": "sej-op:path"
+            },
+            {
+              "type": "input:sej@value/right@from",
+              "text": "cfo"
+            },
+            {
+              "wait": 700
+            }
+          ]
+        },
+        {
+          "id": "preview",
+          "say": "On McDonald's kept statements the preview answers three thousand and thirty four. The kernels divide whole numbers and drop the remainder, so the basis points stay whole and no fraction appears.",
+          "do": [
+            {
+              "type": "input:sejInput",
+              "text": "{\"ticker\":\"MCD\",\"read-statements\":{\"periods\":[\"FY2025\",\"FY2024\",\"FY2023\"],\"cashFlow\":{\"operatingCashFlow\":[10050000000,9447000000,9612000000],\"capitalExpenditure\":[-3050000000,-2775000000,-2357000000]}}}"
+            },
+            {
+              "wait": 1500
+            },
+            {
+              "hover": "sej-result"
+            }
+          ]
+        },
+        {
+          "id": "kept",
+          "say": "We save it, and the circuit now reads the statements and works out the share.",
+          "do": [
+            {
+              "click": "ok"
+            },
+            {
+              "wait": 900
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "outcomes",
+      "title": "Its outcomes, selected by S E J",
+      "beats": [
+        {
+          "id": "light-add",
+          "say": "The outcomes come next. Light is the first one, and the circuit finds at once that nothing selects it.",
+          "do": [
+            {
+              "click": "add:variant"
+            },
+            {
+              "type": "input:id",
+              "text": "CAPITAL_LIGHT"
+            },
+            {
+              "click": "opt:classification:success"
+            },
+            {
+              "click": "ok"
+            },
+            {
+              "wait": 900
+            }
+          ]
+        },
+        {
+          "id": "light",
+          "say": "The editor takes what selects it, a share below four thousand basis points. There's no less than operator, so we write four thousand as greater than the share.",
+          "do": [
+            {
+              "click": "act:sej"
+            },
+            {
+              "wait": 500
+            },
+            {
+              "click": "sej-op:greater-than"
+            },
+            {
+              "click": "sej-go:left"
+            },
+            {
+              "click": "sej-op:literal"
+            },
+            {
+              "type": "input:sej@left@value",
+              "text": "4000"
+            },
+            {
+              "click": "sej-up"
+            },
+            {
+              "click": "sej-go:right"
+            },
+            {
+              "click": "sej-op:path"
+            },
+            {
+              "type": "input:sej@right@path",
+              "text": "work-share"
+            },
+            {
+              "type": "input:sejInput",
+              "text": "{\"work-share\":3034}"
+            },
+            {
+              "wait": 1200
+            },
+            {
+              "hover": "sej-result"
+            },
+            {
+              "click": "ok"
+            }
+          ]
+        },
+        {
+          "id": "heavy-add",
+          "say": "Heavy is the second outcome.",
+          "do": [
+            {
+              "click": "add:variant"
+            },
+            {
+              "type": "input:id",
+              "text": "CAPITAL_HEAVY"
+            },
+            {
+              "click": "opt:classification:success"
+            },
+            {
+              "click": "ok"
+            },
+            {
+              "wait": 900
+            }
+          ]
+        },
+        {
+          "id": "heavy",
+          "say": "It's selected when the share is more than four thousand. On a heavy sample of fifty two hundred the preview answers true.",
+          "do": [
+            {
+              "click": "act:sej"
+            },
+            {
+              "wait": 500
+            },
+            {
+              "click": "sej-op:greater-than"
+            },
+            {
+              "click": "sej-go:right"
+            },
+            {
+              "click": "sej-op:literal"
+            },
+            {
+              "type": "input:sej@right@value",
+              "text": "4000"
+            },
+            {
+              "click": "sej-up"
+            },
+            {
+              "click": "sej-go:left"
+            },
+            {
+              "click": "sej-op:path"
+            },
+            {
+              "type": "input:sej@left@path",
+              "text": "work-share"
+            },
+            {
+              "type": "input:sejInput",
+              "text": "{\"work-share\":5200}"
+            },
+            {
+              "wait": 1200
+            },
+            {
+              "hover": "sej-result"
+            },
+            {
+              "click": "ok"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "words",
+      "title": "Its words",
+      "beats": [
+        {
+          "id": "promise",
+          "say": "Then come the promise, three inquiries and the domain, so the catalogue can find the capability.",
+          "do": [
+            {
+              "click": "capability"
+            },
+            {
+              "click": "act:words"
+            },
+            {
+              "type": "input:promise",
+              "text": "Say how much of a company's operating cash goes to capital spending, in whole basis points."
+            },
+            {
+              "type": "input:intent",
+              "text": "Measure the capital intensity of one company from its ticker."
+            },
+            {
+              "type": "input:outcome",
+              "text": "CAPITAL_LIGHT or CAPITAL_HEAVY, with the share in basis points."
+            },
+            {
+              "type": "input:inquiry-1",
+              "text": "How capital intensive is McDonald's?"
+            },
+            {
+              "type": "input:inquiry-2",
+              "text": "What share of operating cash goes to capital spending?"
+            },
+            {
+              "type": "input:inquiry-3",
+              "text": "Is this company capital light or capital heavy?"
+            },
+            {
+              "click": "opt:mcp:yes"
+            },
+            {
+              "click": "ok"
+            },
+            {
+              "click": "act:domain"
+            },
+            {
+              "click": "opt:domain:financial"
+            },
+            {
+              "click": "ok"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "run",
+      "title": "Run",
+      "beats": [
+        {
+          "id": "run",
+          "say": "A trial run on McDonald's. The statements come back as kept, the second step works out the share, and the run ends light at thirty point three four percent.",
+          "do": [
+            {
+              "click": "top:run"
+            },
+            {
+              "type": "input:in-ticker",
+              "text": "MCD"
+            },
+            {
+              "click": "run:go"
+            },
+            {
+              "wait": 2600
+            },
+            {
+              "hover": "run-worked"
+            },
+            {
+              "wait": 2500
+            },
+            {
+              "hover": "run-result"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "declare",
+      "title": "Submit",
+      "beats": [
+        {
+          "id": "declaration",
+          "say": "The declaration is composed whole, and its S E J is in it, every expression as it was written.",
+          "do": [
+            {
+              "click": "top:changes"
+            },
+            {
+              "wait": 1500
+            },
+            {
+              "click": "cs-declaration:assess-capital-intensity"
+            },
+            {
+              "wait": 1500
+            },
+            {
+              "hover": "declaration:assess-capital-intensity"
+            }
+          ]
+        },
+        {
+          "id": "submitted",
+          "say": "Submit hands it to the catalogue. The catalogue compiles the S E J and composes the declaration. Then it mints the digest, and the estate stores the declaration and reads it back by that digest.",
+          "do": [
+            {
+              "click": "top:changes"
+            },
+            {
+              "wait": 900
+            },
+            {
+              "click": "changes:submit"
+            },
+            {
+              "wait": 1500
+            },
+            {
+              "hover": "rc-stage:readback"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mend",
+      "title": "The gap, found and mended",
+      "beats": [
+        {
+          "id": "gap",
+          "say": "A sample of exactly four thousand finds a gap. Heavy answers false at four thousand, and so does light, so no outcome is selected. The catalogue's completeness check held the first revision there.",
+          "do": [
+            {
+              "click": "variant:CAPITAL_HEAVY"
+            },
+            {
+              "click": "act:sej"
+            },
+            {
+              "wait": 500
+            },
+            {
+              "type": "input:sejInput",
+              "text": "{\"work-share\":4000}"
+            },
+            {
+              "wait": 1200
+            },
+            {
+              "hover": "sej-result"
+            },
+            {
+              "click": "cancel"
+            },
+            {
+              "click": "variant:CAPITAL_LIGHT"
+            },
+            {
+              "click": "act:sej"
+            },
+            {
+              "wait": 500
+            },
+            {
+              "type": "input:sejInput",
+              "text": "{\"work-share\":4000}"
+            },
+            {
+              "wait": 1200
+            },
+            {
+              "hover": "sej-result"
+            },
+            {
+              "click": "cancel"
+            }
+          ]
+        },
+        {
+          "id": "mend",
+          "say": "The mend is on heavy. Heavy should mean at least four thousand. For whole basis points that's the same as more than one under it, so we change the number. Before and after are side by side, and the preview at four thousand now answers true.",
+          "do": [
+            {
+              "click": "variant:CAPITAL_HEAVY"
+            },
+            {
+              "click": "act:sej"
+            },
+            {
+              "wait": 500
+            },
+            {
+              "click": "sej-go:right"
+            },
+            {
+              "type": "input:sej@right@value",
+              "text": "3999"
+            },
+            {
+              "type": "input:sejInput",
+              "text": "{\"work-share\":4000}"
+            },
+            {
+              "wait": 1500
+            },
+            {
+              "hover": "sej-result"
+            },
+            {
+              "hover": "sej-before"
+            },
+            {
+              "click": "ok"
+            },
+            {
+              "wait": 900
+            }
+          ]
+        },
+        {
+          "id": "resubmitted",
+          "say": "The second revision goes through the catalogue the same way, and the estate stores it and reads it back by its digest.",
+          "do": [
+            {
+              "click": "top:changes"
+            },
+            {
+              "wait": 900
+            },
+            {
+              "click": "changes:submit"
+            },
+            {
+              "wait": 1500
+            },
+            {
+              "hover": "rc-stage:readback"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

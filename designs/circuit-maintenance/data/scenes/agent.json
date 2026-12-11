@@ -1,603 +1,714 @@
 {
- "$schema": "../../contracts/scene.draft.schema.json",
- "id": "agent",
- "short": "Agent",
- "title": "A capability authored by the agent loop from a description",
- "about": "Simulated from data/agent/sessions: no model is called and no run admitted. The person asks whether McDonald's dividend is safe, pastes a description ChatGPT wrote, approves the blueprint, describes one change to the experience in the chat, approves the experience and runs the result. The agent does the rest, its thoughts beside the workbench at every altitude: it reads the description, settles what it left open and writes the blueprint; then it builds the circuit with the workbench's own operations, mends its expressions in the loop, generates the input and outcome experience, runs it on the example, makes the component the person describes, writes the source for the peers, offers it to models and authors it through the catalogue.",
- "covers": [
-  "agent",
-  "capability",
-  "given",
-  "field",
-  "event",
-  "operation",
-  "model",
-  "instructions",
-  "then",
-  "variant",
-  "experience",
-  "cleanup",
-  "run",
-  "source",
-  "mcp",
-  "changes"
- ],
- "start": {},
- "chapters": [
-  {
-   "id": "ask",
-   "title": "Asked",
-   "beats": [
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "agent",
+  "short": "Agent",
+  "title": "A capability authored by the agent loop from a description",
+  "about": "Simulated from data/agent/sessions: no model is called and no run admitted. The person asks whether McDonald's dividend is safe, pastes a description ChatGPT wrote, approves the blueprint, describes one change to the experience in the chat, approves the experience and runs the result. The agent does the rest, its thoughts beside the workbench at every altitude: it reads the description, settles what it left open and writes the blueprint; then it builds the circuit with the workbench's own operations, mends its expressions in the loop, generates the input and outcome experience, runs it on the example, makes the component the person describes, writes the source for the peers, offers it to models and authors it through the catalogue.",
+  "covers": [
+    "agent",
+    "capability",
+    "given",
+    "field",
+    "event",
+    "operation",
+    "model",
+    "instructions",
+    "then",
+    "variant",
+    "experience",
+    "cleanup",
+    "run",
+    "source",
+    "mcp",
+    "changes"
+  ],
+  "start": {},
+  "chapters": [
     {
-     "id": "ask",
-     "say": "Someone wants to know whether McDonald's dividend is safe. They open the authoring agent and ask in their own words.",
-     "do": [
-      {
-       "click": "view:agent"
-      },
-      {
-       "wait": 600
-      },
-      {
-       "type": "input:agent-say",
-       "text": "Check whether MCD's dividend is safe"
-      },
-      {
-       "click": "agent:send"
-      }
-     ]
+      "id": "ask",
+      "title": "Asked",
+      "beats": [
+        {
+          "id": "ask",
+          "say": "Someone wants to know whether McDonald's dividend is safe. They open the authoring agent and ask in their own words.",
+          "do": [
+            {
+              "click": "view:agent"
+            },
+            {
+              "wait": 600
+            },
+            {
+              "type": "input:agent-say",
+              "text": "Check whether MCD's dividend is safe"
+            },
+            {
+              "click": "agent:send"
+            }
+          ]
+        },
+        {
+          "id": "searched",
+          "say": "The agent searches the catalogue's 862 capabilities first. Nothing gives a dividend a verdict, so it shows the three that come closest and asks for a description.",
+          "do": [
+            {
+              "wait": 2400
+            }
+          ],
+          "by": "agent"
+        }
+      ]
     },
     {
-     "id": "searched",
-     "say": "The agent searches the catalogue's 862 capabilities first. Nothing gives a dividend a verdict, so it shows the three that come closest and asks for a description.",
-     "do": [
-      {
-       "wait": 2400
-      }
-     ],
-     "by": "agent"
+      "id": "describe",
+      "title": "Described",
+      "beats": [
+        {
+          "id": "describe",
+          "say": "They've already had ChatGPT write the capability up, so they paste it in and send it. That's all the agent needs from them.",
+          "do": [
+            {
+              "click": "agent:paste"
+            },
+            {
+              "wait": 900
+            },
+            {
+              "click": "agent:send"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "blueprint",
+      "title": "From the description to its blueprint",
+      "beats": [
+        {
+          "id": "read",
+          "say": "The agent reads it line by line, and marks every passage it takes something from. That covers the inputs and steps, the ratios and verdicts, and the peers.",
+          "do": [
+            {
+              "wait": 2800
+            }
+          ],
+          "by": "agent"
+        },
+        {
+          "id": "settle",
+          "say": "Next it settles what the description left open. Dividends paid comes in as a negative figure, so it uses the size. When the ratios disagree, the worse verdict wins.",
+          "do": [
+            {
+              "turn": "agent"
+            },
+            {
+              "wait": 2600
+            }
+          ],
+          "by": "agent"
+        },
+        {
+          "id": "period",
+          "say": "It leaves the period out. The statements reader only reads annual statements, so no step could use it.",
+          "do": [
+            {
+              "wait": 1800
+            }
+          ],
+          "by": "agent"
+        },
+        {
+          "id": "reuse",
+          "say": "Then it chooses what to reuse. The statements reader comes from the catalogue, and its request is written in S E J from the ticker. Checking the peers reuses this same check, and plain arithmetic is left to expressions, which we'll watch it write below.",
+          "do": [
+            {
+              "turn": "agent"
+            },
+            {
+              "wait": 2600
+            }
+          ],
+          "by": "agent"
+        },
+        {
+          "id": "reuse-sej",
+          "say": "We open the statements reader's step. Its request is written in S E J, read from the ticker, and on McDonald's the preview shows the request it sends.",
+          "do": [
+            {
+              "click": "bind:fetch-statements"
+            },
+            {
+              "hover": "ag-sej:fetch-statements"
+            },
+            {
+              "hover": "ag-sej-result:fetch-statements"
+            }
+          ]
+        },
+        {
+          "id": "written",
+          "say": "Last, it writes the blueprint. Its feature is written up in Gherkin. Beside it sit the provider bindings and two scenarios, with their outcomes and experience.",
+          "do": [
+            {
+              "turn": "agent"
+            },
+            {
+              "wait": 2800
+            }
+          ],
+          "by": "agent"
+        },
+        {
+          "id": "written-sej",
+          "say": "The bindings carry that same expression. The request each step sends is S E J too, so the blueprint hides none of it.",
+          "do": [
+            {
+              "click": "look:bindings"
+            },
+            {
+              "hover": "ag-sej-result:fetch-statements"
+            }
+          ]
+        },
+        {
+          "id": "drawn",
+          "say": "The canvas draws it with the workbench's own drawing. Every part traces back to its line, and whatever the agent settled can still be changed before approval.",
+          "do": [
+            {
+              "wait": 2200
+            }
+          ],
+          "by": "agent"
+        }
+      ]
+    },
+    {
+      "id": "approve",
+      "title": "Approved",
+      "beats": [
+        {
+          "id": "approve",
+          "say": "The person approves it as it stands. The agent needs nothing more from them until it hands the capability back.",
+          "do": [
+            {
+              "click": "agent:approve"
+            },
+            {
+              "wait": 1000
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "circuit",
+      "title": "Its circuit, built by the agent",
+      "beats": [
+        {
+          "id": "start",
+          "say": "From here the agent works on its own, the way a coding assistant does. Its panel lists its tasks, what it's working on and every call it makes, and the workbench follows it.",
+          "do": [
+            {
+              "turn": "agent"
+            },
+            {
+              "wait": 1800
+            }
+          ],
+          "by": "agent"
+        },
+        {
+          "id": "inputs",
+          "say": "It creates the two input fields, the ticker and the list of peers, each from its line of the blueprint.",
+          "do": [
+            {
+              "turn": "agent"
+            },
+            {
+              "wait": 900
+            },
+            {
+              "turn": "agent"
+            },
+            {
+              "wait": 900
+            }
+          ],
+          "by": "agent"
+        },
+        {
+          "id": "operations",
+          "say": "Then it creates the five operations and binds their providers. That covers the statements reader, a model for the explanation and System One to check it.",
+          "do": [
+            {
+              "turn": "agent"
+            },
+            {
+              "wait": 700
+            },
+            {
+              "turn": "agent"
+            },
+            {
+              "wait": 700
+            },
+            {
+              "turn": "agent"
+            },
+            {
+              "wait": 700
+            },
+            {
+              "turn": "agent"
+            },
+            {
+              "wait": 700
+            },
+            {
+              "turn": "agent"
+            },
+            {
+              "wait": 700
+            }
+          ],
+          "by": "agent"
+        }
+      ]
+    },
+    {
+      "id": "sej",
+      "title": "Its SEJ, checked and mended",
+      "beats": [
+        {
+          "id": "ratios",
+          "say": "It writes the expression that works out the ratios, and runs it on McDonald's statements in the guided editor.",
+          "do": [
+            {
+              "turn": "agent"
+            },
+            {
+              "wait": 2600
+            }
+          ],
+          "by": "agent"
+        },
+        {
+          "id": "caught",
+          "say": "Its check catches a mistake. Free cash flow came out at thirteen billion, more than the ten billion it made from operations, and that can't be right.",
+          "do": [
+            {
+              "wait": 2200
+            }
+          ],
+          "by": "agent"
+        },
+        {
+          "id": "mended",
+          "say": "Capital spending is listed as a negative figure, so it has to be added, not taken away. The agent rewrites the expression, and now free cash flow is seven billion.",
+          "do": [
+            {
+              "turn": "agent"
+            },
+            {
+              "wait": 2600
+            }
+          ],
+          "by": "agent"
+        },
+        {
+          "id": "verdict",
+          "say": "Then it writes the expression that gives the verdict, the worse one winning. On McDonald's figures it says watch.",
+          "do": [
+            {
+              "turn": "agent"
+            },
+            {
+              "wait": 2400
+            }
+          ],
+          "by": "agent"
+        }
+      ]
+    },
+    {
+      "id": "outcomes",
+      "title": "Its outcomes, result and words",
+      "beats": [
+        {
+          "id": "ends",
+          "say": "The agent creates the eight ways the capability can end. Each is selected by the answer of the step that decides it.",
+          "do": [
+            {
+              "turn": "agent"
+            },
+            {
+              "wait": 450
+            },
+            {
+              "turn": "agent"
+            },
+            {
+              "wait": 450
+            },
+            {
+              "turn": "agent"
+            },
+            {
+              "wait": 450
+            },
+            {
+              "turn": "agent"
+            },
+            {
+              "wait": 450
+            },
+            {
+              "turn": "agent"
+            },
+            {
+              "wait": 450
+            },
+            {
+              "turn": "agent"
+            },
+            {
+              "wait": 450
+            },
+            {
+              "turn": "agent"
+            },
+            {
+              "wait": 450
+            },
+            {
+              "turn": "agent"
+            },
+            {
+              "wait": 450
+            }
+          ],
+          "by": "agent"
+        },
+        {
+          "id": "ends-selected",
+          "say": "Every one of those is selected by an expression, and the list shows all eight. We open two on the same answer. The one for watch says yes on McDonald's verdict, and the one for safe says no.",
+          "do": [
+            {
+              "click": "then"
+            },
+            {
+              "hover": "then-selects"
+            },
+            {
+              "click": "variant:WATCH"
+            },
+            {
+              "click": "act:sej"
+            },
+            {
+              "wait": 600
+            },
+            {
+              "type": "input:sejInput",
+              "text": "{\"classify-dividend\":{\"verdict\":\"WATCH\"}}"
+            },
+            {
+              "wait": 1000
+            },
+            {
+              "hover": "sej-result"
+            },
+            {
+              "click": "cancel"
+            },
+            {
+              "click": "variant:SAFE"
+            },
+            {
+              "click": "act:sej"
+            },
+            {
+              "wait": 600
+            },
+            {
+              "type": "input:sejInput",
+              "text": "{\"classify-dividend\":{\"verdict\":\"WATCH\"}}"
+            },
+            {
+              "wait": 1000
+            },
+            {
+              "hover": "sej-result"
+            },
+            {
+              "click": "cancel"
+            }
+          ]
+        },
+        {
+          "id": "ends-grounded",
+          "say": "The one that guards the explanation reads the judge's answer. When the judge says false, not grounded is selected.",
+          "do": [
+            {
+              "click": "variant:NOT_GROUNDED"
+            },
+            {
+              "click": "act:sej"
+            },
+            {
+              "wait": 600
+            },
+            {
+              "type": "input:sejInput",
+              "text": "{\"grounding-check\":{\"answers\":{\"grounding-check\":false}}}"
+            },
+            {
+              "wait": 1000
+            },
+            {
+              "hover": "sej-result"
+            },
+            {
+              "click": "cancel"
+            }
+          ]
+        },
+        {
+          "id": "result",
+          "say": "It carries what the views read in the result, then writes the capability's words and the questions people ask.",
+          "do": [
+            {
+              "turn": "agent"
+            },
+            {
+              "wait": 1000
+            },
+            {
+              "turn": "agent"
+            },
+            {
+              "wait": 1000
+            }
+          ],
+          "by": "agent"
+        }
+      ]
+    },
+    {
+      "id": "experience",
+      "title": "Its experience, approved",
+      "beats": [
+        {
+          "id": "generated",
+          "say": "Next, the agent generates the input experience and the outcome experience from the blueprint.",
+          "do": [
+            {
+              "turn": "agent"
+            },
+            {
+              "wait": 2400
+            }
+          ],
+          "by": "agent"
+        },
+        {
+          "id": "run",
+          "say": "Then it runs what it just built on the description's own example, ticker MCD. That way the experience can be judged with real figures.",
+          "do": [
+            {
+              "turn": "agent"
+            },
+            {
+              "wait": 4500
+            }
+          ],
+          "by": "agent"
+        },
+        {
+          "id": "xp-ready",
+          "say": "Now the agent shows the experience it generated, on the description's example, just as a person will see it. It waits for approval, and the chat stays open for anything.",
+          "do": [
+            {
+              "wait": 2600
+            }
+          ],
+          "by": "agent"
+        },
+        {
+          "id": "xp-change",
+          "say": "They want the verdict to read at a glance, so they describe it in the chat. The ratios should sit on a gauge against the description's own lines.",
+          "do": [
+            {
+              "type": "input:agent-say",
+              "text": "Show the verdict as a gauge: the payout ratio against the 60 and 90 percent lines, and the cover against 1.0 and 1.5 times, in green, amber and red."
+            },
+            {
+              "click": "agent:send"
+            },
+            {
+              "wait": 700
+            }
+          ]
+        },
+        {
+          "id": "component",
+          "say": "Nothing in the library draws that, so the agent makes a component, as data in the component grammar. It puts it on the verdicts and runs the example again.",
+          "do": [
+            {
+              "turn": "agent"
+            },
+            {
+              "wait": 4500
+            }
+          ],
+          "by": "agent"
+        },
+        {
+          "id": "xp-approve",
+          "say": "Now the outcome reads at a glance, with McDonald's figures on it. They approve the experience.",
+          "do": [
+            {
+              "click": "agent:approve-xp"
+            },
+            {
+              "wait": 900
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "source",
+      "title": "Its whole source, for the peers",
+      "beats": [
+        {
+          "id": "scenario",
+          "say": "With the experience approved, it writes the source for the peers. There's a second scenario, its contracts and a for-each bound to ten. The kernels don't admit property names yet, so that goes on the backend's list.",
+          "do": [
+            {
+              "turn": "agent"
+            },
+            {
+              "wait": 1300
+            },
+            {
+              "turn": "agent"
+            },
+            {
+              "wait": 1300
+            },
+            {
+              "turn": "agent"
+            },
+            {
+              "wait": 1300
+            }
+          ],
+          "by": "agent"
+        },
+        {
+          "id": "refused",
+          "say": "Its first transitions name no edge group, and the kernels refuse them. The refusal comes straight back into its loop.",
+          "do": [
+            {
+              "turn": "agent"
+            },
+            {
+              "wait": 2400
+            }
+          ],
+          "by": "agent"
+        },
+        {
+          "id": "grouped",
+          "say": "So it adds an edge group, the first match taken, and names it on both transitions. Now every member of the source holds.",
+          "do": [
+            {
+              "turn": "agent"
+            },
+            {
+              "wait": 1300
+            },
+            {
+              "turn": "agent"
+            },
+            {
+              "wait": 1300
+            }
+          ],
+          "by": "agent"
+        },
+        {
+          "id": "named",
+          "say": "A named transformation turns the peers the person gave into that scenario's request.",
+          "do": [
+            {
+              "turn": "agent"
+            },
+            {
+              "wait": 1600
+            }
+          ],
+          "by": "agent"
+        }
+      ]
+    },
+    {
+      "id": "authored",
+      "title": "Offered to models, and authored",
+      "beats": [
+        {
+          "id": "offered",
+          "say": "It checks what models are offered. Asked whether McDonald's dividend is safe, OV3's selection role ranks the new capability first.",
+          "do": [
+            {
+              "turn": "agent"
+            },
+            {
+              "wait": 2600
+            }
+          ],
+          "by": "agent"
+        },
+        {
+          "id": "authored",
+          "say": "Last, it authors the capability through the API catalogue, and the estate stores what the catalogue composed.",
+          "do": [
+            {
+              "turn": "agent"
+            },
+            {
+              "wait": 2600
+            }
+          ],
+          "by": "agent"
+        }
+      ]
+    },
+    {
+      "id": "run",
+      "title": "Run it",
+      "beats": [
+        {
+          "id": "run-it",
+          "say": "The agent hands it back with Run it. They run it on Microsoft, and it comes back safe, with the ratios worked out and an explanation that cites them.",
+          "do": [
+            {
+              "click": "agent:run-it"
+            },
+            {
+              "type": "input:in-ticker",
+              "text": "MSFT"
+            },
+            {
+              "click": "run:go"
+            },
+            {
+              "wait": 4500
+            }
+          ]
+        }
+      ]
     }
-   ]
-  },
-  {
-   "id": "describe",
-   "title": "Described",
-   "beats": [
-    {
-     "id": "describe",
-     "say": "They've already had ChatGPT write the capability up, so they paste it in and send it. That's all the agent needs from them.",
-     "do": [
-      {
-       "click": "agent:paste"
-      },
-      {
-       "wait": 900
-      },
-      {
-       "click": "agent:send"
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "id": "blueprint",
-   "title": "From the description to its blueprint",
-   "beats": [
-    {
-     "id": "read",
-     "say": "The agent reads it line by line, and marks every passage it takes something from. That covers the inputs and steps, the ratios and verdicts, and the peers.",
-     "do": [
-      {
-       "wait": 2800
-      }
-     ],
-     "by": "agent"
-    },
-    {
-     "id": "settle",
-     "say": "Next it settles what the description left open. Dividends paid comes in as a negative figure, so it uses the size. When the ratios disagree, the worse verdict wins.",
-     "do": [
-      {
-       "turn": "agent"
-      },
-      {
-       "wait": 2600
-      }
-     ],
-     "by": "agent"
-    },
-    {
-     "id": "period",
-     "say": "It leaves the period out. The statements reader only reads annual statements, so no step could use it.",
-     "do": [
-      {
-       "wait": 1800
-      }
-     ],
-     "by": "agent"
-    },
-    {
-     "id": "reuse",
-     "say": "Then it chooses what to reuse. The statements reader comes from the catalogue, and checking the peers reuses this same check. Expressions work out the ratios and the verdict.",
-     "do": [
-      {
-       "turn": "agent"
-      },
-      {
-       "wait": 2600
-      }
-     ],
-     "by": "agent"
-    },
-    {
-     "id": "written",
-     "say": "Last, it writes the blueprint. Its feature is written up in Gherkin, beside the provider bindings and two scenarios with their outcomes and experience.",
-     "do": [
-      {
-       "turn": "agent"
-      },
-      {
-       "wait": 2800
-      }
-     ],
-     "by": "agent"
-    },
-    {
-     "id": "drawn",
-     "say": "The canvas draws it with the workbench's own drawing. Every part traces back to its line, and whatever the agent settled can still be changed before approval.",
-     "do": [
-      {
-       "wait": 2200
-      }
-     ],
-     "by": "agent"
-    }
-   ]
-  },
-  {
-   "id": "approve",
-   "title": "Approved",
-   "beats": [
-    {
-     "id": "approve",
-     "say": "The person approves it as it stands. The agent needs nothing more from them until it hands the capability back.",
-     "do": [
-      {
-       "click": "agent:approve"
-      },
-      {
-       "wait": 1000
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "id": "circuit",
-   "title": "Its circuit, built by the agent",
-   "beats": [
-    {
-     "id": "start",
-     "say": "From here the agent works on its own, the way a coding assistant does. Its panel lists its tasks, what it's working on and every call it makes, and the workbench follows it.",
-     "do": [
-      {
-       "turn": "agent"
-      },
-      {
-       "wait": 1800
-      }
-     ],
-     "by": "agent"
-    },
-    {
-     "id": "inputs",
-     "say": "It creates the two input fields, the ticker and the list of peers, each from its line of the blueprint.",
-     "do": [
-      {
-       "turn": "agent"
-      },
-      {
-       "wait": 900
-      },
-      {
-       "turn": "agent"
-      },
-      {
-       "wait": 900
-      }
-     ],
-     "by": "agent"
-    },
-    {
-     "id": "operations",
-     "say": "Then it creates the five operations and binds their providers. That covers the statements reader, a model for the explanation and System One to check it.",
-     "do": [
-      {
-       "turn": "agent"
-      },
-      {
-       "wait": 700
-      },
-      {
-       "turn": "agent"
-      },
-      {
-       "wait": 700
-      },
-      {
-       "turn": "agent"
-      },
-      {
-       "wait": 700
-      },
-      {
-       "turn": "agent"
-      },
-      {
-       "wait": 700
-      },
-      {
-       "turn": "agent"
-      },
-      {
-       "wait": 700
-      }
-     ],
-     "by": "agent"
-    }
-   ]
-  },
-  {
-   "id": "sej",
-   "title": "Its SEJ, checked and mended",
-   "beats": [
-    {
-     "id": "ratios",
-     "say": "It writes the expression that works out the ratios, and runs it on McDonald's statements in the guided editor.",
-     "do": [
-      {
-       "turn": "agent"
-      },
-      {
-       "wait": 2600
-      }
-     ],
-     "by": "agent"
-    },
-    {
-     "id": "caught",
-     "say": "Its check catches a mistake. Free cash flow came out at thirteen billion, more than the ten billion it made from operations, and that can't be right.",
-     "do": [
-      {
-       "wait": 2200
-      }
-     ],
-     "by": "agent"
-    },
-    {
-     "id": "mended",
-     "say": "Capital spending is listed as a negative figure, so it has to be added, not taken away. The agent rewrites the expression, and now free cash flow is seven billion.",
-     "do": [
-      {
-       "turn": "agent"
-      },
-      {
-       "wait": 2600
-      }
-     ],
-     "by": "agent"
-    },
-    {
-     "id": "verdict",
-     "say": "Then it writes the expression that gives the verdict, the worse one winning. On McDonald's figures it says watch.",
-     "do": [
-      {
-       "turn": "agent"
-      },
-      {
-       "wait": 2400
-      }
-     ],
-     "by": "agent"
-    }
-   ]
-  },
-  {
-   "id": "outcomes",
-   "title": "Its outcomes, result and words",
-   "beats": [
-    {
-     "id": "ends",
-     "say": "The agent creates the eight ways the capability can end. Each is selected by the answer of the step that decides it.",
-     "do": [
-      {
-       "turn": "agent"
-      },
-      {
-       "wait": 450
-      },
-      {
-       "turn": "agent"
-      },
-      {
-       "wait": 450
-      },
-      {
-       "turn": "agent"
-      },
-      {
-       "wait": 450
-      },
-      {
-       "turn": "agent"
-      },
-      {
-       "wait": 450
-      },
-      {
-       "turn": "agent"
-      },
-      {
-       "wait": 450
-      },
-      {
-       "turn": "agent"
-      },
-      {
-       "wait": 450
-      },
-      {
-       "turn": "agent"
-      },
-      {
-       "wait": 450
-      },
-      {
-       "turn": "agent"
-      },
-      {
-       "wait": 450
-      }
-     ],
-     "by": "agent"
-    },
-    {
-     "id": "result",
-     "say": "It carries what the views read in the result, then writes the capability's words and the questions people ask.",
-     "do": [
-      {
-       "turn": "agent"
-      },
-      {
-       "wait": 1000
-      },
-      {
-       "turn": "agent"
-      },
-      {
-       "wait": 1000
-      }
-     ],
-     "by": "agent"
-    }
-   ]
-  },
-  {
-   "id": "experience",
-   "title": "Its experience, approved",
-   "beats": [
-    {
-     "id": "generated",
-     "say": "Next, the agent generates the input experience and the outcome experience from the blueprint.",
-     "do": [
-      {
-       "turn": "agent"
-      },
-      {
-       "wait": 2400
-      }
-     ],
-     "by": "agent"
-    },
-    {
-     "id": "run",
-     "say": "Then it runs what it just built on the description's own example, ticker MCD. That way the experience can be judged with real figures.",
-     "do": [
-      {
-       "turn": "agent"
-      },
-      {
-       "wait": 4500
-      }
-     ],
-     "by": "agent"
-    },
-    {
-     "id": "xp-ready",
-     "say": "Now the agent shows the experience it generated, on the description's example, just as a person will see it. It waits for approval, and the chat stays open for anything.",
-     "do": [
-      {
-       "wait": 2600
-      }
-     ],
-     "by": "agent"
-    },
-    {
-     "id": "xp-change",
-     "say": "They want the verdict to read at a glance, so they describe it in the chat. The ratios should sit on a gauge against the description's own lines.",
-     "do": [
-      {
-       "type": "input:agent-say",
-       "text": "Show the verdict as a gauge: the payout ratio against the 60 and 90 percent lines, and the cover against 1.0 and 1.5 times, in green, amber and red."
-      },
-      {
-       "click": "agent:send"
-      },
-      {
-       "wait": 700
-      }
-     ]
-    },
-    {
-     "id": "component",
-     "say": "Nothing in the library draws that, so the agent makes a component, as data in the component grammar. It puts it on the verdicts and runs the example again.",
-     "do": [
-      {
-       "turn": "agent"
-      },
-      {
-       "wait": 4500
-      }
-     ],
-     "by": "agent"
-    },
-    {
-     "id": "xp-approve",
-     "say": "Now the outcome reads at a glance, with McDonald's figures on it. They approve the experience.",
-     "do": [
-      {
-       "click": "agent:approve-xp"
-      },
-      {
-       "wait": 900
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "id": "source",
-   "title": "Its whole source, for the peers",
-   "beats": [
-    {
-     "id": "scenario",
-     "say": "With the experience approved, it writes the source for the peers. There's a second scenario, its contracts and a for-each bound to ten. The kernels don't admit property names yet, so that goes on the backend's list.",
-     "do": [
-      {
-       "turn": "agent"
-      },
-      {
-       "wait": 1300
-      },
-      {
-       "turn": "agent"
-      },
-      {
-       "wait": 1300
-      },
-      {
-       "turn": "agent"
-      },
-      {
-       "wait": 1300
-      }
-     ],
-     "by": "agent"
-    },
-    {
-     "id": "refused",
-     "say": "Its first transitions name no edge group, and the kernels refuse them. The refusal comes straight back into its loop.",
-     "do": [
-      {
-       "turn": "agent"
-      },
-      {
-       "wait": 2400
-      }
-     ],
-     "by": "agent"
-    },
-    {
-     "id": "grouped",
-     "say": "So it adds an edge group, the first match taken, and names it on both transitions. Now every member of the source holds.",
-     "do": [
-      {
-       "turn": "agent"
-      },
-      {
-       "wait": 1300
-      },
-      {
-       "turn": "agent"
-      },
-      {
-       "wait": 1300
-      }
-     ],
-     "by": "agent"
-    },
-    {
-     "id": "named",
-     "say": "A named transformation turns the peers the person gave into that scenario's request.",
-     "do": [
-      {
-       "turn": "agent"
-      },
-      {
-       "wait": 1600
-      }
-     ],
-     "by": "agent"
-    }
-   ]
-  },
-  {
-   "id": "authored",
-   "title": "Offered to models, and authored",
-   "beats": [
-    {
-     "id": "offered",
-     "say": "It checks what models are offered. Asked whether McDonald's dividend is safe, OV3's selection role ranks the new capability first.",
-     "do": [
-      {
-       "turn": "agent"
-      },
-      {
-       "wait": 2600
-      }
-     ],
-     "by": "agent"
-    },
-    {
-     "id": "authored",
-     "say": "Last, it authors the capability through the API catalogue, and the estate stores what the catalogue composed.",
-     "do": [
-      {
-       "turn": "agent"
-      },
-      {
-       "wait": 2600
-      }
-     ],
-     "by": "agent"
-    }
-   ]
-  },
-  {
-   "id": "run",
-   "title": "Run it",
-   "beats": [
-    {
-     "id": "run-it",
-     "say": "The agent hands it back with Run it. They run it on Microsoft, and it comes back safe, with the ratios worked out and an explanation that cites them.",
-     "do": [
-      {
-       "click": "agent:run-it"
-      },
-      {
-       "type": "input:in-ticker",
-       "text": "MSFT"
-      },
-      {
-       "click": "run:go"
-      },
-      {
-       "wait": 4500
-      }
-     ]
-    }
-   ]
-  }
- ]
+  ]
 }

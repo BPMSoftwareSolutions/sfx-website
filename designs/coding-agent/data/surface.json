@@ -215,6 +215,7 @@
       "compare": "Compare r{a} with r{b}",
       "worked": "What {step} works out on the example:",
       "sej": "SEJ",
+      "written": "{step} as SEJ, as written",
       "changedFrom": "What changed from try {k}",
       "on": "The example's state before the step"
     },
@@ -451,7 +452,9 @@
       "after": "Revision {n}",
       "besideWord": "Beside the code, at revision {n}",
       "whole": "The whole SEJ at revision {n}",
-      "worked": "What it works out on {example}"
+      "worked": "What it works out on {example}",
+      "preview": "Run on {example}",
+      "input": "Given"
     },
     "built": {
       "aria": "The circuit of {cap} at revision {n}",
@@ -545,6 +548,7 @@
       "nested": "Invoked by {by} · {id}",
       "idle": "Not invoked on this run",
       "circuit": "{id} · {trigger} · r{n}",
+      "sej": "The SEJ of all {n} circuits, each run on its example",
       "bindings": "How the circuits bind each other",
       "from": "Circuit",
       "step": "Its step",

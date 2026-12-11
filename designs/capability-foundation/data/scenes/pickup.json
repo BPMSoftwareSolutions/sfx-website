@@ -53,6 +53,20 @@
           "display": "circuit"
         },
         {
+          "id": "written",
+          "say": "Here’s the check as it’s written, in the kernels’ expression language. It takes the units on hand minus the ones reserved, and the order is available only when that’s more than the request.",
+          "through": {
+            "run": "pickup-held",
+            "execution": "author"
+          },
+          "do": [
+            {
+              "click": "sej:author"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
           "id": "store",
           "say": "Revision 1 is stored by the estate against its expected digest, and its declaration receipt lights Declared.",
           "through": {
@@ -144,6 +158,20 @@
             },
             {
               "click": "state:complete"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
+          "id": "mend",
+          "say": "Here’s the mend, before and after. A shortage is checked first, so one unit left for one requested now answers available.",
+          "through": {
+            "run": "pickup-mended",
+            "execution": "retrial"
+          },
+          "do": [
+            {
+              "click": "sej:retrial"
             }
           ],
           "display": "circuit"

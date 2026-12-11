@@ -154,6 +154,84 @@
           ]
         },
         {
+          "id": "scaffold-request",
+          "say": "The scaffold wrote the step's request in S E J. It reads the series of cash flows from the capability's input and hands it to the port. On our series the preview shows exactly what the library gets.",
+          "do": [
+            {
+              "click": "operation:irr"
+            },
+            {
+              "click": "act:sej"
+            },
+            {
+              "wait": 600
+            },
+            {
+              "type": "input:sejInput",
+              "text": "{\"values\":[-100,50,60]}"
+            },
+            {
+              "wait": 1000
+            },
+            {
+              "hover": "sej-result"
+            },
+            {
+              "click": "cancel"
+            }
+          ]
+        },
+        {
+          "id": "scaffold-selects",
+          "say": "It also wrote what selects each outcome, from the status the port answers. When the port answers computed, the first outcome is selected and the failure isn't.",
+          "do": [
+            {
+              "click": "variant:COMPUTED"
+            },
+            {
+              "click": "act:sej"
+            },
+            {
+              "wait": 600
+            },
+            {
+              "type": "input:sejInput",
+              "text": "{\"irr\":{\"status\":\"COMPUTED\"}}"
+            },
+            {
+              "wait": 1000
+            },
+            {
+              "hover": "sej-result"
+            },
+            {
+              "click": "cancel"
+            },
+            {
+              "click": "variant:NOT_COMPUTED"
+            },
+            {
+              "click": "act:sej"
+            },
+            {
+              "wait": 600
+            },
+            {
+              "type": "input:sejInput",
+              "text": "{\"irr\":{\"status\":\"COMPUTED\"}}"
+            },
+            {
+              "wait": 1000
+            },
+            {
+              "hover": "sej-result"
+            },
+            {
+              "click": "cancel"
+            }
+          ]
+        },
+        {
           "id": "run",
           "say": "Running the new circuit with the same series ends computed.",
           "do": [
@@ -212,9 +290,71 @@
           ]
         },
         {
+          "id": "unnamed-selects",
+          "say": "Here's why those runs ended unnamed. We open the circuit and try its two selections on an answer of no rate. Neither one selects it, so nothing matched.",
+          "do": [
+            {
+              "click": "act:pv-open"
+            },
+            {
+              "click": "variant:COMPUTED"
+            },
+            {
+              "click": "act:sej"
+            },
+            {
+              "wait": 600
+            },
+            {
+              "type": "input:sejInput",
+              "text": "{\"irr\":{\"status\":\"NO_RATE\"}}"
+            },
+            {
+              "wait": 1000
+            },
+            {
+              "hover": "sej-result"
+            },
+            {
+              "click": "cancel"
+            },
+            {
+              "click": "variant:NOT_COMPUTED"
+            },
+            {
+              "click": "act:sej"
+            },
+            {
+              "wait": 600
+            },
+            {
+              "type": "input:sejInput",
+              "text": "{\"irr\":{\"status\":\"NO_RATE\"}}"
+            },
+            {
+              "wait": 1000
+            },
+            {
+              "hover": "sej-result"
+            },
+            {
+              "click": "cancel"
+            }
+          ]
+        },
+        {
           "id": "refusal",
           "say": "So we name that ending. It becomes a refusal of the port and a failure outcome of its circuit, so those runs end declared.",
           "do": [
+            {
+              "click": "crumb:providers"
+            },
+            {
+              "click": "dependency:numpy-financial"
+            },
+            {
+              "click": "port:numpy-financial-irr-port.v1"
+            },
             {
               "click": "finding:pv-port-unnamed-end"
             },
@@ -224,9 +364,43 @@
           ]
         },
         {
+          "id": "refusal-selects",
+          "say": "The new failure outcome has its own selection, written from the status the port now names. The same answer of no rate selects it, so those runs end declared.",
+          "do": [
+            {
+              "click": "act:pv-open"
+            },
+            {
+              "click": "variant:NO_RATE"
+            },
+            {
+              "click": "act:sej"
+            },
+            {
+              "wait": 600
+            },
+            {
+              "type": "input:sejInput",
+              "text": "{\"irr\":{\"status\":\"NO_RATE\"}}"
+            },
+            {
+              "wait": 1000
+            },
+            {
+              "hover": "sej-result"
+            },
+            {
+              "click": "cancel"
+            }
+          ]
+        },
+        {
           "id": "lock",
           "say": "Then we pin the newer lock, a fix release of the NumPy the library runs on.",
           "do": [
+            {
+              "click": "crumb:providers"
+            },
             {
               "click": "dependency:numpy-financial"
             },

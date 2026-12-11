@@ -1,0 +1,56 @@
+{
+  "$schema": "../../contracts/trial.draft.schema.json",
+  "id": "assess-capital-intensity",
+  "simulated": true,
+  "capability": "assess-capital-intensity",
+  "about": "A trial run of a capability a person authors here, simulated: for an input, what the step that calls the statements reader answers, by the step's name (McDonald's kept statements, the same the authoring agent's session keeps). Every other step is worked out by the circuit's own expressions.",
+  "runs": [
+    {
+      "given": {
+        "ticker": "MCD"
+      },
+      "answers": {
+        "read-statements": {
+          "status": "STATEMENTS_READ",
+          "ticker": "MCD",
+          "companyName": "McDonald's Corporation",
+          "currency": "USD",
+          "periods": [
+            "FY2025",
+            "FY2024",
+            "FY2023"
+          ],
+          "income": {
+            "netIncome": [
+              8560000000,
+              8223000000,
+              8469000000
+            ]
+          },
+          "cashFlow": {
+            "operatingCashFlow": [
+              10050000000,
+              9447000000,
+              9612000000
+            ],
+            "capitalExpenditure": [
+              -3050000000,
+              -2775000000,
+              -2357000000
+            ],
+            "dividendsPaid": [
+              -5010000000,
+              -4870000000,
+              -4533000000
+            ]
+          },
+          "sources": [
+            "Income statement FY2025",
+            "Cash flow statement FY2025",
+            "Balance sheet FY2025"
+          ]
+        }
+      }
+    }
+  ]
+}

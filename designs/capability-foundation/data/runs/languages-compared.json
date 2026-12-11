@@ -2,11 +2,11 @@
   "$schema": "../../contracts/run.draft.schema.json",
   "id": "languages-compared",
   "use": "languages",
-  "digest": "sha256:426c5c01d5b7b6d670b64f193df5dcbb383f4186ca695402a39bd0637374347e",
+  "digest": "sha256:85030393bee3ef06127000d98212641d6d7c31a6506aac0e76f10febc486187e",
   "follows": {
     "run": "languages-held",
     "from": "verify",
-    "digest": "sha256:17c3ad77f84280b1a499e62037748366c9d9ebcceb22c0cdb54337a90a1fcb76"
+    "digest": "sha256:26ae5f56d301fabc7ebecad9007a36ddafc5e068f9ff12d60a486a463489c52e"
   },
   "subject": {
     "kind": "generation",
@@ -175,7 +175,7 @@
         "id": "r-verify",
         "kind": "verification-receipt.v1",
         "proves": "verified",
-        "digest": "sha256:bd16bc9b20e4e292d451c0cf9c3de04375983d8ea922ec10f173dc4e09ce9c5f",
+        "digest": "sha256:53594a04f7ab8e04f7cb3854825860c90ab81df69e53c6f1b0ea9de1337b1aff",
         "previous": "sha256:a901900793a9eecd48fb6c139a8d73fd5cfa320a9931ebc72ec219f645786035"
       },
       "beat": "api-catalogue-maintenance/agent-conversations#verify"
@@ -194,8 +194,8 @@
         "id": "r-fulfill",
         "kind": "fulfillment-receipt.v1",
         "proves": "fulfilled",
-        "digest": "sha256:cf5a64cb3e9be62e753eb246e64b09e3e848ac6e084f667fd39c482e3ee4b52a",
-        "previous": "sha256:bd16bc9b20e4e292d451c0cf9c3de04375983d8ea922ec10f173dc4e09ce9c5f"
+        "digest": "sha256:0923aafa9148ff644759d6a85e76aa75e99b888a8ce2b200a8149643aa4d8111",
+        "previous": "sha256:53594a04f7ab8e04f7cb3854825860c90ab81df69e53c6f1b0ea9de1337b1aff"
       },
       "beat": "coding-agent/pickup#finished"
     }
@@ -267,7 +267,400 @@
     {
       "key": "compare",
       "word": "Compare the kernels’ evidence",
-      "observed": "Each kernel’s observation is kept in one shape with input, outcome, value and runtime, so the four stand side by side."
+      "observed": "Each kernel’s observation is kept in one shape with input, outcome, value and runtime, so the four stand side by side.",
+      "sej": [
+        {
+          "word": "Each kernel’s observation in one shape, whatever shape it came in",
+          "at": "/operations/compare/binding",
+          "before": null,
+          "after": {
+            "op": "map",
+            "from": {
+              "op": "path",
+              "path": "evidence.observations"
+            },
+            "as": "o",
+            "value": {
+              "op": "if",
+              "when": {
+                "op": "equals",
+                "left": {
+                  "op": "path",
+                  "path": "Kernel",
+                  "from": "o"
+                },
+                "right": {
+                  "op": "literal",
+                  "value": "csharp"
+                }
+              },
+              "then": {
+                "op": "object",
+                "fields": {
+                  "kernel": {
+                    "op": "path",
+                    "path": "Kernel",
+                    "from": "o"
+                  },
+                  "input": {
+                    "op": "object",
+                    "fields": {
+                      "store": {
+                        "op": "path",
+                        "path": "Request.Store",
+                        "from": "o"
+                      },
+                      "sku": {
+                        "op": "path",
+                        "path": "Request.Sku",
+                        "from": "o"
+                      },
+                      "requested": {
+                        "op": "path",
+                        "path": "Request.Requested",
+                        "from": "o"
+                      }
+                    }
+                  },
+                  "outcome": {
+                    "op": "path",
+                    "path": "Outcome",
+                    "from": "o"
+                  },
+                  "value": {
+                    "op": "object",
+                    "fields": {
+                      "unreserved": {
+                        "op": "path",
+                        "path": "Result.Unreserved",
+                        "from": "o"
+                      }
+                    }
+                  },
+                  "runtime": {
+                    "op": "path",
+                    "path": "Host",
+                    "from": "o"
+                  }
+                }
+              },
+              "else": {
+                "op": "if",
+                "when": {
+                  "op": "equals",
+                  "left": {
+                    "op": "path",
+                    "path": "kernel",
+                    "from": "o"
+                  },
+                  "right": {
+                    "op": "literal",
+                    "value": "java"
+                  }
+                },
+                "then": {
+                  "op": "object",
+                  "fields": {
+                    "kernel": {
+                      "op": "path",
+                      "path": "kernel",
+                      "from": "o"
+                    },
+                    "input": {
+                      "op": "object",
+                      "fields": {
+                        "store": {
+                          "op": "path",
+                          "path": "args.store",
+                          "from": "o"
+                        },
+                        "sku": {
+                          "op": "path",
+                          "path": "args.sku",
+                          "from": "o"
+                        },
+                        "requested": {
+                          "op": "path",
+                          "path": "args.requested",
+                          "from": "o"
+                        }
+                      }
+                    },
+                    "outcome": {
+                      "op": "path",
+                      "path": "selected",
+                      "from": "o"
+                    },
+                    "value": {
+                      "op": "object",
+                      "fields": {
+                        "unreserved": {
+                          "op": "path",
+                          "path": "answer.unreserved",
+                          "from": "o"
+                        }
+                      }
+                    },
+                    "runtime": {
+                      "op": "path",
+                      "path": "vm",
+                      "from": "o"
+                    }
+                  }
+                },
+                "else": {
+                  "op": "object",
+                  "fields": {
+                    "kernel": {
+                      "op": "path",
+                      "path": "kernel",
+                      "from": "o"
+                    },
+                    "input": {
+                      "op": "object",
+                      "fields": {
+                        "store": {
+                          "op": "path",
+                          "path": "input.store",
+                          "from": "o"
+                        },
+                        "sku": {
+                          "op": "path",
+                          "path": "input.sku",
+                          "from": "o"
+                        },
+                        "requested": {
+                          "op": "path",
+                          "path": "input.requested",
+                          "from": "o"
+                        }
+                      }
+                    },
+                    "outcome": {
+                      "op": "path",
+                      "path": "outcome",
+                      "from": "o"
+                    },
+                    "value": {
+                      "op": "object",
+                      "fields": {
+                        "unreserved": {
+                          "op": "path",
+                          "path": "value.unreserved",
+                          "from": "o"
+                        }
+                      }
+                    },
+                    "runtime": {
+                      "op": "path",
+                      "path": "runtime",
+                      "from": "o"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "example": {
+            "input": {
+              "evidence": {
+                "observations": [
+                  {
+                    "kernel": "node",
+                    "input": {
+                      "store": "417",
+                      "sku": "TRAIL-RUNNER-9",
+                      "requested": 1
+                    },
+                    "outcome": "AVAILABLE",
+                    "value": {
+                      "unreserved": 1
+                    },
+                    "runtime": "node 22.11"
+                  },
+                  {
+                    "kernel": "python",
+                    "input": {
+                      "store": "417",
+                      "sku": "TRAIL-RUNNER-9",
+                      "requested": 1
+                    },
+                    "outcome": "AVAILABLE",
+                    "value": {
+                      "unreserved": 1
+                    },
+                    "runtime": "python 3.12"
+                  },
+                  {
+                    "Kernel": "csharp",
+                    "Request": {
+                      "Store": "417",
+                      "Sku": "TRAIL-RUNNER-9",
+                      "Requested": 1
+                    },
+                    "Outcome": "AVAILABLE",
+                    "Result": {
+                      "Unreserved": 1
+                    },
+                    "Host": ".NET 9.0"
+                  },
+                  {
+                    "kernel": "java",
+                    "args": {
+                      "store": "417",
+                      "sku": "TRAIL-RUNNER-9",
+                      "requested": 1
+                    },
+                    "selected": "AVAILABLE",
+                    "answer": {
+                      "unreserved": 1
+                    },
+                    "vm": "temurin 21"
+                  }
+                ]
+              }
+            }
+          },
+          "answer": [
+            {
+              "kernel": "node",
+              "input": {
+                "store": "417",
+                "sku": "TRAIL-RUNNER-9",
+                "requested": 1
+              },
+              "outcome": "AVAILABLE",
+              "value": {
+                "unreserved": 1
+              },
+              "runtime": "node 22.11"
+            },
+            {
+              "kernel": "python",
+              "input": {
+                "store": "417",
+                "sku": "TRAIL-RUNNER-9",
+                "requested": 1
+              },
+              "outcome": "AVAILABLE",
+              "value": {
+                "unreserved": 1
+              },
+              "runtime": "python 3.12"
+            },
+            {
+              "kernel": "csharp",
+              "input": {
+                "store": "417",
+                "sku": "TRAIL-RUNNER-9",
+                "requested": 1
+              },
+              "outcome": "AVAILABLE",
+              "value": {
+                "unreserved": 1
+              },
+              "runtime": ".NET 9.0"
+            },
+            {
+              "kernel": "java",
+              "input": {
+                "store": "417",
+                "sku": "TRAIL-RUNNER-9",
+                "requested": 1
+              },
+              "outcome": "AVAILABLE",
+              "value": {
+                "unreserved": 1
+              },
+              "runtime": "temurin 21"
+            }
+          ]
+        },
+        {
+          "word": "Comparable when every row’s outcome equals the first row’s",
+          "at": "/outcomes/COMPARABLE/selection",
+          "before": null,
+          "after": {
+            "op": "every",
+            "from": {
+              "op": "path",
+              "path": "compare"
+            },
+            "as": "r",
+            "where": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "outcome",
+                "from": "r"
+              },
+              "right": {
+                "op": "path",
+                "path": "compare.0.outcome"
+              }
+            }
+          },
+          "example": {
+            "input": {
+              "compare": [
+                {
+                  "kernel": "node",
+                  "input": {
+                    "store": "417",
+                    "sku": "TRAIL-RUNNER-9",
+                    "requested": 1
+                  },
+                  "outcome": "AVAILABLE",
+                  "value": {
+                    "unreserved": 1
+                  },
+                  "runtime": "node 22.11"
+                },
+                {
+                  "kernel": "python",
+                  "input": {
+                    "store": "417",
+                    "sku": "TRAIL-RUNNER-9",
+                    "requested": 1
+                  },
+                  "outcome": "AVAILABLE",
+                  "value": {
+                    "unreserved": 1
+                  },
+                  "runtime": "python 3.12"
+                },
+                {
+                  "kernel": "csharp",
+                  "input": {
+                    "store": "417",
+                    "sku": "TRAIL-RUNNER-9",
+                    "requested": 1
+                  },
+                  "outcome": "AVAILABLE",
+                  "value": {
+                    "unreserved": 1
+                  },
+                  "runtime": ".NET 9.0"
+                },
+                {
+                  "kernel": "java",
+                  "input": {
+                    "store": "417",
+                    "sku": "TRAIL-RUNNER-9",
+                    "requested": 1
+                  },
+                  "outcome": "AVAILABLE",
+                  "value": {
+                    "unreserved": 1
+                  },
+                  "runtime": "temurin 21"
+                }
+              ]
+            }
+          },
+          "answer": true
+        }
+      ]
     },
     {
       "key": "close",

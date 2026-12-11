@@ -205,6 +205,20 @@
           "display": "estate"
         },
         {
+          "id": "compared-written",
+          "say": "Here’s the expression that does it. For each kernel it reads that kernel’s own shape and answers one shape. That shape has the same five fields for every kernel. Then a second expression says the four are comparable when every outcome matches the first.",
+          "through": {
+            "run": "languages-compared",
+            "execution": "compare"
+          },
+          "do": [
+            {
+              "click": "sej:compare"
+            }
+          ],
+          "display": "estate"
+        },
+        {
           "id": "verified",
           "say": "Since the four compare, we get the verification receipt.",
           "through": {

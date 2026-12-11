@@ -2,11 +2,11 @@
   "$schema": "../../contracts/run.draft.schema.json",
   "id": "selection-answered",
   "use": "selection",
-  "digest": "sha256:f613ed88ad3ed95f9e440a99143d2d143b0910a5a8fcbe9f11796f5119eed8d4",
+  "digest": "sha256:f751f1c20397aef97b0cf2fcc879487b55ab11bcae1d09554ec2d36611529699",
   "follows": {
     "run": "selection-held",
     "from": "fulfill",
-    "digest": "sha256:c4a431fc863ea9416b36d9f8dab8f0d6d8bae856bb3a8c2bb7f590988397a285"
+    "digest": "sha256:d30043a819b58547e975cd54f4da2798631cb09dced033ccf9d27ed00388a3a1"
   },
   "subject": {
     "kind": "generation",
@@ -208,7 +208,7 @@
         "id": "r-fulfill",
         "kind": "fulfillment-receipt.v1",
         "proves": "fulfilled",
-        "digest": "sha256:f57ab97372250eb391dbe1ddfb03ec63cfe6d858cd5dce8788a629f458987e62",
+        "digest": "sha256:cb31cf4f70e97f1ea5f268d6e5f6f59312c1539ce02f03d073dfa2a5f79bb782",
         "previous": "sha256:fefb134351b5ce06b5b4e99c78b90e0aaa86252d2d320fd493f61fb5e877134e"
       }
     }
@@ -280,7 +280,152 @@
     {
       "key": "choose",
       "word": "Choose the passages",
-      "observed": "OV3 picks the Run Analysis passages that answer the first unmet obligation and says why it passed over each other candidate."
+      "observed": "OV3 picks the Run Analysis passages that answer the first unmet obligation and says why it passed over each other candidate.",
+      "sej": [
+        {
+          "word": "The passages whose answers meet the first unmet obligation",
+          "at": "/selection/choose",
+          "before": {
+            "op": "map",
+            "from": {
+              "op": "filter",
+              "from": {
+                "op": "path",
+                "path": "candidates"
+              },
+              "as": "c",
+              "where": {
+                "op": "equals",
+                "left": {
+                  "op": "path",
+                  "path": "read",
+                  "from": "c"
+                },
+                "right": {
+                  "op": "literal",
+                  "value": true
+                }
+              }
+            },
+            "as": "c",
+            "value": {
+              "op": "path",
+              "path": "id",
+              "from": "c"
+            }
+          },
+          "after": {
+            "op": "let",
+            "bindings": {
+              "unmet": {
+                "op": "find",
+                "from": {
+                  "op": "path",
+                  "path": "objective.obligations"
+                },
+                "as": "o",
+                "where": {
+                  "op": "equals",
+                  "left": {
+                    "op": "path",
+                    "path": "met",
+                    "from": "o"
+                  },
+                  "right": {
+                    "op": "literal",
+                    "value": false
+                  }
+                }
+              }
+            },
+            "value": {
+              "op": "map",
+              "from": {
+                "op": "filter",
+                "from": {
+                  "op": "path",
+                  "path": "candidates"
+                },
+                "as": "c",
+                "where": {
+                  "op": "includes",
+                  "in": {
+                    "op": "path",
+                    "path": "answers",
+                    "from": "c"
+                  },
+                  "value": {
+                    "op": "path",
+                    "path": "id",
+                    "from": "unmet"
+                  }
+                }
+              },
+              "as": "c",
+              "value": {
+                "op": "path",
+                "path": "id",
+                "from": "c"
+              }
+            }
+          },
+          "example": {
+            "input": {
+              "objective": {
+                "obligations": [
+                  {
+                    "id": "question-asked",
+                    "met": true
+                  },
+                  {
+                    "id": "difference-drawn",
+                    "met": false
+                  },
+                  {
+                    "id": "answer-cited",
+                    "met": false
+                  }
+                ]
+              },
+              "candidates": [
+                {
+                  "id": "read-run-evidence",
+                  "read": true,
+                  "answers": []
+                },
+                {
+                  "id": "run-analysis-lease",
+                  "read": false,
+                  "answers": [
+                    "difference-drawn",
+                    "answer-cited"
+                  ]
+                },
+                {
+                  "id": "run-analysis-lock",
+                  "read": false,
+                  "answers": [
+                    "difference-drawn",
+                    "answer-cited"
+                  ]
+                },
+                {
+                  "id": "run-analysis-index",
+                  "read": false,
+                  "answers": []
+                }
+              ]
+            }
+          },
+          "answer": [
+            "run-analysis-lease",
+            "run-analysis-lock"
+          ],
+          "was": [
+            "read-run-evidence"
+          ]
+        }
+      ]
     },
     {
       "key": "answer",
@@ -297,7 +442,55 @@
     {
       "key": "close",
       "word": "Close the request",
-      "observed": "The answer’s obligation is met, OV3 stops, and the engineer reads it."
+      "observed": "The answer’s obligation is met, OV3 stops, and the engineer reads it.",
+      "sej": [
+        {
+          "word": "The request is closed when every obligation is met",
+          "at": "/fulfillment/close",
+          "before": null,
+          "after": {
+            "op": "every",
+            "from": {
+              "op": "path",
+              "path": "objective.obligations"
+            },
+            "as": "o",
+            "where": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "met",
+                "from": "o"
+              },
+              "right": {
+                "op": "literal",
+                "value": true
+              }
+            }
+          },
+          "example": {
+            "input": {
+              "objective": {
+                "obligations": [
+                  {
+                    "id": "question-asked",
+                    "met": true
+                  },
+                  {
+                    "id": "difference-drawn",
+                    "met": true
+                  },
+                  {
+                    "id": "answer-cited",
+                    "met": true
+                  }
+                ]
+              }
+            }
+          },
+          "answer": true
+        }
+      ]
     }
   ]
 }

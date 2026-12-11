@@ -152,6 +152,84 @@
           ]
         },
         {
+          "id": "scaffold-request",
+          "say": "The scaffold wrote the step's request in S E J. It reads the market and the date from the capability's input and hands both to the port. On our scenario the preview shows the request the service gets.",
+          "do": [
+            {
+              "click": "operation:last-session"
+            },
+            {
+              "click": "act:sej"
+            },
+            {
+              "wait": 600
+            },
+            {
+              "type": "input:sejInput",
+              "text": "{\"market\":\"XNYS\",\"before\":\"2026-11-27\"}"
+            },
+            {
+              "wait": 1000
+            },
+            {
+              "hover": "sej-result"
+            },
+            {
+              "click": "cancel"
+            }
+          ]
+        },
+        {
+          "id": "scaffold-selects",
+          "say": "It also wrote what selects each outcome, from the status the port answers. On an answered reply the answered outcome is selected, and an unknown market isn't.",
+          "do": [
+            {
+              "click": "variant:ANSWERED"
+            },
+            {
+              "click": "act:sej"
+            },
+            {
+              "wait": 600
+            },
+            {
+              "type": "input:sejInput",
+              "text": "{\"last-session\":{\"status\":\"ANSWERED\"}}"
+            },
+            {
+              "wait": 1000
+            },
+            {
+              "hover": "sej-result"
+            },
+            {
+              "click": "cancel"
+            },
+            {
+              "click": "variant:MARKET_UNKNOWN"
+            },
+            {
+              "click": "act:sej"
+            },
+            {
+              "wait": 600
+            },
+            {
+              "type": "input:sejInput",
+              "text": "{\"last-session\":{\"status\":\"ANSWERED\"}}"
+            },
+            {
+              "wait": 1000
+            },
+            {
+              "hover": "sej-result"
+            },
+            {
+              "click": "cancel"
+            }
+          ]
+        },
+        {
           "id": "run",
           "say": "Running it with the scenario's values ends answered.",
           "do": [
@@ -205,9 +283,33 @@
           ]
         },
         {
+          "id": "carries-before",
+          "say": "Before we take the change, here's what the circuit's result carries now, written in S E J. Each member is read from the step's answer, and none of them is the early close.",
+          "do": [
+            {
+              "click": "port:market-calendar-last-session-port.v1"
+            },
+            {
+              "click": "act:pv-open"
+            },
+            {
+              "click": "then"
+            },
+            {
+              "hover": "then-carries"
+            }
+          ]
+        },
+        {
           "id": "api",
           "say": "The editor shows what changed. The last session's answer gains one field, a yes or no on an early close.",
           "do": [
+            {
+              "click": "crumb:providers"
+            },
+            {
+              "click": "dependency:market-calendar"
+            },
             {
               "click": "finding:pv-api-changed"
             }
@@ -223,9 +325,30 @@
           ]
         },
         {
+          "id": "carries-after",
+          "say": "The new answer is carried too. The result's S E J gains one more member, read from the same step's answer, so a caller gets whether the market closes early.",
+          "do": [
+            {
+              "click": "port:market-calendar-last-session-port.v1"
+            },
+            {
+              "click": "act:pv-open"
+            },
+            {
+              "click": "then"
+            },
+            {
+              "hover": "then-carries"
+            }
+          ]
+        },
+        {
           "id": "reverify",
           "say": "Verified again, the scenario still answers the 25th, now with its early close.",
           "do": [
+            {
+              "click": "crumb:providers"
+            },
             {
               "click": "port:market-calendar-last-session-port.v1"
             },

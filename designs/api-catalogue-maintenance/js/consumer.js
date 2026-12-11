@@ -18,9 +18,13 @@ import { codeOf, inlineOf } from '../../coding-agent/js/syntax.js';
 import { activeOf, addCommand, short, tryOf } from './model.js';
 import { changesOf, commitOf, editorOf, formOf, partOf, tile } from './lens.js';
 import { picHtml, rowTile } from './art.js';
+import { programOfDeclaration, sejOf } from './sej-view.js';
 import { objectOf } from './engineering.js';
 import { fill, sqlStep } from './sql.js';
 import { sha256 } from './sha256.js';
+
+/** An authored make stands authored. @param {any} S @param {any} m */
+const a0 = (S, m) => !!S.authored[m.id];
 
 /** @param {any} v */
 const cmd = (v) => esc(JSON.stringify(v));
@@ -286,6 +290,7 @@ export function consumerLensOf(S, D) {
     }
     if (m.kind === 'own') tiles.push(tile('need-seen', { ...T.seen, value: fill(T.seen.value, { n: n.seen.length }), sub: T.seen.sub, pop: n.seen.join('\n') }));
     if (m.kind === 'command' || m.kind === 'foundation') extra = fixturesOf(D, C, m);
+    if (m.kind === 'authored' && a0(S, m)) extra += declarationSejOf(D, m);
     if (m.kind === 'foundation' || m.kind === 'authored') extra += `<div class="fld cn-fx"><span>${esc(m.kind === 'foundation' ? W.editor.foundation.addition : W.editor.author.declaration)}</span>${codeOf(D, m.kind === 'foundation' ? m.addition : m.declaration)}</div>`;
     // What it can do from here: make it, or open what makes it; and see it where the consumer shows it.
     if (st === 'open' && m.kind === 'authored') acts.push(act(D, 'author', { make: m.id }, { primary: true, off: !m.after.every((/** @type {string} */ id) => statusOf(S, D, makeOf(C, id)) === 'served') }));
@@ -320,7 +325,7 @@ const foot = (D, word, off) => `<div class="ed-foot">${btn('cancel', { cancel: t
 function consumerEditorOf(S, D, C) {
   const W = D.surface.consumer.editor, m = makeOf(C, S.editor.make);
   if (!m) return editorOf(S, D);
-  if (m.kind === 'command') return editorOf(S, D).replace('<div class="ed-foot">', `${fixturesOf(D, C, m)}<p class="ed-note">${icon('info')}${esc(fill(W.made, { n: m.fixtures.length }))}</p><div class="ed-foot">`);
+  if (m.kind === 'command') return editorOf(S, D, { input: m.fixtures[0]?.input }).replace('<div class="ed-foot">', `${fixturesOf(D, C, m)}<p class="ed-note">${icon('info')}${esc(fill(W.made, { n: m.fixtures.length }))}</p><div class="ed-foot">`);
   if (m.kind === 'foundation') {
     const F = W.foundation, K = C.contracts[m.contract], n = S.E.commands.filter(live).length;
     const kernels = K.kernels ? D.catalogue.host.kernels.map((/** @type {string} */ k) => { const Lg = D.scale.languages[k] ?? { word: k }; return `<span class="cn-k" title="${esc(Lg.word)}">${picHtml(D, Lg.art, 'braces')}</span>`; }).join('') : '';
@@ -329,8 +334,11 @@ function consumerEditorOf(S, D, C) {
       + `${fixturesOf(D, C, m)}<p class="ed-note">${icon('info')}${esc(F.simulated)}</p>${foot(D, F.ok, false)}</div>`;
   }
   const A = W.author;
-  return `<div class="editor" data-editor="author"><h3>${icon('compose')}${esc(fill(A.title, m))}</h3><p class="ed-note">${esc(m.about)}</p><p class="ed-note">${esc(A.note)}</p><div class="fld"><span>${esc(A.declaration)}</span>${codeOf(D, m.declaration)}</div>${foot(D, A.ok, false)}</div>`;
+  return `<div class="editor" data-editor="author"><h3>${icon('compose')}${esc(fill(A.title, m))}</h3><p class="ed-note">${esc(m.about)}</p><p class="ed-note">${esc(A.note)}</p><div class="fld"><span>${esc(A.declaration)}</span>${codeOf(D, m.declaration)}</div>${declarationSejOf(D, m)}${foot(D, A.ok, false)}</div>`;
 }
+
+/** A declaration's SEJ as it is written, worked out on its example, and handed to author-capability. @param {any} D @param {any} m */
+const declarationSejOf = (D, m) => sejOf(D, { program: programOfDeclaration(m.declaration), input: m.trial.input, answers: m.trial.answers, handed: 'author' });
 
 // ------------------------------------------------------------------ popups
 

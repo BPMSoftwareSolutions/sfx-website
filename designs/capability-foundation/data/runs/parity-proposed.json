@@ -2,11 +2,11 @@
   "$schema": "../../contracts/run.draft.schema.json",
   "id": "parity-proposed",
   "use": "parity",
-  "digest": "sha256:e1da8145047ccd0ba7ee26338c530e6c829bbc9b928b92ebc9fc715439516754",
+  "digest": "sha256:b4cfb791205a0b1a14a3a331923c95e2fe4505cba59426d5756662c252558805",
   "follows": {
     "run": "parity-held",
     "from": "execute",
-    "digest": "sha256:9029e3f04d2445b08b5878795f977623b199a06112fc8930eb0d754fac381961"
+    "digest": "sha256:038cb6df59a36bec02153f7724d557e272215d39fa0d24a8c0f09bcc7f8abb2a"
   },
   "subject": {
     "kind": "generation",
@@ -324,13 +324,172 @@
       "key": "parity",
       "word": "Show behavioral parity",
       "observed": "6 of 6 tests pass on the code as it was and as replaced.",
-      "source": "coding-agent/reuse#tests"
+      "source": "coding-agent/reuse#tests",
+      "sej": [
+        {
+          "word": "Every test ends the same on the code as replaced as on the code as it was",
+          "at": "/operations/parity/binding",
+          "before": null,
+          "after": {
+            "op": "every",
+            "from": {
+              "op": "path",
+              "path": "tests"
+            },
+            "as": "t",
+            "where": {
+              "op": "structural-equals",
+              "left": {
+                "op": "path",
+                "path": "code.outcome",
+                "from": "t"
+              },
+              "right": {
+                "op": "path",
+                "path": "replaced.outcome",
+                "from": "t"
+              }
+            }
+          },
+          "example": {
+            "input": {
+              "tests": [
+                {
+                  "name": "host times keep their UTC instant with seven fractional digits or no zone",
+                  "code": {
+                    "outcome": "PASSED"
+                  },
+                  "replaced": {
+                    "outcome": "PASSED"
+                  }
+                },
+                {
+                  "name": "a live run is named by the channel record itself, before any graph is captured",
+                  "code": {
+                    "outcome": "PASSED"
+                  },
+                  "replaced": {
+                    "outcome": "PASSED"
+                  }
+                },
+                {
+                  "name": "a run joined part-way is listed by its own identity and never as held",
+                  "code": {
+                    "outcome": "PASSED"
+                  },
+                  "replaced": {
+                    "outcome": "PASSED"
+                  }
+                },
+                {
+                  "name": "live and retained rows merge by run, live state first, newest first",
+                  "code": {
+                    "outcome": "PASSED"
+                  },
+                  "replaced": {
+                    "outcome": "PASSED"
+                  }
+                },
+                {
+                  "name": "the API host list of retained runs becomes one row per run, never inferring completion",
+                  "code": {
+                    "outcome": "PASSED"
+                  },
+                  "replaced": {
+                    "outcome": "PASSED"
+                  }
+                },
+                {
+                  "name": "a run ID names its capability only through its own retained record",
+                  "code": {
+                    "outcome": "PASSED"
+                  },
+                  "replaced": {
+                    "outcome": "PASSED"
+                  }
+                }
+              ]
+            }
+          },
+          "answer": true
+        }
+      ]
     },
     {
       "key": "open",
       "word": "Open the pull request",
       "observed": "The pull request opens on the repository the code came from, through the vault’s credential for pull requests, carrying the parity evidence.",
-      "source": "coding-agent/reuse#proposed"
+      "source": "coding-agent/reuse#proposed",
+      "sej": [
+        {
+          "word": "The pull request’s request, from the command’s input and the parity answer",
+          "at": "/operations/open/binding",
+          "before": null,
+          "after": {
+            "op": "object",
+            "fields": {
+              "repository": {
+                "op": "path",
+                "path": "repository"
+              },
+              "path": {
+                "op": "path",
+                "path": "path"
+              },
+              "base": {
+                "op": "path",
+                "path": "base"
+              },
+              "credential": {
+                "op": "path",
+                "path": "credential"
+              },
+              "branch": {
+                "op": "literal",
+                "value": "sidefx/run-rows-as-capabilities"
+              },
+              "title": {
+                "op": "literal",
+                "value": "Call the run-row capabilities in place of their functions"
+              },
+              "parity": {
+                "op": "path",
+                "path": "parity"
+              },
+              "draft": {
+                "op": "equals",
+                "left": {
+                  "op": "path",
+                  "path": "parity"
+                },
+                "right": {
+                  "op": "literal",
+                  "value": false
+                }
+              }
+            }
+          },
+          "example": {
+            "input": {
+              "repository": "sfx-platform",
+              "path": "live-circuit",
+              "base": "dca3fb7",
+              "credential": "vault:repository-pull-requests",
+              "parity": true
+            }
+          },
+          "answer": {
+            "repository": "sfx-platform",
+            "path": "live-circuit",
+            "base": "dca3fb7",
+            "credential": "vault:repository-pull-requests",
+            "branch": "sidefx/run-rows-as-capabilities",
+            "title": "Call the run-row capabilities in place of their functions",
+            "parity": true,
+            "draft": false
+          }
+        }
+      ]
     },
     {
       "key": "evidence",

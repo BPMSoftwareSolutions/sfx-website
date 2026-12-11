@@ -2,7 +2,7 @@
   "$schema": "../../contracts/run.draft.schema.json",
   "id": "verifier-held",
   "use": "verifier",
-  "digest": "sha256:0a250d21dfa3f76ed9df9e64805db54f00cb820ba597f9be111768543d0b7738",
+  "digest": "sha256:f3f6ea9f1c0d30462a7ad8ce8c7029a040688c99fdffa58ec1ee7611d5b914f9",
   "follows": null,
   "subject": {
     "kind": "capability",
@@ -127,7 +127,7 @@
       "receipt": {
         "id": "r-specify",
         "kind": "specification-receipt.v1",
-        "digest": "sha256:44e97991212c80ddafec4bcf770e6388cb02f56eb24f3fd10db0ecdf8e7b0869",
+        "digest": "sha256:81ed1d7c17b09d41c122fd2813c1363950aea11ee48bbd4682ed6132b4de1593",
         "previous": "sha256:c4726d6d9d7398b0d9a4bf7d8c2ed2b5a73c152090da38c93a49a02d2e138d91"
       }
     },
@@ -145,8 +145,8 @@
         "id": "r-declare",
         "kind": "declaration-receipt.v1",
         "proves": "declared",
-        "digest": "sha256:648604020f75718d244d72441174cd5ab41b10f47d6db29ad0c1717a5589698d",
-        "previous": "sha256:44e97991212c80ddafec4bcf770e6388cb02f56eb24f3fd10db0ecdf8e7b0869"
+        "digest": "sha256:9af7b3b31a4b6ce509864a78f24436080b8cce39072e1625e222213fe1486902",
+        "previous": "sha256:81ed1d7c17b09d41c122fd2813c1363950aea11ee48bbd4682ed6132b4de1593"
       }
     },
     {
@@ -163,8 +163,8 @@
         "id": "r-validate",
         "kind": "completeness-receipt.v1",
         "proves": "complete",
-        "digest": "sha256:db3ef96193c654c56b8938860ee4a8acfadc6dd66c1e99c07add82cc2b3230cd",
-        "previous": "sha256:648604020f75718d244d72441174cd5ab41b10f47d6db29ad0c1717a5589698d"
+        "digest": "sha256:b3c960be6bb216743d31886b1c531cd33178d8d9afac3248a34737dcb69cc589",
+        "previous": "sha256:9af7b3b31a4b6ce509864a78f24436080b8cce39072e1625e222213fe1486902"
       }
     },
     {
@@ -181,8 +181,8 @@
         "id": "r-publish",
         "kind": "publication-receipt.v1",
         "proves": "published",
-        "digest": "sha256:a528fcd48ab09f5d8ea16254db61d7fda90303556e23a485089c766410634604",
-        "previous": "sha256:db3ef96193c654c56b8938860ee4a8acfadc6dd66c1e99c07add82cc2b3230cd"
+        "digest": "sha256:68322d75a7bc0fc02b2ee4c9ef3b8d2d75679ded34385faf2c066360c4784144",
+        "previous": "sha256:b3c960be6bb216743d31886b1c531cd33178d8d9afac3248a34737dcb69cc589"
       }
     },
     {
@@ -200,8 +200,8 @@
         "id": "r-activate",
         "kind": "activation-receipt.v1",
         "proves": "active",
-        "digest": "sha256:fff9d8bce363f7f086c0a316ebd3ad0b2a4c6e556ca95ba1c9f7bcc5fdc9ba3f",
-        "previous": "sha256:a528fcd48ab09f5d8ea16254db61d7fda90303556e23a485089c766410634604"
+        "digest": "sha256:bad948d6acc783cf05c374336e363e23c5820705b581240fc1af0553b631aaa9",
+        "previous": "sha256:68322d75a7bc0fc02b2ee4c9ef3b8d2d75679ded34385faf2c066360c4784144"
       }
     },
     {
@@ -218,8 +218,8 @@
         "id": "r-resolve",
         "kind": "resolution-receipt.v1",
         "proves": "available",
-        "digest": "sha256:6716fea6f60d9de820fb8d59eac967ba02f0a7894c6a4b7247b7cecb58161812",
-        "previous": "sha256:fff9d8bce363f7f086c0a316ebd3ad0b2a4c6e556ca95ba1c9f7bcc5fdc9ba3f"
+        "digest": "sha256:f9f0894a1f3e323f0df20c9639af4f6e44774375c54e49b0bf80f83b48d5323d",
+        "previous": "sha256:bad948d6acc783cf05c374336e363e23c5820705b581240fc1af0553b631aaa9"
       }
     },
     {
@@ -239,8 +239,8 @@
         "id": "r-verify",
         "kind": "verification-receipt.v1",
         "proves": "verified",
-        "digest": "sha256:e01d9947b1183dab712075e090ed3684df5f9e7f05c1324078f690862affacce",
-        "previous": "sha256:6716fea6f60d9de820fb8d59eac967ba02f0a7894c6a4b7247b7cecb58161812"
+        "digest": "sha256:dd79ad0101537ed53684395bcc2022e118e1531de9909a5f082ab83c3c86226d",
+        "previous": "sha256:f9f0894a1f3e323f0df20c9639af4f6e44774375c54e49b0bf80f83b48d5323d"
       }
     },
     {
@@ -301,7 +301,65 @@
     {
       "key": "author",
       "word": "Compose revision 211",
-      "observed": "Revision 211 adds one rule: a run whose outcome is right but whose effect is missing fails."
+      "observed": "Revision 211 adds one rule: a run whose outcome is right but whose effect is missing fails.",
+      "sej": [
+        {
+          "word": "Whether a run passes, from its outcome and its effect",
+          "at": "/then/passes",
+          "before": {
+            "op": "equals",
+            "left": {
+              "op": "path",
+              "path": "outcome"
+            },
+            "right": {
+              "op": "path",
+              "path": "expected"
+            }
+          },
+          "after": {
+            "op": "if",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "outcome"
+              },
+              "right": {
+                "op": "path",
+                "path": "expected"
+              }
+            },
+            "then": {
+              "op": "equals",
+              "left": {
+                "op": "type",
+                "value": {
+                  "op": "path",
+                  "path": "effect"
+                }
+              },
+              "right": {
+                "op": "literal",
+                "value": "object"
+              }
+            },
+            "else": {
+              "op": "literal",
+              "value": false
+            }
+          },
+          "example": {
+            "input": {
+              "outcome": "REFUNDED",
+              "expected": "REFUNDED",
+              "effect": null
+            }
+          },
+          "answer": false,
+          "was": true
+        }
+      ]
     },
     {
       "key": "store",
