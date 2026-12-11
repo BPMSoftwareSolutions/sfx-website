@@ -19,11 +19,13 @@
  *   - every beat whose action builds or updates a circuit (data/commands.json builds) carries its edits to the SEJ, they apply to the scene's
  *     starting sources (each the capability circuit maintenance's data/circuits keeps, with the fixture's pins), and the beat shows circuit
  *     maintenance's shared strip of what it did, no other; a beat that carries none draws none;
+ *   - every fixture run a scene draws is resolved through a kernel: it names the kernel, each call the kernel that resolved it, and says its
+ *     values are synthetic; and no scene ends with a classified (pii, phi) input reaching a model step unredacted;
  *   - the T-SQL engine answers every vector in data/sql-vectors.json (scripts/sql-check.mjs).
  *
  *   node designs/run-analysis/scripts/check.mjs                      exits 1 on any finding
  *   node designs/run-analysis/scripts/check.mjs --only glyphs,words  only those sections, to rerun what a fix touched
- *   sections: contracts data agent names glyphs words panels scenes speech reveal steps sej sql engine
+ *   sections: contracts data agent names glyphs words panels scenes speech reveal steps sej fixtures sql engine
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -319,6 +321,40 @@ if (on('sej')) {
     }
   }
   report(`every beat that builds or updates a circuit carries its edits to the SEJ, ${edited} of them, each applying and showing circuit maintenance's shared strip under its work`, found);
+}
+
+// ------------------------------------------------------------------ every fixture run is resolved through a kernel, on synthetic values
+if (on('fixtures')) {
+  const { worldAt } = await import('../js/scene.js');
+  const { featureFindingsOf } = await import(pathToFileURL(path.join(ROOT, 'designs/circuit-maintenance/js/feature.js')).href);
+  const { view } = await import('../js/app.js');
+  const kernels = new Set(D.cm.kernels.kernels.map((/** @type {any} */ k) => k.id));
+  const found = [];
+  let runs = 0, calls = 0;
+  for (const [id, scene] of Object.entries(D.scenes)) {
+    const beats = beatsOf(scene);
+    let S = replay(D, scene, 0);
+    for (const b of beats) {
+      for (const a of b.do) S = act(S, a, D, view(S, D));
+      // Every fixture run drawn names its kernel, every call it makes the kernel that resolved it, and says its values are synthetic.
+      const html = view(S, D);
+      for (const m of html.matchAll(/<section class="fx-run"[^>]*data-fixture="([^"]*)"[\s\S]*?<\/section>/g)) {
+        runs += 1;
+        const k = m[0].match(/class="fx-kernel fx-run-kernel" data-kernel="([^"]*)"/)?.[1];
+        if (!k || !kernels.has(k)) found.push(`${id}#${b.id}: the fixture run ${m[1]} names no kernel the host keeps`);
+        for (const li of m[0].split('<li class="fx-step"').slice(1).filter((x) => x.includes('class="fx-call"'))) {
+          calls += 1;
+          const r = li.match(/class="fx-kernel" data-kernel="([^"]*)"/)?.[1];
+          if (!r || !kernels.has(r)) found.push(`${id}#${b.id}: a call of ${m[1]} (${li.match(/<b>([^<]*)<\/b>/)?.[1]}) names no kernel that resolved it`);
+        }
+        if (!html.includes('data-t="nr:synthetic"')) found.push(`${id}#${b.id}: the fixture run ${m[1]} doesn't say its values are synthetic`);
+      }
+    }
+    // No scene ends with a classified (pii, phi) input reaching a model step unredacted.
+    for (const [k, src] of Object.entries(worldAt(scene, beats.length))) for (const f of /** @type {any} */ (src).feature ? featureFindingsOf(/** @type {any} */ (src).feature, src).filter((/** @type {any} */ x) => x.rule === 'classified-to-model') : []) found.push(`${id} ends with ${k}'s ${f.vars.field} reaching ${f.vars.step} unredacted`);
+  }
+  if (!runs) found.push('no scene draws a fixture run');
+  report(`every fixture run the scenes draw (${runs}, ${calls} calls) names the kernel that resolved it and each call's resolution, on synthetic values, and no scene ends with a classified input reaching a model unredacted`, found);
 }
 
 // ------------------------------------------------------------------ the T-SQL engine

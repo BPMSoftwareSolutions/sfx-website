@@ -3,13 +3,13 @@
   "id": "vault-agent",
   "short": "Security: the agent",
   "title": "The repair agent mends a capability that needs a credential, and never touches a secret’s value",
-  "about": "The repair agent mends the pull request capability, whose open step sends a credential its caller picks. It proposes the reference to bind, shown as the expression it changes. Rotating the exposed value is a person’s step: the agent stops there. What a model can see holds the reference and never the value, and when the agent asks the vault for a value, the vault refuses it.",
+  "about": "The repair agent mends the pull request capability, whose open step sends a credential its caller picks and names a secret the vault doesn’t hold. It proposes the reference to bind, shown as the expression it changes. Entering the value and granting it are a person’s steps: the agent stops at each. What a model can see holds the reference and never the value, and when the agent asks the vault for a value, the vault refuses it. It ends with no finding standing.",
   "covers": [
     "vault",
     "credentials"
   ],
   "start": {
-    "after": "vault"
+    "after": "declare-selection"
   },
   "sejWorld": {
     "open-pull-request": {
@@ -964,11 +964,11 @@
   "chapters": [
     {
       "id": "ask",
-      "title": "The finding",
+      "title": "The findings",
       "beats": [
         {
           "id": "ask",
-          "say": "Ask the repair agent, and it reads the finding first. The open step sends whatever credential its caller names, so any caller could pick any secret.",
+          "say": "Ask the repair agent, and it reads the findings first. The open step sends whatever credential its caller names, and the vault holds no secret under the one its fixtures use.",
           "do": [
             {
               "click": "view:vault"
@@ -980,7 +980,7 @@
         },
         {
           "id": "sees",
-          "say": "This is all a model can see. That’s its prompt and the finding, then the spec and the expression, and the run with its telemetry. Each secret is there by its reference, never its value.",
+          "say": "This is all a model can see. That’s its prompt and the findings, then the spec and the expression, and the run with its telemetry. Each secret is there by its reference, never its value.",
           "do": [
             {
               "hover": "model-sees"
@@ -995,7 +995,7 @@
       "beats": [
         {
           "id": "propose",
-          "say": "The agent proposes binding the reference in the open step. The change is drawn as the expression before and after, with the spec and the telemetry it leaves as they were. With that, the finding clears.",
+          "say": "The agent proposes binding the reference in the open step. The change is drawn as the expression before and after, with the spec and the telemetry it leaves as they were.",
           "do": [
             {
               "click": "agent:next"
@@ -1017,11 +1017,11 @@
     },
     {
       "id": "person",
-      "title": "A person’s step",
+      "title": "A person’s steps",
       "beats": [
         {
           "id": "stop",
-          "say": "Next, the value has to be rotated, since callers could have seen it. Entering a value is yours alone, so the agent stops here and marks the step for a person.",
+          "say": "Next, the vault needs the secret itself. Entering a value is yours alone, so the agent stops here and marks the step for a person.",
           "do": [
             {
               "click": "agent:next"
@@ -1029,24 +1029,49 @@
           ]
         },
         {
-          "id": "rotate",
-          "say": "So you rotate it yourself, typing the value into the masked field.",
+          "id": "enter",
+          "say": "You add it, typing the value into the masked field once, and seal it.",
           "do": [
             {
-              "click": "act:rotate"
+              "click": "act:add"
+            },
+            {
+              "type": "input:vref",
+              "text": "vault:repository-pull-requests"
             },
             {
               "type": "input:secret",
               "text": "design-only-pr-token-Yt5Gb2Jx9Kv7"
+            },
+            {
+              "click": "seal"
             }
           ]
         },
         {
-          "id": "rotated",
-          "say": "It’s version three now, and the agent can go on.",
+          "id": "grant-stop",
+          "say": "The agent goes on, and stops again. Granting the secret is yours too.",
           "do": [
             {
-              "click": "store"
+              "click": "agent:next"
+            }
+          ]
+        },
+        {
+          "id": "grant",
+          "say": "You grant it to the exchange and the pull request capability.",
+          "do": [
+            {
+              "click": "act:grant"
+            },
+            {
+              "click": "opt:scope:http-exchange"
+            },
+            {
+              "click": "opt:scope:open-pull-request"
+            },
+            {
+              "click": "grant"
             }
           ]
         }
@@ -1067,7 +1092,7 @@
         },
         {
           "id": "check",
-          "say": "So it checks what the vault does answer. The secret is stored, its version and when. Then it runs the fixtures. Every one holds, and the finding is gone.",
+          "say": "So it checks what the vault does answer. The secret is stored, its version and when. Then it runs the fixtures through their kernel. Every one holds, and no finding stands.",
           "do": [
             {
               "click": "agent:next"

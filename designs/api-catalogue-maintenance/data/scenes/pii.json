@@ -3,13 +3,13 @@
   "id": "pii",
   "short": "Security: personal data",
   "title": "Declare which fields are personal, and keep them from the model",
-  "about": "The ticket triage capability takes what a customer wrote. Its fields are classified in the spec, the expressions and the contract, and the classification arrives in all three at once. Its model step reads the body as written, which raises a blocking finding. The repair agent drafts the redaction as the expression before and after, its proof holds, and the person approves it. The model then receives the body’s digest, never its value. The fixtures are synthetic, and the telemetry carries names only.",
+  "about": "The ticket triage capability takes what a customer wrote and who wrote it. Its fields are classified in the spec, the expressions and the contract together. Its model step reads them as written, which raises blocking findings. The repair agent drafts the redaction as the expression before and after: the body is masked where it names a person, an email or a phone, so the model still reads the ticket, and the requester’s email reaches it only as a digest. Its proof holds and the person approves. The fixtures are synthetic and run through their kernel, and the telemetry carries names only.",
   "covers": [
     "vault",
     "classified"
   ],
   "start": {
-    "area": "credentials"
+    "after": "vault"
   },
   "sejWorld": {
     "triage-support-ticket": {
@@ -29,6 +29,14 @@
           "type": "string",
           "schema": {
             "type": "string"
+          }
+        },
+        {
+          "name": "requester",
+          "type": "string",
+          "schema": {
+            "type": "string",
+            "format": "email"
           }
         },
         {
@@ -66,6 +74,10 @@
                       "body": {
                         "op": "path",
                         "path": "body"
+                      },
+                      "requester": {
+                        "op": "path",
+                        "path": "requester"
                       }
                     }
                   }
@@ -412,7 +424,8 @@
           "label": "Checkout is down (synthetic)",
           "given": {
             "subject": "Checkout is down for every customer",
-            "body": "Since 09:40 every card payment fails with a 502.",
+            "body": "Since 09:40 every card payment fails with a 502. This is Dana Whitfield, call me on +1 555 014 2273.",
+            "requester": "dana.whitfield@example.com",
             "tier": "standard"
           },
           "answers": {
@@ -435,7 +448,8 @@
           "label": "Charged twice (synthetic)",
           "given": {
             "subject": "Charged twice for March",
-            "body": "Two identical charges on the 3rd.",
+            "body": "Two identical charges on the 3rd. I’m Omar Reyes, reply to omar.reyes@example.com.",
+            "requester": "omar.reyes@example.com",
             "tier": "standard"
           },
           "answers": {
@@ -458,7 +472,8 @@
           "label": "Something looks off (synthetic)",
           "given": {
             "subject": "Something looks off",
-            "body": "Not sure what happened, but the numbers seem wrong.",
+            "body": "Not sure what happened, but the numbers seem wrong. Thanks, Li Chen",
+            "requester": "li.chen@example.com",
             "tier": "standard"
           },
           "answers": {
@@ -505,6 +520,15 @@
               "says": "What the customer wrote.",
               "schema": {
                 "type": "string"
+              }
+            },
+            {
+              "name": "requester",
+              "type": "string",
+              "says": "The customer’s email address, the ticket’s identifier for who asked",
+              "schema": {
+                "type": "string",
+                "format": "email"
               }
             },
             {
@@ -644,7 +668,7 @@
         },
         {
           "id": "classify",
-          "say": "Now classify the fields. The body is personal information, and the subject and the tier are internal. The class lands in the spec, the expressions and the contract together.",
+          "say": "Now classify the fields. The body is personal information, masked where it names someone, and the requester’s email is personal information that only ever travels as a digest. The class lands in the spec, the expressions and the contract together.",
           "do": [
             {
               "click": "act:classify"
@@ -659,16 +683,32 @@
                 "pattern": "\\S",
                 "x-classification": "internal"
               },
-              "note": "The field’s class, declared in its schema."
+              "note": "The field’s class, and how it is redacted, declared in its schema."
             },
             {
               "source": "triage-support-ticket",
               "change": "/given/body/schema",
               "to": {
                 "type": "string",
+                "x-classification": "pii",
+                "x-redact": "mask",
+                "x-redact-classes": [
+                  "email",
+                  "phone",
+                  "name"
+                ]
+              },
+              "note": "The field’s class, and how it is redacted, declared in its schema."
+            },
+            {
+              "source": "triage-support-ticket",
+              "change": "/given/requester/schema",
+              "to": {
+                "type": "string",
+                "format": "email",
                 "x-classification": "pii"
               },
-              "note": "The field’s class, declared in its schema."
+              "note": "The field’s class, and how it is redacted, declared in its schema."
             },
             {
               "source": "triage-support-ticket",
@@ -680,13 +720,13 @@
                 ],
                 "x-classification": "internal"
               },
-              "note": "The field’s class, declared in its schema."
+              "note": "The field’s class, and how it is redacted, declared in its schema."
             }
           ]
         },
         {
           "id": "finding",
-          "say": "Now a finding blocks it. The model step reads the body as written. What the model would receive isn’t drawn until that’s mended.",
+          "say": "Now findings block it. The model step reads the body and the email as written. What the model would receive isn’t drawn until that’s mended.",
           "do": [
             {
               "hover": "tile:c-body"
@@ -701,7 +741,7 @@
       "beats": [
         {
           "id": "draft",
-          "say": "Ask the repair agent. It drafts the redaction, the body sent only as its digest, before and after. Its proof holds, and every fixture ends where it did.",
+          "say": "Ask the repair agent. It drafts the redaction before and after. The body is masked where it names a person, and the email becomes its digest. Its proof holds, and every fixture ends where it did.",
           "do": [
             {
               "click": "act:redact"
@@ -710,7 +750,7 @@
         },
         {
           "id": "approve",
-          "say": "You approve the redaction. The model now receives the subject and the body’s digest, never the body.",
+          "say": "You approve the redaction. The model now reads the masked body, so triage still works, and the email only as its digest.",
           "do": [
             {
               "click": "act:approve"
@@ -738,10 +778,70 @@
                             "path": "subject"
                           },
                           "body": {
-                            "op": "sha256",
+                            "op": "redact",
                             "value": {
                               "op": "path",
                               "path": "body"
+                            },
+                            "classes": [
+                              "email",
+                              "phone",
+                              "name"
+                            ]
+                          },
+                          "requester": {
+                            "op": "path",
+                            "path": "requester"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "modelRole": {
+                    "op": "literal",
+                    "value": "classify-ticket"
+                  }
+                }
+              },
+              "note": "The model step reads the body masked and the email as its digest."
+            },
+            {
+              "source": "triage-support-ticket",
+              "change": "/steps/classify-ticket/expression",
+              "to": {
+                "op": "object",
+                "fields": {
+                  "modelRequest": {
+                    "op": "object",
+                    "fields": {
+                      "instructions": {
+                        "op": "literal",
+                        "value": "Read a customer support ticket. Say what it is about, how urgent it is, and how sure you are."
+                      },
+                      "material": {
+                        "op": "object",
+                        "fields": {
+                          "subject": {
+                            "op": "path",
+                            "path": "subject"
+                          },
+                          "body": {
+                            "op": "redact",
+                            "value": {
+                              "op": "path",
+                              "path": "body"
+                            },
+                            "classes": [
+                              "email",
+                              "phone",
+                              "name"
+                            ]
+                          },
+                          "requester": {
+                            "op": "sha256",
+                            "value": {
+                              "op": "path",
+                              "path": "requester"
                             }
                           }
                         }
@@ -754,13 +854,13 @@
                   }
                 }
               },
-              "note": "The body reaches the model step only as its digest."
+              "note": "The model step reads the body masked and the email as its digest."
             }
           ]
         },
         {
           "id": "telemetry",
-          "say": "Its telemetry carries names only. And every fixture says it’s synthetic, since no customer wrote it.",
+          "say": "The fixtures run through their kernel, each one synthetic and saying so, and its telemetry carries names only.",
           "do": [
             {
               "hover": "pii-telemetry"

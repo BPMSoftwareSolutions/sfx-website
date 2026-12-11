@@ -95,7 +95,7 @@ export function vaultFindingsOf(S, D) {
  */
 export function rebindsOf(S, D) {
   const fs = vaultFindingsOf(S, D), out = [], held = secretsOf(S, D);
-  for (const cap of [...new Set(fs.filter((f) => f.rule === 'revoked' || f.rule === 'from-input').map((f) => f.cap))]) {
+  for (const cap of [...new Set(fs.filter((f) => f.rule === 'revoked').map((f) => f.cap))]) {
     const src = usedSourceOf(S, D, cap), by = held.filter((x) => x.state === 'sealed' && x.scope.includes(cap) && !fs.some((f) => f.ref === x.reference)).at(-1);
     if (!by) continue;
     const n = namesOf(src, D), edits = [];
@@ -195,6 +195,8 @@ export function vaultLensOf(S, D) {
     // What the model receives: the request each synthetic fixture composes, a classified input only as its digest; until then, only the finding.
     const call = runOf(D, src, src.examples[0]).steps.find((/** @type {any} */ s) => s.name === model.name)?.calls?.[0];
     extra += P.finding && !V(S).approved ? `<p class="ed-note" data-t="pii-withheld">${icon('eye-off')}${esc(fill(W.withheld, P.finding.vars))}</p>` : `<div class="fld" data-t="pii-model"><span>${icon('chat')}${esc(fill(W.receives, { step: model.name, fixture: src.examples[0].label }))}</span>${codeOf(D, call?.request ?? null)}</div>`;
+    // Once mended, its fixtures (synthetic, and saying so) run through their kernel, the model step's request redacted in each.
+    if (!P.finding || V(S).approved) extra += `<div class="fld" data-t="pii-fixtures"><span>${esc(C.synthetic)}</span>${src.examples.map((/** @type {any} */ e) => fixtureView(D, runOf(D, src, e))).join('')}</div>`;
     extra += `<div class="fld" data-t="pii-telemetry"><span>${esc(W.telemetry)}</span><ul class="cn-proves">${telemetryOf(src.feature, src).signals.map((s) => `<li>${icon('measure')}<code>${esc(s.name)}</code></li>`).join('')}</ul></div><p class="ed-note">${icon('info')}${esc(C.synthetic)}</p>`;
     if (!V(S).classified) acts.push(act(D, 'classify', { vaultClassify: true }, { primary: true }));
     else if (P.finding && !V(S).drafted) acts.push(act(D, 'redact', { vaultDraft: true }, { primary: true }));
