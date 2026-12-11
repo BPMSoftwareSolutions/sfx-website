@@ -56,7 +56,10 @@
     "declare-groups",
     "declare-application",
     "declare-parity",
-    "declare-selection"
+    "declare-selection",
+    "vault",
+    "vault-agent",
+    "pii"
   ],
   "screens": [
     {

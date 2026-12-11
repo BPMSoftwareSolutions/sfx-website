@@ -65,7 +65,9 @@
           "consumer",
           "foundation",
           "authored",
-          "declare"]
+          "declare",
+          "vault",
+          "classified"]
       }
     },
     "start": {

@@ -141,6 +141,7 @@
         "add-input",
         "prove-scenario",
         "spec-provider",
+        "redact",
         "say",
         "decide"
       ]

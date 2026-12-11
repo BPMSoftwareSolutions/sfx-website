@@ -42,7 +42,7 @@ export function bundle() {
   /** @param {string} n */
   const engine = (n) => JSON.parse(fs.readFileSync(path.join(ROOT, E.design, `data/${n}.json`), 'utf8'));
   const checks = engine('checks');
-  D.engine = { kinds: engine('kinds'), look: engine('look'), surface: engine('surface'), models: { providers: engine('models').providers, roles: [] }, checks: { ...checks, rules: [] }, run: { root: null, short: '', ms: {}, executions: [] } };
+  D.engine = { kinds: engine('kinds'), look: engine('look'), surface: engine('surface'), models: { providers: engine('models').providers, roles: [] }, checks: { ...checks, rules: [] }, run: { root: null, short: '', ms: {}, executions: [] }, repairs: engine('repairs') };
   // The estate's capabilities a command may call, as that design reads them: its circuits and the estate's own tools (IDs only).
   const at = (/** @type {string} */ p) => path.join(ROOT, E.design, p);
   const tools = JSON.parse(fs.readFileSync(at(E.estate.tools), 'utf8')).tooling.map((/** @type {any} */ t) => t.id);
@@ -143,6 +143,9 @@ function artOf(D) {
 function engineering(D, at, circuits) {
   const A = D.kinds.areas;
   D.engineering = readJson('data/engineering.json');
+  // Security: the vault and the classes of data (js/vault.js), with the classified capability's source where it is kept, and the repair recipes.
+  D.security = readJson('data/security.json');
+  D.security.classifiedSource = readJson(D.security.classified.source);
   D.sources = {};
   for (const db of fs.existsSync(path.join(DESIGN, 'data/sources')) ? fs.readdirSync(path.join(DESIGN, 'data/sources')) : []) {
     for (const f of fs.readdirSync(path.join(DESIGN, 'data/sources', db)).filter((x) => x.endsWith('.json'))) { const s = readJson(`data/sources/${db}/${f}`); D.sources[`${s.database}:${s.object}`] = s; }

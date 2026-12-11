@@ -1722,6 +1722,22 @@
       }
     },
     {
+      "id": "spec-classified-to-model",
+      "kind": "operation",
+      "level": "scenario",
+      "severity": "danger",
+      "title": "Personal data to a model",
+      "short": "Personal data to a model",
+      "about": "{step} sends {field}, a {class} value, to a model unredacted.",
+      "test": {
+        "spec": "classified-to-model"
+      },
+      "repair": {
+        "word": "Redact it",
+        "editor": "sej"
+      }
+    },
+    {
       "id": "spec-provider-takes-unsent",
       "kind": "operation",
       "level": "scenario",

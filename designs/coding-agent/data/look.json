@@ -42,6 +42,9 @@
       "orchid"
     ]
   },
+  "spec": {
+    "indent": 12
+  },
   "panels": {
     "app": [
       {

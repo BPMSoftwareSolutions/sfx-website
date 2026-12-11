@@ -1,0 +1,205 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "vault",
+  "short": "Security: the vault",
+  "title": "Keep the platform’s secrets in the vault: add one, grant it, rotate it, revoke one and read who used it",
+  "about": "The person manages secrets in the security vault. A value is typed once into a masked field, sealed, and never shown again: only its reference, the digest of its sealed entry and its dates. It is granted by reference to what may use it. The capability that uses it holds the reference in its spec, its expressions, its fixtures and its run, and the host puts the value in place at the exchange. Rotating it changes nothing else, revoking one raises findings on what relied on it, and every use can be read.",
+  "covers": [
+    "vault",
+    "credentials"
+  ],
+  "start": {
+    "after": "declare-selection"
+  },
+  "chapters": [
+    {
+      "id": "open",
+      "title": "The vault",
+      "beats": [
+        {
+          "id": "open",
+          "say": "Security is a place of its own now. Every secret the platform uses is here by its reference, and none of their values is ever shown. One finding stands. The pull request capability names a secret the vault doesn’t hold.",
+          "do": [
+            {
+              "click": "view:vault"
+            }
+          ]
+        },
+        {
+          "id": "own",
+          "say": "The vault’s own capabilities each have a feature spec. Each one is drawn as the tool it’s offered as, and it follows the vault spec sfx-api keeps.",
+          "do": [
+            {
+              "hover": "tile:v-canonical"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "add",
+      "title": "Add a secret",
+      "beats": [
+        {
+          "id": "add",
+          "say": "Add the secret the pull request capability names.",
+          "do": [
+            {
+              "click": "act:add"
+            },
+            {
+              "type": "input:vref",
+              "text": "vault:repository-pull-requests"
+            }
+          ]
+        },
+        {
+          "id": "typed",
+          "say": "Its value is typed once, into a field that masks it. Nothing on the page shows it or keeps it.",
+          "do": [
+            {
+              "type": "input:secret",
+              "text": "design-only-pr-token-7Qm2xV9kLs4T"
+            }
+          ]
+        },
+        {
+          "id": "sealed",
+          "say": "Seal it. From now on the vault answers only its reference, the digest of its sealed entry, its version, its tag and its dates.",
+          "do": [
+            {
+              "click": "seal"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "grant",
+      "title": "Grant it by reference",
+      "beats": [
+        {
+          "id": "grant",
+          "say": "Grant it by its reference to the exchange that sends the request, and to the pull request capability that may use it. The finding clears.",
+          "do": [
+            {
+              "click": "act:grant"
+            },
+            {
+              "click": "opt:scope:http-exchange"
+            },
+            {
+              "click": "opt:scope:open-pull-request"
+            },
+            {
+              "click": "grant"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "use",
+      "title": "A capability uses it",
+      "beats": [
+        {
+          "id": "use",
+          "say": "Open the capability that uses it. Its spec, its expressions and its fixture hold the reference and nothing more.",
+          "do": [
+            {
+              "click": "ico:v-scope:open-pull-request"
+            }
+          ]
+        },
+        {
+          "id": "run",
+          "say": "Run it. The request carries the reference, and the host puts the value in place at the exchange. Nothing after it keeps the value.",
+          "do": [
+            {
+              "click": "act:run"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rotate",
+      "title": "Rotate it",
+      "beats": [
+        {
+          "id": "back",
+          "say": "Back on the secret, it has one use now, with its run and its time.",
+          "do": [
+            {
+              "click": "cred:vault:repository-pull-requests"
+            }
+          ]
+        },
+        {
+          "id": "rotate",
+          "say": "Rotate it. The new value is typed once, the same way, and the write carries the tag it read.",
+          "do": [
+            {
+              "click": "act:rotate"
+            },
+            {
+              "type": "input:secret",
+              "text": "design-only-pr-token-Rw8Nc3Pz6Hd1"
+            }
+          ]
+        },
+        {
+          "id": "rotated",
+          "say": "Version two, under the same reference. Nothing that uses it changes.",
+          "do": [
+            {
+              "click": "store"
+            }
+          ]
+        },
+        {
+          "id": "uses",
+          "say": "Who used it, and when, is read from the vault. Each use has its run, its step and its outcome.",
+          "do": [
+            {
+              "hover": "tile:v-uses"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "revoke",
+      "title": "Revoke one",
+      "beats": [
+        {
+          "id": "leaked",
+          "say": "Another key has leaked. It’s the one the system one model capability relies on.",
+          "do": [
+            {
+              "click": "cred:TYPESAFE_AI_API_KEY"
+            }
+          ]
+        },
+        {
+          "id": "revoke",
+          "say": "Revoke it. Before you do, the editor names what relies on it.",
+          "do": [
+            {
+              "click": "act:revoke"
+            }
+          ]
+        },
+        {
+          "id": "revoked",
+          "say": "Revoked, it opens for nothing. What relied on it raises findings, so its next use is refused at the exchange, not run with a leaked key.",
+          "do": [
+            {
+              "click": "revoke"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "$schema": "../contracts/security.draft.schema.json",
+  "about": "Security, a place of its own: the vault, where a person keeps the secrets the platform uses, and the classes of the data capabilities take. A secret is typed once into a masked field, sealed, and never shown or answered again: only its reference, the digest of its sealed entry, its version, its ETag and its dates. A person grants it by reference to the providers and capabilities that may use it, rotates it, revokes it and reads who used it and when; the host puts the value in place at the exchange that needs it, so everything a model or an agent can read holds the reference only. The vault behaves as sfx-api's canonical spec says (its sealed vault and keyring survive restarts, a write carries the ETag it read and a stale one is refused with 412, and a store is proven by its receipt, never by reading the plaintext). A field's class (public, internal, personal or health information) is declared in its schema as x-classification, in the spec, the SEJ and the contract, and a classified value reaches a model only redacted. Simulated: the design stores nothing and calls nothing.",
+  "canonical": {
+    "repo": "sfx-api",
+    "file": "features/durable-credential-vault.feature",
+    "holds": [
+      "The vault and its keyring are sealed and survive every restart and replacement of the host.",
+      "A store is proven by its receipt and a read of the entry, never by reading the vault's plaintext.",
+      "A write carries the ETag it read; a stale writer is refused with 412 and the first write still resolves."
+    ]
+  },
+  "capabilities": ["store-credential", "read-credential-non-disclosure", "list-credential-references", "grant-credential", "rotate-credential", "revoke-credential", "read-credential-uses"],
+  "providers": ["http-exchange", "ask-model", "sfx-api-run-language-port.v1"],
+  "secrets": {
+    "ARM_CLIENT_SECRET": { "provider": "http-exchange", "version": 3, "stored": "2026-11-11T08:40:00Z", "by": "owner", "scope": ["http-exchange"], "uses": [] },
+    "FORM_SECRET": { "provider": "http-exchange", "version": 1, "stored": "2026-10-20T16:05:00Z", "by": "owner", "scope": ["http-exchange"], "uses": [] },
+    "gcp-sidefx-514513-infrastructure": { "provider": "http-exchange", "version": 2, "stored": "2026-11-12T14:51:34Z", "by": "owner", "scope": ["http-exchange"], "uses": [] },
+    "gke-sidefx-514513-development-assessor": { "provider": "http-exchange", "version": 1, "stored": "2026-11-13T10:12:00Z", "by": "owner", "scope": ["http-exchange"], "uses": [] },
+    "LOC_GEMINI_API_KEY": { "provider": "ask-model", "version": 2, "stored": "2026-11-13T09:30:00Z", "by": "owner", "scope": ["ask-model"], "uses": [{ "by": "compose-orchestration", "step": "ask", "run": "a19c40d2", "at": "2026-12-08T15:20:00Z", "outcome": "RETURNED" }] },
+    "LOC_OPENAI_API_KEY": { "provider": "ask-model", "version": 4, "stored": "2026-11-28T11:02:00Z", "by": "owner", "scope": ["ask-model", "triage-support-ticket"], "uses": [{ "by": "triage-support-ticket", "step": "classify-ticket", "run": "5e0b77a1", "at": "2026-12-08T22:31:00Z", "outcome": "RETURNED" }] },
+    "RAPID_API_KEY": { "provider": "http-exchange", "version": 1, "stored": "2026-11-02T01:31:00Z", "by": "owner", "scope": ["http-exchange", "fetch-finance15-module"], "uses": [{ "by": "fetch-finance15-module", "step": "fetch", "run": "321bffd5", "at": "2026-12-07T18:44:00Z", "outcome": "RETURNED" }] },
+    "SFX_WEB_USER_AGENT": { "provider": "http-exchange", "version": 1, "stored": "2026-11-02T01:31:00Z", "by": "owner", "scope": ["scrape-web-page"], "uses": [] },
+    "TYPESAFE_AI_API_KEY": { "provider": "ask-model", "version": 2, "stored": "2026-11-02T01:31:00Z", "by": "owner", "scope": ["ask-model", "ask-system-one"], "uses": [{ "by": "ask-system-one", "step": "ask", "run": "8d21f03b", "at": "2026-12-09T09:12:00Z", "outcome": "RETURNED" }] }
+  },
+  "reference": { "pattern": "^(vault:[a-z][a-z0-9-]*|[A-Za-z][A-Za-z0-9_-]*)$" },
+  "exchange": { "header": "Authorization", "scheme": "Bearer", "mask": "••••••••" },
+  "refusal": { "code": "CREDENTIAL_VALUE_NOT_DISCLOSED", "by": "read-credential-non-disclosure" },
+  "agent": {
+    "capability": "open-pull-request",
+    "step": "open",
+    "field": "credential",
+    "reference": "vault:repository-pull-requests",
+    "prompt": "Repair open-pull-request. Its finding: the credential its open step sends is taken from the caller's input. You may read its spec, its SEJ, its fixtures, its runs and its telemetry. You may propose which vault reference a step uses. You may never enter, read, rotate or revoke a secret's value: that is the person's.",
+    "turns": [
+      { "id": "read", "by": "agent", "kind": "read" },
+      { "id": "propose", "by": "agent", "kind": "propose" },
+      { "id": "rotate", "by": "person", "kind": "rotate" },
+      { "id": "peek", "by": "agent", "kind": "read-value" },
+      { "id": "check", "by": "agent", "kind": "check" }
+    ]
+  },
+  "classified": {
+    "source": "data/sej/triage-support-ticket.json",
+    "classes": { "subject": "internal", "body": "pii", "tier": "internal" },
+    "synthetic": "Every value in these fixtures is synthetic: no customer wrote it.",
+    "need": "x-classification isn't one of the keywords the kernels' contract validator admits yet: the backend admits it, as an annotation that validates nothing."
+  }
+}

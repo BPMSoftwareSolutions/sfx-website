@@ -169,6 +169,7 @@
       ]
     },
     "player": { "$ref": "#/$defs/words" },
+    "security": { "$ref": "#/$defs/words", "description": "The Security place: the vault and the classes of data (js/vault.js)." },
     "engineering": {
       "allOf": [
         { "$ref": "#/$defs/words" },

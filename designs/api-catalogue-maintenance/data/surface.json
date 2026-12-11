@@ -19,6 +19,7 @@
       "catalogue": "Everything the API serves from its catalogue: its own circuits, every generation and the pointer, each command, and the host that serves them. Click anything to open it.",
       "circuit": "The command's scenario circuit, as its document declares it. Try it to see a run go through it.",
       "area": "Everything else the platform runs on: its SQL, its credentials, its declarations and its releases. Open anything to change it here.",
+      "vault": "Security: the vault, where a person keeps every secret the platform uses, and the classes of the data capabilities take. A value is typed once and never shown again; everything else holds its reference.",
       "gcp": "Google Cloud, where sfx-api runs: each tier wired to what it calls, a box for every Pod and a tick for every kernel, what it costs, how each class of service stands and the roadmap to 10K users. Click anything to change it.",
       "sql": "Object Explorer on the left: click an object and its source opens, ready to change. F5 runs what is open, or what is selected.",
       "consumer": "Each consumer of the catalogue: its use cases on top, every need beneath by how it is made here. Click a use case to light what it relies on, or a need to make it."
@@ -26,6 +27,7 @@
     "cam": { "zoom-out": "Zoom out", "zoom-in": "Zoom in", "fit": "Fit and follow", "expand": "Expand" },
     "engineering": "Engineering",
     "gcp": "Google Cloud",
+    "vault": "Security",
     "sql": "SQL",
     "consumer": "Consumers"
   },
@@ -283,9 +285,6 @@
     "canvas": {
       "files": "{root} · {files} {files|file|files}",
       "revisionN": "{n} {n|file|files}",
-      "references": "{n} {n|reference|references}, each stored in the host’s vault. A value is never shown.",
-      "referencesRow": "References",
-      "referencesN": "{n} named",
       "releases": "{origin} · {cluster} · revision {rev} served",
       "revisions": "Revisions",
       "revisionsN": "{n} · revision {rev} served",
@@ -294,24 +293,11 @@
     },
     "legend": { "drift": "Changed outside the record", "staged": "Staged", "applied": "Applied here" },
     "blockGlyphs": { "resource": "cube", "data": "database", "module": "blocks", "variable": "sliders", "output": "arrow-right", "provider": "plug" },
-    "cred": {
-      "stored": "Stored · version {version}",
-      "storedNow": "Stored now · version {version}",
-      "storedSub": "{at} · run {run}",
-      "storedWord": "In the vault",
-      "simulatedSub": "As read-credential-non-disclosure answers it (simulated here)",
-      "named": "Named by {n} {n|record|records}",
-      "namedWord": "Named by",
-      "value": "Its value",
-      "never": "Never shown",
-      "neverSub": "Typed once, sent once, kept only in the vault"
-    },
     "rev": { "aria": "Revision {n}", "n": "Revision {n}", "built": "Built from {built}", "serving": "Served now", "served": "Served before" },
     "commit": { "released": "Released as revision {n}", "not": "Not released yet" },
     "actions": {
       "apply": { "word": "Apply", "glyph": "check-circle" },
       "infra-edit": { "word": "Edit the file", "glyph": "pencil", "editor": "infra-edit" },
-      "cred-store": { "word": "Store a new value", "glyph": "key", "editor": "cred-store" },
       "release": { "word": "Release it", "glyph": "release", "editor": "release" },
       "roll-back-revision": { "word": "Serve the revision before", "glyph": "undo" },
       "serve-revision": { "word": "Serve this revision", "glyph": "release" },
@@ -517,25 +503,6 @@
           }
         ]
       },
-      "credentials": {
-        "store": [
-          {
-            "id": "typed",
-            "word": "Typed",
-            "when": "checked",
-            "capability": null,
-            "about": "The value is typed into a field that never shows it, and kept nowhere on this page."
-          },
-          { "id": "store", "word": "Stored", "when": null, "capability": "store-credential", "about": "Sent once to the host’s vault, never answered back." },
-          {
-            "id": "read",
-            "word": "Checked stored",
-            "when": null,
-            "capability": "read-credential-non-disclosure",
-            "about": "Its version and when, never its value."
-          }
-        ]
-      },
       "releases": {
         "default": [
           {
@@ -597,13 +564,6 @@
       "replace": "Replace all",
       "source": "The whole source of {full}",
       "infra": { "title": "Change {path}", "note": "You’re changing the whole file, as it stands ({digest}). Plan it to see what the cloud would do." },
-      "cred": {
-        "title": "Store a new value for {ref}",
-        "note": "The value is never shown, here or anywhere. It’s sent once to the vault, and this page keeps nothing of it.",
-        "secret": "New value",
-        "hint": "Paste the value",
-        "ok": "Store it"
-      },
       "release": { "title": "Release {hash} as revision {n}", "note": "“{subject}”. Revision {rev} stays ready to serve again." },
       "stale": "Changed since its preflight. Run it again.",
       "preflight": "Run the preflight",
@@ -617,7 +577,6 @@
       "planned": "Planned: {n} {n|change|changes}",
       "staged": "Staged. Waiting: {n}",
       "refused": "{full}: refused, {code}. Nothing changed.",
-      "stored": "{ref} stored, version {version}. Its value is kept nowhere here.",
       "applied": {
         "revise": "{full} applied and read back: {read}",
         "rollback": "{full} rolled back and read back: {read}",
@@ -1713,6 +1672,7 @@
           "provider-unsaid": "{step} calls {provider}, and the spec doesn't say what it's asked for.",
           "provider-unspecced": "{provider} has no feature spec of its own.",
           "provider-spec-missing": "The spec names {spec} as {provider}'s own spec, and no such spec is kept.",
+          "classified-to-model": "{step} sends {field}, a {class} value, to a model unredacted.",
           "provider-takes-unsent": "The spec says {step} passes {fields}, and its request doesn't.",
           "provider-takes-unknown": "{provider}'s own spec takes no {fields}.",
           "level-signal-gone": "The {level} service level reads {signal}, which the circuit no longer emits.",
@@ -1777,5 +1737,186 @@
           "contract": "The language every circuit is written in",
           "new": "A capability being written, as its expressions create it"
       }
+  },
+  "security": {
+    "title": "The security vault",
+    "sub": "Every secret by its reference: sealed, granted by reference, rotated, revoked and read for its uses. A value is never shown here, or anywhere a model can read.",
+    "secrets": "Secrets",
+    "classes": "Classified data",
+    "chip": "v{version} · {n} granted · {state}",
+    "classChip": "{n} fields classified",
+    "state": {
+      "sealed": "Sealed",
+      "revoked": "Revoked"
+    },
+    "secretSub": "A secret · used through {provider}",
+    "never": "Never shown",
+    "neverSub": "Typed once, sealed, and never answered back: only its reference, digest and dates.",
+    "tiles": {
+      "value": "Its value",
+      "sealed": "Its sealed entry",
+      "etag": "ETag {etag}",
+      "version": "Its version",
+      "versionN": "Version {version}",
+      "dates": "stored {stored} · rotated {rotated}",
+      "state": "Where it stands",
+      "scope": "Granted to",
+      "uses": "Who used it",
+      "usesN": "{n} {n|use|uses}"
+    },
+    "scopeOf": "Granted by reference: it may put this secret in place at its exchange.",
+    "noScope": "Granted to nothing yet",
+    "noUses": "Nothing has used it yet.",
+    "usesTitle": "Who used it, and when",
+    "usesHead": [
+      "When",
+      "By",
+      "Step",
+      "Run",
+      "Outcome"
+    ],
+    "useSub": "A capability using a secret: everything it holds is the reference",
+    "exchange": {
+      "title": "The run’s exchange",
+      "sent": "{cap} composes its {step} request with the reference only",
+      "host": "The host opens {ref} (version {version}) and puts it in {header}: {scheme}",
+      "answered": "The provider answers {status}",
+      "never": "The value is put in place by the host at the exchange and kept by nothing after it: not the run, its evidence or its telemetry."
+    },
+    "classSub": "Its fields’ classes, declared in its spec, its SEJ and its contract",
+    "class": {
+      "none": {
+        "word": "Not classified",
+        "glyph": "info"
+      },
+      "public": {
+        "word": "Public",
+        "glyph": "globe"
+      },
+      "internal": {
+        "word": "Internal",
+        "glyph": "lock"
+      },
+      "pii": {
+        "word": "Personal information",
+        "glyph": "user"
+      },
+      "phi": {
+        "word": "Health information",
+        "glyph": "heart"
+      }
+    },
+    "needWord": "What the backend adds",
+    "contract": "Its input contract, {contract}, each field with its class",
+    "draft": "The repair agent’s redaction: {field} ({class}) reaches {step} only as its digest",
+    "proof": {
+      "holds": "Its proof holds: {n} {n|finding|findings} cleared, none raised, and all {fixtures} fixtures still end where they did.",
+      "no": "Its proof doesn’t hold yet."
+    },
+    "withheld": "{field} is {class}, and {step} would read it as written. What the model receives is drawn once that is mended.",
+    "receives": "What {step} receives, on {fixture}",
+    "telemetry": "Its telemetry: signal names only, never a value",
+    "canonical": "The vault it follows",
+    "own": "The vault’s own capabilities, each with its spec",
+    "rules": {
+      "not-held": "{cap} names {ref}, which the vault doesn’t hold.",
+      "revoked": "{cap} relies on {ref}, which is revoked: its next use is refused at the exchange.",
+      "out-of-scope": "{cap} names {ref}, but isn’t granted it.",
+      "from-input": "{cap} sends the credential its caller picks ({ref}), so any caller could name any secret."
+    },
+    "actions": {
+      "add": {
+        "word": "Add a secret",
+        "glyph": "plus"
+      },
+      "rotate": {
+        "word": "Rotate",
+        "glyph": "redo"
+      },
+      "grant": {
+        "word": "Grant",
+        "glyph": "connect"
+      },
+      "revoke": {
+        "word": "Revoke",
+        "glyph": "archive"
+      },
+      "run": {
+        "word": "Run it",
+        "glyph": "play"
+      },
+      "agent": {
+        "word": "Ask the repair agent",
+        "glyph": "wand"
+      },
+      "classify": {
+        "word": "Classify its fields",
+        "glyph": "shield"
+      },
+      "redact": {
+        "word": "Ask the repair agent",
+        "glyph": "wand"
+      },
+      "approve": {
+        "word": "Approve the redaction",
+        "glyph": "check"
+      }
+    },
+    "editors": {
+      "add": {
+        "title": "Add a secret",
+        "note": "Type its value once. It’s sealed in the vault, and from then on only its reference, digest and dates are shown.",
+        "reference": "Its reference",
+        "value": "Its value",
+        "valueHint": "Typed once, never shown",
+        "glyph": "lock",
+        "ok": "Seal it"
+      },
+      "rotate": {
+        "title": "Rotate {ref}",
+        "note": "A new value under the same reference. The write carries ETag {etag}; a stale one is refused with 412. Nothing that uses it changes.",
+        "value": "Its new value",
+        "valueHint": "Typed once, never shown",
+        "glyph": "redo",
+        "ok": "Rotate it"
+      },
+      "grant": {
+        "title": "Grant {ref}",
+        "note": "Grant it by reference to the providers and capabilities that may put it in place.",
+        "scope": "Who may use it",
+        "glyph": "connect",
+        "ok": "Grant it"
+      },
+      "revoke": {
+        "title": "Revoke {ref}",
+        "note": "Revoked, it opens for nothing. What relies on it raises these findings.",
+        "glyph": "archive",
+        "ok": "Revoke it"
+      }
+    },
+    "agent": {
+      "title": "The repair agent, on {cap}",
+      "agent": "The agent",
+      "person": "A person’s step",
+      "next": "Next turn",
+      "waits": "Waiting for a person",
+      "sees": "What the model can see: its prompt and its context, each secret by its reference",
+      "refusedWhy": "A secret’s value is answered to no one, a model or an agent least of all: only whether it is stored, its version and when.",
+      "turns": {
+        "read": "It reads the finding on {cap}: its {step} step sends the credential its caller picks.",
+        "propose": "It proposes binding {ref} in {cap}’s {step} step, as SEJ, so no caller picks a secret.",
+        "rotate": "Rotate {ref}: it passed through callers’ input, so it is treated as exposed. Entering a value is a person’s, so the agent stops here.",
+        "read-value": "It asks the vault for {ref}’s value to test it, and {by} refuses with {code}.",
+        "check": "It checks what the vault answers instead (stored, its version, when) and runs the fixtures: the finding is gone."
+      }
+    },
+    "toasts": {
+      "sealed": "{ref} sealed. Its value is kept nowhere here.",
+      "rotated": "{ref} rotated to version {version}. Nothing that uses it changed.",
+      "granted": "{ref} granted to {n}.",
+      "revoked": "{ref} revoked.",
+      "ran": "{cap} ran as {run}: the host put the secret in place.",
+      "approved": "Redaction approved."
+    }
   }
 }

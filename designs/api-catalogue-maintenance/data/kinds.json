@@ -521,15 +521,14 @@
       "capabilities": ["read-gcp-platform", "estimate-gcp-cost", "read-gcp-sku-prices", "read-gcp-cost", "plan-gke-workload", "plan-infrastructure"]
     },
     "credentials": {
-      "word": "Credentials",
-      "glyph": "key",
+      "word": "Security",
+      "glyph": "lock",
       "tone": "amber",
       "art": "sfx-vault-file",
-      "kind": "references",
+      "kind": "vault",
       "read": ["docs", "src/content", "scripts/gcp-integration", "designs/circuit-maintenance/data/circuits"],
       "about": "The credential references the records and the estate's circuits name. A value is typed once into a field that never shows it, stored in the host's vault, and never answered back: a reference shows only that it is stored, its version and when.",
-      "capabilities": ["store-credential", "read-credential-non-disclosure", "list-credential-references"],
-      "simulated": { "version": 1 }
+      "capabilities": ["store-credential", "read-credential-non-disclosure", "list-credential-references", "grant-credential", "rotate-credential", "revoke-credential", "read-credential-uses"]
     },
     "declarations": {
       "word": "Declarations",
@@ -574,7 +573,6 @@
       "rollback": { "word": "Roll back", "glyph": "undo", "capability": "apply-estate-sql-change", "needs": [] },
       "record": { "word": "Record", "glyph": "ledger", "capability": "record-estate-sql-object", "needs": [] },
       "plan": { "word": "Apply a plan", "glyph": "difference", "capability": "apply-infrastructure-plan", "needs": [] },
-      "store": { "word": "Store a value", "glyph": "key", "capability": "store-credential", "needs": [] },
       "release": { "word": "Release", "glyph": "release", "capability": "roll-out-api-revision", "needs": [] },
       "roll-back-revision": { "word": "Serve the revision before", "glyph": "undo", "capability": "roll-out-api-revision", "needs": [] },
       "scale": { "word": "Apply a workload plan", "glyph": "workload", "capability": "apply-gke-workload-plan", "needs": [] },
@@ -652,6 +650,10 @@
         "where": "catalogue",
         "does": "Lists every reference the vault holds, each with its version, when it was stored and by whom, never a value."
       },
+      "grant-credential": { "status": "need", "where": "catalogue", "does": "Grants a stored secret, by its reference, to the providers and capabilities that may put it in place; never touches its value." },
+      "rotate-credential": { "status": "need", "where": "host", "does": "Stores a new value under the same reference, carrying the ETag it read; a stale write is refused with 412." },
+      "revoke-credential": { "status": "need", "where": "host", "does": "Revokes a reference, so it opens for nothing, and answers what relied on it." },
+      "read-credential-uses": { "status": "need", "where": "catalogue", "does": "Answers who used a reference and when: each run, step and outcome, never a value." },
       "author-capability": {
         "status": "need",
         "where": "catalogue",

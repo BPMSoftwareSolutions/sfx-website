@@ -63,6 +63,13 @@ const KINDS = {
     const blank = { id: p.id, title: p.intent ?? p.id, story: { as: '', want: '', soThat: '' }, input: { contract: p.id + '-request.v1', fields: [] }, event: { id: p.id + '-requested', responsibility: p.intent ?? p.id }, outcomes: [], providers: [], scenarios: [], levels: [] };
     return { edits: [{ source: p.id, feature: featureOfSource(blank, p) }], held: blank.story.as ? null : 'needs-story' };
   },
+  /** A personal or health value sent to a model, redacted: each unredacted read of the field in the step's request becomes its digest. */
+  'redact': (/** @type {any} */ f, /** @type {any} */ src) => {
+    const st = (src.steps ?? []).find((/** @type {any} */ s) => s.name === f.vars.step);
+    if (!st?.expression) return { held: 'no-input' };
+    const wrap = (/** @type {any} */ x, /** @type {boolean} */ under) => (x === null || typeof x !== 'object' ? x : Array.isArray(x) ? x.map((y) => wrap(y, under)) : x.op === 'path' && !under && (!x.from || x.from === 'input') && String(x.path ?? '').split('.')[0] === f.vars.field ? { op: 'sha256', value: x } : Object.fromEntries(Object.entries(x).map(([k, v]) => [k, k === 'op' ? v : wrap(v, under || x.op === 'sha256')])));
+    return { edits: [{ source: src.id, change: '/steps/' + st.name + '/expression', to: wrap(st.expression, false) }] };
+  },
   /** Words only a person can give: what an outcome means, what a field is. The agent drafts them from the data; a person approves. */
   'say': () => ({ held: 'needs-words' }),
   /** A choice between the spec and the SEJ only a person can make: which one is right. The agent lays both out; a person decides. */

@@ -732,6 +732,10 @@
       "tests_": "The tests on the replaced code"
     }
   },
+  "spec": {
+    "outline": { "feature": { "glyph": "target" }, "background": { "glyph": "target" }, "scenario": { "glyph": "fixture" }, "level": { "glyph": "target" }, "rule": { "glyph": "target" }, "examples": { "glyph": "target" }, "table": { "glyph": "contract" } },
+    "finding": { "block": { "glyph": "refused" }, "warn": { "glyph": "alert" } }
+  },
   "split": {
     "handle": "Drag to resize the {panel} panel · arrow keys move it · double click or Enter hides it and brings it back",
     "collapsed": "Hidden: double click or Enter to bring it back"

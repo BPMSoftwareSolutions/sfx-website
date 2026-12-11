@@ -318,7 +318,7 @@
       },
       "provider-spec-missing": {
         "level": "warn"
-      },
+      }, "classified-to-model": {"level": "block"},
       "provider-takes-unsent": {
         "level": "block"
       },

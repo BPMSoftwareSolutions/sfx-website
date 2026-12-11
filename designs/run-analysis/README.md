@@ -34,11 +34,11 @@ Each scene starts with the engineer's question, works only through controls the 
 
 | Scene | The question | Where it ends | Steps | Needs it accepts |
 |---|---|---|---|---|
-| Find the invisible run | Ben ran a database read in March. Where is it, and is the count I export the count the database holds? | Ben's run, found by its whole id and played from request to completion, after the database counts the same 45 the explorer and the export do | 17 | None |
+| Find the invisible run | Ben ran a database read in March. Where is it, and is the count I export the count the database holds? | Ben's run, found by its whole id and played from request to completion, after the database counts the same 45 the explorer and the export do | 19 | None |
 | Challenge the blocker | A model said a statements read never reached its provider because it was locked. Is that what the rows show? | The claim with a finding on each proposition: one contradicted, one moved to the run it belongs to, one unresolved where capture missed it; then packaged with the rows it cites | 14 | N-03, N-04, N-05, N-06, N-07 |
-| Follow the authoring agent | The authoring agent says it built a dividend check in five model runs. What did each round see and find, where did authoring end, and did anything execute? | The approved capability's run: admitted, never executed | 13 | N-11 |
-| Work like SSMS | Who reads the statements runs' evidence? The run model has no answer, so can I get it from the database without leaving SideFX? | The join the database refused, repaired by the agent in two rounds; a query composed by the agent from the person's words, turned back twice before it holds; its plan, a transaction rolled back, and a returned run followed onto its circuit | 19 | N-08, N-12 |
-| Recover an uncertain submission | I submitted a run and the answer never came back. Did it run, and can I attach to it without running it twice? | The request found by its correlation, the stream resumed by cursor with repeated records dropped and counted, and a request refused at admission with no run | 8 | N-01 |
+| Follow the authoring agent | The authoring agent says it built a dividend check in five model runs. What did each round see and find, where did authoring end, and did anything execute? | The approved capability's run: admitted, never executed | 16 | N-11 |
+| Work like SSMS | Who reads the statements runs' evidence? The run model has no answer, so can I get it from the database without leaving SideFX? | The join the database refused, repaired by the agent in two rounds; a query composed by the agent from the person's words, turned back twice before it holds; its plan, a transaction rolled back, and a returned run followed onto its circuit | 22 | N-08, N-12 |
+| Recover an uncertain submission | I submitted a run and the answer never came back. Did it run, and can I attach to it without running it twice? | The request found by its correlation, the stream resumed by cursor with repeated records dropped and counted, and a request refused at admission with no run | 13 | N-01 |
 | Explain a regression | The report got slower after the twentieth. What changed, and how much of the slowdown does that change explain? | Three runs aligned by revision: the fork with operation.3 bound back to deepseek-flash recovers its share, and operation.2's slowdown at the same provider stays unexplained | 15 | N-09 |
 | Prove portability | If someone else opens this investigation tomorrow, can they reproduce every row I cite, and see what has changed since? | A fresh workspace: the package's digest verified, 27 of 28 cited rows as packed and one changed, the query rerun with both observations kept | 9 | N-02, N-10 |
 
@@ -47,6 +47,15 @@ The scenes are data ([data/scenes](data/scenes), contract [scene](contracts/scen
 ### The regression, in figures
 
 The report family's p95 goes from 20.10 s on v12 to 29.15 s on v13. In means, v13 is 7.24 s slower, and operation.3 accounts for 7.85 s of it: v13 bound it to gpt-5-mini at api.openai.com, where v12 had deepseek-flash. The slow run (64e1cc81) is 19.76 s over its baseline: operation.3 adds 13.13 s and operation.2 adds 6.83 s. The fork from it changes one binding, operation.3 back to deepseek-flash, and runs in 12.07 s against the baseline's 12.98 s. Operation.2's slowdown is the ask-system-one call taking longer at the same provider, with the same model, so the design says it remains unexplained rather than attributing it to the change. Analyze and Compare both split a run's elapsed time into the same three parts that add up to it: the top operation, the other operations, and queue and gaps.
+
+## The spec beside the circuit
+
+Since 2026-12-11, a run's circuit reads its capability's feature spec where circuit maintenance keeps it (`data/features`), never copied.
+
+- **The linked reveal.** Click a step, a provider or a slot on a run's circuit, a nested circuit's included, and the lens beneath shows its SEJ in colour beside the piece of the feature spec it comes from, linked: the reveal every design shares.
+- **Its findings.** The circuit's side panel lists where the spec and the SEJ disagree, each at its level, or says the spec holds.
+- **A fork is held before it runs.** In the regression scene, binding operation.3 to deepseek-flash changes the spec with the SEJ, so its providers table names the new model and the spec it's held to. Before Submit, the fork runs on its source run's fixture, each call answered with the status that run's evidence testifies for it.
+- **Panels resize.** Eleven panels resize by the shared splitter, each handle titled with its panel's name: the tree, the inspector, SQL Studio's results, and the eight in `data/look.json` `panels` (the circuit's side panel, the circuit, the waterfall's labels, the SQL agent, the new run's preview and circuit, the authoring session and the calendar).
 
 ## The workspace
 
@@ -149,7 +158,7 @@ Each need is named by the screen that triggers it, the request it makes, the res
 
 ## The build handoff
 
-- **Screen states.** The review page draws 23 screens, each a scene's state at a named step, replayed rather than captured ([data/story.json](data/story.json), `screens`), so a screen can't drift from the scene that reaches it.
+- **Screen states.** The review page draws 25 screens, each a scene's state at a named step, replayed rather than captured ([data/story.json](data/story.json), `screens`), so a screen can't drift from the scene that reaches it.
 - **Interaction checks.** `scripts/check.mjs` holds the following. A finding exits 1.
   - Every data file meets its contract, and each contract compiles under its own `$id`.
   - Every reply in the SQL agent's recording holds its contract, and the page's harness reads that contract the same way ajv does.

@@ -374,6 +374,21 @@ export function featureFindingsOf(spec, src, o = {}) {
     const unknown = own && p.takes ? p.takes.filter((/** @type {string} */ f) => !(own.input?.fields ?? []).some((/** @type {any} */ g) => g.name === f)) : [];
     if (unknown.length) F.push({ rule: 'provider-takes-unknown', part: 'operation:' + p.step, at: '/providers/' + i + '/takes', vars: { provider: p.id, fields: unknown.join(', ') } });
   });
+  // A personal or health value (a field whose schema says x-classification pii or phi) sent to a model unredacted: read by a model step's
+  // request outside a digest. The person reads and approves the redaction (js/repair.js redact).
+  const classified = new Map((src.given ?? []).filter((/** @type {any} */ g) => ['pii', 'phi'].includes(g.schema?.['x-classification'])).map((/** @type {any} */ g) => [g.name, g.schema['x-classification']]));
+  /** The inputs an expression reads outside a digest. @param {any} x @param {boolean} under @returns {string[]} */
+  const raw = (x, under) => {
+    if (x === null || typeof x !== 'object') return [];
+    if (Array.isArray(x)) return x.flatMap((y) => raw(y, under));
+    if (x.op === 'path' && !under && (!x.from || x.from === 'input')) return [String(x.path ?? '').split('.')[0]];
+    return Object.entries(x).flatMap(([k, v]) => (k === 'op' ? [] : raw(v, under || x.op === 'sha256')));
+  };
+  for (const st of src.steps ?? []) {
+    const p = (spec.providers ?? []).find((/** @type {any} */ x) => x.step === st.name);
+    if (!(st.role || p?.kind === 'model')) continue;
+    for (const f of [...new Set(raw(st.expression ?? null, false))].filter((n) => classified.has(n))) F.push({ rule: 'classified-to-model', part: 'operation:' + st.name, at: '/input/fields/' + (spec.input?.fields ?? []).findIndex((/** @type {any} */ x) => x.name === f), vars: { field: f, class: classified.get(f), step: st.name } });
+  }
   const signals = new Set(telemetryOf(spec, src).signals.map((s) => s.id));
   (spec.levels ?? []).forEach((/** @type {any} */ l, /** @type {number} */ i) => {
     if (!signals.has(l.measures)) F.push({ rule: 'level-signal-gone', part: l.measures.startsWith('step:') ? 'operation:' + l.measures.slice(5) : l.measures.startsWith('outcome:') ? 'variant:' + l.measures.slice(8) : 'event', at: '/levels/' + i + '/measures', vars: { level: l.id, signal: l.measures } });

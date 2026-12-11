@@ -5,13 +5,14 @@
   "description": "The pickup circuit's lane (SVG units), how often simulated time moves while a person works with the screens (milliseconds of a tick, a tick moving the world that many milliseconds), and the scene player's pace in milliseconds. Draft: the design's, never shipped.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["$schema", "about", "lane", "live", "player", "panels"],
+  "required": ["$schema", "about", "lane", "live", "player", "panels", "spec"],
   "properties": {
     "$schema": { "type": "string" },
     "about": { "type": "string", "minLength": 1 },
     "lane": { "type": "object", "additionalProperties": false, "required": ["pad", "w", "h", "gap", "out", "outGap", "outW"], "properties": { "pad": { "$ref": "#/$defs/size" }, "w": { "$ref": "#/$defs/size" }, "h": { "$ref": "#/$defs/size" }, "gap": { "$ref": "#/$defs/size" }, "out": { "$ref": "#/$defs/size" }, "outGap": { "$ref": "#/$defs/size" }, "outW": { "$ref": "#/$defs/size" } } },
     "live": { "type": "object", "additionalProperties": false, "required": ["tick"], "properties": { "tick": { "type": "integer", "minimum": 16 } } },
     "panels": { "type": "object", "additionalProperties": false, "required": ["app", "player"], "description": "Every panel the person resizes, by the page part that draws it: the app shell (js/app.js view) and the scene player (js/player.js), each list held to circuit maintenance’s panels contract, which the shared splitter (its js/splitter.js) reads. No panel is frozen.", "properties": { "app": { "$ref": "https://www.sidefx.io/designs/circuit-maintenance/panels.draft.json" }, "player": { "$ref": "https://www.sidefx.io/designs/circuit-maintenance/panels.draft.json" } } },
+    "spec": { "type": "object", "additionalProperties": false, "required": ["indent"], "description": "A feature spec's outline (js/program.js specView): how far each level of it is indented, in pixels.", "properties": { "indent": { "$ref": "#/$defs/size" } } },
     "projects": { "type": "object", "additionalProperties": false, "required": ["colors"], "description": "Projects: the colours a new one takes, in turn, of the Workbench's project colours (wb-pc-*).", "properties": { "colors": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "enum": ["gold", "green", "indigo", "orchid"] } } } },
     "player": {
       "type": "object",

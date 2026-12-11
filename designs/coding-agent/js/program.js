@@ -155,12 +155,14 @@ export function findingsHtml(ctx, src, runs) {
   const L = ctx.D.cm.sej.feature.rules;
   const specs = Object.fromEntries(Object.values(ctx.D.programs).map((/** @type {any} */ Q) => [Q.built.cap, sourceAtRev(ctx, Q, Q.revisions.at(-1).n).feature]));
   const found = featureFindingsOf(src.feature, src, { runs: Object.fromEntries(runs.map((r) => [r.label, r])), specs });
-  return ul(found.map((f) => `${icon(L[f.rule].level === 'block' ? 'refused' : 'alert')} <span class="${L[f.rule].level === 'block' ? 'ca-warn' : 'ca-quiet'}" data-finding="${esc(f.rule)}" data-level="${esc(L[f.rule].level)}">${esc(fill(ctx.D.cm.panels.feature.rules[f.rule], f.vars))}</span>`), 'ca-findings');
+  const G = ctx.D.surface.spec.finding;
+  return ul(found.map((f) => `${icon(G[L[f.rule].level].glyph)} <span class="${L[f.rule].level === 'block' ? 'ca-warn' : 'ca-quiet'}" data-finding="${esc(f.rule)}" data-level="${esc(L[f.rule].level)}">${esc(fill(ctx.D.cm.panels.feature.rules[f.rule], f.vars))}</span>`), 'ca-findings');
 }
 /** A source's feature spec: the outline, the feature file in colour, and where it and the SEJ disagree. @param {any} ctx @param {any} src @param {any[]} runs */
 export function specView(ctx, src, runs) {
   const text = gherkinOf(src.feature);
-  const outline = ul(structureOfGherkin(text).map((x) => `<span style="padding-left:${x.depth * 12}px">${icon(x.kind === 'table' ? 'contract' : x.kind === 'scenario' ? 'fixture' : 'target')} ${esc(x.title)} <span class="ca-quiet">${x.line}</span></span>`), 'ca-outline');
+  const G = ctx.D.surface.spec.outline, indent = ctx.D.look.spec.indent;
+  const outline = ul(structureOfGherkin(text).map((x) => `<span style="padding-left:${x.depth * indent}px">${icon(G[x.kind].glyph)} ${esc(x.title)} <span class="ca-quiet">${x.line}</span></span>`), 'ca-outline');
   return `<p class="ca-p"><b>${esc(ctx.D.cm.panels.feature.title)}</b> · <code>${esc(src.feature.id)}</code></p>${outline}${codeOf(ctx.D, text, 'gherkin')}${findingsHtml(ctx, src, runs)}`;
 }
 
