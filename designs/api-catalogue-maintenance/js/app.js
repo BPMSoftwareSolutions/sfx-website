@@ -29,7 +29,7 @@ import { consumerLensOf, consumerOf, consumerPopupOf, consumerStep, drawConsumer
 /** The state a scene (or the prototype) starts from. @param {any} D @param {any} [start] */
 export function initial(D, start = {}) {
   /** @type {any} */
-  const S = { view: 'catalogue', cap: null, area: null, wb: null, sel: null, editor: null, panel: null, form: {}, changes: [], found: [], authored: {}, consumer: Object.keys(D.consumers)[0] ?? null, run: null, toast: null, n: 0, framed: !!start.framed, ...catalogueOf(D), X: engineeringOf(D), G: gcpOf(D), Q: sqlOf(D, start.ui) };
+  const S = { view: 'catalogue', cap: null, area: null, wb: null, sel: null, editor: null, panel: null, form: {}, changes: [], found: [], decl: [], ran: null, authored: {}, consumer: Object.keys(D.consumers)[0] ?? null, run: null, toast: null, n: 0, framed: !!start.framed, ...catalogueOf(D), X: engineeringOf(D), G: gcpOf(D), Q: sqlOf(D, start.ui) };
   if (start.cap) { S.view = 'circuit'; S.cap = start.cap; }
   if (start.area) { S.view = 'area'; S.area = start.area; }
   if (start.consumer) { S.view = 'consumer'; S.consumer = start.consumer; }
@@ -91,7 +91,7 @@ export function step(S, c, D) {
       return { ...T, view: 'circuit', cap: id, sel: null, editor: null, panel: null, run: { cap: id, result, n: (S.run?.n ?? 0) + 1 }, toast: fill(Tw.ran, { id, outcome: result.outcome.id }) };
     }
     if (c.act === 'publish') {
-      if (!S.changes.length && !S.found.length) return T;
+      if (!S.changes.length && !S.found.length && !S.decl.length) return T;
       const next = publish(T, D);
       const { g, ...rest } = next;
       return { ...rest, view: 'catalogue', sel: `gen:${g.id}`, panel: null, editor: null, form: {}, toast: fill(Tw.published, { id: g.id }) };
@@ -183,7 +183,7 @@ export function view(S, D) {
     if (S.sel) crumbs.push(`<span class="crumb here">${esc(`${D.engine.kinds.kinds[kind ?? '']?.label ?? kind}${key ? ` · ${key}` : ''}`)}</span>`);
   }
   const refusing = found.some((f) => f.rule.refuses && S.changes.some((/** @type {any} */ ch) => ch.cap === f.key));
-  const top = `<header class="top">${S.framed ? '' : `<span class="brand">${icon('brand')}<b>${esc(T.brand)}</b><span>${esc(T.product)}</span></span>`}<nav class="crumbs" aria-label="${esc(T.trail)}">${crumbs.join(`<i class="sep">${icon('chev-right')}</i>`)}</nav><div class="top-acts">${btn('top:sql', { sql: true }, `${icon('database')}<span>${esc(T.sql)}</span>`, `tb${S.view === 'sql' ? ' on' : ''}`)}${btn('top:new', { edit: 'new' }, `${icon('plus')}<span>${esc(T.new)}</span>`, 'tb')}${btn('top:changes', { panel: 'changes' }, `${icon('proposal')}<span>${esc(T.changes)}</span>${S.changes.length + S.found.length + S.X.staged.length ? `<i class="count">${S.changes.length + S.found.length + S.X.staged.length}</i>` : ''}`, `tb${S.panel === 'changes' ? ' on' : ''}`)}${btn('top:publish', { act: 'publish' }, `${icon('publish')}<span>${esc(T.publish)}</span>`, 'tb primary', !(S.changes.length + S.found.length) || refusing)}${S.framed ? '' : btn('top:theme', { theme: true }, `${icon('eye')}<span class="sr">${esc(T.theme)}</span>`, 'tb icon-only')}</div></header>`;
+  const top = `<header class="top">${S.framed ? '' : `<span class="brand">${icon('brand')}<b>${esc(T.brand)}</b><span>${esc(T.product)}</span></span>`}<nav class="crumbs" aria-label="${esc(T.trail)}">${crumbs.join(`<i class="sep">${icon('chev-right')}</i>`)}</nav><div class="top-acts">${btn('top:sql', { sql: true }, `${icon('database')}<span>${esc(T.sql)}</span>`, `tb${S.view === 'sql' ? ' on' : ''}`)}${btn('top:new', { edit: 'new' }, `${icon('plus')}<span>${esc(T.new)}</span>`, 'tb')}${btn('top:changes', { panel: 'changes' }, `${icon('proposal')}<span>${esc(T.changes)}</span>${S.changes.length + S.found.length + S.decl.length + S.X.staged.length ? `<i class="count">${S.changes.length + S.found.length + S.decl.length + S.X.staged.length}</i>` : ''}`, `tb${S.panel === 'changes' ? ' on' : ''}`)}${btn('top:publish', { act: 'publish' }, `${icon('publish')}<span>${esc(T.publish)}</span>`, 'tb primary', !(S.changes.length + S.found.length + S.decl.length) || refusing)}${S.framed ? '' : btn('top:theme', { theme: true }, `${icon('eye')}<span class="sr">${esc(T.theme)}</span>`, 'tb icon-only')}</div></header>`;
   const cap = cmdKey(S) ?? (S.view === 'circuit' ? S.cap : null);
   // Engineering opens the area open (or the first that is neither SQL nor Google Cloud's); Google Cloud is a tab of its own.
   const gcp = S.view === 'area' && isGcp(D, S.area), plain = (/** @type {string} */ a) => D.kinds.areas[a].kind !== 'sql' && !isGcp(D, a);

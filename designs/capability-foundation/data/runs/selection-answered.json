@@ -2,11 +2,11 @@
   "$schema": "../../contracts/run.draft.schema.json",
   "id": "selection-answered",
   "use": "selection",
-  "digest": "sha256:f751f1c20397aef97b0cf2fcc879487b55ab11bcae1d09554ec2d36611529699",
+  "digest": "sha256:774e2f580eac412e71d04084a111684092fe3542b388c1c46fd5f6fd2e87a705",
   "follows": {
     "run": "selection-held",
     "from": "fulfill",
-    "digest": "sha256:d30043a819b58547e975cd54f4da2798631cb09dced033ccf9d27ed00388a3a1"
+    "digest": "sha256:0f50e410c7154cd2cc2d9820ea9686cb60bc7d2dd1b772ad27bf666a8f8b3d27"
   },
   "subject": {
     "kind": "generation",

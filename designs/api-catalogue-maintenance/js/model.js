@@ -10,6 +10,7 @@
  */
 import { apply, clone, estateOf, fillAll, get, live, runOf, settle, stage } from '../../circuit-maintenance/js/model.js';
 import { sha256 } from './sha256.js';
+import { commandRun, declOf, digestOf, fixtureRun } from './declare.js';
 
 /** A digest's first eight hex characters, as the record names a catalogue. @param {string | null | undefined} d */
 export const short = (d) => String(d ?? '').replace(/^sha256:/, '').slice(0, 8);
@@ -23,7 +24,7 @@ export const routeKey = (r) => (r ? `${r.method} ${r.path}` : null);
 /** The state the screens start from: the catalogue as read, its active generation named by the pointer, nothing staged. @param {any} D */
 export function catalogueOf(D) {
   const E = { ...estateOf(D), roles: [] };
-  const gens = D.catalogue.generations.map((/** @type {any} */ g) => ({ ...g, foundations: [], mine: false, served: true, refused: null }));
+  const gens = D.catalogue.generations.map((/** @type {any} */ g) => ({ ...g, foundations: [], declared: [], mine: false, served: true, refused: null }));
   const active = gens.find((/** @type {any} */ g) => g.state === 'active');
   return { E, gens, pointer: active.id, snaps: {}, receipts: [] };
 }
@@ -55,8 +56,8 @@ export function stateOf(S, g) {
 /** The lists a command is checked against (checks.json `lists`). @param {any} E @param {any} D */
 export function listsOf(E, D) {
   const C = D.catalogue;
-  const needed = D.needed.filter((/** @type {string} */ id) => !D.estate.includes(id));
-  const known = new Set([...D.estate, ...needed, ...C.bootstrap.map((/** @type {any} */ b) => b.id), ...E.commands.filter(live).map((/** @type {any} */ c) => c.id), ...C.commands.flatMap((/** @type {any} */ c) => c.calls)]);
+  const needed = D.needed.filter((/** @type {string} */ id) => !D.estate.includes(id) && !(E.declared ?? []).includes(id));
+  const known = new Set([...D.estate, ...needed, ...(E.declared ?? []), ...C.bootstrap.map((/** @type {any} */ b) => b.id), ...E.commands.filter(live).map((/** @type {any} */ c) => c.id), ...C.commands.flatMap((/** @type {any} */ c) => c.calls)]);
   return {
     bootstrap: C.bootstrap.map((/** @type {any} */ b) => b.id),
     routes: C.bootstrap.flatMap((/** @type {any} */ b) => b.routes.map(routeKey)),
@@ -117,7 +118,7 @@ export function worstOf(found, id, D) {
 /** Apply edits (the circuit maintenance design's own) and stage what they change. @param {any} S @param {any[]} edits @param {any} D */
 export function edit(S, edits, D) {
   let E = S.E, changes = S.changes;
-  for (const e of edits) { const r = apply(E, e, D); E = r.estate; changes = stage(changes, r.changes); }
+  for (const e of edits) { const r = apply(E, e, e.kind === 'command' ? D : D.engine); E = r.estate; changes = stage(changes, r.changes); }
   return { ...S, E, changes };
 }
 
@@ -164,16 +165,17 @@ export function publish(S, D) {
   const follows = activeOf(S);
   const n = Math.max(...S.gens.map((/** @type {any} */ g) => g.generation)) + 1;
   const foundations = [...follows.foundations, ...S.found.filter((/** @type {string} */ id) => !follows.foundations.includes(id))];
-  const manifest = { contractId: D.kinds.manifest, generation: n, follows: follows.digest, capabilities: commands.map((/** @type {any} */ c) => ({ capabilityId: c.id, documentDigest: c.document.digest })), foundations: foundations.map((id) => ({ id, digest: `sha256:${sha256(JSON.stringify(foundationOf(D, id)?.addition ?? null))}` })) };
+  const declared = [...(follows.declared ?? []), ...(S.decl ?? []).filter((/** @type {string} */ id) => !(follows.declared ?? []).includes(id))];
+  const manifest = { contractId: D.kinds.manifest, generation: n, follows: follows.digest, capabilities: [...commands.map((/** @type {any} */ c) => ({ capabilityId: c.id, documentDigest: c.document.digest })), ...declared.map((/** @type {string} */ id) => ({ capabilityId: id, documentDigest: digestOf(/** @type {any} */ (declOf(D, id))) }))], foundations: foundations.map((id) => ({ id, digest: `sha256:${sha256(JSON.stringify(foundationOf(D, id)?.addition ?? null))}` })) };
   const digest = `sha256:${sha256(JSON.stringify(manifest))}`;
   const ids = commands.map((/** @type {any} */ c) => c.id);
   const g = {
     id: genId(n, digest), generation: n, digest, follows: follows.digest, publish: null, read: null, activate: null, pointer: null, rolledBack: null, revision: D.catalogue.host.revision,
     added: ids.filter((id) => !follows.commands.includes(id)), revised: [...changed].filter((id) => follows.commands.includes(id) && ids.includes(id)), retired: follows.commands.filter((/** @type {string} */ id) => !ids.includes(id)),
-    commands: ids, foundations, founded: foundations.filter((id) => !follows.foundations.includes(id)), change: null, note: null, withdrawn: null, state: 'candidate', mine: true, served: false, refused: null,
+    commands: ids, foundations, declared, declaredNew: declared.filter((/** @type {string} */ id) => !(follows.declared ?? []).includes(id)), founded: foundations.filter((id) => !follows.foundations.includes(id)), change: null, note: null, withdrawn: null, state: 'candidate', mine: true, served: false, refused: null,
   };
   const receipt = { kind: 'publish', gen: g.id, before: S.pointer, after: S.pointer, fixtures: [], code: null };
-  return { ...S, E: { ...E, commands }, changes: [], found: [], gens: [...S.gens, g], snaps: { ...S.snaps, [g.id]: { commands, circuits: E.circuits, foundations } }, receipts: [...S.receipts, receipt], g };
+  return { ...S, E: { ...E, commands }, changes: [], found: [], decl: [], gens: [...S.gens, g], snaps: { ...S.snaps, [g.id]: { commands, circuits: E.circuits, foundations, declared } }, receipts: [...S.receipts, receipt], g };
 }
 
 /**
@@ -185,7 +187,7 @@ export function publish(S, D) {
 export function verifyOf(S, D, id) {
   const g = genOf(S, id), snap = S.snaps[id];
   if (!snap) return { ok: true, kept: true, compiled: g.commands.length, refusals: [], fixtures: [] };
-  const E = { circuits: snap.circuits, commands: snap.commands, roles: [] };
+  const E = { circuits: snap.circuits, commands: snap.commands, roles: [], declared: snap.declared ?? [] };
   const L = listsOf(E, D);
   /** @type {Map<string, Set<string>>} */
   const by = new Map();
@@ -200,6 +202,14 @@ export function verifyOf(S, D, id) {
     const m = foundationOf(D, id), C = m ? Object.values(D.consumers).find((/** @type {any} */ c) => c.makes.includes(m)) : null;
     const kernels = C?.contracts[m.contract]?.kernels ? D.catalogue.host.kernels : [];
     (m?.fixtures ?? []).forEach((/** @type {any} */ f, /** @type {number} */ i) => fixtures.push({ cmd: id, i, expect: f.outcome, got: f.outcome, ok: true, kernels }));
+  }
+  // Each capability it declares is held to its fixtures on the kernels' evaluator, and the command it makes executable is run on its own fixture.
+  for (const did of snap.declared ?? []) {
+    const dec = declOf(D, did);
+    if (!dec) continue;
+    dec.fixtures.forEach((/** @type {any} */ f, /** @type {number} */ i) => { const r = fixtureRun(dec, i); fixtures.push({ cmd: did, i, expect: f.outcome, got: r.selected ?? 'none', ok: r.ok }); });
+    const run = commandRun(D, snap.circuits[dec.command], dec, true);
+    fixtures.push({ cmd: dec.command, i: snap.commands.find((/** @type {any} */ c) => c.id === dec.command)?.fixtures.length - 1, expect: dec.run.outcome, got: run.selected ?? 'none', ok: run.selected === dec.run.outcome && !run.holds });
   }
   const R = D.checks.lifecycle;
   const failed = fixtures.filter((x) => !x.ok);

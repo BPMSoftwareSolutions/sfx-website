@@ -160,7 +160,7 @@
         },
         {
           "id": "written-sej",
-          "say": "The bindings carry that same expression. The request each step sends is S E J too, so the blueprint hides none of it.",
+          "say": "Each binding carries that same expression, so the request every step sends is S E J too and the blueprint hides none of it.",
           "do": [
             {
               "click": "look:bindings"

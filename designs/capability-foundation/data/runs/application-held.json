@@ -2,7 +2,7 @@
   "$schema": "../../contracts/run.draft.schema.json",
   "id": "application-held",
   "use": "application",
-  "digest": "sha256:a7f13aa2f59d523c0f82df4df0218409baee7e14547e3de0aeb5c3f34f210781",
+  "digest": "sha256:6ae15beb9b7bcfc0636e189d498e6ff1bb073cd26634524193edd7478b293267",
   "follows": null,
   "subject": {
     "kind": "generation",

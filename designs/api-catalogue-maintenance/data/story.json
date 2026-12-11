@@ -49,7 +49,9 @@
     "agent-conversations",
     "agent-authoring",
     "agent-code",
-    "agent-repository"
+    "agent-repository",
+    "declare-compose",
+    "declare-sandbox"
   ],
   "screens": [
     {
@@ -294,6 +296,48 @@
       "after": "ready",
       "title": "All thirteen ready",
       "note": "Every use case of the coding agent can run: all 38 of its needs met."
+    },
+    {
+      "scene": "declare-compose",
+      "after": "gap",
+      "title": "A command that holds",
+      "note": "author-capability run on its fixture holds at its compose step: the capability it calls isn't declared."
+    },
+    {
+      "scene": "declare-compose",
+      "after": "refused",
+      "title": "A capability written whole",
+      "note": "compose-declaration's contract, its steps with the provider each binds, every expression in colour, and the outcome each fixture selects."
+    },
+    {
+      "scene": "declare-compose",
+      "after": "bind",
+      "title": "The command pinned by digest",
+      "note": "The command's circuit before and after, at each pointer that changed, with the expression worked out again on the fixture."
+    },
+    {
+      "scene": "declare-compose",
+      "after": "served",
+      "title": "The command run again",
+      "note": "author-capability on the same fixture, now ending authored through the declared capability."
+    },
+    {
+      "scene": "declare-sandbox",
+      "after": "gap",
+      "title": "A command that holds",
+      "note": "run-code-on-examples run on its fixture holds at its call step: the sandbox it calls isn't declared."
+    },
+    {
+      "scene": "declare-sandbox",
+      "after": "incomplete",
+      "title": "The sandbox, its steps and its expressions",
+      "note": "run-in-sandbox: one request for each example, the platform's language port, each example's end worked out, and ran or not run selected on two fixtures."
+    },
+    {
+      "scene": "declare-sandbox",
+      "after": "served",
+      "title": "The command run again",
+      "note": "run-code-on-examples on the triage ticket file, ending returned with seven examples returned and one raised."
     }
   ],
   "parts": [
@@ -593,6 +637,22 @@
         ["agent-authoring", "writer"],
         ["agent-authoring", "authoring"],
         ["agent-authoring", "authored"]
+      ]
+    },
+    {
+      "glyph": "wand",
+      "word": "A command's capability, declared",
+      "tone": "green",
+      "does": "The capability a command calls, written whole in the editor: its contract, steps, providers and expressions, previewed on fixtures and checked before anything is staged, then the command pinned to it by digest, published, activated and run again.",
+      "beats": [
+        ["declare-compose", "gap"],
+        ["declare-compose", "open"],
+        ["declare-compose", "checks"],
+        ["declare-compose", "bind"],
+        ["declare-compose", "again"],
+        ["declare-sandbox", "gap"],
+        ["declare-sandbox", "bind"],
+        ["declare-sandbox", "again"]
       ]
     }
   ],

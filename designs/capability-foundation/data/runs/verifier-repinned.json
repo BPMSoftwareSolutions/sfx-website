@@ -2,11 +2,11 @@
   "$schema": "../../contracts/run.draft.schema.json",
   "id": "verifier-repinned",
   "use": "verifier",
-  "digest": "sha256:7f7dd0ba8ab44880676af8d3b1a1600bae5b272e10f4a8ed172cb9d6cf11f5a0",
+  "digest": "sha256:b6127cd8d32a7e2d66163e2ba9dc8877cc4e98f0eb44aaab62b7e5086ed92528",
   "follows": {
     "run": "verifier-held",
     "from": "evolve",
-    "digest": "sha256:f3f6ea9f1c0d30462a7ad8ce8c7029a040688c99fdffa58ec1ee7611d5b914f9"
+    "digest": "sha256:24ce2a03c813f1153a8a5b3990c2fb4860f98ab6a9bffa212a61f1e620c0fde0"
   },
   "subject": {
     "kind": "capability",

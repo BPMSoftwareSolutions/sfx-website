@@ -1348,6 +1348,24 @@
     },
     "source": {
       "crumb": "Its source"
+    },
+    "strip": {
+      "title": "What this step did to the expression",
+      "of": "Changed in",
+      "none": "No expression changed in this step.",
+      "changed": "It changed only its",
+      "noExample": "This capability keeps no example, so there is nothing to preview the change on.",
+      "on": "What it answers on the example of",
+      "before": "before",
+      "after": "after",
+      "noAnswer": "no answer",
+      "refused": "refused with",
+      "added": "new",
+      "removed": "removed",
+      "changedWord": "changed",
+      "step": "The expression of step",
+      "selects": "What selects",
+      "result": "What the result carries"
     }
   },
   "toasts": {

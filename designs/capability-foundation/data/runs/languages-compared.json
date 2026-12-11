@@ -2,11 +2,11 @@
   "$schema": "../../contracts/run.draft.schema.json",
   "id": "languages-compared",
   "use": "languages",
-  "digest": "sha256:85030393bee3ef06127000d98212641d6d7c31a6506aac0e76f10febc486187e",
+  "digest": "sha256:920c0d896007f7243380d1c2f7b27ccf6fed53465678670fb983d9e52dc26a6c",
   "follows": {
     "run": "languages-held",
     "from": "verify",
-    "digest": "sha256:26ae5f56d301fabc7ebecad9007a36ddafc5e068f9ff12d60a486a463489c52e"
+    "digest": "sha256:e998be7fccfac97279bcae649d928ab7434f268fb7d77ee1c7079ca19f963e17"
   },
   "subject": {
     "kind": "generation",

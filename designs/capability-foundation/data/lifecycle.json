@@ -189,6 +189,45 @@
       ]
     }
   ],
+  "selects": {
+    "FULFILLED": {
+      "op": "every",
+      "from": {
+        "op": "path",
+        "path": "obligations"
+      },
+      "as": "o",
+      "where": {
+        "op": "path",
+        "from": "o",
+        "path": "met"
+      }
+    },
+    "HELD": {
+      "op": "if",
+      "when": {
+        "op": "every",
+        "from": {
+          "op": "path",
+          "path": "obligations"
+        },
+        "as": "o",
+        "where": {
+          "op": "path",
+          "from": "o",
+          "path": "met"
+        }
+      },
+      "then": {
+        "op": "literal",
+        "value": false
+      },
+      "else": {
+        "op": "literal",
+        "value": true
+      }
+    }
+  },
   "stages": [
     {
       "id": "discover",
@@ -199,7 +238,20 @@
       "foundations": [
         "discover"
       ],
-      "provider": "list-capabilities"
+      "provider": "list-capabilities",
+      "request": {
+        "op": "object",
+        "fields": {
+          "intent": {
+            "op": "path",
+            "path": "request.promise"
+          },
+          "subject": {
+            "op": "path",
+            "path": "subject.id"
+          }
+        }
+      }
     },
     {
       "id": "specify",
@@ -210,7 +262,20 @@
       "foundations": [
         "declare"
       ],
-      "provider": "author-capability"
+      "provider": "author-capability",
+      "request": {
+        "op": "object",
+        "fields": {
+          "source": {
+            "op": "path",
+            "path": "subject.source"
+          },
+          "choices": {
+            "op": "path",
+            "path": "request.criterion"
+          }
+        }
+      }
     },
     {
       "id": "declare",
@@ -221,7 +286,24 @@
       "foundations": [
         "declare"
       ],
-      "provider": "store-declaration"
+      "provider": "store-declaration",
+      "request": {
+        "op": "object",
+        "fields": {
+          "declaration": {
+            "op": "path",
+            "path": "subject.id"
+          },
+          "revision": {
+            "op": "path",
+            "path": "subject.revision"
+          },
+          "expectedDigest": {
+            "op": "path",
+            "path": "receipts.specify"
+          }
+        }
+      }
     },
     {
       "id": "validate",
@@ -232,7 +314,24 @@
       "foundations": [
         "validate"
       ],
-      "provider": "trial"
+      "provider": "trial",
+      "request": {
+        "op": "object",
+        "fields": {
+          "candidate": {
+            "op": "path",
+            "path": "subject.id"
+          },
+          "revision": {
+            "op": "path",
+            "path": "subject.revision"
+          },
+          "declared": {
+            "op": "path",
+            "path": "receipts.declare"
+          }
+        }
+      }
     },
     {
       "id": "authorize",
@@ -243,7 +342,20 @@
       "foundations": [
         "authority"
       ],
-      "provider": "scoped-grant"
+      "provider": "scoped-grant",
+      "request": {
+        "op": "object",
+        "fields": {
+          "actor": {
+            "op": "path",
+            "path": "request.audience"
+          },
+          "scope": {
+            "op": "path",
+            "path": "subject.id"
+          }
+        }
+      }
     },
     {
       "id": "publish",
@@ -254,7 +366,20 @@
       "foundations": [
         "revise"
       ],
-      "provider": "publish-host-capabilities"
+      "provider": "publish-host-capabilities",
+      "request": {
+        "op": "object",
+        "fields": {
+          "subject": {
+            "op": "path",
+            "path": "subject.id"
+          },
+          "complete": {
+            "op": "path",
+            "path": "receipts.validate"
+          }
+        }
+      }
     },
     {
       "id": "activate",
@@ -265,7 +390,20 @@
       "foundations": [
         "revise"
       ],
-      "provider": "publish-host-capabilities"
+      "provider": "publish-host-capabilities",
+      "request": {
+        "op": "object",
+        "fields": {
+          "subject": {
+            "op": "path",
+            "path": "subject.id"
+          },
+          "published": {
+            "op": "path",
+            "path": "receipts.publish"
+          }
+        }
+      }
     },
     {
       "id": "resolve",
@@ -276,7 +414,24 @@
       "foundations": [
         "discover"
       ],
-      "provider": "resolve-as-caller"
+      "provider": "resolve-as-caller",
+      "request": {
+        "op": "object",
+        "fields": {
+          "caller": {
+            "op": "path",
+            "path": "request.audience"
+          },
+          "subject": {
+            "op": "path",
+            "path": "subject.id"
+          },
+          "active": {
+            "op": "path",
+            "path": "receipts.activate"
+          }
+        }
+      }
     },
     {
       "id": "execute",
@@ -288,7 +443,24 @@
         "execute"
       ],
       "provider": "execute-declared-capability",
-      "continuation": "resume-obligation"
+      "continuation": "resume-obligation",
+      "request": {
+        "op": "object",
+        "fields": {
+          "subject": {
+            "op": "path",
+            "path": "subject.id"
+          },
+          "revision": {
+            "op": "path",
+            "path": "subject.revision"
+          },
+          "available": {
+            "op": "path",
+            "path": "receipts.resolve"
+          }
+        }
+      }
     },
     {
       "id": "observe",
@@ -299,7 +471,20 @@
       "foundations": [
         "execute"
       ],
-      "provider": "read-run-evidence"
+      "provider": "read-run-evidence",
+      "request": {
+        "op": "object",
+        "fields": {
+          "subject": {
+            "op": "path",
+            "path": "subject.id"
+          },
+          "executed": {
+            "op": "path",
+            "path": "receipts.execute"
+          }
+        }
+      }
     },
     {
       "id": "verify",
@@ -310,7 +495,24 @@
       "foundations": [
         "verify"
       ],
-      "provider": "run-host-catalog-fixture"
+      "provider": "run-host-catalog-fixture",
+      "request": {
+        "op": "object",
+        "fields": {
+          "subject": {
+            "op": "path",
+            "path": "subject.id"
+          },
+          "criterion": {
+            "op": "path",
+            "path": "request.criterion"
+          },
+          "observed": {
+            "op": "path",
+            "path": "receipts.observe"
+          }
+        }
+      }
     },
     {
       "id": "fulfill",
@@ -321,7 +523,24 @@
       "foundations": [
         "fulfill"
       ],
-      "provider": "establish-fulfillment"
+      "provider": "establish-fulfillment",
+      "request": {
+        "op": "object",
+        "fields": {
+          "promise": {
+            "op": "path",
+            "path": "request.promise"
+          },
+          "audience": {
+            "op": "path",
+            "path": "request.audience"
+          },
+          "receipts": {
+            "op": "path",
+            "path": "receipts"
+          }
+        }
+      }
     },
     {
       "id": "evolve",
@@ -332,7 +551,20 @@
       "foundations": [
         "revise"
       ],
-      "provider": "re-pin"
+      "provider": "re-pin",
+      "request": {
+        "op": "object",
+        "fields": {
+          "moved": {
+            "op": "path",
+            "path": "subject.id"
+          },
+          "revision": {
+            "op": "path",
+            "path": "subject.revision"
+          }
+        }
+      }
     }
   ],
   "throughout": [

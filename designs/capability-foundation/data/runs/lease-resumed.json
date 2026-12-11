@@ -2,11 +2,11 @@
   "$schema": "../../contracts/run.draft.schema.json",
   "id": "lease-resumed",
   "use": "lease",
-  "digest": "sha256:5c717c89a7ea14ef66971e875e6ea5fe0bba6e5bec13e04dff9a92c718e9e968",
+  "digest": "sha256:6de06fb41125e2fdd5737cd4fa54f0a6c63944108c91e32d1872abf0f48421bc",
   "follows": {
     "run": "lease-held",
     "from": "execute",
-    "digest": "sha256:5d58adf1473430a35068e3151fffdf83719e56d1050b590fb4cb5bfc0343fe0c"
+    "digest": "sha256:78ab7e2fbfaa549be32a70c6abb43fd99ba6d1e39684187ee831f0a1fd7deec1"
   },
   "subject": {
     "kind": "generation",

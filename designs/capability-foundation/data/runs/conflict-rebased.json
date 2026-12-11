@@ -2,11 +2,11 @@
   "$schema": "../../contracts/run.draft.schema.json",
   "id": "conflict-rebased",
   "use": "conflict",
-  "digest": "sha256:bc421f0711016465666754442aac9d5d126f2870b4036ede6fe825687624ee46",
+  "digest": "sha256:e4e5f3e11053effcc200dbcca23578beede0401631595b874f3398e39a4bad53",
   "follows": {
     "run": "conflict-held",
     "from": "activate",
-    "digest": "sha256:30bf7ad20e838998860f714365084f70e3f75604275c195a7989a7a840f707ae"
+    "digest": "sha256:faa0f04970b7033c16c195977c1c4a07ab0bb994b773a490f91e2a6c497a2868"
   },
   "subject": {
     "kind": "generation",

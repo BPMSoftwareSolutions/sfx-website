@@ -2,7 +2,7 @@
   "$schema": "../../contracts/run.draft.schema.json",
   "id": "grant-held",
   "use": "grant",
-  "digest": "sha256:cea7fe48e150b4b7920d25381d5b4844f5146b33b0bf11fb5934560578a1a64f",
+  "digest": "sha256:436cf15933fd289ed382a3112e5703688166b741a21e595a783fb23e7dada570",
   "follows": null,
   "subject": {
     "kind": "capability",

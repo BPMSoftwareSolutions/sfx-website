@@ -161,7 +161,7 @@
   },
   "editors": {
     "cancel": "Cancel",
-    "sej": {"title":"SEJ, as the circuit holds it","note":"How each step's request is composed, every value worked out, and what selects each outcome are SEJ, evaluated alike by the C#, Java, Node and Python kernels. It is shown as written, and worked out here on an example the way a kernel does.","on":"Worked out on","transformation":"Composes","invocation":"Calls {calls}","simulated":"The call's answer on the example, as SEJ","answers":"Answers","notRun":"Not reached","refused":"Refused with {code}","selects":"What selects the outcome: the first that holds","holds":"holds","fails":"does not hold","selected":"selected","unselected":"selected by its declaration","edit":"Changed: before and after, at the pointer that changed","before":"Before","after":"After","onExample":"On the example","unchanged":"The SEJ is as it was before this edit.","handed":{"author":"author-capability compiles this SEJ, and the estate stores what it compiles as given, against its digest.","command":"Adding the command stages this circuit. Publishing stores it under its digest, and activating the generation compiles it and runs every fixture under it."}},
+    "sej": {"title":"SEJ, as the circuit holds it","note":"How each step's request is composed, every value worked out, and what selects each outcome are SEJ, evaluated alike by the C#, Java, Node and Python kernels. It is shown as written, and worked out here on an example the way a kernel does.","on":"Worked out on","transformation":"Composes","invocation":"Calls {calls}","simulated":"The call's answer on the example, as SEJ","answers":"Answers","notRun":"Not reached","refused":"Refused with {code}","selects":"What selects the outcome: the first that holds","holds":"holds","fails":"does not hold","selected":"selected","unselected":"selected by its declaration","edit":"Changed: before and after, at the pointer that changed","before":"Before","after":"After","onExample":"On the example","unchanged":"The SEJ is as it was before this edit.","handed":{"author":"author-capability compiles this SEJ, and the estate stores what it compiles as given, against its digest.","command":"Adding the command stages this circuit. Publishing stores it under its digest, and activating the generation compiles it and runs every fixture under it.","bind":"Staging pins the command's circuit to the capability by its digest. Publishing stores the revised document, and activating the generation runs every fixture under it, the command's new one included.","run":"The run is the command's circuit on its fixture, worked out the way the kernels evaluate it: each step's answer joins the request for the steps after it, and the first outcome that holds is selected."}},
     "fixture": {
       "title": "A fixture for {id}",
       "note": "Activation runs it under the candidate: its input given to the command, its run ending at the outcome it expects. Its input contract: {fields}.",
@@ -1439,7 +1439,9 @@
       "open": { "word": "Open it", "glyph": "arrow-right" },
       "visit": { "word": "Open in the coding agent", "glyph": "external" },
       "back": { "word": "Back to the coding agent's needs", "glyph": "chat" },
-      "gen": { "word": "Open its generation", "glyph": "timeline" }
+      "gen": { "word": "Open its generation", "glyph": "timeline" },
+      "run": { "word": "Run it on its fixture", "glyph": "play" },
+      "declare": { "word": "Author the capability", "glyph": "compose" }
     },
     "editor": {
       "fixtures": "Its fixtures, from the coding agent's own examples",
@@ -1477,6 +1479,145 @@
     "chipAria": "{word}: {ready} of {cases} use cases ready",
     "generation": { "word": "Foundations it publishes", "glyph": "basis", "value": "{n} {n|addition|additions}" },
     "changes": { "word": "Foundations", "glyph": "basis", "row": "An addition to {contract}" },
+    "declare": {
+      "component": { "title": "{part} of {command}: its SEJ, worked out on the command's fixture" },
+      "glyph": "compose",
+      "word": "Capabilities declared",
+      "row": "Declared behind {command}, pinned by {digest}",
+      "tile": "The capability behind it",
+      "toast": "{id} written and checked, and its command pinned to {digest}. Waiting to be published: {staged}",
+      "ok": "Stage it",
+      "wait": "Stage opens once its id is typed, the checks hold, and the checks and the binding have been seen.",
+      "title": "Author {id}, the capability behind {command}",
+      "status": {
+        "open": {
+          "word": "Not declared: the command holds",
+          "glyph": "gap",
+          "tone": "warn",
+          "about": "The command calls a capability the catalogue does not declare, so its run holds where it calls it."
+        },
+        "staged": {
+          "word": "Staged",
+          "glyph": "proposal",
+          "tone": "plain",
+          "about": "Written, checked and staged with the command's pin: publish the changes and activate them to serve it."
+        },
+        "published": {
+          "word": "Published",
+          "glyph": "publish",
+          "tone": "plain",
+          "about": "Published in a generation the pointer does not name yet: activate it to serve it."
+        },
+        "served": {
+          "word": "Declared and served",
+          "glyph": "check-circle",
+          "tone": "ok",
+          "about": "The active catalogue declares it, and the command's circuit is pinned to its digest."
+        }
+      },
+      "generation": {
+        "word": "Capabilities it declares",
+        "glyph": "compose",
+        "value": "{n} {n|capability|capabilities}"
+      },
+      "tabs": {
+        "contract": {
+          "word": "Its contract",
+          "glyph": "contract"
+        },
+        "steps": {
+          "word": "Steps and SEJ",
+          "glyph": "braces"
+        },
+        "fixtures": {
+          "word": "Its fixtures",
+          "glyph": "fixture"
+        },
+        "checks": {
+          "word": "Checks",
+          "glyph": "verified"
+        },
+        "bind": {
+          "word": "Bind the command",
+          "glyph": "connect"
+        }
+      },
+      "provider": {
+        "platform": "An installed platform capability",
+        "estate": "An estate capability",
+        "catalogue": "A catalogue capability"
+      },
+      "providers": "The provider each step binds",
+      "contract": {
+        "note": "The capability is written whole. First its id, which is the target the command names, then what it is given and what it answers.",
+        "id": "Its id",
+        "idHint": "the capability the command calls",
+        "intent": "What it does",
+        "required": "required",
+        "optional": "optional",
+        "given": "What it is given, under {contract}, each field with its schema",
+        "then": "What it answers, under {contract}"
+      },
+      "steps": {
+        "note": "Each step is either a transformation, composed in SEJ, or a call to the provider it binds. The SEJ of every request and value is shown in colour, worked out on a fixture, with the outcome its SEJ selects.",
+        "previewOn": "Worked out on",
+        "fixture": "Fixture {n} · {outcome}",
+        "sej": "The SEJ of {id}, worked out on the fixture"
+      },
+      "fixtures": {
+        "note": "Each fixture is an input, the answer each call would give as SEJ over what the run holds so far, and the outcome the SEJ must select. A file one reads is held by its SHA-256.",
+        "from": "from {at}",
+        "input": "Input",
+        "answer": "The answer of {step}",
+        "ends": "Ends at {outcome} on the kernels' evaluator",
+        "differs": "Should end at {outcome}, and ends at {got}"
+      },
+      "checks": {
+        "note": "Held before anything is staged.",
+        "id": {
+          "ok": "Its id is the target the command names",
+          "no": "Its id is not yet the target the command names"
+        },
+        "operators": {
+          "ok": "Every operator it uses is one of the kernels' {of}: {n} used",
+          "no": "{unknown} is not an operator the kernels evaluate"
+        },
+        "providers": {
+          "ok": "Every provider it binds exists: {n} bound",
+          "no": "A provider it binds is not installed or declared"
+        },
+        "contracts": {
+          "ok": "Its contracts hold: {fields} given fields each with a schema, {variants} outcomes each named once",
+          "no": "Its contracts do not hold"
+        },
+        "selections": {
+          "ok": "Every outcome has a selection: {n} of {n}",
+          "no": "An outcome has no selection"
+        },
+        "fixtures": {
+          "ok": "Every fixture ends at its outcome: {n} of {of}",
+          "no": "A fixture does not end at its outcome: {n} of {of}"
+        },
+        "digest": {
+          "ok": "Its digest, minted over its canonical JSON, is {digest}",
+          "no": "It has no digest"
+        }
+      },
+      "bind": {
+        "note": "{command} is pinned to {id} by its identity and its digest, so the command runs exactly this declaration. Here is its circuit before and after, at each pointer that changed.",
+        "digest": "The digest it is pinned to",
+        "pointers": "Where {command}'s circuit changes",
+        "fixture": "{command} gains this fixture, which ends at {outcome}, so activation runs it too.",
+        "sej": "The SEJ of {command}, before and after, worked out on its fixture"
+      },
+      "run": {
+        "title": "Run {command} on its fixture",
+        "holds": "It holds at {step}: {id} is not declared, so the call is refused with {code}.",
+        "ends": "It ends at {outcome}: the call to the declared capability answered, and {command} carried its answer.",
+        "sej": "{command}, worked out on its fixture",
+        "simulated": "A design's run: the build admits it through POST /runs and reads its evidence."
+      }
+    },
     "toasts": {
       "made": "{id} added with its {n} {n|fixture|fixtures}. Waiting to be published: {staged}",
       "founded": "{word} staged. Waiting to be published: {staged}",

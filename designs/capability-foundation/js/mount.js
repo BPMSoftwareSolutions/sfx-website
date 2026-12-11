@@ -91,6 +91,7 @@ function startPlayer(at, play) {
       via: (t) => {
         if (t === 'act:decision') return 'stage:' + d.uses.uses.find((u) => u.id === d.scene.use).decision.stage;
         if (t.startsWith('sej:')) return 'execution:' + t.slice(4);
+        if (t.startsWith('opsej:')) return L.stages.some((x) => x.id === t.slice(6)) ? 'stage:' + t.slice(6) : null;
         if (!t.startsWith('frame:')) return null;
         const run = d.runs[s.run], source = t.slice(6),
           work = run.work.find((x) => x.source === source),
@@ -774,9 +775,18 @@ function part(t) {
     c = d.circuits[s.cap],
     op = c.operations.find((o) => o.name === id || o.slot === id);
   if (s.cap === root && op) return act('stage:' + op.name);
+  if (s.cap === root && kind === 'variant' && L.selects[id]) return act('opsej:' + id);
   if (kind === 'provider' && providers.some((p) => p.capability === id)) return act('capability:' + id);
+  // A binding is kept as JSON text; it's shown parsed, so its expressions read in colour and never as an escaped string.
+  const parsed = (x) => {
+    try {
+      return { ...x, binding: JSON.parse(x.binding) };
+    } catch {
+      return x;
+    }
+  };
   const value =
-    op ||
+    (op && parsed(op)) ||
     c.providers.find((p) => p.id === id) ||
     c.given.fields.find((x) => x.name === id) ||
     c.then.variants.find((x) => x.id === id) ||
@@ -887,7 +897,7 @@ async function act(t) {
     }
     dialog.querySelector('[role=status]').textContent = notice;
     return;
-  } else if (['keys', 'find'].includes(t) || /^(receipt|detail|sej):/.test(t)) s.modal = t;
+  } else if (['keys', 'find'].includes(t) || /^(receipt|detail|sej|opsej):/.test(t)) s.modal = t;
   else {
     if (t.startsWith('use:') && t.slice(4) !== u.id && d.scenes[t.slice(4)]) {
       full = false;

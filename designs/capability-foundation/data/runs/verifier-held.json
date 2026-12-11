@@ -2,7 +2,7 @@
   "$schema": "../../contracts/run.draft.schema.json",
   "id": "verifier-held",
   "use": "verifier",
-  "digest": "sha256:f3f6ea9f1c0d30462a7ad8ce8c7029a040688c99fdffa58ec1ee7611d5b914f9",
+  "digest": "sha256:24ce2a03c813f1153a8a5b3990c2fb4860f98ab6a9bffa212a61f1e620c0fde0",
   "follows": null,
   "subject": {
     "kind": "capability",

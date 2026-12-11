@@ -2,7 +2,7 @@
   "$schema": "../../contracts/run.draft.schema.json",
   "id": "delivery-held",
   "use": "delivery",
-  "digest": "sha256:c0ec4afa8ce5d067f31b8282d31dc7e6070bb6add165972656bbd8f5cf43b3c0",
+  "digest": "sha256:903ac15dbc78332e804030c5a41c6f68c68e414fa49398e281039df94672017a",
   "follows": null,
   "subject": {
     "kind": "capability",

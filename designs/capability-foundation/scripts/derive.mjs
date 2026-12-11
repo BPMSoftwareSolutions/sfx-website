@@ -27,7 +27,7 @@ function circuit(id, intent, fields, steps, ends, sample = {}) {
     via: null,
     emblem: null,
   }));
-  const operations = steps.map(({ name, provider = null, calls = null, bind }) => {
+  const operations = steps.map(({ name, provider = null, calls = null, bind, configuration }) => {
     const binding = JSON.stringify(bind);
     return {
       name,
@@ -38,6 +38,7 @@ function circuit(id, intent, fields, steps, ends, sample = {}) {
       dispatch: false,
       language: 'plain',
       binding,
+      ...(configuration ? { configuration } : {}),
       digest: hash(bind),
     };
   });
@@ -78,7 +79,12 @@ function circuit(id, intent, fields, steps, ends, sample = {}) {
     operations,
     then: {
       contract: id + '-result.v1',
-      variants: ends.map((id) => ({ id, classification: id === 'HELD' ? 'failure' : 'success' })),
+      variants: ends.map((v) => ({
+        id: v,
+        classification: v === 'HELD' ? 'failure' : 'success',
+        // The lifecycle's own outcomes are selected by its expressions over the obligations fulfill checks (lifecycle.json selects).
+        ...(id === root ? { when: { step: 'fulfill', path: 'obligations', expression: L.selects[v] } } : {}),
+      })),
       named: [],
     },
   };
@@ -144,6 +150,8 @@ circuit(
       guards: L.guards.map(pin),
       ...(s.continuation ? { resume: pin(s.continuation) } : {}),
     },
+    // What the stage hands its provider, as SEJ, kept whole in the operation's configuration.
+    configuration: { request: s.request },
   })),
   ['FULFILLED', 'HELD'],
 );

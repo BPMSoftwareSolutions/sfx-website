@@ -2,11 +2,11 @@
   "$schema": "../../contracts/run.draft.schema.json",
   "id": "compose-declared",
   "use": "compose",
-  "digest": "sha256:cf5b50733ac4c91480391fbc40528a86353590f31728e8da27bb73283d9c51ae",
+  "digest": "sha256:f66e3f80662e418700be15cf8a06a3e09738ab3834d1734ebebc9db0ceada79e",
   "follows": {
     "run": "compose-held",
     "from": "validate",
-    "digest": "sha256:64adb585fa224a6915eea69678f2a6785cc2b4d572adf1bf423ea218d051ad84"
+    "digest": "sha256:04d5337abc86ccc2c70765018a17f9c8c145cc5053ee77f78d3201b366582b8f"
   },
   "subject": {
     "kind": "capability",

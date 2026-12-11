@@ -5,7 +5,7 @@
   "description": "A consumer (data/consumers/<id>.json) is a design that relies on the API capability catalogue: the coding agent is the first. Its use cases are its own scenes, and its needs are its own needs.json, both read where that design keeps them (design), never copied here. What this file holds is the catalogue's side: for every need, how it is made on these screens (a command added with its fixtures, an addition to a contract every kernel holds, a store run in SQL, a capability authored through the catalogue, or a change the consumer draws on its own screens), and for each need it shares with circuit maintenance, the beats of the consumer's scenes that rely on it. Every need is met by exactly one make, and scripts/check.mjs holds that, and that every beat a fixture or a shared need cites is one the consumer's scenes hold.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["$schema", "id", "word", "glyph", "about", "design", "every", "lanes", "domains", "contracts", "shared", "capabilities", "makes"],
+  "required": ["$schema", "id", "word", "glyph", "about", "design", "every", "lanes", "domains", "contracts", "shared", "capabilities", "declarations", "makes"],
   "properties": {
     "$schema": { "const": "../../contracts/consumer.draft.schema.json" },
     "id": { "$ref": "#/$defs/id" },
@@ -99,6 +99,11 @@
         }
       }
     },
+    "declarations": {
+      "type": "array",
+      "description": "The capabilities the catalogue declares behind a command, each authored on these screens by the one flow: the declaration whole, its fixtures, the fixture its command is run on, and the edits that pin the command's circuit to it by digest. A command whose target is not declared holds where it calls it; once the declaration is active, it runs to a real outcome.",
+      "items": { "$ref": "#/$defs/declaration" }
+    },
     "makes": {
       "type": "array",
       "minItems": 1,
@@ -120,6 +125,92 @@
         "from": { "$ref": "#/$defs/beat" },
         "input": { "type": "object" },
         "outcome": { "type": "string", "minLength": 1, "maxLength": 120 }
+      }
+    },
+    "from": { "type": "string", "pattern": "^[a-z][a-z0-9-]*/[a-z][a-z0-9-]*#[a-z][a-z0-9-]*$", "maxLength": 120, "description": "A beat of a design's scene: <design>/<scene>#<beat>, read where that design keeps its scenes." },
+    "expression": { "type": "object", "required": ["op"] },
+    "declaration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "command", "word", "about", "returns", "declaration", "fixtures", "run", "bind"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "command": { "$ref": "#/$defs/id", "description": "The command (one of its makes) whose circuit calls this capability." },
+        "word": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "about": { "type": "string", "minLength": 1, "maxLength": 600 },
+        "returns": { "$ref": "#/$defs/id", "description": "The step whose value is what the capability answers; the command's call carries it with the outcome the SEJ selected." },
+        "declaration": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "intent", "given", "then", "sej"],
+          "properties": {
+            "id": { "$ref": "#/$defs/id" },
+            "intent": { "type": "string", "minLength": 1, "maxLength": 400 },
+            "given": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["contract", "fields"],
+              "properties": {
+                "contract": { "type": "string", "pattern": "^[a-z][a-z0-9-]*\\.v[0-9]+$" },
+                "fields": { "type": "array", "minItems": 1, "items": { "type": "object", "additionalProperties": false, "required": ["name", "type", "required", "schema"], "properties": { "name": { "type": "string" }, "type": { "enum": ["string", "number", "boolean", "object", "array"] }, "required": { "type": "boolean" }, "schema": { "type": "object" } } } }
+              }
+            },
+            "then": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["contract", "variants"],
+              "properties": {
+                "contract": { "type": "string", "pattern": "^[a-z][a-z0-9-]*\\.v[0-9]+$" },
+                "variants": { "type": "array", "minItems": 1, "items": { "type": "object", "additionalProperties": false, "required": ["id", "classification", "about"], "properties": { "id": { "type": "string", "pattern": "^[A-Z][A-Z_]*$" }, "classification": { "enum": ["success", "failure"] }, "about": { "type": "string", "minLength": 1, "maxLength": 300 } } } }
+              }
+            },
+            "sej": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["steps", "outcomes"],
+              "properties": {
+                "steps": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "oneOf": [
+                      { "type": "object", "additionalProperties": false, "required": ["name", "kind", "expression"], "properties": { "name": { "$ref": "#/$defs/id" }, "kind": { "const": "transformation" }, "expression": { "$ref": "#/$defs/expression" } } },
+                      { "type": "object", "additionalProperties": false, "required": ["name", "kind", "provider", "calls"], "properties": { "name": { "$ref": "#/$defs/id" }, "kind": { "const": "invocation" }, "calls": { "type": "string", "pattern": "^[a-z][a-z0-9.-]*$" }, "provider": { "type": "object", "additionalProperties": false, "required": ["kind", "id"], "properties": { "kind": { "enum": ["platform", "estate", "catalogue"] }, "id": { "type": "string", "pattern": "^[a-z][a-z0-9.-]*$" }, "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" } } } } }
+                    ]
+                  }
+                },
+                "outcomes": { "type": "array", "minItems": 1, "items": { "type": "object", "additionalProperties": false, "required": ["id", "classification", "when"], "properties": { "id": { "type": "string", "pattern": "^[A-Z][A-Z_]*$" }, "classification": { "enum": ["success", "failure"] }, "when": { "$ref": "#/$defs/expression" } } } }
+              }
+            }
+          }
+        },
+        "fixtures": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["from", "input", "answers", "outcome"],
+            "properties": { "from": { "$ref": "#/$defs/from" }, "input": { "type": "object" }, "answers": { "type": "object", "additionalProperties": { "$ref": "#/$defs/expression" } }, "outcome": { "type": "string", "pattern": "^[A-Z][A-Z_]*$" } }
+          }
+        },
+        "run": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["from", "input", "outcome", "use"],
+          "description": "The fixture the command is run on, before the capability is declared and after: its input, the outcome its circuit ends at, and which of the capability's fixtures gives the call's answer.",
+          "properties": { "from": { "$ref": "#/$defs/from" }, "input": { "type": "object" }, "outcome": { "type": "string", "pattern": "^[A-Z][A-Z_]*$" }, "use": { "type": "integer", "minimum": 0 } }
+        },
+        "bind": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["step", "edits"],
+          "description": "How the command's circuit is pinned: the step that calls the capability, and the edits that put its digest into the request and the call's binding ({digest} is the declaration's).",
+          "properties": {
+            "step": { "$ref": "#/$defs/id" },
+            "edits": { "type": "array", "minItems": 1, "items": { "type": "object", "additionalProperties": false, "required": ["kind", "key", "field", "value"], "properties": { "kind": { "enum": ["operation", "slot", "provider"] }, "key": { "type": "string" }, "field": { "type": "string" }, "value": { "type": "string" } } } }
+          }
+        }
       }
     },
     "make": {

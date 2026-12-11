@@ -144,7 +144,8 @@
     "example": "Previewed on",
     "answers": "Answers",
     "was": "Answered before",
-    "changed": "What changed"
+    "changed": "What changed",
+    "expression": "Its expression"
   },
   "verbs": {
     "circuit": "Open circuit",

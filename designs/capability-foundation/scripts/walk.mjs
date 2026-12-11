@@ -58,7 +58,8 @@ try {
     await p.close();
   }
 } finally {
-  await b.close();
+  // Windows can hold the browser's crash metrics file a moment after it exits; a leftover temp folder isn't a finding.
+  await b.close().catch(() => {});
   await h.close();
 }
 console.log(bad ? bad + ' problems' : 'every beat played');

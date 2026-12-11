@@ -2,7 +2,7 @@
   "$schema": "../../contracts/run.draft.schema.json",
   "id": "pickup-held",
   "use": "pickup",
-  "digest": "sha256:bd92b177d027612aef91473b0245fa566e4596fe5d069696a0fa325e75632e71",
+  "digest": "sha256:4f193580ce7900a37ffed665d9b1dc8d5bf73b1f8ff2cb4b22a65e448aa34583",
   "follows": null,
   "subject": {
     "kind": "capability",

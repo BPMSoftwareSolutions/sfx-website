@@ -2,7 +2,7 @@
   "$schema": "../../contracts/run.draft.schema.json",
   "id": "second-caller-held",
   "use": "second-caller",
-  "digest": "sha256:bdcf22e7d97053a8fb793247011fa2c1672d84eff5d49847e2669f965ae5a382",
+  "digest": "sha256:984222fea1756a73cefb50d629bb50682ec589e1432871f3148c539b1e368048",
   "follows": null,
   "subject": {
     "kind": "capability",

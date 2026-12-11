@@ -40,6 +40,20 @@
           "display": "circuit"
         },
         {
+          "id": "expression",
+          "say": "Click resolve on the circuit and the expression it holds opens. It builds what resolve hands its provider from the request and the receipts so far.",
+          "through": {
+            "run": "application-held",
+            "execution": "resolve"
+          },
+          "do": [
+            {
+              "click": "opsej:resolve"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
           "id": "send",
           "say": "The command is admitted with the warehouse service and place order’s 8 examples, and runs each in its own sandbox.",
           "through": {

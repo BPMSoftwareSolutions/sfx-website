@@ -1,0 +1,231 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "declare-compose",
+  "short": "Declare: compose",
+  "title": "Author the capability behind author-capability, so the command can compose a declaration whole",
+  "about": "The first hard part. Publishing and activating author-capability is straightforward, and it's served. What it needs is the capability its compose step calls: compose-declaration, which compiles a capability's expression language against the kernels' operators, validates its contracts, composes the declaration whole, mints its digest and checks that every outcome has a selection. Run the command on its fixture and it holds. Author the capability in these screens, check it, pin the command to it by digest, stage, publish and activate. Run the command again and it ends authored.",
+  "covers": [
+    "declare",
+    "fixture",
+    "changes",
+    "publish",
+    "activate",
+    "authored"
+  ],
+  "start": {
+    "after": "agent-repository"
+  },
+  "chapters": [
+    {
+      "id": "gap",
+      "title": "The gap",
+      "beats": [
+        {
+          "id": "need",
+          "say": "Author capability is served, published and active. But its compose step calls a capability the catalogue doesn't declare yet, and the need says so.",
+          "do": [
+            {
+              "click": "need:author-capability"
+            }
+          ]
+        },
+        {
+          "id": "gap",
+          "say": "Run it on its own fixture. It holds at the compose step, because the capability it calls isn't declared. That's the gap, and it's the whole job.",
+          "do": [
+            {
+              "click": "act:run"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "author",
+      "title": "Author the capability",
+      "beats": [
+        {
+          "id": "open",
+          "say": "Author the capability opens its editor, and the capability is written whole. First its contract.",
+          "do": [
+            {
+              "click": "act:declare"
+            }
+          ]
+        },
+        {
+          "id": "name",
+          "say": "Its name is the target the command already calls, so we type it. It's given the source of one capability, each field with its schema. It answers composed, incomplete or not compiled.",
+          "do": [
+            {
+              "type": "input:cap",
+              "text": "compose-declaration"
+            }
+          ]
+        },
+        {
+          "id": "steps",
+          "say": "Then its steps. The first sends the source to the platform's compiler. Every other value is worked out in the kernels' expression language, shown in colour with its answer on the fixture, and the fixture selects composed.",
+          "do": [
+            {
+              "click": "decl:tab:steps"
+            }
+          ]
+        },
+        {
+          "id": "incomplete",
+          "say": "A second fixture leaves one outcome without a selection. The completeness expression answers false, and the selection picks incomplete.",
+          "do": [
+            {
+              "click": "decl:fx:1"
+            }
+          ]
+        },
+        {
+          "id": "refused",
+          "say": "A third uses an operator the kernels don't have. The operator check fails, and the selection picks not compiled.",
+          "do": [
+            {
+              "click": "decl:fx:2"
+            }
+          ]
+        },
+        {
+          "id": "fixtures",
+          "say": "The three fixtures, each with the answer its call gives and the outcome it must reach. The first source is the capital intensity capability, as it was authored from nothing.",
+          "do": [
+            {
+              "click": "decl:tab:fixtures"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "check",
+      "title": "Check it, then bind the command",
+      "beats": [
+        {
+          "id": "checks",
+          "say": "Nothing is staged yet, so every check runs first and shows its result. The operators, providers and contracts hold. So do the selections, the fixtures and the digest.",
+          "do": [
+            {
+              "click": "decl:tab:checks"
+            }
+          ]
+        },
+        {
+          "id": "bind",
+          "say": "Binding pins the command's circuit to the capability by its name and its digest. This is the circuit before and after, at each pointer that changed, and the expression worked out again on the fixture.",
+          "do": [
+            {
+              "click": "decl:tab:bind"
+            }
+          ]
+        },
+        {
+          "id": "stage",
+          "say": "Stage it. The declaration and the pin go into the change set together.",
+          "do": [
+            {
+              "click": "ok"
+            }
+          ]
+        },
+        {
+          "id": "reveal",
+          "say": "Open the command's circuit and click its compose step. Its expression is revealed in colour, worked out on the fixture, with the call to the capability that isn't served yet.",
+          "do": [
+            {
+              "click": "act:open"
+            },
+            {
+              "click": "operation:compose"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "land",
+      "title": "Publish and activate",
+      "beats": [
+        {
+          "id": "changes",
+          "say": "The change set holds the new capability and the command's revised circuit.",
+          "do": [
+            {
+              "click": "top:changes"
+            }
+          ]
+        },
+        {
+          "id": "published",
+          "say": "Published as the next generation.",
+          "do": [
+            {
+              "click": "changes:publish"
+            }
+          ]
+        },
+        {
+          "id": "activated",
+          "say": "Activated. Every fixture of every command passes, the three of the new capability and the one the command gained included.",
+          "do": [
+            {
+              "click": "act:activate"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "served",
+      "title": "Run it again",
+      "beats": [
+        {
+          "id": "again",
+          "say": "Back on the need, run it again on the same fixture. The compose step now calls the declared capability, and the command ends authored.",
+          "do": [
+            {
+              "click": "view:consumer"
+            },
+            {
+              "click": "need:author-capability"
+            },
+            {
+              "click": "act:run"
+            }
+          ]
+        },
+        {
+          "id": "reveal-pinned",
+          "say": "Open the circuit and click its compose step again. Its call now answers what the declared capability answers on the fixture, revealed in colour, and the digest it's pinned to sits in its binding.",
+          "do": [
+            {
+              "click": "act:open"
+            },
+            {
+              "click": "operation:compose"
+            }
+          ]
+        },
+        {
+          "id": "served",
+          "say": "The capability is declared and served, and the command runs to a real outcome. The need is met.",
+          "do": [
+            {
+              "click": "view:consumer"
+            },
+            {
+              "click": "need:author-capability"
+            },
+            {
+              "hover": "tile:need-declared"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

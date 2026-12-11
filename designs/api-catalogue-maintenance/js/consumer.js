@@ -22,6 +22,8 @@ import { programOfDeclaration, sejOf } from './sej-view.js';
 import { objectOf } from './engineering.js';
 import { fill, sqlStep } from './sql.js';
 import { sha256 } from './sha256.js';
+import { declBehind, declOf, declStatus } from './declare.js';
+import { declareEditorOf, declareCommit, declareStep, runBlockOf } from './declare-draw.js';
 
 /** An authored make stands authored. @param {any} S @param {any} m */
 const a0 = (S, m) => !!S.authored[m.id];
@@ -121,6 +123,9 @@ export function consumerStep(T, c, D, S) {
   if (c.show) return { ...T, view: 'catalogue', sel: c.show, editor: null, panel: null, form: {} };
   const C = consumerOf(S, D);
   if (!C) return null;
+  const dc = declareStep(T, c);
+  if (dc) return dc;
+  if (c.commit && S.editor?.declare) return declareCommit(T, D, S, makeOf(C, declOf(D, S.editor.declare)?.command ?? null)?.meets[0] ?? '');
   if (c.make) {
     const m = makeOf(C, c.make);
     if (!m || statusOf(S, D, m) !== 'open') return T;
@@ -291,6 +296,12 @@ export function consumerLensOf(S, D) {
     if (m.kind === 'own') tiles.push(tile('need-seen', { ...T.seen, value: fill(T.seen.value, { n: n.seen.length }), sub: T.seen.sub, pop: n.seen.join('\n') }));
     if (m.kind === 'command' || m.kind === 'foundation') extra = fixturesOf(D, C, m);
     if (m.kind === 'authored' && a0(S, m)) extra += declarationSejOf(D, m);
+    const dec = m.kind === 'command' ? declBehind(D, m.id) : null;
+    if (dec) {
+      const Wd = W.declare, ds = declStatus(S, dec.id), Sd = Wd.status[ds];
+      tiles.push(tile('need-declared', { word: Wd.tile, glyph: Sd.glyph, value: dec.id, sub: Sd.word, tone: Sd.tone, pop: `${dec.word}\n\n${Sd.about}` }));
+      if (S.ran?.id === dec.id) extra += runBlockOf(S, D, dec);
+    }
     if (m.kind === 'foundation' || m.kind === 'authored') extra += `<div class="fld cn-fx"><span>${esc(m.kind === 'foundation' ? W.editor.foundation.addition : W.editor.author.declaration)}</span>${codeOf(D, m.kind === 'foundation' ? m.addition : m.declaration)}</div>`;
     // What it can do from here: make it, or open what makes it; and see it where the consumer shows it.
     if (st === 'open' && m.kind === 'authored') acts.push(act(D, 'author', { make: m.id }, { primary: true, off: !m.after.every((/** @type {string} */ id) => statusOf(S, D, makeOf(C, id)) === 'served') }));
@@ -299,6 +310,10 @@ export function consumerLensOf(S, D) {
     else if (m.kind === 'foundation' && st !== 'staged') { const g = [...S.gens].reverse().find((/** @type {any} */ x) => (x.foundations ?? []).includes(m.id)); if (g) acts.push(act(D, 'gen', { show: `gen:${g.id}` })); }
     else if (m.kind === 'foundation') acts.push(act(D, 'open', { panel: 'changes' }));
     else if (m.kind === 'sql') acts.push(act(D, 'open', { sql: m.db }));
+    if (dec) {
+      acts.push(act(D, 'run', { run: dec.id }, { primary: declStatus(S, dec.id) === 'served' }));
+      if (declStatus(S, dec.id) === 'open') acts.push(act(D, 'declare', { declare: dec.id }, { primary: !!S.ran }));
+    }
     if (n.seen.length || used.length) acts.push(visit(D, C, n.seen[0] ?? used[0].id));
   } else {
     const F = consumerFacts(S, D, C), active = activeOf(S);
@@ -323,6 +338,7 @@ const foot = (D, word, off) => `<div class="ed-foot">${btn('cancel', { cancel: t
 
 /** The editor open on a consumer's need: the New command editor filled from its make, with its fixtures; a foundation; or an authoring. @param {any} S @param {any} D @param {any} C */
 function consumerEditorOf(S, D, C) {
+  if (S.editor.declare) return declareEditorOf(S, D);
   const W = D.surface.consumer.editor, m = makeOf(C, S.editor.make);
   if (!m) return editorOf(S, D);
   if (m.kind === 'command') return editorOf(S, D, { input: m.fixtures[0]?.input }).replace('<div class="ed-foot">', `${fixturesOf(D, C, m)}<p class="ed-note">${icon('info')}${esc(fill(W.made, { n: m.fixtures.length }))}</p><div class="ed-foot">`);

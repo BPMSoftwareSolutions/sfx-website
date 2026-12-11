@@ -2,11 +2,11 @@
   "$schema": "../../contracts/run.draft.schema.json",
   "id": "pickup-mended",
   "use": "pickup",
-  "digest": "sha256:1a7359b68c700f523052909e45f67afa144b0cf8824b933cf573a7aa2e781098",
+  "digest": "sha256:d4a02dd8bcb9ea8f778739d5a7febb3559268bc30d3c9f1993ed86fc662138c3",
   "follows": {
     "run": "pickup-held",
     "from": "validate",
-    "digest": "sha256:bd92b177d027612aef91473b0245fa566e4596fe5d069696a0fa325e75632e71"
+    "digest": "sha256:4f193580ce7900a37ffed665d9b1dc8d5bf73b1f8ff2cb4b22a65e448aa34583"
   },
   "subject": {
     "kind": "capability",

@@ -251,6 +251,41 @@ const K = D.kinds;
   report('the SEJ of every command and declaration a consumer makes selects the outcome its fixture expects, on the kernels\' evaluator', found);
 }
 
+// ------------------------------------------------------------------ the capabilities a consumer has declared behind its commands
+{
+  const { declsOf, checksOf, commandRun, digestOf, fixtureRun } = await import(pathToFileURL(path.join(DESIGN, 'js/declare.js')).href);
+  const { apply } = await import(pathToFileURL(path.join(ROOT, 'designs/circuit-maintenance/js/model.js')).href);
+  const found = [];
+  const vc = validators.get(path.join(CONTRACTS, 'circuit.draft.schema.json'));
+  for (const C of /** @type {any[]} */ (Object.values(D.consumers))) for (const dec of C.declarations ?? []) {
+    const m = C.makes.find((/** @type {any} */ x) => x.id === dec.command && x.kind === 'command');
+    const w = (/** @type {string} */ s) => found.push(`${dec.id}: ${s}`);
+    if (!m) { w(`its command ${dec.command} is not a command the consumer makes`); continue; }
+    if (dec.declaration.id !== dec.id) w(`its declaration is named ${dec.declaration.id}`);
+    if (!D.needed.includes(dec.id)) w('no capability list names it as what the backend must add');
+    if (!dec.declaration.sej.steps.some((/** @type {any} */ s) => s.name === dec.returns)) w(`${dec.returns} is not one of its steps`);
+    for (const f of [...dec.fixtures, dec.run]) {
+      const [design, rest] = f.from.split('/'), [scene, beat] = rest.split('#');
+      const file = path.join(ROOT, 'designs', design, 'data/scenes', `${scene}.json`);
+      if (!fs.existsSync(file) || !JSON.stringify(JSON.parse(fs.readFileSync(file, 'utf8'))).includes(`"id":"${beat}"`)) w(`a fixture comes from ${f.from}, which no scene holds`);
+      if (f.input.file && f.input.sha256) { const file2 = path.join(ROOT, C.design.path, 'data/code', f.input.file); if (!fs.existsSync(file2) || createHash('sha256').update(fs.readFileSync(file2)).digest('hex') !== f.input.sha256) w(`its fixture names ${f.input.file} by a digest it does not have`); }
+    }
+    for (const c of checksOf(D, dec, dec.id)) if (!c.ok) w(`its check ${c.id} does not hold: ${JSON.stringify(c.found)}`);
+    dec.fixtures.forEach((/** @type {any} */ f, /** @type {number} */ i) => { const r = fixtureRun(dec, i); if (!r.ok) w(`fixture ${i + 1} selects ${r.selected ?? 'no outcome'} on the kernels' evaluator, not ${f.outcome}`); });
+    if (!dec.fixtures[dec.run.use]) w('the run uses a fixture it does not have');
+    // The pin applies to the circuit the command is made from, which still holds the circuit contract, and the command ends where it should.
+    const { circuit } = newCommandOf(D, { template: m.template, id: m.id, target: m.target ?? '', domain: m.domain, method: m.method, path: m.path, callers: m.callers });
+    let E = { circuits: { [m.id]: { ...circuit, _state: 'added' } }, commands: [], roles: [] };
+    try { for (const e of dec.bind.edits) E = apply(E, { verb: 'set', cap: m.id, ...e, value: e.value.replaceAll('{digest}', digestOf(dec)) }, D.engine).estate; } catch (e) { w(`its pin does not apply: ${/** @type {Error} */ (e).message}`); continue; }
+    const pinned = JSON.parse(JSON.stringify(E.circuits[m.id], (k, v) => (k === '_state' || k === '_edits' ? undefined : v)));
+    if (!vc(pinned)) for (const e of vc.errors ?? []) w(`its pinned circuit${e.instancePath}: ${e.message}`);
+    const held = commandRun(D, circuit, dec, false), done = commandRun(D, pinned, dec, true);
+    if (!held.holds || held.at !== dec.bind.step) w(`before it is declared the command does not hold at ${dec.bind.step} (it holds at ${held.at})`);
+    if (done.holds || done.selected !== dec.run.outcome) w(`once declared the command ends at ${done.selected ?? 'no outcome'}, not ${dec.run.outcome}`);
+  }
+  report('every capability a consumer declares behind a command holds: its checks, its fixtures on the kernels\' evaluator, its pin on the command\'s circuit, and the command holding before it and ending at its outcome after', found);
+}
+
 // ------------------------------------------------------------------ the scenes, played
 {
   const bad = /undefined|NaN|\[object |\{\w+\|[^}]*\}/;
@@ -296,6 +331,27 @@ const K = D.kinds;
         ...(S.changes.length + S.found.length ? [`it ends with ${S.changes.length + S.found.length} left staged`] : []),
         ...(ready(S) > ready(S0) ? [] : [`it ends with ${ready(S)} use cases ready, as it started`]),
         ...(last && ready(S) !== C.cases.length ? [`the last scene of its chain ends with ${ready(S)} of ${C.cases.length} use cases ready`] : []),
+      ]);
+    }
+    // A scene that declares a capability starts with its command holding, and ends with the capability served, the command pinned and run to its outcome.
+    if (scene.covers.includes('declare')) {
+      const { declsOf, declStatus, commandRun } = await import(pathToFileURL(path.join(DESIGN, 'js/declare.js')).href);
+      const states = beats.map((/** @type {any} */ b) => after[b.id]);
+      const decs = declsOf(D).filter((/** @type {any} */ d) => states.some((s) => declStatus(s, d.id) === 'staged'));
+      report(`scene ${id}: the command holds before its capability is declared, then the capability is served, its command pinned to its digest and run to its outcome, with nothing left staged`, [
+        ...(decs.length ? [] : ['it declares nothing']),
+        ...decs.flatMap((/** @type {any} */ d) => {
+          const ran = states.filter((s) => s.ran?.id === d.id), first = ran[0], last = states.at(-1);
+          const at = (/** @type {any} */ s) => commandRun(D, s.E.circuits[d.command], d, declStatus(s, d.id) === 'served');
+          const pin = last.E.circuits[d.command].operations.find((/** @type {any} */ o) => o.name === d.bind.step)?.binding ?? '';
+          return [
+            ...(first && at(first).holds ? [] : [`${d.command} was not run, held, before ${d.id} was declared`]),
+            ...(declStatus(last, d.id) === 'served' ? [] : [`${d.id} ends ${declStatus(last, d.id)}, not served`]),
+            ...(pin.includes('capabilityDigest') ? [] : [`${d.command}'s ${d.bind.step} is not pinned`]),
+            ...(last.ran?.id === d.id && at(last).selected === d.run.outcome ? [] : [`${d.command} was not run again to ${d.run.outcome}`]),
+            ...(last.changes.length + last.found.length + last.decl.length ? [`${last.changes.length + last.found.length + last.decl.length} changes are left staged`] : []),
+          ];
+        }),
       ]);
     }
     if (id === 'catalogue') {

@@ -1,3 +1,4 @@
+import { preview } from '../../circuit-maintenance/js/sej.js';
 // The scene and a person's selections share the same state transitions.
 export const beatsOf = (d) => d.scene.chapters.flatMap((c) => c.beats.map((b) => ({ ...b, chapter: c.id })));
 export const main = (d) => d.lifecycle.circuit.split('/').pop().slice(0, -5);
@@ -45,7 +46,7 @@ export function select(d, s, t) {
     s.frame = id;
     return;
   }
-  if (kind === 'sej') {
+  if (kind === 'sej' || kind === 'opsej') {
     s.modal = t;
     return;
   }
@@ -360,6 +361,9 @@ export function viewOf(d, s) {
       'sej:' + written.key,
       'blue',
     );
+  // The stage's own expression on the lifecycle circuit: what it hands its provider, revealed on click.
+  if (kind === 'stage' && stage)
+    tile('expression', F.expression, 'braces', stage.operation, [fact(F.request, stage.provider, 'braces')], 'opsej:' + stage.id, 'blue');
   if (['execution', 'stage', 'state'].includes(kind) && checkpoint) {
     const fields = [
       fact(F.conversation, checkpoint.conversation, 'chat'),
@@ -420,6 +424,33 @@ export function viewOf(d, s) {
       wrong: U.decision.wrong,
       reason: s.choice ? U.decision.reason : null,
     };
+  // A component of the lifecycle circuit, clicked: the expression it holds, previewed on this run as far as it has gone.
+  if (s.modal?.startsWith('opsej:')) {
+    const id = s.modal.slice(6),
+      receipts = Object.fromEntries(steps.filter((x) => x.receipt).map((x) => [x.stage, x.receipt.digest])),
+      st = L.stages.find((x) => x.id === id),
+      expressions = st
+        ? [
+            {
+              word: F.request,
+              at: '/operations/' + st.operation + '/configuration/request',
+              before: null,
+              after: st.request,
+              example: { input: { request: U.request, subject: U.subject, receipts } },
+            },
+          ]
+        : [
+            {
+              word: id,
+              at: '/then/variants/' + id + '/when/expression',
+              before: null,
+              after: L.selects[id],
+              example: { input: { obligations: R.end.obligations } },
+            },
+          ];
+    for (const x of expressions) x.answer = preview(x.after, x.example).value ?? null;
+    dialog = { is: 'sej', work: st ? st.id : id.toLowerCase(), word: st ? st.word : id, expressions, changes: [] };
+  }
   if (s.modal?.startsWith('sej:')) {
     const w = R.work.find((x) => x.key === s.modal.slice(4));
     dialog = {

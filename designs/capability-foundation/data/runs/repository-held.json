@@ -2,7 +2,7 @@
   "$schema": "../../contracts/run.draft.schema.json",
   "id": "repository-held",
   "use": "repository",
-  "digest": "sha256:2f03dae69ea4153047c9e88d4ff196f78743125acedc9116a853d85c0700f13b",
+  "digest": "sha256:5f99d3cb26e397bd6e082572ed2385ccbbd90b30c10b00e21f264d23b0ea402f",
   "follows": null,
   "subject": {
     "kind": "capability",

@@ -2,11 +2,11 @@
   "$schema": "../../contracts/run.draft.schema.json",
   "id": "delivery-granted",
   "use": "delivery",
-  "digest": "sha256:aaed53bde9ba7fbdb5186d7ccc8bd736250586d12a8ae008acf2430ffa4f143a",
+  "digest": "sha256:e977148d5078b283e3d60b7400962a5e187eed97090a8582a08cec6615b6d65c",
   "follows": {
     "run": "delivery-held",
     "from": "fulfill",
-    "digest": "sha256:c0ec4afa8ce5d067f31b8282d31dc7e6070bb6add165972656bbd8f5cf43b3c0"
+    "digest": "sha256:903ac15dbc78332e804030c5a41c6f68c68e414fa49398e281039df94672017a"
   },
   "subject": {
     "kind": "capability",

@@ -198,6 +198,15 @@
             "emblem": null
           },
           {
+            "id": "compose-declaration",
+            "name": "The catalogue's composition",
+            "role": "capability",
+            "declared": true,
+            "fixture": false,
+            "via": null,
+            "emblem": null
+          },
+          {
             "id": "store-declaration",
             "name": "The estate's persistence contract",
             "role": "capability",
@@ -209,7 +218,7 @@
         ],
         "slots": [
           { "id": "{id}-compile", "platform": "sda-authority-transformation-port.v1" },
-          { "id": "{id}-compose", "platform": "sda-authority-transformation-port.v1" },
+          { "id": "{id}-compose", "platform": "generic-capability-invocation.v1" },
           { "id": "{id}-digest", "platform": "sda-authority-transformation-port.v1" },
           { "id": "{id}-complete", "platform": "sda-authority-transformation-port.v1" },
           { "id": "{id}-store-request", "platform": "sda-authority-transformation-port.v1" },
@@ -225,18 +234,18 @@
             "calls": null,
             "dispatch": false,
             "language": "plain",
-            "binding": "{\"expression\":{\"op\":\"object\",\"fields\":{\"declaration\":{\"op\":\"path\",\"path\":\"declaration\"},\"expectedDigest\":{\"op\":\"path\",\"path\":\"expectedDigest\"}}}}",
+            "binding": "{\"expression\":{\"op\":\"object\",\"fields\":{\"executionTarget\":{\"op\":\"literal\",\"value\":\"compose-declaration\"},\"executionNamespace\":{\"op\":\"literal\",\"value\":\"sidefx:capabilities\"},\"dispatchRequest\":{\"op\":\"object\",\"fields\":{\"source\":{\"op\":\"path\",\"path\":\"declaration\"}}}}}}",
             "digest": null
           },
           {
             "name": "compose",
-            "kind": "transformation",
+            "kind": "invocation",
             "slot": "{id}-compose",
-            "provider": null,
-            "calls": null,
-            "dispatch": false,
+            "provider": "generic-capability-invocation",
+            "calls": "compose-declaration",
+            "dispatch": true,
             "language": "plain",
-            "binding": "{\"expression\":{\"op\":\"object\",\"fields\":{\"document\":{\"op\":\"path\",\"path\":\"declaration\"},\"composed\":{\"op\":\"literal\",\"value\":true}}}}",
+            "binding": "{\"providerId\":\"generic-capability-invocation\",\"authoritySource\":\"DATABASE\",\"capabilityIdPath\":\"executionTarget\",\"namespacePath\":\"executionNamespace\",\"scenarioPath\":\"executionScenario\",\"requestPath\":\"dispatchRequest\",\"resultPath\":\"result\",\"lineageMode\":\"retain-nested-execution\"}",
             "digest": null
           },
           {
@@ -309,7 +318,7 @@
       "trial": {
         "about": "What the circuit is tried on when no fixture is named: a declaration to author, and the answer the estate's store would give, written as SEJ over what the run holds so far.",
         "input": { "declaration": { "id": "example-capability", "intent": "An example declaration" }, "expectedDigest": null },
-        "answers": { "store": {"op":"object","fields":{"status":{"op":"literal","value":"STORED"},"digest":{"op":"path","path":"digest.digest"}}} }
+        "answers": { "compose": {"op":"object","fields":{"document":{"op":"path","path":"declaration"},"composed":{"op":"literal","value":true}}}, "store": {"op":"object","fields":{"status":{"op":"literal","value":"STORED"},"digest":{"op":"path","path":"digest.digest"}}} }
       }
     }
   ],

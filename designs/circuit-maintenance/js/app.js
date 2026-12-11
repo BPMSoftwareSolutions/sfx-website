@@ -17,6 +17,7 @@ import { crumbOf, drawMcp, mcpCommit, mcpFormOf, mcpLensOf, mcpPopupOf } from '.
 import { composed, isXpEditor, xpCommit, xpFormOf } from './experience.js';
 import { crumbOf as pvCrumbOf, drawProviders, providersLensOf, pvCheck, pvCommit, pvFormOf, pvPopupOf, writeDirect } from './providers.js';
 import { aroundPopupOf, checkPopupOf, drawAround, drawReview, drawVersions, partsOfLevel, reviewLensOf, traceOf, versionPopupOf, versionsLensOf } from './ontology.js';
+import { stripOf, stripPanelOf } from './strip.js';
 import { agentCanvasOf, agentLensOf, agentDockOf, agentStep, simulatedRunOf } from './agentview.js';
 
 /** The views of a capability, each drawn from its circuit. */
@@ -352,7 +353,20 @@ const keepOf = (S) => (S.form?.objective ? { objective: S.form.objective } : {})
  * One command. Returns the next state; never touches the page.
  * @param {any} S @param {any} c @param {any} D
  */
+/**
+ * The one step every command goes through: the command's result, and what it did to the SEJ of the capabilities it changed (js/strip.js), kept
+ * until a step that changes a declaration replaces it.
+ * @param {any} S @param {any} c @param {any} D
+ */
 export function step(S, c, D) {
+  const N = stepOf(S, c, D);
+  if (N.E === S.E) return N;
+  const strip = stripOf(S.E, N.E, D);
+  return strip ? { ...N, strip } : N;
+}
+
+/** @param {any} S @param {any} c @param {any} D */
+function stepOf(S, c, D) {
   const T = { ...S, toast: null, n: S.n + 1 };
   if (c.go === 'estate') return { ...T, view: 'estate', sel: null, editor: null, panel: null, trail: [], form: {}, from: 'estate' };
   if (c.go === 'agent') return { ...T, view: 'agent', cap: null, sel: null, editor: null, panel: null, trail: [], form: {}, from: 'agent', agent: { at: 'ready', ...(S.agent ?? {}), open: null } };
@@ -587,6 +601,8 @@ export function view(S, D, cache = {}) {
   }
   const toast = S.toast ? `<div class="toast" role="status">${icon('check-circle')}<span>${esc(S.toast)}</span></div>` : '';
   const dock = agentDockOf(S, D);
+  const strip = stripPanelOf(S, D);
+  if (strip) below = `${below}${strip}`;
   return `${top}${viewbar}<main class="stage v-${S.view}${below ? ' has-below' : ''}${dock ? ' has-dock' : ''}"><div class="canvas" data-canvas="${esc(ofCap ? `${S.view}:${S.cap}` : S.view)}">${canvas}</div>${below ? `<div class="below">${below}</div>` : ''}${dock}</main>${toast}`;
 }
 

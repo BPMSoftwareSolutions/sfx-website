@@ -2,11 +2,11 @@
   "$schema": "../../contracts/run.draft.schema.json",
   "id": "sandbox-declared",
   "use": "sandbox",
-  "digest": "sha256:07f6295bbf38e4a8b7d014c11fb7b8a824f82063d5fe7a7028b88eeea7dead36",
+  "digest": "sha256:0ef8c5133eac9e12d2a34ac345da4edb15df6fd9e343ed6dbf83c85323752f0d",
   "follows": {
     "run": "sandbox-held",
     "from": "execute",
-    "digest": "sha256:a350d029a8c1090e657e70c003a0c3d11d2b6995c72466686cf3ed0f2d3e8cb4"
+    "digest": "sha256:aef3a82f1a6f989ac62e99c219e741fc1b63f7afe30f80772fcdbf67be00c36a"
   },
   "subject": {
     "kind": "generation",

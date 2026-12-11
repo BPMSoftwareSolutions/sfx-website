@@ -2,11 +2,11 @@
   "$schema": "../../contracts/run.draft.schema.json",
   "id": "groups-derived",
   "use": "groups",
-  "digest": "sha256:7f3e5cb414fc260d8069886efd226747e3c62603831b94a5da17c90633ac834f",
+  "digest": "sha256:0a01331aedc6d6658152bd4c8c9cd81ee60ca07d44cdaced196992e7eaa4ffd2",
   "follows": {
     "run": "groups-held",
     "from": "execute",
-    "digest": "sha256:e40e32e468397080694a9fcabc06821f651c0f32430486d0ead5fcf8ed1ca684"
+    "digest": "sha256:b7fbcf3ce870bed03e5ab9c9d561fa93694761aebd752558829a21820c4c47b7"
   },
   "subject": {
     "kind": "generation",

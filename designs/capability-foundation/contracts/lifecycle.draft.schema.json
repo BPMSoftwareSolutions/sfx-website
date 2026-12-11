@@ -5,7 +5,7 @@
   "description": "data/lifecycle.json: the commission (reusable-foundational-capabilities.md) as data. The thirteen invariants, the thirteen stages every capability passes through, the seven readiness states, the five components and what each owns, and the nine foundational capabilities. Each foundational capability says the stages it serves, the invariants it holds, its contract (input, result, effect, acceptance, failure response) and every capability that provides it, named by identity and drawn from where it is kept: nothing is copied here (composition by reference, CE1 to CE8). A readiness state is proved by a receipt of its own kind, never inferred from another state's receipt; scripts/check.mjs holds that no two states share a receipt kind. The lifecycle's own scenario circuit is data/circuits/capability-lifecycle.json, under circuit maintenance's circuit contract, with one operation for each stage, each calling the foundational capability that stage names. A capability the authoring decision excludes (one that authors through the estate's own writers) is listed under excluded with the rule it breaks, and never stands as a provider. Draft: the design's, never shipped.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["$schema", "about", "brief", "read", "circuit", "invariants", "stages", "guards", "nested", "throughout", "states", "components", "foundations", "excluded"],
+  "required": ["$schema", "about", "brief", "read", "circuit", "invariants", "stages", "selects", "guards", "nested", "throughout", "states", "components", "foundations", "excluded"],
   "properties": {
     "$schema": { "const": "../contracts/lifecycle.draft.schema.json" },
     "about": { "type": "string", "minLength": 1, "maxLength": 900 },
@@ -51,6 +51,13 @@
         }
       }
     },
+    "selects": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["FULFILLED", "HELD"],
+      "description": "What selects each of the lifecycle's outcomes, as SEJ over the fulfill stage's obligations (input.obligations), carried on the circuit's then boundary and revealed when the outcome is clicked.",
+      "properties": { "FULFILLED": { "type": "object", "required": ["op"] }, "HELD": { "type": "object", "required": ["op"] } }
+    },
     "stages": {
       "type": "array",
       "minItems": 13,
@@ -59,7 +66,7 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["id", "word", "glyph", "result", "operation", "provider", "foundations"],
+        "required": ["id", "word", "glyph", "result", "operation", "provider", "foundations", "request"],
         "properties": {
           "id": { "$ref": "#/$defs/stage" },
           "word": { "$ref": "#/$defs/word" },
@@ -68,7 +75,8 @@
           "provider": {"$ref":"#/$defs/id"},
           "continuation":{"$ref":"#/$defs/id"},
           "operation": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "maxLength": 80 },
-          "foundations": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/foundation" } }
+          "foundations": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/foundation" } },
+          "request": { "type": "object", "required": ["op"], "description": "What the stage hands its provider, as SEJ over the retained request, its subject and the receipts the run holds so far (input.request, input.subject, input.receipts by stage). The lifecycle circuit's operation carries it in its binding, and clicking the stage reveals it, previewed on the run." }
         }
       }
     },

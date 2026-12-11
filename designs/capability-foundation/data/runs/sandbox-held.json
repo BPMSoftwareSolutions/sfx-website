@@ -2,7 +2,7 @@
   "$schema": "../../contracts/run.draft.schema.json",
   "id": "sandbox-held",
   "use": "sandbox",
-  "digest": "sha256:a350d029a8c1090e657e70c003a0c3d11d2b6995c72466686cf3ed0f2d3e8cb4",
+  "digest": "sha256:aef3a82f1a6f989ac62e99c219e741fc1b63f7afe30f80772fcdbf67be00c36a",
   "follows": null,
   "subject": {
     "kind": "generation",

@@ -40,7 +40,1801 @@
     "decimal-arithmetic": { "seen": ["python#msft", "python#where"] }
   },
   "capabilities": [
-    { "id": "run-in-sandbox", "word": "Run code, or an application, sandboxed", "what": "Runs a file in its own language, or a repository as its own application, in a sandbox: every call outside it answered by the example's answer and never the network, a database stood up and seeded where it has one, and what it returned or raised kept under the file's digest and the runtime that ran it." }
+    { "id": "run-in-sandbox", "word": "Run code, or an application, sandboxed", "what": "Runs a file in its own language, or a repository as its own application, in a sandbox: every call outside it answered by the example's answer and never the network, a database stood up and seeded where it has one, and what it returned or raised kept under the file's digest and the runtime that ran it." },
+    { "id": "compose-declaration", "word": "Compose a declaration whole", "what": "Compiles a capability's SEJ against the kernels' operators, validates its contracts, composes the declaration whole, mints its digest over the canonical JSON and checks that every outcome has a selection: COMPOSED with its digest, INCOMPLETE or NOT_COMPILED. What author-capability's compose step calls." }
+  ],
+  "declarations": [
+    {
+      "id": "compose-declaration",
+      "command": "author-capability",
+      "word": "Compose a declaration whole",
+      "about": "Compiles a capability's SEJ against the kernels' operators, validates its contracts, composes the declaration whole, mints its digest over the canonical JSON and checks that every outcome has a selection. author-capability's compose step calls it, so the command can author a capability it was handed.",
+      "returns": "answer",
+      "declaration": {
+        "id": "compose-declaration",
+        "intent": "Compile a capability's SEJ against the kernels' operators, compose its declaration whole, mint its digest over the canonical JSON and check every outcome has a selection.",
+        "given": {
+          "contract": "compose-declaration-request.v1",
+          "fields": [
+            {
+              "name": "source",
+              "type": "object",
+              "required": true,
+              "schema": {
+                "type": "object",
+                "required": [
+                  "id",
+                  "revision",
+                  "given",
+                  "steps",
+                  "outcomes"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9-]*$"
+                  },
+                  "revision": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "given": {
+                    "type": "array"
+                  },
+                  "steps": {
+                    "type": "array",
+                    "minItems": 1
+                  },
+                  "outcomes": {
+                    "type": "array",
+                    "minItems": 1
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "then": {
+          "contract": "compose-declaration-result.v1",
+          "variants": [
+            {
+              "id": "COMPOSED",
+              "classification": "success",
+              "about": "It compiled and every outcome has a selection: the declaration is composed whole, with its digest."
+            },
+            {
+              "id": "INCOMPLETE",
+              "classification": "failure",
+              "about": "An outcome has no selection, so nothing could ever select it."
+            },
+            {
+              "id": "NOT_COMPILED",
+              "classification": "failure",
+              "about": "An operator in the SEJ is not one the kernels evaluate."
+            }
+          ]
+        },
+        "sej": {
+          "steps": [
+            {
+              "name": "compile-request",
+              "kind": "transformation",
+              "expression": {
+                "op": "object",
+                "fields": {
+                  "source": {
+                    "op": "path",
+                    "path": "source"
+                  }
+                }
+              }
+            },
+            {
+              "name": "compile",
+              "kind": "invocation",
+              "provider": {
+                "kind": "platform",
+                "id": "sda-semantic-execution-graph-compilation-port.v1"
+              },
+              "calls": "sda-semantic-execution-graph-compilation-port.v1"
+            },
+            {
+              "name": "operators",
+              "kind": "transformation",
+              "expression": {
+                "op": "every",
+                "from": {
+                  "op": "path",
+                  "path": "compile.operators"
+                },
+                "as": "o",
+                "where": {
+                  "op": "includes",
+                  "in": {
+                    "op": "literal",
+                    "value": [
+                      "literal",
+                      "bind-path",
+                      "path",
+                      "object",
+                      "array",
+                      "object-values",
+                      "merge",
+                      "map",
+                      "flat-map",
+                      "filter",
+                      "find",
+                      "some",
+                      "every",
+                      "includes",
+                      "intersects",
+                      "equals",
+                      "length",
+                      "greater-than",
+                      "add",
+                      "subtract",
+                      "multiply",
+                      "divide",
+                      "modulo",
+                      "if",
+                      "unique",
+                      "join",
+                      "format",
+                      "trim",
+                      "lower-case",
+                      "escape-html",
+                      "sha256",
+                      "base64-decode-utf8",
+                      "json-stringify",
+                      "canonicalize",
+                      "directed-graph-closure",
+                      "parse-json",
+                      "try-parse-json",
+                      "let",
+                      "structural-equals",
+                      "lookup",
+                      "call",
+                      "refuse",
+                      "matches",
+                      "type",
+                      "object-entries",
+                      "object-from-entries",
+                      "json-canonical",
+                      "document-select"
+                    ]
+                  },
+                  "value": {
+                    "op": "path",
+                    "from": "o",
+                    "path": ""
+                  }
+                }
+              }
+            },
+            {
+              "name": "complete",
+              "kind": "transformation",
+              "expression": {
+                "op": "every",
+                "from": {
+                  "op": "path",
+                  "path": "source.outcomes"
+                },
+                "as": "o",
+                "where": {
+                  "op": "equals",
+                  "left": {
+                    "op": "type",
+                    "value": {
+                      "op": "path",
+                      "from": "o",
+                      "path": "when"
+                    }
+                  },
+                  "right": {
+                    "op": "literal",
+                    "value": "object"
+                  }
+                }
+              }
+            },
+            {
+              "name": "compose",
+              "kind": "transformation",
+              "expression": {
+                "op": "object",
+                "fields": {
+                  "id": {
+                    "op": "path",
+                    "path": "source.id"
+                  },
+                  "revision": {
+                    "op": "path",
+                    "path": "source.revision"
+                  },
+                  "given": {
+                    "op": "path",
+                    "path": "source.given"
+                  },
+                  "steps": {
+                    "op": "path",
+                    "path": "source.steps"
+                  },
+                  "outcomes": {
+                    "op": "path",
+                    "path": "source.outcomes"
+                  },
+                  "graph": {
+                    "op": "path",
+                    "path": "compile.graph"
+                  }
+                }
+              }
+            },
+            {
+              "name": "digest",
+              "kind": "transformation",
+              "expression": {
+                "op": "format",
+                "template": "sha256:{d}",
+                "values": {
+                  "d": {
+                    "op": "sha256",
+                    "value": {
+                      "op": "json-canonical",
+                      "value": {
+                        "op": "path",
+                        "path": "compose"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "answer",
+              "kind": "transformation",
+              "expression": {
+                "op": "object",
+                "fields": {
+                  "document": {
+                    "op": "path",
+                    "path": "compose"
+                  },
+                  "composed": {
+                    "op": "literal",
+                    "value": true
+                  },
+                  "digest": {
+                    "op": "path",
+                    "path": "digest"
+                  }
+                }
+              }
+            }
+          ],
+          "outcomes": [
+            {
+              "id": "NOT_COMPILED",
+              "classification": "failure",
+              "when": {
+                "op": "if",
+                "when": {
+                  "op": "path",
+                  "path": "operators"
+                },
+                "then": {
+                  "op": "literal",
+                  "value": false
+                },
+                "else": {
+                  "op": "literal",
+                  "value": true
+                }
+              }
+            },
+            {
+              "id": "INCOMPLETE",
+              "classification": "failure",
+              "when": {
+                "op": "if",
+                "when": {
+                  "op": "path",
+                  "path": "operators"
+                },
+                "then": {
+                  "op": "if",
+                  "when": {
+                    "op": "path",
+                    "path": "complete"
+                  },
+                  "then": {
+                    "op": "literal",
+                    "value": false
+                  },
+                  "else": {
+                    "op": "literal",
+                    "value": true
+                  }
+                },
+                "else": {
+                  "op": "literal",
+                  "value": false
+                }
+              }
+            },
+            {
+              "id": "COMPOSED",
+              "classification": "success",
+              "when": {
+                "op": "if",
+                "when": {
+                  "op": "path",
+                  "path": "operators"
+                },
+                "then": {
+                  "op": "path",
+                  "path": "complete"
+                },
+                "else": {
+                  "op": "literal",
+                  "value": false
+                }
+              }
+            }
+          ]
+        }
+      },
+      "fixtures": [
+        {
+          "from": "circuit-maintenance/sej#declaration",
+          "input": {
+            "source": {
+              "id": "assess-capital-intensity",
+              "revision": 2,
+              "given": [
+                {
+                  "name": "ticker",
+                  "schema": {
+                    "type": "string",
+                    "pattern": "^[A-Z][A-Z.]{0,9}$"
+                  }
+                }
+              ],
+              "steps": [
+                {
+                  "name": "read-statements",
+                  "provider": "read-yahoo-financial-statements",
+                  "request": {
+                    "op": "object",
+                    "fields": {
+                      "ticker": {
+                        "op": "path",
+                        "path": "ticker"
+                      }
+                    }
+                  }
+                },
+                {
+                  "name": "work-share",
+                  "expression": {
+                    "op": "let",
+                    "bindings": {
+                      "cfo": {
+                        "op": "path",
+                        "path": "read-statements.cashFlow.operatingCashFlow.0"
+                      },
+                      "capex": {
+                        "op": "subtract",
+                        "left": {
+                          "op": "literal",
+                          "value": 0
+                        },
+                        "right": {
+                          "op": "path",
+                          "path": "read-statements.cashFlow.capitalExpenditure.0"
+                        }
+                      }
+                    },
+                    "value": {
+                      "op": "divide",
+                      "left": {
+                        "op": "multiply",
+                        "left": {
+                          "op": "path",
+                          "from": "capex",
+                          "path": ""
+                        },
+                        "right": {
+                          "op": "literal",
+                          "value": 10000
+                        }
+                      },
+                      "right": {
+                        "op": "path",
+                        "from": "cfo",
+                        "path": ""
+                      }
+                    }
+                  }
+                }
+              ],
+              "outcomes": [
+                {
+                  "id": "CAPITAL_LIGHT",
+                  "when": {
+                    "op": "greater-than",
+                    "left": {
+                      "op": "literal",
+                      "value": 4000
+                    },
+                    "right": {
+                      "op": "path",
+                      "path": "work-share"
+                    }
+                  }
+                },
+                {
+                  "id": "CAPITAL_HEAVY",
+                  "when": {
+                    "op": "greater-than",
+                    "left": {
+                      "op": "path",
+                      "path": "work-share"
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": 3999
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "answers": {
+            "compile": {
+              "op": "literal",
+              "value": {
+                "operators": [
+                  "object",
+                  "path",
+                  "let",
+                  "subtract",
+                  "literal",
+                  "divide",
+                  "multiply",
+                  "greater-than"
+                ],
+                "graph": {
+                  "steps": 2,
+                  "outcomes": 2
+                }
+              }
+            }
+          },
+          "outcome": "COMPOSED"
+        },
+        {
+          "from": "circuit-maintenance/sej#gap",
+          "input": {
+            "source": {
+              "id": "assess-capital-intensity",
+              "revision": 2,
+              "given": [
+                {
+                  "name": "ticker",
+                  "schema": {
+                    "type": "string",
+                    "pattern": "^[A-Z][A-Z.]{0,9}$"
+                  }
+                }
+              ],
+              "steps": [
+                {
+                  "name": "read-statements",
+                  "provider": "read-yahoo-financial-statements",
+                  "request": {
+                    "op": "object",
+                    "fields": {
+                      "ticker": {
+                        "op": "path",
+                        "path": "ticker"
+                      }
+                    }
+                  }
+                },
+                {
+                  "name": "work-share",
+                  "expression": {
+                    "op": "let",
+                    "bindings": {
+                      "cfo": {
+                        "op": "path",
+                        "path": "read-statements.cashFlow.operatingCashFlow.0"
+                      },
+                      "capex": {
+                        "op": "subtract",
+                        "left": {
+                          "op": "literal",
+                          "value": 0
+                        },
+                        "right": {
+                          "op": "path",
+                          "path": "read-statements.cashFlow.capitalExpenditure.0"
+                        }
+                      }
+                    },
+                    "value": {
+                      "op": "divide",
+                      "left": {
+                        "op": "multiply",
+                        "left": {
+                          "op": "path",
+                          "from": "capex",
+                          "path": ""
+                        },
+                        "right": {
+                          "op": "literal",
+                          "value": 10000
+                        }
+                      },
+                      "right": {
+                        "op": "path",
+                        "from": "cfo",
+                        "path": ""
+                      }
+                    }
+                  }
+                }
+              ],
+              "outcomes": [
+                {
+                  "id": "CAPITAL_LIGHT",
+                  "when": {
+                    "op": "greater-than",
+                    "left": {
+                      "op": "literal",
+                      "value": 4000
+                    },
+                    "right": {
+                      "op": "path",
+                      "path": "work-share"
+                    }
+                  }
+                },
+                {
+                  "id": "CAPITAL_HEAVY"
+                }
+              ]
+            }
+          },
+          "answers": {
+            "compile": {
+              "op": "literal",
+              "value": {
+                "operators": [
+                  "object",
+                  "path",
+                  "let",
+                  "subtract",
+                  "literal",
+                  "divide",
+                  "multiply",
+                  "greater-than"
+                ],
+                "graph": {
+                  "steps": 2,
+                  "outcomes": 2
+                }
+              }
+            }
+          },
+          "outcome": "INCOMPLETE"
+        },
+        {
+          "from": "circuit-maintenance/sej#declaration",
+          "input": {
+            "source": {
+              "id": "assess-capital-intensity",
+              "revision": 2,
+              "given": [
+                {
+                  "name": "ticker",
+                  "schema": {
+                    "type": "string",
+                    "pattern": "^[A-Z][A-Z.]{0,9}$"
+                  }
+                }
+              ],
+              "steps": [
+                {
+                  "name": "read-statements",
+                  "provider": "read-yahoo-financial-statements",
+                  "request": {
+                    "op": "object",
+                    "fields": {
+                      "ticker": {
+                        "op": "path",
+                        "path": "ticker"
+                      }
+                    }
+                  }
+                },
+                {
+                  "name": "work-share",
+                  "expression": {
+                    "op": "round",
+                    "value": {
+                      "op": "let",
+                      "bindings": {
+                        "cfo": {
+                          "op": "path",
+                          "path": "read-statements.cashFlow.operatingCashFlow.0"
+                        },
+                        "capex": {
+                          "op": "subtract",
+                          "left": {
+                            "op": "literal",
+                            "value": 0
+                          },
+                          "right": {
+                            "op": "path",
+                            "path": "read-statements.cashFlow.capitalExpenditure.0"
+                          }
+                        }
+                      },
+                      "value": {
+                        "op": "divide",
+                        "left": {
+                          "op": "multiply",
+                          "left": {
+                            "op": "path",
+                            "from": "capex",
+                            "path": ""
+                          },
+                          "right": {
+                            "op": "literal",
+                            "value": 10000
+                          }
+                        },
+                        "right": {
+                          "op": "path",
+                          "from": "cfo",
+                          "path": ""
+                        }
+                      }
+                    }
+                  }
+                }
+              ],
+              "outcomes": [
+                {
+                  "id": "CAPITAL_LIGHT",
+                  "when": {
+                    "op": "greater-than",
+                    "left": {
+                      "op": "literal",
+                      "value": 4000
+                    },
+                    "right": {
+                      "op": "path",
+                      "path": "work-share"
+                    }
+                  }
+                },
+                {
+                  "id": "CAPITAL_HEAVY",
+                  "when": {
+                    "op": "greater-than",
+                    "left": {
+                      "op": "path",
+                      "path": "work-share"
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": 3999
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "answers": {
+            "compile": {
+              "op": "literal",
+              "value": {
+                "operators": [
+                  "object",
+                  "path",
+                  "round",
+                  "let",
+                  "subtract",
+                  "literal",
+                  "divide",
+                  "multiply",
+                  "greater-than"
+                ],
+                "graph": {
+                  "steps": 2,
+                  "outcomes": 2
+                }
+              }
+            }
+          },
+          "outcome": "NOT_COMPILED"
+        }
+      ],
+      "run": {
+        "from": "circuit-maintenance/sej#declaration",
+        "input": {
+          "declaration": {
+            "id": "assess-capital-intensity",
+            "revision": 2,
+            "given": [
+              {
+                "name": "ticker",
+                "schema": {
+                  "type": "string",
+                  "pattern": "^[A-Z][A-Z.]{0,9}$"
+                }
+              }
+            ],
+            "steps": [
+              {
+                "name": "read-statements",
+                "provider": "read-yahoo-financial-statements",
+                "request": {
+                  "op": "object",
+                  "fields": {
+                    "ticker": {
+                      "op": "path",
+                      "path": "ticker"
+                    }
+                  }
+                }
+              },
+              {
+                "name": "work-share",
+                "expression": {
+                  "op": "let",
+                  "bindings": {
+                    "cfo": {
+                      "op": "path",
+                      "path": "read-statements.cashFlow.operatingCashFlow.0"
+                    },
+                    "capex": {
+                      "op": "subtract",
+                      "left": {
+                        "op": "literal",
+                        "value": 0
+                      },
+                      "right": {
+                        "op": "path",
+                        "path": "read-statements.cashFlow.capitalExpenditure.0"
+                      }
+                    }
+                  },
+                  "value": {
+                    "op": "divide",
+                    "left": {
+                      "op": "multiply",
+                      "left": {
+                        "op": "path",
+                        "from": "capex",
+                        "path": ""
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": 10000
+                      }
+                    },
+                    "right": {
+                      "op": "path",
+                      "from": "cfo",
+                      "path": ""
+                    }
+                  }
+                }
+              }
+            ],
+            "outcomes": [
+              {
+                "id": "CAPITAL_LIGHT",
+                "when": {
+                  "op": "greater-than",
+                  "left": {
+                    "op": "literal",
+                    "value": 4000
+                  },
+                  "right": {
+                    "op": "path",
+                    "path": "work-share"
+                  }
+                }
+              },
+              {
+                "id": "CAPITAL_HEAVY",
+                "when": {
+                  "op": "greater-than",
+                  "left": {
+                    "op": "path",
+                    "path": "work-share"
+                  },
+                  "right": {
+                    "op": "literal",
+                    "value": 3999
+                  }
+                }
+              }
+            ]
+          },
+          "expectedDigest": null
+        },
+        "outcome": "AUTHORED",
+        "use": 0
+      },
+      "bind": {
+        "step": "compose",
+        "edits": [
+          {
+            "kind": "operation",
+            "key": "compose",
+            "field": "binding",
+            "value": "{\"providerId\":\"generic-capability-invocation\",\"authoritySource\":\"DATABASE\",\"capabilityIdPath\":\"executionTarget\",\"namespacePath\":\"executionNamespace\",\"scenarioPath\":\"executionScenario\",\"requestPath\":\"dispatchRequest\",\"resultPath\":\"result\",\"lineageMode\":\"retain-nested-execution\",\"capabilityDigest\":\"{digest}\"}"
+          }
+        ]
+      }
+    },
+    {
+      "id": "run-in-sandbox",
+      "command": "run-code-on-examples",
+      "word": "Run a file on its examples, sandboxed",
+      "about": "Runs a file in its own language on each example with no network, every call outside it answered by the example, and keeps what each example returned or raised under the file's digest and the runtime that ran it. Its run step binds the kernels' own language port.",
+      "returns": "kept",
+      "declaration": {
+        "id": "run-in-sandbox",
+        "intent": "Run a file in its own language on each example with no network, every call outside it answered by the example, and keep what each example returned or raised under the digest of the file and the runtime that ran it.",
+        "given": {
+          "contract": "run-in-sandbox-request.v1",
+          "fields": [
+            {
+              "name": "file",
+              "type": "string",
+              "required": true,
+              "schema": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_.-]+$"
+              }
+            },
+            {
+              "name": "sha256",
+              "type": "string",
+              "required": true,
+              "schema": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            },
+            {
+              "name": "language",
+              "type": "string",
+              "required": true,
+              "schema": {
+                "enum": [
+                  "node",
+                  "python",
+                  "csharp",
+                  "java"
+                ]
+              }
+            },
+            {
+              "name": "export",
+              "type": "string",
+              "required": true,
+              "schema": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            {
+              "name": "examples",
+              "type": "array",
+              "required": true,
+              "schema": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "args",
+                    "answers"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "then": {
+          "contract": "run-in-sandbox-result.v1",
+          "variants": [
+            {
+              "id": "RAN",
+              "classification": "success",
+              "about": "Every example ended, returned or raised, and what each did is kept."
+            },
+            {
+              "id": "NOT_RUN",
+              "classification": "failure",
+              "about": "An example did not end, so the file is not held to what it did."
+            }
+          ]
+        },
+        "sej": {
+          "steps": [
+            {
+              "name": "requests",
+              "kind": "transformation",
+              "expression": {
+                "op": "map",
+                "from": {
+                  "op": "path",
+                  "path": "examples"
+                },
+                "as": "example",
+                "value": {
+                  "op": "object",
+                  "fields": {
+                    "language": {
+                      "op": "path",
+                      "path": "language"
+                    },
+                    "entry": {
+                      "op": "object",
+                      "fields": {
+                        "module": {
+                          "op": "path",
+                          "path": "file"
+                        },
+                        "export": {
+                          "op": "path",
+                          "path": "export"
+                        }
+                      }
+                    },
+                    "digest": {
+                      "op": "path",
+                      "path": "sha256"
+                    },
+                    "arguments": {
+                      "op": "path",
+                      "from": "example",
+                      "path": "args"
+                    },
+                    "network": {
+                      "op": "literal",
+                      "value": "none"
+                    },
+                    "answers": {
+                      "op": "path",
+                      "from": "example",
+                      "path": "answers"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "run",
+              "kind": "invocation",
+              "provider": {
+                "kind": "platform",
+                "id": "sfx-api-run-language-port.v1"
+              },
+              "calls": "sfx-api-run-language-port.v1"
+            },
+            {
+              "name": "ended",
+              "kind": "transformation",
+              "expression": {
+                "op": "map",
+                "from": {
+                  "op": "path",
+                  "path": "run.results"
+                },
+                "as": "ran",
+                "value": {
+                  "op": "object",
+                  "fields": {
+                    "id": {
+                      "op": "path",
+                      "from": "ran",
+                      "path": "id"
+                    },
+                    "outcome": {
+                      "op": "if",
+                      "when": {
+                        "op": "path",
+                        "from": "ran",
+                        "path": "timedOut"
+                      },
+                      "then": {
+                        "op": "literal",
+                        "value": "TIMED_OUT"
+                      },
+                      "else": {
+                        "op": "if",
+                        "when": {
+                          "op": "equals",
+                          "left": {
+                            "op": "type",
+                            "value": {
+                              "op": "path",
+                              "from": "ran",
+                              "path": "raised"
+                            }
+                          },
+                          "right": {
+                            "op": "literal",
+                            "value": "null"
+                          }
+                        },
+                        "then": {
+                          "op": "literal",
+                          "value": "RETURNED"
+                        },
+                        "else": {
+                          "op": "literal",
+                          "value": "RAISED"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "kept",
+              "kind": "transformation",
+              "expression": {
+                "op": "object",
+                "fields": {
+                  "digest": {
+                    "op": "format",
+                    "template": "sha256:{d}",
+                    "values": {
+                      "d": {
+                        "op": "path",
+                        "path": "sha256"
+                      }
+                    }
+                  },
+                  "runtime": {
+                    "op": "path",
+                    "path": "run.runtime"
+                  },
+                  "results": {
+                    "op": "path",
+                    "path": "run.results"
+                  },
+                  "outcomes": {
+                    "op": "path",
+                    "path": "ended"
+                  }
+                }
+              }
+            }
+          ],
+          "outcomes": [
+            {
+              "id": "RAN",
+              "classification": "success",
+              "when": {
+                "op": "every",
+                "from": {
+                  "op": "path",
+                  "path": "ended"
+                },
+                "as": "o",
+                "where": {
+                  "op": "includes",
+                  "in": {
+                    "op": "literal",
+                    "value": [
+                      "RETURNED",
+                      "RAISED"
+                    ]
+                  },
+                  "value": {
+                    "op": "path",
+                    "from": "o",
+                    "path": "outcome"
+                  }
+                }
+              }
+            },
+            {
+              "id": "NOT_RUN",
+              "classification": "failure",
+              "when": {
+                "op": "equals",
+                "left": {
+                  "op": "every",
+                  "from": {
+                    "op": "path",
+                    "path": "ended"
+                  },
+                  "as": "o",
+                  "where": {
+                    "op": "includes",
+                    "in": {
+                      "op": "literal",
+                      "value": [
+                        "RETURNED",
+                        "RAISED"
+                      ]
+                    },
+                    "value": {
+                      "op": "path",
+                      "from": "o",
+                      "path": "outcome"
+                    }
+                  }
+                },
+                "right": {
+                  "op": "literal",
+                  "value": false
+                }
+              }
+            }
+          ]
+        }
+      },
+      "fixtures": [
+        {
+          "from": "coding-agent/node#differs",
+          "input": {
+            "file": "triage-ticket.mjs",
+            "sha256": "1a344571f41937d8e110d2612e16baceaa23db7cb6195511562d4d926df01c55",
+            "language": "node",
+            "export": "triageTicket",
+            "examples": [
+              {
+                "id": "outage",
+                "label": "Checkout is down",
+                "args": {
+                  "subject": "Checkout is down for every customer",
+                  "body": "Since 09:40 every card payment fails with a 502.",
+                  "tier": "standard"
+                },
+                "answers": {
+                  "classify-ticket": {
+                    "status": "RETURNED",
+                    "normalizedResponse": {
+                      "structuredValue": {
+                        "category": "outage",
+                        "urgency": "high",
+                        "confidence": 0.94
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "id": "enterprise",
+                "label": "Invoice export fails, enterprise",
+                "args": {
+                  "subject": "Invoice export fails for our finance team",
+                  "body": "Every export since Monday stops at 40% and our month end is Friday.",
+                  "tier": "enterprise"
+                },
+                "answers": {
+                  "classify-ticket": {
+                    "status": "RETURNED",
+                    "normalizedResponse": {
+                      "structuredValue": {
+                        "category": "bug",
+                        "urgency": "high",
+                        "confidence": 0.81
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "id": "standard-high",
+                "label": "Invoice export fails, standard",
+                "args": {
+                  "subject": "Invoice export fails",
+                  "body": "Every export stops at 40%.",
+                  "tier": "standard"
+                },
+                "answers": {
+                  "classify-ticket": {
+                    "status": "RETURNED",
+                    "normalizedResponse": {
+                      "structuredValue": {
+                        "category": "bug",
+                        "urgency": "high",
+                        "confidence": 0.86
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "id": "billing",
+                "label": "Charged twice",
+                "args": {
+                  "subject": "Charged twice for March",
+                  "body": "Two identical charges on the 3rd.",
+                  "tier": "standard"
+                },
+                "answers": {
+                  "classify-ticket": {
+                    "status": "RETURNED",
+                    "normalizedResponse": {
+                      "structuredValue": {
+                        "category": "billing",
+                        "urgency": "normal",
+                        "confidence": 0.9
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "id": "w9",
+                "label": "A W-9, please",
+                "args": {
+                  "subject": "Can you send us your W-9?",
+                  "body": "Our accounts team needs it on file.",
+                  "tier": "standard"
+                },
+                "answers": {
+                  "classify-ticket": {
+                    "status": "RETURNED",
+                    "normalizedResponse": {
+                      "structuredValue": {
+                        "category": "other",
+                        "urgency": "low",
+                        "confidence": 0.77
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "id": "unsure",
+                "label": "Something looks off",
+                "args": {
+                  "subject": "Something looks off",
+                  "body": "Not sure what happened, but the numbers seem wrong.",
+                  "tier": "standard"
+                },
+                "answers": {
+                  "classify-ticket": {
+                    "status": "RETURNED",
+                    "normalizedResponse": {
+                      "structuredValue": {
+                        "category": "bug",
+                        "urgency": "normal",
+                        "confidence": 0.41
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "id": "model-down",
+                "label": "The model doesn't answer",
+                "args": {
+                  "subject": "Password reset email never arrives",
+                  "body": "Tried three times today.",
+                  "tier": "standard"
+                },
+                "answers": {
+                  "classify-ticket": {
+                    "status": "PROVIDER_UNAVAILABLE"
+                  }
+                }
+              },
+              {
+                "id": "blank",
+                "label": "A blank subject",
+                "args": {
+                  "subject": "   ",
+                  "body": "Please help",
+                  "tier": "standard"
+                },
+                "answers": {}
+              }
+            ]
+          },
+          "answers": {
+            "run": {
+              "op": "literal",
+              "value": {
+                "runtime": "Node 20.19.0",
+                "results": [
+                  {
+                    "id": "outage",
+                    "returned": {
+                      "route": "PAGE_ON_CALL",
+                      "category": "outage",
+                      "urgency": "high"
+                    }
+                  },
+                  {
+                    "id": "enterprise",
+                    "returned": {
+                      "route": "PAGE_ON_CALL",
+                      "category": "bug",
+                      "urgency": "high"
+                    }
+                  },
+                  {
+                    "id": "standard-high",
+                    "returned": {
+                      "route": "QUEUE",
+                      "queue": "ENGINEERING",
+                      "category": "bug",
+                      "urgency": "high"
+                    }
+                  },
+                  {
+                    "id": "billing",
+                    "returned": {
+                      "route": "QUEUE",
+                      "queue": "BILLING",
+                      "category": "billing",
+                      "urgency": "normal"
+                    }
+                  },
+                  {
+                    "id": "w9",
+                    "returned": {
+                      "route": "QUEUE",
+                      "queue": "SUPPORT",
+                      "category": "other",
+                      "urgency": "low"
+                    }
+                  },
+                  {
+                    "id": "unsure",
+                    "returned": {
+                      "route": "MANUAL",
+                      "reason": "unsure",
+                      "category": "bug"
+                    }
+                  },
+                  {
+                    "id": "model-down",
+                    "returned": {
+                      "route": "MANUAL",
+                      "reason": "model-failed"
+                    }
+                  },
+                  {
+                    "id": "blank",
+                    "raised": "TypeError",
+                    "message": "a ticket needs a subject"
+                  }
+                ]
+              }
+            }
+          },
+          "outcome": "RAN"
+        },
+        {
+          "from": "coding-agent/node#differs",
+          "input": {
+            "file": "triage-ticket.mjs",
+            "sha256": "1a344571f41937d8e110d2612e16baceaa23db7cb6195511562d4d926df01c55",
+            "language": "node",
+            "export": "triageTicket",
+            "examples": [
+              {
+                "id": "outage",
+                "label": "Checkout is down",
+                "args": {
+                  "subject": "Checkout is down for every customer",
+                  "body": "Since 09:40 every card payment fails with a 502.",
+                  "tier": "standard"
+                },
+                "answers": {
+                  "classify-ticket": {
+                    "status": "RETURNED",
+                    "normalizedResponse": {
+                      "structuredValue": {
+                        "category": "outage",
+                        "urgency": "high",
+                        "confidence": 0.94
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "id": "enterprise",
+                "label": "Invoice export fails, enterprise",
+                "args": {
+                  "subject": "Invoice export fails for our finance team",
+                  "body": "Every export since Monday stops at 40% and our month end is Friday.",
+                  "tier": "enterprise"
+                },
+                "answers": {
+                  "classify-ticket": {
+                    "status": "RETURNED",
+                    "normalizedResponse": {
+                      "structuredValue": {
+                        "category": "bug",
+                        "urgency": "high",
+                        "confidence": 0.81
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "id": "standard-high",
+                "label": "Invoice export fails, standard",
+                "args": {
+                  "subject": "Invoice export fails",
+                  "body": "Every export stops at 40%.",
+                  "tier": "standard"
+                },
+                "answers": {
+                  "classify-ticket": {
+                    "status": "RETURNED",
+                    "normalizedResponse": {
+                      "structuredValue": {
+                        "category": "bug",
+                        "urgency": "high",
+                        "confidence": 0.86
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "id": "billing",
+                "label": "Charged twice",
+                "args": {
+                  "subject": "Charged twice for March",
+                  "body": "Two identical charges on the 3rd.",
+                  "tier": "standard"
+                },
+                "answers": {
+                  "classify-ticket": {
+                    "status": "RETURNED",
+                    "normalizedResponse": {
+                      "structuredValue": {
+                        "category": "billing",
+                        "urgency": "normal",
+                        "confidence": 0.9
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "id": "w9",
+                "label": "A W-9, please",
+                "args": {
+                  "subject": "Can you send us your W-9?",
+                  "body": "Our accounts team needs it on file.",
+                  "tier": "standard"
+                },
+                "answers": {
+                  "classify-ticket": {
+                    "status": "RETURNED",
+                    "normalizedResponse": {
+                      "structuredValue": {
+                        "category": "other",
+                        "urgency": "low",
+                        "confidence": 0.77
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "id": "unsure",
+                "label": "Something looks off",
+                "args": {
+                  "subject": "Something looks off",
+                  "body": "Not sure what happened, but the numbers seem wrong.",
+                  "tier": "standard"
+                },
+                "answers": {
+                  "classify-ticket": {
+                    "status": "RETURNED",
+                    "normalizedResponse": {
+                      "structuredValue": {
+                        "category": "bug",
+                        "urgency": "normal",
+                        "confidence": 0.41
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "id": "model-down",
+                "label": "The model doesn't answer",
+                "args": {
+                  "subject": "Password reset email never arrives",
+                  "body": "Tried three times today.",
+                  "tier": "standard"
+                },
+                "answers": {
+                  "classify-ticket": {
+                    "status": "PROVIDER_UNAVAILABLE"
+                  }
+                }
+              },
+              {
+                "id": "blank",
+                "label": "A blank subject",
+                "args": {
+                  "subject": "   ",
+                  "body": "Please help",
+                  "tier": "standard"
+                },
+                "answers": {}
+              }
+            ]
+          },
+          "answers": {
+            "run": {
+              "op": "literal",
+              "value": {
+                "runtime": "Node 20.19.0",
+                "results": [
+                  {
+                    "id": "outage",
+                    "returned": {
+                      "route": "PAGE_ON_CALL",
+                      "category": "outage",
+                      "urgency": "high"
+                    }
+                  },
+                  {
+                    "id": "enterprise",
+                    "returned": {
+                      "route": "PAGE_ON_CALL",
+                      "category": "bug",
+                      "urgency": "high"
+                    }
+                  },
+                  {
+                    "id": "standard-high",
+                    "returned": {
+                      "route": "QUEUE",
+                      "queue": "ENGINEERING",
+                      "category": "bug",
+                      "urgency": "high"
+                    }
+                  },
+                  {
+                    "id": "billing",
+                    "returned": {
+                      "route": "QUEUE",
+                      "queue": "BILLING",
+                      "category": "billing",
+                      "urgency": "normal"
+                    }
+                  },
+                  {
+                    "id": "w9",
+                    "returned": {
+                      "route": "QUEUE",
+                      "queue": "SUPPORT",
+                      "category": "other",
+                      "urgency": "low"
+                    }
+                  },
+                  {
+                    "id": "unsure",
+                    "returned": {
+                      "route": "MANUAL",
+                      "reason": "unsure",
+                      "category": "bug"
+                    }
+                  },
+                  {
+                    "id": "model-down",
+                    "timedOut": true
+                  },
+                  {
+                    "id": "blank",
+                    "raised": "TypeError",
+                    "message": "a ticket needs a subject"
+                  }
+                ]
+              }
+            }
+          },
+          "outcome": "NOT_RUN"
+        }
+      ],
+      "run": {
+        "from": "coding-agent/node#differs",
+        "input": {
+          "file": "triage-ticket.mjs",
+          "sha256": "1a344571f41937d8e110d2612e16baceaa23db7cb6195511562d4d926df01c55",
+          "language": "node",
+          "export": "triageTicket",
+          "examples": [
+            {
+              "id": "outage",
+              "label": "Checkout is down",
+              "args": {
+                "subject": "Checkout is down for every customer",
+                "body": "Since 09:40 every card payment fails with a 502.",
+                "tier": "standard"
+              },
+              "answers": {
+                "classify-ticket": {
+                  "status": "RETURNED",
+                  "normalizedResponse": {
+                    "structuredValue": {
+                      "category": "outage",
+                      "urgency": "high",
+                      "confidence": 0.94
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "id": "enterprise",
+              "label": "Invoice export fails, enterprise",
+              "args": {
+                "subject": "Invoice export fails for our finance team",
+                "body": "Every export since Monday stops at 40% and our month end is Friday.",
+                "tier": "enterprise"
+              },
+              "answers": {
+                "classify-ticket": {
+                  "status": "RETURNED",
+                  "normalizedResponse": {
+                    "structuredValue": {
+                      "category": "bug",
+                      "urgency": "high",
+                      "confidence": 0.81
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "id": "standard-high",
+              "label": "Invoice export fails, standard",
+              "args": {
+                "subject": "Invoice export fails",
+                "body": "Every export stops at 40%.",
+                "tier": "standard"
+              },
+              "answers": {
+                "classify-ticket": {
+                  "status": "RETURNED",
+                  "normalizedResponse": {
+                    "structuredValue": {
+                      "category": "bug",
+                      "urgency": "high",
+                      "confidence": 0.86
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "id": "billing",
+              "label": "Charged twice",
+              "args": {
+                "subject": "Charged twice for March",
+                "body": "Two identical charges on the 3rd.",
+                "tier": "standard"
+              },
+              "answers": {
+                "classify-ticket": {
+                  "status": "RETURNED",
+                  "normalizedResponse": {
+                    "structuredValue": {
+                      "category": "billing",
+                      "urgency": "normal",
+                      "confidence": 0.9
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "id": "w9",
+              "label": "A W-9, please",
+              "args": {
+                "subject": "Can you send us your W-9?",
+                "body": "Our accounts team needs it on file.",
+                "tier": "standard"
+              },
+              "answers": {
+                "classify-ticket": {
+                  "status": "RETURNED",
+                  "normalizedResponse": {
+                    "structuredValue": {
+                      "category": "other",
+                      "urgency": "low",
+                      "confidence": 0.77
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "id": "unsure",
+              "label": "Something looks off",
+              "args": {
+                "subject": "Something looks off",
+                "body": "Not sure what happened, but the numbers seem wrong.",
+                "tier": "standard"
+              },
+              "answers": {
+                "classify-ticket": {
+                  "status": "RETURNED",
+                  "normalizedResponse": {
+                    "structuredValue": {
+                      "category": "bug",
+                      "urgency": "normal",
+                      "confidence": 0.41
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "id": "model-down",
+              "label": "The model doesn't answer",
+              "args": {
+                "subject": "Password reset email never arrives",
+                "body": "Tried three times today.",
+                "tier": "standard"
+              },
+              "answers": {
+                "classify-ticket": {
+                  "status": "PROVIDER_UNAVAILABLE"
+                }
+              }
+            },
+            {
+              "id": "blank",
+              "label": "A blank subject",
+              "args": {
+                "subject": "   ",
+                "body": "Please help",
+                "tier": "standard"
+              },
+              "answers": {}
+            }
+          ]
+        },
+        "outcome": "RETURNED",
+        "use": 0
+      },
+      "bind": {
+        "step": "call",
+        "edits": [
+          {
+            "kind": "operation",
+            "key": "call",
+            "field": "binding",
+            "value": "{\"providerId\":\"generic-capability-invocation\",\"authoritySource\":\"DATABASE\",\"capabilityIdPath\":\"executionTarget\",\"namespacePath\":\"executionNamespace\",\"scenarioPath\":\"executionScenario\",\"requestPath\":\"dispatchRequest\",\"resultPath\":\"result\",\"lineageMode\":\"retain-nested-execution\",\"capabilityDigest\":\"{digest}\"}"
+          }
+        ]
+      }
+    }
   ],
   "makes": [
     {

@@ -1,0 +1,138 @@
+// @ts-check
+/**
+ * A capability authored in the catalogue behind a command, the model of it. A command of the catalogue answers from a capability its circuit
+ * calls (its target), and until the catalogue declares that capability the command's run holds where it calls it. A consumer's file says, as
+ * data, which capabilities it needs declared (`declarations`): each is the declaration whole (its given contract with every field's schema,
+ * its outcome contract, its steps with the provider each binds, the SEJ of every request and value, and the SEJ that selects each outcome),
+ * its fixtures (each an input, the answer each call gives, and the outcome the SEJ must select), the fixture the command is run on, and the
+ * edits that pin the command's circuit to it by identity and digest. Authoring it is one flow for every capability: write it, check it before
+ * anything is staged (every operator is one the kernels evaluate, every contract holds, every outcome has a selection, every fixture ends
+ * where it should), bind the command by digest, stage, publish, activate, then run the command again on its fixture. Nothing here names a
+ * capability or a command: it is all data. Pure: the same in the browser and in Node.
+ */
+import { fillAll } from '../../circuit-maintenance/js/model.js';
+import { programOfCircuit, programOfDeclaration, trialOfCircuit, worked } from './sej-view.js';
+import { sha256 } from './sha256.js';
+
+/** Every declaration the consumers ask for. @param {any} D @returns {any[]} */
+export const declsOf = (D) => Object.values(D.consumers).flatMap((/** @type {any} */ c) => c.declarations ?? []);
+/** A declaration, by the capability it declares. @param {any} D @param {string | null} id */
+export const declOf = (D, id) => declsOf(D).find((d) => d.id === id) ?? null;
+/** The declaration behind a command. @param {any} D @param {string | null} command */
+export const declBehind = (D, command) => declsOf(D).find((d) => d.command === command) ?? null;
+
+/** A value as canonical JSON: keys in order. @param {any} v @returns {string} */
+export const canonical = (v) => (Array.isArray(v) ? `[${v.map(canonical).join(',')}]` : v !== null && typeof v === 'object' ? `{${Object.keys(v).sort().map((k) => `${JSON.stringify(k)}:${canonical(v[k])}`).join(',')}}` : JSON.stringify(v));
+/** The digest a declaration is pinned by: SHA-256 over its canonical JSON. @param {any} dec */
+export const digestOf = (dec) => `sha256:${sha256(canonical(dec.declaration))}`;
+
+/** Where a declaration stands: served by the active catalogue, published in one the pointer does not name, staged, or open. @param {any} S @param {string} id @returns {'served' | 'published' | 'staged' | 'open'} */
+export function declStatus(S, id) {
+  const active = S.gens.find((/** @type {any} */ g) => g.id === S.pointer);
+  if ((active?.declared ?? []).includes(id)) return 'served';
+  if (S.gens.some((/** @type {any} */ g) => (g.declared ?? []).includes(id))) return 'published';
+  return (S.decl ?? []).includes(id) ? 'staged' : 'open';
+}
+
+/** The SEJ program of a declaration. @param {any} dec */
+export const programOf = (dec) => programOfDeclaration(dec.declaration);
+
+/** A declaration's fixture worked out on the kernels' evaluator. @param {any} dec @param {number} i */
+export function fixtureRun(dec, i) {
+  const f = dec.fixtures[i], r = worked(programOf(dec), f.input, f.answers);
+  return { ...r, fixture: f, ok: r.selected === f.outcome && !r.steps.some((/** @type {any} */ s) => s.refused) };
+}
+
+/** Every operator a declaration's SEJ uses. @param {any} dec @returns {string[]} */
+export function operatorsOf(dec) {
+  /** @type {Set<string>} */
+  const out = new Set();
+  /** @param {any} x */
+  const walk = (x) => { if (Array.isArray(x)) x.forEach(walk); else if (x && typeof x === 'object') { if (typeof x.op === 'string') out.add(x.op); Object.values(x).forEach(walk); } };
+  for (const s of dec.declaration.sej.steps) walk(s.expression);
+  for (const o of dec.declaration.sej.outcomes) walk(o.when);
+  return [...out];
+}
+
+/** The providers each step of a declaration binds, with the kind each is: installed on the host, an estate capability, or the catalogue's. @param {any} D @param {any} dec */
+export function providersOf(D, dec) {
+  return dec.declaration.sej.steps.filter((/** @type {any} */ s) => s.kind === 'invocation').map((/** @type {any} */ s) => {
+    const p = s.provider, known = p.kind === 'platform' ? D.catalogue.installed.includes(p.id) : p.kind === 'estate' ? D.estate.includes(p.id) : true;
+    return { step: s.name, ...p, known };
+  });
+}
+
+/**
+ * Every check a declaration is held to before anything is staged, each with whether it holds and what it found.
+ * @param {any} D @param {any} dec @param {string} typed the id typed into the editor
+ * @returns {{ id: string, ok: boolean, found: Record<string, any> }[]}
+ */
+export function checksOf(D, dec, typed) {
+  const d = dec.declaration, ops = operatorsOf(dec), unknown = ops.filter((o) => !D.operators.includes(o));
+  const names = d.given.fields.map((/** @type {any} */ f) => f.name), variants = d.then.variants.map((/** @type {any} */ v) => v.id), picked = d.sej.outcomes.map((/** @type {any} */ o) => o.id);
+  const runs = dec.fixtures.map((/** @type {any} */ _f, /** @type {number} */ i) => fixtureRun(dec, i));
+  const providers = providersOf(D, dec);
+  return [
+    { id: 'id', ok: typed === dec.id && typed === d.id, found: { typed, id: dec.id } },
+    { id: 'operators', ok: !unknown.length, found: { n: ops.length, of: D.operators.length, unknown: unknown.join(', ') } },
+    { id: 'providers', ok: providers.every((p) => p.known), found: { n: providers.length } },
+    { id: 'contracts', ok: names.length === new Set(names).size && variants.length === new Set(variants).size && d.given.fields.every((/** @type {any} */ f) => f.schema) && variants.join() === [...picked].sort((a, b) => variants.indexOf(a) - variants.indexOf(b)).join(), found: { fields: names.length, variants: variants.length } },
+    { id: 'selections', ok: d.sej.outcomes.every((/** @type {any} */ o) => o.when && typeof o.when === 'object'), found: { n: d.sej.outcomes.length } },
+    { id: 'fixtures', ok: runs.every((/** @type {any} */ r) => r.ok), found: { n: runs.filter((/** @type {any} */ r) => r.ok).length, of: runs.length } },
+    { id: 'digest', ok: true, found: { digest: digestOf(dec) } },
+  ];
+}
+
+// ------------------------------------------------------------------ binding the command
+
+/** The edits that pin a command's circuit: the pin's own, with the declaration's digest filled, and the fixture the command is run on when it has none like it. @param {any} S @param {any} D @param {any} dec @returns {any[]} */
+export function bindEdits(S, D, dec) {
+  const c = S.E.commands.find((/** @type {any} */ x) => x.id === dec.command);
+  /** @type {any[]} */
+  const edits = dec.bind.edits.map((/** @type {any} */ e) => ({ verb: 'set', cap: dec.command, ...e, value: fillAll(e.value, { digest: digestOf(dec) }) }));
+  if (c && !c.fixtures.some((/** @type {any} */ f) => JSON.stringify(f.input) === JSON.stringify(dec.run.input))) edits.push({ verb: 'set', cap: dec.command, kind: 'command', key: dec.command, field: 'fixtures', value: [...c.fixtures, { input: dec.run.input, expected: null, outcome: dec.run.outcome, from: dec.run.from }] });
+  return edits;
+}
+
+/** A command's circuit with the pin's edits applied (never staged). @param {any} S @param {any} D @param {any} dec @param {(E: any, e: any, D: any) => any} apply */
+export function pinnedOf(S, D, dec, apply) {
+  let E = S.E;
+  for (const e of bindEdits(S, D, dec).filter((x) => x.kind !== 'command')) E = apply(E, e, D.engine).estate;
+  return E.circuits[dec.command];
+}
+
+/** A circuit as a flat list of its parts, bindings parsed, so a change can be named by its pointer. @param {any} c @returns {Map<string, any>} */
+function flat(c) {
+  /** @type {Map<string, any>} */
+  const out = new Map();
+  /** @param {any} v @param {string} at */
+  const walk = (v, at) => { if (v && typeof v === 'object') for (const k of Array.isArray(v) ? v.keys() : Object.keys(v)) walk(v[k], `${at}/${k}`); else out.set(at, v); };
+  for (const o of c.operations ?? []) walk({ ...o, binding: (() => { try { return JSON.parse(o.binding); } catch { return o.binding; } })() }, `/operations/${o.name}`);
+  for (const s of c.slots ?? []) walk(s, `/slots/${s.id}`);
+  for (const p of c.providers ?? []) walk(p, `/providers/${p.id}`);
+  return out;
+}
+
+/** Where a circuit changed: each leaf by its pointer, with what it was and what it is, expressions apart (the SEJ shows those). @param {any} before @param {any} after */
+export function pointersOf(before, after) {
+  const a = flat(before), b = flat(after);
+  /** @type {{ at: string, was: any, now: any }[]} */
+  const out = [];
+  for (const k of new Set([...a.keys(), ...b.keys()])) if (!k.includes('/binding/expression') && JSON.stringify(a.get(k)) !== JSON.stringify(b.get(k))) out.push({ at: k, was: a.has(k) ? a.get(k) : null, now: b.has(k) ? b.get(k) : null });
+  return out;
+}
+
+// ------------------------------------------------------------------ running the command
+
+/**
+ * The command run on its fixture, worked out on the kernels' evaluator. The call to the declared capability answers what the capability
+ * itself answers on its fixture, with the outcome its SEJ selected, once the catalogue serves it; until then the call is refused as undeclared.
+ * @param {any} D @param {any} circuit the command's circuit @param {any} dec @param {boolean} served
+ */
+export function commandRun(D, circuit, dec, served) {
+  const cap = fixtureRun(dec, dec.run.use), trial = trialOfCircuit(D, circuit);
+  const answers = { ...trial.answers, [dec.bind.step]: served ? { op: 'literal', value: { ...cap.held[dec.returns], outcome: cap.selected } } : { op: 'refuse', code: D.checks.lifecycle.undeclared } };
+  const program = programOfCircuit(circuit), r = worked(program, dec.run.input, answers);
+  const stopped = r.steps.find((/** @type {any} */ s) => s.refused) ?? null;
+  return { ...r, program, answers, served, holds: !!stopped, at: stopped?.name ?? null, code: stopped?.refused ?? null, cap };
+}

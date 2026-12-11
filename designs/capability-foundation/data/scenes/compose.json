@@ -39,6 +39,20 @@
           "display": "circuit"
         },
         {
+          "id": "expression",
+          "say": "Click discover on the circuit and the expression it holds opens. It builds what discover hands its provider from the request and the receipts so far.",
+          "through": {
+            "run": "compose-held",
+            "execution": "find"
+          },
+          "do": [
+            {
+              "click": "opsej:discover"
+            }
+          ],
+          "display": "circuit"
+        },
+        {
           "id": "request",
           "say": "The capability starts empty, and its first step binds the statements reader. Its request is an expression, composed from the ticker.",
           "through": {

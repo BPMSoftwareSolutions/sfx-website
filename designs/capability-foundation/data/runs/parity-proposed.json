@@ -2,11 +2,11 @@
   "$schema": "../../contracts/run.draft.schema.json",
   "id": "parity-proposed",
   "use": "parity",
-  "digest": "sha256:b4cfb791205a0b1a14a3a331923c95e2fe4505cba59426d5756662c252558805",
+  "digest": "sha256:0ba6d02a43325e63fba0ef7c891ca414f0f90e0909e1c1915ae5f04a0d3c27d3",
   "follows": {
     "run": "parity-held",
     "from": "execute",
-    "digest": "sha256:038cb6df59a36bec02153f7724d557e272215d39fa0d24a8c0f09bcc7f8abb2a"
+    "digest": "sha256:bd159c8933ce57d53e4c08e4b112b1121051ea5ad6f0e0d5db45197ee490b663"
   },
   "subject": {
     "kind": "generation",

@@ -12,6 +12,8 @@ import { fill as words } from './sql.js';
 import { areaFactsOf, areaOf, engChangesOf } from './areas.js';
 import { programOfCircuit, sejOf, templateOf, trialOfCircuit } from './sej-view.js';
 import { artWord, picHtml, rowTile } from './art.js';
+import { declOf, digestOf } from './declare.js';
+import { componentSejOf } from './declare-draw.js';
 
 /** @param {string | null} t */
 export const partOf = (t) => { if (!t) return { kind: null, key: null }; const i = t.indexOf(':'); return i < 0 ? { kind: t, key: null } : { kind: t.slice(0, i), key: t.slice(i + 1) }; };
@@ -86,7 +88,9 @@ export function lensOf(S, D) {
     for (const [k, v] of partRows(S, D, p.kind, p.key)) tiles.push(tile(`part:${k}`, { word: k, glyph: 'info', value: v, pop: v }));
     acts.push(act(D, 'back'));
     if (commandOf(S.E, S.cap)) acts.push(act(D, 'try'));
-    if (S.run?.cap === S.cap) extra = runOf(S, D);
+    // A component of the circuit opens its SEJ, in colour, worked out on the command's fixture.
+    if (p.kind === 'operation' || p.kind === 'variant') extra = componentSejOf(S, D, p.kind, p.key);
+    if (S.run?.cap === S.cap) extra += runOf(S, D);
   } else if (kind === 'gen') {
     const g = genOf(S, key), st = stateOf(S, g), w = K.states[st];
     const v = g.verified ?? g.refused ?? null, rc = receiptOf(S, g.id), active = activeOf(S);
@@ -98,6 +102,7 @@ export function lensOf(S, D) {
     tiles.push(tile('g-follows', { ...T.follows, value: prev ? prev.id : short(g.follows), pop: g.follows ?? '', go: prev ? { sel: `gen:${prev.id}` } : undefined }));
     tiles.push(tile('g-runs', g.mine ? { ...T.runs, value: T.runs.mine, pop: T.runs.minePop } : { ...T.runs, pop: fill(T.runs.pop, g) }));
     if (g.foundations?.length) { const Wg = D.surface.consumer.generation; tiles.push(tile('g-found', { word: Wg.word, glyph: Wg.glyph, value: words(Wg.value, { n: g.foundations.length }), sub: (g.founded ?? []).length ? `+ ${g.founded.length}` : undefined, tone: 'ok', pop: g.foundations.map((/** @type {string} */ id) => `${(g.founded ?? []).includes(id) ? '+ ' : ''}${foundationOf(D, id)?.word ?? id}`).join('\n') })); }
+    if (g.declared?.length) { const Wg = D.surface.consumer.declare.generation; tiles.push(tile('g-declared', { word: Wg.word, glyph: Wg.glyph, value: words(Wg.value, { n: g.declared.length }), sub: (g.declaredNew ?? []).length ? `+ ${g.declaredNew.length}` : undefined, tone: 'ok', pop: g.declared.map((/** @type {string} */ id) => `${(g.declaredNew ?? []).includes(id) ? '+ ' : ''}${id}`).join('\n') })); }
     if (g.rolledBack) tiles.push(tile('g-back', { ...T.rolledBack, value: fill(T.rolledBack.value, g.rolledBack), sub: fill(T.rolledBack.sub, g.rolledBack), tone: 'warn', go: { sel: `gen:${g.rolledBack.to}` } }));
     if (g.note) tiles.push(tile('g-note', { ...T.note, value: g.note }));
     if (st === 'withdrawn' && C.incident.generation === g.digest) tiles.push(tile('g-incident', { ...T.incident, value: fill(T.incident.value, C.incident), sub: fill(T.incident.sub, C.incident), tone: 'danger', pop: `${C.incident.finding}\n${C.incident.provider}.${C.incident.field} = ${C.incident.value}\nrollback ${C.incident.rollback}` }));
@@ -317,7 +322,11 @@ export function changesOf(S, D) {
   const Wc = D.surface.consumer.changes;
   const fz = S.found.map((/** @type {string} */ id) => { const C = /** @type {any} */ (Object.values(D.consumers).find((/** @type {any} */ c) => c.makes.some((/** @type {any} */ m) => m.id === id))); const m = C.makes.find((/** @type {any} */ x) => x.id === id); return `<li class="cs-row v-add">${btn(`change:found:${id}`, { consumer: C.id, sel: `need:${m.meets[0]}` }, `${icon(V.add.glyph)}<b>${esc(V.add.word)} · ${esc(m.word)}</b>`, 'cs-at')}<span class="cs-diff"><ins>${esc(fill(Wc.row, { contract: C.contracts[m.contract].word }))}</ins></span></li>`; });
   if (fz.length) groups.push(`<li class="cs-cap"><h4>${icon(Wc.glyph)}${esc(Wc.word)}</h4><ul>${fz.join('')}</ul></li>`);
-  const staged = S.changes.length + S.found.length;
+  // The capabilities staged to be declared, each a link to the need it serves.
+  const Wd = D.surface.consumer.declare;
+  const dz = S.decl.map((/** @type {string} */ id) => { const dec = declOf(D, id); return `<li class="cs-row v-add">${btn(`change:declared:${id}`, { sel: `command:${dec.command}` }, `${icon(V.add.glyph)}<b>${esc(V.add.word)} · ${esc(id)}</b>`, 'cs-at')}<span class="cs-diff"><ins>${esc(fill(Wd.row, { digest: short(digestOf(dec)), command: dec.command }))}</ins></span></li>`; });
+  if (dz.length) groups.push(`<li class="cs-cap"><h4>${icon(Wd.glyph)}${esc(Wd.word)}</h4><ul>${dz.join('')}</ul></li>`);
+  const staged = S.changes.length + S.found.length + S.decl.length;
   const live_ = S.E.commands.filter(live);
   const checks = [
     ...(refusing.length ? refusing.map((f) => ({ ok: false, word: fill(W.refusing, { code: f.rule.refuses, id: f.key, title: f.rule.title }) })) : [{ ok: true, word: W.none }]),
