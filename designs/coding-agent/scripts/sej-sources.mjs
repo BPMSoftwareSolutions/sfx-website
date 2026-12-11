@@ -270,6 +270,14 @@ export async function editsOfScene(D, scene) {
     // A step's condition, which circuit maintenance's edits don't compare yet: a change at its pointer.
     const got = applySejEdits(w, [...made, ...rest]);
     for (const [k, src] of Object.entries(w1)) for (const s of /** @type {any} */ (src).steps) if (JSON.stringify(s.when) !== JSON.stringify(got[k]?.steps.find((/** @type {any} */ x) => x.name === s.name)?.when)) rest.push({ source: k, change: `/steps/${s.name}/when`, to: s.when });
+    // A step comes after every step it reads: one the edits leave out of the source's order is taken off and written again, in order, and its spec's providers kept.
+    const placed = applySejEdits(w, [...made, ...rest]);
+    for (const [k, src] of Object.entries(w1)) {
+      const want = /** @type {any} */ (src).steps, have = placed[k]?.steps ?? [], i = want.findIndex((/** @type {any} */ x, /** @type {number} */ j) => have[j]?.name !== x.name);
+      if (i < 0 || have.length !== want.length) continue;
+      for (const x of want.slice(i)) rest.push({ source: k, remove: `/steps/${x.name}` }, { source: k, step: x });
+      if (/** @type {any} */ (src).feature) rest.push({ source: k, change: '/feature/providers', to: /** @type {any} */ (src).feature.providers });
+    }
     out.push([...made, ...rest]);
     w = w1;
   }

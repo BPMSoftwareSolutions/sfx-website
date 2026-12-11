@@ -793,7 +793,8 @@ export function sourceOfWritten(E, D, cap) {
   const steps = ops.filter((/** @type {any} */ o) => !o.for).map((/** @type {any} */ o) => {
     const writer = o.dispatch ? ops.find((/** @type {any} */ x) => x.name === o.request) : o, expression = writer ? configurationOf(E, D, cap, writer)?.expression ?? null : null;
     // A statement the estate keeps as written is read as one (a fixture answers in its place), and a call to a platform as a call to it.
-    return { name: o.name, provider: o.dispatch ? o.calls : null, expression, ...(o.each ? { each: o.each.items, as: o.each.as, limit: o.each.limit } : {}) };
+    if (o.kind === 'statement' && !expression) return { name: o.name, statement: { language: o.language, text: o.configuration?.statement ?? o.binding } };
+    return { name: o.name, provider: o.dispatch && o.calls ? o.calls : o.kind === 'invocation' ? o.provider ?? null : null, expression, ...(o.each ? { each: o.each.items, as: o.each.as, limit: o.each.limit } : {}) };
   });
   const src = {
     id: cap,

@@ -64,7 +64,7 @@
           "id": "bound",
           "say": "The model call's expression is written next. It hands the model its role and instructions, and the circuit gains the request slot, the call and the model as its provider. The host holds the key.",
           "do": [{ "clock": 1.9 }],
-          "sej": [{"source":"triage-ticket","change":"/steps/classify-ticket/expression/fields/modelRequest/value","to":"Read a customer support ticket. Say what it is about, how urgent it is, and how sure you are."},{"source":"triage-ticket","change":"/steps/classify-ticket/expression/fields/modelRole/value","to":"classify-ticket"}]
+          "sej": [{"source":"triage-ticket","change":"/steps/classify-ticket/expression/fields/modelRequest/value","to":{"instructions":"Read a customer support ticket. Say what it is about, how urgent it is, and how sure you are.","material":{"subject":"Checkout is down for every customer","body":"Since 09:40 every card payment fails with a 502."}}},{"source":"triage-ticket","change":"/steps/classify-ticket/expression/fields/modelRole/value","to":"classify-ticket"}]
         },
         {
           "id": "call",

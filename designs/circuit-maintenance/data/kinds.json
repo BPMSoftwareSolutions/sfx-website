@@ -765,7 +765,14 @@
             "target": "ask-model",
             "fields": {
               "modelRequest": {
-                "role": "instructions"
+                "fields": {
+                  "instructions": {
+                    "role": "instructions"
+                  },
+                  "material": {
+                    "role": "material"
+                  }
+                }
               },
               "modelRole": {
                 "role": "id"
@@ -851,10 +858,16 @@
             "target": "ask-system-one",
             "fields": {
               "state": {
-                "role": "material"
+                "json": {
+                  "role": "material"
+                }
               },
               "questions": {
-                "role": "instructions"
+                "fields": {
+                  "{role}": {
+                    "role": "instructions"
+                  }
+                }
               }
             }
           },

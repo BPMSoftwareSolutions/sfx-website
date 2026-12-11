@@ -15,6 +15,7 @@ import { writeSej } from './app.js';
 import { deriveOf } from './experience.js';
 import { configurationOf, returnOf } from './declaration.js';
 import { preview } from './sej.js';
+import { featureOfGherkin } from './feature.js';
 
 /** @param {string} s @param {Record<string, unknown>} v */
 const fill = (s, v) => String(s).replace(/\{(\w+)\}/g, (m, k) => (k in v ? String(v[k]) : m));
@@ -43,7 +44,9 @@ const answerPath = (D, sc, step, path) => { const st = sc.event.steps.find((/** 
  */
 export function sourceOfSpec(sc, D) {
   const lit = (/** @type {any} */ value) => ({ op: 'literal', value }), at = (/** @type {string} */ path) => ({ op: 'path', path });
-  const valueOf = (/** @type {any} */ v, /** @type {any} */ st) => ('input' in v ? at(v.input) : 'role' in v ? (v.role === 'material' ? at('') : lit(v.role === 'id' ? st.role : st[v.role] ?? '')) : lit(fill(v.value, { source: st.provider, statement: st.statement ?? '' })));
+  // A value is an input, a part of the step's role (its material: the earlier steps it reads, else the inputs, never the whole scope), a literal, an object of values (its keys filled from the role: {role}) or a value as JSON text.
+  /** @type {(v: any, st: any) => any} */
+  const valueOf = (v, st) => ('fields' in v ? { op: 'object', fields: Object.fromEntries(Object.entries(v.fields).map(([k, x]) => [fill(k, { role: st.role ?? '' }), valueOf(x, st)])) } : 'json' in v ? { op: 'json-stringify', value: valueOf(v.json, st) } : 'input' in v ? at(v.input) : 'role' in v ? (v.role === 'material' ? { op: 'object', fields: Object.fromEntries((st.uses ?? sc.given.fields.map((/** @type {any} */ f) => f.name)).map((/** @type {string} */ n) => [n, at(n)])) } : lit(v.role === 'id' ? st.role : st[v.role] ?? '')) : lit(fill(v.value, { source: st.provider, statement: st.statement ?? '' })));
   const steps = sc.event.steps.flatMap((/** @type {any} */ st) => {
     const k = D.kinds.steps.find((/** @type {any} */ x) => x.id === st.kind), compose = k?.ops.find((/** @type {any} */ o) => o.compose)?.compose;
     if (!k) return [];
@@ -113,7 +116,8 @@ export function layoutOf(S, D, spec) {
   const edit = (/** @type {any[]} */ edits) => { let E = T.E, changes = T.changes; for (const e of edits) { const r = apply(E, e, D); E = r.estate; changes = stage(changes, r.changes); } T = { ...T, E, changes }; groups[groups.length - 1]?.edits.push(...edits); };
   const part = (/** @type {string} */ where, /** @type {() => void} */ f) => { groups.push({ where, edits: [] }); try { f(); } catch (e) { findings.push(fill(D.surface.agent.layout, { where, why: /** @type {Error} */ (e).message })); } };
 
-  part('the capability', () => edit([{ verb: 'create', cap }]));
+  // It begins with the feature spec the agent wrote first (data/features): the canonical spec its turns write the SEJ from.
+  part('the capability', () => edit([{ verb: 'create', cap }, ...(D.features?.[cap] ? [{ verb: 'set', cap, kind: 'capability', field: 'feature', value: /** @type {any} */ (featureOfGherkin(D.features[cap])).spec }] : [])]));
   if (findings.length) return { S: T, findings, groups };
   part('its words', () => edit([...['promise', 'intent', 'outcome'].map((k) => ({ verb: 'set', cap, kind: 'capability', field: `words.${k}`, value: spec.capability[k] })),
     { verb: 'set', cap, kind: 'capability', field: 'inquiries', value: spec.capability.inquiries }, { verb: 'set', cap, kind: 'capability', field: 'mcp', value: spec.capability.offered },
