@@ -15,7 +15,7 @@
       "beats": [
         {
           "id": "open",
-          "say": "You open the playback clock. The reader marks it as code for four reasons. It reads the clock, sets timers, keeps state in its fields and folds over frames.",
+          "say": "You open the playback clock. It reads the clock, sets timers, keeps state in its fields and walks over frames.",
           "do": [
             {
               "click": "folder:circuit"
@@ -25,6 +25,15 @@
             },
             {
               "hover": "member:PlaybackClock"
+            }
+          ]
+        },
+        {
+          "id": "detect",
+          "say": "Every place the class sets one of its own fields is found by a rule. Pressing state mutation lights them, and each becomes a change to the state the kernel keeps. Every node is read by a rule or read plainly, so nothing is left to the model.",
+          "do": [
+            {
+              "click": "mech:state-mutation"
             }
           ]
         },
@@ -53,7 +62,7 @@
         {
           "id": "state",
           "by": "agent",
-          "say": "The class's fields become one state document the kernel keeps. The timeline and the frame length are handed in once, when the clock is loaded.",
+          "say": "Each form is written by the rule that found it, and the agent only names it. The class's fields become one state document the kernel keeps. The timeline and the frame length are handed in once, when the clock is loaded.",
           "do": [
             {
               "turn": "agent"

@@ -4,7 +4,8 @@
  * first that fails, the owner's listing and the use cases included); every glyph it names is one of the app's sprite; every need a beat files
  * and every operator's need is in needs.json; each scene's words are written to be heard (src/policy/video-production.json speech); each
  * source carries its feature spec, in step with its SEJ; every circuit the scenes draw stands the frontend kernel over each host provider it
- * calls, by the kernels document scripts/kernels.mjs writes (fresh); each scene, replayed beat by beat as the player plays it, presses only what the screen draws and ends complete (parity held on the
+ * calls, by the kernels document scripts/kernels.mjs writes (fresh); the reading by rule (data/mechanics.json) names only operators a kernel
+ * evaluates, and every mechanic its rules find in a converted file is written into that file's SEJ; each scene, replayed beat by beat as the player plays it, presses only what the screen draws and ends complete (parity held on the
  * last revision, the file replaced); parity is fresh by digest, its last revision holding on every example at every step; and every
  * fixture, fresh by digest, holds through both runners (the shared engine's fixture law and the frontend kernel's own), each ending where
  * it expects, every source's spec proved by the fixtures its scenarios name.
@@ -38,7 +39,7 @@ const named = [
   ...Object.values(D.surface.files.states).map((/** @type {any} */ s) => s.glyph),
   ...D.surface.review.rules.map((/** @type {any} */ r) => r.glyph),
   D.kernel.kernel.glyph, ...D.kernel.loop.map((/** @type {any} */ x) => x.glyph), ...D.kernel.hosts.map((/** @type {any} */ h) => h.glyph), ...D.kernel.shapes.map((/** @type {any} */ s) => s.glyph),
-  ...D.uses.map((/** @type {any} */ u) => u.glyph), ...D.inventory.folders.map((/** @type {any} */ f) => f.glyph),
+  ...D.mechanics.mechanics.map((/** @type {any} */ g) => g.glyph), ...D.uses.map((/** @type {any} */ u) => u.glyph), ...D.inventory.folders.map((/** @type {any} */ f) => f.glyph),
   ...Object.values(D.modules).flatMap((/** @type {any} */ m) => m.live.controls.map((/** @type {any} */ c) => c.glyph)),
 ];
 for (const f of ['js/view.js', 'js/review.js']) for (const x of fs.readFileSync(path.join(DESIGN, f), 'utf8').matchAll(/icon\('([a-z-]+)'\)/g)) named.push(x[1]);
@@ -46,6 +47,20 @@ for (const g of named) ok(glyphs.has(g), `the app has no glyph ${g}`);
 
 // The kernels every circuit draws, and the coverage map holds every provider to, are what scripts/kernels.mjs writes from where each part is kept.
 ok(JSON.stringify(JSON.parse(fs.readFileSync(path.join(DESIGN, 'data/kernels.json'), 'utf8'))) === JSON.stringify(kernelsDoc()), 'data/kernels.json is stale; run node designs/frontend-kernel/scripts/kernels.mjs');
+
+// The reading by rule: every SEJ form a rule or a plain read names is an operator the kernel evaluates; and in each converted file, every
+// mechanic the rules found is written into its SEJ, by a form one of the rules that found it writes.
+const M = D.mechanics, known = new Set(D.cm.kernel.sej.operators.map((/** @type {any} */ o) => o.op));
+for (const g of [...M.mechanics, ...M.effects]) for (const r of g.rules) for (const op of r.sej?.op ?? []) ok(known.has(op), `mechanics: ${g.id}/${r.id} writes ${op}, which no kernel evaluates`);
+for (const r of M.reads) for (const op of r.op) ok(known.has(op), `mechanics: ${r.node[0]} is read as ${op}, which no kernel evaluates`);
+const writes = (/** @type {any} */ r) => [...(r.sej?.op ?? []).map((/** @type {string} */ x) => `op:${x}`), ...(r.sej?.provider ?? []).map((/** @type {string} */ x) => `provider:${x}`), ...(r.sej?.field ?? []).map((/** @type {string} */ x) => `field:${x}`), ...(r.sej?.when ? ['when'] : []), ...(r.sej?.failure ? ['failure'] : [])];
+for (const m of /** @type {any[]} */ (Object.values(D.modules))) {
+  const written = new Set(Object.values(m.authored).flat().flatMap((/** @type {any} */ e) => e.forms.map((/** @type {any} */ f) => f.form)));
+  for (const g of M.mechanics) {
+    const rules = g.rules.filter((/** @type {any} */ r) => m.reading.found.some((/** @type {any} */ f) => f.of === g.id && f.rule === r.id));
+    if (rules.length) ok(rules.some((/** @type {any} */ r) => writes(r).some((x) => written.has(x))), `${m.id}: ${g.id} was found in ${m.file}, and nothing it writes is in its SEJ`);
+  }
+}
 
 // Needs: every one a beat files is kept, every beat a need names is a beat, and every operator names its need.
 const beatIds = new Set(Object.values(D.scenes).flatMap((/** @type {any} */ s) => beatsOf(s).map((/** @type {any} */ b) => `${s.id}#${b.id}`)));

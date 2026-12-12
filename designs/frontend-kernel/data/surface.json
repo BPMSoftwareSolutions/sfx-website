@@ -82,7 +82,7 @@
       "File",
       "Size",
       "Listed",
-      "What the reader marks",
+      "Found by rule",
       "State"
     ],
     "unread": "Not read yet",
@@ -168,6 +168,32 @@
     "replaced": "Replaced",
     "manifest": "The manifest"
   },
+  "mechanics": {
+    "head": "Mechanics, detected by rule",
+    "about": "The file is parsed into its syntax tree and every node is tested against the rules. Press a mechanic to light each line it was found on, with the rules that found it.",
+    "parsed": "{parser} {version} parsed {nodes} nodes: {found} found by rule, {plain} read plainly, {model} left to the model",
+    "pick": "Press a mechanic to light where the rules found it.",
+    "rules": "The rules",
+    "found": "Found here",
+    "foundN": "{n} found by rule",
+    "none": "Not in this file",
+    "at": "line {line}, column {col}",
+    "becomes": "Becomes",
+    "byRule": "Line {line} → {forms}",
+    "read": "Read plainly",
+    "model": "By the model",
+    "spec": "the spec's sentences",
+    "detect": "How mechanics are detected",
+    "detectLine": "{parser} {version}: the same syntax tree every time; a rule matches a node by its type and what it holds",
+    "cols": [
+      "Mechanic",
+      "What the code does",
+      "What it becomes",
+      "Rules"
+    ],
+    "plain": "Read plainly",
+    "modelDoes": "What the model does"
+  },
   "kernel": {
     "head": "The frontend kernel",
     "line": "The Node kernel's law, hosted in the page: one evaluator, one loop, a closed set of host providers.",
@@ -185,13 +211,13 @@
   },
   "dock": {
     "title": "Coding agent",
-    "about": "The agent converts one file at a time: it reads the file, writes its SEJ step by step, draws the circuit from it, runs parity in the browser and proposes the replacement only when every example holds.",
+    "about": "The agent converts one file at a time. The reading detects every mechanic by rule and writes its SEJ form by that rule; the agent names the parts and writes the spec, draws the circuit, runs parity in the browser and proposes the replacement only when every example holds.",
     "ask": "Ask the agent to convert a file",
     "send": "Ask",
     "plan": "The plan",
     "steps": {
-      "read": "Read the file and its members",
-      "sej": "Write the SEJ, spec first",
+      "read": "Read by rule: {found} found, {model} left to the model",
+      "sej": "Write the SEJ: {rule} forms by rule, {read} read plainly, {byModel} by the model",
       "parity": "Run parity in the browser",
       "replace": "Replace the file"
     },
@@ -244,8 +270,8 @@
       },
       {
         "glyph": "derive",
-        "title": "SEJ first, the circuit drawn from it",
-        "text": "The agent writes the SEJ step by step and the shared engine draws the circuit from it, the frontend kernel standing over each host provider. Every step shows its change; a click on any part shows its SEJ."
+        "title": "Mechanics by rule, the SEJ from them",
+        "text": "Each file is parsed into its syntax tree, and rules kept as data find its eleven mechanics and its effects. Each rule writes its SEJ form; the model only names the parts and writes the spec. The shared engine draws the circuit from the SEJ, and a click on any part shows it."
       },
       {
         "glyph": "database",

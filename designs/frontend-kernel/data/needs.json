@@ -2,13 +2,98 @@
   "$schema": "../contracts/needs.draft.schema.json",
   "about": "What the kernels, the platform and the catalogue must add so the console's own files run as SEJ on the frontend kernel. Each starts from what the scenes show, never from what exists today.",
   "needs": [
-    { "id": "frontend-kernel", "where": "kernels", "title": "The Node kernel's law, hosted in the page", "what": "The kernels repository's browser runtime gains a frontend kernel: the Node kernel's evaluator held to the same vectors, its semantic execution graph, resolution of every provider by profile, entry and digest, and its fixture law, run in the page. One event at a time: a port starts a scenario on the state, its outcome commits, what it raises runs next, the views are drawn again. It is opaque to presentation: a view is data it hands the embody host.", "beats": ["navigation#view", "playback-clock#tick", "playback-clock#done"] },
-    { "id": "host-providers", "where": "sfx-platform", "title": "Thirteen host providers, each with its contract", "what": "embody, measure, clock, timer, chance, keep, address, exchange, stream, clipboard, download, print and file, each a provider the frontend kernel resolves through its profile (node-page/<host>), its code loaded only by its digest, its request and answer held to the contracts in data/kernel.json. Nothing converted reads the time, sets a timer, touches the DOM or calls the network on its own.", "beats": ["navigation#reveal", "playback-clock#reveal"] },
-    { "id": "frontend-operators", "where": "kernels", "title": "Two operators every kernel evaluates", "what": "entries (an object's or a list's members in their declared order, as Object.entries) and json-text (JSON at an indent, as JSON.stringify with one), added to every language's evaluator and held by vectors, so a view keeps the order its data declares.", "beats": ["navigation#mend"] },
-    { "id": "sej-fraction", "where": "coding-agent", "ref": "coding-agent#sej-text-time-order", "title": "Floating arithmetic, slices and iteration", "what": "The coding agent's declared operators (fraction-add, fraction-subtract, fraction-multiply, fraction-divide, max, slice, iterate) adopted by the kernels, so time read from the browser is worked as the code worked it.", "beats": ["playback-clock#mend"] },
-    { "id": "conditional-scenario", "where": "coding-agent", "ref": "coding-agent#conditional-step", "title": "A scenario entered only when its condition holds", "what": "A step that runs another scenario of its capability takes a when, as a call does. Until it does, a scenario hands on what it may not do by raising a port of its own, as speed does.", "beats": ["playback-clock#speed-next"] },
-    { "id": "kernel-manifest", "where": "sfx-platform", "title": "The kernel's manifest", "what": "Every source the frontend kernel runs, by its id and digest, with the file it replaced and the parity that held it, read once when the page starts. A source whose digest doesn't match is never run.", "beats": ["navigation#propose", "playback-clock#propose"] },
-    { "id": "parity-check", "where": "sfx-platform", "title": "Parity as a check", "what": "Each converted file's original and its SEJ run side by side in a headless browser on its examples, driven by real input, compared on what they draw, hand out, time and fail with. It runs while the file is still kept, and its result is kept by the digests of both.", "beats": ["navigation#first-run", "navigation#second-run", "playback-clock#first-run", "playback-clock#second-run"] },
-    { "id": "view-contract", "where": "sfx-platform", "title": "The view tree's contract", "what": "What the embody host draws: elements by tag with their attributes in order, their text or their children, and what each binds: a browser event to a port, the data it carries, the properties it reads and whether it stops the default. Drawing patches elements in place, so focus, scroll and a details' open state survive a redraw.", "beats": ["navigation#view", "navigation#try"] }
+    {
+      "id": "read-by-rule",
+      "where": "api-catalogue",
+      "ref": "coding-agent#read-code",
+      "title": "Mechanics detected by rule, each SEJ form written by its rule",
+      "what": "The reading of JavaScript (read-code-into-circuit) parses a file into its syntax tree and detects its eleven mechanics (branch, iteration, exception handling, throw, object construction, serialization, normalization, validation, fallback, retry and state mutation) and its effects by the rules kept as data in data/mechanics.json: the same tree and the same detections every time. Each rule writes its SEJ form, and a node no rule matches is read plainly by its kind. The model names the parts, writes the spec's sentences and declares a failure the code met only by crashing; the reading lists anything else it was left, and every form it answers is traced to the rule, the plain read or the model that wrote it.",
+      "beats": [
+        "navigation#detect",
+        "playback-clock#detect"
+      ]
+    },
+    {
+      "id": "frontend-kernel",
+      "where": "kernels",
+      "title": "The Node kernel's law, hosted in the page",
+      "what": "The kernels repository's browser runtime gains a frontend kernel: the Node kernel's evaluator held to the same vectors, its semantic execution graph, resolution of every provider by profile, entry and digest, and its fixture law, run in the page. One event at a time: a port starts a scenario on the state, its outcome commits, what it raises runs next, the views are drawn again. It is opaque to presentation: a view is data it hands the embody host.",
+      "beats": [
+        "navigation#view",
+        "playback-clock#tick",
+        "playback-clock#done"
+      ]
+    },
+    {
+      "id": "host-providers",
+      "where": "sfx-platform",
+      "title": "Thirteen host providers, each with its contract",
+      "what": "embody, measure, clock, timer, chance, keep, address, exchange, stream, clipboard, download, print and file, each a provider the frontend kernel resolves through its profile (node-page/<host>), its code loaded only by its digest, its request and answer held to the contracts in data/kernel.json. Nothing converted reads the time, sets a timer, touches the DOM or calls the network on its own.",
+      "beats": [
+        "navigation#reveal",
+        "playback-clock#reveal"
+      ]
+    },
+    {
+      "id": "frontend-operators",
+      "where": "kernels",
+      "title": "Two operators every kernel evaluates",
+      "what": "entries (an object's or a list's members in their declared order, as Object.entries) and json-text (JSON at an indent, as JSON.stringify with one), added to every language's evaluator and held by vectors, so a view keeps the order its data declares.",
+      "beats": [
+        "navigation#mend"
+      ]
+    },
+    {
+      "id": "sej-fraction",
+      "where": "coding-agent",
+      "ref": "coding-agent#sej-text-time-order",
+      "title": "Floating arithmetic, slices and iteration",
+      "what": "The coding agent's declared operators (fraction-add, fraction-subtract, fraction-multiply, fraction-divide, max, slice, iterate) adopted by the kernels, so time read from the browser is worked as the code worked it.",
+      "beats": [
+        "playback-clock#mend"
+      ]
+    },
+    {
+      "id": "conditional-scenario",
+      "where": "coding-agent",
+      "ref": "coding-agent#conditional-step",
+      "title": "A scenario entered only when its condition holds",
+      "what": "A step that runs another scenario of its capability takes a when, as a call does. Until it does, a scenario hands on what it may not do by raising a port of its own, as speed does.",
+      "beats": [
+        "playback-clock#speed-next"
+      ]
+    },
+    {
+      "id": "kernel-manifest",
+      "where": "sfx-platform",
+      "title": "The kernel's manifest",
+      "what": "Every source the frontend kernel runs, by its id and digest, with the file it replaced and the parity that held it, read once when the page starts. A source whose digest doesn't match is never run.",
+      "beats": [
+        "navigation#propose",
+        "playback-clock#propose"
+      ]
+    },
+    {
+      "id": "parity-check",
+      "where": "sfx-platform",
+      "title": "Parity as a check",
+      "what": "Each converted file's original and its SEJ run side by side in a headless browser on its examples, driven by real input, compared on what they draw, hand out, time and fail with. It runs while the file is still kept, and its result is kept by the digests of both.",
+      "beats": [
+        "navigation#first-run",
+        "navigation#second-run",
+        "playback-clock#first-run",
+        "playback-clock#second-run"
+      ]
+    },
+    {
+      "id": "view-contract",
+      "where": "sfx-platform",
+      "title": "The view tree's contract",
+      "what": "What the embody host draws: elements by tag with their attributes in order, their text or their children, and what each binds: a browser event to a port, the data it carries, the properties it reads and whether it stops the default. Drawing patches elements in place, so focus, scroll and a details' open state survive a redraw.",
+      "beats": [
+        "navigation#view",
+        "navigation#try"
+      ]
+    }
   ]
 }

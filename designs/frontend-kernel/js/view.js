@@ -2,10 +2,12 @@
 /**
  * The frontend kernel design's screens, pure: a state and the data (bundle.json) in, HTML out, in circuit maintenance's shell, lenses and
  * dock (styles/circuit.css), so sfx-platform takes them as they are. Three screens in the coding agent's place: Files (the owner's listing of
- * the console's files, by folder, each file's state and what the reader marks), a file (its code in colour, its SEJ as the scene has
+ * the console's files, by folder, each file's state and the mechanics its rules found), a file (its mechanics, detected by rule in
+ * its syntax tree, a mechanic picked lighting every line it was found on with its rules beside them; its code in colour, its SEJ as the scene has
  * written it, the circuit the shared engine draws from that SEJ with the frontend kernel over every host provider, a part's SEJ and spec on
  * a click, the strip of the last step's change, its ports, and parity as the headless browser kept it) and Kernel (its loop, its host
- * providers and their contracts, what code becomes, the operators it adds and its manifest). The dock is the coding agent's.
+ * providers and their contracts, how mechanics are detected, what code becomes, the operators it adds and its manifest). The dock is the coding
+ * agent's: each turn's edits marked by who wrote each form, a rule, a plain read or the model.
  *
  *   initial(D, scene) · apply(D, S, target) · seek(D, scene, k) · targets(D, S) · shellHtml(D, S) · typeIn(S, target, text)
  *   sourcesAt(D, S) the sources the scene has written by its current beat (circuit maintenance's applySejEdits on the scene's edits)
@@ -42,7 +44,7 @@ const paint = (D, lang, text) => paintOf(D, lang, text);
 /** @param {any} D @param {string} id */
 export function initial(D, id) {
   const sc = D.scenes[id];
-  return { scene: id, at: 0, screen: sc.start.screen, folder: 'circuit', file: null, dock: false, asked: false, form: {}, member: null, source: null, sel: null, parity: null, diff: false, lives: [], fixture: null, approved: false };
+  return { scene: id, at: 0, screen: sc.start.screen, folder: 'circuit', file: null, dock: false, asked: false, form: {}, member: null, source: null, sel: null, parity: null, diff: false, lives: [], fixture: null, approved: false, mech: null };
 }
 /** The module a scene moves. @param {any} D @param {any} S */
 export const moduleOf = (D, S) => Object.values(D.modules).find((/** @type {any} */ m) => m.scene === S.scene);
@@ -97,6 +99,7 @@ export function apply(D, s0, t) {
   else if (t === 'parity:run') { s.parity = revisionNow(D, s)?.n ?? null; s.diff = false; s.lives = []; }
   else if (t === 'parity:diff') s.diff = true;
   else if (k === 'fixture') s.fixture = id;
+  else if (k === 'mech') s.mech = id;
   else if (k === 'live') s.lives = [...s.lives, id];
   else if (t === 'approve:replace') s.approved = true;
   return s;
@@ -130,6 +133,7 @@ export function targets(D, S) {
   }
   if (S.screen === 'file') {
     for (const x of m.members) out.add(`member:${x.name}`);
+    for (const g of mechTiles(D, m)) out.add(`mech:${g.id}`);
     const src = sourcesAt(D, S);
     for (const id of Object.keys(src)) out.add(`source:${id}`);
     const cur = currentSource(D, S);
@@ -152,7 +156,7 @@ export function targets(D, S) {
 export function viaOf(D, S, t) {
   const k = t.split(':')[0];
   if (!S.dock && /^(input:ask|ask:go|need|approve)(:|$)/.test(t)) return 'agent';
-  if (/^(member|source|part|parity|live)$/.test(k) && S.screen !== 'file') return `file:${moduleOf(D, S).file}`;
+  if (/^(member|source|part|parity|live|mech)$/.test(k) && S.screen !== 'file') return `file:${moduleOf(D, S).file}`;
   if ((k === 'folder' || k === 'file') && S.screen !== 'files') return 'view:files';
   if (k === 'host' && S.screen !== 'kernel') return 'view:kernel';
   return null;
@@ -246,6 +250,68 @@ function revealHtml(D, S, src) {
 /** The kernel that resolves a host provider, by its profile. @param {any} D @param {string} id */
 const kernelNote = (D, id) => { const p = D.kernel.profiles[id]; return p ? `<p class="rp-proof">${icon('braces')}<span>${esc(fill(D.surface.dock.kernelSays, { kernel: D.kernel.kernel.word }))} · ${esc(p.profile)} · ${esc(p.entry)} · ${esc(p.digest.slice(0, 19))}…</span></p>` : ''; };
 
+// ------------------------------------------------------------------ mechanics, detected by rule
+
+/** A mechanic or an effect as the screens draw it: its word, glyph and what it becomes, the effect's from the kernel's shapes. @param {any} D @param {string} id */
+export function mechOf(D, id) {
+  const g = D.mechanics.mechanics.find((/** @type {any} */ x) => x.id === id);
+  if (g) return { id, family: 'mechanic', word: g.word, glyph: g.glyph, says: g.says, becomes: g.becomes, rules: g.rules };
+  const e = D.mechanics.effects.find((/** @type {any} */ x) => x.id === id), sh = D.kernel.shapes.find((/** @type {any} */ x) => x.effect === id);
+  return e ? { id, family: 'effect', word: id, glyph: sh?.glyph ?? 'info', says: sh?.becomes ?? '', becomes: sh?.becomes ?? '', rules: e.rules } : null;
+}
+/** Every mechanic, found here or not, then each effect found here. @param {any} D @param {any} m */
+const mechTiles = (D, m) => [...D.mechanics.mechanics.map((/** @type {any} */ g) => g.id), ...D.mechanics.effects.map((/** @type {any} */ e) => e.id).filter((/** @type {string} */ id) => m.reading.found.some((/** @type {any} */ f) => f.of === id))].map((id) => mechOf(D, id));
+/** Marks for what a reading found, as guides: each mechanic and effect, its count in the popup. @param {any} D @param {Record<string, number>} counts */
+const markGuides = (D, counts) => [...D.mechanics.mechanics.map((/** @type {any} */ g) => g.id), ...D.mechanics.effects.map((/** @type {any} */ e) => e.id)].filter((id) => counts[id]).map((id) => { const g = mechOf(D, id); return guide(g.glyph, g.word, `${fill(D.surface.mechanics.foundN, { n: counts[id] })} · ${g.says}`, 'icon-only'); }).join('');
+/** What the rules found in a file, by mechanic and effect. @param {any[]} found */
+const countsOf = (found) => found.reduce((/** @type {Record<string, number>} */ a, /** @type {any} */ x) => ({ ...a, [x.of]: (a[x.of] ?? 0) + 1 }), {});
+/** Who wrote a module's forms, over every edit the scene has made by now. @param {any} D @param {any} S */
+function tallyOf(D, S) {
+  const m = moduleOf(D, S), t = { rule: 0, read: 0, model: 0 };
+  for (const b of beatsOf(D.scenes[S.scene]).slice(0, S.at)) for (const e of m.authored[b.id] ?? []) for (const f of e.forms) t[/** @type {'rule' | 'read' | 'model'} */ (f.by)]++;
+  return t;
+}
+/** The lens over the file: the parser's count, a tile for each mechanic and effect, and the one picked with its rules and every place it was found. @param {any} D @param {any} S @param {any} m */
+function mechanicsHtml(D, S, m) {
+  const W = D.surface.mechanics, M = D.mechanics, R = m.reading, counts = countsOf(R.found);
+  const tiles = mechTiles(D, m).map((g) => {
+    const n = counts[g.id] ?? 0, rules = [...new Set(R.found.filter((/** @type {any} */ f) => f.of === g.id).map((/** @type {any} */ f) => f.rule))];
+    return `<button type="button" class="tile fk-mech${S.mech === g.id ? ' on' : ''} tone-${n ? (g.family === 'effect' ? 'green' : 'blue') : 'plain'}" data-t="mech:${esc(g.id)}">${icon(g.glyph)}<span class="tile-l">${esc(g.word)}</span><span class="tile-v">${n}</span><span class="tile-s">${esc(rules.join(' · ') || W.none)}</span><span class="pop" role="tooltip"><b>${esc(g.word)}</b><span>${esc(g.says)}\n${esc(W.becomes)}: ${esc(g.becomes)}</span></span></button>`;
+  }).join('');
+  let detail = `<p class="ed-note">${icon('info')}<span>${esc(W.pick)}</span></p>`;
+  const g = S.mech ? mechOf(D, S.mech) : null;
+  if (g) {
+    const here = R.found.filter((/** @type {any} */ f) => f.of === g.id);
+    const rules = g.rules.map((/** @type {any} */ r) => { const n = here.filter((/** @type {any} */ f) => f.rule === r.id).length; return `<div class="fk-rule${n ? ' is-found' : ''}"><h5>${icon('braces')}<b>${esc(r.id)}</b><small>${esc(n ? fill(W.foundN, { n }) : W.none)}</small></h5><pre class="sej-out">${paint(D, 'json', JSON.stringify(r, null, 2))}</pre></div>`; }).join('');
+    // Where each detection was written: the forms a scene's edits trace to this rule at this line, by the edits made so far.
+    const made = beatsOf(D.scenes[S.scene]).slice(0, S.at).flatMap((/** @type {any} */ b) => m.authored[b.id] ?? []);
+    const dets = here.map((/** @type {any} */ d) => {
+      const r = g.rules.find((/** @type {any} */ x) => x.id === d.rule), into = [...new Set(made.flatMap((/** @type {any} */ e) => e.forms.filter((/** @type {any} */ f) => f.by === 'rule' && f.of === d.of && f.rule === d.rule && f.line === d.line).map(() => `${e.source} › ${e.names[0] ?? ''}`)))];
+      const forms = [...(r?.sej?.op ?? []), ...(r?.sej?.provider ?? []).map((/** @type {string} */ x) => `provider ${x}`), ...(r?.sej?.field ?? []).map((/** @type {string} */ x) => `field ${x}`), ...(r?.sej?.when ? ['when'] : []), ...(r?.sej?.failure ? ['failure'] : []), ...(r?.sej?.commit ? ['commit'] : []), ...(r?.sej?.out ? ['out port'] : [])];
+      return `<li class="rp-item fk-det"><div class="tb-row">${icon(g.glyph)}<b>${esc(d.rule)}</b><small>${esc(fill(W.at, { line: d.line, col: d.col + 1 }))}${d.in ? ` · ${esc(d.in)}` : ''}</small></div><pre class="sej-out fk-excerpt">${paint(D, 'javascript', d.text)}</pre><small class="fk-became">${icon('arrow-right')}<span>${esc(forms.join(', '))}</span>${into.length ? `<span class="fk-into">${icon('braces')}${esc(into.join(' · '))}</span>` : ''}</small></li>`;
+    }).join('');
+    detail = `<div class="fk-two fk-mechdetail"><div><h4>${icon('braces')}<span>${esc(W.rules)}</span><small>${esc(g.becomes)}</small></h4>${rules}</div><div><h4>${icon('inspect')}<span>${esc(W.found)}</span><small>${esc(fill(W.foundN, { n: here.length }))}</small></h4>${here.length ? `<ol class="rp-list fk-dets">${dets}</ol>` : `<p class="ed-note">${icon('info')}<span>${esc(W.none)}</span></p>`}</div></div>`;
+  }
+  const line = fill(W.parsed, { parser: M.parser.word, version: M.parser.version, nodes: R.nodes, found: R.found.length, plain: R.plain, model: R.model.length });
+  return `<section class="fk-mechanics">${lens('violet', 'inspect', W.head, W.about, `<p class="rp-proof">${icon('digest')}<span>${esc(line)}</span>${guide('info', M.parser.word, M.parser.says, 'icon-only')}</p><div class="tiles fk-mechs">${tiles}</div>${detail}`)}</section>`;
+}
+/** A file's code in colour, each line its own row, the lines a picked mechanic was found on lit. @param {any} D @param {string} text @param {number} from @param {Map<number, string>} lit */
+function paintLines(D, text, from, lit) {
+  const html = paint(D, 'javascript', text), open = html.slice(0, html.indexOf('>') + 1), body = html.slice(open.length, html.lastIndexOf('</code>'));
+  return `${open}${body.split('\n').map((l, i) => { const t = lit.get(from + i); return `<span class="fk-l${t ? ' is-lit' : ''}"${t ? ` title="${esc(t)}"` : ''}>${l || ' '}</span>`; }).join('')}</code>`;
+}
+/** Who wrote an edit's forms, as guides: each rule that wrote some, the plain reads, and the model's names and forms. @param {any} D @param {any} a */
+function byHtml(D, a) {
+  const W = D.surface.mechanics, rules = new Map();
+  for (const f of a.forms.filter((/** @type {any} */ x) => x.by === 'rule')) { const k = `${f.of}/${f.rule}`; rules.set(k, [...(rules.get(k) ?? []), f]); }
+  const chips = [...rules.values()].map((fs) => { const g = mechOf(D, fs[0].of); return guide(g?.glyph ?? 'info', `${g?.word ?? fs[0].of} · ${fs[0].rule}`, fill(W.byRule, { line: fs[0].line, forms: fs.map((/** @type {any} */ f) => f.form).join(', ') }), 'icon-only'); });
+  const read = a.forms.filter((/** @type {any} */ x) => x.by === 'read'), model = a.forms.filter((/** @type {any} */ x) => x.by === 'model');
+  if (read.length) chips.push(guide('eye', W.read, read.map((/** @type {any} */ f) => f.form).join(', '), 'icon-only'));
+  const modelSays = [...a.names, ...model.map((/** @type {any} */ f) => f.form), ...(a.spec ? [W.spec] : [])];
+  if (modelSays.length) chips.push(guide('sparkle', W.model, modelSays.join(', '), `icon-only${model.length ? ' tone-violet' : ''}`));
+  return `<span class="fk-marks fk-by">${chips.join('')}</span>`;
+}
+
 // ------------------------------------------------------------------ the shell
 
 /** @param {any} D @param {string} id */
@@ -286,12 +352,10 @@ function files(D, S) {
   }).join('');
   const folder = I.folders.find((/** @type {any} */ f) => f.id === S.folder) ?? I.folders[0];
   const modFiles = new Set(Object.values(D.modules).map((/** @type {any} */ m) => m.file));
-  const effectsOf = (/** @type {string} */ id) => { const m = Object.values(D.modules).find((/** @type {any} */ x) => x.file === id) ?? null; return m ? [...new Set(m.members.flatMap((/** @type {any} */ x) => x.effects))] : D.code[id] ? [...new Set(D.code[id].members.flatMap((/** @type {any} */ x) => x.effects))] : null; };
-  const shape = (/** @type {string} */ e) => D.kernel.shapes.find((/** @type {any} */ s) => s.effect === e);
   const rows = I.files.filter((/** @type {any} */ f) => f.folder === folder.id).map((/** @type {any} */ f) => {
-    const st = W.states[stateOf(D, S, f.id)], eff = effectsOf(f.id);
+    const st = W.states[stateOf(D, S, f.id)], read = D.read[f.id];
     const name = modFiles.has(f.id) ? btn(`file:${f.id}`, `${icon('file')}<span>${esc(f.name)}</span>`, 'fk-link') : `<span class="fk-name">${icon('file')}<span>${esc(f.name)}</span></span>`;
-    const marks = eff ? eff.map((/** @type {string} */ e) => { const s = shape(e); return guide(s?.glyph ?? 'info', e, s?.becomes ?? '', 'icon-only'); }).join('') : `<span class="fk-quiet" title="${esc(W.unreadAbout)}">${esc(W.unread)}</span>`;
+    const marks = read ? markGuides(D, read.found) : `<span class="fk-quiet" title="${esc(W.unreadAbout)}">${esc(W.unread)}</span>`;
     return `<tr data-file="${esc(f.id)}"><td>${name}</td><td class="num">${esc(size(D, f.bytes))}</td><td class="fk-quiet">${esc(f.listed)}</td><td><span class="fk-marks">${marks}</span></td><td><span class="fk-st tone-${st.tone}" title="${esc(st.about)}">${icon(st.glyph)}<span>${esc(st.label)}</span></span></td></tr>`;
   }).join('');
   const plan = D.uses.map((/** @type {any} */ u, /** @type {number} */ i) => `<li class="tile fk-use tone-${u.scene === S.scene ? 'ok' : u.scene ? 'blue' : 'plain'}" tabindex="0">${icon(u.glyph)}<span class="tile-l">${i + 1}. ${esc(u.title)}</span><span class="tile-v">${esc(u.files.length)}</span><span class="tile-s">${esc(u.hosts.join(' · ') || '—')}</span><span class="pop" role="tooltip"><b>${esc(u.title)}</b><span>${esc(u.teaches)}</span></span></li>`).join('');
@@ -318,9 +382,10 @@ function fileScreen(D, S) {
     at = x.end + 1;
   }
   if (at <= lines.length) segs.push({ from: at, to: lines.length, member: null });
-  const code = segs.map((g) => `<div class="fk-seg${g.member && g.member.name === S.member ? ' on' : ''}"${g.member ? ` data-member="${esc(g.member.name)}"` : ''}><span class="fk-ln">${g.from}</span>${paint(D, 'javascript', lines.slice(g.from - 1, g.to).join('\n'))}</div>`).join('');
-  const shape = (/** @type {string} */ e) => D.kernel.shapes.find((/** @type {any} */ s) => s.effect === e);
-  const members = m.members.map((/** @type {any} */ x) => `<li class="fk-member${x.name === S.member ? ' is-open' : ''}" tabindex="0" data-t="member:${esc(x.name)}"><b>${esc(x.name)}</b><small>${esc(fill(W.member, { from: x.line, to: x.end }))}</small><span class="fk-marks">${x.effects.map((/** @type {string} */ e) => guide(shape(e)?.glyph ?? 'info', e, shape(e)?.becomes ?? '', 'icon-only')).join('')}</span></li>`).join('');
+  const pick = S.mech ? mechOf(D, S.mech) : null, lit = new Map();
+  if (pick) for (const d of m.reading.found.filter((/** @type {any} */ f) => f.of === pick.id)) for (let l = d.line; l <= d.end; l++) lit.set(l, `${pick.word} · ${d.rule}`);
+  const code = segs.map((g) => `<div class="fk-seg${g.member && g.member.name === S.member ? ' on' : ''}"${g.member ? ` data-member="${esc(g.member.name)}"` : ''}><span class="fk-ln">${g.from}</span>${paintLines(D, lines.slice(g.from - 1, g.to).join('\n'), g.from, lit)}</div>`).join('');
+  const members = m.members.map((/** @type {any} */ x) => `<li class="fk-member${x.name === S.member ? ' is-open' : ''}" tabindex="0" data-t="member:${esc(x.name)}"><b>${esc(x.name)}</b><small>${esc(fill(W.member, { from: x.line, to: x.end }))}</small><span class="fk-marks">${markGuides(D, countsOf(m.reading.found.filter((/** @type {any} */ f) => f.member === x.name)))}</span></li>`).join('');
   const codePane = `<section class="fk-code fk-pane">${paneHead('file', W.code, W.codeAbout, `<small>${esc(size(D, m.bytes))}</small>`)}<ol class="fk-members">${members}</ol><div class="fk-src">${code}</div></section>`;
 
   // The SEJ, as the scene has written it by now: the sources, the one shown in colour, and the strip of the last step's change.
@@ -339,7 +404,7 @@ function fileScreen(D, S) {
   const circuitRow = `<section class="fk-circuitrow${cur && S.sel ? ' has-reveal' : ''}"><div class="fk-circuit fk-pane">${paneHead('route', W.circuit, W.circuitAbout, cur ? `<small>${esc(cur.id)}</small>` : '')}${cur ? circuitHtml(D, S, cur) : `<p class="ed-note">${icon('info')}<span>${esc(W.noCircuit)}</span></p>`}</div>${cur ? revealHtml(D, S, cur) : ''}</section>`;
 
   const head = lens(st.tone === 'plain' ? 'blue' : 'green', 'file', m.file, `${size(D, m.bytes)} · ${m.digest.slice(0, 19)}… · ${st.label}`, '');
-  return `<div class="fk-page fk-filepage">${head}${circuitRow}<div class="fk-panes">${codePane}${sejPane}</div>${lower(D, S)}</div>`;
+  return `<div class="fk-page fk-filepage">${head}${mechanicsHtml(D, S, m)}${circuitRow}<div class="fk-panes">${codePane}${sejPane}</div>${lower(D, S)}</div>`;
 }
 
 /** Under the panes: parity when it has run, else the file's ports. @param {any} D @param {any} S */
@@ -401,9 +466,21 @@ function kernelScreen(D, S) {
   return `<div class="fk-page">`
     + lens('green', K.kernel.glyph, `${W.head} · ${K.kernel.word}`, W.line, `<p class="rp-proof">${icon('digest')}<span>${esc(K.evaluator.says)} · kernel.js ${esc(K.digests.kernel.slice(7, 19))} · hosts.js ${esc(K.digests.hosts.slice(7, 19))}</span></p><h4>${icon('loop')}<span>${esc(W.loop)}</span></h4><ol class="tiles fk-loop">${loop}</ol>`)
     + lens('green', 'plug', W.hosts, W.hostsAbout, `<ol class="tiles fk-hosts">${hosts}</ol>`)
+    + detectHtml(D)
     + lens('violet', 'derive', W.shapes, W.shapesAbout, `<table class="lk-table"><tbody>${shapes}</tbody></table><h4>${icon('braces')}<span>${esc(W.operators)}</span></h4><table class="lk-table"><tbody>${ops}</tbody></table>`)
     + lens('blue', 'ledger', W.manifest, W.manifestAbout, manifest ? `<table class="lk-table"><tbody>${manifest}</tbody></table>` : `<p class="ed-note">${icon('info')}<span>—</span></p>`)
     + `</div>`;
+}
+
+/** How mechanics are detected: the parser, each mechanic with what it becomes and its rules, the kinds read plainly, and what the model does. @param {any} D */
+export function detectHtml(D) {
+  const W = D.surface.mechanics, M = D.mechanics;
+  const rows = M.mechanics.map((/** @type {any} */ g) => `<tr><td>${icon(g.glyph)} <b>${esc(g.word)}</b></td><td>${esc(g.says)}</td><td>${esc(g.becomes)}</td><td><span class="fk-marks">${g.rules.map((/** @type {any} */ r) => guide('braces', r.id, `${r.says}\n${r.node.join(', ')}`)).join('')}</span></td></tr>`).join('');
+  const reads = M.reads.map((/** @type {any} */ r) => `<tr><td><code>${esc(r.node.join(', '))}</code></td><td>${esc(r.becomes)}</td></tr>`).join('');
+  return lens('violet', 'inspect', W.detect, fill(W.detectLine, { parser: M.parser.word, version: M.parser.version }),
+    `<p class="rp-proof">${icon('digest')}<span>${esc(M.parser.says)}</span></p><table class="lk-table fk-mtable"><thead><tr>${W.cols.map((/** @type {string} */ c) => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>`
+    + `<h4>${icon('eye')}<span>${esc(W.plain)}</span></h4><table class="lk-table"><tbody>${reads}</tbody></table>`
+    + `<h4>${icon('sparkle')}<span>${esc(W.modelDoes)}</span></h4><ol class="rp-list">${M.model.map((/** @type {string} */ x) => `<li class="rp-item tb-row">${icon('sparkle')}<span>${esc(x)}</span></li>`).join('')}</ol>`);
 }
 
 // ------------------------------------------------------------------ the dock: the coding agent's
@@ -415,9 +492,10 @@ function dock(D, S) {
   if (!S.asked) return `<aside class="ag-dock fk-dock" aria-label="${esc(D.shell.dock.label)}">${head}<p class="ed-note">${icon('info')}<span>${esc(W.about)}</span></p><textarea class="fk-ask" data-t="input:ask" data-form="ask" rows="3" placeholder="${esc(W.ask)}">${esc(S.form.ask ?? '')}</textarea><span class="opts">${btn('ask:go', `${icon('arrow-up')}<span>${esc(W.send)}</span>`, 'act primary')}</span></aside>`;
   const beats = beatsOf(D.scenes[S.scene]).slice(0, S.at);
   const rev = revisionNow(D, S), held = holdsNow(D, S);
-  const step = (/** @type {string} */ id, /** @type {boolean} */ done, /** @type {string} */ g) => `<li class="rp-item tb-row${done ? ' is-done' : ''}">${icon(done ? 'check-circle' : g)}<span>${esc(W.steps[id])}</span></li>`;
+  const t = tallyOf(D, S);
+  const step = (/** @type {string} */ id, /** @type {boolean} */ done, /** @type {string} */ g) => `<li class="rp-item tb-row${done ? ' is-done' : ''}">${icon(done ? 'check-circle' : g)}<span>${esc(fill(W.steps[id], { found: m.reading.found.length, model: m.reading.model.length, rule: t.rule, read: t.read, byModel: t.model }))}</span></li>`;
   const plan = `<ol class="rp-list">${step('read', true, 'eye')}${step('sej', !!rev, 'braces')}${step('parity', held, 'comparison')}${step('replace', S.approved, 'verified')}</ol>`;
-  const turns = beats.filter((/** @type {any} */ b) => b.by === 'agent').map((/** @type {any} */ b) => `<li class="rp-item fk-turn">${icon(b.sej?.length ? 'braces' : 'sparkle')}<div><span>${esc(b.say)}</span>${(b.sej ?? []).map((/** @type {any} */ e) => `<small class="fk-edit">${icon('pencil')} ${esc(e.source)}${e.note ? ` · ${esc(e.note)}` : ''}</small>`).join('')}</div></li>`).join('');
+  const turns = beats.filter((/** @type {any} */ b) => b.by === 'agent').map((/** @type {any} */ b) => `<li class="rp-item fk-turn">${icon(b.sej?.length ? 'braces' : 'sparkle')}<div><span>${esc(b.say)}</span>${(b.sej ?? []).map((/** @type {any} */ e, /** @type {number} */ i) => `<small class="fk-edit">${icon('pencil')} ${esc(e.source)}${e.note ? ` · ${esc(e.note)}` : ''}</small>${m.authored[b.id]?.[i] ? byHtml(D, m.authored[b.id][i]) : ''}`).join('')}</div></li>`).join('');
   const needs = needsShown(D, S).map((/** @type {any} */ n) => `<span class="chips fk-g"><span class="chip tone-violet" tabindex="0" data-t="need:${esc(n.id)}">${icon('proposal')}<span class="chip-w">${esc(W.need)}: ${esc(n.title)}</span><span class="pop" role="tooltip"><b>${esc(n.title)}</b><span>${esc(n.what)}</span></span></span></span>`).join('');
   const R = D.surface.replace;
   const replace = held ? `<div class="rp-item fk-replace">${icon('verified')}<div><b>${esc(R.head)}</b><small>${esc(fill(R.says, { sources: m.sources.length }))}</small></div>${S.approved ? `<span class="rp-done">${icon('check')}${esc(R.replaced)}</span>` : `<span class="opts">${btn('approve:replace', `${icon('check')}<span>${esc(R.approve)}</span>`, 'act primary')}</span>`}</div>` : '';

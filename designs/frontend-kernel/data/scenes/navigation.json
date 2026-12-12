@@ -41,6 +41,15 @@
           ]
         },
         {
+          "id": "detect",
+          "say": "Nothing in this file is guessed. It's parsed into its syntax tree, and a rule finds each mechanic in it. You press iteration, and every line a rule found it on lights up, with the rule beside it.",
+          "do": [
+            {
+              "click": "mech:iteration"
+            }
+          ]
+        },
+        {
           "id": "ask",
           "say": "You ask the agent to move it onto the frontend kernel.",
           "do": [
@@ -65,7 +74,7 @@
         {
           "id": "skeleton",
           "by": "agent",
-          "say": "The agent starts with the scenario. What the function read turns into its inputs, the element it filled is now a region, and the callback becomes a port.",
+          "say": "Each form is written by the rule that found it, and the agent only names it. It starts with the scenario. What the function read turns into its inputs, the element it filled is now a region, and the callback becomes a port.",
           "do": [
             {
               "turn": "agent"

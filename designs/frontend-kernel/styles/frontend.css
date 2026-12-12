@@ -162,3 +162,35 @@ body.fk-livepage { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr
   .fk-stage.has-dock { grid-template-columns: minmax(0, 1fr); }
   .fk-stage.has-dock > .ag-dock { grid-column: 1; grid-row: 2; max-height: 50vh; }
 }
+
+/* Mechanics, detected by rule: a tile for each, the one picked with its rules (JSON in colour) beside every place it was found, its lines lit
+   in the code; each turn's edits marked by who wrote each form. */
+.fk-mechs { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+.fk-mech { min-height: 74px; }
+.fk-mech .tile-s { overflow-wrap: anywhere; }
+.fk-mech.tone-plain { opacity: 0.62; }
+.fk-mech.on { border-color: var(--gold); background: color-mix(in srgb, var(--gold) 10%, var(--panel)); box-shadow: 0 0 0 1px color-mix(in srgb, var(--gold) 45%, transparent); opacity: 1; }
+.fk-mechanics .rp-proof { display: flex; align-items: center; gap: 6px; }
+.fk-mechdetail { margin-top: 10px; align-items: start; }
+.fk-rule { border: 1px solid var(--line); border-radius: 10px; padding: 6px 8px; margin-bottom: 6px; background: var(--bg2); }
+.fk-rule.is-found { border-color: color-mix(in srgb, var(--gold) 50%, var(--line)); }
+.fk-rule h5 { display: flex; align-items: center; gap: 6px; margin: 0 0 4px; font: 600 12px/1.3 "JetBrains Mono", Consolas, monospace; }
+.fk-rule h5 .ic { width: 13px; height: 13px; }
+.fk-rule h5 small { font-weight: 400; color: var(--ink3); font-family: inherit; }
+.fk-rule pre.sej-out { max-height: 180px; margin: 0; }
+.fk-dets { max-height: 520px; overflow: auto; }
+.fk-det { display: grid; gap: 4px; }
+.fk-det .tb-row small { color: var(--ink3); }
+.fk-page pre.sej-out.fk-excerpt { margin: 0; max-height: 90px; }
+.fk-became { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; color: var(--ink3); font: 11px "JetBrains Mono", Consolas, monospace; }
+.fk-became .ic { width: 12px; height: 12px; }
+.fk-into { display: inline-flex; align-items: center; gap: 4px; color: var(--violet); }
+.fk-src code.ca-paint .fk-l { display: block; min-height: 1.55em; }
+.fk-src code.ca-paint .fk-l.is-lit { background: color-mix(in srgb, var(--gold) 20%, transparent); box-shadow: inset 3px 0 var(--gold); }
+.fk-by { margin: 0 0 2px 17px; }
+.fk-mtable td:first-child { white-space: nowrap; }
+.fk-det .tb-row { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.fk-det .tb-row .ic { width: 14px; height: 14px; align-self: center; color: var(--blue); }
+.fk-det .tb-row b { font: 600 12px/1.3 "JetBrains Mono", Consolas, monospace; }
+.fk-page pre.sej-out.fk-excerpt, .fk-rule pre.sej-out { border-color: var(--line2); }
+.fk-mechdetail h4 > span { white-space: nowrap; }

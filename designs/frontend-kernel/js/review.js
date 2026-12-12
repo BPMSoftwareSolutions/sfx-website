@@ -1,12 +1,12 @@
 // @ts-check
 /**
- * The review page: what the frontend kernel holds to, its loop and host providers, the console's files placed in use cases in the order
+ * The review page: what the frontend kernel holds to, its loop and host providers, how a file's mechanics are detected by rule, the console's files placed in use cases in the order
  * they move (the first two open their scenes), parity as the browser kept it for each converted file, and what the backend must add.
  * Drawn from bundle.json; every word is data/surface.json's or the data's own.
  */
 import { icon } from '../../circuit-maintenance/js/lens.js';
 import { fill } from '../../circuit-maintenance/js/model.js';
-import { esc } from './view.js';
+import { esc, detectHtml } from './view.js';
 
 const root = document.documentElement;
 root.dataset.theme = new URLSearchParams(location.search).get('theme') ?? localStorage.getItem('fk-theme') ?? 'dark';
@@ -30,6 +30,7 @@ const needs = D.needs.map((/** @type {any} */ n) => `<div class="rv-need"><b>${i
   + `<div class="rv-rules">${R.rules.map((/** @type {any} */ r) => `<div class="rv-rule">${icon(r.glyph)}<b>${esc(r.title)}</b><p>${esc(r.text)}</p></div>`).join('')}</div>`
   + `<h2>${icon('loop')} ${esc(R.loopHead)}</h2><p class="sub">${esc(R.loopAbout)}</p><ol class="tiles fk-loop">${loop}</ol>`
   + `<h2>${icon('plug')} ${esc(R.hostsHead)}</h2><p class="sub">${esc(D.surface.kernel.hostsAbout)}</p><ol class="tiles fk-hosts">${hosts}</ol>`
+  + `<div class="rv-detect">${detectHtml(D)}</div>`
   + `<h2>${icon('folders')} ${esc(R.inventoryHead)}</h2><p class="sub">${esc(fill(R.inventoryAbout, { files: I.total.files, bytes: mb(I.total.bytes) }))}</p><ol class="tiles fk-folders">${folders}</ol>`
   + `<h2>${icon('route')} ${esc(R.usesHead)}</h2><table class="lk-table rv-uses"><thead><tr>${R.cols.map((/** @type {string} */ c) => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${uses}</tbody></table>`
   + `<h2>${icon('comparison')} ${esc(R.parityHead)}</h2><p class="sub">${esc(R.parityAbout)}</p>${parity}`
