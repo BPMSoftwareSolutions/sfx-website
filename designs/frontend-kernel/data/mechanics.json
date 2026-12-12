@@ -5,7 +5,11 @@
     "word": "acorn",
     "version": "8.19.2",
     "module": "vendor/acorn/acorn.mjs",
-    "options": { "ecmaVersion": "latest", "sourceType": "module", "locations": true },
+    "options": {
+      "ecmaVersion": "latest",
+      "sourceType": "module",
+      "locations": true
+    },
     "says": "Each file is parsed into its ESTree syntax tree by acorn, the same tree every time, in the browser and in Node alike. A rule matches a node by its type and what it holds, so a comment, a name or a line break never changes what is found."
   },
   "mechanics": [
@@ -16,10 +20,63 @@
       "says": "The code takes one way or another.",
       "becomes": "An if with its when, then and else; a step's or an outcome's when.",
       "rules": [
-        { "id": "if", "node": ["IfStatement"], "says": "An if statement.", "sej": { "op": ["if"], "when": true } },
-        { "id": "conditional", "node": ["ConditionalExpression"], "says": "A ? b : c.", "sej": { "op": ["if"], "when": true } },
-        { "id": "switch", "node": ["SwitchStatement"], "says": "A switch: its cases are ifs in order.", "sej": { "op": ["if"], "when": true } },
-        { "id": "short-circuit", "node": ["LogicalExpression"], "operator": ["&&", "||"], "statement": true, "says": "A && b() standing as a statement: b only when a holds.", "sej": { "op": ["if"], "when": true } }
+        {
+          "id": "if",
+          "node": [
+            "IfStatement"
+          ],
+          "says": "An if statement.",
+          "sej": {
+            "op": [
+              "if"
+            ],
+            "when": true
+          }
+        },
+        {
+          "id": "conditional",
+          "node": [
+            "ConditionalExpression"
+          ],
+          "says": "A ? b : c.",
+          "sej": {
+            "op": [
+              "if"
+            ],
+            "when": true
+          }
+        },
+        {
+          "id": "switch",
+          "node": [
+            "SwitchStatement"
+          ],
+          "says": "A switch: its cases are ifs in order.",
+          "sej": {
+            "op": [
+              "if"
+            ],
+            "when": true
+          }
+        },
+        {
+          "id": "short-circuit",
+          "node": [
+            "LogicalExpression"
+          ],
+          "operator": [
+            "&&",
+            "||"
+          ],
+          "statement": true,
+          "says": "A && b() standing as a statement: b only when a holds.",
+          "sej": {
+            "op": [
+              "if"
+            ],
+            "when": true
+          }
+        }
       ]
     },
     {
@@ -29,10 +86,92 @@
       "says": "The code goes through a list, or repeats until a condition.",
       "becomes": "map, filter, find, flat-map, some, every or iterate over the list, never a loop with a counter.",
       "rules": [
-        { "id": "for-of", "node": ["ForOfStatement", "ForInStatement"], "says": "A for … of or for … in loop.", "sej": { "op": ["map", "flat-map", "filter", "find", "some", "every", "iterate", "object-entries", "entries"] } },
-        { "id": "counted", "node": ["ForStatement"], "says": "A for loop with a counter.", "sej": { "op": ["map", "flat-map", "filter", "slice", "iterate"] } },
-        { "id": "while", "node": ["WhileStatement", "DoWhileStatement"], "says": "A loop that repeats until its condition fails.", "sej": { "op": ["iterate", "filter", "find", "every", "some"] } },
-        { "id": "list-method", "node": ["CallExpression"], "callee": [".map", ".flatMap", ".filter", ".find", ".findIndex", ".some", ".every", ".forEach", ".reduce", ".reduceRight"], "says": "A list method that walks every item.", "sej": { "op": ["map", "flat-map", "filter", "find", "some", "every", "iterate"] } }
+        {
+          "id": "for-of",
+          "node": [
+            "ForOfStatement",
+            "ForInStatement"
+          ],
+          "says": "A for … of or for … in loop.",
+          "sej": {
+            "op": [
+              "map",
+              "flat-map",
+              "filter",
+              "find",
+              "some",
+              "every",
+              "iterate",
+              "object-entries",
+              "entries"
+            ]
+          }
+        },
+        {
+          "id": "counted",
+          "node": [
+            "ForStatement"
+          ],
+          "says": "A for loop with a counter.",
+          "sej": {
+            "op": [
+              "map",
+              "flat-map",
+              "filter",
+              "slice",
+              "iterate"
+            ]
+          }
+        },
+        {
+          "id": "while",
+          "node": [
+            "WhileStatement",
+            "DoWhileStatement"
+          ],
+          "says": "A loop that repeats until its condition fails.",
+          "sej": {
+            "op": [
+              "iterate",
+              "filter",
+              "find",
+              "every",
+              "some",
+              "map",
+              "flat-map"
+            ]
+          }
+        },
+        {
+          "id": "list-method",
+          "node": [
+            "CallExpression"
+          ],
+          "callee": [
+            ".map",
+            ".flatMap",
+            ".filter",
+            ".find",
+            ".findIndex",
+            ".some",
+            ".every",
+            ".forEach",
+            ".reduce",
+            ".reduceRight"
+          ],
+          "says": "A list method that walks every item.",
+          "sej": {
+            "op": [
+              "map",
+              "flat-map",
+              "filter",
+              "find",
+              "some",
+              "every",
+              "iterate"
+            ]
+          }
+        }
       ]
     },
     {
@@ -42,8 +181,29 @@
       "says": "The code catches a failure and goes on another way.",
       "becomes": "A failure outcome the scenario declares, selected where the step failed; a catch never hides it.",
       "rules": [
-        { "id": "try", "node": ["TryStatement"], "says": "A try with its catch or finally.", "sej": { "failure": true } },
-        { "id": "catch-call", "node": ["CallExpression"], "callee": [".catch"], "says": "A promise's catch.", "sej": { "failure": true } }
+        {
+          "id": "try",
+          "node": [
+            "TryStatement"
+          ],
+          "says": "A try with its catch or finally.",
+          "sej": {
+            "failure": true
+          }
+        },
+        {
+          "id": "catch-call",
+          "node": [
+            "CallExpression"
+          ],
+          "callee": [
+            ".catch"
+          ],
+          "says": "A promise's catch.",
+          "sej": {
+            "failure": true
+          }
+        }
       ]
     },
     {
@@ -53,8 +213,29 @@
       "says": "The code stops and says why.",
       "becomes": "A failure outcome the scenario declares, named for what the code said; it commits nothing.",
       "rules": [
-        { "id": "throw", "node": ["ThrowStatement"], "says": "A throw.", "sej": { "failure": true } },
-        { "id": "reject", "node": ["CallExpression"], "callee": ["Promise.reject"], "says": "A rejected promise.", "sej": { "failure": true } }
+        {
+          "id": "throw",
+          "node": [
+            "ThrowStatement"
+          ],
+          "says": "A throw.",
+          "sej": {
+            "failure": true
+          }
+        },
+        {
+          "id": "reject",
+          "node": [
+            "CallExpression"
+          ],
+          "callee": [
+            "Promise.reject"
+          ],
+          "says": "A rejected promise.",
+          "sej": {
+            "failure": true
+          }
+        }
       ]
     },
     {
@@ -64,11 +245,95 @@
       "says": "The code puts a value together.",
       "becomes": "object, array, merge or object-from-entries; a map is an object keyed by id.",
       "rules": [
-        { "id": "object", "node": ["ObjectExpression"], "says": "An object literal.", "sej": { "op": ["object", "merge", "object-from-entries"] } },
-        { "id": "array", "node": ["ArrayExpression"], "says": "An array literal.", "sej": { "op": ["array", "flat-map", "map"] } },
-        { "id": "collection", "node": ["NewExpression"], "new": ["Map", "Set", "WeakMap", "WeakSet"], "says": "A new map or set.", "sej": { "op": ["object-from-entries", "object", "lookup", "includes"] } },
-        { "id": "assign", "node": ["CallExpression"], "callee": ["Object.assign", "Object.fromEntries"], "says": "Members copied in, or an object made from entries.", "sej": { "op": ["merge", "object-from-entries", "object"] } },
-        { "id": "builds", "node": ["CallExpression"], "callee": [".push", ".unshift", ".append"], "target": ["local"], "says": "A list its own function builds and answers.", "sej": { "op": ["array", "flat-map", "map", "filter"] } }
+        {
+          "id": "object",
+          "node": [
+            "ObjectExpression"
+          ],
+          "says": "An object literal.",
+          "sej": {
+            "op": [
+              "object",
+              "merge",
+              "object-from-entries"
+            ]
+          }
+        },
+        {
+          "id": "array",
+          "node": [
+            "ArrayExpression"
+          ],
+          "says": "An array literal.",
+          "sej": {
+            "op": [
+              "array",
+              "flat-map",
+              "map"
+            ]
+          }
+        },
+        {
+          "id": "collection",
+          "node": [
+            "NewExpression"
+          ],
+          "new": [
+            "Map",
+            "Set",
+            "WeakMap",
+            "WeakSet"
+          ],
+          "says": "A new map or set.",
+          "sej": {
+            "op": [
+              "object-from-entries",
+              "object",
+              "lookup",
+              "includes"
+            ]
+          }
+        },
+        {
+          "id": "assign",
+          "node": [
+            "CallExpression"
+          ],
+          "callee": [
+            "Object.assign",
+            "Object.fromEntries"
+          ],
+          "says": "Members copied in, or an object made from entries.",
+          "sej": {
+            "op": [
+              "merge",
+              "object-from-entries",
+              "object"
+            ]
+          }
+        },
+        {
+          "id": "builds",
+          "node": [
+            "CallExpression"
+          ],
+          "callee": [
+            ".push",
+            ".unshift"
+          ],
+          "target": [
+            "local"
+          ],
+          "says": "A list its own function builds and answers.",
+          "sej": {
+            "op": [
+              "array",
+              "flat-map",
+              "map",
+              "filter"
+            ]
+          }
+        }
       ]
     },
     {
@@ -78,9 +343,57 @@
       "says": "The code writes a value as text, or reads text into a value.",
       "becomes": "json-text, json-stringify, parse-json or format.",
       "rules": [
-        { "id": "json", "node": ["CallExpression"], "callee": ["JSON.stringify", "JSON.parse"], "says": "JSON written or read.", "sej": { "op": ["json-text", "json-stringify", "parse-json", "try-parse-json"] } },
-        { "id": "template", "node": ["TemplateLiteral"], "says": "Text with values in it.", "sej": { "op": ["format"] } },
-        { "id": "to-text", "node": ["CallExpression"], "callee": ["String", ".toString", ".toFixed", ".toISOString", ".join"], "says": "A value written as text.", "sej": { "op": ["format", "join"] } }
+        {
+          "id": "json",
+          "node": [
+            "CallExpression"
+          ],
+          "callee": [
+            "JSON.stringify",
+            "JSON.parse"
+          ],
+          "says": "JSON written or read.",
+          "sej": {
+            "op": [
+              "json-text",
+              "json-stringify",
+              "parse-json",
+              "try-parse-json"
+            ]
+          }
+        },
+        {
+          "id": "template",
+          "node": [
+            "TemplateLiteral"
+          ],
+          "says": "Text with values in it.",
+          "sej": {
+            "op": [
+              "format"
+            ]
+          }
+        },
+        {
+          "id": "to-text",
+          "node": [
+            "CallExpression"
+          ],
+          "callee": [
+            "String",
+            ".toString",
+            ".toFixed",
+            ".toISOString",
+            ".join"
+          ],
+          "says": "A value written as text.",
+          "sej": {
+            "op": [
+              "format",
+              "join"
+            ]
+          }
+        }
       ]
     },
     {
@@ -90,11 +403,106 @@
       "says": "The code brings a value to one form: trimmed, cased, clamped, rounded or listed.",
       "becomes": "trim, lower-case, max or an if that clamps, entries, slice or the fraction operators.",
       "rules": [
-        { "id": "text", "node": ["CallExpression"], "callee": [".trim", ".toLowerCase", ".toUpperCase", ".normalize", ".padStart", ".padEnd"], "says": "Text trimmed, cased or padded.", "sej": { "op": ["trim", "lower-case", "format"] } },
-        { "id": "clamp", "node": ["CallExpression"], "callee": ["Math.min", "Math.max"], "says": "A number held within a range.", "sej": { "op": ["max", "if", "slice"] } },
-        { "id": "round", "node": ["CallExpression"], "callee": ["Math.round", "Math.floor", "Math.ceil", "Math.trunc", "Number", "parseInt", "parseFloat"], "says": "A number rounded or read.", "sej": { "op": ["fraction-divide", "divide", "modulo", "if"] } },
-        { "id": "members", "node": ["CallExpression"], "callee": ["Object.entries", "Object.keys", "Object.values"], "says": "An object's members as a list.", "sej": { "op": ["entries", "object-entries", "object-values"] } },
-        { "id": "order", "node": ["CallExpression"], "callee": [".sort", ".toSorted", ".reverse"], "says": "A list put in order.", "sej": { "op": ["sort", "order-by"] } }
+        {
+          "id": "text",
+          "node": [
+            "CallExpression"
+          ],
+          "callee": [
+            ".trim",
+            ".toLowerCase",
+            ".toUpperCase",
+            ".normalize",
+            ".padStart",
+            ".padEnd"
+          ],
+          "says": "Text trimmed, cased or padded.",
+          "sej": {
+            "op": [
+              "trim",
+              "lower-case",
+              "format"
+            ]
+          }
+        },
+        {
+          "id": "clamp",
+          "node": [
+            "CallExpression"
+          ],
+          "callee": [
+            "Math.min",
+            "Math.max"
+          ],
+          "says": "A number held within a range.",
+          "sej": {
+            "op": [
+              "max",
+              "if",
+              "slice"
+            ]
+          }
+        },
+        {
+          "id": "round",
+          "node": [
+            "CallExpression"
+          ],
+          "callee": [
+            "Math.round",
+            "Math.floor",
+            "Math.ceil",
+            "Math.trunc",
+            "Number",
+            "parseInt",
+            "parseFloat"
+          ],
+          "says": "A number rounded or read.",
+          "sej": {
+            "op": [
+              "fraction-divide",
+              "divide",
+              "modulo",
+              "if"
+            ]
+          }
+        },
+        {
+          "id": "members",
+          "node": [
+            "CallExpression"
+          ],
+          "callee": [
+            "Object.entries",
+            "Object.keys",
+            "Object.values"
+          ],
+          "says": "An object's members as a list.",
+          "sej": {
+            "op": [
+              "entries",
+              "object-entries",
+              "object-values"
+            ]
+          }
+        },
+        {
+          "id": "order",
+          "node": [
+            "CallExpression"
+          ],
+          "callee": [
+            ".sort",
+            ".toSorted",
+            ".reverse"
+          ],
+          "says": "A list put in order.",
+          "sej": {
+            "op": [
+              "sort"
+            ]
+          }
+        }
       ]
     },
     {
@@ -104,10 +512,108 @@
       "says": "The code checks what it was handed before it goes on.",
       "becomes": "type and equals in a when; a failure outcome where the code threw, an early answer where it returned.",
       "rules": [
-        { "id": "guard-throw", "node": ["IfStatement"], "consequent": ["ThrowStatement"], "says": "An if whose way out is a throw.", "sej": { "failure": true, "when": true } },
-        { "id": "guard-return", "node": ["IfStatement"], "consequent": ["ReturnStatement"], "test": [{ "node": ["UnaryExpression"], "operator": ["typeof"] }, { "node": ["CallExpression"], "callee": ["Array.isArray", "Number.isFinite", "Number.isInteger", "Number.isNaN", "isNaN"] }, { "node": ["BinaryExpression"], "operator": ["instanceof"] }, { "node": ["Literal"], "literal": null }], "says": "An if that answers early when what it was handed is missing or of another kind.", "sej": { "op": ["type", "equals"], "when": true } },
-        { "id": "kind-check", "node": ["CallExpression"], "callee": ["Array.isArray", "Number.isFinite", "Number.isInteger", "Number.isNaN", "isNaN"], "says": "A check of what kind a value is.", "sej": { "op": ["type", "equals"] } },
-        { "id": "typeof", "node": ["UnaryExpression"], "operator": ["typeof"], "says": "typeof, compared with a kind.", "sej": { "op": ["type"] } }
+        {
+          "id": "guard-throw",
+          "node": [
+            "IfStatement"
+          ],
+          "consequent": [
+            "ThrowStatement"
+          ],
+          "says": "An if whose way out is a throw.",
+          "sej": {
+            "failure": true,
+            "when": true
+          }
+        },
+        {
+          "id": "guard-return",
+          "node": [
+            "IfStatement"
+          ],
+          "consequent": [
+            "ReturnStatement"
+          ],
+          "test": [
+            {
+              "node": [
+                "UnaryExpression"
+              ],
+              "operator": [
+                "typeof"
+              ]
+            },
+            {
+              "node": [
+                "CallExpression"
+              ],
+              "callee": [
+                "Array.isArray",
+                "Number.isFinite",
+                "Number.isInteger",
+                "Number.isNaN",
+                "isNaN"
+              ]
+            },
+            {
+              "node": [
+                "BinaryExpression"
+              ],
+              "operator": [
+                "instanceof"
+              ]
+            },
+            {
+              "node": [
+                "Literal"
+              ],
+              "literal": null
+            }
+          ],
+          "says": "An if that answers early when what it was handed is missing or of another kind.",
+          "sej": {
+            "op": [
+              "type",
+              "equals"
+            ],
+            "when": true
+          }
+        },
+        {
+          "id": "kind-check",
+          "node": [
+            "CallExpression"
+          ],
+          "callee": [
+            "Array.isArray",
+            "Number.isFinite",
+            "Number.isInteger",
+            "Number.isNaN",
+            "isNaN"
+          ],
+          "says": "A check of what kind a value is.",
+          "sej": {
+            "op": [
+              "type",
+              "equals"
+            ]
+          }
+        },
+        {
+          "id": "typeof",
+          "node": [
+            "UnaryExpression"
+          ],
+          "operator": [
+            "typeof"
+          ],
+          "says": "typeof, compared with a kind.",
+          "sej": {
+            "op": [
+              "type"
+            ]
+          }
+        }
       ]
     },
     {
@@ -117,10 +623,69 @@
       "says": "The code uses a default where a value is missing.",
       "becomes": "An if that answers the value where it is there and the default where not; a path that answers nothing where it is missing.",
       "rules": [
-        { "id": "nullish", "node": ["LogicalExpression"], "operator": ["??"], "says": "a ?? b.", "sej": { "op": ["if", "path"] } },
-        { "id": "or-default", "node": ["LogicalExpression"], "operator": ["||"], "right": ["Literal", "ArrayExpression", "ObjectExpression", "TemplateLiteral"], "says": "a || a literal default.", "sej": { "op": ["if"] } },
-        { "id": "default", "node": ["AssignmentPattern"], "says": "A parameter's or a member's default.", "sej": { "op": ["if", "literal", "path"] } },
-        { "id": "optional", "node": ["ChainExpression"], "says": "a?.b: nothing where a is missing.", "sej": { "op": ["path"] } }
+        {
+          "id": "nullish",
+          "node": [
+            "LogicalExpression"
+          ],
+          "operator": [
+            "??"
+          ],
+          "says": "a ?? b.",
+          "sej": {
+            "op": [
+              "if",
+              "path"
+            ]
+          }
+        },
+        {
+          "id": "or-default",
+          "node": [
+            "LogicalExpression"
+          ],
+          "operator": [
+            "||"
+          ],
+          "right": [
+            "Literal",
+            "ArrayExpression",
+            "ObjectExpression",
+            "TemplateLiteral"
+          ],
+          "says": "a || a literal default.",
+          "sej": {
+            "op": [
+              "if"
+            ]
+          }
+        },
+        {
+          "id": "default",
+          "node": [
+            "AssignmentPattern"
+          ],
+          "says": "A parameter's or a member's default.",
+          "sej": {
+            "op": [
+              "if",
+              "literal",
+              "path"
+            ]
+          }
+        },
+        {
+          "id": "optional",
+          "node": [
+            "ChainExpression"
+          ],
+          "says": "a?.b: nothing where a is missing.",
+          "sej": {
+            "op": [
+              "path"
+            ]
+          }
+        }
       ]
     },
     {
@@ -130,9 +695,62 @@
       "says": "The code tries again after a failure.",
       "becomes": "A timer that raises the scenario's own port again, the attempt counted in the state.",
       "rules": [
-        { "id": "try-in-loop", "node": ["TryStatement"], "inside": ["ForStatement", "ForOfStatement", "WhileStatement", "DoWhileStatement"], "says": "A try inside a loop.", "sej": { "provider": ["timer"], "commit": true } },
-        { "id": "again-later", "node": ["CallExpression"], "callee": ["setTimeout", "requestAnimationFrame"], "within": ["CatchClause"], "says": "A wait set from a catch.", "sej": { "provider": ["timer"], "commit": true } },
-        { "id": "recall", "node": ["CallExpression"], "recalls": true, "within": ["CatchClause"], "says": "The function called again from its own catch.", "sej": { "provider": ["timer"], "commit": true } }
+        {
+          "id": "try-in-loop",
+          "node": [
+            "TryStatement"
+          ],
+          "inside": [
+            "ForStatement",
+            "ForOfStatement",
+            "WhileStatement",
+            "DoWhileStatement"
+          ],
+          "says": "A try inside a loop.",
+          "sej": {
+            "provider": [
+              "timer"
+            ],
+            "commit": true
+          }
+        },
+        {
+          "id": "again-later",
+          "node": [
+            "CallExpression"
+          ],
+          "callee": [
+            "setTimeout",
+            "requestAnimationFrame"
+          ],
+          "within": [
+            "CatchClause"
+          ],
+          "says": "A wait set from a catch.",
+          "sej": {
+            "provider": [
+              "timer"
+            ],
+            "commit": true
+          }
+        },
+        {
+          "id": "recall",
+          "node": [
+            "CallExpression"
+          ],
+          "recalls": true,
+          "within": [
+            "CatchClause"
+          ],
+          "says": "The function called again from its own catch.",
+          "sej": {
+            "provider": [
+              "timer"
+            ],
+            "commit": true
+          }
+        }
       ]
     },
     {
@@ -142,10 +760,93 @@
       "says": "The code changes something it keeps between calls.",
       "becomes": "A member of the state document, answered by the scenario and committed by the kernel where the port says.",
       "rules": [
-        { "id": "this-member", "node": ["AssignmentExpression", "UpdateExpression"], "target": ["this"], "says": "A member of this changed.", "sej": { "commit": true } },
-        { "id": "outer-binding", "node": ["AssignmentExpression", "UpdateExpression"], "target": ["outer", "outer-member"], "says": "A binding, or a member of one, that an enclosing function or the module declares, changed from inside.", "sej": { "commit": true } },
-        { "id": "assign-this", "node": ["CallExpression"], "callee": ["Object.assign"], "first": ["ThisExpression"], "says": "Members copied onto this.", "sej": { "commit": true } },
-        { "id": "held-change", "node": ["CallExpression"], "callee": [".push", ".pop", ".shift", ".unshift", ".splice", ".set", ".delete", ".add", ".clear"], "target": ["this", "outer"], "says": "A list, map or set it keeps, changed.", "sej": { "commit": true } }
+        {
+          "id": "this-member",
+          "node": [
+            "AssignmentExpression",
+            "UpdateExpression"
+          ],
+          "target": [
+            "this"
+          ],
+          "says": "A member of this changed.",
+          "sej": {
+            "op": [
+              "object",
+              "merge"
+            ],
+            "commit": true
+          }
+        },
+        {
+          "id": "outer-binding",
+          "node": [
+            "AssignmentExpression",
+            "UpdateExpression"
+          ],
+          "target": [
+            "outer",
+            "outer-member"
+          ],
+          "says": "A binding, or a member of one, that an enclosing function or the module declares, changed from inside.",
+          "sej": {
+            "op": [
+              "object",
+              "merge",
+              "find"
+            ],
+            "commit": true
+          }
+        },
+        {
+          "id": "assign-this",
+          "node": [
+            "CallExpression"
+          ],
+          "callee": [
+            "Object.assign"
+          ],
+          "first": [
+            "ThisExpression"
+          ],
+          "says": "Members copied onto this.",
+          "sej": {
+            "op": [
+              "object",
+              "merge"
+            ],
+            "commit": true
+          }
+        },
+        {
+          "id": "held-change",
+          "node": [
+            "CallExpression"
+          ],
+          "callee": [
+            ".push",
+            ".pop",
+            ".shift",
+            ".unshift",
+            ".splice",
+            ".set",
+            ".delete",
+            ".add",
+            ".clear"
+          ],
+          "target": [
+            "this",
+            "outer"
+          ],
+          "says": "A list, map or set it keeps, changed.",
+          "sej": {
+            "op": [
+              "object",
+              "merge"
+            ],
+            "commit": true
+          }
+        }
       ]
     }
   ],
@@ -153,81 +854,505 @@
     {
       "id": "draws",
       "rules": [
-        { "id": "helper", "node": ["CallExpression"], "imported": "dom.js", "says": "A call of the repository's element helper: an element with its attributes, text and children.", "sej": { "op": ["object"], "field": ["tag"] } },
-        { "id": "dom", "node": ["CallExpression"], "callee": ["document.createElement", "document.querySelector", "document.getElementById", ".append", ".appendChild", ".prepend", ".replaceChildren", ".replaceWith", ".insertBefore", ".insertAdjacentHTML", ".setAttribute", ".removeAttribute", ".toggleAttribute", ".remove"], "says": "The page changed directly.", "sej": { "provider": ["embody"] } },
-        { "id": "listener", "node": ["CallExpression"], "callee": [".addEventListener", ".removeEventListener"], "says": "A listener bound to an element.", "sej": { "field": ["on"] } },
-        { "id": "default-stopped", "node": ["CallExpression"], "callee": [".preventDefault", ".stopPropagation"], "says": "The browser's own handling stopped.", "sej": { "field": ["prevent", "on"] } }
+        {
+          "id": "helper",
+          "node": [
+            "CallExpression"
+          ],
+          "imported": "dom.js",
+          "says": "A call of the repository's element helper: an element with its attributes, text and children.",
+          "sej": {
+            "op": [
+              "object"
+            ],
+            "field": [
+              "tag"
+            ]
+          }
+        },
+        {
+          "id": "dom",
+          "node": [
+            "CallExpression"
+          ],
+          "callee": [
+            "document.createElement",
+            "document.querySelector",
+            "document.getElementById",
+            ".append",
+            ".appendChild",
+            ".prepend",
+            ".replaceChildren",
+            ".replaceWith",
+            ".insertBefore",
+            ".insertAdjacentHTML",
+            ".setAttribute",
+            ".removeAttribute",
+            ".toggleAttribute",
+            ".remove"
+          ],
+          "says": "The page changed directly.",
+          "sej": {
+            "provider": [
+              "embody"
+            ]
+          }
+        },
+        {
+          "id": "listener",
+          "node": [
+            "CallExpression"
+          ],
+          "callee": [
+            ".addEventListener",
+            ".removeEventListener"
+          ],
+          "says": "A listener bound to an element.",
+          "sej": {
+            "field": [
+              "on"
+            ]
+          }
+        },
+        {
+          "id": "default-stopped",
+          "node": [
+            "CallExpression"
+          ],
+          "callee": [
+            ".preventDefault",
+            ".stopPropagation"
+          ],
+          "says": "The browser's own handling stopped.",
+          "sej": {
+            "field": [
+              "prevent",
+              "on"
+            ]
+          }
+        }
       ]
     },
     {
       "id": "clock",
       "rules": [
-        { "id": "now", "node": ["CallExpression"], "callee": ["performance.now", "Date.now"], "says": "The time read.", "sej": { "provider": ["clock"] } },
-        { "id": "new-date", "node": ["NewExpression"], "new": ["Date"], "says": "A date made from now.", "sej": { "provider": ["clock"] } }
+        {
+          "id": "now",
+          "node": [
+            "CallExpression"
+          ],
+          "callee": [
+            "performance.now",
+            "Date.now"
+          ],
+          "says": "The time read.",
+          "sej": {
+            "provider": [
+              "clock"
+            ]
+          }
+        },
+        {
+          "id": "new-date",
+          "node": [
+            "NewExpression"
+          ],
+          "new": [
+            "Date"
+          ],
+          "says": "A date made from now.",
+          "sej": {
+            "provider": [
+              "clock"
+            ]
+          }
+        }
       ]
     },
     {
       "id": "timer",
       "rules": [
-        { "id": "wait", "node": ["CallExpression"], "callee": ["setTimeout", "clearTimeout", "setInterval", "clearInterval", "requestAnimationFrame", "cancelAnimationFrame", "queueMicrotask"], "says": "A wait set or cleared.", "sej": { "provider": ["timer"] } }
+        {
+          "id": "wait",
+          "node": [
+            "CallExpression"
+          ],
+          "callee": [
+            "setTimeout",
+            "clearTimeout",
+            "setInterval",
+            "clearInterval",
+            "requestAnimationFrame",
+            "cancelAnimationFrame",
+            "queueMicrotask"
+          ],
+          "says": "A wait set or cleared.",
+          "sej": {
+            "provider": [
+              "timer"
+            ]
+          }
+        }
       ]
     },
     {
       "id": "chance",
       "rules": [
-        { "id": "random", "node": ["CallExpression"], "callee": ["Math.random", "crypto.getRandomValues", "crypto.randomUUID"], "says": "A random number drawn.", "sej": { "provider": ["chance"] } }
+        {
+          "id": "random",
+          "node": [
+            "CallExpression"
+          ],
+          "callee": [
+            "Math.random",
+            "crypto.getRandomValues",
+            "crypto.randomUUID"
+          ],
+          "says": "A random number drawn.",
+          "sej": {
+            "provider": [
+              "chance"
+            ]
+          }
+        }
       ]
     },
     {
       "id": "storage",
       "rules": [
-        { "id": "kept", "node": ["MemberExpression"], "member": ["localStorage", "sessionStorage", "indexedDB", "caches"], "says": "What the browser keeps between visits.", "sej": { "provider": ["keep"] } }
+        {
+          "id": "kept",
+          "node": [
+            "MemberExpression"
+          ],
+          "member": [
+            "localStorage",
+            "sessionStorage",
+            "indexedDB",
+            "caches"
+          ],
+          "says": "What the browser keeps between visits.",
+          "sej": {
+            "provider": [
+              "keep"
+            ]
+          }
+        }
       ]
     },
     {
       "id": "network",
       "rules": [
-        { "id": "fetch", "node": ["CallExpression"], "callee": ["fetch", "navigator.sendBeacon"], "says": "A call over the network.", "sej": { "provider": ["exchange"] } },
-        { "id": "streams", "node": ["NewExpression"], "new": ["EventSource", "WebSocket", "XMLHttpRequest"], "says": "A stream or a request opened.", "sej": { "provider": ["stream", "exchange"] } }
+        {
+          "id": "fetch",
+          "node": [
+            "CallExpression"
+          ],
+          "callee": [
+            "fetch",
+            "navigator.sendBeacon"
+          ],
+          "says": "A call over the network.",
+          "sej": {
+            "provider": [
+              "exchange"
+            ]
+          }
+        },
+        {
+          "id": "streams",
+          "node": [
+            "NewExpression"
+          ],
+          "new": [
+            "EventSource",
+            "WebSocket",
+            "XMLHttpRequest"
+          ],
+          "says": "A stream or a request opened.",
+          "sej": {
+            "provider": [
+              "stream",
+              "exchange"
+            ]
+          }
+        }
       ]
     },
     {
       "id": "browser",
       "rules": [
-        { "id": "address", "node": ["MemberExpression"], "member": ["location", "history", "window.location", "window.history"], "says": "The address or the history.", "sej": { "provider": ["address"] } },
-        { "id": "clipboard", "node": ["MemberExpression"], "member": ["navigator.clipboard"], "says": "The clipboard.", "sej": { "provider": ["clipboard"] } },
-        { "id": "object-url", "node": ["CallExpression"], "callee": ["URL.createObjectURL", "URL.revokeObjectURL"], "says": "A file made to download.", "sej": { "provider": ["download"] } },
-        { "id": "print", "node": ["CallExpression"], "callee": ["window.print", "print"], "says": "The page printed.", "sej": { "provider": ["print"] } },
-        { "id": "read-file", "node": ["NewExpression"], "new": ["FileReader"], "says": "A file the person chose, read.", "sej": { "provider": ["file"] } }
+        {
+          "id": "address",
+          "node": [
+            "MemberExpression"
+          ],
+          "member": [
+            "location",
+            "history",
+            "window.location",
+            "window.history"
+          ],
+          "says": "The address or the history.",
+          "sej": {
+            "provider": [
+              "address"
+            ]
+          }
+        },
+        {
+          "id": "clipboard",
+          "node": [
+            "MemberExpression"
+          ],
+          "member": [
+            "navigator.clipboard"
+          ],
+          "says": "The clipboard.",
+          "sej": {
+            "provider": [
+              "clipboard"
+            ]
+          }
+        },
+        {
+          "id": "object-url",
+          "node": [
+            "CallExpression"
+          ],
+          "callee": [
+            "URL.createObjectURL",
+            "URL.revokeObjectURL"
+          ],
+          "says": "A file made to download.",
+          "sej": {
+            "provider": [
+              "download"
+            ]
+          }
+        },
+        {
+          "id": "print",
+          "node": [
+            "CallExpression"
+          ],
+          "callee": [
+            "window.print",
+            "print"
+          ],
+          "says": "The page printed.",
+          "sej": {
+            "provider": [
+              "print"
+            ]
+          }
+        },
+        {
+          "id": "read-file",
+          "node": [
+            "NewExpression"
+          ],
+          "new": [
+            "FileReader"
+          ],
+          "says": "A file the person chose, read.",
+          "sej": {
+            "provider": [
+              "file"
+            ]
+          }
+        }
       ]
     },
     {
       "id": "callback",
       "rules": [
-        { "id": "handed", "node": ["CallExpression"], "parameter": true, "says": "A function it was handed, called.", "sej": { "out": true } }
+        {
+          "id": "handed",
+          "node": [
+            "CallExpression"
+          ],
+          "parameter": true,
+          "says": "A function it was handed, called.",
+          "sej": {
+            "op": [
+              "array",
+              "object"
+            ],
+            "out": true
+          }
+        }
       ]
     },
     {
       "id": "promise",
       "rules": [
-        { "id": "await", "node": ["AwaitExpression"], "says": "An answer waited for.", "sej": { "provider": ["exchange", "stream", "keep", "clipboard", "file"] } },
-        { "id": "then", "node": ["CallExpression"], "callee": [".then"], "says": "An answer waited for.", "sej": { "provider": ["exchange", "stream", "keep", "clipboard", "file"] } }
+        {
+          "id": "await",
+          "node": [
+            "AwaitExpression"
+          ],
+          "says": "An answer waited for.",
+          "sej": {
+            "provider": [
+              "exchange",
+              "stream",
+              "keep",
+              "clipboard",
+              "file"
+            ]
+          }
+        },
+        {
+          "id": "then",
+          "node": [
+            "CallExpression"
+          ],
+          "callee": [
+            ".then"
+          ],
+          "says": "An answer waited for.",
+          "sej": {
+            "provider": [
+              "exchange",
+              "stream",
+              "keep",
+              "clipboard",
+              "file"
+            ]
+          }
+        }
       ]
     }
   ],
   "reads": [
-    { "node": ["Program", "ExportNamedDeclaration", "ExportDefaultDeclaration", "ImportDeclaration", "ImportSpecifier", "ImportDefaultSpecifier", "ImportNamespaceSpecifier", "ExportSpecifier"], "becomes": "The module's shape: what it hands out and what it reads from the others." },
-    { "node": ["FunctionDeclaration", "FunctionExpression", "ArrowFunctionExpression", "ClassDeclaration", "ClassExpression", "ClassBody", "MethodDefinition", "PropertyDefinition"], "becomes": "A source for each scenario, a named expression for each helper, a port for each listener or method." },
-    { "node": ["BlockStatement", "ExpressionStatement", "EmptyStatement", "ReturnStatement", "VariableDeclaration", "VariableDeclarator", "SequenceExpression", "ParenthesizedExpression"], "becomes": "Steps in order, each named for what it holds; a return is the step's answer." },
-    { "node": ["Identifier", "PrivateIdentifier", "ThisExpression", "MemberExpression", "Super"], "becomes": "A path, from the given, a step or the state." },
-    { "node": ["Literal", "TemplateElement"], "becomes": "A literal." },
-    { "node": ["CallExpression", "NewExpression"], "becomes": "A call of the named expression or source it stands for." },
-    { "node": ["BinaryExpression", "UnaryExpression", "UpdateExpression", "LogicalExpression", "AssignmentExpression"], "becomes": "equals, greater-than, add, subtract, multiply, divide, modulo and not; a local binding changed is a let." },
-    { "node": ["Property", "SpreadElement", "RestElement", "ObjectPattern", "ArrayPattern", "SwitchCase", "CatchClause"], "becomes": "The members, items and cases of what holds them." }
+    {
+      "node": [
+        "Program",
+        "ExportNamedDeclaration",
+        "ExportDefaultDeclaration",
+        "ImportDeclaration",
+        "ImportSpecifier",
+        "ImportDefaultSpecifier",
+        "ImportNamespaceSpecifier",
+        "ExportSpecifier"
+      ],
+      "becomes": "The module's shape: what it hands out and what it reads from the others.",
+      "op": []
+    },
+    {
+      "node": [
+        "FunctionDeclaration",
+        "FunctionExpression",
+        "ArrowFunctionExpression",
+        "ClassDeclaration",
+        "ClassExpression",
+        "ClassBody",
+        "MethodDefinition",
+        "PropertyDefinition"
+      ],
+      "becomes": "A source for each scenario, a named expression for each helper, a port for each listener or method.",
+      "op": []
+    },
+    {
+      "node": [
+        "BlockStatement",
+        "ExpressionStatement",
+        "EmptyStatement",
+        "ReturnStatement",
+        "VariableDeclaration",
+        "VariableDeclarator",
+        "SequenceExpression",
+        "ParenthesizedExpression"
+      ],
+      "becomes": "Steps in order, each named for what it holds; a return is the step's answer.",
+      "op": []
+    },
+    {
+      "node": [
+        "Identifier",
+        "PrivateIdentifier",
+        "ThisExpression",
+        "MemberExpression",
+        "Super"
+      ],
+      "becomes": "A path, from the given, a step or the state.",
+      "op": [
+        "path",
+        "length"
+      ]
+    },
+    {
+      "node": [
+        "Literal",
+        "TemplateElement"
+      ],
+      "becomes": "A literal.",
+      "op": [
+        "literal"
+      ]
+    },
+    {
+      "node": [
+        "CallExpression",
+        "NewExpression"
+      ],
+      "becomes": "A call of the named expression or source it stands for.",
+      "op": [
+        "call"
+      ]
+    },
+    {
+      "node": [
+        "BinaryExpression",
+        "UnaryExpression",
+        "UpdateExpression",
+        "LogicalExpression",
+        "AssignmentExpression"
+      ],
+      "becomes": "equals, greater-than and arithmetic, in fraction forms where parity shows a value isn't whole; a local binding changed is a let.",
+      "op": [
+        "equals",
+        "greater-than",
+        "add",
+        "subtract",
+        "multiply",
+        "divide",
+        "modulo",
+        "fraction-add",
+        "fraction-subtract",
+        "fraction-multiply",
+        "fraction-divide",
+        "let"
+      ]
+    },
+    {
+      "node": [
+        "BreakStatement",
+        "ContinueStatement"
+      ],
+      "becomes": "Where an iteration stops or skips an item: find, every or filter.",
+      "op": []
+    },
+    {
+      "node": [
+        "Property",
+        "SpreadElement",
+        "RestElement",
+        "ObjectPattern",
+        "ArrayPattern",
+        "SwitchCase",
+        "CatchClause"
+      ],
+      "becomes": "The members, items and cases of what holds them.",
+      "op": [],
+      "fields": true
+    }
   ],
   "model": [
     "Names each source, step and outcome where the code gives no name to keep.",
     "Writes each source's feature spec in sentences: its purpose, its story and what each scenario does.",
+    "Declares a failure the code met only by crashing (a region not mounted, no timeline) and the check that reaches it.",
     "Reads a construct no rule here recognizes, and says it read it, until parity proves the reading and it becomes a rule."
   ]
 }
