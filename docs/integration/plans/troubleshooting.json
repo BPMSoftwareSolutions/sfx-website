@@ -1,0 +1,35 @@
+{
+  "$schema": "../contracts/plan.draft.schema.json",
+  "id": "troubleshooting",
+  "title": "Troubleshooting from every angle",
+  "doc": "troubleshooting-integration.md",
+  "dependsOn": ["sej-engine", "run-analysis", "coding-agent", "api-catalogue-maintenance"],
+  "about": "Troubleshoot, the agent dock's third view, beside every place of the shell: a question about the screen open, the explanations in play, each angle read on another place's own page, the rule that settles a cause from two places, the remedies, and the fix checked from two places. The troubleshooting design's scenes are its acceptance, each replayed against the shell's own step and every screen they end on captured in both clients and both themes.",
+  "kernels": { "design": "circuit-maintenance", "file": "data/kernels.json" },
+  "surfaces": [
+    {
+      "id": "troubleshoot",
+      "title": "Troubleshoot, in the agent's dock beside every place",
+      "address": "/circuit/explorer",
+      "circuits": true,
+      "page": "live-circuit/circuit/shell/troubleshoot/js/troubleshoot.js",
+      "stylesheet": "live-circuit/circuit/shell/troubleshoot/troubleshoot.css",
+      "reach": "On any place: Agent in the bar (Ctrl J) opens the dock, and Troubleshoot at its head takes a question about the screen open. Each scene opens on the place its start names, and the dock stays open as the agent moves between places.",
+      "panels": [{ "design": "sfx-platform-web-desktop-application-parity", "file": "data/workspaces/shell.json", "pointer": "/blocks/2/panels", "only": ["agent"] }]
+    }
+  ],
+  "designs": [
+    {
+      "id": "troubleshooting",
+      "scenes": "all",
+      "surface": "troubleshoot",
+      "replay": "live-circuit/circuit/shell/troubleshoot/scenes.test.mjs",
+      "contracts": ["investigation", "screens", "uses", "look", "surface", "scene"],
+      "styles": ["styles/dock.css"]
+    }
+  ],
+  "captures": [
+    { "screens": "all", "clients": ["web", "desktop"], "themes": ["dark", "light"], "width": 1600, "height": 1000 },
+    { "screens": "last", "clients": ["web"], "themes": ["dark", "light"], "width": 390, "height": 844 }
+  ]
+}

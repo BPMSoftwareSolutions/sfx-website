@@ -1,0 +1,1039 @@
+{
+  "$schema": "../contracts/coverage.draft.schema.json",
+  "plan": {
+    "id": "troubleshooting",
+    "title": "Troubleshooting from every angle",
+    "dependsOn": [
+      "sej-engine",
+      "run-analysis",
+      "coding-agent",
+      "api-catalogue-maintenance"
+    ],
+    "about": "Troubleshoot, the agent dock's third view, beside every place of the shell: a question about the screen open, the explanations in play, each angle read on another place's own page, the rule that settles a cause from two places, the remedies, and the fix checked from two places. The troubleshooting design's scenes are its acceptance, each replayed against the shell's own step and every screen they end on captured in both clients and both themes."
+  },
+  "designs": [
+    {
+      "id": "troubleshooting",
+      "scenes": 2,
+      "digest": "sha256:56a03a67208744390d92fd28d6b2102f4c645fbb2502562a73143c5fd4ef987a"
+    }
+  ],
+  "surfaces": [
+    {
+      "id": "troubleshoot",
+      "title": "Troubleshoot, in the agent's dock beside every place",
+      "address": "/circuit/explorer",
+      "page": "live-circuit/circuit/shell/troubleshoot/js/troubleshoot.js",
+      "stylesheet": "live-circuit/circuit/shell/troubleshoot/troubleshoot.css",
+      "reach": "On any place: Agent in the bar (Ctrl J) opens the dock, and Troubleshoot at its head takes a question about the screen open. Each scene opens on the place its start names, and the dock stays open as the agent moves between places.",
+      "circuits": true,
+      "panels": [
+        {
+          "id": "agent",
+          "selector": ".pp-shell-dock:not(:empty)",
+          "edge": "left",
+          "variable": "--dock-w",
+          "min": 240,
+          "max": 900,
+          "size": 340
+        }
+      ],
+      "screens": 9
+    }
+  ],
+  "scenes": [
+    {
+      "id": "troubleshooting/claim-refuted",
+      "design": "troubleshooting",
+      "title": "A model said the statements run was locked",
+      "surface": "troubleshoot",
+      "replay": "live-circuit/circuit/shell/troubleshoot/scenes.test.mjs",
+      "digest": "sha256:752bd503973e73bf8c7fec435fe213887d5a05f05a7fc24b19db57321b596491",
+      "chapters": [
+        {
+          "id": "seen",
+          "title": "What you were told",
+          "screen": "troubleshooting/claim-refuted/seen",
+          "beats": [
+            {
+              "id": "troubleshooting/claim-refuted/seen/answer",
+              "hooks": [
+                "screen:frame"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "troubleshooting/claim-refuted/seen/ask",
+              "hooks": [
+                "agent",
+                "input:ask",
+                "ask:go"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "troubleshooting/claim-refuted/seen/testimony",
+              "by": "agent",
+              "hooks": [
+                "read:conversation"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "rows",
+          "title": "The rows",
+          "screen": "troubleshooting/claim-refuted/rows",
+          "beats": [
+            {
+              "id": "troubleshooting/claim-refuted/rows/trace",
+              "by": "agent",
+              "hooks": [
+                "place:run-analysis",
+                "read:trace"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "troubleshooting/claim-refuted/rows/lease",
+              "by": "agent",
+              "hooks": [
+                "in:prop:1",
+                "in:line:lease",
+                "in:other:open",
+                "read:lease"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "troubleshooting/claim-refuted/rows/wrong-run",
+              "hooks": [
+                "hyp:other-run"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "troubleshooting/claim-refuted/rows/chain",
+              "by": "agent",
+              "hooks": [
+                "in:line:blocking:lease",
+                "read:chain"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "circuit",
+          "title": "The circuit",
+          "screen": "troubleshooting/claim-refuted/circuit",
+          "beats": [
+            {
+              "id": "troubleshooting/claim-refuted/circuit/open",
+              "by": "agent",
+              "hooks": [
+                "place:maintenance",
+                "read:circuit"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "troubleshooting/claim-refuted/circuit/reveal",
+              "by": "agent",
+              "hooks": [
+                "in:operation:scrape-balance-sheet"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "troubleshooting/claim-refuted/circuit/cause",
+              "hooks": [
+                "hyp:other-run"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "unknown",
+          "title": "What can't be known",
+          "screen": "troubleshooting/claim-refuted/unknown",
+          "beats": [
+            {
+              "id": "troubleshooting/claim-refuted/unknown/silence",
+              "by": "agent",
+              "hooks": [
+                "place:run-analysis",
+                "read:capture"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "troubleshooting/claim-refuted/unknown/unresolved",
+              "hooks": [
+                "hyp:earlier-wait"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "record",
+          "title": "Put on the record",
+          "screen": "troubleshooting/claim-refuted/record",
+          "beats": [
+            {
+              "id": "troubleshooting/claim-refuted/record/package",
+              "hooks": [
+                "remedy:record",
+                "approve:record"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "troubleshooting/claim-refuted/record/across",
+              "by": "agent",
+              "hooks": [
+                "in:cv:across",
+                "verify:across"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "troubleshooting/claim-refuted/record/conversation",
+              "by": "agent",
+              "hooks": [
+                "place:agent",
+                "verify:conversation"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "troubleshooting/claim-refuted/record/done",
+              "hooks": [
+                "done"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "troubleshooting/estate-empty",
+      "design": "troubleshooting",
+      "title": "Maintenance can't read what it stands on",
+      "surface": "troubleshoot",
+      "replay": "live-circuit/circuit/shell/troubleshoot/scenes.test.mjs",
+      "digest": "sha256:4f7b3ff6412b7c733637ea50d118650d4cf658b5c393512bb43cadb8062dd284",
+      "chapters": [
+        {
+          "id": "seen",
+          "title": "What you saw",
+          "screen": "troubleshooting/estate-empty/seen",
+          "beats": [
+            {
+              "id": "troubleshooting/estate-empty/seen/page",
+              "hooks": [
+                "screen:words"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "troubleshooting/estate-empty/seen/ask",
+              "hooks": [
+                "agent",
+                "input:ask",
+                "ask:go"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "troubleshooting/estate-empty/seen/plan",
+              "by": "agent",
+              "hooks": [
+                "hyp:refused",
+                "hyp:none"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "angles",
+          "title": "Every angle",
+          "screen": "troubleshooting/estate-empty/angles",
+          "beats": [
+            {
+              "id": "troubleshooting/estate-empty/angles/page-read",
+              "by": "agent",
+              "hooks": [
+                "read:page"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "troubleshooting/estate-empty/angles/reads",
+              "by": "agent",
+              "hooks": [
+                "status:workspace",
+                "read:reads"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "troubleshooting/estate-empty/angles/session",
+              "by": "agent",
+              "hooks": [
+                "section:session",
+                "read:session"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "troubleshooting/estate-empty/angles/refused",
+              "hooks": [
+                "hyp:refused"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "troubleshooting/estate-empty/angles/finding",
+              "hooks": [
+                "finding:page-state"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "troubleshooting/estate-empty/angles/procedure",
+              "by": "agent",
+              "hooks": [
+                "place:api-catalogue",
+                "in:input:filter",
+                "in:obj:identity:evidence.list_run_summaries",
+                "read:procedure"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "troubleshooting/estate-empty/angles/two-ways",
+              "by": "agent",
+              "hooks": [
+                "angle:procedure",
+                "hyp:unreadable"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "troubleshooting/estate-empty/angles/query",
+              "by": "agent",
+              "hooks": [
+                "angle:query"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "troubleshooting/estate-empty/angles/run-query",
+              "hooks": [
+                "run:query"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "troubleshooting/estate-empty/angles/explorer",
+              "by": "agent",
+              "hooks": [
+                "place:explorer",
+                "read:explorer"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "troubleshooting/estate-empty/angles/cause",
+              "hooks": [
+                "hyp:none"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "fix",
+          "title": "Put it right",
+          "screen": "troubleshooting/estate-empty/fix",
+          "beats": [
+            {
+              "id": "troubleshooting/estate-empty/fix/should",
+              "by": "agent",
+              "hooks": [
+                "place:maintenance",
+                "remedy:empty-state"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "troubleshooting/estate-empty/fix/needs",
+              "by": "agent",
+              "hooks": [
+                "need:estate-empty-state",
+                "finding:bound-reads-empty"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "troubleshooting/estate-empty/fix/first-run",
+              "hooks": [
+                "place:explorer",
+                "input:objective",
+                "objective:go"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "checked",
+          "title": "Checked from two places",
+          "screen": "troubleshooting/estate-empty/checked",
+          "beats": [
+            {
+              "id": "troubleshooting/estate-empty/checked/strip",
+              "by": "agent",
+              "hooks": [
+                "verify:strip"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "troubleshooting/estate-empty/checked/estate",
+              "by": "agent",
+              "hooks": [
+                "place:maintenance",
+                "verify:estate"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "troubleshooting/estate-empty/checked/done",
+              "hooks": [
+                "done"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "screens": [
+    {
+      "id": "troubleshooting/claim-refuted/seen",
+      "design": "troubleshooting",
+      "title": "A model said the statements run was locked: What you were told",
+      "surface": "troubleshoot",
+      "scene": "troubleshooting/claim-refuted",
+      "beat": "troubleshooting/claim-refuted/seen/testimony",
+      "captures": [
+        "troubleshooting/claim-refuted/seen@web-dark-1600",
+        "troubleshooting/claim-refuted/seen@web-light-1600",
+        "troubleshooting/claim-refuted/seen@desktop-dark-1600",
+        "troubleshooting/claim-refuted/seen@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "troubleshooting/claim-refuted/rows",
+      "design": "troubleshooting",
+      "title": "A model said the statements run was locked: The rows",
+      "surface": "troubleshoot",
+      "scene": "troubleshooting/claim-refuted",
+      "beat": "troubleshooting/claim-refuted/rows/chain",
+      "captures": [
+        "troubleshooting/claim-refuted/rows@web-dark-1600",
+        "troubleshooting/claim-refuted/rows@web-light-1600",
+        "troubleshooting/claim-refuted/rows@desktop-dark-1600",
+        "troubleshooting/claim-refuted/rows@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "troubleshooting/claim-refuted/circuit",
+      "design": "troubleshooting",
+      "title": "A model said the statements run was locked: The circuit",
+      "surface": "troubleshoot",
+      "scene": "troubleshooting/claim-refuted",
+      "beat": "troubleshooting/claim-refuted/circuit/cause",
+      "captures": [
+        "troubleshooting/claim-refuted/circuit@web-dark-1600",
+        "troubleshooting/claim-refuted/circuit@web-light-1600",
+        "troubleshooting/claim-refuted/circuit@desktop-dark-1600",
+        "troubleshooting/claim-refuted/circuit@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "troubleshooting/claim-refuted/unknown",
+      "design": "troubleshooting",
+      "title": "A model said the statements run was locked: What can't be known",
+      "surface": "troubleshoot",
+      "scene": "troubleshooting/claim-refuted",
+      "beat": "troubleshooting/claim-refuted/unknown/unresolved",
+      "captures": [
+        "troubleshooting/claim-refuted/unknown@web-dark-1600",
+        "troubleshooting/claim-refuted/unknown@web-light-1600",
+        "troubleshooting/claim-refuted/unknown@desktop-dark-1600",
+        "troubleshooting/claim-refuted/unknown@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "troubleshooting/claim-refuted/record",
+      "design": "troubleshooting",
+      "title": "A model said the statements run was locked: Put on the record",
+      "surface": "troubleshoot",
+      "scene": "troubleshooting/claim-refuted",
+      "beat": "troubleshooting/claim-refuted/record/done",
+      "captures": [
+        "troubleshooting/claim-refuted/record@web-dark-1600",
+        "troubleshooting/claim-refuted/record@web-light-1600",
+        "troubleshooting/claim-refuted/record@desktop-dark-1600",
+        "troubleshooting/claim-refuted/record@desktop-light-1600",
+        "troubleshooting/claim-refuted/record@web-dark-390",
+        "troubleshooting/claim-refuted/record@web-light-390"
+      ]
+    },
+    {
+      "id": "troubleshooting/estate-empty/seen",
+      "design": "troubleshooting",
+      "title": "Maintenance can't read what it stands on: What you saw",
+      "surface": "troubleshoot",
+      "scene": "troubleshooting/estate-empty",
+      "beat": "troubleshooting/estate-empty/seen/plan",
+      "captures": [
+        "troubleshooting/estate-empty/seen@web-dark-1600",
+        "troubleshooting/estate-empty/seen@web-light-1600",
+        "troubleshooting/estate-empty/seen@desktop-dark-1600",
+        "troubleshooting/estate-empty/seen@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "troubleshooting/estate-empty/angles",
+      "design": "troubleshooting",
+      "title": "Maintenance can't read what it stands on: Every angle",
+      "surface": "troubleshoot",
+      "scene": "troubleshooting/estate-empty",
+      "beat": "troubleshooting/estate-empty/angles/cause",
+      "captures": [
+        "troubleshooting/estate-empty/angles@web-dark-1600",
+        "troubleshooting/estate-empty/angles@web-light-1600",
+        "troubleshooting/estate-empty/angles@desktop-dark-1600",
+        "troubleshooting/estate-empty/angles@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "troubleshooting/estate-empty/fix",
+      "design": "troubleshooting",
+      "title": "Maintenance can't read what it stands on: Put it right",
+      "surface": "troubleshoot",
+      "scene": "troubleshooting/estate-empty",
+      "beat": "troubleshooting/estate-empty/fix/first-run",
+      "captures": [
+        "troubleshooting/estate-empty/fix@web-dark-1600",
+        "troubleshooting/estate-empty/fix@web-light-1600",
+        "troubleshooting/estate-empty/fix@desktop-dark-1600",
+        "troubleshooting/estate-empty/fix@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "troubleshooting/estate-empty/checked",
+      "design": "troubleshooting",
+      "title": "Maintenance can't read what it stands on: Checked from two places",
+      "surface": "troubleshoot",
+      "scene": "troubleshooting/estate-empty",
+      "beat": "troubleshooting/estate-empty/checked/done",
+      "captures": [
+        "troubleshooting/estate-empty/checked@web-dark-1600",
+        "troubleshooting/estate-empty/checked@web-light-1600",
+        "troubleshooting/estate-empty/checked@desktop-dark-1600",
+        "troubleshooting/estate-empty/checked@desktop-light-1600",
+        "troubleshooting/estate-empty/checked@web-dark-390",
+        "troubleshooting/estate-empty/checked@web-light-390"
+      ]
+    }
+  ],
+  "captures": [
+    {
+      "id": "troubleshooting/claim-refuted/seen@web-dark-1600",
+      "screen": "troubleshooting/claim-refuted/seen",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "troubleshooting/claim-refuted/seen@web-light-1600",
+      "screen": "troubleshooting/claim-refuted/seen",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "troubleshooting/claim-refuted/seen@desktop-dark-1600",
+      "screen": "troubleshooting/claim-refuted/seen",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "troubleshooting/claim-refuted/seen@desktop-light-1600",
+      "screen": "troubleshooting/claim-refuted/seen",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "troubleshooting/claim-refuted/rows@web-dark-1600",
+      "screen": "troubleshooting/claim-refuted/rows",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "troubleshooting/claim-refuted/rows@web-light-1600",
+      "screen": "troubleshooting/claim-refuted/rows",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "troubleshooting/claim-refuted/rows@desktop-dark-1600",
+      "screen": "troubleshooting/claim-refuted/rows",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "troubleshooting/claim-refuted/rows@desktop-light-1600",
+      "screen": "troubleshooting/claim-refuted/rows",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "troubleshooting/claim-refuted/circuit@web-dark-1600",
+      "screen": "troubleshooting/claim-refuted/circuit",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "troubleshooting/claim-refuted/circuit@web-light-1600",
+      "screen": "troubleshooting/claim-refuted/circuit",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "troubleshooting/claim-refuted/circuit@desktop-dark-1600",
+      "screen": "troubleshooting/claim-refuted/circuit",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "troubleshooting/claim-refuted/circuit@desktop-light-1600",
+      "screen": "troubleshooting/claim-refuted/circuit",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "troubleshooting/claim-refuted/unknown@web-dark-1600",
+      "screen": "troubleshooting/claim-refuted/unknown",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "troubleshooting/claim-refuted/unknown@web-light-1600",
+      "screen": "troubleshooting/claim-refuted/unknown",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "troubleshooting/claim-refuted/unknown@desktop-dark-1600",
+      "screen": "troubleshooting/claim-refuted/unknown",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "troubleshooting/claim-refuted/unknown@desktop-light-1600",
+      "screen": "troubleshooting/claim-refuted/unknown",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "troubleshooting/claim-refuted/record@web-dark-1600",
+      "screen": "troubleshooting/claim-refuted/record",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "troubleshooting/claim-refuted/record@web-light-1600",
+      "screen": "troubleshooting/claim-refuted/record",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "troubleshooting/claim-refuted/record@desktop-dark-1600",
+      "screen": "troubleshooting/claim-refuted/record",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "troubleshooting/claim-refuted/record@desktop-light-1600",
+      "screen": "troubleshooting/claim-refuted/record",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "troubleshooting/estate-empty/seen@web-dark-1600",
+      "screen": "troubleshooting/estate-empty/seen",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "troubleshooting/estate-empty/seen@web-light-1600",
+      "screen": "troubleshooting/estate-empty/seen",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "troubleshooting/estate-empty/seen@desktop-dark-1600",
+      "screen": "troubleshooting/estate-empty/seen",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "troubleshooting/estate-empty/seen@desktop-light-1600",
+      "screen": "troubleshooting/estate-empty/seen",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "troubleshooting/estate-empty/angles@web-dark-1600",
+      "screen": "troubleshooting/estate-empty/angles",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "troubleshooting/estate-empty/angles@web-light-1600",
+      "screen": "troubleshooting/estate-empty/angles",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "troubleshooting/estate-empty/angles@desktop-dark-1600",
+      "screen": "troubleshooting/estate-empty/angles",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "troubleshooting/estate-empty/angles@desktop-light-1600",
+      "screen": "troubleshooting/estate-empty/angles",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "troubleshooting/estate-empty/fix@web-dark-1600",
+      "screen": "troubleshooting/estate-empty/fix",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "troubleshooting/estate-empty/fix@web-light-1600",
+      "screen": "troubleshooting/estate-empty/fix",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "troubleshooting/estate-empty/fix@desktop-dark-1600",
+      "screen": "troubleshooting/estate-empty/fix",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "troubleshooting/estate-empty/fix@desktop-light-1600",
+      "screen": "troubleshooting/estate-empty/fix",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "troubleshooting/estate-empty/checked@web-dark-1600",
+      "screen": "troubleshooting/estate-empty/checked",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "troubleshooting/estate-empty/checked@web-light-1600",
+      "screen": "troubleshooting/estate-empty/checked",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "troubleshooting/estate-empty/checked@desktop-dark-1600",
+      "screen": "troubleshooting/estate-empty/checked",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "troubleshooting/estate-empty/checked@desktop-light-1600",
+      "screen": "troubleshooting/estate-empty/checked",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "troubleshooting/claim-refuted/record@web-dark-390",
+      "screen": "troubleshooting/claim-refuted/record",
+      "client": "web",
+      "theme": "dark",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "troubleshooting/claim-refuted/record@web-light-390",
+      "screen": "troubleshooting/claim-refuted/record",
+      "client": "web",
+      "theme": "light",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "troubleshooting/estate-empty/checked@web-dark-390",
+      "screen": "troubleshooting/estate-empty/checked",
+      "client": "web",
+      "theme": "dark",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "troubleshooting/estate-empty/checked@web-light-390",
+      "screen": "troubleshooting/estate-empty/checked",
+      "client": "web",
+      "theme": "light",
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "adopted": {
+    "contracts": [
+      {
+        "design": "troubleshooting",
+        "name": "investigation",
+        "digest": "sha256:ead47f637b8363d1d4036d283e76f8f01e26d28063efeb1fa8385aa11f363552"
+      },
+      {
+        "design": "troubleshooting",
+        "name": "screens",
+        "digest": "sha256:3100d1715a68824d0f403ab234247c001e328f403199c039891e2a819f61c384"
+      },
+      {
+        "design": "troubleshooting",
+        "name": "uses",
+        "digest": "sha256:a2ddab9b176b9a665dde5cdab18dab2fa30bb0e6bd1c10d755541c42de1ff510"
+      },
+      {
+        "design": "troubleshooting",
+        "name": "look",
+        "digest": "sha256:5e6bb3b81ab09d0c088c8b6d91a777d1d0fedf8642099abb2f7e7b3edde1c99a"
+      },
+      {
+        "design": "troubleshooting",
+        "name": "surface",
+        "digest": "sha256:87da61e4224e613b3d57e87a76b889099525936545247677acd9b45b386e1cc9"
+      },
+      {
+        "design": "troubleshooting",
+        "name": "scene",
+        "digest": "sha256:db0b7a9965c6445a1c5e8fb4dbee6ddb11d4ed6b66f71ccd57d110e4b6ec0e13"
+      }
+    ],
+    "styles": [
+      {
+        "design": "troubleshooting",
+        "name": "styles/dock.css",
+        "digest": "sha256:2ae5593efd5a63858fedaafd672b13323f24c0039bd6cccb0645b32abdf844ee"
+      }
+    ]
+  },
+  "kernels": {
+    "design": "circuit-maintenance",
+    "file": "data/kernels.json",
+    "digest": "sha256:df6db8e4a400989bc9e96c5a9d0f1deab929acabbd92fa7d47ca6ee31173a7d7",
+    "rule": "Every provider a circuit draws on a surface that draws circuits stands under exactly one runtime kernel, wired to it once: the kernel its profile names (a profile of the kernels document, or the one its port's declared language gives it), else the run's own kernel through the generic capability invocation, which is the document's first when the run names none.",
+    "kernels": [
+      {
+        "id": "node",
+        "word": "Node",
+        "runtime": "Node 20.19.0"
+      },
+      {
+        "id": "csharp",
+        "word": ".NET",
+        "runtime": ".NET 10.0.6"
+      },
+      {
+        "id": "java",
+        "word": "Java",
+        "runtime": "Java 21.0.12"
+      },
+      {
+        "id": "python",
+        "word": "Python",
+        "runtime": "Python 3.12.10"
+      }
+    ],
+    "profiles": {
+      "triage-ticket": "node",
+      "invoice-late-fee": "csharp",
+      "stock-reorder": "java",
+      "earnings-quality": "python"
+    },
+    "run": "node",
+    "surfaces": [
+      "troubleshoot"
+    ]
+  },
+  "evidence": {
+    "beat": [
+      "replay",
+      "hooks"
+    ],
+    "capture": [
+      "screenshot",
+      "console",
+      "nothing-admitted"
+    ],
+    "panel": [
+      "handle",
+      "variable"
+    ],
+    "contract": [
+      "held"
+    ],
+    "style": [
+      "carried"
+    ],
+    "kernels": [
+      "recorded",
+      "wired",
+      "rule",
+      "seen"
+    ]
+  },
+  "totals": {
+    "scenes": 2,
+    "chapters": 9,
+    "beats": 36,
+    "sej": 0,
+    "agent": 21,
+    "hooks": 52,
+    "screens": 9,
+    "captures": 40,
+    "panels": 1,
+    "contracts": 6,
+    "styles": 1,
+    "kernels": 40
+  }
+}

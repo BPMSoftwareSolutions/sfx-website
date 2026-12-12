@@ -17,6 +17,7 @@ node_modules/
 *.zip
 dist/
 coverage/
+!docs/integration/coverage/
 
 # OS / editor
 .DS_Store

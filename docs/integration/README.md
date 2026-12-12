@@ -8,7 +8,7 @@ Every integration plan written for sfx-platform carries a **coverage map**: a JS
 
 Before this, each plan gave its scenes' counts in prose, typed by hand, and they drifted: Run Analysis said 114 steps and its `recover` scene 13, where the scenes held 119 and 18 at the plan's own commit; the coding agent's plan pinned `9ddfbb27` as the commit that last changed the design, and counted 282 beats there, but the design changed after it and holds 281; and circuit maintenance's 17 scenes, the console's own design, were in no plan at all (the parity design's build guide replays four of them). The map closes all three.
 
-## The five plans and their maps
+## The six plans and their maps
 
 | Plan | Map | Designs it owns |
 |---|---|---|
@@ -17,6 +17,7 @@ Before this, each plan gave its scenes' counts in prose, typed by hand, and they
 | [The coding agent](../coding-agent-integration.md#coverage-every-scene-and-screen-traced-and-proved) | [coverage/coding-agent.json](coverage/coding-agent.json) | Every scene of the coding agent |
 | [Run Analysis](../run-analysis-integration.md#coverage-every-scene-and-screen-traced-and-proved) | [coverage/run-analysis.json](coverage/run-analysis.json) | Every scene of Run Analysis |
 | [The capability experience](../capability-experience-integration.md#coverage-every-scene-and-screen-traced-and-proved) | [coverage/capability-experience.json](coverage/capability-experience.json) | Its run and alignment pages in every state of the repair walk, the second run, the empty state and the switch both ways |
+| [Troubleshooting from every angle](../troubleshooting-integration.md#coverage-every-scene-and-screen-traced-and-proved) | [coverage/troubleshooting.json](coverage/troubleshooting.json) | Every scene of troubleshooting, played in the agent's dock (Troubleshoot) across the shell's places |
 
 Every scene of every design a plan names is owned by exactly one plan; the tool fails when one is owned by none or by two. Each plan's own section, between its coverage markers, is written by the tool from its map: the designs and where they play, every scene with its screens in order, the screens without a scene, the surfaces and their panels, the captures, and what is taken from the designs.
 
@@ -94,9 +95,9 @@ The agent runs the gate before it hands the plan back, and pastes its last lines
 
 | What | Cost | Grows with |
 |---|---|---|
-| A map in sfx-website | 88 KB (Run Analysis) to 536 KB (the API catalogue) of JSON each, computed in a second or two from files already here; no read of the estate | The designs' scenes |
+| A map in sfx-website | 31 KB (troubleshooting) to 536 KB (the API catalogue) of JSON each, computed in a second or two from files already here; no read of the estate | The designs' scenes |
 | The beats' evidence | Nothing beyond the replay the plan already runs | The beats |
-| The captures | One page load and a replay per capture: 142 for Run Analysis, 304 for the coding agent, 400 for the experience, 482 for the shared engine, 682 for the API catalogue. Their time is measured at the first run and recorded in the plan's record. No inference | The screens, times clients, themes and sizes |
+| The captures | One page load and a replay per capture: 40 for troubleshooting, 142 for Run Analysis, 304 for the coding agent, 400 for the experience, 482 for the shared engine, 682 for the API catalogue. Their time is measured at the first run and recorded in the plan's record. No inference | The screens, times clients, themes and sizes |
 | The screenshots | About 150 to 400 KB each, kept under `.coverage/` on the machine that made them, never committed; the ledger names each by its SHA-256 | The captures |
 | The kernels' evidence | A few dozen bytes per provider drawn, on each capture of a screen that draws circuits; read from the drawing the capture already made | The providers each screen draws |
 | The ledger | A few hundred bytes per beat and per capture, committed | The map |

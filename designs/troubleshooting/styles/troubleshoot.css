@@ -2,7 +2,7 @@
  * Troubleshooting from every angle. The shell, the lenses, the tiles, the chips with their popups, the buttons and the agent's dock are
  * circuit maintenance's (styles/circuit.css: .app, .top, .viewbar, .stage, .lens, .tile, .chips .chip .pop, .act, .tb, .ag-dock, .rp-list),
  * read where that design keeps them, as API catalogue maintenance and Run Analysis read them. This sheet only lays out what this design adds:
- * the held page's frame, Explorer's run strip, an icon-only guide, an explanation's standing, and evidence in the dock. Every panel is resized
+ * the held page's frame, Explorer's run strip, the shell's own pages and the review page. The dock's rows are styles/dock.css. Every panel is resized
  * by the shared splitter (look.json panels).
  */
 body { overflow: hidden; }
@@ -36,47 +36,6 @@ body { overflow: hidden; }
 .tb-mark.failed { background: var(--red); }
 .tb-head { position: absolute; top: -2px; width: 2px; height: 24px; background: var(--cyan); }
 .tb-at { font: 11.5px/1 var(--mono, monospace); color: var(--ink3); white-space: nowrap; }
-
-/* An icon that guides on its own: the shared chip with its words kept for its popup. */
-.tb-g { display: inline-flex; flex-wrap: nowrap; }
-.tb-g .chip.icon-only { height: 24px; width: 24px; padding: 0; justify-content: center; border: 0; background: none; color: var(--tone, var(--ink2)); }
-.tb-g .chip.icon-only:hover, .tb-g .chip.icon-only:focus-visible { background: var(--raise); }
-.tb-g .chip.icon-only > .chip-w { display: none; }
-.tb-g .chip .pop { left: 0; right: auto; bottom: auto; top: calc(100% + 6px); width: 300px; }
-.ag-dock .tb-g .chip .pop, .top-acts .tb-g .chip .pop { left: auto; right: 0; }
-.tb-g .chip:focus-visible .pop { display: grid; }
-
-/* The dock in Troubleshoot: rows within the shared repair list. */
-.tb-dock .tb-ask { font: 13px/1.45 inherit; padding: 8px 10px; border-radius: 9px; border: 1px solid var(--line2); background: var(--bg); color: var(--ink); resize: vertical; }
-.tb-row { display: flex; gap: 8px; align-items: flex-start; font-size: 12.5px; }
-.tb-row > div { display: grid; gap: 2px; min-width: 0; }
-.tb-row small { color: var(--ink3); }
-.tb-rowb { width: 100%; display: flex; gap: 8px; align-items: flex-start; border: 0; padding: 0; background: none; color: var(--ink); text-align: left; cursor: pointer; font: inherit; font-size: 12.5px; }
-.tb-rowb > .ic { width: 16px; height: 16px; flex: none; margin-top: 2px; color: var(--ink2); }
-.tb-says { flex: 1; min-width: 0; }
-.tb-a { flex: 1; display: grid; gap: 2px; min-width: 0; }
-.tb-a small { color: var(--ink2); }
-.tb-st { display: inline-flex; align-items: center; gap: 4px; flex: none; font-size: 11.5px; font-weight: 700; color: var(--tone); white-space: nowrap; }
-.tb-st .ic { width: 13px; height: 13px; }
-.tb-hyp.st-refuted .tb-says { text-decoration: line-through; color: var(--ink3); }
-.tb-hyp.st-established { border-color: color-mix(in srgb, var(--green) 55%, var(--line)); }
-.tb-hyp.st-unresolved { border-color: color-mix(in srgb, var(--amber) 45%, var(--line)); }
-.rp-item.is-open { border-color: var(--blue); }
-.tb-testimony { border-style: dashed; }
-.tb-marks { display: flex; gap: 2px; justify-content: flex-end; }
-.tb-open, .tb-bears { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
-.tb-plan li { padding: 2px 0; }
-.tb-f.lv-block { border-color: color-mix(in srgb, var(--red) 50%, var(--line)); }
-.tb-f.lv-warn { border-color: color-mix(in srgb, var(--amber) 45%, var(--line)); }
-.tb-f small { color: var(--ink3); white-space: nowrap; }
-.tb-ev { display: grid; gap: 6px; min-width: 0; }
-.tb-ev blockquote { margin: 0; padding: 8px 10px; border-left: 3px solid var(--violet); background: var(--bg); border-radius: 0 8px 8px 0; font-size: 12.5px; }
-.tb-ev .sej-out { margin: 0; max-height: 260px; overflow: auto; }
-.tb-lines { display: grid; grid-template-columns: 42px minmax(0, 1fr); gap: 6px; }
-.tb-lines > span { font: 11px/1.6 var(--mono, monospace); color: var(--ink3); text-align: right; }
-.tb-steps { margin: 0; padding-left: 20px; font: 11.5px/1.6 var(--mono, monospace); color: var(--ink2); }
-.tb-chips { justify-content: flex-start; }
-.tb-done { padding: 10px 12px; border-radius: 10px; border: 1px solid color-mix(in srgb, var(--green) 50%, var(--line)); }
 
 /* The review page */
 .rv { max-width: 1180px; margin: 0 auto; padding: 28px 24px 60px; display: grid; gap: 24px; }
