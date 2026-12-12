@@ -1,0 +1,104 @@
+// @ts-check
+/**
+ * Every check this design holds, in seconds, with no browser and nothing read live: the data holds its contracts (the bundle throws on the
+ * first that fails, the owner's listing and the use cases included); every glyph it names is one of the app's sprite; every need a beat files
+ * and every operator's need is in needs.json; each scene's words are written to be heard (src/policy/video-production.json speech); each
+ * source carries its feature spec, in step with its SEJ; every circuit the scenes draw stands the frontend kernel over each host provider it
+ * calls; each scene, replayed beat by beat as the player plays it, presses only what the screen draws and ends complete (parity held on the
+ * last revision, the file replaced); parity is fresh by digest, its last revision holding on every example at every step; and every
+ * fixture, fresh by digest, holds through both runners (the shared engine's fixture law and the frontend kernel's own), each ending where
+ * it expects, every source's spec proved by the fixtures its scenarios name.
+ *
+ *   node designs/frontend-kernel/scripts/check.mjs
+ */
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { iconNames } from '../../../src/views/workbench/icons.js';
+import { measure, said } from '../../../scripts/video/speech.mjs';
+import { featureFindingsOf } from '../../circuit-maintenance/js/feature.js';
+import { circuitDocOfSej } from '../../circuit-maintenance/js/from-sej.js';
+import { layoutCircuit } from '../../circuit-maintenance/js/layout.js';
+import { bundle } from './bundle.mjs';
+import { DESIGN } from './compose.mjs';
+import { fixtureRun } from '../js/kernel.js';
+import { apply, begin, beatsOf, fixtureRuns, givenOf, initial, runnable, shellHtml, sourcesAt, targets, typeIn, viaOf } from '../js/view.js';
+
+const t0 = Date.now();
+const D = JSON.parse(JSON.stringify(bundle()));
+const glyphs = new Set(iconNames);
+const speech = JSON.parse(fs.readFileSync(path.resolve(DESIGN, '../../src/policy/video-production.json'), 'utf8')).speech.rules;
+let n = 0;
+const ok = (/** @type {boolean} */ c, /** @type {string} */ m) => { assert(c, m); n++; };
+
+// Glyphs: the data's and every literal the screens draw.
+const named = [
+  ...D.surface.shell.views.map((/** @type {any} */ v) => v.glyph), D.surface.shell.here.glyph,
+  ...Object.values(D.surface.files.states).map((/** @type {any} */ s) => s.glyph),
+  ...D.surface.review.rules.map((/** @type {any} */ r) => r.glyph),
+  D.kernel.kernel.glyph, ...D.kernel.loop.map((/** @type {any} */ x) => x.glyph), ...D.kernel.hosts.map((/** @type {any} */ h) => h.glyph), ...D.kernel.shapes.map((/** @type {any} */ s) => s.glyph),
+  ...D.uses.map((/** @type {any} */ u) => u.glyph), ...D.inventory.folders.map((/** @type {any} */ f) => f.glyph),
+  ...Object.values(D.modules).flatMap((/** @type {any} */ m) => m.live.controls.map((/** @type {any} */ c) => c.glyph)),
+];
+for (const f of ['js/view.js', 'js/review.js']) for (const x of fs.readFileSync(path.join(DESIGN, f), 'utf8').matchAll(/icon\('([a-z-]+)'\)/g)) named.push(x[1]);
+for (const g of named) ok(glyphs.has(g), `the app has no glyph ${g}`);
+
+// Needs: every one a beat files is kept, every beat a need names is a beat, and every operator names its need.
+const beatIds = new Set(Object.values(D.scenes).flatMap((/** @type {any} */ s) => beatsOf(s).map((/** @type {any} */ b) => `${s.id}#${b.id}`)));
+for (const x of D.needs) for (const b of x.beats) ok(beatIds.has(b), `need ${x.id} names ${b}, which no scene has`);
+for (const o of D.kernel.operators) ok(D.needs.some((/** @type {any} */ x) => x.id === o.need), `operator ${o.op} names ${o.need}, not in needs.json`);
+
+for (const [id, scene] of Object.entries(D.scenes)) {
+  const beats = beatsOf(scene);
+  assert.deepEqual(measure(beats, speech, (x) => said(x, { measured: true })), [], `${id}: narration`);
+  n++;
+
+  // Replayed as the player plays it: each beat begins (its SEJ lands), then each part it names is reached (through the place it is on) and
+  // pressed, and every part it presses or rests on is one the screen draws.
+  let S = initial(D, id);
+  for (let k = 0; k < beats.length; k++) {
+    S = begin(D, S, k);
+    for (const a of beats[k].do) {
+      const t = a.click ?? a.hover ?? a.type;
+      if (!t) continue;
+      const drawn = () => targets(D, S).has(t) && shellHtml(D, S).includes(`data-t="${t}"`);
+      if (!drawn()) { const v = viaOf(D, S, t); if (v) S = apply(D, S, v); }
+      ok(drawn(), `${id} beat ${k + 1} (${beats[k].id}) presses ${t}, which the screen doesn't draw`);
+      if (a.click) S = apply(D, S, a.click);
+      else if (a.type) S = typeIn(S, a.type, a.text);
+    }
+  }
+  const m = /** @type {any} */ (Object.values(D.modules).find((/** @type {any} */ x) => x.scene === id));
+  ok(S.approved, `${id} ends with the file not replaced`);
+  ok(S.parity === m.revisions.at(-1).n, `${id} ends without parity run on its last revision`);
+
+  // Every source carries its spec, in step with its SEJ; every circuit stands the frontend kernel over each host provider it calls.
+  const sources = sourcesAt(D, S);
+  for (const src0 of Object.values(sources)) {
+    const src = { ...src0, examples: m.fixtures.filter((/** @type {any} */ f) => f.source === src0.id).map((/** @type {any} */ f) => ({ label: f.label, given: givenOf(m, f), answers: f.answers, expect: f.expect })) };
+    const found = featureFindingsOf(src.feature, src);
+    ok(!found.length, `${id}: ${src.id}'s spec and SEJ disagree: ${found.map((f) => f.rule + ' ' + JSON.stringify(f.vars)).join('; ')}`);
+    const hosts = (src.steps ?? []).filter((/** @type {any} */ s) => s.provider).map((/** @type {any} */ s) => s.provider);
+    const lay = layoutCircuit(circuitDocOfSej(src, { derives: D.cm.sej.derives, namespace: 'sidefx:frontend' }), [], D.cm.look.layout, { edit: false, kernels: D.cm.kernels, kernel: D.kernel.kernel.id });
+    for (const h of hosts) ok(D.kernel.profiles[h]?.kernel === D.kernel.kernel.id, `${src.id}: ${h} is not profiled onto the frontend kernel`);
+    if (hosts.length) ok(lay.parts.some((/** @type {any} */ p) => p.t === `kernel:${D.kernel.kernel.id}`), `${src.id}: its circuit stands no frontend kernel over its providers`);
+  }
+
+  // Parity: fresh by digest, and the last revision holds on every example at every step.
+  ok(!m.stale, `${m.id}: parity is stale; run node designs/frontend-kernel/scripts/parity.mjs ${m.id}`);
+  // Fixtures: fresh, every outcome of every source proved, each held the same through both runners.
+  ok(!m.fixturesStale, `${m.id}: its fixtures are stale; run node designs/frontend-kernel/scripts/fixtures.mjs ${m.id}`);
+  const outcomes = Object.values(sources).flatMap((/** @type {any} */ x) => x.outcomes.map((/** @type {any} */ o) => `${x.id}#${o.id}`));
+  const shown = fixtureRuns(D, S);
+  for (const o of outcomes) ok(shown.some((x) => x.key === o), `${m.id}: no fixture reaches ${o}`);
+  const world = runnable(D, sources);
+  for (const x of shown) {
+    ok(!!x.run?.holds, `${m.id}: "${x.f.label}" doesn't hold by the fixture law: ${x.run?.outcome ?? JSON.stringify(x.run?.caught)}`);
+    ok(x.run.steps.filter((/** @type {any} */ st) => st.provider && !st.skipped).every((/** @type {any} */ st) => st.resolution?.kernel === D.kernel.kernel.id), `${m.id}: "${x.f.label}" has a call not resolved by the frontend kernel`);
+    const k = await fixtureRun(world[x.f.source], { ...x.f, given: givenOf(m, x.f) }, { contractsOf: (/** @type {string} */ p) => D.kernel.contracts[p] ?? { request: null, answer: null }, resolutionOf: (/** @type {string} */ p) => D.kernel.profiles[p] ?? null, world });
+    ok(k.holds && k.outcome === x.run.outcome, `${m.id}: "${x.f.label}" ends at ${k.outcome} through the kernel, ${x.run.outcome} by the fixture law`);
+  }
+  const last = m.parity.revisions.find((/** @type {any} */ r) => r.n === m.revisions.at(-1).n);
+  ok(last?.holds && last.examples.every((/** @type {any} */ e) => e.steps.every((/** @type {any} */ s) => s.same)), `${m.id}: its last revision doesn't hold`);
+}
+console.log(`${n} checks held in ${Date.now() - t0} ms.`);

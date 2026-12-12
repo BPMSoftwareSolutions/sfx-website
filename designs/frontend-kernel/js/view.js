@@ -1,0 +1,438 @@
+// @ts-check
+/**
+ * The frontend kernel design's screens, pure: a state and the data (bundle.json) in, HTML out, in circuit maintenance's shell, lenses and
+ * dock (styles/circuit.css), so sfx-platform takes them as they are. Three screens in the coding agent's place: Files (the owner's listing of
+ * the console's files, by folder, each file's state and what the reader marks), a file (its code in colour, its SEJ as the scene has
+ * written it, the circuit the shared engine draws from that SEJ with the frontend kernel over every host provider, a part's SEJ and spec on
+ * a click, the strip of the last step's change, its ports, and parity as the headless browser kept it) and Kernel (its loop, its host
+ * providers and their contracts, what code becomes, the operators it adds and its manifest). The dock is the coding agent's.
+ *
+ *   initial(D, scene) · apply(D, S, target) · seek(D, scene, k) · targets(D, S) · shellHtml(D, S) · typeIn(S, target, text)
+ *   sourcesAt(D, S) the sources the scene has written by its current beat (circuit maintenance's applySejEdits on the scene's edits)
+ */
+import { applySejEdits, circuitDocOfSej, fixtureRunOf } from '../../circuit-maintenance/js/from-sej.js';
+import { layoutCircuit } from '../../circuit-maintenance/js/layout.js';
+import { drawCircuit } from '../../circuit-maintenance/js/draw.js';
+import { stripOfSources, stripHtmlOf, revealOfDoc, fixtureHtmlOf, linkedRevealHtmlOf } from '../../circuit-maintenance/js/sej-strip.js';
+import { specOfPart } from '../../circuit-maintenance/js/feature.js';
+import { fill } from '../../circuit-maintenance/js/model.js';
+import { icon } from '../../circuit-maintenance/js/lens.js';
+import { paintOf } from '../../coding-agent/js/syntax.js';
+import './operators.js';
+
+/** @param {any} v */
+export const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+/** @param {any} scene */
+export const beatsOf = (scene) => scene.chapters.flatMap((/** @type {any} */ c) => c.beats.map((/** @type {any} */ b) => ({ ...b, chapter: c.id })));
+/** A size as a person reads it. @param {any} D @param {number} n */
+const size = (D, n) => (n >= D.look.files.kb * D.look.files.kb ? `${(n / D.look.files.kb / D.look.files.kb).toFixed(2)} MB` : `${(n / D.look.files.kb).toFixed(1)} KB`);
+/** @param {string} t @param {string} inner @param {string} [cls] @param {string} [label] */
+const btn = (t, inner, cls = '', label = '') => `<button type="button" class="${cls}" data-t="${esc(t)}"${label ? ` aria-label="${esc(label)}" title="${esc(label)}"` : ''}>${inner}</button>`;
+/** A glyph that guides: the shared chip with its popup, on hover or keyboard focus, themed, with no script. @param {string} g @param {string} title @param {string} [about] @param {string} [cls] @param {string} [t] */
+const guide = (g, title, about = '', cls = '', t = '') => `<span class="chips fk-g"><span class="chip ${cls}" tabindex="0" aria-label="${esc(title)}"${t ? ` data-t="${esc(t)}"` : ''}>${icon(g)}<span class="chip-w">${esc(title)}</span><span class="pop" role="tooltip"><b>${esc(title)}</b>${about ? `<span>${esc(about)}</span>` : ''}</span></span></span>`;
+/** A lens: the shared panel with its medal, title and line. @param {string} tone @param {string} g @param {string} title @param {string} line @param {string} body @param {string} [cls] */
+const lens = (tone, g, title, line, body, cls = '') => `<section class="lens ${cls}"><header class="lens-head tone-${tone}"><span class="medal">${icon(g)}</span><div class="lens-title"><h2>${esc(title)}</h2>${line ? `<p>${esc(line)}</p>` : ''}</div></header>${body}</section>`;
+/** A pane's head: its icon and title, what it holds in the guide's popup. @param {string} g @param {string} title @param {string} about @param {string} [extra] */
+const paneHead = (g, title, about, extra = '') => `<h3>${icon(g)}<span>${esc(title)}</span>${extra}${guide('info', title, about, 'icon-only')}</h3>`;
+/** Code in colour, by the app's one editor renderer. @param {any} D @param {string} lang @param {string} text */
+const paint = (D, lang, text) => paintOf(D, lang, text);
+
+// ------------------------------------------------------------------ state
+
+/** @param {any} D @param {string} id */
+export function initial(D, id) {
+  const sc = D.scenes[id];
+  return { scene: id, at: 0, screen: sc.start.screen, folder: 'circuit', file: null, dock: false, asked: false, form: {}, member: null, source: null, sel: null, parity: null, diff: false, lives: [], fixture: null, approved: false };
+}
+/** The module a scene moves. @param {any} D @param {any} S */
+export const moduleOf = (D, S) => Object.values(D.modules).find((/** @type {any} */ m) => m.scene === S.scene);
+/** @type {Map<string, any>} */
+const memo = new Map();
+/** The sources the scene has written by beat k. @param {any} D @param {string} scene @param {number} k */
+function sourcesAtBeat(D, scene, k) {
+  const key = `${scene}#${k}`;
+  if (!memo.has(key)) memo.set(key, applySejEdits({}, beatsOf(D.scenes[scene]).slice(0, k).flatMap((/** @type {any} */ b) => b.sej ?? [])));
+  return memo.get(key);
+}
+/** @param {any} D @param {any} S */
+export const sourcesAt = (D, S) => sourcesAtBeat(D, S.scene, S.at);
+/** The last beat at or before this one that wrote SEJ, and its index. @param {any} D @param {any} S */
+function lastEdit(D, S) {
+  const beats = beatsOf(D.scenes[S.scene]);
+  for (let i = S.at - 1; i >= 0; i--) if (beats[i].sej?.length) return { beat: beats[i], i };
+  return null;
+}
+/** The revision of the SEJ parity runs at this beat: the last one written by now. @param {any} D @param {any} S */
+function revisionNow(D, S) {
+  const m = moduleOf(D, S), beats = beatsOf(D.scenes[S.scene]);
+  const done = new Set(beats.slice(0, S.at).map((/** @type {any} */ b) => b.id));
+  return [...m.revisions].reverse().find((/** @type {any} */ r) => done.has(r.beat)) ?? null;
+}
+/** The parity kept for a revision. @param {any} D @param {any} S @param {number} n */
+const parityOf = (D, S, n) => moduleOf(D, S).parity?.revisions.find((/** @type {any} */ r) => r.n === n) ?? null;
+/** Parity holds on the SEJ as it stands. @param {any} D @param {any} S */
+const holdsNow = (D, S) => { const r = revisionNow(D, S); return !!(r && S.parity === r.n && parityOf(D, S, r.n)?.holds); };
+/** The state of a file in this scene. @param {any} D @param {any} S @param {string} id */
+function stateOf(D, S, id) {
+  const m = moduleOf(D, S);
+  if (id === m.file) return S.approved ? 'replaced' : holdsNow(D, S) ? 'sej' : 'code';
+  if (S.approved && m.imports.includes(id)) return 'staying';
+  return 'code';
+}
+
+/** @param {any} D @param {any} s0 @param {string} t */
+export function apply(D, s0, t) {
+  const s = { ...s0 };
+  const [k, ...rest] = t.split(':'), id = rest.join(':');
+  if (t === 'agent') s.dock = !s.dock;
+  else if (t === 'ask:go') s.asked = true;
+  else if (t === 'view:files') { s.screen = 'files'; s.sel = null; }
+  else if (t === 'view:kernel') { s.screen = 'kernel'; s.sel = null; }
+  else if (k === 'folder') { s.screen = 'files'; s.folder = id; }
+  else if (k === 'file') { s.screen = 'file'; s.file = id; s.sel = null; }
+  else if (k === 'member') s.member = id;
+  else if (k === 'source') { s.source = id; s.sel = null; }
+  else if (k === 'part') s.sel = id;
+  else if (t === 'close') s.sel = null;
+  else if (t === 'parity:run') { s.parity = revisionNow(D, s)?.n ?? null; s.diff = false; s.lives = []; }
+  else if (t === 'parity:diff') s.diff = true;
+  else if (k === 'fixture') s.fixture = id;
+  else if (k === 'live') s.lives = [...s.lives, id];
+  else if (t === 'approve:replace') s.approved = true;
+  return s;
+}
+/** Words typed into a field. @param {any} s @param {string} t @param {string} text */
+export const typeIn = (s, t, text) => ({ ...s, form: { ...s.form, [t.replace(/^input:/, '')]: text } });
+/** The state after the scene's first k beats, each beat's actions applied as it played them. @param {any} D @param {string} id @param {number} k */
+export function seek(D, id, k) {
+  let s = initial(D, id);
+  const beats = beatsOf(D.scenes[id]);
+  for (let i = 0; i < Math.min(k, beats.length); i++) {
+    s = { ...s, at: i + 1 };
+    // A source the beat writes is the one the SEJ pane shows next.
+    const wrote = beats[i].sej?.at(-1)?.source;
+    if (wrote) s.source = wrote;
+    for (const a of beats[i].do) {
+      if (a.type) s = typeIn(s, a.type, a.text);
+      else if (a.click) s = apply(D, s, a.click);
+    }
+  }
+  return s;
+}
+
+/** Every target the screen draws now, as beats name them. @param {any} D @param {any} S */
+export function targets(D, S) {
+  const out = new Set(['agent', 'view:files', 'view:kernel']);
+  const m = moduleOf(D, S);
+  if (S.screen === 'files') {
+    for (const f of D.inventory.folders) out.add(`folder:${f.id}`);
+    for (const x of Object.values(D.modules)) out.add(`file:${/** @type {any} */ (x).file}`);
+  }
+  if (S.screen === 'file') {
+    for (const x of m.members) out.add(`member:${x.name}`);
+    const src = sourcesAt(D, S);
+    for (const id of Object.keys(src)) out.add(`source:${id}`);
+    const cur = currentSource(D, S);
+    if (cur) for (const p of circuitOf(D, cur).lay.parts) out.add(`part:${p.t}`);
+    if (S.sel) out.add('close');
+    if (revisionNow(D, S) && S.parity !== revisionNow(D, S).n) out.add('parity:run');
+    if (S.parity && !parityOf(D, S, S.parity)?.holds && !S.diff) out.add('parity:diff');
+    if (holdsNow(D, S)) for (const c of m.live.controls) out.add(`live:${c.id}`);
+    if (holdsNow(D, S)) for (const f of m.fixtures) out.add(`fixture:${f.source}#${f.expect.outcome}`);
+  }
+  if (S.screen === 'kernel') for (const h of D.kernel.hosts) out.add(`host:${h.id}`);
+  if (S.dock) {
+    if (!S.asked) { out.add('input:ask'); out.add('ask:go'); }
+    for (const n of needsShown(D, S)) out.add(`need:${n.id}`);
+    if (S.asked && holdsNow(D, S) && !S.approved) out.add('approve:replace');
+  }
+  return out;
+}
+/** The place a part is on, pressed first when the part isn't shown yet: the dock opened, the file opened, Files or Kernel. @param {any} D @param {any} S @param {string} t */
+export function viaOf(D, S, t) {
+  const k = t.split(':')[0];
+  if (!S.dock && /^(input:ask|ask:go|need|approve)(:|$)/.test(t)) return 'agent';
+  if (/^(member|source|part|parity|live)$/.test(k) && S.screen !== 'file') return `file:${moduleOf(D, S).file}`;
+  if ((k === 'folder' || k === 'file') && S.screen !== 'files') return 'view:files';
+  if (k === 'host' && S.screen !== 'kernel') return 'view:kernel';
+  return null;
+}
+/** The needs a scene has reached by now. @param {any} D @param {any} S */
+const needsShown = (D, S) => {
+  const done = new Set(beatsOf(D.scenes[S.scene]).slice(0, S.at).map((/** @type {any} */ b) => `${S.scene}#${b.id}`));
+  return D.needs.filter((/** @type {any} */ n) => n.beats.some((/** @type {string} */ b) => done.has(b)));
+};
+
+// ------------------------------------------------------------------ fixtures, through the kernel
+
+/** A fixture's given, each member an example composes by reference composed again from the module's examples. @param {any} m @param {any} f */
+export function givenOf(m, f) {
+  return Object.fromEntries(Object.entries(f.given).map(([k, v]) => {
+    const x = /** @type {any} */ (v);
+    if (!x || typeof x !== 'object' || x.$example === undefined) return [k, v];
+    const ex = m.examples[x.$example];
+    return [k, x.at === 'timeline' ? ex.timeline : ex.data?.[x.at] ?? null];
+  }));
+}
+/** The sources as a fixture runs them: each with its host providers' contracts, the kernel's. @param {any} D @param {Record<string, any>} sources */
+export const runnable = (D, sources) => Object.fromEntries(Object.entries(sources).map(([id, src]) => [id, { ...src, providers: [...new Set((src.steps ?? []).filter((/** @type {any} */ x) => x.provider).map((/** @type {any} */ x) => x.provider))].map((p) => ({ id: p, ...D.kernel.contracts[p] })) }]));
+/** @type {Map<string, any[]>} */
+const fxMemo = new Map();
+/** Every fixture of the module run on the sources as they stand, with every host's answer mocked, resolved by the frontend kernel. @param {any} D @param {any} S */
+export function fixtureRuns(D, S) {
+  const m = moduleOf(D, S), key = `${m.id}#${S.at}`;
+  if (!fxMemo.has(key)) {
+    const world = runnable(D, sourcesAt(D, S));
+    fxMemo.set(key, m.fixtures.map((/** @type {any} */ f) => ({ key: `${f.source}#${f.expect.outcome}`, f, run: world[f.source] ? fixtureRunOf(world[f.source], { label: f.label, given: givenOf(m, f), answers: f.answers, expect: f.expect }, { world, kernels: D.cm.kernels, kernel: D.kernel.kernel.id }) : null })));
+  }
+  return /** @type {any[]} */ (fxMemo.get(key));
+}
+
+// ------------------------------------------------------------------ the circuit, from the SEJ
+
+/** The source the SEJ pane shows: the one picked, else the one written last, else the first. @param {any} D @param {any} S */
+function currentSource(D, S) {
+  const src = sourcesAt(D, S);
+  return src[S.source] ?? Object.values(src)[0] ?? null;
+}
+/** @type {Map<string, any>} */
+const drawn = new Map();
+/** A source's circuit as the shared engine draws it, its host providers named and run by the frontend kernel. @param {any} D @param {any} src */
+function circuitOf(D, src) {
+  const key = JSON.stringify(src);
+  if (drawn.has(key)) return drawn.get(key);
+  const doc = circuitDocOfSej(src, { derives: D.cm.sej.derives, namespace: 'sidefx:frontend' });
+  const hosts = Object.fromEntries(D.kernel.hosts.map((/** @type {any} */ h) => [h.id, h]));
+  doc.providers = doc.providers.map((/** @type {any} */ p) => (hosts[p.id] ? { ...p, name: hosts[p.id].word, role: 'platform', declared: true } : p));
+  const lay = layoutCircuit(doc, [], D.cm.look.layout, { edit: false, kernels: D.cm.kernels, kernel: D.kernel.kernel.id });
+  const out = { doc, lay };
+  drawn.set(key, out);
+  return out;
+}
+/** @param {any} D @param {any} S @param {any} src */
+function circuitHtml(D, S, src) {
+  const { doc, lay } = circuitOf(D, src);
+  const sel = S.sel && lay.parts.some((/** @type {any} */ x) => x.t === S.sel) ? S.sel : null;
+  const related = sel ? new Set([sel, ...lay.wires.filter((/** @type {any} */ w) => w.from === sel || w.to === sel).flatMap((/** @type {any} */ w) => [w.from, w.to])]) : new Set();
+  // Every part is a target that reveals its SEJ: its data-t is the part's, under part:.
+  const svg = drawCircuit(lay, { D: D.cm, c: doc, cap: src.id, sel, related, lights: new Map(), lit: false }).replace(/data-t="([^"]+)"/g, (_, t) => `data-t="part:${t}"`);
+  return `<div class="fk-svg" role="figure" aria-label="${esc(src.id)}">${svg}</div>`;
+}
+/** What a clicked part holds: its expression, the host it calls with its contract and the kernel over it, or the kernel itself. @param {any} D @param {any} S @param {any} src */
+function revealHtml(D, S, src) {
+  if (!S.sel) return '';
+  const W = D.surface.file, { doc } = circuitOf(D, src), [kind, ...rest] = S.sel.split(':'), id = rest.join(':');
+  const json = (/** @type {any} */ v) => `<pre class="sej-out">${paint(D, 'json', JSON.stringify(v, null, 2))}</pre>`;
+  let body = '';
+  const host = D.kernel.hosts.find((/** @type {any} */ h) => h.id === id);
+  if (kind === 'provider' && host) {
+    const steps = (src.steps ?? []).filter((/** @type {any} */ s) => s.provider === id);
+    body = `<p class="ed-note">${icon(host.glyph)}<span><b>${esc(host.word)}</b> ${esc(host.says)}</span></p>`
+      + steps.map((/** @type {any} */ s) => `<h4>${icon('braces')}<span>${esc(s.name)}</span></h4>${s.when ? `<p class="fk-q">when</p>${json(s.when)}` : ''}${json(s.expression)}`).join('')
+      + `<h4>${icon('contract')}<span>${esc(D.surface.kernel.request)}</span></h4>${json(host.request)}<h4>${icon('contract')}<span>${esc(D.surface.kernel.answer)}</span></h4>${json(host.answer)}`
+      + kernelNote(D, id);
+  } else if (kind === 'kernel') {
+    body = `<p class="ed-note">${icon(D.kernel.kernel.glyph)}<span><b>${esc(D.kernel.kernel.word)}</b> ${esc(D.kernel.kernel.runtime)}</span></p>${json({ kernel: D.kernel.kernel, profiles: Object.fromEntries((src.steps ?? []).filter((/** @type {any} */ s) => s.provider).map((/** @type {any} */ s) => [s.provider, D.kernel.profiles[s.provider]])) })}`;
+  } else {
+    const r = revealOfDoc(doc, S.sel);
+    const step = (src.steps ?? []).find((/** @type {any} */ s) => s.name === id);
+    const outcome = (src.outcomes ?? []).find((/** @type {any} */ o) => o.id === id);
+    body = r?.expression ? json(r.expression) : step ? json(step.expression ?? { runs: step.runs }) : outcome ? json(outcome.when) : json(src.given ?? []);
+  }
+  const spec = kind === 'kernel' ? null : specOfPart(src.feature ?? null, S.sel);
+  const linked = linkedRevealHtmlOf(spec, `<div class="fk-sejof">${body}</div>`, { D: D.cm, W: D.cm.panels.feature, paint: (/** @type {string} */ l, /** @type {string} */ t) => paint(D, l, t), icon });
+  return `<aside class="fk-reveal">${lens('blue', 'inspect', W.reveal, `${src.id} · ${S.sel}`, `<span class="opts">${btn('close', `${icon('x')}<span>${esc(W.close)}</span>`, 'act')}</span>${linked}`)}</aside>`;
+}
+/** The kernel that resolves a host provider, by its profile. @param {any} D @param {string} id */
+const kernelNote = (D, id) => { const p = D.kernel.profiles[id]; return p ? `<p class="rp-proof">${icon('braces')}<span>${esc(fill(D.surface.dock.kernelSays, { kernel: D.kernel.kernel.word }))} · ${esc(p.profile)} · ${esc(p.entry)} · ${esc(p.digest.slice(0, 19))}…</span></p>` : ''; };
+
+// ------------------------------------------------------------------ the shell
+
+/** @param {any} D @param {string} id */
+const placeOf = (D, id) => D.shell.places.find((/** @type {any} */ p) => p.id === id);
+/** @param {any} D @param {any} S */
+function top(D, S) {
+  const B = Object.fromEntries(D.shell.bar.map((/** @type {any} */ b) => [b.id, b])), p = placeOf(D, D.surface.shell.place), H = D.surface.shell.here;
+  const m = S.screen === 'file' ? moduleOf(D, S) : null;
+  const v = D.surface.shell.views.find((/** @type {any} */ x) => x.id === S.screen);
+  const crumbs = [`<span class="crumb">${icon(p.glyph)}<span>${esc(p.label)}</span></span>`, `<span class="crumb">${icon(H.glyph)}<span>${esc(H.label)}</span></span>`, m ? `<span class="crumb here">${icon('file')}<span>${esc(m.file)}</span></span>` : `<span class="crumb here">${icon(v.glyph)}<span>${esc(v.label)}</span></span>`];
+  return `<header class="top"><span class="brand">${icon(B.brand.glyph)}<b>${esc(B.brand.label)}</b><span>${esc(D.surface.shell.client)}</span></span>`
+    + `<nav class="crumbs" aria-label="${esc(p.label)}">${crumbs.join(`<i class="sep">${icon('chev-right')}</i>`)}</nav>`
+    + `<div class="top-acts">${guide(B.environment.glyph, B.environment.label, B.environment.about)}`
+    + btn('agent', `${icon(B.agent.glyph)}<span>${esc(B.agent.label)}</span>`, `tb${S.dock ? ' on' : ''}`, B.agent.about)
+    + btn('theme', `${icon(B.theme.glyph)}<span class="sr">${esc(B.theme.label)}</span>`, 'tb icon-only', B.theme.label)
+    + `</div></header>`;
+}
+/** @param {any} D @param {any} S */
+function viewbar(D, S) {
+  const seg = D.shell.places.map((/** @type {any} */ x) => `<span class="seg-b${x.id === D.surface.shell.place ? ' on' : ''}" title="${esc(x.title)}">${icon(x.glyph)}${x.id === D.surface.shell.place ? `<span>${esc(x.label)}</span>` : `<span class="sr">${esc(x.label)}</span>`}</span>`).join('');
+  const views = D.surface.shell.views.map((/** @type {any} */ v) => btn(`view:${v.id}`, `${icon(v.glyph)}<span>${esc(v.label)}</span>`, `seg-b${S.screen === v.id ? ' on' : ''}`, v.about)).join('');
+  const m = moduleOf(D, S);
+  const file = S.screen === 'file' ? `<span class="seg-b on">${icon('file')}<span>${esc(m.file.split('/').at(-1))}</span></span>` : '';
+  return `<div class="viewbar"><div class="seg" role="tablist" aria-label="${esc(D.shell.rail.label)}">${seg}</div><div class="seg">${views}${file}</div><p class="hint">${esc(D.surface.shell.here.about)}</p></div>`;
+}
+
+// ------------------------------------------------------------------ Files
+
+/** @param {any} D @param {any} S */
+function files(D, S) {
+  const W = D.surface.files, I = D.inventory;
+  const states = I.files.map((/** @type {any} */ f) => stateOf(D, S, f.id));
+  const done = I.files.filter((/** @type {any} */ f, /** @type {number} */ i) => states[i] === 'replaced' || states[i] === 'sej');
+  const replacedBytes = I.files.filter((/** @type {any} */ f, /** @type {number} */ i) => states[i] === 'replaced').reduce((/** @type {number} */ a, /** @type {any} */ f) => a + f.bytes, 0);
+  const tiles = I.folders.map((/** @type {any} */ f) => {
+    const n = I.files.filter((/** @type {any} */ x, /** @type {number} */ i) => x.folder === f.id && states[i] !== 'code').length;
+    return `<button type="button" class="tile fk-folder${S.folder === f.id ? ' on' : ''} tone-${n ? 'ok' : 'plain'}" data-t="folder:${esc(f.id)}">${icon(f.glyph)}<span class="tile-l">${esc(f.word)}</span><span class="tile-v">${esc(f.total.files)}</span><span class="tile-s">${esc(fill(W.folder, { files: f.total.files, bytes: size(D, f.total.bytes) }))}${n ? ` · ${n} ✓` : ''}</span></button>`;
+  }).join('');
+  const folder = I.folders.find((/** @type {any} */ f) => f.id === S.folder) ?? I.folders[0];
+  const modFiles = new Set(Object.values(D.modules).map((/** @type {any} */ m) => m.file));
+  const effectsOf = (/** @type {string} */ id) => { const m = Object.values(D.modules).find((/** @type {any} */ x) => x.file === id) ?? null; return m ? [...new Set(m.members.flatMap((/** @type {any} */ x) => x.effects))] : D.code[id] ? [...new Set(D.code[id].members.flatMap((/** @type {any} */ x) => x.effects))] : null; };
+  const shape = (/** @type {string} */ e) => D.kernel.shapes.find((/** @type {any} */ s) => s.effect === e);
+  const rows = I.files.filter((/** @type {any} */ f) => f.folder === folder.id).map((/** @type {any} */ f) => {
+    const st = W.states[stateOf(D, S, f.id)], eff = effectsOf(f.id);
+    const name = modFiles.has(f.id) ? btn(`file:${f.id}`, `${icon('file')}<span>${esc(f.name)}</span>`, 'fk-link') : `<span class="fk-name">${icon('file')}<span>${esc(f.name)}</span></span>`;
+    const marks = eff ? eff.map((/** @type {string} */ e) => { const s = shape(e); return guide(s?.glyph ?? 'info', e, s?.becomes ?? '', 'icon-only'); }).join('') : `<span class="fk-quiet" title="${esc(W.unreadAbout)}">${esc(W.unread)}</span>`;
+    return `<tr data-file="${esc(f.id)}"><td>${name}</td><td class="num">${esc(size(D, f.bytes))}</td><td class="fk-quiet">${esc(f.listed)}</td><td><span class="fk-marks">${marks}</span></td><td><span class="fk-st tone-${st.tone}" title="${esc(st.about)}">${icon(st.glyph)}<span>${esc(st.label)}</span></span></td></tr>`;
+  }).join('');
+  const plan = D.uses.map((/** @type {any} */ u, /** @type {number} */ i) => `<li class="tile fk-use tone-${u.scene === S.scene ? 'ok' : u.scene ? 'blue' : 'plain'}" tabindex="0">${icon(u.glyph)}<span class="tile-l">${i + 1}. ${esc(u.title)}</span><span class="tile-v">${esc(u.files.length)}</span><span class="tile-s">${esc(u.hosts.join(' · ') || '—')}</span><span class="pop" role="tooltip"><b>${esc(u.title)}</b><span>${esc(u.teaches)}</span></span></li>`).join('');
+  return `<div class="fk-page">`
+    + lens('blue', 'folders', W.head, fill(W.line, { files: I.total.files, bytes: size(D, I.total.bytes), listed: I.given }), `<p class="rp-proof">${icon('check-circle')}<span>${esc(fill(W.progress, { done: done.length, files: I.total.files, bytes: size(D, replacedBytes) }))}</span></p><div class="tiles fk-folders">${tiles}</div>`)
+    + lens('plain', folder.glyph, folder.word, `${folder.path || I.root} · ${fill(W.folder, { files: folder.total.files, bytes: size(D, folder.total.bytes) })}`, `<table class="lk-table fk-table"><thead><tr>${W.cols.map((/** @type {string} */ c) => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>`)
+    + lens('violet', 'route', W.plan, W.planAbout, `<ol class="tiles fk-plan">${plan}</ol>`)
+    + `</div>`;
+}
+
+// ------------------------------------------------------------------ a file
+
+/** @param {any} D @param {any} S */
+function fileScreen(D, S) {
+  const W = D.surface.file, m = moduleOf(D, S), src = sourcesAt(D, S), cur = currentSource(D, S);
+  const st = D.surface.files.states[stateOf(D, S, m.file)];
+  // The code, each member the reader found marked by what it does, the one picked lit.
+  const lines = m.code.split('\n');
+  const segs = [];
+  let at = 1;
+  for (const x of [...m.members].sort((a, b) => a.line - b.line)) {
+    if (x.line > at) segs.push({ from: at, to: x.line - 1, member: null });
+    segs.push({ from: x.line, to: x.end, member: x });
+    at = x.end + 1;
+  }
+  if (at <= lines.length) segs.push({ from: at, to: lines.length, member: null });
+  const code = segs.map((g) => `<div class="fk-seg${g.member && g.member.name === S.member ? ' on' : ''}"${g.member ? ` data-member="${esc(g.member.name)}"` : ''}><span class="fk-ln">${g.from}</span>${paint(D, 'javascript', lines.slice(g.from - 1, g.to).join('\n'))}</div>`).join('');
+  const shape = (/** @type {string} */ e) => D.kernel.shapes.find((/** @type {any} */ s) => s.effect === e);
+  const members = m.members.map((/** @type {any} */ x) => `<li class="fk-member${x.name === S.member ? ' is-open' : ''}" tabindex="0" data-t="member:${esc(x.name)}"><b>${esc(x.name)}</b><small>${esc(fill(W.member, { from: x.line, to: x.end }))}</small><span class="fk-marks">${x.effects.map((/** @type {string} */ e) => guide(shape(e)?.glyph ?? 'info', e, shape(e)?.becomes ?? '', 'icon-only')).join('')}</span></li>`).join('');
+  const codePane = `<section class="fk-code fk-pane">${paneHead('file', W.code, W.codeAbout, `<small>${esc(size(D, m.bytes))}</small>`)}<ol class="fk-members">${members}</ol><div class="fk-src">${code}</div></section>`;
+
+  // The SEJ, as the scene has written it by now: the sources, the one shown in colour, and the strip of the last step's change.
+  const tabs = Object.keys(src).map((id) => btn(`source:${id}`, `${icon('braces')}<span>${esc(id)}</span>`, `seg-b${cur?.id === id ? ' on' : ''}`)).join('');
+  const le = lastEdit(D, S);
+  let strip = '';
+  if (le) {
+    const before = sourcesAtBeat(D, S.scene, le.i), after = sourcesAtBeat(D, S.scene, le.i + 1);
+    const ids = [...new Set(le.beat.sej.map((/** @type {any} */ e) => e.source))];
+    const withExample = (/** @type {any} */ x) => { const f = x && m.fixtures.find((/** @type {any} */ y) => y.source === x.id); return x && f ? { ...x, examples: [{ label: f.label, given: givenOf(m, f), answers: f.answers, expect: f.expect }] } : x; };
+    strip = `<section class="sej-strip fk-strip" aria-label="${esc(W.edited)}">${ids.map((id) => stripHtmlOf(stripOfSources(withExample(before[id] ?? null), withExample(after[id] ?? null), { D: D.cm }), { D: D.cm, W: D.cm.strip, paint: (/** @type {string} */ l, /** @type {string} */ t) => paint(D, l, t) })).join('')}</section>`;
+  }
+  const { examples, feature, ...shown } = cur ?? {};
+  const sejPane = `<section class="fk-sej fk-pane">${paneHead('braces', W.sej, W.sejAbout)}${cur ? `<div class="seg fk-tabs">${tabs}</div>${strip}<pre class="sej-out fk-json">${paint(D, 'json', JSON.stringify(shown, null, 2))}</pre>` : `<p class="ed-note">${icon('info')}<span>${esc(W.noSej)}</span></p>`}</section>`;
+  // The circuit across the top, as circuit maintenance stands its canvas over the SEJ; a clicked part's SEJ and spec beside it.
+  const circuitRow = `<section class="fk-circuitrow${cur && S.sel ? ' has-reveal' : ''}"><div class="fk-circuit fk-pane">${paneHead('route', W.circuit, W.circuitAbout, cur ? `<small>${esc(cur.id)}</small>` : '')}${cur ? circuitHtml(D, S, cur) : `<p class="ed-note">${icon('info')}<span>${esc(W.noCircuit)}</span></p>`}</div>${cur ? revealHtml(D, S, cur) : ''}</section>`;
+
+  const head = lens(st.tone === 'plain' ? 'blue' : 'green', 'file', m.file, `${size(D, m.bytes)} · ${m.digest.slice(0, 19)}… · ${st.label}`, '');
+  return `<div class="fk-page fk-filepage">${head}${circuitRow}<div class="fk-panes">${codePane}${sejPane}</div>${lower(D, S)}</div>`;
+}
+
+/** Under the panes: parity when it has run, else the file's ports. @param {any} D @param {any} S */
+function lower(D, S) {
+  const W = D.surface.parity, m = moduleOf(D, S);
+  if (!S.parity) {
+    const P = D.surface.file;
+    const rows = Object.entries(m.app.ports).map(([id, p]) => `<tr><td>${icon(/** @type {any} */ (p).out ? 'arrow-right' : 'signal')} <b>${esc(id)}</b></td><td>${esc(/** @type {any} */ (p).says)}</td><td>${esc(/** @type {any} */ (p).source ?? '')}</td><td>${esc(/** @type {any} */ (p).out ? '' : /** @type {any} */ (p).commit === '' ? 'state' : /** @type {any} */ (p).commit)}</td></tr>`).join('');
+    return `<section class="fk-parity">${lens('cyan', 'binding', P.ports, P.portsAbout, `${runBtn(D, S)}<table class="lk-table"><tbody>${rows}</tbody></table>`)}</section>`;
+  }
+  const rev = parityOf(D, S, S.parity), r = m.revisions.find((/** @type {any} */ x) => x.n === S.parity);
+  const name = (/** @type {any} */ a) => W.actions[a.do ?? a.method ?? a.get] ?? a.method ?? a.get ?? a.do;
+  const ex = rev.examples.map((/** @type {any} */ e, /** @type {number} */ i) => {
+    const same = e.steps.filter((/** @type {any} */ s) => s.same).length;
+    const marks = e.steps.filter((/** @type {any} */ s) => s.action).map((/** @type {any} */ s) => `<i class="fk-step ${s.same ? 'ok' : 'no'}" title="${esc(name(s.action))}">${icon(s.same ? 'check' : 'x')}</i>`).join('');
+    return `<li class="rp-item fk-ex ${e.holds ? 'is-done' : ''}" data-ex="${i}"><div class="tb-row">${icon(e.holds ? 'check-circle' : 'difference')}<b>${esc(e.label)}</b><span class="fk-st tone-${e.holds ? 'ok' : 'red'}">${esc(e.holds ? W.holds : W.differs)}</span></div><small>${esc(fill(W.steps, { same, steps: e.steps.length }))}</small><span class="fk-steps">${marks}</span></li>`;
+  }).join('');
+  let diff = '';
+  if (S.diff && !rev.holds) {
+    const e = rev.examples.find((/** @type {any} */ x) => !x.holds), s = e.steps.find((/** @type {any} */ x) => !x.same);
+    const lang = m.original.kind === 'machine' ? 'json' : 'xml';
+    const part = s.drew?.parting ?? s.out?.parting;
+    const fault = s.faults?.[0];
+    diff = `<div class="fk-diff">${lens('red', 'difference', W.diff, `${e.label} · ${name(s.action)}`,
+      (part ? `<div class="fk-two"><div><h4>${icon('file')}<span>${esc(W.file)}</span></h4><pre class="sej-out">${paint(D, D.languages[lang] ? lang : 'json', part.a)}</pre></div><div><h4>${icon('braces')}<span>${esc(W.kernel)}</span></h4><pre class="sej-out">${paint(D, D.languages[lang] ? lang : 'json', part.b)}</pre></div></div>` : '')
+      + (fault ? `<p class="ed-note">${icon('refused')}<span><b>${esc(W.fault)}</b> ${esc(fault.source ?? '')} · ${esc(fault.caught?.step ?? '')} · ${esc(fault.caught?.errors?.[0]?.message ?? fault.outcome ?? '')}</span></p>` : ''))}</div>`;
+  }
+  const live = holdsNow(D, S) ? fixturesHtml(D, S) + liveHtml(D, S) : '';
+  return `<section class="fk-parity">${lens(rev.holds ? 'green' : 'red', 'comparison', `${W.head} · ${fill(W.revision, { n: S.parity })}`, `${fill(W.after, { beat: r?.beat ?? '' })} · ${fill(W.line, { ran: m.parity.ran.slice(0, 16).replace('T', ' ') })}`,
+    `<span class="opts">${runBtn(D, S)}${!rev.holds && !S.diff ? btn('parity:diff', `${icon('difference')}<span>${esc(W.showDiff)}</span>`, 'act') : ''}</span><p class="rp-proof">${icon('digest')}<span>${esc(fill(W.digests, { file: m.parity.copy.digest.slice(7, 19), sources: rev.digest.slice(7, 19) }))}</span></p><ol class="rp-list fk-exs">${ex}</ol>${diff}${live}`)}</section>`;
+}
+/** Its fixtures, each run through the kernel with every host's answer mocked; the one picked drawn whole. @param {any} D @param {any} S */
+function fixturesHtml(D, S) {
+  const W = D.surface.parity, runs = fixtureRuns(D, S);
+  const rows = runs.map((x) => `<li class="rp-item fk-fx${S.fixture === x.key ? ' is-open' : ''}${x.run?.holds ? ' is-done' : ''}" tabindex="0" data-t="fixture:${esc(x.key)}"><div class="tb-row">${icon('fixture')}<b>${esc(x.f.label)}</b><span class="fk-st tone-${x.run?.holds ? 'ok' : 'red'}">${icon(x.run?.holds ? 'check-circle' : 'refused')}${esc(x.f.expect.outcome)}</span></div><small>${esc(x.f.source)} · ${esc(fill(W.fixtureBy, { kernel: D.kernel.kernel.word }))}</small></li>`).join('');
+  const open = runs.find((x) => x.key === S.fixture);
+  const all = runs.filter((x) => x.run?.holds).length;
+  return `<div class="fk-fixtures"><h4>${icon('fixture')}<span>${esc(W.fixtures)}</span><small>${esc(fill(W.fixturesHold, { holds: all, of: runs.length }))}</small></h4><ol class="rp-list fk-fxs">${rows}</ol>${open?.run ? fixtureHtmlOf(open.run, { D: D.cm, W: D.cm.panels.fixture, paint: (/** @type {string} */ l, /** @type {string} */ t) => paint(D, l, t), icon, kernels: D.cm.kernels.kernels }) : ''}</div>`;
+}
+/** Run parity on the SEJ as it stands, offered once there is a revision to run and it hasn't run. @param {any} D @param {any} S */
+const runBtn = (D, S) => { const r = revisionNow(D, S); return r && S.parity !== r.n ? btn('parity:run', `${icon('comparison')}<span>${esc(fill(D.surface.parity.runRevision, { n: r.n }))}</span>`, 'act primary') : ''; };
+/** The live panes: the file and the kernel side by side, in a frame of their own the page keeps (js/live.js). @param {any} D @param {any} S */
+function liveHtml(D, S) {
+  const W = D.surface.parity, m = moduleOf(D, S);
+  return `<div class="fk-livebox"><h4>${icon('play')}<span>${esc(W.live)}</span><small>${esc(m.original.kind === 'machine' ? W.liveClock : W.liveAbout)}</small></h4><span class="opts">${m.live.controls.map((/** @type {any} */ c) => btn(`live:${c.id}`, `${icon(c.glyph)}<span>${esc(W.controls[c.id])}</span>`, 'act')).join('')}</span><div class="fk-live fk-live-${esc(m.original.kind)}" data-live="${esc(m.id)}"></div></div>`;
+}
+
+// ------------------------------------------------------------------ Kernel
+
+/** @param {any} D @param {any} S */
+function kernelScreen(D, S) {
+  const W = D.surface.kernel, K = D.kernel, m = moduleOf(D, S);
+  const loop = K.loop.map((/** @type {any} */ x, /** @type {number} */ i) => `<li class="tile tone-blue" tabindex="0">${icon(x.glyph)}<span class="tile-l">${i + 1}</span><span class="tile-v">${esc(x.word)}</span><span class="pop" role="tooltip"><b>${esc(x.word)}</b><span>${esc(x.says)}</span></span></li>`).join('');
+  const hosts = K.hosts.map((/** @type {any} */ h) => `<li class="tile tone-green fk-host" tabindex="0" data-t="host:${esc(h.id)}">${icon(h.glyph)}<span class="tile-l">${esc(h.id)}</span><span class="tile-v">${esc(h.word)}</span><span class="tile-s">${esc(h.effect)}</span><span class="pop" role="tooltip"><b>${esc(h.word)}</b><span>${esc(h.says)}${h.api ? `\n${W.api}: ${h.api}` : ''}\n${W.request}: ${Object.keys(h.request.properties ?? {}).join(', ')}\n${W.answer}: ${Object.keys(h.answer.properties ?? {}).join(', ')}</span></span></li>`).join('');
+  const shapes = K.shapes.map((/** @type {any} */ s) => `<tr><td>${icon(s.glyph)} <b>${esc(s.effect)}</b></td><td>${esc(s.becomes)}</td></tr>`).join('');
+  const ops = K.operators.map((/** @type {any} */ o) => `<tr><td><code>${esc(o.op)}</code></td><td>${esc(o.says)}</td><td>${guide('proposal', o.need, D.needs.find((/** @type {any} */ n) => n.id === o.need)?.what ?? '', 'icon-only')}</td></tr>`).join('');
+  const src = sourcesAt(D, S);
+  const manifest = S.approved ? Object.entries(src).map(([id, s]) => `<tr><td>${icon('braces')} ${esc(id)}</td><td class="fk-quiet">${esc(D.modules[m.id].revisions.at(-1).digest.slice(0, 19))}…</td><td>${esc(m.file)}</td></tr>`).join('') : '';
+  return `<div class="fk-page">`
+    + lens('green', K.kernel.glyph, `${W.head} · ${K.kernel.word}`, W.line, `<p class="rp-proof">${icon('digest')}<span>${esc(K.evaluator.says)} · kernel.js ${esc(K.digests.kernel.slice(7, 19))} · hosts.js ${esc(K.digests.hosts.slice(7, 19))}</span></p><h4>${icon('loop')}<span>${esc(W.loop)}</span></h4><ol class="tiles fk-loop">${loop}</ol>`)
+    + lens('green', 'plug', W.hosts, W.hostsAbout, `<ol class="tiles fk-hosts">${hosts}</ol>`)
+    + lens('violet', 'derive', W.shapes, W.shapesAbout, `<table class="lk-table"><tbody>${shapes}</tbody></table><h4>${icon('braces')}<span>${esc(W.operators)}</span></h4><table class="lk-table"><tbody>${ops}</tbody></table>`)
+    + lens('blue', 'ledger', W.manifest, W.manifestAbout, manifest ? `<table class="lk-table"><tbody>${manifest}</tbody></table>` : `<p class="ed-note">${icon('info')}<span>—</span></p>`)
+    + `</div>`;
+}
+
+// ------------------------------------------------------------------ the dock: the coding agent's
+
+/** @param {any} D @param {any} S */
+function dock(D, S) {
+  const W = D.surface.dock, m = moduleOf(D, S);
+  const head = `<header>${icon('sparkle')}<div><b>${esc(W.title)}</b><small>${esc(W.ask)}</small></div>${btn('agent', icon('x'), 'tb icon-only', D.shell.dock.label)}</header>`;
+  if (!S.asked) return `<aside class="ag-dock fk-dock" aria-label="${esc(D.shell.dock.label)}">${head}<p class="ed-note">${icon('info')}<span>${esc(W.about)}</span></p><textarea class="fk-ask" data-t="input:ask" data-form="ask" rows="3" placeholder="${esc(W.ask)}">${esc(S.form.ask ?? '')}</textarea><span class="opts">${btn('ask:go', `${icon('arrow-up')}<span>${esc(W.send)}</span>`, 'act primary')}</span></aside>`;
+  const beats = beatsOf(D.scenes[S.scene]).slice(0, S.at);
+  const rev = revisionNow(D, S), held = holdsNow(D, S);
+  const step = (/** @type {string} */ id, /** @type {boolean} */ done, /** @type {string} */ g) => `<li class="rp-item tb-row${done ? ' is-done' : ''}">${icon(done ? 'check-circle' : g)}<span>${esc(W.steps[id])}</span></li>`;
+  const plan = `<ol class="rp-list">${step('read', true, 'eye')}${step('sej', !!rev, 'braces')}${step('parity', held, 'comparison')}${step('replace', S.approved, 'verified')}</ol>`;
+  const turns = beats.filter((/** @type {any} */ b) => b.by === 'agent').map((/** @type {any} */ b) => `<li class="rp-item fk-turn">${icon(b.sej?.length ? 'braces' : 'sparkle')}<div><span>${esc(b.say)}</span>${(b.sej ?? []).map((/** @type {any} */ e) => `<small class="fk-edit">${icon('pencil')} ${esc(e.source)}${e.note ? ` · ${esc(e.note)}` : ''}</small>`).join('')}</div></li>`).join('');
+  const needs = needsShown(D, S).map((/** @type {any} */ n) => `<span class="chips fk-g"><span class="chip tone-violet" tabindex="0" data-t="need:${esc(n.id)}">${icon('proposal')}<span class="chip-w">${esc(W.need)}: ${esc(n.title)}</span><span class="pop" role="tooltip"><b>${esc(n.title)}</b><span>${esc(n.what)}</span></span></span></span>`).join('');
+  const R = D.surface.replace;
+  const replace = held ? `<div class="rp-item fk-replace">${icon('verified')}<div><b>${esc(R.head)}</b><small>${esc(fill(R.says, { sources: m.sources.length }))}</small></div>${S.approved ? `<span class="rp-done">${icon('check')}${esc(R.replaced)}</span>` : `<span class="opts">${btn('approve:replace', `${icon('check')}<span>${esc(R.approve)}</span>`, 'act primary')}</span>`}</div>` : '';
+  return `<aside class="ag-dock fk-dock" aria-label="${esc(D.shell.dock.label)}">${head}<div class="rp-item tb-row">${icon('chat')}<div><b>${esc(S.form.ask ?? '')}</b></div></div><h4>${icon('checklist')}<span>${esc(W.plan)}</span></h4>${plan}<ol class="rp-list fk-turns">${turns}</ol>${needs ? `<div class="fk-needs">${needs}</div>` : ''}${replace}</aside>`;
+}
+
+/** The whole page: circuit maintenance's app, its top bar, view bar and stage, the dock in the stage. @param {any} D @param {any} S */
+export function shellHtml(D, S) {
+  const page = S.screen === 'file' ? fileScreen(D, S) : S.screen === 'kernel' ? kernelScreen(D, S) : files(D, S);
+  return `<div id="fk" class="app fk-app">${top(D, S)}${viewbar(D, S)}<main class="stage fk-stage${S.dock ? ' has-dock' : ''}">${page}${S.dock ? dock(D, S) : ''}</main></div>`;
+}
+
+/** A beat begins: what it writes lands, and the SEJ pane turns to the source it wrote. @param {any} D @param {any} S @param {number} k */
+export function begin(D, S, k) {
+  const b = beatsOf(D.scenes[S.scene])[k];
+  const wrote = b?.sej?.at(-1)?.source;
+  return { ...S, at: k + 1, ...(wrote ? { source: wrote } : {}) };
+}

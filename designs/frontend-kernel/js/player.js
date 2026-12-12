@@ -1,0 +1,281 @@
+// @ts-check
+/**
+ * The scene player, circuit maintenance's (designs/circuit-maintenance/js/player.js), as API catalogue maintenance, the coding agent, Run
+ * Analysis and the capability foundation each play theirs: plays a use case's beats on the shell itself, the way a person works it. The
+ * cursor moves to each part a beat names and presses it: a place on the rail, a section, the status bar, the dock's parts, and the parts of
+ * a held page, inside its frame, through that page's own commands (in:<target>), waiting while the page draws. It works as a person would:
+ * it closes what covers a part before pressing behind it, and opens the place a part is on when it isn't shown yet. The agent's beats move
+ * a cursor of its own. Each beat's words are its caption, held as long as the line takes to say. Step back and forward (each state is the
+ * scene replayed to there, js/view.js seek), restart, change the speed, turn captions off, or take your turn: the player cues each part and
+ * waits for your own click. Its words and timing are data (surface.json player, look.json player).
+ *
+ *   ?scene=<use case>&at=<beat, 0 the start>&play=0 (paused)&guided=1 (your turn)
+ *   keys: Space play or pause, ← →, R restart, C captions, Esc leave
+ */
+import { fill } from '../../circuit-maintenance/js/model.js';
+import { icon } from '../../circuit-maintenance/js/lens.js';
+import { morph } from '../../circuit-maintenance/js/morph.js';
+
+/** @param {string} s */
+const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+class Cancel extends Error {}
+
+/**
+ * @param {any} lc the shell (js/mount.js): words, look, scene, beats, el, frameOf, reveal, cover, via, covered, begin,
+ *   dispatch, setState, left, hooks
+ * @param {{ at: number, play: boolean, guided: boolean }} start
+ */
+export function mount(lc, start) {
+  const W = lc.words, P = lc.look, scene = lc.scene, beats = lc.beats;
+  let cur = Math.min(beats.length, Math.max(0, start.at)) - 1; // the beat last played; -1 at the start
+  let playing = false, guided = start.guided, tok = 0, busy = -1;
+  let speedIx = 0;
+  let captions = localStorage.getItem('cm-captions') !== 'off';
+  document.body.classList.add('has-player');
+  document.body.style.setProperty('--player-h', `${P.height}px`);
+
+  const bar = document.createElement('section');
+  bar.className = 'player';
+  bar.setAttribute('aria-label', W.aria);
+  document.body.appendChild(bar);
+  const ghost = document.createElement('div');
+  ghost.className = 'ghost';
+  ghost.innerHTML = '<svg viewBox="0 0 24 24"><path d="M5 2.5 L5 19.5 L9.4 15.4 L12.3 21.6 L15.1 20.3 L12.2 14.2 L18.2 14.2 Z"/></svg>';
+  document.body.appendChild(ghost);
+  let gx = innerWidth / 2, gy = innerHeight / 2;
+  const hint = document.createElement('div');
+  hint.className = 'pl-hint';
+  hint.hidden = true;
+  document.body.appendChild(hint);
+
+  const speed = () => P.speeds[speedIx] * P.speed;
+  lc.hooks.speed = speed();
+  const live = (/** @type {number} */ t) => { if (t !== tok) throw new Cancel(); };
+  const sleep = (/** @type {number} */ ms, /** @type {number} */ t) => new Promise((done, fail) => setTimeout(() => (t === tok ? done(undefined) : fail(new Cancel())), ms));
+  const chapterOf = (/** @type {any} */ b) => scene.chapters.find((/** @type {any} */ c) => c.id === b.chapter);
+
+  // ---------------------------------------------------------------- the bar
+
+  function draw() {
+    const b = cur >= 0 ? beats[cur] : null;
+    const shown = busy >= 0 ? beats[busy] : b;
+    const ch = shown ? chapterOf(shown) : null;
+    const ended = cur === beats.length - 1 && busy < 0;
+    const say = shown ? shown.say : scene.about;
+    let i = 0;
+    const scrub = scene.chapters.map((/** @type {any} */ c, /** @type {number} */ ci) => {
+      const ticks = c.beats.map((/** @type {any} */ x) => { const k = i++; const cls = k === (busy >= 0 ? busy : cur) ? 'now' : k <= cur ? 'done' : ''; return `<button type="button" class="pl-tick ${cls}" data-pl="jump" data-k="${k}" aria-label="${esc(fill(W.step, { n: k + 1, of: beats.length }))}: ${esc(x.say)}" title="${esc(`${k + 1}. ${x.say}`)}"></button>`; }).join('');
+      return `<div class="pl-ch${ch === c ? ' here' : ''}" style="--n:${c.beats.length}"><div class="pl-ticks">${ticks}</div><span class="pl-ch-t">${esc(`${ci + 1}. ${c.title}`)}</span></div>`;
+    }).join('');
+    // Where the scene stands, on the bar itself: the beats done, and whether a beat is playing.
+    bar.dataset.at = String(cur + 1);
+    bar.dataset.busy = busy >= 0 ? 'yes' : '';
+    const btn = (/** @type {string} */ id, /** @type {string} */ glyph, /** @type {string} */ label, cls = '', inner = '') => `<button type="button" class="pl-b ${cls}" data-pl="${id}" aria-label="${esc(label)}" title="${esc(label)}">${icon(glyph)}${inner}</button>`;
+    // The bar's splitter handle (look.json panels) is set aside while the bar is drawn in place, so morph never makes it a part of the bar.
+    const grip = bar.querySelector(':scope > .split-handle');
+    grip?.remove();
+    morph(bar, `<div class="pl-scrub">${scrub}</div>`
+      + `<div class="pl-say"><div class="pl-badge"><b>${esc(ch ? ch.title : scene.title)}</b><small>${esc(shown ? fill(W.step, { n: (busy >= 0 ? busy : cur) + 1, of: beats.length }) : W.scenes)}</small></div><p class="${captions ? '' : 'is-off'}${ended ? ' pl-end' : ''}" aria-live="polite">${esc(ended && !playing ? `${say} ${W.ended}` : say)}</p></div>`
+      + `<div class="pl-bar"><span class="pl-title">${icon('walkthrough')} ${esc(scene.title)}</span>`
+      + btn('restart', 'restart', W.restart) + btn('prev', 'step-back', W.prev)
+      + btn('play', playing ? 'pause' : 'play', playing ? W.pause : W.play, 'big')
+      + btn('next', 'step-fwd', W.next)
+      + btn('speed', 'stopwatch', W.speed, '', `<span>${P.speeds[speedIx]}×</span>`)
+      + btn('captions', 'chat', W.captions, captions ? 'on' : '')
+      + btn('guided', 'pointer', W.guided, guided ? 'on' : '', `<span>${esc(W.guided)}</span>`)
+      + btn('close', 'x', W.close)
+      + '</div>');
+    if (grip) bar.append(grip);
+  }
+
+  // ---------------------------------------------------------------- the cursor
+
+  /** @param {Element} el */
+  // A part of a held page is where its frame stands plus where it stands in the frame.
+  const spot = (el) => { const r = el.getBoundingClientRect(); const f = el.ownerDocument !== document ? lc.frameOf()?.getBoundingClientRect() : null; return { x: r.left + r.width / 2 + (f?.left ?? 0), y: r.top + r.height / 2 + (f?.top ?? 0) }; };
+  /** @param {Element} el @param {number} t */
+  async function moveTo(el, t) {
+    const { x, y } = spot(el);
+    const d = Math.hypot(x - gx, y - gy);
+    const ms = Math.min(P.most, Math.max(P.least, d * 0.9)) / speed();
+    ghost.style.transitionDuration = `${ms}ms`;
+    ghost.style.transform = `translate(${x - 4}px, ${y - 2}px)`;
+    gx = x; gy = y;
+    await sleep(ms, t);
+  }
+  const ripple = () => { const r = document.createElement('div'); r.className = 'ripple'; r.style.left = `${gx}px`; r.style.top = `${gy}px`; document.body.appendChild(r); setTimeout(() => r.remove(), 700); };
+
+  /** The part a beat acts on, brought into view. @param {string} target @param {number} t */
+  async function find(target, t) {
+    // A held page may still be drawing: wait for the part, as long as the look allows.
+    let el = lc.el(target);
+    for (let waited = 0; !el && waited < P.frameLoad; waited += 150) { await sleep(150, t); el = lc.el(target); }
+    if (!el) throw new Error(`nothing at ${target}`);
+    await lc.reveal(el);
+    live(t);
+    return /** @type {HTMLElement} */ (lc.el(target));
+  }
+
+  /** Wait for the person's own click on the cued part. @param {HTMLElement} el @param {string} target @param {number} t */
+  function yourTurn(el, target, t) {
+    return new Promise((done, fail) => {
+      el.classList.add('is-cue');
+      const r = el.getBoundingClientRect();
+      hint.textContent = W.yourTurn;
+      hint.style.left = `${r.left + r.width / 2}px`;
+      hint.style.top = `${r.top}px`;
+      hint.hidden = false;
+      ghost.style.opacity = '0';
+      lc.hooks.guard = (/** @type {string} */ at) => at === target;
+      lc.hooks.onDispatch = (/** @type {string} */ at) => { if (at === target) finish(); };
+      const watch = setInterval(() => { if (t !== tok) { finish(); fail(new Cancel()); } }, 150);
+      function finish() { clearInterval(watch); lc.hooks.guard = null; lc.hooks.onDispatch = null; hint.hidden = true; ghost.style.opacity = ''; lc.el(target)?.classList.remove('is-cue'); done(undefined); }
+    });
+  }
+
+  /** Press a part: the cursor goes to it and presses it, or in your turn the part is cued for your click. @param {string} target @param {number} t */
+  async function press(target, t) {
+    const el = await find(target, t);
+    if (guided) await yourTurn(el, target, t);
+    else {
+      await moveTo(el, t);
+      ripple();
+      el.classList.add('is-press');
+      await sleep(P.click / speed(), t);
+      await lc.dispatch(target);
+    }
+    live(t);
+    await sleep(P.gap / speed(), t);
+  }
+
+  /**
+   * Bring a part into sight as a person would: close what covers the view, press the part it opens from when it is not shown yet,
+   * and change the view when it is on the other one. @param {string} target @param {number} t
+   */
+  async function reach(target, t) {
+    const cover = lc.cover(target);
+    if (cover) await press(cover, t);
+    if (lc.el(target)) return;
+    const via = lc.via(target);
+    if (via) {
+      await reach(via, t);
+      await press(via, t);
+      if (lc.el(target)) return;
+    }
+  }
+
+  /** Play one beat on the shell. @param {number} k @param {number} t */
+  async function playBeat(k, t) {
+    const b = beats[k];
+    busy = k; draw();
+    const t0 = performance.now();
+    lc.begin(k);
+    await sleep(P.gap / speed(), t);
+    // The agent's beat moves a cursor of its own, so a viewer can tell whose hand it is.
+    ghost.classList.toggle('is-agent', b.by === 'agent');
+    for (const a of b.do) {
+      live(t);
+      if (a.type) {
+        // A field is typed into as a person types: the cursor goes to it and the words land a few letters at a time.
+        await reach(a.type, t);
+        const el = /** @type {HTMLInputElement} */ (await find(a.type, t));
+        await moveTo(el, t);
+        ripple();
+        const n = Math.max(1, Math.ceil(a.text.length / 4));
+        for (let i = 1; i <= n; i++) { el.value = a.text.slice(0, Math.ceil((a.text.length * i) / n)); await sleep(P.click / 4 / speed(), t); }
+        await lc.type(a.type, a.text);
+        await sleep(P.gap / speed(), t);
+        continue;
+      }
+      // A hover goes to the part and rests there while its popup speaks; the agent's turn is a pause with nothing pressed.
+      if (a.turn) { await sleep(P.hold / speed(), t); continue; }
+      if (a.wait) { await sleep(a.wait / speed(), t); continue; }
+      if (a.hover) { await reach(a.hover, t); const el = await find(a.hover, t); await moveTo(el, t); el.classList.add('is-hover'); await sleep(P.hover / speed(), t); el.classList.remove('is-hover'); continue; }
+      if (!a.click) continue;
+      await reach(a.click, t);
+      await press(a.click, t);
+    }
+    const words = String(b.say).split(/\s+/).length;
+    const rest = Math.max(P.hold, words * P.perWord) - (performance.now() - t0) * speed();
+    if (playing) await sleep(Math.max(P.gap, rest) / speed(), t);
+    busy = -1;
+  }
+
+  // ---------------------------------------------------------------- moving through the scene
+
+  /** Stop whatever is playing, and show the state after beat k (-1: the start). @param {number} k */
+  function jump(k) {
+    tok += 1; busy = -1; playing = false;
+    lc.hooks.guard = null; lc.hooks.onDispatch = null; hint.hidden = true;
+    cur = Math.max(-1, Math.min(beats.length - 1, k));
+    lc.setState(cur + 1);
+    draw();
+  }
+
+  async function play() {
+    if (cur >= beats.length - 1) jump(-1);
+    tok += 1; const t = tok;
+    playing = true; draw();
+    try {
+      while (cur < beats.length - 1) { await playBeat(cur + 1, t); cur += 1; draw(); }
+      playing = false; draw();
+    } catch (e) {
+      if (!(e instanceof Cancel)) { console.error(e); playing = false; busy = -1; draw(); }
+    }
+  }
+
+  /** Play just the next beat, then wait. */
+  async function next() {
+    if (busy >= 0) { jump(busy); return; }
+    if (cur >= beats.length - 1) return;
+    tok += 1; const t = tok;
+    playing = false;
+    try { await playBeat(cur + 1, t); cur += 1; busy = -1; draw(); } catch (e) { if (!(e instanceof Cancel)) { console.error(e); busy = -1; draw(); } }
+  }
+
+  /** @param {string} id @param {number} [k] */
+  function command(id, k) {
+    if (id === 'play') { if (playing) jump(busy >= 0 ? busy : cur); else play(); }
+    else if (id === 'next') next();
+    else if (id === 'prev') jump(busy >= 0 ? busy - 1 : cur - 1);
+    else if (id === 'restart') { const was = playing; jump(-1); if (was) play(); }
+    else if (id === 'jump') jump(k ?? cur);
+    else if (id === 'speed') { speedIx = (speedIx + 1) % P.speeds.length; lc.hooks.speed = speed(); draw(); }
+    else if (id === 'captions') { captions = !captions; localStorage.setItem('cm-captions', captions ? 'on' : 'off'); draw(); }
+    else if (id === 'guided') { guided = !guided; if (busy >= 0) jump(busy); else draw(); }
+    else if (id === 'close') leave();
+  }
+
+  function leave() {
+    tok += 1;
+    lc.hooks.guard = null; lc.hooks.onDispatch = null; lc.hooks.speed = 1;
+    bar.remove(); ghost.remove(); hint.remove();
+    document.body.classList.remove('has-player');
+    lc.left();
+  }
+
+  bar.addEventListener('click', (ev) => {
+    const b = /** @type {HTMLElement | null} */ (/** @type {HTMLElement} */ (ev.target).closest('[data-pl]'));
+    if (b) command(/** @type {string} */ (b.dataset.pl), Number(b.dataset.k));
+  });
+  /** The player's keys, handed on by the view while it is shown. @param {KeyboardEvent} ev @returns {boolean} whether the key was the player's */
+  function key(ev) {
+    const map = /** @type {Record<string, string>} */ ({ ' ': 'play', ArrowRight: 'next', ArrowLeft: 'prev', r: 'restart', R: 'restart', c: 'captions', C: 'captions' });
+    if (!map[ev.key] || ev.ctrlKey || ev.metaKey || ev.altKey) return false;
+    ev.preventDefault();
+    command(map[ev.key]);
+    return true;
+  }
+
+  jump(cur);
+  if (start.play) setTimeout(() => { if (!playing && busy < 0) play(); }, 700);
+  return {
+    key,
+    leave,
+    /** Where the scene stands: the beats done, and the guided flag the address keeps. */
+    get at() { return busy >= 0 ? busy : cur + 1; },
+    get guided() { return guided; },
+    /** The person moved the scene on from the view itself (Resume in the decision): stand after beat k. @param {number} k */
+    jump,
+  };
+}

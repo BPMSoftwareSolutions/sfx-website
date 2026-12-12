@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Frontend kernel · parity</title>
+<!-- The parity bench: a converted file's original and its SEJ run by the frontend kernel, side by side in one page, driven by the same
+     person's input (scripts/parity.mjs moves the browser's own mouse). Each side draws into its own region; nothing is shared. -->
+<style>
+  body { margin: 0; font: 13px/1.4 system-ui, sans-serif; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 12px; }
+  section { border: 1px solid #ccc; padding: 8px; min-width: 0; overflow-wrap: anywhere; }
+  section > h1 { font-size: 12px; margin: 0 0 6px; color: #666; }
+  pre { white-space: pre-wrap; max-height: 240px; overflow: auto; }
+</style>
+</head>
+<body>
+<section><h1>The file</h1><div id="a"></div></section>
+<section><h1>SEJ, through the frontend kernel</h1><div id="b"></div></section>
+<script type="module" src="js/parity.js"></script>
+</body>
+</html>

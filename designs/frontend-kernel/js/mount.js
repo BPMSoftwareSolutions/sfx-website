@@ -1,0 +1,152 @@
+// @ts-check
+/**
+ * The shell in the browser: it reads bundle.json and the app's icon sprite, draws each state with js/view.js in place (circuit maintenance's
+ * morph), resizes every panel with the shared splitter, and keeps the live panes (live.html) in a frame of their own over the file screen's
+ * live pane, clipped to what of it is in view, so a redraw never reloads them; the shell's live buttons are posted into that frame. With
+ * ?scene=<id> it hands the page to the shared scene player (js/player.js): a beat begins (its SEJ lands), then its actions are played by
+ * the cursor as a person would.
+ *
+ *   prototype.html?scene=<id>[&at=<beat>][&play=0][&guided=1][&theme=light|dark]
+ */
+import { morph } from '../../circuit-maintenance/js/morph.js';
+import { resizable } from '../../circuit-maintenance/js/splitter.js';
+import { mount as mountPlayer } from './player.js';
+import { apply, begin, beatsOf, seek, shellHtml, targets, typeIn, viaOf } from './view.js';
+
+const q = new URLSearchParams(location.search);
+const root = document.documentElement;
+root.dataset.theme = q.get('theme') ?? localStorage.getItem('fk-theme') ?? 'dark';
+/** @type {any} */
+const D = await fetch('bundle.json').then((r) => r.json());
+/** @type {HTMLElement} */ (document.getElementById('sprite')).innerHTML = await fetch('/designs/circuit-maintenance/icons.svg').then((r) => r.text());
+const app = /** @type {HTMLElement} */ (document.getElementById('app'));
+const sceneId = D.scenes[q.get('scene') ?? ''] ? /** @type {string} */ (q.get('scene')) : Object.keys(D.scenes)[0];
+const scene = D.scenes[sceneId];
+const beats = beatsOf(scene);
+let S = seek(D, sceneId, Number(q.get('at') ?? 0) || 0);
+document.title = `${scene.title} · ${D.surface.title}`;
+
+// ------------------------------------------------------------------ the live panes, in their own frame
+
+const live = document.createElement('iframe');
+live.className = 'fk-frame';
+live.title = D.surface.parity.live;
+live.hidden = true;
+document.body.appendChild(live);
+let liveSrc = '', livePlaced = /** @type {string[]} */ ([]), jumped = false;
+const liveReady = () => { try { return live.contentDocument?.body?.dataset.ready === '1'; } catch { return false; } };
+/** The frame stands over the live pane, clipped to the part of it the page shows. */
+function place() {
+  const box = /** @type {HTMLElement | null} */ (app.querySelector('.fk-live'));
+  if (!box) { live.hidden = true; if (liveSrc) { liveSrc = ''; livePlaced = []; live.removeAttribute('src'); } return; }
+  const r = box.getBoundingClientRect();
+  let top = r.top, bottom = r.bottom, left = r.left, right = r.right;
+  for (let p = box.parentElement; p && p !== document.body; p = p.parentElement) {
+    const o = getComputedStyle(p).overflowY;
+    if (o === 'auto' || o === 'scroll' || o === 'hidden') { const c = p.getBoundingClientRect(); top = Math.max(top, c.top); bottom = Math.min(bottom, c.bottom); left = Math.max(left, c.left); right = Math.min(right, c.right); }
+  }
+  Object.assign(live.style, { left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px`, clipPath: `inset(${Math.max(0, top - r.top)}px ${Math.max(0, r.right - right)}px ${Math.max(0, r.bottom - bottom)}px ${Math.max(0, left - r.left)}px)` });
+  live.hidden = bottom <= top || right <= left;
+  const src = `live.html?module=${encodeURIComponent(/** @type {string} */ (box.dataset.live))}&theme=${root.dataset.theme}`;
+  // Opened afresh after a jump or when the presses since don't continue what it has; else kept, and only the new presses posted.
+  const prefix = livePlaced.length <= S.lives.length && livePlaced.every((x, i) => x === S.lives[i]);
+  if (src !== liveSrc || !prefix || jumped) { liveSrc = src; livePlaced = []; live.src = src; }
+  jumped = false;
+  replayLives();
+}
+let replaying = 0;
+async function replayLives() {
+  const token = ++replaying;
+  for (let waited = 0; !liveReady() && waited < D.look.player.frameLoad; waited += 150) await new Promise((ok) => setTimeout(ok, 150));
+  for (const c of S.lives.slice(livePlaced.length)) {
+    if (token !== replaying) return;
+    live.contentWindow?.postMessage({ control: c }, location.origin);
+    livePlaced.push(c);
+  }
+}
+new ResizeObserver(() => place()).observe(app);
+app.addEventListener('scroll', () => place(), true);
+
+// ------------------------------------------------------------------ drawing and pressing
+
+const hooks = { speed: 1, guard: /** @type {any} */ (null), onDispatch: /** @type {any} */ (null) };
+function render() {
+  app.querySelectorAll('.split-handle').forEach((h) => h.remove());
+  morph(app, shellHtml(D, S));
+  resizable(document.body, D.look.panels, { key: 'fk-panels', words: D.surface.panels });
+  // The part picked stands in the middle of the circuit's view.
+  if (S.sel && S.sel !== shownSel) app.querySelector(`.fk-svg [data-t="part:${CSS.escape(S.sel)}"]`)?.scrollIntoView({ block: 'nearest', inline: 'center' });
+  shownSel = S.sel;
+  requestAnimationFrame(place);
+}
+let shownSel = /** @type {string | null} */ (null);
+/** After a jump, the part the beat last worked is brought into view, as the cursor left it. @param {number} k */
+function settle(k) {
+  const b = beats[k - 1];
+  const t = [...(b?.do ?? [])].reverse().map((/** @type {any} */ a) => a.click ?? a.hover ?? a.type).find((/** @type {string | undefined} */ x) => x && el(x));
+  if (t) /** @type {HTMLElement} */ (el(t)).scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  // A beat that pressed the live panes leaves them in view.
+  if (t?.startsWith('live:')) app.querySelector('.fk-livebox')?.scrollIntoView({ block: 'end' });
+  if (t?.startsWith('fixture:')) app.querySelector('.fk-fixtures .fx-run')?.scrollIntoView({ block: 'start' });
+  requestAnimationFrame(place);
+}
+/** @param {string} t */
+function dispatch(t) {
+  if (t === 'theme') { root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark'; localStorage.setItem('fk-theme', root.dataset.theme); liveSrc = ''; render(); return; }
+  S = apply(D, S, t);
+  render();
+  // A fixture opened shows its run through the kernel, not only its row.
+  if (t.startsWith('fixture:')) app.querySelector('.fk-fixtures .fx-run')?.scrollIntoView({ block: 'start' });
+  hooks.onDispatch?.(t);
+}
+app.addEventListener('click', (ev) => {
+  const el = /** @type {HTMLElement | null} */ (/** @type {HTMLElement} */ (ev.target).closest('[data-t]'));
+  if (!el || el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') return;
+  const t = /** @type {string} */ (el.dataset.t);
+  if (hooks.guard && !hooks.guard(t)) return;
+  if (t === 'theme' || targets(D, S).has(t)) dispatch(t);
+});
+app.addEventListener('input', (ev) => {
+  const el = /** @type {HTMLInputElement} */ (ev.target);
+  if (el.dataset.form) S = typeIn(S, `input:${el.dataset.form}`, el.value);
+});
+
+// ------------------------------------------------------------------ the scene player
+
+/** The part a beat names, as a person would find it on the screen. @param {string} t */
+const el = (t) => [...app.querySelectorAll(`[data-t="${CSS.escape(t)}"]`)].find((x) => x.getClientRects().length) ?? null;
+let player = /** @type {any} */ (null);
+/** @param {number} at @param {boolean} play */
+function start(at, play) {
+  player = mountPlayer({
+    words: D.surface.player,
+    look: D.look.player,
+    scene,
+    beats,
+    hooks,
+    el,
+    frameOf: () => live,
+    // A part is brought into view as a person scrolls to it; a live control brings the live panes it presses with it.
+    reveal: async (/** @type {HTMLElement} */ x) => { (x.dataset.t?.startsWith('live:') ? /** @type {HTMLElement} */ (x.closest('.fk-livebox') ?? x) : x).scrollIntoView({ block: 'nearest', inline: 'nearest' }); await new Promise((ok) => requestAnimationFrame(ok)); place(); },
+    // An open part's SEJ covers nothing, but a part of another source is reached by closing it first.
+    cover: (/** @type {string} */ t) => (t !== 'close' && S.sel && !el(t) && targets(D, S).has('close') ? 'close' : null),
+    // The place a part is on, pressed first when the part isn't shown yet.
+    via: (/** @type {string} */ t) => viaOf(D, S, t),
+    covered: () => false,
+    begin: (/** @type {number} */ k) => { S = begin(D, S, k); render(); },
+    dispatch,
+    type: (/** @type {string} */ t, /** @type {string} */ text) => { S = typeIn(S, t, text); render(); },
+    setState: (/** @type {number} */ k) => { S = seek(D, sceneId, k); jumped = true; render(); settle(k); history.replaceState(null, '', address()); },
+    left: () => { player = null; history.replaceState(null, '', address()); },
+  }, { at, play, guided: q.get('guided') === '1' });
+}
+const address = () => { const u = new URL(location.href); u.searchParams.set('scene', sceneId); u.searchParams.set('at', String(player?.at ?? S.at)); u.searchParams.set('play', '0'); return u.toString(); };
+document.addEventListener('keydown', (ev) => {
+  const tag = /** @type {HTMLElement} */ (ev.target).tagName;
+  if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+  if (player?.key(ev)) return;
+  if (ev.key === 'Escape') player?.leave();
+});
+render();
+settle(S.at);
+start(S.at, q.get('play') !== '0');

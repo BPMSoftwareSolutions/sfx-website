@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/designs/frontend-kernel/surface.draft.json",
+  "title": "The frontend kernel design's words",
+  "description": "data/surface.json: every word the screens draw, the shell they stand in (the parity design's, by reference, with the coding agent's place), and the shared player's words. No word is a literal in a renderer.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "title", "shell", "files", "file", "parity", "replace", "kernel", "dock", "player", "panels", "review"],
+  "properties": {
+    "$schema": { "const": "../contracts/surface.draft.schema.json" },
+    "title": { "type": "string" },
+    "shell": { "type": "object", "required": ["from", "rail", "added", "place", "here", "views"] },
+    "files": { "type": "object" },
+    "file": { "type": "object" },
+    "parity": { "type": "object" },
+    "replace": { "type": "object" },
+    "kernel": { "type": "object" },
+    "dock": { "type": "object" },
+    "player": { "type": "object", "required": ["aria", "restart", "prev", "play", "pause", "next", "speed", "captions", "guided", "close", "step", "yourTurn", "ended", "scenes"] },
+    "panels": { "type": "object", "required": ["handle"] },
+    "review": { "type": "object" }
+  }
+}
