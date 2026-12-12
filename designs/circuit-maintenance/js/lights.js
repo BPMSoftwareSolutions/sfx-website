@@ -7,14 +7,17 @@
  * at any moment are the route folded up to there. Pure: the pages animate the route, the checks read the end.
  */
 import { live, roleAt } from './model.js';
+import { kernelsOf, kernelOfProvider } from './layout.js';
 
 /**
  * The dot's route through one circuit for one run.
  * @param {any} E @param {any} D @param {string} cap @param {any} r a result of runOf
+ * @param {{ kernel?: string | null }} [o] the run's kernel, where the page chose one (as it gives layoutCircuit); else the run's own, else the first the host keeps
  * @returns {{ t: string, cls: string | null, stop: boolean, ms?: number | null }[]}
  */
-export function routeOf(E, D, cap, r) {
+export function routeOf(E, D, cap, r, opt = {}) {
   const c = E.circuits[cap];
+  const KS = D.kernels ? kernelsOf(E, D) : null, runKernel = opt.kernel ?? r.kernel ?? null;
   /** @type {{ t: string, cls: string | null, stop: boolean, ms?: number | null }[]} */
   const out = [];
   if (!c) return out;
@@ -34,9 +37,11 @@ export function routeOf(E, D, cap, r) {
     const via = [];
     if (op.slot && (c.slots ?? []).some((/** @type {any} */ x) => x.id === op.slot && live(x))) via.push(`slot:${op.slot}`);
     for (const p of [op.provider, op.calls]) if (p && (c.providers ?? []).some((/** @type {any} */ x) => x.id === p && live(x)) && !via.includes(`provider:${p}`)) via.push(`provider:${p}`);
-    // A provider whose profile names a kernel is run in it: the dot goes on from the provider into the kernel (busy while it resolves and runs), and back with its answer.
-    const kernel = [op.provider, op.calls].map((/** @type {string} */ p) => D.kernels?.profiles?.[p]?.kernel).find((/** @type {string | undefined} */ k) => k && (D.kernels.kernels ?? []).some((/** @type {any} */ x) => x.id === k));
-    if (kernel && via.some((v) => v.startsWith('provider:'))) via.push(`kernel:${kernel}`);
+    // Every provider is run by a kernel (layout.js kernelOfProvider): its profile's, else the run's, through the generic capability invocation.
+    // The dot goes on from the provider it reaches into that kernel (busy while it resolves and runs), and back with its answer.
+    const reached = [...via].reverse().find((v) => v.startsWith('provider:'));
+    const kernel = reached && KS ? kernelOfProvider(KS, reached.slice('provider:'.length), runKernel)?.kernel ?? null : null;
+    if (kernel) via.push(`kernel:${kernel}`);
     for (const v of via) out.push({ t: v, cls: v.startsWith('kernel:') ? 'lt-busy' : 'lt-via', stop: true });
     if (kernel && via.includes(`kernel:${kernel}`)) out.push({ t: `kernel:${kernel}`, cls: 'lt-ok', stop: true });
     for (const v of via.slice(0, -1).reverse()) out.push({ t: v, cls: null, stop: true });
@@ -56,11 +61,11 @@ export function routeOf(E, D, cap, r) {
 
 /**
  * The lights at a moment of the route (the whole run when `upTo` is null): each part's last light, the part under the dot current.
- * @param {any} E @param {any} D @param {string} cap @param {any} r @param {number | null} upTo
+ * @param {any} E @param {any} D @param {string} cap @param {any} r @param {number | null} upTo @param {{ kernel?: string | null }} [o] as routeOf
  * @returns {Map<string, string>}
  */
-export function lightsOf(E, D, cap, r, upTo) {
-  const route = routeOf(E, D, cap, r);
+export function lightsOf(E, D, cap, r, upTo, opt = {}) {
+  const route = routeOf(E, D, cap, r, opt);
   /** @type {Map<string, string>} */
   const m = new Map();
   const end = upTo == null ? route.length - 1 : Math.min(upTo, route.length - 1);

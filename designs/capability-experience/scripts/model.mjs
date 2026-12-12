@@ -20,6 +20,8 @@ const json = (/** @type {string} */ p) => JSON.parse(fs.readFileSync(p, 'utf8'))
 const own = (/** @type {string} */ name) => `designs/capability-experience/contracts/${name}.draft.schema.json`;
 /** The capability console's capability contract, which holds the documents read by reference. */
 export const CAPABILITY = 'designs/capability-maintenance/contracts/capability.draft.schema.json';
+/** The runtime kernels and the providers' profiles (circuit maintenance's kernels document), by reference: which kernel runs each provider. */
+export const KERNELS = 'designs/circuit-maintenance/data/kernels.json';
 /** The artwork the infographic layer retains (PhotoCraft tiles and marks), by asset id. */
 export const EMBLEMS = 'designs/infographic-layer/data/emblems.json';
 
@@ -48,7 +50,8 @@ export function load() {
   const stages = folders.stages && fs.existsSync(path.join(ROOT, folders.stages)) ? new Map(Object.entries(folder(folders.stages))) : new Map();
   const graphs = folders.graphs && fs.existsSync(path.join(ROOT, folders.graphs)) ? new Map(Object.entries(folder(folders.graphs))) : new Map();
   const emblems = new Set(Object.keys(json(path.join(ROOT, EMBLEMS)).assets ?? {}));
-  return { layer, kinds, capabilities, experiences, timelines, stages, graphs, icons: new Set(iconNames), emblems, folders };
+  const kernels = json(path.join(ROOT, KERNELS));
+  return { layer, kinds, capabilities, experiences, timelines, stages, graphs, icons: new Set(iconNames), emblems, kernels, folders };
 }
 
 /** A capability's operations as its current declaration has them, by name. @param {any} cap @returns {any[]} */

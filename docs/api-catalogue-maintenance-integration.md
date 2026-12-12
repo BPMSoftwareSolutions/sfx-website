@@ -1,6 +1,6 @@
 # API catalogue maintenance in sfx-platform: the integration plan
 
-**As of:** 2026-12-11. **For:** sfx-platform's coding agent. **The design:** [`designs/api-catalogue-maintenance/`](../designs/api-catalogue-maintenance/README.md), with the Lifecycle view of [`designs/capability-foundation/`](../designs/capability-foundation/README.md) mounted in it, in sfx-website at the commit that adds this revision of the plan (`git log -1 --format=%H -- docs/api-catalogue-maintenance-integration.md`). **Read against:** sfx-platform at `f310649` (2026-12-09, “Record code read into circuits from its own syntax, on staging and in both apps”), with a clean working tree. **Depends on:** [the shared SEJ engine plan](sej-engine-integration.md), adopted first.
+**As of:** 2026-12-12. **For:** sfx-platform's coding agent. **The design:** [`designs/api-catalogue-maintenance/`](../designs/api-catalogue-maintenance/README.md), with the Lifecycle view of [`designs/capability-foundation/`](../designs/capability-foundation/README.md) mounted in it, in sfx-website at the commit that adds this revision of the plan (`git log -1 --format=%H -- docs/api-catalogue-maintenance-integration.md`). **Read against:** sfx-platform at `f310649` (2026-12-09, “Record code read into circuits from its own syntax, on staging and in both apps”), with a clean working tree. **Depends on:** [the shared SEJ engine plan](sej-engine-integration.md), adopted first.
 
 Read this plan whole before you change anything. It makes every choice the work needs and gives each one its reason. Nothing in it is open, and nothing in it is for you to decide or to ask the owner about. Where a document in sfx-platform says otherwise, step 1 corrects that document as written here. Where this plan says nothing, the design is the answer: do what it does.
 
@@ -30,6 +30,7 @@ What the design added since sfx-platform last adopted it was asked for in these 
 - 2026-12-11, on fixtures: “the scenes need to show how fixtures are used to drive mock testing of the circuit. Fixtures are powerful because it enables virtualized testing of the data contracts, even for mocking external providers to ensure the circuit executes on the write contract and payloads.”
 - 2026-12-11, on fixture runs: “We also need to ensure that the fixture runs are real executions through the kernel with data mocks. This strategy is to be applied in testing the API catalogue and the estate database capabilities. We should never get a refusal in testing mocks.”
 - 2026-12-11, on the agent and the panels: “On any screen, the user should have access to an agent that can assist in the authoring and repair of a circuit.” And: “the UI should never have frozen panels or frozen sidebars that the user can't resize.”
+- 2026-12-12, on every circuit: “The runtime kernel (Node, C#, Python, Java) must exist in the scenario circuit topology above each provider. That was specified in the design but somehow it's getting lost in translation and not clear enough as a requirement in the integration.”
 - 2026-12-10, on SEJ: “the scenes must illustrate that SEJ creates the circuits (in that order). Not circuits create the SEJ”. And, on the hard parts: “Create a scene for each of these and show how they get authored in the API catalogue maintenance screens.” “The scenes will be used as a deterministic guide for the sfx-platform agent.”
 - 2026-12-10, on the Lifecycle view: “I'm expecting to scenes for all of these use cases. Something is drastically incomplete”. And, on the capability foundation's first version: “The UX/UI design seems rigid and very generic, and appears to have deviated from our more in-depth, engineering design approach.”
 - 2026-12-10, on consumers: “create the design scene and screens that show how all the foundational invariants and deterministic authoring capabilities and be created directly in the sfx-platform so that the coding-agent … can achieve all 13 use cases”. And: “there is no limitation on what we can do so don't limit the scenes.”
@@ -397,7 +398,8 @@ Both take their profiles from `agent/data/languages.json`: JSON, and Gherkin. Wh
 | From | What the page uses it for |
 |---|---|
 | `js/from-sej.js` (shared decisions 2 and 5) | `circuitDocOfSej` for every circuit drawn from a source (a template, a new command, a declaration, the Lifecycle); `applySejEdits` for a scene's and an authoring's world, the vault's rebindings and the dock's repairs; `bindAsProvider` for the bind; `scaffoldSej` for a spec's first SEJ; `fixtureRunOf` for every fixture run, always given `sej/data/kernels.json` (`{kernels}`), so every run names its kernel and every call its resolution |
-| `data/kernels.json` (shared decision 5) | The kernels and provider profiles every fixture run is resolved through, and the kernels the fixture circuit lights |
+| `data/kernels.json` (shared decisions 5 and 11) | The kernels and provider profiles every fixture run is resolved through, and the kernels every circuit stands over its providers (decision 17) |
+| `js/kernels.js` (shared decision 11) | `kernelOfProvider` and `kernelsOf`: which kernel runs each provider of every circuit the page draws (decision 17) |
 | `js/operators.js` (shared decision 8) | `redact`, which the redact repair writes and every preview and fixture run evaluates. The page declares no operator of its own |
 | `js/feature.js` (shared decision 3) | `gherkinOf`, `featureOfGherkin`, `formatGherkin` and `structureOfGherkin` for the spec field and its outline; `scaffoldOfFeature` and `undecidedOf` for a spec's scaffold; `telemetryOf` for the strip's telemetry; `specOfPart` for a part's piece of the spec; `featureFindingsOf` for the findings; `toolOfFeature` for a capability's spec link and popup line |
 | `js/sej-strip.js` (shared decisions 2, 4 and 5) | `stripOfWorld` and `stripHtmlOf` for the strip; `stripOfPairs` for the Lifecycle's strip; `revealOfDoc` and `linkedRevealHtmlOf` for a clicked part; `fixtureHtmlOf` for a fixture run |
@@ -566,7 +568,7 @@ The use cases' runs (`data/runs/`), scenes and pinned screens stay in the tests.
 - **A verify stage** whose work ran fixtures shows them as a tile; opening it runs each by `fixtureRunOf`, every provider mocked, resolved through the kernel its providers' profiles name (else the first kernel in `kernels.json`), drawn by `fixtureHtmlOf` with each call's resolution (`fixtureOf`).
 - **The repair agent's dock:** see *Its dock* below.
 - **A work's strip:** what it did to the SEJ (`stripOfPairs`), with the spec lines and telemetry it changed.
-- **A run playing:** the dot travels each operation out through its port to the provider and back along the drawing's wires, each part lit current, busy, then with what it did, and staying lit; the estate view stands a chip for each capability as the run invokes it.
+- **A run playing:** the dot travels each operation out through its port to the provider, into the provider's runtime kernel, and back along the drawing's wires, each part lit current, busy, then with what it did, and staying lit; the estate view stands a chip for each capability as the run invokes it.
 - **Try a revision:** the whole declaration in the editor in colour, held to the circuit contract, kept in the tab only.
 - **Open in:** a use case's sibling moment opens that sibling's place in the shell (decision 9).
 
@@ -688,6 +690,23 @@ Beside the turns, **What the model can see** (`modelSeesOf`): its prompt, then i
 `triage-support-ticket`, its classes and its synthetic fixtures are the scene's, and stay in the tests (decision 9).
 
 **Reason:** the owner, 2026-12-11: “as well as how to handle PII and PHI in the feature spec, SEJ, and contracts.” The class travels in the schema, so the spec, the SEJ and the contract can never disagree on it, and the finding, the repair and the operator are the engine's, so every page keeps classified data from models the same way.
+
+### 17. Every circuit stands its runtime kernels over its providers
+
+Every circuit the page draws stands, above each provider, the runtime kernel that runs it, wired to it, as the shared plan's [decision 11](sej-engine-integration.md#11-every-circuit-stands-its-runtime-kernels-over-its-providers) draws it: in a row of its own above the providers, each kernel with its language's mark, *Runtime kernel*, its word, its runtime and how many providers it runs, and each provider with its kernel's mark in its corner. No circuit on the page is drawn without them.
+
+- **Where.**
+  - *Its circuit*: every command's circuit, lit by its last try (the design's `circuitOf`).
+  - A declaration's editor: the circuit its spec scaffolds, the circuit each expression resolves into, tab by tab (`engineSvg`, `circuitPanel`), and the bind's before and after.
+  - A fixture's circuit, lit along the picked fixture's run: each kernel stands over the providers whose calls it resolved, and lights as that run's `resolution` names it.
+  - The Lifecycle (decision 14): its blueprint, full and folded. The folded placement keeps the chain: the selected provider's kernel stands above it, wired to it, the step's wire to its port beside it. And each lane's chips, and the estate view's chips, each holding its own blueprint.
+- **Which kernel.** `kernelOfProvider(kernels, provider, run)` for each provider. The run's kernel is the one the command's fixture runs are resolved through: the kernel its providers' profiles name, else the first in `kernels.json` (Node). The catalogue's own capabilities and the estate's have no provider profiles today, so their providers stand under Node; a language named on a fixture (`scale.json` `languages`) is that kernel's mark.
+- **A run.** As a command's try or a Lifecycle run plays, the dot goes from each provider into its kernel and back; the kernel lights busy, then done, and stays lit. The Lifecycle's route goes operation, port, provider, kernel, provider, port, operation.
+- **The marks.** Each kernel's mark is its `art` in `kernels.json`, resolved from the infographic layer's retained marks as the page resolves `scale.json`'s; the design's bundle hands the circuit engine those marks (`D.engine.art`).
+
+**What the design holds.** Every circuit the page draws, every command's and every SEJ source's in `data/sej/`, stands each provider under exactly the kernel `kernelOfProvider` names, its mark drawn: 41 circuits and 153 providers (`scripts/check.mjs`). The Lifecycle's check holds the same for every one of its circuits, the route through each provider's kernel, and its folded placements at both widths.
+
+**Reason:** the owner, 2026-12-12: “The runtime kernel (Node, C#, Python, Java) must exist in the scenario circuit topology above each provider.” The page authors capabilities that the kernels run, so every circuit it draws shows them.
 
 ## Step 1: the governing documents, in sfx-platform
 
@@ -825,11 +844,13 @@ Build every item. Each is in the designs' data and modules, and their READMEs de
 - **The bind:** the capability arriving in the call step's slot through its port, before and after side by side, the command pinned to its digest.
 - **Land it:** Stage, Publish, Activate, then the command run again to a real outcome.
 - **Click any part** of any circuit to open its spec beside its SEJ in colour, linked, with its preview.
+- **The kernels on every circuit:** above each provider, the runtime kernel that runs it, wired to it, with its language's mark, lit as a try or a fixture run passes it (decision 17).
 - **A language or kernel** named on a fixture, drawn with its own mark from `scale.json` `languages`.
 
 **Lifecycle** (`?view=lifecycle`)
 
 - Everything decision 14 lists under *What it draws*, and **Run it**.
+- The runtime kernel above each provider of the blueprint, full and folded, of each lane's chips and of the estate view's chips; the run's dot going into each kernel and back (decision 17).
 - **Agent** in its bar and the dock as its panel `agent`, its world the Lifecycle's sources (decision 14).
 
 **Security** (`?area=credentials`)
@@ -850,6 +871,91 @@ Build every item. Each is in the designs' data and modules, and their READMEs de
 - Dark and Light, with every control obeying the theme it stands in.
 - Every interactive part reachable by keyboard, with its focus visible.
 
+## Coverage: every scene and screen, traced and proved
+
+The owner, 2026-12-12: “There needs to be a clear mapping in the documentation that captures all design scenes and screens, and how they need to be integrated in sfx-platform with complete traceability and validation in a data-driven approach (JSON schema and contracts) so that when the sfx-platform agent is done with a specific integration plan, it can validate that all scenes and screens are covered (leveraging screenshots, logs, contracts, css, etc.).”
+
+This plan's coverage map names every scene of API catalogue maintenance and every scene of the capability foundation's Lifecycle view, with every chapter, beat and hook, the screens they end on, the captures each screen needs, the panels each surface declares, and the contracts and stylesheets taken from both designs, each by id and digest. It is generated from the designs' data, so its counts are theirs. sfx-website's [`docs/integration/`](integration/README.md) holds its contracts, the tool that makes it and the verifier. The folder, the contracts, the gate and the capture tool are the shared engine plan's (its coverage section).
+
+1. **Adopt the map** with the designs, as `docs/coverage/api-catalogue-maintenance.json`.
+2. **Write the evidence as each step lands,** with `SFX_COVERAGE=api-catalogue-maintenance`:
+   - `scenes.test.mjs` and `lifecycle.test.mjs` (Tests 1 and 5) write each beat they replay: held, every hook found on the screen the state before it draws, the view data's digest;
+   - the registry's contract test writes each adopted contract held;
+   - the capture tool shoots every capture, and each declared panel on the first capture that draws it;
+   - the stylesheet check writes `catalogue.css` and `lifecycle.css` carried in `api-catalogue.css`, value for value.
+3. **Run the gate** before you hand the plan back: `node tools/coverage/coverage.mjs api-catalogue-maintenance`. It exits 0 only when every item of the map is evidenced. Paste its last lines into the record (step 1, item 5).
+
+<!-- coverage:begin: written by docs/integration/scripts/coverage.mjs from docs/integration/plans/api-catalogue-maintenance.json and the designs' data. Do not edit it by hand: run the tool. -->
+
+**The map:** [`docs/integration/coverage/api-catalogue-maintenance.json`](integration/coverage/api-catalogue-maintenance.json), held to [its contract](integration/contracts/coverage.draft.schema.json). Map digest `sha256:3b338980e04bcb4b3a713400e9571eae81b50d922760ebb87f1348eaae0722bc`. Every count here is the map's, read from the designs' data; where other prose in this plan gives a different number, the map is right.
+
+| Design | Plays on | Replayed by | Scenes | Screens | Beats | With SEJ edits | The agent's | Hooks |
+|---|---|---|---|---|---|---|---|---|
+| `api-catalogue-maintenance` | The API catalogue (`/circuit/api-catalogue`) | `live-circuit/circuit/api-catalogue/scenes.test.mjs` | 24 | 122 | 469 | 102 | 1 | 256 |
+| `capability-foundation` | The Lifecycle view, mounted in the API catalogue (`/circuit/api-catalogue?view=lifecycle`) | `live-circuit/circuit/api-catalogue/lifecycle.test.mjs` | 19 | 39 | 330 | 0 | 1 | 116 |
+| **All** | | | 43 | 161 | 799 | 102 | 2 | 372 |
+
+**Every scene, and the screens it ends its chapters on, in order.** A scene's screen is reached by replaying the scene through that chapter's last beat.
+
+| Scene | Screens (chapters) | Beats | With SEJ edits | The agent's |
+|---|---|---|---|---|
+| `api-catalogue-maintenance/agent-authoring`: Make what the coding agent authors with: the estate's one store, author-capability, search, and a writer (starts where `agent-conversations` ends) | `store` · `authoring` · `publish` · `writer` · `ready` | 14 | 3 | 0 |
+| `api-catalogue-maintenance/agent-code`: Make what turning code into a circuit needs: decimal arithmetic, reading the code, running it on its examples (starts where `agent-authoring` ends) | `decimals` · `code` · `publish` · `ready` | 10 | 2 | 0 |
+| `api-catalogue-maintenance/agent-conversations`: Make what the coding agent's conversations need: their store, nine commands, OV3's turn, read and verify | `needs` · `store` · `commands` · `turn` · `reads` · `publish` · `ready` | 27 | 11 | 0 |
+| `api-catalogue-maintenance/agent-repository`: Make what whole repositories need: five circuit additions, SEJ for text and time, profiles, runtime, projects (starts where `agent-code` ends) | `circuit` · `language` · `commands` · `projects` · `publish` · `ready` | 20 | 3 | 0 |
+| `api-catalogue-maintenance/catalogue`: Keep the API's catalogue: a fixture, a new command, publish, activate, roll back | `catalogue` · `history` · `command` · `new` · `publish` | 19 | 1 | 0 |
+| `api-catalogue-maintenance/declare-application`: Author the check that holds a service against its circuits, so the command can verify a whole application (starts where `declare-groups` ends) | `gap` · `contract` · `expressions` · `try` · `check` · `land` · `served` | 24 | 9 | 0 |
+| `api-catalogue-maintenance/declare-compose`: Author the capability behind author-capability, so the command can compose a declaration whole (starts where `agent-repository` ends) | `gap` · `contract` · `expressions` · `try` · `check` · `land` · `served` | 26 | 10 | 0 |
+| `api-catalogue-maintenance/declare-groups`: Author the grouping behind reading a repository, so shared code is declared once (starts where `declare-kernel-evidence` ends) | `gap` · `contract` · `expressions` · `try` · `check` · `land` · `served` | 22 | 7 | 0 |
+| `api-catalogue-maintenance/declare-kernel-evidence`: Author the comparison behind verify, so the kernels’ evidence stands side by side (starts where `declare-sandbox` ends) | `gap` · `contract` · `expressions` · `try` · `check` · `land` · `served` | 20 | 5 | 0 |
+| `api-catalogue-maintenance/declare-parity`: Author the proof of parity, so the command hands over a change that is proven first (starts where `declare-application` ends) | `gap` · `proof` · `land` · `served` | 24 | 9 | 0 |
+| `api-catalogue-maintenance/declare-sandbox`: Author the sandbox behind run code on examples, so the command can safely evaluate supplied code (starts where `declare-compose` ends) | `gap` · `contract` · `expressions` · `try` · `check` · `land` · `served` | 33 | 16 | 0 |
+| `api-catalogue-maintenance/declare-selection`: Author the agent's selection and its fulfillment, so its turn answers the lease question and stops (starts where `declare-parity` ends) | `gap` · `fulfil` · `select` · `land` · `served` | 43 | 19 | 0 |
+| `api-catalogue-maintenance/engineering`: Infrastructure planned and applied, a credential stored, the identity database, the declarations, a release | `infrastructure` · `credentials` · `identity` · `declarations` · `releases` | 23 | 0 | 0 |
+| `api-catalogue-maintenance/estimate`: Google Cloud today, beside the configuration you make, priced line by line | `today` · `stages` · `databases` · `stage-it` | 21 | 0 | 0 |
+| `api-catalogue-maintenance/pii`: Declare which fields are personal, and keep them from the model (starts where `vault` ends) | `classify` · `redact` | 7 | 2 | 1 |
+| `api-catalogue-maintenance/real-prices`: Google’s real prices, read through the catalogue, and SQL Server on Azure today beside Cloud SQL tomorrow | `assumed` · `reader` · `estimator` · `publish` · `real` · `databases` | 20 | 2 | 0 |
+| `api-catalogue-maintenance/retire`: Retire a command, and a route the image keeps refused before it is published | `retire` · `refused` | 9 | 1 | 0 |
+| `api-catalogue-maintenance/scale`: The platform measured, made stateless, made elastic, and measured again | `today` · `measure` · `stage-4` · `stage-5` · `again` | 31 | 0 | 0 |
+| `api-catalogue-maintenance/scaled-down`: The platform scaled down between peaks, how far it can go, and what each step saves | `floor` · `too-far` · `smaller` | 8 | 0 | 0 |
+| `api-catalogue-maintenance/scaled-up`: The platform scaled up, beside it scaled down, and what each costs an hour | `today` · `elastic` · `loads` | 8 | 0 | 0 |
+| `api-catalogue-maintenance/sql`: Change a stored procedure, roll it back, create one with a grant, and record one changed outside the record | `open` · `change` · `rollback` · `new` · `drift` | 16 | 0 | 0 |
+| `api-catalogue-maintenance/ssms`: Run a query and cancel it, select rows and copy and save them, lay the windows out, and script an object | `run` · `rows` · `layout` · `script` | 17 | 0 | 0 |
+| `api-catalogue-maintenance/vault-agent`: The repair agent mends a capability that needs a credential, and never touches a secret’s value (starts where `declare-selection` ends) | `ask` · `bind` · `person` · `refused` | 9 | 1 | 0 |
+| `api-catalogue-maintenance/vault`: Keep the platform’s secrets in the vault: add one, grant it, rotate it, revoke one and read who used it (starts where `declare-selection` ends) | `open` · `add` · `grant` · `use` · `rotate` · `revoke` · `replace` · `repair` | 18 | 1 | 0 |
+| `capability-foundation/absent`: Retry only after proving absence | `held` · `settled` | 11 | 0 | 0 |
+| `capability-foundation/application`: Verify an application across its circuits | `held` · `verified` | 21 | 0 | 0 |
+| `capability-foundation/compose`: Author a capability from scratch in the kernels’ expression language | `written` · `mended` | 24 | 0 | 0 |
+| `capability-foundation/conflict`: Rebase a retirement that was published on a generation that is no longer active | `held` · `rebase` | 17 | 0 | 0 |
+| `capability-foundation/delivery`: Prove the analyst can open the report that was delivered | `held` · `granted` | 11 | 0 | 0 |
+| `capability-foundation/grant`: Narrow the nightly reorder to one warehouse and one night | `held` · `scoped` | 10 | 0 | 0 |
+| `capability-foundation/groups`: Read a whole repository into circuit groups | `held` · `derived` | 17 | 0 | 0 |
+| `capability-foundation/languages`: Verify one capability in four languages | `held` · `compared` | 17 | 0 | 0 |
+| `capability-foundation/lease`: Finish a question that every fixture said was ready | `held` · `resume` | 16 | 0 | 0 |
+| `capability-foundation/lost`: Recover a write whose reply was lost | `held` · `settled` | 11 | 0 | 0 |
+| `capability-foundation/parity`: Show parity before the change is handed over | `held` · `proposed` | 17 | 0 | 0 |
+| `capability-foundation/pickup`: Build a pickup check that allows an exact fit | `fails` · `mended` | 21 | 0 | 0 |
+| `capability-foundation/repository`: Turn a repository into circuits, and repair the shared pricing | `differs` · `repinned` | 23 | 0 | 0 |
+| `capability-foundation/restore`: Restore service by rolling back, then publish the generation again on the governed lane | `held` · `restore` | 19 | 0 | 0 |
+| `capability-foundation/sandbox`: Run supplied code only in a declared sandbox | `held` · `declared` | 17 | 0 | 0 |
+| `capability-foundation/second-caller`: Use the pickup check from checkout without declaring it again | `held` · `granted` | 9 | 0 | 0 |
+| `capability-foundation/selection`: Select toward the objective, and stop when it’s met | `held` · `revised` | 23 | 0 | 0 |
+| `capability-foundation/source`: Derive capabilities from the live circuit’s own code | `differs` · `mended` | 22 | 0 | 0 |
+| `capability-foundation/verifier`: Revise the scenario verifier, then move every capability that verifies with it | `held` · `repin` · `repair` | 24 | 0 | 1 |
+
+**The surfaces, and the panels each declares.** Every panel is drawn with its handle and sized by its variable alone.
+
+| Surface | Address | Drawn by | Look | Panels (variable) | Screens |
+|---|---|---|---|---|---|
+| The API catalogue | `/circuit/api-catalogue` | `live-circuit/circuit/api-catalogue/js/page.js` | `live-circuit/circuit/api-catalogue.css` | `agent` (`--dock-w`) · `lens-catalogue` (`--ac-lens-catalogue`) · `lens-circuit` (`--ac-lens-circuit`) · `lens-consumer` (`--ac-lens-consumer`) · `lens-engineering` (`--ac-lens-engineering`) · `lens-gcp` (`--ac-lens-gcp`) · `lens-estimate` (`--ac-lens-estimate`) · `editor-columns` (`--ac-editor-left`) · `spec-outline` (`--ac-spec-outline`) · `spec` (`--ac-spec-h`) · `circuit-pair` (`--ac-pair-left`) · `fixture-circuit` (`--ac-circuit-h`) · `source` (`--ac-source-h`) · `diff` (`--ac-diff-h`) | 122 |
+| The Lifecycle view, mounted in the API catalogue | `/circuit/api-catalogue?view=lifecycle` | `live-circuit/circuit/api-catalogue/js/lifecycle-draw.js` | `live-circuit/circuit/api-catalogue.css` | `canvas` (`--lc-canvas`) · `lens` (`--lc-lens`) · `strip` (`--lc-strip`) · `dialog` (`--lc-dialog`) · `editor` (`--lc-editor`) · `source` (`--lc-source`) · `outline` (`--lc-outline`) · `agent` (`--lc-dock`) | 39 |
+
+**The captures.** every screen: the web app and the desktop app, Dark and Light, 1600 × 1000. each scene's last screen of `capability-foundation`: the web app, Dark and Light, 390 × 844. 682 captures in all.
+
+**Taken from the designs.** Contracts: `api-catalogue-maintenance`: `consumer`, `flow`, `security`, `spec-audit`, `kinds`, `look`, `surface`, `scale`, `scene`, `engineering`; `capability-foundation`: `lifecycle`, `uses`, `needs`, `kinds`, `surface`, `look`, `run`, `scene`, `view`. Stylesheets: `api-catalogue-maintenance`: `styles/catalogue.css`; `capability-foundation`: `styles/lifecycle.css`. Each is in the map with the digest it was taken at.
+
+<!-- coverage:end -->
+
 ## Tests
 
 All of these are driven by the contracts, the designs' bundles and the retained evidence. None types an expected word, amount, count or id.
@@ -868,7 +974,7 @@ All of these are driven by the contracts, the designs' bundles and the retained 
      - after the last scene, every use case can run.
    - **vault and vault-agent:** each ends with no credential finding standing, and `derive-circuit-group`'s `read` step sending the reference bound there, its caller's input gone.
    - **pii:** it ends with no `classified-to-model` standing.
-   - **Every scene:** every panel `look.json` declares is drawn on a screen the scenes pass through, and `api-catalogue.css` sizes each by its variable alone. Every screen but SQL's full screen has **Agent**. Where the dock is open, each repair it draws is `repairOf`'s and each proof `proveRepair`'s, and a pattern approved leaves its rule standing on nothing. Every fixture run a screen draws names its kernel, and every call its resolution.
+   - **Every scene:** every panel `look.json` declares is drawn on a screen the scenes pass through, and `api-catalogue.css` sizes each by its variable alone. Every screen but SQL's full screen has **Agent**. Where the dock is open, each repair it draws is `repairOf`'s and each proof `proveRepair`'s, and a pattern approved leaves its rule standing on nothing. Every fixture run a screen draws names its kernel, and every call its resolution. Every circuit a screen draws stands above each provider the kernel `kernelOfProvider` names, wired to it and drawn with its mark (decision 17).
 2. **`consumer.test.mjs`**, new, holds each consumer document:
    - every need has exactly one make;
    - every step a need is seen at is one of its use cases' steps;
@@ -978,12 +1084,14 @@ Every item below holds:
 
 - The shared plan is done.
 - Everything in [Everything to draw](#everything-to-draw) is drawn, in both clients and both themes.
+- The coverage gate (`node tools/coverage/coverage.mjs api-catalogue-maintenance`) finds every item of this plan's map evidenced: every beat of both designs' scenes held with its hooks found, every capture shot with its console clean and nothing admitted, every panel, contract and stylesheet.
 - Everything that stays, stays. Every test that passed before passes, and every new test passes.
 - All 24 scenes and the Lifecycle's 19 replay to the designs' ends, and the spec audit finds no shortfall.
 - The page keeps no copy of the shared engine: every circuit, strip, reveal, fixture run, finding and repair it draws comes from `live-circuit/circuit/sej/`, its dock is the shared module with the page's adapter, and every fixture run is resolved through a kernel.
 - **Agent** and the dock stand on every view of the page and the Lifecycle.
 - No secret's value is held anywhere but the masked field until it is sealed, and no classified input reaches a model unredacted.
 - No panel on the page is frozen.
+- Every circuit on the page and the Lifecycle stands the runtime kernel that runs each provider above it, wired to it (decision 17).
 - The governing documents say what this plan says.
 - The owner has used it locally and given the word to push.
 

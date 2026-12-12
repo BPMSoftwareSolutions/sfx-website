@@ -24,6 +24,7 @@ export const readJson = (p) => JSON.parse(fs.readFileSync(path.join(DESIGN, p), 
 const cmJson = (p) => JSON.parse(fs.readFileSync(path.join(CM, p), 'utf8'));
 
 const { featureOfGherkin, featureOfSource } = await import(pathToFileURL(path.join(CM, 'js/feature.js')).href);
+const { artOf } = await import(pathToFileURL(path.join(CM, 'scripts/bundle.mjs')).href);
 /** @param {string} id */
 const specOf = (id) => { const f = path.join(CM, `data/features/${id}.feature`); return fs.existsSync(f) ? featureOfGherkin(fs.readFileSync(f, 'utf8')).spec : null; };
 
@@ -66,6 +67,8 @@ export function bundle() {
   D.cm = { kinds: cmKinds, surface: { circuit: cmSurface.circuit }, look: { layout: cmLook.layout, art: cmLook.art, camera: cmLook.camera }, models: cmJson('data/models.json'), sej: cmJson('data/sej.json'), kernel: { sej: { operators: cmJson('data/kernel.json').sej.operators } }, strip: cmSurface.panels.strip, feature: cmSurface.panels.feature, fixture: { ...D.surface.newrun.fixtureKernel, ...cmSurface.panels.fixture }, kernels: cmJson('data/kernels.json') };
   // The repair agent's dock (circuit maintenance's js/dock.js), by reference: its recipes, what is held and learned (data/repairs.json), its
   // words (surface agent.repair) and each spec rule's short name, from its checks.
+  // Each runtime kernel's language mark, resolved as circuit maintenance resolves it: every circuit stands its kernels over its providers.
+  D.cm.art = artOf({ kernels: D.cm.kernels });
   D.repairs = cmJson('data/repairs.json');
   D.cm.repair = cmSurface.agent.repair;
   D.cm.rules = Object.fromEntries(cmJson('data/checks.json').rules.filter((/** @type {any} */ r) => r.test?.spec).map((/** @type {any} */ r) => [r.test.spec, { short: r.short, glyph: cmKinds.kinds[r.kind]?.glyph ?? 'wand' }]));

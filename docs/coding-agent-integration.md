@@ -1,6 +1,6 @@
 # The coding agent in sfx-platform: the integration plan
 
-**As of:** 2026-12-11. **For:** sfx-platform's coding agent.
+**As of:** 2026-12-12. **For:** sfx-platform's coding agent.
 
 **The design:** [`designs/coding-agent/`](../designs/coding-agent/README.md) in sfx-website, at `9ddfbb27` (2026-12-11), the commit that last changed it. For how each of its backend needs is made, the catalogue design's Consumers view: [`designs/api-catalogue-maintenance/`](../designs/api-catalogue-maintenance/README.md#a-consumers-needs-the-coding-agents-thirteen-use-cases), `data/consumers/coding-agent.json`, which [the API catalogue's plan](api-catalogue-maintenance-integration.md) adopts (its decision 5).
 
@@ -48,6 +48,7 @@ What the design answers, in the owner's words:
 - 2026-12-11, after trying circuit maintenance's repair scenes: “the repair scenes look good, roll the dock out everywhere, and make sure the integration documents are updated.”
 - 2026-12-11, of fixtures: “make sure that when something runs on its fixture that it gets resolved through a kernel. That's critical because it establishes execution integrity.” And: “make sure every scene that has fixtures holds true to these principles.”
 - 2026-12-11, of security: “We need to establish the ability for the user to manage secrets in the security vault and show how that is done by the user and separated from model access.” And: “as well as how to handle PII and PHI in the feature spec, SEJ, and contracts.”
+- 2026-12-12, of every circuit: “The runtime kernel (Node, C#, Python, Java) must exist in the scenario circuit topology above each provider. That was specified in the design but somehow it's getting lost in translation and not clear enough as a requirement in the integration.”
 - 2026-12-10, of every step: “every step in each of the scenes shows the SEJ transformation as the circuit is being built or updated, period. There are no exceptions to this.”
 - 2026-12-04, of every integration plan: “There should be no ambiguity in the integration plan and documentation that will confuse an agent or make the agent prompt me for questions.”
 
@@ -308,7 +309,7 @@ A message that starts a turn with a zip is sent as `read-repository-into-circuit
 
 `agent/js/group.js` draws a repository's circuits as one group, the way Maintenance's estate view draws a run across the estate:
 
-- each circuit is a chip holding its own scenario circuit blueprint, in Maintenance's own drawing at the chip's scale;
+- each circuit is a chip holding its own scenario circuit blueprint, in Maintenance's own drawing at the chip's scale, its runtime kernels standing above its providers (decision 25);
 - an arrow runs from a pin over each step that invokes another circuit of the group;
 - the circuits the code enters stand in a column, and the ones they share stand to their right;
 - each chip says how its code is entered (a route, a schedule, shared), and whether its circuit returns what the code returns;
@@ -537,7 +538,8 @@ What the page uses, by module:
 |---|---|---|
 | `js/sej.js` | `evaluate` for every value a level works out on an example; `declare` for the page's operators | 18, 19 |
 | `js/from-sej.js` | `fixtureRunOf` with `{world, kernels, kernel}`; `applySejEdits` for an approved repair | 19, 21, 23 |
-| `data/kernels.json` | the kernels and the provider profiles every fixture run is resolved through | 23 |
+| `data/kernels.json` | the kernels and the provider profiles every fixture run is resolved through, and every circuit stands over its providers | 23, 25 |
+| `js/kernels.js` | `kernelOfProvider`, `kernelsOf`: which kernel runs each provider of a circuit | 25 |
 | `js/feature.js` | `gherkinOf`, `featureOfGherkin`, `structureOfGherkin`, `specOfPart`, `featureFindingsOf` | 17, 18, 20, 21, 24 |
 | `js/sej-strip.js` | `stripOfSources`, `stripHtmlOf`, `fixtureHtmlOf`, `linkedRevealHtmlOf` | 16, 18, 19, 21 |
 | `js/repair.js` | `repairPlanOf`, `proveRepair` | 21 |
@@ -546,7 +548,7 @@ What the page uses, by module:
 | `js/splitter.js` | `resizable` | 22 |
 | `data/sej.json` | the strip's blocks and lines, the fixture panel's glyphs, `feature.rules` and their levels | 16 to 21, 24 |
 
-The circuit itself is still drawn by Maintenance's `layout.js`, `draw.js` and `lights.js`, as `program.js` and `run-circuits.js` draw it today, and a group by Maintenance's estate drawing (decision 6).
+The circuit itself is still drawn by Maintenance's `layout.js`, `draw.js` and `lights.js`, as `program.js` and `run-circuits.js` draw it today, and a group by Maintenance's estate drawing (decision 6). Each is handed `sej/data/kernels.json` and the program's run kernel, so every provider stands under its runtime kernel (decision 25).
 
 What moves onto `sej/` and is deleted from `agent/`:
 
@@ -756,6 +758,19 @@ The page draws no vault and no classification editor. The design draws neither.
 
 **Reason:** the owner: “We need to establish the ability for the user to manage secrets in the security vault and show how that is done by the user and separated from model access.” On this page the agent reads code, so the separation it shows is that a secret in the code becomes a reference, and that a fixture holds no real person's data. The rest is the engine's, and comes with it.
 
+### 25. Every circuit stands its runtime kernels over its providers
+
+Every circuit on the page stands, above each provider, the runtime kernel that runs it, wired to it, as the shared plan's [decision 11](sej-engine-integration.md#11-every-circuit-stands-its-runtime-kernels-over-its-providers) draws it: in a row of its own above the providers, each kernel with its language's mark, *Runtime kernel*, its word, its runtime and how many providers it runs, and each provider with its kernel's mark in its corner. No circuit on the page is drawn without them.
+
+- **Where.** A program's circuit at every revision (`program.js` `circuitSvg`); each chip of a circuit group (`group.js`, decision 6); the dividend check's blueprint; the pickup capability's circuit.
+- **Which kernel.** `kernelOfProvider(kernels, provider, run)`, where `run` is the program's run kernel at that revision, chosen as `kernelOfSource` chooses it for its fixtures (decision 23; the design's `kernelAt(ctx, P, n)`): the kernel its own program's profile selects (`triage-ticket` Node, `invoice-late-fee` C#, `stock-reorder` Java, `earnings-quality` Python), else the one its profiled providers run on, else the first the host keeps. A profiled provider stands under its own profile's kernel, so a program bound as a provider of another stands under its own language's kernel in the caller's circuit. The drawing and the fixture run name the same kernel for every call.
+- **Live.** As the conversation tells a run, the dot goes from each provider into its kernel and back, and the kernel lights busy, then done, and stays lit: `routeOf` and `lightsOf` are handed the same run kernel (`{ kernel }`). A group's shared circuit lights its kernels, nested, with it.
+- **A click.** A kernel is a part like any other: its reveal says it holds no expression, as a provider's port does.
+
+**What the design holds.** Every provider of every circuit drawn, each of the 20 programs at every revision, stands under exactly the kernel `kernelOfProvider` names, its mark drawn (37 providers; `scripts/check.mjs`, "every provider of every circuit drawn stands under the runtime kernel that runs it").
+
+**Reason:** the owner, 2026-12-12: “The runtime kernel (Node, C#, Python, Java) must exist in the scenario circuit topology above each provider.” This page is where code in four languages becomes circuits, so the kernel each provider runs in is the first thing the circuit has to show.
+
 ## Step 1: the governing documents, in sfx-platform
 
 In sfx-platform, only `docs/sla/` governs. Correct these first, so that no rule there contradicts the work:
@@ -816,7 +831,8 @@ live-circuit/circuit/
       repairs.js                    new: the page's side of the dock, over sej/js/dock.js (decision 21)
       app.js  page.js  program.js   projects, the zip, the new line kinds, object.ran, destinations; the spec, reveal,
                                     fixture and findings levels and the strip, from sej/ (decisions 15 to 20);
-                                    each fixture run through its kernel (decision 23); every repair command to
+                                    each fixture run through its kernel (decision 23); every circuit, program and
+                                    group chip, handed kernels.json and the run kernel (decision 25); every repair command to
                                     repairs.js (decision 21); resizable after every redraw (decision 22); any SEJ
                                     code of their own deleted
     agent.test.mjs  program.test.mjs  syntax.test.mjs   extended
@@ -886,7 +902,7 @@ Build every item. Each is in the design's data and modules, and its README descr
 
 **Live:**
 
-- the circuit lit as each step is told;
+- the circuit lit as each step is told, the dot going into each provider's kernel and back;
 - a group's shared circuit lit, nested, once the invoking step is out;
 - the strip saying how far the run has got, then its outcome and its message;
 - nothing faded.
@@ -895,6 +911,7 @@ Build every item. Each is in the design's data and modules, and its README descr
 
 - the spec level on the code line, the circuit line, each chip, the dividend's blueprint and the pickup capability (decision 17);
 - every part of every circuit a button, revealing its spec row beside its SEJ (decision 18);
+- on every circuit, the program's, each chip's, the dividend's and the pickup check's, the runtime kernel that runs each provider standing above it, wired to it, with its language's mark (decision 25);
 - the fixtures level on a parity, a repository's checks, the dividend's run and the pickup check's examples (decision 19), under the words that its values are synthetic (decision 24), each run with the kernel that resolved it and each call with its resolution (decision 23);
 - the findings in the spec level, and an approval held back by a block-level one (decision 20);
 - the shared strip wherever a line compares two revisions (decision 16).
@@ -915,6 +932,62 @@ Build every item. Each is in the design's data and modules, and its README descr
 **Destinations:** decision 10.
 
 **Every block of code and every JSON value is in colour,** in a language a profile declares, in every one of the levels above.
+
+## Coverage: every scene and screen, traced and proved
+
+The owner, 2026-12-12: “There needs to be a clear mapping in the documentation that captures all design scenes and screens, and how they need to be integrated in sfx-platform with complete traceability and validation in a data-driven approach (JSON schema and contracts) so that when the sfx-platform agent is done with a specific integration plan, it can validate that all scenes and screens are covered (leveraging screenshots, logs, contracts, css, etc.).”
+
+This plan's coverage map names every scene of the coding agent, with every chapter, beat and hook, the screens they end on, the captures each screen needs, the panels the page declares, and the contracts and stylesheet taken from the design, each by id and digest. It is generated from the design's data, so its counts are the design's. sfx-website's [`docs/integration/`](integration/README.md) holds its contracts, the tool that makes it and the verifier. The folder, the contracts, the gate and the capture tool are the shared engine plan's (its coverage section).
+
+**Which revision.** Where this plan names `9ddfbb27`, take the design at the commit that adds this revision of the plan instead. The design changed after `9ddfbb27`: in `5bc7d284` the `reuse` scene lost a beat with the pull request step it no longer has. The map is made from the design as this revision's commit holds it, so its beat count is one less than the 282 counted at `9ddfbb27`, and `scenes.json.gz` is made from the same commit.
+
+1. **Adopt the map** with the design, as `docs/coverage/coding-agent.json`.
+2. **Write the evidence as each step lands,** with `SFX_COVERAGE=coding-agent`:
+   - `scenes.test.mjs` (Tests 5) writes each beat once it holds with its details both open and closed: held, every hook found on the screen the state before it draws, the view data's digest;
+   - `agent.test.mjs` writes each adopted contract held;
+   - the capture tool shoots every capture, and each declared panel on the first capture that draws it;
+   - the stylesheet check writes the design's `coding-agent.css` carried in `agent.css`, value for value, apart from the rules this plan leaves to `sej/sej.css` and the shell.
+3. **Run the gate** before you hand the plan back: `node tools/coverage/coverage.mjs coding-agent`. It exits 0 only when every item of the map is evidenced. Paste its last lines into the dated section of `docs/coding-agent/README.md` (step 1).
+
+<!-- coverage:begin: written by docs/integration/scripts/coverage.mjs from docs/integration/plans/coding-agent.json and the designs' data. Do not edit it by hand: run the tool. -->
+
+**The map:** [`docs/integration/coverage/coding-agent.json`](integration/coverage/coding-agent.json), held to [its contract](integration/contracts/coverage.draft.schema.json). Map digest `sha256:9621400342f9eaac729b6d03ce94185dd9a1af4a23a2e2c4b983c427d19dfdff`. Every count here is the map's, read from the designs' data; where other prose in this plan gives a different number, the map is right.
+
+| Design | Plays on | Replayed by | Scenes | Screens | Beats | With SEJ edits | The agent's | Hooks |
+|---|---|---|---|---|---|---|---|---|
+| `coding-agent` | The coding agent, a place of the shell (`/circuit/agent`) | `live-circuit/circuit/agent/scenes.test.mjs` | 14 | 69 | 281 | 36 | 2 | 148 |
+| **All** | | | 14 | 69 | 281 | 36 | 2 | 148 |
+
+**Every scene, and the screens it ends its chapters on, in order.** A scene's screen is reached by replaying the scene through that chapter's last beat.
+
+| Scene | Screens (chapters) | Beats | With SEJ edits | The agent's |
+|---|---|---|---|---|
+| `coding-agent/blocked`: Ask why an invocation was blocked | `ask` · `evidence` · `away` | 8 | 0 | 0 |
+| `coding-agent/correction`: Correct a requirement mid-turn | `ask` · `steer` · `compare` | 10 | 2 | 0 |
+| `coding-agent/csharp`: Attach a C# file, and get its capability circuit | `attach` · `read` · `sej` · `circuit` · `check` · `live` | 29 | 4 | 0 |
+| `coding-agent/dividend`: The dividend authoring, as one conversation | `ask` · `describe` · `build` · `change` · `finish` · `use` | 24 | 4 | 0 |
+| `coding-agent/java`: Attach a Java file, and get its capability circuit | `attach` · `read` · `sej` · `circuit` · `check` · `live` | 29 | 4 | 0 |
+| `coding-agent/node`: Attach a Node file, and get its capability circuit | `attach` · `read` · `sej` · `circuit` · `check` · `live` | 29 | 4 | 0 |
+| `coding-agent/pickup`: Build a pickup check, and look back while it works | `ask` · `fails` · `inspect` · `preview` | 22 | 3 | 0 |
+| `coding-agent/project`: Keep conversations in a project, and ask it for more | `move` · `page` · `ask` · `kept` | 11 | 0 | 0 |
+| `coding-agent/python`: Attach a Python file, and get its capability circuit | `attach` · `read` · `sej` · `circuit` · `check` · `live` | 29 | 3 | 0 |
+| `coding-agent/question`: Ask a question, get an answer | `ask` · `source` | 5 | 0 | 0 |
+| `coding-agent/repair`: Repair a capability beside the conversation, then the same pattern everywhere | `open` · `repair` · `estate` | 8 | 0 | 2 |
+| `coding-agent/repository`: Attach a Spring Boot repository, and get its circuit group | `project` · `attach` · `read` · `lay-out` · `check` · `live` · `kept` | 31 | 5 | 0 |
+| `coding-agent/resilience`: Stop, reconnect, queue, and work in the background | `stop` · `net` · `queue` · `background` · `keys` | 13 | 4 | 0 |
+| `coding-agent/reuse`: Make reusable capabilities of existing code, and replace the code with them | `project` · `graph` · `weigh` · `circuits` · `check` · `replace` · `tests` · `kept` | 33 | 3 | 0 |
+
+**The surfaces, and the panels each declares.** Every panel is drawn with its handle and sized by its variable alone.
+
+| Surface | Address | Drawn by | Look | Panels (variable) | Screens |
+|---|---|---|---|---|---|
+| The coding agent, a place of the shell | `/circuit/agent` | `live-circuit/circuit/agent.html` | `live-circuit/circuit/agent.css` | `agent` (`--dock-w`) · `rail` (`--rail-w`) · `conversations` (`--side-w`) · `conversation` (`--thread-w`) | 69 |
+
+**The captures.** every screen: the web app and the desktop app, Dark and Light, 1600 × 1000. each scene's last screen: the web app, Dark and Light, 390 × 844. 304 captures in all.
+
+**Taken from the designs.** Contracts: `coding-agent`: `program`, `repo`, `code-runs`, `transform`, `conversation`, `view`, `surface`, `look`, `languages`. Stylesheets: `coding-agent`: `styles/coding-agent.css`. Each is in the map with the digest it was taken at.
+
+<!-- coverage:end -->
 
 ## Tests
 
@@ -954,6 +1027,7 @@ All of these are driven by the contracts, the data and the kept evidence. None t
    - **The reveal.** Every reveal a scene clicks is `linkedRevealHtmlOf` of the part's piece of the spec and the SEJ it holds. Each value it previews is the shared evaluator's answer on the program's example and equals the kept run's value.
    - **The fixtures.** Every fixture run ends at the declared outcome its `expect` names, and every fixture of each kept capability holds (none caught, none at no outcome), a call whose `when` is null is drawn as not called, and every operator `transform.json` `operators` names is answered by `agent/js/operators.js`. Every fixtures level carries `fixture.synthetic`.
    - **The kernels.** Every fixture run of every kept source (each program at each revision, the pickup check at each, the dividend check as built) is resolved through the kernel `kernelOfSource`'s order selects. Each call to a profiled provider is resolved by that profile's kernel and digest, and every other call by the run's kernel through the generic capability invocation. Each run is drawn with its kernel and each call with its resolution. The count is read from the evidence (at `9ddfbb27`: 189 runs, 146 calls).
+   - **The kernels in every circuit.** Every circuit a scene draws (each program at each revision, each chip of a group, the dividend's, the pickup check's) stands above each provider the kernel `kernelOfProvider` names for it with the program's run kernel, wired to it and drawn with its mark; and that kernel is the one the call's fixture `resolution` names (decision 25).
    - **Classified fields.** No scene ends with a source whose findings include `classified-to-model`.
    - **The strip.** Every strip a line draws is `stripHtmlOf` of `stripOfSources` over the kept sources it compares.
    - **No copy.** No `agent/js/*.js` module defines a function `sej/` exports.
@@ -985,7 +1059,7 @@ The Consumers view's tests are the API catalogue plan's.
 3. **The new screens, from the kept evidence.**
    - Projects in the shell's list, and a project's page.
    - The repository's lines, the group, and reuse's lines.
-   - The spec, reveal, fixture and findings levels, the strip, each fixture run through its kernel, and the panels (decisions 15 to 20, 22 and 23).
+   - The spec, reveal, fixture and findings levels, the strip, each fixture run through its kernel, the kernels over every circuit's providers, and the panels (decisions 15 to 20, 22, 23 and 25).
    - The dock on the page: the shell's slot filled by `agent/js/repairs.js`, and the `repair` scene (decision 21).
    - Tests 2, 5, 6, 7 and 8 pass.
 
@@ -1059,11 +1133,13 @@ The coding agent runs on inference, so its live verification is planned now, bef
 Every item below holds:
 
 - Everything in [Everything the design draws](#everything-the-design-draws) is drawn in both apps and both themes, from real reads, for every language and repository the authorities read.
+- The coverage gate (`node tools/coverage/coverage.mjs coding-agent`) finds every item of this plan's map evidenced: every beat of every scene held with its hooks found, every capture shot with its console clean and nothing admitted, every panel, contract and stylesheet.
 - The page does everything it did at `f310649`, and its tests pass, extended as named.
 - Tests 1 to 8 pass.
 - The page draws every circuit, strip, reveal, fixture run, finding and repair with `live-circuit/circuit/sej/`, and keeps no copy of its own.
 - The dock is on the page, over the capability open in the conversation, with its repairs approved by pattern and across the estate, and no panel is frozen, in both apps and both themes.
 - Every fixture run on the page is resolved through a kernel and drawn with it.
+- Every circuit on the page stands the runtime kernel that runs each provider above it, wired to it (decision 25).
 - No secret's value and no unredacted classified field reaches the page, a model or a fixture.
 - All 38 needs are served on staging, and the API catalogue's Consumers view shows all 13 use cases ready.
 - The owner has run each part of the live verification.

@@ -218,7 +218,7 @@ export function findingsHtmlOf(D, dec, src = dec.source) {
 // ------------------------------------------------------------------ the circuit the expressions resolve into
 
 /** The keys of the parts of a laid-out circuit. @param {any} D @param {any} doc */
-export const partsOf = (D, doc) => layoutCircuit(doc, [], D.engine.look.layout, { edit: false }).parts.map((/** @type {any} */ p) => p.t);
+export const partsOf = (D, doc) => layoutCircuit(doc, [], D.engine.look.layout, { edit: false, kernels: D.engine.kernels }).parts.map((/** @type {any} */ p) => p.t);
 
 /**
  * A circuit document drawn by the circuit engine, as every circuit is (inputs and fields, the event, each operation on its slot, the provider
@@ -226,7 +226,8 @@ export const partsOf = (D, doc) => layoutCircuit(doc, [], D.engine.look.layout, 
  * @param {any} D @param {any} doc @param {Iterable<string>} [lit]
  */
 export function engineSvg(D, doc, lit = [], open = false, kernels = undefined) {
-  const lay = layoutCircuit(doc, [], D.engine.look.layout, { edit: false, ...(kernels ? { kernels } : {}) });
+  // Every circuit stands the runtime kernel that runs each provider over it; a fixture's run may name the kernels its calls resolved through.
+  const lay = layoutCircuit(doc, [], D.engine.look.layout, { edit: false, kernels: kernels ?? D.engine.kernels });
   const lights = lit instanceof Map ? lit : new Map([...lit].map((t) => [t, D.flow.lit]));
   return drawCircuit(lay, { D: D.engine, c: doc, cap: doc.id, sel: null, related: new Set(), findings: new Map(), lights }).replace(/ data-cmd="[^"]*"/g, (m) => (open ? m.replace('&quot;sel&quot;', '&quot;declPart&quot;') : '')).replace(/ role="button"/g, open ? ' role="button"' : '').replace(/ tabindex="0"/g, open ? ' tabindex="0"' : '');
 }

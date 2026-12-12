@@ -1,0 +1,49 @@
+{
+  "$schema": "../contracts/needs.draft.schema.json",
+  "about": "What the backend must add for these screens, each with the scenes' beats that rely on it. A need another design already records is named there (design#need) and never recorded again.",
+  "needs": [
+    {
+      "id": "troubleshoot-dock",
+      "where": "sfx-platform",
+      "title": "The dock troubleshoots across places",
+      "what": "The agent's dock gains Troubleshoot: a question about the screen open, the explanations in play, each angle the agent reads (the place, the screen, what it read and the evidence whole), how each angle bears on each explanation, and the rule that a cause stands only when record angles from two places support it and none refutes it. The agent moves between places with the shell's own navigation and reads each screen through the reads that screen already makes. It admits nothing: a query it writes runs only on the person's word, through the command that place already uses.",
+      "beats": ["estate-empty#plan", "estate-empty#reads", "estate-empty#cause", "claim-refuted#testimony", "claim-refuted#cause"]
+    },
+    {
+      "id": "page-reads",
+      "where": "sfx-platform",
+      "title": "The shell keeps what each page read",
+      "what": "For the session, the shell keeps each read a page made through the workspace: its route, status, time and what it answered (a count, never the rows). The bar's This page's reads opens it as Workspace › This page's reads, for the person and the agent.",
+      "beats": ["estate-empty#reads"]
+    },
+    {
+      "id": "estate-empty-state",
+      "where": "sfx-platform",
+      "title": "In the estate draws its empty state",
+      "what": "When the retained runs read answers no runs, In the estate draws the shell's empty state (states.empty) with No run yet, Start a run and the objective. Could not read is drawn only for a read the workspace refused (states.refused).",
+      "beats": ["estate-empty#finding", "estate-empty#should"]
+    },
+    {
+      "id": "refuse-unreadable-bound",
+      "where": "api-catalogue",
+      "title": "The retained runs read refuses a bound it can't read",
+      "what": "list-retained-runs (evidence.list_run_summaries) answers a principal, capability or before it can't read with a refusal that names the bound, never with the empty list it gives a caller with no runs.",
+      "beats": ["estate-empty#two-ways", "estate-empty#needs"]
+    },
+    {
+      "id": "framed-pages",
+      "where": "sfx-platform",
+      "title": "The agent presses parts of every place's page",
+      "what": "Every place's page takes the agent's presses the way it takes a person's, through its own commands (data-cmd), so the agent can open a proposition, a lease line or a circuit's step on the screen it reads. The coding agent and Run Analysis pages stand in the shell's frame like Maintenance and the API catalogue.",
+      "beats": ["claim-refuted#lease", "claim-refuted#chain", "claim-refuted#reveal"]
+    },
+    {
+      "id": "claims-read",
+      "where": "run-analysis",
+      "title": "Claims and their findings are read by the dock",
+      "what": "The dock reads a claim and its findings through Run Analysis's own reads. Recorded there already.",
+      "ref": "run-analysis#N-06",
+      "beats": ["claim-refuted#trace", "claim-refuted#across"]
+    }
+  ]
+}

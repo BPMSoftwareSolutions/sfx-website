@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/designs/troubleshooting/screens.draft.json",
+  "title": "Screens",
+  "description": "data/screens.json: every screen an angle reads, a fix is made on or a check is made from, by place. kind says what draws it: frame, a held design's own page (at a beat of its scene, design/scene#beat, or at an address of its own); observed, a page as the platform draws it today, with where it was seen; empty, the shell's empty state for the place (the parity design's states.empty and the run strip's words); strip, Explorer's run strip over a held page or the empty state; reads, what a page read, from the status bar's Workspace; workspace, the Workspace place's session.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "about", "screens"],
+  "properties": {
+    "$schema": { "const": "../contracts/screens.draft.schema.json" },
+    "about": { "type": "string" },
+    "screens": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "place", "kind", "title"],
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "place": { "$ref": "#/$defs/id" },
+          "view": { "$ref": "#/$defs/id" },
+          "section": { "enum": ["reads", "session"] },
+          "kind": { "enum": ["frame", "observed", "empty", "strip", "reads", "workspace"] },
+          "title": { "type": "string", "minLength": 1, "maxLength": 100 },
+          "frame": {
+            "oneOf": [
+              { "type": "object", "additionalProperties": false, "required": ["ref"], "properties": { "ref": { "type": "string", "pattern": "^[a-z][a-z0-9-]*/[a-z][a-z0-9-]*#[a-z][a-z0-9-]*$" } } },
+              { "type": "object", "additionalProperties": false, "required": ["page", "query"], "properties": { "page": { "type": "string", "pattern": "^[a-z][a-z0-9-]*/[a-z0-9-]+\\.html$" }, "query": { "type": "string", "pattern": "^[a-z]+=[^\\s#]*$" } } }
+            ]
+          },
+          "observed": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["words", "client", "seen", "source"],
+            "properties": {
+              "words": { "type": "string", "minLength": 1 },
+              "client": { "enum": ["web", "desktop"] },
+              "seen": { "type": "string", "format": "date" },
+              "source": { "type": "string", "minLength": 1 }
+            }
+          },
+          "strip": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["run"],
+            "properties": { "run": { "description": "The capability whose strip it holds, as the parity design lays it out (data/surface/strip.json), or null: no run yet.", "oneOf": [{ "$ref": "#/$defs/id" }, { "type": "null" }] } }
+          },
+          "reads": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["page", "rows"],
+            "properties": {
+              "page": { "$ref": "#/$defs/id" },
+              "rows": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["method", "route", "status", "ms", "answered"],
+                  "properties": {
+                    "method": { "enum": ["GET"] },
+                    "route": { "type": "string", "pattern": "^/workspace/" },
+                    "status": { "type": "integer" },
+                    "ms": { "type": "integer", "minimum": 0 },
+                    "answered": { "type": "string" },
+                    "mark": { "type": "boolean" }
+                  }
+                }
+              }
+            }
+          },
+          "session": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["state", "workspace", "expires"],
+            "properties": { "state": { "$ref": "#/$defs/id" }, "workspace": { "type": "string", "format": "uri" }, "expires": { "type": "string", "format": "date-time" } }
+          }
+        },
+        "allOf": [
+          { "if": { "properties": { "kind": { "const": "frame" } } }, "then": { "required": ["frame"] } },
+          { "if": { "properties": { "kind": { "const": "observed" } } }, "then": { "required": ["observed"] } },
+          { "if": { "properties": { "kind": { "const": "strip" } } }, "then": { "required": ["strip"] } },
+          { "if": { "properties": { "kind": { "const": "reads" } } }, "then": { "required": ["reads", "section"] } },
+          { "if": { "properties": { "kind": { "const": "workspace" } } }, "then": { "required": ["session", "section"] } }
+        ]
+      }
+    }
+  },
+  "$defs": { "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "maxLength": 80 } }
+}

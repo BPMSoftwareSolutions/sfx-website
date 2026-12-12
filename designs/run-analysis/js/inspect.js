@@ -13,6 +13,7 @@ import { sha256 } from './digest.js';
 import { chunkDigest, chunkText, eventsOf } from './fixture.js';
 import { stateOf, evidenceOf } from './runs.js';
 import { iso7, ticksOf } from './time.js';
+import { kernelOfProvider } from '../../circuit-maintenance/js/layout.js';
 
 /** The union of intervals, as covered length. @param {number[][]} xs */
 export function covered(xs) {
@@ -125,7 +126,7 @@ export const valueOf = (v) => (typeof v === 'function' ? v() : v);
  * @param {any} I an inspectOf answer @param {any} ex one of its executions @param {any} c its circuit @param {number | null} upTo
  * @returns {Map<string, string>}
  */
-export function lightsOfExec(I, ex, c, upTo) {
+export function lightsOfExec(I, ex, c, upTo, kernels = null) {
   /** @type {Map<string, string>} */
   const m = new Map();
   const at = (/** @type {number | null} */ cur) => upTo == null || (cur != null && cur <= upTo);
@@ -142,7 +143,12 @@ export function lightsOfExec(I, ex, c, upTo) {
     if (!at(o.cursor)) { if (current == null && upTo != null) current = t; continue; }
     if (o.slot) m.set(`slot:${o.slot}`, 'lt-via');
     const prov = c?.operations?.find((/** @type {any} */ x) => x.name === o.name);
-    for (const p of [prov?.provider, prov?.calls]) if (p && (c.providers ?? []).some((/** @type {any} */ x) => x.id === p)) m.set(`provider:${p}`, 'lt-via');
+    for (const p of [prov?.provider, prov?.calls]) if (p && (c.providers ?? []).some((/** @type {any} */ x) => x.id === p)) {
+      m.set(`provider:${p}`, 'lt-via');
+      // The call went on into the runtime kernel that runs the provider (its profile's, else the run's), lit with what it did.
+      const k = kernels ? kernelOfProvider(kernels, p)?.kernel : null;
+      if (k) m.set(`kernel:${k}`, 'lt-ok');
+    }
     m.set(t, o.state === 'ok' ? 'lt-ok' : 'lt-fail');
   }
   if (current) m.set(current, 'lt-current');

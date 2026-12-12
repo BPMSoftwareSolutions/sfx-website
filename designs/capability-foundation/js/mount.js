@@ -1,6 +1,6 @@
 // Extend the catalogue's own view bar on the review server. Keep its app mounted.
 import '../../api-catalogue-maintenance/js/prototype.js';
-import { layoutCircuit } from '../../circuit-maintenance/js/layout.js';
+import { layoutCircuit, kernelOfProvider } from '../../circuit-maintenance/js/layout.js';
 import { drawCircuit, esc as e } from '../../circuit-maintenance/js/draw.js';
 import { icon } from '../../circuit-maintenance/js/lens.js';
 import { editOf, paintOf, codeOf } from '../../coding-agent/js/syntax.js';
@@ -157,7 +157,8 @@ const facts = (xs) =>
 const title = (p) => p.title + '\n' + p.facts.map((x) => x.word + ' · ' + x.value).join('\n');
 const mark = (p) => K.standings[p.standing];
 const providers = [...L.foundations.flatMap((f) => f.providers), ...L.nested];
-const layout = (id) => layoutCircuit(d.circuits[id], [], d.engine.look.layout, { edit: false });
+// Every circuit stands the runtime kernel that runs each provider over it (circuit maintenance's kernelOfProvider).
+const layout = (id) => layoutCircuit(d.circuits[id], [], d.engine.look.layout, { edit: false, kernels: d.engine.kernels });
 const layouts = new Map(),
   mini = new Map();
 function blueprint(id, small = false) {
@@ -175,7 +176,12 @@ function blueprint(id, small = false) {
       lights.set('operation:' + x.stage, { held: 'lt-fail', busy: 'lt-current', prior: 'lt-via' }[x.light] || 'lt-ok');
       if (x.light !== 'prior') {
         lights.set('slot:' + op.slot, 'lt-via');
-        for (const p of x.calls) lights.set('provider:' + p, 'lt-via');
+        for (const p of x.calls) {
+          lights.set('provider:' + p, 'lt-via');
+          // The call goes on into the kernel that runs the provider, busy while the step is, then lit with what it did.
+          const k = kernelOfProvider(d.engine.kernels, p)?.kernel;
+          if (k) lights.set('kernel:' + k, { held: 'lt-fail', busy: 'lt-busy' }[x.light] || 'lt-ok');
+        }
       }
     }
     if (endedRun(d, s)) {
@@ -691,7 +697,7 @@ function showModal() {
       F.spec + ' · ' + z.cap,
       '<div class="lc-spec"><ol class="lc-outline" aria-label="' + e(F.outline) + '">' + z.outline.map((x) => '<li style="margin-left:' + x.depth + 'em">' + e(x.title) + '</li>').join('') + '</ol>' +
         codeOf(d, z.gherkin, 'gherkin') + '</div><h3>' + e(F.scaffold) + '</h3>' +
-        drawCircuit(layoutCircuit(doc, [], d.engine.look.layout, { edit: false }), { D: d.engine, c: doc, cap: z.cap, mini: false, lights: new Map(), models: [] }) +
+        drawCircuit(layoutCircuit(doc, [], d.engine.look.layout, { edit: false, kernels: d.engine.kernels }), { D: d.engine, c: doc, cap: z.cap, mini: false, lights: new Map(), models: [] }) +
         codeOf(d, z.scaffold),
     );
     return;

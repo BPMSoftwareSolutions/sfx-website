@@ -4,6 +4,7 @@ import { gherkinOf, structureOfGherkin, scaffoldOfFeature, undecidedOf, featureF
 import { fixtureRunOf, scaffoldSej, applySejEdits } from '../../circuit-maintenance/js/from-sej.js';
 import { dockViewOf, estateViewOf, patternOf, stableOf, draftOf, wordsOf, rid, varsOf as dockVarsOf } from '../../circuit-maintenance/js/dock.js';
 import { repairPlanOf } from '../../circuit-maintenance/js/repair.js';
+import { kernelOfProvider } from '../../circuit-maintenance/js/layout.js';
 // A part of a circuit, from a pointer into its source or its document: the spec piece js/feature.js specOfPart reveals beside it.
 export const partOf = (at) => {
   const m = /^\/(operations|steps|then\/variants|outcomes)\/([^/]+)/.exec(at);
@@ -521,12 +522,16 @@ export function viewOf(d, s) {
       if (x.light === 'prior') continue;
       const op = d.circuits[s.cap].operations.find((o) => o.name === x.stage);
       for (const p of x.calls) {
+        // Out through the port to the provider, into the runtime kernel that runs it, and back.
         const a = 'operation:' + op.name,
           b = 'slot:' + op.slot,
-          c = 'provider:' + p;
+          c = 'provider:' + p,
+          k = 'kernel:' + kernelOfProvider(d.engine.kernels, p)?.kernel;
         for (const [from, to] of [
           [a, b],
           [b, c],
+          [c, k],
+          [k, c],
           [c, b],
           [b, a],
         ])

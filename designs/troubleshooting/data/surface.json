@@ -1,0 +1,140 @@
+{
+  "$schema": "../contracts/surface.draft.schema.json",
+  "title": "Troubleshooting from every angle",
+  "shell": {
+    "from": "sfx-platform-web-desktop-application-parity/data/navigation/navigation.json",
+    "about": "The one shell, as the parity design keeps it, with the two places sfx-platform has since added from their integration plans, in the rail's order as the platform draws it.",
+    "rail": ["explorer", "run-analysis", "agent", "maintenance", "api-catalogue", "projects", "providers", "build", "services", "workspace"],
+    "added": [
+      {
+        "id": "run-analysis",
+        "label": "Run analysis",
+        "glyph": "inspect",
+        "group": "main",
+        "address": "/circuit/run-analysis",
+        "title": "Run analysis",
+        "about": "Every run the platform kept, read the way an engineer reads a database: the runs at their grain, a run on its circuit, a claim held to its rows, SQL, and packages anyone can reproduce.",
+        "plan": "docs/run-analysis-integration.md#1-a-place-of-the-one-shell"
+      },
+      {
+        "id": "agent",
+        "label": "Coding agent",
+        "glyph": "chat",
+        "group": "main",
+        "address": "/circuit/agent",
+        "title": "Coding agent",
+        "about": "The conversation with the coding agent: its program, a repository read, code turned into capabilities, and lines that open the place a claim, a run or a circuit is kept.",
+        "plan": "docs/coding-agent-integration.md#10-destinations-and-the-way-back"
+      }
+    ],
+    "sections": {
+      "workspace": [
+        { "id": "session", "label": "Session", "glyph": "key", "about": "The workspace API you're connected to, your session and when it expires." },
+        { "id": "reads", "label": "This page's reads", "glyph": "rows", "about": "What the page you came from asked the workspace, and what each read answered: its status, its time and what it held. Reading never admits a run." }
+      ]
+    },
+    "account": "You",
+    "client": "Desktop · 0.9"
+  },
+  "screen": {
+    "observed": "As sfx-platform draws it today · seen {seen} on the {client} app",
+    "readsHead": "What {page} read",
+    "readsAbout": "Each read the page made through the workspace since it opened. Reading never admits a run.",
+    "readsCols": ["Read", "Status", "Time", "Answered"],
+    "sessionHead": "Your workspace",
+    "rule": "As the shell's rule draws it"
+  },
+  "dock": {
+    "title": "Troubleshoot",
+    "about": "The agent works one question across every screen that holds a piece of it, the way a person would: it opens each place, reads what's there and records it here. A cause stands only when screens from two places agree and none contradicts it.",
+    "ask": "Ask why something looks wrong",
+    "send": "Ask",
+    "symptom": "What you saw",
+    "where": "{place} › {screen}",
+    "hypotheses": "Explanations",
+    "angles": "Angles",
+    "plan": "Where to look",
+    "onScreen": "On this screen",
+    "record": "Record what it shows",
+    "run": "Run it",
+    "runAbout": "The agent wrote this query. Only your word runs it: {how}.",
+    "testimony": "Testimony",
+    "testimonyAbout": "A model's or a person's reading of the record. It points the way and never counts toward a cause.",
+    "evidence": "Evidence",
+    "open": "Open where it was read",
+    "findings": "Findings",
+    "rule": "The rule",
+    "need": "Filed as a need",
+    "remedies": "The fix",
+    "approve": "Approve",
+    "filed": "Filed",
+    "made": "Done",
+    "verify": "Checked from",
+    "check": "Check it here",
+    "cause": "The cause",
+    "places": "{n} places agree",
+    "placeOne": "{n} place agrees",
+    "done": "Close the investigation",
+    "closed": "Closed",
+    "summary": "Cause established from {places}. {angles} angles read, {findings} findings, {needs} needs filed, the fix checked from {verified}.",
+    "statuses": {
+      "standing": { "label": "Standing", "glyph": "question", "tone": "plain" },
+      "refuted": { "label": "Refuted", "glyph": "x", "tone": "red" },
+      "established": { "label": "Established", "glyph": "verified", "tone": "green" },
+      "unresolved": { "label": "Unresolved", "glyph": "gap", "tone": "amber" }
+    },
+    "bears": {
+      "supports": { "label": "supports", "glyph": "check", "tone": "green" },
+      "refutes": { "label": "contradicts", "glyph": "x", "tone": "red" },
+      "unresolved": { "label": "can't settle", "glyph": "gap", "tone": "amber" }
+    },
+    "who": {
+      "person": { "label": "You", "glyph": "user" },
+      "agent": { "label": "The agent", "glyph": "sparkle" },
+      "platform": { "label": "The platform", "glyph": "release" }
+    },
+    "levels": { "block": "Blocks", "warn": "Warns", "note": "Notes" }
+  },
+  "strip": {
+    "objectiveGo": "Run",
+    "objective": "Objective"
+  },
+  "player": {
+    "aria": "Scene player",
+    "restart": "Restart",
+    "prev": "Previous step",
+    "play": "Play",
+    "pause": "Pause",
+    "next": "Next step",
+    "speed": "Speed",
+    "captions": "Captions",
+    "guided": "Your turn",
+    "close": "Leave the scene",
+    "step": "Step {n} of {of}",
+    "yourTurn": "Your turn: click the part that pulses",
+    "ended": "End of the scene. Restart, step back, or keep working: the shell is yours.",
+    "scenes": "Scenes"
+  },
+  "panels": {
+    "handle": "Drag, or use the arrow keys, to resize the {panel}; double-click or Enter hides it and brings it back",
+    "collapsed": "Hidden: double-click or Enter brings it back",
+    "names": { "dock": "agent's dock", "evidence": "evidence", "player": "scene player" }
+  },
+  "review": {
+    "lede": "Troubleshooting in SideFX is never one screen's word. The agent opens the dock on whatever you're looking at and works the question across every place that holds a piece of it: Explorer, Run analysis, the coding agent, Maintenance, the API catalogue and your workspace. It reads each screen through what that screen already reads, records what it shows, and holds each explanation to the rows, not to a model's account of them.",
+    "rules": [
+      { "glyph": "viewpoint", "title": "Every angle", "text": "Each explanation names the screens that would settle it. The agent opens each one with its own cursor and records what it shows, with the evidence whole." },
+      { "glyph": "comparison", "title": "Two places agree", "text": "A cause stands only when record angles from two places support it and none contradicts it. One contradiction strikes an explanation out." },
+      { "glyph": "explanation", "title": "Testimony points, rows settle", "text": "A model's or a person's reading is kept as testimony: it points the way and never counts toward a cause." },
+      { "glyph": "gap", "title": "Missing isn't nothing", "text": "When the evidence that would settle a question was never captured, it's kept as unresolved with the missing stretch named." },
+      { "glyph": "person-required", "title": "Your word runs it", "text": "The agent reads and writes queries. Only you run one, grant a secret or approve a fix." },
+      { "glyph": "verified", "title": "Checked from two places", "text": "Every fix is checked from the screen where the symptom showed and from one more place." }
+    ],
+    "usesHead": "Use cases",
+    "usesAbout": "Each starts on a different screen and turns out to be a different kind of fault. The first two play as scenes now; the rest play once you've walked those two.",
+    "cols": ["Use case", "Starts on", "Angles", "Turns out", "Ends"],
+    "play": "Play the scene",
+    "next": "Next, once the first two are confirmed",
+    "needsHead": "What the backend must add"
+  }
+}

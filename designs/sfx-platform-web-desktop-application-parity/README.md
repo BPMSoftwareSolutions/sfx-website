@@ -164,7 +164,7 @@ Each choice below is made, with its reason. Where this guide says nothing, the d
    - Every word from the designs' `data/surface.json`, and every size, pace and timing from their `data/look.json`. No word or number in code.
 10. **What a page reads.** Opening a view, switching or reloading reads and admits nothing (AGENTS.md rule 2). Every read goes through an operation the API already has:
     - **Circuits:** `GET /sfx/v1/circuits` and `GET /sfx/v1/circuits/{id}/details`, through the console's capability documents.
-    - **The run In the estate stands on:** `run=<id>` in the address, else the newest retained run, read as the console reads runs.
+    - **The run In the estate stands on:** `run=<id>` in the address, else the newest retained run, read as the console reads runs. When the caller has no retained run, that is the page's empty state, never an error: the run strip says "No run yet" with Start a run and the objective (`data/surface/surface.json` `strip.words`), and the canvas says the `empty` state (`data/navigation/navigation.json` `states.empty`). "Could not read" is only for a read the workspace refused (`states.refused`).
     - **The ontology review:** the design's checks (`data/checks.json`), run over the catalogue and the declarations the review samples.
     - **The MCP catalogue:** the output of `read-mcp-catalog`, which reads the estate's MCP tooling. No declared capability reads the registry's stages or the servers' tools yet. Until one does, the page draws those parts as not read yet. The build never reads the database.
     - **The API catalogue:** the output of publish-host-capabilities' newest read run (`GET /sfx/v1/runs/{runId}/output`).

@@ -1,0 +1,52 @@
+{
+  "$schema": "../contracts/look.draft.schema.json",
+  "troubleshoot": {
+    "establishedFrom": 2,
+    "verifiedFrom": 2
+  },
+  "layout": {
+    "bar": 48,
+    "trail": 40,
+    "status": 26,
+    "narrowBelow": 1150
+  },
+  "player": {
+    "speed": 1,
+    "least": 260,
+    "most": 900,
+    "click": 260,
+    "cps": 38,
+    "hover": 1300,
+    "hold": 1200,
+    "perWord": 250,
+    "gap": 260,
+    "speeds": [
+      1,
+      1.5,
+      2,
+      0.5
+    ],
+    "height": 140,
+    "frameLoad": 6000
+  },
+  "panels": [
+    {
+      "id": "dock",
+      "selector": "#tb .tb-dock",
+      "edge": "left",
+      "variable": "--tb-dock",
+      "min": 300,
+      "max": 900,
+      "size": 400
+    },
+    {
+      "id": "player",
+      "selector": ".player",
+      "edge": "top",
+      "variable": "--player-h",
+      "min": 60,
+      "max": 600,
+      "size": 140
+    }
+  ]
+}

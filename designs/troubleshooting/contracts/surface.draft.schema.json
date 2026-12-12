@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/designs/troubleshooting/surface.draft.json",
+  "title": "The words",
+  "description": "data/surface.json: every word the shell, the screens this design draws, the dock, the player and the review page say, and the shell's rail: the parity design's navigation by reference (shell.from), with the places sfx-platform added from their integration plans (shell.added) and the Workspace sections the design draws. No word is in code.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "title", "shell", "screen", "dock", "strip", "player", "panels", "review"],
+  "properties": {
+    "$schema": { "const": "../contracts/surface.draft.schema.json" },
+    "title": { "type": "string" },
+    "shell": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["from", "about", "rail", "added", "sections", "account", "client"],
+      "properties": {
+        "from": { "type": "string" },
+        "about": { "type": "string" },
+        "rail": { "type": "array", "minItems": 2, "uniqueItems": true, "items": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" } },
+        "added": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "label", "glyph", "group", "address", "title", "about", "plan"],
+            "properties": {
+              "id": { "type": "string" }, "label": { "type": "string" }, "glyph": { "type": "string" }, "group": { "enum": ["main", "foot"] },
+              "address": { "type": "string", "pattern": "^/circuit/" }, "title": { "type": "string" }, "about": { "type": "string" }, "plan": { "type": "string" }
+            }
+          }
+        },
+        "sections": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": { "type": "object", "additionalProperties": false, "required": ["id", "label", "glyph", "about"], "properties": { "id": { "type": "string" }, "label": { "type": "string" }, "glyph": { "type": "string" }, "about": { "type": "string" } } }
+          }
+        },
+        "account": { "type": "string" },
+        "client": { "type": "string" }
+      }
+    },
+    "screen": { "$ref": "#/$defs/words" },
+    "dock": {
+      "type": "object",
+      "required": ["title", "statuses", "bears", "who", "levels"],
+      "properties": {
+        "statuses": { "type": "object", "required": ["standing", "refuted", "established", "unresolved"], "additionalProperties": { "$ref": "#/$defs/tone" } },
+        "bears": { "type": "object", "required": ["supports", "refutes", "unresolved"], "additionalProperties": { "$ref": "#/$defs/tone" } },
+        "who": { "type": "object", "required": ["person", "agent", "platform"], "additionalProperties": { "type": "object", "required": ["label", "glyph"], "additionalProperties": false, "properties": { "label": { "type": "string" }, "glyph": { "type": "string" } } } },
+        "levels": { "type": "object", "additionalProperties": { "type": "string" } }
+      },
+      "additionalProperties": { "oneOf": [{ "type": "string" }, { "type": "object" }] }
+    },
+    "strip": { "$ref": "#/$defs/words" },
+    "player": { "$ref": "#/$defs/words" },
+    "panels": { "type": "object", "required": ["handle", "collapsed", "names"], "properties": { "handle": { "type": "string" }, "collapsed": { "type": "string" }, "names": { "type": "object", "additionalProperties": { "type": "string" } } }, "additionalProperties": false },
+    "review": {
+      "type": "object",
+      "required": ["lede", "rules", "usesHead", "usesAbout", "cols", "play", "next", "needsHead"],
+      "properties": {
+        "rules": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["glyph", "title", "text"], "properties": { "glyph": { "type": "string" }, "title": { "type": "string" }, "text": { "type": "string" } } } },
+        "cols": { "type": "array", "items": { "type": "string" } }
+      },
+      "additionalProperties": { "type": "string" }
+    }
+  },
+  "$defs": {
+    "words": { "type": "object", "additionalProperties": { "oneOf": [{ "type": "string" }, { "type": "array", "items": { "type": "string" } }] } },
+    "tone": { "type": "object", "additionalProperties": false, "required": ["label", "glyph", "tone"], "properties": { "label": { "type": "string" }, "glyph": { "type": "string" }, "tone": { "enum": ["plain", "red", "green", "amber", "blue"] } } }
+  }
+}

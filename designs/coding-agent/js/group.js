@@ -14,6 +14,7 @@ import { layoutCircuit } from '../../circuit-maintenance/js/layout.js';
 import { drawCircuit, esc, cut, glyph } from '../../circuit-maintenance/js/draw.js';
 import { lightsOf } from '../../circuit-maintenance/js/lights.js';
 import { fill } from './inspect.js';
+import { kernelAt } from './program.js';
 
 /** @param {any} v */
 const cmd = (v) => esc(JSON.stringify(v));
@@ -57,7 +58,8 @@ export function groupSvg(ctx, R, n, o = {}) {
   const callersOf = (/** @type {string} */ id) => [...new Set(binds.filter((b) => b.to === id).map((b) => b.from))];
   const chip = (/** @type {string} */ id) => {
     const P = D.programs[id], pn = pins[id], Rv = P.built.revisions[pn];
-    const lay = layoutCircuit(Rv.circuit, Rv.roles, CM.look.layout, { edit: false });
+    // Every circuit stands the runtime kernel that runs each provider over it: its profile's, else the program's run kernel.
+    const lay = layoutCircuit(Rv.circuit, Rv.roles, CM.look.layout, { edit: false, kernels: CM.kernels, kernel: kernelAt(ctx, P, pn) });
     const bodyW = Math.min(L.chip.most, Math.max(L.chip.least, (lay.w / lay.h) * L.chip.body));
     const runs = Object.values(Rv.runs), same = runs.filter((/** @type {any} */ r) => r.parity.same).length;
     return { id, P, pn, Rv, lay, w: bodyW + L.chip.inset * 2, h: L.chip.head + L.chip.body + L.chip.foot, same, of: runs.length, x: 0, y: 0 };
@@ -112,7 +114,7 @@ export function groupSvg(ctx, R, n, o = {}) {
       const nested = b ? run.nested?.[b.by] : null;
       if (nested) {
         const E = { circuits: { [c.P.built.cap]: c.Rv.circuit }, roles: c.Rv.roles };
-        lights = lightsOf(E, CM, c.P.built.cap, { steps: nested.steps.map((/** @type {any} */ s) => ({ op: s.op, result: s.result })), outcome: nested.outcome ?? { id: null, classification: 'unmatched' } }, null);
+        lights = lightsOf(E, CM, c.P.built.cap, { steps: nested.steps.map((/** @type {any} */ s) => ({ op: s.op, result: s.result })), outcome: nested.outcome ?? { id: null, classification: 'unmatched' } }, null, { kernel: kernelAt(ctx, c.P, c.pn) });
         end = nested.outcome?.classification ?? 'success';
         said = fill(W.nested, { id: nested.outcome?.id ?? '', by: b?.by ?? '' });
       } else { end = 'idle'; said = W.idle; }

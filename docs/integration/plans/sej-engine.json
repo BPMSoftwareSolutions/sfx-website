@@ -1,0 +1,95 @@
+{
+  "$schema": "../contracts/plan.draft.schema.json",
+  "id": "sej-engine",
+  "title": "The shared SEJ engine",
+  "doc": "sej-engine-integration.md",
+  "about": "The one engine every page draws circuits, strips, reveals, fixture runs, findings and repairs with, proved on Maintenance by every scene of the circuit maintenance design; the console's two pages and the parity shell's bar, each with the repair agent's dock, are this plan's screens too, since they have no plan of their own.",
+  "surfaces": [
+    {
+      "id": "maintenance",
+      "title": "Maintenance, drawn with the shared engine",
+      "address": "/circuit/maintenance",
+      "stylesheet": "live-circuit/circuit/sej/sej.css",
+      "panels": [{ "design": "circuit-maintenance", "file": "data/look.json", "pointer": "/panels/workbench" }]
+    },
+    {
+      "id": "console-capability",
+      "title": "The console: a capability's page",
+      "address": "/circuit/explorer",
+      "reach": "A capability open in the console: Agent in its toolbar with how many findings it has, the dock beside the circuit, its world the 16 circuits the console draws."
+    },
+    {
+      "id": "console-catalogue",
+      "title": "The console: the catalogue page",
+      "address": "/circuit/explorer",
+      "reach": "The console's catalogue: Agent in its toolbar opens the dock on Repair across the estate over the catalogue's capabilities whose circuits are kept."
+    },
+    {
+      "id": "shell",
+      "title": "The shell's bar and the agent's dock, in both clients",
+      "address": "/circuit/explorer",
+      "page": "live-circuit/circuit/shell",
+      "reach": "Agent between Dark or light and the account, Ctrl J, on every place; the dock kept open as the person moves between places.",
+      "panels": [{ "design": "sfx-platform-web-desktop-application-parity", "file": "data/workspaces/shell.json", "pointer": "/blocks/2/panels", "only": ["rail", "sections", "agent"] }]
+    }
+  ],
+  "designs": [
+    {
+      "id": "circuit-maintenance",
+      "scenes": "all",
+      "surface": "maintenance",
+      "replay": "Maintenance's scene replay: the test that replays the circuit maintenance design's scenes against Maintenance's own step (the parity guide's step 13), extended to every scene this map lists",
+      "contracts": ["sej-source", "sej-edit", "sej", "feature-spec", "repairs", "kernels", "panels", "graph", "sweep", "sej-vectors"],
+      "styles": ["styles/circuit.css"]
+    },
+    {
+      "id": "capability-maintenance",
+      "scenes": "none",
+      "surface": "console-capability",
+      "contracts": [],
+      "styles": []
+    },
+    {
+      "id": "sfx-platform-web-desktop-application-parity",
+      "scenes": "none",
+      "surface": "shell",
+      "contracts": [],
+      "styles": []
+    }
+  ],
+  "screens": [
+    {
+      "id": "shell",
+      "design": "sfx-platform-web-desktop-application-parity",
+      "title": "{place.label} in the shell, the agent's dock {dock}",
+      "surface": "shell",
+      "address": "{place.address}",
+      "reach": "Opened at the place's address, the dock {dock}: Agent in the bar (Ctrl J) opens it and closes it.",
+      "axes": {
+        "place": { "file": "data/navigation/navigation.json", "pointer": "/places", "key": "/id" },
+        "dock": { "values": ["closed", "open"] }
+      }
+    },
+    {
+      "id": "capability-dock",
+      "design": "capability-maintenance",
+      "title": "A capability's page in the console, the dock open on its findings",
+      "surface": "console-capability",
+      "address": "/circuit/explorer",
+      "reach": "Open a capability the console's last run executed and press Agent in its toolbar: its findings, each with its proved repair."
+    },
+    {
+      "id": "catalogue-estate",
+      "design": "capability-maintenance",
+      "title": "The console's catalogue page, the dock on Repair across the estate",
+      "surface": "console-catalogue",
+      "address": "/circuit/explorer",
+      "reach": "Open the console's catalogue and press Agent: Repair across the estate, each rule's counts and a card per pattern that proves."
+    }
+  ],
+  "captures": [
+    { "screens": "all", "clients": ["web", "desktop"], "themes": ["dark", "light"], "width": 1600, "height": 1000 },
+    { "screens": "last", "clients": ["web"], "themes": ["dark", "light"], "width": 390, "height": 844 },
+    { "screens": ["sfx-platform-web-desktop-application-parity/shell/*/open"], "clients": ["web"], "themes": ["dark", "light"], "width": 390, "height": 844 }
+  ]
+}

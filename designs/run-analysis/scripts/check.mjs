@@ -191,8 +191,17 @@ if (on('reveal')) {
   const L = D.surface.run.lens;
   const found = [];
   let parts = 0, holding = 0;
+  const { kernelOfProvider } = await import(pathToFileURL(path.join(ROOT, 'designs/circuit-maintenance/js/layout.js')).href);
+  const kfound = [];
+  let kerneled = 0;
   for (const [cap, c] of Object.entries(D.circuits)) {
-    const lay = layoutCircuit(c, [], D.cm.look.layout, { edit: false });
+    const lay = layoutCircuit(c, [], D.cm.look.layout, { edit: false, kernels: D.cm.kernels });
+    // Every provider stands under the runtime kernel that runs it, wired to it, each kernel with its language's mark.
+    for (const pr of lay.parts.filter((/** @type {any} */ x) => x.kind === 'provider')) {
+      const want = kernelOfProvider(D.cm.kernels, pr.key)?.kernel, into = lay.wires.filter((/** @type {any} */ w) => w.from === pr.t && w.kind === 'kernel');
+      if (into.length !== 1 || into[0].to !== `kernel:${want}`) kfound.push(`${cap}: provider ${pr.key} stands under ${into.map((/** @type {any} */ w) => w.to).join(', ') || 'no kernel'}, the kernel that runs it is ${want}`); else kerneled += 1;
+    }
+    for (const k of lay.parts.filter((/** @type {any} */ x) => x.kind === 'kernel')) if (!D.cm.art?.[k.item.art]?.url) kfound.push(`${cap}: kernel ${k.key} has no mark ${k.item.art}`);
     for (const p of lay.parts.filter((/** @type {any} */ x) => x.kind !== 'add')) {
       parts += 1;
       const [kind, name] = p.t.split(/:(.*)/s);
@@ -204,6 +213,7 @@ if (on('reveal')) {
       else if (!html.includes(word(D, 'run.lens.sejNone', { part: p.t }))) found.push(`${cap} ${p.t}: holds none and doesn't say so`);
     }
   }
+  report(`every provider of the ${Object.keys(D.circuits).length} circuits stands under the runtime kernel that runs it (${kerneled}), each kernel with its language's mark`, kfound);
   report(`each of the ${parts} components of the ${Object.keys(D.circuits).length} circuits reveals the expression it exists because of in colour (${holding} hold one), and the others say they hold none`, found);
   // Every scene that draws a circuit has the person click one of its components, and the screen then reveals what it holds.
   const found2 = [];

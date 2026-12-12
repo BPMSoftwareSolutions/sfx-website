@@ -1,0 +1,102 @@
+/*
+ * Troubleshooting from every angle. The shell, the lenses, the tiles, the chips with their popups, the buttons and the agent's dock are
+ * circuit maintenance's (styles/circuit.css: .app, .top, .viewbar, .stage, .lens, .tile, .chips .chip .pop, .act, .tb, .ag-dock, .rp-list),
+ * read where that design keeps them, as API catalogue maintenance and Run Analysis read them. This sheet only lays out what this design adds:
+ * the held page's frame, Explorer's run strip, an icon-only guide, an explanation's standing, and evidence in the dock. Every panel is resized
+ * by the shared splitter (look.json panels).
+ */
+body { overflow: hidden; }
+
+/* The stage: the page, and the dock beside it at the width its splitter keeps. */
+.app.tb-app { grid-template-rows: 54px 46px minmax(0, 1fr); }
+.stage.tb-stage.has-dock { grid-template-columns: minmax(0, 1fr) var(--tb-dock, 400px); }
+.tb-page { grid-column: 1; position: relative; display: flex; flex-direction: column; min-height: 0; min-width: 0; overflow: auto; }
+.tb-held { flex: 1; min-height: 0; }
+.tb-frame { position: fixed; z-index: 2; border: 0; background: var(--bg); }
+.tb-said { margin: 0; display: flex; gap: 9px; align-items: flex-start; padding: 12px 14px; border-radius: 10px; border: 1px solid color-mix(in srgb, var(--red) 45%, var(--line)); background: color-mix(in srgb, var(--red) 7%, var(--panel)); font-size: 14px; }
+.tb-said .ic { color: var(--red); width: 18px; height: 18px; flex: none; margin-top: 1px; }
+.tb-mark-row td { background: color-mix(in srgb, var(--cyan) 12%, transparent); }
+.tb-ok { color: var(--green); font-weight: 700; }
+.viewbar .seg-b { white-space: nowrap; }
+.viewbar .seg-b .ic { width: 16px; height: 16px; }
+.tb-page .tiles { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.tb-page .tile-v { font-size: 15px; }
+
+/* Explorer's run strip */
+.tb-strip { display: flex; align-items: center; gap: 8px; padding: 8px 16px; border-bottom: 1px solid var(--line); background: var(--bg2); min-width: 0; }
+.tb-obj { display: inline-flex; align-items: center; gap: 6px; flex: 0 1 380px; min-width: 160px; height: 34px; padding: 0 10px; border-radius: 9px; border: 1px solid var(--line2); background: var(--panel); }
+.tb-obj input { flex: 1; min-width: 0; border: 0; background: none; color: var(--ink); font: inherit; outline: none; }
+.tb-run { display: inline-flex; align-items: center; gap: 6px; padding: 0 6px; white-space: nowrap; font-size: 12.5px; color: var(--ink2); }
+.tb-run .ic { color: var(--tone); }
+.tb-run b { color: var(--ink); }
+.tb-run span { max-width: 260px; overflow: hidden; text-overflow: ellipsis; color: var(--ink3); }
+.tb-track { position: relative; flex: 1; min-width: 80px; height: 22px; border-radius: 6px; background: var(--panel); border: 1px solid var(--line); }
+.tb-track.empty { opacity: 0.5; }
+.tb-mark { position: absolute; top: 4px; width: 3px; height: 12px; border-radius: 2px; background: var(--green); }
+.tb-mark.failed { background: var(--red); }
+.tb-head { position: absolute; top: -2px; width: 2px; height: 24px; background: var(--cyan); }
+.tb-at { font: 11.5px/1 var(--mono, monospace); color: var(--ink3); white-space: nowrap; }
+
+/* An icon that guides on its own: the shared chip with its words kept for its popup. */
+.tb-g { display: inline-flex; flex-wrap: nowrap; }
+.tb-g .chip.icon-only { height: 24px; width: 24px; padding: 0; justify-content: center; border: 0; background: none; color: var(--tone, var(--ink2)); }
+.tb-g .chip.icon-only:hover, .tb-g .chip.icon-only:focus-visible { background: var(--raise); }
+.tb-g .chip.icon-only > .chip-w { display: none; }
+.tb-g .chip .pop { left: 0; right: auto; bottom: auto; top: calc(100% + 6px); width: 300px; }
+.ag-dock .tb-g .chip .pop, .top-acts .tb-g .chip .pop { left: auto; right: 0; }
+.tb-g .chip:focus-visible .pop { display: grid; }
+
+/* The dock in Troubleshoot: rows within the shared repair list. */
+.tb-dock .tb-ask { font: 13px/1.45 inherit; padding: 8px 10px; border-radius: 9px; border: 1px solid var(--line2); background: var(--bg); color: var(--ink); resize: vertical; }
+.tb-row { display: flex; gap: 8px; align-items: flex-start; font-size: 12.5px; }
+.tb-row > div { display: grid; gap: 2px; min-width: 0; }
+.tb-row small { color: var(--ink3); }
+.tb-rowb { width: 100%; display: flex; gap: 8px; align-items: flex-start; border: 0; padding: 0; background: none; color: var(--ink); text-align: left; cursor: pointer; font: inherit; font-size: 12.5px; }
+.tb-rowb > .ic { width: 16px; height: 16px; flex: none; margin-top: 2px; color: var(--ink2); }
+.tb-says { flex: 1; min-width: 0; }
+.tb-a { flex: 1; display: grid; gap: 2px; min-width: 0; }
+.tb-a small { color: var(--ink2); }
+.tb-st { display: inline-flex; align-items: center; gap: 4px; flex: none; font-size: 11.5px; font-weight: 700; color: var(--tone); white-space: nowrap; }
+.tb-st .ic { width: 13px; height: 13px; }
+.tb-hyp.st-refuted .tb-says { text-decoration: line-through; color: var(--ink3); }
+.tb-hyp.st-established { border-color: color-mix(in srgb, var(--green) 55%, var(--line)); }
+.tb-hyp.st-unresolved { border-color: color-mix(in srgb, var(--amber) 45%, var(--line)); }
+.rp-item.is-open { border-color: var(--blue); }
+.tb-testimony { border-style: dashed; }
+.tb-marks { display: flex; gap: 2px; justify-content: flex-end; }
+.tb-open, .tb-bears { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.tb-plan li { padding: 2px 0; }
+.tb-f.lv-block { border-color: color-mix(in srgb, var(--red) 50%, var(--line)); }
+.tb-f.lv-warn { border-color: color-mix(in srgb, var(--amber) 45%, var(--line)); }
+.tb-f small { color: var(--ink3); white-space: nowrap; }
+.tb-ev { display: grid; gap: 6px; min-width: 0; }
+.tb-ev blockquote { margin: 0; padding: 8px 10px; border-left: 3px solid var(--violet); background: var(--bg); border-radius: 0 8px 8px 0; font-size: 12.5px; }
+.tb-ev .sej-out { margin: 0; max-height: 260px; overflow: auto; }
+.tb-lines { display: grid; grid-template-columns: 42px minmax(0, 1fr); gap: 6px; }
+.tb-lines > span { font: 11px/1.6 var(--mono, monospace); color: var(--ink3); text-align: right; }
+.tb-steps { margin: 0; padding-left: 20px; font: 11.5px/1.6 var(--mono, monospace); color: var(--ink2); }
+.tb-chips { justify-content: flex-start; }
+.tb-done { padding: 10px 12px; border-radius: 10px; border: 1px solid color-mix(in srgb, var(--green) 50%, var(--line)); }
+
+/* The review page */
+.rv { max-width: 1180px; margin: 0 auto; padding: 28px 24px 60px; display: grid; gap: 24px; }
+.rv h1 { margin: 0; font-size: 26px; display: flex; gap: 10px; align-items: center; }
+.rv .lede, .rv .tb-lede { margin: 0; color: var(--ink2); font-size: 15px; max-width: 900px; }
+.rv .tb-lede { font-size: 12.5px; }
+.rv-rules { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; }
+.rv-rule { display: grid; gap: 6px; padding: 14px; border-radius: 12px; border: 1px solid var(--line2); background: var(--panel); }
+.rv-rule .ic { width: 22px; height: 22px; color: var(--violet); }
+.rv-rule p { margin: 0; color: var(--ink2); font-size: 13px; }
+.rv h2 { margin: 0; font-size: 17px; display: flex; gap: 8px; align-items: center; }
+.tb-table { border-collapse: collapse; width: 100%; font-size: 12.5px; }
+.tb-table th { text-align: left; color: var(--ink3); font-weight: 600; border-bottom: 1px solid var(--line2); padding: 6px 8px; }
+.tb-table td { border-bottom: 1px solid var(--line); padding: 6px 8px; vertical-align: top; }
+.rv-uses .places { display: inline-flex; gap: 2px; }
+.rv-uses .chip.entry { --tone: var(--gold); border-color: color-mix(in srgb, var(--gold) 55%, var(--line2)); }
+.rv-uses .chip.icon-only { --tone: var(--cyan); }
+.rv-uses a { color: var(--blue); }
+.rv-uses .next { color: var(--ink3); }
+.rv-needs { display: grid; gap: 8px; }
+.rv-need { padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); }
+.rv-need p { margin: 4px 0 0; color: var(--ink2); font-size: 13px; }
+.rv-need small { color: var(--ink3); }

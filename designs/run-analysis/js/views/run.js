@@ -207,8 +207,9 @@ function circuitOf(S, D, t, I, ex) {
     return out.join('');
   }
   const CM = { ...D.cm, kinds: D.cm.kinds, look: D.cm.look, surface: D.cm.surface };
-  const lay = layoutCircuit(c, [], D.cm.look.layout, { edit: false });
-  const lights = lightsOfExec(I, ex, c, upTo);
+  // Every circuit stands the runtime kernel that runs each provider over it (circuit maintenance's kernelOfProvider), lit as the run reached it.
+  const lay = layoutCircuit(c, [], D.cm.look.layout, { edit: false, kernels: D.cm.kernels });
+  const lights = lightsOfExec(I, ex, c, upTo, D.cm.kernels);
   const sel = t.part && lay.parts.some((/** @type {any} */ p) => p.t === t.part) ? t.part : null;
   const related = sel ? new Set([sel, ...lay.wires.filter((/** @type {any} */ w) => w.from === sel || w.to === sel).flatMap((/** @type {any} */ w) => [w.from, w.to])]) : new Set();
   const svg = drawCircuit(lay, { D: CM, c, cap: ex.cap, sel, related, lights, lit: true });

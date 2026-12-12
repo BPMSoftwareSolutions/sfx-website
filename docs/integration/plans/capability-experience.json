@@ -1,0 +1,104 @@
+{
+  "$schema": "../contracts/plan.draft.schema.json",
+  "id": "capability-experience",
+  "title": "The capability experience",
+  "doc": "capability-experience-integration.md",
+  "dependsOn": ["sej-engine"],
+  "about": "A run as the person who asked for it lives it, on its own page beside the console: the run page and the alignment page, each with the repair agent's dock in every state of its walk. The design plays no scenes; its screens are its pages in each state, reached by address.",
+  "surfaces": [
+    {
+      "id": "experience-run",
+      "title": "The run page",
+      "address": "/circuit/experience?run={run}",
+      "page": "live-circuit/circuit/experience.html",
+      "stylesheet": "live-circuit/circuit/experience.css",
+      "panels": [{ "design": "capability-experience", "file": "data/workspaces/objective.json", "pointer": "/blocks/7/panels" }]
+    },
+    {
+      "id": "experience-alignment",
+      "title": "The alignment page",
+      "address": "/circuit/experience?cap={capability}&run={run}",
+      "page": "live-circuit/circuit/experience.html",
+      "stylesheet": "live-circuit/circuit/experience.css",
+      "panels": [{ "design": "capability-experience", "file": "data/workspaces/alignment.json", "pointer": "/blocks/6/panels" }]
+    },
+    {
+      "id": "console",
+      "title": "The live circuit console, with the experience switch in its bar",
+      "address": "/circuit/explorer",
+      "reach": "The console keeps every function it has today; the switch is mounted in its bar (#cm-bar)."
+    }
+  ],
+  "designs": [
+    {
+      "id": "capability-experience",
+      "scenes": "none",
+      "surface": "experience-run",
+      "replay": "desktop/test/experience-desktop.mjs and live-circuit/circuit/experience-dock.test.mjs",
+      "contracts": ["kinds", "experience", "timeline", "stage", "live", "walk", "dock"],
+      "styles": ["styles/experience.css"]
+    }
+  ],
+  "screens": [
+    {
+      "id": "run",
+      "design": "capability-experience",
+      "title": "Run {run}, as it runs, the repair walk at {state}",
+      "surface": "experience-run",
+      "address": "/circuit/experience?run={run.run}&agent={state}",
+      "reach": "Play the run to the end of its clock, then read the dock in the walk's {state} state.",
+      "axes": {
+        "run": { "dir": "data/stages", "where": { "/kind": "run" }, "key": "/id" },
+        "state": { "file": "data/repair/walk.json", "pointer": "/states", "key": "/id" }
+      }
+    },
+    {
+      "id": "alignment",
+      "design": "capability-experience",
+      "title": "{cap}: its UI/UX contract beside its scenario circuit, the repair walk at {state}",
+      "surface": "experience-alignment",
+      "address": "/circuit/experience?cap={cap}&run={run.run}&agent={state}",
+      "reach": "The alignment page of a capability run {run} executed, the dock in the walk's {state} state, the vocabulary below.",
+      "axes": {
+        "run": { "dir": "data/stages", "where": { "/kind": "run" }, "key": "/id" },
+        "cap": { "dir": "data/stages", "where": { "/kind": "alignment" }, "key": "/capability" },
+        "state": { "file": "data/repair/walk.json", "pointer": "/states", "key": "/id" }
+      }
+    },
+    {
+      "id": "second-run",
+      "design": "capability-experience",
+      "title": "Run ebf2933f, as it runs: OV3 answering a market price",
+      "surface": "experience-run",
+      "address": "/circuit/experience",
+      "reach": "Open run ebf2933f by the whole id its kept reads name, and play it to the end of its clock: the capability OV3 chose stands as its card, drawn from its own contract."
+    },
+    {
+      "id": "empty",
+      "design": "capability-experience",
+      "title": "The empty state",
+      "surface": "experience-run",
+      "address": "/circuit/experience",
+      "reach": "Opened with no run and no capability: the empty state, with no Agent button and no dock."
+    },
+    {
+      "id": "switch-there",
+      "design": "capability-experience",
+      "title": "The switch, from the console to the experience",
+      "surface": "console",
+      "address": "/circuit/explorer",
+      "reach": "With run 321bffd5 open in the console, press the experience switch in its bar: the run page of the same run, the theme carried across."
+    },
+    {
+      "id": "switch-back",
+      "design": "capability-experience",
+      "title": "The switch, from the experience back to the console",
+      "surface": "console",
+      "address": "/circuit/explorer",
+      "reach": "From the run page of run 321bffd5, press the switch: the console on the same run, every function as it is today."
+    }
+  ],
+  "captures": [
+    { "screens": "all", "clients": ["web", "desktop"], "themes": ["dark", "light"], "width": 1600, "height": 1000 }
+  ]
+}

@@ -1,0 +1,126 @@
+{
+  "$schema": "../contracts/uses.draft.schema.json",
+  "about": "The troubleshooting use cases. Each starts from what someone saw on one screen, is checked from the screens that hold the other pieces, and ends with the cause established, the fix made or filed, and the fix checked from two places. They differ on purpose: where the symptom shows, what kind of fault it turns out to be, which screens settle it and how it's put right. A use case with a scene plays it; the rest are written here first, and are played once the first two are confirmed (docs/sdlc.md, a heavy visual is tried on two pages first).",
+  "uses": [
+    {
+      "id": "estate-empty",
+      "title": "Maintenance can't read what it stands on",
+      "symptom": "In the estate says “Maintenance could not read what it stands on: No retained run to stand on.”",
+      "entry": { "place": "maintenance", "view": "estate" },
+      "angles": ["maintenance", "workspace", "api-catalogue", "explorer"],
+      "fault": "page-state",
+      "turnsOut": "You have no run yet in this workspace. The read answered an empty list, and the page drew its refused state for it.",
+      "fix": "page-and-person",
+      "ends": "The page's empty state and the procedure's refusal are filed as needs. You start your first run, and In the estate stands on it, checked in Maintenance and Explorer.",
+      "scene": "estate-empty"
+    },
+    {
+      "id": "claim-refuted",
+      "title": "A model said the statements run was locked",
+      "symptom": "The coding agent says a model's claim about the blocked MCD statements run doesn't hold, and names a lease.",
+      "entry": { "place": "agent" },
+      "angles": ["agent", "run-analysis", "maintenance"],
+      "fault": "false-claim",
+      "turnsOut": "A real lease, held by the second read and pinned on the wrong run. The circuit takes no lease of its own. One earlier wait can't be settled, because capture was down.",
+      "fix": "record",
+      "ends": "No change to the capability. The claim's findings are recorded with the rows they cite, and the record is checked in Run Analysis and the conversation.",
+      "scene": "claim-refuted"
+    },
+    {
+      "id": "outcome-gap",
+      "title": "The report never arrived",
+      "symptom": "The experience's commentary card stays unknown, and the run ends without a declared outcome.",
+      "entry": { "place": "explorer", "view": "experience" },
+      "angles": ["explorer", "run-analysis", "maintenance"],
+      "fault": "undeclared-outcome",
+      "turnsOut": "Step 7 asked a model under a role with no response schema, and the capability that asks models declares only one of the seven outcomes its words name.",
+      "fix": "sej-repair",
+      "ends": "Both circuits repaired as SEJ edits, run as a trial to Generated and submitted; checked in the experience and in Run Analysis.",
+      "scene": null
+    },
+    {
+      "id": "slow-reports",
+      "title": "Reports got slower this week",
+      "symptom": "Run Analysis's distribution of report runs shifts right after Tuesday.",
+      "entry": { "place": "run-analysis" },
+      "angles": ["run-analysis", "maintenance", "api-catalogue", "explorer"],
+      "fault": "regression",
+      "turnsOut": "Version 13 rebound step 3 to a slower model. The catalogue's pointer and the circuit's versions place the change at the same instant.",
+      "fix": "sej-bind",
+      "ends": "The binding changed back as an SEJ edit, run on its fixture through a kernel, and the distribution checked again in Analyze and in the experience.",
+      "scene": null
+    },
+    {
+      "id": "callers-refused",
+      "title": "Callers refused since this morning's publish",
+      "symptom": "The API catalogue's newest generation went active, and refusals start the same minute.",
+      "entry": { "place": "api-catalogue" },
+      "angles": ["api-catalogue", "run-analysis", "agent", "maintenance"],
+      "fault": "contract-break",
+      "turnsOut": "The generation narrowed a request contract that three consumers still send, one of them from code a project keeps.",
+      "fix": "rollback-and-generation",
+      "ends": "You roll the pointer back, the addition is authored as the next generation, and the refusals stop in Run Analysis while Consumers turns green.",
+      "scene": null
+    },
+    {
+      "id": "secret-unauthorized",
+      "title": "The statements read answers 401",
+      "symptom": "The live circuit's scrape step turns red with HTTP 401 since this morning.",
+      "entry": { "place": "explorer", "view": "circuit" },
+      "angles": ["explorer", "run-analysis", "maintenance", "api-catalogue"],
+      "fault": "credential",
+      "turnsOut": "The secret was rotated and granted to the provider's old version, not the one the binding names. The request carried only its reference.",
+      "fix": "person-grants",
+      "ends": "You grant the secret in the vault, since only a person can, the read runs again on your word, and the vault's use log and Run Analysis both show the answer.",
+      "scene": null
+    },
+    {
+      "id": "lost-submission",
+      "title": "Did my run go through?",
+      "symptom": "The objective's Run spun and came back with no answer.",
+      "entry": { "place": "explorer", "view": "circuit" },
+      "angles": ["explorer", "run-analysis"],
+      "fault": "lost-response",
+      "turnsOut": "The run was admitted and its response was lost on the way back.",
+      "fix": "attach",
+      "ends": "You attach to the admitted run by its correlation without running it twice, checked in the live strip and in Run Analysis.",
+      "scene": null
+    },
+    {
+      "id": "experience-mismatch",
+      "title": "The experience shows a figure the run didn't return",
+      "symptom": "The revenue tile in the experience differs from the run's output.",
+      "entry": { "place": "explorer", "view": "experience" },
+      "angles": ["explorer", "run-analysis", "maintenance"],
+      "fault": "display-binding",
+      "turnsOut": "The capability's UI/UX contract reads a sibling field of the output, not the one its words name.",
+      "fix": "contract-edit",
+      "ends": "The UI/UX contract's pointer corrected and kept by its digest; the playback export ties out against the run's evidence.",
+      "scene": null
+    },
+    {
+      "id": "fixture-caught",
+      "title": "A fixture run is caught at a contract",
+      "symptom": "Run it in Maintenance stops at a provider's port with its answer held to the wrong contract.",
+      "entry": { "place": "maintenance", "view": "estate" },
+      "angles": ["maintenance", "api-catalogue", "agent", "run-analysis"],
+      "fault": "stale-fixture",
+      "turnsOut": "The fixture's mocked answer was written to the provider's previous contract; a real run's answer matches the new one.",
+      "fix": "fixture-repair",
+      "ends": "The fixture rewritten to the provider's contract, run through the kernel to its declared outcome.",
+      "scene": null
+    },
+    {
+      "id": "autopilot-exception",
+      "title": "Autopilot sent one repair back",
+      "symptom": "Across the estate, a proved pattern applied everywhere but one capability.",
+      "entry": { "place": "dock" },
+      "angles": ["maintenance", "run-analysis", "agent"],
+      "fault": "pattern-exception",
+      "turnsOut": "That capability runs its outcome selection once per item, so the pattern's single selection doesn't fit it.",
+      "fix": "person-settles",
+      "ends": "You settle it by hand, the settlement is kept as an example, and the pattern learns the per-item case.",
+      "scene": null
+    }
+  ]
+}

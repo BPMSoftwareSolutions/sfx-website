@@ -5,7 +5,7 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { iconNames } from '../../../src/views/workbench/icons.js';
 import { measure, said } from '../../../scripts/video/speech.mjs';
-import { layoutCircuit } from '../../circuit-maintenance/js/layout.js';
+import { layoutCircuit, kernelOfProvider } from '../../circuit-maintenance/js/layout.js';
 import { sha256 } from '../../api-catalogue-maintenance/js/sha256.js';
 import { preview } from '../../circuit-maintenance/js/sej.js';
 import { data, read, validator } from './lifecycle.mjs';
@@ -99,8 +99,19 @@ for (const circuit of Object.values(d.circuits).filter((x) => x.namespace === 'd
   }
 }
 for (const p of L.nested) assert.equal(p.digest, d.circuits[p.capability].source.definition);
-const layout = layoutCircuit(c, [], d.engine.look.layout, { edit: false }),
+const layout = layoutCircuit(c, [], d.engine.look.layout, { edit: false, kernels: d.engine.kernels }),
   wires = layout.wires;
+// Every circuit the view draws stands the runtime kernel that runs each provider over it, wired to it (its profile's, else the run's, through
+// the generic capability invocation), each kernel with its language's mark.
+for (const [id, circuit] of Object.entries(d.circuits)) {
+  const lay = layoutCircuit(circuit, [], d.engine.look.layout, { edit: false, kernels: d.engine.kernels });
+  for (const p of lay.parts.filter((x) => x.kind === 'provider')) {
+    const want = kernelOfProvider(d.engine.kernels, p.key)?.kernel,
+      into = lay.wires.filter((w) => w.from === p.t && w.kind === 'kernel');
+    assert(into.length === 1 && into[0].to === 'kernel:' + want, id + ': provider ' + p.key + ' stands under no kernel ' + want);
+  }
+  for (const k of lay.parts.filter((x) => x.kind === 'kernel')) assert(d.engine.art[k.item.art]?.url, id + ': kernel ' + k.key + ' has no mark');
+}
 for (const r of Object.values(d.runs)) {
   check('run', r);
   const prior = inherited(d, r),

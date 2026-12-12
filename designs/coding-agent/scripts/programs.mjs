@@ -21,7 +21,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import Ajv2020 from 'ajv/dist/2020.js';
-import { bundle as cmBundle } from '../../circuit-maintenance/scripts/bundle.mjs';
+import { bundle as cmBundle, artOf } from '../../circuit-maintenance/scripts/bundle.mjs';
 import { initial } from '../../circuit-maintenance/js/app.js';
 import { layoutOf, buildEditsOf, runBuilt } from '../../circuit-maintenance/js/agent.js';
 import { apply } from '../../circuit-maintenance/js/model.js';
@@ -172,10 +172,11 @@ export function programsOf(sources) {
 /**
  * What the pages read of circuit maintenance's blueprint drawing (js/layout.js, js/draw.js) and its estate view's chip sizes, by reference,
  * and what its shared SEJ strip (js/sej-strip.js) reads: how expressions land on the circuit and which blocks the strip shows (data/sej.json),
- * the operators an expression may use (data/kernel.json sej.operators) and the strip's words (data/surface.json panels.strip).
+ * the operators an expression may use (data/kernel.json sej.operators) and the strip's words (data/surface.json panels.strip); and the runtime
+ * kernels with each one's language mark (data/kernels.json), which every circuit stands over its providers.
  */
 export function cmDrawing() {
   const read = (/** @type {string} */ p) => JSON.parse(fs.readFileSync(path.join(DESIGN, '../circuit-maintenance', p), 'utf8'));
-  const look = read('data/look.json'), surface = read('data/surface.json'), models = read('data/models.json');
-  return { authoring: { namespace: read('data/authoring.json').namespace }, kinds: read('data/kinds.json'), surface: { circuit: surface.circuit }, look: { layout: look.layout, art: look.art, estate: look.estate }, models: { providers: models.providers }, sej: read('data/sej.json'), kernel: { sej: { operators: read('data/kernel.json').sej.operators } }, strip: surface.panels.strip, panels: { feature: surface.panels.feature, fixture: surface.panels.fixture } };
+  const look = read('data/look.json'), surface = read('data/surface.json'), models = read('data/models.json'), K = read('data/kernels.json');
+  return { kernels: { kernels: K.kernels, profiles: K.profiles }, art: artOf({ kernels: K }), authoring: { namespace: read('data/authoring.json').namespace }, kinds: read('data/kinds.json'), surface: { circuit: surface.circuit }, look: { layout: look.layout, art: look.art, estate: look.estate }, models: { providers: models.providers }, sej: read('data/sej.json'), kernel: { sej: { operators: read('data/kernel.json').sej.operators } }, strip: surface.panels.strip, panels: { feature: surface.panels.feature, fixture: surface.panels.fixture } };
 }

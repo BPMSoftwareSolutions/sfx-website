@@ -108,7 +108,8 @@ function partOf(p, x, o) {
       else g.push(glyph(capProv ? K.kinds.capability.glyph : K.kinds.provider.glyph, X + 12, Y + 22, 18));
       text(esc(cut(pr.name ?? pr.id, w - 50, 10.5)), X + 38, Y + 31, 10.5, 'name');
       text(esc(cut(capProv ? fill(W.opens, { id: pr.id }) : pr.via ? fill(W.through, { id: pr.via }) : pr.id, w - 50, 8.5)), X + 38, Y + 43, 8.5, 'muted');
-      { const prof = D.kernels?.profiles?.[pr.id], kern = prof && D.kernels.kernels.find((/** @type {any} */ k) => k.id === prof.kernel); if (kern) g.push(pic(D, kern.art, kern.glyph, X + w - 26, Y + h - 24, 15)); }
+      // The mark of the kernel that runs it, as the layout assigned it (layout.js kernelOfProvider).
+      { const kern = p.kernel && (D.kernels?.kernels ?? []).find((/** @type {any} */ k) => k.id === p.kernel); if (kern) g.push(pic(D, kern.art, kern.glyph, X + w - 26, Y + h - 24, 15)); }
       if (!pr.role) text(esc(W.noRole), X + 10, Y + h - 8, 8, 'warn');
       label = `${capProv ? W.capabilityProvider : W.declaredProvider} ${pr.name ?? pr.id}`;
       break;

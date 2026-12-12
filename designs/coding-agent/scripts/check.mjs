@@ -341,6 +341,7 @@ const pins = [];
 {
   const found = [];
   const { layoutCircuit } = await import(pathToFileURL(path.join(ROOT, 'designs/circuit-maintenance/js/layout.js')).href);
+  const { kernelAt } = await import(pathToFileURL(path.join(DESIGN, 'js/program.js')).href);
   const spec = JSON.parse(fs.readFileSync(path.join(ROOT, 'designs/circuit-maintenance/contracts/specification.draft.schema.json'), 'utf8'));
   const specOk = ajv.compile(spec);
   // A capability that only works data out binds no provider. Circuit maintenance's contract asks every capability for one, so a pure one
@@ -373,7 +374,7 @@ const pins = [];
     const last = P.revisions[P.revisions.length - 1];
     /** The SEJ a step holds at a revision: the latest revision up to it that writes the step's. @param {string} step @param {number} n */
     const sejAt = (step, n) => P.revisions.filter((/** @type {any} */ r) => r.n <= n && r.sej[step]).at(-1)?.sej[step];
-    const R = P.built.revisions[last.n], parts = new Set(layoutCircuit(R.circuit, R.roles, D.cm.look.layout, { edit: false }).parts.map((/** @type {any} */ x) => x.t));
+    const R = P.built.revisions[last.n], parts = new Set(layoutCircuit(R.circuit, R.roles, D.cm.look.layout, { edit: false, kernels: D.cm.kernels, kernel: kernelAt({ D }, P, last.n) }).parts.map((/** @type {any} */ x) => x.t));
     for (const c of P.constructs) {
       const [a, b] = c.lines, file = c.file ?? P.file;
       const lines = (texts[file] ??= fs.existsSync(path.join(DESIGN, file)) ? fs.readFileSync(path.join(DESIGN, file), 'utf8').replace(/\r\n/g, '\n') : '').split('\n');
@@ -724,7 +725,9 @@ const CODE = /<(pre|code) class="(?:ca-code|ca-json)[^"]*"(?: data-language="([^
 {
   const { layoutCircuit } = await import(pathToFileURL(path.join(ROOT, 'designs/circuit-maintenance/js/layout.js')).href);
   const { drawNode } = await import(pathToFileURL(path.join(DESIGN, 'js/inspect.js')).href);
-  const { programNode, revealOf } = await import(pathToFileURL(path.join(DESIGN, 'js/program.js')).href);
+  const { programNode, revealOf, kernelAt } = await import(pathToFileURL(path.join(DESIGN, 'js/program.js')).href);
+  const { kernelOfProvider } = await import(pathToFileURL(path.join(ROOT, 'designs/circuit-maintenance/js/layout.js')).href);
+  let kerneled = 0;
   const { targetIn } = await import(pathToFileURL(path.join(DESIGN, 'js/scene.js')).href);
   const { configurationOf, selectsOf } = await import(pathToFileURL(path.join(ROOT, 'designs/circuit-maintenance/js/declaration.js')).href);
   const found = [];
@@ -736,7 +739,13 @@ const CODE = /<(pre|code) class="(?:ca-code|ca-json)[^"]*"(?: data-language="([^
       const at = `${pid} r${n}`;
       tryTo(() => {
         const node = programNode({ kind: 'built', program: pid, revision: Number(n) }, ctx);
-        const lay = layoutCircuit(c, R.roles, D.cm.look.layout, { edit: false });
+        const kernel = kernelAt(ctx, P, Number(n)), lay = layoutCircuit(c, R.roles, D.cm.look.layout, { edit: false, kernels: D.cm.kernels, kernel });
+        // Every provider stands under the runtime kernel that runs it, wired to it: its profile's, else the program's run kernel.
+        for (const pr of lay.parts.filter((/** @type {any} */ x) => x.kind === 'provider')) {
+          const want = kernelOfProvider(D.cm.kernels, pr.key, kernel)?.kernel, into = lay.wires.filter((/** @type {any} */ w) => w.from === pr.t && w.kind === 'kernel');
+          if (into.length !== 1 || into[0].to !== `kernel:${want}`) found.push(`${at}: provider ${pr.key} stands under ${into.map((/** @type {any} */ w) => w.to).join(', ') || 'no kernel'}, the kernel that runs it is ${want}`); else kerneled += 1;
+        }
+        for (const k of lay.parts.filter((/** @type {any} */ x) => x.kind === 'kernel')) if (!D.cm.art[k.item.art] || !node.body.includes(D.cm.art[k.item.art].url)) found.push(`${at}: kernel ${k.key} is drawn without its mark ${k.item.art}`);
         const exprOf = (/** @type {any} */ o) => (o.compose ? configurationOf(E, D.cm, cap, o).expression : o.configuration?.expression ?? null);
         const askedOf = (/** @type {any} */ o) => exprOf(o) || (o.request && exprOf(c.operations.find((/** @type {any} */ x) => x.name === o.request)));
         for (const part of lay.parts.filter((/** @type {any} */ x) => x.kind !== 'add')) {
@@ -762,7 +771,7 @@ const CODE = /<(pre|code) class="(?:ca-code|ca-json)[^"]*"(?: data-language="([^
       }, found, at);
     }
   }
-  report(`each of the ${parts} components of every circuit drawn (${Object.keys(D.programs).length} programs, every revision) reveals the SEJ it holds in colour when clicked, ${holding} of them hold one, and the others say they hold none`, found);
+  report(`every provider of every circuit drawn stands under the runtime kernel that runs it (${kerneled}), and each of the ${parts} components of every circuit drawn (${Object.keys(D.programs).length} programs, every revision) reveals the SEJ it holds in colour when clicked, ${holding} of them hold one, and the others say they hold none`, found);
 }
 
 // ------------------------------------------------------------------ the worked answers a reveal shows are the runs'

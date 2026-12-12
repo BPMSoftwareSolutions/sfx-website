@@ -25,6 +25,7 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { load, circuitOf, spoken, emblemOf, ROOT } from './model.mjs';
 import { align } from './align.mjs';
+import { kernelOfProvider } from '../../circuit-maintenance/js/layout.js';
 
 /** @typedef {{ values: string, keyTimes: string }} Clocked */
 
@@ -471,7 +472,7 @@ export function stages(M) {
     word('cx-stage-name', m, top, 16, W.circuitHead);
     word('cx-stage-name', L.right, top, 16, W.contractHead);
     // The circuit's operations, every scenario the contract draws (its graph's, else the declaration's), then those a run executed that it no longer has.
-    const ops = [...circuitOf(M, cap, E.aligns.scenarios?.map((/** @type {any} */ g) => g.id)).map((/** @type {any} */ o) => ({ name: o.name, kind: o.kind, platform: o.platform, does: o.does, scenario: o.scenario })), ...E.steps.filter((/** @type {any} */ s) => s.ran).map((/** @type {any} */ s) => ({ name: s.operation, kind: null, platform: null }))];
+    const ops = [...circuitOf(M, cap, E.aligns.scenarios?.map((/** @type {any} */ g) => g.id)).map((/** @type {any} */ o) => ({ name: o.name, kind: o.kind, platform: o.platform, does: o.does, scenario: o.scenario, provider: o.provider ?? (o.does === 'invoke-port' ? o.port : null) })), ...E.steps.filter((/** @type {any} */ s) => s.ran).map((/** @type {any} */ s) => ({ name: s.operation, kind: null, platform: null }))];
     /** @type {Map<string, number>} */
     const rowY = new Map();
     ops.forEach((/** @type {any} */ o, /** @type {number} */ i) => {
@@ -483,7 +484,13 @@ export function stages(M) {
       D.glyphs.push({ class: `cx-op-glyph cx-st-${st}`, name: k?.glyph ?? 'alert', x: m + 10, y: y + (L.row - 8) / 2 - 10, size: 20 });
       word('cx-op-name', m + 40, y + 19, 14, o.name);
       word('cx-variant', m + 40, y + 35, 11, o.kind ? `${o.kind} · ${o.platform}` : o.does ? fill(W.inScenario, { kind: o.does, scenario: o.scenario }) : W.ranNotDeclared);
-      word(`cx-st-word cx-st-${st}`, m + L.opW - 12, y + 26, 11, W[`st-${st}`]);
+      // An operation that calls a provider names the runtime kernel that runs it (its profile's, else the run's through the generic capability
+      // invocation), as every circuit stands its kernel over each provider: the status on the name's line, the kernel on the line under it.
+      const runs = o.provider ? kernelOfProvider(M.kernels, o.provider, null) : null, kern = runs ? M.kernels.kernels.find((/** @type {any} */ k) => k.id === runs.kernel) : null;
+      word(`cx-st-word cx-st-${st}`, m + L.opW - 12, y + (kern ? 19 : 26), 11, W[`st-${st}`]);
+      if (!kern) return;
+      D.glyphs.push({ class: 'cx-kernel-glyph', name: kern.glyph, x: m + L.opW - 12 - L.kernelW, y: y + 25, size: 12 });
+      word('cx-kernel', m + L.opW - 12, y + 35, 11, fill(W.runsOn, { kernel: kern.word }));
     });
     // The contract's beats, each beside the operation it stands as, the folded ones wired into it.
     let lowest = top + 20 + ops.length * L.row;

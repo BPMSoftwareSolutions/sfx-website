@@ -1,0 +1,522 @@
+// @ts-check
+/**
+ * Scene and screen coverage for the integration plans written for sfx-platform (docs/integration/README.md).
+ *
+ * For each plan in docs/integration/plans/, reads the designs it adopts and writes its coverage map: every scene, chapter and beat of
+ * the designs (with the hooks each beat acts on, its keys and its SEJ edits), every screen (where a chapter ends, or a page a design
+ * draws without a scene), every capture each screen needs (client, theme, size), every declared panel of each surface, and every
+ * contract and stylesheet the plan takes from the design, by digest. It also writes the plan's coverage section, between the markers in
+ * the plan, and a worked example of the evidence ledger sfx-platform keeps. Nothing is typed: every count is the designs' data.
+ *
+ *   node docs/integration/scripts/coverage.mjs             write every map, every plan's section and the example ledger
+ *   node docs/integration/scripts/coverage.mjs --check     exit 1 when any of them is not what the data gives, a document breaks its
+ *                                                          contract, or a design's scene is owned by no plan or by two
+ *   node docs/integration/scripts/coverage.mjs --verify <map.json> <ledger.json> [--root <dir>]
+ *                                                          the verifier sfx-platform takes as its own: every beat, capture, panel,
+ *                                                          adopted contract and stylesheet evidenced as the map's rules require
+ *                                                          (with --root, every file read and its digest held). Exit 1 when not
+ *
+ * Reads only this repository's files, in a second or two. Writes only docs/integration/coverage/, docs/integration/examples/ and the
+ * section between `<!-- coverage:begin` and `<!-- coverage:end -->` in each plan.
+ */
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import Ajv from 'ajv/dist/2020.js';
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const BASE = path.resolve(HERE, '..');
+const ROOT = path.resolve(BASE, '../..');
+const DESIGNS = path.join(ROOT, 'designs');
+const BEGIN = '<!-- coverage:begin';
+const END = '<!-- coverage:end -->';
+const TARGETS = ['click', 'hover', 'type', 'select', 'choose', 'menu'];
+
+/** What the ledger must hold for each kind of item. The verifier reads these from the map, never from here. */
+export const EVIDENCE = {
+  beat: ['replay', 'hooks'],
+  capture: ['screenshot', 'console', 'nothing-admitted'],
+  panel: ['handle', 'variable'],
+  contract: ['held'],
+  style: ['carried'],
+};
+
+/** @param {unknown} v @returns {string} */
+export function canon(v) {
+  if (Array.isArray(v)) return `[${v.map(canon).join(',')}]`;
+  if (v && typeof v === 'object') return `{${Object.keys(v).sort().map(k => `${JSON.stringify(k)}:${canon(/** @type {any} */ (v)[k])}`).join(',')}}`;
+  return JSON.stringify(v);
+}
+/** @param {string | Buffer} s */
+const sha = s => crypto.createHash('sha256').update(s).digest('hex');
+/** The digest of a document's canonical JSON. @param {unknown} v */
+export const digestOf = v => `sha256:${sha(canon(v))}`;
+
+/** @param {string} file */
+const json = file => JSON.parse(fs.readFileSync(file, 'utf8'));
+/** @param {any} doc @param {string} pointer */
+function at(doc, pointer) {
+  let v = doc;
+  for (const part of pointer.split('/').slice(1).map(p => p.replace(/~1/g, '/').replace(/~0/g, '~'))) {
+    if (v == null || !(part in Object(v))) throw new Error(`no ${pointer}`);
+    v = v[part];
+  }
+  return v;
+}
+/** @param {string} text @param {Record<string, {key: string, item: any}>} vars */
+const fill = (text, vars) => text.replace(/\{([a-z0-9-]+)(?:\.([a-zA-Z0-9_-]+))?\}/g, (whole, name, field) => {
+  const v = vars[name];
+  if (!v) return whole;
+  if (!field) return v.key;
+  const f = v.item && typeof v.item === 'object' ? v.item[field] : undefined;
+  if (f === undefined || f === null) throw new Error(`{${name}.${field}}: ${v.key} has no ${field}`);
+  return String(f);
+});
+/** @param {string} pattern @param {string} id */
+const matches = (pattern, id) => new RegExp(`^${pattern.split('*').map(s => s.replace(/[.+?^${}()|[\]\\]/g, '\\$&')).join('.*')}$`).test(id);
+
+function validators() {
+  const ajv = new Ajv({ strict: false, allErrors: true });
+  ajv.addFormat('date-time', true);
+  /** @type {Record<string, import('ajv').ValidateFunction>} */
+  const v = {};
+  for (const name of ['plan', 'coverage', 'evidence']) v[name] = ajv.compile(json(path.join(BASE, 'contracts', `${name}.draft.schema.json`)));
+  return v;
+}
+/** @param {import('ajv').ValidateFunction} validate @param {unknown} doc @param {string} what */
+function hold(validate, doc, what) {
+  if (validate(doc)) return [];
+  return (validate.errors || []).map(e => `${what}: ${e.instancePath || '/'} ${e.message}`);
+}
+
+/** Each plan's mapping, by name order. */
+function plansOf() {
+  const dir = path.join(BASE, 'plans');
+  return fs.readdirSync(dir).filter(f => f.endsWith('.json')).sort().map(f => ({ file: path.join(dir, f), plan: json(path.join(dir, f)) }));
+}
+/** @param {string} design */
+const scenesDir = design => path.join(DESIGNS, design, 'data', 'scenes');
+/** @param {string} design @returns {string[]} */
+const sceneIds = design => fs.existsSync(scenesDir(design)) ? fs.readdirSync(scenesDir(design)).filter(f => f.endsWith('.json')).sort().map(f => f.slice(0, -5)) : [];
+
+/** Which plan owns each scene of each design a plan names; every scene owned exactly once. @param {any[]} plans */
+function ownership(plans) {
+  /** @type {Map<string, string[]>} */
+  const owners = new Map();
+  const named = new Set();
+  for (const plan of plans) for (const d of plan.designs) {
+    named.add(d.id);
+    const all = sceneIds(d.id);
+    const owned = d.scenes === 'all' ? all : d.scenes === 'none' ? [] : d.scenes;
+    for (const s of owned) {
+      if (!all.includes(s)) throw new Error(`${plan.id}: ${d.id} has no scene ${s}`);
+      owners.set(`${d.id}/${s}`, [...(owners.get(`${d.id}/${s}`) || []), plan.id]);
+    }
+  }
+  const problems = [];
+  for (const d of [...named].sort()) for (const s of sceneIds(d)) {
+    const o = owners.get(`${d}/${s}`) || [];
+    if (o.length === 0) problems.push(`scene ${d}/${s} is owned by no plan`);
+    if (o.length > 1) problems.push(`scene ${d}/${s} is owned by ${o.join(' and ')}`);
+  }
+  return problems;
+}
+
+/** @param {any} action */
+function hooksOf(action) {
+  const out = TARGETS.filter(k => typeof action[k] === 'string').map(k => action[k]);
+  if (typeof action.paste === 'string') out.push(action.paste);
+  return out;
+}
+
+/** The items an axis gives, each with its key. @param {string} design @param {any} axis */
+function axisItems(design, axis) {
+  if (axis.values) return axis.values.map((/** @type {string} */ v) => ({ key: v, item: v }));
+  const items = axis.file
+    ? at(json(path.join(DESIGNS, design, axis.file)), axis.pointer)
+    : fs.readdirSync(path.join(DESIGNS, design, axis.dir)).filter(f => f.endsWith('.json')).sort().map(f => json(path.join(DESIGNS, design, axis.dir, f)))
+      .filter(doc => Object.entries(axis.where || {}).every(([p, v]) => { try { return at(doc, p) === v; } catch { return false; } }));
+  if (!Array.isArray(items) || !items.length) throw new Error(`${design}: an axis gives no items`);
+  return items.map((/** @type {any} */ item) => ({ key: String(at(item, axis.key)), item }));
+}
+/** @param {[string, {key: string, item: any}[]][]} axes @returns {Record<string, {key: string, item: any}>[]} */
+function product(axes) {
+  if (!axes.length) return [{}];
+  const [[name, items], ...rest] = axes;
+  return items.flatMap(it => product(rest).map(r => ({ [name]: it, ...r })));
+}
+
+/** The panels a surface declares, read from the designs' data. @param {any} source */
+function panelsOf(source) {
+  const list = at(json(path.join(DESIGNS, source.design, source.file)), source.pointer);
+  if (!Array.isArray(list)) throw new Error(`${source.design}/${source.file}${source.pointer} is not a list of panels`);
+  return list
+    .filter((/** @type {any} */ p) => !(source.except || []).includes(p.id) && (!source.only || source.only.includes(p.id)))
+    .map((/** @type {any} */ p) => ({ id: p.id, selector: p.selector, edge: p.edge, variable: p.variable, min: p.min, max: p.max, size: p.size }));
+}
+
+/** A plan's coverage map, from its mapping and the designs' data. @param {any} plan */
+export function mapOf(plan) {
+  const surfaces = new Map(plan.surfaces.map((/** @type {any} */ s) => [s.id, s]));
+  /** @param {string} id @param {string} where */
+  const surface = (id, where) => { if (!surfaces.has(id)) throw new Error(`${plan.id}: ${where} names no surface ${id}`); return id; };
+  const scenes = [];
+  const screens = [];
+  const designs = [];
+  /** @type {string[]} */
+  const lastScreens = [];
+  for (const d of plan.designs) {
+    surface(d.surface, d.id);
+    const owned = d.scenes === 'all' ? sceneIds(d.id) : d.scenes === 'none' ? [] : d.scenes;
+    const docs = owned.map((/** @type {string} */ s) => json(path.join(scenesDir(d.id), `${s}.json`)));
+    if (owned.length) designs.push({ id: d.id, scenes: owned.length, digest: digestOf(docs) });
+    for (const doc of docs) {
+      const id = `${d.id}/${doc.id}`;
+      const seen = new Set();
+      const chapters = doc.chapters.map((/** @type {any} */ c) => {
+        if (seen.has(c.id)) throw new Error(`${id}: chapter ${c.id} twice`);
+        seen.add(c.id);
+        const beatIds = new Set();
+        const beats = c.beats.map((/** @type {any} */ b) => {
+          if (beatIds.has(b.id)) throw new Error(`${id}/${c.id}: beat ${b.id} twice`);
+          beatIds.add(b.id);
+          const acts = b.do || [];
+          const beat = /** @type {any} */ ({ id: `${id}/${c.id}/${b.id}` });
+          if (b.by) beat.by = b.by;
+          beat.hooks = [...new Set(acts.flatMap(hooksOf))];
+          beat.keys = [...new Set(acts.filter((/** @type {any} */ a) => typeof a.key === 'string').map((/** @type {any} */ a) => a.key))];
+          beat.sej = Array.isArray(b.sej) ? b.sej.length : 0;
+          return beat;
+        });
+        const screen = `${id}/${c.id}`;
+        screens.push({ id: screen, design: d.id, title: `${doc.title}: ${c.title}`, surface: d.surface, scene: id, beat: beats[beats.length - 1].id });
+        return { id: c.id, title: c.title, screen, beats };
+      });
+      lastScreens.push(chapters[chapters.length - 1].screen);
+      const scene = /** @type {any} */ ({ id, design: d.id, title: doc.title, surface: d.surface, replay: d.replay || '' });
+      if (doc.start && doc.start.after) scene.after = `${d.id}/${doc.start.after}`;
+      scene.digest = digestOf(doc);
+      scene.chapters = chapters;
+      if (!scene.replay) throw new Error(`${plan.id}: ${d.id} owns scenes and names no replay`);
+      scenes.push(scene);
+    }
+  }
+  for (const s of plan.screens || []) {
+    surface(s.surface, s.id);
+    const axes = Object.entries(s.axes || {}).map(([name, axis]) => /** @type {[string, any[]]} */ ([name, axisItems(s.design, axis)]));
+    for (const vars of product(axes)) {
+      const keys = axes.map(([name]) => vars[name].key);
+      screens.push({ id: [s.design, s.id, ...keys].join('/'), design: s.design, title: fill(s.title, vars), surface: s.surface, address: fill(s.address, vars), reach: fill(s.reach, vars) });
+    }
+  }
+  const ids = new Set();
+  for (const s of screens) { if (ids.has(s.id)) throw new Error(`${plan.id}: screen ${s.id} twice`); ids.add(s.id); }
+
+  /** @type {Map<string, any>} */
+  const captures = new Map();
+  for (const rule of plan.captures) {
+    const chosen = screens.filter(s =>
+      (!rule.designs || rule.designs.includes(s.design)) &&
+      (rule.screens === 'all' || (rule.screens === 'last' ? lastScreens.includes(s.id) : rule.screens.some((/** @type {string} */ p) => matches(p, s.id)))));
+    if (!chosen.length) throw new Error(`${plan.id}: a capture rule chooses no screen`);
+    for (const s of chosen) for (const client of rule.clients) for (const theme of rule.themes) {
+      const id = `${s.id}@${client}-${theme}-${rule.width}`;
+      if (!captures.has(id)) captures.set(id, { id, screen: s.id, client, theme, width: rule.width, height: rule.height });
+    }
+  }
+  for (const s of screens) {
+    s.captures = [...captures.values()].filter(c => c.screen === s.id).map(c => c.id);
+    if (!s.captures.length) throw new Error(`${plan.id}: screen ${s.id} has no capture`);
+  }
+
+  const outSurfaces = plan.surfaces.map((/** @type {any} */ s) => {
+    const o = /** @type {any} */ ({ id: s.id, title: s.title, address: s.address });
+    for (const k of ['page', 'stylesheet', 'reach']) if (s[k]) o[k] = s[k];
+    o.panels = (s.panels || []).flatMap(panelsOf);
+    o.screens = screens.filter(x => x.surface === s.id).length;
+    return o;
+  });
+  const contracts = plan.designs.flatMap((/** @type {any} */ d) => d.contracts.map((/** @type {string} */ name) => {
+    const file = path.join(DESIGNS, d.id, 'contracts', `${name}.draft.schema.json`);
+    if (!fs.existsSync(file)) throw new Error(`${plan.id}: ${d.id} has no contract ${name}`);
+    return { design: d.id, name, digest: digestOf(json(file)) };
+  }));
+  const styles = plan.designs.flatMap((/** @type {any} */ d) => d.styles.map((/** @type {string} */ name) => {
+    const file = path.join(DESIGNS, d.id, name);
+    if (!fs.existsSync(file)) throw new Error(`${plan.id}: ${d.id} has no stylesheet ${name}`);
+    return { design: d.id, name, digest: `sha256:${sha(fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n'))}` };
+  }));
+  const beats = scenes.flatMap(s => s.chapters.flatMap((/** @type {any} */ c) => c.beats));
+  return {
+    $schema: '../contracts/coverage.draft.schema.json',
+    plan: { id: plan.id, title: plan.title, dependsOn: plan.dependsOn || [], about: plan.about },
+    designs,
+    surfaces: outSurfaces,
+    scenes,
+    screens,
+    captures: [...captures.values()],
+    adopted: { contracts, styles },
+    evidence: EVIDENCE,
+    totals: {
+      scenes: scenes.length,
+      chapters: scenes.reduce((n, s) => n + s.chapters.length, 0),
+      beats: beats.length,
+      sej: beats.filter(b => b.sej > 0).length,
+      agent: beats.filter(b => b.by).length,
+      hooks: new Set(beats.flatMap(b => b.hooks)).size,
+      screens: screens.length,
+      captures: captures.size,
+      panels: outSurfaces.reduce((/** @type {number} */ n, /** @type {any} */ s) => n + s.panels.length, 0),
+      contracts: contracts.length,
+      styles: styles.length,
+    },
+  };
+}
+
+/** @param {string} s */
+const code = s => `\`${s}\``;
+/** @param {any} rule @param {any} plan */
+function ruleWords(rule) {
+  const which = rule.screens === 'all' ? 'every screen' : rule.screens === 'last' ? "each scene's last screen" : `the screens ${rule.screens.map(code).join(', ')}`;
+  const of = rule.designs ? ` of ${rule.designs.map(code).join(', ')}` : '';
+  const clients = rule.clients.map((/** @type {string} */ c) => c === 'web' ? 'the web app' : 'the desktop app').join(' and ');
+  const themes = rule.themes.map((/** @type {string} */ t) => t === 'dark' ? 'Dark' : 'Light').join(' and ');
+  return `${which}${of}: ${clients}, ${themes}, ${rule.width} × ${rule.height}`;
+}
+
+/** The plan's coverage section, written between its markers. @param {any} map @param {any} plan */
+export function sectionOf(map, plan) {
+  const t = map.totals;
+  const L = [];
+  L.push(`${BEGIN}: written by docs/integration/scripts/coverage.mjs from docs/integration/plans/${plan.id}.json and the designs' data. Do not edit it by hand: run the tool. -->`);
+  L.push('');
+  L.push(`**The map:** [\`docs/integration/coverage/${plan.id}.json\`](integration/coverage/${plan.id}.json), held to [its contract](integration/contracts/coverage.draft.schema.json). Map digest \`${digestOf(map)}\`. Every count here is the map's, read from the designs' data; where other prose in this plan gives a different number, the map is right.`);
+  L.push('');
+  L.push('| Design | Plays on | Replayed by | Scenes | Screens | Beats | With SEJ edits | The agent\'s | Hooks |');
+  L.push('|---|---|---|---|---|---|---|---|---|');
+  for (const d of plan.designs) {
+    const sc = map.scenes.filter((/** @type {any} */ s) => s.design === d.id);
+    const scr = map.screens.filter((/** @type {any} */ s) => s.design === d.id);
+    if (!sc.length && !scr.length) continue;
+    const bs = sc.flatMap((/** @type {any} */ s) => s.chapters.flatMap((/** @type {any} */ c) => c.beats));
+    const surf = map.surfaces.find((/** @type {any} */ s) => s.id === d.surface);
+    L.push(`| ${code(d.id)} | ${surf.title} (${code(surf.address)}) | ${d.replay ? (/\s/.test(d.replay) ? d.replay : code(d.replay)) : '—'} | ${sc.length} | ${scr.length} | ${bs.length} | ${bs.filter((/** @type {any} */ b) => b.sej).length} | ${bs.filter((/** @type {any} */ b) => b.by).length} | ${new Set(bs.flatMap((/** @type {any} */ b) => b.hooks)).size} |`);
+  }
+  L.push(`| **All** | | | ${t.scenes} | ${t.screens} | ${t.beats} | ${t.sej} | ${t.agent} | ${t.hooks} |`);
+  L.push('');
+  if (map.scenes.length) {
+    L.push("**Every scene, and the screens it ends its chapters on, in order.** A scene's screen is reached by replaying the scene through that chapter's last beat.");
+    L.push('');
+    L.push('| Scene | Screens (chapters) | Beats | With SEJ edits | The agent\'s |');
+    L.push('|---|---|---|---|---|');
+    for (const s of map.scenes) {
+      const bs = s.chapters.flatMap((/** @type {any} */ c) => c.beats);
+      const after = s.after ? ` (starts where ${code(s.after.split('/').pop())} ends)` : '';
+      L.push(`| ${code(s.id)}: ${s.title}${after} | ${s.chapters.map((/** @type {any} */ c) => code(c.id)).join(' · ')} | ${bs.length} | ${bs.filter((/** @type {any} */ b) => b.sej).length} | ${bs.filter((/** @type {any} */ b) => b.by).length} |`);
+    }
+    L.push('');
+  }
+  if ((plan.screens || []).length) {
+    L.push('**Screens without a scene.** Each is reached at its address, then as it says.');
+    L.push('');
+    L.push('| Screens | On | Address | Reached by | How many |');
+    L.push('|---|---|---|---|---|');
+    for (const s of plan.screens) {
+      const n = map.screens.filter((/** @type {any} */ x) => x.id === `${s.design}/${s.id}` || x.id.startsWith(`${s.design}/${s.id}/`)).length;
+      const axes = Object.entries(s.axes || {}).map(([name, axis]) => `${name}: ${axisItems(s.design, axis).map(i => code(i.key)).join(', ')}`).join('; ');
+      const surf = map.surfaces.find((/** @type {any} */ x) => x.id === s.surface);
+      L.push(`| ${code(`${s.design}/${s.id}`)}: ${s.title}${axes ? ` (${axes})` : ''} | ${surf.title} | ${code(s.address)} | ${s.reach} | ${n} |`);
+    }
+    L.push('');
+  }
+  L.push('**The surfaces, and the panels each declares.** Every panel is drawn with its handle and sized by its variable alone.');
+  L.push('');
+  L.push('| Surface | Address | Drawn by | Look | Panels (variable) | Screens |');
+  L.push('|---|---|---|---|---|---|');
+  for (const s of map.surfaces) {
+    L.push(`| ${s.title} | ${code(s.address)} | ${s.page ? code(s.page) : '—'} | ${s.stylesheet ? code(s.stylesheet) : '—'} | ${s.panels.length ? s.panels.map((/** @type {any} */ p) => `${code(p.id)} (${code(p.variable)})`).join(' · ') : '—'} | ${s.screens} |`);
+  }
+  L.push('');
+  L.push(`**The captures.** ${plan.captures.map(ruleWords).join('. ')}. ${t.captures} captures in all.`);
+  L.push('');
+  const byDesign = (/** @type {any[]} */ list) => [...new Set(list.map(x => x.design))].map(d => `${code(d)}: ${list.filter(x => x.design === d).map(x => code(x.name)).join(', ')}`).join('; ');
+  L.push(`**Taken from the designs.** Contracts: ${map.adopted.contracts.length ? byDesign(map.adopted.contracts) : 'none'}. Stylesheets: ${map.adopted.styles.length ? byDesign(map.adopted.styles) : 'none'}. Each is in the map with the digest it was taken at.`);
+  L.push('');
+  L.push(END);
+  return L.join('\n');
+}
+
+/** A worked example of the ledger: the first scene's first chapter, its captures, the first panel, contract and stylesheet. @param {any} map */
+export function exampleOf(map) {
+  const zero = '0'.repeat(64);
+  const file = (/** @type {string} */ p) => ({ path: p, sha256: zero });
+  const scene = map.scenes[0];
+  const chapter = scene.chapters[0];
+  const screen = map.screens.find((/** @type {any} */ s) => s.id === chapter.screen);
+  const surface = map.surfaces.find((/** @type {any} */ s) => s.panels.length);
+  const at = '2026-12-12T00:00:00Z';
+  const dir = `docs/${map.plan.id}/coverage`;
+  return {
+    $schema: '../contracts/evidence.draft.schema.json',
+    plan: map.plan.id,
+    map: digestOf(map),
+    platform: { commit: '0000000', at },
+    runs: [
+      { id: 'replay', tool: scene.replay, client: 'node', started: at, ended: at, log: file(`${dir}/replay.log`), passed: true },
+      { id: 'capture', tool: 'the capture tool: each screen reached by replaying its scene in the client, then shot', client: 'web', started: at, ended: at, log: file(`${dir}/capture-web.log`), passed: true },
+      { id: 'contracts', tool: 'the contracts test', client: 'node', started: at, ended: at, log: file(`${dir}/contracts.log`), passed: true },
+    ],
+    beats: Object.fromEntries(chapter.beats.map((/** @type {any} */ b) => [b.id, { run: 'replay', held: true, hooks: Object.fromEntries(b.hooks.map((/** @type {string} */ h) => [h, 'found'])), view: `sha256:${zero}` }])),
+    captures: Object.fromEntries(screen.captures.filter((/** @type {string} */ c) => c.includes('@web-')).map((/** @type {string} */ c) => [c, {
+      run: 'capture',
+      screenshot: file(`${dir}/shots/${c.replace(/[/@]/g, '_')}.png`),
+      console: { errors: 0, warnings: 0, log: file(`${dir}/console/${c.replace(/[/@]/g, '_')}.log`) },
+      admitted: [],
+    }])),
+    panels: surface ? { [`${surface.id}/${surface.panels[0].id}`]: { capture: screen.captures[0], handle: true, variable: surface.panels[0].variable, fixed: false } } : {},
+    contracts: map.adopted.contracts.length ? { [`${map.adopted.contracts[0].design}/${map.adopted.contracts[0].name}`]: { file: 'the sfx-platform contract it became', held: true, documents: 1 } } : {},
+    styles: map.adopted.styles.length ? { [`${map.adopted.styles[0].design}/${map.adopted.styles[0].name}`]: { file: 'the sfx-platform stylesheet that carries it', carried: true } } : {},
+  };
+}
+
+/**
+ * Is every item of the map evidenced as its rules require? sfx-platform takes this logic as its own coverage test.
+ * @param {any} map @param {any} ledger @param {{ root?: string }} [o]
+ * @returns {{ complete: boolean, findings: {kind: string, id: string, problem: string}[], scenes: {id: string, beats: number, held: number, screens: number, captured: number}[] }}
+ */
+export function verify(map, ledger, o = {}) {
+  /** @type {{kind: string, id: string, problem: string}[]} */
+  const findings = [];
+  const add = (/** @type {string} */ kind, /** @type {string} */ id, /** @type {string} */ problem) => findings.push({ kind, id, problem });
+  const rules = map.evidence;
+  if (ledger.plan !== map.plan.id) add('ledger', ledger.plan, `is for another plan than ${map.plan.id}`);
+  if (ledger.map !== digestOf(map)) add('ledger', ledger.map, 'was made against another map');
+  const runs = new Map((ledger.runs || []).map((/** @type {any} */ r) => [r.id, r]));
+  for (const r of runs.values()) if (!r.passed) add('run', r.id, 'did not pass');
+  /** @param {any} f @param {string} kind @param {string} id */
+  const fileHolds = (f, kind, id) => {
+    if (!o.root || !f) return;
+    const p = path.join(o.root, f.path);
+    if (!fs.existsSync(p)) add(kind, id, `${f.path} is not there`);
+    else if (sha(fs.readFileSync(p)) !== f.sha256) add(kind, id, `${f.path} is not the file its digest names`);
+  };
+  for (const r of runs.values()) fileHolds(r.log, 'run', r.id);
+  /** @param {string} kind @param {string} id @param {any} e */
+  const ran = (kind, id, e) => { if (!runs.has(e.run)) add(kind, id, `names run ${e.run}, which the ledger does not have`); };
+
+  const beats = map.scenes.flatMap((/** @type {any} */ s) => s.chapters.flatMap((/** @type {any} */ c) => c.beats));
+  const known = { beats: new Set(beats.map((/** @type {any} */ b) => b.id)), captures: new Set(map.captures.map((/** @type {any} */ c) => c.id)) };
+  for (const b of beats) {
+    const e = (ledger.beats || {})[b.id];
+    if (!e) { add('beat', b.id, 'has no evidence'); continue; }
+    ran('beat', b.id, e);
+    if (rules.beat.includes('replay') && e.held !== true) add('beat', b.id, 'did not hold');
+    if (rules.beat.includes('hooks')) for (const h of b.hooks) if ((e.hooks || {})[h] !== 'found') add('beat', b.id, `hook ${h} was not found`);
+  }
+  for (const c of map.captures) {
+    const e = (ledger.captures || {})[c.id];
+    if (!e) { add('capture', c.id, 'has no evidence'); continue; }
+    ran('capture', c.id, e);
+    if (rules.capture.includes('screenshot')) fileHolds(e.screenshot, 'capture', c.id);
+    if (rules.capture.includes('console')) { if (e.console.errors !== 0) add('capture', c.id, `the console logged ${e.console.errors} errors`); fileHolds(e.console.log, 'capture', c.id); }
+    if (rules.capture.includes('nothing-admitted') && e.admitted.length) add('capture', c.id, `admitted ${e.admitted.join(', ')}`);
+  }
+  const screenSurface = new Map(map.screens.map((/** @type {any} */ s) => [s.id, s.surface]));
+  const captureScreen = new Map(map.captures.map((/** @type {any} */ c) => [c.id, c.screen]));
+  /** @type {Set<string>} */
+  const panelKeys = new Set();
+  for (const s of map.surfaces) for (const p of s.panels) {
+    const key = `${s.id}/${p.id}`;
+    panelKeys.add(key);
+    const e = (ledger.panels || {})[key];
+    if (!e) { add('panel', key, 'has no evidence'); continue; }
+    if (screenSurface.get(captureScreen.get(e.capture)) !== s.id) add('panel', key, `was evidenced on ${e.capture}, which is no capture of a screen on ${s.title}`);
+    if (rules.panel.includes('handle') && e.handle !== true) add('panel', key, 'has no working handle');
+    if (rules.panel.includes('variable') && (e.variable !== p.variable || e.fixed)) add('panel', key, e.fixed ? 'has a fixed size' : `is sized by ${e.variable}, not ${p.variable}`);
+  }
+  const takenKeys = { contracts: new Set(map.adopted.contracts.map((/** @type {any} */ x) => `${x.design}/${x.name}`)), styles: new Set(map.adopted.styles.map((/** @type {any} */ x) => `${x.design}/${x.name}`)) };
+  for (const key of takenKeys.contracts) {
+    const e = (ledger.contracts || {})[key];
+    if (!e) add('contract', key, 'has no evidence');
+    else if (rules.contract.includes('held') && e.held !== true) add('contract', key, 'is not held');
+  }
+  for (const key of takenKeys.styles) {
+    const e = (ledger.styles || {})[key];
+    if (!e) add('style', key, 'has no evidence');
+    else if (rules.style.includes('carried') && e.carried !== true) add('style', key, 'is not carried value for value');
+  }
+  for (const id of Object.keys(ledger.beats || {})) if (!known.beats.has(id)) add('beat', id, 'is not in the map');
+  for (const id of Object.keys(ledger.captures || {})) if (!known.captures.has(id)) add('capture', id, 'is not in the map');
+  for (const id of Object.keys(ledger.panels || {})) if (!panelKeys.has(id)) add('panel', id, 'is not in the map');
+  for (const id of Object.keys(ledger.contracts || {})) if (!takenKeys.contracts.has(id)) add('contract', id, 'is not in the map');
+  for (const id of Object.keys(ledger.styles || {})) if (!takenKeys.styles.has(id)) add('style', id, 'is not in the map');
+
+  const bad = new Set(findings.map(f => f.id));
+  const scenes = map.scenes.map((/** @type {any} */ s) => {
+    const bs = s.chapters.flatMap((/** @type {any} */ c) => c.beats);
+    const scr = map.screens.filter((/** @type {any} */ x) => x.scene === s.id);
+    return { id: s.id, beats: bs.length, held: bs.filter((/** @type {any} */ b) => !bad.has(b.id)).length, screens: scr.length, captured: scr.filter((/** @type {any} */ x) => x.captures.every((/** @type {string} */ c) => !bad.has(c))).length };
+  });
+  return { complete: findings.length === 0, findings, scenes };
+}
+
+function main() {
+  const args = process.argv.slice(2);
+  if (args[0] === '--verify') {
+    const [mapFile, ledgerFile] = args.slice(1, 3);
+    const root = args.includes('--root') ? args[args.indexOf('--root') + 1] : undefined;
+    const v = validators();
+    const map = json(mapFile);
+    const ledger = json(ledgerFile);
+    const problems = [...hold(v.coverage, map, 'the map'), ...hold(v.evidence, ledger, 'the ledger')];
+    if (problems.length) { console.log(problems.join('\n')); process.exit(1); }
+    const r = verify(map, ledger, { root });
+    for (const s of r.scenes) console.log(`${s.id.padEnd(56)} beats ${String(s.held).padStart(4)}/${String(s.beats).padEnd(4)} screens ${String(s.captured).padStart(3)}/${s.screens}`);
+    const kinds = [...new Set(r.findings.map(f => f.kind))];
+    for (const k of kinds) console.log(`${k}: ${r.findings.filter(f => f.kind === k).length} findings, the first: ${r.findings.find(f => f.kind === k)?.id} ${r.findings.find(f => f.kind === k)?.problem}`);
+    console.log(r.complete ? `complete: every item of ${map.plan.id}'s map is evidenced` : `not complete: ${r.findings.length} findings`);
+    process.exit(r.complete ? 0 : 1);
+  }
+  const check = args.includes('--check');
+  const v = validators();
+  const problems = [];
+  const plans = plansOf();
+  for (const { file, plan } of plans) problems.push(...hold(v.plan, plan, path.relative(ROOT, file)));
+  if (problems.length) { console.log(problems.join('\n')); process.exit(1); }
+  problems.push(...ownership(plans.map(p => p.plan)));
+  /** @type {[string, string][]} */
+  const writes = [];
+  for (const { plan } of plans) {
+    const map = mapOf(plan);
+    problems.push(...hold(v.coverage, map, `coverage/${plan.id}.json`));
+    writes.push([path.join(BASE, 'coverage', `${plan.id}.json`), `${JSON.stringify(map, null, 2)}\n`]);
+    const docFile = path.join(ROOT, 'docs', plan.doc);
+    const doc = fs.readFileSync(docFile, 'utf8');
+    const b = doc.indexOf(BEGIN);
+    const e = doc.indexOf(END);
+    if (b < 0 || e < b) problems.push(`docs/${plan.doc} has no coverage markers`);
+    else writes.push([docFile, doc.slice(0, b) + sectionOf(map, plan) + doc.slice(e + END.length)]);
+    console.log(`${plan.id.padEnd(28)} ${String(map.totals.scenes).padStart(3)} scenes ${String(map.totals.beats).padStart(5)} beats ${String(map.totals.screens).padStart(4)} screens ${String(map.totals.captures).padStart(5)} captures ${String(map.totals.panels).padStart(3)} panels`);
+    if (plan.id === 'run-analysis') {
+      const example = exampleOf(map);
+      problems.push(...hold(v.evidence, example, 'examples/evidence.json'));
+      const r = verify(map, example);
+      const wrong = r.findings.filter(f => !/has no evidence$/.test(f.problem));
+      for (const f of wrong) problems.push(`examples/evidence.json: ${f.kind} ${f.id} ${f.problem}`);
+      writes.push([path.join(BASE, 'examples', 'evidence.json'), `${JSON.stringify(example, null, 2)}\n`]);
+    }
+  }
+  if (problems.length) { console.log(problems.join('\n')); process.exit(1); }
+  const stale = [];
+  for (const [file, text] of writes) {
+    const now = fs.existsSync(file) ? fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n') : null;
+    if (now === text.replace(/\r\n/g, '\n')) continue;
+    if (check) stale.push(path.relative(ROOT, file));
+    else { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, text); console.log(`wrote ${path.relative(ROOT, file)}`); }
+  }
+  if (check && stale.length) { console.log(`not what the designs' data gives (run the tool to write them):\n  ${stale.join('\n  ')}`); process.exit(1); }
+  if (check) console.log('every map, section and example is what the data gives, and holds its contract');
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main();

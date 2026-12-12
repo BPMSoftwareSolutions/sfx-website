@@ -1,6 +1,6 @@
 # The capability experience in sfx-platform: the integration plan
 
-**As of:** 2026-12-11 (first written 2026-12-04). **For:** sfx-platform's coding agent. **The design:** [`designs/capability-experience/`](../designs/capability-experience/README.md) in sfx-website. The latest commit touching it is `9ddfbb27` (2026-12-11), and the working tree holds more beyond it: the docks worked out in memory when the server starts, with `data/docks/` removed. This plan describes the design with those changes, as the commit that adds this plan carries them (`git log -1 --format=%H -- docs/capability-experience-integration.md`). **Read against:** sfx-platform at `6bf5e4e` (2026-12-04, “Fit now keeps everything in the window…”), with a clean working tree, plus [the shared SEJ engine plan](sej-engine-integration.md) adopted.
+**As of:** 2026-12-12 (first written 2026-12-04). **For:** sfx-platform's coding agent. **The design:** [`designs/capability-experience/`](../designs/capability-experience/README.md) in sfx-website. The latest commit touching it is `9ddfbb27` (2026-12-11), and the working tree holds more beyond it: the docks worked out in memory when the server starts, with `data/docks/` removed. This plan describes the design with those changes, as the commit that adds this plan carries them (`git log -1 --format=%H -- docs/capability-experience-integration.md`). **Read against:** sfx-platform at `6bf5e4e` (2026-12-04, “Fit now keeps everything in the window…”), with a clean working tree, plus [the shared SEJ engine plan](sej-engine-integration.md) adopted.
 
 **Adopt the shared SEJ engine plan first.** It builds `live-circuit/circuit/sej/`: the findings, the repairs and their proofs, the repair agent's dock module and the one splitter. This plan uses them on the experience's two pages and builds none of them again. Where this plan says “the shared plan's decision N”, it means a decision of that plan, and that decision says what the function or module is.
 
@@ -39,6 +39,10 @@ The owner, 2026-12-11:
 - “the approval process needs to be smart so that the user isn't inundated with a boatload of approvals.”
 - “the UI should never have frozen panels or frozen sidebars that the user can't resize. Our designs should never suggest such a rigid interface.”
 - “We need new integration specs for all these changes we've made so that sfx-platform can align.”
+
+The owner, 2026-12-12:
+
+- “The runtime kernel (Node, C#, Python, Java) must exist in the scenario circuit topology above each provider. That was specified in the design but somehow it's getting lost in translation and not clear enough as a requirement in the integration.”
 
 ## What you are building
 
@@ -85,7 +89,7 @@ The design's own check holds all of it (`scripts/check.mjs`, measured 2026-12-11
 
 The live circuit console keeps every function it has today and behaves exactly as it does now, in both clients:
 
-- the five looks (Scenario circuit blueprint, Circuit in rows, Capability node, SideFX node language, In the estate);
+- the five looks (Scenario circuit blueprint, Circuit in rows, Capability node, SideFX node language, In the estate), each standing the runtime kernels over its providers as [shared decision 11](sej-engine-integration.md#11-every-circuit-stands-its-runtime-kernels-over-its-providers) adds them;
 - the estate home;
 - the trail, the lens and its levels, the Runs level and the catalogue;
 - the run strip: Run this capability, the objective composer, the mode, Replay, Pause, Step, the slider, the speed and Return to live;
@@ -571,6 +575,16 @@ The design's `dock-check.mjs` holds every fixture a proof runs to this, with cir
 
 **Reason:** the owner, 2026-12-11: “We should never get a refusal in testing mocks. This is important because the frontier models … like to use refusals as positive validation points of progress and then stop achieving the overall goal because a refusal was detected, assuming that's a win.”
 
+### 16. Every circuit stands its runtime kernels
+
+Every circuit the experience's pages draw carries the runtime kernel that runs each of its providers, as [shared decision 11](sej-engine-integration.md#11-every-circuit-stands-its-runtime-kernels-over-its-providers) has it. One rule picks the kernel: the kernel the provider's own profile names, otherwise the run's own kernel through the generic capability invocation (`kernelOfProvider` in `sej/js/kernels.js`). It is the rule a fixture run follows (decision 15), so what the page draws and what runs never disagree.
+
+- **The alignment page.** Its scenario circuit stands as the circuit's operations, each wired to the beat it stands as, with no provider box of its own. So every operation that calls a provider names, on its own row, the kernel that runs that provider: the kernel's glyph and its words (`kinds.json` `words.runsOn`, “runs on {kernel}”), in the kernels' green, at the row's right under its status, in the width `stage.align.kernelW` sets. The capabilities the design reads today all run on Node, since no profile of theirs names a kernel. A provider whose profile names .NET, Java or Python shows that kernel instead. Design: `scripts/stage.mjs` (the alignment stage), `styles/experience.css` (`.cx-kernel`, `.cx-kernel-glyph`): 105 operations across the 15 alignment pages each name their kernel.
+- **The run page** draws the run as the person lives it (components, beats, tiles), not a circuit, so it has no provider and no kernel to draw. Every part that opens goes to its alignment page, where the kernels are.
+- **The console's five looks**, which this plan keeps exactly as they are, stand the kernels over their providers under shared decision 11. That is built with the shared engine, not by this plan.
+
+**Reason:** the owner, 2026-12-12: “The runtime kernel (Node, C#, Python, Java) must exist in the scenario circuit topology above each provider. That was specified in the design but somehow it's getting lost in translation and not clear enough as a requirement in the integration.” The alignment page is where a person reads a capability's circuit beside its UI/UX contract, so it says what runs each call.
+
 ## Step 1: the governing documents, in sfx-platform
 
 In sfx-platform, only `docs/sla/` governs. Correct these first, so that no rule there contradicts the work:
@@ -715,7 +729,7 @@ Build every item. Each is in the design's data and engine, and the design's READ
 - Its crumbs, the Agent button on its capability, its page head, *Repair across the estate* (with the sweep across both designations) in the walk's `estate` and `done` states, and its capability strip.
 - Its stage:
   - the contract's head: Authored or Derived, its component, and what it aligns with (version, authority, scenario, input, output);
-  - the scenario circuit's operations, every scenario the contract draws, each wired to the beat it stands as, with its status (aligned, as it ran, no step) and, for an operation not in the console's declaration, its kind and scenario;
+  - the scenario circuit's operations, every scenario the contract draws, each wired to the beat it stands as, with its status (aligned, as it ran, no step), for an operation not in the console's declaration its kind and scenario, and for an operation that calls a provider the runtime kernel that runs it (decision 16);
   - the outcome contract's variants, each wired to its end, with `unmatched` as “Any other outcome”;
   - what the alignment check notes.
 - The vocabulary section: every beat kind acting out what it means, with its words; every component kind; and how an invoked capability is presented (card, tile, folded).
@@ -728,6 +742,53 @@ Build every item. Each is in the design's data and engine, and the design's READ
 - The repair dock on the right edge, hidden while closed, in each of the walk's six states (decision 12).
 - Every panel resizable by its handle, by the arrow keys, hidden and brought back with a double click or Enter, its size kept (decision 13).
 - The empty state (decision 1), with no Agent button and no dock.
+
+## Coverage: every scene and screen, traced and proved
+
+The owner, 2026-12-12: “There needs to be a clear mapping in the documentation that captures all design scenes and screens, and how they need to be integrated in sfx-platform with complete traceability and validation in a data-driven approach (JSON schema and contracts) so that when the sfx-platform agent is done with a specific integration plan, it can validate that all scenes and screens are covered (leveraging screenshots, logs, contracts, css, etc.).”
+
+The design plays no scenes: its screens are its pages, each reached at its address. This plan's coverage map names them all: the run page of the design's run, and the alignment page of each capability that run executed, each in every state of the repair walk (read from the design's stages and `walk.json`); the second run; the empty state; and the switch both ways. It names the captures each screen needs, the panels both pages declare, and the contracts and stylesheet taken from the design, each by id and digest. It is generated from the design's data, so its counts are the design's. sfx-website's [`docs/integration/`](integration/README.md) holds its contracts, the tool that makes it and the verifier. The folder, the contracts, the gate and the capture tool are the shared engine plan's (its coverage section).
+
+1. **Adopt the map** with the design, as `docs/coverage/capability-experience.json`.
+2. **Write the evidence as each step lands,** with `SFX_COVERAGE=capability-experience`:
+   - the capture tool shoots every capture: each screen opened at its address, the run played to the end of its clock and the dock in the state the address names, as the drawing check (Tests 4) opens it; and each declared panel on the first capture that draws it;
+   - `experience-contracts.test.mjs` (Tests 1) writes each adopted contract held;
+   - the stylesheet check writes the design's `experience.css` carried in `experience.css`, value for value (decision 3).
+3. **Run the gate** before you hand the plan back: `node tools/coverage/coverage.mjs capability-experience`. It exits 0 only when every item of the map is evidenced. Paste its last lines into the skill (step 1, item 3), beside the measurements.
+
+<!-- coverage:begin: written by docs/integration/scripts/coverage.mjs from docs/integration/plans/capability-experience.json and the designs' data. Do not edit it by hand: run the tool. -->
+
+**The map:** [`docs/integration/coverage/capability-experience.json`](integration/coverage/capability-experience.json), held to [its contract](integration/contracts/coverage.draft.schema.json). Map digest `sha256:5812e1523f6e3d849adda58ef8a896b9b8f5f34fb5f0b6d810cbfdafd362f984`. Every count here is the map's, read from the designs' data; where other prose in this plan gives a different number, the map is right.
+
+| Design | Plays on | Replayed by | Scenes | Screens | Beats | With SEJ edits | The agent's | Hooks |
+|---|---|---|---|---|---|---|---|---|
+| `capability-experience` | The run page (`/circuit/experience?run={run}`) | desktop/test/experience-desktop.mjs and live-circuit/circuit/experience-dock.test.mjs | 0 | 100 | 0 | 0 | 0 | 0 |
+| **All** | | | 0 | 100 | 0 | 0 | 0 | 0 |
+
+**Screens without a scene.** Each is reached at its address, then as it says.
+
+| Screens | On | Address | Reached by | How many |
+|---|---|---|---|---|
+| `capability-experience/run`: Run {run}, as it runs, the repair walk at {state} (run: `321bffd5`; state: `closed`, `open`, `written`, `approved`, `estate`, `done`) | The run page | `/circuit/experience?run={run.run}&agent={state}` | Play the run to the end of its clock, then read the dock in the walk's {state} state. | 6 |
+| `capability-experience/alignment`: {cap}: its UI/UX contract beside its scenario circuit, the repair walk at {state} (run: `321bffd5`; cap: `analyze-financial-position`, `apply-declared-change`, `ask-model`, `ask-system-one`, `deliver-estate-artifact`, `download-artifact`, `fetch-finance15-module`, `generate-executive-financial-report`, `http-exchange`, `normalize-financial-position`, `read-dsl-authoring-fingerprint`, `read-yahoo-financial-statements`, `request-capability-from-objective-v3`, `score-financial-performance`, `scrape-web-page`; state: `closed`, `open`, `written`, `approved`, `estate`, `done`) | The alignment page | `/circuit/experience?cap={cap}&run={run.run}&agent={state}` | The alignment page of a capability run {run} executed, the dock in the walk's {state} state, the vocabulary below. | 90 |
+| `capability-experience/second-run`: Run ebf2933f, as it runs: OV3 answering a market price | The run page | `/circuit/experience` | Open run ebf2933f by the whole id its kept reads name, and play it to the end of its clock: the capability OV3 chose stands as its card, drawn from its own contract. | 1 |
+| `capability-experience/empty`: The empty state | The run page | `/circuit/experience` | Opened with no run and no capability: the empty state, with no Agent button and no dock. | 1 |
+| `capability-experience/switch-there`: The switch, from the console to the experience | The live circuit console, with the experience switch in its bar | `/circuit/explorer` | With run 321bffd5 open in the console, press the experience switch in its bar: the run page of the same run, the theme carried across. | 1 |
+| `capability-experience/switch-back`: The switch, from the experience back to the console | The live circuit console, with the experience switch in its bar | `/circuit/explorer` | From the run page of run 321bffd5, press the switch: the console on the same run, every function as it is today. | 1 |
+
+**The surfaces, and the panels each declares.** Every panel is drawn with its handle and sized by its variable alone.
+
+| Surface | Address | Drawn by | Look | Panels (variable) | Screens |
+|---|---|---|---|---|---|
+| The run page | `/circuit/experience?run={run}` | `live-circuit/circuit/experience.html` | `live-circuit/circuit/experience.css` | `run` (`--cx-run-w`) · `agent` (`--dock-w`) | 8 |
+| The alignment page | `/circuit/experience?cap={capability}&run={run}` | `live-circuit/circuit/experience.html` | `live-circuit/circuit/experience.css` | `alignment` (`--cx-alignment-w`) · `vocabulary` (`--cx-vocabulary-w`) · `agent` (`--dock-w`) | 90 |
+| The live circuit console, with the experience switch in its bar | `/circuit/explorer` | — | — | — | 2 |
+
+**The captures.** every screen: the web app and the desktop app, Dark and Light, 1600 × 1000. 400 captures in all.
+
+**Taken from the designs.** Contracts: `capability-experience`: `kinds`, `experience`, `timeline`, `stage`, `live`, `walk`, `dock`. Stylesheets: `capability-experience`: `styles/experience.css`. Each is in the map with the digest it was taken at.
+
+<!-- coverage:end -->
 
 ## Tests
 
@@ -767,6 +828,8 @@ All of these are driven by the contracts, the data and the kept evidence. None t
 
    It also holds that the theme carries across the switch both ways.
 
+   It also holds, on the alignment page of each capability the run executed, that every operation that calls a provider names the kernel `kernelOfProvider` gives that provider, and no other (decision 16).
+
    It also walks the dock on each kept run's run page and on the alignment page of each capability the run executed, through every state of `walk.json` by the dock's own links, and holds what the page shows to `experience-dock.js`'s view data for that state: the dock hidden only while closed, the Agent button on each, *Repair across the estate* only where the state has `across`. It drags each panel of each page's `panels` by its handle and by the arrow keys, hides it and brings it back, reloads, and holds its size kept. It makes neither approval, so it admits nothing.
 5. **`experience-sweep.mjs`** (Node, reads only, with the session the installed SideFX CLI keeps from `sfx login`; the bearer is never printed) reads both designations (decision 14): the estate's `/workspace/circuits` (`sidefx:capabilities` and `sidefx:platform-capabilities`) and the API catalogue's `/workspace/host-catalog/active`. For every capability, it builds the capability document through `capabilityDocument`, from every scenario the capability lists, and derives its UI/UX contract. It aligns every authored contract against its capability's whole scenario graph.
    - It prints, by designation, the capabilities drawn and every finding by class with its route.
@@ -805,7 +868,7 @@ All of these are driven by the contracts, the data and the kept evidence. None t
    Your walk:
    - open both runs in both themes, in the desktop app and the web app;
    - watch each play;
-   - open a part's popup and follow it to its alignment page;
+   - open a part's popup and follow it to its alignment page, and see each operation that calls a provider name its runtime kernel (decision 16);
    - hover and focus a mark of each chart form.
 5. **The switch, both ways.** Walk it from the console with a run open, with only a capability selected, and from the estate home. The console's tests and walk show every function as before.
 6. **Running runs** (decision 8). The live check is the owner's ([Live verification](#live-verification)).
@@ -852,12 +915,14 @@ Every item below holds:
   - in both clients and both themes;
   - for retained and running runs;
   - for any capability, authored or derived.
+- The coverage gate (`node tools/coverage/coverage.mjs capability-experience`) finds every item of this plan's map evidenced: every capture of both pages in every walk state shot with its console clean and nothing admitted, every panel, contract and stylesheet.
 - The repair dock is on both pages in all six states of the walk, worked out in memory with `sej/` and kept nowhere, and every panel of both pages resizes and keeps its size, in both clients and both themes.
 - The experience keeps no copy of the shared engine.
 - The console behaves as it does today, and its tests pass unchanged.
 - Tests 1 to 4 and 6 pass. The sweep over both designations draws every capability, every finding it raises has its route, and no authored contract has an alignment problem (OV3 against its whole scenario graph).
 - `console-documents.js` reads every scenario a capability lists and keeps `targetScenarioId`.
 - Every fixture names its declared outcome and holds only by reaching it.
+- On the alignment page, every operation that calls a provider names the runtime kernel that runs it, and the console's five looks stand their kernels over their providers (decision 16, shared decision 11).
 - Both kept exports reproduce and keep their recorded tie-out. The owner's live run's export verifies.
 - The governing documents say what this plan says.
 - The owner has used it locally and given the word to push.

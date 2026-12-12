@@ -586,7 +586,8 @@
   "align": {
    "row": 50,
    "opW": 560,
-   "right": 900
+   "right": 900,
+   "kernelW": 112
   },
   "vocabulary": {
    "w": 288,
@@ -652,6 +653,7 @@
   "noValue": "Not in the output",
   "panelHandle": "Drag to resize the {panel} panel, or use the arrow keys; double click or Enter hides it and brings it back",
   "otherScenario": "Scenario {scenario} is not drawn by this contract ({n} operations); a run entering it draws them by derive's rules.",
-  "inScenario": "{kind} · scenario {scenario}"
+  "inScenario": "{kind} · scenario {scenario}",
+  "runsOn": "runs on {kernel}"
  }
 }

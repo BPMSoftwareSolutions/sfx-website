@@ -7,7 +7,7 @@
  * calls), and a trace of its five levels. Every word is surface.json's or the review's own (data/review); sizes are look.json `review`.
  */
 import { drawCircuit, esc, cut, glyph } from './draw.js';
-import { layoutCircuit } from './layout.js';
+import { layoutCircuit, kernelsOf } from './layout.js';
 import { fill, findingsOf, live, targetOf } from './model.js';
 import { btn, icon, partOf } from './lens.js';
 import { specFindingsOf } from './app.js';
@@ -88,7 +88,7 @@ export function miniOf(S, D, cap, x, y, w, h, found = new Map()) {
   let m = byKey.get(key);
   if (!m) {
     const roles = S.E.roles.filter((/** @type {any} */ r) => r.capability === cap && live(r));
-    const lay = layoutCircuit(c, roles, D.look.layout, { edit: false, kernels: D.kernels });
+    const lay = layoutCircuit(c, roles, D.look.layout, { edit: false, kernels: kernelsOf(S.E, D) });
     m = { w: lay.w, h: lay.h, g: drawCircuit(lay, { D, c, cap, mini: true, findings: found }).replace(/^<svg[^>]*>/, '<g>').replace(/<\/svg>$/, '</g>') };
     byKey.set(key, m);
   }

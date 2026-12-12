@@ -1,0 +1,140 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/designs/troubleshooting/investigation.draft.json",
+  "title": "An investigation",
+  "description": "data/investigations/<id>.json: what the agent works through for one use case. The symptom is a screen and the question asked about it. The hypotheses are the explanations in play, some raised by what an angle shows. Each angle is one screen read: what was read there, what it shows, the evidence whole (words, code in its language, rows, a source read where its design keeps it, a run strip, a run, a circuit) and how it bears on each hypothesis. A testimony angle (a model's or a person's reading) points the way and never counts toward a cause; only record angles do. A hypothesis is refuted by one record angle that refutes it, established when record angles from at least look.json troubleshoot.establishedFrom different places support it and none refutes it, unresolved when an angle finds the evidence that would settle it was never captured, and standing otherwise. The cause is established, findings cite the angles they rest on and the need they file, remedies are made by a person, the agent or the platform (a need), and every fix is checked from at least two places.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "id", "symptom", "hypotheses", "angles", "cause", "findings", "remedies", "verify"],
+  "properties": {
+    "$schema": { "const": "../../contracts/investigation.draft.schema.json" },
+    "id": { "$ref": "#/$defs/id" },
+    "symptom": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["screen", "asked", "about"],
+      "properties": {
+        "screen": { "$ref": "#/$defs/id" },
+        "asked": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "about": { "type": "string", "minLength": 1, "maxLength": 600, "description": "Where the symptom and the world come from: what is observed, what is read from a sibling design, what is staged by this design's data." }
+      }
+    },
+    "principal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["from", "key"],
+      "description": "The person the investigation is about, read where a sibling design keeps it.",
+      "properties": { "from": { "type": "string" }, "key": { "$ref": "#/$defs/id" } }
+    },
+    "hypotheses": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "glyph", "says"],
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "glyph": { "$ref": "#/$defs/id" },
+          "says": { "type": "string", "minLength": 1, "maxLength": 140 },
+          "raisedBy": { "$ref": "#/$defs/id", "description": "The angle whose reading raises it; absent, it's in play from the start." }
+        }
+      }
+    },
+    "angles": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "screen", "kind", "read", "shows", "evidence", "bears"],
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "screen": { "$ref": "#/$defs/id" },
+          "kind": { "enum": ["record", "testimony"] },
+          "read": { "type": "string", "minLength": 1, "maxLength": 200 },
+          "shows": { "type": "string", "minLength": 1, "maxLength": 300 },
+          "run": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["who", "how"],
+            "description": "An angle read by running something: the agent writes it, and only the person's word runs it.",
+            "properties": { "who": { "const": "person" }, "how": { "type": "string" } }
+          },
+          "presses": { "type": "array", "items": { "type": "string" }, "description": "Parts of the held page the agent presses there, by the page's own target." },
+          "evidence": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/evidence" } },
+          "bears": { "type": "object", "additionalProperties": { "enum": ["supports", "refutes", "unresolved"] } }
+        }
+      }
+    },
+    "cause": { "$ref": "#/$defs/id" },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "glyph", "level", "says", "from"],
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "glyph": { "$ref": "#/$defs/id" },
+          "level": { "enum": ["block", "warn", "note"] },
+          "says": { "type": "string", "minLength": 1, "maxLength": 240 },
+          "rule": { "type": "string" },
+          "ruleFrom": { "type": "string" },
+          "from": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/id" } },
+          "need": { "$ref": "#/$defs/id" }
+        }
+      }
+    },
+    "remedies": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "who", "says", "screen"],
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "who": { "enum": ["person", "agent", "platform"] },
+          "says": { "type": "string", "minLength": 1, "maxLength": 300 },
+          "screen": { "$ref": "#/$defs/id" },
+          "need": { "$ref": "#/$defs/id" },
+          "objective": { "type": "string", "minLength": 1, "maxLength": 200 },
+          "then": { "$ref": "#/$defs/id", "description": "The screen the remedy leaves the place on." }
+        }
+      }
+    },
+    "verify": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "screen", "shows"],
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "screen": { "$ref": "#/$defs/id" },
+          "shows": { "type": "string", "minLength": 1, "maxLength": 300 },
+          "evidence": { "type": "array", "items": { "$ref": "#/$defs/evidence" } }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "maxLength": 80 },
+    "evidence": {
+      "type": "object",
+      "required": ["kind", "title"],
+      "properties": { "kind": { "enum": ["words", "code", "rows", "source", "strip", "run", "circuit"] }, "title": { "type": "string", "minLength": 1, "maxLength": 100 } },
+      "oneOf": [
+        { "additionalProperties": false, "required": ["text"], "properties": { "kind": { "const": "words" }, "title": true, "text": { "type": "string", "minLength": 1 } } },
+        { "additionalProperties": false, "required": ["lang", "text"], "properties": { "kind": { "const": "code" }, "title": true, "lang": { "enum": ["json", "sql"] }, "text": { "type": "string", "minLength": 1 } } },
+        { "additionalProperties": false, "required": ["sets"], "properties": { "kind": { "const": "rows" }, "title": true, "sets": { "type": "array", "minItems": 1, "items": { "type": "object", "additionalProperties": false, "required": ["columns", "rows"], "properties": { "columns": { "type": "array", "minItems": 1, "items": { "type": "string" } }, "rows": { "type": "array", "items": { "type": "array", "items": { "type": "string" } } } } } } } },
+        { "additionalProperties": false, "required": ["lang", "ref"], "properties": { "kind": { "const": "source" }, "title": true, "lang": { "enum": ["sql"] }, "ref": { "type": "object", "additionalProperties": false, "required": ["file", "show"], "properties": { "file": { "type": "string" }, "show": { "type": "array", "minItems": 1, "items": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "string", "minLength": 1 } } } } } } },
+        { "additionalProperties": false, "required": ["capability"], "properties": { "kind": { "const": "strip" }, "title": true, "capability": { "$ref": "#/$defs/id" } } },
+        { "additionalProperties": false, "required": ["run"], "properties": { "kind": { "const": "run" }, "title": true, "run": { "type": "string" } } },
+        { "additionalProperties": false, "required": ["circuit"], "properties": { "kind": { "const": "circuit" }, "title": true, "circuit": { "type": "string" } } }
+      ]
+    }
+  }
+}

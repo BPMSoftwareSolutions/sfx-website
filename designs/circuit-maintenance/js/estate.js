@@ -6,7 +6,7 @@
  * chip opens its circuit for maintenance. Sizes are look.json `estate`.
  */
 import { drawCircuit, esc, cut, glyph } from './draw.js';
-import { layoutCircuit } from './layout.js';
+import { layoutCircuit, kernelsOf } from './layout.js';
 import { fill, flatten, live, runOf, scenarioOf } from './model.js';
 import { lightsOf } from './lights.js';
 
@@ -44,7 +44,7 @@ export function drawEstate(S, D) {
   for (const ch of list) {
     const c = S.E.circuits[ch.cap];
     const roles = S.E.roles.filter((/** @type {any} */ r) => r.capability === ch.cap && live(r));
-    ch.lay = c ? layoutCircuit(c, roles, D.look.layout, { edit: false, kernels: D.kernels }) : null;
+    ch.lay = c ? layoutCircuit(c, roles, D.look.layout, { edit: false, kernels: kernelsOf(S.E, D) }) : null;
     const bodyH = L.chip.body;
     const bodyW = ch.lay ? Math.min(L.chip.most, Math.max(L.chip.least, (ch.lay.w / ch.lay.h) * bodyH)) : L.chip.least;
     ch.w = bodyW + L.chip.inset * 2;

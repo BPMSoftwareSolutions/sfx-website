@@ -622,7 +622,7 @@ if (!(await loadEngine(D))) report('the chart and document engines of the capabi
 
 // ------------------------------------------------------------------ the kernels: each provider's profile names the kernel that runs it
 {
-  const { layoutCircuit } = await import(pathToFileURL(path.join(DESIGN, 'js/layout.js')).href);
+  const { layoutCircuit, kernelOfProvider } = await import(pathToFileURL(path.join(DESIGN, 'js/layout.js')).href);
   const { drawCircuit, esc } = await import(pathToFileURL(path.join(DESIGN, 'js/draw.js')).href);
   const { routeOf, lightsOf } = await import(pathToFileURL(path.join(DESIGN, 'js/lights.js')).href);
   const { writtenOf } = await import(pathToFileURL(path.join(DESIGN, 'js/app.js')).href);
@@ -697,13 +697,23 @@ if (!(await loadEngine(D))) report('the chart and document engines of the capabi
     report(`scene kernels: its circuit draws ${kernels.length} kernels, each provider wired to the one its profile names, the dot going out to each and back along those wires, every answer the code's own`, found);
   }
   {
-    // Every other circuit lays out inside its drawing with the kernels in the engine, as it did without them.
+    // Every circuit stands a runtime kernel over each of its providers, wired to it: the kernel its profile names, else the run's, which
+    // invokes it through the generic capability invocation (layout.js kernelOfProvider); each kernel drawn with its language's mark; and
+    // every part inside the drawing.
     const found = [];
+    let wired = 0;
     for (const c of Object.values(D.circuits)) {
       const lay = layoutCircuit(c, [], D.look.layout, { edit: false, kernels: KN });
       for (const p of lay.parts) if (p.x < 0 || p.y < 0 || p.x + p.w > lay.w || p.y + p.h > lay.h) found.push(`${c.id}: ${p.t} lies outside the drawing`);
+      const svg = drawCircuit(lay, { D, c, cap: c.id, mini: false });
+      for (const p of lay.parts.filter((/** @type {any} */ x) => x.kind === 'provider')) {
+        const want = kernelOfProvider(KN, p.key)?.kernel, into = lay.wires.filter((/** @type {any} */ w) => w.from === p.t && w.kind === 'kernel');
+        if (into.length !== 1 || into[0].to !== `kernel:${want}` || !lay.parts.some((/** @type {any} */ k) => k.t === `kernel:${want}`)) found.push(`${c.id}: provider ${p.key} stands under ${into.map((/** @type {any} */ w) => w.to).join(', ') || 'no kernel'}, the kernel that runs it is ${want}`);
+        else wired += 1;
+      }
+      for (const k of lay.parts.filter((/** @type {any} */ x) => x.kind === 'kernel')) if (!svg.includes(esc(D.art[k.item.art].url))) found.push(`${c.id}: kernel ${k.key} is drawn without its mark ${k.item.art}`);
     }
-    report(`every one of the ${Object.keys(D.circuits).length} circuits lays out inside its drawing, kernels included`, found);
+    report(`every one of the ${Object.keys(D.circuits).length} circuits stands a runtime kernel over each of its providers (${wired} providers, each wired to the kernel that runs it, its language's mark drawn) and lays out inside its drawing`, found);
   }
 }
 

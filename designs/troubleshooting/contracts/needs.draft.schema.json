@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/designs/troubleshooting/needs.draft.json",
+  "title": "What the backend must add",
+  "description": "data/needs.json: each need, where it lands (sfx-platform, the API catalogue, or a sibling design that records it already, by ref), what it is, and the scenes' beats (scene#beat) that rely on it.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "about", "needs"],
+  "properties": {
+    "$schema": { "const": "../contracts/needs.draft.schema.json" },
+    "about": { "type": "string" },
+    "needs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "where", "title", "what", "beats"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+          "where": { "enum": ["sfx-platform", "api-catalogue", "run-analysis", "circuit-maintenance", "coding-agent"] },
+          "title": { "type": "string", "minLength": 1, "maxLength": 100 },
+          "what": { "type": "string", "minLength": 1 },
+          "ref": { "type": "string", "pattern": "^[a-z][a-z0-9-]*#[A-Za-z0-9-]+$" },
+          "beats": { "type": "array", "minItems": 1, "items": { "type": "string", "pattern": "^[a-z][a-z0-9-]*#[a-z][a-z0-9-]*$" } }
+        }
+      }
+    }
+  }
+}

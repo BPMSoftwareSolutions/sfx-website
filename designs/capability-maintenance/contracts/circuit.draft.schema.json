@@ -1288,6 +1288,7 @@
     "operation",
     "call",
     "provider",
+    "kernel",
     "then",
     "callers",
     "node",

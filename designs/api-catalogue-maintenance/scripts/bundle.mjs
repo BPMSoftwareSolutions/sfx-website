@@ -69,6 +69,8 @@ export function bundle() {
   D.features = Object.fromEntries(fs.readdirSync(path.join(DESIGN, 'data/features')).filter((f) => f.endsWith('.feature')).map((f) => { const s = featureOfGherkin(fs.readFileSync(path.join(DESIGN, 'data/features', f), 'utf8')).spec; return [s.id, s]; }));
   engineering(D, at, circuits);
   D.art = artOf(D);
+  // Each runtime kernel's language mark, for the circuit engine: every circuit stands its kernels over its providers, each with its mark.
+  D.engine.art = Object.fromEntries(D.engine.kernels.kernels.map((/** @type {any} */ k) => [k.art, D.art[k.art]]).filter(([, a]) => a));
   return D;
 }
 
@@ -109,7 +111,7 @@ export function artNamed(D) {
   const named = new Set();
   /** @param {any} v */
   const walk = (v) => { if (Array.isArray(v)) v.forEach(walk); else if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) { if (k === 'art' && typeof x === 'string') named.add(x); else walk(x); } };
-  walk(D.kinds); walk(D.scale); walk(D.surface);
+  walk(D.kinds); walk(D.scale); walk(D.surface); walk(D.engine?.kernels?.kernels);
   return named;
 }
 

@@ -32,7 +32,7 @@ The server reads run 321bffd5's output once when it starts, with the session you
 - **Every chart answers the pointer and the keyboard.** Each bar, dot, ring, slice, cell and vertex shows a tip with its figure as the report writes it (the full number where the bar writes it short, in billions), and each chart's figures stand under it as a table. A pass or a fail is never colour alone: it carries its glyph and its word, and a segment its count.
 - **The report itself** appears at the end, set as a document (its headings, paragraphs, lists and tables), read from the run's output.
 - **Every end reads in its tone.** The report ended *Report ready* (GENERATED). The analysis tile ended *Refused*. The web scrapes and the objective returned outcomes their contracts do not declare, so they read *unmatched* in amber, never as success.
-- **Every part opens.** Pointing at a part shows a popup from the data: the operations it stands for, its times, what it invoked and the end it reached. Clicking opens that capability's UI/UX contract beside its circuit.
+- **Every part opens.** Pointing at a part shows a popup from the data: the operations it stands for, its times, what it invoked and the end it reached. Clicking opens that capability's UI/UX contract beside its circuit, where each operation that calls a provider names the runtime kernel that runs it (“runs on Node”, its glyph in the kernels' green), as every circuit stands its kernels.
 
 ## The UI/UX contract
 

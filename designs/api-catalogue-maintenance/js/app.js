@@ -139,7 +139,8 @@ function relatedOf(c, sel) {
 /** A command's circuit as drawn now, lit by its last try, by the circuit maintenance design's engine. @param {any} S @param {any} D */
 export function circuitOf(S, D) {
   const c = S.E.circuits[S.cap];
-  const lay = layoutCircuit(c, [], D.engine.look.layout, { edit: false });
+  // Every circuit stands the runtime kernel that runs each provider over it (the circuit maintenance design's kernelOfProvider).
+  const lay = layoutCircuit(c, [], D.engine.look.layout, { edit: false, kernels: D.engine.kernels });
   const r = S.run?.cap === S.cap ? S.run.result : null;
   const E = { ...S.E, roles: [] };
   const lights = r ? lightsOf(E, D.engine, S.cap, r, null) : new Map();

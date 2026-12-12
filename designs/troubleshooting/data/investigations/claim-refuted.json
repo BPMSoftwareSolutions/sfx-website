@@ -1,0 +1,128 @@
+{
+  "$schema": "../../contracts/investigation.draft.schema.json",
+  "id": "claim-refuted",
+  "symptom": {
+    "screen": "agent-answered",
+    "asked": "Check that from every screen before I act on it.",
+    "about": "The runs, the lease, the claim and the capture gap are Run Analysis's fixture (the blocker story), and the conversation is the coding agent's blocked scene, both read where those designs keep them. The statements circuit is the estate's declaration as circuit maintenance keeps it."
+  },
+  "hypotheses": [
+    { "id": "locked", "glyph": "lock", "says": "Run d58e2b30 was locked and never reached its provider" },
+    { "id": "circuit", "glyph": "route", "says": "The statements circuit waits on a lock of its own" },
+    { "id": "other-run", "glyph": "key", "says": "A lease was held that morning, by another read of the same ticker", "raisedBy": "lease" },
+    { "id": "earlier-wait", "glyph": "clock", "says": "The morning's first read waited too, in its nine quiet seconds", "raisedBy": "capture" }
+  ],
+  "angles": [
+    {
+      "id": "conversation",
+      "screen": "agent-answered",
+      "kind": "testimony",
+      "read": "What the coding agent answered, from Run Analysis's record",
+      "shows": "It says the claim doesn't hold, one proposition can't be settled, and it names a lease. That's a model's reading: it points the way and settles nothing.",
+      "evidence": [
+        { "kind": "words", "title": "The claim it was asked about", "text": "Run d58e2b30 never reached the provider because the run was locked." }
+      ],
+      "bears": { "locked": "refutes" }
+    },
+    {
+      "id": "trace",
+      "screen": "ra-reached",
+      "kind": "record",
+      "read": "The named run's trace, on the never reached proposition",
+      "shows": "The provider was reached three times; the first contact is at cursor 14.",
+      "evidence": [
+        { "kind": "words", "title": "Proposition 1", "text": "Never reached its provider: contradicted by the trace, cursors 14 onward." }
+      ],
+      "bears": { "locked": "refutes" }
+    },
+    {
+      "id": "lease",
+      "screen": "ra-lease",
+      "kind": "record",
+      "read": "The lease rows for lease:read-yahoo-financial-statements/MCD",
+      "shows": "The third read, c41d8a27, was denied with LEASE_HELD while the second, b7c2e914, held the lease. The named run, d58e2b30, came after and returned.",
+      "evidence": [
+        { "kind": "rows", "title": "The four reads of MCD on 8 December", "sets": [
+          { "columns": ["run", "by", "admitted", "lease"], "rows": [
+            ["a3f10c62", "OV3 scheduler", "13:59:02.118", "granted"],
+            ["b7c2e914", "OV3 scheduler", "14:07:39.825", "held"],
+            ["c41d8a27", "You", "14:07:41.210", "denied: LEASE_HELD by b7c2e914"],
+            ["d58e2b30", "You", "14:08:03.041", "granted; RETURNED"]
+          ] }
+        ] }
+      ],
+      "bears": { "locked": "refutes", "other-run": "supports" }
+    },
+    {
+      "id": "chain",
+      "screen": "ra-chain",
+      "kind": "record",
+      "read": "The blocking chain on one time axis",
+      "shows": "Waiter, resource and holder: the lease is an application lease the platform writes around a run, not a lock in the database.",
+      "evidence": [
+        { "kind": "words", "title": "What held whom", "text": "c41d8a27 waited on lease:read-yahoo-financial-statements/MCD, held by b7c2e914 from 14:07:39.825." }
+      ],
+      "bears": { "other-run": "supports" }
+    },
+    {
+      "id": "circuit",
+      "screen": "maintenance-statements",
+      "kind": "record",
+      "read": "The statements read's own circuit: its seven steps and what each one calls",
+      "shows": "It prepares, scrapes and keeps each of the three statement pages, then returns. None of its steps takes a lease or waits on one.",
+      "evidence": [
+        { "kind": "circuit", "title": "The steps", "circuit": "circuit-maintenance/data/circuits/read-yahoo-financial-statements.json" }
+      ],
+      "presses": ["operation:scrape-balance-sheet"],
+      "bears": { "circuit": "refutes", "other-run": "supports" }
+    },
+    {
+      "id": "capture",
+      "screen": "ra-uncovered",
+      "kind": "record",
+      "read": "The first read's nine seconds after prepare, on the database line",
+      "shows": "Capture restarted in that window, so the rows that would show a wait were never written. A wait can't be ruled in or out.",
+      "evidence": [
+        { "kind": "words", "title": "What capture missed", "text": "a3f10c62: 9.4 s quiet after prepare; capture down for the window; chunks 6 to 9 missing." }
+      ],
+      "bears": { "earlier-wait": "unresolved" }
+    }
+  ],
+  "cause": "other-run",
+  "findings": [
+    {
+      "id": "misattributed",
+      "glyph": "explanation",
+      "level": "warn",
+      "says": "The model pinned a real lease on the wrong run: c41d8a27 was denied, and d58e2b30 returned.",
+      "from": ["trace", "lease", "chain"]
+    },
+    {
+      "id": "capture-gap",
+      "glyph": "gap",
+      "level": "note",
+      "says": "Nine seconds of the first read weren't captured; a wait there stays unresolved, with the missing stretch named.",
+      "from": ["capture"]
+    }
+  ],
+  "remedies": [
+    {
+      "id": "record",
+      "who": "person",
+      "says": "You record each proposition's finding on the claim and package them with the rows they cite. The capability needs no change.",
+      "screen": "ra-package"
+    }
+  ],
+  "verify": [
+    {
+      "id": "across",
+      "screen": "ra-across",
+      "shows": "Across every claim in the record, the model's findings now count one contradicted, one supported for the run it belongs to and one unresolved."
+    },
+    {
+      "id": "conversation",
+      "screen": "agent-findings",
+      "shows": "The conversation's claim opens onto the same findings, each attributed to the run it rests on."
+    }
+  ]
+}

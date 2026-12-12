@@ -124,7 +124,8 @@ function effectsOf(P, observed, run) {
  */
 function circuitSvg(ctx, P, n, o = {}) {
   const R = P.built.revisions[n], CM = ctx.D.cm;
-  const lay = layoutCircuit(R.circuit, R.roles, CM.look.layout, { edit: false });
+  // Every circuit stands the runtime kernel that runs each provider over it: its profile's, else the program's run kernel.
+  const lay = layoutCircuit(R.circuit, R.roles, CM.look.layout, { edit: false, kernels: CM.kernels, kernel: kernelAt(ctx, P, n) });
   const sel = o.sel && lay.parts.some((/** @type {any} */ x) => x.t === o.sel) ? o.sel : null;
   const related = sel ? new Set([sel, ...lay.wires.filter((/** @type {any} */ w) => w.from === sel || w.to === sel).flatMap((/** @type {any} */ w) => [w.from, w.to])]) : new Set();
   // Every part is a button that reveals the expression it holds: its command opens a relation of the node this is drawn in, under the key the
@@ -150,6 +151,8 @@ export const kernelOfSource = (ctx, src) => {
   const K = ctx.D.kernels, own = Object.values(ctx.D.programs).find((/** @type {any} */ Q) => Q.built.cap === src.id)?.id ?? src.id;
   return K.profiles[own]?.kernel ?? (src.steps ?? []).map((/** @type {any} */ s) => K.profiles[s.provider]?.kernel).find(Boolean) ?? K.kernels[0].id;
 };
+/** A program's run kernel at a revision, which the circuit draws over every provider without a profile of its own. @param {any} ctx @param {any} P @param {number} n */
+export const kernelAt = (ctx, P, n) => kernelOfSource(ctx, sourceAtRev(ctx, P, n));
 /** Each fixture of a source run virtually through its kernel, every provider mocked, a program a provider is run as its own source. @param {any} ctx @param {any} src */
 export const runsOf = (ctx, src) => {
   const world = Object.fromEntries(Object.values(ctx.D.programs).map((/** @type {any} */ Q) => [Q.id, sourceAtRev(ctx, Q, Q.revisions.at(-1).n)]));
@@ -242,11 +245,11 @@ function runOf(P, n, ex) {
  * @param {any} ctx @param {any} P @param {number} n @param {string} ex @returns {{ lights: Map<string, string>, ended: boolean, current: string | null, done: number, said?: number }}
  */
 export function liveAt(ctx, P, n, ex) {
-  const { E, r } = runOf(P, n, ex), CM = ctx.D.cm, cap = P.built.cap;
+  const { E, r } = runOf(P, n, ex), CM = ctx.D.cm, cap = P.built.cap, K = { kernel: kernelAt(ctx, P, n) };
   const all = ctx.turn ? entriesOf(ctx.turn, ctx.D).filter((e) => e.object?.kind === 'live' && (e.object.example ?? P.run) === ex) : [];
   const landed = all.filter((e) => e.at <= ctx.turn.cursor);
-  if (!ctx.turn || landed.some((e) => e.kind === 'did' && !e.object.step)) return { lights: lightsOf(E, CM, cap, r, null), ended: true, current: null, done: r.steps.length };
-  const route = routeOf(E, CM, cap, r);
+  if (!ctx.turn || landed.some((e) => e.kind === 'did' && !e.object.step)) return { lights: lightsOf(E, CM, cap, r, null, K), ended: true, current: null, done: r.steps.length };
+  const route = routeOf(E, CM, cap, r, K);
   const said = new Set(landed.filter((e) => e.object.step).map((e) => e.object.step));
   const current = all.filter((e) => e.object.step).map((e) => e.object.step).find((s) => !said.has(s)) ?? null;
   let upTo;
@@ -256,7 +259,7 @@ export function liveAt(ctx, P, n, ex) {
     const out = route.slice(from, to).map((x, i) => ({ x, i: from + i })).filter(({ x }) => x.cls === 'lt-via').at(-1);
     upTo = out ? out.i : from;
   } else upTo = route.findLastIndex((x) => x.t.startsWith('operation:') && (x.cls === 'lt-ok' || x.cls === 'lt-fail'));
-  const lights = lightsOf(E, CM, cap, r, Math.max(0, upTo));
+  const lights = lightsOf(E, CM, cap, r, Math.max(0, upTo), K);
   return { lights, ended: false, current, done: [...lights].filter(([t, c]) => t.startsWith('operation:') && (c === 'lt-ok' || c === 'lt-fail')).length, said: said.size };
 }
 

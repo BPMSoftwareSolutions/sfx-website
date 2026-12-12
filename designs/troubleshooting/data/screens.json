@@ -1,0 +1,144 @@
+{
+  "$schema": "../contracts/screens.draft.schema.json",
+  "about": "Every screen an angle reads, a fix is made on or a check is made from: a place of the one shell, at the view or section it opens on, and what it shows. A held page is its design's own page, framed as the shell holds it: at a beat of that design's own scene (design/scene#beat), or at an address of its own. The shell's own pages (its states, the run strip, Workspace) are drawn here from the shell's data, read where the parity design keeps it. An observed screen is a page as the platform draws it today, with where it was seen.",
+  "screens": [
+    {
+      "id": "maintenance-today",
+      "place": "maintenance",
+      "view": "estate",
+      "kind": "observed",
+      "title": "In the estate, as the platform draws it today",
+      "observed": {
+        "words": "Maintenance could not read what it stands on: No retained run to stand on: run a capability, then open Maintenance again.",
+        "client": "desktop",
+        "seen": "2026-12-12",
+        "source": "The owner's screenshot of sfx-platform's desktop app"
+      }
+    },
+    {
+      "id": "workspace-reads",
+      "place": "workspace",
+      "section": "reads",
+      "kind": "reads",
+      "title": "What In the estate read",
+      "reads": {
+        "page": "maintenance",
+        "rows": [
+          { "method": "GET", "route": "/workspace/circuits", "status": 200, "ms": 61, "answered": "866 circuits" },
+          { "method": "GET", "route": "/workspace/retained-runs?limit=1", "status": 200, "ms": 84, "answered": "0 runs", "mark": true }
+        ]
+      }
+    },
+    {
+      "id": "workspace-session",
+      "place": "workspace",
+      "section": "session",
+      "kind": "workspace",
+      "title": "Your workspace and session",
+      "session": { "state": "verified", "workspace": "https://api-staging.sidefx.io", "expires": "2026-12-12T23:40:00Z" }
+    },
+    {
+      "id": "catalogue-sql",
+      "place": "api-catalogue",
+      "kind": "frame",
+      "title": "The identity database, in the API catalogue's SQL",
+      "frame": { "page": "api-catalogue-maintenance/prototype.html", "query": "view=sql&db=identity&framed=1" }
+    },
+    {
+      "id": "explorer-empty",
+      "place": "explorer",
+      "view": "circuit",
+      "kind": "strip",
+      "title": "Explorer, with no run yet",
+      "strip": { "run": null }
+    },
+    {
+      "id": "maintenance-empty",
+      "place": "maintenance",
+      "view": "estate",
+      "kind": "empty",
+      "title": "In the estate, as the shell's rule draws it"
+    },
+    {
+      "id": "explorer-run",
+      "place": "explorer",
+      "view": "circuit",
+      "kind": "strip",
+      "title": "Explorer, holding your first run",
+      "strip": { "run": "generate-executive-financial-report" },
+      "frame": { "page": "circuit-maintenance/prototype.html", "query": "open=generate-executive-financial-report&framed=1" }
+    },
+    {
+      "id": "maintenance-estate",
+      "place": "maintenance",
+      "view": "estate",
+      "kind": "frame",
+      "title": "In the estate, standing on the run",
+      "frame": { "page": "circuit-maintenance/prototype.html", "query": "framed=1" }
+    },
+    {
+      "id": "agent-answered",
+      "place": "agent",
+      "kind": "frame",
+      "title": "The conversation, answered",
+      "frame": { "ref": "coding-agent/blocked#answered" }
+    },
+    {
+      "id": "agent-findings",
+      "place": "agent",
+      "kind": "frame",
+      "title": "The claim's findings, in the conversation",
+      "frame": { "ref": "coding-agent/blocked#contradicted" }
+    },
+    {
+      "id": "ra-reached",
+      "place": "run-analysis",
+      "kind": "frame",
+      "title": "Check a claim: never reached",
+      "frame": { "ref": "run-analysis/blocker#reached" }
+    },
+    {
+      "id": "ra-lease",
+      "place": "run-analysis",
+      "kind": "frame",
+      "title": "Check a claim: the lease, moved to the run it belongs to",
+      "frame": { "ref": "run-analysis/blocker#reattribute" }
+    },
+    {
+      "id": "ra-chain",
+      "place": "run-analysis",
+      "kind": "frame",
+      "title": "The blocking chain",
+      "frame": { "ref": "run-analysis/blocker#chain" }
+    },
+    {
+      "id": "ra-uncovered",
+      "place": "run-analysis",
+      "kind": "frame",
+      "title": "The first read's silence, and what capture missed",
+      "frame": { "ref": "run-analysis/blocker#uncovered" }
+    },
+    {
+      "id": "ra-package",
+      "place": "run-analysis",
+      "kind": "frame",
+      "title": "The findings, packaged with the rows they cite",
+      "frame": { "ref": "run-analysis/blocker#package" }
+    },
+    {
+      "id": "ra-across",
+      "place": "run-analysis",
+      "kind": "frame",
+      "title": "Every claim's findings, counted",
+      "frame": { "ref": "run-analysis/blocker#across" }
+    },
+    {
+      "id": "maintenance-statements",
+      "place": "maintenance",
+      "view": "estate",
+      "kind": "frame",
+      "title": "The statements read's own circuit",
+      "frame": { "page": "circuit-maintenance/prototype.html", "query": "open=read-yahoo-financial-statements&framed=1" }
+    }
+  ]
+}

@@ -286,14 +286,14 @@ const K = D.kinds;
 
 // ------------------------------------------------------------------ the circuit a declaration's expressions resolve into
 const { circuitDocOfSej, circuitOfSej, bindAsProvider } = await import(pathToFileURL(path.join(ROOT, 'designs/circuit-maintenance/js/from-sej.js')).href);
-const { layoutCircuit } = await import(pathToFileURL(path.join(ROOT, 'designs/circuit-maintenance/js/layout.js')).href);
+const { layoutCircuit, kernelOfProvider } = await import(pathToFileURL(path.join(ROOT, 'designs/circuit-maintenance/js/layout.js')).href);
 const { stripOfWorld } = await import(pathToFileURL(path.join(ROOT, 'designs/circuit-maintenance/js/sej-strip.js')).href);
 const { templateOf } = await import(pathToFileURL(path.join(DESIGN, 'js/sej-view.js')).href);
 const { textOf: textOfWriting, findingsOf: specFindingsOf } = await import(pathToFileURL(path.join(DESIGN, 'js/declare.js')).href);
 const { revealHtmlOf } = await import(pathToFileURL(path.join(DESIGN, 'js/declare-draw.js')).href);
 const { applySejEdits } = await import(pathToFileURL(path.join(ROOT, 'designs/circuit-maintenance/js/from-sej.js')).href);
 /** The parts a circuit document lays out as, sorted: what the circuit engine draws for it. @param {any} doc */
-const partsOf = (doc) => layoutCircuit(doc, [], D.engine.look.layout, { edit: false }).parts.map((/** @type {any} */ p) => p.t).sort();
+const partsOf = (doc) => layoutCircuit(doc, [], D.engine.look.layout, { edit: false, kernels: D.engine.kernels }).parts.map((/** @type {any} */ p) => p.t).sort();
 /** The parts, wires and the binding a drawn svg holds, read from its markup. @param {string} svg */
 const drawnParts = (svg) => ({ parts: [...svg.matchAll(/class="part [^"]*" data-t="([^"]+)"/g)].map((m) => m[1]).sort(), wires: [...svg.matchAll(/data-from="([^"]+)" data-to="([^"]+)"/g)].map((m) => `${m[1]}>${m[2]}`).sort() });
 /** What the circuit drawn in an editor holds. @param {string} html */
@@ -304,9 +304,29 @@ const drawnCircuit = (html) => {
 /** The circuit a source creates (circuitDocOfSej), as the circuit engine lays it out. @param {any} source */
 const createdBy = (source) => {
   const doc = circuitDocOfSej(source);
-  const lay = layoutCircuit(doc, [], D.engine.look.layout, { edit: false });
+  const lay = layoutCircuit(doc, [], D.engine.look.layout, { edit: false, kernels: D.engine.kernels });
   return { doc, parts: partsOf(doc), wires: lay.wires.map((/** @type {any} */ w) => `${w.from}>${w.to}`).sort() };
 };
+
+// ------------------------------------------------------------------ every circuit stands its runtime kernels over its providers
+{
+  // Every circuit the page draws (each command's, and every SEJ source it keeps, as circuitDocOfSej draws it) stands the runtime kernel that runs
+  // each provider over it, wired to it: its profile's, else the run's, through the generic capability invocation; each kernel with its mark.
+  const { drawCircuit } = await import(pathToFileURL(path.join(ROOT, 'designs/circuit-maintenance/js/draw.js')).href);
+  const found = [], K = D.engine.kernels;
+  const docs = [...Object.values(initial(D).E.circuits), ...fs.readdirSync(path.join(DESIGN, 'data/sej')).filter((f) => f.endsWith('.json')).map((f) => circuitDocOfSej(JSON.parse(fs.readFileSync(path.join(DESIGN, 'data/sej', f), 'utf8'))))];
+  let wired = 0;
+  for (const doc of docs) {
+    const lay = layoutCircuit(doc, [], D.engine.look.layout, { edit: false, kernels: K });
+    const svg = drawCircuit(lay, { D: D.engine, c: doc, cap: doc.id, mini: false });
+    for (const pr of lay.parts.filter((/** @type {any} */ x) => x.kind === 'provider')) {
+      const want = kernelOfProvider(K, pr.key)?.kernel, into = lay.wires.filter((/** @type {any} */ w) => w.from === pr.t && w.kind === 'kernel');
+      if (into.length !== 1 || into[0].to !== `kernel:${want}`) found.push(`${doc.id}: provider ${pr.key} stands under ${into.map((/** @type {any} */ w) => w.to).join(', ') || 'no kernel'}, the kernel that runs it is ${want}`); else wired += 1;
+    }
+    for (const k of lay.parts.filter((/** @type {any} */ x) => x.kind === 'kernel')) if (!D.engine.art[k.item.art] || !svg.includes(D.engine.art[k.item.art].url)) found.push(`${doc.id}: kernel ${k.key} is drawn without its mark ${k.item.art}`);
+  }
+  report(`every one of the ${docs.length} circuits the page draws stands a runtime kernel over each of its providers (${wired} providers, each wired to the kernel that runs it, its language's mark drawn)`, found);
+}
 
 // ------------------------------------------------------------------ the capabilities a consumer has declared behind its commands
 {
@@ -614,7 +634,7 @@ const seePanels = (/** @type {string} */ html) => { for (const p of D.look.panel
             expected.forEach((e, n) => {
               const b = blocks[n];
               if (!b) return;
-              const same = (/** @type {string} */ svg, /** @type {any} */ doc) => JSON.stringify(drawnParts(svg)) === JSON.stringify({ parts: partsOf(doc), wires: layoutCircuit(doc, [], D.engine.look.layout, { edit: false }).wires.map((/** @type {any} */ w) => `${w.from}>${w.to}`).sort() });
+              const same = (/** @type {string} */ svg, /** @type {any} */ doc) => JSON.stringify(drawnParts(svg)) === JSON.stringify({ parts: partsOf(doc), wires: layoutCircuit(doc, [], D.engine.look.layout, { edit: false, kernels: D.engine.kernels }).wires.map((/** @type {any} */ w) => `${w.from}>${w.to}`).sort() });
               if (b[1] !== e.kind || b[2] !== e.step || b[3] !== e.binding.provider || b[4] !== e.binding.slot || b[5] !== e.binding.platform || b[6] !== e.binding.port) bad.push(`beat ${beats[i].id} draws ${b[3]} arriving in ${b[4]} through ${b[6]}, not ${e.binding.provider} in ${e.binding.slot} through ${e.binding.port}`);
               if (!same(b[7], e.before) || !same(b[8], e.after)) bad.push(`beat ${beats[i].id} draws a ${e.kind} circuit that is not bindAsProvider of the circuit before and the capability's`);
               if (e.kind === 'inner' && JSON.stringify(e.after) !== JSON.stringify(bindAsProvider(docOf(D.flow, dec), e.step, docOf(D.flow, all(D).find((/** @type {any} */ x) => x.id === e.provider))).doc)) bad.push(`beat ${beats[i].id} binds ${e.provider} other than by bindAsProvider`);

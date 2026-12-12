@@ -30,6 +30,34 @@ function route(pts, r) {
   return `${d} L${z[0]},${z[1]}`;
 }
 
+/**
+ * The kernel that runs a provider, as a real run resolves it (from-sej.js resolutionOf): the kernel its profile names, else the run's own
+ * kernel, which invokes it through the generic capability invocation. Every provider has one, so every circuit stands a runtime kernel over
+ * each of its providers. The run's kernel is the one given, else the first the host keeps, as fixtureRunOf chooses it.
+ * @param {any} KS data/kernels.json: its kernels and its profiles @param {string} id the provider @param {string | null} [run] the run's kernel
+ * @returns {{ kernel: string, through: 'profile' | 'generic-capability-invocation' } | null}
+ */
+export function kernelOfProvider(KS, id, run) {
+  const has = (/** @type {any} */ k) => !!k && (KS?.kernels ?? []).some((/** @type {any} */ x) => x.id === k);
+  const own = KS?.profiles?.[id]?.kernel;
+  if (has(own)) return { kernel: own, through: 'profile' };
+  const r = has(run) ? run : KS?.kernels?.[0]?.id;
+  return r ? { kernel: r, through: 'generic-capability-invocation' } : null;
+}
+
+/**
+ * The kernels a circuit is drawn with: data/kernels.json, and for every provider whose port declares an entry in a language, a profile naming
+ * the kernel of that language (its first entry's, when it declares several). @param {any} E @param {any} D
+ */
+export function kernelsOf(E, D) {
+  const K = D.kernels, profiles = { ...K.profiles };
+  for (const p of (E.providers?.ports ?? []).filter(live)) {
+    const e = (p.entries ?? [])[0], k = e && K.kernels.find((/** @type {any} */ x) => x.language === e.language);
+    if (k && !profiles[p.provider]) profiles[p.provider] = { kernel: k.id, entry: e };
+  }
+  return { ...K, profiles };
+}
+
 /** Place boxes of width w along a line near their wanted centres, in order, no two closer than gap, all within [lo, hi]. @param {{want: number}[]} items @param {number} w @param {number} gap @param {number} lo @param {number} hi */
 function spread(items, w, gap, lo, hi) {
   const order = [...items].sort((a, b) => a.want - b.want);
@@ -48,8 +76,9 @@ function spread(items, w, gap, lo, hi) {
  * @param {any} c the circuit, as staged
  * @param {any[]} roles its model roles
  * @param {any} L look.json layout
- * @param {{ edit?: boolean, kernels?: any }} [o] kernels: data/kernels.json, the runtime kernels and each provider's profile; a provider with a profile
- *   is wired to the kernel it names, and the kernels stand in a row of their own over the providers
+ * @param {{ edit?: boolean, kernels?: any, kernel?: string | null }} [o] kernels: data/kernels.json, the runtime kernels and each provider's
+ *   profile. Every provider is wired to the kernel that runs it (kernelOfProvider): the one its profile names, else the run's kernel (kernel,
+ *   else the first the host keeps), and the kernels stand in a row of their own over the providers. Every page that draws a circuit gives them.
  */
 export function layoutCircuit(c, roles, L, o = {}) {
   const edit = o.edit ?? true;
@@ -78,9 +107,9 @@ export function layoutCircuit(c, roles, L, o = {}) {
   }
   const provs = c.providers ?? [], slots = c.slots ?? [];
   const span = (/** @type {number} */ n, /** @type {number} */ w, /** @type {number} */ g) => n * w + Math.max(0, n - 1) * g;
-  // The kernels the providers' profiles designate, one for each, in the order the providers first name them.
+  // The kernels that run the providers, one for each, in the order the providers first name them: a provider's profile's, else the run's.
   const KS = o.kernels ?? null;
-  const kernelOf = (/** @type {string} */ id) => { const k = KS?.profiles?.[id]?.kernel; return k && (KS.kernels ?? []).some((/** @type {any} */ x) => x.id === k) ? k : null; };
+  const kernelOf = (/** @type {string} */ id) => kernelOfProvider(KS, id, o.kernel)?.kernel ?? null;
   const kernelIds = [...new Set(provs.map((/** @type {any} */ p) => kernelOf(p.id)).filter(Boolean))];
   const kernelBand = kernelIds.length ? L.kernel.h + L.kernel.rise : 0;
   const midW = Math.max(laneW, span(provs.length, L.provider.w, L.provider.gap), span(slots.length, L.slot.w, L.slot.gap), span(kernelIds.length, L.kernel.w, L.kernel.gap), L.middle.least);
@@ -133,12 +162,13 @@ export function layoutCircuit(c, roles, L, o = {}) {
   /** @type {Record<string, Part>} */
   const provAt = {};
   for (const it of provItems) {
-    const part = { t: `provider:${it.p.id}`, kind: 'provider', key: it.p.id, x: /** @type {any} */ (it).x, y: provY, w: L.provider.w, h: L.provider.h, state: it.p._state ?? null, item: it.p, count: it.count };
+    const runs = kernelOfProvider(KS, it.p.id, o.kernel);
+    const part = { t: `provider:${it.p.id}`, kind: 'provider', key: it.p.id, x: /** @type {any} */ (it).x, y: provY, w: L.provider.w, h: L.provider.h, state: it.p._state ?? null, item: it.p, count: it.count, kernel: runs?.kernel ?? null, through: runs?.through ?? null };
     parts.push(part);
     provAt[it.p.id] = part;
   }
 
-  // The kernels, in a row over the providers, each over the providers whose profiles name it.
+  // The kernels, in a row over the providers, each over the providers it runs.
   /** @type {Record<string, Part>} */
   const kernelAt = {};
   const kernelItems = kernelIds.map((/** @type {string} */ id, i) => {
@@ -235,7 +265,7 @@ export function layoutCircuit(c, roles, L, o = {}) {
     const to = provAt[p.id];
     for (const s of slots.filter((x) => x.platform === p.via).map((x) => slotAt[x.id]).slice(0, 1)) wires.push({ from: s.t, to: to.t, tone: 'call', kind: 'listed', d: route([[centre(s), s.y], [centre(s), to.y + to.h + L.slot.rise / 2], [centre(to), to.y + to.h + L.slot.rise / 2], [centre(to), to.y + to.h]], R) });
   }
-  // A wire from each provider up to the kernel its profile names.
+  // A wire from each provider up to the kernel that runs it.
   for (const p of provs) {
     const k = kernelAt[kernelOf(p.id) ?? ''], pa = provAt[p.id];
     if (k && pa) wires.push({ from: pa.t, to: k.t, tone: 'kernel', kind: 'kernel', d: route([[centre(pa), pa.y], [centre(pa), k.y + k.h + L.kernel.rise / 2], [centre(k), k.y + k.h + L.kernel.rise / 2], [centre(k), k.y + k.h]], R) });

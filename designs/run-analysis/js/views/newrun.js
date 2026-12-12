@@ -55,8 +55,12 @@ export function newrunView(S, D, t) {
   out.push(`</div><div class="nr-side">`);
   // Preview: the request exactly, the circuit, the obligations, the evidence to capture.
   out.push(`<h4>${icon('envelope')}${esc(N.request)} <code title="${esc(sub.digest)}">${esc(sub.digest.slice(0, 19))}</code></h4><pre class="jv mono">${jsonHtml(D, JSON.stringify({ method: 'POST', path: '/runs', body: sub.body }, null, 2))}</pre>`);
+  // The run's kernel: the one this form pins, else the one its providers' profiles select, else the first the host keeps.
+  const K = D.cm.kernels, pin = String(S.form[`nr:kernel:${t.id}`] ?? '').trim().toLowerCase();
+  const pinned = K.kernels.find((/** @type {any} */ k) => pin && (k.id === pin || k.word.toLowerCase() === pin))?.id ?? null;
   if (sub.c) {
-    const lay = layoutCircuit(sub.c, [], D.cm.look.layout, { edit: false });
+    // Every circuit stands the runtime kernel that runs each provider over it.
+    const lay = layoutCircuit(sub.c, [], D.cm.look.layout, { edit: false, kernels: K, kernel: pinned ?? (sub.c.providers ?? []).map((/** @type {any} */ p) => K.profiles?.[p.id]?.kernel).find(Boolean) ?? null });
     out.push(`<div class="nr-circuit">${drawCircuit(lay, { D: D.cm, c: sub.c, cap: sub.cap, mini: true })}</div><p class="muted">${esc(word(D, 'newrun.obligations', { ops: (sub.c.operations ?? []).length, providers: (sub.c.providers ?? []).length }))}</p><p class="muted">${icon('rows')}${esc(N.captures)}</p>`);
   }
   // A fork runs first on its source run's fixture, virtually, in the dock's world (js/dock.js), its approved repairs applied, so each provider
@@ -71,8 +75,7 @@ export function newrunView(S, D, t) {
     const F = D.forks?.forks?.[sub.cap] ?? { answered: {}, fixture: { given: sub.src.input ?? {}, answers: {} } };
     const testified = Object.fromEntries(ops.filter((/** @type {any} */ o) => o.event).map((/** @type {any} */ o) => [o.name, o.event.payload.status]));
     // Resolved through a kernel, as a real run is: the one this form pins, else the one its providers' profiles select, else the first the host keeps.
-    const K = D.cm.kernels, pin = String(S.form[`nr:kernel:${t.id}`] ?? '').trim().toLowerCase();
-    const kernel = K.kernels.find((/** @type {any} */ k) => pin && (k.id === pin || k.word.toLowerCase() === pin))?.id
+    const kernel = pinned
       ?? source.steps.map((/** @type {any} */ s) => K.profiles?.[s.provider]?.kernel).find(Boolean);
     // It is a real execution through the kernel, only the providers' answers mocked, and it holds only at a declared outcome: the one the source
     // run's evidence testifies it returned, else the fixture's own. A run caught off a contract never holds; testing takes no refusal as a pass.

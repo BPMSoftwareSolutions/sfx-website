@@ -302,6 +302,11 @@
         "glyph": "digest",
         "about": "The code the kernel loads once by its digest, with the example it ran on."
       },
+      "prov-kernel": {
+        "word": "Runs on",
+        "glyph": "braces",
+        "about": "The kernel that runs this provider. It has no profile of its own, so the run's kernel invokes it through the generic capability invocation."
+      },
       "kernel-runtime": {
         "word": "Runtime",
         "glyph": "braces",
@@ -315,7 +320,7 @@
       "kernel-providers": {
         "word": "Runs",
         "glyph": "cluster",
-        "about": "The providers of this circuit whose profiles name this kernel."
+        "about": "The providers of this circuit this kernel runs: those whose profiles name it, and, for the run's own kernel, every provider with no profile, which it invokes through the generic capability invocation."
       },
       "kernel-resolved": {
         "word": "Resolved on the run",

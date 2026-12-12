@@ -3,6 +3,7 @@
 import { answerOf } from './answer.mjs';
 import { featureOfGherkin, scaffoldOfFeature, undecidedOf } from '../../circuit-maintenance/js/feature.js';
 import { scaffoldSej } from '../../circuit-maintenance/js/from-sej.js';
+import { artOf } from '../../circuit-maintenance/scripts/bundle.mjs';
 import fs from 'node:fs';
 import length from 'ajv/dist/runtime/ucs2length.js';
 import Ajv from 'ajv/dist/2020.js';
@@ -111,6 +112,8 @@ export function data() {
   );
   d.circuits = Object.fromEntries(Object.entries(d.paths).map(([id, p]) => [id, read('../../' + p)]));
   d.engine = group('../circuit-maintenance/data/', ['look', 'surface', 'kinds', 'sej', 'kernels', 'repairs']);
+  // Each runtime kernel's language mark, resolved as circuit maintenance resolves it: every circuit stands its kernels over its providers.
+  d.engine.art = artOf({ kernels: d.engine.kernels });
   // The repair agent's dock reads circuit maintenance's recipes (repairs.json); each spec rule's short name and glyph from its checks, and
   // how many entries the catalogue index read, for the estate's counts.
   d.engine.repairRules = Object.fromEntries(

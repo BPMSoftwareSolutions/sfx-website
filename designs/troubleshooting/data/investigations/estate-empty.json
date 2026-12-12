@@ -1,0 +1,154 @@
+{
+  "$schema": "../../contracts/investigation.draft.schema.json",
+  "id": "estate-empty",
+  "symptom": {
+    "screen": "maintenance-today",
+    "asked": "Why can't Maintenance read what it stands on?",
+    "about": "The owner saw this page in sfx-platform's desktop app on 2026-12-12. What the shell should draw is settled by the parity design's rule. Why there was no run is staged by this design's data: a person who hasn't run a capability in this workspace yet."
+  },
+  "principal": { "from": "run-analysis/data/fixture.json", "key": "you" },
+  "hypotheses": [
+    { "id": "refused", "glyph": "refused", "says": "The workspace refused the read" },
+    { "id": "none", "glyph": "hourglass", "says": "You haven't run anything in this workspace yet" },
+    { "id": "unreadable", "glyph": "uncertain", "says": "The read asked with a bound the database can't read, and got an empty list for it", "raisedBy": "procedure" }
+  ],
+  "angles": [
+    {
+      "id": "page",
+      "screen": "maintenance-today",
+      "kind": "record",
+      "read": "The page's words and the state it drew",
+      "shows": "The page drew its refused state: it says it couldn't read what it stands on.",
+      "evidence": [
+        { "kind": "words", "title": "The words on the page", "text": "Maintenance could not read what it stands on: No retained run to stand on: run a capability, then open Maintenance again." }
+      ],
+      "bears": { "refused": "supports" }
+    },
+    {
+      "id": "reads",
+      "screen": "workspace-reads",
+      "kind": "record",
+      "read": "What the page asked the workspace, and what came back",
+      "shows": "The retained runs read answered in 84 ms with an empty list. It wasn't refused.",
+      "evidence": [
+        { "kind": "code", "lang": "json", "title": "What the page asked", "text": "{\n  \"method\": \"GET\",\n  \"route\": \"/workspace/retained-runs?limit=1\",\n  \"status\": 200,\n  \"ms\": 84\n}" },
+        { "kind": "code", "lang": "json", "title": "What came back", "text": "{\n  \"runs\": [],\n  \"before\": null\n}" }
+      ],
+      "bears": { "refused": "refutes", "none": "supports" }
+    },
+    {
+      "id": "session",
+      "screen": "workspace-session",
+      "kind": "record",
+      "read": "Your session, and the workspace it signs into",
+      "shows": "Your session is verified, signed in as you, until 23:40. Nothing turned the read down.",
+      "evidence": [
+        { "kind": "code", "lang": "json", "title": "The session", "text": "{\n  \"state\": \"verified\",\n  \"signedInAs\": \"you@sidefx.example\",\n  \"principalId\": \"6f1c2a90-3b4e-4c1d-9a7e-0d2b6c8e4f11\",\n  \"workspace\": \"https://api-staging.sidefx.io\",\n  \"expires\": \"2026-12-12T23:40:00Z\"\n}" }
+      ],
+      "bears": { "refused": "refutes" }
+    },
+    {
+      "id": "procedure",
+      "screen": "catalogue-sql",
+      "kind": "record",
+      "read": "The procedure that answers the retained runs read, in the identity database",
+      "shows": "It lists only the caller's runs, by principal. A bound it can't read answers the same empty list, so the empty answer alone can't say which happened.",
+      "evidence": [
+        {
+          "kind": "source",
+          "lang": "sql",
+          "title": "evidence.list_run_summaries",
+          "ref": {
+            "file": "api-catalogue-maintenance/data/sources/identity/evidence.list_run_summaries.json",
+            "show": [
+              ["DECLARE @principal", "DECLARE @principal"],
+              ["-- An unreadable bound", "    END;"],
+              ["    WHERE r.principal_id", "      AND (@before"]
+            ]
+          }
+        }
+      ],
+      "bears": {}
+    },
+    {
+      "id": "query",
+      "screen": "catalogue-sql",
+      "kind": "record",
+      "read": "The procedure asked with your principal written plainly, and the runs the database holds",
+      "shows": "A bound it can read still lists nothing. The database holds 18,406 runs, and none of them is yours.",
+      "run": { "who": "person", "how": "F5, through execute-estate-sql on the identity database" },
+      "evidence": [
+        { "kind": "code", "lang": "sql", "title": "The query the agent wrote", "text": "DECLARE @input nvarchar(max) = N'{\"principalId\":\"6f1c2a90-3b4e-4c1d-9a7e-0d2b6c8e4f11\",\"limit\":1}';\nEXEC evidence.list_run_summaries @input;\n\nSELECT COUNT(*) AS yours\nFROM evidence.run\nWHERE principal_id = '6f1c2a90-3b4e-4c1d-9a7e-0d2b6c8e4f11';\n\nSELECT COUNT(*) AS everyone\nFROM evidence.run;" },
+        { "kind": "rows", "title": "Results", "sets": [
+          { "columns": ["value"], "rows": [["{\"runs\":[],\"before\":null}"]] },
+          { "columns": ["yours"], "rows": [["0"]] },
+          { "columns": ["everyone"], "rows": [["18406"]] }
+        ] }
+      ],
+      "bears": { "unreadable": "refutes", "none": "supports" }
+    },
+    {
+      "id": "explorer",
+      "screen": "explorer-empty",
+      "kind": "record",
+      "read": "Explorer's run strip and its list of runs, from the same workspace",
+      "shows": "Explorer says no run yet, and its list of runs is empty.",
+      "evidence": [
+        { "kind": "words", "title": "The run strip", "text": "No run yet. A run appears here as it starts, from any client." }
+      ],
+      "bears": { "none": "supports" }
+    }
+  ],
+  "cause": "none",
+  "findings": [
+    {
+      "id": "page-state",
+      "glyph": "finding",
+      "level": "block",
+      "says": "In the estate drew its refused state for an answer with no runs.",
+      "rule": "When the caller has no retained run, that is the page's empty state, never an error. “Could not read” is only for a read the workspace refused.",
+      "ruleFrom": "sfx-platform-web-desktop-application-parity/README.md, decision 10",
+      "from": ["reads", "session"],
+      "need": "estate-empty-state"
+    },
+    {
+      "id": "bound-reads-empty",
+      "glyph": "uncertain",
+      "level": "warn",
+      "says": "A bound the procedure can't read answers an empty list, so a bad request and no runs look the same.",
+      "from": ["procedure"],
+      "need": "refuse-unreadable-bound"
+    }
+  ],
+  "remedies": [
+    {
+      "id": "empty-state",
+      "who": "platform",
+      "says": "In the estate draws the shell's empty state: it has nothing to show yet, with No run yet, Start a run and the objective.",
+      "screen": "maintenance-empty",
+      "need": "estate-empty-state"
+    },
+    {
+      "id": "first-run",
+      "who": "person",
+      "says": "You start your first run from the objective on Explorer's run strip.",
+      "screen": "explorer-empty",
+      "objective": "Generate financial performance report for AVGO",
+      "then": "explorer-run"
+    }
+  ],
+  "verify": [
+    {
+      "id": "strip",
+      "screen": "explorer-run",
+      "shows": "The run strip holds run 321bffd5: completed in 48.3 s, each step a mark.",
+      "evidence": [{ "kind": "strip", "title": "The run strip", "capability": "generate-executive-financial-report" }]
+    },
+    {
+      "id": "estate",
+      "screen": "maintenance-estate",
+      "shows": "In the estate stands on run 321bffd5: every capability it reached is a chip holding its own circuit.",
+      "evidence": [{ "kind": "run", "title": "What the run reached", "run": "circuit-maintenance/data/run.json" }]
+    }
+  ]
+}

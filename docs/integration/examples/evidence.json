@@ -1,0 +1,137 @@
+{
+  "$schema": "../contracts/evidence.draft.schema.json",
+  "plan": "run-analysis",
+  "map": "sha256:ecf957f6c0f71e14c5d16ea5a37449f6bcbae9a6bc7036e0952eb9608ffbb7d6",
+  "platform": {
+    "commit": "0000000",
+    "at": "2026-12-12T00:00:00Z"
+  },
+  "runs": [
+    {
+      "id": "replay",
+      "tool": "live-circuit/circuit/run-analysis/scenes.test.mjs",
+      "client": "node",
+      "started": "2026-12-12T00:00:00Z",
+      "ended": "2026-12-12T00:00:00Z",
+      "log": {
+        "path": "docs/run-analysis/coverage/replay.log",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "passed": true
+    },
+    {
+      "id": "capture",
+      "tool": "the capture tool: each screen reached by replaying its scene in the client, then shot",
+      "client": "web",
+      "started": "2026-12-12T00:00:00Z",
+      "ended": "2026-12-12T00:00:00Z",
+      "log": {
+        "path": "docs/run-analysis/coverage/capture-web.log",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "passed": true
+    },
+    {
+      "id": "contracts",
+      "tool": "the contracts test",
+      "client": "node",
+      "started": "2026-12-12T00:00:00Z",
+      "ended": "2026-12-12T00:00:00Z",
+      "log": {
+        "path": "docs/run-analysis/coverage/contracts.log",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "passed": true
+    }
+  ],
+  "beats": {
+    "run-analysis/agent/record/open": {
+      "run": "replay",
+      "held": true,
+      "hooks": {
+        "station:choose": "found",
+        "station:specify": "found"
+      },
+      "view": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "run-analysis/agent/record/choose": {
+      "run": "replay",
+      "held": true,
+      "hooks": {
+        "round:0": "found"
+      },
+      "view": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "run-analysis/agent/record/draft": {
+      "run": "replay",
+      "held": true,
+      "hooks": {
+        "ses:draft": "found"
+      },
+      "view": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "run-analysis/agent/record/look": {
+      "run": "replay",
+      "held": true,
+      "hooks": {
+        "round:1": "found"
+      },
+      "view": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+    }
+  },
+  "captures": {
+    "run-analysis/agent/record@web-dark-1600": {
+      "run": "capture",
+      "screenshot": {
+        "path": "docs/run-analysis/coverage/shots/run-analysis_agent_record_web-dark-1600.png",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "console": {
+        "errors": 0,
+        "warnings": 0,
+        "log": {
+          "path": "docs/run-analysis/coverage/console/run-analysis_agent_record_web-dark-1600.log",
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+        }
+      },
+      "admitted": []
+    },
+    "run-analysis/agent/record@web-light-1600": {
+      "run": "capture",
+      "screenshot": {
+        "path": "docs/run-analysis/coverage/shots/run-analysis_agent_record_web-light-1600.png",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "console": {
+        "errors": 0,
+        "warnings": 0,
+        "log": {
+          "path": "docs/run-analysis/coverage/console/run-analysis_agent_record_web-light-1600.log",
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+        }
+      },
+      "admitted": []
+    }
+  },
+  "panels": {
+    "run-analysis/cx-side": {
+      "capture": "run-analysis/agent/record@web-dark-1600",
+      "handle": true,
+      "variable": "--cx-side",
+      "fixed": false
+    }
+  },
+  "contracts": {
+    "run-analysis/surface": {
+      "file": "the sfx-platform contract it became",
+      "held": true,
+      "documents": 1
+    }
+  },
+  "styles": {
+    "run-analysis/styles/run-analysis.css": {
+      "file": "the sfx-platform stylesheet that carries it",
+      "carried": true
+    }
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "$schema": "../contracts/plan.draft.schema.json",
+  "id": "run-analysis",
+  "title": "Run Analysis",
+  "doc": "run-analysis-integration.md",
+  "dependsOn": ["sej-engine"],
+  "about": "Every run the platform kept, read the way an engineer reads a database: one place of the shell whose seven scenes are its acceptance, each replayed against the page's own step and every screen they end on captured in both clients and both themes.",
+  "surfaces": [
+    {
+      "id": "run-analysis",
+      "title": "Run analysis, a place of the shell",
+      "address": "/circuit/run-analysis",
+      "page": "live-circuit/circuit/run-analysis.html",
+      "stylesheet": "live-circuit/circuit/run-analysis.css",
+      "panels": [{ "design": "run-analysis", "file": "data/look.json", "pointer": "/panels" }]
+    }
+  ],
+  "designs": [
+    {
+      "id": "run-analysis",
+      "scenes": "all",
+      "surface": "run-analysis",
+      "replay": "live-circuit/circuit/run-analysis/scenes.test.mjs",
+      "contracts": ["surface", "look", "commands", "grains", "claims", "forks", "scene"],
+      "styles": ["styles/run-analysis.css"]
+    }
+  ],
+  "captures": [
+    { "screens": "all", "clients": ["web", "desktop"], "themes": ["dark", "light"], "width": 1600, "height": 1000 },
+    { "screens": "last", "clients": ["web"], "themes": ["dark", "light"], "width": 390, "height": 844 }
+  ]
+}

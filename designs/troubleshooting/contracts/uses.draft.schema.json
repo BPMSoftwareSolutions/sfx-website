@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/designs/troubleshooting/uses.draft.json",
+  "title": "Troubleshooting use cases",
+  "description": "data/uses.json: every use case the design names. Each starts on one screen (entry), is checked from the places it lists (angles, at least two, the entry's among them), and ends complete (ends). fault and fix say what kind of fault it turns out to be and how it's put right, so the set can be held to its diversity: no two use cases share both an entry and a fault. A use case with a scene names it (data/scenes/<id>.json).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "about", "uses"],
+  "properties": {
+    "$schema": { "const": "../contracts/uses.draft.schema.json" },
+    "about": { "type": "string", "minLength": 1 },
+    "uses": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "title", "symptom", "entry", "angles", "fault", "turnsOut", "fix", "ends", "scene"],
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "title": { "type": "string", "minLength": 1, "maxLength": 80 },
+          "symptom": { "type": "string", "minLength": 1, "maxLength": 300 },
+          "entry": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["place"],
+            "properties": { "place": { "$ref": "#/$defs/place" }, "view": { "$ref": "#/$defs/id" } }
+          },
+          "angles": { "type": "array", "minItems": 2, "uniqueItems": true, "items": { "$ref": "#/$defs/place" } },
+          "fault": { "$ref": "#/$defs/id" },
+          "turnsOut": { "type": "string", "minLength": 1, "maxLength": 400 },
+          "fix": { "$ref": "#/$defs/id" },
+          "ends": { "type": "string", "minLength": 1, "maxLength": 400 },
+          "scene": { "oneOf": [{ "$ref": "#/$defs/id" }, { "type": "null" }] }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "maxLength": 80 },
+    "place": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "maxLength": 40, "description": "A place of the shell (data/surface.json shell), or dock: the agent's dock across the estate." }
+  }
+}

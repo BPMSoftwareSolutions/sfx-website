@@ -1,0 +1,153 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/docs/integration/plan.draft.json",
+  "title": "What an integration plan maps onto sfx-platform",
+  "description": "docs/integration/plans/<plan>.json, written by hand from the plan's own decisions: the designs the plan adopts and the scenes it owns, the sfx-platform surfaces (places, pages, views) every scene and screen plays on, the screens a design draws without a scene, and the captures every screen needs. scripts/coverage.mjs reads it with the designs' own data and writes the plan's coverage map (coverage.draft.schema.json). Every count, beat, hook and panel comes from the designs' data, never from here.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "id", "title", "doc", "about", "surfaces", "designs", "captures"],
+  "properties": {
+    "$schema": { "const": "../contracts/plan.draft.schema.json" },
+    "id": { "$ref": "#/$defs/slug", "description": "The plan's id; its coverage map is coverage/<id>.json." },
+    "title": { "type": "string", "minLength": 1, "maxLength": 80 },
+    "doc": { "type": "string", "pattern": "^[a-z0-9-]+-integration\\.md$", "description": "The plan, a file of docs/. Its coverage section is written between the coverage markers." },
+    "dependsOn": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/slug" }, "description": "Plans adopted first." },
+    "about": { "type": "string", "minLength": 1, "maxLength": 600 },
+    "surfaces": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "title", "address"],
+        "properties": {
+          "id": { "$ref": "#/$defs/slug" },
+          "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+          "address": { "type": "string", "pattern": "^/", "maxLength": 200, "description": "Where the surface opens in both clients." },
+          "page": { "type": "string", "maxLength": 200, "description": "The sfx-platform page or module that draws it." },
+          "stylesheet": { "type": "string", "maxLength": 200, "description": "The sfx-platform stylesheet that holds its look." },
+          "reach": { "type": "string", "maxLength": 300, "description": "How a person reaches it, when the address alone does not." },
+          "panels": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["design", "file", "pointer"],
+              "properties": {
+                "design": { "$ref": "#/$defs/slug" },
+                "file": { "type": "string", "pattern": "^[a-z0-9][a-z0-9/._-]*\\.json$", "description": "A file of the design's folder." },
+                "pointer": { "type": "string", "pattern": "^(/[^/]+)+$", "description": "A JSON pointer to an array of panels held to the shared panels contract." },
+                "except": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/slug" }, "description": "Panels of the design's own player or review page, which sfx-platform does not take." },
+                "only": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/slug" } }
+              }
+            },
+            "description": "The declared, resizable panels the surface draws, read from the design's data."
+          }
+        }
+      }
+    },
+    "designs": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "scenes", "surface", "contracts", "styles"],
+        "properties": {
+          "id": { "$ref": "#/$defs/slug", "description": "The design's folder under designs/." },
+          "scenes": {
+            "oneOf": [
+              { "enum": ["all", "none"] },
+              { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/slug" } }
+            ],
+            "description": "The scenes of data/scenes/ this plan owns. Every scene of a design named by any plan is owned by exactly one plan."
+          },
+          "surface": { "$ref": "#/$defs/slug", "description": "The surface its scenes play on." },
+          "replay": { "type": "string", "minLength": 1, "maxLength": 240, "description": "The sfx-platform test that replays its scenes against the page's own step." },
+          "contracts": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/slug" }, "description": "The design's contracts (contracts/<name>.draft.schema.json) the plan adopts as sfx-platform's own." },
+          "styles": { "type": "array", "uniqueItems": true, "items": { "type": "string", "pattern": "^[a-z0-9][a-z0-9/._-]*\\.css$" }, "description": "The design's stylesheets the plan takes value for value." }
+        }
+      }
+    },
+    "screens": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "design", "title", "surface", "address", "reach"],
+        "properties": {
+          "id": { "$ref": "#/$defs/slug" },
+          "design": { "$ref": "#/$defs/slug", "description": "The design that draws it." },
+          "title": { "type": "string", "minLength": 1, "maxLength": 160, "description": "May use {axis} and {axis.field}." },
+          "surface": { "$ref": "#/$defs/slug" },
+          "address": { "type": "string", "pattern": "^(/|\\{[a-z0-9-]+\\.[a-zA-Z0-9_-]+\\}$)", "maxLength": 240, "description": "May use {axis} and {axis.field}; a whole {axis.field} must give an address." },
+          "reach": { "type": "string", "minLength": 1, "maxLength": 300, "description": "What is done after the address opens, in a person's words. May use {axis} and {axis.field}." },
+          "axes": {
+            "type": "object",
+            "minProperties": 1,
+            "propertyNames": { "$ref": "#/$defs/slug" },
+            "additionalProperties": { "$ref": "#/$defs/axis" },
+            "description": "A screen for every combination of the axes' values, in order. Without axes the screen is one."
+          }
+        }
+      },
+      "description": "Screens a design draws that no scene plays: pages reached by address and state."
+    },
+    "captures": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["screens", "clients", "themes", "width", "height"],
+        "properties": {
+          "screens": {
+            "oneOf": [
+              { "enum": ["all", "last"] },
+              { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "pattern": "^[a-z0-9*][a-z0-9*/._:-]*$" } }
+            ],
+            "description": "all: every screen. last: each scene's last screen. A list: screen ids, * matching any run of characters."
+          },
+          "designs": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/slug" }, "description": "Only the screens these designs draw." },
+          "clients": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "enum": ["web", "desktop"] } },
+          "themes": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "enum": ["dark", "light"] } },
+          "width": { "type": "integer", "minimum": 320, "maximum": 3840 },
+          "height": { "type": "integer", "minimum": 480, "maximum": 2160 }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "slug": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$", "maxLength": 80 },
+    "axis": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["values"],
+          "properties": { "values": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/slug" } } }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["file", "pointer", "key"],
+          "properties": {
+            "file": { "type": "string", "pattern": "^[a-z0-9][a-z0-9/._-]*\\.json$", "description": "A file of the design's folder." },
+            "pointer": { "type": "string", "pattern": "^(/[^/]+)+$", "description": "A JSON pointer to an array." },
+            "key": { "type": "string", "pattern": "^(/[^/]+)+$", "description": "The pointer, within each item, to its id." }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["dir", "key"],
+          "properties": {
+            "dir": { "type": "string", "pattern": "^[a-z0-9][a-z0-9/._-]*$", "description": "A folder of the design's; each .json file in it, in name order, is an item." },
+            "where": { "type": "object", "propertyNames": { "pattern": "^(/[^/]+)+$" }, "additionalProperties": { "type": ["string", "number", "boolean"] }, "description": "Only the items whose value at each pointer is the one given." },
+            "key": { "type": "string", "pattern": "^(/[^/]+)+$", "description": "The pointer, within each item, to its id." }
+          }
+        }
+      ]
+    }
+  }
+}

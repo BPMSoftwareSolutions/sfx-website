@@ -1,0 +1,146 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "estate-empty",
+  "use": "estate-empty",
+  "title": "Maintenance can't read what it stands on",
+  "about": "In the estate says it couldn't read what it stands on. The agent checks that from four places: what the page read, your session, the procedure behind the read and the database itself, and Explorer. You haven't run anything yet, and the page drew a refusal for an empty answer. Both faults are filed, you start your first run, and the fix is checked from Maintenance and Explorer. Simulated: no model is called and no run is admitted.",
+  "start": { "screen": "maintenance-today" },
+  "chapters": [
+    {
+      "id": "seen",
+      "title": "What you saw",
+      "beats": [
+        {
+          "id": "page",
+          "say": "In the estate opens on a message saying Maintenance couldn't read what it stands on, because there's no retained run.",
+          "do": [{ "hover": "screen:words" }]
+        },
+        {
+          "id": "ask",
+          "say": "You open the agent from the bar and ask why. It starts from the screen you're on and the words on it.",
+          "do": [{ "click": "agent" }, { "type": "input:ask", "text": "Why can't Maintenance read what it stands on?" }, { "click": "ask:go" }]
+        },
+        {
+          "id": "plan",
+          "by": "agent",
+          "say": "The agent lists two explanations and the screens that would settle each one. A message on one page is a claim, not proof.",
+          "do": [{ "turn": "agent" }, { "hover": "hyp:refused" }, { "hover": "hyp:none" }]
+        }
+      ]
+    },
+    {
+      "id": "angles",
+      "title": "Every angle",
+      "beats": [
+        {
+          "id": "page-read",
+          "by": "agent",
+          "say": "First it records the page itself. Taken at its word, the workspace turned the read down.",
+          "do": [{ "click": "read:page" }]
+        },
+        {
+          "id": "reads",
+          "by": "agent",
+          "say": "From the bar it opens this page's reads. The retained runs read came back in 84 milliseconds with an empty list.",
+          "do": [{ "click": "status:workspace" }, { "click": "read:reads" }]
+        },
+        {
+          "id": "session",
+          "by": "agent",
+          "say": "Your session is verified and signed in as you, so nothing on this side turned the read down either.",
+          "do": [{ "click": "section:session" }, { "click": "read:session" }]
+        },
+        {
+          "id": "refused",
+          "say": "You open the refused explanation. Two screens contradict it, the page's own read and your session, so it's struck through.",
+          "do": [{ "click": "hyp:refused" }]
+        },
+        {
+          "id": "finding",
+          "say": "That puts the page itself in the wrong. It said it couldn't read, where the shell draws an empty state for an answer with no runs.",
+          "do": [{ "click": "finding:page-state" }]
+        },
+        {
+          "id": "procedure",
+          "by": "agent",
+          "say": "Next the agent opens the procedure behind the read, in the API catalogue's view of the identity database. It lists your runs only, by your principal.",
+          "do": [{ "click": "place:api-catalogue" }, { "type": "in:input:filter", "text": "list_run_summaries" }, { "click": "in:obj:identity:evidence.list_run_summaries" }, { "click": "read:procedure" }]
+        },
+        {
+          "id": "two-ways",
+          "by": "agent",
+          "say": "One branch matters here. A bound it can't read answers the same empty list, so the empty answer alone can't tell which happened.",
+          "do": [{ "click": "angle:procedure" }, { "hover": "hyp:unreadable" }]
+        },
+        {
+          "id": "query",
+          "by": "agent",
+          "say": "To tell them apart, the agent writes a query with your principal spelled out and asks you to run it.",
+          "do": [{ "click": "angle:query" }]
+        },
+        {
+          "id": "run-query",
+          "say": "You run the query yourself, and a bound it can read still lists nothing. None of the database's eighteen thousand runs is yours.",
+          "do": [{ "click": "run:query" }]
+        },
+        {
+          "id": "explorer",
+          "by": "agent",
+          "say": "Explorer agrees from its own page. Its run strip says there's no run yet, and its list of runs is empty.",
+          "do": [{ "click": "place:explorer" }, { "click": "read:explorer" }]
+        },
+        {
+          "id": "cause",
+          "say": "Three screens in three places now agree, and nothing contradicts them. You haven't run a capability here yet, so there's nothing to stand on.",
+          "do": [{ "click": "hyp:none" }]
+        }
+      ]
+    },
+    {
+      "id": "fix",
+      "title": "Put it right",
+      "beats": [
+        {
+          "id": "should",
+          "by": "agent",
+          "say": "This is how In the estate should read. It says there's nothing to show yet, and offers to start a run right there.",
+          "do": [{ "click": "place:maintenance" }, { "click": "remedy:empty-state" }]
+        },
+        {
+          "id": "needs",
+          "by": "agent",
+          "say": "The agent files that against the page, with the rule it broke. It files a second need for the procedure to refuse a bound it can't read.",
+          "do": [{ "hover": "need:estate-empty-state" }, { "click": "finding:bound-reads-empty" }]
+        },
+        {
+          "id": "first-run",
+          "say": "You start your first run from the objective on Explorer's strip, asking for a financial performance report on Broadcom.",
+          "do": [{ "click": "place:explorer" }, { "type": "input:objective", "text": "Generate financial performance report for AVGO" }, { "click": "objective:go" }]
+        }
+      ]
+    },
+    {
+      "id": "checked",
+      "title": "Checked from two places",
+      "beats": [
+        {
+          "id": "strip",
+          "by": "agent",
+          "say": "The run strip now holds the run and every step it took. It completed in a little over forty-eight seconds.",
+          "do": [{ "click": "verify:strip" }]
+        },
+        {
+          "id": "estate",
+          "by": "agent",
+          "say": "Back in Maintenance, In the estate stands on that run. Each of the fifteen capabilities it reached is a chip holding its own circuit.",
+          "do": [{ "click": "place:maintenance" }, { "click": "verify:estate" }]
+        },
+        {
+          "id": "done",
+          "say": "The investigation closes with its cause, the screens that showed it, two needs filed and the fix checked from two places.",
+          "do": [{ "click": "done" }]
+        }
+      ]
+    }
+  ]
+}

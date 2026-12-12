@@ -6,7 +6,7 @@
  */
 import { drawCircuit, esc, cut } from './draw.js';
 import { drawEstate, estateRunOf } from './estate.js';
-import { layoutCircuit } from './layout.js';
+import { layoutCircuit, kernelsOf } from './layout.js';
 import { lightsOf } from './lights.js';
 import { apply, fill, fillAll, findingsOf, flatten, itemOf, live, modelsOf, outside, roleAt, roleOf, runOf, settle, stage, estateOf, scenarioOf } from './model.js';
 import { answerPathOf, btn, carriedOf, catalogueOf, changesOf, cleanupOf, declarationPanelOf, featurePanelOf, icon, lensOf, partOf, roleOfSel, runPanelOf } from './lens.js';
@@ -682,18 +682,8 @@ function foundOf(S, D) {
   return m;
 }
 
-/**
- * The kernels a circuit is drawn with: data/kernels.json, and for every provider whose port declares an entry in a language, a profile naming
- * the kernel of that language (its first entry's, when it declares several). @param {any} E @param {any} D
- */
-export function kernelsOf(E, D) {
-  const K = D.kernels, profiles = { ...K.profiles };
-  for (const p of (E.providers?.ports ?? []).filter(live)) {
-    const e = (p.entries ?? [])[0], k = e && K.kernels.find((/** @type {any} */ x) => x.language === e.language);
-    if (k && !profiles[p.provider]) profiles[p.provider] = { kernel: k.id, entry: e };
-  }
-  return { ...K, profiles };
-}
+/** The kernels a circuit is drawn with (layout.js kernelsOf), here for the pages that import it from the workbench. */
+export { kernelsOf };
 
 /** The circuit as drawn now: its layout and its svg. @param {any} S @param {any} D */
 export function circuitOf(S, D) {

@@ -1,6 +1,6 @@
 # Run Analysis in sfx-platform: the integration plan
 
-**As of:** 2026-12-11. **For:** sfx-platform's coding agent.
+**As of:** 2026-12-12. **For:** sfx-platform's coding agent.
 
 **The design:** [`designs/run-analysis/`](../designs/run-analysis/README.md) in sfx-website, at the commit of 2026-12-11 that adds this revision of the plan (`git log -1 --format=%H -- docs/run-analysis-integration.md`). The design's last change before it is `f1a2e945`: the fork's fixture run on its synthetic fixture, in the repair dock's world. Its commission is [`sfx-run-analysis.md`](../designs/run-analysis/sfx-run-analysis.md).
 
@@ -56,6 +56,7 @@ The owner, on SEJ, the feature spec and the panels (recorded in sfx-website's `d
 - 2026-12-11: “the repair scenes look good, roll the dock out everywhere, and make sure the integration documents are updated.”
 - 2026-12-11: “make sure that when something runs on its fixture that it gets resolved through a kernel. That's critical because it establishes execution integrity.” And: “make sure every scene that has fixtures holds true to these principles.”
 - 2026-12-11, on security: “as well as how to handle PII and PHI in the feature spec, SEJ, and contracts.”
+- 2026-12-12: “The runtime kernel (Node, C#, Python, Java) must exist in the scenario circuit topology above each provider. That was specified in the design but somehow it's getting lost in translation and not clear enough as a requirement in the integration.”
 - 2026-12-11, of this plan and the others: “We need new integration specs for all these changes we've made so that sfx-platform can align.”
 
 The owner, 2026-12-03, of sfx-platform's console: “All of that functionality must remain and function like it does today.”
@@ -95,11 +96,11 @@ Seven scenes are its acceptance:
 | Challenge the blocker (`blocker`) | A model said a run was locked. Do the rows say so? | 14 |
 | Follow the authoring agent (`agent`) | What did each round see and find, where did authoring end, and did anything execute? | 16 |
 | Work like SSMS (`ssms`) | Can I get an answer the run model lacks from the database without leaving SideFX? | 22 |
-| Recover an uncertain submission (`recover`) | Did it run, and can I attach without running it twice? | 13 |
+| Recover an uncertain submission (`recover`) | Did it run, and can I attach without running it twice? First: the agent repairs the lost run's source, and it is forked | 18 |
 | Explain a regression (`regression`) | What changed, and how much of the slowdown does that change explain? Then: the agent repairs what v13's spec and SEJ disagree on | 21 |
 | Prove portability (`portable`) | Can someone else reproduce every row I cite tomorrow? | 9 |
 
-That is 114 steps. A step is a beat of the scene's data (`data/scenes/<id>.json`, `chapters[].beats[]`); `scripts/scene.mjs` counts them the same way.
+That is 119 steps. A step is a beat of the scene's data (`data/scenes/<id>.json`, `chapters[].beats[]`); `scripts/scene.mjs` counts them the same way, and so does the plan's coverage map ([Coverage](#coverage-every-scene-and-screen-traced-and-proved)), whose counts are the authority. (The plan of 2026-12-11 said 114 and gave `recover` 13 steps, though the scene held 18 at its own commit: the repair chapter that opens it had been added and the count not.)
 
 **What the scenes gained since the plan of 2026-12-10:**
 
@@ -277,6 +278,7 @@ It adds what the design draws:
 
 - **The milestones,** each independently evidenced: requested, admitted, dispatched, observed, persisted, fulfilled.
 - **Six synchronized views:** Circuit, Waterfall, Calls, Events, Documents and Raw rows. A selection follows the exact occurrence across them.
+- **The kernels on the circuit:** above each provider of the run's circuit and of every nested execution's, the runtime kernel that runs it, wired to it, lit once the run reached its provider (decision 17).
 - **On the circuit:** declared, observed, skipped, refused and unknown told apart; repeated calls and attempts kept; unmatched evidence beside the drawing; the observed tree when the historical declaration is missing.
 - **The transport:** scrub, play, step by cursor, first refusal, last observation, next gap.
 - **The lens under a part:** its obligation, input, resolved values, SEJ, the provider's request and response, the outcome, its exclusive time and the time not accounted for. A clicked part's SEJ stands beside its piece of the feature spec (decision 11).
@@ -466,6 +468,7 @@ The page imports these from `live-circuit/circuit/sej/` and has no code of its o
 | The repair agent's world, dock and estate view | `worldOfCircuits`, `dockViewOf`, `dockHtmlOf`, `estateViewOf`, `estateHtmlOf`, `patternOf`, `stableOf`, `draftOf`, `varsOf`, `wordsOf`, `rid`; `repairPlanOf`; `stripOfSources` and `stripHtmlOf` for what an approval did | decision 6 |
 | A classified input read by a model, and its repair | `classified-to-model`, raised by `featureFindingsOf`; the `redact` recipe | [decision 8](sej-engine-integration.md#8-security-classified-data-is-kept-from-models-and-secrets-are-a-persons) |
 | Every panel inside a document | `resizable` | [decision 7](sej-engine-integration.md#7-no-frozen-panels) |
+| The runtime kernel over each provider of every circuit, and which kernel it is | `kernelOfProvider`, `kernelsOf` (`sej/js/kernels.js`), the console's blueprint layout and drawing, `sej/data/kernels.json` | [decision 11](sej-engine-integration.md#11-every-circuit-stands-its-runtime-kernels-over-its-providers) |
 | Gherkin and JSON in colour | the painter the engine is given (`paintOf`, decision 2 of this plan) | decision 3 |
 
 The words of the strip, the fixture panel, the linked reveal, the findings and the dock are the engine's, where the shared plan keeps them (Maintenance's surface: `panels.strip`, `panels.feature`, `panels.fixture`, `feature.rules`, `agent.repair`). `run-analysis/data/surface.json` copies none of them. Two sets of words are the page's own and stay in its surface: `newrun.fixtureSynthetic` (the note that the fork's fixture is synthetic) and `newrun.fixtureKernel` (`kernel`, `resolves`, `through`), which the fixture panel reads only where Maintenance's `panels.fixture` keeps no word of its own, so Maintenance's words win.
@@ -602,6 +605,22 @@ Each is one of the build's rows in decision 9, and a row of the backend request 
 
 **Reason:** the owner: “how to handle PII and PHI in the feature spec, SEJ, and contracts.” The design touches it in its fixture and its findings, and nowhere else, so this plan adds nothing beyond them.
 
+### 17. Every circuit stands its runtime kernels over its providers
+
+Every circuit the page draws stands, above each provider, the runtime kernel that runs it, wired to it, as the shared plan's [decision 11](sej-engine-integration.md#11-every-circuit-stands-its-runtime-kernels-over-its-providers) draws it: the kernel's language mark, *Runtime kernel*, its word, its runtime and how many providers it runs, in a row of its own above the providers; and on each provider, its kernel's mark in the corner. No circuit on the page is drawn without them.
+
+| Where | The circuit | Its run's kernel |
+|---|---|---|
+| The Run document | The run's circuit, and each nested execution's as the person steps into it | The first of `kernels` (Node): the estate's runs execute on `ScenarioKernel.NodePlatform`. Once the platform records a run's kernel in its evidence (N-02), that kernel |
+| New run | The circuit beside the request preview | The kernel the form pins (`nr:kernel:<tab>`), else the one its providers' profiles name, else the first of `kernels`: the same kernel the fork's fixture run is resolved through (decision 12) |
+| New run, under it | The fork's fixture run | The same kernel, named in the run and on each call (decision 12) |
+
+- **Which kernel.** `kernelOfProvider(kernels, provider, run)` for each provider, with `kernels` from `kernelsOf` over `sej/data/kernels.json`. The estate's capabilities have no provider profiles today, so their providers stand under Node; a profiled provider stands under its own kernel.
+- **Lit from the evidence.** The Run document lights a kernel once the run's evidence shows a step reached one of the providers it runs, and leaves it lit (the design's `lightsOfExec(I, ex, c, upTo, kernels)`). The transport's cursor lights it in step with the provider.
+- **A click.** A click on a kernel opens the lens like any part. It holds no expression, so `sejSection` says so, and the lens names the kernel, its runtime and the providers it runs.
+
+**Reason:** the owner, 2026-12-12: “The runtime kernel (Node, C#, Python, Java) must exist in the scenario circuit topology above each provider.” A run's circuit is where an engineer reads what ran, and what ran each provider is its kernel.
+
 ## Step 1: the governing documents, in sfx-platform
 
 In sfx-platform, only `docs/sla/` governs. Correct these first:
@@ -666,7 +685,7 @@ The design's other contracts (story, voice, fixture, captured session, objects, 
 
 ## Everything the design draws
 
-Build every item. Each is in the design's data and views. Its README describes all but what the design added on 2026-12-10 and 2026-12-11, which this plan describes (decisions 10 to 16).
+Build every item. Each is in the design's data and views. Its README describes all but what the design added on 2026-12-10, 2026-12-11 and 2026-12-12, which this plan describes (decisions 10 to 17).
 
 **The workspace:**
 
@@ -681,6 +700,7 @@ Build every item. Each is in the design's data and views. Its README describes a
 
 **SEJ and the feature spec** (decisions 10 to 12):
 
+- On every circuit, the root's, every nested execution's and New run's, the runtime kernel that runs each provider stands above it, wired to it, with its language's mark, and lit once the run reached its provider (decision 17).
 - On every circuit, the root's and every nested execution's, a click on any part reveals its SEJ, or what it is instead, beside its piece of the feature spec, with the provider's own spec a click away.
 - The spec findings in every circuit's side panel, or that the spec and the SEJ agree.
 - In New run, a fork's binding drawn as the shared strip: the step's provider before and after, the spec lines and the telemetry it changes.
@@ -707,6 +727,53 @@ Build every item. Each is in the design's data and views. Its README describes a
 
 **The keys:** every key in `data/commands.json` (F5 and Ctrl+E execute, Alt+Break cancels, Ctrl+R toggles results, Ctrl+I asks the agent, and the rest), with Ctrl+K the shell's palette (decision 1). Every command is reachable by keyboard, with its focus visible.
 
+## Coverage: every scene and screen, traced and proved
+
+The owner, 2026-12-12: “There needs to be a clear mapping in the documentation that captures all design scenes and screens, and how they need to be integrated in sfx-platform with complete traceability and validation in a data-driven approach (JSON schema and contracts) so that when the sfx-platform agent is done with a specific integration plan, it can validate that all scenes and screens are covered (leveraging screenshots, logs, contracts, css, etc.).”
+
+This plan's coverage map names every scene of Run Analysis, with every chapter, beat and hook, the screens they end on, the captures each screen needs (both apps and both themes at 1600 × 1000, and each scene's last screen at a narrow width), the panels the page declares, and the contracts and stylesheet taken from the design, each by id and digest. It is generated from the design's data, so its counts are the design's. sfx-website's [`docs/integration/`](integration/README.md) holds its contracts, the tool that makes it and the verifier. The folder, the contracts, the gate and the capture tool are the shared engine plan's (its coverage section).
+
+1. **Adopt the map** with the design, as `docs/coverage/run-analysis.json`.
+2. **Write the evidence as each step lands,** with `SFX_COVERAGE=run-analysis`:
+   - `run-analysis/scenes.test.mjs` (Tests 2) writes each beat: held, every hook found on the screen the state before it draws, the view data's digest;
+   - `run-analysis/contracts.test.mjs` (Tests 1) writes each adopted contract held;
+   - the capture tool shoots every capture, and each declared panel on the first capture that draws it (the three of the workspace are the page's own layout, decision 14, and are walked as the plan says);
+   - the stylesheet check writes the design's `run-analysis.css` carried in the page's, value for value (decision 2).
+3. **Run the gate** before you hand the plan back: `node tools/coverage/coverage.mjs run-analysis`. It exits 0 only when every item of the map is evidenced. Paste its last lines into `docs/run-analysis/README.md` (step 1).
+
+<!-- coverage:begin: written by docs/integration/scripts/coverage.mjs from docs/integration/plans/run-analysis.json and the designs' data. Do not edit it by hand: run the tool. -->
+
+**The map:** [`docs/integration/coverage/run-analysis.json`](integration/coverage/run-analysis.json), held to [its contract](integration/contracts/coverage.draft.schema.json). Map digest `sha256:ecf957f6c0f71e14c5d16ea5a37449f6bcbae9a6bc7036e0952eb9608ffbb7d6`. Every count here is the map's, read from the designs' data; where other prose in this plan gives a different number, the map is right.
+
+| Design | Plays on | Replayed by | Scenes | Screens | Beats | With SEJ edits | The agent's | Hooks |
+|---|---|---|---|---|---|---|---|---|
+| `run-analysis` | Run analysis, a place of the shell (`/circuit/run-analysis`) | `live-circuit/circuit/run-analysis/scenes.test.mjs` | 7 | 32 | 119 | 1 | 2 | 138 |
+| **All** | | | 7 | 32 | 119 | 1 | 2 | 138 |
+
+**Every scene, and the screens it ends its chapters on, in order.** A scene's screen is reached by replaying the scene through that chapter's last beat.
+
+| Scene | Screens (chapters) | Beats | With SEJ edits | The agent's |
+|---|---|---|---|---|
+| `run-analysis/agent`: Follow the authoring agent | `record` · `specify` · `ended` · `execution` | 16 | 0 | 0 |
+| `run-analysis/blocker`: Challenge the blocker | `claim` · `lock` · `earlier` · `cited` | 14 | 0 | 0 |
+| `run-analysis/invisible`: Find the invisible run | `mine` · `instant` · `pages` · `counted` · `whole` | 19 | 0 | 0 |
+| `run-analysis/portable`: Prove portability | `packed` · `fresh` · `both` | 9 | 0 | 0 |
+| `run-analysis/recover`: Recover an uncertain submission | `repair` · `lost` · `found` · `attach` · `refused` | 18 | 0 | 1 |
+| `run-analysis/regression`: Explain a regression | `where` · `aligned` · `repair` · `fork` · `left` | 21 | 1 | 1 |
+| `run-analysis/ssms`: Work like SSMS | `object` · `repair` · `query` · `sessions` · `transaction` · `circuit` | 22 | 0 | 0 |
+
+**The surfaces, and the panels each declares.** Every panel is drawn with its handle and sized by its variable alone.
+
+| Surface | Address | Drawn by | Look | Panels (variable) | Screens |
+|---|---|---|---|---|---|
+| Run analysis, a place of the shell | `/circuit/run-analysis` | `live-circuit/circuit/run-analysis.html` | `live-circuit/circuit/run-analysis.css` | `cx-side` (`--cx-side`) · `circuit` (`--cx-h`) · `waterfall-labels` (`--wf-label`) · `sql-agent` (`--sq-agent`) · `newrun-preview` (`--nr-side`) · `newrun-circuit` (`--nr-circuit`) · `session-authoring` (`--ses-auth`) · `agent` (`--dock-w`) · `calendar` (`--dtp-cal`) | 32 |
+
+**The captures.** every screen: the web app and the desktop app, Dark and Light, 1600 × 1000. each scene's last screen: the web app, Dark and Light, 390 × 844. 142 captures in all.
+
+**Taken from the designs.** Contracts: `run-analysis`: `surface`, `look`, `commands`, `grains`, `claims`, `forks`, `scene`. Stylesheets: `run-analysis`: `styles/run-analysis.css`. Each is in the map with the digest it was taken at.
+
+<!-- coverage:end -->
+
 ## Tests
 
 All of these are driven by the contracts, the data and the kept evidence. None types an expected word, value, selector or count.
@@ -715,7 +782,7 @@ All of these are driven by the contracts, the data and the kept evidence. None t
    - every file is registered once;
    - every served file is in `web-assets.mjs`, and no kept evidence is;
    - every document holds its contract.
-2. **`run-analysis/scenes.test.mjs`** replays the seven scenes, every step of each (114), the way `api-catalogue/scenes.test.mjs` replays the catalogue's.
+2. **`run-analysis/scenes.test.mjs`** replays the seven scenes, every step of each (119, the coverage map's count), the way `api-catalogue/scenes.test.mjs` replays the catalogue's.
    - The person's acts go through the page's own `step`, each one held to the screen the state before it draws.
    - Each read a step makes is answered from the design's answer kept for that step in `scenes.json.gz`.
    - Where a scene admits, the replay takes the design's answer, and the page admits the command instead.
@@ -723,6 +790,7 @@ All of these are driven by the contracts, the data and the kept evidence. None t
    - **The edits.** A step that acts on a target `commands.json` `builds` names carries `sej` edits. They apply with `applySejEdits` to the scene's `sejWorld` (each held to `sej-source`), and New run draws the engine's strip of them, with a spec line where the source carries its spec. A step that carries none draws no strip. A binding chosen on the screen is the binding its edit makes.
    - **The reveal.** Every scene that draws a circuit has a step whose click on a part reveals its SEJ inside `linkedRevealHtmlOf`, beside its spec where the capability has one, and in colour where a circuit it draws holds an expression. Every circuit drawn of a capability with a spec has its findings in the side panel. A bound fork draws its fixture run.
    - **The agent's beats.** A beat with `by: "repair"` goes through the same `step` and draws the agent's cursor.
+   - **Kernels in every circuit.** Every circuit any step draws (the run's, each nested execution's, New run's) stands above each provider the kernel `kernelOfProvider` names for it, wired to it and drawn with its mark, and a kernel is lit once the evidence reached one of its providers (decision 17).
    - **Fixtures through a kernel.** Every fixture run any step draws names a kernel of `sej/data/kernels.json`, each call names the kernel that resolved it, it ends at the declared outcome it expects (`data-holds="true"`), and the step draws `nr:synthetic`.
    - **Classified data.** No scene ends with a `pii` or `phi` input of a source in its world read by a model step outside `sha256` or `redact` (`classified-to-model`).
 3. **`sql-agent.test.mjs`** runs the harness on the design's recorded rounds, with the design's answers for `describe-sql-statement` and the probes. Each round holds or fails exactly the checks the design's page finds:
@@ -754,7 +822,7 @@ All of these are driven by the contracts, the data and the kept evidence. None t
    - `scenes.json.gz` made from the design.
 
    Tests 1, 4, 5 and 8 pass, and Explorer's and the API catalogue's tests still pass.
-3. **The documents, from the kept evidence.** Explorer, Run, Check a claim, SQL Studio with the agent, Agent session, New run, Analyze, Compare and Evidence package, with the reveal, the findings, the fork's strip and fixture run, the dock and the panels (decisions 10 to 16). Tests 2, 3, 7 and 9 pass.
+3. **The documents, from the kept evidence.** Explorer, Run, Check a claim, SQL Studio with the agent, Agent session, New run, Analyze, Compare and Evidence package, with the reveal, the findings, the fork's strip and fixture run, the dock, the panels and the kernels over every circuit's providers (decisions 10 to 17). Tests 2, 3, 7 and 9 pass.
 
    **This is the first thing the owner sees.** Answer the reads from the kept scenes inside an inspection browser only, as sfx-platform's live-app inspection skill describes. Tell the owner as soon as it can be seen, with the addresses of each scene's opening document in both apps, and carry on. Your walk:
    - both themes;
@@ -822,9 +890,11 @@ The design says each scene's steps become the build's acceptance against the rea
 Every item below holds:
 
 - Everything in [Everything the design draws](#everything-the-design-draws) is drawn, in both apps and both themes, from real reads.
+- The coverage gate (`node tools/coverage/coverage.mjs run-analysis`) finds every item of this plan's map evidenced: every beat of the seven scenes held with its hooks found, every capture shot with its console clean and nothing admitted, every panel, contract and stylesheet.
 - Explorer, Maintenance and the API catalogue do everything they did at `f310649`. The API catalogue also has what decision 3 adds.
 - Tests 1 to 9 pass, and the shared plan's `sej.test.mjs` still passes.
 - The page imports `sej/` for every strip, reveal, fixture run, finding, dock and splitter, and keeps no copy: of the dock, only its adapter (decisions 10 and 13).
+- Every circuit the page draws stands the runtime kernel that runs each provider above it, wired to it (decision 17).
 - Every fixture run the page draws resolves through a kernel, on synthetic values, with its source from the dock's world.
 - Every need in decision 9 is served on staging.
 - The owner has done the seven scenes against the real database.

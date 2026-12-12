@@ -1,0 +1,129 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "claim-refuted",
+  "use": "claim-refuted",
+  "title": "A model said the statements run was locked",
+  "about": "The coding agent says a model's claim about a blocked statements run doesn't hold. Before you act on it, the agent checks it in Run Analysis and in Maintenance. A real lease was pinned on the wrong run, the circuit takes no lease of its own, and one earlier wait stays unresolved because capture was down. Nothing in the capability changes, and the record is checked from two places. Simulated: no model is called and no run is admitted.",
+  "start": { "screen": "agent-answered" },
+  "chapters": [
+    {
+      "id": "seen",
+      "title": "What you were told",
+      "beats": [
+        {
+          "id": "answer",
+          "say": "You asked the coding agent why the MCD statements run was blocked. It says a model's claim about it doesn't hold, and names a lease.",
+          "do": [{ "hover": "screen:frame" }]
+        },
+        {
+          "id": "ask",
+          "say": "Before you act on that, you open the agent from the bar and ask it to check every screen that holds a piece.",
+          "do": [{ "click": "agent" }, { "type": "input:ask", "text": "Check that from every screen before I act on it." }, { "click": "ask:go" }]
+        },
+        {
+          "id": "testimony",
+          "by": "agent",
+          "say": "It records the conversation's answer as testimony. A model's reading can point the way, but it never settles a cause on its own.",
+          "do": [{ "turn": "agent" }, { "click": "read:conversation" }]
+        }
+      ]
+    },
+    {
+      "id": "rows",
+      "title": "The rows",
+      "beats": [
+        {
+          "id": "trace",
+          "by": "agent",
+          "say": "In Run Analysis the claim splits into three propositions. The trace shows the provider was reached three times, so never reached is contradicted.",
+          "do": [{ "click": "place:run-analysis" }, { "click": "read:trace" }]
+        },
+        {
+          "id": "lease",
+          "by": "agent",
+          "say": "On the second proposition the agent opens the lease rows. Your third read was denied while the scheduler's second read held the lease.",
+          "do": [{ "click": "in:prop:1" }, { "click": "in:line:lease" }, { "click": "in:other:open" }, { "click": "read:lease" }]
+        },
+        {
+          "id": "wrong-run",
+          "say": "You open the explanation that just appeared. It's a real lease, pinned by the model on the run that came after and returned.",
+          "do": [{ "click": "hyp:other-run" }]
+        },
+        {
+          "id": "chain",
+          "by": "agent",
+          "say": "The blocking chain lays it out on one time axis. It's an application lease the platform writes around a run, not a lock in the database.",
+          "do": [{ "click": "in:line:blocking:lease" }, { "click": "read:chain" }]
+        }
+      ]
+    },
+    {
+      "id": "circuit",
+      "title": "The circuit",
+      "beats": [
+        {
+          "id": "open",
+          "by": "agent",
+          "say": "In Maintenance the agent opens the statements read's own circuit. Its seven steps prepare, scrape and keep each page, then return.",
+          "do": [{ "click": "place:maintenance" }, { "click": "read:circuit" }]
+        },
+        {
+          "id": "reveal",
+          "by": "agent",
+          "say": "It clicks the first scrape to see its binding and its piece of the spec. Nothing in that binding takes a lease, so the circuit holds no lock of its own.",
+          "do": [{ "click": "in:operation:scrape-balance-sheet" }]
+        },
+        {
+          "id": "cause",
+          "say": "You open the lease explanation again. Run Analysis and Maintenance now agree from two places, so it's established, and the circuit explanation falls.",
+          "do": [{ "click": "hyp:other-run" }]
+        }
+      ]
+    },
+    {
+      "id": "unknown",
+      "title": "What can't be known",
+      "beats": [
+        {
+          "id": "silence",
+          "by": "agent",
+          "say": "There's still the morning's first read, which went quiet for nine seconds. Capture was down then, so a wait can't be ruled in or out.",
+          "do": [{ "click": "place:run-analysis" }, { "click": "read:capture" }]
+        },
+        {
+          "id": "unresolved",
+          "say": "The agent keeps it as unresolved with the missing stretch named. It never reads missing evidence as nothing happening.",
+          "do": [{ "click": "hyp:earlier-wait" }]
+        }
+      ]
+    },
+    {
+      "id": "record",
+      "title": "Put on the record",
+      "beats": [
+        {
+          "id": "package",
+          "say": "You record each finding on the claim and package them, so every one goes out with the rows it cites and a digest.",
+          "do": [{ "click": "remedy:record" }, { "click": "approve:record" }]
+        },
+        {
+          "id": "across",
+          "by": "agent",
+          "say": "Across every claim, the model's findings now count a contradiction, a finding supported for the right run and an unresolved wait.",
+          "do": [{ "click": "in:cv:across" }, { "click": "verify:across" }]
+        },
+        {
+          "id": "conversation",
+          "by": "agent",
+          "say": "Back in the conversation, the claim opens onto the same findings. Nothing in the capability needed to change.",
+          "do": [{ "click": "place:agent" }, { "click": "verify:conversation" }]
+        },
+        {
+          "id": "done",
+          "say": "The investigation closes with the real cause, the screens that showed it, and one wait kept as unresolved with what's missing named.",
+          "do": [{ "click": "done" }]
+        }
+      ]
+    }
+  ]
+}

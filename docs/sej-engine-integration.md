@@ -1,6 +1,6 @@
 # The shared SEJ engine in sfx-platform: the integration plan
 
-**As of:** 2026-12-11. **For:** sfx-platform's coding agent. **The design:** the shared engine in
+**As of:** 2026-12-12. **For:** sfx-platform's coding agent. **The design:** the shared engine in
 [`designs/circuit-maintenance/`](../designs/circuit-maintenance/README.md#sej-creates-the-circuit-the-foundation-every-design-shares) in
 sfx-website, at the commit that adds this plan (`git log -1 --format=%H -- docs/sej-engine-integration.md`).
 
@@ -32,6 +32,7 @@ All of the following was asked for on 2026-12-10 and 2026-12-11. Each rule is re
   - Approvals stay light: “the approval process needs to be smart so that the user isn't inundated with a boatload of approvals. The user should be able to put the agent on auto-pilot once a stable repair pattern is established.”
 - **The dock everywhere.** “the repair scenes look good, roll the dock out everywhere, and make sure the integration documents are updated.”
 - **Fixtures resolve through a kernel.** “make sure that when something runs on its fixture that it gets resolved through a kernel. That's critical because it establishes execution integrity.” And: “make sure every scene that has fixtures holds true to these principles.”
+- **Every circuit stands its runtime kernels.** 2026-12-10: “Show a circuit that has a provider for each language (Node, Python, Java, and C#), and how each runtime kernel resolves them during execution of the circuit. That's the power behind this architecture that we need to clearly illustrate.” And: “make sure we use the language icons for each kernel (we have the inventory).” 2026-12-12: “The runtime kernel (Node, C#, Python, Java) must exist in the scenario circuit topology above each provider. That was specified in the design but somehow it's getting lost in translation and not clear enough as a requirement in the integration.” Decision 11 is that requirement.
 - **Security.** “there is one important (extremely important) element of the application and use cases that we missed: security. We need to establish the ability for the user to manage secrets in the security vault and show how that is done by the user and separated from model access.” And: “as well as how to handle PII and PHI in the feature spec, SEJ, and contracts.”
 - **No frozen panels.** “the UI should never have frozen panels or frozen sidebars that the user can't resize.”
 - **A fixture never passes on a refusal.** “We also need to ensure that the fixture runs are real executions through the kernel with data mocks. This strategy is to be applied in testing the API catalogue and the estate database capabilities. We should never get a refusal in testing mocks. This is important because the frontier models (or at least some) like to use refusals as positive validation points of progress and then stop achieving the overall goal because a refusal was detected, assuming that's a win (very silly but it happens).”
@@ -45,6 +46,7 @@ One engine, in one folder, that every page uses: `live-circuit/circuit/sej/`.
 - **What a step does to it is an SEJ edit.** The circuit is drawn from the source, never the other way round.
 - **One engine for every page.** Maintenance, the API catalogue, the coding agent, Run Analysis and the capability experience all draw circuits, strips, reveals, fixture runs, findings and repairs with this engine.
 - **The repair agent and the splitter.** The agent is one dock module, on every page. Every panel on every page resizes with one splitter.
+- **The kernels in every circuit.** Every circuit, on every page and in every view, stands the runtime kernel that runs each of its providers above that provider, wired to it, and every run goes into it and back (decision 11).
 - **Security in the engine.** A field's class travels in its schema, a classified value sent to a model is a block, and the agent redacts it for a person to approve.
 
 ## What you must not do
@@ -81,6 +83,8 @@ Each decision is made. Its reason follows it.
 | `configurationOf`, `selectsOf` in `js/declaration.js`; `fill`, `live` in `js/model.js`; `esc` in `js/draw.js` | `js/declaration.js`, `js/model.js`, `js/draw.js` | The five functions `dock.js` uses. Their one home is `sej/js/`; anything else in sfx-platform that needs them imports them from there |
 | `js/operators.js` (imported by `js/from-sej.js`) | `js/operators.js` | The `redact` operator, declared once with the engine and imported by `from-sej.js`, so every preview and fixture run has it (decision 8) |
 | `js/splitter.js` | `js/splitter.js` | `resizable` |
+| `kernelOfProvider` and `kernelsOf` in `js/layout.js` | `js/kernels.js`, new | Which runtime kernel runs each provider, the one rule the drawing, the lights and the fixture runs share (decision 11) |
+| the kernel row and its wires in `layoutCircuit` (`js/layout.js`), the kernel's box in `drawCircuit` (`js/draw.js` `case 'kernel'`), the run into it in `routeOf` and `lightsOf` (`js/lights.js`) | the console's own blueprint layout, drawing and lights in `live-circuit/circuit/`, each importing `sej/js/kernels.js` | The kernels every circuit stands over its providers (decision 11) |
 | `js/morph.js` (its handle rule) | the shell's own redraw | A redraw never removes, reuses or moves a splitter's handle (decision 7) |
 | the strip, fixture, reveal, spec and splitter rules, and the dock's block at the end (`.rp-*`, `.ag-dock`), in `styles/circuit.css` | `sej/sej.css` | Their look, scoped, in both themes |
 
@@ -150,7 +154,7 @@ Running a capability's fixtures calls `fixtureRunOf(source, fixture, {world, ker
   - The Gherkin's type cell reads `string (optional)`; `gherkinOf` writes it and `featureOfGherkin` reads it back as `required: false`.
   - What a capability takes requires only the rest: as a provider's request contract in a fixture run, and as its MCP tool's `inputSchema` (`toolOfFeature`).
   - API catalogue maintenance's `run-in-sandbox` is the case in the design: it takes either its module inputs or its repository inputs.
-- The circuit lights along the run, its kernels included. A caught request lights its port red, leaves the provider dark, and the run is marked as not holding.
+- The circuit lights along the run, its kernels included: each kernel stands over the providers it runs (decision 11). A caught request lights its port red, leaves the provider dark, and the run is marked as not holding.
 
 **Reason:** the contracts and payloads are tested before anything runs for real, and the run's integrity is the kernel's. A refusal counted as a pass is how an agent stops short of the goal while reporting progress, so a fixture's only pass is its outcome. The carrier is read from the estate's binding so that a promoted composition's calls pass it as the estate does, and a fixture's mocked answer is what the next call is sent. The owner, 2026-12-11: “make sure that when something runs on its fixture that it gets resolved through a kernel. That's critical because it establishes execution integrity.”
 
@@ -276,10 +280,38 @@ The repair agent repairs what the estate and the catalogue really hold, not only
 
 **Reason:** a refusal or an unrouted finding goes back to the owner as a decision, and the owner wants none. Every case now has its route, its proof and its landing in the data, so nothing in a sweep is for the owner to decide.
 
+### 11. Every circuit stands its runtime kernels over its providers
+
+Every circuit any page draws stands, above each of its providers, the runtime kernel that runs that provider. This is the scenario circuit's topology, not a detail of a fixture panel: the operation in its lane, the port it calls (its slot), the provider bound there, then the kernel that runs the provider. It holds in every view and every scene: the blueprint wide and in rows, the capability node, the node language, the estate's chips, a page's mini and folded placements, the circuit a fixture lights and the circuit an authoring step draws. A circuit drawn without its kernels is drawn wrong.
+
+- **Which kernel.** `kernelOfProvider(kernels, provider, run)` (`sej/js/kernels.js`) decides it. It is the rule a fixture run's `resolution` already follows (decision 5), so what is drawn and what runs never disagree.
+  - A provider whose profile in `kernels.json` names a kernel stands under that kernel.
+  - Any other provider stands under the run's kernel, which invokes it through the generic capability invocation.
+  - The run's kernel is the one the page picks for the capability, the same `kernel` it gives `fixtureRunOf`. With none picked, it is the first of `kernels` (Node).
+  - `kernelsOf(E, D)` adds a profile for every provider whose port declares an entry in a language, naming that language's kernel.
+  - So every provider has a kernel, and every circuit draws at least one. The estate's capabilities have no profiles today, so their providers stand under Node, which is true: the estate's runs execute on `ScenarioKernel.NodePlatform`. A provider written in C#, Java or Python stands under its own kernel, beside them.
+- **What is drawn.**
+  - The kernels stand in a row of their own above the providers: one box for each kernel the circuit's providers run on, centred over the providers it runs.
+  - A kernel's box shows its language's mark (`kernels.json` `art`: the Node, .NET, Java and Python marks the infographic layer retains), the words *Runtime kernel*, its word (Node), its runtime (Node 20.19.0) and how many providers it runs.
+  - Each provider is wired up to its kernel (wire kind `kernel`) and shows its kernel's mark in its corner.
+  - A placement that folds a circuit for a narrow screen keeps the chain: the selected provider's kernel stands above it, wired to it, and the step's wire to its port passes beside it.
+- **The run.** On every call the dot goes from the provider into its kernel and back. The kernel lights busy while it resolves and runs, then done, and stays lit. `routeOf` and `lightsOf` take the same run kernel as the layout. A run lit from its evidence (Run Analysis) lights the kernel of each provider it reached.
+- **A click.** A kernel opens its runtime, the profile schema its language reads, every provider it runs (those it resolves by profile, and those it invokes through the generic capability invocation) and what it resolved on the last run. A provider with no profile opens *Runs on*: the run's kernel, linked to it.
+- **The console's views.** Each of the console's five views stands one kernel box for each kernel its providers run on, on the providers' far side from the lane, with a wire from every provider to it (its language mark, “Runtime kernel”, its word, its runtime and how many providers it runs):
+  - the blueprint wide: a kernel row over each page's providers;
+  - the circuit in rows: a kernel band at the head of each row;
+  - the capability node and the node language: a kernel column beyond the providers, on the side away from the capability;
+  - in the estate: every chip's blueprint carries its kernels, and an invocation's arrow leaves from the kernel that ran the call.
+
+  Each view's trace goes `provider`, `kernel`, `provider` on every step, so the dot goes into the kernel and back, and the kernel lights as it passes and stays lit. Its popup names the providers it runs and how (by a profile, or by the generic capability invocation). Design: `designs/capability-maintenance/data/circuit/views.json` (`kernel` geometry, `trace`, tones and words), laid out by `scripts/circuit.mjs`, whose build holds that every provider in every view has exactly one wire to the kernel `kernelOfProvider` names.
+- **What each page draws it on.** Every page hands its layout `kernels.json` and its run's kernel; nothing else differs from page to page. Each of the four plans names the circuits it draws.
+
+**Reason:** the owner's words above. The kernels were drawn only where a provider had a profile, so most circuits, the estate's own among them, showed none, and the plans said a kernel resolves a fixture run without saying the circuit stands it. A circuit is the architecture's picture: SEJ and the kernels are what run it, so every circuit shows both.
+
 ## Step 1: the governing documents, in sfx-platform
 
 1. **`docs/sla/product-contract.md`:** under the shell, add that every page draws circuits, strips, reveals, fixture runs, findings and repairs with `live-circuit/circuit/sej/`, that every page has the repair agent's dock, and that no panel is frozen.
-2. **`AGENTS.md`:** add a bullet. SEJ creates the circuit, and the canonical feature spec is where authoring begins. Every circuit, strip, reveal, fixture run, finding and repair is drawn by `live-circuit/circuit/sej/`, and nothing else draws them. Every fixture run resolves through a kernel. No panel is frozen. A classified value never reaches a model unredacted, and nothing a model or agent sees holds a secret's value.
+2. **`AGENTS.md`:** add a bullet. SEJ creates the circuit, and the canonical feature spec is where authoring begins. Every circuit, strip, reveal, fixture run, finding and repair is drawn by `live-circuit/circuit/sej/`, and nothing else draws them. Every fixture run resolves through a kernel. Every circuit, in every view, stands the runtime kernel that runs each provider above it, wired to it. No panel is frozen. A classified value never reaches a model unredacted, and nothing a model or agent sees holds a secret's value.
 3. **`docs/maintenance/README.md`:** after the work, a dated section, *The shared SEJ engine*: what was built, the departures, the tests and the verification.
 
 ## Files, in sfx-platform
@@ -288,15 +320,94 @@ The repair agent repairs what the estate and the catalogue really hold, not only
 live-circuit/circuit/sej/
   contracts/  sej-source  sej-edit  sej  feature-spec  repairs  kernels  panels  sej-vectors   (.schema.json)
   data/       sej.json  repairs.json  kernels.json  sej-vectors.json
-  js/         sej.js  from-sej.js  feature.js  sej-strip.js  repair.js  dock.js  operators.js  splitter.js
+  js/         sej.js  from-sej.js  feature.js  sej-strip.js  repair.js  dock.js  operators.js  splitter.js  kernels.js
               declaration.js  model.js  draw.js   (the five functions dock.js uses)
   sej.css
   sej.test.mjs        new (Tests)
 live-circuit/circuit/shell        Agent in the bar (Ctrl J) and the dock as panel agent; the redraw's handle rule; resizable after every redraw
-live-circuit/circuit/ (the console)   its adapter: the world, the handler and the words for the capability and catalogue pages
+live-circuit/circuit/ (the console)   its adapter: the world, the handler and the words for the capability and catalogue pages;
+                                      its blueprint layout, drawing and lights stand the kernels over the providers in all five views (decision 11)
 ```
 
 `web-assets.mjs` serves `sej/` and the app's own markdown renderer to every page.
+
+## Coverage: every scene and screen, traced and proved
+
+The owner, 2026-12-12: “There needs to be a clear mapping in the documentation that captures all design scenes and screens, and how they need to be integrated in sfx-platform with complete traceability and validation in a data-driven approach (JSON schema and contracts) so that when the sfx-platform agent is done with a specific integration plan, it can validate that all scenes and screens are covered (leveraging screenshots, logs, contracts, css, etc.).”
+
+This plan's coverage map names every scene of the circuit maintenance design, played on Maintenance, with every chapter, beat and hook; the console's two pages and the shell on every place, each with the repair agent's dock; the captures each screen needs; the panels each surface declares; and the contracts and stylesheet taken from the design, each by id and digest. It is generated from the designs' data, so its counts are theirs. sfx-website's [`docs/integration/`](integration/README.md) holds its contracts, the tool that makes it and the verifier, and says what each piece of evidence is.
+
+This plan is adopted first, so it lays down what every later plan's coverage uses, then proves its own:
+
+1. **The folder, the contracts and the tools, once.**
+   - `docs/coverage/`, with `coverage.schema.json` and `evidence.schema.json`: sfx-website's `docs/integration/contracts/coverage.draft.schema.json` and `evidence.draft.schema.json`, `.draft` dropped.
+   - `tools/coverage/coverage.mjs`, the gate: it collects each tool's piece from `.coverage/<plan>/` into `docs/coverage/<plan>.evidence.json`, holds it to its contract, and verifies it against `docs/coverage/<plan>.json` with the logic of the design tool's `verify`, taken as sfx-platform's own.
+   - `tools/coverage/capture.mjs`: every capture a map names, shot in its client, theme and size. It reaches the screen by replaying its scene through its beat with the page's own step, answered from the kept evidence, or at its address and as its reach says. It writes the screenshot, the console log and every run admitted, and, on the first capture that draws each declared panel, that panel's handle and variable.
+   - `tools/coverage/coverage.test.mjs`: every map and ledger held to its contract, and every ledger to its map's digest.
+   - `.coverage/`, gitignored: the screenshots and logs, each named in the ledger by its SHA-256.
+2. **Adopt this plan's map** as `docs/coverage/sej-engine.json`.
+3. **Write the evidence as each step lands,** with `SFX_COVERAGE=sej-engine`:
+   - **Maintenance's scene replay** (the test that replays the circuit maintenance design's scenes against Maintenance's own step; the parity guide's step 13 names four of them) replays every scene the map lists and writes each beat: held, every hook found on the screen the state before it draws, the view data's digest;
+   - `sej.test.mjs` writes each adopted contract held;
+   - the capture tool shoots every capture, the shell's on each place and the console's two pages included;
+   - the stylesheet check writes `circuit.css` carried, value for value, between `sej/sej.css` and Maintenance's own stylesheet.
+4. **Run the gate** before you hand the plan back: `node tools/coverage/coverage.mjs sej-engine`. It exits 0 only when every item of the map is evidenced. Paste its last lines into the dated section of `docs/maintenance/README.md` (step 1).
+
+<!-- coverage:begin: written by docs/integration/scripts/coverage.mjs from docs/integration/plans/sej-engine.json and the designs' data. Do not edit it by hand: run the tool. -->
+
+**The map:** [`docs/integration/coverage/sej-engine.json`](integration/coverage/sej-engine.json), held to [its contract](integration/contracts/coverage.draft.schema.json). Map digest `sha256:2d0343b5f22b441f7e3d2f080af228aa44229a5dad03a96c06349de846edabe8`. Every count here is the map's, read from the designs' data; where other prose in this plan gives a different number, the map is right.
+
+| Design | Plays on | Replayed by | Scenes | Screens | Beats | With SEJ edits | The agent's | Hooks |
+|---|---|---|---|---|---|---|---|---|
+| `circuit-maintenance` | Maintenance, drawn with the shared engine (`/circuit/maintenance`) | Maintenance's scene replay: the test that replays the circuit maintenance design's scenes against Maintenance's own step (the parity guide's step 13), extended to every scene this map lists | 17 | 90 | 431 | 91 | 30 | 484 |
+| `capability-maintenance` | The console: a capability's page (`/circuit/explorer`) | — | 0 | 2 | 0 | 0 | 0 | 0 |
+| `sfx-platform-web-desktop-application-parity` | The shell's bar and the agent's dock, in both clients (`/circuit/explorer`) | — | 0 | 16 | 0 | 0 | 0 | 0 |
+| **All** | | | 17 | 108 | 431 | 91 | 30 | 484 |
+
+**Every scene, and the screens it ends its chapters on, in order.** A scene's screen is reached by replaying the scene through that chapter's last beat.
+
+| Scene | Screens (chapters) | Beats | With SEJ edits | The agent's |
+|---|---|---|---|---|
+| `circuit-maintenance/agent`: A capability authored by the agent loop from a description | `ask` · `describe` · `blueprint` · `approve` · `circuit` · `sej` · `outcomes` · `experience` · `source` · `authored` · `run` | 44 | 15 | 26 |
+| `circuit-maintenance/compose`: A capability and its experience composed, changed and cleaned up on its circuit | `start` · `input` · `steps` · `outcomes` · `words` · `experience` · `change` · `run` · `declare` | 54 | 17 | 0 |
+| `circuit-maintenance/kernels`: One circuit, four providers, each resolved by its own language kernel | `start` · `input` · `steps` · `outcomes` · `profiles` · `run` · `reveal` | 28 | 11 | 0 |
+| `circuit-maintenance/mcp`: The MCP catalogue, and how a model chooses from it | `catalogue` · `server` · `verify` · `choose` · `call` · `submit` | 21 | 0 | 0 |
+| `circuit-maintenance/ontology`: The ontology review, repaired on the circuits | `review` · `repair` · `versions` · `around` · `submit` | 23 | 0 | 0 |
+| `circuit-maintenance/provider-cloud`: A Google Cloud provider created from its API, and kept up at the cutover | `create` · `maintain` | 23 | 4 | 0 |
+| `circuit-maintenance/provider-library`: A Python library created from its package, and kept up when its lock moves and its runs end unnamed | `create` · `maintain` | 24 | 4 | 0 |
+| `circuit-maintenance/provider-model`: A model provider created from its endpoint, and kept up when its key is revoked and its model retired | `create` · `maintain` | 28 | 1 | 0 |
+| `circuit-maintenance/provider-scraper`: A web scraper created from its package, and kept up when a release lands and pages slow down | `create` · `maintain` | 24 | 4 | 0 |
+| `circuit-maintenance/provider-service`: A Spring Boot service created from its image, and kept up when a new release changes its API | `create` · `maintain` | 23 | 4 | 0 |
+| `circuit-maintenance/repair-estate`: The whole estate, repaired by rule | `plan` · `auto` · `learn` · `held` | 11 | 0 | 1 |
+| `circuit-maintenance/repair`: One capability, repaired by the agent as you watch | `ask` · `select` · `words` · `circuit` · `submit` | 12 | 6 | 3 |
+| `circuit-maintenance/scenarios`: A capability is its whole scenario graph: steps that run a scenario, and a for-each drawn whole | `whole` · `runs` · `each` · `complete` | 18 | 0 | 0 |
+| `circuit-maintenance/sej`: A capability authored from nothing, its logic written in SEJ | `start` · `input` · `steps` · `outcomes` · `words` · `run` · `fixtures` · `declare` · `mend` · `fractal` | 37 | 15 | 0 |
+| `circuit-maintenance/source`: A capability's whole source authored: scenarios, transitions, a for-each and what the kernels admit | `open` · `topology` · `expressions` · `parts` · `submit` | 20 | 10 | 0 |
+| `circuit-maintenance/sweep`: Every declaration finding, in both designations, with one route each | `both` · `unreadable` · `read` · `catalogue` · `unbound` · `pattern` · `lands` · `close` | 20 | 0 | 0 |
+| `circuit-maintenance/troubleshoot`: A failed run, repaired from its circuits | `find` · `diagnose` · `repair` · `clean` · `run` · `submit` | 21 | 0 | 0 |
+
+**Screens without a scene.** Each is reached at its address, then as it says.
+
+| Screens | On | Address | Reached by | How many |
+|---|---|---|---|---|
+| `sfx-platform-web-desktop-application-parity/shell`: {place.label} in the shell, the agent's dock {dock} (place: `explorer`, `maintenance`, `api-catalogue`, `projects`, `providers`, `build`, `services`, `workspace`; dock: `closed`, `open`) | The shell's bar and the agent's dock, in both clients | `{place.address}` | Opened at the place's address, the dock {dock}: Agent in the bar (Ctrl J) opens it and closes it. | 16 |
+| `capability-maintenance/capability-dock`: A capability's page in the console, the dock open on its findings | The console: a capability's page | `/circuit/explorer` | Open a capability the console's last run executed and press Agent in its toolbar: its findings, each with its proved repair. | 1 |
+| `capability-maintenance/catalogue-estate`: The console's catalogue page, the dock on Repair across the estate | The console: the catalogue page | `/circuit/explorer` | Open the console's catalogue and press Agent: Repair across the estate, each rule's counts and a card per pattern that proves. | 1 |
+
+**The surfaces, and the panels each declares.** Every panel is drawn with its handle and sized by its variable alone.
+
+| Surface | Address | Drawn by | Look | Panels (variable) | Screens |
+|---|---|---|---|---|---|
+| Maintenance, drawn with the shared engine | `/circuit/maintenance` | — | `live-circuit/circuit/sej/sej.css` | `lens` (`--below-h`) · `agent` (`--dock-w`) · `strip` (`--strip-h`) · `experience` (`--xp-h`) · `source` (`--source-h`) | 90 |
+| The console: a capability's page | `/circuit/explorer` | — | — | — | 1 |
+| The console: the catalogue page | `/circuit/explorer` | — | — | — | 1 |
+| The shell's bar and the agent's dock, in both clients | `/circuit/explorer` | `live-circuit/circuit/shell` | — | `rail` (`--pp-rail-w`) · `sections` (`--pp-sections-w`) · `agent` (`--dock-w`) | 16 |
+
+**The captures.** every screen: the web app and the desktop app, Dark and Light, 1600 × 1000. each scene's last screen: the web app, Dark and Light, 390 × 844. the screens `sfx-platform-web-desktop-application-parity/shell/*/open`: the web app, Dark and Light, 390 × 844. 482 captures in all.
+
+**Taken from the designs.** Contracts: `circuit-maintenance`: `sej-source`, `sej-edit`, `sej`, `feature-spec`, `repairs`, `kernels`, `panels`, `graph`, `sweep`, `sej-vectors`. Stylesheets: `circuit-maintenance`: `styles/circuit.css`. Each is in the map with the digest it was taken at.
+
+<!-- coverage:end -->
 
 ## Tests
 
@@ -310,6 +421,7 @@ All of these are driven by the contracts and the data; none types an expected wo
    - every kept spec round-trips through `gherkinOf` and `featureOfGherkin`, and `formatGherkin` is idempotent;
    - every fixture of every kept source reaches its `expect.outcome` through a kernel, and none is caught;
    - every call of every fixture run has a `resolution`: by its profile's kernel, entry and digest where `kernels.json` profiles the provider, else through the run's kernel's generic capability invocation;
+   - every provider of every kept circuit, laid out in each of the console's views, is wired to exactly the kernel `kernelOfProvider` names for it (the one its `resolution` names in a fixture run), and each kernel is drawn with its language's mark;
    - every carrier step of every kept source is sent the carrier at its `request`, and the next call is sent what its mocked answer made the carrier;
    - for every input with `required: false`, what its capability takes (`toolOfFeature`'s `inputSchema`, a provider's request contract in a fixture run) doesn't require it, and its Gherkin type cell round-trips;
    - every repair a recipe makes is `repairOf`'s, and every auto-approvable one holds under `proveRepair`;
@@ -324,17 +436,19 @@ All of these are driven by the contracts and the data; none types an expected wo
 1. Step 1.
 2. `sej/` contracts and data, then the functions, with `sej.test.mjs`.
 3. Maintenance moves onto `sej/`, its own copies deleted.
-4. The shell: Agent in the bar and the dock as panel `agent`, the redraw's handle rule, `resizable` after every redraw. Then the console's adapter on its capability and catalogue pages.
+4. The shell: Agent in the bar and the dock as panel `agent`, the redraw's handle rule, `resizable` after every redraw. Then the console's adapter on its capability and catalogue pages, and its kernels over the providers in every view (decision 11).
 5. The four plans, in any order.
 6. The owner's local proof, then one push on the owner's word.
 
-**The first thing the owner sees:** after step 4, Maintenance in both clients. Open a circuit and click an outcome: its spec shows beside its SEJ. Run a fixture: each call names the kernel that resolved it. Press Agent (Ctrl J): the capability's findings show with their proved repairs. Open the catalogue: "Repair across the estate" shows each rule's counts and its pattern cards. Drag the dock's edge: it resizes and keeps its size. Tell the owner as soon as it can be seen, and carry on.
+**The first thing the owner sees:** after step 4, Maintenance in both clients. Open a circuit: every provider has its runtime kernel standing above it, wired to it, with its language's mark. Click an outcome: its spec shows beside its SEJ. Run a fixture: each call names the kernel that resolved it. Press Agent (Ctrl J): the capability's findings show with their proved repairs. Open the catalogue: "Repair across the estate" shows each rule's counts and its pattern cards. Drag the dock's edge: it resizes and keeps its size. Tell the owner as soon as it can be seen, and carry on.
 
 ## Done
 
 - `sej.test.mjs` passes, and every test that passed before still passes.
+- The coverage gate (`node tools/coverage/coverage.mjs sej-engine`) finds every item of this plan's map evidenced: every beat of every circuit maintenance scene held with its hooks found, every capture shot with its console clean and nothing admitted, every panel, contract and stylesheet.
 - Every page uses `sej/` and keeps no copy of its own.
 - Every page in decision 6's table has Agent and the dock, through its own adapter, and no frozen panel, in both clients and both themes.
+- Every circuit on every page, in every view, stands the runtime kernel that runs each provider above it, wired to it and lit as the run passes.
 - Every fixture run resolves through a kernel, carries the carrier as the estate does, and holds optional inputs as optional. Every fixture names its declared outcome and holds only by reaching it, and no fixture is caught.
 - Every capability is drawn as its whole scenario graph, every operation is placed by its kind, and the sweep across both designations ends with every finding routed and nothing refused.
 - `classified-to-model` blocks, its `redact` repair clears it, and no secret value reaches anything a model or agent reads.
@@ -347,6 +461,7 @@ All of these are driven by the contracts and the data; none types an expected wo
 | The engine | About 2,100 lines of JavaScript (the dock 171 of them) and 8 contracts, loaded once by the shell | Nothing |
 | A page's dock adapter | Its world, its handler and its words; no copy of the dock | Nothing |
 | A strip, a reveal, a fixture run | Computed in the page from what it has read; no read, no run. A kernel's resolution is read from `kernels.json`, never run | The capability's size |
+| The kernels over a circuit's providers | Computed in the layout from `kernels.json`, loaded once with the engine; no read, no run | The circuit's providers |
 | The dock on one capability | Its findings, repairs and proofs computed when it opens; no read, no run | The capability's size |
 | A repair plan across the estate | Computed in the page over the capabilities it has read; no run until the person approves | The capabilities read |
 | Approved repairs | One `author-capability` admission per capability | The capabilities repaired |

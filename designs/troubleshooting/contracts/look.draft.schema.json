@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/designs/troubleshooting/look.draft.json",
+  "title": "The look's numbers",
+  "description": "data/look.json: every size, pace and threshold the shell, the dock and the player draw with. troubleshoot.establishedFrom is how many places' record angles must support a cause; verifiedFrom is how many places a fix is checked from. panels are circuit maintenance's shared splitter's, under its contract.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "troubleshoot", "layout", "player", "panels"],
+  "properties": {
+    "$schema": { "const": "../contracts/look.draft.schema.json" },
+    "troubleshoot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["establishedFrom", "verifiedFrom"],
+      "properties": { "establishedFrom": { "type": "integer", "minimum": 2 }, "verifiedFrom": { "type": "integer", "minimum": 2 } }
+    },
+    "layout": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["bar", "trail", "status", "narrowBelow"],
+      "properties": { "bar": { "type": "integer" }, "trail": { "type": "integer" }, "status": { "type": "integer" }, "narrowBelow": { "type": "integer" } }
+    },
+    "player": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["speed", "least", "most", "click", "cps", "hover", "hold", "perWord", "gap", "speeds", "height", "frameLoad"],
+      "properties": {
+        "speed": { "type": "number" }, "least": { "type": "integer" }, "most": { "type": "integer" }, "click": { "type": "integer" }, "cps": { "type": "integer" },
+        "hover": { "type": "integer" }, "hold": { "type": "integer" }, "perWord": { "type": "integer" }, "gap": { "type": "integer" },
+        "speeds": { "type": "array", "minItems": 1, "items": { "type": "number" } }, "height": { "type": "integer" },
+        "frameLoad": { "type": "integer", "description": "The longest a press waits for a held page to draw the part it names." }
+      }
+    },
+    "panels": { "$ref": "https://www.sidefx.io/designs/circuit-maintenance/panels.draft.json" }
+  }
+}

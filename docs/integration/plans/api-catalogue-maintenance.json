@@ -1,0 +1,48 @@
+{
+  "$schema": "../contracts/plan.draft.schema.json",
+  "id": "api-catalogue-maintenance",
+  "title": "API catalogue maintenance",
+  "doc": "api-catalogue-maintenance-integration.md",
+  "dependsOn": ["sej-engine"],
+  "about": "The API catalogue's page grown in place: the estimate, Google's own prices, Consumers, the hard parts authored spec first, Security and classified data, every scene of the catalogue design; and the capability foundation's Lifecycle view mounted in it, every one of its scenes.",
+  "surfaces": [
+    {
+      "id": "api-catalogue",
+      "title": "The API catalogue",
+      "address": "/circuit/api-catalogue",
+      "page": "live-circuit/circuit/api-catalogue/js/page.js",
+      "stylesheet": "live-circuit/circuit/api-catalogue.css",
+      "panels": [{ "design": "api-catalogue-maintenance", "file": "data/look.json", "pointer": "/panels" }]
+    },
+    {
+      "id": "lifecycle",
+      "title": "The Lifecycle view, mounted in the API catalogue",
+      "address": "/circuit/api-catalogue?view=lifecycle",
+      "page": "live-circuit/circuit/api-catalogue/js/lifecycle-draw.js",
+      "stylesheet": "live-circuit/circuit/api-catalogue.css",
+      "panels": [{ "design": "capability-foundation", "file": "data/look.json", "pointer": "/panels", "except": ["player"] }]
+    }
+  ],
+  "designs": [
+    {
+      "id": "api-catalogue-maintenance",
+      "scenes": "all",
+      "surface": "api-catalogue",
+      "replay": "live-circuit/circuit/api-catalogue/scenes.test.mjs",
+      "contracts": ["consumer", "flow", "security", "spec-audit", "kinds", "look", "surface", "scale", "scene", "engineering"],
+      "styles": ["styles/catalogue.css"]
+    },
+    {
+      "id": "capability-foundation",
+      "scenes": "all",
+      "surface": "lifecycle",
+      "replay": "live-circuit/circuit/api-catalogue/lifecycle.test.mjs",
+      "contracts": ["lifecycle", "uses", "needs", "kinds", "surface", "look", "run", "scene", "view"],
+      "styles": ["styles/lifecycle.css"]
+    }
+  ],
+  "captures": [
+    { "screens": "all", "clients": ["web", "desktop"], "themes": ["dark", "light"], "width": 1600, "height": 1000 },
+    { "screens": "last", "designs": ["capability-foundation"], "clients": ["web"], "themes": ["dark", "light"], "width": 390, "height": 844 }
+  ]
+}
