@@ -4,7 +4,7 @@
   "title": "The frontend kernel",
   "doc": "frontend-kernel-integration.md",
   "dependsOn": ["sej-engine", "coding-agent"],
-  "about": "The console's own files run as SEJ on the frontend kernel, the Node kernel's law hosted in the page, with thirteen host providers for what only a browser can do. Each file is converted spec first, held to its original by parity in a real browser and by fixtures through the kernel, then replaced, its sources pinned by digest in the kernel's manifest. Frontend kernel, a view of the coding agent's place, shows every file, each file's page and the kernel; the conversion is a coding agent conversation in the one dock. Both of the design's scenes are replayed against the page's own step.",
+  "about": "The console's own files run as SEJ on node-page, the Node kernel's law hosted in the page, with thirteen host providers for what only a browser can do. A file's mechanics are detected by rule in its syntax tree, each rule writing its SEJ form and the model only naming the parts and writing the spec. Each file is held to its original by parity in a real browser and by fixtures through the kernel, then replaced, pinned by digest. Frontend kernel, a view of the coding agent's place, shows every file, each file's page and the kernel; the conversion is a coding agent conversation in the one dock.",
   "kernels": { "design": "frontend-kernel", "file": "data/kernels.json" },
   "surfaces": [
     {
@@ -27,7 +27,7 @@
       "scenes": "all",
       "surface": "frontend-kernel",
       "replay": "live-circuit/circuit/agent/frontend/scenes.test.mjs",
-      "contracts": ["kernel", "kernels", "module", "parity", "fixtures", "view", "inventory", "uses", "surface", "look", "scene"],
+      "contracts": ["kernel", "mechanics", "module", "parity", "fixtures", "view", "inventory", "uses", "surface", "look", "scene"],
       "styles": ["styles/frontend.css"]
     }
   ],
@@ -35,19 +35,19 @@
     {
       "id": "files",
       "design": "frontend-kernel",
-      "title": "Files: the {folder.word} folder, each file's marks, state and use case",
+      "title": "Files: the {folder.word} folder, each file's mechanics found by rule, its state and use case",
       "surface": "frontend-kernel",
       "address": "/circuit/agent?frontend=files&folder={folder.id}",
-      "reach": "Frontend kernel opens on Files; the {folder.word} folder's tile is open, its files listed with the reader's marks, each file's state and the use case it moves in.",
+      "reach": "Frontend kernel opens on Files; the {folder.word} folder's tile is open, its files listed with the mechanics and effects the rules found in each, each file's state and the use case it moves in.",
       "axes": { "folder": { "file": "data/inventory.json", "pointer": "/folders", "key": "/id" } }
     },
     {
       "id": "kernel",
       "design": "frontend-kernel",
-      "title": "Kernel: its loop, its host providers and their contracts, what code becomes, its operators and its manifest",
+      "title": "Kernel: its loop, its host providers and their contracts, how mechanics are detected, what code becomes, its operators and its manifest",
       "surface": "frontend-kernel",
       "address": "/circuit/agent?frontend=kernel",
-      "reach": "Frontend kernel, then Kernel: the loop, the thirteen host providers each with its request and answer, what each effect becomes, the two operators, and every source the manifest pins."
+      "reach": "Frontend kernel, then Kernel: the loop, the thirteen host providers each with its request and answer, every mechanic with its rules and what it becomes, the kinds read plainly and what the model does, what each effect becomes, the two operators, and every source the manifest pins."
     }
   ],
   "captures": [
