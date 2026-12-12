@@ -4,8 +4,9 @@
  *
  * For each plan in docs/integration/plans/, reads the designs it adopts and writes its coverage map: every scene, chapter and beat of
  * the designs (with the hooks each beat acts on, its keys and its SEJ edits), every screen (where a chapter ends, or a page a design
- * draws without a scene), every capture each screen needs (client, theme, size), every declared panel of each surface, and every
- * contract and stylesheet the plan takes from the design, by digest. It also writes the plan's coverage section, between the markers in
+ * draws without a scene), every capture each screen needs (client, theme, size), every declared panel of each surface, every
+ * contract and stylesheet the plan takes from the design, by digest, and the runtime kernels every circuit on its surfaces stands over
+ * its providers (the kernels document by digest, its profiles, and the rule the verifier holds each capture's providers to). It also writes the plan's coverage section, between the markers in
  * the plan, and a worked example of the evidence ledger sfx-platform keeps. Nothing is typed: every count is the designs' data.
  *
  *   node docs/integration/scripts/coverage.mjs             write every map, every plan's section and the example ledger
@@ -13,7 +14,8 @@
  *                                                          contract, or a design's scene is owned by no plan or by two
  *   node docs/integration/scripts/coverage.mjs --verify <map.json> <ledger.json> [--root <dir>]
  *                                                          the verifier sfx-platform takes as its own: every beat, capture, panel,
- *                                                          adopted contract and stylesheet evidenced as the map's rules require
+ *                                                          adopted contract and stylesheet evidenced as the map's rules require, and
+ *                                                          every provider a capture draws under the kernel the rule gives it
  *                                                          (with --root, every file read and its digest held). Exit 1 when not
  *
  * Reads only this repository's files, in a second or two. Writes only docs/integration/coverage/, docs/integration/examples/ and the
@@ -41,6 +43,12 @@ export const EVIDENCE = {
   contract: ['held'],
   style: ['carried'],
 };
+/** What the ledger must hold for the kernels, in a map whose plan draws circuits: each capture on a surface that draws them records its
+ * providers and their kernels; each provider stands under one kernel of the document, wired once; by the rule; and each such surface has a
+ * capture that draws a provider. */
+export const KERNEL_EVIDENCE = ['recorded', 'wired', 'rule', 'seen'];
+/** The rule, in words, as the verifier holds it. */
+export const KERNEL_RULE = "Every provider a circuit draws on a surface that draws circuits stands under exactly one runtime kernel, wired to it once: the kernel its profile names (a profile of the kernels document, or the one its port's declared language gives it), else the run's own kernel through the generic capability invocation, which is the document's first when the run names none.";
 
 /** @param {unknown} v @returns {string} */
 export function canon(v) {
@@ -233,6 +241,7 @@ export function mapOf(plan) {
   const outSurfaces = plan.surfaces.map((/** @type {any} */ s) => {
     const o = /** @type {any} */ ({ id: s.id, title: s.title, address: s.address });
     for (const k of ['page', 'stylesheet', 'reach']) if (s[k]) o[k] = s[k];
+    if (s.circuits) o.circuits = true;
     o.panels = (s.panels || []).flatMap(panelsOf);
     o.screens = screens.filter(x => x.surface === s.id).length;
     return o;
@@ -248,6 +257,26 @@ export function mapOf(plan) {
     return { design: d.id, name, digest: `sha256:${sha(fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n'))}` };
   }));
   const beats = scenes.flatMap(s => s.chapters.flatMap((/** @type {any} */ c) => c.beats));
+  const circuitSurfaces = plan.surfaces.filter((/** @type {any} */ s) => s.circuits).map((/** @type {any} */ s) => s.id);
+  /** @type {any} */
+  let kernels = null;
+  if (plan.kernels) {
+    const file = path.join(DESIGNS, plan.kernels.design, plan.kernels.file);
+    if (!fs.existsSync(file)) throw new Error(`${plan.id}: ${plan.kernels.design} has no ${plan.kernels.file}`);
+    if (!circuitSurfaces.length) throw new Error(`${plan.id}: names a kernels document and no surface that draws circuits`);
+    const doc = json(file);
+    kernels = {
+      design: plan.kernels.design,
+      file: plan.kernels.file,
+      digest: digestOf(doc),
+      rule: KERNEL_RULE,
+      kernels: doc.kernels.map((/** @type {any} */ k) => ({ id: k.id, word: k.word, runtime: k.runtime })),
+      profiles: Object.fromEntries(Object.entries(doc.profiles || {}).map(([p, v]) => [p, /** @type {any} */ (v).kernel])),
+      run: doc.kernels[0].id,
+      surfaces: circuitSurfaces,
+    };
+  } else if (circuitSurfaces.length) throw new Error(`${plan.id}: its surfaces draw circuits and it names no kernels document`);
+  const screenOn = new Map(screens.map(s => [s.id, s.surface]));
   return {
     $schema: '../contracts/coverage.draft.schema.json',
     plan: { id: plan.id, title: plan.title, dependsOn: plan.dependsOn || [], about: plan.about },
@@ -257,7 +286,8 @@ export function mapOf(plan) {
     screens,
     captures: [...captures.values()],
     adopted: { contracts, styles },
-    evidence: EVIDENCE,
+    ...(kernels ? { kernels } : {}),
+    evidence: kernels ? { ...EVIDENCE, kernels: KERNEL_EVIDENCE } : EVIDENCE,
     totals: {
       scenes: scenes.length,
       chapters: scenes.reduce((n, s) => n + s.chapters.length, 0),
@@ -270,6 +300,7 @@ export function mapOf(plan) {
       panels: outSurfaces.reduce((/** @type {number} */ n, /** @type {any} */ s) => n + s.panels.length, 0),
       contracts: contracts.length,
       styles: styles.length,
+      ...(kernels ? { kernels: [...captures.values()].filter(c => circuitSurfaces.includes(screenOn.get(c.screen))).length } : {}),
     },
   };
 }
@@ -340,6 +371,15 @@ export function sectionOf(map, plan) {
   L.push('');
   L.push(`**The captures.** ${plan.captures.map(ruleWords).join('. ')}. ${t.captures} captures in all.`);
   L.push('');
+  if (map.kernels) {
+    const K = map.kernels;
+    const word = (/** @type {string} */ id) => K.kernels.find((/** @type {any} */ k) => k.id === id)?.word ?? id;
+    const titles = K.surfaces.map((/** @type {string} */ id) => `*${map.surfaces.find((/** @type {any} */ x) => x.id === id).title}*`);
+    const on = titles.length > 1 ? `${titles.slice(0, -1).join(', ')} and ${titles[titles.length - 1]}` : titles[0];
+    const prof = Object.entries(K.profiles);
+    L.push(`**The runtime kernels in every circuit** ([the shared engine's decision 11](sej-engine-integration.md#11-every-circuit-stands-its-runtime-kernels-over-its-providers)). On ${on}, every provider a circuit draws stands under the runtime kernel that runs it, wired to it once. The kernels are ${K.kernels.map((/** @type {any} */ k) => `${k.word} (${k.runtime})`).join(', ')}, from ${code(`${K.design}/${K.file}`)} at \`${K.digest}\`. ${prof.length} providers have a profile that names their kernel (${prof.map(([p, k]) => `${code(p)} on ${word(/** @type {string} */ (k))}`).join(', ')}), and a provider whose port declares its entries' language is profiled by it. Every other provider stands under the run's own kernel through the generic capability invocation: ${word(K.run)} when the run names none. Every capture of a screen on these surfaces (${t.kernels} of them) records each provider it draws, the kernel it stands under, how, and its wires to a kernel. The verifier holds each provider to this rule, and each surface to at least one capture that draws one.`);
+    L.push('');
+  }
   const byDesign = (/** @type {any[]} */ list) => [...new Set(list.map(x => x.design))].map(d => `${code(d)}: ${list.filter(x => x.design === d).map(x => code(x.name)).join(', ')}`).join('; ');
   L.push(`**Taken from the designs.** Contracts: ${map.adopted.contracts.length ? byDesign(map.adopted.contracts) : 'none'}. Stylesheets: ${map.adopted.styles.length ? byDesign(map.adopted.styles) : 'none'}. Each is in the map with the digest it was taken at.`);
   L.push('');
@@ -373,6 +413,7 @@ export function exampleOf(map) {
       screenshot: file(`${dir}/shots/${c.replace(/[/@]/g, '_')}.png`),
       console: { errors: 0, warnings: 0, log: file(`${dir}/console/${c.replace(/[/@]/g, '_')}.log`) },
       admitted: [],
+      ...(map.kernels && map.kernels.surfaces.includes(screen.surface) ? { kernels: { run: null, providers: [] } } : {}),
     }])),
     panels: surface ? { [`${surface.id}/${surface.panels[0].id}`]: { capture: screen.captures[0], handle: true, variable: surface.panels[0].variable, fixed: false } } : {},
     contracts: map.adopted.contracts.length ? { [`${map.adopted.contracts[0].design}/${map.adopted.contracts[0].name}`]: { file: 'the sfx-platform contract it became', held: true, documents: 1 } } : {},
@@ -434,6 +475,39 @@ export function verify(map, ledger, o = {}) {
     if (screenSurface.get(captureScreen.get(e.capture)) !== s.id) add('panel', key, `was evidenced on ${e.capture}, which is no capture of a screen on ${s.title}`);
     if (rules.panel.includes('handle') && e.handle !== true) add('panel', key, 'has no working handle');
     if (rules.panel.includes('variable') && (e.variable !== p.variable || e.fixed)) add('panel', key, e.fixed ? 'has a fixed size' : `is sized by ${e.variable}, not ${p.variable}`);
+  }
+  if (map.kernels && rules.kernels) {
+    const K = map.kernels;
+    const kernelIds = new Set(K.kernels.map((/** @type {any} */ k) => k.id));
+    const drawsCircuits = new Set(K.surfaces);
+    /** @type {Set<string>} */
+    const seen = new Set();
+    for (const c of map.captures) {
+      const e = (ledger.captures || {})[c.id];
+      if (!e) continue;
+      const surf = screenSurface.get(c.screen);
+      if (!e.kernels) {
+        if (drawsCircuits.has(surf) && rules.kernels.includes('recorded')) add('capture', c.id, 'records no providers and kernels, on a surface that draws circuits');
+        continue;
+      }
+      const run = e.kernels.run ?? K.run;
+      if (e.kernels.providers.length) seen.add(surf);
+      for (const p of e.kernels.providers) {
+        const where = `${c.id} ${p.id}`;
+        if (rules.kernels.includes('wired')) {
+          if (!p.kernel) add('kernel', where, 'stands under no runtime kernel');
+          else if (!kernelIds.has(p.kernel)) add('kernel', where, `stands under ${p.kernel}, which is no kernel of the document`);
+          if (p.wires !== 1) add('kernel', where, `has ${p.wires} wires to a kernel, not one`);
+        }
+        if (rules.kernels.includes('rule') && p.kernel) {
+          const own = K.profiles[p.id];
+          if (!p.through) add('kernel', where, 'says no way its kernel runs it');
+          else if (own && (p.kernel !== own || p.through !== 'profile')) add('kernel', where, `stands under ${p.kernel} by ${p.through}; its profile names ${own}`);
+          else if (!own && p.through === 'generic-capability-invocation' && p.kernel !== run) add('kernel', where, `stands under ${p.kernel} by the generic capability invocation; the run's kernel is ${run}`);
+        }
+      }
+    }
+    if (rules.kernels.includes('seen')) for (const sid of K.surfaces) if (!seen.has(sid)) add('kernels', sid, 'a provider drawn under its kernel has no evidence');
   }
   const takenKeys = { contracts: new Set(map.adopted.contracts.map((/** @type {any} */ x) => `${x.design}/${x.name}`)), styles: new Set(map.adopted.styles.map((/** @type {any} */ x) => `${x.design}/${x.name}`)) };
   for (const key of takenKeys.contracts) {

@@ -5,11 +5,13 @@
   "doc": "coding-agent-integration.md",
   "dependsOn": ["sej-engine"],
   "about": "The coding agent's page grown in place: projects, a repository read into a circuit group, existing code into reusable capabilities, a turn as it goes, the spec, reveal, fixtures and findings, and the repair agent's dock; every one of the design's scenes replayed against the page's own step.",
+  "kernels": { "design": "circuit-maintenance", "file": "data/kernels.json" },
   "surfaces": [
     {
       "id": "agent",
       "title": "The coding agent, a place of the shell",
       "address": "/circuit/agent",
+      "circuits": true,
       "page": "live-circuit/circuit/agent.html",
       "stylesheet": "live-circuit/circuit/agent.css",
       "panels": [{ "design": "coding-agent", "file": "data/look.json", "pointer": "/panels/app" }]

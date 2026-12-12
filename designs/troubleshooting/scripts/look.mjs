@@ -12,7 +12,7 @@
  *
  *   review              the review page, top and its sections
  *   beats-<scene>       every beat of a scene, paused at it (the state the scene leaves there)
- *   play-<scene>        the scene played by its player at speed, a shot every few seconds
+ *   play-<scene>        the scene played by its player at speed, a shot every few seconds, until it ends or the page throws
  *
  *   CHROME    the Chrome executable (default: the pipe driver's own search)
  */
@@ -41,6 +41,7 @@ const beatsOf = (/** @type {string} */ id) => JSON.parse(fs.readFileSync(path.jo
 const SEEN = `JSON.stringify({
   place: document.querySelector('.viewbar .seg-b.on[data-t^="place:"]')?.getAttribute('data-t') ?? '',
   frame: (() => { const f = document.querySelector('.tb-frame'); return f && f.style.display !== 'none' && f.getAttribute('src') ? f.getAttribute('src').replace(/^.*\\/designs\\//, '') : ''; })(),
+  step: document.querySelector('.pl-badge small')?.textContent ?? '',
   say: document.querySelector('.pl-say p')?.textContent?.slice(0, 90) ?? '',
   dock: [...document.querySelectorAll('.tb-dock [data-t]')].map((e) => e.getAttribute('data-t')).filter((t) => /^(hyp|angle|finding|remedy|verify|done)/.test(t)).join(' '),
   overflow: document.documentElement.scrollWidth > innerWidth })`;
@@ -68,7 +69,7 @@ const LOOKS = [
     for (let i = 0; i < 80; i += 1) {
       await page.sleep(3000);
       await shot(String(i).padStart(2, '0'));
-      if (await page.evaluate(`!!document.querySelector('.pl-say p.pl-end')`)) break;
+      if (page.errors.length || await page.evaluate(`!!document.querySelector('.pl-say p.pl-end')`)) break;
     }
   } })),
 ];

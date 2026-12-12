@@ -706,6 +706,8 @@ Every circuit the page draws stands, above each provider, the runtime kernel tha
 
 **What the design holds.** Every circuit the page draws, every command's and every SEJ source's in `data/sej/`, stands each provider under exactly the kernel `kernelOfProvider` names, its mark drawn: 41 circuits and 153 providers (`scripts/check.mjs`). The Lifecycle's check holds the same for every one of its circuits, the route through each provider's kernel, and its folded placements at both widths.
 
+**Proved** by the plan's coverage map ([Coverage](#coverage-every-scene-and-screen-traced-and-proved)): every capture of a screen on a surface that draws circuits records each provider the drawing has, the kernel it is wired to, how that kernel runs it and its wires to a kernel, and the verifier holds every one to this rule. The plan is not complete while a provider stands under no kernel, under another kernel than the rule gives it, or under more than one.
+
 **Reason:** the owner, 2026-12-12: “The runtime kernel (Node, C#, Python, Java) must exist in the scenario circuit topology above each provider.” The page authors capabilities that the kernels run, so every circuit it draws shows them.
 
 ## Step 1: the governing documents, in sfx-platform
@@ -887,7 +889,7 @@ This plan's coverage map names every scene of API catalogue maintenance and ever
 
 <!-- coverage:begin: written by docs/integration/scripts/coverage.mjs from docs/integration/plans/api-catalogue-maintenance.json and the designs' data. Do not edit it by hand: run the tool. -->
 
-**The map:** [`docs/integration/coverage/api-catalogue-maintenance.json`](integration/coverage/api-catalogue-maintenance.json), held to [its contract](integration/contracts/coverage.draft.schema.json). Map digest `sha256:3b338980e04bcb4b3a713400e9571eae81b50d922760ebb87f1348eaae0722bc`. Every count here is the map's, read from the designs' data; where other prose in this plan gives a different number, the map is right.
+**The map:** [`docs/integration/coverage/api-catalogue-maintenance.json`](integration/coverage/api-catalogue-maintenance.json), held to [its contract](integration/contracts/coverage.draft.schema.json). Map digest `sha256:0cabf9a735f510787de4e5b3f0a5d3621c65f03a39018bfd5825e84fe3cdc5bb`. Every count here is the map's, read from the designs' data; where other prose in this plan gives a different number, the map is right.
 
 | Design | Plays on | Replayed by | Scenes | Screens | Beats | With SEJ edits | The agent's | Hooks |
 |---|---|---|---|---|---|---|---|---|
@@ -951,6 +953,8 @@ This plan's coverage map names every scene of API catalogue maintenance and ever
 | The Lifecycle view, mounted in the API catalogue | `/circuit/api-catalogue?view=lifecycle` | `live-circuit/circuit/api-catalogue/js/lifecycle-draw.js` | `live-circuit/circuit/api-catalogue.css` | `canvas` (`--lc-canvas`) · `lens` (`--lc-lens`) · `strip` (`--lc-strip`) · `dialog` (`--lc-dialog`) · `editor` (`--lc-editor`) · `source` (`--lc-source`) · `outline` (`--lc-outline`) · `agent` (`--lc-dock`) | 39 |
 
 **The captures.** every screen: the web app and the desktop app, Dark and Light, 1600 × 1000. each scene's last screen of `capability-foundation`: the web app, Dark and Light, 390 × 844. 682 captures in all.
+
+**The runtime kernels in every circuit** ([the shared engine's decision 11](sej-engine-integration.md#11-every-circuit-stands-its-runtime-kernels-over-its-providers)). On *The API catalogue* and *The Lifecycle view, mounted in the API catalogue*, every provider a circuit draws stands under the runtime kernel that runs it, wired to it once. The kernels are Node (Node 20.19.0), .NET (.NET 10.0.6), Java (Java 21.0.12), Python (Python 3.12.10), from `circuit-maintenance/data/kernels.json` at `sha256:df6db8e4a400989bc9e96c5a9d0f1deab929acabbd92fa7d47ca6ee31173a7d7`. 4 providers have a profile that names their kernel (`triage-ticket` on Node, `invoice-late-fee` on .NET, `stock-reorder` on Java, `earnings-quality` on Python), and a provider whose port declares its entries' language is profiled by it. Every other provider stands under the run's own kernel through the generic capability invocation: Node when the run names none. Every capture of a screen on these surfaces (682 of them) records each provider it draws, the kernel it stands under, how, and its wires to a kernel. The verifier holds each provider to this rule, and each surface to at least one capture that draws one.
 
 **Taken from the designs.** Contracts: `api-catalogue-maintenance`: `consumer`, `flow`, `security`, `spec-audit`, `kinds`, `look`, `surface`, `scale`, `scene`, `engineering`; `capability-foundation`: `lifecycle`, `uses`, `needs`, `kinds`, `surface`, `look`, `run`, `scene`, `view`. Stylesheets: `api-catalogue-maintenance`: `styles/catalogue.css`; `capability-foundation`: `styles/lifecycle.css`. Each is in the map with the digest it was taken at.
 

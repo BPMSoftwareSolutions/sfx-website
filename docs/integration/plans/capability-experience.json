@@ -5,6 +5,7 @@
   "doc": "capability-experience-integration.md",
   "dependsOn": ["sej-engine"],
   "about": "A run as the person who asked for it lives it, on its own page beside the console: the run page and the alignment page, each with the repair agent's dock in every state of its walk. The design plays no scenes; its screens are its pages in each state, reached by address.",
+  "kernels": { "design": "circuit-maintenance", "file": "data/kernels.json" },
   "surfaces": [
     {
       "id": "experience-run",
@@ -18,6 +19,7 @@
       "id": "experience-alignment",
       "title": "The alignment page",
       "address": "/circuit/experience?cap={capability}&run={run}",
+      "circuits": true,
       "page": "live-circuit/circuit/experience.html",
       "stylesheet": "live-circuit/circuit/experience.css",
       "panels": [{ "design": "capability-experience", "file": "data/workspaces/alignment.json", "pointer": "/blocks/6/panels" }]
@@ -26,6 +28,7 @@
       "id": "console",
       "title": "The live circuit console, with the experience switch in its bar",
       "address": "/circuit/explorer",
+      "circuits": true,
       "reach": "The console keeps every function it has today; the switch is mounted in its bar (#cm-bar)."
     }
   ],

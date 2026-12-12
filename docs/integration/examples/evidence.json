@@ -1,7 +1,7 @@
 {
   "$schema": "../contracts/evidence.draft.schema.json",
   "plan": "run-analysis",
-  "map": "sha256:ecf957f6c0f71e14c5d16ea5a37449f6bcbae9a6bc7036e0952eb9608ffbb7d6",
+  "map": "sha256:817e23d99f73e3ac1a8f00a21e7915769800d50074c09495a747a2f0d770b9cd",
   "platform": {
     "commit": "0000000",
     "at": "2026-12-12T00:00:00Z"
@@ -94,7 +94,11 @@
           "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
         }
       },
-      "admitted": []
+      "admitted": [],
+      "kernels": {
+        "run": null,
+        "providers": []
+      }
     },
     "run-analysis/agent/record@web-light-1600": {
       "run": "capture",
@@ -110,7 +114,11 @@
           "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
         }
       },
-      "admitted": []
+      "admitted": [],
+      "kernels": {
+        "run": null,
+        "providers": []
+      }
     }
   },
   "panels": {

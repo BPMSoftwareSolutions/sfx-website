@@ -619,6 +619,8 @@ Every circuit the page draws stands, above each provider, the runtime kernel tha
 - **Lit from the evidence.** The Run document lights a kernel once the run's evidence shows a step reached one of the providers it runs, and leaves it lit (the design's `lightsOfExec(I, ex, c, upTo, kernels)`). The transport's cursor lights it in step with the provider.
 - **A click.** A click on a kernel opens the lens like any part. It holds no expression, so `sejSection` says so, and the lens names the kernel, its runtime and the providers it runs.
 
+**Proved** by the plan's coverage map ([Coverage](#coverage-every-scene-and-screen-traced-and-proved)): every capture of a screen on a surface that draws circuits records each provider the drawing has, the kernel it is wired to, how that kernel runs it and its wires to a kernel, and the verifier holds every one to this rule. The plan is not complete while a provider stands under no kernel, under another kernel than the rule gives it, or under more than one.
+
 **Reason:** the owner, 2026-12-12: “The runtime kernel (Node, C#, Python, Java) must exist in the scenario circuit topology above each provider.” A run's circuit is where an engineer reads what ran, and what ran each provider is its kernel.
 
 ## Step 1: the governing documents, in sfx-platform
@@ -743,7 +745,7 @@ This plan's coverage map names every scene of Run Analysis, with every chapter, 
 
 <!-- coverage:begin: written by docs/integration/scripts/coverage.mjs from docs/integration/plans/run-analysis.json and the designs' data. Do not edit it by hand: run the tool. -->
 
-**The map:** [`docs/integration/coverage/run-analysis.json`](integration/coverage/run-analysis.json), held to [its contract](integration/contracts/coverage.draft.schema.json). Map digest `sha256:ecf957f6c0f71e14c5d16ea5a37449f6bcbae9a6bc7036e0952eb9608ffbb7d6`. Every count here is the map's, read from the designs' data; where other prose in this plan gives a different number, the map is right.
+**The map:** [`docs/integration/coverage/run-analysis.json`](integration/coverage/run-analysis.json), held to [its contract](integration/contracts/coverage.draft.schema.json). Map digest `sha256:817e23d99f73e3ac1a8f00a21e7915769800d50074c09495a747a2f0d770b9cd`. Every count here is the map's, read from the designs' data; where other prose in this plan gives a different number, the map is right.
 
 | Design | Plays on | Replayed by | Scenes | Screens | Beats | With SEJ edits | The agent's | Hooks |
 |---|---|---|---|---|---|---|---|---|
@@ -769,6 +771,8 @@ This plan's coverage map names every scene of Run Analysis, with every chapter, 
 | Run analysis, a place of the shell | `/circuit/run-analysis` | `live-circuit/circuit/run-analysis.html` | `live-circuit/circuit/run-analysis.css` | `cx-side` (`--cx-side`) · `circuit` (`--cx-h`) · `waterfall-labels` (`--wf-label`) · `sql-agent` (`--sq-agent`) · `newrun-preview` (`--nr-side`) · `newrun-circuit` (`--nr-circuit`) · `session-authoring` (`--ses-auth`) · `agent` (`--dock-w`) · `calendar` (`--dtp-cal`) | 32 |
 
 **The captures.** every screen: the web app and the desktop app, Dark and Light, 1600 × 1000. each scene's last screen: the web app, Dark and Light, 390 × 844. 142 captures in all.
+
+**The runtime kernels in every circuit** ([the shared engine's decision 11](sej-engine-integration.md#11-every-circuit-stands-its-runtime-kernels-over-its-providers)). On *Run analysis, a place of the shell*, every provider a circuit draws stands under the runtime kernel that runs it, wired to it once. The kernels are Node (Node 20.19.0), .NET (.NET 10.0.6), Java (Java 21.0.12), Python (Python 3.12.10), from `circuit-maintenance/data/kernels.json` at `sha256:df6db8e4a400989bc9e96c5a9d0f1deab929acabbd92fa7d47ca6ee31173a7d7`. 4 providers have a profile that names their kernel (`triage-ticket` on Node, `invoice-late-fee` on .NET, `stock-reorder` on Java, `earnings-quality` on Python), and a provider whose port declares its entries' language is profiled by it. Every other provider stands under the run's own kernel through the generic capability invocation: Node when the run names none. Every capture of a screen on these surfaces (142 of them) records each provider it draws, the kernel it stands under, how, and its wires to a kernel. The verifier holds each provider to this rule, and each surface to at least one capture that draws one.
 
 **Taken from the designs.** Contracts: `run-analysis`: `surface`, `look`, `commands`, `grains`, `claims`, `forks`, `scene`. Stylesheets: `run-analysis`: `styles/run-analysis.css`. Each is in the map with the digest it was taken at.
 

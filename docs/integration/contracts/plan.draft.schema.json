@@ -13,6 +13,16 @@
     "doc": { "type": "string", "pattern": "^[a-z0-9-]+-integration\\.md$", "description": "The plan, a file of docs/. Its coverage section is written between the coverage markers." },
     "dependsOn": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/slug" }, "description": "Plans adopted first." },
     "about": { "type": "string", "minLength": 1, "maxLength": 600 },
+    "kernels": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["design", "file"],
+      "properties": {
+        "design": { "$ref": "#/$defs/slug" },
+        "file": { "type": "string", "pattern": "^[a-z0-9][a-z0-9/._-]*\\.json$", "description": "A file of the design's folder, held to its kernels contract." }
+      },
+      "description": "The runtime kernels document the plan's circuits are drawn with (its kernels and the providers' profiles), taken by digest. Every provider a circuit draws on a surface marked `circuits` stands under the kernel that runs it: its profile's, else the run's through the generic capability invocation (the shared engine's decision 11)."
+    },
     "surfaces": {
       "type": "array",
       "minItems": 1,
@@ -27,6 +37,7 @@
           "page": { "type": "string", "maxLength": 200, "description": "The sfx-platform page or module that draws it." },
           "stylesheet": { "type": "string", "maxLength": 200, "description": "The sfx-platform stylesheet that holds its look." },
           "reach": { "type": "string", "maxLength": 300, "description": "How a person reaches it, when the address alone does not." },
+          "circuits": { "type": "boolean", "description": "The surface draws circuits: every capture of a screen on it records each provider it draws and the kernel that provider is wired to, held to the map's kernels rule." },
           "panels": {
             "type": "array",
             "items": {

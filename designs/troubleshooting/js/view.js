@@ -163,10 +163,17 @@ export function complete(D, s) {
   return statusOf(D, inv, s, inv.cause).status === 'established' && inv.remedies.every((/** @type {any} */ r) => s.made.includes(r.id)) && inv.verify.every((/** @type {any} */ v) => s.verified.includes(v.id)) && checkedFrom(D, inv, s).length >= D.look.troubleshoot.verifiedFrom;
 }
 
+/** The places the view bar's switch draws, in the rail's order. @param {any} D */
+export const placesShown = (D) => D.shell.places.filter((/** @type {any} */ x) => D.surface.shell.rail.includes(x.id));
+
 /** Every target the screen draws now, as beats name them (the held page's own parts aside: in:<target>). @param {any} D @param {any} s */
 export function targets(D, s) {
-  const inv = invOf(D, s), sc = screenOf(D, s.screen), out = new Set(['agent', 'status:workspace', 'screen:frame', 'screen:words', 'close']);
-  for (const p of D.shell.places) out.add(`place:${p.id}`);
+  const inv = invOf(D, s), sc = screenOf(D, s.screen), out = new Set(['agent', 'status:workspace']);
+  if (sc.held || sc.kind === 'reads' || sc.kind === 'workspace') out.add('screen:frame');
+  if (sc.kind === 'observed') out.add('screen:words');
+  // An open explanation is pressed to close it; nothing else open draws a close.
+  if (s.dock && s.open?.kind === 'hyp') out.add('close');
+  for (const p of placesShown(D)) out.add(`place:${p.id}`);
   if (sc.place === 'workspace') for (const x of D.surface.shell.sections.workspace) out.add(`section:${x.id}`);
   if (sc.kind === 'strip' && !sc.strip.run) { out.add('input:objective'); out.add('objective:go'); }
   if (!s.dock) return out;
@@ -174,7 +181,7 @@ export function targets(D, s) {
   for (const h of shownHyps(inv, s)) out.add(`hyp:${h.id}`);
   for (const a of inv.angles) {
     if (s.read.includes(a.id)) out.add(`angle:${a.id}`);
-    else if (here(D, s, a.screen)) { if (a.run) { out.add(`angle:${a.id}`); if (s.drafted.includes(a.id)) out.add(`run:${a.id}`); } else out.add(`read:${a.id}`); }
+    else if (here(D, s, a.screen)) { if (a.run) out.add(s.drafted.includes(a.id) ? `run:${a.id}` : `angle:${a.id}`); else out.add(`read:${a.id}`); }
   }
   for (const f of shownFindings(inv, s)) { out.add(`finding:${f.id}`); if (f.need) out.add(`need:${f.need}`); }
   if (statusOf(D, inv, s, inv.cause).status === 'established') {
@@ -214,7 +221,7 @@ function top(D, s) {
 /** The view bar: the places as the switch, and the open place's views or sections beside it. @param {any} D @param {any} s */
 function viewbar(D, s) {
   const sc = screenOf(D, s.screen), p = placeOf(D, sc.place);
-  const places = D.shell.places.filter((/** @type {any} */ x) => D.surface.shell.rail.includes(x.id) && x.group !== 'foot' || x.id === 'workspace');
+  const places = placesShown(D);
   const seg = places.map((/** @type {any} */ x) => btn(`place:${x.id}`, `${icon(x.glyph)}${x.id === p.id ? `<span>${esc(x.label)}</span>` : `<span class="sr">${esc(x.label)}</span>`}`, `seg-b${x.id === p.id ? ' on' : ''}`, x.title)).join('');
   const views = (p.views?.items ?? []).map((/** @type {any} */ v) => `<span class="seg-b${v.id === sc.view ? ' on' : ''}" title="${esc(v.about)}">${icon(v.glyph)}<span>${esc(v.label)}</span></span>`).join('');
   const sections = sc.place === 'workspace' ? D.surface.shell.sections.workspace.map((/** @type {any} */ x) => btn(`section:${x.id}`, `${icon(x.glyph)}<span>${esc(x.label)}</span>`, `seg-b${x.id === sc.section ? ' on' : ''}`, x.about)).join('') : '';
@@ -244,7 +251,7 @@ function page(D, s) {
   const sc = screenOf(D, s.screen), W = D.surface.screen, p = placeOf(D, sc.place), v = viewOf(D, sc);
   if (sc.kind === 'observed') return `<div class="tb-page">${lens('red', v?.glyph ?? p.glyph, v?.label ?? p.label, fill(W.observed, sc.observed), `<p class="tb-said" data-t="screen:words">${icon('alert')}<span>${esc(sc.observed.words)}</span></p>`)}</div>`;
   if (sc.kind === 'empty') return `<div class="tb-page">${strip(D, s, { strip: { run: null } })}${lens('blue', v?.glyph ?? p.glyph, fill(D.shell.states.empty, { place: v?.label ?? p.title }), W.rule, '')}</div>`;
-  if (sc.kind === 'strip') return `<div class="tb-page">${strip(D, s, sc)}${sc.held ? `<div class="tb-held" data-frame="${esc(sc.held.key)}"></div>` : lens('blue', p.glyph, fill(D.shell.states.empty, { place: p.title }), '', '')}</div>`;
+  if (sc.kind === 'strip') return `<div class="tb-page">${strip(D, s, sc)}${sc.held ? `<div class="tb-held" data-t="screen:frame" data-frame="${esc(sc.held.key)}"></div>` : lens('blue', p.glyph, fill(D.shell.states.empty, { place: p.title }), '', '')}</div>`;
   if (sc.kind === 'reads') {
     const from = placeOf(D, sc.reads.page);
     const rows = sc.reads.rows.map((/** @type {any} */ r) => `<tr class="${r.mark ? 'tb-mark-row' : ''}"><td>${esc(r.method)} ${esc(r.route)}</td><td class="tb-ok">${esc(r.status)}</td><td>${esc(r.ms)} ms</td><td>${esc(r.answered)}</td></tr>`).join('');
@@ -259,7 +266,7 @@ function page(D, s) {
       + tile('plain', 'clock', fill(D.shell.session.expires, { at: sc.session.expires.slice(11, 16) }), sc.session.expires.slice(11, 16), sc.session.expires)
       + `</div>`)}</div>`;
   }
-  return `<div class="tb-page"><div class="tb-held" data-frame="${esc(sc.held.key)}"></div></div>`;
+  return `<div class="tb-page"><div class="tb-held" data-t="screen:frame" data-frame="${esc(sc.held.key)}"></div></div>`;
 }
 
 // ------------------------------------------------------------------ the dock: the repair agent's, in Troubleshoot

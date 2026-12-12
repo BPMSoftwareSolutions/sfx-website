@@ -4,11 +4,13 @@
   "title": "The shared SEJ engine",
   "doc": "sej-engine-integration.md",
   "about": "The one engine every page draws circuits, strips, reveals, fixture runs, findings and repairs with, proved on Maintenance by every scene of the circuit maintenance design; the console's two pages and the parity shell's bar, each with the repair agent's dock, are this plan's screens too, since they have no plan of their own.",
+  "kernels": { "design": "circuit-maintenance", "file": "data/kernels.json" },
   "surfaces": [
     {
       "id": "maintenance",
       "title": "Maintenance, drawn with the shared engine",
       "address": "/circuit/maintenance",
+      "circuits": true,
       "stylesheet": "live-circuit/circuit/sej/sej.css",
       "panels": [{ "design": "circuit-maintenance", "file": "data/look.json", "pointer": "/panels/workbench" }]
     },
@@ -16,6 +18,7 @@
       "id": "console-capability",
       "title": "The console: a capability's page",
       "address": "/circuit/explorer",
+      "circuits": true,
       "reach": "A capability open in the console: Agent in its toolbar with how many findings it has, the dock beside the circuit, its world the 16 circuits the console draws."
     },
     {

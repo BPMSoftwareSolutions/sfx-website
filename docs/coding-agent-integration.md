@@ -769,6 +769,8 @@ Every circuit on the page stands, above each provider, the runtime kernel that r
 
 **What the design holds.** Every provider of every circuit drawn, each of the 20 programs at every revision, stands under exactly the kernel `kernelOfProvider` names, its mark drawn (37 providers; `scripts/check.mjs`, "every provider of every circuit drawn stands under the runtime kernel that runs it").
 
+**Proved** by the plan's coverage map ([Coverage](#coverage-every-scene-and-screen-traced-and-proved)): every capture of a screen on a surface that draws circuits records each provider the drawing has, the kernel it is wired to, how that kernel runs it and its wires to a kernel, and the verifier holds every one to this rule. The plan is not complete while a provider stands under no kernel, under another kernel than the rule gives it, or under more than one.
+
 **Reason:** the owner, 2026-12-12: “The runtime kernel (Node, C#, Python, Java) must exist in the scenario circuit topology above each provider.” This page is where code in four languages becomes circuits, so the kernel each provider runs in is the first thing the circuit has to show.
 
 ## Step 1: the governing documents, in sfx-platform
@@ -951,7 +953,7 @@ This plan's coverage map names every scene of the coding agent, with every chapt
 
 <!-- coverage:begin: written by docs/integration/scripts/coverage.mjs from docs/integration/plans/coding-agent.json and the designs' data. Do not edit it by hand: run the tool. -->
 
-**The map:** [`docs/integration/coverage/coding-agent.json`](integration/coverage/coding-agent.json), held to [its contract](integration/contracts/coverage.draft.schema.json). Map digest `sha256:9621400342f9eaac729b6d03ce94185dd9a1af4a23a2e2c4b983c427d19dfdff`. Every count here is the map's, read from the designs' data; where other prose in this plan gives a different number, the map is right.
+**The map:** [`docs/integration/coverage/coding-agent.json`](integration/coverage/coding-agent.json), held to [its contract](integration/contracts/coverage.draft.schema.json). Map digest `sha256:f4cfe667dba2f5aa17c35d733502d5bef31c0ede4ee64463035e1491bc7335d9`. Every count here is the map's, read from the designs' data; where other prose in this plan gives a different number, the map is right.
 
 | Design | Plays on | Replayed by | Scenes | Screens | Beats | With SEJ edits | The agent's | Hooks |
 |---|---|---|---|---|---|---|---|---|
@@ -984,6 +986,8 @@ This plan's coverage map names every scene of the coding agent, with every chapt
 | The coding agent, a place of the shell | `/circuit/agent` | `live-circuit/circuit/agent.html` | `live-circuit/circuit/agent.css` | `agent` (`--dock-w`) · `rail` (`--rail-w`) · `conversations` (`--side-w`) · `conversation` (`--thread-w`) | 69 |
 
 **The captures.** every screen: the web app and the desktop app, Dark and Light, 1600 × 1000. each scene's last screen: the web app, Dark and Light, 390 × 844. 304 captures in all.
+
+**The runtime kernels in every circuit** ([the shared engine's decision 11](sej-engine-integration.md#11-every-circuit-stands-its-runtime-kernels-over-its-providers)). On *The coding agent, a place of the shell*, every provider a circuit draws stands under the runtime kernel that runs it, wired to it once. The kernels are Node (Node 20.19.0), .NET (.NET 10.0.6), Java (Java 21.0.12), Python (Python 3.12.10), from `circuit-maintenance/data/kernels.json` at `sha256:df6db8e4a400989bc9e96c5a9d0f1deab929acabbd92fa7d47ca6ee31173a7d7`. 4 providers have a profile that names their kernel (`triage-ticket` on Node, `invoice-late-fee` on .NET, `stock-reorder` on Java, `earnings-quality` on Python), and a provider whose port declares its entries' language is profiled by it. Every other provider stands under the run's own kernel through the generic capability invocation: Node when the run names none. Every capture of a screen on these surfaces (304 of them) records each provider it draws, the kernel it stands under, how, and its wires to a kernel. The verifier holds each provider to this rule, and each surface to at least one capture that draws one.
 
 **Taken from the designs.** Contracts: `coding-agent`: `program`, `repo`, `code-runs`, `transform`, `conversation`, `view`, `surface`, `look`, `languages`. Stylesheets: `coding-agent`: `styles/coding-agent.css`. Each is in the map with the digest it was taken at.
 

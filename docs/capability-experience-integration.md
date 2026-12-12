@@ -583,6 +583,8 @@ Every circuit the experience's pages draw carries the runtime kernel that runs e
 - **The run page** draws the run as the person lives it (components, beats, tiles), not a circuit, so it has no provider and no kernel to draw. Every part that opens goes to its alignment page, where the kernels are.
 - **The console's five looks**, which this plan keeps exactly as they are, stand the kernels over their providers under shared decision 11. That is built with the shared engine, not by this plan.
 
+**Proved** by the plan's coverage map ([Coverage](#coverage-every-scene-and-screen-traced-and-proved)): every capture of a screen on a surface that draws circuits records each provider the drawing has, the kernel it is wired to, how that kernel runs it and its wires to a kernel, and the verifier holds every one to this rule. The plan is not complete while a provider stands under no kernel, under another kernel than the rule gives it, or under more than one.
+
 **Reason:** the owner, 2026-12-12: “The runtime kernel (Node, C#, Python, Java) must exist in the scenario circuit topology above each provider. That was specified in the design but somehow it's getting lost in translation and not clear enough as a requirement in the integration.” The alignment page is where a person reads a capability's circuit beside its UI/UX contract, so it says what runs each call.
 
 ## Step 1: the governing documents, in sfx-platform
@@ -758,7 +760,7 @@ The design plays no scenes: its screens are its pages, each reached at its addre
 
 <!-- coverage:begin: written by docs/integration/scripts/coverage.mjs from docs/integration/plans/capability-experience.json and the designs' data. Do not edit it by hand: run the tool. -->
 
-**The map:** [`docs/integration/coverage/capability-experience.json`](integration/coverage/capability-experience.json), held to [its contract](integration/contracts/coverage.draft.schema.json). Map digest `sha256:5812e1523f6e3d849adda58ef8a896b9b8f5f34fb5f0b6d810cbfdafd362f984`. Every count here is the map's, read from the designs' data; where other prose in this plan gives a different number, the map is right.
+**The map:** [`docs/integration/coverage/capability-experience.json`](integration/coverage/capability-experience.json), held to [its contract](integration/contracts/coverage.draft.schema.json). Map digest `sha256:da41ca2ad58bf302e80144d5afdca2ecc0ad5eeb0a861ef4dbc36b36c4ce05c1`. Every count here is the map's, read from the designs' data; where other prose in this plan gives a different number, the map is right.
 
 | Design | Plays on | Replayed by | Scenes | Screens | Beats | With SEJ edits | The agent's | Hooks |
 |---|---|---|---|---|---|---|---|---|
@@ -785,6 +787,8 @@ The design plays no scenes: its screens are its pages, each reached at its addre
 | The live circuit console, with the experience switch in its bar | `/circuit/explorer` | — | — | — | 2 |
 
 **The captures.** every screen: the web app and the desktop app, Dark and Light, 1600 × 1000. 400 captures in all.
+
+**The runtime kernels in every circuit** ([the shared engine's decision 11](sej-engine-integration.md#11-every-circuit-stands-its-runtime-kernels-over-its-providers)). On *The alignment page* and *The live circuit console, with the experience switch in its bar*, every provider a circuit draws stands under the runtime kernel that runs it, wired to it once. The kernels are Node (Node 20.19.0), .NET (.NET 10.0.6), Java (Java 21.0.12), Python (Python 3.12.10), from `circuit-maintenance/data/kernels.json` at `sha256:df6db8e4a400989bc9e96c5a9d0f1deab929acabbd92fa7d47ca6ee31173a7d7`. 4 providers have a profile that names their kernel (`triage-ticket` on Node, `invoice-late-fee` on .NET, `stock-reorder` on Java, `earnings-quality` on Python), and a provider whose port declares its entries' language is profiled by it. Every other provider stands under the run's own kernel through the generic capability invocation: Node when the run names none. Every capture of a screen on these surfaces (368 of them) records each provider it draws, the kernel it stands under, how, and its wires to a kernel. The verifier holds each provider to this rule, and each surface to at least one capture that draws one.
 
 **Taken from the designs.** Contracts: `capability-experience`: `kinds`, `experience`, `timeline`, `stage`, `live`, `walk`, `dock`. Stylesheets: `capability-experience`: `styles/experience.css`. Each is in the map with the digest it was taken at.
 

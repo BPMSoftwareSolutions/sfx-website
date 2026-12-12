@@ -78,8 +78,11 @@ held.addEventListener('load', () => {
   doc.head.appendChild(style);
   doc.documentElement.dataset.theme = root.dataset.theme ?? 'dark';
 });
-/** A part of the held page, by the page's own target. @param {string} t */
-const inner = (t) => /** @type {HTMLElement | null} */ (heldDoc()?.querySelector(`[data-t="${CSS.escape(t)}"]`) ?? null);
+/** A part of the held page, by the page's own target: where a page marks a card and the button in it alike, the one that acts. @param {string} t */
+const inner = (t) => {
+  const all = [...(heldDoc()?.querySelectorAll(`[data-t="${CSS.escape(t)}"]`) ?? [])].filter((x) => x.getClientRects().length);
+  return /** @type {HTMLElement | null} */ (all.find((x) => x.matches('button, a, input, textarea, select, [data-cmd]')) ?? all.at(-1) ?? null);
+};
 /** One press on the held page, as the page takes it: a click, or words typed into a field (target and words on two lines), told to the page as its input. @param {string} p */
 function pressIn(p) {
   const [t, text] = p.split('\n');
@@ -137,14 +140,15 @@ function start(at, play) {
     el,
     frameOf: () => held,
     reveal: async (/** @type {HTMLElement} */ x) => { x.scrollIntoView({ block: 'nearest', inline: 'nearest' }); await new Promise((ok) => requestAnimationFrame(ok)); },
-    // What covers a part: an open popup in the dock, closed by pressing outside it.
-    cover: (/** @type {string} */ t) => (S.open && !/^(hyp|angle|finding|remedy|approve|close)/.test(t) ? 'close' : null),
+    // What covers a part: an open explanation in the dock, closed by pressing it, and only when the part isn't shown.
+    cover: (/** @type {string} */ t) => (t !== 'close' && targets(D, S).has('close') && !el(t) ? 'close' : null),
     // The place a part is on, pressed first when the part isn't shown yet.
     via: (/** @type {string} */ t) => {
       const inv = invOf(D, S), [k, id] = [t.split(':')[0], t.split(':').slice(1).join(':')];
       const item = k === 'read' || k === 'run' || k === 'angle' ? inv.angles.find((/** @type {any} */ a) => a.id === id) : k === 'verify' ? inv.verify.find((/** @type {any} */ v) => v.id === id) : null;
       if (item) return `place:${D.screens[item.screen].place}`;
-      if (!S.dock && !t.startsWith('place:') && !t.startsWith('in:') && !t.startsWith('status:') && !t.startsWith('section:')) return 'agent';
+      // A part of the dock is reached by opening it; nothing else is.
+      if (!S.dock && /^(input:ask|ask:go|hyp|angle|read|run|finding|need|remedy|approve|verify|done|close)(:|$)/.test(t)) return 'agent';
       return null;
     },
     covered: () => false,

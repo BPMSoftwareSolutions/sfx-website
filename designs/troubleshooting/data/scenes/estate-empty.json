@@ -132,7 +132,7 @@
         {
           "id": "estate",
           "by": "agent",
-          "say": "Back in Maintenance, In the estate stands on that run. Each of the fifteen capabilities it reached is a chip holding its own circuit.",
+          "say": "Back in Maintenance, In the estate stands on that run. Every capability it reached is a chip holding its own circuit.",
           "do": [{ "click": "place:maintenance" }, { "click": "verify:estate" }]
         },
         {

@@ -306,6 +306,8 @@ Every circuit any page draws stands, above each of its providers, the runtime ke
   Each view's trace goes `provider`, `kernel`, `provider` on every step, so the dot goes into the kernel and back, and the kernel lights as it passes and stays lit. Its popup names the providers it runs and how (by a profile, or by the generic capability invocation). Design: `designs/capability-maintenance/data/circuit/views.json` (`kernel` geometry, `trace`, tones and words), laid out by `scripts/circuit.mjs`, whose build holds that every provider in every view has exactly one wire to the kernel `kernelOfProvider` names.
 - **What each page draws it on.** Every page hands its layout `kernels.json` and its run's kernel; nothing else differs from page to page. Each of the four plans names the circuits it draws.
 
+**Proved** by the plan's coverage map ([Coverage](#coverage-every-scene-and-screen-traced-and-proved)): every capture of a screen on a surface that draws circuits records each provider the drawing has, the kernel it is wired to, how that kernel runs it and its wires to a kernel, and the verifier holds every one to this rule. The plan is not complete while a provider stands under no kernel, under another kernel than the rule gives it, or under more than one.
+
 **Reason:** the owner's words above. The kernels were drawn only where a provider had a profile, so most circuits, the estate's own among them, showed none, and the plans said a kernel resolves a fixture run without saying the circuit stands it. A circuit is the architecture's picture: SEJ and the kernels are what run it, so every circuit shows both.
 
 ## Step 1: the governing documents, in sfx-platform
@@ -355,7 +357,7 @@ This plan is adopted first, so it lays down what every later plan's coverage use
 
 <!-- coverage:begin: written by docs/integration/scripts/coverage.mjs from docs/integration/plans/sej-engine.json and the designs' data. Do not edit it by hand: run the tool. -->
 
-**The map:** [`docs/integration/coverage/sej-engine.json`](integration/coverage/sej-engine.json), held to [its contract](integration/contracts/coverage.draft.schema.json). Map digest `sha256:2d0343b5f22b441f7e3d2f080af228aa44229a5dad03a96c06349de846edabe8`. Every count here is the map's, read from the designs' data; where other prose in this plan gives a different number, the map is right.
+**The map:** [`docs/integration/coverage/sej-engine.json`](integration/coverage/sej-engine.json), held to [its contract](integration/contracts/coverage.draft.schema.json). Map digest `sha256:eb91e31daddfda25264fee5b12a63af94dac6ca32cc71240d5861a935b590e01`. Every count here is the map's, read from the designs' data; where other prose in this plan gives a different number, the map is right.
 
 | Design | Plays on | Replayed by | Scenes | Screens | Beats | With SEJ edits | The agent's | Hooks |
 |---|---|---|---|---|---|---|---|---|
@@ -404,6 +406,8 @@ This plan is adopted first, so it lays down what every later plan's coverage use
 | The shell's bar and the agent's dock, in both clients | `/circuit/explorer` | `live-circuit/circuit/shell` | — | `rail` (`--pp-rail-w`) · `sections` (`--pp-sections-w`) · `agent` (`--dock-w`) | 16 |
 
 **The captures.** every screen: the web app and the desktop app, Dark and Light, 1600 × 1000. each scene's last screen: the web app, Dark and Light, 390 × 844. the screens `sfx-platform-web-desktop-application-parity/shell/*/open`: the web app, Dark and Light, 390 × 844. 482 captures in all.
+
+**The runtime kernels in every circuit** ([the shared engine's decision 11](sej-engine-integration.md#11-every-circuit-stands-its-runtime-kernels-over-its-providers)). On *Maintenance, drawn with the shared engine* and *The console: a capability's page*, every provider a circuit draws stands under the runtime kernel that runs it, wired to it once. The kernels are Node (Node 20.19.0), .NET (.NET 10.0.6), Java (Java 21.0.12), Python (Python 3.12.10), from `circuit-maintenance/data/kernels.json` at `sha256:df6db8e4a400989bc9e96c5a9d0f1deab929acabbd92fa7d47ca6ee31173a7d7`. 4 providers have a profile that names their kernel (`triage-ticket` on Node, `invoice-late-fee` on .NET, `stock-reorder` on Java, `earnings-quality` on Python), and a provider whose port declares its entries' language is profiled by it. Every other provider stands under the run's own kernel through the generic capability invocation: Node when the run names none. Every capture of a screen on these surfaces (398 of them) records each provider it draws, the kernel it stands under, how, and its wires to a kernel. The verifier holds each provider to this rule, and each surface to at least one capture that draws one.
 
 **Taken from the designs.** Contracts: `circuit-maintenance`: `sej-source`, `sej-edit`, `sej`, `feature-spec`, `repairs`, `kernels`, `panels`, `graph`, `sweep`, `sej-vectors`. Stylesheets: `circuit-maintenance`: `styles/circuit.css`. Each is in the map with the digest it was taken at.
 
