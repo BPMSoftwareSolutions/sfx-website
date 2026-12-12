@@ -1,0 +1,57 @@
+{
+  "$schema": "../contracts/plan.draft.schema.json",
+  "id": "frontend-kernel",
+  "title": "The frontend kernel",
+  "doc": "frontend-kernel-integration.md",
+  "dependsOn": ["sej-engine", "coding-agent"],
+  "about": "The console's own files run as SEJ on the frontend kernel, the Node kernel's law hosted in the page, with thirteen host providers for what only a browser can do. Each file is converted spec first, held to its original by parity in a real browser and by fixtures through the kernel, then replaced, its sources pinned by digest in the kernel's manifest. Frontend kernel, a view of the coding agent's place, shows every file, each file's page and the kernel; the conversion is a coding agent conversation in the one dock. Both of the design's scenes are replayed against the page's own step.",
+  "kernels": { "design": "frontend-kernel", "file": "data/kernels.json" },
+  "surfaces": [
+    {
+      "id": "frontend-kernel",
+      "title": "Frontend kernel, a view of the coding agent's place",
+      "address": "/circuit/agent?frontend=files",
+      "circuits": true,
+      "page": "live-circuit/circuit/agent/js/frontend.js",
+      "stylesheet": "live-circuit/circuit/agent/frontend.css",
+      "reach": "In the coding agent's place, Frontend kernel opens Files (frontend=files), Kernel (frontend=kernel) and a file's page (frontend=file&file=<path>). The conversion is a coding agent conversation in the one dock: Agent in the bar (Ctrl J).",
+      "panels": [
+        { "design": "frontend-kernel", "file": "data/look.json", "pointer": "/panels", "except": ["dock", "player"] },
+        { "design": "sfx-platform-web-desktop-application-parity", "file": "data/workspaces/shell.json", "pointer": "/blocks/2/panels", "only": ["agent"] }
+      ]
+    }
+  ],
+  "designs": [
+    {
+      "id": "frontend-kernel",
+      "scenes": "all",
+      "surface": "frontend-kernel",
+      "replay": "live-circuit/circuit/agent/frontend/scenes.test.mjs",
+      "contracts": ["kernel", "kernels", "module", "parity", "fixtures", "view", "inventory", "uses", "surface", "look", "scene"],
+      "styles": ["styles/frontend.css"]
+    }
+  ],
+  "screens": [
+    {
+      "id": "files",
+      "design": "frontend-kernel",
+      "title": "Files: the {folder.word} folder, each file's marks, state and use case",
+      "surface": "frontend-kernel",
+      "address": "/circuit/agent?frontend=files&folder={folder.id}",
+      "reach": "Frontend kernel opens on Files; the {folder.word} folder's tile is open, its files listed with the reader's marks, each file's state and the use case it moves in.",
+      "axes": { "folder": { "file": "data/inventory.json", "pointer": "/folders", "key": "/id" } }
+    },
+    {
+      "id": "kernel",
+      "design": "frontend-kernel",
+      "title": "Kernel: its loop, its host providers and their contracts, what code becomes, its operators and its manifest",
+      "surface": "frontend-kernel",
+      "address": "/circuit/agent?frontend=kernel",
+      "reach": "Frontend kernel, then Kernel: the loop, the thirteen host providers each with its request and answer, what each effect becomes, the two operators, and every source the manifest pins."
+    }
+  ],
+  "captures": [
+    { "screens": "all", "clients": ["web", "desktop"], "themes": ["dark", "light"], "width": 1600, "height": 1000 },
+    { "screens": "last", "clients": ["web"], "themes": ["dark", "light"], "width": 390, "height": 844 }
+  ]
+}

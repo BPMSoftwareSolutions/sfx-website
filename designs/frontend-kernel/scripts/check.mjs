@@ -4,7 +4,7 @@
  * first that fails, the owner's listing and the use cases included); every glyph it names is one of the app's sprite; every need a beat files
  * and every operator's need is in needs.json; each scene's words are written to be heard (src/policy/video-production.json speech); each
  * source carries its feature spec, in step with its SEJ; every circuit the scenes draw stands the frontend kernel over each host provider it
- * calls; each scene, replayed beat by beat as the player plays it, presses only what the screen draws and ends complete (parity held on the
+ * calls, by the kernels document scripts/kernels.mjs writes (fresh); each scene, replayed beat by beat as the player plays it, presses only what the screen draws and ends complete (parity held on the
  * last revision, the file replaced); parity is fresh by digest, its last revision holding on every example at every step; and every
  * fixture, fresh by digest, holds through both runners (the shared engine's fixture law and the frontend kernel's own), each ending where
  * it expects, every source's spec proved by the fixtures its scenarios name.
@@ -21,6 +21,7 @@ import { circuitDocOfSej } from '../../circuit-maintenance/js/from-sej.js';
 import { layoutCircuit } from '../../circuit-maintenance/js/layout.js';
 import { bundle } from './bundle.mjs';
 import { DESIGN } from './compose.mjs';
+import { kernelsDoc } from './kernels.mjs';
 import { fixtureRun } from '../js/kernel.js';
 import { apply, begin, beatsOf, fixtureRuns, givenOf, initial, runnable, shellHtml, sourcesAt, targets, typeIn, viaOf } from '../js/view.js';
 
@@ -42,6 +43,9 @@ const named = [
 ];
 for (const f of ['js/view.js', 'js/review.js']) for (const x of fs.readFileSync(path.join(DESIGN, f), 'utf8').matchAll(/icon\('([a-z-]+)'\)/g)) named.push(x[1]);
 for (const g of named) ok(glyphs.has(g), `the app has no glyph ${g}`);
+
+// The kernels every circuit draws, and the coverage map holds every provider to, are what scripts/kernels.mjs writes from where each part is kept.
+ok(JSON.stringify(JSON.parse(fs.readFileSync(path.join(DESIGN, 'data/kernels.json'), 'utf8'))) === JSON.stringify(kernelsDoc()), 'data/kernels.json is stale; run node designs/frontend-kernel/scripts/kernels.mjs');
 
 // Needs: every one a beat files is kept, every beat a need names is a beat, and every operator names its need.
 const beatIds = new Set(Object.values(D.scenes).flatMap((/** @type {any} */ s) => beatsOf(s).map((/** @type {any} */ b) => `${s.id}#${b.id}`)));

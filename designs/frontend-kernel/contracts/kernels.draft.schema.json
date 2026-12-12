@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/designs/frontend-kernel/kernels.draft.json",
+  "title": "The kernels this design's circuits stand over their providers",
+  "description": "data/kernels.json, written by scripts/kernels.mjs and never by hand: circuit maintenance's runtime kernels and profiles as its data/kernels.json keeps them (each held to its contract, by reference), with the frontend kernel (data/kernel.json `kernel`) among the kernels and every host provider profiled onto it, its code pinned by the digest of the hosts module that runs it. It is what every circuit of this design draws and what the integration plan's coverage map holds each provider to. check.mjs fails while it is not what the tool writes.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "about", "from", "art", "kernels", "profiles"],
+  "properties": {
+    "$schema": { "const": "../contracts/kernels.draft.schema.json" },
+    "about": { "type": "string", "minLength": 1, "maxLength": 600 },
+    "from": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kernels", "kernel", "hosts"],
+      "properties": {
+        "kernels": { "const": "circuit-maintenance/data/kernels.json" },
+        "kernel": { "const": "frontend-kernel/data/kernel.json" },
+        "hosts": { "const": "frontend-kernel/js/hosts.js" }
+      },
+      "description": "Where each part is kept; the tool reads them there."
+    },
+    "art": { "$ref": "https://www.sidefx.io/designs/circuit-maintenance/kernels.draft.json#/properties/art" },
+    "kernels": {
+      "type": "array",
+      "minItems": 2,
+      "items": { "$ref": "https://www.sidefx.io/designs/circuit-maintenance/kernels.draft.json#/properties/kernels/items" },
+      "description": "Circuit maintenance's kernels in its order (the first is the run's kernel when a run names none), then the frontend kernel."
+    },
+    "profiles": {
+      "type": "object",
+      "propertyNames": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "maxLength": 80 },
+      "additionalProperties": {
+        "anyOf": [
+          { "$ref": "https://www.sidefx.io/designs/circuit-maintenance/kernels.draft.json#/properties/profiles/additionalProperties" },
+          { "$ref": "#/$defs/host" }
+        ]
+      },
+      "description": "Circuit maintenance's profiles, then one for each host provider."
+    }
+  },
+  "$defs": {
+    "host": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kernel", "host", "profile", "entry", "digest"],
+      "properties": {
+        "kernel": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "maxLength": 40, "description": "The frontend kernel's id." },
+        "host": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "maxLength": 40, "description": "The host provider, as data/kernel.json `hosts` names it." },
+        "profile": { "type": "string", "pattern": "^[a-z][a-z0-9-]*/[a-z][a-z0-9-]*$", "description": "<kernel>/<host>." },
+        "entry": { "type": "string", "pattern": "^frontend-kernel/js/hosts\\.js#[a-z][a-z0-9-]*$", "description": "The module and the host in it the kernel loads." },
+        "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$", "description": "The hosts module's digest; the kernel loads no code whose digest differs." }
+      }
+    }
+  }
+}

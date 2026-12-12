@@ -1,0 +1,271 @@
+{
+  "$schema": "../contracts/kernels.draft.schema.json",
+  "about": "Circuit maintenance's runtime kernels and profiles, with the frontend kernel (Node · page) among them and each of its 13 host providers profiled onto it. Written by scripts/kernels.mjs; never edited by hand.",
+  "from": {
+    "kernels": "circuit-maintenance/data/kernels.json",
+    "kernel": "frontend-kernel/data/kernel.json",
+    "hosts": "frontend-kernel/js/hosts.js"
+  },
+  "art": {
+    "catalogs": {
+      "mark": "designs/infographic-layer/data/ecosystem.json"
+    },
+    "sets": "designs/infographic-layer/data/marks",
+    "url": "/designs/infographic-layer/data/artwork/{sha256}.png"
+  },
+  "kernels": [
+    {
+      "id": "node",
+      "word": "Node",
+      "language": "node",
+      "runtime": "Node 20.19.0",
+      "art": "mark-nodejs",
+      "glyph": "braces",
+      "tone": "green"
+    },
+    {
+      "id": "csharp",
+      "word": ".NET",
+      "language": "csharp",
+      "runtime": ".NET 10.0.6",
+      "art": "mark-dotnet",
+      "glyph": "braces",
+      "tone": "violet"
+    },
+    {
+      "id": "java",
+      "word": "Java",
+      "language": "java",
+      "runtime": "Java 21.0.12",
+      "art": "mark-openjdk",
+      "glyph": "braces",
+      "tone": "amber"
+    },
+    {
+      "id": "python",
+      "word": "Python",
+      "language": "python",
+      "runtime": "Python 3.12.10",
+      "art": "mark-python",
+      "glyph": "braces",
+      "tone": "blue"
+    },
+    {
+      "id": "node-page",
+      "word": "Node · page",
+      "language": "node",
+      "runtime": "Node kernel law, in the page",
+      "art": "mark-nodejs",
+      "glyph": "braces",
+      "tone": "green"
+    }
+  ],
+  "profiles": {
+    "triage-ticket": {
+      "kernel": "node",
+      "source": "triage-ticket",
+      "file": "designs/coding-agent/data/code/triage-ticket.mjs",
+      "runtime": "Node 20.19.0",
+      "entry": {
+        "module": "triage-ticket.mjs",
+        "export": "triageTicket"
+      },
+      "digest": "sha256:1a344571f41937d8e110d2612e16baceaa23db7cb6195511562d4d926df01c55",
+      "host": {
+        "mechanicId": "generic-capability-invocation.v1",
+        "providerProfileId": "triage-ticket.node.v1",
+        "providerProfileDigest": "sha256:4d0a03ee1239a2472fb97b3477f2365ee0ba77e6e3854a3be9379b9ab24699ff",
+        "implementationRef": "designs/coding-agent/data/code/triage-ticket.mjs#triageTicket"
+      },
+      "example": "billing",
+      "given": {
+        "subject": "Charged twice for March",
+        "body": "Two identical charges on the 3rd.",
+        "tier": "standard"
+      },
+      "answer": {
+        "route": "QUEUE",
+        "queue": "BILLING",
+        "category": "billing",
+        "urgency": "normal"
+      }
+    },
+    "invoice-late-fee": {
+      "kernel": "csharp",
+      "source": "invoice-late-fee",
+      "file": "designs/coding-agent/data/code/InvoiceLateFee.cs",
+      "runtime": ".NET 10.0.6",
+      "entry": {
+        "type": "Billing.Fees.LateFees",
+        "method": "AssessAsync",
+        "assembly": "InvoiceLateFee"
+      },
+      "digest": "sha256:67304130fc01e0526367cffe3870dd4c6978516a4fad48f27a127a859ff14a70",
+      "host": {
+        "mechanicId": "generic-capability-invocation.v1",
+        "providerProfileId": "invoice-late-fee.csharp.v1",
+        "providerProfileDigest": "sha256:90ae3bd3408ef2ea495df18080823bd5b85f8ba34cb26256958c33d7de8f5cbc",
+        "implementationRef": "designs/coding-agent/data/code/InvoiceLateFee.cs#Billing.Fees.LateFees.AssessAsync"
+      },
+      "example": "contoso",
+      "given": {
+        "invoiceId": "in_3QvB8nTx2LkP",
+        "annualRateBps": 1800,
+        "graceDays": 10,
+        "maxFeeCents": 5000
+      },
+      "answer": {
+        "Status": "FeeDue",
+        "Fee": 15.45,
+        "Owed": 1858.05
+      }
+    },
+    "stock-reorder": {
+      "kernel": "java",
+      "source": "stock-reorder",
+      "file": "designs/coding-agent/data/code/StockReorder.java",
+      "runtime": "Java 21.0.12",
+      "entry": {
+        "type": "com.example.warehouse.StockReorder",
+        "method": "advise"
+      },
+      "digest": "sha256:649afba37c140f9d679a779c55949b639ae73b0ca032569d3718312da2d5dc0d",
+      "host": {
+        "mechanicId": "generic-capability-invocation.v1",
+        "providerProfileId": "stock-reorder.java.v1",
+        "providerProfileDigest": "sha256:16fda08f89563268e670d05adab4f5ce6bab0ee664c1cf4872df286aab8c70b0",
+        "implementationRef": "designs/coding-agent/data/code/StockReorder.java#com.example.warehouse.StockReorder.advise"
+      },
+      "example": "espresso",
+      "given": {
+        "sku": "CAF-10442",
+        "safetyDays": 3,
+        "coverDays": 14
+      },
+      "answer": {
+        "decision": "REORDER",
+        "orderUnits": 216,
+        "available": 90
+      }
+    },
+    "earnings-quality": {
+      "kernel": "python",
+      "source": "earnings-quality",
+      "file": "designs/coding-agent/data/code/earnings_quality.py",
+      "runtime": "Python 3.12.10",
+      "entry": {
+        "module": "earnings_quality",
+        "export": "earnings_quality"
+      },
+      "digest": "sha256:6e74c702890e00117cfb8b56c2e4e6aea17c60b9486ce6ce384087827a4ca703",
+      "host": {
+        "mechanicId": "generic-capability-invocation.v1",
+        "providerProfileId": "earnings-quality.python.v1",
+        "providerProfileDigest": "sha256:09c96fb062b243bafe26f03e4480c636448f9a918b3756199513cff0bbb18378",
+        "implementationRef": "designs/coding-agent/data/code/earnings_quality.py#earnings_quality"
+      },
+      "example": "mcd",
+      "given": {
+        "ticker": "MCD",
+        "strongAtPct": 100,
+        "weakBelowPct": 80
+      },
+      "answer": {
+        "quality": "STRONG",
+        "conversion": 1.17,
+        "free_cash_flow": 7000000000
+      }
+    },
+    "embody": {
+      "kernel": "node-page",
+      "host": "embody",
+      "profile": "node-page/embody",
+      "entry": "frontend-kernel/js/hosts.js#embody",
+      "digest": "sha256:9e7086dcb16fd47825890a59bc9c23161ebd2faee51bf2c759cc8efd2667a207"
+    },
+    "measure": {
+      "kernel": "node-page",
+      "host": "measure",
+      "profile": "node-page/measure",
+      "entry": "frontend-kernel/js/hosts.js#measure",
+      "digest": "sha256:9e7086dcb16fd47825890a59bc9c23161ebd2faee51bf2c759cc8efd2667a207"
+    },
+    "clock": {
+      "kernel": "node-page",
+      "host": "clock",
+      "profile": "node-page/clock",
+      "entry": "frontend-kernel/js/hosts.js#clock",
+      "digest": "sha256:9e7086dcb16fd47825890a59bc9c23161ebd2faee51bf2c759cc8efd2667a207"
+    },
+    "timer": {
+      "kernel": "node-page",
+      "host": "timer",
+      "profile": "node-page/timer",
+      "entry": "frontend-kernel/js/hosts.js#timer",
+      "digest": "sha256:9e7086dcb16fd47825890a59bc9c23161ebd2faee51bf2c759cc8efd2667a207"
+    },
+    "chance": {
+      "kernel": "node-page",
+      "host": "chance",
+      "profile": "node-page/chance",
+      "entry": "frontend-kernel/js/hosts.js#chance",
+      "digest": "sha256:9e7086dcb16fd47825890a59bc9c23161ebd2faee51bf2c759cc8efd2667a207"
+    },
+    "keep": {
+      "kernel": "node-page",
+      "host": "keep",
+      "profile": "node-page/keep",
+      "entry": "frontend-kernel/js/hosts.js#keep",
+      "digest": "sha256:9e7086dcb16fd47825890a59bc9c23161ebd2faee51bf2c759cc8efd2667a207"
+    },
+    "address": {
+      "kernel": "node-page",
+      "host": "address",
+      "profile": "node-page/address",
+      "entry": "frontend-kernel/js/hosts.js#address",
+      "digest": "sha256:9e7086dcb16fd47825890a59bc9c23161ebd2faee51bf2c759cc8efd2667a207"
+    },
+    "exchange": {
+      "kernel": "node-page",
+      "host": "exchange",
+      "profile": "node-page/exchange",
+      "entry": "frontend-kernel/js/hosts.js#exchange",
+      "digest": "sha256:9e7086dcb16fd47825890a59bc9c23161ebd2faee51bf2c759cc8efd2667a207"
+    },
+    "stream": {
+      "kernel": "node-page",
+      "host": "stream",
+      "profile": "node-page/stream",
+      "entry": "frontend-kernel/js/hosts.js#stream",
+      "digest": "sha256:9e7086dcb16fd47825890a59bc9c23161ebd2faee51bf2c759cc8efd2667a207"
+    },
+    "clipboard": {
+      "kernel": "node-page",
+      "host": "clipboard",
+      "profile": "node-page/clipboard",
+      "entry": "frontend-kernel/js/hosts.js#clipboard",
+      "digest": "sha256:9e7086dcb16fd47825890a59bc9c23161ebd2faee51bf2c759cc8efd2667a207"
+    },
+    "download": {
+      "kernel": "node-page",
+      "host": "download",
+      "profile": "node-page/download",
+      "entry": "frontend-kernel/js/hosts.js#download",
+      "digest": "sha256:9e7086dcb16fd47825890a59bc9c23161ebd2faee51bf2c759cc8efd2667a207"
+    },
+    "print": {
+      "kernel": "node-page",
+      "host": "print",
+      "profile": "node-page/print",
+      "entry": "frontend-kernel/js/hosts.js#print",
+      "digest": "sha256:9e7086dcb16fd47825890a59bc9c23161ebd2faee51bf2c759cc8efd2667a207"
+    },
+    "file": {
+      "kernel": "node-page",
+      "host": "file",
+      "profile": "node-page/file",
+      "entry": "frontend-kernel/js/hosts.js#file",
+      "digest": "sha256:9e7086dcb16fd47825890a59bc9c23161ebd2faee51bf2c759cc8efd2667a207"
+    }
+  }
+}

@@ -29,7 +29,7 @@ export function validator() {
   ajv.addFormat('date-time', /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$/);
   ajv.addFormat('date', /^\d{4}-\d{2}-\d{2}$/);
   ajv.addFormat('uri', /^https?:\/\/\S+$/);
-  for (const n of ['scene', 'sej-edit', 'sej-source', 'feature-spec', 'panels']) ajv.addSchema(read(`circuit-maintenance/contracts/${n}.draft.schema.json`));
+  for (const n of ['scene', 'sej-edit', 'sej-source', 'feature-spec', 'panels', 'kernels']) ajv.addSchema(read(`circuit-maintenance/contracts/${n}.draft.schema.json`));
   for (const f of dir('contracts')) ajv.addSchema(mine('contracts/' + f));
   return ajv;
 }
@@ -62,13 +62,14 @@ function readings() {
 
 export function bundle() {
   const ajv = validator();
-  const surface = mine('data/surface.json'), look = mine('data/look.json'), uses = mine('data/uses.json'), needs = mine('data/needs.json'), kernel = mine('data/kernel.json'), inventory = mine('data/inventory.json');
+  const surface = mine('data/surface.json'), look = mine('data/look.json'), uses = mine('data/uses.json'), needs = mine('data/needs.json'), kernel = mine('data/kernel.json'), inventory = mine('data/inventory.json'), kernels = mine('data/kernels.json');
   hold(ajv, 'surface', surface, 'data/surface.json');
   hold(ajv, 'look', look, 'data/look.json');
   hold(ajv, 'uses', uses, 'data/uses.json');
   hold(ajv, 'needs', needs, 'data/needs.json');
   hold(ajv, 'kernel', kernel, 'data/kernel.json');
   hold(ajv, 'inventory', inventory, 'data/inventory.json');
+  hold(ajv, 'kernels', kernels, 'data/kernels.json');
 
   // The listing's totals are its files': each folder's and the whole.
   for (const f of inventory.folders) {
@@ -120,12 +121,13 @@ export function bundle() {
   const places = surface.shell.rail.map((/** @type {string} */ id) => { const p = placesById.get(id); if (!p) throw new Error(`rail names ${id}, which the shell has no place for`); return p; });
   const shell = { places, bar: nav.bar, dock: nav.dock, rail: nav.rail, trail: nav.trail };
 
-  // Circuit maintenance's drawing data, with the frontend kernel among its kernels and every host provider profiled onto it, and the
-  // operators an expression may use: the kernels', the coding agent's declared ones and this design's.
+  // Circuit maintenance's drawing data, with its kernels taken from data/kernels.json (the frontend kernel among them and every host
+  // provider profiled onto it, as scripts/kernels.mjs writes it), and the operators an expression may use: the kernels', the coding agent's
+  // declared ones and this design's.
   const cm = cmDrawing();
   const hostsCode = text('frontend-kernel/js/hosts.js'), kernelCode = text('frontend-kernel/js/kernel.js');
-  const profiles = Object.fromEntries(kernel.hosts.map((/** @type {any} */ h) => [h.id, { kernel: kernel.kernel.id, profile: `${kernel.kernel.id}/${h.id}`, entry: `frontend-kernel/js/hosts.js#${h.id}`, digest: sha256(hostsCode) }]));
-  cm.kernels = { kernels: [...cm.kernels.kernels, kernel.kernel], profiles: { ...cm.kernels.profiles, ...profiles } };
+  cm.kernels = { kernels: kernels.kernels, profiles: kernels.profiles };
+  const profiles = Object.fromEntries(kernel.hosts.map((/** @type {any} */ h) => [h.id, kernels.profiles[h.id]]));
   const known = new Set(cm.kernel.sej.operators.map((/** @type {any} */ o) => o.op));
   cm.kernel = { sej: { operators: [...cm.kernel.sej.operators, ...[...Object.keys(CODING), ...Object.keys(MINE)].filter((op) => !known.has(op)).map((op) => ({ op, declared: true }))] } };
   const contracts = Object.fromEntries(kernel.hosts.map((/** @type {any} */ h) => [h.id, { request: h.request, answer: h.answer }]));
