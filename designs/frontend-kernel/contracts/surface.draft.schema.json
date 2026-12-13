@@ -19,7 +19,8 @@
     "player",
     "panels",
     "review",
-    "sejFile"
+    "sejFile",
+    "source"
   ],
   "properties": {
     "$schema": {
@@ -88,6 +89,16 @@
     },
     "review": {
       "type": "object"
+    },
+    "source": {
+      "type": "object",
+      "description": "The words of a source verified on its own circuit (js/view.js verifyHtml), a converted file's or a loaded document's: its head, the band before a run, the head of each group of ties, and each tie rule's words and its two ends (data/ties.json), by the rule's id.",
+      "required": ["head", "about", "circuit", "idle", "idleRun", "idleNone", "groups", "ties", "at"],
+      "properties": {
+        "groups": { "type": "object", "additionalProperties": { "type": "object", "required": ["glyph", "word", "says"] } },
+        "ties": { "type": "object", "additionalProperties": { "type": "string", "minLength": 1 } },
+        "at": { "type": "object", "additionalProperties": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "string" } } }
+      }
     },
     "sejFile": {
       "type": "object",

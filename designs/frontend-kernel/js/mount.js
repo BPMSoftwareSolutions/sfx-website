@@ -11,7 +11,7 @@
 import { morph } from '../../circuit-maintenance/js/morph.js';
 import { resizable } from '../../circuit-maintenance/js/splitter.js';
 import { mount as mountPlayer } from './player.js';
-import { apply, begin, beatsOf, seek, shellHtml, targets, typeIn, viaOf } from './view.js';
+import { apply, begin, beatsOf, runSteps, seek, shellHtml, targets, typeIn, viaOf } from './view.js';
 
 const q = new URLSearchParams(location.search);
 const root = document.documentElement;
@@ -99,9 +99,9 @@ function settle(k) {
  */
 let playing = 0;
 async function play() {
-  const token = ++playing, q = S.play, B = q ? D.catalogue.boards[q] : null, r = B?.runs?.[S.fx?.[q]];
-  if (!r) return;
-  for (let at = -1; at < r.steps; at++) {
+  const token = ++playing, q = S.play, steps = q ? runSteps(D, S, q) : 0;
+  if (!steps) return;
+  for (let at = -1; at < steps; at++) {
     if (token !== playing) return;
     render({ ...S, fxAt: at });
     await new Promise((ok) => setTimeout(ok, D.look.player.step / hooks.speed));

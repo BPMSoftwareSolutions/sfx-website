@@ -186,19 +186,22 @@
         {
           "id": "first-run",
           "by": "agent",
-          "say": "The agent runs both in this browser with the same times and timer ids handed to each. The first resume is refused.",
+          "say": "The agent runs both in this browser with the same times and timer ids handed to each. The first resume is refused, and both examples turn red on the circuit there.",
           "do": [
             {
               "turn": "agent"
             },
             {
               "click": "parity:run"
+            },
+            {
+              "click": "tie:parity-1"
             }
           ]
         },
         {
           "id": "why",
-          "say": "You open the difference. The kernel's arithmetic is exact and works in whole numbers, and the browser's clock hands it fractions of a millisecond.",
+          "say": "You open the difference beside the circuit. The kernel's arithmetic is exact and works in whole numbers, and the browser's clock hands it fractions of a millisecond.",
           "do": [
             {
               "click": "parity:diff"
@@ -208,13 +211,16 @@
         {
           "id": "mend",
           "by": "agent",
-          "say": "The fix goes into the rules again. The arithmetic rule now writes the coding agent's fraction operators, which do the floating arithmetic the code did. The file is written again, and only the steps that do arithmetic change.",
+          "say": "The fix goes into the rules again. The arithmetic rule now writes the coding agent's fraction operators, which do the floating arithmetic the code did. The file is written again, and the tie for the writing turns red until parity runs on it.",
           "do": [
             {
               "turn": "agent"
             },
             {
               "hover": "need:sej-fraction"
+            },
+            {
+              "click": "tie:written"
             }
           ],
           "mend": {
@@ -224,26 +230,35 @@
         {
           "id": "second-run",
           "by": "agent",
-          "say": "It runs them again. Every timer and frame matches on both sides, and so does every change and failure.",
+          "say": "It runs them again, and every tie on the circuit holds. Every timer and frame matches on both sides, and so does every change and failure.",
           "do": [
             {
               "turn": "agent"
             },
             {
               "click": "parity:run"
+            },
+            {
+              "click": "tie:parity-1"
             }
           ]
         },
         {
           "id": "fixtures",
           "by": "agent",
-          "say": "Then each source runs on its fixtures through the kernel, with only the hosts' answers mocked. All thirteen end where their scenarios say, a rate of zero among them.",
+          "say": "Then a tick runs on its fixture right on its circuit, with only the hosts' answers mocked. Every call to the clock and the timer holds its contracts on the kernel, and the tick ends where its scenario says.",
           "do": [
             {
               "turn": "agent"
             },
             {
-              "click": "fixture:playback-clock-speed#INVALID_REPLAY_RATE"
+              "click": "fx:playback-clock-tick:0"
+            },
+            {
+              "click": "tie:calls-timer"
+            },
+            {
+              "click": "tie:outcome"
             }
           ]
         },

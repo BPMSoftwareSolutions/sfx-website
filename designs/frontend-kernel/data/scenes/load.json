@@ -44,16 +44,13 @@
       "beats": [
         {
           "id": "pins",
-          "say": "The page trusts none of it on sight. Every digest the document carries is worked out again from what it holds, just as the boot does.",
+          "say": "The page trusts none of it on sight. Every digest the document carries is worked out again from what it holds, as the boot does, and each one is tied on the circuit.",
           "do": [
             {
-              "hover": "check:seal"
+              "click": "tie:pinned"
             },
             {
-              "hover": "check:boundary"
-            },
-            {
-              "hover": "check:sources"
+              "click": "tie:boundary"
             }
           ]
         },
@@ -62,13 +59,13 @@
           "say": "Parity held the writing against the original code. The retired copy still matches what parity ran on, and the approval names both.",
           "do": [
             {
-              "hover": "check:parity"
+              "click": "tie:written"
             },
             {
-              "hover": "check:original"
+              "click": "tie:original"
             },
             {
-              "hover": "check:approved"
+              "click": "tie:approved"
             }
           ]
         },
@@ -77,7 +74,7 @@
           "say": "The last check holds this whole document to the schema it names. The platform keeps that schema for every converted file, and this one holds it everywhere.",
           "do": [
             {
-              "hover": "check:contract"
+              "click": "tie:contract"
             }
           ]
         }
@@ -89,7 +86,7 @@
       "beats": [
         {
           "id": "module",
-          "say": "Below the checks sit its two ports and the five files that call it. The workbench page is one of them.",
+          "say": "Below the board sit its two ports and the five files that call it. The workbench page is one of them.",
           "do": [
             {
               "hover": "caller:workbench/page.js"
@@ -137,19 +134,19 @@
           "say": "Parity ran both functions on real reads of the estate. Every step gave the same values as the original code.",
           "do": [
             {
-              "hover": "example:0"
+              "click": "tie:parity-1"
             },
             {
-              "hover": "example:1"
+              "click": "tie:parity-2"
             }
           ]
         },
         {
           "id": "retained",
-          "say": "Its fixtures name their inputs by digest, so nothing is copied here. The proof records that both held when the writer ran them.",
+          "say": "Its fixtures name their inputs by digest, so nothing is copied here and none of them runs on this page. Every input they name is retained, and the proof records that both held when the writer ran them.",
           "do": [
             {
-              "click": "fixture:workbench-graph-of-graph-of-reads#GRAPH_OF_READS_DONE"
+              "click": "tie:retained"
             }
           ]
         }
@@ -188,13 +185,19 @@
         },
         {
           "id": "run",
-          "say": "These fixtures carry their own inputs, so they run right here through the kernel. Both reach the outcome they declare, with the host's answer mocked.",
+          "say": "These fixtures carry their own inputs, so they run right here on the circuit through the kernel. Each call to embody holds its contracts, and both reach the outcome they declare, with the host's answer mocked.",
           "do": [
             {
-              "click": "fixture:port:open"
+              "click": "fx:footer-open:0"
             },
             {
-              "click": "fixture:view:mount-footer"
+              "click": "fx:footer-mount-footer:0"
+            },
+            {
+              "click": "tie:calls-embody"
+            },
+            {
+              "click": "tie:outcome"
             }
           ]
         },
@@ -203,7 +206,7 @@
           "say": "Both documents are open, checked and proven. Each one holds its schema, and nothing waits on you.",
           "do": [
             {
-              "hover": "check:contract"
+              "click": "tie:contract"
             }
           ]
         }

@@ -21,7 +21,9 @@ import { fill } from '../../circuit-maintenance/js/model.js';
 import { icon } from '../../circuit-maintenance/js/lens.js';
 import { paintOf } from '../../coding-agent/js/syntax.js';
 import './operators.js';
-import { catalogueApply, catalogueScreen, catalogueTargets, catalogueVia } from './catalogue.js';
+import { catalogueApply, catalogueScreen, catalogueTargets, catalogueVia, catalogueSteps, fixtureBoard } from './catalogue.js';
+import { ruled, tiesOfRun, stillOf } from './ties.js';
+import { sha256, canonical } from '../../circuit-maintenance/js/declaration.js';
 
 /** @param {any} v */
 export const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -148,14 +150,13 @@ export function targets(D, S) {
   }
   if (S.screen === 'doc') {
     const d = docOf(D, S), src = docSource(D, S);
-    for (const c of d.loads) out.add(`check:${c.id}`);
     for (const id of d.order) out.add(`source:${id}`);
     for (const c of Object.keys(d.callers)) out.add(`caller:${c}`);
     for (const p of circuitOf(D, src).lay.parts) out.add(`part:${p.t}`);
     if (S.sel) out.add('close');
-    for (const x of docFixtures(D, d)) out.add(`fixture:${x.key}`);
-    d.examples.forEach((/** @type {any} */ _, /** @type {number} */ i) => out.add(`example:${i}`));
   }
+  const bs = boardSource(D, S);
+  if (bs) { const M = sourceBoard(D, S, bs); (M.runs ?? []).forEach((/** @type {any} */ _, /** @type {number} */ i) => out.add(`fx:${bs.id}:${i}`)); for (const t of M.ties) if (t.reached) out.add(`tie:${t.id}`); }
   if (S.screen === 'file') {
     for (const x of m.members) out.add(`member:${x.name}`);
     for (const g of mechTiles(D, m)) out.add(`mech:${g.id}`);
@@ -167,7 +168,6 @@ export function targets(D, S) {
     if (revisionNow(D, S) && S.parity !== revisionNow(D, S).n) out.add('parity:run');
     if (S.parity && !parityOf(D, S, S.parity)?.holds && !S.diff) out.add('parity:diff');
     if (holdsNow(D, S)) for (const c of m.live.controls) out.add(`live:${c.id}`);
-    if (holdsNow(D, S)) for (const f of m.fixtures) out.add(`fixture:${f.source}#${f.expect.outcome}`);
   }
   if (S.screen === 'kernel') for (const h of D.kernel.hosts) out.add(`host:${h.id}`);
   if (S.dock) {
@@ -183,8 +183,10 @@ export function viaOf(D, S, t) {
   const review = catalogueVia(D, S, t);
   if (review) return review;
   if (!S.dock && /^(input:ask|ask:go|need|approve)(:|$)/.test(t)) return 'agent';
-  if (loading(D, S) && /^(source|part|check|caller|fixture|example)$/.test(k) && S.screen !== 'doc') return `doc:${S.doc ?? D.scenes[S.scene].loads[0]}`;
-  if (/^(member|source|part|parity|live|mech)$/.test(k) && S.screen !== 'file' && moduleOf(D, S)) return `file:${moduleOf(D, S).file}`;
+  if (loading(D, S) && /^(source|part|caller|fx|tie)$/.test(k) && S.screen !== 'doc') return `doc:${S.doc ?? D.scenes[S.scene].loads[0]}`;
+  if (/^(member|source|part|parity|live|mech|fx|tie)$/.test(k) && S.screen !== 'file' && moduleOf(D, S)) return `file:${moduleOf(D, S).file}`;
+  // A source's fixture runs on that source's board: its circuit is opened first.
+  if (k === 'fx' && boardSource(D, S) && boardSource(D, S).id !== t.split(':')[1]) return `source:${t.split(':')[1]}`;
   if ((k === 'folder' || k === 'file' || k === 'doc') && S.screen !== 'files') return 'view:files';
   if (k === 'host' && S.screen !== 'kernel') return 'view:kernel';
   return null;
@@ -218,6 +220,78 @@ export function fixtureRuns(D, S) {
     fxMemo.set(key, m.fixtures.map((/** @type {any} */ f) => ({ key: `${f.source}#${f.expect.outcome}`, f, run: world[f.source] ? fixtureRunOf(world[f.source], { label: f.label, given: givenOf(m, f), answers: f.answers, expect: f.expect }, { world, kernels: D.cm.kernels, kernel: D.kernel.kernel.id }) : null })));
   }
   return /** @type {any[]} */ (fxMemo.get(key));
+}
+
+// ------------------------------------------------------------------ a source verified on its own circuit
+
+/** The source a board stands on, on the screen open: a converted file's as the scene has written it, a loaded document's. @param {any} D @param {any} S */
+export const boardSource = (D, S) => (S.screen === 'doc' ? docSource(D, S) : S.screen === 'file' ? currentSource(D, S) : null);
+/** A source's fixtures that run here, through the kernel, every host's answer mocked: a module's on its sources by now, a document's. @param {any} D @param {any} S @param {any} src */
+const fixturesOf = (D, S, src) => (S.screen === 'doc' ? docFixtures(D, docOf(D, S)) : fixtureRuns(D, S)).filter((/** @type {any} */ x) => x.f.source === src.id && x.run);
+/** A parity step as each side drew it, short: what it drew and what it handed out. @param {any} s @param {'a' | 'b'} side */
+const drawnBy = (s, side) => sha256(canonical({ drew: s.drew?.[side] ?? null, out: s.out?.[side] ?? null, faults: (s.faults ?? []).map((/** @type {any} */ x) => x[side] ?? x) })).slice(7, 15);
+/**
+ * What a source keeps that its ties read beside the run (data/ties.json): a document's pins beside what is worked out again, what was approved
+ * beside what it holds, the schema's findings, the inputs its fixtures name by digest beside those retained, and parity's examples, the
+ * original's step digests beside the writing's; a module's writing as it stands beside the one parity ran, and each example the file's
+ * drawing beside the kernel's, once parity has run. A record a source doesn't keep is null, and a tie reading it waits.
+ * @param {any} D @param {any} S @param {any} src @param {any[]} fx
+ */
+function recordsOf(D, S, src, fx) {
+  const none = { pin: null, boundary: null, original: null, approval: null, findings: null, retained: null };
+  if (S.screen === 'doc') {
+    const d = docOf(D, S), c = d.checked[src.id], named = d.fixtures.filter((/** @type {any} */ f) => f.source === src.id).flatMap((/** @type {any} */ f) => JSON.stringify(f.given).match(/sha256:[0-9a-f]{64}/g) ?? []);
+    const kept = new Set(d.retained.map((/** @type {any} */ r) => r.hash));
+    return { ...none, pin: c.pin, boundary: c.boundary, written: c.written, original: c.original, approval: d.approval,
+      findings: d.findings.filter((/** @type {any} */ x) => x.source === src.id || !d.order.includes(x.source)).map((/** @type {any} */ x) => `${x.at} ${x.says}`),
+      retained: named.length ? { named: [...new Set(named)].map((h) => h.slice(7, 19)), kept: [...new Set(named)].filter((h) => kept.has(h)).map((h) => h.slice(7, 19)) } : null,
+      parity: d.examples.map((/** @type {any} */ e) => ({ file: e.steps.map((/** @type {any} */ x) => String(x.original).slice(7, 15)), kernel: e.steps.map((/** @type {any} */ x) => String(x.generated).slice(7, 15)) })),
+      runs: fx.length ? true : null };
+  }
+  const r = revisionNow(D, S), ran = S.parity ? parityOf(D, S, S.parity) : null;
+  return { ...none, written: ran ? { now: r?.digest ?? null, ran: ran.digest } : null,
+    parity: ran ? ran.examples.map((/** @type {any} */ e) => ({ file: e.steps.map((/** @type {any} */ x) => drawnBy(x, 'a')), kernel: e.steps.map((/** @type {any} */ x) => drawnBy(x, 'b')) })) : null,
+    runs: fx.length ? true : null };
+}
+/** The labels of the parity examples a source's board ties, known before parity runs. @param {any} D @param {any} S */
+const examplesOf = (D, S) => (S.screen === 'doc' ? docOf(D, S).examples.map((/** @type {any} */ e) => String(e.from ?? '').split(' ').at(-1) || docOf(D, S).module) : (parityOf(D, S, S.parity ?? revisionNow(D, S)?.n ?? 0) ?? moduleOf(D, S).parity?.revisions[0])?.examples.map((/** @type {any} */ e) => e.label) ?? []);
+/** @type {Map<string, any>} */
+const boards = new Map();
+/**
+ * A source's verification board, as the catalogue's boards are drawn (js/catalogue.js fixtureBoard): its circuit, its fixtures that run here,
+ * each a press that runs it there through the kernel, and the ties the tie rules write for it, each read off the run of the fixture shown
+ * (js/ties.js), its records' ties standing before any run. @param {any} D @param {any} S @param {any} src
+ */
+export function sourceBoard(D, S, src) {
+  const fx = fixturesOf(D, S, src), records = recordsOf(D, S, src, fx), examples = examplesOf(D, S);
+  const key = `${S.screen}|${src.id}|${S.doc ?? ''}|${S.at}|${S.parity ?? ''}`;
+  if (!boards.has(key)) {
+    const designated = (/** @type {string} */ p) => D.kernel.profiles[p]?.kernel ?? null;
+    const rules = ruled(D.ties, src, { kernelOf: (p) => D.kernel.profiles[p]?.kernel ?? D.kernel.kernel.id, examples, records });
+    const o = { designated, board: src.id };
+    const runs = fx.map((/** @type {any} */ x) => ({ label: x.f.label ?? x.key, expect: x.f.expect.outcome, outcome: x.run.outcome, holds: x.run.holds, steps: src.steps.length, run: x.run, ok: (src.outcomes ?? []).find((/** @type {any} */ y) => y.id === x.f.expect.outcome)?.classification === 'success', ties: tiesOfRun(src, x.run, rules, records, o) }));
+    const base = rules.map((/** @type {any} */ t, /** @type {number} */ i) => ({ id: t.id, word: t.word, group: t.group, say: t.say, n: i + 1, on: t.at, ends: [...new Set(t.at.map((/** @type {string} */ x) => `part:${x}`))] }));
+    boards.set(key, { runs, base, still: stillOf(rules, records, o) });
+  }
+  const B = boards.get(key), { doc, lay } = circuitOf(D, src), n = S.fx?.[src.id] ?? null, r = n == null ? null : B.runs[n] ?? null, at = S.fxAt ?? Infinity;
+  const ties = B.base.map((/** @type {any} */ t) => { const v = r?.ties[t.id] ?? B.still[t.id]; return v ? { ...t, ...v, source: r?.label ?? '', reached: v.reached && v.step <= at, off: !!r && !v.reached && v.step <= at } : { ...t, reached: false }; });
+  return { q: src.id, W: D.surface.source, id: src.id, src, doc, lay, runs: B.runs, n: r ? n : null, r, run: r?.run ?? null, ties, open: true, kernel: D.kernel.kernel.id };
+}
+/** The steps a run on a board plays: the review's, or a source's. @param {any} D @param {any} S @param {string} q */
+export const runSteps = (D, S, q) => catalogueSteps(D, S, q) || (boardSource(D, S)?.id === q ? boardSource(D, S).steps.length : 0);
+/**
+ * The source verified on its circuit, as a board that fits the view: its fixtures above it, each run there; its proof, parity, calls and outcome
+ * tied on its parts; the parity run and its first difference in the head, the difference standing beside the circuit when it is opened.
+ * @param {any} D @param {any} S @param {any} src
+ */
+function verifyHtml(D, S, src) {
+  const M = sourceBoard(D, S, src), W = D.surface.source, reached = M.ties.filter((/** @type {any} */ t) => t.reached);
+  const tone = reached.some((/** @type {any} */ t) => !t.same) ? 'red' : reached.length && reached.length === M.ties.filter((/** @type {any} */ t) => !t.off).length ? 'green' : 'blue';
+  const m = S.screen === 'file' ? moduleOf(D, S) : null, rev = m && S.parity ? parityOf(D, S, S.parity) : null;
+  const acts = m ? `${runBtn(D, S)}${rev && !rev.holds && !S.diff ? btn('parity:diff', `${icon('difference')}<span>${esc(D.surface.parity.showDiff)}</span>`, 'act') : ''}` : '';
+  const beside = m && S.diff && rev && !rev.holds ? `<div class="fk-bp fk-diffpane" style="grid-area:diff">${diffHtml(D, S, m, rev)}</div>` : '';
+  const idle = `<div class="rp-item fk-missing"><div class="tb-row">${icon('fixture')}<b>${esc(fill(W.idle, { n: M.runs?.length ?? 0, kernel: D.kernel.kernel.word }))}</b></div><small>${esc(M.runs?.length ? W.idleRun : W.idleNone)}</small></div>`;
+  return fixtureBoard(D, S, M, tone, 'verified', acts, idle, beside, beside ? 'srcdiff' : 'src');
 }
 
 // ------------------------------------------------------------------ the circuit, from the SEJ
@@ -451,45 +525,26 @@ function fileScreen(D, S) {
   const circuitRow = `<section class="fk-circuitrow${cur && S.sel ? ' has-reveal' : ''}"><div class="fk-circuit fk-pane">${paneHead('route', W.circuit, W.circuitAbout, cur ? `<small>${esc(cur.id)}</small>` : '')}${cur ? circuitHtml(D, S, cur) : `<p class="ed-note">${icon('info')}<span>${esc(W.noCircuit)}</span></p>`}</div>${cur ? revealHtml(D, S, cur) : ''}</section>`;
 
   const head = lens(st.tone === 'plain' ? 'blue' : 'green', 'file', m.file, `${size(D, m.bytes)} · ${m.digest.slice(0, 19)}… · ${st.label}`, '');
-  return `<div class="fk-page fk-filepage">${head}${mechanicsHtml(D, S, m)}${circuitRow}<div class="fk-panes">${codePane}${sejPane}</div>${lower(D, S)}</div>`;
+  return `<div class="fk-page fk-filepage">${head}${mechanicsHtml(D, S, m)}${circuitRow}<div class="fk-panes">${codePane}${sejPane}</div>${cur ? verifyHtml(D, S, cur) : ''}${lower(D, S)}</div>`;
 }
 
-/** Under the panes: parity when it has run, else the file's ports. @param {any} D @param {any} S */
+/** Under the board: the file's ports, and once parity holds, the live panes. @param {any} D @param {any} S */
 function lower(D, S) {
-  const W = D.surface.parity, m = moduleOf(D, S);
-  if (!S.parity) {
-    const P = D.surface.file;
-    const rows = Object.entries(m.app.ports).map(([id, p]) => `<tr><td>${icon(/** @type {any} */ (p).out ? 'arrow-right' : 'signal')} <b>${esc(id)}</b></td><td>${esc(/** @type {any} */ (p).says)}</td><td>${esc(/** @type {any} */ (p).source ?? '')}</td><td>${esc(/** @type {any} */ (p).out ? '' : /** @type {any} */ (p).commit === '' ? 'state' : /** @type {any} */ (p).commit)}</td></tr>`).join('');
-    return `<section class="fk-parity">${lens('cyan', 'binding', P.ports, P.portsAbout, `${runBtn(D, S)}<table class="lk-table"><tbody>${rows}</tbody></table>`)}</section>`;
-  }
-  const rev = parityOf(D, S, S.parity), r = m.revisions.find((/** @type {any} */ x) => x.n === S.parity);
-  const name = (/** @type {any} */ a) => W.actions[a.do ?? a.method ?? a.get] ?? a.method ?? a.get ?? a.do;
-  const ex = rev.examples.map((/** @type {any} */ e, /** @type {number} */ i) => {
-    const same = e.steps.filter((/** @type {any} */ s) => s.same).length;
-    const marks = e.steps.filter((/** @type {any} */ s) => s.action).map((/** @type {any} */ s) => `<i class="fk-step ${s.same ? 'ok' : 'no'}" title="${esc(name(s.action))}">${icon(s.same ? 'check' : 'x')}</i>`).join('');
-    return `<li class="rp-item fk-ex ${e.holds ? 'is-done' : ''}" data-ex="${i}"><div class="tb-row">${icon(e.holds ? 'check-circle' : 'difference')}<b>${esc(e.label)}</b><span class="fk-st tone-${e.holds ? 'ok' : 'red'}">${esc(e.holds ? W.holds : W.differs)}</span></div><small>${esc(fill(W.steps, { same, steps: e.steps.length }))}</small><span class="fk-steps">${marks}</span></li>`;
-  }).join('');
-  let diff = '';
-  if (S.diff && !rev.holds) {
-    const e = rev.examples.find((/** @type {any} */ x) => !x.holds), s = e.steps.find((/** @type {any} */ x) => !x.same);
-    const lang = m.original.kind === 'machine' ? 'json' : 'xml';
-    const part = s.drew?.parting ?? s.out?.parting;
-    const fault = s.faults?.[0];
-    diff = `<div class="fk-diff">${lens('red', 'difference', W.diff, `${e.label} · ${name(s.action)}`,
-      (part ? `<div class="fk-two"><div><h4>${icon('file')}<span>${esc(W.file)}</span></h4><pre class="sej-out">${paint(D, D.languages[lang] ? lang : 'json', part.a)}</pre></div><div><h4>${icon('braces')}<span>${esc(W.kernel)}</span></h4><pre class="sej-out">${paint(D, D.languages[lang] ? lang : 'json', part.b)}</pre></div></div>` : '')
-      + (fault ? `<p class="ed-note">${icon('refused')}<span><b>${esc(W.fault)}</b> ${esc(fault.source ?? '')} · ${esc(fault.caught?.step ?? '')} · ${esc(fault.caught?.errors?.[0]?.message ?? fault.outcome ?? '')}</span></p>` : ''))}</div>`;
-  }
-  const live = holdsNow(D, S) ? fixturesHtml(D, S) + liveHtml(D, S) : '';
-  return `<section class="fk-parity">${lens(rev.holds ? 'green' : 'red', 'comparison', `${W.head} · ${fill(W.revision, { n: S.parity })}`, `${fill(W.after, { beat: r?.beat ?? '' })} · ${fill(W.line, { ran: m.parity.ran.slice(0, 16).replace('T', ' ') })}`,
-    `<span class="opts">${runBtn(D, S)}${!rev.holds && !S.diff ? btn('parity:diff', `${icon('difference')}<span>${esc(W.showDiff)}</span>`, 'act') : ''}</span><p class="rp-proof">${icon('digest')}<span>${esc(fill(W.digests, { file: m.parity.copy.digest.slice(7, 19), sources: rev.digest.slice(7, 19) }))}</span></p><ol class="rp-list fk-exs">${ex}</ol>${diff}${live}`)}</section>`;
+  const P = D.surface.file, m = moduleOf(D, S);
+  const rows = Object.entries(m.app.ports).map(([id, p]) => `<tr><td>${icon(/** @type {any} */ (p).out ? 'arrow-right' : 'signal')} <b>${esc(id)}</b></td><td>${esc(/** @type {any} */ (p).says)}</td><td>${esc(/** @type {any} */ (p).source ?? '')}</td><td>${esc(/** @type {any} */ (p).out ? '' : /** @type {any} */ (p).commit === '' ? 'state' : /** @type {any} */ (p).commit)}</td></tr>`).join('');
+  return `${holdsNow(D, S) ? liveHtml(D, S) : ''}${lens('cyan', 'binding', P.ports, P.portsAbout, `<table class="lk-table"><tbody>${rows}</tbody></table>`)}`;
 }
-/** Its fixtures, each run through the kernel with every host's answer mocked; the one picked drawn whole. @param {any} D @param {any} S */
-function fixturesHtml(D, S) {
-  const W = D.surface.parity, runs = fixtureRuns(D, S);
-  const rows = runs.map((x) => `<li class="rp-item fk-fx${S.fixture === x.key ? ' is-open' : ''}${x.run?.holds ? ' is-done' : ''}" tabindex="0" data-t="fixture:${esc(x.key)}"><div class="tb-row">${icon('fixture')}<b>${esc(x.f.label)}</b><span class="fk-st tone-${x.run?.holds ? 'ok' : 'red'}">${icon(x.run?.holds ? 'check-circle' : 'refused')}${esc(x.f.expect.outcome)}</span></div><small>${esc(x.f.source)} · ${esc(fill(W.fixtureBy, { kernel: D.kernel.kernel.word }))}</small></li>`).join('');
-  const open = runs.find((x) => x.key === S.fixture);
-  const all = runs.filter((x) => x.run?.holds).length;
-  return `<div class="fk-fixtures"><h4>${icon('fixture')}<span>${esc(W.fixtures)}</span><small>${esc(fill(W.fixturesHold, { holds: all, of: runs.length }))}</small></h4><ol class="rp-list fk-fxs">${rows}</ol>${open?.run ? fixtureHtmlOf(open.run, { D: D.cm, W: D.cm.panels.fixture, paint: (/** @type {string} */ l, /** @type {string} */ t) => paint(D, l, t), icon, kernels: D.cm.kernels.kernels }) : ''}</div>`;
+/**
+ * Parity's first difference, the file's drawing beside the kernel's where they part, and the fault the kernel met: it stands beside the circuit
+ * on the board once it is opened. @param {any} D @param {any} S @param {any} m @param {any} rev
+ */
+function diffHtml(D, S, m, rev) {
+  const W = D.surface.parity, name = (/** @type {any} */ a) => W.actions[a.do ?? a.method ?? a.get] ?? a.method ?? a.get ?? a.do;
+  const e = rev.examples.find((/** @type {any} */ x) => !x.holds), st = e.steps.find((/** @type {any} */ x) => !x.same), n = rev.examples.indexOf(e) + 1;
+  const lang = m.original.kind === 'machine' ? 'json' : 'xml', part = st.drew?.parting ?? st.out?.parting, fault = st.faults?.[0];
+  return `<h4 data-tie="part:event part:then">${icon('difference')}<span>${esc(W.diff)}</span><small>${esc(fill(W.diffAt, { n, step: e.steps.indexOf(st) + 1, action: name(st.action) }))}</small></h4>`
+    + (part ? `<div class="fk-dside"><h5>${icon('file')}<span>${esc(W.file)}</span></h5><pre class="sej-out">${paint(D, D.languages[lang] ? lang : 'json', part.a)}</pre></div><div class="fk-dside"><h5>${icon('braces')}<span>${esc(W.kernel)}</span></h5><pre class="sej-out">${paint(D, D.languages[lang] ? lang : 'json', part.b)}</pre></div>` : '')
+    + (fault ? `<p class="ed-note">${icon('refused')}<span><b>${esc(W.fault)}</b> ${esc(fault.source ?? '')} · ${esc(fault.caught?.step ?? '')} · ${esc(fault.caught?.errors?.[0]?.message ?? fault.outcome ?? '')}</span></p>` : '');
 }
 /** Run parity on the SEJ as it stands, offered once there is a revision to run and it hasn't run. @param {any} D @param {any} S */
 const runBtn = (D, S) => { const r = revisionNow(D, S); return r && S.parity !== r.n ? btn('parity:run', `${icon('comparison')}<span>${esc(fill(D.surface.parity.runRevision, { n: r.n }))}</span>`, 'act primary') : ''; };
@@ -542,19 +597,14 @@ export function docFixtures(D, d) {
   }
   return /** @type {any[]} */ (docFx.get(d.id));
 }
-/** A loaded SEJ document: checked as it loads, its module, its circuit with who wrote each part, the original it replaced, and its proof. @param {any} D @param {any} S */
+/**
+ * A loaded SEJ document: checked as it loads and proven on its circuit (the board: each source's pins, boundary, writing, original, approval and
+ * schema tied on its parts, parity's examples, its fixtures run there), its module, its circuit with who wrote each part, and the original it
+ * replaced beside its SEJ. @param {any} D @param {any} S
+ */
 function docScreen(D, S) {
   const W = D.surface.sejFile, d = docOf(D, S), src = docSource(D, S), K = W.kinds[d.kind];
   const head = lens('green', 'braces', d.path, fill(W.line, { bytes: size(D, d.bytes), seal: d.loads[0].value.slice(7, 19), file: d.file, kind: K.label, n: d.revision.n }), '');
-
-  // Checked as it loads: a tile for each check, and what the contract finds, by what it says and where.
-  const L = W.load;
-  const checks = d.loads.map((/** @type {any} */ c) => { const C = L.checks[c.id], bad = !c.holds; return `<button type="button" class="tile fk-check tone-${bad ? 'amber' : 'ok'}" data-t="check:${esc(c.id)}">${icon(C.glyph)}<span class="tile-l">${esc(C.label)}</span><span class="tile-v">${icon(bad ? 'finding' : 'check-circle')}</span><span class="tile-s">${esc(bad ? fill(L.findingsN, { n: d.findings.length, sources: new Set(d.findings.map((/** @type {any} */ x) => x.source)).size }) : typeof c.value === 'number' ? String(c.value) : `${String(c.value).slice(7, 19)}…`)}</span><span class="pop" role="tooltip"><b>${esc(C.label)}</b><span>${esc(C.about)}${typeof c.value === 'string' ? `\n${c.value}` : ''}</span></span></button>`; }).join('');
-  /** @type {Map<string, any[]>} */
-  const said = new Map();
-  for (const x of d.findings) { const k = `${x.at.replace(/\/\d+/g, '/*')} ${x.says}`; said.set(k, [...(said.get(k) ?? []), x]); }
-  const findings = d.findings.length ? `<h4>${icon('finding')}<span>${esc(L.findings)}</span></h4><ol class="rp-list">${[...said].map(([k, xs]) => `<li class="rp-item tb-row">${icon('finding')}<code>${esc(k)}</code><small>${esc(fill(L.findingsN, { n: xs.length, sources: new Set(xs.map((x) => x.source)).size }))}</small></li>`).join('')}</ol><p class="ed-note">${icon('route')}<span>${esc(L.route)}</span></p>` : `<p class="ed-note">${icon('check-circle')}<span>${esc(L.noFindings)}</span></p>`;
-  const load = lens(d.findings.length ? 'amber' : 'green', 'verified', L.head, L.about, `<div class="tiles fk-checks">${checks}</div>${findings}`);
 
   // The module: its shape, a port for each thing its callers use, and the files that call it.
   const B = W.boundary;
@@ -574,18 +624,7 @@ function docScreen(D, S) {
   const tabs = d.order.map((/** @type {string} */ id) => btn(`source:${id}`, `${icon('braces')}<span>${esc(id)}</span>`, `seg-b${src.id === id ? ' on' : ''}`)).join('');
   const sejPane = `<section class="fk-sej fk-pane">${paneHead('braces', F.sej, F.sejAbout)}<div class="seg fk-tabs">${tabs}</div><pre class="sej-out fk-json">${paint(D, 'json', JSON.stringify(src, null, 2))}</pre></section>`;
 
-  // Proven: parity's examples, the fixtures (run here, or given by reference), and what its boundary is proved by.
-  const P = W.proof, R = d.parity.revisions.find((/** @type {any} */ r) => r.n === d.revision.n);
-  const examples = d.examples.map((/** @type {any} */ e, /** @type {number} */ i) => { const same = e.steps.filter((/** @type {any} */ s) => s.same).length; return `<li class="rp-item fk-ex${e.holds ? ' is-done' : ''}" tabindex="0" data-t="example:${i}"><div class="tb-row">${icon(e.holds ? 'check-circle' : 'difference')}<b>${esc(String(e.from ?? '').split(' ').at(-1) || d.module)}</b><span class="fk-st tone-${e.holds ? 'ok' : 'red'}">${esc(e.holds ? D.surface.parity.holds : D.surface.parity.differs)}</span></div><small>${esc(fill(P.example, { same, steps: e.steps.length }))}</small><span class="fk-steps">${e.steps.map((/** @type {any} */ s) => `<i class="fk-step ${s.same ? 'ok' : 'no'}" title="${esc(typeof s.action === 'string' ? s.action : JSON.stringify(s.action ?? ''))}${s.original ? `\n${fill(P.digests, { original: String(s.original).slice(7, 19), generated: String(s.generated).slice(7, 19) })}` : ''}">${icon(s.same ? 'check' : 'x')}</i>`).join('')}</span></li>`; }).join('');
-  const fx = docFixtures(D, d);
-  const fxRows = fx.map((x) => `<li class="rp-item fk-fx${S.fixture === x.key ? ' is-open' : ''}${x.run?.holds || x.retained ? ' is-done' : ''}" tabindex="0" data-t="fixture:${esc(x.key)}"><div class="tb-row">${icon(x.retained ? 'database' : 'fixture')}<b>${esc(x.f.label ?? x.key)}</b><span class="fk-st tone-${x.retained || x.run?.holds ? 'ok' : 'red'}">${icon(x.retained || x.run?.holds ? 'check-circle' : 'refused')}${esc(x.f.expect.outcome)}</span></div><small>${esc(x.f.source)} · ${esc(x.retained ? P.retained : fill(P.here, { kernel: D.kernel.kernel.word }))}</small></li>`).join('');
-  const open = fx.find((x) => x.key === S.fixture);
-  const openHtml = !open ? '' : open.retained ? `<div class="fk-retained"><p class="ed-note">${icon('database')}<span>${esc(P.retainedAbout)}</span></p><ol class="rp-list">${d.retained.map((/** @type {any} */ r) => `<li class="rp-item tb-row">${icon('digest')}<code>${esc(r.hash.slice(0, 19))}…</code><small>${esc(r.file)} · ${esc(r.keys.join('.'))}</small></li>`).join('')}</ol></div>` : open.run ? fixtureHtmlOf(open.run, { D: D.cm, W: D.cm.panels.fixture, paint: (/** @type {string} */ l, /** @type {string} */ t) => paint(D, l, t), icon, kernels: D.cm.kernels.kernels }) : '';
-  const writer = d.writer ? `<p class="rp-proof">${icon('braces')}<span>${esc(fill(P.writer, { command: d.writer.command, authority: d.writer.authority, n: d.writer.revision }))}</span></p>` : '';
-  const proof = lens(R?.holds ? 'green' : 'red', 'comparison', `${P.head} · ${fill(D.surface.parity.revision, { n: d.revision.n })}`, P.about,
-    `${writer}<h4>${icon('comparison')}<span>${esc(P.examples)}</span></h4><ol class="rp-list fk-exs">${examples}</ol><div class="fk-fixtures"><h4>${icon('fixture')}<span>${esc(P.fixtures)}</span></h4><ol class="rp-list fk-fxs">${fxRows}</ol>${openHtml}</div><h4>${icon('verified')}<span>${esc(P.passed)}</span></h4><span class="fk-marks">${d.proof.passed.map((/** @type {string} */ c) => `<span class="fk-st tone-ok">${icon('check')}${esc(c)}</span>`).join('')}</span>`);
-
-  return `<div class="fk-page fk-filepage fk-docpage">${head}${load}${module}${circuitRow}<div class="fk-panes">${codePane}${sejPane}</div><section class="fk-parity">${proof}</section></div>`;
+  return `<div class="fk-page fk-filepage fk-docpage">${head}${verifyHtml(D, S, src)}${module}${circuitRow}<div class="fk-panes">${codePane}${sejPane}</div></div>`;
 }
 
 // ------------------------------------------------------------------ Kernel

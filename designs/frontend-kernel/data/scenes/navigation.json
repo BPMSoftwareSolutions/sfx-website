@@ -247,19 +247,22 @@
         {
           "id": "first-run",
           "by": "agent",
-          "say": "The agent runs both in this browser, the file and its expressions, on three real declarations. They agree until a tree opens.",
+          "say": "The agent runs both in this browser, the file and its expressions, on three real declarations. They agree until a tree opens, and each example turns red on the circuit from there.",
           "do": [
             {
               "turn": "agent"
             },
             {
               "click": "parity:run"
+            },
+            {
+              "click": "tie:parity-1"
             }
           ]
         },
         {
           "id": "why",
-          "say": "You open the first difference. The kernel's object entries sorts the keys and won't take a list. So the members come out in another order, and the callers list is refused.",
+          "say": "You open the first difference beside the circuit. The kernel's object entries sorts the keys and won't take a list. So the members come out in another order, and the callers list is refused.",
           "do": [
             {
               "click": "parity:diff"
@@ -269,13 +272,16 @@
         {
           "id": "mend",
           "by": "agent",
-          "say": "The fix goes into the rules, never into the expressions. The members rule now writes the frontend's entries, which keeps the order and takes a list, and the file is written again. Only the tree changes.",
+          "say": "The fix goes into the rules, never into the expressions. The members rule now writes the frontend's entries, which keeps the order and takes a list, and the file is written again. The tie for the writing turns red, since parity ran on the one before.",
           "do": [
             {
               "turn": "agent"
             },
             {
               "hover": "need:frontend-operators"
+            },
+            {
+              "click": "tie:written"
             }
           ],
           "mend": {
@@ -285,26 +291,38 @@
         {
           "id": "second-run",
           "by": "agent",
-          "say": "It runs them again. Every step draws the same elements, and the navigate port carries the same targets the callback did.",
+          "say": "It runs them again, and every tie on the circuit holds. Every step draws the same elements, and the navigate port carries the same targets the callback did.",
           "do": [
             {
               "turn": "agent"
             },
             {
               "click": "parity:run"
+            },
+            {
+              "click": "tie:parity-1"
             }
           ]
         },
         {
           "id": "fixtures",
           "by": "agent",
-          "say": "Then each source runs on its fixtures through the kernel, with only the host's answer mocked. All six end where their scenarios say, and two of them end in a declared failure.",
+          "say": "Then the drawing runs on its fixtures right on its circuit, with only the host's answer mocked. Every call to embody holds its contracts on the kernel, and the page that can't draw ends in its declared failure.",
           "do": [
             {
               "turn": "agent"
             },
             {
-              "click": "fixture:navigation-render-detail#NOT_DRAWN"
+              "click": "fx:navigation-render-detail:0"
+            },
+            {
+              "click": "tie:calls-embody"
+            },
+            {
+              "click": "fx:navigation-render-detail:1"
+            },
+            {
+              "click": "tie:outcome"
             }
           ]
         },

@@ -155,6 +155,10 @@ function loadedOf(ajv, inventory, opened) {
       ...summary, retired: doc.parity.copy.path, ports: W.app.ports, original: W.original, callers: doc.boundary.callers, checks: doc.boundary.checks, pins, parity: doc.parity,
       sources: doc.sources, trace: E.trace ?? {}, examples: E.examples ?? [], fixtures: E.fixtures ?? [], retained: E.retained ?? [], writer: E.writer ?? null,
       holes: E.holes ?? [], proof: doc.proof, code, digest: sha256(code),
+      // Each source's pins beside what is worked out again from what the document holds, and what the person approved beside what it holds,
+      // so each check stands on the source's circuit as a tie with both its ends (data/ties.json).
+      checked: Object.fromEntries(W.sources.map((/** @type {string} */ s) => { const p = pinOf(s); return [s, { pin: { pinned: p?.digest ?? null, computed: sha256(canonical(doc.sources[s])) }, boundary: { pinned: p?.boundary ?? null, computed: boundary }, written: { now: W.revision.digest, ran: p?.parity ?? null }, original: { pinned: p?.original ?? null, computed: sha256(code) } }]; })),
+      approval: { approved: { original: A.original, writing: A.writing, boundary: A.boundary }, holds: { original: sha256(code), writing: W.revision.digest, boundary } },
     };
   }
   return out;
@@ -162,9 +166,10 @@ function loadedOf(ajv, inventory, opened) {
 
 export function bundle() {
   const ajv = validator();
-  const surface = mine('data/surface.json'), look = mine('data/look.json'), uses = mine('data/uses.json'), needs = mine('data/needs.json'), kernel = mine('data/kernel.json'), inventory = mine('data/inventory.json'), kernels = mine('data/kernels.json'), mechanics = mine('data/mechanics.json');
+  const surface = mine('data/surface.json'), ties = mine('data/ties.json'), look = mine('data/look.json'), uses = mine('data/uses.json'), needs = mine('data/needs.json'), kernel = mine('data/kernel.json'), inventory = mine('data/inventory.json'), kernels = mine('data/kernels.json'), mechanics = mine('data/mechanics.json');
   hold(ajv, 'surface', surface, 'data/surface.json');
   hold(ajv, 'look', look, 'data/look.json');
+  hold(ajv, 'ties', ties, 'data/ties.json');
   hold(ajv, 'uses', uses, 'data/uses.json');
   hold(ajv, 'needs', needs, 'data/needs.json');
   hold(ajv, 'kernel', kernel, 'data/kernel.json');
@@ -265,7 +270,7 @@ export function bundle() {
   for (const x of Object.values(scenes)) if (x.reviews && x.reviews !== catalogue.need) throw new Error(`${x.id}: reviews ${x.reviews}, and the catalogue's review is for ${catalogue.need}`);
 
   return {
-    surface, look, uses: uses.uses, catalogue, needs: needs.needs, scenes, modules, sejFiles, sejTaken: mine('data/sej-files.json').from, code, shell, cm, languages, mechanics,
+    surface, look, ties: ties.rules, uses: uses.uses, catalogue, needs: needs.needs, scenes, modules, sejFiles, sejTaken: mine('data/sej-files.json').from, code, shell, cm, languages, mechanics,
     // Each file the reading read: how many nodes, how many read plainly, how many left to the model, and how many of each mechanic and effect.
     read: Object.fromEntries(Object.entries(readOf).map(([f, r]) => [f, { nodes: r.nodes, plain: r.plain, model: r.model.length, found: r.found.reduce((/** @type {Record<string, number>} */ a, /** @type {any} */ x) => ({ ...a, [x.of]: (a[x.of] ?? 0) + 1 }), {}) }])),
     inventory: { ...inventory, files: all },

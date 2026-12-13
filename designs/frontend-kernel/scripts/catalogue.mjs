@@ -22,7 +22,8 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { canonical, sha256 } from '../../circuit-maintenance/js/declaration.js';
 import { preview } from '../../circuit-maintenance/js/sej.js';
-import { fixtureRunOf, readsOf } from '../../circuit-maintenance/js/from-sej.js';
+import { fixtureRunOf } from '../../circuit-maintenance/js/from-sej.js';
+import { tiesOfRun, stillOf } from '../js/ties.js';
 import '../js/operators.js';
 import { DESIGN, DESIGNS, mine, writtenOf } from './compose.mjs';
 
@@ -270,38 +271,14 @@ export function catalogueOf(ajv, o) {
    * @param {string} q @param {any} b @param {Record<string, any>} kept the records a board may name
    */
   const boardOf = (q, b, kept) => {
-    const src = commands[b.command], names = src.steps.map((/** @type {any} */ x) => x.name);
+    const src = commands[b.command];
     const records = Object.fromEntries((b.records ?? []).map((/** @type {string} */ k) => { if (!(k in kept)) throw new Error(`catalogue: the ${q} board names no record ${k}`); return [k, kept[k]]; }));
-    for (const n of [...names, ...src.given.map((/** @type {any} */ g) => g.name)]) if (n === 'calls' || n === 'expect' || n in records) throw new Error(`catalogue: the ${q} board's run names ${n}, which its scope keeps for itself`);
-    // A tie waits for the last step it reads and the last step its ends stand on (an operation's own step, the outcome at the run's end); one
-    // that reads only the records holds whatever runs, and stands before any run as well (still).
-    const endOf = (/** @type {string} */ x) => (x === 'outcome' ? names.length - 1 : x.startsWith('operation:') ? names.indexOf(x.slice(10)) : -1);
-    const recordsOnly = (/** @type {any} */ t) => !t.when && [t.expected, t.observed, ...Object.values(t.vars ?? {})].flatMap((x) => readsOf(x)).every((n) => n in records) && !t.at.includes('outcome');
-    // A call's request and resolution (calls.<step>) are that step's.
-    const reads = new Set([...names, ...names.map((n) => `calls.${n}`)]);
-    const stepsOf = (/** @type {any[]} */ xs, /** @type {string[]} */ at) => [...xs.flatMap((x) => readsOf(x, new Set(), reads)).map((n) => names.indexOf(n.replace(/^calls\./, ''))), ...at.map(endOf)].filter((i) => i >= 0);
+    const o = { board: `catalogue: the ${q} board` };
     const runs = src.examples.map((/** @type {any} */ e) => {
       const run = fixtureRunOf(src, e, { world: commands, kernels, kernel: B.kernel });
-      const ran = run.steps.filter((/** @type {any} */ x) => !x.skipped);
-      const calls = Object.fromEntries(ran.filter((/** @type {any} */ x) => x.kind === 'call').map((/** @type {any} */ x) => [x.name, { provider: x.provider, request: x.calls?.[0]?.request ?? null, resolution: x.resolution ?? null }]));
-      const input = { ...records, ...run.given, ...Object.fromEntries(ran.map((/** @type {any} */ x) => [x.name, x.kind === 'call' ? x.calls?.[0]?.answer ?? null : x.value ?? null])), calls, expect: e.expect.outcome };
-      const ev = (/** @type {any} */ x, /** @type {string} */ what) => { const r = preview(x, { input }); if ('refused' in r) throw new Error(`catalogue: the ${q} board's ${what} refuses "${e.label}": ${r.refused}`); return r.value ?? null; };
-      const ties = Object.fromEntries(b.ties.map((/** @type {any} */ t) => {
-        // Reached once every step it needs has run and the run is one it is about (when): a step the run skipped or never came to, or a run
-        // its condition fails on, leaves it off that run.
-        const needs = stepsOf([t.expected, t.observed, ...(t.when ? [t.when] : []), ...Object.values(t.vars ?? {})], t.at), step = Math.max(-1, ...needs), at = t.at.map((/** @type {string} */ x) => (x === 'outcome' ? `variant:${run.outcome}` : x));
-        const reached = needs.every((i) => !!run.steps[i] && !run.steps[i].skipped) && (!t.when || ev(t.when, `${t.id} when`) === true);
-        if (!reached) return [t.id, { step, at, reached }];
-        const expected = ev(t.expected, `${t.id} expected`), observed = ev(t.observed, `${t.id} observed`);
-        return [t.id, { step, at, reached, expected, observed, same: canonical(expected) === canonical(observed), vars: Object.fromEntries(Object.entries(t.vars ?? {}).map(([k, x]) => [k, ev(x, `${t.id} ${k}`)])) }];
-      }));
-      return { label: e.label, expect: e.expect.outcome, outcome: run.outcome, holds: run.holds, steps: names.length, ties };
+      return { label: e.label, expect: e.expect.outcome, outcome: run.outcome, holds: run.holds, steps: src.steps.length, ties: tiesOfRun(src, run, b.ties, records, o) };
     });
-    const evRecords = (/** @type {any} */ x, /** @type {string} */ what) => { const r = preview(x, { input: records }); if ('refused' in r) throw new Error(`catalogue: the ${q} board's ${what} refuses its records: ${r.refused}`); return r.value ?? null; };
-    const still = Object.fromEntries(b.ties.filter(recordsOnly).map((/** @type {any} */ t) => {
-      const expected = evRecords(t.expected, `${t.id} expected`), observed = evRecords(t.observed, `${t.id} observed`);
-      return [t.id, { step: -1, at: t.at, reached: true, expected, observed, same: canonical(expected) === canonical(observed), vars: Object.fromEntries(Object.entries(t.vars ?? {}).map(([k, x]) => [k, evRecords(x, `${t.id} ${k}`)])) }];
-    }));
+    const still = stillOf(b.ties, records, o);
     const first = runs[b.opens ?? 0];
     const ties = numbered(b.ties.map((/** @type {any} */ t) => ({ id: t.id, word: t.word, group: t.group, on: t.at, after: t.after ?? 'run', decl: t.decl, source: first.label, ends: [...new Set(t.at.map((/** @type {string} */ x) => `part:${x}`))], ...first.ties[t.id] })));
     return { command: b.command, opens: b.opens ?? null, after: b.after ?? null, ties, runs, still };

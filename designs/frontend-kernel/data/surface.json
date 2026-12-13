@@ -167,7 +167,8 @@
     "runRevision": "Run parity on revision {n}",
     "fixtures": "Its fixtures, through the kernel",
     "fixturesHold": "{holds} of {of} end where their scenarios say, every host answer mocked",
-    "fixtureBy": "resolved by {kernel}"
+    "fixtureBy": "resolved by {kernel}",
+    "diffAt": "Example {n}, step {step} · {action}"
   },
   "replace": {
     "head": "Replace the file",
@@ -468,6 +469,63 @@
     },
     "code": "The original",
     "codeAbout": "The file the document replaced, kept in retirement by its digest, in colour. A part picked in the circuit lights the lines its forms were read from."
+  },
+  "source": {
+    "head": "Verified on its circuit",
+    "about": "Each check this source is held to, tied between the parts of its circuit that hold it: its pins, parity, each host’s calls and the outcome. Run any of its fixtures here, through the kernel, and each tie lights as the run reaches it.",
+    "circuit": "Its run",
+    "idle": "{n} fixtures run here through the {kernel}",
+    "idleRun": "Press one above the circuit. Each host’s answer is mocked, and the run goes step by step through the kernel. Each tie lights as the run reaches it.",
+    "idleNone": "Its fixtures name their inputs by digest, so none of them runs here. The ties beside it stand on what the document keeps.",
+    "runWaits": "Its fixtures wait for the sources to be written.",
+    "groups": {
+      "proof": {
+        "glyph": "digest",
+        "word": "What it was proven on",
+        "says": "The source as pinned, its boundary, the writing parity ran on, the original it retired, what the person approved, what the schema finds and the inputs its fixtures name, each beside what this page works out again."
+      },
+      "parity": {
+        "glyph": "comparison",
+        "word": "The file and the kernel",
+        "says": "Each parity example, run on the file and on its SEJ through the kernel in a browser, what each drew and handed out step by step."
+      },
+      "calls": {
+        "glyph": "plug",
+        "word": "Each host it calls",
+        "says": "Every request and every mocked answer held to the host’s contracts, and every call resolved by the kernel the host’s profile designates."
+      },
+      "end": {
+        "glyph": "flag",
+        "word": "Where the run ends",
+        "says": "The outcome the run reached, beside the one its fixture declares."
+      }
+    },
+    "ties": {
+      "pinned": "The source is the one pinned",
+      "boundary": "Its boundary is the one pinned",
+      "written": "Parity ran on the writing as it stands",
+      "original": "The original is the one retired",
+      "approved": "It’s what the person approved",
+      "contract": "The schema finds nothing",
+      "retained": "Every input named is retained",
+      "parity": "{label}: the kernel drew what the file drew",
+      "calls": "Every call to {provider} holds its contracts",
+      "kernel": "Each call to {provider} runs on its kernel",
+      "outcome": "It ends where its fixture says"
+    },
+    "at": {
+      "pinned": ["Its pin", "Worked out again"],
+      "boundary": ["Pinned", "Worked out again"],
+      "written": ["The writing now", "Parity ran on"],
+      "original": ["Pinned", "The retired file"],
+      "approved": ["Approved", "What it holds"],
+      "contract": ["Findings expected", "What the schema finds"],
+      "retained": ["Named by its fixtures", "Retained"],
+      "parity": ["The file drew", "The kernel drew"],
+      "calls": ["Contract findings", "Found on its calls"],
+      "kernel": ["Its profile designates", "Resolved by"],
+      "outcome": ["Its fixture declares", "The run reached"]
+    }
   },
   "catalogue": {
     "place": "api-catalogue",

@@ -28,7 +28,7 @@ import { canonical, sha256 } from '../../circuit-maintenance/js/declaration.js';
 import { kernelsDoc } from './kernels.mjs';
 import { fixtureRun } from '../js/kernel.js';
 import { commandCircuit, commandRuns } from '../js/catalogue.js';
-import { apply, begin, beatsOf, docFixtures, fixtureRuns, givenOf, initial, runnable, shellHtml, sourcesAt, targets, typeIn, viaOf } from '../js/view.js';
+import { apply, begin, beatsOf, boardSource, docFixtures, fixtureRuns, givenOf, initial, runnable, shellHtml, sourceBoard, sourcesAt, targets, typeIn, viaOf } from '../js/view.js';
 
 const t0 = Date.now();
 const D = JSON.parse(JSON.stringify(bundle()));
@@ -105,7 +105,8 @@ for (const [id, scene] of Object.entries(D.scenes)) {
       else if (a.type) S = typeIn(S, a.type, a.text);
       // A tie pressed on a verification board has both its ends drawn on that board, in view with it.
       if (a.click?.startsWith('tie:')) {
-        const tie = Object.values(D.catalogue.boards).flatMap((/** @type {any} */ b) => b.ties).find((/** @type {any} */ x) => x.id === t.slice(4));
+        const tie = Object.values(D.catalogue.boards).flatMap((/** @type {any} */ b) => b.ties).find((/** @type {any} */ x) => x.id === t.slice(4)) ?? (boardSource(D, S) ? sourceBoard(D, S, boardSource(D, S)).ties.find((/** @type {any} */ x) => x.id === t.slice(4)) : null);
+        ok(!!tie, `${id} beat ${k + 1} (${beats[k].id}) presses ${t}, which no board on the screen ties`);
         const html = shellHtml(D, S), board = html.slice(html.indexOf('fk-board'), html.indexOf('</section>', html.indexOf('fk-board')));
         const marked = new Set([...board.matchAll(/data-tie="([^"]+)"/g)].flatMap((x) => x[1].split(' ')));
         for (const e of tie?.ends ?? []) ok(marked.has(e), `${id} beat ${k + 1} (${beats[k].id}) presses ${t}, and its board draws no ${e}`);
@@ -152,8 +153,24 @@ for (const [id, scene] of Object.entries(D.scenes)) {
     const k = await fixtureRun(world[x.f.source], { ...x.f, given: givenOf(m, x.f) }, { contractsOf: (/** @type {string} */ p) => D.kernel.contracts[p] ?? { request: null, answer: null }, resolutionOf: (/** @type {string} */ p) => D.kernel.profiles[p] ?? null, world });
     ok(k.holds && k.outcome === x.run.outcome, `${m.id}: "${x.f.label}" ends at ${k.outcome} through the kernel, ${x.run.outcome} by the fixture law`);
   }
+  for (const src of Object.values(sources)) heldOnBoard(`${id}: ${/** @type {any} */ (src).id}`, sourceBoard(D, { ...S, screen: 'file', source: /** @type {any} */ (src).id }, src));
   const last = m.parity.revisions.find((/** @type {any} */ r) => r.n === m.revisions.at(-1).n);
   ok(last?.holds && last.examples.every((/** @type {any} */ e) => e.steps.every((/** @type {any} */ s) => s.same)), `${m.id}: its last revision doesn't hold`);
+}
+/**
+ * A source's board, as a scene ends on it: every tie the rules write for it reaches and holds, on one of its fixtures' runs or on the records
+ * it keeps, so no tie stands for a check nothing exercises. No tie it writes takes the id of one of the review's ties.
+ * @param {string} where @param {any} M
+ */
+function heldOnBoard(where, M) {
+  const review = Object.values(D.catalogue.boards).flatMap((/** @type {any} */ b) => b.ties.map((/** @type {any} */ t) => t.id));
+  for (const t of M.ties) ok(!review.includes(t.id), `${where}: its tie ${t.id} takes the id of a tie of the review`);
+  for (const r of M.runs ?? []) ok(r.holds && r.outcome === r.expect, `${where}: its fixture "${r.label}" ends at ${r.outcome}, expecting ${r.expect}`);
+  for (const t of M.ties) {
+    const on = [...(M.runs ?? []).map((/** @type {any} */ r) => r.ties[t.id]), t.reached ? t : null].filter((v) => v?.reached);
+    ok(on.length > 0, `${where}: the tie ${t.id} is reached on no run and stands on no record`);
+    ok(on.some((v) => v.same), `${where}: the tie ${t.id} holds on no run: ${JSON.stringify(on[0]?.expected)} against ${JSON.stringify(on[0]?.observed)}`);
+  }
 }
 /**
  * A scene that loads converted files ends with every document it loads opened. Every document kept loads as the boot loads it: its seal,
@@ -169,7 +186,7 @@ function loaded(scene, opened) {
     for (const c of d.loads.filter((/** @type {any} */ x) => x.id !== 'contract')) ok(c.holds, `${d.id}: ${c.id} doesn't agree with what the document holds`);
     ok(d.loads.find((/** @type {any} */ x) => x.id === 'contract').holds === !d.findings.length, `${d.id}: the contract check and its findings disagree`);
   }
-  const rests = new Set(beatsOf(scene).filter((/** @type {any} */ b) => b.do.some((/** @type {any} */ a) => (a.hover ?? a.click) === 'check:contract')).map((/** @type {any} */ b) => `${scene.id}#${b.id}`));
+  const rests = new Set(beatsOf(scene).filter((/** @type {any} */ b) => b.do.some((/** @type {any} */ a) => (a.hover ?? a.click) === 'tie:contract')).map((/** @type {any} */ b) => `${scene.id}#${b.id}`));
   if (Object.values(D.sejFiles).some((/** @type {any} */ d) => d.findings.length)) ok(D.needs.some((/** @type {any} */ x) => x.beats.some((/** @type {string} */ b) => rests.has(b))), `${scene.id}: the documents' contract findings are filed as no need on a beat that shows them`);
   for (const id of scene.loads) {
     const d = D.sejFiles[id];
@@ -185,6 +202,7 @@ function loaded(scene, opened) {
       ok(x.run.steps.filter((/** @type {any} */ st) => st.provider && !st.skipped).every((/** @type {any} */ st) => st.resolution?.kernel === D.kernel.kernel.id), `${d.id}: "${x.key}" has a call not resolved by the frontend kernel`);
     }
     ok(d.proof.fixtures === fx.length, `${d.id}: its proof counts ${d.proof.fixtures} fixtures, and it carries ${fx.length}`);
+    for (const sid of d.order) { const S1 = { ...initial(D, scene.id), screen: 'doc', doc: d.id, source: sid }; heldOnBoard(`${d.id}: ${sid}`, sourceBoard(D, S1, d.sources[sid])); }
     if (fx.some((y) => y.retained)) ok(d.retained.length > 0, `${d.id}: a fixture names its inputs by digest, and the document retains none`);
   }
 }

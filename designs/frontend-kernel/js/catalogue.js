@@ -53,7 +53,7 @@ export function catalogueApply(D, s, k, id) {
 }
 
 /** A command's circuit lit by one of its runs up to a step, as the live circuit lights it. @param {any} src @param {any} doc @param {any} run @param {number} at */
-function runLights(src, doc, run, at) {
+export function runLights(src, doc, run, at) {
   const m = new Map();
   m.set('given', 'lt-in');
   for (const f of Object.keys(run.given ?? {})) m.set(`field:${f}`, 'lt-in-field');
@@ -147,12 +147,14 @@ export function catalogueTargets(D, S, out) {
 /** The place a part of the review is on, pressed first when it isn't shown. @param {any} D @param {any} S @param {string} t */
 export function catalogueVia(D, S, t) {
   const C = D.catalogue, k = t.split(':')[0];
-  const review = ['cmd', 'q', 'record', 'tie', ...Object.keys(ON)].includes(k) || (k === 'part' && S.screen === 'catalogue');
+  // A tie or a fixture is the review's when one of its boards has it; any other is a source's, on the screen that draws it (js/view.js).
+  const boardOf = k === 'tie' ? Object.keys(C.boards).find((x) => C.boards[x].ties.some((/** @type {any} */ y) => y.id === t.slice(4))) : k === 'fx' && C.boards[t.split(':')[1]] ? t.split(':')[1] : null;
+  if ((k === 'tie' || k === 'fx') && !boardOf) return null;
+  const review = ['cmd', 'q', 'record', 'tie', 'fx', ...Object.keys(ON)].includes(k) || (k === 'part' && S.screen === 'catalogue');
   if ((k === 'consumer' || review || k === 'review') && S.screen !== 'catalogue') return `place:${D.surface.catalogue.place}`;
   if (k === 'review' && S.consumer !== C.consumer.id) return `consumer:${C.consumer.id}`;
   if (review && !S.review) return S.consumer === C.consumer.id ? `review:${C.need}` : `consumer:${C.consumer.id}`;
-  if (k === 'tie') { const q = Object.keys(C.boards).find((x) => C.boards[x].ties.some((/** @type {any} */ y) => y.id === t.slice(4))); if (q && S.q !== q) return `q:${q}`; }
-  if (k === 'fx' && S.q !== t.split(':')[1]) return `q:${t.split(':')[1]}`;
+  if ((k === 'tie' || k === 'fx') && boardOf && S.q !== boardOf) return `q:${boardOf}`;
   if (ON[k] && S.q !== ON[k]) return `q:${ON[k]}`;
   if ((k === 'det' || k === 'follow') && S.line !== C.trace.line) return `line:${C.trace.line}`;
   return null;
@@ -248,11 +250,11 @@ function revealHtml(D, src, doc, sel) {
  * two ends are one part opens both over it. Nothing on it is pressed but the ties: the circuit above is the one that opens a part's SEJ.
  * Before a check can start, the band holds what it waits for (idle). The band, its callouts and the tie numbers are drawn for a circuit of the
  * look's board width: a wider circuit draws them larger by its width over that (k), so they read at one size on the screen however wide it is.
- * @param {any} D @param {any} S @param {string} q @param {string} id the command whose circuit it is @param {Map<string, string>} lights @param {string} [idle]
+ * @param {any} D @param {any} S @param {Board} M @param {Map<string, string>} lights @param {string} [idle]
  */
-function tiedCircuit(D, S, q, id, lights, idle = '') {
-  const W = D.surface.catalogue[q], Bw = D.surface.catalogue.board, Cw = D.surface.catalogue.compare, { doc, lay } = commandCircuit(D, id);
-  const ties = boardTies(D, S, q).filter((t) => t.reached), pin = ties.find((/** @type {any} */ t) => t.id === S.tie);
+function tiedCircuit(D, S, M, lights, idle = '') {
+  const W = M.W, Bw = D.surface.catalogue.board, Cw = D.surface.catalogue.compare, { doc, lay, id } = M;
+  const ties = M.ties.filter((t) => t.reached), pin = ties.find((/** @type {any} */ t) => t.id === S.tie);
   const box = Object.fromEntries(lay.parts.map((/** @type {any} */ x) => [x.t, x]));
   // Each part a tie ends on is marked as the end the tie's data names (the outcome by that name, on the outcome this run reached).
   const ends = new Map();
@@ -266,7 +268,7 @@ function tiedCircuit(D, S, q, id, lights, idle = '') {
   const html = (/** @type {string} */ cls, /** @type {string} */ body) => `<div xmlns="http://www.w3.org/1999/xhtml" class="${cls}" style="zoom:${k}">${body}</div>`;
   let open = idle ? `<foreignObject x="${40 * k}" y="${-band + 12 * k}" width="${lay.w - 80 * k}" height="${band - 28 * k}">${html('fk-bandnote', idle)}</foreignObject>` : `<text class="fk-bandhint" x="${lay.w / 2}" y="${-band / 2 + 5 * k}" style="font-size:${15 * k}px">${esc(Bw.pick)}</text>`;
   if (pin) {
-    const words = W.at?.[pin.id] ?? ['', ''], tone = pin.same ? 'ok' : 'red';
+    const words = W.at?.[pin.id] ?? W.at?.[pin.word] ?? ['', ''], tone = pin.same ? 'ok' : 'red';
     const card = (/** @type {number} */ x, /** @type {number} */ h, /** @type {string} */ body) => `<foreignObject x="${x}" y="${-band + 8 * k}" width="${cw}" height="${h}">${html(`fk-callout is-${tone}`, body)}</foreignObject>`;
     const end = (/** @type {number} */ i, /** @type {any} */ v) => `<span class="fk-ck"><i class="fk-tn">${pin.n}</i><b>${esc(words[i])}</b><small>${esc(Cw.cols[i + 1])}</small></span><code>${esc(full(v))}</code>`;
     const leader = (/** @type {number} */ x, /** @type {number} */ y0, /** @type {any} */ r) => `<path class="fk-leader" style="stroke-width:${2 * k};stroke-dasharray:${6 * k} ${5 * k}" d="M${x} ${y0} C${x} ${(y0 + r.y) / 2} ${r.x + r.w / 2} ${(y0 + r.y) / 2} ${r.x + r.w / 2} ${r.y - 10 * k}"/>`;
@@ -351,29 +353,43 @@ function boardTies(D, S, q) {
 /** Whether a board's fixtures can run there now: once what it waits for holds. @param {any} D @param {any} S @param {string} q */
 const fxOpen = (D, S, q) => !!D.catalogue.boards[q]?.runs && tieReached(D, S, { after: D.catalogue.boards[q].after ?? 'open' });
 /**
+ * A verification board as it is drawn, the review's or a source's (js/view.js): its key (the fixtures it runs are fx:<q>:<n>), its words, the
+ * circuit it stands on, its fixtures' runs (each its label, the outcome it declares and reaches, whether it holds and ends where it declares a
+ * success), the one shown and its run as the circuit lights it, its ties, whether its fixtures can run now, and the kernel they resolve by.
+ * @typedef {{ q: string, W: any, id: string, src: any, doc: any, lay: any, runs: any[] | null, n: number | null, r: any, run: any, ties: any[], open: boolean, kernel: string }} Board
+ */
+/** A board of the review, by its question. @param {any} D @param {any} S @param {string} q @returns {Board} */
+export function catalogueBoard(D, S, q) {
+  const B = D.catalogue.boards[q], n = fxOf(D, S, q), c = B.command ? commandCircuit(D, B.command) : null;
+  const r = n == null || !B.runs ? null : B.runs[n], run = r ? commandRuns(D).find((x) => x.source === B.command && x.label === r.label)?.run : null;
+  const ok = (/** @type {string} */ o) => c?.src.outcomes.find((/** @type {any} */ x) => x.id === o)?.classification === 'success';
+  return { q, W: D.surface.catalogue[q], id: B.command, src: c?.src, doc: c?.doc, lay: c?.lay, runs: B.runs ? B.runs.map((/** @type {any} */ x) => ({ ...x, ok: ok(x.expect) })) : null, n, r, run, ties: boardTies(D, S, q), open: fxOpen(D, S, q), kernel: D.catalogue.bound.kernel };
+}
+/** The steps a board's run plays, by the board a fixture was pressed on. @param {any} D @param {any} S @param {string} q */
+export const catalogueSteps = (D, S, q) => D.catalogue.boards[q]?.runs?.[S.fx?.[q]]?.steps ?? 0;
+/**
  * A board's fixtures, on its circuit: each a press that runs it there, its providers mocked and resolved through the kernel, the dot going step
  * by step and every tie lighting as the run reaches it; the one shown lit, with the outcome its run reached against the one it declares.
- * @param {any} D @param {any} S @param {string} q
+ * @param {any} D @param {any} S @param {Board} M
  */
-function fixtureStrip(D, S, q) {
-  const Bw = D.surface.catalogue.board, B = D.catalogue.boards[q], src = D.catalogue.commands[B.command], n = fxOf(D, S, q), playing = S.fxAt != null;
-  const chips = B.runs.map((/** @type {any} */ r, /** @type {number} */ i) => {
-    const ok = src.outcomes.find((/** @type {any} */ x) => x.id === r.expect)?.classification === 'success', on = i === n;
-    const mark = on ? icon(playing ? 'play' : r.holds ? 'check-circle' : 'difference') : icon('fixture');
-    return `<button type="button" class="fk-fx${on ? ' on' : ''}${on && playing ? ' is-playing' : ''} tone-${ok ? 'ok' : 'amber'}" data-t="fx:${esc(q)}:${i}">${mark}<b>${esc(r.expect)}</b><span class="fk-fxl">${esc(r.label)}</span><span class="pop" role="tooltip"><b>${esc(r.label)}</b><span>${esc(fill(Bw.fxSays, { expect: r.expect, outcome: r.outcome ?? '—', kernel: D.catalogue.bound.kernel }))}</span></span></button>`;
+function fixtureStrip(D, S, M) {
+  const Bw = D.surface.catalogue.board, playing = S.fxAt != null;
+  const chips = (M.runs ?? []).map((/** @type {any} */ r, /** @type {number} */ i) => {
+    const on = i === M.n, mark = on ? icon(playing ? 'play' : r.holds ? 'check-circle' : 'difference') : icon('fixture');
+    return `<button type="button" class="fk-fx${on ? ' on' : ''}${on && playing ? ' is-playing' : ''} tone-${r.ok ? 'ok' : 'amber'}" data-t="fx:${esc(M.q)}:${i}">${mark}<b>${esc(r.expect)}</b><span class="fk-fxl">${esc(r.label)}</span><span class="pop" role="tooltip"><b>${esc(r.label)}</b><span>${esc(fill(Bw.fxSays, { expect: r.expect, outcome: r.outcome ?? '—', kernel: M.kernel }))}</span></span></button>`;
   }).join('');
-  if (!fxOpen(D, S, q)) return `<div class="fk-fxstrip">${guide('fixture', Bw.fixtures, Bw.fxAbout, 'icon-only')}<span class="fk-fxwait">${icon('clock')}${esc(D.surface.catalogue[q].runWaits ?? '')}</span></div>`;
+  if (!M.open) return `<div class="fk-fxstrip">${guide('fixture', Bw.fixtures, Bw.fxAbout, 'icon-only')}<span class="fk-fxwait">${icon('clock')}${esc(M.W.runWaits ?? '')}</span></div>`;
   return `<div class="fk-fxstrip">${guide('fixture', Bw.fixtures, Bw.fxAbout, 'icon-only')}${chips}</div>`;
 }
 /**
  * A board's tie-out: every tie numbered, expected beside observed with its source, its verdict an icon that guides; a tie still waiting says so;
  * the tie pressed opens in place, its expected and observed whole, never cut, with its source, unless it is drawn on a circuit, where it opens
  * over its two parts instead.
- * @param {any} D @param {any} S @param {string} q
+ * @param {any} D @param {any} S @param {Board} M
  */
-function tieoutHtml(D, S, q) {
-  const Bw = D.surface.catalogue.board, Cw = D.surface.catalogue.compare, W = D.surface.catalogue[q], R = D.catalogue.reviewer, all = boardTies(D, S, q), runs = !!D.catalogue.boards[q].runs;
-  const ties = all.filter((t) => t.reached), full = (/** @type {any} */ v) => (typeof v === 'string' ? v : inline(v)), what = (/** @type {any} */ t) => fill(W.ties[t.word], t.vars ?? {});
+function tieoutHtml(D, S, M) {
+  const Bw = D.surface.catalogue.board, Cw = D.surface.catalogue.compare, W = M.W, R = D.catalogue.reviewer, all = M.ties, runs = !!M.runs;
+  const ties = all.filter((t) => t.reached), full = (/** @type {any} */ v) => (typeof v === 'string' ? v : inline(v)), what = (/** @type {any} */ t) => fill(W.ties[t.word], { ...(t.say ?? {}), ...(t.vars ?? {}) });
   const G = W.groups ?? {};
   const rows = all.map((/** @type {any} */ t, /** @type {number} */ i) => { const on = t.reached, g = t.group && t.group !== all[i - 1]?.group ? G[t.group] : null, gh = g ? `<li class="fk-tiegroup">${guide(g.glyph, g.word, g.says, 'icon-only')}<span>${esc(g.word)}</span></li>` : '', word = on ? (t.same ? Cw.same : Cw.differs) : t.off ? Bw.off : Bw.waits; return `${gh}<li class="fk-tie${on ? (t.same ? ' is-ok' : ' is-red') : t.off ? ' is-off' : ' is-wait'}${on && S.tie === t.id ? ' is-pinned' : ''}" data-t="tie:${esc(t.id)}" tabindex="0"><i class="fk-tn">${t.n}</i><div><b>${esc(what(t))}</b>${on ? `<small><code>${esc(shown(t.expected))}</code> ${icon('arrow-right')} <code>${esc(shown(t.observed))}</code>${runs ? '' : `<span>${esc(t.source)}</span>`}</small>` : ''}${on && S.tie === t.id && !t.at ? `<dl><dt>${esc(Cw.cols[1])}</dt><dd><code>${esc(full(t.expected))}</code></dd><dt>${esc(Cw.cols[2])}</dt><dd><code>${esc(full(t.observed))}</code></dd></dl>` : ''}</div>${guide(on ? (t.same ? 'check' : 'difference') : t.off ? 'minus' : 'clock', word, on ? `${Cw.cols[1]}: ${full(t.expected)}\n${Cw.cols[2]}: ${full(t.observed)}\n${Cw.cols[3]}: ${t.source}` : '', 'icon-only')}</li>`; }).join('');
   const held = ties.filter((/** @type {any} */ t) => t.same).length, of = all.filter((t) => !t.off).length;
@@ -381,11 +397,11 @@ function tieoutHtml(D, S, q) {
 }
 /**
  * A verification board: its panes and its tie-out on one grid that fits the view, the tie pressed pinned with its two ends lit.
- * @param {any} D @param {any} S @param {string} q @param {string} tone @param {string} g @param {string} panes
+ * @param {any} D @param {any} S @param {Board} M @param {string} tone @param {string} g @param {string} panes @param {string} [grid] the grid it lays its panes on
  */
-function boardLens(D, S, q, tone, g, panes) {
-  const W = D.surface.catalogue[q], ties = D.catalogue.boards[q].ties, pinned = boardTies(D, S, q).some((t) => t.id === S.tie && t.reached);
-  return lens(tone, g, W.head, W.about, `${tieStyle(q, ties)}<div class="fk-bgrid fk-${q}grid">${panes}${tieoutHtml(D, S, q)}</div>`, `fk-qlens fk-board fk-b-${q}${pinned ? ` pin-${S.tie}` : ''}`);
+function boardLens(D, S, M, tone, g, panes, grid = M.q) {
+  const pinned = M.ties.some((t) => t.id === S.tie && t.reached);
+  return lens(tone, g, M.W.head, M.W.about, `${tieStyle(M.q, M.ties)}<div class="fk-bgrid fk-${grid}grid">${panes}${tieoutHtml(D, S, M)}</div>`, `fk-qlens fk-board fk-b-${M.q}${pinned ? ` pin-${S.tie}` : ''}`);
 }
 
 /**
@@ -417,7 +433,7 @@ function traceHtml(D, S) {
   const th = W.cols.map((/** @type {string} */ c, /** @type {number} */ i) => { const end = [null, null, 'col:js', 'col:step', 'col:left', 'col:rival'][i]; return `<th${end ? ` data-tie="${end}"` : ''}>${esc(c)}${end ? tb(end) : ''}</th>`; }).join('');
   const tr = T.evals.map((/** @type {any} */ e) => { const m = e.given[T.this], fr = m.timeline.frames[m.index]; return `<tr data-t="eval:${esc(e.id)}" data-tie="eval:${esc(e.id)}" tabindex="0"><td><b>${esc(e.label)}</b>${tb(`eval:${e.id}`)}</td><td><small>${esc(fill(W.given, { index: m.index, frame: fr ? inline(fr) : W.nothing, position: m.position }))}</small></td><td data-tie="col:js"><code>${esc(said(e.js))}</code></td><td data-tie="col:step"><code>${esc(said(e.value))}</code></td><td data-tie="col:left"><code>${esc(said(e.left.sej))}</code></td><td data-tie="col:rival" class="${e.id === tells ? 'fk-rival' : ''}"><code>${esc(said(e.rival))}</code></td></tr>`; }).join('');
   const evals = `<div class="fk-bp" style="grid-area:evals"><h4>${icon('play')}<span>${esc(W.check)}</span><small>${esc(W.checkAbout)}</small></h4>${S.followed ? `<table class="lk-table fk-evaltable"><thead><tr>${th}</tr></thead><tbody>${tr}</tbody></table>` : `<p class="ed-note">${icon('info')}<span>${esc(W.waitFollow)}</span></p>`}</div>`;
-  return boardLens(D, S, 'trace', 'violet', 'route', `${code}${found}${step}${evals}`);
+  return boardLens(D, S, catalogueBoard(D, S, 'trace'), 'violet', 'route', `${code}${found}${step}${evals}`);
 }
 
 
@@ -425,14 +441,13 @@ function traceHtml(D, S) {
  * A board its fixtures drive, on its command's circuit: the fixtures above it, each a press that runs it there; the circuit lit by the run of
  * the one shown, up to the dot's step while it plays; every tie lit as the run reaches it. The head carries what the board adds (acts), and
  * the band what it waits for before any run (idle); a pane beside it holds what the board authors (beside).
- * @param {any} D @param {any} S @param {string} q @param {string} tone @param {string} g @param {string} [acts] @param {string} [idle] @param {string} [beside]
+ * @param {any} D @param {any} S @param {Board | string} board the board, or the review's question @param {string} tone @param {string} g @param {string} [acts] @param {string} [idle] @param {string} [beside] @param {string} [grid]
  */
-function fixtureBoard(D, S, q, tone, g, acts = '', idle = '', beside = '') {
-  const W = D.surface.catalogue[q], Bd = D.catalogue.boards[q], id = Bd.command, n = fxOf(D, S, q);
-  const { src, doc } = commandCircuit(D, id), r = n == null ? null : Bd.runs[n], run = r ? commandRuns(D).find((x) => x.source === id && x.label === r.label)?.run : null;
+export function fixtureBoard(D, S, board, tone, g, acts = '', idle = '', beside = '', grid = '') {
+  const M = typeof board === 'string' ? catalogueBoard(D, S, board) : board, { src, doc, id, r, run } = M;
   const lights = run ? runLights(src, doc, run, S.fxAt ?? src.steps.length - 1) : new Map();
-  const pane = `<div class="fk-bp fk-cpane" style="grid-area:circuit"><h4>${icon('route')}<span>${esc(W.circuit)}</span><small>${esc(id)}${r ? ` · ${esc(r.label)}` : ''}</small>${acts ? `<span class="fk-hacts">${acts}</span>` : ''}</h4>${fixtureStrip(D, S, q)}<div class="fk-svg fk-csvg" role="figure" aria-label="${esc(id)}">${tiedCircuit(D, S, q, id, lights, run ? '' : idle)}</div></div>`;
-  return boardLens(D, S, q, tone, g, `${beside}${pane}`);
+  const pane = `<div class="fk-bp fk-cpane" style="grid-area:circuit"><h4>${icon('route')}<span>${esc(M.W.circuit)}</span><small>${esc(id)}${r ? ` · ${esc(r.label)}` : ''}</small>${acts ? `<span class="fk-hacts">${acts}</span>` : ''}</h4>${fixtureStrip(D, S, M)}<div class="fk-svg fk-csvg" role="figure" aria-label="${esc(id)}">${tiedCircuit(D, S, M, lights, run ? '' : idle)}</div></div>`;
+  return boardLens(D, S, M, tone, g, `${beside}${pane}`, grid || M.q);
 }
 /**
  * Which parser will run, on the child's circuit: the slot on the parser's port, the provider bound to it, the Node kernel that runs its program
