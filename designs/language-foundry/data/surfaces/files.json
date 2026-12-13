@@ -9,35 +9,151 @@
   "reader": "Someone checking how far the console's conversion has come, often for the first time.",
   "about": "The frontend kernel's list of every file the console is built from, by folder, and how far each one is on the frontend kernel.",
   "facts": [
-    { "id": "view.files", "says": "The console's files, by folder", "glyph": "folder" },
-    { "id": "inventory.counts", "says": "How many files and bytes, and where and when they were listed", "glyph": "rows" },
-    { "id": "progress.counts", "says": "How many files have SEJ that matched them or replaced them, out of every file", "glyph": "trend" },
-    { "id": "progress.bytes", "says": "How many bytes of code have been replaced", "glyph": "measure" },
-    { "id": "documents.taken", "says": "SEJ documents as sfx-platform holds them, at the commit they were taken", "glyph": "braces" },
-    { "id": "open.document", "says": "Opens the converted file's SEJ document", "glyph": "page" },
-    { "id": "column.name", "says": "The file's name", "glyph": "file" },
-    { "id": "column.size", "says": "The file's size in bytes", "glyph": "measure" },
-    { "id": "column.listed", "says": "When the owner's listing saw the file", "glyph": "calendar" },
-    { "id": "column.mechanics", "says": "The mechanics the rules found in the file", "glyph": "wand" },
-    { "id": "column.state", "says": "How far the file is on the frontend kernel", "glyph": "check-circle" },
-    { "id": "file.runs-as-code", "says": "The browser still runs the file as code", "glyph": "file" },
-    { "id": "parity.tested-examples", "says": "Every parity example the file was tested on matched", "glyph": "comparison" },
-    { "id": "parity.display", "says": "The file and its SEJ drew the same thing", "glyph": "canvas" },
-    { "id": "parity.behavior", "says": "The file and its SEJ did the same thing", "glyph": "act" },
-    { "id": "kernel.browser", "says": "Its SEJ ran through the frontend kernel, in the browser", "glyph": "braces" },
-    { "id": "file.removed", "says": "The file was removed", "glyph": "trash" },
-    { "id": "sources.pinned", "says": "Its SEJ sources are pinned by digest in the kernel's manifest", "glyph": "pin" },
-    { "id": "helper.unused", "says": "The converted files no longer use this helper", "glyph": "link" },
-    { "id": "helper.goes-last", "says": "It goes when the last file importing it goes", "glyph": "hourglass" },
-    { "id": "document.in-place", "says": "Its SEJ document stands where the file stood", "glyph": "braces" },
-    { "id": "page.boots-from-document", "says": "The page starts from that document", "glyph": "play" },
-    { "id": "reading.not-yet", "says": "The rules haven't read this file yet", "glyph": "eye-off" },
-    { "id": "reading.circuit-only", "says": "The coding agent's copy holds only the circuit folder", "glyph": "folder" },
-    { "id": "reading.later", "says": "Other folders are read when their use case comes", "glyph": "timeline" },
-    { "id": "order.use-cases", "says": "The use cases, in the order the files move", "glyph": "route" },
-    { "id": "order.teaches", "says": "What each use case teaches the kernel, and which files go with it", "glyph": "learning" },
-    { "id": "replace.approved", "says": "Someone approved replacing the file", "glyph": "verified" },
-    { "id": "kernel.running", "says": "The file runs on the frontend kernel in the page", "glyph": "braces" }
+    {
+      "id": "view.files",
+      "says": "The console's files, by folder",
+      "glyph": "folder"
+    },
+    {
+      "id": "inventory.counts",
+      "says": "How many files and bytes, and where and when they were listed",
+      "glyph": "rows"
+    },
+    {
+      "id": "progress.counts",
+      "says": "How many files have SEJ that matched them or replaced them, out of every file",
+      "glyph": "trend"
+    },
+    {
+      "id": "progress.bytes",
+      "says": "How many bytes of code have been replaced",
+      "glyph": "measure"
+    },
+    {
+      "id": "documents.taken",
+      "says": "SEJ documents as sfx-platform holds them, at the commit they were taken",
+      "glyph": "braces"
+    },
+    {
+      "id": "open.document",
+      "says": "Opens the converted file's SEJ document",
+      "glyph": "page"
+    },
+    {
+      "id": "column.name",
+      "says": "The file's name",
+      "glyph": "file"
+    },
+    {
+      "id": "column.size",
+      "says": "The file's size in bytes",
+      "glyph": "measure"
+    },
+    {
+      "id": "column.listed",
+      "says": "When the owner's listing saw the file",
+      "glyph": "calendar"
+    },
+    {
+      "id": "column.mechanics",
+      "says": "The mechanics the rules found in the file",
+      "glyph": "wand"
+    },
+    {
+      "id": "column.state",
+      "says": "How far the file is on the frontend kernel",
+      "glyph": "check-circle"
+    },
+    {
+      "id": "file.runs-as-code",
+      "says": "The browser still runs the file as code",
+      "glyph": "file"
+    },
+    {
+      "id": "parity.tested-examples",
+      "says": "Every parity example the file was tested on matched",
+      "glyph": "comparison"
+    },
+    {
+      "id": "parity.display",
+      "says": "The file and its SEJ drew the same thing",
+      "glyph": "canvas"
+    },
+    {
+      "id": "parity.behavior",
+      "says": "The file and its SEJ did the same thing",
+      "glyph": "act"
+    },
+    {
+      "id": "kernel.browser",
+      "says": "Its SEJ ran through the frontend kernel, in the browser",
+      "glyph": "braces"
+    },
+    {
+      "id": "file.removed",
+      "says": "The file was removed",
+      "glyph": "trash"
+    },
+    {
+      "id": "sources.pinned",
+      "says": "Its SEJ sources are pinned by digest in the kernel's manifest",
+      "glyph": "pin"
+    },
+    {
+      "id": "helper.unused",
+      "says": "The converted files no longer use this helper",
+      "glyph": "link"
+    },
+    {
+      "id": "helper.goes-last",
+      "says": "It goes when the last file importing it goes",
+      "glyph": "hourglass"
+    },
+    {
+      "id": "document.in-place",
+      "says": "Its SEJ document stands where the file stood",
+      "glyph": "braces"
+    },
+    {
+      "id": "page.boots-from-document",
+      "says": "The page starts from that document",
+      "glyph": "play"
+    },
+    {
+      "id": "reading.not-yet",
+      "says": "The rules haven't read this file yet",
+      "glyph": "eye-off"
+    },
+    {
+      "id": "reading.circuit-only",
+      "says": "The coding agent's copy holds only the circuit folder",
+      "glyph": "folder"
+    },
+    {
+      "id": "reading.later",
+      "says": "Other folders are read when their use case comes",
+      "glyph": "timeline"
+    },
+    {
+      "id": "order.use-cases",
+      "says": "The use cases, in the order the files move",
+      "glyph": "route"
+    },
+    {
+      "id": "order.teaches",
+      "says": "What each use case teaches the kernel, and which files go with it",
+      "glyph": "learning"
+    },
+    {
+      "id": "replace.approved",
+      "says": "Someone approved replacing the file",
+      "glyph": "verified"
+    },
+    {
+      "id": "kernel.running",
+      "says": "The file runs on the frontend kernel in the page",
+      "glyph": "braces"
+    }
   ],
   "units": [
     {
@@ -46,8 +162,31 @@
       "glyph": "heading",
       "question": "What am I looking at, and how big is it?",
       "passages": [
-        { "id": "files.head", "pointer": "/files/head", "role": "heading", "where": "The first lens's title", "basis": "design", "facts": ["view.files"], "excerpt": "7f5cfe9361a53eb87b0ce9cee86e6cf7831edace8b429de1673262eaf08d11d3" },
-        { "id": "files.line", "pointer": "/files/line", "role": "line", "where": "Under the title", "basis": "observed", "facts": ["inventory.counts"], "keep": ["live-circuit/circuit"], "excerpt": "f326b175e1b351e7dee9984a491c91fe7d1894b646644f15445c13f1faa0f260" }
+        {
+          "id": "files.head",
+          "pointer": "/files/head",
+          "role": "heading",
+          "where": "The first lens's title",
+          "basis": "design",
+          "facts": [
+            "view.files"
+          ],
+          "excerpt": "7f5cfe9361a53eb87b0ce9cee86e6cf7831edace8b429de1673262eaf08d11d3"
+        },
+        {
+          "id": "files.line",
+          "pointer": "/files/line",
+          "role": "line",
+          "where": "Under the title",
+          "basis": "observed",
+          "facts": [
+            "inventory.counts"
+          ],
+          "keep": [
+            "live-circuit/circuit"
+          ],
+          "excerpt": "f326b175e1b351e7dee9984a491c91fe7d1894b646644f15445c13f1faa0f260"
+        }
       ]
     },
     {
@@ -56,7 +195,18 @@
       "glyph": "trend",
       "question": "How many files are done, and how much code is gone?",
       "passages": [
-        { "id": "files.progress", "pointer": "/files/progress", "role": "progress", "where": "The line over the folder tiles", "basis": "observed", "facts": ["progress.counts", "progress.bytes"], "excerpt": "d2e4c8223f8980d790c5bc3c9e0f91a833f8d9051ad80d4789f5e7453dcf1ba5" }
+        {
+          "id": "files.progress",
+          "pointer": "/files/progress",
+          "role": "progress",
+          "where": "The line over the folder tiles",
+          "basis": "observed",
+          "facts": [
+            "progress.counts",
+            "progress.bytes"
+          ],
+          "excerpt": "d2e4c8223f8980d790c5bc3c9e0f91a833f8d9051ad80d4789f5e7453dcf1ba5"
+        }
       ]
     },
     {
@@ -65,7 +215,17 @@
       "glyph": "folders",
       "question": "How big is this folder?",
       "passages": [
-        { "id": "files.folder", "pointer": "/files/folder", "role": "line", "where": "Each folder's tile, and the folder lens's line", "basis": "observed", "facts": ["inventory.counts"], "excerpt": "163285a483535a764fc4e4704958cca73200ba733e9e09008aa580a616005fad" }
+        {
+          "id": "files.folder",
+          "pointer": "/files/folder",
+          "role": "line",
+          "where": "Each folder's tile, and the folder lens's line",
+          "basis": "observed",
+          "facts": [
+            "inventory.counts"
+          ],
+          "excerpt": "163285a483535a764fc4e4704958cca73200ba733e9e09008aa580a616005fad"
+        }
       ]
     },
     {
@@ -74,11 +234,61 @@
       "glyph": "rows",
       "question": "What does each column show?",
       "passages": [
-        { "id": "files.column.file", "pointer": "/files/cols/0", "role": "column", "where": "The file table's head", "basis": "design", "facts": ["column.name"], "excerpt": "50009ce1da4d15e1c4a04024df691eed5f0d598e2c4c67092f205366d0adf99e" },
-        { "id": "files.column.size", "pointer": "/files/cols/1", "role": "column", "where": "The file table's head", "basis": "design", "facts": ["column.size"], "excerpt": "1af851907331c0ed99e7c63b4e55df808bc5fc4c990a1cf80ca8c0f76daf1f3b" },
-        { "id": "files.column.listed", "pointer": "/files/cols/2", "role": "column", "where": "The file table's head", "basis": "design", "facts": ["column.listed"], "excerpt": "78797afdac993780d4c84760ba726ab3cae1d566b1a56ad39b1a59aee51a8ed8" },
-        { "id": "files.column.found", "pointer": "/files/cols/3", "role": "column", "where": "The file table's head", "basis": "design", "facts": ["column.mechanics"], "excerpt": "095c38633fda42d69b024eee2af119a99397578f91da89a8ecf3036a866d2b12" },
-        { "id": "files.column.state", "pointer": "/files/cols/4", "role": "column", "where": "The file table's head", "basis": "design", "facts": ["column.state"], "excerpt": "a3b50c476732c7409d297c3d7d0e23569fee5e08318553ae76041ab5fe60582e" }
+        {
+          "id": "files.column.file",
+          "pointer": "/files/cols/0",
+          "role": "column",
+          "where": "The file table's head",
+          "basis": "design",
+          "facts": [
+            "column.name"
+          ],
+          "excerpt": "50009ce1da4d15e1c4a04024df691eed5f0d598e2c4c67092f205366d0adf99e"
+        },
+        {
+          "id": "files.column.size",
+          "pointer": "/files/cols/1",
+          "role": "column",
+          "where": "The file table's head",
+          "basis": "design",
+          "facts": [
+            "column.size"
+          ],
+          "excerpt": "1af851907331c0ed99e7c63b4e55df808bc5fc4c990a1cf80ca8c0f76daf1f3b"
+        },
+        {
+          "id": "files.column.listed",
+          "pointer": "/files/cols/2",
+          "role": "column",
+          "where": "The file table's head",
+          "basis": "design",
+          "facts": [
+            "column.listed"
+          ],
+          "excerpt": "78797afdac993780d4c84760ba726ab3cae1d566b1a56ad39b1a59aee51a8ed8"
+        },
+        {
+          "id": "files.column.found",
+          "pointer": "/files/cols/3",
+          "role": "column",
+          "where": "The file table's head",
+          "basis": "design",
+          "facts": [
+            "column.mechanics"
+          ],
+          "excerpt": "095c38633fda42d69b024eee2af119a99397578f91da89a8ecf3036a866d2b12"
+        },
+        {
+          "id": "files.column.state",
+          "pointer": "/files/cols/4",
+          "role": "column",
+          "where": "The file table's head",
+          "basis": "design",
+          "facts": [
+            "column.state"
+          ],
+          "excerpt": "a3b50c476732c7409d297c3d7d0e23569fee5e08318553ae76041ab5fe60582e"
+        }
       ]
     },
     {
@@ -87,8 +297,28 @@
       "glyph": "file",
       "question": "What has happened to this file, and what has been proved?",
       "passages": [
-        { "id": "files.state.code.label", "pointer": "/files/states/code/label", "role": "label", "where": "Each file's row, State column", "basis": "observed", "facts": ["file.runs-as-code"], "excerpt": "340f463033e0fd5ddeabb922df4d4f1b5747494d0f5ed9894f13b6e13ca831f5" },
-        { "id": "files.state.code.detail", "pointer": "/files/states/code/about", "role": "detail", "where": "The state's tooltip, on mouse hover only", "basis": "observed", "facts": ["file.runs-as-code"], "excerpt": "81881d8c50f1afbd77d0f983bf497a3afe49f64e0e23e2e532fe75c88141e6bf" }
+        {
+          "id": "files.state.code.label",
+          "pointer": "/files/states/code/label",
+          "role": "label",
+          "where": "Each file's row, State column",
+          "basis": "observed",
+          "facts": [
+            "file.runs-as-code"
+          ],
+          "excerpt": "340f463033e0fd5ddeabb922df4d4f1b5747494d0f5ed9894f13b6e13ca831f5"
+        },
+        {
+          "id": "files.state.code.detail",
+          "pointer": "/files/states/code/about",
+          "role": "detail",
+          "where": "The state's tooltip, on mouse hover only",
+          "basis": "observed",
+          "facts": [
+            "file.runs-as-code"
+          ],
+          "excerpt": "81881d8c50f1afbd77d0f983bf497a3afe49f64e0e23e2e532fe75c88141e6bf"
+        }
       ]
     },
     {
@@ -97,8 +327,35 @@
       "glyph": "check-circle",
       "question": "What has happened to this file, and what has been proved?",
       "passages": [
-        { "id": "files.state.sej.label", "pointer": "/files/states/sej/label", "role": "label", "where": "Each file's row, State column", "basis": "fixture", "facts": ["parity.tested-examples"], "excerpt": "4552223444d1428c982e8ad4bd2c3dc36e9678f23d4781aa60191eb8dfde4dec" },
-        { "id": "files.state.sej.detail", "pointer": "/files/states/sej/about", "role": "detail", "where": "The state's tooltip, on mouse hover only", "basis": "fixture", "facts": ["parity.tested-examples", "parity.display", "parity.behavior", "kernel.browser"], "keep": ["SEJ", "frontend kernel"], "excerpt": "6e9aeebffdde10a2dfddd295ce2bcb8812bfcb262536e90e38ee3da573f230e1" }
+        {
+          "id": "files.state.sej.label",
+          "pointer": "/files/states/sej/label",
+          "role": "label",
+          "where": "Each file's row, State column",
+          "basis": "fixture",
+          "facts": [
+            "parity.tested-examples"
+          ],
+          "excerpt": "4552223444d1428c982e8ad4bd2c3dc36e9678f23d4781aa60191eb8dfde4dec"
+        },
+        {
+          "id": "files.state.sej.detail",
+          "pointer": "/files/states/sej/about",
+          "role": "detail",
+          "where": "The state's tooltip, on mouse hover only",
+          "basis": "fixture",
+          "facts": [
+            "parity.tested-examples",
+            "parity.display",
+            "parity.behavior",
+            "kernel.browser"
+          ],
+          "keep": [
+            "SEJ",
+            "frontend kernel"
+          ],
+          "excerpt": "6e9aeebffdde10a2dfddd295ce2bcb8812bfcb262536e90e38ee3da573f230e1"
+        }
       ]
     },
     {
@@ -107,8 +364,30 @@
       "glyph": "verified",
       "question": "What has happened to this file, and what has been proved?",
       "passages": [
-        { "id": "files.state.replaced.label", "pointer": "/files/states/replaced/label", "role": "label", "where": "Each file's row, State column", "basis": "observed", "facts": ["file.removed", "sources.pinned"], "excerpt": "27386b1c065f138e428168700e9e6086653b6fce13cac696bada813cd6248ebb" },
-        { "id": "files.state.replaced.detail", "pointer": "/files/states/replaced/about", "role": "detail", "where": "The state's tooltip, on mouse hover only", "basis": "observed", "facts": ["file.removed", "sources.pinned"], "excerpt": "bc0565e8f42841e2eb1694081a7cac99f568bfd45fae6ccefcad6e11855bc4ba" }
+        {
+          "id": "files.state.replaced.label",
+          "pointer": "/files/states/replaced/label",
+          "role": "label",
+          "where": "Each file's row, State column",
+          "basis": "observed",
+          "facts": [
+            "file.removed",
+            "sources.pinned"
+          ],
+          "excerpt": "27386b1c065f138e428168700e9e6086653b6fce13cac696bada813cd6248ebb"
+        },
+        {
+          "id": "files.state.replaced.detail",
+          "pointer": "/files/states/replaced/about",
+          "role": "detail",
+          "where": "The state's tooltip, on mouse hover only",
+          "basis": "observed",
+          "facts": [
+            "file.removed",
+            "sources.pinned"
+          ],
+          "excerpt": "bc0565e8f42841e2eb1694081a7cac99f568bfd45fae6ccefcad6e11855bc4ba"
+        }
       ]
     },
     {
@@ -117,8 +396,29 @@
       "glyph": "link",
       "question": "Why is this file still here, and when does it go?",
       "passages": [
-        { "id": "files.state.staying.label", "pointer": "/files/states/staying/label", "role": "label", "where": "Each file's row, State column", "basis": "observed", "facts": ["helper.goes-last"], "excerpt": "d68190eebf5ca346dc768ceaf46e96f8f697efd4dd0e5a3c1457090d883f26a3" },
-        { "id": "files.state.staying.detail", "pointer": "/files/states/staying/about", "role": "detail", "where": "The state's tooltip, on mouse hover only", "basis": "observed", "facts": ["helper.unused", "helper.goes-last"], "excerpt": "46f98e7b31f575eb4060c45592296deba0c90000e0f299227b0cb875fb380408" }
+        {
+          "id": "files.state.staying.label",
+          "pointer": "/files/states/staying/label",
+          "role": "label",
+          "where": "Each file's row, State column",
+          "basis": "observed",
+          "facts": [
+            "helper.goes-last"
+          ],
+          "excerpt": "d68190eebf5ca346dc768ceaf46e96f8f697efd4dd0e5a3c1457090d883f26a3"
+        },
+        {
+          "id": "files.state.staying.detail",
+          "pointer": "/files/states/staying/about",
+          "role": "detail",
+          "where": "The state's tooltip, on mouse hover only",
+          "basis": "observed",
+          "facts": [
+            "helper.unused",
+            "helper.goes-last"
+          ],
+          "excerpt": "46f98e7b31f575eb4060c45592296deba0c90000e0f299227b0cb875fb380408"
+        }
       ]
     },
     {
@@ -127,8 +427,36 @@
       "glyph": "braces",
       "question": "What has happened to this file, and what has been proved?",
       "passages": [
-        { "id": "files.state.document.label", "pointer": "/files/states/document/label", "role": "label", "where": "Each file's row, State column", "basis": "observed", "facts": ["document.in-place"], "keep": ["SEJ"], "excerpt": "a0034c4d16db637cef58cc40903cbd6c93fe65a4f181496f2ed1b69ca10ec596" },
-        { "id": "files.state.document.detail", "pointer": "/files/states/document/about", "role": "detail", "where": "The state's tooltip, on mouse hover only", "basis": "observed", "facts": ["file.removed", "document.in-place", "page.boots-from-document"], "keep": ["SEJ"], "excerpt": "5935282867d15bc8efe021582031045003130dd37d77cd6550799d7e447fb46a" }
+        {
+          "id": "files.state.document.label",
+          "pointer": "/files/states/document/label",
+          "role": "label",
+          "where": "Each file's row, State column",
+          "basis": "observed",
+          "facts": [
+            "document.in-place"
+          ],
+          "keep": [
+            "SEJ"
+          ],
+          "excerpt": "a0034c4d16db637cef58cc40903cbd6c93fe65a4f181496f2ed1b69ca10ec596"
+        },
+        {
+          "id": "files.state.document.detail",
+          "pointer": "/files/states/document/about",
+          "role": "detail",
+          "where": "The state's tooltip, on mouse hover only",
+          "basis": "observed",
+          "facts": [
+            "file.removed",
+            "document.in-place",
+            "page.boots-from-document"
+          ],
+          "keep": [
+            "SEJ"
+          ],
+          "excerpt": "5935282867d15bc8efe021582031045003130dd37d77cd6550799d7e447fb46a"
+        }
       ]
     },
     {
@@ -137,8 +465,35 @@
       "glyph": "braces",
       "question": "Which converted files are these, and where are they from?",
       "passages": [
-        { "id": "files.documents", "pointer": "/files/documents", "role": "line", "where": "Under the progress line, while SEJ documents are loaded", "basis": "observed", "facts": ["documents.taken"], "keep": ["SEJ", "sfx-platform"], "excerpt": "c909633280bb2a4cbf99c5ab90127d66c91ea153632d7acde66e49bbfffa1d70" },
-        { "id": "files.open-document", "pointer": "/files/openDoc", "role": "action", "where": "A converted file's name, as its button's name", "basis": "design", "facts": ["open.document"], "keep": ["SEJ"], "excerpt": "317668714765ef3a74b51e6335aa8f38c7134b3eb130ac7f55c26d8846dffada" }
+        {
+          "id": "files.documents",
+          "pointer": "/files/documents",
+          "role": "line",
+          "where": "Under the progress line, while SEJ documents are loaded",
+          "basis": "observed",
+          "facts": [
+            "documents.taken"
+          ],
+          "keep": [
+            "SEJ",
+            "sfx-platform"
+          ],
+          "excerpt": "c909633280bb2a4cbf99c5ab90127d66c91ea153632d7acde66e49bbfffa1d70"
+        },
+        {
+          "id": "files.open-document",
+          "pointer": "/files/openDoc",
+          "role": "action",
+          "where": "A converted file's name, as its button's name",
+          "basis": "design",
+          "facts": [
+            "open.document"
+          ],
+          "keep": [
+            "SEJ"
+          ],
+          "excerpt": "317668714765ef3a74b51e6335aa8f38c7134b3eb130ac7f55c26d8846dffada"
+        }
       ]
     },
     {
@@ -147,8 +502,29 @@
       "glyph": "eye-off",
       "question": "Why doesn't this file show what the rules found?",
       "passages": [
-        { "id": "files.unread", "pointer": "/files/unread", "role": "label", "where": "The Found by rule column of a file not read yet", "basis": "observed", "facts": ["reading.not-yet"], "excerpt": "fbe841ea805f7069fe8f0c304a115aebabc0e1986ff482ea800b77f39918ab2c" },
-        { "id": "files.unread.detail", "pointer": "/files/unreadAbout", "role": "detail", "where": "Its tooltip, on mouse hover only", "basis": "observed", "facts": ["reading.circuit-only", "reading.later"], "excerpt": "b0e7f19015b6ff9adc8f34cb4b626a41ae5c60162602d5c68c8958d85ea60b9c" }
+        {
+          "id": "files.unread",
+          "pointer": "/files/unread",
+          "role": "label",
+          "where": "The Found by rule column of a file not read yet",
+          "basis": "observed",
+          "facts": [
+            "reading.not-yet"
+          ],
+          "excerpt": "fbe841ea805f7069fe8f0c304a115aebabc0e1986ff482ea800b77f39918ab2c"
+        },
+        {
+          "id": "files.unread.detail",
+          "pointer": "/files/unreadAbout",
+          "role": "detail",
+          "where": "Its tooltip, on mouse hover only",
+          "basis": "observed",
+          "facts": [
+            "reading.circuit-only",
+            "reading.later"
+          ],
+          "excerpt": "b0e7f19015b6ff9adc8f34cb4b626a41ae5c60162602d5c68c8958d85ea60b9c"
+        }
       ]
     },
     {
@@ -157,8 +533,29 @@
       "glyph": "route",
       "question": "In what order do the files move, and why?",
       "passages": [
-        { "id": "files.plan", "pointer": "/files/plan", "role": "heading", "where": "The third lens's title", "basis": "design", "facts": ["order.use-cases"], "excerpt": "7afcc2545969cc7223e8b18b820503d8511c5e5946d0c287fe7f0d34a58b7b63" },
-        { "id": "files.plan.detail", "pointer": "/files/planAbout", "role": "line", "where": "Under it", "basis": "design", "facts": ["order.use-cases", "order.teaches"], "excerpt": "6c60f615c6c07b2e211060df5849aa5cdd74a3c44370d843fea8b8b6fa537b3c" }
+        {
+          "id": "files.plan",
+          "pointer": "/files/plan",
+          "role": "heading",
+          "where": "The third lens's title",
+          "basis": "design",
+          "facts": [
+            "order.use-cases"
+          ],
+          "excerpt": "7afcc2545969cc7223e8b18b820503d8511c5e5946d0c287fe7f0d34a58b7b63"
+        },
+        {
+          "id": "files.plan.detail",
+          "pointer": "/files/planAbout",
+          "role": "line",
+          "where": "Under it",
+          "basis": "design",
+          "facts": [
+            "order.use-cases",
+            "order.teaches"
+          ],
+          "excerpt": "6c60f615c6c07b2e211060df5849aa5cdd74a3c44370d843fea8b8b6fa537b3c"
+        }
       ]
     }
   ],
@@ -168,24 +565,48 @@
       "title": "A file matched in the browser",
       "glyph": "check-circle",
       "about": "navigation.js after parity held on every example, before anyone approved replacing it.",
-      "frame": { "ref": "frontend-kernel/navigation#propose", "presses": ["view:files"] },
-      "states": ["code", "sej"]
+      "frame": {
+        "ref": "frontend-kernel/navigation#propose",
+        "presses": [
+          "view:files"
+        ]
+      },
+      "states": [
+        "code",
+        "sej"
+      ],
+      "focus": "files.state.sej.label"
     },
     {
       "id": "replaced",
       "title": "A file replaced, its helper kept",
       "glyph": "verified",
       "about": "navigation.js after its replacement was approved, with the helper it imported kept for the files that still import it.",
-      "frame": { "ref": "frontend-kernel/navigation#done", "presses": [] },
-      "states": ["code", "replaced", "staying"]
+      "frame": {
+        "ref": "frontend-kernel/navigation#done",
+        "presses": []
+      },
+      "states": [
+        "code",
+        "replaced",
+        "staying"
+      ],
+      "focus": "files.state.staying.label"
     },
     {
       "id": "documents",
       "title": "SEJ documents loaded",
       "glyph": "braces",
       "about": "The workbench folder, with the SEJ documents sfx-platform has converted standing where their files stood.",
-      "frame": { "ref": "frontend-kernel/load#files", "presses": [] },
-      "states": ["code", "document"]
+      "frame": {
+        "ref": "frontend-kernel/load#files",
+        "presses": []
+      },
+      "states": [
+        "code",
+        "document"
+      ],
+      "focus": "files.state.document.label"
     }
   ]
 }

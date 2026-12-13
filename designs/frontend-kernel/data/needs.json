@@ -94,6 +94,84 @@
       "beats": [
         "load#step"
       ]
+    },
+    {
+      "id": "reader-revision",
+      "where": "api-catalogue",
+      "title": "read-code-into-circuit, revision 2, and parse-frontend-syntax",
+      "what": "The reader keeps its nine steps and four calls, and takes the frontend path only when frontend is an object at the root of the request: the bytes measured against their digest, acorn-v1 verified against the stored archive and parser file, the Node rules selected for the generation looked up, and parse-frontend-syntax called with the frontend questions only. The child takes parse-frontend-syntax-request.v1, requires READY and matching artifacts, resolves the bound Node provider and runs the trusted program in memory, and answers agent-occurrence.v1 whole. A failure is kept (DIGEST_MISMATCH, ARTIFACTS_UNVERIFIED, MAPPINGS_NOT_DECLARED, REFUSED with its reason); nothing switches to an earlier answer or the ordinary path. Both are SEJ under the shared source contract, each with its feature spec and fixtures that reach every outcome through the Node kernel (data/commands).",
+      "beats": [
+        "trace#spine",
+        "trace#child"
+      ]
+    },
+    {
+      "id": "parser-declarations",
+      "where": "api-catalogue",
+      "title": "The parser declared: library, program, port, provider and binding",
+      "what": "acorn-v1 (the library, its options and the digests of its archive and parser file), DEPENDENCY frontend-parser-v1 (the program that performs read, its digest over the parser, detector and writer, each module inspectable), frontend-parser-v1-port.v1, PROVIDER frontend-parser-v1 (the port, the dependency's definition digest, the operation, classified as an observation) and the binding (the provider by digest, the profile's id and digest, the implementation reference). The catalogue prepares each whole with the previous definition or the confirmed absence it expects; the estate stores it through its persistence contract and returns a receipt, the same identity for the same request; the binding is written only after the dependency and the profile compare by digest.",
+      "beats": [
+        "inspection#library",
+        "inspection#profile"
+      ]
+    },
+    {
+      "id": "inspection-record",
+      "where": "api-catalogue",
+      "title": "The inspection, as a record",
+      "what": "Requested and returned identities, read status, reported state, the definition digest when there is one, the scope (environment, generation and its digest, estate snapshot, access scope, read time) and a link to the original response. A missing response is told apart from a reported absence.",
+      "beats": [
+        "inspection#unverified"
+      ]
+    },
+    {
+      "id": "selected-providers",
+      "where": "api-catalogue",
+      "title": "The providers selected for a snapshot, read independently",
+      "what": "Every identity selected for the same estate snapshot, obtained independently of the lookup: kind, namespace, ID, definition digest, page coverage and access scope. An empty response alone proves nothing about the selection.",
+      "beats": [
+        "inspection#read"
+      ]
+    },
+    {
+      "id": "selection-receipt",
+      "where": "api-catalogue",
+      "title": "The selection receipt",
+      "what": "The snapshot ID, the count and the digest of the ordered list, recorded when the selection took effect, so the reviewer holds an expectation that predates the inspection. The review sorts the keys by kind, namespace and ID, refuses duplicates, hashes the canonical array of keys and selected definition digests over every page, and compares it with the receipt.",
+      "beats": [
+        "inspection#complete"
+      ]
+    },
+    {
+      "id": "binding-reads",
+      "where": "api-catalogue",
+      "title": "Bindings and dependencies, as read",
+      "what": "The port, binding, provider entry, profile, program dependency, operation and artifact digests, each selected definition and revision, including where resolution failed. A binding can point to a missing provider, and a provider can exist without one.",
+      "beats": [
+        "inspection#refs",
+        "trace#child"
+      ]
+    },
+    {
+      "id": "run-evidence",
+      "where": "api-catalogue",
+      "title": "Run evidence, parent and child",
+      "what": "The parent and child run IDs, the definitions actually used (kernel, profile, program digest), the measured input, the result, the fixture position when there is one, and links to the saved evidence, showing only permitted fields and safe references to protected values.",
+      "beats": [
+        "trace#resolved",
+        "trace#bytes",
+        "inspection#run"
+      ]
+    },
+    {
+      "id": "review-record",
+      "where": "sfx-platform",
+      "title": "The review record, in both clients",
+      "what": "For each check: who checked what (person, agent or test, client, screen, date, and whether a design example, a replay or a live session), what they did and saw (the control, the action and the visible result), what they compared it with (the original file, the selected revision and the independent record) and what remains open. The owner's approval is kept apart from the reviewer's finding. The browser and the desktop show the same evidence and the same choices.",
+      "beats": [
+        "trace#record",
+        "inspection#record"
+      ]
     }
   ]
 }

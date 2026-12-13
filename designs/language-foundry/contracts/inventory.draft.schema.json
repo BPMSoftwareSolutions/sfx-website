@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://www.sidefx.io/designs/language-foundry/inventory.draft.json",
   "title": "A screen's passages",
-  "description": "data/surfaces/<id>.json: every place a screen draws words, bound by its content id to its pointer in the data of the design (or client) that draws it (from), read in units whole, each passage with its role, where it shows, its basis, the facts it states (by id, from facts) and the SHA-256 of its excerpt as the review read it. keep names what must stay exactly as written. moments are the states the screen draws, each its design's own page at the beat that plays it (design/scene#beat) and the presses that bring it there.",
+  "description": "data/surfaces/<id>.json: every place a screen draws words, bound by its content id to its pointer in the data of the design (or client) that draws it (from), read in units whole, each passage with its role, where it shows, its basis, the facts it states (by id, from facts) and the SHA-256 of its excerpt as the review read it. keep names what must stay exactly as written. moments are the states the screen draws, each its design's own page at the beat that plays it (design/scene#beat) and the presses that bring it there, and the passage it is about (focus), brought into view.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -205,7 +205,8 @@
           "glyph",
           "about",
           "frame",
-          "states"
+          "states",
+          "focus"
         ],
         "properties": {
           "id": {
@@ -254,6 +255,11 @@
               "pattern": "^[a-z][a-z0-9-]*$",
               "maxLength": 80
             }
+          },
+          "focus": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+$",
+            "description": "The passage this state is about: the client brings the place it draws it into view."
           }
         }
       }

@@ -21,6 +21,7 @@ import { fill } from '../../circuit-maintenance/js/model.js';
 import { icon } from '../../circuit-maintenance/js/lens.js';
 import { paintOf } from '../../coding-agent/js/syntax.js';
 import './operators.js';
+import { catalogueApply, catalogueScreen, catalogueTargets, catalogueVia } from './catalogue.js';
 
 /** @param {any} v */
 export const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -29,22 +30,22 @@ export const beatsOf = (scene) => scene.chapters.flatMap((/** @type {any} */ c) 
 /** A size as a person reads it. @param {any} D @param {number} n */
 const size = (D, n) => (n >= D.look.files.kb * D.look.files.kb ? `${(n / D.look.files.kb / D.look.files.kb).toFixed(2)} MB` : `${(n / D.look.files.kb).toFixed(1)} KB`);
 /** @param {string} t @param {string} inner @param {string} [cls] @param {string} [label] */
-const btn = (t, inner, cls = '', label = '') => `<button type="button" class="${cls}" data-t="${esc(t)}"${label ? ` aria-label="${esc(label)}" title="${esc(label)}"` : ''}>${inner}</button>`;
+export const btn = (t, inner, cls = '', label = '') => `<button type="button" class="${cls}" data-t="${esc(t)}"${label ? ` aria-label="${esc(label)}" title="${esc(label)}"` : ''}>${inner}</button>`;
 /** A glyph that guides: the shared chip with its popup, on hover or keyboard focus, themed, with no script. @param {string} g @param {string} title @param {string} [about] @param {string} [cls] @param {string} [t] */
-const guide = (g, title, about = '', cls = '', t = '') => `<span class="chips fk-g"><span class="chip ${cls}" tabindex="0" aria-label="${esc(title)}"${t ? ` data-t="${esc(t)}"` : ''}>${icon(g)}<span class="chip-w">${esc(title)}</span><span class="pop" role="tooltip"><b>${esc(title)}</b>${about ? `<span>${esc(about)}</span>` : ''}</span></span></span>`;
+export const guide = (g, title, about = '', cls = '', t = '') => `<span class="chips fk-g"><span class="chip ${cls}" tabindex="0" aria-label="${esc(title)}"${t ? ` data-t="${esc(t)}"` : ''}>${icon(g)}<span class="chip-w">${esc(title)}</span><span class="pop" role="tooltip"><b>${esc(title)}</b>${about ? `<span>${esc(about)}</span>` : ''}</span></span></span>`;
 /** A lens: the shared panel with its medal, title and line. @param {string} tone @param {string} g @param {string} title @param {string} line @param {string} body @param {string} [cls] */
-const lens = (tone, g, title, line, body, cls = '') => `<section class="lens ${cls}"><header class="lens-head tone-${tone}"><span class="medal">${icon(g)}</span><div class="lens-title"><h2>${esc(title)}</h2>${line ? `<p>${esc(line)}</p>` : ''}</div></header>${body}</section>`;
+export const lens = (tone, g, title, line, body, cls = '') => `<section class="lens ${cls}"><header class="lens-head tone-${tone}"><span class="medal">${icon(g)}</span><div class="lens-title"><h2>${esc(title)}</h2>${line ? `<p>${esc(line)}</p>` : ''}</div></header>${body}</section>`;
 /** A pane's head: its icon and title, what it holds in the guide's popup. @param {string} g @param {string} title @param {string} about @param {string} [extra] */
-const paneHead = (g, title, about, extra = '') => `<h3>${icon(g)}<span>${esc(title)}</span>${extra}${guide('info', title, about, 'icon-only')}</h3>`;
+export const paneHead = (g, title, about, extra = '') => `<h3>${icon(g)}<span>${esc(title)}</span>${extra}${guide('info', title, about, 'icon-only')}</h3>`;
 /** Code in colour, by the app's one editor renderer. @param {any} D @param {string} lang @param {string} text */
-const paint = (D, lang, text) => paintOf(D, lang, text);
+export const paint = (D, lang, text) => paintOf(D, lang, text);
 
 // ------------------------------------------------------------------ state
 
 /** @param {any} D @param {string} id */
 export function initial(D, id) {
   const sc = D.scenes[id];
-  return { scene: id, at: 0, screen: sc.start.screen, folder: 'circuit', file: null, dock: false, asked: false, form: {}, member: null, source: null, sel: null, parity: null, diff: false, lives: [], fixture: null, approved: false, mech: null, doc: null };
+  return { scene: id, at: 0, screen: sc.start.screen, folder: 'circuit', file: null, dock: false, asked: false, form: {}, member: null, source: null, sel: null, parity: null, diff: false, lives: [], fixture: null, approved: false, mech: null, doc: null, consumer: null, review: null, cmd: null, q: null, seen: [], line: null, det: null, followed: null, selRead: false, cmp: null, compared: [], declared: [], ran: false };
 }
 /** A scene that loads SEJ documents, not one that moves a file. @param {any} D @param {any} S */
 const loading = (D, S) => !!D.scenes[S.scene].loads;
@@ -94,6 +95,8 @@ function stateOf(D, S, id) {
 export function apply(D, s0, t) {
   const s = { ...s0 };
   const [k, ...rest] = t.split(':'), id = rest.join(':');
+  // The read-by-rule review, in the API catalogue's place (js/catalogue.js).
+  if (catalogueApply(D, s, k, id)) return s;
   if (t === 'agent') s.dock = !s.dock;
   else if (t === 'ask:go') s.asked = true;
   else if (t === 'view:files') { s.screen = 'files'; s.sel = null; }
@@ -136,6 +139,7 @@ export function seek(D, id, k) {
 export function targets(D, S) {
   const out = new Set(['agent', 'view:files', 'view:kernel']);
   const m = moduleOf(D, S);
+  catalogueTargets(D, S, out);
   if (S.screen === 'files') {
     for (const f of D.inventory.folders) out.add(`folder:${f.id}`);
     if (m) for (const x of Object.values(D.modules)) out.add(`file:${/** @type {any} */ (x).file}`);
@@ -175,6 +179,8 @@ export function targets(D, S) {
 /** The place a part is on, pressed first when the part isn't shown yet: the dock opened, the file opened, Files or Kernel. @param {any} D @param {any} S @param {string} t */
 export function viaOf(D, S, t) {
   const k = t.split(':')[0];
+  const review = catalogueVia(D, S, t);
+  if (review) return review;
   if (!S.dock && /^(input:ask|ask:go|need|approve)(:|$)/.test(t)) return 'agent';
   if (loading(D, S) && /^(source|part|check|caller|fixture|example)$/.test(k) && S.screen !== 'doc') return `doc:${S.doc ?? D.scenes[S.scene].loads[0]}`;
   if (/^(member|source|part|parity|live|mech)$/.test(k) && S.screen !== 'file' && moduleOf(D, S)) return `file:${moduleOf(D, S).file}`;
@@ -183,7 +189,7 @@ export function viaOf(D, S, t) {
   return null;
 }
 /** The needs a scene has reached by now. @param {any} D @param {any} S */
-const needsShown = (D, S) => {
+export const needsShown = (D, S) => {
   const done = new Set(beatsOf(D.scenes[S.scene]).slice(0, S.at).map((/** @type {any} */ b) => `${S.scene}#${b.id}`));
   return D.needs.filter((/** @type {any} */ n) => n.beats.some((/** @type {string} */ b) => done.has(b)));
 };
@@ -354,10 +360,11 @@ function byHtml(D, a) {
 const placeOf = (D, id) => D.shell.places.find((/** @type {any} */ p) => p.id === id);
 /** @param {any} D @param {any} S */
 function top(D, S) {
-  const B = Object.fromEntries(D.shell.bar.map((/** @type {any} */ b) => [b.id, b])), p = placeOf(D, D.surface.shell.place), H = D.surface.shell.here;
+  const B = Object.fromEntries(D.shell.bar.map((/** @type {any} */ b) => [b.id, b])), p = placeOf(D, S.screen === 'catalogue' ? D.surface.catalogue.place : D.surface.shell.place), H = D.surface.shell.here;
   const m = S.screen === 'file' ? moduleOf(D, S) : null, d = S.screen === 'doc' ? docOf(D, S) : null;
   const v = D.surface.shell.views.find((/** @type {any} */ x) => x.id === S.screen);
-  const crumbs = [`<span class="crumb">${icon(p.glyph)}<span>${esc(p.label)}</span></span>`, `<span class="crumb">${icon(H.glyph)}<span>${esc(H.label)}</span></span>`, m ? `<span class="crumb here">${icon('file')}<span>${esc(m.file)}</span></span>` : d ? `<span class="crumb here">${icon('braces')}<span>${esc(d.path)}</span></span>` : `<span class="crumb here">${icon(v.glyph)}<span>${esc(v.label)}</span></span>`];
+  const Cw = D.surface.catalogue, cc = D.catalogue.consumers.find((/** @type {any} */ x) => x.id === S.consumer);
+  const crumbs = S.screen === 'catalogue' ? [`<span class="crumb">${icon(p.glyph)}<span>${esc(p.label)}</span></span>`, ...Cw.crumbs.map((/** @type {string} */ c) => `<span class="crumb${cc ? '' : ' here'}">${icon('catalog')}<span>${esc(c)}</span></span>`), ...(cc ? [`<span class="crumb${S.review ? '' : ' here'}">${icon(cc.glyph)}<span>${esc(cc.word)}</span></span>`] : []), ...(S.review ? [`<span class="crumb here">${icon('route')}<span>${esc(S.review)}</span></span>`] : [])] : [`<span class="crumb">${icon(p.glyph)}<span>${esc(p.label)}</span></span>`, `<span class="crumb">${icon(H.glyph)}<span>${esc(H.label)}</span></span>`, m ? `<span class="crumb here">${icon('file')}<span>${esc(m.file)}</span></span>` : d ? `<span class="crumb here">${icon('braces')}<span>${esc(d.path)}</span></span>` : `<span class="crumb here">${icon(v.glyph)}<span>${esc(v.label)}</span></span>`];
   return `<header class="top"><span class="brand">${icon(B.brand.glyph)}<b>${esc(B.brand.label)}</b><span>${esc(D.surface.shell.client)}</span></span>`
     + `<nav class="crumbs" aria-label="${esc(p.label)}">${crumbs.join(`<i class="sep">${icon('chev-right')}</i>`)}</nav>`
     + `<div class="top-acts">${guide(B.environment.glyph, B.environment.label, B.environment.about)}`
@@ -367,7 +374,9 @@ function top(D, S) {
 }
 /** @param {any} D @param {any} S */
 function viewbar(D, S) {
-  const seg = D.shell.places.map((/** @type {any} */ x) => `<span class="seg-b${x.id === D.surface.shell.place ? ' on' : ''}" title="${esc(x.title)}">${icon(x.glyph)}${x.id === D.surface.shell.place ? `<span>${esc(x.label)}</span>` : `<span class="sr">${esc(x.label)}</span>`}</span>`).join('');
+  const here = S.screen === 'catalogue' ? D.surface.catalogue.place : D.surface.shell.place;
+  const seg = D.shell.places.map((/** @type {any} */ x) => { const inner = `${icon(x.glyph)}${x.id === here ? `<span>${esc(x.label)}</span>` : `<span class="sr">${esc(x.label)}</span>`}`; return [D.surface.shell.place, D.surface.catalogue.place].includes(x.id) ? btn(`place:${x.id}`, inner, `seg-b${x.id === here ? ' on' : ''}`, x.title) : `<span class="seg-b" title="${esc(x.title)}">${inner}</span>`; }).join('');
+  if (S.screen === 'catalogue') return `<div class="viewbar"><div class="seg" role="tablist" aria-label="${esc(D.shell.rail.label)}">${seg}</div><div class="seg"><span class="seg-b on">${icon('catalog')}<span>${esc(D.surface.catalogue.crumbs[0])}</span></span></div><p class="hint">${esc(D.surface.catalogue.consumers.about)}</p></div>`;
   const views = D.surface.shell.views.map((/** @type {any} */ v) => btn(`view:${v.id}`, `${icon(v.glyph)}<span>${esc(v.label)}</span>`, `seg-b${S.screen === v.id ? ' on' : ''}`, v.about)).join('');
   const m = moduleOf(D, S), d = docOf(D, S);
   const file = S.screen === 'file' ? `<span class="seg-b on">${icon('file')}<span>${esc(m.file.split('/').at(-1))}</span></span>` : S.screen === 'doc' && d ? `<span class="seg-b on">${icon('braces')}<span>${esc(d.path.split('/').at(-1))}</span></span>` : '';
@@ -630,7 +639,7 @@ function dock(D, S) {
 
 /** The whole page: circuit maintenance's app, its top bar, view bar and stage, the dock in the stage. @param {any} D @param {any} S */
 export function shellHtml(D, S) {
-  const page = S.screen === 'file' ? fileScreen(D, S) : S.screen === 'doc' ? docScreen(D, S) : S.screen === 'kernel' ? kernelScreen(D, S) : files(D, S);
+  const page = S.screen === 'catalogue' ? catalogueScreen(D, S) : S.screen === 'file' ? fileScreen(D, S) : S.screen === 'doc' ? docScreen(D, S) : S.screen === 'kernel' ? kernelScreen(D, S) : files(D, S);
   return `<div id="fk" class="app fk-app">${top(D, S)}${viewbar(D, S)}<main class="stage fk-stage${S.dock ? ' has-dock' : ''}">${page}${S.dock ? dock(D, S) : ''}</main></div>`;
 }
 

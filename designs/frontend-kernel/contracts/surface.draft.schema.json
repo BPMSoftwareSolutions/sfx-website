@@ -103,6 +103,33 @@
         "codeAbout"
       ],
       "description": "The words of a loaded SEJ document: its head, the checks it is loaded by, its module, who wrote each part, and its proof."
+    },
+    "catalogue": {
+      "type": "object",
+      "description": "The words of the read-by-rule review in API catalogue › Consumers (js/catalogue.js): its heads, its questions, the inspection, the declarations and the review record. Every word the review draws is here.",
+      "required": [
+        "place",
+        "consumers",
+        "review",
+        "active",
+        "candidate",
+        "circuit",
+        "questions",
+        "parser",
+        "bytes",
+        "trace",
+        "activation",
+        "inspection",
+        "declare",
+        "record"
+      ],
+      "additionalProperties": {
+        "type": [
+          "object",
+          "string",
+          "array"
+        ]
+      }
     }
   }
 }

@@ -326,7 +326,42 @@
       "Checked as it loads",
       "Fixtures"
     ],
-    "loadedPlay": "Open two of them in the scene"
+    "loadedPlay": "Open two of them in the scene",
+    "catalogueHead": "How the catalogue meets read-by-rule",
+    "catalogueAbout": "The review a person opens in API catalogue › Consumers › Frontend kernel: the active catalogue beside the proposed change, the circuits of read-code-into-circuit and parse-frontend-syntax drawn from their SEJ, and every result opening its evidence. Two scenes first; the rest follow once you confirm them.",
+    "catalogueCols": [
+      "Scene",
+      "What it plays",
+      "Play"
+    ],
+    "catalogueNext": [
+      {
+        "title": "One request through the reader",
+        "says": "The clock's three requests (inspected, with the model's names, at revision 3) and the reader's kept failures, each a fixture reaching its outcome through the Node kernel."
+      },
+      {
+        "title": "Proven and activated",
+        "says": "The starting point reviewed, the child verified, the two reader changes and the 25 cases staged, published, activated against a fresh read, a difference rolled back, and a pilot conversation in both clients."
+      },
+      {
+        "title": "The review, tested",
+        "says": "Saved evidence for each mistake the review must reveal: a lookup that always says the same, a missing last page, the wrong profile, the wrong bytes, a reused answer and a copied expectation."
+      }
+    ],
+    "commandsHead": "The commands, as their SEJ",
+    "commandsCols": [
+      "Command",
+      "Steps",
+      "Outcomes",
+      "Fixtures through the kernel"
+    ],
+    "declarationsHead": "The parser's declarations",
+    "declarationsCols": [
+      "Declaration",
+      "Kind",
+      "Digest",
+      "What it holds"
+    ]
   },
   "sejFile": {
     "line": "{bytes} · seal {seal}… · replaces {file} · {kind} · revision {n}",
@@ -433,5 +468,242 @@
     },
     "code": "The original",
     "codeAbout": "The file the document replaced, kept in retirement by its digest, in colour. A part picked in the circuit lights the lines its forms were read from."
+  },
+  "catalogue": {
+    "place": "api-catalogue",
+    "crumbs": [
+      "Consumers"
+    ],
+    "consumers": {
+      "head": "Consumers",
+      "about": "The designs that rely on the catalogue. Each consumer’s needs are met here, and a need opens the review of how.",
+      "needs": "What it needs from the catalogue",
+      "open": "Open the review",
+      "where": {
+        "api-catalogue": "API catalogue",
+        "kernels": "Kernels",
+        "sfx-platform": "sfx-platform",
+        "coding-agent": "Coding agent",
+        "circuit-maintenance": "Circuit maintenance"
+      }
+    },
+    "review": {
+      "head": "Mechanics detected by rule, and the SEJ written by rule",
+      "line": "{need} · the active catalogue beside the proposed change · every result opens its evidence",
+      "reads": "Opening the review reads existing records. You decide when to run a check, publish a change, activate it or roll it back."
+    },
+    "active": {
+      "head": "Active",
+      "line": "Generation {n} · {environment} · {snapshot}",
+      "reader": "read-code-into-circuit, revision 1: the ordinary path only",
+      "parser": "No parser provider is selected",
+      "authority": "{mapping}, revision {n}"
+    },
+    "candidate": {
+      "head": "Proposed",
+      "line": "Candidate generation {n} · not active",
+      "commands": "{id}, revision {n}",
+      "declarations": "{n} declarations for the parser",
+      "authority": "{mapping}, authority revision {n} · writing revisions {writing}"
+    },
+    "circuit": {
+      "head": "The scenario circuit",
+      "about": "Drawn by the shared engine from each command’s SEJ. Press any part to see its SEJ and its piece of the spec. The Node kernel stands over every provider; the parser’s port goes to the bound provider by its profile.",
+      "reveal": "Its SEJ and its spec",
+      "close": "Close",
+      "bound": "Bound through {port} · profile {profile} · {digest}…",
+      "kernel": "Resolved by the {kernel} kernel · {runtime}"
+    },
+    "questions": [
+      {
+        "id": "parser",
+        "glyph": "plug",
+        "word": "Which parser will run?",
+        "says": "Follow the port to the provider, and compare the program and library the run selected with the ones you reviewed."
+      },
+      {
+        "id": "bytes",
+        "glyph": "digest",
+        "word": "Did the parser read my file?",
+        "says": "Compare the file’s digest with the digest of the bytes the parser received."
+      },
+      {
+        "id": "trace",
+        "glyph": "route",
+        "word": "How did that code become SEJ?",
+        "says": "Follow a rule from the code to the form it wrote, and check what the model supplied and what was left unresolved."
+      },
+      {
+        "id": "activation",
+        "glyph": "comparison",
+        "word": "What changed on activation?",
+        "says": "Compare the expected and observed answers for all 25 cases in the active catalogue."
+      },
+      {
+        "id": "inspection",
+        "glyph": "inspect",
+        "word": "Is the provider there?",
+        "says": "The recorded inspection, beside independent records of what the estate selected."
+      }
+    ],
+    "compare": {
+      "cols": [
+        "",
+        "Expected",
+        "Observed",
+        "Source"
+      ],
+      "first": "First difference",
+      "none": "none",
+      "same": "Same",
+      "differs": "Differs"
+    },
+    "parser": {
+      "head": "Which parser will run",
+      "about": "From the port to the bytes: each declaration by its digest, and what the child run resolved, beside what you reviewed.",
+      "chain": "From the port to the bytes",
+      "run": "What the child run resolved",
+      "reviewed": "Reviewed",
+      "modules": "The program’s modules",
+      "rows": {
+        "kernel": "Kernel",
+        "profile": "Profile",
+        "program": "Program",
+        "library": "Library",
+        "member": "Parser file"
+      }
+    },
+    "bytes": {
+      "head": "Did the parser read my file",
+      "about": "The digest of the file you attached, beside the digest of the bytes the parser was handed in the child run.",
+      "rows": {
+        "file": "File",
+        "bytes": "Bytes",
+        "digest": "Digest"
+      },
+      "attached": "The attachment",
+      "received": "What the parser received"
+    },
+    "trace": {
+      "head": "Trace a file",
+      "about": "Press a line of the original. What the rules found on it lights, and each rule leads to the step and the forms it wrote.",
+      "pick": "Press a line to see what the rules found on it.",
+      "found": "Found on line {line}",
+      "follow": "Follow it to the SEJ",
+      "wrote": "{source} › {step}, written at revision {n}",
+      "forms": "Who wrote each form",
+      "byRule": "By rule",
+      "byRead": "Read plainly",
+      "byModel": "By the model",
+      "none": "none",
+      "model": "The model supplied nothing on this line, and the writer left nothing unresolved.",
+      "check": "The step on examples",
+      "checkAbout": "Evaluated by the kernels’ evaluator, as a run evaluates it.",
+      "gives": "gives {value}",
+      "at": "line {line}, columns {from}–{to}"
+    },
+    "activation": {
+      "head": "What changed on activation",
+      "about": "The 25 cases the consumer names, each a complete input and expected answer by canonical digest, all in one active generation.",
+      "cols": [
+        "Cases",
+        "Count",
+        "Required comparison",
+        "Observed"
+      ],
+      "waiting": "After activation",
+      "total": "Total"
+    },
+    "inspection": {
+      "head": "Is the provider there",
+      "about": "What the inspection reported, and whether it can be confirmed against records read independently of the lookup.",
+      "cols": [
+        "Provider",
+        "Did the inspection answer?",
+        "What did it report?",
+        "Can we confirm it?"
+      ],
+      "missing": "Evidence missing",
+      "independent": "Independent selection",
+      "missingSays": "The provider list for this snapshot is missing, so nothing independent says what was selected.",
+      "read": "Read the independent records",
+      "compares": {
+        "same": {
+          "glyph": "ledger",
+          "word": "Same provider?",
+          "says": "The requested kind, namespace and ID against the ones returned, and the scope of both reads."
+        },
+        "complete": {
+          "glyph": "checklist",
+          "word": "Is the list complete?",
+          "says": "The count and digest over every page against the selection receipt, and the exact key on each page."
+        },
+        "known": {
+          "glyph": "search",
+          "word": "Finds one you know?",
+          "says": "The same lookup on a provider the receipt lists, its digest compared with the receipt’s."
+        },
+        "refs": {
+          "glyph": "link",
+          "word": "What points to it?",
+          "says": "Bindings, profiles, dependencies and artifacts in the selection that name this provider."
+        }
+      },
+      "pages": "Pages read",
+      "page": "page {n} · {count} · {first} … {last}",
+      "receipt": "Selection receipt · {snapshot} · {count} keys · {digest}…",
+      "decision": "How the review decides",
+      "verdict": "Verdict"
+    },
+    "declare": {
+      "head": "The parser, declared",
+      "about": "The catalogue prepares each definition whole with the confirmed absence it expects; the estate stores it and returns a receipt; you compare the stored definition by digest with the one you reviewed. The binding comes only after the profile holds.",
+      "act": "Declare",
+      "stored": "Stored",
+      "expects": "Expects absent",
+      "receipt": "Receipt",
+      "run": "Run the child once",
+      "ran": "The port called the profile you bound",
+      "runAbout": "parse-frontend-syntax on the playback clock, through the Node kernel. Its read step resolved through the port to this profile."
+    },
+    "record": {
+      "head": "Review record",
+      "about": "Who checked what, what they did and saw, what they compared it with, and what remains open. The owner’s approval is kept apart from the reviewer’s finding.",
+      "cols": [
+        "Who checked what",
+        "What they did and saw",
+        "Compared with",
+        "What remains open"
+      ],
+      "empty": "Nothing checked yet.",
+      "open": "Nothing open",
+      "approval": "The owner’s approval is separate, and not part of this finding.",
+      "checks": {
+        "parser": {
+          "did": "Followed the port to the bound provider",
+          "saw": "Profile {profile} on the {kernel} kernel, program {program}…"
+        },
+        "bytes": {
+          "did": "Compared the attachment with what the parser received",
+          "saw": "{bytes} bytes, {digest}… on both sides"
+        },
+        "trace": {
+          "did": "Pressed line {line} and followed {rule} to {source} › {step}",
+          "saw": "The step tests for a missing value: {examples}"
+        },
+        "inspection": {
+          "did": "Read the independent records and compared all four",
+          "saw": "{verdict}"
+        },
+        "declare": {
+          "did": "Declared {n} definitions and ran the child once",
+          "saw": "Every stored digest matched; the port called {profile}"
+        }
+      }
+    },
+    "needs": {
+      "head": "What the backend must add",
+      "about": "Each need the review has reached so far, filed where it lands. The frontend defines what it needs to see."
+    }
   }
 }

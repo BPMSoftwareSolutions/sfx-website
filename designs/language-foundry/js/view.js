@@ -271,9 +271,9 @@ function clientHtml(D, s) {
     : previewing ? guide('eye', fill(W.preview, { n }), W.previewAbout, 'lf-rev tone-amber')
       : guide('verified', fill(W.live, { n }), `${fill(W.liveAbout, { n })} ${b?.digest ?? ''}`, 'lf-rev tone-ok');
   const moments = inv.moments.map((/** @type {any} */ m) => btn(`moment:${m.id}`, `${icon(m.glyph)}<span>${esc(m.title)}</span>`, `seg-b${m.id === s.moment ? ' on' : ''}`, m.about)).join('');
-  const f = D.frames[inv.id][s.moment];
+  const f = D.frames[inv.id][s.moment], m = inv.moments.find((/** @type {any} */ x) => x.id === s.moment);
   return `<section class="lf-client"><header class="lf-client-h">${icon('viewpoint')}<b>${esc(W.head)}</b>${chip}</header><div class="seg lf-moments" role="tablist" aria-label="${esc(W.moments)}">${moments}</div>`
-    + `<div class="lf-held" data-t="client:frame" data-frame="${esc(`${f.src}&words=${n}`)}" data-presses="${esc(JSON.stringify(f.presses))}" aria-label="${esc(W.frame)}"></div></section>`;
+    + `<div class="lf-held" data-t="client:frame" data-frame="${esc(`${f.src}&words=${n}`)}" data-presses="${esc(JSON.stringify(f.presses))}" data-focus="${esc(D.wording[inv.id][n][m.focus])}" aria-label="${esc(W.frame)}"></div></section>`;
 }
 
 /** A passage's row: what it is, the facts it states, its source pinned by its digest, its wording and the route that wrote it. @param {any} D @param {any} s @param {any} p */

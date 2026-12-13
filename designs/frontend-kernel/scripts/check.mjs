@@ -27,6 +27,7 @@ import { validator, sejSchema } from './bundle.mjs';
 import { canonical } from '../../circuit-maintenance/js/declaration.js';
 import { kernelsDoc } from './kernels.mjs';
 import { fixtureRun } from '../js/kernel.js';
+import { commandCircuit, commandRuns } from '../js/catalogue.js';
 import { apply, begin, beatsOf, docFixtures, fixtureRuns, givenOf, initial, runnable, shellHtml, sourcesAt, targets, typeIn, viaOf } from '../js/view.js';
 
 const t0 = Date.now();
@@ -46,7 +47,10 @@ const named = [
   ...Object.values(D.modules).flatMap((/** @type {any} */ m) => m.live.controls.map((/** @type {any} */ c) => c.glyph)),
   ...Object.values(D.surface.sejFile.kinds).map((/** @type {any} */ k) => k.glyph), ...Object.values(D.surface.sejFile.load.checks).map((/** @type {any} */ k) => k.glyph),
 ];
-for (const f of ['js/view.js', 'js/review.js']) for (const x of fs.readFileSync(path.join(DESIGN, f), 'utf8').matchAll(/icon\('([a-z-]+)'\)/g)) named.push(x[1]);
+// The review's: its consumers, questions, comparisons, declarations and decision.
+const Cw = D.surface.catalogue, Cd = D.catalogue;
+named.push(...Cd.consumers.map((/** @type {any} */ c) => c.glyph), ...Cw.questions.map((/** @type {any} */ q) => q.glyph), ...Object.values(Cw.inspection.compares).map((/** @type {any} */ c) => c.glyph), ...Cd.declarations.map((/** @type {any} */ d) => d.glyph), ...Cd.decision.map((/** @type {any} */ d) => d.glyph));
+for (const f of ['js/view.js', 'js/review.js', 'js/catalogue.js']) for (const x of fs.readFileSync(path.join(DESIGN, f), 'utf8').matchAll(/icon\('([a-z-]+)'\)/g)) named.push(x[1]);
 for (const g of named) ok(glyphs.has(g), `the app has no glyph ${g}`);
 
 // The kernels every circuit draws, and the coverage map holds every provider to, are what scripts/kernels.mjs writes from where each part is kept.
@@ -103,6 +107,7 @@ for (const [id, scene] of Object.entries(D.scenes)) {
     }
   }
   if (/** @type {any} */ (scene).loads) { loaded(/** @type {any} */ (scene), opened); continue; }
+  if (/** @type {any} */ (scene).reviews) { reviewed(/** @type {any} */ (scene), S); continue; }
   const m = /** @type {any} */ (Object.values(D.modules).find((/** @type {any} */ x) => x.scene === id));
   ok(S.approved, `${id} ends with the file not replaced`);
   ok(S.parity === m.revisions.at(-1).n, `${id} ends without parity run on its last revision`);
@@ -175,5 +180,59 @@ function loaded(scene, opened) {
     ok(d.proof.fixtures === fx.length, `${d.id}: its proof counts ${d.proof.fixtures} fixtures, and it carries ${fx.length}`);
     if (fx.some((y) => y.retained)) ok(d.retained.length > 0, `${d.id}: a fixture names its inputs by digest, and the document retains none`);
   }
+}
+/**
+ * A scene that reviews ends complete: every question it opened is in the review record with nothing open, and one that opened the inspection
+ * ends with the decision reached, every declaration stored in order and the child run once. Then, once for the review: each command is its
+ * SEJ under the shared source contract (the bundle holds it), its spec in step with its SEJ and proved by its fixtures; every fixture holds,
+ * reaching the outcome it declares through the Node kernel, every outcome reached by one; the bound provider's call is resolved by its
+ * profile, every other through the generic capability invocation; every circuit stands the kernel over each provider; the declarations
+ * carry each other's digests in order; the receipt is the digest of the selection over every page; and the decision is the first row whose
+ * facts hold.
+ * @param {any} scene @param {any} S
+ */
+function reviewed(scene, S) {
+  const C = D.catalogue, html = shellHtml(D, S);
+  const opened = new Set(beatsOf(scene).flatMap((/** @type {any} */ b) => b.do.map((/** @type {any} */ a) => a.click ?? '')).filter((/** @type {string} */ t) => t.startsWith('q:')).map((/** @type {string} */ t) => t.slice(2)));
+  for (const q of opened) {
+    const rec = q === 'inspection' ? ['inspection', 'declare'] : q === 'trace' ? ['trace'] : [q];
+    if (q === 'activation') continue;
+    for (const r of rec) ok(html.includes(`data-t="record:${r}"`), `${scene.id}: it opened ${q}, and the record holds no ${r}`);
+  }
+  ok(!html.includes('fk-differs'), `${scene.id}: it ends with a comparison that differs`);
+  if (opened.has('inspection')) {
+    ok(S.selRead && C.inspection.compares.every((/** @type {any} */ c) => S.compared.includes(c.id)), `${scene.id}: it ends before every comparison was made`);
+    ok(C.declarations.every((/** @type {any} */ d) => S.declared.includes(d.id)) && S.ran, `${scene.id}: it ends with the parser not declared and run`);
+  }
+}
+{
+  const C = D.catalogue;
+  const runs = commandRuns(D);
+  for (const src of /** @type {any[]} */ (Object.values(C.commands))) {
+    const mine = runs.filter((x) => x.source === src.id);
+    const found = featureFindingsOf(src.feature, src, { runs: Object.fromEntries(mine.map((x) => [x.label, x.run])), specs: Object.fromEntries(Object.values(C.commands).map((/** @type {any} */ x) => [x.id, x.feature])) });
+    ok(!found.length, `${src.id}: its spec and SEJ disagree: ${found.map((f) => f.rule + ' ' + JSON.stringify(f.vars)).join('; ')}`);
+    for (const o of src.outcomes) ok(mine.some((x) => x.run.holds && x.run.outcome === o.id), `${src.id}: no fixture reaches ${o.id}`);
+    for (const x of mine) {
+      ok(x.run.holds, `${src.id}: "${x.label}" doesn't hold through the kernel: ${x.run.outcome ?? JSON.stringify(x.run.caught)}`);
+      for (const st of x.run.steps.filter((/** @type {any} */ y) => y.provider && !y.skipped)) {
+        const r = st.resolution ?? {};
+        ok(r.kernel === C.bound.kernel, `${src.id}: "${x.label}" calls ${st.provider} outside the ${C.bound.kernel} kernel`);
+        ok(st.provider === C.bound.provider ? r.profile === C.profile.host.providerProfileId && r.digest === C.program.digest : r.through === 'generic-capability-invocation', `${src.id}: "${x.label}" resolves ${st.provider} by the wrong route`);
+      }
+    }
+    const { lay } = commandCircuit(D, src.id);
+    const provs = lay.parts.filter((/** @type {any} */ p) => p.kind === 'provider');
+    ok(provs.length > 0 && provs.every((/** @type {any} */ p) => p.kernel === C.bound.kernel), `${src.id}: a provider stands under no ${C.bound.kernel} kernel`);
+    ok(lay.parts.some((/** @type {any} */ p) => p.t === `kernel:${C.bound.kernel}`), `${src.id}: its circuit stands no kernel`);
+  }
+  // The declarations carry each other's digests in order, and the binding the provider's.
+  const by = Object.fromEntries(C.declarations.map((/** @type {any} */ d) => [d.id, d]));
+  ok(by['frontend-parser-v1-binding'].definition.provider.digest === by['frontend-parser-v1-provider'].digest && by['frontend-parser-v1-provider'].definition.dependency.digest === by['frontend-parser-v1-dependency'].digest && by['frontend-parser-v1-port'].definition.implementation.digest === by['frontend-parser-v1-dependency'].digest, 'catalogue: the declarations don\'t carry each other\'s digests');
+  ok(C.profile.host.providerProfileDigest === by['frontend-parser-v1-provider'].digest, 'catalogue: the profile is not the provider declared');
+  const I = C.inspection;
+  ok(I.receipt.count === I.keys && I.observed.count === I.keys && I.receipt.digest === I.observed.digest, 'catalogue: the receipt is not the selection over every page');
+  ok(I.decided.id === C.decision.find((/** @type {any} */ d) => (d.reported === '*' || d.reported === I.reported) && Object.entries(d.if).every(([k, v]) => I.facts[k] === v))?.id, 'catalogue: the decision is not the first row whose facts hold');
+  ok(C.trace.evals.find((/** @type {any} */ e) => e.id === 'zero')?.value === 0, 'catalogue: the traced step doesn\'t keep a frame at zero');
 }
 console.log(`${n} checks held in ${Date.now() - t0} ms.`);

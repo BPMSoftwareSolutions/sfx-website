@@ -52,7 +52,7 @@
     },
     {
       "id": "frontend-parser-v1-dependency",
-      "word": "DEPENDENCY frontend-parser-v1",
+      "word": "frontend-parser-v1",
       "glyph": "layers",
       "says": "The program that performs read. Its digest covers the parser, the detector and the writer, and each module's digest can be inspected.",
       "definition": {
@@ -81,7 +81,7 @@
     },
     {
       "id": "frontend-parser-v1-provider",
-      "word": "PROVIDER frontend-parser-v1",
+      "word": "frontend-parser-v1",
       "glyph": "cube",
       "says": "The provider profile: the port, the selected dependency's definition digest and the operation. It classifies the operation as an observation.",
       "definition": {
@@ -97,7 +97,7 @@
     },
     {
       "id": "frontend-parser-v1-binding",
-      "word": "Binding",
+      "word": "frontend-parser-v1-binding",
       "glyph": "binding",
       "says": "The binding connects the port to the profile: the provider's definition by digest, the profile's id and digest, and the implementation reference.",
       "definition": {

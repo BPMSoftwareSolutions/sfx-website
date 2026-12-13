@@ -20,6 +20,7 @@ import { cmDrawing } from '../../coding-agent/scripts/programs.mjs';
 import { detect } from '../js/mechanics.js';
 import { OPERATORS as CODING } from '../../coding-agent/js/operators.js';
 import { OPERATORS as MINE } from '../js/operators.js';
+import { catalogueOf } from './catalogue.mjs';
 import { DESIGN, DESIGNS, read, mine, moduleOf, sejOf, writtenOf, revisionsOf, againOf, deckOf, timelineOf } from './compose.mjs';
 
 const ROOT = path.resolve(DESIGNS, '..');
@@ -195,7 +196,7 @@ export function bundle() {
     hold(ajv, 'scene', x, 'data/scenes/' + f);
     // Each beat's SEJ edits, computed from the writer, land in the scene the pages play. A scene that loads converted files writes none:
     // what it shows is the documents as they are kept.
-    const sej = (sejs[x.id] = x.loads ? {} : sejOf(x.id));
+    const sej = (sejs[x.id] = x.loads || x.reviews ? {} : sejOf(x.id));
     for (const c of x.chapters) for (const b of c.beats) if (sej[b.id]?.length) b.sej = sej[b.id];
     scenes[x.id] = x;
   }
@@ -259,8 +260,12 @@ export function bundle() {
   const L = read('coding-agent/data/languages.json'), app = JSON.parse(fs.readFileSync(path.join(ROOT, L.app.path), 'utf8')).languages;
   const languages = { json: L.languages.json, javascript: L.languages.javascript, gherkin: app.gherkin, xml: app.xml };
 
+  // The read-by-rule review: what the catalogue must do for the need, put together from what the design holds (scripts/catalogue.mjs).
+  const catalogue = catalogueOf(ajv, { mechanics, readOf, cm });
+  for (const x of Object.values(scenes)) if (x.reviews && x.reviews !== catalogue.need) throw new Error(`${x.id}: reviews ${x.reviews}, and the catalogue's review is for ${catalogue.need}`);
+
   return {
-    surface, look, uses: uses.uses, needs: needs.needs, scenes, modules, sejFiles, sejTaken: mine('data/sej-files.json').from, code, shell, cm, languages, mechanics,
+    surface, look, uses: uses.uses, catalogue, needs: needs.needs, scenes, modules, sejFiles, sejTaken: mine('data/sej-files.json').from, code, shell, cm, languages, mechanics,
     // Each file the reading read: how many nodes, how many read plainly, how many left to the model, and how many of each mechanic and effect.
     read: Object.fromEntries(Object.entries(readOf).map(([f, r]) => [f, { nodes: r.nodes, plain: r.plain, model: r.model.length, found: r.found.reduce((/** @type {Record<string, number>} */ a, /** @type {any} */ x) => ({ ...a, [x.of]: (a[x.of] ?? 0) + 1 }), {}) }])),
     inventory: { ...inventory, files: all },

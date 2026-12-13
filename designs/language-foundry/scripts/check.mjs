@@ -52,7 +52,7 @@ for (const inv of Object.values(D.inventories)) {
     for (const f of p.facts) ok(facts.has(f), `${inv.id}: ${p.id} states ${f}, not among the screen's facts`);
     for (const k of p.keep ?? []) ok(p.text.includes(k), `${inv.id}: ${p.id} keeps “${k}”, which its source doesn't say`);
   }
-  for (const m of inv.moments) ok(!!D.frames[inv.id][m.id].src, `${inv.id}: moment ${m.id} has no page`);
+  for (const m of inv.moments) { ok(!!D.frames[inv.id][m.id].src, `${inv.id}: moment ${m.id} has no page`); ok(ids.has(m.focus), `${inv.id}: moment ${m.id} is about ${m.focus}, no such passage`); }
   const cat = D.catalogues[inv.id];
   ok(!!cat, `${inv.id}: no catalogue`);
   for (const r of cat.revisions) {
@@ -78,7 +78,7 @@ for (const inv of Object.values(D.inventories)) {
   // The projector itself, on every revision: project.py, run by Python as the Python kernel runs it, gives exactly the catalogue's wording.
   const records = inv.passages.map((/** @type {any} */ p) => ({ id: p.id, surface: 'screen', basis: p.basis, source: `${inv.from} ${p.pointer}`, facts: p.facts, before: p.text }));
   const py = (/** @type {any} */ catalog) => {
-    const r = spawnSync('python', ['-I', '-c', `import sys, json; sys.path.insert(0, ${JSON.stringify(DESIGN)}); from project import project\nx = json.loads(sys.stdin.buffer.read().decode('utf-8'))\ntry:\n  sys.stdout.buffer.write(json.dumps({'wording': project(x['records'], x['catalog'])}, ensure_ascii=False).encode('utf-8'))\nexcept ValueError as e:\n  sys.stdout.buffer.write(json.dumps({'refused': str(e)}).encode('utf-8'))`], { input: JSON.stringify({ records, catalog }), encoding: 'utf8' });
+    const r = spawnSync('python', ['-I', '-B', '-c', `import sys, json; sys.path.insert(0, ${JSON.stringify(DESIGN)}); from project import project\nx = json.loads(sys.stdin.buffer.read().decode('utf-8'))\ntry:\n  sys.stdout.buffer.write(json.dumps({'wording': project(x['records'], x['catalog'])}, ensure_ascii=False).encode('utf-8'))\nexcept ValueError as e:\n  sys.stdout.buffer.write(json.dumps({'refused': str(e)}).encode('utf-8'))`], { input: JSON.stringify({ records, catalog }), encoding: 'utf8' });
     if (r.status !== 0) throw new Error(`project.py didn't run: ${r.error?.message ?? r.stderr}`);
     return JSON.parse(r.stdout);
   };

@@ -7,6 +7,7 @@
 import { icon } from '../../circuit-maintenance/js/lens.js';
 import { fill } from '../../circuit-maintenance/js/model.js';
 import { esc, detectHtml } from './view.js';
+import { commandRuns } from './catalogue.js';
 
 const root = document.documentElement;
 root.dataset.theme = new URLSearchParams(location.search).get('theme') ?? localStorage.getItem('fk-theme') ?? 'dark';
@@ -28,6 +29,12 @@ const parity = Object.values(D.modules).map((/** @type {any} */ m) => `<h3>${ico
 const loadScene = Object.values(D.scenes).find((/** @type {any} */ x) => x.loads);
 const loaded = Object.values(D.sejFiles).map((/** @type {any} */ d) => { const K = D.surface.sejFile.kinds[d.kind], L = D.surface.sejFile.load; return `<tr><td>${icon('braces')} <b>${esc(d.path)}</b></td><td>${icon(K.glyph)} ${esc(K.label)}</td><td class="num">${d.order.length}</td><td class="num">${d.revision.n}</td>`
   + `<td><span class="fk-marks">${d.loads.map((/** @type {any} */ c) => `<span class="fk-st tone-${c.holds ? 'ok' : 'amber'}" title="${esc(L.checks[c.id].label)}${c.holds ? '' : ` · ${fill(L.findingsN, { n: d.findings.length, sources: new Set(d.findings.map((/** @type {any} */ x) => x.source)).size })}`}">${icon(c.holds ? L.checks[c.id].glyph : 'finding')}</span>`).join('')}</span></td><td class="num">${d.counts.fixtures}</td></tr>`; }).join('');
+// How the catalogue meets read-by-rule: its scenes, those that follow once the owner confirms them, the commands and the parser's declarations.
+const C = D.catalogue, runs = commandRuns(D);
+const reviewScenes = Object.values(D.scenes).filter((/** @type {any} */ x) => x.reviews).map((/** @type {any} */ x) => `<tr><td>${icon('route')} <b>${esc(x.title)}</b></td><td>${esc(x.about)}</td><td><a href="prototype.html?scene=${esc(x.id)}">${icon('play')} ${esc(R.play)}</a></td></tr>`).join('')
+  + R.catalogueNext.map((/** @type {any} */ x) => `<tr><td>${icon('route')} <b>${esc(x.title)}</b></td><td>${esc(x.says)}</td><td><span class="fk-quiet">${esc(R.next)}</span></td></tr>`).join('');
+const commands = C.order.map((/** @type {string} */ id) => { const src = C.commands[id], mine = runs.filter((/** @type {any} */ r) => r.source === id); return `<tr><td>${icon('braces')} <b>${esc(id)}</b> <small class="fk-quiet">r${esc(src.revision)}</small></td><td>${esc(src.steps.map((/** @type {any} */ s) => s.name).join(' · '))}</td><td>${esc(src.outcomes.map((/** @type {any} */ o) => o.id).join(' · '))}</td><td>${icon(mine.every((/** @type {any} */ r) => r.run.holds) ? 'check-circle' : 'difference')} ${mine.filter((/** @type {any} */ r) => r.run.holds).length} / ${mine.length}</td></tr>`; }).join('');
+const decls = C.declarations.map((/** @type {any} */ d) => `<tr><td>${icon(d.glyph)} <b>${esc(d.word)}</b></td><td>${esc(d.definition.kind)}</td><td><code>${esc(d.digest.slice(0, 19))}…</code></td><td>${esc(d.says)}</td></tr>`).join('');
 const needs = D.needs.map((/** @type {any} */ n) => `<div class="rv-need"><b>${icon('proposal')} ${esc(n.title)}</b> <small class="fk-quiet">${esc(n.where)}${n.ref ? ` · ${esc(n.ref)}` : ''}</small><p>${esc(n.what)}</p></div>`).join('');
 
 /** @type {HTMLElement} */ (document.getElementById('review')).innerHTML = `<h1>${icon(K.kernel.glyph)} ${esc(R.title)}</h1><p class="lede">${esc(R.lede)}</p>`
@@ -38,5 +45,8 @@ const needs = D.needs.map((/** @type {any} */ n) => `<div class="rv-need"><b>${i
   + `<h2>${icon('folders')} ${esc(R.inventoryHead)}</h2><p class="sub">${esc(fill(R.inventoryAbout, { files: I.total.files, bytes: mb(I.total.bytes) }))}</p><ol class="tiles fk-folders">${folders}</ol>`
   + `<h2>${icon('route')} ${esc(R.usesHead)}</h2><table class="lk-table rv-uses"><thead><tr>${R.cols.map((/** @type {string} */ c) => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${uses}</tbody></table>`
   + `<h2>${icon('braces')} ${esc(R.loadedHead)}</h2><p class="sub">${esc(fill(R.loadedAbout, { commit: D.sejTaken.commit.slice(0, 7) }))}${loadScene ? ` <a class="rv-play" href="prototype.html?scene=${esc(loadScene.id)}">${icon('play')} ${esc(R.loadedPlay)}</a>` : ''}</p><table class="lk-table rv-loaded"><thead><tr>${R.loadedCols.map((/** @type {string} */ c) => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${loaded}</tbody></table>`
+  + `<h2>${icon('catalog')} ${esc(R.catalogueHead)}</h2><p class="sub">${esc(R.catalogueAbout)}</p><table class="lk-table rv-uses"><thead><tr>${R.catalogueCols.map((/** @type {string} */ c) => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${reviewScenes}</tbody></table>`
+  + `<h3>${icon('braces')} ${esc(R.commandsHead)}</h3><table class="lk-table"><thead><tr>${R.commandsCols.map((/** @type {string} */ c) => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${commands}</tbody></table>`
+  + `<h3>${icon('plug')} ${esc(R.declarationsHead)}</h3><table class="lk-table"><thead><tr>${R.declarationsCols.map((/** @type {string} */ c) => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${decls}</tbody></table>`
   + `<h2>${icon('comparison')} ${esc(R.parityHead)}</h2><p class="sub">${esc(R.parityAbout)}</p>${parity}`
   + `<h2>${icon('proposal')} ${esc(R.needsHead)}</h2><div class="rv-needs">${needs}</div>`;

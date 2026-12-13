@@ -3,7 +3,7 @@
 The console's own code becomes SEJ that a kernel runs. Every file in `live-circuit/circuit` (181 files, 3,539,233 bytes, as listed on 2026-12-12) is converted to SEJ sources, and the frontend kernel runs them in the page. The frontend kernel is the Node kernel's law hosted in the browser. Each file is held to its original by parity in a real browser, then replaced. The page itself is not a second runtime: it is the kernel's host, and only thirteen host providers reach the browser.
 
 - **Review page:** `index.html`. It covers what the design holds to, the kernel's loop, its host providers, how mechanics are detected, every file placed in a use case, the files sfx-platform has converted as each loads, parity as the browser kept it, and what the backend must add.
-- **Prototype:** `prototype.html?scene=navigation` and `prototype.html?scene=playback-clock`. These are the two scenes built first, as the rule for a heavy visual asks, to try before the rest are built. `prototype.html?scene=load` opens files sfx-platform has already converted, as their SEJ documents load into inspectable circuits.
+- **Prototype:** `prototype.html?scene=navigation` and `prototype.html?scene=playback-clock`. These are the two scenes built first, as the rule for a heavy visual asks, to try before the rest are built. `prototype.html?scene=load` opens files sfx-platform has already converted, as their SEJ documents load into inspectable circuits. `prototype.html?scene=trace` and `prototype.html?scene=inspection` review how the API catalogue meets read-by-rule (see [How the catalogue meets read-by-rule](#how-the-catalogue-meets-read-by-rule)).
 
 ## What it holds to
 
@@ -102,6 +102,27 @@ What loading found, each filed as a need on the beat that shows it:
 
 The bundle carries the documents a scene opens whole, and every other document as what Files and the review draw of it, so it grows by a few hundred bytes for each file converted.
 
+## How the catalogue meets read-by-rule
+
+sfx-platform's proposal of 2026-12-13 (`read-by-rule`, taken here as text) says how the coding agent turns JavaScript into SEJ through the API catalogue: `read-code-into-circuit` at revision 2 calls a new child command, `parse-frontend-syntax`, whose read step goes through a parser's port to a bound provider that runs the acorn program on the Node kernel. The review of that change is drawn where it happens: API catalogue › Consumers › Frontend kernel › `read-by-rule`, the active catalogue (generation 57) beside the proposed one (generation 58), and the reviewer's four questions as tiles: which parser will run, did the parser read my file, how did the code become SEJ, what changed on activation. A fifth, is the provider there, takes the recorded inspection that found it absent.
+
+All of it is data. `data/catalogue.json` (contract `contracts/catalogue.draft.schema.json`) holds the consumer, the generations, the program's modules, the five declarations, the binding, the recorded inspection, the decision table and the line the trace follows. `data/commands` holds both commands as SEJ sources under circuit maintenance's contract, each with its feature spec and fixtures. `scripts/catalogue.mjs` works the rest out when the bundle is put together, so nothing on the screen is typed:
+
+- **The digests.** The file and folder digests are computed from the bytes, the program's from its modules, and each declaration's from its definition, which carries the digest of the one before it (library, dependency, port, provider, binding).
+- **The parser.** The bound provider's profile (`frontend-parser-v1.node.v1`) is made from the binding and the program, and stands among circuit maintenance's kernels, so the shared engine draws the child's read step under the Node kernel, and the run resolves it by profile.
+- **The fixtures.** Both commands' fifteen fixtures are composed by reference from the reading of the clock (713 nodes, 82 detections, 634 plain reads) and its writing at revision 3 (10 sources, no holes), and each reaches its declared outcome through the Node kernel: the parser's read by its profile, the other calls through the generic capability invocation.
+- **The inspection.** The selection is the estate's own providers (199, from the infographic layer's emblems), read in pages of 50. Its receipt is worked out from them, the four comparisons are made from the reads, and the decision is the first row of the table whose facts hold.
+- **The trace.** Line 58 of the playback clock is read by rule, the rules found on it (optional access and nullish) followed to the forms they wrote in `playback-clock-gap › next-1`, and the step evaluated on its two examples by the kernels' evaluator: a frame at zero gives 0, no frame left gives the position.
+
+The scenes:
+
+- **trace** (12 steps). It opens the consumers, then the review, then the reader's circuit and the child it calls, with the read step's provider pressed to show its SEJ and spec. It answers which parser will run (the chain from the port to the bytes, and the child run beside what was reviewed), then whether the parser read the file (the attachment's digest and bytes beside what the parser received). Then it presses line 58, follows nullish to the step and evaluates it on both examples. It ends on the review record: who checked each thing, what they pressed and saw, what they compared it with, and nothing left open.
+- **inspection** (14 steps). The recorded inspection says generation 57 found no such provider, and that alone is unverified. The scene reads the selection for the same snapshot and its receipt, then makes the four comparisons (the same key, the whole list, a known provider found, nothing pointing to it), and the table decides confirmed absent. Each definition is declared whole, expecting that absence, and each stored digest is compared with the reviewed one before the next is declared, the binding last. One run of the child shows the port called the bound profile. It ends on the record.
+
+These two are built first, as the rule for a heavy visual asks. Three follow once the owner confirms them: one request through the reader, proven and activated (the 25 cases, publish, activate and roll back), and the review tested. The review page lists them, with both commands and the five declarations.
+
+`scripts/check.mjs` holds the rest: every outcome of both commands reached and every fixture holding through the Node kernel, every circuit's providers under it, the declaration digests chained, the receipt equal to the selection read over every page, the decision as the table gives it, the zero example giving 0, every narrated line to the production policy, and each scene ending complete (the record holding every question opened and nothing differing; the inspection's comparisons all made, every declaration stored and the run done).
+
 ## Cost
 
 - **A port:** one scenario run. Each host call is one provider call, held to two contracts. Views are drawn again once per port.
@@ -126,10 +147,18 @@ From `data/needs.json`:
 - the view tree's contract
 - every source written by rule held to the shared SEJ source contract, checked as each document loads
 - each converted source carrying its canonical feature spec
+- `read-code-into-circuit` at revision 2, and `parse-frontend-syntax`
+- the parser declared: library, program, port, provider and binding
+- the inspection kept as a record
+- the providers selected for a snapshot, read independently
+- the selection receipt
+- bindings and dependencies, as read
+- run evidence, parent and child
+- the review record, in both clients
 
 ## Files
 
-`data/` holds the words, look, use cases, needs, kernel, the rules mechanics are detected by (`data/mechanics.json`), the owner's listing, each converted file's module (with the model's share) and scene (which of the writer's parts each beat lands), parity as the browser kept it, the fixtures parity's examples became (`data/fixtures`), and sfx-platform's converted files as taken with the schema it holds them to (`data/sej-files`, recorded in `data/sej-files.json`). `contracts/` holds the draft schemas for every data file but those: the taken documents are held to their own schema, `data/sej-files/.sej.schema.json`, as taken. `js/kernel.js` and `js/hosts.js` are the kernel and the browser's hosts, `js/mechanics.js` the reading by rule over acorn's tree (`vendor/acorn`), and `js/writer.js` the writing by rule. `js/view.js` is the screens, `js/mount.js` the shell, `js/player.js` the shared player, `js/live.js` the live panes and `js/parity.js` the parity bench. In `scripts/`: `serve.mjs` serves the design and prints every scene's address as it starts, read from the bundle in the use cases' order (a new scene is listed without touching the script), `bundle.mjs` puts the data together, `compose.mjs` computes each beat's SEJ from the writer and holds the examples, `parity.mjs` runs parity, `fixtures.mjs` writes the fixtures, `look.mjs` takes screenshots and `check.mjs` runs the checks.
+`data/` holds the words, look, use cases, needs, kernel, the rules mechanics are detected by (`data/mechanics.json`), the owner's listing, each converted file's module (with the model's share) and scene (which of the writer's parts each beat lands), parity as the browser kept it, the fixtures parity's examples became (`data/fixtures`), and sfx-platform's converted files as taken with the schema it holds them to (`data/sej-files`, recorded in `data/sej-files.json`). `contracts/` holds the draft schemas for every data file but those: the taken documents are held to their own schema, `data/sej-files/.sej.schema.json`, as taken. `js/kernel.js` and `js/hosts.js` are the kernel and the browser's hosts, `js/mechanics.js` the reading by rule over acorn's tree (`vendor/acorn`), and `js/writer.js` the writing by rule. `data/catalogue.json` and `data/commands` are the catalogue's side of read-by-rule, worked out by `scripts/catalogue.mjs` and drawn by `js/catalogue.js`. `js/view.js` is the screens, `js/mount.js` the shell, `js/player.js` the shared player, `js/live.js` the live panes and `js/parity.js` the parity bench. In `scripts/`: `serve.mjs` serves the design and prints every scene's address as it starts, read from the bundle in the use cases' order (a new scene is listed without touching the script), `bundle.mjs` puts the data together, `compose.mjs` computes each beat's SEJ from the writer and holds the examples, `parity.mjs` runs parity, `fixtures.mjs` writes the fixtures, `look.mjs` takes screenshots and `check.mjs` runs the checks.
 
 ```
 node designs/frontend-kernel/scripts/serve.mjs              http://127.0.0.1:4412/designs/frontend-kernel/, and every scene's address

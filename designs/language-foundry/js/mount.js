@@ -46,10 +46,10 @@ function place() {
   held.hidden = r.width < 2 || r.height < 2;
   held.title = box.getAttribute('aria-label') ?? '';
   const src = `${box.dataset.frame}&theme=${root.dataset.theme}`;
-  if (src !== heldSrc) { heldSrc = src; held.src = src; replay(JSON.parse(box.dataset.presses ?? '[]'), ++loads); }
+  if (src !== heldSrc) { heldSrc = src; held.src = src; replay(JSON.parse(box.dataset.presses ?? '[]'), box.dataset.focus ?? '', ++loads); }
 }
-/** @param {string[]} presses @param {number} token */
-async function replay(presses, token) {
+/** @param {string[]} presses @param {string} focus the words of the passage the state is about @param {number} token */
+async function replay(presses, focus, token) {
   for (let waited = 0; !heldDoc() && waited < D.look.player.frameLoad; waited += 150) await new Promise((ok) => setTimeout(ok, 150));
   await new Promise((ok) => setTimeout(ok, 300));
   for (const t of presses) {
@@ -59,6 +59,10 @@ async function replay(presses, token) {
     el?.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: el.ownerDocument.defaultView }));
     await new Promise((ok) => setTimeout(ok, 250));
   }
+  // The place the client draws the passage the state is about, in view.
+  if (token !== loads || !focus) return;
+  const at = [...(heldDoc()?.querySelectorAll('span, td, p, b') ?? [])].find((x) => x.childElementCount === 0 && x.textContent?.trim() === focus);
+  at?.scrollIntoView({ block: 'center' });
 }
 held.addEventListener('load', () => {
   const doc = held.contentDocument;

@@ -23,7 +23,7 @@ body { overflow: hidden; }
 
 /* The stage: the page, and the dock beside it at the width its splitter keeps. */
 .app.lf-app { grid-template-rows: 54px 46px minmax(0, 1fr); }
-.stage.lf-stage.has-dock { grid-template-columns: minmax(0, 1fr) var(--lf-dock, 380px); }
+.stage.lf-stage.has-dock { grid-template-columns: minmax(0, 1fr) var(--lf-dock, 340px); }
 .lf-page { grid-column: 1; position: relative; display: flex; flex-direction: column; gap: 14px; min-height: 0; min-width: 0; overflow: auto; padding: 14px 16px; }
 .viewbar .seg-b { white-space: nowrap; }
 .viewbar .seg-b .ic { width: 16px; height: 16px; }
@@ -35,7 +35,7 @@ body { overflow: hidden; }
 
 /* A screen: the client beside its work, the client's width its splitter's. */
 .lf-split { flex-direction: row; gap: 0; padding: 0; overflow: hidden; }
-.lf-client { position: relative; flex: 0 0 var(--lf-client, 560px); display: flex; flex-direction: column; min-width: 0; min-height: 0; border-right: 1px solid var(--line); background: var(--bg2); }
+.lf-client { position: relative; flex: 0 0 var(--lf-client, 600px); display: flex; flex-direction: column; min-width: 0; min-height: 0; border-right: 1px solid var(--line); background: var(--bg2); }
 .lf-client-h { display: flex; align-items: center; gap: 8px; padding: 8px 12px 4px; font-size: 13px; }
 .lf-client-h > .ic { width: 16px; height: 16px; color: var(--ink2); }
 .lf-client-h .lf-g { margin-left: auto; }

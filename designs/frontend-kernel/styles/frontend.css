@@ -225,3 +225,68 @@ body.fk-livepage { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr
 .fk-docpage .fk-fx .tb-row { flex-wrap: wrap; }
 .fk-docpage .fk-fx .tb-row b { min-width: 0; overflow-wrap: anywhere; }
 .rv-play { white-space: nowrap; }
+
+/* The read-by-rule review, in the API catalogue's place: consumers and their needs, the active catalogue beside the proposed change, the
+   scenario circuit, the questions as tiles, each question's evidence with its comparisons (expected, observed, first difference, source),
+   the trace of a line, the inspection and its decision, the declarations, and the review record. */
+.fk-consumers, .fk-needlist { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+.fk-consumer, .fk-need, .fk-q, .fk-cmpt { font: inherit; text-align: left; cursor: pointer; }
+.fk-consumer.on, .fk-need.on, .fk-q.on, .fk-cmpt.on { border-color: var(--blue); box-shadow: 0 0 0 1px color-mix(in srgb, var(--blue) 40%, transparent); }
+.fk-need .tile-v, .fk-q .tile-v, .fk-cmpt .tile-v { font-size: 13.5px; line-height: 1.3; }
+.fk-sides { align-items: start; }
+.fk-side { border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; background: var(--bg2); }
+.fk-side.is-proposed { border-color: color-mix(in srgb, var(--violet) 45%, var(--line)); }
+.fk-side .rp-list { margin: 4px 0 0; }
+.fk-catpage .fk-pane > h3 .fk-tabs { margin-left: 10px; }
+.fk-qs { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); margin: 6px 0; }
+.fk-qlens { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+.fk-chainrow { display: flex; flex-wrap: wrap; align-items: stretch; gap: 6px; list-style: none; margin: 0; padding: 0; }
+.fk-chainrow .tile { min-width: 170px; flex: 1 1 170px; outline: none; }
+.fk-chainrow .fk-arrow { align-self: center; color: var(--ink3); }
+.fk-cmp td { vertical-align: middle; }
+.fk-cmp tr.fk-differs td { background: color-mix(in srgb, var(--red) 10%, transparent); }
+.fk-cmp code, .fk-record code { font-size: 11px; }
+.fk-tracesrc { max-height: 360px; }
+.fk-tracesrc code.ca-paint { display: block; }
+.fk-tl { display: grid; grid-template-columns: 3.5em minmax(0, 1fr); width: 100%; border: 0; background: none; padding: 0; margin: 0; font: inherit; text-align: left; color: inherit; cursor: pointer; white-space: pre; }
+.fk-tl:hover, .fk-tl.is-hover { background: var(--raise); }
+.fk-tl.is-lit { background: color-mix(in srgb, var(--gold) 20%, transparent); box-shadow: inset 3px 0 var(--gold); }
+.fk-trace .fk-det { cursor: default; }
+.fk-trace .fk-det.is-open, .fk-det.is-hover { border-color: var(--gold); }
+.fk-follow { margin-top: 8px; }
+.fk-follow pre.fk-json { max-height: 300px; }
+.fk-evals { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); list-style: none; margin: 0; padding: 0; }
+.fk-evals .tile { outline: none; }
+.fk-missing { border: 1px dashed color-mix(in srgb, var(--amber) 60%, var(--line)); border-radius: 10px; padding: 8px 10px; margin: 6px 0; }
+.fk-missing .tb-row .fk-st { margin-left: auto; }
+.fk-pages { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); list-style: none; margin: 0 0 6px; padding: 0; }
+.fk-pages .tile { outline: none; }
+.fk-cmps { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); margin: 6px 0; }
+.fk-decision tr.fk-on td { background: color-mix(in srgb, var(--green) 12%, transparent); }
+.fk-decision td small { color: var(--ink3); }
+.fk-decls { margin: 0; }
+.fk-decl .tb-row { flex-wrap: wrap; }
+.fk-decl .tb-row small { flex: 1 1 320px; color: var(--ink3); }
+.fk-decl pre.sej-out { max-height: 200px; }
+.fk-ran { border: 1px solid color-mix(in srgb, var(--green) 50%, var(--line)); border-radius: 10px; padding: 8px 10px; margin-top: 8px; }
+.fk-record td { vertical-align: top; }
+.fk-record tr[data-t]:hover, .fk-record tr.is-hover { background: var(--raise); }
+.fk-catneeds .chip { margin: 2px; }
+.fk-catpage .fk-circuitrow { height: var(--fk-circuit, 620px); }
+.fk-catpage .fk-svg > svg { width: 100%; height: 100%; }
+.fk-wrote { display: grid; grid-template-columns: auto 9em minmax(0, 1fr); align-items: center; gap: 8px; padding: 5px 8px; }
+.fk-wrote b { font-size: 12.5px; }
+.fk-wrote small { overflow-wrap: anywhere; font: 11px "JetBrains Mono", Consolas, monospace; color: var(--ink2); }
+.fk-wrote.tone-blue { box-shadow: inset 3px 0 var(--blue); }
+.fk-wrote.tone-violet { box-shadow: inset 3px 0 var(--violet); }
+.fk-decl .fk-kind { font: 600 10px/1 "JetBrains Mono", Consolas, monospace; letter-spacing: .06em; color: var(--ink3); border: 1px solid var(--line); border-radius: 4px; padding: 2px 5px; }
+.fk-decls { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 0; list-style: none; }
+.fk-decl { min-width: 0; overflow: hidden; }
+.fk-decl > .tb-row, .fk-ran > .tb-row { display: flex; align-items: center; gap: 8px; }
+.fk-decl > .tb-row b { font-size: 13px; }
+.fk-decl > .tb-row .opts { margin-left: auto; }
+.fk-decl pre.sej-out { overflow: auto; }
+.fk-ran { min-width: 0; overflow: hidden; }
+.fk-ran > small { display: block; margin: 4px 0 6px; color: var(--ink2); }
+.fk-catpage .lens { grid-template-columns: minmax(0, 1fr); min-width: 0; }
+.fk-catpage .lens-title p { white-space: normal; }

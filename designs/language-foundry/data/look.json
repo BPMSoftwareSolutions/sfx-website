@@ -14,10 +14,10 @@
     "height": 140,
     "frameLoad": 8000
   },
-  "client": { "width": 960 },
+  "client": { "width": 760 },
   "panels": [
-    { "id": "dock", "selector": "#lf .lf-dock", "edge": "left", "variable": "--lf-dock", "min": 300, "max": 900, "size": 380 },
-    { "id": "client", "selector": "#lf .lf-client", "edge": "right", "variable": "--lf-client", "min": 320, "max": 1400, "size": 560 },
+    { "id": "dock", "selector": "#lf .lf-dock", "edge": "left", "variable": "--lf-dock", "min": 300, "max": 900, "size": 340 },
+    { "id": "client", "selector": "#lf .lf-client", "edge": "right", "variable": "--lf-client", "min": 320, "max": 1400, "size": 600 },
     { "id": "player", "selector": ".player", "edge": "top", "variable": "--player-h", "min": 60, "max": 600, "size": 140 }
   ]
 }

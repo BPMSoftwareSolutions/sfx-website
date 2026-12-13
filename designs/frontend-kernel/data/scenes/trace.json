@@ -1,0 +1,58 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "trace",
+  "reviews": "read-by-rule",
+  "title": "Follow a line of the playback clock, from the code to the rule to the step",
+  "about": "How the API catalogue meets read-by-rule, as you review it. In API catalogue › Consumers › Frontend kernel, the review of mechanics detected by rule and the SEJ written by rule stands the active catalogue beside the proposed change. Its spine is the circuit of read-code-into-circuit and the child it calls, parse-frontend-syntax, drawn from their SEJ. You ask which parser will run, whether it read your bytes, and how line 58 of the playback clock became SEJ, and you check that a frame at zero keeps zero. Simulated: the runs are the commands' fixtures through the Node kernel, and no model is called.",
+  "start": { "screen": "catalogue" },
+  "chapters": [
+    {
+      "id": "open",
+      "title": "The review",
+      "beats": [
+        { "id": "consumers", "say": "You open the API catalogue's consumers and pick the frontend kernel. What it needs from the catalogue is listed beside it.", "do": [{ "click": "consumer:frontend-kernel" }] },
+        { "id": "review", "say": "You open the review for mechanics detected by rule. The active catalogue stands on the left, and the proposed change on the right.", "do": [{ "click": "review:read-by-rule" }] }
+      ]
+    },
+    {
+      "id": "circuit",
+      "title": "The circuit",
+      "beats": [
+        { "id": "spine", "say": "The reader's circuit runs across the top. It measures the bytes, checks the parser and looks up the rules, then calls the child command.", "do": [{ "click": "part:operation:named" }] },
+        { "id": "child", "say": "You open the child it calls. Its read step goes through the parser's port to the bound provider, and the Node kernel stands above it.", "do": [{ "click": "cmd:parse-frontend-syntax" }, { "click": "part:provider:frontend-parser-v1" }] }
+      ]
+    },
+    {
+      "id": "parser",
+      "title": "Which parser",
+      "beats": [
+        { "id": "parser", "say": "You ask which parser will run. The chain goes from the port down to the bytes, and each declaration carries its digest.", "do": [{ "click": "close" }, { "click": "q:parser" }, { "hover": "chain:frontend-parser-v1-binding" }] },
+        { "id": "resolved", "say": "The child run resolved the kernel, the profile and the program you reviewed. The library is the acorn version you reviewed too.", "do": [{ "hover": "chain:acorn-v1" }] }
+      ]
+    },
+    {
+      "id": "bytes",
+      "title": "The bytes",
+      "beats": [
+        { "id": "bytes", "say": "Next you check the bytes. The clock's digest matches the digest of what the parser received, and so does the byte count.", "do": [{ "click": "q:bytes" }, { "hover": "bytes:attached" }, { "hover": "bytes:received" }] }
+      ]
+    },
+    {
+      "id": "line",
+      "title": "Line fifty eight",
+      "beats": [
+        { "id": "line", "say": "Then you trace the file. You open the playback clock and press line fifty eight.", "do": [{ "click": "q:trace" }, { "click": "line:58" }] },
+        { "id": "found", "say": "The rules found two things on that line. The optional access ends at the frame's time, and the nullish rule covers the whole fallback.", "do": [{ "hover": "det:optional" }, { "hover": "det:nullish" }] },
+        { "id": "follow", "say": "You follow the nullish rule to the step it wrote in the clock's gap. The rule wrote the test, and plain reads wrote the paths.", "do": [{ "click": "follow:nullish" }] },
+        { "id": "zero", "say": "The step asks whether the time is missing, not whether it's truthy. A frame at zero keeps zero, and only a missing frame falls back to the position.", "do": [{ "hover": "eval:zero" }, { "hover": "eval:missing" }] }
+      ]
+    },
+    {
+      "id": "record",
+      "title": "The record",
+      "beats": [
+        { "id": "record", "say": "Your record says who checked each thing, what you pressed and saw, and what you compared it with. There's nothing left open, and the owner's approval stays separate.", "do": [{ "hover": "record:parser" }, { "hover": "record:bytes" }, { "hover": "record:trace" }] }
+      ]
+    }
+  ]
+}
