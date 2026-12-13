@@ -594,12 +594,12 @@ sfx-website's [`docs/integration/`](integration/README.md) holds its contracts, 
 
 <!-- coverage:begin: written by docs/integration/scripts/coverage.mjs from docs/integration/plans/frontend-kernel.json and the designs' data. Do not edit it by hand: run the tool. -->
 
-**The map:** [`docs/integration/coverage/frontend-kernel.json`](integration/coverage/frontend-kernel.json), held to [its contract](integration/contracts/coverage.draft.schema.json). Map digest `sha256:3bcb0c940ffe89631dce15e09662108e81aea69b822def25e7f9485c7e931dab`. Every count here is the map's, read from the designs' data; where other prose in this plan gives a different number, the map is right.
+**The map:** [`docs/integration/coverage/frontend-kernel.json`](integration/coverage/frontend-kernel.json), held to [its contract](integration/contracts/coverage.draft.schema.json). Map digest `sha256:5e5f9b03d940abe283592200dc95f899bdea41e139275f74ed4c07efec2798c5`. Every count here is the map's, read from the designs' data; where other prose in this plan gives a different number, the map is right.
 
 | Design | Plays on | Replayed by | Scenes | Screens | Beats | With SEJ edits | The agent's | Hooks |
 |---|---|---|---|---|---|---|---|---|
-| `frontend-kernel` | Frontend kernel, a view of the coding agent's place (`/circuit/agent?frontend=files`) | `live-circuit/circuit/agent/frontend/scenes.test.mjs` | 3 | 23 | 54 | 14 | 24 | 59 |
-| **All** | | | 3 | 23 | 54 | 14 | 24 | 59 |
+| `frontend-kernel` | Frontend kernel, a view of the coding agent's place (`/circuit/agent?frontend=files`) | `live-circuit/circuit/agent/frontend/scenes.test.mjs` | 3 | 23 | 54 | 14 | 24 | 62 |
+| **All** | | | 3 | 23 | 54 | 14 | 24 | 62 |
 
 **Every scene, and the screens it ends its chapters on, in order.** A scene's screen is reached by replaying the scene through that chapter's last beat.
 

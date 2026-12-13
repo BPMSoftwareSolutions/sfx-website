@@ -44,7 +44,7 @@
       "beats": [
         {
           "id": "pins",
-          "say": "The page trusts none of it on sight. Every digest the document carries is worked out again from what it holds, as the boot does, and each one is tied on the circuit.",
+          "say": "The page trusts none of it on sight. Every digest the document carries is worked out again from what it holds, as the boot does. Each one is tied on the circuit.",
           "do": [
             {
               "click": "tie:pinned"

@@ -132,7 +132,8 @@ export function seek(D, id, k) {
     if (wrote) s.source = wrote;
     for (const a of beats[i].do) {
       if (a.type) s = typeIn(s, a.type, a.text);
-      else if (a.click) s = apply(D, s, a.click);
+      // A press not drawn where the scene stands goes its way first, as the player's cursor does (viaOf).
+      else if (a.click) { for (let n = 0, v; n < 6 && !targets(D, s).has(a.click) && (v = viaOf(D, s, a.click)); n++) s = apply(D, s, v); s = apply(D, s, a.click); }
     }
   }
   return s;
@@ -166,7 +167,7 @@ export function targets(D, S) {
     if (cur) for (const p of circuitOf(D, cur).lay.parts) out.add(`part:${p.t}`);
     if (S.sel) out.add('close');
     if (revisionNow(D, S) && S.parity !== revisionNow(D, S).n) out.add('parity:run');
-    if (S.parity && !parityOf(D, S, S.parity)?.holds && !S.diff) out.add('parity:diff');
+    if (S.parity && S.parity === revisionNow(D, S)?.n && !parityOf(D, S, S.parity)?.holds && !S.diff) out.add('parity:diff');
     if (holdsNow(D, S)) for (const c of m.live.controls) out.add(`live:${c.id}`);
   }
   if (S.screen === 'kernel') for (const h of D.kernel.hosts) out.add(`host:${h.id}`);
@@ -253,8 +254,10 @@ function recordsOf(D, S, src, fx) {
     parity: ran ? ran.examples.map((/** @type {any} */ e) => ({ file: e.steps.map((/** @type {any} */ x) => drawnBy(x, 'a')), kernel: e.steps.map((/** @type {any} */ x) => drawnBy(x, 'b')) })) : null,
     runs: fx.length ? true : null };
 }
+/** A loaded document's parity example, as its tie names it: the functions it ran, on what it ran them. @param {any} e @param {string} module */
+const docExample = (e, module) => { const on = String(e.from ?? '').split(' ').at(-1) || module, ran = [...new Set((e.steps ?? []).map((/** @type {any} */ x) => x.action).filter(Boolean))]; return ran.length ? `${ran.join(', ')} on ${on}` : on; };
 /** The labels of the parity examples a source's board ties, known before parity runs. @param {any} D @param {any} S */
-const examplesOf = (D, S) => (S.screen === 'doc' ? docOf(D, S).examples.map((/** @type {any} */ e) => String(e.from ?? '').split(' ').at(-1) || docOf(D, S).module) : (parityOf(D, S, S.parity ?? revisionNow(D, S)?.n ?? 0) ?? moduleOf(D, S).parity?.revisions[0])?.examples.map((/** @type {any} */ e) => e.label) ?? []);
+const examplesOf = (D, S) => (S.screen === 'doc' ? docOf(D, S).examples.map((/** @type {any} */ e) => docExample(e, docOf(D, S).module)) : (parityOf(D, S, S.parity ?? revisionNow(D, S)?.n ?? 0) ?? moduleOf(D, S).parity?.revisions[0])?.examples.map((/** @type {any} */ e) => e.label) ?? []);
 /** @type {Map<string, any>} */
 const boards = new Map();
 /**
@@ -287,10 +290,11 @@ export const runSteps = (D, S, q) => catalogueSteps(D, S, q) || (boardSource(D, 
 function verifyHtml(D, S, src) {
   const M = sourceBoard(D, S, src), W = D.surface.source, reached = M.ties.filter((/** @type {any} */ t) => t.reached);
   const tone = reached.some((/** @type {any} */ t) => !t.same) ? 'red' : reached.length && reached.length === M.ties.filter((/** @type {any} */ t) => !t.off).length ? 'green' : 'blue';
-  const m = S.screen === 'file' ? moduleOf(D, S) : null, rev = m && S.parity ? parityOf(D, S, S.parity) : null;
+  // A difference is read off parity's run on the writing as it stands: once the file is written again, its written tie says the run is old.
+  const m = S.screen === 'file' ? moduleOf(D, S) : null, rev = m && S.parity && S.parity === revisionNow(D, S)?.n ? parityOf(D, S, S.parity) : null;
   const acts = m ? `${runBtn(D, S)}${rev && !rev.holds && !S.diff ? btn('parity:diff', `${icon('difference')}<span>${esc(D.surface.parity.showDiff)}</span>`, 'act') : ''}` : '';
   const beside = m && S.diff && rev && !rev.holds ? `<div class="fk-bp fk-diffpane" style="grid-area:diff">${diffHtml(D, S, m, rev)}</div>` : '';
-  const idle = `<div class="rp-item fk-missing"><div class="tb-row">${icon('fixture')}<b>${esc(fill(W.idle, { n: M.runs?.length ?? 0, kernel: D.kernel.kernel.word }))}</b></div><small>${esc(M.runs?.length ? W.idleRun : W.idleNone)}</small></div>`;
+  const idle = `<div class="rp-item fk-missing"><div class="tb-row">${icon('fixture')}<b>${esc(M.runs?.length ? fill(W.idle, { kernel: D.kernel.kernel.word }) : W.runsNone)}</b></div><small>${esc(M.runs?.length ? W.idleRun : W.idleNone)}</small></div>`;
   return fixtureBoard(D, S, M, tone, 'verified', acts, idle, beside, beside ? 'srcdiff' : 'src');
 }
 

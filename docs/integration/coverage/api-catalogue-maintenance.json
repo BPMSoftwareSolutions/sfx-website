@@ -17,7 +17,7 @@
     {
       "id": "frontend-kernel",
       "scenes": 4,
-      "digest": "sha256:9cbb40aad9c0efc7000acd91535c0eb8ae4e4176ea2e7b35d3d72c5526467073"
+      "digest": "sha256:9fd6f3fd0a26a92fdca9d334c7d1df6841baac30af3dba0f441f49bece25e744"
     },
     {
       "id": "capability-foundation",
@@ -161,7 +161,7 @@
           "size": 260
         }
       ],
-      "screens": 140
+      "screens": 141
     },
     {
       "id": "lifecycle",
@@ -5815,7 +5815,7 @@
       "title": "One request through the reader, from the attachment to the answer",
       "surface": "api-catalogue",
       "replay": "live-circuit/circuit/api-catalogue/read-by-rule.test.mjs",
-      "digest": "sha256:909ee9fb13b1672aec3079925f6fd11fa247e9b50a70bd2e014269ae1084be35",
+      "digest": "sha256:e40c5c847fd522552735f1c9bfb33050e32cdcb9bc051e2b084386b8024e03e9",
       "chapters": [
         {
           "id": "open",
@@ -5835,9 +5835,9 @@
             {
               "id": "frontend-kernel/request/open/ordinary",
               "hooks": [
-                "req:7",
-                "walk:all",
-                "outcome:request"
+                "fx:request:7",
+                "tie:ends",
+                "tie:alone"
               ],
               "keys": [],
               "sej": 0
@@ -5852,9 +5852,9 @@
             {
               "id": "frontend-kernel/request/steps/measure",
               "hooks": [
-                "req:0",
-                "walk:check",
-                "walk:measure"
+                "fx:request:0",
+                "tie:sent",
+                "tie:measured"
               ],
               "keys": [],
               "sej": 0
@@ -5862,8 +5862,7 @@
             {
               "id": "frontend-kernel/request/steps/parsed",
               "hooks": [
-                "walk:parse",
-                "walk:parsed"
+                "tie:artifacts"
               ],
               "keys": [],
               "sej": 0
@@ -5871,8 +5870,7 @@
             {
               "id": "frontend-kernel/request/steps/observed",
               "hooks": [
-                "walk:observe",
-                "walk:observed"
+                "tie:rules"
               ],
               "keys": [],
               "sej": 0
@@ -5880,8 +5878,7 @@
             {
               "id": "frontend-kernel/request/steps/named",
               "hooks": [
-                "walk:name",
-                "walk:named"
+                "tie:child"
               ],
               "keys": [],
               "sej": 0
@@ -5889,8 +5886,8 @@
             {
               "id": "frontend-kernel/request/steps/answer",
               "hooks": [
-                "walk:answer",
-                "inside:reading"
+                "tie:unchanged",
+                "tie:inside"
               ],
               "keys": [],
               "sej": 0
@@ -5905,9 +5902,8 @@
             {
               "id": "frontend-kernel/request/asks/model",
               "hooks": [
-                "req:1",
-                "walk:all",
-                "inside:writing"
+                "fx:request:1",
+                "tie:writing"
               ],
               "keys": [],
               "sej": 0
@@ -5915,9 +5911,9 @@
             {
               "id": "frontend-kernel/request/asks/written",
               "hooks": [
-                "req:2",
-                "walk:all",
-                "same:sej"
+                "fx:request:2",
+                "tie:writing",
+                "tie:ends"
               ],
               "keys": [],
               "sej": 0
@@ -5932,9 +5928,9 @@
             {
               "id": "frontend-kernel/request/failures/digest",
               "hooks": [
-                "req:3",
-                "walk:all",
-                "outcome:request"
+                "fx:request:3",
+                "tie:measured",
+                "tie:alone"
               ],
               "keys": [],
               "sej": 0
@@ -5942,9 +5938,9 @@
             {
               "id": "frontend-kernel/request/failures/mapping",
               "hooks": [
-                "req:5",
-                "walk:all",
-                "outcome:request"
+                "fx:request:5",
+                "tie:rules",
+                "tie:alone"
               ],
               "keys": [],
               "sej": 0
@@ -5964,10 +5960,10 @@
     {
       "id": "frontend-kernel/activate",
       "design": "frontend-kernel",
-      "title": "Prove it and activate it, one stage at a time, then compare all 25 cases",
+      "title": "Activate it one stage at a time, then compare all 25 cases",
       "surface": "api-catalogue",
       "replay": "live-circuit/circuit/api-catalogue/read-by-rule.test.mjs",
-      "digest": "sha256:9c32763a02d80def914bee289f3e37bae039d335c07938b686aba784ce345f33",
+      "digest": "sha256:adc944f039afc5f202affb7d5b7dc1f95b685d87df148786a60e4067bf3e6aad",
       "chapters": [
         {
           "id": "open",
@@ -5987,8 +5983,8 @@
             {
               "id": "frontend-kernel/activate/open/start",
               "hooks": [
-                "stage:start",
-                "gen:57"
+                "fx:activation:0",
+                "tie:start"
               ],
               "keys": [],
               "sej": 0
@@ -6003,8 +5999,7 @@
             {
               "id": "frontend-kernel/activate/child/stored",
               "hooks": [
-                "stage:child",
-                "staged:child"
+                "tie:stored"
               ],
               "keys": [],
               "sej": 0
@@ -6012,7 +6007,7 @@
             {
               "id": "frontend-kernel/activate/child/active",
               "hooks": [
-                "gen:58"
+                "tie:child-active"
               ],
               "keys": [],
               "sej": 0
@@ -6027,16 +6022,7 @@
             {
               "id": "frontend-kernel/activate/stage/staged",
               "hooks": [
-                "stage:stage",
-                "staged:stage"
-              ],
-              "keys": [],
-              "sej": 0
-            },
-            {
-              "id": "frontend-kernel/activate/stage/pairs",
-              "hooks": [
-                "import:pairs"
+                "tie:staged"
               ],
               "keys": [],
               "sej": 0
@@ -6051,8 +6037,7 @@
             {
               "id": "frontend-kernel/activate/activate/publish",
               "hooks": [
-                "stage:publish",
-                "gen:59"
+                "tie:published"
               ],
               "keys": [],
               "sej": 0
@@ -6060,8 +6045,8 @@
             {
               "id": "frontend-kernel/activate/activate/activate",
               "hooks": [
-                "stage:activate",
-                "receipt:activation"
+                "tie:receipt",
+                "tie:fresh"
               ],
               "keys": [],
               "sej": 0
@@ -6074,53 +6059,49 @@
           "screen": "frontend-kernel/activate/cases",
           "beats": [
             {
-              "id": "frontend-kernel/activate/cases/retained",
+              "id": "frontend-kernel/activate/cases/cases",
               "hooks": [
-                "group:retained",
-                "pair:18"
+                "tie:cases"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "catches",
+          "title": "What it catches",
+          "screen": "frontend-kernel/activate/catches",
+          "beats": [
+            {
+              "id": "frontend-kernel/activate/catches/differs",
+              "hooks": [
+                "fx:activation:2",
+                "tie:cases",
+                "tie:rollback"
               ],
               "keys": [],
               "sej": 0
             },
             {
-              "id": "frontend-kernel/activate/cases/defaults",
+              "id": "frontend-kernel/activate/catches/stale",
               "hooks": [
-                "group:retained",
-                "group:defaults",
-                "pair:20"
+                "fx:activation:1",
+                "tie:staged"
               ],
               "keys": [],
               "sej": 0
             },
             {
-              "id": "frontend-kernel/activate/cases/revisions",
+              "id": "frontend-kernel/activate/catches/back",
               "hooks": [
-                "group:navigation",
-                "group:clock",
-                "pair:25"
+                "fx:activation:0"
               ],
               "keys": [],
               "sej": 0
             },
             {
-              "id": "frontend-kernel/activate/cases/verify",
-              "hooks": [
-                "stage:verify",
-                "staged:verify"
-              ],
-              "keys": [],
-              "sej": 0
-            },
-            {
-              "id": "frontend-kernel/activate/cases/rollback",
-              "hooks": [
-                "rollback:activation"
-              ],
-              "keys": [],
-              "sej": 0
-            },
-            {
-              "id": "frontend-kernel/activate/cases/record",
+              "id": "frontend-kernel/activate/catches/record",
               "hooks": [
                 "record:activation"
               ],
@@ -11186,7 +11167,7 @@
     {
       "id": "frontend-kernel/activate/open",
       "design": "frontend-kernel",
-      "title": "Prove it and activate it, one stage at a time, then compare all 25 cases: The order of work",
+      "title": "Activate it one stage at a time, then compare all 25 cases: The order of work",
       "surface": "api-catalogue",
       "scene": "frontend-kernel/activate",
       "beat": "frontend-kernel/activate/open/start",
@@ -11200,7 +11181,7 @@
     {
       "id": "frontend-kernel/activate/child",
       "design": "frontend-kernel",
-      "title": "Prove it and activate it, one stage at a time, then compare all 25 cases: The child first",
+      "title": "Activate it one stage at a time, then compare all 25 cases: The child first",
       "surface": "api-catalogue",
       "scene": "frontend-kernel/activate",
       "beat": "frontend-kernel/activate/child/active",
@@ -11214,10 +11195,10 @@
     {
       "id": "frontend-kernel/activate/stage",
       "design": "frontend-kernel",
-      "title": "Prove it and activate it, one stage at a time, then compare all 25 cases: The reader staged",
+      "title": "Activate it one stage at a time, then compare all 25 cases: The reader staged",
       "surface": "api-catalogue",
       "scene": "frontend-kernel/activate",
-      "beat": "frontend-kernel/activate/stage/pairs",
+      "beat": "frontend-kernel/activate/stage/staged",
       "captures": [
         "frontend-kernel/activate/stage@web-dark-1600",
         "frontend-kernel/activate/stage@web-light-1600",
@@ -11228,7 +11209,7 @@
     {
       "id": "frontend-kernel/activate/activate",
       "design": "frontend-kernel",
-      "title": "Prove it and activate it, one stage at a time, then compare all 25 cases: Publish, then activate",
+      "title": "Activate it one stage at a time, then compare all 25 cases: Publish, then activate",
       "surface": "api-catalogue",
       "scene": "frontend-kernel/activate",
       "beat": "frontend-kernel/activate/activate/activate",
@@ -11242,15 +11223,29 @@
     {
       "id": "frontend-kernel/activate/cases",
       "design": "frontend-kernel",
-      "title": "Prove it and activate it, one stage at a time, then compare all 25 cases: The 25 cases",
+      "title": "Activate it one stage at a time, then compare all 25 cases: The 25 cases",
       "surface": "api-catalogue",
       "scene": "frontend-kernel/activate",
-      "beat": "frontend-kernel/activate/cases/record",
+      "beat": "frontend-kernel/activate/cases/cases",
       "captures": [
         "frontend-kernel/activate/cases@web-dark-1600",
         "frontend-kernel/activate/cases@web-light-1600",
         "frontend-kernel/activate/cases@desktop-dark-1600",
         "frontend-kernel/activate/cases@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "frontend-kernel/activate/catches",
+      "design": "frontend-kernel",
+      "title": "Activate it one stage at a time, then compare all 25 cases: What it catches",
+      "surface": "api-catalogue",
+      "scene": "frontend-kernel/activate",
+      "beat": "frontend-kernel/activate/catches/record",
+      "captures": [
+        "frontend-kernel/activate/catches@web-dark-1600",
+        "frontend-kernel/activate/catches@web-light-1600",
+        "frontend-kernel/activate/catches@desktop-dark-1600",
+        "frontend-kernel/activate/catches@desktop-light-1600"
       ]
     },
     {
@@ -16320,6 +16315,38 @@
       "height": 1000
     },
     {
+      "id": "frontend-kernel/activate/catches@web-dark-1600",
+      "screen": "frontend-kernel/activate/catches",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/activate/catches@web-light-1600",
+      "screen": "frontend-kernel/activate/catches",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/activate/catches@desktop-dark-1600",
+      "screen": "frontend-kernel/activate/catches",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/activate/catches@desktop-light-1600",
+      "screen": "frontend-kernel/activate/catches",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
       "id": "capability-foundation/absent/held@web-dark-1600",
       "screen": "capability-foundation/absent/held",
       "client": "web",
@@ -17927,17 +17954,17 @@
       {
         "design": "frontend-kernel",
         "name": "catalogue",
-        "digest": "sha256:a5aecd2616d027cf9bee09ac3e720b92b2cb877fb0bd73f4b0d28dbb3bcad9c1"
+        "digest": "sha256:5a761fc45c21e7f18dff9ea68e54a4f2e1642474397c2b386e39ad6b5ab68bfd"
       },
       {
         "design": "frontend-kernel",
         "name": "surface",
-        "digest": "sha256:94c61fc70fc0b89a168e92351c2e5f75130676684076c1f6e9d4420a56474265"
+        "digest": "sha256:06f78dd737aa7738239d37da16cde5b2642b3f9e8046a17ce36c289f633f9bd8"
       },
       {
         "design": "frontend-kernel",
         "name": "look",
-        "digest": "sha256:2ed68d88be5a70da56c54877d8cb12e6cbc9f59788deb83863c17309631fc217"
+        "digest": "sha256:36232013f98a09d84719686de0bcc40b116ee1cadbb04e048f306fb2bbbdbf7f"
       },
       {
         "design": "frontend-kernel",
@@ -17999,7 +18026,7 @@
       {
         "design": "frontend-kernel",
         "name": "styles/frontend.css",
-        "digest": "sha256:95a2bc5260bb69d5dad17177b6f8148a1395e5657be40741bd540ae79af19949"
+        "digest": "sha256:5426314e34d9b13db6228f79e807583461602b908fae3ffc6307faf29961b86f"
       },
       {
         "design": "capability-foundation",
@@ -18076,16 +18103,16 @@
   },
   "totals": {
     "scenes": 47,
-    "chapters": 179,
-    "beats": 857,
+    "chapters": 180,
+    "beats": 855,
     "sej": 102,
     "agent": 2,
-    "hooks": 489,
-    "screens": 179,
-    "captures": 754,
+    "hooks": 478,
+    "screens": 180,
+    "captures": 758,
     "panels": 22,
     "contracts": 23,
     "styles": 3,
-    "kernels": 754
+    "kernels": 758
   }
 }

@@ -379,7 +379,9 @@ function fixtureStrip(D, S, M) {
     return `<button type="button" class="fk-fx${on ? ' on' : ''}${on && playing ? ' is-playing' : ''} tone-${r.ok ? 'ok' : 'amber'}" data-t="fx:${esc(M.q)}:${i}">${mark}<b>${esc(r.expect)}</b><span class="fk-fxl">${esc(r.label)}</span><span class="pop" role="tooltip"><b>${esc(r.label)}</b><span>${esc(fill(Bw.fxSays, { expect: r.expect, outcome: r.outcome ?? '—', kernel: M.kernel }))}</span></span></button>`;
   }).join('');
   if (!M.open) return `<div class="fk-fxstrip">${guide('fixture', Bw.fixtures, Bw.fxAbout, 'icon-only')}<span class="fk-fxwait">${icon('clock')}${esc(M.W.runWaits ?? '')}</span></div>`;
-  return `<div class="fk-fxstrip">${guide('fixture', Bw.fixtures, Bw.fxAbout, 'icon-only')}${chips}</div>`;
+  // A board with no fixture to run here says why, where its fixtures would stand (runsNone).
+  const none = !chips && M.W.runsNone ? `<span class="fk-fxwait">${icon('info')}${esc(M.W.runsNone)}</span>` : '';
+  return `<div class="fk-fxstrip">${guide('fixture', Bw.fixtures, Bw.fxAbout, 'icon-only')}${chips}${none}</div>`;
 }
 /**
  * A board's tie-out: every tie numbered, expected beside observed with its source, its verdict an icon that guides; a tie still waiting says so;

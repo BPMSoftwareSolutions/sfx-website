@@ -93,7 +93,7 @@
     "source": {
       "type": "object",
       "description": "The words of a source verified on its own circuit (js/view.js verifyHtml), a converted file's or a loaded document's: its head, the band before a run, the head of each group of ties, and each tie rule's words and its two ends (data/ties.json), by the rule's id.",
-      "required": ["head", "about", "circuit", "idle", "idleRun", "idleNone", "groups", "ties", "at"],
+      "required": ["head", "about", "circuit", "idle", "runsNone", "idleRun", "idleNone", "groups", "ties", "at"],
       "properties": {
         "groups": { "type": "object", "additionalProperties": { "type": "object", "required": ["glyph", "word", "says"] } },
         "ties": { "type": "object", "additionalProperties": { "type": "string", "minLength": 1 } },

@@ -63,13 +63,15 @@ export function tiesOfRun(src, run, ties, records = {}, o = {}) {
   const scope = scopeOf(src, run, records, o), what = (/** @type {string} */ id, /** @type {string} */ part) => `${o.board ?? src.id}: the tie ${id}'s ${part} on "${run.label}"`;
   return Object.fromEntries(ties.map((/** @type {any} */ t) => {
     const xs = [t.expected, t.observed, ...(t.when ? [t.when] : []), ...Object.values(t.vars ?? {})];
-    const named = xs.flatMap((x) => readsOf(x, new Set(), reads)).filter((n) => !(n in records));
+    const read$ = xs.flatMap((x) => readsOf(x, new Set(), reads)), named = read$.filter((n) => !(n in records));
+    // A record it reads that isn't there yet leaves it waiting on every run: nothing against nothing is never a hold.
+    const absent = read$.some((n) => n in records && records[n] == null);
     const uncalled = named.some((n) => n.startsWith('hosts.') && lastCall(n.slice(6)) < 0);
     const needs = [...named.map(stepOf), ...t.at.map(endOf)].filter((i) => i >= 0), step = Math.max(-1, ...needs);
     const at = endsOn(run, t.at);
-    // Reached once every step it needs has run, and on a run it is about: a step the run skipped or never came to, or a provider it never
-    // called, leaves it off that run.
-    const reached = !uncalled && needs.every((i) => !!run.steps[i] && !run.steps[i].skipped) && (!t.when || read(t.when, scope, what(t.id, 'when')) === true);
+    // Reached once every step it needs has run, and on a run it is about: a step the run skipped or never came to, a provider it never
+    // called, or a record not kept yet leaves it off that run.
+    const reached = !uncalled && !absent && needs.every((i) => !!run.steps[i] && !run.steps[i].skipped) && (!t.when || read(t.when, scope, what(t.id, 'when')) === true);
     if (!reached) return [t.id, { step, at, reached }];
     const expected = read(t.expected, scope, what(t.id, 'expected')), observed = read(t.observed, scope, what(t.id, 'observed'));
     return [t.id, { step, at, reached, expected, observed, same: canonical(expected) === canonical(observed), vars: Object.fromEntries(Object.entries(t.vars ?? {}).map(([k, x]) => [k, read(x, scope, what(t.id, k))])) }];

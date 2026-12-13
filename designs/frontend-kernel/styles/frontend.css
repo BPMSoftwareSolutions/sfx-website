@@ -309,7 +309,7 @@ body.fk-livepage { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr
 /* A verification board: everything a check is verified by stands on one screen, sized to the view above the player, so nobody scrolls to
    follow it. Each tie of its tie-out is numbered on its two ends, which light when it is pointed at (the rules are written from the data). */
 .fk-catpage, .fk-filepage { container-type: size; }
-.fk-board { height: 100cqh; min-height: 0; grid-template-rows: auto minmax(0, 1fr); gap: 8px; padding: 8px 10px; }
+.fk-board { height: 100cqh; min-height: 0; min-width: 0; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 8px; padding: 8px 10px; }
 .fk-board .lens-head { gap: 10px; }
 .fk-board .medal { width: 32px; height: 32px; border-radius: 9px; }
 .fk-board .medal .ic { width: 18px; height: 18px; }
