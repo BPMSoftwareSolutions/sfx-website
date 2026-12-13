@@ -33,7 +33,8 @@ const out = args[0];
 if (!out) { console.error('usage: node designs/frontend-kernel/scripts/look.mjs <out-dir> [--only review,beats-<scene>,play-<scene>] [--theme dark|light|both]'); process.exit(2); }
 fs.mkdirSync(out, { recursive: true });
 const themes = themeArg === 'both' ? ['dark', 'light'] : [themeArg];
-const scenes = JSON.parse(fs.readFileSync(path.join(DESIGN, 'data/uses.json'), 'utf8')).uses.map((/** @type {any} */ u) => u.scene).filter(Boolean);
+// Every scene the design keeps: those of the use cases, then any other (a scene that loads converted files).
+const scenes = [...new Set([...JSON.parse(fs.readFileSync(path.join(DESIGN, 'data/uses.json'), 'utf8')).uses.map((/** @type {any} */ u) => u.scene).filter(Boolean), ...fs.readdirSync(path.join(DESIGN, 'data/scenes')).map((f) => f.replace(/\.json$/, ''))])];
 const beatsOf = (/** @type {string} */ id) => JSON.parse(fs.readFileSync(path.join(DESIGN, `data/scenes/${id}.json`), 'utf8')).chapters.flatMap((/** @type {any} */ c) => c.beats);
 
 /** @typedef {{ evaluate: (s: string) => Promise<any>, until: (s: string, ms?: number) => Promise<any>, sleep: (ms: number) => Promise<void>, goto: (u: string) => Promise<void>, mouse: (k: string, x: number, y: number) => Promise<void>, screenshot: (f: string) => Promise<void>, errors: string[], close: () => Promise<void>, base: string, theme: string }} Page */

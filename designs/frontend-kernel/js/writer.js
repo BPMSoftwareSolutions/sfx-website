@@ -55,6 +55,8 @@ const EMPTY = { op: 'literal', value: [] };
 const failureId = (m) => String(m).toUpperCase().replace(/[^A-Z0-9]+/g, '_').replace(/^_+|_+$/g, '');
 /** A name as the kernel's ids write it: renderDetail → render-detail. @param {string} x */
 const kebab = (x) => x.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase();
+/** An outcome taken whenever it is reached, as the SEJ source contract writes every outcome's when: an expression. */
+const always = () => ({ op: 'literal', value: true });
 /** @param {any} n @param {string} p */
 const at = (n, p) => (p ? String(p).split('.').reduce((x, k) => (x == null ? x : x[k]), n) : n);
 /** The dotted name of a callee or member chain: JSON.stringify, this.clear; '' where a link isn't a plain name. @param {any} n @returns {string} */
@@ -166,6 +168,8 @@ export function writeModule(text, M, o) {
   /** A value kept as a step of the source (inside a value that repeats, a binding of it), read by name after. @param {S} s @param {string} base @param {any} expression @param {number} [k] @returns {(p?: string) => any} */
   const keep = (s, base, expression, k) => {
     const c = s.ctx;
+    // A step's name is the code's own name in kebab case, as the SEJ source contract names every step.
+    base = kebab(base);
     if (c.inline) { const name = `$${base}${++uid}`; c.steps.push({ name, expression }); return (p = '') => P(p, name); }
     const name = `${base}-${k ?? (c.count[base] = (c.count[base] ?? 0) + 1)}`;
     c.steps.push({ name, expression });
@@ -870,9 +874,9 @@ export function writeModule(text, M, o) {
     const id = `${o.id}-${port}`;
     const steps = [...ctx.steps, { name: 'answer', expression: ifx(not(ctx.thrown), answer, null) }];
     const outcomes = [
-      ...ctx.failures.map((f) => ({ id: names[`${id}#${f.message}`] ?? failureId(f.message), classification: 'failure', when: f.when === true ? true : f.when })),
+      ...ctx.failures.map((f) => ({ id: names[`${id}#${f.message}`] ?? failureId(f.message), classification: 'failure', when: f.when === true ? always() : f.when })),
       ...(o.failures ?? []).filter((f) => f.source === id).map((f) => ({ id: f.id, classification: 'failure', when: f.when })),
-      { id: names[`${id}#done`] ?? B.success.replace('{PORT}', port.toUpperCase().replace(/-/g, '_')), classification: 'success', when: true },
+      { id: names[`${id}#done`] ?? B.success.replace('{PORT}', port.toUpperCase().replace(/-/g, '_')), classification: 'success', when: always() },
     ];
     sources[id] = { id, intent, given, steps, outcomes };
     for (const f of ctx.forms) if (typeof f.at === 'string' && f.at.startsWith('outcome#')) { const msg = f.at.slice(8); f.at = `outcome:${names[`${id}#${msg}`] ?? failureId(msg)}`; }

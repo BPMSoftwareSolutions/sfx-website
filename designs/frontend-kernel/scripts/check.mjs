@@ -23,10 +23,11 @@ import { circuitDocOfSej } from '../../circuit-maintenance/js/from-sej.js';
 import { layoutCircuit } from '../../circuit-maintenance/js/layout.js';
 import { bundle } from './bundle.mjs';
 import { DESIGN, writtenOf } from './compose.mjs';
+import { validator } from './bundle.mjs';
 import { canonical } from '../../circuit-maintenance/js/declaration.js';
 import { kernelsDoc } from './kernels.mjs';
 import { fixtureRun } from '../js/kernel.js';
-import { apply, begin, beatsOf, fixtureRuns, givenOf, initial, runnable, shellHtml, sourcesAt, targets, typeIn, viaOf } from '../js/view.js';
+import { apply, begin, beatsOf, docFixtures, fixtureRuns, givenOf, initial, runnable, shellHtml, sourcesAt, targets, typeIn, viaOf } from '../js/view.js';
 
 const t0 = Date.now();
 const D = JSON.parse(JSON.stringify(bundle()));
@@ -43,6 +44,7 @@ const named = [
   D.kernel.kernel.glyph, ...D.kernel.loop.map((/** @type {any} */ x) => x.glyph), ...D.kernel.hosts.map((/** @type {any} */ h) => h.glyph), ...D.kernel.shapes.map((/** @type {any} */ s) => s.glyph),
   ...D.mechanics.mechanics.map((/** @type {any} */ g) => g.glyph), ...D.uses.map((/** @type {any} */ u) => u.glyph), ...D.inventory.folders.map((/** @type {any} */ f) => f.glyph),
   ...Object.values(D.modules).flatMap((/** @type {any} */ m) => m.live.controls.map((/** @type {any} */ c) => c.glyph)),
+  ...Object.values(D.surface.sejFile.kinds).map((/** @type {any} */ k) => k.glyph), ...Object.values(D.surface.sejFile.load.checks).map((/** @type {any} */ k) => k.glyph),
 ];
 for (const f of ['js/view.js', 'js/review.js']) for (const x of fs.readFileSync(path.join(DESIGN, f), 'utf8').matchAll(/icon\('([a-z-]+)'\)/g)) named.push(x[1]);
 for (const g of named) ok(glyphs.has(g), `the app has no glyph ${g}`);
@@ -64,6 +66,11 @@ for (const m of /** @type {any[]} */ (Object.values(D.modules))) {
   }
 }
 
+// Every source the design's writer writes, at every revision of the rules, holds the shared SEJ source contract, as a converted file's
+// sources must when they load.
+const sourceOk = /** @type {any} */ (validator().getSchema('https://www.sidefx.io/designs/circuit-maintenance/sej-source.draft.json'));
+for (const m of /** @type {any[]} */ (Object.values(D.modules))) for (const r of M.writes.revisions) for (const src of Object.values(writtenOf(m.id, r.n).sources)) ok(sourceOk(src), `${m.id}: revision ${r.n} writes ${/** @type {any} */ (src).id}, which breaks the SEJ source contract: ${JSON.stringify(sourceOk.errors?.slice(0, 2))}`);
+
 // Needs: every one a beat files is kept, every beat a need names is a beat, and every operator names its need.
 const beatIds = new Set(Object.values(D.scenes).flatMap((/** @type {any} */ s) => beatsOf(s).map((/** @type {any} */ b) => `${s.id}#${b.id}`)));
 for (const x of D.needs) for (const b of x.beats) ok(beatIds.has(b), `need ${x.id} names ${b}, which no scene has`);
@@ -77,6 +84,7 @@ for (const [id, scene] of Object.entries(D.scenes)) {
   // Replayed as the player plays it: each beat begins (its SEJ lands), then each part it names is reached (through the place it is on) and
   // pressed, and every part it presses or rests on is one the screen draws.
   let S = initial(D, id);
+  const opened = new Set();
   for (let k = 0; k < beats.length; k++) {
     S = begin(D, S, k);
     for (const a of beats[k].do) {
@@ -87,8 +95,10 @@ for (const [id, scene] of Object.entries(D.scenes)) {
       ok(drawn(), `${id} beat ${k + 1} (${beats[k].id}) presses ${t}, which the screen doesn't draw`);
       if (a.click) S = apply(D, S, a.click);
       else if (a.type) S = typeIn(S, a.type, a.text);
+      if (S.screen === 'doc') opened.add(S.doc);
     }
   }
+  if (/** @type {any} */ (scene).loads) { loaded(/** @type {any} */ (scene), opened); continue; }
   const m = /** @type {any} */ (Object.values(D.modules).find((/** @type {any} */ x) => x.scene === id));
   ok(S.approved, `${id} ends with the file not replaced`);
   ok(S.parity === m.revisions.at(-1).n, `${id} ends without parity run on its last revision`);
@@ -128,5 +138,38 @@ for (const [id, scene] of Object.entries(D.scenes)) {
   }
   const last = m.parity.revisions.find((/** @type {any} */ r) => r.n === m.revisions.at(-1).n);
   ok(last?.holds && last.examples.every((/** @type {any} */ e) => e.steps.every((/** @type {any} */ s) => s.same)), `${m.id}: its last revision doesn't hold`);
+}
+/**
+ * A scene that loads converted files ends with every document it loads opened. Every document kept loads as the boot loads it: its seal,
+ * its boundary, its pins, its parity and the original it replaced all agree with what it holds, and what the SEJ source contract finds in it
+ * is filed as a need on a beat that shows it. Each source the scene opens stands the frontend kernel over every host provider it calls;
+ * each fixture that carries its inputs holds here through the kernel, and those that name them by digest are the ones the proof counts.
+ * @param {any} scene @param {Set<string>} opened
+ */
+function loaded(scene, opened) {
+  for (const id of scene.loads) ok(opened.has(id), `${scene.id} never opens ${id}`);
+  for (const d of /** @type {any[]} */ (Object.values(D.sejFiles))) {
+    ok(!(scene.loads.includes(d.id) && d.summary), `${d.id}: opened by the scene, and carried only as a summary`);
+    for (const c of d.loads.filter((/** @type {any} */ x) => x.id !== 'contract')) ok(c.holds, `${d.id}: ${c.id} doesn't agree with what the document holds`);
+    ok(d.loads.find((/** @type {any} */ x) => x.id === 'contract').holds === !d.findings.length, `${d.id}: the contract check and its findings disagree`);
+  }
+  const rests = new Set(beatsOf(scene).filter((/** @type {any} */ b) => b.do.some((/** @type {any} */ a) => (a.hover ?? a.click) === 'check:contract')).map((/** @type {any} */ b) => `${scene.id}#${b.id}`));
+  if (Object.values(D.sejFiles).some((/** @type {any} */ d) => d.findings.length)) ok(D.needs.some((/** @type {any} */ x) => x.beats.some((/** @type {string} */ b) => rests.has(b))), `${scene.id}: the documents' contract findings are filed as no need on a beat that shows them`);
+  for (const id of scene.loads) {
+    const d = D.sejFiles[id];
+    for (const src of Object.values(d.sources)) {
+      const hosts = (/** @type {any} */ (src).steps ?? []).filter((/** @type {any} */ x) => x.provider).map((/** @type {any} */ x) => x.provider);
+      const lay = layoutCircuit(circuitDocOfSej(src, { derives: D.cm.sej.derives, namespace: 'sidefx:frontend' }), [], D.cm.look.layout, { edit: false, kernels: D.cm.kernels, kernel: D.kernel.kernel.id });
+      for (const h of hosts) ok(D.kernel.profiles[h]?.kernel === D.kernel.kernel.id, `${d.id}: ${h} is not profiled onto the frontend kernel`);
+      if (hosts.length) ok(lay.parts.some((/** @type {any} */ p) => p.t === `kernel:${D.kernel.kernel.id}`), `${d.id}: ${/** @type {any} */ (src).id} stands no frontend kernel over its providers`);
+    }
+    const fx = docFixtures(D, d);
+    for (const x of fx.filter((y) => !y.retained)) {
+      ok(!!x.run?.holds && x.run.outcome === x.f.expect.outcome, `${d.id}: "${x.key}" doesn't hold through the kernel: ${x.run?.outcome ?? JSON.stringify(x.run?.caught)}`);
+      ok(x.run.steps.filter((/** @type {any} */ st) => st.provider && !st.skipped).every((/** @type {any} */ st) => st.resolution?.kernel === D.kernel.kernel.id), `${d.id}: "${x.key}" has a call not resolved by the frontend kernel`);
+    }
+    ok(d.proof.fixtures === fx.length, `${d.id}: its proof counts ${d.proof.fixtures} fixtures, and it carries ${fx.length}`);
+    if (fx.some((y) => y.retained)) ok(d.retained.length > 0, `${d.id}: a fixture names its inputs by digest, and the document retains none`);
+  }
 }
 console.log(`${n} checks held in ${Date.now() - t0} ms.`);

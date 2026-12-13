@@ -87,7 +87,7 @@ function settle(k) {
   if (t) /** @type {HTMLElement} */ (el(t)).scrollIntoView({ block: 'nearest', inline: 'nearest' });
   // A beat that pressed the live panes leaves them in view.
   if (t?.startsWith('live:')) app.querySelector('.fk-livebox')?.scrollIntoView({ block: 'end' });
-  if (t?.startsWith('fixture:')) app.querySelector('.fk-fixtures .fx-run')?.scrollIntoView({ block: 'start' });
+  if (t?.startsWith('fixture:')) app.querySelector('.fk-fixtures .fx-run, .fk-fixtures .fk-retained')?.scrollIntoView({ block: 'start' });
   requestAnimationFrame(place);
 }
 /** @param {string} t */
@@ -96,7 +96,7 @@ function dispatch(t) {
   S = apply(D, S, t);
   render();
   // A fixture opened shows its run through the kernel, not only its row.
-  if (t.startsWith('fixture:')) app.querySelector('.fk-fixtures .fx-run')?.scrollIntoView({ block: 'start' });
+  if (t.startsWith('fixture:')) app.querySelector('.fk-fixtures .fx-run, .fk-fixtures .fk-retained')?.scrollIntoView({ block: 'start' });
   hooks.onDispatch?.(t);
 }
 app.addEventListener('click', (ev) => {

@@ -12,8 +12,8 @@
   "designs": [
     {
       "id": "frontend-kernel",
-      "scenes": 2,
-      "digest": "sha256:4c9dcc6a336ae9691d18556acca4243235ab5347b1a3928f05003f13efdbac0a"
+      "scenes": 3,
+      "digest": "sha256:eb4c0d0596d1110da4080f1fbc81209f1577091fcbbaf7d4b96d3be448ca9edc"
     }
   ],
   "surfaces": [
@@ -81,10 +81,186 @@
           "size": 340
         }
       ],
-      "screens": 18
+      "screens": 23
     }
   ],
   "scenes": [
+    {
+      "id": "frontend-kernel/load",
+      "design": "frontend-kernel",
+      "title": "A converted file opens as a circuit",
+      "surface": "frontend-kernel",
+      "replay": "live-circuit/circuit/agent/frontend/scenes.test.mjs",
+      "digest": "sha256:016dfbb04e81dcf6311ca57d5c0af74a18fddfbe51416bf3e3a1f4f2693ed319",
+      "chapters": [
+        {
+          "id": "open",
+          "title": "The document",
+          "screen": "frontend-kernel/load/open",
+          "beats": [
+            {
+              "id": "frontend-kernel/load/open/files",
+              "hooks": [
+                "folder:circuit",
+                "folder:workbench"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "frontend-kernel/load/open/open",
+              "hooks": [
+                "doc:workbench/js/graph-of"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "load",
+          "title": "Checked as it loads",
+          "screen": "frontend-kernel/load/load",
+          "beats": [
+            {
+              "id": "frontend-kernel/load/load/pins",
+              "hooks": [
+                "check:seal",
+                "check:boundary",
+                "check:sources"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "frontend-kernel/load/load/parity",
+              "hooks": [
+                "check:parity",
+                "check:original",
+                "check:approved"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "frontend-kernel/load/load/contract",
+              "hooks": [
+                "check:contract"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "circuit",
+          "title": "The circuit",
+          "screen": "frontend-kernel/load/circuit",
+          "beats": [
+            {
+              "id": "frontend-kernel/load/circuit/module",
+              "hooks": [
+                "caller:workbench/page.js"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "frontend-kernel/load/circuit/step",
+              "hooks": [
+                "part:operation:cap-1"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "frontend-kernel/load/circuit/classified",
+              "hooks": [
+                "part:operation:classified-1"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "frontend-kernel/load/circuit/second",
+              "hooks": [
+                "source:workbench-graph-of-scenarios-of",
+                "part:operation:all-1"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "proof",
+          "title": "Proven",
+          "screen": "frontend-kernel/load/proof",
+          "beats": [
+            {
+              "id": "frontend-kernel/load/proof/examples",
+              "hooks": [
+                "example:0",
+                "example:1"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "frontend-kernel/load/proof/retained",
+              "hooks": [
+                "fixture:workbench-graph-of-graph-of-reads#GRAPH_OF_READS_DONE"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "view",
+          "title": "A view",
+          "screen": "frontend-kernel/load/view",
+          "beats": [
+            {
+              "id": "frontend-kernel/load/view/footer",
+              "hooks": [
+                "view:files",
+                "folder:circuit",
+                "doc:footer"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "frontend-kernel/load/view/embody",
+              "hooks": [
+                "source:footer-mount-footer",
+                "part:provider:embody"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "frontend-kernel/load/view/run",
+              "hooks": [
+                "fixture:port:open",
+                "fixture:view:mount-footer"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "frontend-kernel/load/view/end",
+              "hooks": [
+                "check:contract"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        }
+      ]
+    },
     {
       "id": "frontend-kernel/navigation",
       "design": "frontend-kernel",
@@ -519,6 +695,78 @@
   ],
   "screens": [
     {
+      "id": "frontend-kernel/load/open",
+      "design": "frontend-kernel",
+      "title": "A converted file opens as a circuit: The document",
+      "surface": "frontend-kernel",
+      "scene": "frontend-kernel/load",
+      "beat": "frontend-kernel/load/open/open",
+      "captures": [
+        "frontend-kernel/load/open@web-dark-1600",
+        "frontend-kernel/load/open@web-light-1600",
+        "frontend-kernel/load/open@desktop-dark-1600",
+        "frontend-kernel/load/open@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "frontend-kernel/load/load",
+      "design": "frontend-kernel",
+      "title": "A converted file opens as a circuit: Checked as it loads",
+      "surface": "frontend-kernel",
+      "scene": "frontend-kernel/load",
+      "beat": "frontend-kernel/load/load/contract",
+      "captures": [
+        "frontend-kernel/load/load@web-dark-1600",
+        "frontend-kernel/load/load@web-light-1600",
+        "frontend-kernel/load/load@desktop-dark-1600",
+        "frontend-kernel/load/load@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "frontend-kernel/load/circuit",
+      "design": "frontend-kernel",
+      "title": "A converted file opens as a circuit: The circuit",
+      "surface": "frontend-kernel",
+      "scene": "frontend-kernel/load",
+      "beat": "frontend-kernel/load/circuit/second",
+      "captures": [
+        "frontend-kernel/load/circuit@web-dark-1600",
+        "frontend-kernel/load/circuit@web-light-1600",
+        "frontend-kernel/load/circuit@desktop-dark-1600",
+        "frontend-kernel/load/circuit@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "frontend-kernel/load/proof",
+      "design": "frontend-kernel",
+      "title": "A converted file opens as a circuit: Proven",
+      "surface": "frontend-kernel",
+      "scene": "frontend-kernel/load",
+      "beat": "frontend-kernel/load/proof/retained",
+      "captures": [
+        "frontend-kernel/load/proof@web-dark-1600",
+        "frontend-kernel/load/proof@web-light-1600",
+        "frontend-kernel/load/proof@desktop-dark-1600",
+        "frontend-kernel/load/proof@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "frontend-kernel/load/view",
+      "design": "frontend-kernel",
+      "title": "A converted file opens as a circuit: A view",
+      "surface": "frontend-kernel",
+      "scene": "frontend-kernel/load",
+      "beat": "frontend-kernel/load/view/end",
+      "captures": [
+        "frontend-kernel/load/view@web-dark-1600",
+        "frontend-kernel/load/view@web-light-1600",
+        "frontend-kernel/load/view@desktop-dark-1600",
+        "frontend-kernel/load/view@desktop-light-1600",
+        "frontend-kernel/load/view@web-dark-390",
+        "frontend-kernel/load/view@web-light-390"
+      ]
+    },
+    {
       "id": "frontend-kernel/navigation/file",
       "design": "frontend-kernel",
       "title": "A view becomes SEJ: The file",
@@ -776,6 +1024,166 @@
     }
   ],
   "captures": [
+    {
+      "id": "frontend-kernel/load/open@web-dark-1600",
+      "screen": "frontend-kernel/load/open",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/load/open@web-light-1600",
+      "screen": "frontend-kernel/load/open",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/load/open@desktop-dark-1600",
+      "screen": "frontend-kernel/load/open",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/load/open@desktop-light-1600",
+      "screen": "frontend-kernel/load/open",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/load/load@web-dark-1600",
+      "screen": "frontend-kernel/load/load",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/load/load@web-light-1600",
+      "screen": "frontend-kernel/load/load",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/load/load@desktop-dark-1600",
+      "screen": "frontend-kernel/load/load",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/load/load@desktop-light-1600",
+      "screen": "frontend-kernel/load/load",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/load/circuit@web-dark-1600",
+      "screen": "frontend-kernel/load/circuit",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/load/circuit@web-light-1600",
+      "screen": "frontend-kernel/load/circuit",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/load/circuit@desktop-dark-1600",
+      "screen": "frontend-kernel/load/circuit",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/load/circuit@desktop-light-1600",
+      "screen": "frontend-kernel/load/circuit",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/load/proof@web-dark-1600",
+      "screen": "frontend-kernel/load/proof",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/load/proof@web-light-1600",
+      "screen": "frontend-kernel/load/proof",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/load/proof@desktop-dark-1600",
+      "screen": "frontend-kernel/load/proof",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/load/proof@desktop-light-1600",
+      "screen": "frontend-kernel/load/proof",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/load/view@web-dark-1600",
+      "screen": "frontend-kernel/load/view",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/load/view@web-light-1600",
+      "screen": "frontend-kernel/load/view",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/load/view@desktop-dark-1600",
+      "screen": "frontend-kernel/load/view",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/load/view@desktop-light-1600",
+      "screen": "frontend-kernel/load/view",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
     {
       "id": "frontend-kernel/navigation/file@web-dark-1600",
       "screen": "frontend-kernel/navigation/file",
@@ -1353,6 +1761,22 @@
       "height": 1000
     },
     {
+      "id": "frontend-kernel/load/view@web-dark-390",
+      "screen": "frontend-kernel/load/view",
+      "client": "web",
+      "theme": "dark",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "frontend-kernel/load/view@web-light-390",
+      "screen": "frontend-kernel/load/view",
+      "client": "web",
+      "theme": "light",
+      "width": 390,
+      "height": 844
+    },
+    {
       "id": "frontend-kernel/navigation/replace@web-dark-390",
       "screen": "frontend-kernel/navigation/replace",
       "client": "web",
@@ -1430,7 +1854,7 @@
       {
         "design": "frontend-kernel",
         "name": "surface",
-        "digest": "sha256:fc4979b47242057dbefa15a09eb5a84dbfaf6a6a570f001e32d5e7a0c842cad7"
+        "digest": "sha256:31da50fa51e318cca49bebce3a169bfbd8246207087d94e04bd3cfad6f74cad8"
       },
       {
         "design": "frontend-kernel",
@@ -1440,14 +1864,14 @@
       {
         "design": "frontend-kernel",
         "name": "scene",
-        "digest": "sha256:b6dd246ace055d86ce54d6bfaaaec950f2f5fdd83ead091025f77b0a232c4f60"
+        "digest": "sha256:6ff382a75e192a29c22e85f2e059dd21bee40dd46e7e1c79b72cfcb0ae0ce71f"
       }
     ],
     "styles": [
       {
         "design": "frontend-kernel",
         "name": "styles/frontend.css",
-        "digest": "sha256:42019e602b861ec08cfeb8cc72cc02c62c0fa1cb2d6cc5d059656da1aa0c5e13"
+        "digest": "sha256:e0836f2c54e0f2e014d1e87c8f32b40a0791f65aca107bd0d0e8eac6237bcad3"
       }
     ]
   },
@@ -1535,17 +1959,17 @@
     ]
   },
   "totals": {
-    "scenes": 2,
-    "chapters": 8,
-    "beats": 39,
+    "scenes": 3,
+    "chapters": 13,
+    "beats": 54,
     "sej": 14,
     "agent": 24,
-    "hooks": 39,
-    "screens": 18,
-    "captures": 76,
+    "hooks": 59,
+    "screens": 23,
+    "captures": 98,
     "panels": 6,
     "contracts": 11,
     "styles": 1,
-    "kernels": 76
+    "kernels": 98
   }
 }

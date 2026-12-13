@@ -9,6 +9,7 @@
  *
  *   Review page: http://127.0.0.1:4412/designs/frontend-kernel/
  *   A scene:     http://127.0.0.1:4412/designs/frontend-kernel/prototype.html?scene=navigation
+ *   (every scene's address is printed when it starts: navigation, playback-clock, load)
  */
 import fs from 'node:fs';
 import http from 'node:http';
@@ -57,4 +58,6 @@ if (path.resolve(process.argv[1] ?? '') === fileURLToPath(import.meta.url)) {
   const i = process.argv.indexOf('--port');
   const s = await start(i < 0 ? 4412 : Number(process.argv[i + 1]));
   console.log(`The frontend kernel: ${s.url} (Ctrl+C stops it)`);
+  const { bundle } = await import('./bundle.mjs');
+  for (const id of Object.keys(bundle().scenes)) console.log(`  scene:     ${s.url}prototype.html?scene=${id}`);
 }

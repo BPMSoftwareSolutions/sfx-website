@@ -1,0 +1,6 @@
+{
+  "$schema": "../contracts/sej-files.draft.schema.json",
+  "about": "The console's files sfx-platform's frontend kernel has converted so far: each SEJ document as it stands where its file stood, and the original it retired, taken as text byte for byte. The design loads each as the page boots it and draws it as an inspectable circuit.",
+  "from": { "repository": "sfx-platform", "commit": "e602573958f079c3ec7932e52c375f018379ab3b", "at": "2026-12-13T01:28:28-05:00", "path": "live-circuit/circuit" },
+  "taken": "2026-12-13"
+}

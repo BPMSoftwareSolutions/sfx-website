@@ -15,7 +15,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import Ajv2020 from 'ajv/dist/2020.js';
-import { sha256 } from '../../circuit-maintenance/js/declaration.js';
+import { canonical, sha256 } from '../../circuit-maintenance/js/declaration.js';
 import { cmDrawing } from '../../coding-agent/scripts/programs.mjs';
 import { detect } from '../js/mechanics.js';
 import { OPERATORS as CODING } from '../../coding-agent/js/operators.js';
@@ -88,6 +88,57 @@ function authoredOf(scene, sej, m) {
   return out;
 }
 
+/**
+ * The SEJ files sfx-platform's conversion wrote, as taken (data/sej-files.json), each loaded as the page boots one: held to its contract,
+ * every digest it carries worked out again from what it holds (the boundary and each source against their pins, the writing parity ran
+ * and held, the original it retired, what the person approved), its sources held to the SEJ source contract, each finding kept with the
+ * source and place it is at. Keyed by its path without .sej.json.
+ * @param {any} ajv @param {any} inventory @param {Set<string>} opened the documents a scene opens
+ */
+function loadedOf(ajv, inventory, opened) {
+  hold(ajv, 'sej-files', mine('data/sej-files.json'), 'data/sej-files.json');
+  const ids = new Map(inventory.folders.flatMap((/** @type {any} */ f) => f.files.map((/** @type {any[]} */ [n]) => [(f.path ? f.path + '/' : '') + n, `${f.id}/${n}`])));
+  const sourceOk = ajv.getSchema('https://www.sidefx.io/designs/circuit-maintenance/sej-source.draft.json');
+  const base = path.join(DESIGN, 'data/sej-files');
+  /** @param {string} d @returns {string[]} */
+  const walk = (d) => fs.readdirSync(path.join(base, d), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(d ? `${d}/${e.name}` : e.name) : [d ? `${d}/${e.name}` : e.name]));
+  /** @type {Record<string, any>} */
+  const out = {};
+  for (const p of walk('').filter((x) => x.endsWith('.sej.json')).sort()) {
+    // The seal is the page's: the document's text, its line ends made one, as the boot reads it.
+    const text = fs.readFileSync(path.join(base, p), 'utf8').replace(/\r\n/g, '\n'), doc = JSON.parse(text);
+    hold(ajv, 'sej-file', doc, `data/sej-files/${p}`);
+    const id = p.slice(0, -'.sej.json'.length), W = doc.written, file = ids.get(doc.file);
+    if (doc.file !== `${id}.js`) throw new Error(`data/sej-files/${p} stands for ${doc.file}`);
+    if (!file) throw new Error(`data/sej-files/${p}: the listing has no ${doc.file}`);
+    const code = fs.readFileSync(path.join(base, doc.parity.copy.path), 'utf8');
+    const boundary = sha256(canonical(W)), pins = doc.manifest.sources.filter((/** @type {any} */ x) => x.module === W.module);
+    const pinOf = (/** @type {string} */ s) => pins.find((/** @type {any} */ x) => x.id === s);
+    const ran = doc.parity.revisions.find((/** @type {any} */ r) => r.n === W.revision.n && r.digest === W.revision.digest);
+    const A = doc.boundary.approval;
+    const findings = Object.values(doc.sources).flatMap((/** @type {any} */ s) => (sourceOk?.(s) ? [] : (sourceOk?.errors ?? []).map((e) => ({ source: s.id, at: e.instancePath, says: e.message ?? '' }))));
+    const loads = [
+      { id: 'seal', holds: true, value: sha256(text) },
+      { id: 'boundary', holds: pins.length === W.sources.length && pins.every((/** @type {any} */ x) => x.boundary === boundary), value: boundary },
+      { id: 'sources', holds: W.sources.every((/** @type {string} */ s) => doc.sources[s]?.id === s && sha256(canonical(doc.sources[s])) === pinOf(s)?.digest), value: W.sources.length },
+      { id: 'parity', holds: !!ran?.holds && pins.every((/** @type {any} */ x) => x.parity === W.revision.digest), value: W.revision.digest },
+      { id: 'original', holds: sha256(code) === doc.parity.copy.digest && pins.every((/** @type {any} */ x) => x.original === doc.parity.copy.digest), value: doc.parity.copy.digest },
+      { id: 'approved', holds: A.original === doc.parity.copy.digest && A.writing === W.revision.digest && A.boundary === boundary, value: A.writing },
+      { id: 'contract', holds: !findings.length, value: findings.length },
+    ];
+    const E = doc.evidence ?? {};
+    // Every document is checked as it loads; one a scene opens comes whole, and the rest as what Files and the review draw of them, so the
+    // bundle grows by a few hundred bytes for each file converted, never by the size of what was written.
+    const summary = { id, path: p, file, bytes: Buffer.byteLength(text), kind: W.original.kind, module: W.module, revision: W.revision, order: W.sources, loads, findings, counts: { fixtures: (E.fixtures ?? []).length, examples: (E.examples ?? []).length } };
+    out[id] = !opened.has(id) ? { ...summary, summary: true } : {
+      ...summary, retired: doc.parity.copy.path, ports: W.app.ports, original: W.original, callers: doc.boundary.callers, checks: doc.boundary.checks, pins, parity: doc.parity,
+      sources: doc.sources, trace: E.trace ?? {}, examples: E.examples ?? [], fixtures: E.fixtures ?? [], retained: E.retained ?? [], writer: E.writer ?? null,
+      holes: E.holes ?? [], proof: doc.proof, code, digest: sha256(code),
+    };
+  }
+  return out;
+}
+
 export function bundle() {
   const ajv = validator();
   const surface = mine('data/surface.json'), look = mine('data/look.json'), uses = mine('data/uses.json'), needs = mine('data/needs.json'), kernel = mine('data/kernel.json'), inventory = mine('data/inventory.json'), kernels = mine('data/kernels.json'), mechanics = mine('data/mechanics.json');
@@ -122,9 +173,10 @@ export function bundle() {
   for (const f of dir('data/scenes')) {
     const x = mine('data/scenes/' + f);
     hold(ajv, 'scene', x, 'data/scenes/' + f);
-    // Each beat's SEJ edits, computed from the writer, land in the scene the pages play.
-    const sej = (sejs[x.id] = sejOf(x.id));
-    for (const c of x.chapters) for (const b of c.beats) if (sej[b.id].length) b.sej = sej[b.id];
+    // Each beat's SEJ edits, computed from the writer, land in the scene the pages play. A scene that loads converted files writes none:
+    // what it shows is the documents as they are kept.
+    const sej = (sejs[x.id] = x.loads ? {} : sejOf(x.id));
+    for (const c of x.chapters) for (const b of c.beats) if (sej[b.id]?.length) b.sej = sej[b.id];
     scenes[x.id] = x;
   }
   const readOf = readings(mechanics);
@@ -155,6 +207,12 @@ export function bundle() {
     const examples = m.examples.map((/** @type {any} */ ex) => ({ ...ex, ...(ex.deck ? { data: deckOf(ex.deck) } : {}), ...(ex.actions?.[0]?.method === 'new' ? { timeline: timelineOf(ex.actions[0].with.timeline) } : {}) }));
     modules[m.id] = { ...m, address: `/designs/${m.copy}`, examples, code: copy, bytes: Buffer.byteLength(copy), digest: sha256(copy), members: readOf[m.file].members, reading: { nodes: readOf[m.file].nodes, plain: readOf[m.file].plain, model: readOf[m.file].model, found: readOf[m.file].found }, authored: authoredOf(scenes[m.scene], sejs[m.scene], m), holes: writtenOf(m.id, m.rules).holes, revisions, again, parity, stale, fixtures: fx?.fixtures ?? [], fixturesStale };
   }
+  // The scenes in the use cases' order, then any other (a scene that loads converted files): the prototype opens the first.
+  const order = [...uses.uses.map((/** @type {any} */ u) => u.scene).filter(Boolean), ...Object.keys(scenes)];
+  for (const id of [...new Set(order)]) { const x = scenes[id]; delete scenes[id]; scenes[id] = x; }
+  const sejFiles = loadedOf(ajv, inventory, new Set(Object.values(scenes).flatMap((x) => x.loads ?? [])));
+  for (const x of Object.values(scenes)) for (const id of x.loads ?? []) if (!sejFiles[id]) throw new Error(`${x.id}: loads ${id}, which data/sej-files doesn't hold`);
+
   // The other files the scenes show in colour: those the converted ones import.
   /** @type {Record<string, any>} */
   const code = {};
@@ -182,7 +240,7 @@ export function bundle() {
   const languages = { json: L.languages.json, javascript: L.languages.javascript, gherkin: app.gherkin, xml: app.xml };
 
   return {
-    surface, look, uses: uses.uses, needs: needs.needs, scenes, modules, code, shell, cm, languages, mechanics,
+    surface, look, uses: uses.uses, needs: needs.needs, scenes, modules, sejFiles, sejTaken: mine('data/sej-files.json').from, code, shell, cm, languages, mechanics,
     // Each file the reading read: how many nodes, how many read plainly, how many left to the model, and how many of each mechanic and effect.
     read: Object.fromEntries(Object.entries(readOf).map(([f, r]) => [f, { nodes: r.nodes, plain: r.plain, model: r.model.length, found: r.found.reduce((/** @type {Record<string, number>} */ a, /** @type {any} */ x) => ({ ...a, [x.of]: (a[x.of] ?? 0) + 1 }), {}) }])),
     inventory: { ...inventory, files: all },

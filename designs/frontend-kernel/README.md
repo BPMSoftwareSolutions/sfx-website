@@ -2,8 +2,8 @@
 
 The console's own code becomes SEJ that a kernel runs. Every file in `live-circuit/circuit` (181 files, 3,539,233 bytes, as listed on 2026-12-12) is converted to SEJ sources, and the frontend kernel runs them in the page. The frontend kernel is the Node kernel's law hosted in the browser. Each file is held to its original by parity in a real browser, then replaced. The page itself is not a second runtime: it is the kernel's host, and only thirteen host providers reach the browser.
 
-- **Review page:** `index.html`. It covers what the design holds to, the kernel's loop, its host providers, how mechanics are detected, every file placed in a use case, parity as the browser kept it, and what the backend must add.
-- **Prototype:** `prototype.html?scene=navigation` and `prototype.html?scene=playback-clock`. These are the two scenes built first, as the rule for a heavy visual asks, to try before the rest are built.
+- **Review page:** `index.html`. It covers what the design holds to, the kernel's loop, its host providers, how mechanics are detected, every file placed in a use case, the files sfx-platform has converted as each loads, parity as the browser kept it, and what the backend must add.
+- **Prototype:** `prototype.html?scene=navigation` and `prototype.html?scene=playback-clock`. These are the two scenes built first, as the rule for a heavy visual asks, to try before the rest are built. `prototype.html?scene=load` opens files sfx-platform has already converted, as their SEJ documents load into inspectable circuits.
 
 ## What it holds to
 
@@ -44,6 +44,7 @@ On screen: the File page's **Mechanics, detected by rule** lens has a tile for e
 - **Statements in order, expressions by rule.** Each expression is written by the first rule that matches its node. A rule is an SEJ template over the node's parts, or a directive the writer carries out: make an element, add to a list, bind a listener. A branch is written as the condition it is taken under. A return ends what follows, and a throw is a failure outcome.
 - **Loops carry what they change.** A loop is run once to see what its body changes, then written as `iterate` (while, for) or `fold` (for-of) over those values. A function called from inside the file runs in place. One that calls itself is written once, as a named transformation.
 - **What a view's listeners hear.** A listener that only hands a port its data is bound to that port. Any other keeps what it heard with its instance, by where the instance was made, and the view replays it.
+- **What the writer writes holds the shared contract.** Each outcome's `when` is an expression (`{"op": "literal", "value": true}` when it's always taken) and each step is named in kebab case, as circuit maintenance's SEJ source contract holds every source. `scripts/check.mjs` holds every source the writer writes, at every revision of the rules, to that contract. The design's writer wrote a bare `true` and camel-case names until 2026-12-13, and sfx-platform's converted files carry both (see below).
 - **Holes.** A node no rule writes is a hole: written as nothing, and listed for the model. Navigation and the playback clock have none.
 - **Revisions.** A rule is kept with its revisions, so a file can be written at any revision of the rules. Parity asks for each one: revision 2 writes `Object.entries` as the frontend's `entries` (navigation's), and revision 3 writes arithmetic as the fraction operators (the clock's). A parity difference is mended in the rules, never in the SEJ. When a revision lands, every converted file is written again and its parity run again. Navigation, written again at revision 3, still holds on all three declarations.
 
@@ -84,17 +85,27 @@ Every file in the listing is placed in exactly one use case (`data/uses.json`, c
 9. The engine runs on itself (15 files): embody.
 10. Every remaining file (98): data, styles and assets the converted sources read where they are kept.
 
-## The two scenes
+## The scenes
 
 - **navigation** (21 steps, written from revision 1). Iteration is pressed first, and every place a rule found it lights. The writer makes `renderDetail` four sources: `navigation-render-detail` (the view), `navigation-open`, and one for each listener that keeps what it heard, `navigation-authority-tree-root-toggle` and `navigation-authority-tree-more-click`. The authority tree calls itself, so it is one named transformation. The first run of parity differs on all three declarations, because the kernels' `object-entries` sorts keys and refuses a list. The mend is revision 2 of the rules, which writes `entries`, and the second run holds on every step (10, 6 and 4 steps). Its six fixtures reach every outcome of the four sources, NOT_DRAWN and NO_DETAIL among them.
 - **playback-clock** (18 steps, written from revision 2). State mutation is pressed first: 32 places, each a change to the state the kernel keeps. The writer makes the `PlaybackClock` class ten sources, one for loading it and one for each method and getter: cancel, arm, tick, resume, pause, speed, next, seek and gap. Its time comes from the clock host and its ticks from the timer host. The first run differs because the kernels' arithmetic is integer-only and the browser's time is not. The mend is revision 3, which writes the coding agent's fraction operators, and the second run holds on both examples (17 and 15 steps). Its thirteen fixtures reach every outcome of the ten sources, INVALID_REPLAY_RATE and NO_TIMELINE among them.
 
 Both scenes end with the file replaced: approved, pinned in the manifest and shown as replaced in Files.
 
+- **load** (15 steps). It opens files sfx-platform has converted, as their SEJ documents stand where the code stood (`data/sej-files`, 15 documents taken as text at sfx-platform `e602573`, 2026-12-13, with the retired originals beside them). First the workbench's graph reader (`workbench/js/graph-of`, a library of two functions, revision 12), then the footer (a view whose second function draws through embody). Each loads as the boot loads it: the seal, the boundary against its pins, each source against its digest, the writing parity held, the retired original and the approval are worked out again from what the document holds, and every source is held to the shared SEJ source contract. Each source is drawn as the circuit the shared engine draws from it, with the frontend kernel over every host provider. A part pressed shows its SEJ and who wrote each form (the rule, its mechanic and the lines it read, the plain read or the model), and lights those lines in the original. The proof shows parity's examples and the fixtures: graph-of's name their inputs by digest (estate reads retained in sfx-platform), so they're shown by reference with what the proof records; the footer's carry their inputs and run here through the kernel, each reaching its outcome with the host's answer mocked. The scene writes nothing and ends with both documents open, checked and proven.
+
+What loading found, each filed as a need on the beat that shows it:
+
+- **The contract check finds something in all fifteen.** Every outcome's `when` is a bare `true` where the SEJ source contract wants an expression, and the playback clock's step names are camel case. The route is a revision of the writing rules (`sej-source-conformance`).
+- **No source carries its spec.** The documents keep each source's intent, not its feature spec, so a part shows its SEJ and its credit but no piece of a spec (`sej-file-spec`).
+- **The page scripts call embody with element actions.** `website`, `explorer-shell` and the other scripts ask embody to `read`, `set`, `attribute`, `toggle`, `focus` or `listen` on a target element. The design's embody contract takes a region and a view tree only, so their fixtures don't hold through this design's kernel. A script is a boundary shape the design doesn't have yet, so it comes back to the design to add, as the integration plan says a new shape does.
+
+The bundle carries the documents a scene opens whole, and every other document as what Files and the review draw of it, so it grows by a few hundred bytes for each file converted.
+
 ## Cost
 
 - **A port:** one scenario run. Each host call is one provider call, held to two contracts. Views are drawn again once per port.
-- **The bundle** (`bundle.json`) is about 780 KB and is put together on request in about a second, the 20 files' reading by rule and both files' writing by rule included. It is read once per page.
+- **The bundle** (`bundle.json`) is about 930 KB and is put together on request in under two seconds, the 20 files' reading by rule, both files' writing by rule and the 15 converted documents' loading included (the two the load scene opens whole, about 160 KB). It is read once per page.
 - **Writing a file:** one pass of the writer, under 60 ms for either file. The sources are about 24 KB and 86 KB: a method called from inside the class runs in place, so the clock's sources repeat the tick's steps where resume, pause, speed and next call it.
 - **Parity:** one headless browser, run when a file or its sources change. The bundle marks it stale by digest.
 - **What is kept:** each converted file's sources, by digest, in place of the file.
@@ -113,17 +124,19 @@ From `data/needs.json`:
 - the kernel's manifest
 - parity as a check
 - the view tree's contract
+- every source written by rule held to the shared SEJ source contract, checked as each document loads
+- each converted source carrying its canonical feature spec
 
 ## Files
 
-`data/` holds the words, look, use cases, needs, kernel, the rules mechanics are detected by (`data/mechanics.json`), the owner's listing, each converted file's module (with the model's share) and scene (which of the writer's parts each beat lands), parity as the browser kept it, and the fixtures parity's examples became (`data/fixtures`). `contracts/` holds the draft schemas for every data file. `js/kernel.js` and `js/hosts.js` are the kernel and the browser's hosts, `js/mechanics.js` the reading by rule over acorn's tree (`vendor/acorn`), and `js/writer.js` the writing by rule. `js/view.js` is the screens, `js/mount.js` the shell, `js/player.js` the shared player, `js/live.js` the live panes and `js/parity.js` the parity bench. In `scripts/`: `serve.mjs` serves the design, `bundle.mjs` puts the data together, `compose.mjs` computes each beat's SEJ from the writer and holds the examples, `parity.mjs` runs parity, `fixtures.mjs` writes the fixtures, `look.mjs` takes screenshots and `check.mjs` runs the checks.
+`data/` holds the words, look, use cases, needs, kernel, the rules mechanics are detected by (`data/mechanics.json`), the owner's listing, each converted file's module (with the model's share) and scene (which of the writer's parts each beat lands), parity as the browser kept it, the fixtures parity's examples became (`data/fixtures`), and sfx-platform's converted files as taken (`data/sej-files`, recorded in `data/sej-files.json`). `contracts/` holds the draft schemas for every data file. `js/kernel.js` and `js/hosts.js` are the kernel and the browser's hosts, `js/mechanics.js` the reading by rule over acorn's tree (`vendor/acorn`), and `js/writer.js` the writing by rule. `js/view.js` is the screens, `js/mount.js` the shell, `js/player.js` the shared player, `js/live.js` the live panes and `js/parity.js` the parity bench. In `scripts/`: `serve.mjs` serves the design and prints every scene's address as it starts, read from the bundle in the use cases' order (a new scene is listed without touching the script), `bundle.mjs` puts the data together, `compose.mjs` computes each beat's SEJ from the writer and holds the examples, `parity.mjs` runs parity, `fixtures.mjs` writes the fixtures, `look.mjs` takes screenshots and `check.mjs` runs the checks.
 
 ```
-node designs/frontend-kernel/scripts/serve.mjs              http://127.0.0.1:4412/designs/frontend-kernel/
+node designs/frontend-kernel/scripts/serve.mjs              http://127.0.0.1:4412/designs/frontend-kernel/, and every scene's address
 node designs/frontend-kernel/scripts/parity.mjs [module]    parity in headless Chrome, kept in data/parity
 node designs/frontend-kernel/scripts/fixtures.mjs [module]  fixtures from parity's examples, kept in data/fixtures
 node designs/frontend-kernel/scripts/check.mjs              the design's checks
 node designs/frontend-kernel/scripts/look.mjs <out-dir>     screenshots of the review page and every scene
 ```
 
-The design reads the coding agent's copy of the console's files (`designs/coding-agent/data/code/live-circuit`). Nothing here reads or links the sfx-platform repository.
+The design reads the coding agent's copy of the console's files (`designs/coding-agent/data/code/live-circuit`) and its own copy of the converted files (`data/sej-files`). Both were taken once as text; nothing here reads or links the sfx-platform repository.

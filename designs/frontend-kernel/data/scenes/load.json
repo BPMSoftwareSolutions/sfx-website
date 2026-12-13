@@ -1,0 +1,213 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "load",
+  "title": "A converted file opens as a circuit",
+  "about": "sfx-platform's frontend kernel has converted fifteen of the console's files so far. Each stands as an SEJ document where its code stood, and the page boots from it. This scene opens two of them as they are kept: the workbench's graph reader, a library of two functions, and the footer, a view the embody host draws. Each is checked as it loads, the way the boot checks it, and held to the shared SEJ source contract; each source is drawn as the circuit the shared engine draws from it, every part showing its SEJ and who wrote it, beside the original it replaced and its proof. Simulated: no model is called and no run is admitted; the documents were taken as text from sfx-platform at the commit data/sej-files.json names.",
+  "loads": [
+    "workbench/js/graph-of",
+    "footer"
+  ],
+  "start": {
+    "screen": "files"
+  },
+  "chapters": [
+    {
+      "id": "open",
+      "title": "The document",
+      "beats": [
+        {
+          "id": "files",
+          "say": "Files now shows fifteen of the console's files as documents. Each one stands where its code stood, and the page boots from it.",
+          "do": [
+            {
+              "hover": "folder:circuit"
+            },
+            {
+              "click": "folder:workbench"
+            }
+          ]
+        },
+        {
+          "id": "open",
+          "say": "You open the workbench's graph reader. It's a library of two functions, and the workbench page reads the estate's graph with them.",
+          "do": [
+            {
+              "click": "doc:workbench/js/graph-of"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "load",
+      "title": "Checked as it loads",
+      "beats": [
+        {
+          "id": "pins",
+          "say": "The page trusts none of it on sight. Every digest the document carries is worked out again from what it holds, just as the boot does.",
+          "do": [
+            {
+              "hover": "check:seal"
+            },
+            {
+              "hover": "check:boundary"
+            },
+            {
+              "hover": "check:sources"
+            }
+          ]
+        },
+        {
+          "id": "parity",
+          "say": "Parity held the writing against the original code. The retired copy still matches what parity ran on, and the approval names both.",
+          "do": [
+            {
+              "hover": "check:parity"
+            },
+            {
+              "hover": "check:original"
+            },
+            {
+              "hover": "check:approved"
+            }
+          ]
+        },
+        {
+          "id": "contract",
+          "say": "One check finds something. Each outcome is written as a bare true, and the shared source contract wants an expression there. That goes back to the writer as a rule revision, so every converted file is written again.",
+          "do": [
+            {
+              "hover": "check:contract"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "circuit",
+      "title": "The circuit",
+      "beats": [
+        {
+          "id": "module",
+          "say": "Below the checks sit its two ports and the five files that call it. The workbench page is one of them.",
+          "do": [
+            {
+              "hover": "caller:workbench/page.js"
+            }
+          ]
+        },
+        {
+          "id": "step",
+          "say": "The first function is drawn straight from its expressions. You press its first step, and its expression opens with the rules that wrote it. The lines they read light up in the original.",
+          "do": [
+            {
+              "click": "part:operation:cap-1"
+            }
+          ]
+        },
+        {
+          "id": "classified",
+          "say": "Next you press the step that classifies each binding. Rules for a branch, a filter and a fallback wrote it, and plain reads wrote the paths. Nothing was left to the model.",
+          "do": [
+            {
+              "click": "part:operation:classified-1"
+            }
+          ]
+        },
+        {
+          "id": "second",
+          "say": "The second function is a circuit of its own. You open it from its port and press the step that orders every scenario.",
+          "do": [
+            {
+              "click": "source:workbench-graph-of-scenarios-of"
+            },
+            {
+              "click": "part:operation:all-1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "proof",
+      "title": "Proven",
+      "beats": [
+        {
+          "id": "examples",
+          "say": "Parity ran both functions on real reads of the estate. Every step gave the same values as the original code.",
+          "do": [
+            {
+              "hover": "example:0"
+            },
+            {
+              "hover": "example:1"
+            }
+          ]
+        },
+        {
+          "id": "retained",
+          "say": "Its fixtures name their inputs by digest, so nothing is copied here. The proof records that both held when the writer ran them.",
+          "do": [
+            {
+              "click": "fixture:workbench-graph-of-graph-of-reads#GRAPH_OF_READS_DONE"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "view",
+      "title": "A view",
+      "beats": [
+        {
+          "id": "footer",
+          "say": "A view loads the same way. You open the footer, which the page mounts under every screen.",
+          "do": [
+            {
+              "click": "view:files"
+            },
+            {
+              "click": "folder:circuit"
+            },
+            {
+              "click": "doc:footer"
+            }
+          ]
+        },
+        {
+          "id": "embody",
+          "say": "Its second function draws through the embody host. The frontend kernel stands above that host and resolves every call it makes.",
+          "do": [
+            {
+              "click": "source:footer-mount-footer"
+            },
+            {
+              "click": "part:provider:embody"
+            }
+          ]
+        },
+        {
+          "id": "run",
+          "say": "These fixtures carry their own inputs, so they run right here through the kernel. Both reach the outcome they declare, with the host's answer mocked.",
+          "do": [
+            {
+              "click": "fixture:port:open"
+            },
+            {
+              "click": "fixture:view:mount-footer"
+            }
+          ]
+        },
+        {
+          "id": "end",
+          "say": "Both documents are open, checked and proven. The one finding is already routed to the writer, and nothing waits on you.",
+          "do": [
+            {
+              "hover": "check:contract"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

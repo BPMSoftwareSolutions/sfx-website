@@ -18,7 +18,8 @@
     "dock",
     "player",
     "panels",
-    "review"
+    "review",
+    "sejFile"
   ],
   "properties": {
     "$schema": {
@@ -87,6 +88,21 @@
     },
     "review": {
       "type": "object"
+    },
+    "sejFile": {
+      "type": "object",
+      "required": [
+        "line",
+        "kinds",
+        "load",
+        "boundary",
+        "credit",
+        "noSpec",
+        "proof",
+        "code",
+        "codeAbout"
+      ],
+      "description": "The words of a loaded SEJ document: its head, the checks it is loaded by, its module, who wrote each part, and its proof."
     }
   }
 }

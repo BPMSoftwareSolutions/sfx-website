@@ -76,6 +76,12 @@
         "glyph": "link",
         "tone": "amber",
         "about": "A helper the converted files no longer use; it leaves with the last file that imports it."
+      },
+      "document": {
+        "label": "SEJ document",
+        "glyph": "braces",
+        "tone": "green",
+        "about": "The file has left. Its SEJ document stands where it stood, and the page boots from it."
       }
     },
     "cols": [
@@ -89,7 +95,9 @@
     "unreadAbout": "The coding agent's copy holds the circuit folder's files; the others are read when their turn comes.",
     "progress": "{done} of {files} on the kernel · {bytes} replaced",
     "plan": "The order",
-    "planAbout": "The use cases, in the order the files move: what each one teaches the kernel, and which files go with it."
+    "planAbout": "The use cases, in the order the files move: what each one teaches the kernel, and which files go with it.",
+    "documents": "{n} SEJ documents, as sfx-platform holds them at {commit}",
+    "openDoc": "Open its SEJ document"
   },
   "file": {
     "code": "The file",
@@ -307,6 +315,123 @@
     "parityHead": "Parity, as the browser kept it",
     "parityAbout": "Each revision of each converted file's SEJ, run beside the file on every example. The first revision's differences are real ones the agent mended.",
     "needsHead": "What the backend must add",
-    "hostsHead": "Host providers"
+    "hostsHead": "Host providers",
+    "loadedHead": "Converted files, loaded as circuits",
+    "loadedAbout": "The SEJ documents sfx-platform's frontend kernel has written so far, taken as text at {commit}. Each loads as the boot loads it: every digest it carries worked out again from what it holds, its sources held to the shared SEJ source contract, each drawn as its circuit.",
+    "loadedCols": [
+      "Document",
+      "Kind",
+      "Sources",
+      "Revision",
+      "Checked as it loads",
+      "Fixtures"
+    ],
+    "loadedPlay": "Open two of them in the scene"
+  },
+  "sejFile": {
+    "line": "{bytes} · seal {seal}… · replaces {file} · {kind} · revision {n}",
+    "kinds": {
+      "library": {
+        "label": "Library",
+        "glyph": "catalog",
+        "about": "A module of functions: each function its callers import is a source of its own, a port of the same name, its arguments the given and what it returns handed back."
+      },
+      "view": {
+        "label": "View",
+        "glyph": "canvas",
+        "about": "A function that draws into a region: open keeps what the console calls it with, and the view draws its region through embody."
+      },
+      "machine": {
+        "label": "Machine",
+        "glyph": "cube",
+        "about": "A class: its fields one state document, its constructor the load port, each method a port and each getter a port that hands out what it reads."
+      },
+      "script": {
+        "label": "Script",
+        "glyph": "page",
+        "about": "A script that runs as the page loads: each thing it starts and each listener it binds is a source, raised by the page or by what it heard."
+      }
+    },
+    "load": {
+      "head": "Checked as it loads",
+      "about": "Every digest the document carries is worked out again from what it holds, as the page does before it boots a source. A check that fails means the page never runs it.",
+      "checks": {
+        "seal": {
+          "label": "Seal",
+          "glyph": "lock",
+          "about": "The digest of the document as the page reads it, line ends made one. The page registers this seal and boots nothing else."
+        },
+        "boundary": {
+          "label": "Boundary",
+          "glyph": "binding",
+          "about": "The digest of what was written (the module, its revision, its ports and its shape), and every source pinned against it."
+        },
+        "sources": {
+          "label": "Sources",
+          "glyph": "digest",
+          "about": "Each source, worked out again from its expressions, matches the digest its pin keeps."
+        },
+        "parity": {
+          "label": "Parity",
+          "glyph": "comparison",
+          "about": "Parity ran this revision of the writing against the original in a browser, and held on every example."
+        },
+        "original": {
+          "label": "Original",
+          "glyph": "archive",
+          "about": "The original kept in retirement is the exact file parity ran against, by its digest."
+        },
+        "approved": {
+          "label": "Approved",
+          "glyph": "verified",
+          "about": "What the person approved, by digest: this original, this writing and this boundary."
+        },
+        "contract": {
+          "label": "SEJ contract",
+          "glyph": "contract",
+          "about": "Every source holds the SEJ source contract the shared engine draws and runs by."
+        }
+      },
+      "holds": "Holds",
+      "findings": "What the contract finds",
+      "findingsN": "{n} in {sources} sources",
+      "route": "Written by the writing rules, so mended there: a revision of the rules writes it again, and the file is written again and its pins renewed. The design's writer writes it so from 2026-12-13.",
+      "noFindings": "Every source holds the SEJ source contract."
+    },
+    "boundary": {
+      "head": "The module",
+      "about": "What the file was to the console, as the boundary rules read it: its shape, a port for each thing its callers use, and the files that call it.",
+      "ports": "Ports",
+      "callers": "Called by",
+      "callerNames": "imports {names}",
+      "checks": "Proved by"
+    },
+    "credit": {
+      "head": "Who wrote it",
+      "about": "Every form in this part, credited as it was written: the rule that wrote it with its revision and the line of the original it read, the kind read plainly, or the model.",
+      "rule": "By rule",
+      "plain": "Read plainly",
+      "model": "By the model",
+      "line": "line {lines}",
+      "forms": "{n} forms",
+      "none": "Nothing is credited to this part.",
+      "lit": "The lines it read light up in the original."
+    },
+    "noSpec": "This document carries no spec for its sources. Each source keeps its intent; the spec's structure is projected from its expressions, and its sentences are the model's to write.",
+    "proof": {
+      "head": "Proven",
+      "about": "Parity as it ran on this revision, the fixtures it carries, and the checks its boundary is proved by.",
+      "examples": "Parity, on real examples",
+      "example": "{same} of {steps} steps the same",
+      "digests": "original {original}… · generated {generated}…",
+      "fixtures": "Fixtures",
+      "here": "Run here through {kernel}",
+      "retained": "Given by reference",
+      "retainedAbout": "Its inputs are named by digest and read where they are retained, never copied. It reached this outcome through the frontend kernel when the conversion proved it.",
+      "passed": "Proved by",
+      "writer": "Written by {command} · {authority} · revision {n}"
+    },
+    "code": "The original",
+    "codeAbout": "The file the document replaced, kept in retirement by its digest, in colour. A part picked in the circuit lights the lines its forms were read from."
   }
 }

@@ -3,7 +3,7 @@
   "module": "playback-clock",
   "revision": {
     "n": 3,
-    "digest": "sha256:aa31e7e158c8602eac5561afc025013474383608d9083218d461f3246fda6ed0"
+    "digest": "sha256:2782ba9273fb745c1779728e377049d5ffa7e47667998df398c4ba44dc27c433"
   },
   "fixtures": [
     {
