@@ -1,0 +1,160 @@
+{
+  "$schema": "../contracts/catalogue.draft.schema.json",
+  "about": "How the API catalogue meets read-by-rule, as a person reviews it: API catalogue › Consumers › Frontend kernel › Mechanics detected by rule, and the SEJ written by rule. The active catalogue stands beside the proposed change, and every result opens the evidence behind it. Its scenario circuit is the spine: read-code-into-circuit, revision 2, and parse-frontend-syntax, the child it calls, each kept as its SEJ (data/commands). The parser's declarations are worked out from the bytes this design holds; the estate's selected providers are the ones the infographic layer read from the estate; the clock's reading and writing are this design's, by rule. Simulated: no model is called and no run is admitted. The flow follows sfx-platform's proposed design read-by-rule (2026-12-13), taken as text.",
+  "consumer": {
+    "id": "frontend-kernel",
+    "word": "Frontend kernel",
+    "glyph": "braces",
+    "about": "The console's own files, run as SEJ by the Node kernel's law hosted in the page. Everything it relies on from the catalogue is in its needs."
+  },
+  "consumers": [
+    { "id": "coding-agent", "word": "The coding agent", "glyph": "chat", "about": "Its use cases are its own scenes, and the catalogue meets every need they file." },
+    { "id": "frontend-kernel", "word": "Frontend kernel", "glyph": "braces", "about": "The console's own files, run as SEJ in the page." }
+  ],
+  "need": "read-by-rule",
+  "generations": {
+    "active": { "n": 57, "environment": "staging", "snapshot": "estate-2026-12-13T09:00Z" },
+    "candidate": { "n": 58 }
+  },
+  "commands": ["read-code-into-circuit", "parse-frontend-syntax"],
+  "files": {
+    "root": "coding-agent/data/code/live-circuit",
+    "clock": "circuit/playback-clock.js",
+    "navigation": "circuit/navigation.js"
+  },
+  "mapping": { "id": "node-syntax-mappings.v1", "from": 2, "authority": 3, "writing": [1, 2, 3], "rules": "data/mechanics.json" },
+  "program": {
+    "modules": [
+      { "role": "parser", "path": "vendor/acorn/acorn.mjs", "says": "acorn, the library that turns the file into its syntax tree" },
+      { "role": "detector", "path": "js/mechanics.js", "says": "the rules applied to the tree: each mechanic and effect found" },
+      { "role": "writer", "path": "js/writer.js", "says": "the SEJ written from the tree by the writing rules" }
+    ]
+  },
+  "declarations": [
+    {
+      "id": "acorn-v1",
+      "word": "acorn-v1",
+      "glyph": "archive",
+      "says": "The library: acorn 8.19.2, its parsing options, and the bytes and digests of what the design vendors. It names frontend-parser-v1 to perform parse in Node.",
+      "definition": {
+        "kind": "LIBRARY",
+        "namespace": "sidefx:dependencies",
+        "id": "acorn-v1",
+        "library": "acorn",
+        "version": "8.19.2",
+        "options": { "$parser": "options" },
+        "artifacts": {
+          "archive": { "path": "vendor/acorn", "$folder": "vendor/acorn" },
+          "member": { "path": "package/dist/acorn.mjs", "$file": "vendor/acorn/acorn.mjs" }
+        },
+        "performs": { "operation": "parse", "by": "frontend-parser-v1", "language": "node" }
+      }
+    },
+    {
+      "id": "frontend-parser-v1-dependency",
+      "word": "DEPENDENCY frontend-parser-v1",
+      "glyph": "layers",
+      "says": "The program that performs read. Its digest covers the parser, the detector and the writer, and each module's digest can be inspected.",
+      "definition": {
+        "kind": "DEPENDENCY",
+        "namespace": "sidefx:dependencies",
+        "id": "frontend-parser-v1",
+        "performs": "read",
+        "library": { "id": "acorn-v1", "digest": { "$digest": "acorn-v1" } },
+        "program": { "$program": true }
+      }
+    },
+    {
+      "id": "frontend-parser-v1-port",
+      "word": "frontend-parser-v1-port.v1",
+      "glyph": "plug",
+      "says": "The port names the operation a command needs, read, and refers to the Node implementation through the program dependency.",
+      "definition": {
+        "kind": "PORT",
+        "namespace": "sidefx:ports",
+        "id": "frontend-parser-v1-port.v1",
+        "operation": "read",
+        "request": { "$contract": "parse-frontend-syntax/frontend-parser-v1/request" },
+        "answer": { "$contract": "parse-frontend-syntax/frontend-parser-v1/answer" },
+        "implementation": { "language": "node", "dependency": "frontend-parser-v1", "digest": { "$digest": "frontend-parser-v1-dependency" } }
+      }
+    },
+    {
+      "id": "frontend-parser-v1-provider",
+      "word": "PROVIDER frontend-parser-v1",
+      "glyph": "cube",
+      "says": "The provider profile: the port, the selected dependency's definition digest and the operation. It classifies the operation as an observation.",
+      "definition": {
+        "kind": "PROVIDER",
+        "namespace": "sidefx:providers",
+        "id": "frontend-parser-v1",
+        "profile": "frontend-parser-v1.node.v1",
+        "port": { "id": "frontend-parser-v1-port.v1", "digest": { "$digest": "frontend-parser-v1-port" } },
+        "dependency": { "id": "frontend-parser-v1", "digest": { "$digest": "frontend-parser-v1-dependency" } },
+        "operation": "read",
+        "classification": "observation"
+      }
+    },
+    {
+      "id": "frontend-parser-v1-binding",
+      "word": "Binding",
+      "glyph": "binding",
+      "says": "The binding connects the port to the profile: the provider's definition by digest, the profile's id and digest, and the implementation reference.",
+      "definition": {
+        "kind": "BINDING",
+        "namespace": "sidefx:bindings",
+        "id": "frontend-parser-v1-port.v1",
+        "port": "frontend-parser-v1-port.v1",
+        "provider": { "id": "frontend-parser-v1", "digest": { "$digest": "frontend-parser-v1-provider" } },
+        "profile": { "id": "frontend-parser-v1.node.v1", "digest": { "$digest": "frontend-parser-v1-provider" } },
+        "implementationRef": "frontend-parser-v1#read"
+      }
+    }
+  ],
+  "bound": {
+    "provider": "frontend-parser-v1",
+    "port": "frontend-parser-v1-port.v1",
+    "kernel": "node",
+    "runtime": "Node 20.19.0",
+    "binding": "frontend-parser-v1-binding"
+  },
+  "inspection": {
+    "requested": { "kind": "PROVIDER", "namespace": "sidefx:providers", "id": "frontend-parser-v1" },
+    "returned": { "kind": "PROVIDER", "namespace": "sidefx:providers", "id": "frontend-parser-v1" },
+    "read": "READ",
+    "reported": "ABSENT",
+    "scope": { "environment": "staging", "generation": 57, "snapshot": "estate-2026-12-13T09:00Z", "access": "catalogue-reader", "readAt": "2026-12-13T09:12:04Z" },
+    "selection": {
+      "from": "infographic-layer/data/emblems",
+      "scope": { "environment": "staging", "generation": 57, "snapshot": "estate-2026-12-13T09:00Z", "access": "catalogue-reader", "readAt": "2026-12-13T09:12:09Z" },
+      "page": 50,
+      "receipt": { "snapshot": "estate-2026-12-13T09:00Z", "recorded": "2026-12-13T09:00:00Z" }
+    },
+    "known": "ask-model"
+  },
+  "decision": [
+    { "id": "confirmed-absent", "reported": "ABSENT", "if": { "complete": true, "inSelection": false, "known": true, "conflicts": false, "scope": true }, "tone": "ok", "glyph": "check-circle", "word": "Confirmed absent in this selection", "says": "You can review a proposal to create it. Earlier definitions may exist." },
+    { "id": "absent-conflict", "reported": "ABSENT", "if": { "inSelection": true }, "tone": "red", "glyph": "difference", "word": "Conflict", "says": "The selection holds a current definition for this key. Compare it with the lookup before creating anything." },
+    { "id": "declared", "reported": "DECLARED", "if": { "known": true, "sameDigest": true, "scope": true }, "tone": "ok", "glyph": "check-circle", "word": "Declaration confirmed", "says": "Check the binding and the run separately." },
+    { "id": "declared-conflict", "reported": "DECLARED", "if": { "sameDigest": false }, "tone": "red", "glyph": "difference", "word": "Conflict", "says": "Open both records at the first difference." },
+    { "id": "unverified", "reported": "*", "if": {}, "tone": "amber", "glyph": "finding", "word": "Unverified", "says": "The scope changed, the known provider check failed or the evidence is incomplete. Refresh the affected reads against one snapshot." }
+  ],
+  "trace": {
+    "module": "playback-clock",
+    "revision": 3,
+    "line": 58,
+    "source": "playback-clock-gap",
+    "step": "next-1",
+    "examples": [
+      { "id": "zero", "label": "A frame at zero", "given": { "playbackClock": { "timeline": { "duration": 900, "frames": [{ "at": 0 }, { "at": 400 }] }, "index": 0, "position": 120, "rate": 1 } } },
+      { "id": "missing", "label": "No frame left", "given": { "playbackClock": { "timeline": { "duration": 900, "frames": [{ "at": 0 }, { "at": 400 }] }, "index": 2, "position": 120, "rate": 1 } } }
+    ]
+  },
+  "cases": [
+    { "id": "retained", "count": 18, "says": "Every other retained JavaScript file", "compares": "The complete READ result for each original digest" },
+    { "id": "defaults", "count": 2, "says": "Navigation and the playback clock, default requests", "compares": "The complete READ result, the same writing as revision 3" },
+    { "id": "navigation", "count": 3, "says": "Navigation at revisions 1, 2 and 3", "compares": "The complete WRITTEN result for each revision" },
+    { "id": "clock", "count": 2, "says": "The playback clock at revisions 2 and 3", "compares": "The complete WRITTEN result for each revision" }
+  ],
+  "reviewer": { "who": "You", "client": "Desktop · 0.9", "mode": "Design example" }
+}

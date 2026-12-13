@@ -104,7 +104,7 @@
   "publications": {
     "head": "{title} · {locale}",
     "line": "The manifest selects one revision. Every revision is kept immutable, named by its SHA-256.",
-    "cols": ["Revision", "Approved", "Changes", "Bundle", "Receipt", ""],
+    "cols": ["Revision", "Changes", "Bundle and receipt", ""],
     "selected": "Selected",
     "select": "Select revision {n}",
     "receipt": "Receipt",

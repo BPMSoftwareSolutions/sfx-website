@@ -1,0 +1,217 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/designs/frontend-kernel/catalogue.draft.json",
+  "title": "How the API catalogue meets read-by-rule, as a person reviews it",
+  "description": "data/catalogue.json: the review a consumer's need opens in API catalogue › Consumers (js/catalogue.js draws it, scripts/catalogue.mjs puts it together). The commands it reviews are kept as their SEJ in data/commands (circuit maintenance's SEJ source contract) and drawn by the shared engine. What can be worked out is worked out, never typed: a declaration's definition names the values it holds by reference ($parser, $file, $folder, $program, $contract, $digest), each filled from the bytes and data this design holds and digested in order, so a later declaration carries an earlier one's digest; the independent selection is the estate's providers as the infographic layer read them (inspection.selection.from), its receipt the digest of their ordered keys; the trace's detections, forms and step are the reading and the writer's, by rule, and its examples are evaluated by the kernels' evaluator; the decision is the first row whose facts all hold.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "about", "consumer", "consumers", "need", "generations", "commands", "files", "mapping", "program", "declarations", "bound", "inspection", "decision", "trace", "cases", "reviewer"],
+  "properties": {
+    "$schema": { "const": "../contracts/catalogue.draft.schema.json" },
+    "about": { "type": "string", "minLength": 1, "maxLength": 1200 },
+    "consumer": { "$ref": "#/$defs/consumer" },
+    "consumers": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/consumer" } },
+    "need": { "$ref": "#/$defs/id" },
+    "generations": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["active", "candidate"],
+      "properties": {
+        "active": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["n", "environment", "snapshot"],
+          "properties": { "n": { "type": "integer", "minimum": 1 }, "environment": { "type": "string" }, "snapshot": { "type": "string" } }
+        },
+        "candidate": { "type": "object", "additionalProperties": false, "required": ["n"], "properties": { "n": { "type": "integer", "minimum": 2 } } }
+      }
+    },
+    "commands": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/id" }, "description": "The commands reviewed, each kept as data/commands/<id>.json; the first is the spine." },
+    "files": {
+      "type": "object",
+      "required": ["root"],
+      "properties": { "root": { "type": "string" } },
+      "additionalProperties": { "type": "string", "pattern": "^[a-z-]+/[a-z0-9.-]+\\.js$" },
+      "description": "The files a fixture names ($file), by a short name, under the coding agent's copy of the console."
+    },
+    "mapping": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "from", "authority", "writing", "rules"],
+      "properties": {
+        "id": { "type": "string" },
+        "from": { "type": "integer", "minimum": 1 },
+        "authority": { "type": "integer", "minimum": 1 },
+        "writing": { "type": "array", "items": { "type": "integer", "minimum": 1 } },
+        "rules": { "type": "string" }
+      }
+    },
+    "program": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["modules"],
+      "properties": {
+        "modules": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["role", "path", "says"],
+            "properties": { "role": { "$ref": "#/$defs/id" }, "path": { "type": "string" }, "says": { "type": "string" } }
+          }
+        }
+      }
+    },
+    "declarations": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "word", "glyph", "says", "definition"],
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "word": { "type": "string" },
+          "glyph": { "type": "string" },
+          "says": { "type": "string", "maxLength": 300 },
+          "definition": {
+            "type": "object",
+            "required": ["kind", "namespace", "id"],
+            "properties": { "kind": { "enum": ["LIBRARY", "DEPENDENCY", "PORT", "PROVIDER", "BINDING"] }, "namespace": { "type": "string" }, "id": { "type": "string" } }
+          }
+        }
+      }
+    },
+    "bound": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["provider", "port", "kernel", "runtime", "binding"],
+      "properties": {
+        "provider": { "type": "string" },
+        "port": { "type": "string" },
+        "kernel": { "type": "string" },
+        "runtime": { "type": "string" },
+        "binding": { "$ref": "#/$defs/id" }
+      }
+    },
+    "inspection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["requested", "returned", "read", "reported", "scope", "selection", "known"],
+      "properties": {
+        "requested": { "$ref": "#/$defs/key" },
+        "returned": { "$ref": "#/$defs/key" },
+        "read": { "enum": ["READ", "NO_RESPONSE"] },
+        "reported": { "enum": ["ABSENT", "DECLARED"] },
+        "scope": { "$ref": "#/$defs/scope" },
+        "selection": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["from", "scope", "page", "receipt"],
+          "properties": {
+            "from": { "type": "string" },
+            "scope": { "$ref": "#/$defs/scope" },
+            "page": { "type": "integer", "minimum": 1 },
+            "receipt": { "type": "object", "additionalProperties": false, "required": ["snapshot", "recorded"], "properties": { "snapshot": { "type": "string" }, "recorded": { "type": "string", "format": "date-time" } } }
+          }
+        },
+        "known": { "type": "string", "minLength": 1 }
+      }
+    },
+    "decision": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "reported", "if", "tone", "glyph", "word", "says"],
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "reported": { "enum": ["ABSENT", "DECLARED", "*"] },
+          "if": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "complete": { "type": "boolean" },
+              "inSelection": { "type": "boolean" },
+              "known": { "type": "boolean" },
+              "conflicts": { "type": "boolean" },
+              "scope": { "type": "boolean" },
+              "sameDigest": { "type": "boolean" }
+            }
+          },
+          "tone": { "enum": ["ok", "red", "amber"] },
+          "glyph": { "type": "string" },
+          "word": { "type": "string" },
+          "says": { "type": "string" }
+        }
+      }
+    },
+    "trace": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["module", "revision", "line", "source", "step", "examples"],
+      "properties": {
+        "module": { "$ref": "#/$defs/id" },
+        "revision": { "type": "integer", "minimum": 1 },
+        "line": { "type": "integer", "minimum": 1 },
+        "source": { "$ref": "#/$defs/id" },
+        "step": { "type": "string" },
+        "examples": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "label", "given"],
+            "properties": { "id": { "$ref": "#/$defs/id" }, "label": { "type": "string" }, "given": { "type": "object" } }
+          }
+        }
+      }
+    },
+    "cases": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "count", "says", "compares"],
+        "properties": { "id": { "$ref": "#/$defs/id" }, "count": { "type": "integer", "minimum": 1 }, "says": { "type": "string" }, "compares": { "type": "string" } }
+      }
+    },
+    "reviewer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["who", "client", "mode"],
+      "properties": { "who": { "type": "string" }, "client": { "type": "string" }, "mode": { "type": "string" } }
+    }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+    "consumer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "word", "glyph", "about"],
+      "properties": { "id": { "$ref": "#/$defs/id" }, "word": { "type": "string" }, "glyph": { "type": "string" }, "about": { "type": "string" } }
+    },
+    "key": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "namespace", "id"],
+      "properties": { "kind": { "type": "string" }, "namespace": { "type": "string" }, "id": { "type": "string" } }
+    },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["environment", "generation", "snapshot", "access", "readAt"],
+      "properties": {
+        "environment": { "type": "string" },
+        "generation": { "type": "integer" },
+        "snapshot": { "type": "string" },
+        "access": { "type": "string" },
+        "readAt": { "type": "string", "format": "date-time" }
+      }
+    }
+  }
+}

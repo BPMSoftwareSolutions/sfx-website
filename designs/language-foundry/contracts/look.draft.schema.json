@@ -2,12 +2,13 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://www.sidefx.io/designs/language-foundry/look.draft.json",
   "title": "The look's numbers",
-  "description": "data/look.json: the player's pace and every panel the shared splitter resizes (circuit maintenance's panels contract): the dock, the client and the player.",
+  "description": "data/look.json: the player's pace, the width the client is drawn at, and every panel the shared splitter resizes (circuit maintenance's panels contract): the dock, the client and the player.",
   "type": "object",
   "additionalProperties": false,
   "required": [
     "$schema",
     "player",
+    "client",
     "panels"
   ],
   "properties": {
@@ -77,6 +78,20 @@
     },
     "panels": {
       "$ref": "https://www.sidefx.io/designs/circuit-maintenance/panels.draft.json"
+    },
+    "client": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "width"
+      ],
+      "properties": {
+        "width": {
+          "type": "integer",
+          "minimum": 320,
+          "description": "The width the client is drawn at, at least: its page laid out as it lays out in use, scaled to the client column until the column is wider."
+        }
+      }
     }
   }
 }

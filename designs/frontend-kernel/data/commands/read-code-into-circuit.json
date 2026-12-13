@@ -1,0 +1,1056 @@
+{
+  "id": "read-code-into-circuit",
+  "revision": 2,
+  "intent": "Read attached code into its circuit. A request with a frontend object takes the frontend path: the bytes measured, the parser verified, the selected rules looked up, then parse-frontend-syntax.",
+  "given": [
+    {
+      "name": "file",
+      "type": "object",
+      "schema": {
+        "type": "object",
+        "required": [
+          "name",
+          "digest",
+          "content"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "digest": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "content": {
+            "type": "string",
+            "contentEncoding": "base64"
+          }
+        }
+      }
+    },
+    {
+      "name": "frontend",
+      "type": "object",
+      "required": false,
+      "schema": {
+        "type": "object",
+        "properties": {
+          "includeSource": {
+            "type": "boolean"
+          },
+          "model": {
+            "type": "object"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      }
+    }
+  ],
+  "providers": [
+    {
+      "id": "reading-measure",
+      "request": {
+        "type": "object",
+        "required": [
+          "name",
+          "digest",
+          "content"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "digest": {
+            "type": "string"
+          },
+          "content": {
+            "type": "string"
+          }
+        }
+      },
+      "answer": {
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "properties": {
+          "status": {
+            "enum": [
+              "MEASURED",
+              "DIGEST_MISMATCH"
+            ]
+          },
+          "file": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "bytes": {
+            "type": "integer"
+          },
+          "digest": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          }
+        }
+      }
+    },
+    {
+      "id": "reading-dependency",
+      "request": {
+        "type": "object",
+        "required": [
+          "dependency",
+          "member"
+        ],
+        "properties": {
+          "dependency": {
+            "const": "acorn-v1"
+          },
+          "member": {
+            "type": "string"
+          }
+        }
+      },
+      "answer": {
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "properties": {
+          "status": {
+            "enum": [
+              "VERIFIED",
+              "ARTIFACTS_UNVERIFIED"
+            ]
+          },
+          "artifacts": {
+            "type": "object",
+            "required": [
+              "archive",
+              "member"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "reading-select",
+      "request": {
+        "type": "object",
+        "required": [
+          "mapping",
+          "language"
+        ],
+        "properties": {
+          "mapping": {
+            "type": "string"
+          },
+          "language": {
+            "const": "node"
+          }
+        }
+      },
+      "answer": {
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "properties": {
+          "status": {
+            "enum": [
+              "READY",
+              "MAPPINGS_NOT_DECLARED"
+            ]
+          },
+          "mapping": {
+            "type": "string"
+          },
+          "authority": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      }
+    }
+  ],
+  "steps": [
+    {
+      "name": "check",
+      "expression": {
+        "op": "object",
+        "fields": {
+          "frontend": {
+            "op": "equals",
+            "left": {
+              "op": "type",
+              "value": {
+                "op": "path",
+                "path": "frontend"
+              }
+            },
+            "right": {
+              "op": "literal",
+              "value": "object"
+            }
+          },
+          "name": {
+            "op": "path",
+            "path": "file.name"
+          },
+          "digest": {
+            "op": "path",
+            "path": "file.digest"
+          },
+          "content": {
+            "op": "path",
+            "path": "file.content"
+          }
+        }
+      }
+    },
+    {
+      "name": "measure",
+      "provider": "reading-measure",
+      "when": {
+        "op": "equals",
+        "left": {
+          "op": "path",
+          "path": "check.frontend"
+        },
+        "right": {
+          "op": "literal",
+          "value": true
+        }
+      },
+      "expression": {
+        "op": "object",
+        "fields": {
+          "name": {
+            "op": "path",
+            "path": "check.name"
+          },
+          "digest": {
+            "op": "path",
+            "path": "check.digest"
+          },
+          "content": {
+            "op": "path",
+            "path": "check.content"
+          }
+        }
+      }
+    },
+    {
+      "name": "parse",
+      "expression": {
+        "op": "object",
+        "fields": {
+          "measured": {
+            "op": "equals",
+            "left": {
+              "op": "path",
+              "path": "measure.status"
+            },
+            "right": {
+              "op": "literal",
+              "value": "MEASURED"
+            }
+          },
+          "dependency": {
+            "op": "literal",
+            "value": "acorn-v1"
+          },
+          "member": {
+            "op": "literal",
+            "value": "package/dist/acorn.js"
+          }
+        }
+      }
+    },
+    {
+      "name": "parsed",
+      "provider": "reading-dependency",
+      "when": {
+        "op": "equals",
+        "left": {
+          "op": "path",
+          "path": "parse.measured"
+        },
+        "right": {
+          "op": "literal",
+          "value": true
+        }
+      },
+      "expression": {
+        "op": "object",
+        "fields": {
+          "dependency": {
+            "op": "path",
+            "path": "parse.dependency"
+          },
+          "member": {
+            "op": "path",
+            "path": "parse.member"
+          }
+        }
+      }
+    },
+    {
+      "name": "observe",
+      "expression": {
+        "op": "object",
+        "fields": {
+          "verified": {
+            "op": "equals",
+            "left": {
+              "op": "path",
+              "path": "parsed.status"
+            },
+            "right": {
+              "op": "literal",
+              "value": "VERIFIED"
+            }
+          },
+          "mapping": {
+            "op": "literal",
+            "value": "node-syntax-mappings.v1"
+          },
+          "language": {
+            "op": "literal",
+            "value": "node"
+          }
+        }
+      }
+    },
+    {
+      "name": "observed",
+      "provider": "reading-select",
+      "when": {
+        "op": "equals",
+        "left": {
+          "op": "path",
+          "path": "observe.verified"
+        },
+        "right": {
+          "op": "literal",
+          "value": true
+        }
+      },
+      "expression": {
+        "op": "object",
+        "fields": {
+          "mapping": {
+            "op": "path",
+            "path": "observe.mapping"
+          },
+          "language": {
+            "op": "path",
+            "path": "observe.language"
+          }
+        }
+      }
+    },
+    {
+      "name": "name",
+      "expression": {
+        "op": "object",
+        "fields": {
+          "ready": {
+            "op": "equals",
+            "left": {
+              "op": "path",
+              "path": "observed.status"
+            },
+            "right": {
+              "op": "literal",
+              "value": "READY"
+            }
+          },
+          "request": {
+            "op": "object",
+            "fields": {
+              "file": {
+                "op": "path",
+                "path": "measure.file"
+              },
+              "source": {
+                "op": "path",
+                "path": "measure.source"
+              },
+              "bytes": {
+                "op": "path",
+                "path": "measure.bytes"
+              },
+              "digest": {
+                "op": "path",
+                "path": "measure.digest"
+              },
+              "artifacts": {
+                "op": "path",
+                "path": "parsed.artifacts"
+              },
+              "mapping": {
+                "op": "path",
+                "path": "observed.mapping"
+              },
+              "authority": {
+                "op": "path",
+                "path": "observed.authority"
+              },
+              "questions": {
+                "op": "path",
+                "path": "frontend"
+              },
+              "preparation": {
+                "op": "path",
+                "path": "observed.status"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "named",
+      "provider": "parse-frontend-syntax",
+      "when": {
+        "op": "equals",
+        "left": {
+          "op": "path",
+          "path": "name.ready"
+        },
+        "right": {
+          "op": "literal",
+          "value": true
+        }
+      },
+      "expression": {
+        "op": "object",
+        "fields": {
+          "request": {
+            "op": "path",
+            "path": "name.request"
+          }
+        }
+      }
+    },
+    {
+      "name": "answer",
+      "expression": {
+        "op": "if",
+        "when": {
+          "op": "equals",
+          "left": {
+            "op": "path",
+            "path": "name.ready"
+          },
+          "right": {
+            "op": "literal",
+            "value": true
+          }
+        },
+        "then": {
+          "op": "path",
+          "path": "named"
+        },
+        "else": {
+          "op": "object",
+          "fields": {
+            "status": {
+              "op": "if",
+              "when": {
+                "op": "equals",
+                "left": {
+                  "op": "path",
+                  "path": "check.frontend"
+                },
+                "right": {
+                  "op": "literal",
+                  "value": false
+                }
+              },
+              "then": {
+                "op": "literal",
+                "value": "ORDINARY"
+              },
+              "else": {
+                "op": "if",
+                "when": {
+                  "op": "equals",
+                  "left": {
+                    "op": "path",
+                    "path": "parse.measured"
+                  },
+                  "right": {
+                    "op": "literal",
+                    "value": false
+                  }
+                },
+                "then": {
+                  "op": "path",
+                  "path": "measure.status"
+                },
+                "else": {
+                  "op": "if",
+                  "when": {
+                    "op": "equals",
+                    "left": {
+                      "op": "path",
+                      "path": "observe.verified"
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": false
+                    }
+                  },
+                  "then": {
+                    "op": "path",
+                    "path": "parsed.status"
+                  },
+                  "else": {
+                    "op": "path",
+                    "path": "observed.status"
+                  }
+                }
+              }
+            },
+            "file": {
+              "op": "path",
+              "path": "check.name"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "ORDINARY",
+      "classification": "success",
+      "when": {
+        "op": "equals",
+        "left": {
+          "op": "path",
+          "path": "answer.status"
+        },
+        "right": {
+          "op": "literal",
+          "value": "ORDINARY"
+        }
+      }
+    },
+    {
+      "id": "DIGEST_MISMATCH",
+      "classification": "failure",
+      "when": {
+        "op": "equals",
+        "left": {
+          "op": "path",
+          "path": "answer.status"
+        },
+        "right": {
+          "op": "literal",
+          "value": "DIGEST_MISMATCH"
+        }
+      }
+    },
+    {
+      "id": "ARTIFACTS_UNVERIFIED",
+      "classification": "failure",
+      "when": {
+        "op": "equals",
+        "left": {
+          "op": "path",
+          "path": "answer.status"
+        },
+        "right": {
+          "op": "literal",
+          "value": "ARTIFACTS_UNVERIFIED"
+        }
+      }
+    },
+    {
+      "id": "MAPPINGS_NOT_DECLARED",
+      "classification": "failure",
+      "when": {
+        "op": "equals",
+        "left": {
+          "op": "path",
+          "path": "answer.status"
+        },
+        "right": {
+          "op": "literal",
+          "value": "MAPPINGS_NOT_DECLARED"
+        }
+      }
+    },
+    {
+      "id": "REFUSED",
+      "classification": "failure",
+      "when": {
+        "op": "equals",
+        "left": {
+          "op": "path",
+          "path": "answer.status"
+        },
+        "right": {
+          "op": "literal",
+          "value": "REFUSED"
+        }
+      }
+    },
+    {
+      "id": "READ",
+      "classification": "success",
+      "when": {
+        "op": "equals",
+        "left": {
+          "op": "path",
+          "path": "answer.status"
+        },
+        "right": {
+          "op": "literal",
+          "value": "READ"
+        }
+      }
+    },
+    {
+      "id": "WRITTEN",
+      "classification": "success",
+      "when": {
+        "op": "equals",
+        "left": {
+          "op": "path",
+          "path": "answer.status"
+        },
+        "right": {
+          "op": "literal",
+          "value": "WRITTEN"
+        }
+      }
+    }
+  ],
+  "answer": {
+    "type": "object",
+    "required": [
+      "status"
+    ],
+    "properties": {
+      "status": {
+        "type": "string"
+      },
+      "reason": {
+        "type": "string"
+      },
+      "file": {
+        "type": "string"
+      }
+    }
+  },
+  "examples": [
+    {
+      "label": "The playback clock, inspected",
+      "given": {
+        "file": {
+          "$file": "clock"
+        },
+        "frontend": {
+          "includeSource": false
+        }
+      },
+      "answers": {
+        "measure": {
+          "$measured": "clock"
+        },
+        "parsed": {
+          "$verified": true
+        },
+        "observed": {
+          "$selected": true
+        },
+        "named": {
+          "$answer": "clock",
+          "status": "READ"
+        }
+      },
+      "expect": {
+        "outcome": "READ"
+      }
+    },
+    {
+      "label": "The playback clock, with the model's names",
+      "given": {
+        "file": {
+          "$file": "clock"
+        },
+        "frontend": {
+          "includeSource": false,
+          "model": {
+            "names": "established",
+            "types": "established",
+            "failures": "met only by crashing"
+          }
+        }
+      },
+      "answers": {
+        "measure": {
+          "$measured": "clock"
+        },
+        "parsed": {
+          "$verified": true
+        },
+        "observed": {
+          "$selected": true
+        },
+        "named": {
+          "$answer": "clock",
+          "status": "READ",
+          "writing": 3
+        }
+      },
+      "expect": {
+        "outcome": "READ"
+      }
+    },
+    {
+      "label": "The playback clock at revision 3",
+      "given": {
+        "file": {
+          "$file": "clock"
+        },
+        "frontend": {
+          "includeSource": false,
+          "model": {
+            "names": "established",
+            "types": "established",
+            "failures": "met only by crashing"
+          },
+          "revision": 3
+        }
+      },
+      "answers": {
+        "measure": {
+          "$measured": "clock"
+        },
+        "parsed": {
+          "$verified": true
+        },
+        "observed": {
+          "$selected": true
+        },
+        "named": {
+          "$answer": "clock",
+          "status": "WRITTEN",
+          "writing": 3
+        }
+      },
+      "expect": {
+        "outcome": "WRITTEN"
+      }
+    },
+    {
+      "label": "Bytes that disagree with their digest",
+      "given": {
+        "file": {
+          "$file": "clock",
+          "digestOf": "navigation"
+        },
+        "frontend": {
+          "includeSource": false
+        }
+      },
+      "answers": {
+        "measure": {
+          "status": "DIGEST_MISMATCH"
+        }
+      },
+      "expect": {
+        "outcome": "DIGEST_MISMATCH"
+      }
+    },
+    {
+      "label": "A parser archive that isn't the one stored",
+      "given": {
+        "file": {
+          "$file": "clock"
+        },
+        "frontend": {
+          "includeSource": false
+        }
+      },
+      "answers": {
+        "measure": {
+          "$measured": "clock"
+        },
+        "parsed": {
+          "status": "ARTIFACTS_UNVERIFIED"
+        }
+      },
+      "expect": {
+        "outcome": "ARTIFACTS_UNVERIFIED"
+      }
+    },
+    {
+      "label": "A stale mapping",
+      "given": {
+        "file": {
+          "$file": "clock"
+        },
+        "frontend": {
+          "includeSource": false
+        }
+      },
+      "answers": {
+        "measure": {
+          "$measured": "clock"
+        },
+        "parsed": {
+          "$verified": true
+        },
+        "observed": {
+          "status": "MAPPINGS_NOT_DECLARED"
+        }
+      },
+      "expect": {
+        "outcome": "MAPPINGS_NOT_DECLARED"
+      }
+    },
+    {
+      "label": "The child refuses changed artifacts",
+      "given": {
+        "file": {
+          "$file": "clock"
+        },
+        "frontend": {
+          "includeSource": false
+        }
+      },
+      "answers": {
+        "measure": {
+          "$measured": "clock"
+        },
+        "parsed": {
+          "$verified": true
+        },
+        "observed": {
+          "$selected": true
+        },
+        "named": {
+          "$answer": "clock",
+          "status": "REFUSED",
+          "reason": "ARTIFACTS_CHANGED"
+        }
+      },
+      "expect": {
+        "outcome": "REFUSED"
+      }
+    },
+    {
+      "label": "An ordinary request, with no frontend object",
+      "given": {
+        "file": {
+          "$file": "clock"
+        }
+      },
+      "answers": {},
+      "expect": {
+        "outcome": "ORDINARY"
+      }
+    }
+  ],
+  "feature": {
+    "id": "read-code-into-circuit",
+    "title": "read-code-into-circuit reads attached code into its circuit, and a frontend object reads it by rule",
+    "status": "proposed-for-review",
+    "story": {
+      "as": "the coding agent, with a file attached and questions about it",
+      "want": "the file read by the rules the estate selected, its SEJ written by them",
+      "soThat": "every form can be followed from the code to the rule that wrote it, and checked again by someone else"
+    },
+    "purpose": "Revision 2 keeps all nine step names and all four calls. A request takes the frontend path only when frontend is an object at its root: the bytes are measured against their digest, the stored parser is verified, the rules selected for this generation are looked up, and parse-frontend-syntax reads the file. Its answer comes back unchanged. A failure is kept; the reader never substitutes an earlier answer or switches to the ordinary path.",
+    "input": {
+      "contract": "read-code-into-circuit-request.v2",
+      "fields": [
+        {
+          "name": "file",
+          "type": "object",
+          "says": "The attachment: its name, its digest and its bytes in base64."
+        },
+        {
+          "name": "frontend",
+          "type": "object",
+          "says": "The frontend questions: whether to include the source, the model's names and types, and the writing revision. Present, it takes the frontend path."
+        }
+      ]
+    },
+    "event": {
+      "id": "read-code-into-circuit-requested",
+      "responsibility": "a request with a frontend object is measured, verified, looked up and read by parse-frontend-syntax; any other keeps the ordinary path"
+    },
+    "outcomes": [
+      {
+        "id": "ORDINARY",
+        "classification": "success",
+        "says": "No frontend object, so the existing reader answers it as it always has."
+      },
+      {
+        "id": "DIGEST_MISMATCH",
+        "classification": "failure",
+        "says": "The bytes disagree with the digest submitted, and the failure is kept."
+      },
+      {
+        "id": "ARTIFACTS_UNVERIFIED",
+        "classification": "failure",
+        "says": "The stored archive or parser file isn't the one acorn-v1 declares."
+      },
+      {
+        "id": "MAPPINGS_NOT_DECLARED",
+        "classification": "failure",
+        "says": "No rules are selected for this generation, or the previous definition changed."
+      },
+      {
+        "id": "REFUSED",
+        "classification": "failure",
+        "says": "parse-frontend-syntax refused it, and its reason comes back unchanged."
+      },
+      {
+        "id": "READ",
+        "classification": "success",
+        "says": "The file was read by rule, its answer returned unchanged."
+      },
+      {
+        "id": "WRITTEN",
+        "classification": "success",
+        "says": "The file was written at the revision asked for."
+      }
+    ],
+    "outcomeContract": "agent-occurrence.v1",
+    "providers": [
+      {
+        "id": "reading-measure",
+        "step": "measure",
+        "kind": "statement",
+        "says": "the attachment decoded, its bytes kept exactly and their SHA-256 compared with the digest submitted",
+        "spec": null
+      },
+      {
+        "id": "reading-dependency",
+        "step": "parsed",
+        "kind": "statement",
+        "says": "acorn-v1's archive and parser file checked against the stored ones",
+        "spec": null
+      },
+      {
+        "id": "reading-select",
+        "step": "observed",
+        "kind": "statement",
+        "says": "the Node rules selected for this generation, with the previous definition and the parser reference",
+        "spec": null
+      },
+      {
+        "id": "parse-frontend-syntax",
+        "step": "named",
+        "kind": "capability",
+        "says": "the file read by the bound Node provider",
+        "spec": "parse-frontend-syntax"
+      }
+    ],
+    "scenarios": [
+      {
+        "id": "read",
+        "title": "The playback clock is read by rule",
+        "given": [
+          "the clock, with frontend questions"
+        ],
+        "when": [
+          "it is measured, verified, looked up and read"
+        ],
+        "then": [
+          "it ends READ"
+        ],
+        "status": "proposed-for-review",
+        "fixtures": [
+          "The playback clock, inspected",
+          "The playback clock, with the model's names"
+        ]
+      },
+      {
+        "id": "written",
+        "title": "The clock is written at revision 3",
+        "given": [
+          "the clock, with revision 3 asked for"
+        ],
+        "when": [
+          "parse-frontend-syntax writes it"
+        ],
+        "then": [
+          "it ends WRITTEN"
+        ],
+        "status": "proposed-for-review",
+        "fixtures": [
+          "The playback clock at revision 3"
+        ]
+      },
+      {
+        "id": "kept",
+        "title": "A failure is kept, never replaced",
+        "given": [
+          "bytes, a parser or rules that don't match"
+        ],
+        "when": [
+          "the reader checks them"
+        ],
+        "then": [
+          "it ends DIGEST_MISMATCH, ARTIFACTS_UNVERIFIED or MAPPINGS_NOT_DECLARED"
+        ],
+        "status": "proposed-for-review",
+        "fixtures": [
+          "Bytes that disagree with their digest",
+          "A parser archive that isn't the one stored",
+          "A stale mapping"
+        ]
+      },
+      {
+        "id": "refused",
+        "title": "The child's refusal comes back unchanged",
+        "given": [
+          "the clock, with changed artifacts"
+        ],
+        "when": [
+          "parse-frontend-syntax refuses it"
+        ],
+        "then": [
+          "it ends REFUSED"
+        ],
+        "status": "proposed-for-review",
+        "fixtures": [
+          "The child refuses changed artifacts"
+        ]
+      },
+      {
+        "id": "ordinary",
+        "title": "An ordinary request keeps working",
+        "given": [
+          "the clock, with no frontend object"
+        ],
+        "when": [
+          "it is checked"
+        ],
+        "then": [
+          "it ends ORDINARY"
+        ],
+        "status": "proposed-for-review",
+        "fixtures": [
+          "An ordinary request, with no frontend object"
+        ]
+      }
+    ],
+    "levels": []
+  }
+}

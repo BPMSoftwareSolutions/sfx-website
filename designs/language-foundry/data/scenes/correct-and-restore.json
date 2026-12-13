@@ -16,7 +16,7 @@
         },
         {
           "id": "unit",
-          "say": "You open its unit. The detail now says it's removed when the last file importing it is replaced, but the label still says leave.",
+          "say": "You open its unit. The detail now says the helper goes when the last file that imports it gets replaced, but the label still says leave.",
           "do": [{ "click": "unit:state-staying" }]
         }
       ]
@@ -32,7 +32,7 @@
         },
         {
           "id": "check",
-          "say": "You send it to be checked, and the agent picks it up in its dock.",
+          "say": "The agent picks it up in its dock as soon as you send it to be checked.",
           "do": [{ "click": "edit:go" }]
         },
         {

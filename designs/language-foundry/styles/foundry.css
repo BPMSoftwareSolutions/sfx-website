@@ -1,0 +1,142 @@
+/*
+ * Language foundry. The shell, the lenses, the tiles, the chips with their popups, the buttons, the circuit and the agent's dock are circuit
+ * maintenance's (styles/circuit.css: .app, .top, .viewbar, .stage, .lens, .tile, .chips .chip .pop, .act, .tb, .ag-dock, .rp-list, .bp),
+ * read where that design keeps them. This sheet only lays out what this design adds: the client column and its frame, a screen's units and
+ * passages, the run's circuit and what a part holds, the rules and the manifest, the dock's turns and the review page. Every panel is
+ * resized by the shared splitter (look.json panels).
+ */
+body { overflow: hidden; }
+
+/* An icon that guides: the shared chip with its words kept for its popup. */
+.lf-g { display: inline-flex; flex-wrap: nowrap; }
+.lf-g .chip.icon-only { height: 24px; width: 24px; padding: 0; justify-content: center; border: 0; background: none; color: var(--tone, var(--ink2)); }
+.lf-g .chip.icon-only:hover, .lf-g .chip.icon-only:focus-visible { background: var(--raise); }
+.lf-g .chip.icon-only > .chip-w { display: none; }
+.lf-g .chip .pop { left: 0; right: auto; bottom: auto; top: calc(100% + 6px); width: 320px; z-index: 30; }
+.ag-dock .lf-g .chip .pop, .top-acts .lf-g .chip .pop, .lf-word .lf-g .chip .pop, .lf-table td:last-child .lf-g .chip .pop { left: auto; right: 0; }
+.lf-g .chip:focus-visible .pop { display: grid; }
+.lf-g .chip.tone-ok { --tone: var(--green); }
+.lf-g .chip.tone-red { --tone: var(--red); }
+.lf-g .chip.tone-amber { --tone: var(--amber); }
+.lf-g .chip.tone-violet { --tone: var(--violet); }
+.lf-g .chip.tone-plain { --tone: var(--ink2); }
+
+/* The stage: the page, and the dock beside it at the width its splitter keeps. */
+.app.lf-app { grid-template-rows: 54px 46px minmax(0, 1fr); }
+.stage.lf-stage.has-dock { grid-template-columns: minmax(0, 1fr) var(--lf-dock, 380px); }
+.lf-page { grid-column: 1; position: relative; display: flex; flex-direction: column; gap: 14px; min-height: 0; min-width: 0; overflow: auto; padding: 14px 16px; }
+.viewbar .seg-b { white-space: nowrap; }
+.viewbar .seg-b .ic { width: 16px; height: 16px; }
+.viewbar span.seg-b { cursor: default; }
+
+/* Screens */
+.lf-screens { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+.lf-screen { text-align: left; cursor: pointer; font: inherit; color: inherit; }
+
+/* A screen: the client beside its work, the client's width its splitter's. */
+.lf-split { flex-direction: row; gap: 0; padding: 0; overflow: hidden; }
+.lf-client { position: relative; flex: 0 0 var(--lf-client, 560px); display: flex; flex-direction: column; min-width: 0; min-height: 0; border-right: 1px solid var(--line); background: var(--bg2); }
+.lf-client-h { display: flex; align-items: center; gap: 8px; padding: 8px 12px 4px; font-size: 13px; }
+.lf-client-h > .ic { width: 16px; height: 16px; color: var(--ink2); }
+.lf-client-h .lf-g { margin-left: auto; }
+.lf-rev.chip { font-weight: 700; color: var(--tone); border-color: color-mix(in srgb, var(--tone) 45%, var(--line2)); }
+.lf-moments { margin: 4px 12px 8px; flex-wrap: wrap; }
+.lf-moments .seg-b { font-size: 12px; }
+.lf-held { flex: 1; min-height: 0; margin: 0 8px 8px; border-radius: 10px; border: 1px solid var(--line2); background: var(--bg); }
+.lf-frame { position: fixed; z-index: 2; border: 0; border-radius: 10px; background: var(--bg); }
+.lf-work { flex: 1; min-width: 0; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 14px; padding: 14px 16px; }
+
+/* Units and passages */
+.lf-counts { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.lf-h { display: flex; align-items: center; gap: 6px; margin: 6px 0; font-size: 12.5px; color: var(--ink2); }
+.lf-h .ic { width: 14px; height: 14px; }
+.lf-units { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
+.lf-unit { text-align: left; cursor: pointer; font: inherit; color: inherit; }
+.lf-unit.on { outline: 2px solid var(--blue); outline-offset: -1px; }
+.lf-unit .tile-l { white-space: normal; }
+.lf-table { width: 100%; font-size: 12.5px; }
+.lf-table td { vertical-align: top; }
+.lf-table tr.is-changed td { background: color-mix(in srgb, var(--violet) 7%, transparent); }
+.lf-table tr.is-selected td { background: color-mix(in srgb, var(--green) 9%, transparent); }
+.lf-pid { display: grid; gap: 3px; }
+.lf-pid code, .lf-table code, .ag-dock code, .lf-fxt code { font: 11px/1.4 var(--mono, monospace); color: var(--ink3); }
+.lf-tags, .lf-facts { display: inline-flex; align-items: center; gap: 2px; flex-wrap: wrap; }
+.lf-src { color: var(--ink2); }
+.lf-word { display: grid; gap: 4px; }
+.lf-new { color: var(--ink); font-weight: 600; }
+.lf-alt { display: inline-flex; align-items: center; gap: 4px; color: var(--ink3); }
+.lf-quiet { color: var(--ink3); font-style: italic; }
+.lf-edit { display: inline-flex; align-items: center; gap: 6px; flex: 1; min-width: 260px; height: 34px; padding: 0 10px; border-radius: 9px; border: 1px solid var(--blue); background: var(--panel); margin-right: 8px; }
+.lf-edit input { flex: 1; min-width: 0; border: 0; background: none; color: var(--ink); font: inherit; outline: none; }
+.lf-editrow td { display: table-cell; }
+.lf-editrow td > * { vertical-align: middle; }
+.lf-acts { justify-content: flex-start; gap: 8px; margin-top: 8px; }
+.act.on { border-color: var(--amber); }
+
+/* The run: the circuit, and what a part holds. */
+.lf-runh { display: flex; justify-content: flex-start; padding: 0 4px 6px; }
+.lf-end.chip { font-weight: 700; color: var(--tone); }
+.lf-svg { overflow: auto; max-height: 560px; border-radius: 10px; }
+.lf-svg svg { display: block; }
+.lf-svg [data-t] { cursor: pointer; }
+.lf-reveal { margin-top: 10px; display: grid; gap: 8px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--blue); background: var(--bg); }
+.lf-reveal > header { display: flex; align-items: center; gap: 8px; }
+.lf-reveal > header small { color: var(--ink3); font: 11px/1.4 var(--mono, monospace); }
+.lf-reveal > header .opts { margin-left: auto; }
+.lf-sejof { display: grid; gap: 6px; min-width: 0; }
+.lf-sejof .sej-out { margin: 0; max-height: 300px; overflow: auto; }
+.lf-q { margin: 0; font-size: 11.5px; color: var(--ink3); font-weight: 700; }
+
+/* Rules */
+.lf-rules .tiles { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); }
+.lf-rule.is-open { border-color: var(--blue); }
+.lf-rowb { width: 100%; display: flex; gap: 8px; align-items: flex-start; border: 0; padding: 0; background: none; color: var(--ink); text-align: left; cursor: pointer; font: inherit; font-size: 12.5px; }
+.lf-rowb > .ic { width: 16px; height: 16px; flex: none; margin-top: 2px; color: var(--ink2); }
+.lf-says { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.lf-says small { color: var(--ink2); }
+.lf-st { display: inline-flex; align-items: center; gap: 4px; flex: none; font-size: 11.5px; font-weight: 700; white-space: nowrap; }
+.lf-st.tone-ok { color: var(--green); }
+.lf-st.tone-amber { color: var(--amber); }
+.lf-st .ic { width: 13px; height: 13px; }
+.lf-fx { display: flex; gap: 8px; align-items: flex-start; font-size: 12.5px; }
+.lf-fx.must-fail { border-style: dashed; }
+.lf-fxt { display: grid; gap: 2px; min-width: 0; }
+.lf-fxt small { color: var(--ink3); }
+.lf-word-tag { display: inline-block; padding: 1px 6px; border-radius: 6px; background: var(--raise); font-size: 11.5px; margin: 1px 0; }
+
+/* The dock, working words */
+.lf-dock .lf-ask { font: 13px/1.45 inherit; padding: 8px 10px; border-radius: 9px; border: 1px solid var(--line2); background: var(--bg); color: var(--ink); resize: vertical; }
+.lf-you { display: grid; gap: 2px; font-size: 12.5px; border-color: color-mix(in srgb, var(--gold) 45%, var(--line)); }
+.lf-you small { color: var(--ink3); }
+.lf-turn { display: grid; gap: 8px; }
+.lf-row { display: flex; gap: 8px; align-items: flex-start; font-size: 12.5px; }
+.lf-row > .ic { width: 16px; height: 16px; flex: none; margin-top: 2px; color: var(--violet); }
+.lf-routes { display: flex; flex-wrap: wrap; gap: 4px; }
+.lf-dtiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.lf-dtiles .tile-v { font-size: 18px; }
+.lf-prop { display: grid; gap: 3px; font-size: 12.5px; }
+.lf-prop s, .lf-ref s { color: var(--ink3); }
+.lf-prop small { color: var(--ink2); }
+.lf-ref.is-open { border-color: var(--red); }
+.lf-out.tone-ok { color: var(--green); }
+.lf-out.tone-red { color: var(--red); }
+.lf-done { padding: 10px 12px; border-radius: 10px; border: 1px solid color-mix(in srgb, var(--green) 50%, var(--line)); }
+
+/* The review page */
+.rv { max-width: 1240px; margin: 0 auto; padding: 28px 24px 60px; display: grid; gap: 24px; }
+.rv h1 { margin: 0; font-size: 26px; display: flex; gap: 10px; align-items: center; }
+.rv .lede { margin: 0; color: var(--ink2); font-size: 15px; max-width: 900px; }
+.rv-rules { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; }
+.rv-rule { display: grid; gap: 6px; padding: 14px; border-radius: 12px; border: 1px solid var(--line2); background: var(--panel); }
+.rv-rule .ic { width: 22px; height: 22px; color: var(--violet); }
+.rv-rule p { margin: 0; color: var(--ink2); font-size: 13px; }
+.rv h2 { margin: 0; font-size: 17px; display: flex; gap: 8px; align-items: center; }
+.lf-tablex { border-collapse: collapse; width: 100%; font-size: 12.5px; }
+.lf-tablex th { text-align: left; color: var(--ink3); font-weight: 600; border-bottom: 1px solid var(--line2); padding: 6px 8px; }
+.lf-tablex td { border-bottom: 1px solid var(--line); padding: 6px 8px; vertical-align: top; }
+.rv-uses a { color: var(--blue); }
+.rv-uses .next { color: var(--ink3); }
+.rv-needs { display: grid; gap: 8px; }
+.rv-need { padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); }
+.rv-need p { margin: 4px 0 0; color: var(--ink2); font-size: 13px; }
+.rv-need small { color: var(--ink3); }

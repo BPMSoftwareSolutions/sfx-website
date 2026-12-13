@@ -1,0 +1,236 @@
+{
+  "id": "parse-frontend-syntax",
+  "revision": 1,
+  "intent": "Parse one file by the selected rules: the bound Node provider runs the trusted program on it as data, and its whole answer is handed back.",
+  "given": [
+    {
+      "name": "request",
+      "type": "object",
+      "schema": {
+        "type": "object",
+        "title": "parse-frontend-syntax-request.v1",
+        "required": ["file", "source", "bytes", "digest", "artifacts", "mapping", "authority", "questions", "preparation"],
+        "properties": {
+          "file": { "type": "string", "minLength": 1 },
+          "source": { "type": "string" },
+          "bytes": { "type": "integer", "minimum": 0 },
+          "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+          "artifacts": {
+            "type": "object",
+            "required": ["archive", "member"],
+            "properties": {
+              "archive": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+              "member": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" }
+            }
+          },
+          "mapping": { "type": "string", "minLength": 1 },
+          "authority": { "type": "integer", "minimum": 1 },
+          "questions": { "type": "object" },
+          "preparation": { "enum": ["READY", "MAPPINGS_NOT_DECLARED", "ARTIFACTS_UNVERIFIED"] }
+        }
+      }
+    }
+  ],
+  "providers": [
+    {
+      "id": "frontend-parser-v1",
+      "request": {
+        "type": "object",
+        "required": ["file", "source", "digest", "artifacts", "mapping", "authority", "questions"],
+        "properties": {
+          "file": { "type": "string" },
+          "source": { "type": "string" },
+          "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+          "artifacts": { "type": "object", "required": ["archive", "member"] },
+          "mapping": { "type": "string" },
+          "authority": { "type": "integer" },
+          "questions": { "type": "object" }
+        }
+      },
+      "answer": {
+        "type": "object",
+        "title": "agent-occurrence.v1",
+        "required": ["status", "file", "digest"],
+        "properties": {
+          "status": { "enum": ["READ", "WRITTEN", "REFUSED"] },
+          "reason": { "enum": ["ARTIFACTS_CHANGED", "INVALID_SYNTAX", "UNKNOWN_REVISION"] },
+          "file": { "type": "string" },
+          "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+          "parser": {
+            "type": "object",
+            "required": ["library", "version"],
+            "properties": { "library": { "const": "acorn" }, "version": { "type": "string" } }
+          },
+          "authority": { "type": "integer" },
+          "reading": {
+            "type": "object",
+            "required": ["nodes", "detections", "plain", "model"],
+            "properties": {
+              "nodes": { "type": "integer", "minimum": 0 },
+              "detections": { "type": "integer", "minimum": 0 },
+              "plain": { "type": "integer", "minimum": 0 },
+              "model": { "type": "integer", "minimum": 0 }
+            }
+          },
+          "writing": {
+            "type": "object",
+            "required": ["revision", "sources"],
+            "properties": {
+              "revision": { "type": "integer", "minimum": 1 },
+              "sources": { "type": "integer", "minimum": 0 },
+              "holes": { "type": "integer", "minimum": 0 }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "steps": [
+    {
+      "name": "prepare",
+      "expression": {
+        "op": "object",
+        "fields": {
+          "file": { "op": "path", "path": "request.file" },
+          "source": { "op": "path", "path": "request.source" },
+          "digest": { "op": "path", "path": "request.digest" },
+          "artifacts": { "op": "path", "path": "request.artifacts" },
+          "mapping": { "op": "path", "path": "request.mapping" },
+          "authority": { "op": "path", "path": "request.authority" },
+          "questions": { "op": "path", "path": "request.questions" },
+          "ready": { "op": "equals", "left": { "op": "path", "path": "request.preparation" }, "right": { "op": "literal", "value": "READY" } }
+        }
+      }
+    },
+    {
+      "name": "read",
+      "provider": "frontend-parser-v1",
+      "when": { "op": "equals", "left": { "op": "path", "path": "prepare.ready" }, "right": { "op": "literal", "value": true } },
+      "expression": {
+        "op": "object",
+        "fields": {
+          "file": { "op": "path", "path": "prepare.file" },
+          "source": { "op": "path", "path": "prepare.source" },
+          "digest": { "op": "path", "path": "prepare.digest" },
+          "artifacts": { "op": "path", "path": "prepare.artifacts" },
+          "mapping": { "op": "path", "path": "prepare.mapping" },
+          "authority": { "op": "path", "path": "prepare.authority" },
+          "questions": { "op": "path", "path": "prepare.questions" }
+        }
+      }
+    },
+    {
+      "name": "answer",
+      "expression": {
+        "op": "if",
+        "when": { "op": "equals", "left": { "op": "path", "path": "prepare.ready" }, "right": { "op": "literal", "value": true } },
+        "then": { "op": "path", "path": "read" },
+        "else": {
+          "op": "object",
+          "fields": {
+            "status": { "op": "literal", "value": "NOT_READY" },
+            "file": { "op": "path", "path": "prepare.file" },
+            "preparation": { "op": "path", "path": "request.preparation" }
+          }
+        }
+      }
+    }
+  ],
+  "outcomes": [
+    { "id": "NOT_READY", "classification": "failure", "when": { "op": "equals", "left": { "op": "path", "path": "answer.status" }, "right": { "op": "literal", "value": "NOT_READY" } } },
+    { "id": "REFUSED", "classification": "failure", "when": { "op": "equals", "left": { "op": "path", "path": "answer.status" }, "right": { "op": "literal", "value": "REFUSED" } } },
+    { "id": "READ", "classification": "success", "when": { "op": "equals", "left": { "op": "path", "path": "answer.status" }, "right": { "op": "literal", "value": "READ" } } },
+    { "id": "WRITTEN", "classification": "success", "when": { "op": "equals", "left": { "op": "path", "path": "answer.status" }, "right": { "op": "literal", "value": "WRITTEN" } } }
+  ],
+  "answer": {
+    "type": "object",
+    "required": ["status", "file"],
+    "properties": {
+      "status": { "enum": ["READ", "WRITTEN", "REFUSED", "NOT_READY"] },
+      "reason": { "type": "string" },
+      "file": { "type": "string" },
+      "digest": { "type": "string" },
+      "reading": { "type": "object" },
+      "writing": { "type": "object" }
+    }
+  },
+  "examples": [
+    {
+      "label": "The playback clock, inspected",
+      "given": { "request": { "$read": "clock", "questions": { "includeSource": false } } },
+      "answers": { "read": { "$answer": "clock", "status": "READ" } },
+      "expect": { "outcome": "READ" }
+    },
+    {
+      "label": "The playback clock, with the model's names",
+      "given": { "request": { "$read": "clock", "questions": { "includeSource": false, "model": { "names": "established", "types": "established", "failures": "met only by crashing" } } } },
+      "answers": { "read": { "$answer": "clock", "status": "READ", "writing": 3 } },
+      "expect": { "outcome": "READ" }
+    },
+    {
+      "label": "The playback clock at revision 3",
+      "given": { "request": { "$read": "clock", "questions": { "includeSource": false, "model": { "names": "established", "types": "established", "failures": "met only by crashing" }, "revision": 3 } } },
+      "answers": { "read": { "$answer": "clock", "status": "WRITTEN", "writing": 3 } },
+      "expect": { "outcome": "WRITTEN" }
+    },
+    {
+      "label": "Artifacts that changed are refused",
+      "given": { "request": { "$read": "clock", "questions": { "includeSource": false } } },
+      "answers": { "read": { "$answer": "clock", "status": "REFUSED", "reason": "ARTIFACTS_CHANGED" } },
+      "expect": { "outcome": "REFUSED" }
+    },
+    {
+      "label": "Invalid syntax is refused",
+      "given": { "request": { "$read": "clock", "questions": { "includeSource": false } } },
+      "answers": { "read": { "$answer": "clock", "status": "REFUSED", "reason": "INVALID_SYNTAX" } },
+      "expect": { "outcome": "REFUSED" }
+    },
+    {
+      "label": "An unknown writing revision is refused",
+      "given": { "request": { "$read": "clock", "questions": { "includeSource": false, "revision": 9 } } },
+      "answers": { "read": { "$answer": "clock", "status": "REFUSED", "reason": "UNKNOWN_REVISION" } },
+      "expect": { "outcome": "REFUSED" }
+    },
+    {
+      "label": "A request that isn't ready",
+      "given": { "request": { "$read": "clock", "preparation": "MAPPINGS_NOT_DECLARED", "questions": { "includeSource": false } } },
+      "answers": {},
+      "expect": { "outcome": "NOT_READY" }
+    }
+  ],
+  "feature": {
+    "id": "parse-frontend-syntax",
+    "title": "parse-frontend-syntax reads one JavaScript file by the selected rules, through the bound Node provider",
+    "status": "proposed-for-review",
+    "story": {
+      "as": "the reader of attached code (read-code-into-circuit)",
+      "want": "one file parsed, its mechanics detected and its SEJ written by the rules the estate selected",
+      "soThat": "the source under review stays apart from the program that processes it"
+    },
+    "purpose": "The reader calls it for one file. The client sends the attachment and its questions; the declarations decide which rules and which program run. The bound Node provider runs the trusted program in memory: acorn parses the file as data, the detector and the writer use the syntax tree. It never runs the submitted file, installs a package or starts a child process.",
+    "input": {
+      "contract": "parse-frontend-syntax-request.v1",
+      "fields": [
+        { "name": "request", "type": "object", "says": "The file's name, source, byte count and digest, both artifact digests, the mapping and its authority revision, the questions, and how the reader prepared it." }
+      ]
+    },
+    "event": { "id": "parse-frontend-syntax-requested", "responsibility": "a request READY with matching artifacts is read by the bound Node provider, and its whole answer handed back" },
+    "outcomes": [
+      { "id": "NOT_READY", "classification": "failure", "says": "The reader didn't prepare it READY, so no program runs and the preparation is handed back." },
+      { "id": "REFUSED", "classification": "failure", "says": "The provider refused it: the artifacts changed, the syntax is invalid or the writing revision is unknown. The reason is kept." },
+      { "id": "READ", "classification": "success", "says": "The file was read: its syntax nodes, detections and plain reads, with the SEJ when the model's names came with it." },
+      { "id": "WRITTEN", "classification": "success", "says": "The file was written at the revision asked for." }
+    ],
+    "outcomeContract": "agent-occurrence.v1",
+    "providers": [
+      { "id": "frontend-parser-v1", "step": "read", "kind": "platform", "says": "the file read by the trusted program, acorn's tree, the detector and the writer, in Node", "spec": null }
+    ],
+    "scenarios": [
+      { "id": "read", "title": "A file is read", "given": ["the playback clock, prepared READY"], "when": ["the bound provider reads it"], "then": ["it ends READ"], "status": "proposed-for-review", "fixtures": ["The playback clock, inspected", "The playback clock, with the model's names"] },
+      { "id": "written", "title": "A file is written at a revision", "given": ["the playback clock, with revision 3 asked for"], "when": ["the bound provider writes it"], "then": ["it ends WRITTEN"], "status": "proposed-for-review", "fixtures": ["The playback clock at revision 3"] },
+      { "id": "refused", "title": "What can't be read is refused", "given": ["changed artifacts, invalid syntax or an unknown revision"], "when": ["the provider is asked"], "then": ["it ends REFUSED, with the reason"], "status": "proposed-for-review", "fixtures": ["Artifacts that changed are refused", "Invalid syntax is refused", "An unknown writing revision is refused"] },
+      { "id": "not-ready", "title": "A request that isn't ready runs nothing", "given": ["a request the reader couldn't prepare"], "when": ["it arrives"], "then": ["it ends NOT_READY"], "status": "proposed-for-review", "fixtures": ["A request that isn't ready"] }
+    ],
+    "levels": []
+  }
+}
