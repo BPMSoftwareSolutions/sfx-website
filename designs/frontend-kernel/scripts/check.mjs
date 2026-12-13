@@ -234,6 +234,13 @@ async function projected(scene, S) {
     const { lay } = circuitFor(D, P, src), at = new Set(lay.parts.map((/** @type {any} */ p) => p.t));
     for (const p of lay.parts.filter((/** @type {any} */ x) => x.kind === 'provider')) ok(!!p.kernel && at.has(`kernel:${p.kernel}`), `${id}: ${/** @type {any} */ (src).id} stands no kernel over ${p.t}`);
   }
+  // Any view takes the whole screen: every other one is out of reach beneath it, what it names is drawn, and put back it is as it was.
+  for (const w of Object.keys(D.ide.wide.what)) {
+    const on = apply(D, S, `wide:${w}`), html = shellHtml(D, on), under = [...html.matchAll(/<section inert/g)].length, reach = targets(D, on);
+    ok(html.includes('class="is-wide ') && under === (w === 'board' ? 3 : 4), `${id}: ${w} given the whole view leaves ${under} views beneath it out of reach`);
+    ok(reach.has(`wide:${w}`) && reach.has('run:go') && [...reach].every((t) => html.includes(`data-t="${t}"`)), `${id}: ${w} given the whole view offers what the screen doesn't draw: ${[...reach].filter((t) => !html.includes(`data-t="${t}"`)).join(', ')}`);
+    ok(shellHtml(D, apply(D, on, `wide:${w}`)) === shellHtml(D, S), `${id}: ${w} put back leaves the screen another than it was`);
+  }
   // The same files, fixtures and presses through the frontend kernel's own loop: the same state, the same page.
   const R = readProject(D, P, I.files), profiles = { ...D.kernel.profiles, ...Object.fromEntries(P.operations.map((/** @type {any} */ o) => [o.provider, { ...P.kernels.profiles[o.provider], profile: o.provider }])) };
   for (const f of P.fixtures) {

@@ -155,6 +155,8 @@ function dispatch(t) {
 }
 app.addEventListener('click', (ev) => {
   const el = /** @type {HTMLElement | null} */ (/** @type {HTMLElement} */ (ev.target).closest('[data-t]'));
+  // In the preview a press does what the run draws, and nothing of the browser's own: a disclosure it opened stays open, a link goes nowhere.
+  if (el?.dataset.t?.startsWith('ui:') || /** @type {HTMLElement} */ (ev.target).closest('.fk-ui a')) ev.preventDefault();
   if (!el || el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') return;
   const t = /** @type {string} */ (el.dataset.t);
   if (hooks.guard && !hooks.guard(t)) return;

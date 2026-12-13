@@ -630,6 +630,16 @@ mark.fk-by.is-model { background: color-mix(in srgb, var(--violet) 26%, transpar
 .fk-pins { display: flex; gap: 4px; } .fk-pins .fk-g .chip { border: 1px solid var(--line); border-radius: 8px; } .fk-iddock .fk-pins .fk-g .chip .pop { left: 0; right: auto; width: 250px; }
 .fk-pins .fk-g .chip-w { display: none; } .fk-pins .fk-g .chip { width: 30px; padding: 0; justify-content: center; } .fk-pins .fk-g:nth-child(n+3) .chip .pop { left: -60px; }
 .fk-iddock > .fk-compose { margin-top: 0; } .fk-compose { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; align-items: end; } .fk-compose .fk-ask { margin: 0; } .fk-compose .act { width: 38px; padding: 0; justify-content: center; }
+/* The last edit's SEJ starts with what changed: its head on a line, each side's lines beside its word. */
+.fk-idstrip .strip-item { margin: 0 0 8px; } .fk-idstrip h3 { margin: 0 0 4px; font-size: 12px; } .fk-idstrip .strip-ch { padding: 5px 8px 6px; } .fk-idstrip .strip-head { margin: 0 0 4px; font-size: 12px; } .fk-idstrip .strip-cols { gap: 4px; margin: 0; }
+.fk-idstrip :is(.strip-b, .strip-a) { display: grid; grid-template-columns: 42px minmax(0, 1fr); align-items: start; } .fk-idstrip .strip-cols small { margin: 0; line-height: 15px; } .fk-idstrip .strip-cols pre { margin: 0; }
+/* Where a pane is narrow (the agent beside it), the way a press went reads down, a hop to a line, so no word of it is cut. */
+.fk-idbody, .fk-way { container-type: inline-size; }
+@container (max-width: 640px) {
+  .fk-hops { flex-direction: column; gap: 5px; min-height: 0; } .fk-harrow, .fk-hc { display: none; }
+  .fk-hop { flex: none; flex-direction: row; align-items: flex-start; gap: 10px; min-height: 0; padding: 5px 9px; border-top-width: 1px; border-left: 3px solid var(--tone); }
+  .fk-hop > header { flex: 0 0 190px; } .fk-hop > header > .ic { align-self: center; } .fk-hv { flex: 1 1 0; }
+}
 /* A view given the whole screen: laid over the others to their edges, the bar over it and the agent beside it. */
 .fk-board.fk-ide { position: relative; }
 .fk-ide.has-wide :is(.fk-idleft, .fk-idright, .fk-idlow) { position: static; } .fk-ide.has-wide .fk-idp[inert], .fk-ide.has-wide .split-handle { visibility: hidden; }
@@ -640,4 +650,4 @@ mark.fk-by.is-model { background: color-mix(in srgb, var(--violet) 26%, transpar
 .fk-way { flex: none; max-height: 45%; overflow: auto; padding: 8px; border-top: 1px solid var(--line); } .fk-way .fk-hops { min-height: 0; }
 @media (max-width: 1000px) { .fk-stage > .fk-idpage { overflow: auto; } .fk-board.fk-ide { height: auto; grid-template-columns: minmax(0, 1fr); grid-template-rows: none; } .fk-idleft { grid-template-rows: auto 320px; } .fk-idright { grid-template-rows: 380px auto; } .fk-idlow { height: auto; grid-template-columns: minmax(0, 1fr); } .fk-idprev { width: auto; min-height: 200px; } .fk-idbar { flex-wrap: wrap; } .viewbar:has(.fk-idbar) { height: auto; flex-wrap: wrap; padding-block: 6px; } .fk-stage.has-dock:has(> .fk-iddock) { grid-template-columns: minmax(0, 1fr); } }
 .fk-fx.tone-plain { --tone: var(--ink3); } .fk-fx.tone-plain b { color: var(--ink2); }
-@media (max-width: 1000px) { .fk-ide.has-wide .fk-idp[inert] { display: none; } .fk-ide.has-wide .fk-idp:is(.is-wide, .is-beside) { position: relative; inset: auto; right: auto; width: auto; min-height: 70vh; } .fk-way .fk-hops { flex-wrap: wrap; } }
+@media (max-width: 1000px) { .fk-idlow { grid-template-rows: none; } .fk-ide.has-wide :is(.fk-idleft, .fk-idright, .fk-idlow) { display: contents; } .fk-ide.has-wide .fk-idp[inert] { display: none; } .fk-ide.has-wide .fk-idp:is(.is-wide, .is-beside) { position: relative; inset: auto; right: auto; width: auto; min-height: 70vh; } .fk-way .fk-hops { flex-wrap: wrap; } }

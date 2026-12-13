@@ -43,7 +43,7 @@
         },
         {
           "id": "room",
-          "say": "You want to see this the way the person using it will, so give the preview the whole view. It's the same page, still running, with its fixtures above it.",
+          "say": "You want to see it the way the person using it will, so give the preview the whole view. It's still running, with its fixtures above it.",
           "do": [{ "click": "wide:prev" }]
         },
         {

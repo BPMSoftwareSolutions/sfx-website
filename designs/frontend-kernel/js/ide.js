@@ -6,7 +6,8 @@
  * line shows the parts it wrote, a part goes back to its line across files, and a press in the preview shows the way it went, hop by hop.
  *
  * Any view can be given the whole screen (wide) and put back: the preview goes on running there, its fixtures above it and the way its last
- * press went below; the circuit opens a part's SEJ beside it; the bar and the agent stay where they are.
+ * press went below; the circuit keeps its checks
+ * and a part's SEJ beside it; the bar and the agent stay where they are.
  *
  * The files are a draft, and only a revision runs: its circuits by digest (js/project.js). The preview, the board's run and the trace stay on
  * the revision last run until another is, so a person always knows which circuit drew the UI. Every word is data/ide.json's, every project
@@ -243,8 +244,8 @@ export function ideTargets(D, S, out) {
   const under = covered(D, S);
   for (const t of [...out]) if (under(t)) out.delete(t);
 }
-/** The views on the screen while one has it: that one, and the pane beside the circuit while a part or a check is open on it. @param {any} S @returns {string[]} */
-const wideOf = (S) => (!S.ide.wide ? [] : S.ide.wide === 'board' && (S.ide.part || S.ide.also?.length || S.tie) ? ['board', 'pane'] : [S.ide.wide]);
+/** The views on the screen while one has it: that one, and the pane beside the circuit, since a check is read at its two ends on the board. @param {any} S @returns {string[]} */
+const wideOf = (S) => (!S.ide.wide ? [] : S.ide.wide === 'board' ? ['board', 'pane'] : [S.ide.wide]);
 /** Whether the view that has the screen covers a part: anything but what it draws itself, the bar over it and the agent beside it. @param {any} D @param {any} S @returns {(t: string) => boolean} */
 function covered(D, S) {
   const views = wideOf(S);
@@ -460,7 +461,7 @@ function sejHtml(D, S) {
 /** A value's JSON folded to the pane, so a change reads without a scroll; any other text as it is. @param {string} t */
 const tight = (t) => { try { return fold(JSON.parse(t), 58).join('\n'); } catch { return t; } };
 /**
- * Two long values cut to what differs: each side's folded lines that the other hasn't, with the line either side of them, a gap told by its
+ * Two long values cut to what differs: each side's folded lines that the other hasn't, with the line after them, a gap told by its
  * count. The names the writing numbers as it goes ($when34) are compared without their numbers, and a line without the brackets it closes, so
  * one put in early doesn't mark the rest.
  * @param {any} a @param {any} b @param {string} gap @returns {[string, string]}
@@ -468,7 +469,7 @@ const tight = (t) => { try { return fold(JSON.parse(t), 58).join('\n'); } catch 
 function cutTo(a, b, gap) {
   const A = fold(a, 58), B = fold(b, 58), bare = (/** @type {string[]} */ x) => x.map((l) => l.replace(/\$([a-z]*)\d+/g, '$$$1').replace(/[ }\],]+$/, '')).join('\n'), d = diffLines(bare(A), bare(B));
   const side = (/** @type {string[]} */ own, /** @type {'a' | 'b'} */ n, /** @type {string} */ k) => {
-    const at = d.filter((x) => x[n] != null), keep = new Set(at.flatMap((x, i) => (x.k === k ? [i - 1, i, i + 1] : []))), out = /** @type {string[]} */ ([]);
+    const at = d.filter((x) => x[n] != null), keep = new Set(at.flatMap((x, i) => (x.k === k ? [i, i + 1] : []))), out = /** @type {string[]} */ ([]);
     let skipped = 0;
     at.forEach((x, i) => { if (!keep.has(i)) { skipped++; return; } if (skipped) out.push(fill(gap, { n: skipped })); skipped = 0; out.push(own[/** @type {number} */ (x[n]) - 1]); });
     if (skipped) out.push(fill(gap, { n: skipped }));
@@ -503,7 +504,7 @@ function pathHtml(D, S) {
     const { added, changed } = h.value;
     return added.length ? `<b>${esc(fill(W.added, { n: added.length }))}</b><span>${esc(added.slice(0, 3).join(' · '))}</span>` : changed.length ? `<b>${esc(changed[0].now)}</b>` : `<b>${esc(W.nothing)}</b>`;
   };
-  return `<ol class="fk-hops">${hops.map((/** @type {any} */ h) => { const K = W.kinds[h.kind], f = h.source ? lineOfHop(D, S, h) : null, code = f && /^(event|call|draw)$/.test(h.kind) ? (c.rev.files[f.file] ?? '').split('\n')[f.line - 1].trim() : ''; return `<li class="fk-hop tone-${h.kind === 'call' ? 'violet' : h.kind === 'state' ? 'green' : h.kind === 'draw' ? 'cyan' : 'gold'}${S.ide.hop === h.id ? ' on' : ''}${playing ? ' is-wait' : ''}" data-t="hop:${esc(h.id)}" tabindex="0" title="${esc(h.source?.replace(`${c.P.id}-`, '') ?? '')}"><header>${icon(K.glyph)}<small>${esc(K.word)}</small>${f && h.kind !== 'opens' ? `<code><span>${esc(last(f.file))}</span>:${f.line}</code>` : ''}</header><span class="fk-hv">${says(h)}</span>${code ? `<span class="fk-hc">${paint(D, 'javascript', code)}</span>` : ''}</li>`; }).join(`<li class="fk-harrow" aria-hidden="true">${icon('arrow-right')}</li>`)}</ol>`;
+  return `<ol class="fk-hops">${hops.map((/** @type {any} */ h) => { const K = W.kinds[h.kind], none = h.kind === 'shows' && !h.value.added.length && !h.value.changed.length, f = h.source && !none ? lineOfHop(D, S, h) : null, code = f && /^(event|call|draw)$/.test(h.kind) ? (c.rev.files[f.file] ?? '').split('\n')[f.line - 1].trim() : ''; return `<li class="fk-hop tone-${h.kind === 'call' ? 'violet' : h.kind === 'state' ? 'green' : h.kind === 'draw' ? 'cyan' : 'gold'}${S.ide.hop === h.id ? ' on' : ''}${playing ? ' is-wait' : ''}" data-t="hop:${esc(h.id)}" tabindex="0" title="${esc(h.source?.replace(`${c.P.id}-`, '') ?? '')}"><header>${icon(K.glyph)}<small>${esc(K.word)}</small>${f && h.kind !== 'opens' ? `<code><span>${esc(last(f.file))}</span>:${f.line}</code>` : ''}</header><span class="fk-hv">${says(h)}</span>${code ? `<span class="fk-hc">${paint(D, 'javascript', code)}</span>` : ''}</li>`; }).join(`<li class="fk-harrow" aria-hidden="true">${icon('arrow-right')}</li>`)}</ol>`;
 }
 /** The receipt of the live run, and whether it still covers the draft. @param {any} D @param {any} S */
 function receiptHtml(D, S) {
