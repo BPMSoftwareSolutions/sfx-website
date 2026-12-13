@@ -1,0 +1,94 @@
+{
+  "$schema": "../contracts/uses.draft.schema.json",
+  "about": "The language foundry's use cases. Each starts from words someone reads on a surface, keeps what they mean, and ends with reviewed wording published or kept where its readers meet it. They differ on purpose: the kind of writing, the route that words it, and what proves the meaning held. The first two are phase one's completion test, played as scenes; the rest are written here and played once you confirm the first two (docs/sdlc.md, a heavy visual is tried on two pages first).",
+  "uses": [
+    {
+      "id": "files-screen",
+      "title": "A screen's first editorial pass, published",
+      "glyph": "pilcrow",
+      "kind": "screen",
+      "starts": "The Files screen marks a file whose browser tests matched “SEJ, held”, and someone new has to guess what held means.",
+      "routes": ["frontier"],
+      "proves": "Two candidates are refused before review: one adds an approval the evidence never made, one drops a placeholder. The client shows revision 1 on every state it draws.",
+      "ends": "Revision 1 published and seen in the client, a rule kept from the decisions, and the tooltip-only detail filed for the platform.",
+      "scene": "files-screen"
+    },
+    {
+      "id": "correct-and-restore",
+      "title": "One phrase corrected, live without a build, and rolled back",
+      "glyph": "restoration",
+      "kind": "screen",
+      "starts": "With revision 1 live, the helper's label still says “leave” where its new detail says “replaced”.",
+      "routes": ["person", "reuse"],
+      "proves": "Your own wording is held by the rule and the projector with no model asked; revision 2 reaches the client with no front-end deployment; revision 1 comes back by one selection, checked by its digest, and revision 2 after it.",
+      "ends": "Revision 2 live, revision 1 one selection away, and both publications on record with no model call and no deployment.",
+      "scene": "correct-and-restore"
+    },
+    {
+      "id": "scene-narration",
+      "title": "A scene's narration that carries its time",
+      "glyph": "walkthrough",
+      "kind": "scene",
+      "starts": "The frontend kernel's navigation scene opens on a hundred and eighty-one files, every one still code. Read away from the scene, that sounds like today's inventory.",
+      "routes": ["frontier", "rule"],
+      "proves": "Only each beat's say is rewritten (“At the start of this replay, all 181 console files are JavaScript.”). The scene is replayed before and after, and every beat's id, action, target and the state it reaches are the same.",
+      "ends": "The narration published for the scene, its actions untouched, and the replay comparison kept with the revision.",
+      "scene": null
+    },
+    {
+      "id": "story-and-gherkin",
+      "title": "A user story and its Gherkin",
+      "glyph": "explanation",
+      "kind": "gherkin",
+      "starts": "Reveal's story asks for “attributable implementation testimony”, and its scenario binds “an obtained source artifact”.",
+      "routes": ["frontier"],
+      "proves": "The story keeps its role, goal and benefit (“I need to be able to trace those findings back to the file.”). The Gherkin rewrite stays a candidate until every step binding still resolves and its fixtures reach the same outcome through the kernel; where a runner binds the literal text, the human rendering is published beside the executable steps.",
+      "ends": "The story's wording published, the scenario's human rendering beside its executable steps, and its fixtures holding.",
+      "scene": null
+    },
+    {
+      "id": "audience-split",
+      "title": "One fact, two audiences",
+      "glyph": "viewpoint",
+      "kind": "architecture",
+      "starts": "An overview borrows a paragraph of the frontend kernel's integration plan, which tells sfx-platform's agent how to settle conflicting instructions.",
+      "routes": ["frontier", "rule"],
+      "proves": "The overview says the fact (“The integration work belongs in sfx-platform.”) and links the plan. The directive stays with the reader it was written for, and a rule refuses an instruction meant for an agent in text written for a person.",
+      "ends": "The overview published with its fact, the plan's directive untouched in the plan.",
+      "scene": null
+    },
+    {
+      "id": "typesafe-qualifies",
+      "title": "TypeSafe AI qualifies on file-state labels",
+      "glyph": "check-ask",
+      "kind": "screen",
+      "starts": "File-state labels are the first family offered to TypeSafe AI, with the frontier pass's decisions as its examples.",
+      "routes": ["typesafe"],
+      "proves": "On held-out states, adjacent ones above all (matched in tests beside approved to replace), it keeps every distinction, its wording is accepted unchanged at the threshold the routes keep, and each accepted item costs less than the frontier pass did. Error and recovery wording keeps its own qualification.",
+      "ends": "The file-state family routed to TypeSafe AI, with its qualification run kept by digest.",
+      "scene": null
+    },
+    {
+      "id": "next-screen",
+      "title": "The next screen, cheaper",
+      "glyph": "trend",
+      "kind": "screen",
+      "starts": "The frontend kernel's File page shows the same states, its own panels and their tooltips.",
+      "routes": ["reuse", "rule", "typesafe", "frontier"],
+      "proves": "The state words are reused by meaning, the rule holds every new status, TypeSafe AI words the file-state family, and the frontier model sees only what's new. The route tally shows how much of the screen asked no model.",
+      "ends": "The File page's revision 1 published, with fewer frontier calls than the Files screen took.",
+      "scene": null
+    },
+    {
+      "id": "source-drift",
+      "title": "A source changed under a reviewed passage",
+      "glyph": "stale",
+      "kind": "screen",
+      "starts": "The frontend kernel design rewords a state's detail after its revision was approved.",
+      "routes": ["frontier"],
+      "proves": "The excerpt's digest no longer matches, so publishing ends SOURCE_CHANGED and nothing is stored. Only that passage is proposed and reviewed again; every other approval stands.",
+      "ends": "The passage reviewed against its new source and the revision published, every other passage unchanged.",
+      "scene": null
+    }
+  ]
+}

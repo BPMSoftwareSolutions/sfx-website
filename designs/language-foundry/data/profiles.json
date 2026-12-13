@@ -1,0 +1,16 @@
+{
+  "$schema": "../contracts/profiles.draft.schema.json",
+  "about": "The kernel each of the foundry's providers runs on, by its profile, added to the kernels circuit maintenance keeps (data/kernels.json). A provider with no profile here (the two model calls, and select-content-revision where publish calls it) stands under the run's own kernel through the generic capability invocation. The projector is the reference package's project.py, run by the Python kernel and pinned by its digest; the others' code is the backend's to write, so their profiles name the entry they will have.",
+  "kernel": "node",
+  "profiles": {
+    "read-surface-passages": { "kernel": "node", "runtime": "Node 20.19.0", "entry": { "module": "foundry/read-surface-passages.mjs", "export": "readSurfacePassages" }, "says": "Reads a screen's passages at their content ids from the surface the client is built with, and pins each excerpt by its SHA-256." },
+    "match-approved-wording": { "kernel": "node", "runtime": "Node 20.19.0", "entry": { "module": "foundry/match-approved-wording.mjs", "export": "matchApprovedWording" }, "says": "Reuses approved wording whose meaning matches exactly, and routes the rest by the families TypeSafe AI has qualified on." },
+    "apply-editorial-rules": { "kernel": "node", "runtime": "Node 20.19.0", "entry": { "module": "foundry/apply-editorial-rules.mjs", "export": "applyEditorialRules" }, "says": "Holds every candidate to the rules that apply to it and to the names its passage keeps." },
+    "project-wording": { "kernel": "python", "runtime": "Python 3.12.10", "file": "designs/language-foundry/project.py", "entry": { "module": "project", "export": "project" }, "digest": "sha256:62515df920cc6dfaa132b3cd68b181c2fa9e6da269df0ee53063e97668af13cf", "says": "The projector: each record against its catalogue entry, refusing a changed excerpt, changed facts, changed placeholders and any field that isn't words." },
+    "store-content-bundle": { "kernel": "node", "runtime": "Node 20.19.0", "entry": { "module": "foundry/store-content-bundle.mjs", "export": "storeContentBundle" }, "says": "Writes the sealed bundle to cloud storage once, immutable, named by its digest." },
+    "verify-in-client": { "kernel": "node", "runtime": "Node 20.19.0", "entry": { "module": "foundry/verify-in-client.mjs", "export": "verifyInClient" }, "says": "Opens the client on each state the screen draws, in a browser, and reads what it shows against the revision." },
+    "read-content-manifest": { "kernel": "node", "runtime": "Node 20.19.0", "entry": { "module": "foundry/content-manifest.mjs", "export": "readContentManifest" }, "says": "Reads a screen's manifest for its locale." },
+    "read-content-bundle": { "kernel": "node", "runtime": "Node 20.19.0", "entry": { "module": "foundry/content-manifest.mjs", "export": "readContentBundle" }, "says": "Reads a stored bundle and checks its bytes against its digest." },
+    "write-content-manifest": { "kernel": "node", "runtime": "Node 20.19.0", "entry": { "module": "foundry/content-manifest.mjs", "export": "writeContentManifest" }, "says": "Writes the manifest with the revision selected and the one it replaced." }
+  }
+}

@@ -1,0 +1,97 @@
+[
+  {
+    "id": "design",
+    "surface": "design-doc",
+    "basis": "design",
+    "source": "website/designs/frontend-kernel/README.md § What it holds to, item 4",
+    "facts": [
+      "circuit.drawn-from-sej"
+    ],
+    "before": "SEJ comes first, and the circuit is drawn from it."
+  },
+  {
+    "id": "navigation",
+    "surface": "scene",
+    "basis": "simulation",
+    "source": "website/designs/frontend-kernel/data/scenes/navigation.json /chapters/0/beats/0/say",
+    "facts": [
+      "scene.start",
+      "inventory.181",
+      "inventory.javascript",
+      "view.by-folder"
+    ],
+    "before": "Files opens on the folders the console is built from. There are a hundred and eighty-one files, and every one is still code."
+  },
+  {
+    "id": "state",
+    "surface": "screen",
+    "basis": "fixture",
+    "source": "platform/live-circuit/circuit/agent/frontend/data/surface.json /files/states/sej",
+    "facts": [
+      "parity.tested-examples"
+    ],
+    "before": "SEJ, held"
+  },
+  {
+    "id": "detail",
+    "surface": "screen",
+    "basis": "fixture",
+    "source": "platform/live-circuit/circuit/agent/frontend/data/surface.json /files/states/sej/about",
+    "facts": [
+      "parity.tested-examples",
+      "parity.display",
+      "parity.behavior",
+      "kernel.browser"
+    ],
+    "before": "Its SEJ draws and does what the file did, on every parity example, through the frontend kernel in the browser."
+  },
+  {
+    "id": "progress",
+    "surface": "screen",
+    "basis": "observed",
+    "source": "platform/live-circuit/circuit/agent/frontend/data/surface.json /files/progress",
+    "facts": [
+      "progress.counts",
+      "progress.bytes"
+    ],
+    "before": "{done} of {files} on the kernel · {bytes} replaced"
+  },
+  {
+    "id": "story",
+    "surface": "user-story",
+    "basis": "specified",
+    "source": "Reveal feature / opening user story",
+    "facts": [
+      "role.engineer",
+      "subject.handwritten",
+      "inspect.structure",
+      "inspect.relationships",
+      "inspect.mechanics",
+      "inspect.effects",
+      "trace.source"
+    ],
+    "before": "I want a hand-authored executable artifact revealed as attributable implementation testimony"
+  },
+  {
+    "id": "identity",
+    "surface": "gherkin",
+    "basis": "specified",
+    "source": "Reveal feature / Scenario: Bind the source identity",
+    "facts": [
+      "input.source",
+      "event.bind-identity",
+      "outcome.digest-bound"
+    ],
+    "before": "Given an obtained source artifact\nWhen its source identity is bound\nThen a digest-bound source artifact is available"
+  },
+  {
+    "id": "integration",
+    "surface": "architecture",
+    "basis": "specified",
+    "source": "website/docs/frontend-kernel-integration.md / sfx-website is not the change surface",
+    "facts": [
+      "scope.integration-platform"
+    ],
+    "before": "Every change this plan names is made in sfx-platform."
+  }
+]

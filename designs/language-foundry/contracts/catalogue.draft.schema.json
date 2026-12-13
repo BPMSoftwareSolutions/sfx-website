@@ -1,0 +1,184 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/designs/language-foundry/catalogue.draft.json",
+  "title": "A screen's reviewed wording",
+  "description": "data/catalogue/<surface>.json: the reviewed wording of one screen in one locale, by revision. A revision holds only what it changes over the one before it (changes, by passage id); every passage it doesn't name keeps its wording, and kept names the passages its review left as they read. Each change keeps its route, why it was written, and each alternative refused on the way with the check that refused it and what it found. A revision is approved as one screen.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "surface",
+    "locale",
+    "about",
+    "revisions"
+  ],
+  "properties": {
+    "$schema": {
+      "const": "../../contracts/catalogue.draft.schema.json"
+    },
+    "surface": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "maxLength": 80
+    },
+    "locale": {
+      "type": "string",
+      "pattern": "^[a-z]{2}(-[A-Z]{2})?$"
+    },
+    "about": {
+      "type": "string",
+      "minLength": 1
+    },
+    "revisions": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "n",
+          "scene",
+          "approved",
+          "says",
+          "changes",
+          "kept"
+        ],
+        "properties": {
+          "n": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "scene": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "maxLength": 80
+          },
+          "approved": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "by",
+              "at",
+              "as"
+            ],
+            "properties": {
+              "by": {
+                "type": "string",
+                "minLength": 1
+              },
+              "at": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "as": {
+                "const": "screen"
+              }
+            }
+          },
+          "says": {
+            "type": "string",
+            "minLength": 1
+          },
+          "changes": {
+            "type": "object",
+            "minProperties": 1,
+            "propertyNames": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+$",
+              "maxLength": 120
+            },
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "text",
+                "route",
+                "why"
+              ],
+              "properties": {
+                "text": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "route": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9-]*$",
+                  "maxLength": 80
+                },
+                "why": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "alternatives": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "text",
+                      "refused"
+                    ],
+                    "properties": {
+                      "text": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "refused": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "check",
+                          "found"
+                        ],
+                        "properties": {
+                          "check": {
+                            "type": "string",
+                            "pattern": "^[a-z][a-z0-9-]*$",
+                            "maxLength": 80
+                          },
+                          "found": {
+                            "type": "string",
+                            "minLength": 1
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "kept": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "route",
+              "why",
+              "ids"
+            ],
+            "properties": {
+              "route": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]*$",
+                "maxLength": 80
+              },
+              "why": {
+                "type": "string",
+                "minLength": 1
+              },
+              "ids": {
+                "type": "array",
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+$",
+                  "maxLength": 120
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

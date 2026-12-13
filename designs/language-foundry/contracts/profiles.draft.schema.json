@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/designs/language-foundry/profiles.draft.json",
+  "title": "The kernel each provider runs on",
+  "description": "data/profiles.json: each of this design's providers profiled onto a runtime kernel circuit maintenance keeps (node, csharp, java, python): the runtime, its entry and, where its code is kept, the file and its digest. kernel is the run's own, for a provider with no profile (the generic capability invocation).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "about",
+    "kernel",
+    "profiles"
+  ],
+  "properties": {
+    "$schema": {
+      "const": "../contracts/profiles.draft.schema.json"
+    },
+    "about": {
+      "type": "string",
+      "minLength": 1
+    },
+    "kernel": {
+      "enum": [
+        "node",
+        "csharp",
+        "java",
+        "python"
+      ]
+    },
+    "profiles": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]*$",
+        "maxLength": 80
+      },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kernel",
+          "runtime",
+          "entry",
+          "says"
+        ],
+        "properties": {
+          "kernel": {
+            "enum": [
+              "node",
+              "csharp",
+              "java",
+              "python"
+            ]
+          },
+          "runtime": {
+            "type": "string",
+            "minLength": 1
+          },
+          "entry": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "module",
+              "export"
+            ],
+            "properties": {
+              "module": {
+                "type": "string",
+                "minLength": 1
+              },
+              "export": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "file": {
+            "type": "string",
+            "minLength": 1
+          },
+          "digest": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "says": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SideFX language transformation input, version 1",
+  "type": "array",
+  "minItems": 1,
+  "items": {
+    "type": "object",
+    "required": [
+      "id",
+      "surface",
+      "basis",
+      "source",
+      "facts",
+      "before"
+    ],
+    "additionalProperties": false,
+    "properties": {
+      "id": {
+        "type": "string",
+        "minLength": 1
+      },
+      "surface": {
+        "enum": [
+          "architecture",
+          "design-doc",
+          "gherkin",
+          "scene",
+          "screen",
+          "user-story"
+        ]
+      },
+      "basis": {
+        "enum": [
+          "design",
+          "simulation",
+          "fixture",
+          "observed",
+          "specified"
+        ]
+      },
+      "source": {
+        "type": "string",
+        "minLength": 1
+      },
+      "facts": {
+        "type": "array",
+        "minItems": 1,
+        "uniqueItems": true,
+        "items": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "before": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  }
+}

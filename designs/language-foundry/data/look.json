@@ -1,0 +1,22 @@
+{
+  "$schema": "../contracts/look.draft.schema.json",
+  "player": {
+    "speed": 1,
+    "least": 260,
+    "most": 900,
+    "click": 260,
+    "cps": 38,
+    "hover": 1300,
+    "hold": 1200,
+    "perWord": 250,
+    "gap": 260,
+    "speeds": [1, 1.5, 2, 0.5],
+    "height": 140,
+    "frameLoad": 8000
+  },
+  "panels": [
+    { "id": "dock", "selector": "#lf .lf-dock", "edge": "left", "variable": "--lf-dock", "min": 300, "max": 900, "size": 420 },
+    { "id": "client", "selector": "#lf .lf-client", "edge": "right", "variable": "--lf-client", "min": 320, "max": 1400, "size": 620 },
+    { "id": "player", "selector": ".player", "edge": "top", "variable": "--player-h", "min": 60, "max": 600, "size": 140 }
+  ]
+}

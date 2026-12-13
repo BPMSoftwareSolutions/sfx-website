@@ -1,0 +1,711 @@
+{
+  "$schema": "../../contracts/capability.draft.schema.json",
+  "catalogue": "sidefx:api-catalogue",
+  "source": {
+    "id": "publish-surface-wording",
+    "revision": 1,
+    "intent": "Publish an approved revision of a screen's wording as an immutable bundle, select it in the screen's manifest and see it in the client.",
+    "given": [
+      {
+        "name": "surface",
+        "type": "string",
+        "schema": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$"
+        }
+      },
+      {
+        "name": "locale",
+        "type": "string",
+        "schema": {
+          "type": "string",
+          "pattern": "^[a-z]{2}(-[A-Z]{2})?$"
+        }
+      },
+      {
+        "name": "revision",
+        "type": "integer",
+        "schema": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      {
+        "name": "approved",
+        "type": "object",
+        "schema": {
+          "type": "object",
+          "required": [
+            "by",
+            "at"
+          ],
+          "properties": {
+            "by": {
+              "type": "string"
+            },
+            "at": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    ],
+    "steps": [
+      {
+        "name": "project",
+        "provider": "project-wording",
+        "expression": {
+          "op": "object",
+          "fields": {
+            "surface": {
+              "op": "path",
+              "path": "surface"
+            },
+            "revision": {
+              "op": "path",
+              "path": "revision"
+            }
+          }
+        }
+      },
+      {
+        "name": "seal",
+        "expression": {
+          "op": "object",
+          "fields": {
+            "surface": {
+              "op": "path",
+              "path": "surface"
+            },
+            "locale": {
+              "op": "path",
+              "path": "locale"
+            },
+            "revision": {
+              "op": "path",
+              "path": "revision"
+            },
+            "approved": {
+              "op": "path",
+              "path": "approved"
+            },
+            "wording": {
+              "op": "path",
+              "path": "project.wording"
+            }
+          }
+        }
+      },
+      {
+        "name": "store",
+        "provider": "store-content-bundle",
+        "when": {
+          "op": "equals",
+          "left": {
+            "op": "path",
+            "path": "project.refused"
+          },
+          "right": {
+            "op": "literal",
+            "value": null
+          }
+        },
+        "expression": {
+          "op": "object",
+          "fields": {
+            "bundle": {
+              "op": "path",
+              "path": "seal"
+            }
+          }
+        }
+      },
+      {
+        "name": "select",
+        "provider": "select-content-revision",
+        "when": {
+          "op": "equals",
+          "left": {
+            "op": "path",
+            "path": "project.refused"
+          },
+          "right": {
+            "op": "literal",
+            "value": null
+          }
+        },
+        "expression": {
+          "op": "object",
+          "fields": {
+            "surface": {
+              "op": "path",
+              "path": "surface"
+            },
+            "locale": {
+              "op": "path",
+              "path": "locale"
+            },
+            "revision": {
+              "op": "path",
+              "path": "revision"
+            },
+            "digest": {
+              "op": "path",
+              "path": "store.digest"
+            }
+          }
+        }
+      },
+      {
+        "name": "verify",
+        "provider": "verify-in-client",
+        "when": {
+          "op": "equals",
+          "left": {
+            "op": "path",
+            "path": "project.refused"
+          },
+          "right": {
+            "op": "literal",
+            "value": null
+          }
+        },
+        "expression": {
+          "op": "object",
+          "fields": {
+            "surface": {
+              "op": "path",
+              "path": "surface"
+            },
+            "revision": {
+              "op": "path",
+              "path": "revision"
+            },
+            "digest": {
+              "op": "path",
+              "path": "store.digest"
+            }
+          }
+        }
+      }
+    ],
+    "outcomes": [
+      {
+        "id": "PUBLISHED",
+        "classification": "success",
+        "when": {
+          "op": "equals",
+          "left": {
+            "op": "path",
+            "path": "verify.shown"
+          },
+          "right": {
+            "op": "literal",
+            "value": true
+          }
+        }
+      },
+      {
+        "id": "NOT_SHOWN",
+        "classification": "failure",
+        "when": {
+          "op": "equals",
+          "left": {
+            "op": "path",
+            "path": "verify.shown"
+          },
+          "right": {
+            "op": "literal",
+            "value": false
+          }
+        }
+      },
+      {
+        "id": "SOURCE_CHANGED",
+        "classification": "failure",
+        "when": {
+          "op": "equals",
+          "left": {
+            "op": "path",
+            "path": "project.refused"
+          },
+          "right": {
+            "op": "literal",
+            "value": "excerpt"
+          }
+        }
+      },
+      {
+        "id": "MEANING_CHANGED",
+        "classification": "failure",
+        "when": {
+          "op": "equals",
+          "left": {
+            "op": "path",
+            "path": "project.refused"
+          },
+          "right": {
+            "op": "literal",
+            "value": "facts"
+          }
+        }
+      },
+      {
+        "id": "PLACEHOLDERS_CHANGED",
+        "classification": "failure",
+        "when": {
+          "op": "equals",
+          "left": {
+            "op": "path",
+            "path": "project.refused"
+          },
+          "right": {
+            "op": "literal",
+            "value": "placeholders"
+          }
+        }
+      }
+    ],
+    "providers": [
+      {
+        "id": "project-wording",
+        "request": {
+          "type": "object",
+          "required": [
+            "surface",
+            "revision"
+          ]
+        },
+        "answer": {
+          "type": "object",
+          "required": [
+            "wording",
+            "refused"
+          ],
+          "properties": {
+            "refused": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "enum": [
+                "excerpt",
+                "facts",
+                "placeholders",
+                "fields",
+                null
+              ]
+            },
+            "wording": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "description": "Each passage's wording in the revision, by its content id.",
+              "additionalProperties": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      },
+      {
+        "id": "store-content-bundle",
+        "request": {
+          "type": "object",
+          "required": [
+            "bundle"
+          ]
+        },
+        "answer": {
+          "type": "object",
+          "required": [
+            "digest",
+            "at"
+          ],
+          "properties": {
+            "digest": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}$"
+            }
+          }
+        }
+      },
+      {
+        "id": "verify-in-client",
+        "request": {
+          "type": "object",
+          "required": [
+            "surface",
+            "revision",
+            "digest"
+          ]
+        },
+        "answer": {
+          "type": "object",
+          "required": [
+            "shown",
+            "moments"
+          ],
+          "properties": {
+            "shown": {
+              "type": "boolean"
+            }
+          }
+        }
+      }
+    ],
+    "examples": [
+      {
+        "label": "Files, revision 1",
+        "given": {
+          "surface": "files",
+          "locale": "en",
+          "revision": 1,
+          "approved": {
+            "by": "You",
+            "at": "2026-12-13T10:42:00Z"
+          }
+        },
+        "answers": {
+          "project": {
+            "wording": {
+              "files.head": "The console's files",
+              "files.line": "{files} files · {bytes} · live-circuit/circuit, as listed {listed}",
+              "files.progress": "{done} of {files} files converted · {bytes} replaced",
+              "files.folder": "{files} files · {bytes}",
+              "files.column.file": "File",
+              "files.column.size": "Size",
+              "files.column.listed": "Listed",
+              "files.column.found": "Mechanics found by rule",
+              "files.column.state": "State",
+              "files.state.code.label": "Code",
+              "files.state.code.detail": "Still a file the browser runs as code.",
+              "files.state.sej.label": "Matched in browser tests",
+              "files.state.sej.detail": "In every example tested, the browser showed the same result and behaved the same way with the original file and with its SEJ running through the frontend kernel.",
+              "files.state.replaced.label": "Replaced",
+              "files.state.replaced.detail": "The file was removed. The kernel's manifest pins its SEJ sources by digest.",
+              "files.state.staying.label": "Stays until its importers leave",
+              "files.state.staying.detail": "Converted files no longer use this helper. It's removed when the last file that imports it is replaced.",
+              "files.state.document.label": "SEJ document",
+              "files.state.document.detail": "The file was removed. Its SEJ document is in its place, and the page starts from that document.",
+              "files.documents": "{n} SEJ documents, as sfx-platform holds them at {commit}",
+              "files.open-document": "Open its SEJ document",
+              "files.unread": "Not read yet",
+              "files.unread.detail": "The coding agent has a copy of the circuit folder only. Files in other folders are read when their use case comes up.",
+              "files.plan": "Conversion order",
+              "files.plan.detail": "The use cases, in the order the files move: what each one teaches the kernel, and which files go with it."
+            },
+            "refused": null
+          },
+          "store": {
+            "digest": "sha256:19b0de003c5e5d32ff8f40ae7d8617d9a64ed4f3c81e46fbf803e92880ba3f8f",
+            "at": "content/files/en/1.json"
+          },
+          "select": {
+            "selected": 1,
+            "previous": 0,
+            "digest": "sha256:19b0de003c5e5d32ff8f40ae7d8617d9a64ed4f3c81e46fbf803e92880ba3f8f"
+          },
+          "verify": {
+            "shown": true,
+            "moments": 3,
+            "revision": 1
+          }
+        },
+        "expect": {
+          "outcome": "PUBLISHED"
+        }
+      },
+      {
+        "label": "Files, revision 2",
+        "given": {
+          "surface": "files",
+          "locale": "en",
+          "revision": 2,
+          "approved": {
+            "by": "You",
+            "at": "2026-12-13T14:05:00Z"
+          }
+        },
+        "answers": {
+          "project": {
+            "wording": {
+              "files.head": "The console's files",
+              "files.line": "{files} files · {bytes} · live-circuit/circuit, as listed {listed}",
+              "files.progress": "{done} of {files} files converted · {bytes} replaced",
+              "files.folder": "{files} files · {bytes}",
+              "files.column.file": "File",
+              "files.column.size": "Size",
+              "files.column.listed": "Listed",
+              "files.column.found": "Mechanics found by rule",
+              "files.column.state": "State",
+              "files.state.code.label": "Code",
+              "files.state.code.detail": "Still a file the browser runs as code.",
+              "files.state.sej.label": "Matched in browser tests",
+              "files.state.sej.detail": "In every example tested, the browser showed the same result and behaved the same way with the original file and with its SEJ running through the frontend kernel.",
+              "files.state.replaced.label": "Replaced",
+              "files.state.replaced.detail": "The file was removed. The kernel's manifest pins its SEJ sources by digest.",
+              "files.state.staying.label": "Stays until its importers are replaced",
+              "files.state.staying.detail": "Converted files no longer use this helper. It's removed when the last file that imports it is replaced.",
+              "files.state.document.label": "SEJ document",
+              "files.state.document.detail": "The file was removed. Its SEJ document is in its place, and the page starts from that document.",
+              "files.documents": "{n} SEJ documents, as sfx-platform holds them at {commit}",
+              "files.open-document": "Open its SEJ document",
+              "files.unread": "Not read yet",
+              "files.unread.detail": "The coding agent has a copy of the circuit folder only. Files in other folders are read when their use case comes up.",
+              "files.plan": "Conversion order",
+              "files.plan.detail": "The use cases, in the order the files move: what each one teaches the kernel, and which files go with it."
+            },
+            "refused": null
+          },
+          "store": {
+            "digest": "sha256:640fcbc0ea6a0d96f4a2b3ad4a660607bdfdd67bb4da3b356d8d38d6fb53e222",
+            "at": "content/files/en/2.json"
+          },
+          "select": {
+            "selected": 2,
+            "previous": 1,
+            "digest": "sha256:640fcbc0ea6a0d96f4a2b3ad4a660607bdfdd67bb4da3b356d8d38d6fb53e222"
+          },
+          "verify": {
+            "shown": true,
+            "moments": 1,
+            "revision": 2
+          }
+        },
+        "expect": {
+          "outcome": "PUBLISHED"
+        }
+      },
+      {
+        "label": "A source that changed under its review",
+        "given": {
+          "surface": "files",
+          "locale": "en",
+          "revision": 3,
+          "approved": {
+            "by": "You",
+            "at": "2026-12-13T16:00:00Z"
+          }
+        },
+        "answers": {
+          "project": {
+            "wording": null,
+            "refused": "excerpt"
+          }
+        },
+        "expect": {
+          "outcome": "SOURCE_CHANGED"
+        }
+      }
+    ],
+    "feature": {
+      "id": "publish-surface-wording",
+      "title": "Publish a screen's wording",
+      "status": "proposed-for-review",
+      "story": {
+        "as": "someone who looks after a screen's words",
+        "want": "an approved revision live in every client without a front-end build",
+        "soThat": "a wording correction is a content publication and a rollback is a selection"
+      },
+      "purpose": "An approved revision is projected exactly as it was reviewed, sealed as an immutable bundle, stored in cloud storage by its digest and selected in the screen's manifest for its locale. Clients resolve the manifest, verify the bundle by its digest and draw one revision across the screen. The run ends when the client has been seen showing it.",
+      "input": {
+        "contract": "publish-surface-wording-request.v1",
+        "fields": [
+          {
+            "name": "surface",
+            "type": "string"
+          },
+          {
+            "name": "locale",
+            "type": "string"
+          },
+          {
+            "name": "revision",
+            "type": "integer"
+          },
+          {
+            "name": "approved",
+            "type": "object"
+          }
+        ]
+      },
+      "event": {
+        "id": "publish-surface-wording-requested",
+        "responsibility": "the approved revision is published"
+      },
+      "outcomes": [
+        {
+          "id": "PUBLISHED",
+          "classification": "success",
+          "says": "The bundle is stored by its digest, selected in the manifest, and seen in the client.",
+          "decidedBy": {
+            "step": "verify",
+            "path": "shown",
+            "is": true
+          }
+        },
+        {
+          "id": "NOT_SHOWN",
+          "classification": "failure",
+          "says": "The client didn't show the revision the manifest selects.",
+          "decidedBy": {
+            "step": "verify",
+            "path": "shown",
+            "is": false
+          }
+        },
+        {
+          "id": "SOURCE_CHANGED",
+          "classification": "failure",
+          "says": "A passage's source text changed after it was reviewed.",
+          "decidedBy": {
+            "step": "project",
+            "path": "refused",
+            "is": "excerpt"
+          }
+        },
+        {
+          "id": "MEANING_CHANGED",
+          "classification": "failure",
+          "says": "A passage's facts no longer match its record.",
+          "decidedBy": {
+            "step": "project",
+            "path": "refused",
+            "is": "facts"
+          }
+        },
+        {
+          "id": "PLACEHOLDERS_CHANGED",
+          "classification": "failure",
+          "says": "A passage lost or gained a placeholder.",
+          "decidedBy": {
+            "step": "project",
+            "path": "refused",
+            "is": "placeholders"
+          }
+        }
+      ],
+      "providers": [
+        {
+          "id": "project-wording",
+          "step": "project",
+          "kind": "capability",
+          "says": "Project the approved revision against every record, exactly as reviewed",
+          "takes": [
+            "surface",
+            "revision"
+          ]
+        },
+        {
+          "id": "store-content-bundle",
+          "step": "store",
+          "kind": "platform",
+          "says": "Store the sealed bundle in cloud storage, immutable, by its digest",
+          "takes": [
+            "bundle"
+          ]
+        },
+        {
+          "id": "select-content-revision",
+          "step": "select",
+          "kind": "capability",
+          "says": "Select the revision in the screen's manifest for its locale",
+          "takes": [
+            "surface",
+            "locale",
+            "revision",
+            "digest"
+          ],
+          "spec": "select-content-revision"
+        },
+        {
+          "id": "verify-in-client",
+          "step": "verify",
+          "kind": "platform",
+          "says": "Open the client on each state the screen draws and see the revision shown",
+          "takes": [
+            "surface",
+            "revision",
+            "digest"
+          ]
+        }
+      ],
+      "scenarios": [
+        {
+          "id": "an-approved-revision-is-seen-in-the-client",
+          "title": "An approved revision is seen in the client",
+          "status": "proposed-for-review",
+          "given": [
+            "revision 1 of the Files screen, approved as a screen"
+          ],
+          "when": [
+            "the approved revision is published"
+          ],
+          "then": [
+            "the bundle is stored by its digest and selected in the manifest",
+            "the client shows revision 1 on every state it draws",
+            "the outcome is PUBLISHED"
+          ],
+          "fixtures": [
+            "Files, revision 1"
+          ]
+        },
+        {
+          "id": "a-correction-needs-no-build",
+          "title": "A correction needs no build",
+          "status": "proposed-for-review",
+          "given": [
+            "revision 2, one label changed"
+          ],
+          "when": [
+            "the approved revision is published"
+          ],
+          "then": [
+            "the client shows revision 2 with no front-end deployment",
+            "the outcome is PUBLISHED"
+          ],
+          "fixtures": [
+            "Files, revision 2"
+          ]
+        },
+        {
+          "id": "a-source-that-changed-is-reviewed-again",
+          "title": "A source that changed is reviewed again",
+          "status": "proposed-for-review",
+          "given": [
+            "a passage whose source text changed after it was reviewed"
+          ],
+          "when": [
+            "the approved revision is published"
+          ],
+          "then": [
+            "nothing is stored",
+            "the outcome is SOURCE_CHANGED"
+          ],
+          "fixtures": [
+            "A source that changed under its review"
+          ]
+        }
+      ],
+      "levels": [
+        {
+          "id": "published",
+          "sli": "p95 time of a run, from the request to the client seen showing it",
+          "slo": "under 90 s",
+          "baseline": "proposed",
+          "measures": "run"
+        },
+        {
+          "id": "seen",
+          "sli": "p95 time from the manifest's selection to a client showing it",
+          "slo": "under 10 s",
+          "baseline": "proposed",
+          "measures": "step:verify"
+        }
+      ]
+    }
+  }
+}

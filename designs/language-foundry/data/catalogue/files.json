@@ -1,0 +1,86 @@
+{
+  "$schema": "../../contracts/catalogue.draft.schema.json",
+  "surface": "files",
+  "locale": "en",
+  "about": "The reviewed wording of the Files screen, by revision. A revision holds only what it changes over the one before it; every passage it doesn't name keeps its wording. Revision 0 is the words the client was built with. Each change keeps the route that produced it, the reason it was written, and every alternative refused on the way, with what refused it.",
+  "revisions": [
+    {
+      "n": 1,
+      "scene": "files-screen",
+      "approved": { "by": "You", "at": "2026-12-13T10:42:00Z", "as": "screen" },
+      "says": "The first editorial pass: nine passages reworded, sixteen kept as they read.",
+      "changes": {
+        "files.progress": {
+          "text": "{done} of {files} files converted · {bytes} replaced",
+          "route": "frontier",
+          "why": "The count includes files that matched in tests but still run as code, so “on the kernel” claims more than it counts. “Converted” is true of every file it counts.",
+          "alternatives": [
+            { "text": "{done} files converted · {bytes} replaced", "refused": { "check": "placeholders", "found": "{files} is gone, so the line no longer says out of how many." } }
+          ]
+        },
+        "files.column.found": {
+          "text": "Mechanics found by rule",
+          "route": "frontier",
+          "why": "“Found by rule” doesn't say what was found. The column holds mechanics."
+        },
+        "files.state.sej.label": {
+          "text": "Matched in browser tests",
+          "route": "frontier",
+          "why": "Someone new to the screen has to guess what “held” means. This says what happened, and no more.",
+          "alternatives": [
+            { "text": "Ready to replace", "refused": { "check": "facts", "found": "It states replace.approved, an approval the parity receipt never made. Replacing stays the replacement's decision." } }
+          ]
+        },
+        "files.state.sej.detail": {
+          "text": "In every example tested, the browser showed the same result and behaved the same way with the original file and with its SEJ running through the frontend kernel.",
+          "route": "frontier",
+          "why": "“Draws and does” and “parity example” are the design's words. This says what the browser saw, and keeps the frontend kernel by its name."
+        },
+        "files.state.replaced.detail": {
+          "text": "The file was removed. The kernel's manifest pins its SEJ sources by digest.",
+          "route": "frontier",
+          "why": "“Has left” is an idiom. Removed is what happened."
+        },
+        "files.state.staying.detail": {
+          "text": "Converted files no longer use this helper. It's removed when the last file that imports it is replaced.",
+          "route": "frontier",
+          "why": "The semicolon hid two facts in one breath. Two sentences say when it goes."
+        },
+        "files.state.document.detail": {
+          "text": "The file was removed. Its SEJ document is in its place, and the page starts from that document.",
+          "route": "frontier",
+          "why": "“Stands where it stood” and “boots” read as idiom. This keeps all three facts in plain words."
+        },
+        "files.unread.detail": {
+          "text": "The coding agent has a copy of the circuit folder only. Files in other folders are read when their use case comes up.",
+          "route": "frontier",
+          "why": "“When their turn comes” doesn't say what decides the turn. Their use case does."
+        },
+        "files.plan": {
+          "text": "Conversion order",
+          "route": "frontier",
+          "why": "“The order” of what? The lens is the order files are converted in."
+        }
+      },
+      "kept": {
+        "route": "frontier",
+        "why": "These already say what they mean to someone new to the screen. Plain words that work are left alone.",
+        "ids": ["files.head", "files.line", "files.folder", "files.column.file", "files.column.size", "files.column.listed", "files.column.state", "files.state.code.label", "files.state.code.detail", "files.state.replaced.label", "files.state.staying.label", "files.state.document.label", "files.documents", "files.open-document", "files.unread", "files.plan.detail"]
+      }
+    },
+    {
+      "n": 2,
+      "scene": "correct-and-restore",
+      "approved": { "by": "You", "at": "2026-12-13T14:05:00Z", "as": "screen" },
+      "says": "One label brought into step with the detail revision 1 gave it.",
+      "changes": {
+        "files.state.staying.label": {
+          "text": "Stays until its importers are replaced",
+          "route": "person",
+          "why": "Revision 1 says this helper goes when the last file importing it is replaced. The label still said “leave”, the design's idiom for it."
+        }
+      },
+      "kept": { "route": "reuse", "why": "Every other passage keeps revision 1's approved wording.", "ids": [] }
+    }
+  ]
+}

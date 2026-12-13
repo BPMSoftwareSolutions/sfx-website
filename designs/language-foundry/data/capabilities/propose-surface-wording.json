@@ -1,0 +1,145 @@
+{
+  "$schema": "../../contracts/capability.draft.schema.json",
+  "catalogue": "sidefx:api-catalogue",
+  "source": {
+    "id": "propose-surface-wording",
+    "revision": 1,
+    "intent": "Propose wording for a screen's passages by the cheapest route that qualifies, every candidate held to the editorial rules and the projector.",
+    "given": [
+      { "name": "surface", "type": "string", "schema": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" } },
+      { "name": "passages", "type": "array", "required": false, "schema": { "type": "array", "items": { "type": "string" } } },
+      { "name": "offered", "type": "object", "required": false, "schema": { "type": "object", "additionalProperties": { "type": "string" } } },
+      { "name": "findings", "type": "array", "required": false, "schema": { "type": "array", "items": { "type": "object" } } }
+    ],
+    "steps": [
+      {
+        "name": "read",
+        "provider": "read-surface-passages",
+        "expression": { "op": "object", "fields": { "surface": { "op": "path", "path": "surface" }, "passages": { "op": "path", "path": "passages" } } }
+      },
+      {
+        "name": "reuse",
+        "provider": "match-approved-wording",
+        "expression": { "op": "object", "fields": { "surface": { "op": "path", "path": "surface" }, "records": { "op": "path", "path": "read.records" }, "offered": { "op": "path", "path": "offered" } } }
+      },
+      {
+        "name": "typesafe",
+        "provider": "ask-system-one",
+        "when": { "op": "greater-than", "left": { "op": "path", "path": "reuse.counts.typesafe" }, "right": { "op": "literal", "value": 0 } },
+        "expression": { "op": "object", "fields": { "family": { "op": "path", "path": "reuse.family" }, "passages": { "op": "path", "path": "reuse.typesafe" } } },
+        "role": {
+          "selection": "typesafe-ai",
+          "instructions": "For each passage, choose the wording its qualified family gives for its facts. Answer only from the family's approved examples.",
+          "answers": { "type": "object", "required": ["candidates"], "properties": { "candidates": { "type": "array", "items": { "type": "object", "required": ["id", "text", "facts"], "properties": { "id": { "type": "string" }, "text": { "type": "string" }, "facts": { "type": "array", "items": { "type": "string" } } } } } } }
+        }
+      },
+      {
+        "name": "frontier",
+        "provider": "ask-model",
+        "when": { "op": "greater-than", "left": { "op": "path", "path": "reuse.counts.frontier" }, "right": { "op": "literal", "value": 0 } },
+        "expression": { "op": "object", "fields": { "screen": { "op": "path", "path": "read.screen" }, "passages": { "op": "path", "path": "reuse.frontier" }, "findings": { "op": "path", "path": "findings" } } },
+        "role": {
+          "selection": "gemini",
+          "instructions": "You are given one screen whole: every passage with the unit it is read in, its reader, the question it answers, its facts, its basis and its placeholders. For each passage, keep the wording when it already says what it means to someone new to the screen; otherwise write wording that says the same facts plainly, in the words that person would use. Declare the facts each candidate states. Keep every placeholder and every name the passage keeps. Name any distinction the source leaves unclear. Where findings are given, they are what refused your last answer: answer those passages again.",
+          "answers": { "type": "object", "required": ["candidates"], "properties": { "candidates": { "type": "array", "items": { "type": "object", "required": ["id", "text", "facts"], "properties": { "id": { "type": "string" }, "text": { "type": "string" }, "facts": { "type": "array", "items": { "type": "string" } }, "kept": { "type": "boolean" }, "why": { "type": "string" }, "unclear": { "type": "string" } } } } } }
+        }
+      },
+      {
+        "name": "hold",
+        "provider": "apply-editorial-rules",
+        "expression": { "op": "object", "fields": { "records": { "op": "path", "path": "read.records" }, "reused": { "op": "path", "path": "reuse.matched" }, "offered": { "op": "path", "path": "offered" }, "typesafe": { "op": "path", "path": "typesafe.candidates" }, "frontier": { "op": "path", "path": "frontier.candidates" } } }
+      },
+      {
+        "name": "check",
+        "provider": "project-wording",
+        "expression": { "op": "object", "fields": { "records": { "op": "path", "path": "read.records" }, "candidates": { "op": "path", "path": "hold.held" } } }
+      }
+    ],
+    "outcomes": [
+      { "id": "PROPOSED", "classification": "success", "when": { "op": "equals", "left": { "op": "add", "left": { "op": "path", "path": "hold.counts.refused" }, "right": { "op": "path", "path": "check.counts.refused" } }, "right": { "op": "literal", "value": 0 } } },
+      { "id": "REFUSED", "classification": "failure", "when": { "op": "greater-than", "left": { "op": "add", "left": { "op": "path", "path": "hold.counts.refused" }, "right": { "op": "path", "path": "check.counts.refused" } }, "right": { "op": "literal", "value": 0 } } }
+    ],
+    "providers": [
+      { "id": "read-surface-passages", "request": { "type": "object", "required": ["surface"], "properties": { "surface": { "type": "string" }, "passages": { "type": ["array", "null"] } } }, "answer": { "type": "object", "required": ["screen", "records", "counts"], "properties": { "screen": { "type": "string" }, "records": { "type": "string" }, "counts": { "type": "object", "required": ["units", "passages", "pinned"] } } } },
+      { "id": "match-approved-wording", "request": { "type": "object", "required": ["surface", "records"] }, "answer": { "type": "object", "required": ["matched", "counts"], "properties": { "counts": { "type": "object", "required": ["matched", "typesafe", "frontier"] } } } },
+      { "id": "apply-editorial-rules", "request": { "type": "object", "required": ["records"] }, "answer": { "type": "object", "required": ["held", "counts"], "properties": { "counts": { "type": "object", "required": ["held", "refused"] } } } },
+      { "id": "project-wording", "request": { "type": "object", "required": ["records", "candidates"] }, "answer": { "type": "object", "required": ["counts"], "properties": { "counts": { "type": "object", "required": ["projected", "refused"] } } } }
+    ],
+    "examples": [
+      {
+        "label": "Files, the first pass",
+        "given": { "surface": "files" },
+        "answers": {
+          "read": { "screen": "files", "records": "files@frontend-kernel/data/surface.json", "counts": { "units": 12, "passages": 25, "pinned": 25 } },
+          "reuse": { "matched": [], "family": null, "typesafe": [], "frontier": "every passage of files", "counts": { "matched": 0, "typesafe": 0, "frontier": 25 } },
+          "frontier": { "candidates": "25 candidates: 9 reworded, 16 kept", "counts": { "reworded": 9, "kept": 16, "unclear": 1 } },
+          "hold": { "held": "25 candidates", "counts": { "held": 25, "refused": 0 }, "rules": [] },
+          "check": { "counts": { "projected": 23, "refused": 2 }, "refused": [ { "id": "files.state.sej.label", "check": "facts", "found": "adds replace.approved" }, { "id": "files.progress", "check": "placeholders", "found": "drops {files}" } ] }
+        },
+        "expect": { "outcome": "REFUSED" }
+      },
+      {
+        "label": "Files, the refusals sent back",
+        "given": { "surface": "files", "passages": ["files.state.sej.label", "files.progress"], "findings": [ { "id": "files.state.sej.label", "check": "facts", "found": "adds replace.approved" }, { "id": "files.progress", "check": "placeholders", "found": "drops {files}" } ] },
+        "answers": {
+          "read": { "screen": "files", "records": "2 of files", "counts": { "units": 2, "passages": 2, "pinned": 2 } },
+          "reuse": { "matched": [], "family": null, "typesafe": [], "frontier": ["files.state.sej.label", "files.progress"], "counts": { "matched": 0, "typesafe": 0, "frontier": 2 } },
+          "frontier": { "candidates": "2 candidates, both reworded again", "counts": { "reworded": 2, "kept": 0, "unclear": 0 } },
+          "hold": { "held": "2 candidates", "counts": { "held": 2, "refused": 0 }, "rules": [] },
+          "check": { "counts": { "projected": 2, "refused": 0 }, "refused": [] }
+        },
+        "expect": { "outcome": "PROPOSED" }
+      },
+      {
+        "label": "Files, your own wording",
+        "given": { "surface": "files", "passages": ["files.state.staying.label"], "offered": { "files.state.staying.label": "Stays until its importers are replaced" } },
+        "answers": {
+          "read": { "screen": "files", "records": "1 of files", "counts": { "units": 1, "passages": 1, "pinned": 1 } },
+          "reuse": { "matched": [], "family": "file-state", "typesafe": [], "frontier": [], "counts": { "matched": 0, "typesafe": 0, "frontier": 0 } },
+          "hold": { "held": "1 candidate, yours", "counts": { "held": 1, "refused": 0 }, "rules": ["status-names-evidence@1"] },
+          "check": { "counts": { "projected": 1, "refused": 0 }, "refused": [] }
+        },
+        "expect": { "outcome": "PROPOSED" }
+      }
+    ],
+    "feature": {
+      "id": "propose-surface-wording",
+      "title": "Propose a screen's wording",
+      "status": "proposed-for-review",
+      "story": { "as": "someone who looks after a screen's words", "want": "new wording proposed for the whole screen, by the cheapest route that can be trusted with it", "soThat": "the screen reads plainly and no state comes to mean something it doesn't" },
+      "purpose": "A screen is read as a whole, so its wording is proposed as a whole: each passage with the unit it's read in, the reader and the question it answers, and the facts it must keep. Approved wording is reused, a qualified rule writes what it can, TypeSafe AI takes the families it has qualified on, and the frontier model takes the rest. Every candidate, whichever route wrote it, is held to the editorial rules and the projector before anyone reviews it.",
+      "input": {
+        "contract": "propose-surface-wording-request.v1",
+        "fields": [
+          { "name": "surface", "type": "string" },
+          { "name": "passages", "type": "array" },
+          { "name": "offered", "type": "object" },
+          { "name": "findings", "type": "array" }
+        ]
+      },
+      "event": { "id": "propose-surface-wording-requested", "responsibility": "the screen's wording is proposed" },
+      "outcomes": [
+        { "id": "PROPOSED", "classification": "success", "says": "Every candidate holds the rules and the projector, ready to review as a screen." },
+        { "id": "REFUSED", "classification": "failure", "says": "A candidate broke a rule or the projector. What was found goes back to the route that wrote it." }
+      ],
+      "providers": [
+        { "id": "read-surface-passages", "step": "read", "kind": "platform", "says": "Read the screen's passages at their content ids, each excerpt pinned by its SHA-256", "takes": ["surface", "passages"] },
+        { "id": "match-approved-wording", "step": "reuse", "kind": "capability", "says": "Reuse approved wording whose meaning matches exactly, and route the rest", "takes": ["surface", "records", "offered"] },
+        { "id": "ask-system-one", "step": "typesafe", "kind": "model", "says": "Ask TypeSafe AI for the families it has qualified on", "takes": ["family", "passages"] },
+        { "id": "ask-model", "step": "frontier", "kind": "model", "says": "Ask the frontier model for the rest, with the whole screen in view", "takes": ["screen", "passages", "findings"] },
+        { "id": "apply-editorial-rules", "step": "hold", "kind": "capability", "says": "Hold every candidate to the qualified rules and the names it keeps", "takes": ["records", "reused", "offered", "typesafe", "frontier"] },
+        { "id": "project-wording", "step": "check", "kind": "capability", "says": "Project every candidate against its record: excerpt, facts, placeholders and fields", "takes": ["records", "candidates"] }
+      ],
+      "scenarios": [
+        { "id": "a-first-pass-goes-to-the-frontier-model", "title": "A screen's first pass goes to the frontier model", "status": "proposed-for-review", "given": ["the Files screen with no approved wording", "no editorial rule and no family TypeSafe AI has qualified on"], "when": ["the screen's wording is proposed"], "then": ["every passage goes to the frontier model in one call", "every candidate is held to the rules and the projector"], "fixtures": ["Files, the first pass"] },
+        { "id": "a-candidate-that-adds-a-fact-is-refused", "title": "A candidate that adds a fact is refused", "status": "proposed-for-review", "given": ["“Ready to replace” for a file that only matched in tests"], "when": ["the projector checks it"], "then": ["the outcome is REFUSED, naming replace.approved"], "fixtures": ["Files, the first pass"] },
+        { "id": "what-was-found-goes-back", "title": "What was found goes back to the model", "status": "proposed-for-review", "given": ["two refused candidates and what refused them"], "when": ["the screen's wording is proposed again for those two"], "then": ["the outcome is PROPOSED"], "fixtures": ["Files, the refusals sent back"] },
+        { "id": "your-own-wording-asks-no-model", "title": "Your own wording asks no model", "status": "proposed-for-review", "given": ["your wording for one label", "every other passage approved"], "when": ["the screen's wording is proposed"], "then": ["no model is called", "the outcome is PROPOSED"], "fixtures": ["Files, your own wording"] }
+      ],
+      "levels": [
+        { "id": "proposed", "sli": "p95 time of a run, from the request to its outcome", "slo": "under 60 s", "baseline": "proposed", "measures": "run" },
+        { "id": "frontier-call", "sli": "p95 time of the frontier call for one screen", "slo": "under 45 s", "baseline": "proposed", "measures": "step:frontier" }
+      ]
+    }
+  }
+}

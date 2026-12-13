@@ -1,0 +1,76 @@
+{
+  "$schema": "../contracts/needs.draft.schema.json",
+  "about": "What the backend must add for these screens, each with the scenes' beats that rely on it.",
+  "needs": [
+    {
+      "id": "foundry-place",
+      "where": "sfx-platform",
+      "title": "Language foundry, a place of the shell",
+      "what": "A place on the rail with three views: Screens (each screen whose words it looks after, opened on the screen as the client draws it beside its passages), Rules (the checks, the routes and the editorial rules) and Publications (each screen's manifest by locale, every published revision and its receipt). The agent's dock works words here as it works circuits elsewhere.",
+      "beats": ["files-screen#open", "files-screen#draft", "files-screen#receipt", "correct-and-restore#manifest"]
+    },
+    {
+      "id": "content-ids",
+      "where": "sfx-platform",
+      "title": "Every place words appear carries a content id",
+      "what": "Each word a surface draws is read through a stable content id bound to its pointer in the surface's data, with its role and where it shows. The inventory is read from these bindings, never by scraping the page.",
+      "beats": ["files-screen#unit", "files-screen#inventory"]
+    },
+    {
+      "id": "content-reader",
+      "where": "sfx-platform",
+      "title": "The client reads its words from the manifest",
+      "what": "A client resolves its surface's manifest for its locale, reads the selected bundle, verifies it by its digest and draws one revision across the whole screen, falling back to the words it was built with only when no revision is selected. A wording correction is a publication and a rollback a selection; neither needs a front-end build.",
+      "beats": ["files-screen#verify", "correct-and-restore#shown", "correct-and-restore#back"]
+    },
+    {
+      "id": "state-detail-guide",
+      "where": "sfx-platform",
+      "title": "A state's detail is a guide, not a tooltip",
+      "what": "The Files screen gives each state's detail only as the browser's title attribute, which keyboard and screen reader users never reach. The state chip opens its detail as a guide popup on hover and keyboard focus, the way every icon that guides does.",
+      "beats": ["files-screen#finding"]
+    },
+    {
+      "id": "foundry-capabilities",
+      "where": "api-catalogue",
+      "title": "Propose, publish and select, as catalogue capabilities",
+      "what": "propose-surface-wording, publish-surface-wording and select-content-revision, authored by the catalogue from the SEJ and feature specs this design keeps, with their fixtures. Publish binds select as its provider; restoring a revision runs select alone.",
+      "beats": ["files-screen#route", "files-screen#second", "files-screen#publish", "correct-and-restore#publish", "correct-and-restore#restore"]
+    },
+    {
+      "id": "editorial-rules",
+      "where": "api-catalogue",
+      "title": "Editorial rules as data, with revisions and fixtures",
+      "what": "apply-editorial-rules holds every candidate, from any route, to the rules that apply to its unit and role and to the names its passage keeps. A rule says which words imply which facts; a candidate implying a fact its passage doesn't have is refused. Each rule keeps its revisions and fixtures, held-out passages among them, and is kept by the person from the decisions it was drawn from.",
+      "beats": ["files-screen#draft", "files-screen#held-out", "files-screen#keep", "correct-and-restore#checked"]
+    },
+    {
+      "id": "projector-provider",
+      "where": "kernels",
+      "title": "The projector runs on the Python kernel",
+      "what": "project.py, the reference package's projector, profiled onto the Python kernel by its digest as the provider project-wording: each record against its candidate or catalogue entry, refusing a changed excerpt, changed facts, changed placeholders and any field that isn't words. Propose and publish call the same one.",
+      "beats": ["files-screen#refused", "files-screen#reveal", "correct-and-restore#checked"]
+    },
+    {
+      "id": "content-bundles",
+      "where": "api-catalogue",
+      "title": "Bundles and manifests in cloud storage",
+      "what": "store-content-bundle writes each sealed bundle once, immutable, named by its SHA-256; the manifest names the selected revision for each surface and locale and keeps every published one. read-content-bundle checks a bundle's bytes against its digest before it's ever selected.",
+      "beats": ["files-screen#publish", "correct-and-restore#restore", "correct-and-restore#forward"]
+    },
+    {
+      "id": "verify-in-client",
+      "where": "sfx-platform",
+      "title": "A publication is seen in the client",
+      "what": "verify-in-client opens the client in a browser on each state the screen draws and reads what it shows: every passage's wording as the revision has it, placeholders filled, the accessible name of each control and whether the words fit. The publication ends only when it has been seen.",
+      "beats": ["files-screen#verify", "correct-and-restore#shown"]
+    },
+    {
+      "id": "typesafe-families",
+      "where": "models",
+      "title": "TypeSafe AI qualified one family at a time",
+      "what": "The routes keep, for each content family, whether TypeSafe AI has qualified on it: its held-out examples, the distinctions it kept, the share accepted unchanged and the cost of each accepted item. match-approved-wording routes a qualified family's passages to it and the rest to the frontier model.",
+      "beats": ["files-screen#route"]
+    }
+  ]
+}

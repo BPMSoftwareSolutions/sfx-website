@@ -1,0 +1,542 @@
+{
+  "$schema": "../../contracts/capability.draft.schema.json",
+  "catalogue": "sidefx:api-catalogue",
+  "source": {
+    "id": "select-content-revision",
+    "revision": 1,
+    "intent": "Select a published revision of a screen's wording in its manifest, after checking the bundle by its digest.",
+    "given": [
+      {
+        "name": "surface",
+        "type": "string",
+        "schema": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$"
+        }
+      },
+      {
+        "name": "locale",
+        "type": "string",
+        "schema": {
+          "type": "string",
+          "pattern": "^[a-z]{2}(-[A-Z]{2})?$"
+        }
+      },
+      {
+        "name": "revision",
+        "type": "integer",
+        "schema": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      {
+        "name": "digest",
+        "type": "string",
+        "schema": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        }
+      }
+    ],
+    "steps": [
+      {
+        "name": "manifest",
+        "provider": "read-content-manifest",
+        "expression": {
+          "op": "object",
+          "fields": {
+            "surface": {
+              "op": "path",
+              "path": "surface"
+            },
+            "locale": {
+              "op": "path",
+              "path": "locale"
+            }
+          }
+        }
+      },
+      {
+        "name": "bundle",
+        "provider": "read-content-bundle",
+        "expression": {
+          "op": "object",
+          "fields": {
+            "surface": {
+              "op": "path",
+              "path": "surface"
+            },
+            "locale": {
+              "op": "path",
+              "path": "locale"
+            },
+            "revision": {
+              "op": "path",
+              "path": "revision"
+            },
+            "digest": {
+              "op": "path",
+              "path": "digest"
+            }
+          }
+        }
+      },
+      {
+        "name": "write",
+        "provider": "write-content-manifest",
+        "when": {
+          "op": "equals",
+          "left": {
+            "op": "path",
+            "path": "bundle.holds"
+          },
+          "right": {
+            "op": "literal",
+            "value": true
+          }
+        },
+        "expression": {
+          "op": "object",
+          "fields": {
+            "surface": {
+              "op": "path",
+              "path": "surface"
+            },
+            "locale": {
+              "op": "path",
+              "path": "locale"
+            },
+            "revision": {
+              "op": "path",
+              "path": "revision"
+            },
+            "digest": {
+              "op": "path",
+              "path": "digest"
+            },
+            "previous": {
+              "op": "path",
+              "path": "manifest.selected"
+            }
+          }
+        }
+      }
+    ],
+    "outcomes": [
+      {
+        "id": "SELECTED",
+        "classification": "success",
+        "when": {
+          "op": "equals",
+          "left": {
+            "op": "path",
+            "path": "write.selected"
+          },
+          "right": {
+            "op": "path",
+            "path": "revision"
+          }
+        }
+      },
+      {
+        "id": "UNKNOWN_REVISION",
+        "classification": "failure",
+        "when": {
+          "op": "equals",
+          "left": {
+            "op": "path",
+            "path": "bundle.found"
+          },
+          "right": {
+            "op": "literal",
+            "value": false
+          }
+        }
+      },
+      {
+        "id": "DIGEST_MISMATCH",
+        "classification": "failure",
+        "when": {
+          "op": "if",
+          "when": {
+            "op": "equals",
+            "left": {
+              "op": "path",
+              "path": "bundle.found"
+            },
+            "right": {
+              "op": "literal",
+              "value": true
+            }
+          },
+          "then": {
+            "op": "equals",
+            "left": {
+              "op": "path",
+              "path": "bundle.holds"
+            },
+            "right": {
+              "op": "literal",
+              "value": false
+            }
+          },
+          "else": {
+            "op": "literal",
+            "value": false
+          }
+        }
+      }
+    ],
+    "providers": [
+      {
+        "id": "read-content-manifest",
+        "request": {
+          "type": "object",
+          "required": [
+            "surface",
+            "locale"
+          ]
+        },
+        "answer": {
+          "type": "object",
+          "required": [
+            "selected",
+            "revisions"
+          ],
+          "properties": {
+            "selected": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        }
+      },
+      {
+        "id": "read-content-bundle",
+        "request": {
+          "type": "object",
+          "required": [
+            "surface",
+            "locale",
+            "revision",
+            "digest"
+          ]
+        },
+        "answer": {
+          "type": "object",
+          "required": [
+            "found",
+            "holds"
+          ],
+          "properties": {
+            "found": {
+              "type": "boolean"
+            },
+            "holds": {
+              "type": "boolean"
+            }
+          }
+        }
+      },
+      {
+        "id": "write-content-manifest",
+        "request": {
+          "type": "object",
+          "required": [
+            "surface",
+            "locale",
+            "revision",
+            "digest",
+            "previous"
+          ]
+        },
+        "answer": {
+          "type": "object",
+          "required": [
+            "selected",
+            "previous"
+          ],
+          "properties": {
+            "selected": {
+              "type": "integer"
+            },
+            "previous": {
+              "type": "integer"
+            }
+          }
+        }
+      }
+    ],
+    "answer": {
+      "type": "object",
+      "required": [
+        "selected",
+        "previous"
+      ],
+      "properties": {
+        "selected": {
+          "type": "integer"
+        },
+        "previous": {
+          "type": "integer"
+        }
+      }
+    },
+    "examples": [
+      {
+        "label": "Files, revision 1 published",
+        "given": {
+          "surface": "files",
+          "locale": "en",
+          "revision": 1,
+          "digest": "sha256:19b0de003c5e5d32ff8f40ae7d8617d9a64ed4f3c81e46fbf803e92880ba3f8f"
+        },
+        "answers": {
+          "manifest": {
+            "selected": 0,
+            "revisions": []
+          },
+          "bundle": {
+            "found": true,
+            "holds": true
+          },
+          "write": {
+            "selected": 1,
+            "previous": 0
+          }
+        },
+        "expect": {
+          "outcome": "SELECTED"
+        }
+      },
+      {
+        "label": "Files, back to revision 1",
+        "given": {
+          "surface": "files",
+          "locale": "en",
+          "revision": 1,
+          "digest": "sha256:19b0de003c5e5d32ff8f40ae7d8617d9a64ed4f3c81e46fbf803e92880ba3f8f"
+        },
+        "answers": {
+          "manifest": {
+            "selected": 2,
+            "revisions": [
+              1,
+              2
+            ]
+          },
+          "bundle": {
+            "found": true,
+            "holds": true
+          },
+          "write": {
+            "selected": 1,
+            "previous": 2
+          }
+        },
+        "expect": {
+          "outcome": "SELECTED"
+        }
+      },
+      {
+        "label": "Files, revision 2 again",
+        "given": {
+          "surface": "files",
+          "locale": "en",
+          "revision": 2,
+          "digest": "sha256:640fcbc0ea6a0d96f4a2b3ad4a660607bdfdd67bb4da3b356d8d38d6fb53e222"
+        },
+        "answers": {
+          "manifest": {
+            "selected": 1,
+            "revisions": [
+              1,
+              2
+            ]
+          },
+          "bundle": {
+            "found": true,
+            "holds": true
+          },
+          "write": {
+            "selected": 2,
+            "previous": 1
+          }
+        },
+        "expect": {
+          "outcome": "SELECTED"
+        }
+      },
+      {
+        "label": "A bundle whose bytes don't match its digest",
+        "given": {
+          "surface": "files",
+          "locale": "en",
+          "revision": 1,
+          "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+        },
+        "answers": {
+          "manifest": {
+            "selected": 2,
+            "revisions": [
+              1,
+              2
+            ]
+          },
+          "bundle": {
+            "found": true,
+            "holds": false
+          }
+        },
+        "expect": {
+          "outcome": "DIGEST_MISMATCH"
+        }
+      }
+    ],
+    "feature": {
+      "id": "select-content-revision",
+      "title": "Select a revision of a screen's wording",
+      "status": "proposed-for-review",
+      "story": {
+        "as": "someone who looks after a screen's words",
+        "want": "any published revision live again in one step",
+        "soThat": "rolling wording back or forward never waits on a build"
+      },
+      "purpose": "A screen's manifest names one published revision for each locale. Selecting another reads the manifest, checks the stored bundle against the digest it was published with, and writes the manifest. Clients pick it up on their next read; nothing is rebuilt.",
+      "input": {
+        "contract": "select-content-revision-request.v1",
+        "fields": [
+          {
+            "name": "surface",
+            "type": "string"
+          },
+          {
+            "name": "locale",
+            "type": "string"
+          },
+          {
+            "name": "revision",
+            "type": "integer"
+          },
+          {
+            "name": "digest",
+            "type": "string"
+          }
+        ]
+      },
+      "event": {
+        "id": "select-content-revision-requested",
+        "responsibility": "the revision is selected"
+      },
+      "outcomes": [
+        {
+          "id": "SELECTED",
+          "classification": "success",
+          "says": "The manifest names the revision; clients show it on their next read."
+        },
+        {
+          "id": "UNKNOWN_REVISION",
+          "classification": "failure",
+          "says": "No bundle was published for that revision.",
+          "decidedBy": {
+            "step": "bundle",
+            "path": "found",
+            "is": false
+          }
+        },
+        {
+          "id": "DIGEST_MISMATCH",
+          "classification": "failure",
+          "says": "The stored bundle's bytes don't match the digest it was published with. The manifest is left as it was."
+        }
+      ],
+      "providers": [
+        {
+          "id": "read-content-manifest",
+          "step": "manifest",
+          "kind": "platform",
+          "says": "Read the screen's manifest for its locale",
+          "takes": [
+            "surface",
+            "locale"
+          ]
+        },
+        {
+          "id": "read-content-bundle",
+          "step": "bundle",
+          "kind": "platform",
+          "says": "Read the stored bundle and check it against its digest",
+          "takes": [
+            "surface",
+            "locale",
+            "revision",
+            "digest"
+          ]
+        },
+        {
+          "id": "write-content-manifest",
+          "step": "write",
+          "kind": "platform",
+          "says": "Write the manifest with the revision selected and the one it replaced",
+          "takes": [
+            "surface",
+            "locale",
+            "revision",
+            "digest",
+            "previous"
+          ]
+        }
+      ],
+      "scenarios": [
+        {
+          "id": "a-revision-is-selected",
+          "title": "A published revision is selected",
+          "status": "proposed-for-review",
+          "given": [
+            "revisions 1 and 2 of Files published, revision 2 selected"
+          ],
+          "when": [
+            "revision 1 is selected"
+          ],
+          "then": [
+            "the manifest names revision 1 and keeps revision 2",
+            "the outcome is SELECTED"
+          ],
+          "fixtures": [
+            "Files, back to revision 1",
+            "Files, revision 2 again",
+            "Files, revision 1 published"
+          ]
+        },
+        {
+          "id": "a-bundle-that-doesnt-match-is-never-selected",
+          "title": "A bundle that doesn't match is never selected",
+          "status": "proposed-for-review",
+          "given": [
+            "a stored bundle whose bytes don't match its digest"
+          ],
+          "when": [
+            "its revision is selected"
+          ],
+          "then": [
+            "the manifest is left as it was",
+            "the outcome is DIGEST_MISMATCH"
+          ],
+          "fixtures": [
+            "A bundle whose bytes don't match its digest"
+          ]
+        }
+      ],
+      "levels": [
+        {
+          "id": "selected",
+          "sli": "p95 time of a run, from the request to the manifest written",
+          "slo": "under 2 s",
+          "baseline": "proposed",
+          "measures": "run"
+        }
+      ]
+    }
+  }
+}

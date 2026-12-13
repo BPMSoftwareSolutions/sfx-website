@@ -1,0 +1,153 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "files-screen",
+  "use": "files-screen",
+  "title": "The Files screen, refined and published",
+  "about": "Phase one's first publication. The Files screen's twenty-five passages are inventoried, proposed in one frontier pass held to the projector, reviewed as one screen, distilled into a rule and published as revision 1, then seen in the client on every state it draws. Simulated: no model is called and no run is admitted.",
+  "chapters": [
+    {
+      "id": "screen",
+      "title": "The screen today",
+      "beats": [
+        {
+          "id": "open",
+          "say": "Language foundry lists the screens whose words it looks after. You open Files, the frontend kernel's list of every file the console is built from.",
+          "do": [{ "hover": "tile:files" }, { "click": "tile:files" }]
+        },
+        {
+          "id": "client",
+          "say": "On the left is the screen as the client draws it today. A file that matched in the browser is marked held, and someone new has to guess what that means.",
+          "do": [{ "hover": "client:frame" }]
+        },
+        {
+          "id": "unit",
+          "say": "Its words are bound by content ids, twenty-five passages in twelve units. You open the matched state, where the label and its detail are read together with the facts they state.",
+          "do": [{ "click": "unit:state-sej" }]
+        }
+      ]
+    },
+    {
+      "id": "pass",
+      "title": "The first pass",
+      "beats": [
+        {
+          "id": "ask",
+          "say": "You ask the agent to make the screen read plainly for someone new to it, without changing what any state means.",
+          "do": [{ "click": "agent" }, { "type": "input:ask", "text": "Make the Files screen read plainly for someone new to it, without changing what any state means." }, { "click": "ask:go" }]
+        },
+        {
+          "id": "inventory",
+          "by": "agent",
+          "say": "The agent reads every passage at its content id and pins each excerpt by its digest. A source that changes under the review is caught before anything's published.",
+          "do": [{ "turn": "agent" }, { "hover": "count:passages" }]
+        },
+        {
+          "id": "route",
+          "by": "agent",
+          "say": "Nothing's approved for this screen and no rule applies yet. So every passage goes to the frontier model, in one call with the whole screen in view.",
+          "do": [{ "turn": "agent" }, { "hover": "route:frontier" }]
+        },
+        {
+          "id": "proposals",
+          "by": "agent",
+          "say": "It rewords nine passages and keeps sixteen. It also names a distinction the source leaves unclear, because the progress count includes files that only matched in tests.",
+          "do": [{ "turn": "agent" }, { "hover": "proposal:files.progress" }]
+        },
+        {
+          "id": "refused",
+          "by": "agent",
+          "say": "The projector refuses two candidates. Ready to replace states an approval the evidence never made, and one progress line dropped how many files there are.",
+          "do": [{ "turn": "agent" }, { "click": "refusal:files.state.sej.label" }]
+        },
+        {
+          "id": "second",
+          "by": "agent",
+          "say": "Both go back to the model with what refused them. Its second answer holds, and the run ends proposed, ready for you to review.",
+          "do": [{ "turn": "agent" }, { "hover": "part:variant:PROPOSED" }]
+        },
+        {
+          "id": "reveal",
+          "say": "You click the check step in the circuit. It's the projector written in Python and run by the Python kernel, and publishing runs the same one.",
+          "do": [{ "click": "part:operation:check" }]
+        }
+      ]
+    },
+    {
+      "id": "review",
+      "title": "Review as one screen",
+      "beats": [
+        {
+          "id": "preview",
+          "say": "You preview the candidates on the screen itself. The matched file now reads Matched in browser tests, and the progress line counts files converted.",
+          "do": [{ "click": "preview" }, { "hover": "client:frame" }]
+        },
+        {
+          "id": "kept",
+          "say": "Sixteen passages stay as they were. Replaced, Code and Size already say what they mean to someone new.",
+          "do": [{ "hover": "passage:files.state.replaced.label" }]
+        },
+        {
+          "id": "approve",
+          "say": "You approve the screen as one decision. The two refused candidates stay on record with what refused them.",
+          "do": [{ "click": "approve:screen" }]
+        }
+      ]
+    },
+    {
+      "id": "rule",
+      "title": "A rule from the decisions",
+      "beats": [
+        {
+          "id": "draft",
+          "by": "agent",
+          "say": "From your decisions the agent drafts a rule. A status says what the evidence established, never a decision it didn't make.",
+          "do": [{ "turn": "agent" }, { "click": "rule:status-names-evidence" }]
+        },
+        {
+          "id": "held-out",
+          "by": "agent",
+          "say": "It tries the rule on three passages held out of it, and all three hold. Ready to replace fails it, as it must.",
+          "do": [{ "turn": "agent" }, { "hover": "fixture:status-names-evidence:1" }]
+        },
+        {
+          "id": "keep",
+          "say": "You keep it as revision one. From now on it holds this family's candidates before anyone reviews them.",
+          "do": [{ "click": "keep:status-names-evidence" }]
+        }
+      ]
+    },
+    {
+      "id": "publish",
+      "title": "Publish and see it",
+      "beats": [
+        {
+          "id": "publish",
+          "say": "Back on Files, you publish revision one. It's projected and sealed, stored by its digest, and selected in the manifest for English.",
+          "do": [{ "click": "view:screens" }, { "click": "tile:files" }, { "click": "publish" }]
+        },
+        {
+          "id": "verify",
+          "by": "agent",
+          "say": "The client picks it up on its next read, with no build. The agent opens each state the screen draws, and every one shows the new words.",
+          "do": [{ "turn": "agent" }, { "click": "moment:replaced" }, { "click": "moment:documents" }]
+        },
+        {
+          "id": "finding",
+          "by": "agent",
+          "say": "One thing words can't fix. A state's detail is only a tooltip, so keyboard and screen reader users never reach it, and that's filed for the platform.",
+          "do": [{ "turn": "agent" }, { "hover": "need:state-detail-guide" }]
+        },
+        {
+          "id": "receipt",
+          "say": "Publications keeps the receipt. It ties the reviewed wording to the bundle's digest and to revision one, seen in the client.",
+          "do": [{ "click": "view:publications" }, { "hover": "receipt:1" }]
+        },
+        {
+          "id": "done",
+          "say": "Files reads plainly now, revision one is live, and the rule will hold the next screen's states.",
+          "do": [{ "click": "done" }]
+        }
+      ]
+    }
+  ]
+}

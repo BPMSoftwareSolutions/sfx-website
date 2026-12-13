@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/designs/language-foundry/capability.draft.json",
+  "title": "A capability of the API catalogue",
+  "description": "data/capabilities/<id>.json: one capability this design asks the API catalogue to author, as its SEJ source under circuit maintenance's contract (its steps, outcomes, providers' contracts, examples and feature spec). The engine draws its circuit from the SEJ and runs each example on it, every provider's answer mocked and held to its contract, resolved through its kernel.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "catalogue",
+    "source"
+  ],
+  "properties": {
+    "$schema": {
+      "const": "../../contracts/capability.draft.schema.json"
+    },
+    "catalogue": {
+      "const": "sidefx:api-catalogue"
+    },
+    "source": {
+      "$ref": "https://www.sidefx.io/designs/circuit-maintenance/sej-source.draft.json"
+    }
+  }
+}

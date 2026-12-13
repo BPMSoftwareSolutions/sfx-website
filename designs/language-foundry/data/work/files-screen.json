@@ -1,0 +1,70 @@
+{
+  "$schema": "../../contracts/work.draft.schema.json",
+  "id": "files-screen",
+  "surface": "files",
+  "revision": 1,
+  "ask": "Make the Files screen read plainly for someone new to it, without changing what any state means.",
+  "start": { "view": "screens", "moment": "matched", "selected": 0, "published": [], "approved": [], "rules": [] },
+  "runs": {
+    "publish": { "capability": "publish-surface-wording", "example": "Files, revision 1" }
+  },
+  "turns": [
+    {
+      "id": "inventory",
+      "glyph": "rows",
+      "says": "I read the Files screen at its content ids: 25 passages in 12 units. Each unit is read whole, a state's label with its detail, and every excerpt is pinned by its SHA-256.",
+      "shows": [{ "kind": "counts" }]
+    },
+    {
+      "id": "route",
+      "glyph": "route",
+      "says": "Nothing on this screen is approved yet, no rule applies and TypeSafe AI hasn't qualified on any family, so every passage goes to the frontier model in one call, the whole screen in view.",
+      "shows": [{ "kind": "routes", "counts": { "reuse": 0, "rule": 0, "typesafe": 0, "frontier": 25 } }],
+      "run": { "capability": "propose-surface-wording", "example": "Files, the first pass" }
+    },
+    {
+      "id": "proposals",
+      "glyph": "proposal",
+      "says": "It rewords nine passages and keeps sixteen. It names one distinction the source leaves unclear: the progress count includes files that only matched in tests, so “on the kernel” claims more than it counts.",
+      "shows": [{ "kind": "proposals" }]
+    },
+    {
+      "id": "refused",
+      "glyph": "refused",
+      "says": "The projector refuses two candidates before you see them, and what refused each goes back to the model.",
+      "shows": [{ "kind": "refusals" }]
+    },
+    {
+      "id": "second",
+      "glyph": "check-circle",
+      "says": "Its second answer holds for both. The run ends proposed: 25 candidates, each held to the projector, ready for you to review as one screen.",
+      "run": { "capability": "propose-surface-wording", "example": "Files, the refusals sent back" },
+      "proposed": true
+    },
+    {
+      "id": "rule",
+      "glyph": "contract",
+      "says": "From what you approved and refused, I've drafted a rule: a status names what the evidence establishes, never a decision it didn't make. Words that imply a fact the passage doesn't have are refused.",
+      "shows": [{ "kind": "rule", "rule": "status-names-evidence" }]
+    },
+    {
+      "id": "held-out",
+      "glyph": "fixture",
+      "says": "I tried it on three passages held out of it, and all three hold. Both candidates it must stop, it stops, one of them the progress line the reference package proposed.",
+      "shows": [{ "kind": "fixtures", "rule": "status-names-evidence" }]
+    },
+    {
+      "id": "verify",
+      "glyph": "eye",
+      "says": "The client picked up revision 1 on its next read, with no build. I opened it on each state the screen draws, and every passage shows its revision 1 wording.",
+      "shows": [{ "kind": "moments" }]
+    },
+    {
+      "id": "finding",
+      "glyph": "finding",
+      "says": "One thing the words can't fix: each state's detail is only the browser's tooltip, so keyboard and screen reader users never reach it. I've filed it for the platform.",
+      "shows": [{ "kind": "need", "need": "state-detail-guide" }]
+    }
+  ],
+  "receipt": { "calls": { "frontier": 2, "typesafe": 0 }, "deployments": 0, "moments": ["matched", "replaced", "documents"] }
+}

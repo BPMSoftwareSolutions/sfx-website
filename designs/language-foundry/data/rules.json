@@ -1,0 +1,48 @@
+{
+  "$schema": "../contracts/rules.draft.schema.json",
+  "about": "What every candidate is held to before anyone reviews it, the routes a passage can take to its wording, cheapest first, and the editorial rules drawn from reviewed decisions. A rule is data with revisions and fixtures: where it applies, what it refuses, and the passages held out of it that it must still get right.",
+  "checks": [
+    { "id": "excerpt", "label": "Source unchanged", "glyph": "digest", "by": "projector", "says": "The text reviewed is the source's text now, by its SHA-256. A source that changed under a reviewed passage is reviewed again." },
+    { "id": "facts", "label": "Same facts", "glyph": "meaning", "by": "projector", "says": "The wording states the passage's facts, none added and none lost. A candidate declares the facts it states." },
+    { "id": "placeholders", "label": "Same placeholders", "glyph": "braces", "by": "projector", "says": "Every placeholder the source has, as many times as it has it." },
+    { "id": "fields", "label": "Words only", "glyph": "contract", "by": "projector", "says": "A record carries words and what they mean, never an action, a binding or an approval." },
+    { "id": "keep", "label": "Names kept", "glyph": "pin", "by": "rules", "says": "Product names and identifiers stay exactly as the source writes them." },
+    { "id": "rules", "label": "Qualified rules", "glyph": "contract", "by": "rules", "says": "Every rule that applies to the passage holds." }
+  ],
+  "routes": [
+    { "id": "reuse", "label": "Reused", "glyph": "copy", "calls": "No model call", "about": "Approved wording whose meaning matches exactly: the same facts, basis, role and placeholders." },
+    { "id": "rule", "label": "By rule", "glyph": "contract", "calls": "No model call", "about": "A qualified rule writes the wording, or holds it, from data." },
+    { "id": "typesafe", "label": "TypeSafe AI", "glyph": "check-ask", "model": "typesafe-ai", "calls": "One System One call", "about": "Typed questions answered by probabilities, for the content families it has qualified on, one family at a time." },
+    { "id": "frontier", "label": "Frontier model", "glyph": "sparkle", "model": "gemini", "calls": "One frontier call per screen", "about": "New wording for what nothing cheaper can write yet, with the whole screen and its states in view." },
+    { "id": "owner", "label": "Its owner", "glyph": "person-required", "calls": "No model call", "about": "A meaning the source leaves unsettled goes to whoever owns the behaviour, with the alternatives and the distinction to settle." },
+    { "id": "person", "label": "Your wording", "glyph": "pencil", "calls": "No model call", "about": "Words you write yourself, held to the same checks and rules as any candidate." }
+  ],
+  "qualified": {
+    "typesafe-ai": []
+  },
+  "rules": [
+    {
+      "id": "status-names-evidence",
+      "revision": 1,
+      "family": "file-state",
+      "glyph": "verified",
+      "title": "A status names what the evidence establishes",
+      "says": "A state's label, its detail and a count of states say what the evidence behind them established, never a decision it didn't make.",
+      "applies": { "units": ["progress", "state-code", "state-sej", "state-replaced", "state-staying", "state-document"], "roles": ["label", "detail", "progress"] },
+      "implies": [
+        { "fact": "replace.approved", "words": ["ready to replace", "ready to retire", "approved", "can be replaced", "can be retired", "safe to replace", "safe to remove"] },
+        { "fact": "kernel.running", "words": ["on the kernel", "run on the kernel", "runs on the kernel", "running on the kernel"] }
+      ],
+      "from": ["files.state.sej.label", "files.progress"],
+      "fixtures": [
+        { "passage": "files.state.sej.label", "text": "Matched in browser tests", "holds": true },
+        { "passage": "files.state.sej.label", "text": "Ready to replace", "holds": false, "why": "Matching in tests is not an approval to replace." },
+        { "passage": "files.progress", "text": "{done} of {files} files converted · {bytes} replaced", "holds": true },
+        { "passage": "files.progress", "text": "{done} of {files} files run on the kernel · {bytes} replaced", "holds": false, "why": "The count includes files that matched in tests and still run as code. The reference package proposed this line." },
+        { "passage": "files.state.replaced.label", "text": "Replaced", "holds": true, "heldOut": true },
+        { "passage": "files.state.document.detail", "text": "The file was removed. Its SEJ document is in its place, and the page starts from that document.", "holds": true, "heldOut": true },
+        { "passage": "files.state.staying.label", "text": "Stays until its importers leave", "holds": true, "heldOut": true }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,112 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "correct-and-restore",
+  "use": "correct-and-restore",
+  "title": "One phrase corrected, live without a build, and rolled back",
+  "about": "Phase one's second publication. With revision 1 live, one label is brought into step with its detail in your own words, checked by the rule and the projector with no model asked, published as revision 2 and seen in the client with no front-end deployment. Then revision 1 is selected again and revision 2 after it, each checked by its digest. Simulated: no model is called and no run is admitted.",
+  "chapters": [
+    {
+      "id": "notice",
+      "title": "What reads wrong",
+      "beats": [
+        {
+          "id": "live",
+          "say": "Files shows revision one. The helper that navigation's file imported reads Stays until its importers leave.",
+          "do": [{ "hover": "client:frame" }]
+        },
+        {
+          "id": "unit",
+          "say": "You open its unit. The detail now says it's removed when the last file importing it is replaced, but the label still says leave.",
+          "do": [{ "click": "unit:state-staying" }]
+        }
+      ]
+    },
+    {
+      "id": "edit",
+      "title": "Your wording",
+      "beats": [
+        {
+          "id": "write",
+          "say": "You write the label yourself, in the words its detail already uses.",
+          "do": [{ "click": "edit:files.state.staying.label" }, { "type": "input:wording", "text": "Stays until its importers are replaced" }]
+        },
+        {
+          "id": "check",
+          "say": "You send it to be checked, and the agent picks it up in its dock.",
+          "do": [{ "click": "edit:go" }]
+        },
+        {
+          "id": "checked",
+          "by": "agent",
+          "say": "No model is asked. Your words go through the rule for this family and the projector, and both hold.",
+          "do": [{ "turn": "agent" }, { "hover": "route:person" }]
+        },
+        {
+          "id": "preview",
+          "say": "On the screen, the label now reads the way its detail does.",
+          "do": [{ "click": "preview" }, { "hover": "client:frame" }]
+        },
+        {
+          "id": "approve",
+          "say": "You approve revision two as one decision, with its one change.",
+          "do": [{ "click": "approve:screen" }]
+        },
+        {
+          "id": "publish",
+          "say": "You publish it through the same circuit as revision one, and nothing else changes.",
+          "do": [{ "click": "publish" }]
+        }
+      ]
+    },
+    {
+      "id": "live",
+      "title": "Live without a build",
+      "beats": [
+        {
+          "id": "shown",
+          "by": "agent",
+          "say": "The client shows revision two on its next read. Nothing was built and nothing was deployed.",
+          "do": [{ "turn": "agent" }, { "hover": "client:frame" }]
+        }
+      ]
+    },
+    {
+      "id": "restore",
+      "title": "Back and forward",
+      "beats": [
+        {
+          "id": "manifest",
+          "say": "Publications holds the manifest for Files. Revision two is selected, and revision one is kept by its digest with its receipt.",
+          "do": [{ "click": "view:publications" }]
+        },
+        {
+          "id": "restore",
+          "say": "You select revision one to prove a rollback. The selection checks the stored bundle against its digest before it writes the manifest.",
+          "do": [{ "click": "select:1" }]
+        },
+        {
+          "id": "back",
+          "by": "agent",
+          "say": "Revision one is back in the client, its label as it was.",
+          "do": [{ "turn": "agent" }, { "hover": "client:frame" }]
+        },
+        {
+          "id": "forward",
+          "say": "You select revision two again, and it's back the same way.",
+          "do": [{ "click": "select:2" }]
+        },
+        {
+          "id": "tally",
+          "by": "agent",
+          "say": "Both publications are on record. One phrase changed and three selections were made, with no model asked and no front-end deployment.",
+          "do": [{ "turn": "agent" }, { "hover": "tally:selections" }]
+        },
+        {
+          "id": "done",
+          "say": "The correction is live, and either revision is one selection away.",
+          "do": [{ "click": "done" }]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "$schema": "../../contracts/work.draft.schema.json",
+  "id": "correct-and-restore",
+  "surface": "files",
+  "revision": 2,
+  "start": { "view": "files", "moment": "replaced", "selected": 1, "published": [1], "approved": [1], "rules": ["status-names-evidence"] },
+  "edit": { "passage": "files.state.staying.label", "run": { "capability": "propose-surface-wording", "example": "Files, your own wording" } },
+  "runs": {
+    "publish": { "capability": "publish-surface-wording", "example": "Files, revision 2" },
+    "select": {
+      "1": { "capability": "select-content-revision", "example": "Files, back to revision 1" },
+      "2": { "capability": "select-content-revision", "example": "Files, revision 2 again" }
+    }
+  },
+  "turns": [
+    {
+      "id": "checked",
+      "glyph": "contract",
+      "says": "No model is asked. Your wording goes through the same checks as any candidate: the rule for this family, the names it keeps and the projector. It states the same fact, has no placeholders and implies nothing the evidence doesn't.",
+      "shows": [{ "kind": "routes", "counts": { "reuse": 24, "person": 1 } }, { "kind": "checks" }],
+      "proposed": true
+    },
+    {
+      "id": "shown",
+      "glyph": "eye",
+      "says": "The client shows revision 2 on its next read. Nothing was built and nothing was deployed: the manifest names a different bundle, and the client verified it by its digest.",
+      "shows": [{ "kind": "moments" }]
+    },
+    {
+      "id": "back",
+      "glyph": "restoration",
+      "says": "Revision 1 is back in the client, its label as it was. The manifest kept revision 2, so it's one selection away."
+    },
+    {
+      "id": "tally",
+      "glyph": "ledger",
+      "says": "Both publications are on record. One phrase changed, three selections made, no model asked and no front-end deployment.",
+      "shows": [{ "kind": "tally" }]
+    }
+  ],
+  "receipt": { "calls": { "frontier": 0, "typesafe": 0 }, "deployments": 0, "moments": ["replaced"] }
+}

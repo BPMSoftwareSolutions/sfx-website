@@ -1,0 +1,97 @@
+{
+  "design": {
+    "surface": "design-doc",
+    "basis": "design",
+    "source": "website/designs/frontend-kernel/README.md § What it holds to, item 4",
+    "facts": [
+      "circuit.drawn-from-sej"
+    ],
+    "wording": "The circuit viewer draws each source from its SEJ.",
+    "excerptSha256": "c94789f5ab0716f0fbd15164cfc6dddbf3f80973f732ff6b28c4e50f6c8a3964"
+  },
+  "navigation": {
+    "surface": "scene",
+    "basis": "simulation",
+    "source": "website/designs/frontend-kernel/data/scenes/navigation.json /chapters/0/beats/0/say",
+    "facts": [
+      "scene.start",
+      "inventory.181",
+      "inventory.javascript",
+      "view.by-folder"
+    ],
+    "wording": "At the start of this replay, all 181 console files are JavaScript. The Files view groups them by folder.",
+    "excerptSha256": "8775192ecb5a207b43b5d0c091454b4e345c6bb53f2a4e4e070b6b483b782efd"
+  },
+  "state": {
+    "surface": "screen",
+    "basis": "fixture",
+    "source": "platform/live-circuit/circuit/agent/frontend/data/surface.json /files/states/sej",
+    "facts": [
+      "parity.tested-examples"
+    ],
+    "wording": "Matched in browser tests",
+    "excerptSha256": "4552223444d1428c982e8ad4bd2c3dc36e9678f23d4781aa60191eb8dfde4dec"
+  },
+  "detail": {
+    "surface": "screen",
+    "basis": "fixture",
+    "source": "platform/live-circuit/circuit/agent/frontend/data/surface.json /files/states/sej/about",
+    "facts": [
+      "parity.tested-examples",
+      "parity.display",
+      "parity.behavior",
+      "kernel.browser"
+    ],
+    "wording": "In every example tested, the browser showed the same result and behaved the same way with the original file and with its SEJ running through the front-end kernel.",
+    "excerptSha256": "6e9aeebffdde10a2dfddd295ce2bcb8812bfcb262536e90e38ee3da573f230e1"
+  },
+  "progress": {
+    "surface": "screen",
+    "basis": "observed",
+    "source": "platform/live-circuit/circuit/agent/frontend/data/surface.json /files/progress",
+    "facts": [
+      "progress.counts",
+      "progress.bytes"
+    ],
+    "wording": "{done} of {files} files run on the kernel · {bytes} replaced",
+    "excerptSha256": "d2e4c8223f8980d790c5bc3c9e0f91a833f8d9051ad80d4789f5e7453dcf1ba5"
+  },
+  "story": {
+    "surface": "user-story",
+    "basis": "specified",
+    "source": "Reveal feature / opening user story",
+    "facts": [
+      "role.engineer",
+      "subject.handwritten",
+      "inspect.structure",
+      "inspect.relationships",
+      "inspect.mechanics",
+      "inspect.effects",
+      "trace.source"
+    ],
+    "wording": "When I review a hand-written executable file, I want to see how its parts connect, what they do, and what they affect. I need to be able to trace those findings back to the file.",
+    "excerptSha256": "93c11ce835b5aa9a29050d6cf4ed37d53cc5d12e6290e32a20ff46f3a60766d9"
+  },
+  "identity": {
+    "surface": "gherkin",
+    "basis": "specified",
+    "source": "Reveal feature / Scenario: Bind the source identity",
+    "facts": [
+      "input.source",
+      "event.bind-identity",
+      "outcome.digest-bound"
+    ],
+    "wording": "Given Reveal has the source file\nWhen Reveal binds the file to its digest\nThen the result identifies the file by that digest",
+    "excerptSha256": "c0706986236fcfed0f08fe1fdbce39c07390fc8995b42ad6cc5ceb0ebfdce217"
+  },
+  "integration": {
+    "surface": "architecture",
+    "basis": "specified",
+    "source": "website/docs/frontend-kernel-integration.md / sfx-website is not the change surface",
+    "facts": [
+      "scope.integration-platform"
+    ],
+    "wording": "The integration work belongs in sfx-platform.",
+    "excerptSha256": "137cf2194557ee5e3c0e834c4a14fc733f3727be0f6d196e4fd43be0e9cfc4e6"
+  }
+}
