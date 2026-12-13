@@ -17,7 +17,7 @@
     {
       "id": "frontend-kernel",
       "scenes": 4,
-      "digest": "sha256:cddbfd49617a26366514be1c9c141dd78f9da8090f2b7939ec9b477a3583d840"
+      "digest": "sha256:4b657184528e52e93dad9c208c1e5c740152737f59173d93fbd02aa93100cfba"
     },
     {
       "id": "capability-foundation",
@@ -5641,7 +5641,7 @@
       "title": "Walk the recorded inspection, then declare the parser",
       "surface": "api-catalogue",
       "replay": "live-circuit/circuit/api-catalogue/read-by-rule.test.mjs",
-      "digest": "sha256:fd2c54947599660cebe62273b9bd8d3a39256bdd380ecfc1aea883ff23e98db6",
+      "digest": "sha256:907092882eea860ff85a818336f420bcfd19df071d1390dfc845c12cb9c9a52d",
       "chapters": [
         {
           "id": "absent",
@@ -5692,7 +5692,8 @@
             {
               "id": "frontend-kernel/inspection/records/same",
               "hooks": [
-                "cmp:same"
+                "tie:same-key",
+                "tie:same-scope"
               ],
               "keys": [],
               "sej": 0
@@ -5700,8 +5701,10 @@
             {
               "id": "frontend-kernel/inspection/records/complete",
               "hooks": [
-                "cmp:complete",
-                "page:4"
+                "tie:every-page",
+                "tie:key-count",
+                "tie:list-digest",
+                "tie:on-no-page"
               ],
               "keys": [],
               "sej": 0
@@ -5709,7 +5712,7 @@
             {
               "id": "frontend-kernel/inspection/records/known",
               "hooks": [
-                "cmp:known"
+                "tie:known-found"
               ],
               "keys": [],
               "sej": 0
@@ -5717,7 +5720,7 @@
             {
               "id": "frontend-kernel/inspection/records/refs",
               "hooks": [
-                "cmp:refs"
+                "tie:no-refs"
               ],
               "keys": [],
               "sej": 0
@@ -5725,6 +5728,7 @@
             {
               "id": "frontend-kernel/inspection/records/verdict",
               "hooks": [
+                "tie:decision",
                 "verdict:inspection"
               ],
               "keys": [],
@@ -5740,9 +5744,10 @@
             {
               "id": "frontend-kernel/inspection/declare/library",
               "hooks": [
+                "q:declare",
+                "tie:expects",
                 "declare:acorn-v1",
-                "declare:frontend-parser-v1-dependency",
-                "decl:frontend-parser-v1-dependency"
+                "declare:frontend-parser-v1-dependency"
               ],
               "keys": [],
               "sej": 0
@@ -5750,9 +5755,9 @@
             {
               "id": "frontend-kernel/inspection/declare/port",
               "hooks": [
-                "decl:acorn-v1",
-                "declare:frontend-parser-v1-port",
-                "decl:frontend-parser-v1-port"
+                "tie:stored-library",
+                "tie:stored-dependency",
+                "declare:frontend-parser-v1-port"
               ],
               "keys": [],
               "sej": 0
@@ -5760,9 +5765,11 @@
             {
               "id": "frontend-kernel/inspection/declare/profile",
               "hooks": [
+                "tie:stored-port",
+                "tie:profile-port",
+                "tie:profile-program",
                 "declare:frontend-parser-v1-provider",
-                "declare:frontend-parser-v1-binding",
-                "decl:frontend-parser-v1-binding"
+                "declare:frontend-parser-v1-binding"
               ],
               "keys": [],
               "sej": 0
@@ -5770,8 +5777,10 @@
             {
               "id": "frontend-kernel/inspection/declare/run",
               "hooks": [
+                "tie:stored-provider",
+                "tie:stored-binding",
                 "run:child",
-                "run:resolution"
+                "tie:ran"
               ],
               "keys": [],
               "sej": 0
@@ -17907,7 +17916,7 @@
       {
         "design": "frontend-kernel",
         "name": "catalogue",
-        "digest": "sha256:5daf4dbd41c22319b9da70676f3feaf24be88775a0474b49ba88c89fa4353928"
+        "digest": "sha256:14c8466acaf9b5ffb73894eb35bc00545e32e280e5f37b9e4a1b66b7dd3b205a"
       },
       {
         "design": "frontend-kernel",
@@ -17979,7 +17988,7 @@
       {
         "design": "frontend-kernel",
         "name": "styles/frontend.css",
-        "digest": "sha256:052292f76ea773b11630f4ef3e5e3a9167259ea4a970f7fd53da41ac4b3bc7bf"
+        "digest": "sha256:ce960653fd22cd8603e43612fddcbe049d3e799b82ba6a49f9942621ba35245f"
       },
       {
         "design": "capability-foundation",
@@ -18060,7 +18069,7 @@
     "beats": 856,
     "sej": 102,
     "agent": 2,
-    "hooks": 478,
+    "hooks": 487,
     "screens": 179,
     "captures": 754,
     "panels": 22,

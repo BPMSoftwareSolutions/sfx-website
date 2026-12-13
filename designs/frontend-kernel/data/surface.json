@@ -566,14 +566,8 @@
     },
     "parser": {
       "head": "Which parser will run",
-      "about": "Everything that settles which parser runs stands on this board: the child’s circuit, the chain of declarations each carrying the next one’s digest, the profile, the program and what the child run resolved.",
+      "about": "Everything that settles which parser runs is tied on the child’s own circuit: the slot on the parser’s port, the provider bound to it, the Node kernel that runs its program, and the outcome. Press a tie and its two ends open over their parts.",
       "circuit": "The child’s run",
-      "chain": "From the binding to the library",
-      "carries": "carries {digest}",
-      "profile": "The profile",
-      "modules": "The program’s modules",
-      "program": "Program",
-      "run": "What the child run resolved",
       "ties": {
         "carries": "The {from} carries the {to}’s digest",
         "profileOf": "The profile names the provider by its digest",
@@ -581,30 +575,86 @@
         "profile": "The run resolved the profile the provider names",
         "program": "The run ran the program you reviewed, by digest",
         "library": "The parser that answered is the library reviewed"
+      },
+      "at": {
+        "binding-provider": [
+          "The provider’s digest",
+          "The binding carries"
+        ],
+        "provider-port": [
+          "The port’s digest",
+          "The provider carries"
+        ],
+        "port-dependency": [
+          "The program’s dependency",
+          "The port carries"
+        ],
+        "dependency-library": [
+          "The library’s digest",
+          "The dependency carries"
+        ],
+        "profile-provider": [
+          "The provider’s digest",
+          "The profile carries"
+        ],
+        "kernel": [
+          "The profile’s kernel",
+          "The run resolved"
+        ],
+        "profile": [
+          "The provider’s profile",
+          "The run resolved"
+        ],
+        "program": [
+          "The program’s digest",
+          "The run resolved"
+        ],
+        "library": [
+          "The library reviewed",
+          "The parser that answered"
+        ]
       }
     },
     "bytes": {
       "head": "Did the parser read my file",
-      "about": "The file you attached beside the request the read step sent, its bytes counted and its digest computed again from the source it carried, so a digest that is only claimed can’t pass.",
+      "about": "The file you attached, tied on the child’s circuit to the read step that sent it and the provider that received it, its bytes counted and its digest computed again from its source, so a claimed digest can’t pass.",
       "circuit": "The call that carried them",
-      "attached": "The attachment",
-      "received": "What the parser received",
-      "counted": "Counted from its source",
-      "computed": "Computed from its source",
-      "source": "{n} characters of source",
       "ties": {
         "call": "The read step sent the request to the bound provider",
         "file": "The parser received the file you attached",
         "count": "Its source counts the bytes you attached",
         "claimed": "The digest it claims is the attachment’s",
         "computed": "The digest computed from its source is the attachment’s"
+      },
+      "at": {
+        "call": [
+          "The bound provider",
+          "The step called"
+        ],
+        "file": [
+          "The file attached",
+          "The file received"
+        ],
+        "count": [
+          "The bytes attached",
+          "Counted from its source"
+        ],
+        "claimed": [
+          "The digest attached",
+          "The digest it claims"
+        ],
+        "computed": [
+          "The digest attached",
+          "Computed from its source"
+        ]
       }
     },
     "board": {
       "tieHead": "The tie-out",
       "tieAbout": "Each tie is one claim, expected beside observed, with its source. Point at one and its two ends light on the board; press it and they stay lit, its full values beside them.",
       "holds": "{n} of {all} ties hold",
-      "waits": "Waits"
+      "waits": "Waits",
+      "pick": "Press a tie, and its two ends open here, each over its part of the circuit"
     },
     "trace": {
       "head": "Trace a file",

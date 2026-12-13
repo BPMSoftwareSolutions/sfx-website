@@ -309,42 +309,73 @@ function revealHtml(D, src, doc, sel) {
 }
 
 /**
- * Which parser will run, on one board: the child's circuit framed on its read step, its slot, the bound provider and the kernel over it, lit by
- * the child run; the chain from the binding to the library, each declaration with its digest and the digest it carries; the profile; the
- * program's modules; what the child run resolved; and the tie-out.
- * @param {any} D @param {any} S
+ * A check drawn on its scenario circuit: the whole circuit as the shared engine draws it from its SEJ, lit by its run; every part a tie ends on
+ * carries the tie's number; and the tie pressed opens in the band above the circuit, its expected end over the one part and its observed end
+ * over the other, a line down to each and the verdict between them, so the check reads on the circuit, never in panes beside it. A tie whose
+ * two ends are one part opens both over it. Nothing on it is pressed but the ties: the circuit above is the one that opens a part's SEJ.
+ * @param {any} D @param {any} S @param {string} q @param {string} id the command whose circuit it is @param {Map<string, string>} lights
  */
-function parserHtml(D, S) {
-  const W = D.surface.catalogue.parser, C = D.catalogue, Bd = C.boards.parser, B = C.bound, ties = Bd.ties.filter((/** @type {any} */ t) => tieReached(D, S, t)), tb = (/** @type {string} */ e) => badges(ties, e);
-  const child = C.order.at(-1), { src, doc, lay } = commandCircuit(D, child), run = childRun(D), read = src.steps.find((/** @type {any} */ x) => x.provider === B.provider);
-  const frame = lay.parts.filter((/** @type {any} */ x) => x.kind === 'kernel' || x.t === `provider:${B.provider}` || x.t === `operation:${read.name}` || (x.kind === 'slot' && x.t.endsWith(`-${read.name}`))).map((/** @type {any} */ x) => x.t);
-  const circuit = `<div class="fk-bp" style="grid-area:circuit"><h4>${icon('route')}<span>${esc(W.circuit)}</span><small>${esc(child)} · ${esc(Bd.run.label)}</small>${tb(`part:kernel:${B.kernel}`)}</h4><div class="fk-svg fk-bsvg" role="figure" aria-label="${esc(child)}">${boardCircuit(D, child, runLights(src, doc, run, src.steps.length - 1), Bd.ties, frame)}</div></div>`;
-  const chain = Bd.chain.map((/** @type {string} */ id) => {
-    const d = C.declarations.find((/** @type {any} */ x) => x.id === id), end = `chain:${d.definition.kind.toLowerCase()}`, carried = Bd.ties.find((/** @type {any} */ t) => t.word === 'carries' && t.ends[0] === end);
-    return `<li class="fk-chainlink tone-green" tabindex="0" data-t="chain:${esc(d.id)}" data-tie="${end}"><span class="fk-lk">${icon(d.glyph)}${esc(d.definition.kind)}${tb(end)}</span><b>${esc(d.word)}</b><code>${esc(short(d.digest))}</code>${carried ? `<small>${esc(fill(W.carries, { digest: short(carried.observed) }))}</small>` : ''}</li>`;
-  }).join(`<i class="fk-arrow">${icon('arrow-right')}</i>`);
-  const chainPane = `<div class="fk-bp" style="grid-area:chain"><h4>${icon('plug')}<span>${esc(W.chain)}</span></h4><ol class="fk-chainlinks">${chain}</ol></div>`;
-  const profile = `<div class="fk-bp" style="grid-area:profile"><h4>${icon('braces')}<span>${esc(W.profile)}</span><small>${esc(C.profile.host.providerProfileId)}</small></h4>${tiedJson(D, C.profile, 60, { kernel: 'profile:kernel', providerProfileId: 'profile:id', providerProfileDigest: 'profile:pdigest' }, ties)}</div>`;
-  const modules = C.program.modules.map((/** @type {any} */ m) => `<tr><td><b>${esc(m.role)}</b></td><td><code>${esc(m.path)}</code></td><td><code>${esc(short(m.digest))}</code></td></tr>`).join('');
-  const resolved = `<div class="fk-bp" style="grid-area:run"><h4>${icon('play')}<span>${esc(W.run)}</span><small>${esc(Bd.run.label)} · ${esc(Bd.run.step)}</small></h4>${tiedJson(D, { resolution: Bd.run.resolution, parser: Bd.run.parser }, 60, { kernel: 'run:kernel', profile: 'run:profile', digest: 'run:digest', parser: 'run:parser' }, ties)}<h4>${icon('layers')}<span>${esc(W.modules)}</span></h4><table class="lk-table fk-mods"><tbody>${modules}<tr data-tie="modules"><td><b>${esc(W.program)}</b></td><td></td><td><code>${esc(short(C.program.digest))}</code>${tb('modules')}</td></tr></tbody></table></div>`;
-  return boardLens(D, S, 'parser', 'green', 'plug', `${circuit}${chainPane}${profile}${resolved}`);
+function tiedCircuit(D, S, q, id, lights) {
+  const W = D.surface.catalogue[q], Bw = D.surface.catalogue.board, Cw = D.surface.catalogue.compare, { doc, lay } = commandCircuit(D, id);
+  const ties = D.catalogue.boards[q].ties.filter((/** @type {any} */ t) => tieReached(D, S, t)), pin = ties.find((/** @type {any} */ t) => t.id === S.tie);
+  const box = Object.fromEntries(lay.parts.map((/** @type {any} */ x) => [x.t, x])), ends = new Set(ties.flatMap((/** @type {any} */ t) => t.at));
+  const band = 112, cw = 480, gap = 70, fz = 14, lh = 18, full = (/** @type {any} */ v) => (typeof v === 'string' ? v : inline(v));
+  const rows = (/** @type {any} */ v) => Math.max(1, Math.ceil(full(v).length * fz * 0.6 / (cw - 26)));
+  // Each part a tie ends on carries the tie's number, on its top edge.
+  const per = new Map();
+  for (const t of ties) for (const x of new Set(/** @type {string[]} */ (t.at))) per.set(x, [...(per.get(x) ?? []), t]);
+  const marks = [...per].map(([x, ts]) => { const r = box[x]; return r ? ts.map((/** @type {any} */ t, /** @type {number} */ j) => { const cx = r.x + r.w - 12 - j * 21, cy = r.y; return `<g class="fk-cbadge${t.same ? '' : ' is-red'}" data-tie="part:${esc(x)}"><circle cx="${cx}" cy="${cy}" r="10"/><text x="${cx}" y="${cy + 4}">${t.n}</text></g>`; }).join('') : ''; }).join('');
+  let open = `<text class="fk-bandhint" x="${lay.w / 2}" y="${-band / 2 + 5}">${esc(Bw.pick)}</text>`;
+  if (pin) {
+    const words = W.at?.[pin.id] ?? ['', ''], tone = pin.same ? 'ok' : 'red';
+    const card = (/** @type {number} */ x, /** @type {number} */ h, /** @type {string} */ body) => `<foreignObject x="${x}" y="${-band + 8}" width="${cw}" height="${h}"><div xmlns="http://www.w3.org/1999/xhtml" class="fk-callout is-${tone}">${body}</div></foreignObject>`;
+    const end = (/** @type {number} */ i, /** @type {any} */ v) => `<span class="fk-ck"><i class="fk-tn">${pin.n}</i><b>${esc(words[i])}</b><small>${esc(Cw.cols[i + 1])}</small></span><code>${esc(full(v))}</code>`;
+    const leader = (/** @type {number} */ x, /** @type {number} */ y0, /** @type {any} */ r) => `<path class="fk-leader" d="M${x} ${y0} C${x} ${(y0 + r.y) / 2} ${r.x + r.w / 2} ${(y0 + r.y) / 2} ${r.x + r.w / 2} ${r.y - 10}"/>`;
+    const [ea, eb] = pin.at, A = box[ea], B = box[eb];
+    if (ea === eb) {
+      const h = 22 + (lh + rows(pin.expected) * lh) + (lh + rows(pin.observed) * lh), x = Math.min(Math.max(A.x + A.w / 2 - cw / 2, 6), lay.w - cw - 6);
+      open = `${card(x, h, `${end(0, pin.expected)}${end(1, pin.observed)}`)}${leader(x + cw / 2, -band + 8 + h, A)}`;
+    } else {
+      // The two ends side by side, each over its part as near as the band lets it, the verdict on the bridge between them.
+      const ca = A.x + A.w / 2, cb = B.x + B.w / 2, la = ca <= cb, mid = (ca + cb) / 2;
+      let xl = Math.min(Math.max(Math.min(ca, cb) - cw / 2, 6), mid - gap / 2 - cw), xr = Math.max(Math.max(ca, cb) - cw / 2, xl + cw + gap);
+      xl = Math.max(xl, 6); xr = Math.max(xr, xl + cw + gap);
+      if (xr + cw > lay.w - 6) { const d = xr + cw - (lay.w - 6); xr -= d; xl = Math.max(6, xl - d); }
+      const ha = lh + rows(pin.expected) * lh + 18, hb = lh + rows(pin.observed) * lh + 18, h = Math.max(ha, hb), y = -band + 8 + h / 2;
+      const [xa, xb] = la ? [xl, xr] : [xr, xl], vx = xl + cw + gap / 2;
+      open = `${card(xa, h, end(0, pin.expected))}${card(xb, h, end(1, pin.observed))}`
+        + `<path class="fk-bridge is-${tone}" d="M${xl + cw} ${y} H${xr}"/><g class="fk-vmark is-${tone}"><circle cx="${vx}" cy="${y}" r="15"/><text x="${vx}" y="${y + 6}">${pin.same ? '✓' : '✗'}</text></g>`
+        + `${leader(xa + cw / 2, -band + 8 + h, A)}${leader(xb + cw / 2, -band + 8 + h, B)}`;
+    }
+  }
+  return drawCircuit(lay, { D: D.cm, c: doc, cap: id, sel: null, related: new Set(), lights })
+    .replace(/viewBox="[^"]*" width="[^"]*" height="[^"]*"/, `viewBox="0 ${-band} ${lay.w} ${lay.h + band}" preserveAspectRatio="xMidYMid meet"`)
+    .replace(/data-t="([^"]+)"/g, (_, t) => (ends.has(t) ? `data-part="${t}" data-tie="part:${t}"` : `data-part="${t}"`))
+    .replace(/<\/svg>\s*$/, `<g class="fk-tlayer"><rect class="fk-band" x="2" y="${-band + 2}" width="${lay.w - 4}" height="${band - 8}" rx="12"/>${open}${marks}</g></svg>`);
 }
 
 /**
- * Did the parser read the file, on one board: the child's circuit framed on the call that carried the bytes, lit up to it; the attachment;
- * the request the read step sent, its source counted and its digest computed again; and the tie-out, a claimed digest never taken for a read one.
+ * Which parser will run, on the child's circuit: the slot on the parser's port, the provider bound to it, the Node kernel that runs its
+ * program and the outcome its run reached, lit by the run; each declaration's digest, the profile and what the run resolved tied between the
+ * parts that hold them.
+ * @param {any} D @param {any} S
+ */
+function parserHtml(D, S) {
+  const W = D.surface.catalogue.parser, child = D.catalogue.order.at(-1), { src, doc } = commandCircuit(D, child), run = childRun(D);
+  const pane = `<div class="fk-bp fk-cpane" style="grid-area:circuit"><h4>${icon('route')}<span>${esc(W.circuit)}</span><small>${esc(child)} · ${esc(D.catalogue.boards.parser.run.label)}</small></h4><div class="fk-svg fk-csvg" role="figure" aria-label="${esc(child)}">${tiedCircuit(D, S, 'parser', child, runLights(src, doc, run, src.steps.length - 1))}</div></div>`;
+  return boardLens(D, S, 'parser', 'green', 'plug', pane);
+}
+
+/**
+ * Did the parser read the file, on the child's circuit, lit up to the read step: the request it was given, the read step that sent the bytes
+ * and the provider that received them; the file, its bytes and its digest tied from the request to where they were sent and received, the
+ * digest computed again from the source, so a digest the request only claims can't pass for one that was read.
  * @param {any} D @param {any} S
  */
 function bytesHtml(D, S) {
-  const W = D.surface.catalogue.bytes, C = D.catalogue, Bd = C.boards.bytes, B = C.bound, ties = Bd.ties.filter((/** @type {any} */ t) => tieReached(D, S, t)), tb = (/** @type {string} */ e) => badges(ties, e);
-  const child = C.order.at(-1), { src, doc, lay } = commandCircuit(D, child), run = childRun(D), at = src.steps.findIndex((/** @type {any} */ x) => x.provider === B.provider), read = src.steps[at];
-  const frame = lay.parts.filter((/** @type {any} */ x) => x.kind === 'kernel' || x.t === `provider:${B.provider}` || x.t === `operation:${read.name}` || x.t === `operation:${src.steps[at - 1]?.name}` || (x.kind === 'slot' && x.t.endsWith(`-${read.name}`))).map((/** @type {any} */ x) => x.t);
-  const circuit = `<div class="fk-bp" style="grid-area:circuit"><h4>${icon('route')}<span>${esc(W.circuit)}</span><small>${esc(child)} › ${esc(read.name)}</small>${tb(`part:provider:${B.provider}`)}</h4><div class="fk-svg fk-bsvg" role="figure" aria-label="${esc(child)}">${boardCircuit(D, child, runLights(src, doc, run, at), Bd.ties, frame)}</div></div>`;
-  const attached = `<div class="fk-bp" style="grid-area:attached"><h4>${icon('file')}<span>${esc(W.attached)}</span></h4>${tiedJson(D, { file: C.clock.name, bytes: C.clock.bytes, digest: C.clock.digest }, 58, { file: 'att:file', bytes: 'att:bytes', digest: 'att:digest' }, ties)}</div>`;
-  const sent = { file: Bd.sent.file, source: fill(W.source, { n: Bd.length }), digest: Bd.sent.digest, ...Object.fromEntries(Object.entries(Bd.sent).filter(([k]) => !['file', 'source', 'digest'].includes(k))) };
-  const measured = `<dl class="fk-measured"><dt data-tie="rec:bytes">${esc(W.counted)}${tb('rec:bytes')}</dt><dd data-tie="rec:bytes"><code>${esc(Bd.got.bytes)}</code></dd><dt data-tie="rec:computed">${esc(W.computed)}${tb('rec:computed')}</dt><dd data-tie="rec:computed"><code>${esc(Bd.got.computed)}</code></dd></dl>`;
-  const received = `<div class="fk-bp" style="grid-area:received"><h4 data-tie="rec:head">${icon('download')}<span>${esc(W.received)}</span><small>${esc(read.name)} → ${esc(B.provider)}</small>${tb('rec:head')}</h4>${tiedJson(D, sent, 58, { file: 'rec:file', digest: 'rec:digest' }, ties)}${measured}</div>`;
-  return boardLens(D, S, 'bytes', 'green', 'digest', `${circuit}${attached}${received}`);
+  const W = D.surface.catalogue.bytes, C = D.catalogue, child = C.order.at(-1), { src, doc } = commandCircuit(D, child), run = childRun(D), at = src.steps.findIndex((/** @type {any} */ x) => x.provider === C.bound.provider);
+  const pane = `<div class="fk-bp fk-cpane" style="grid-area:circuit"><h4>${icon('route')}<span>${esc(W.circuit)}</span><small>${esc(child)} › ${esc(src.steps[at].name)}</small></h4><div class="fk-svg fk-csvg" role="figure" aria-label="${esc(child)}">${tiedCircuit(D, S, 'bytes', child, runLights(src, doc, run, at))}</div></div>`;
+  return boardLens(D, S, 'bytes', 'green', 'digest', pane);
 }
 
 /** A value inline, as JSON reads with a space after each colon and comma. @param {any} v @returns {string} */

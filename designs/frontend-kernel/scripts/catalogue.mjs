@@ -231,24 +231,29 @@ export function catalogueOf(ajv, o) {
   const kind = (/** @type {string} */ k) => declarations.find((/** @type {any} */ d) => d.definition.kind === k);
   const [dBinding, dProvider, dPort, dDependency, dLibrary] = ['BINDING', 'PROVIDER', 'PORT', 'DEPENDENCY', 'LIBRARY'].map(kind);
   const lib = dLibrary.definition, said = childRun.result?.parser ?? {};
+  // Both checks stand on the child's own circuit: each tie's two ends are parts of it, the expected end first, so the board draws the tie
+  // between them (the request it was given, the read step, the slot on the parser's port, the provider, the Node kernel, the outcome).
+  const P = { provider: `provider:${B.provider}`, kernel: `kernel:${B.kernel}`, slot: `slot:${childSrc.id}-${readStep?.name}`, read: `operation:${readStep?.name}`, given: `field:${childSrc.given[0].name}`, outcome: `variant:${childRun.outcome}` };
+  const on = (/** @type {string} */ x, /** @type {string} */ y) => /** @type {[string[], any]} */ ([[...new Set([`part:${x}`, `part:${y}`])], { at: [x, y] }]);
+  const circuitTie = (/** @type {string} */ id, /** @type {string} */ word, /** @type {any} */ expected, /** @type {any} */ observed, /** @type {string} */ source, /** @type {[string[], any]} */ at, /** @type {any} */ vars = {}) => tie(id, word, 'open', expected, observed, source, at[0], vars, at[1]);
   const parserTies = numbered([
-    tie('binding-provider', 'carries', 'open', dProvider.digest, dBinding.definition.provider.digest, dBinding.id, ['chain:binding', 'chain:provider'], { from: dBinding.definition.kind, to: dProvider.definition.kind }),
-    tie('provider-port', 'carries', 'open', dPort.digest, dProvider.definition.port.digest, dProvider.id, ['chain:provider', 'chain:port'], { from: dProvider.definition.kind, to: dPort.definition.kind }),
-    tie('port-dependency', 'carries', 'open', dDependency.digest, dPort.definition.implementation.digest, dPort.id, ['chain:port', 'chain:dependency'], { from: dPort.definition.kind, to: dDependency.definition.kind }),
-    tie('dependency-library', 'carries', 'open', dLibrary.digest, dDependency.definition.library.digest, dDependency.id, ['chain:dependency', 'chain:library'], { from: dDependency.definition.kind, to: dLibrary.definition.kind }),
-    tie('profile-provider', 'profileOf', 'open', dProvider.digest, profile.host.providerProfileDigest, B.kernel, ['profile:pdigest', 'chain:provider'], {}),
-    tie('kernel', 'kernel', 'open', profile.kernel, res.kernel ?? null, childSrc.examples[0].label, ['profile:kernel', 'run:kernel', `part:kernel:${B.kernel}`], {}),
-    tie('profile', 'profile', 'open', dProvider.definition.profile, res.profile ?? null, childSrc.examples[0].label, ['profile:id', 'run:profile'], {}),
-    tie('program', 'program', 'open', program.digest, res.digest ?? null, childSrc.examples[0].label, ['modules', 'run:digest'], {}),
-    tie('library', 'library', 'open', `${lib.library} ${lib.version}`, `${said.library ?? ''} ${said.version ?? ''}`, childSrc.examples[0].label, ['chain:library', 'run:parser'], {}),
+    circuitTie('binding-provider', 'carries', dProvider.digest, dBinding.definition.provider.digest, dBinding.id, on(P.provider, P.slot), { from: dBinding.definition.kind, to: dProvider.definition.kind }),
+    circuitTie('provider-port', 'carries', dPort.digest, dProvider.definition.port.digest, dProvider.id, on(P.slot, P.provider), { from: dProvider.definition.kind, to: dPort.definition.kind }),
+    circuitTie('port-dependency', 'carries', dDependency.digest, dPort.definition.implementation.digest, dPort.id, on(P.kernel, P.slot), { from: dPort.definition.kind, to: dDependency.definition.kind }),
+    circuitTie('dependency-library', 'carries', dLibrary.digest, dDependency.definition.library.digest, dDependency.id, on(P.kernel, P.kernel), { from: dDependency.definition.kind, to: dLibrary.definition.kind }),
+    circuitTie('profile-provider', 'profileOf', dProvider.digest, profile.host.providerProfileDigest, B.kernel, on(P.provider, P.kernel)),
+    circuitTie('kernel', 'kernel', profile.kernel, res.kernel ?? null, childSrc.examples[0].label, on(P.kernel, P.read)),
+    circuitTie('profile', 'profile', dProvider.definition.profile, res.profile ?? null, childSrc.examples[0].label, on(P.provider, P.read)),
+    circuitTie('program', 'program', program.digest, res.digest ?? null, childSrc.examples[0].label, on(P.kernel, P.read)),
+    circuitTie('library', 'library', `${lib.library} ${lib.version}`, `${said.library ?? ''} ${said.version ?? ''}`, childSrc.examples[0].label, on(P.kernel, P.outcome)),
   ]);
   const got = { file: sent.file ?? null, bytes: typeof sent.source === 'string' ? Buffer.byteLength(sent.source, 'utf8') : null, digest: sent.digest ?? null, computed: typeof sent.source === 'string' ? digestOf(Buffer.from(sent.source, 'utf8')) : null };
   const bytesTies = numbered([
-    tie('call', 'call', 'open', B.provider, readStep?.provider ?? null, `${childSrc.id} › ${readStep?.name ?? ''}`, [`part:provider:${B.provider}`, 'rec:head'], {}),
-    tie('file', 'file', 'open', clock.name, got.file, childSrc.examples[0].label, ['att:file', 'rec:file'], {}),
-    tie('count', 'count', 'open', clock.bytes, got.bytes, childSrc.examples[0].label, ['att:bytes', 'rec:bytes'], {}),
-    tie('claimed', 'claimed', 'open', clock.digest, got.digest, childSrc.examples[0].label, ['att:digest', 'rec:digest'], {}),
-    tie('computed', 'computed', 'open', clock.digest, got.computed, childSrc.examples[0].label, ['att:digest', 'rec:computed'], {}),
+    circuitTie('call', 'call', B.provider, readStep?.provider ?? null, `${childSrc.id} › ${readStep?.name ?? ''}`, on(P.provider, P.read)),
+    circuitTie('file', 'file', clock.name, got.file, childSrc.examples[0].label, on(P.given, P.provider)),
+    circuitTie('count', 'count', clock.bytes, got.bytes, childSrc.examples[0].label, on(P.given, P.provider)),
+    circuitTie('claimed', 'claimed', clock.digest, got.digest, childSrc.examples[0].label, on(P.given, P.read)),
+    circuitTie('computed', 'computed', clock.digest, got.computed, childSrc.examples[0].label, on(P.given, P.provider)),
   ]);
   // The parser declared, on one board: each definition sent whole, expecting the absence the review confirmed; each one the estate stores
   // compared by digest, the receipt's against the definition reviewed; the provider carrying the stored port's and program's digests before
@@ -263,7 +268,7 @@ export function catalogueOf(ajv, o) {
     ...declarations.slice(3).map((/** @type {any} */ d) => tie(`stored-${d.definition.kind.toLowerCase()}`, 'stored', `stored:${d.id}`, d.digest, storedOf(d), 'receipt', [`decl:${d.definition.kind.toLowerCase()}:reviewed`, `decl:${d.definition.kind.toLowerCase()}:stored`], { kind: d.definition.kind.toLowerCase() }, { decl: d.id })),
     tie('ran', 'ran', 'ran', { profile: dBinding.definition.profile.id, kernel: profile.kernel, program: profile.digest }, { profile: res.profile ?? null, kernel: res.kernel ?? null, program: res.digest ?? null }, childSrc.examples[0].label, ['run:bound', 'run:resolved', `part:provider:${B.provider}`], {}),
   ]);
-  const boards = { inspection: { ties: inspectionTies, facts: factTies, known: { key: keyOf(lookup.key), page: knownPage }, kinds, refs: Object.fromEntries(kinds.map((k) => [k, refs.filter((r) => r.kind === k).length])) }, declare: { of: 'inspection', ties: declareTies }, parser: { ties: parserTies, run: { label: childSrc.examples[0].label, resolution: res, parser: said, step: readStep?.name ?? null }, chain: [dBinding, dProvider, dPort, dDependency, dLibrary].map((d) => d.id) }, bytes: { ties: bytesTies, sent: { ...sent, source: undefined }, got, length: typeof sent.source === 'string' ? sent.source.length : 0 }, trace: { ties: traceTies } };
+  const boards = { inspection: { ties: inspectionTies, facts: factTies, known: { key: keyOf(lookup.key), page: knownPage }, kinds, refs: Object.fromEntries(kinds.map((k) => [k, refs.filter((r) => r.kind === k).length])) }, declare: { of: 'inspection', ties: declareTies }, parser: { ties: parserTies, run: { label: childSrc.examples[0].label } }, bytes: { ties: bytesTies }, trace: { ties: traceTies } };
   const ids = Object.values(boards).flatMap((x) => x.ties.map((/** @type {any} */ t) => t.id));
   if (new Set(ids).size !== ids.length) throw new Error('catalogue: two ties of the review share an id');
 

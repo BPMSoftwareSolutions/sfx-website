@@ -889,14 +889,14 @@ This plan's coverage map names every scene of API catalogue maintenance and ever
 
 <!-- coverage:begin: written by docs/integration/scripts/coverage.mjs from docs/integration/plans/api-catalogue-maintenance.json and the designs' data. Do not edit it by hand: run the tool. -->
 
-**The map:** [`docs/integration/coverage/api-catalogue-maintenance.json`](integration/coverage/api-catalogue-maintenance.json), held to [its contract](integration/contracts/coverage.draft.schema.json). Map digest `sha256:06e91dc77215dc69f32da53431896d669c68112c969ae99361de013466187fb8`. Every count here is the map's, read from the designs' data; where other prose in this plan gives a different number, the map is right.
+**The map:** [`docs/integration/coverage/api-catalogue-maintenance.json`](integration/coverage/api-catalogue-maintenance.json), held to [its contract](integration/contracts/coverage.draft.schema.json). Map digest `sha256:0d4eb58583fb5b9cc3566bc756dc6ce927ca258ad601b10793e786cc2fe7c153`. Every count here is the map's, read from the designs' data; where other prose in this plan gives a different number, the map is right.
 
 | Design | Plays on | Replayed by | Scenes | Screens | Beats | With SEJ edits | The agent's | Hooks |
 |---|---|---|---|---|---|---|---|---|
 | `api-catalogue-maintenance` | The API catalogue (`/circuit/api-catalogue`) | `live-circuit/circuit/api-catalogue/scenes.test.mjs` | 24 | 122 | 469 | 102 | 1 | 256 |
-| `frontend-kernel` | The API catalogue (`/circuit/api-catalogue`) | `live-circuit/circuit/api-catalogue/read-by-rule.test.mjs` | 4 | 18 | 57 | 0 | 0 | 109 |
+| `frontend-kernel` | The API catalogue (`/circuit/api-catalogue`) | `live-circuit/circuit/api-catalogue/read-by-rule.test.mjs` | 4 | 18 | 57 | 0 | 0 | 118 |
 | `capability-foundation` | The Lifecycle view, mounted in the API catalogue (`/circuit/api-catalogue?view=lifecycle`) | `live-circuit/circuit/api-catalogue/lifecycle.test.mjs` | 19 | 39 | 330 | 0 | 1 | 116 |
-| **All** | | | 47 | 179 | 856 | 102 | 2 | 478 |
+| **All** | | | 47 | 179 | 856 | 102 | 2 | 487 |
 
 **Every scene, and the screens it ends its chapters on, in order.** A scene's screen is reached by replaying the scene through that chapter's last beat.
 

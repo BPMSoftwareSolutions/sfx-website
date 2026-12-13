@@ -1871,7 +1871,7 @@
       {
         "design": "frontend-kernel",
         "name": "styles/frontend.css",
-        "digest": "sha256:052292f76ea773b11630f4ef3e5e3a9167259ea4a970f7fd53da41ac4b3bc7bf"
+        "digest": "sha256:ce960653fd22cd8603e43612fddcbe049d3e799b82ba6a49f9942621ba35245f"
       }
     ]
   },
