@@ -9,7 +9,9 @@
  * providers and their contracts, how mechanics are detected, what code becomes, the operators it adds and its manifest). The dock is the coding
  * agent's: each turn's edits marked by who wrote each form, a rule, a plain read or the model.
  *
- *   initial(D, scene) · apply(D, S, target) · seek(D, scene, k) · targets(D, S) · shellHtml(D, S) · typeIn(S, target, text)
+ * A scene that opens a project stands in the IDE (js/ide.js): its files, its circuits and its running UI, side by side.
+ *
+ *   initial(D, scene) · apply(D, S, target) · seek(D, scene, k) · targets(D, S) · shellHtml(D, S) · typeIn(D, S, target, text)
  *   sourcesAt(D, S) the sources the scene has written by its current beat (circuit maintenance's applySejEdits on the scene's edits)
  */
 import { applySejEdits, circuitDocOfSej, fixtureRunOf } from '../../circuit-maintenance/js/from-sej.js';
@@ -23,6 +25,7 @@ import { paintOf } from '../../coding-agent/js/syntax.js';
 import './operators.js';
 import { catalogueApply, catalogueScreen, catalogueTargets, catalogueVia, catalogueSteps, fixtureBoard } from './catalogue.js';
 import { ruled, tiesOfRun, stillOf } from './ties.js';
+import { ideInitial, ideApply, ideBegin, ideType, ideTargets, ideVia, ideSteps, ideBar, ideScreen, ideDock } from './ide.js';
 import { sha256, canonical } from '../../circuit-maintenance/js/declaration.js';
 
 /** @param {any} v */
@@ -47,7 +50,7 @@ export const paint = (D, lang, text) => paintOf(D, lang, text);
 /** @param {any} D @param {string} id */
 export function initial(D, id) {
   const sc = D.scenes[id];
-  return { scene: id, at: 0, screen: sc.start.screen, folder: 'circuit', file: null, dock: false, asked: false, form: {}, member: null, source: null, sel: null, parity: null, diff: false, lives: [], fixture: null, approved: false, mech: null, doc: null, consumer: null, review: null, cmd: null, q: null, seen: [], line: null, det: null, followed: null, tie: null, selRead: false, checked: [], fx: {}, fxAt: null, play: null, fxRan: [], declared: [] };
+  return { scene: id, at: 0, screen: sc.start.screen, folder: 'circuit', file: null, dock: false, asked: false, form: {}, member: null, source: null, sel: null, parity: null, diff: false, lives: [], fixture: null, approved: false, mech: null, doc: null, consumer: null, review: null, cmd: null, q: null, seen: [], line: null, det: null, followed: null, tie: null, selRead: false, checked: [], fx: {}, fxAt: null, play: null, fxRan: [], declared: [], ide: ideInitial(D, sc) };
 }
 /** A scene that loads SEJ documents, not one that moves a file. @param {any} D @param {any} S */
 const loading = (D, S) => !!D.scenes[S.scene].loads;
@@ -98,6 +101,8 @@ export function apply(D, s0, t) {
   // A run started on a board plays once, from the press that started it.
   const s = { ...s0, play: null };
   const [k, ...rest] = t.split(':'), id = rest.join(':');
+  // A project in the IDE (js/ide.js), where one is open.
+  if (ideApply(D, s, k, id, t)) return s;
   // The read-by-rule review, in the API catalogue's place (js/catalogue.js).
   if (catalogueApply(D, s, k, id)) return s;
   if (t === 'agent') s.dock = !s.dock;
@@ -119,8 +124,8 @@ export function apply(D, s0, t) {
   else if (t === 'approve:replace') s.approved = true;
   return s;
 }
-/** Words typed into a field. @param {any} s @param {string} t @param {string} text */
-export const typeIn = (s, t, text) => ({ ...s, form: { ...s.form, [t.replace(/^input:/, '')]: text } });
+/** Words typed into a field, or into a project's source. @param {any} D @param {any} s @param {string} t @param {string} text @param {{ append?: boolean, typing?: boolean }} [o] put in after the line named; still being typed */
+export const typeIn = (D, s, t, text, o = {}) => (s.ide && ideType(D, s, t, text, o)) || { ...s, form: { ...s.form, [t.replace(/^input:/, '')]: text } };
 /** The state after the scene's first k beats, each beat's actions applied as it played them. @param {any} D @param {string} id @param {number} k */
 export function seek(D, id, k) {
   let s = initial(D, id);
@@ -130,10 +135,13 @@ export function seek(D, id, k) {
     // A source the beat writes is the one the SEJ pane shows next.
     const wrote = beats[i].sej?.at(-1)?.source;
     if (wrote) s.source = wrote;
+    if (s.ide) s = ideBegin(D, s, beats[i]);
     for (const a of beats[i].do) {
-      if (a.type) s = typeIn(s, a.type, a.text);
-      // A press not drawn where the scene stands goes its way first, as the player's cursor does (viaOf).
-      else if (a.click) { for (let n = 0, v; n < 6 && !targets(D, s).has(a.click) && (v = viaOf(D, s, a.click)); n++) s = apply(D, s, v); s = apply(D, s, a.click); }
+      // A press (or a line typed into) not drawn where the scene stands goes its way first, as the player's cursor does (viaOf).
+      const t = a.click ?? a.type;
+      if (t) for (let n = 0, v; n < 6 && !targets(D, s).has(t) && (v = viaOf(D, s, t)); n++) s = apply(D, s, v);
+      if (a.type) s = typeIn(D, s, a.type, a.text, a);
+      else if (a.click) s = apply(D, s, a.click);
     }
   }
   return s;
@@ -144,6 +152,8 @@ export function targets(D, S) {
   const out = new Set(['agent', 'view:files', 'view:kernel']);
   const m = moduleOf(D, S);
   catalogueTargets(D, S, out);
+  ideTargets(D, S, out);
+  if (S.ide) return out;
   if (S.screen === 'files') {
     for (const f of D.inventory.folders) out.add(`folder:${f.id}`);
     if (m) for (const x of Object.values(D.modules)) out.add(`file:${/** @type {any} */ (x).file}`);
@@ -181,6 +191,7 @@ export function targets(D, S) {
 /** The place a part is on, pressed first when the part isn't shown yet: the dock opened, the file opened, Files or Kernel. @param {any} D @param {any} S @param {string} t */
 export function viaOf(D, S, t) {
   const k = t.split(':')[0];
+  if (S.ide) return ideVia(D, S, t);
   const review = catalogueVia(D, S, t);
   if (review) return review;
   if (!S.dock && /^(input:ask|ask:go|need|approve)(:|$)/.test(t)) return 'agent';
@@ -281,7 +292,7 @@ export function sourceBoard(D, S, src) {
   return { q: src.id, W: D.surface.source, id: src.id, src, doc, lay, runs: B.runs, n: r ? n : null, r, run: r?.run ?? null, ties, open: true, kernel: D.kernel.kernel.id };
 }
 /** The steps a run on a board plays: the review's, or a source's. @param {any} D @param {any} S @param {string} q */
-export const runSteps = (D, S, q) => catalogueSteps(D, S, q) || (boardSource(D, S)?.id === q ? boardSource(D, S).steps.length : 0);
+export const runSteps = (D, S, q) => (q === 'ide' ? ideSteps(D, S) : 0) || catalogueSteps(D, S, q) || (boardSource(D, S)?.id === q ? boardSource(D, S).steps.length : 0);
 /**
  * The source verified on its circuit, as a board that fits the view: its fixtures above it, each run there; its proof, parity, calls and outcome
  * tied on its parts; the parity run and its first difference in the head, the difference standing beside the circuit when it is opened.
@@ -441,9 +452,9 @@ const placeOf = (D, id) => D.shell.places.find((/** @type {any} */ p) => p.id ==
 function top(D, S) {
   const B = Object.fromEntries(D.shell.bar.map((/** @type {any} */ b) => [b.id, b])), p = placeOf(D, S.screen === 'catalogue' ? D.surface.catalogue.place : D.surface.shell.place), H = D.surface.shell.here;
   const m = S.screen === 'file' ? moduleOf(D, S) : null, d = S.screen === 'doc' ? docOf(D, S) : null;
-  const v = D.surface.shell.views.find((/** @type {any} */ x) => x.id === S.screen);
+  const v = [D.ide.view, ...D.surface.shell.views].find((/** @type {any} */ x) => x.id === S.screen), pj = S.ide ? D.projects[S.ide.project] : null;
   const Cw = D.surface.catalogue, cc = D.catalogue.consumers.find((/** @type {any} */ x) => x.id === S.consumer);
-  const crumbs = S.screen === 'catalogue' ? [`<span class="crumb">${icon(p.glyph)}<span>${esc(p.label)}</span></span>`, ...Cw.crumbs.map((/** @type {string} */ c) => `<span class="crumb${cc ? '' : ' here'}">${icon('catalog')}<span>${esc(c)}</span></span>`), ...(cc ? [`<span class="crumb${S.review ? '' : ' here'}">${icon(cc.glyph)}<span>${esc(cc.word)}</span></span>`] : []), ...(S.review ? [`<span class="crumb here">${icon('route')}<span>${esc(S.review)}</span></span>`] : [])] : [`<span class="crumb">${icon(p.glyph)}<span>${esc(p.label)}</span></span>`, `<span class="crumb">${icon(H.glyph)}<span>${esc(H.label)}</span></span>`, m ? `<span class="crumb here">${icon('file')}<span>${esc(m.file)}</span></span>` : d ? `<span class="crumb here">${icon('braces')}<span>${esc(d.path)}</span></span>` : `<span class="crumb here">${icon(v.glyph)}<span>${esc(v.label)}</span></span>`];
+  const crumbs = S.screen === 'catalogue' ? [`<span class="crumb">${icon(p.glyph)}<span>${esc(p.label)}</span></span>`, ...Cw.crumbs.map((/** @type {string} */ c) => `<span class="crumb${cc ? '' : ' here'}">${icon('catalog')}<span>${esc(c)}</span></span>`), ...(cc ? [`<span class="crumb${S.review ? '' : ' here'}">${icon(cc.glyph)}<span>${esc(cc.word)}</span></span>`] : []), ...(S.review ? [`<span class="crumb here">${icon('route')}<span>${esc(S.review)}</span></span>`] : [])] : [`<span class="crumb">${icon(p.glyph)}<span>${esc(p.label)}</span></span>`, `<span class="crumb">${icon(pj && S.screen === 'ide' ? pj.glyph : H.glyph)}<span>${esc(pj && S.screen === 'ide' ? pj.name : H.label)}</span></span>`, pj && S.screen === 'ide' ? `<span class="crumb here">${icon('file')}<span>${esc(S.ide.tab)}</span></span>` : m ? `<span class="crumb here">${icon('file')}<span>${esc(m.file)}</span></span>` : d ? `<span class="crumb here">${icon('braces')}<span>${esc(d.path)}</span></span>` : `<span class="crumb here">${icon(v.glyph)}<span>${esc(v.label)}</span></span>`];
   return `<header class="top"><span class="brand">${icon(B.brand.glyph)}<b>${esc(B.brand.label)}</b><span>${esc(D.surface.shell.client)}</span></span>`
     + `<nav class="crumbs" aria-label="${esc(p.label)}">${crumbs.join(`<i class="sep">${icon('chev-right')}</i>`)}</nav>`
     + `<div class="top-acts">${guide(B.environment.glyph, B.environment.label, B.environment.about)}`
@@ -456,10 +467,10 @@ function viewbar(D, S) {
   const here = S.screen === 'catalogue' ? D.surface.catalogue.place : D.surface.shell.place;
   const seg = D.shell.places.map((/** @type {any} */ x) => { const inner = `${icon(x.glyph)}${x.id === here ? `<span>${esc(x.label)}</span>` : `<span class="sr">${esc(x.label)}</span>`}`; return [D.surface.shell.place, D.surface.catalogue.place].includes(x.id) ? btn(`place:${x.id}`, inner, `seg-b${x.id === here ? ' on' : ''}`, x.title) : `<span class="seg-b" title="${esc(x.title)}">${inner}</span>`; }).join('');
   if (S.screen === 'catalogue') return `<div class="viewbar"><div class="seg" role="tablist" aria-label="${esc(D.shell.rail.label)}">${seg}</div><div class="seg"><span class="seg-b on">${icon('catalog')}<span>${esc(D.surface.catalogue.crumbs[0])}</span></span></div><p class="hint">${esc(D.surface.catalogue.consumers.about)}</p></div>`;
-  const views = D.surface.shell.views.map((/** @type {any} */ v) => btn(`view:${v.id}`, `${icon(v.glyph)}<span>${esc(v.label)}</span>`, `seg-b${S.screen === v.id ? ' on' : ''}`, v.about)).join('');
+  const views = [...(S.ide ? [D.ide.view] : []), ...D.surface.shell.views].map((/** @type {any} */ v) => btn(`view:${v.id}`, `${icon(v.glyph)}<span>${esc(v.label)}</span>`, `seg-b${S.screen === v.id ? ' on' : ''}`, v.about)).join('');
   const m = moduleOf(D, S), d = docOf(D, S);
   const file = S.screen === 'file' ? `<span class="seg-b on">${icon('file')}<span>${esc(m.file.split('/').at(-1))}</span></span>` : S.screen === 'doc' && d ? `<span class="seg-b on">${icon('braces')}<span>${esc(d.path.split('/').at(-1))}</span></span>` : '';
-  return `<div class="viewbar"><div class="seg" role="tablist" aria-label="${esc(D.shell.rail.label)}">${seg}</div><div class="seg">${views}${file}</div><p class="hint">${esc(D.surface.shell.here.about)}</p></div>`;
+  return `<div class="viewbar"><div class="seg" role="tablist" aria-label="${esc(D.shell.rail.label)}">${seg}</div><div class="seg">${views}${file}</div>${S.ide && S.screen === 'ide' ? ideBar(D, S) : `<p class="hint">${esc(D.surface.shell.here.about)}</p>`}</div>`;
 }
 
 // ------------------------------------------------------------------ Files
@@ -683,13 +694,13 @@ function dock(D, S) {
 
 /** The whole page: circuit maintenance's app, its top bar, view bar and stage, the dock in the stage. @param {any} D @param {any} S */
 export function shellHtml(D, S) {
-  const page = S.screen === 'catalogue' ? catalogueScreen(D, S) : S.screen === 'file' ? fileScreen(D, S) : S.screen === 'doc' ? docScreen(D, S) : S.screen === 'kernel' ? kernelScreen(D, S) : files(D, S);
-  return `<div id="fk" class="app fk-app">${top(D, S)}${viewbar(D, S)}<main class="stage fk-stage${S.dock ? ' has-dock' : ''}">${page}${S.dock ? dock(D, S) : ''}</main></div>`;
+  const page = S.screen === 'ide' ? ideScreen(D, S) : S.screen === 'catalogue' ? catalogueScreen(D, S) : S.screen === 'file' ? fileScreen(D, S) : S.screen === 'doc' ? docScreen(D, S) : S.screen === 'kernel' ? kernelScreen(D, S) : files(D, S);
+  return `<div id="fk" class="app fk-app">${top(D, S)}${viewbar(D, S)}<main class="stage fk-stage${S.dock ? ' has-dock' : ''}">${page}${S.dock ? (S.ide ? ideDock(D, S) : dock(D, S)) : ''}</main></div>`;
 }
 
 /** A beat begins: what it writes lands, and the SEJ pane turns to the source it wrote. @param {any} D @param {any} S @param {number} k */
 export function begin(D, S, k) {
   const b = beatsOf(D.scenes[S.scene])[k];
-  const wrote = b?.sej?.at(-1)?.source;
-  return { ...S, at: k + 1, ...(wrote ? { source: wrote } : {}) };
+  const wrote = b?.sej?.at(-1)?.source, s = { ...S, at: k + 1, ...(wrote ? { source: wrote } : {}) };
+  return s.ide ? ideBegin(D, s, b) : s;
 }

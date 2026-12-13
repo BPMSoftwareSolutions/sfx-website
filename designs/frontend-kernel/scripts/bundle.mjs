@@ -164,9 +164,38 @@ function loadedOf(ajv, inventory, opened) {
   return out;
 }
 
+/** A member of a document, by its path. @param {any} v @param {string} p */
+const memberOf = (v, p) => p.split('.').reduce((x, k) => x?.[k], v);
+/**
+ * The projects the IDE opens (data/projects/<id>), each held to its contract: its files' text (its own, or a sibling design's), each operation
+ * with the effect, authority and contract of the provider it names read where a sibling keeps them, the kernel each provider runs on, and the
+ * values its fixtures name, a deck among them composed as the modules' examples are.
+ * @param {any} ajv @param {any} kernels
+ */
+function projectsOf(ajv, kernels) {
+  /** @type {Record<string, any>} */
+  const out = {};
+  for (const id of fs.readdirSync(path.join(DESIGN, 'data/projects')).sort()) {
+    const at = `data/projects/${id}`, P = mine(`${at}/project.json`);
+    hold(ajv, 'project', P, `${at}/project.json`);
+    if (P.id !== id) throw new Error(`${at} holds ${P.id}`);
+    const texts = Object.fromEntries(P.files.map((/** @type {string} */ f) => [f, text(P.from ? `${P.from}/${f}` : `frontend-kernel/${at}/${f}`).replace(/\r\n/g, '\n')]));
+    const operations = P.operations.map((/** @type {any} */ o) => {
+      if (!o.from) return o;
+      const doc = read(o.from.file), e = memberOf(doc, o.from.at), given = Object.fromEntries(doc.given.map((/** @type {any} */ g) => [g.name, { type: g.type, description: g.about }]));
+      if (e.reuse !== o.provider) throw new Error(`${at}: ${o.from.file} reads ${e.reuse}, and the operation is bound to ${o.provider}`);
+      return { ...o, effect: e.effect, authority: e.authority, request: { type: 'object', additionalProperties: false, required: Object.keys(e.passes), properties: Object.fromEntries(Object.entries(e.passes).map(([k, g]) => [k, given[/** @type {string} */ (g)]])) }, answer: e.returns };
+    });
+    const examples = Object.fromEntries(Object.entries(P.examples).map(([k, v]) => { const x = /** @type {any} */ (v); if (!x?.$deck) return [k, v]; const d = deckOf(x.$deck); return [k, x.body ? { ...d, detail: { ...d.detail, body: memberOf(d.detail.body, x.body) } } : d]; }));
+    out[id] = { ...P, texts, operations, examples, contracts: Object.fromEntries(operations.map((/** @type {any} */ o) => [o.provider, { request: o.request, answer: o.answer }])), kernels: { kernels: kernels.kernels, profiles: { ...kernels.profiles, ...Object.fromEntries(operations.map((/** @type {any} */ o) => [o.provider, { kernel: o.kernel }])) } } };
+  }
+  return out;
+}
+
 export function bundle() {
   const ajv = validator();
-  const surface = mine('data/surface.json'), ties = mine('data/ties.json'), look = mine('data/look.json'), uses = mine('data/uses.json'), needs = mine('data/needs.json'), kernel = mine('data/kernel.json'), inventory = mine('data/inventory.json'), kernels = mine('data/kernels.json'), mechanics = mine('data/mechanics.json');
+  const surface = mine('data/surface.json'), ties = mine('data/ties.json'), look = mine('data/look.json'), uses = mine('data/uses.json'), needs = mine('data/needs.json'), kernel = mine('data/kernel.json'), inventory = mine('data/inventory.json'), kernels = mine('data/kernels.json'), mechanics = mine('data/mechanics.json'), ide = mine('data/ide.json');
+  hold(ajv, 'ide', ide, 'data/ide.json');
   hold(ajv, 'surface', surface, 'data/surface.json');
   hold(ajv, 'look', look, 'data/look.json');
   hold(ajv, 'ties', ties, 'data/ties.json');
@@ -201,7 +230,7 @@ export function bundle() {
     hold(ajv, 'scene', x, 'data/scenes/' + f);
     // Each beat's SEJ edits, computed from the writer, land in the scene the pages play. A scene that loads converted files writes none:
     // what it shows is the documents as they are kept.
-    const sej = (sejs[x.id] = x.loads || x.reviews ? {} : sejOf(x.id));
+    const sej = (sejs[x.id] = x.loads || x.reviews || x.project ? {} : sejOf(x.id));
     for (const c of x.chapters) for (const b of c.beats) if (sej[b.id]?.length) b.sej = sej[b.id];
     scenes[x.id] = x;
   }
@@ -269,7 +298,11 @@ export function bundle() {
   const catalogue = catalogueOf(ajv, { mechanics, readOf, cm });
   for (const x of Object.values(scenes)) if (x.reviews && x.reviews !== catalogue.need) throw new Error(`${x.id}: reviews ${x.reviews}, and the catalogue's review is for ${catalogue.need}`);
 
+  const projects = projectsOf(ajv, kernels);
+  for (const x of Object.values(scenes)) if (x.project && projects[x.project]?.scene !== x.id) throw new Error(`${x.id}: opens the project ${x.project}, which ${projects[x.project] ? `is ${projects[x.project].scene}'s` : 'data/projects doesn\'t hold'}`);
+
   return {
+    ide, projects,
     surface, look, ties: ties.rules, uses: uses.uses, catalogue, needs: needs.needs, scenes, modules, sejFiles, sejTaken: mine('data/sej-files.json').from, code, shell, cm, languages, mechanics,
     // Each file the reading read: how many nodes, how many read plainly, how many left to the model, and how many of each mechanic and effect.
     read: Object.fromEntries(Object.entries(readOf).map(([f, r]) => [f, { nodes: r.nodes, plain: r.plain, model: r.model.length, found: r.found.reduce((/** @type {Record<string, number>} */ a, /** @type {any} */ x) => ({ ...a, [x.of]: (a[x.of] ?? 0) + 1 }), {}) }])),

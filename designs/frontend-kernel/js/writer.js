@@ -15,17 +15,24 @@
  * to that port; a listener that changes what its function made is an event that function's instance keeps, by where it was made, and the
  * view replays every event its instances heard each time it is drawn, so nothing about the page is kept but what was heard.
  *
+ * A project is read the same way, from its entry file (o.files, o.entry). An import of a file beside it is followed: what it exports runs in
+ * place where it's called, each form credited to its own file. An import of a package is a dependency: a call of one of its operations that
+ * the project's bindings know (o.operations) becomes a step that requires that provider, and any other stays a hole at its call. A class that
+ * draws itself (a method that fills its first parameter, the region) is a machine whose view is that method, its listeners its own ports.
+ * What the person asked for declares the outcomes (o.outcomes). The project's text is only ever parsed, never run.
+ *
  * A node no rule writes and the engine can't run is a hole, listed for the model with where it stands. The model's share is passed in: the
  * names of the outcomes (o.names), and the failures the code met only by crashing (o.failures), each a check made of what rules write.
  *
  *   import { writeModule } from './writer.js';
- *   writeModule(text, M, { id, n, names, failures }) → { shape, app, sources, trace, holes }
+ *   writeModule(text, M, { id, n, names, failures, files, entry, operations, outcomes }) → { shape, app, sources, trace, holes, imports }
  *     shape    the original's shape: a machine's class, its state, its constructor's parameters, what each thrown message is; a view's
  *              function, its region, its parameters and the callbacks it hands out
  *     app      the kernel's app: its first state, its views and its ports, each with its source, given, commit and what it raises
  *     sources  every source, by id
  *     trace    by source: every form it holds, each with the rule that wrote it (by, rule, line) or the plain read
- *     holes    what the rules left: [{ source, line, node, text }]
+ *     holes    what the rules left: [{ source, line, node, text }], in a project with its file
+ *     imports  a project's imports, each with what it is: a file of the project, or a package and the operations called on it
  */
 import { parse } from '../vendor/acorn/acorn.mjs';
 
@@ -105,17 +112,21 @@ export function writesAt(M, n) {
 /**
  * @param {string} text  the file's text
  * @param {any} M        data/mechanics.json
- * @param {{ id: string, n?: number, names?: Record<string, string>, failures?: any[] }} o
+ * @param {{ id: string, n?: number, names?: Record<string, string>, failures?: any[], files?: Record<string, string>, entry?: string, operations?: any[], outcomes?: any[] }} o
  */
 export function writeModule(text, M, o) {
-  const ast = /** @type {any} */ (parse(text, M.parser.options));
+  const tree = (/** @type {string} */ t, /** @type {string} */ file) => { try { return /** @type {any} */ (parse(t, o.files ? { ...M.parser.options, sourceFile: file } : M.parser.options)); } catch (e) { throw Object.assign(/** @type {any} */ (e), { file }); } };
+  const ast = tree(text, o.entry ?? '');
+  /** Where a node stands: its line, and in a project its file and its place in it. @param {any} n */
+  const place = (n) => ({ line: n.loc.start.line, ...(o.files ? { file: n.loc.source, span: [n.start, n.end] } : {}) });
   const B = M.writes.boundary, rules = writesAt(M, o.n ?? M.writes.revisions.at(-1).n);
   const names = o.names ?? {};
   /** @type {Record<string, any>} */ const sources = {};
   /** @type {Record<string, any[]>} */ const trace = {};
   /** @type {any[]} */ const holes = [];
   /** @type {Record<string, any>} */ const ports = {};
-  const excerpt = (/** @type {any} */ n) => text.slice(n.start, n.end).split('\n')[0].trim().slice(0, 96);
+  const textAt = (/** @type {any} */ n) => (o.files ? o.files[n.loc.source] ?? text : text);
+  const excerpt = (/** @type {any} */ n) => textAt(n).slice(n.start, n.end).split('\n')[0].trim().slice(0, 96);
   let uid = 0, serial = 0, stateKey = '';
 
   // The boundary: the module's class (a machine) or the function it exports that draws (a view), by the boundary rules.
@@ -151,6 +162,34 @@ export function writeModule(text, M, o) {
   /** @param {Scope} sc @param {string} name */
   const holder = (sc, name) => { for (let x = /** @type {Scope | null} */ (sc); x; x = x.parent) if (x.vars.has(name)) return x; return null; };
   const moduleScope = scope(null);
+  /** @type {any[]} a project's imports, as the reading follows them */ const imports = [];
+  if (o.files) link(ast, o.entry ?? '', moduleScope, new Map());
+  /**
+   * A file's imports followed and its own functions bound in its scope: an import of a project's file binds what that file exports, read in
+   * its own scope, and an import of a package binds a dependency, told by the operations the code calls on it.
+   * @param {any} tree0 @param {string} file @param {Scope} into @param {Map<string, Scope>} read0 each file already read
+   */
+  function link(tree0, file, into, read0) {
+    read0.set(file, into);
+    for (const n of tree0.body) {
+      const d = n.type === 'ExportNamedDeclaration' ? n.declaration : n;
+      if (d?.type === 'FunctionDeclaration') into.vars.set(d.id.name, /** @type {any} */ ({ k: 'fn', node: d, env: into, name: d.id.name }));
+    }
+    for (const n of tree0.body) {
+      if (n.type !== 'ImportDeclaration') continue;
+      const from = String(n.source.value), local = from.startsWith('.');
+      const at0 = local ? [...file.split('/').slice(0, -1), ...from.split('/')].reduce((/** @type {string[]} */ a, x) => (x === '..' ? a.slice(0, -1) : x === '.' ? a : [...a, x]), []).join('/') : null;
+      const one = { file, line: n.loc.start.line, from, names: n.specifiers.map((/** @type {any} */ x) => x.local.name), ...(at0 ? { to: at0, missing: !(at0 in /** @type {any} */ (o.files)) } : { calls: /** @type {any[]} */ ([]) }) };
+      imports.push(one);
+      if (at0) {
+        const t = /** @type {any} */ (o.files)[at0];
+        if (t === undefined) continue;
+        let sc = read0.get(at0);
+        if (!sc) { sc = scope(null); link(tree(t, at0), at0, sc, read0); }
+        for (const x of n.specifiers) { const v = sc.vars.get(x.imported?.name ?? x.local.name); if (v) into.vars.set(x.local.name, v); }
+      } else for (const x of n.specifiers) into.vars.set(x.local.name, /** @type {any} */ ({ k: 'dep', of: one, name: x.imported?.name ?? x.local.name, path: '' }));
+    }
+  }
   /** @type {Map<string, { tag: any, attrs: [string, any][], line: number }>} each element's tag and the attributes it was made with */
   const elements = new Map();
   /** @type {Map<string, number>} when each element and list was made */
@@ -216,7 +255,7 @@ export function writeModule(text, M, o) {
     /** @type {any[]} */ const set = [];
     for (const [k, v] of heap) {
       if (!k.startsWith(`${id}.prop.`)) continue;
-      const r = B.view.reflects[k.slice(id.length + 6)], e = toE(v, node, s);
+      const p = k.slice(id.length + 6), r = p.startsWith('@') ? { attr: p.slice(1), kind: 'text' } : B.view.reflects[p], e = toE(v, node, s);
       if (r.kind === 'boolean') { if (e !== null && e !== false) set.push(ifx(e, { op: 'object', fields: { [r.attr]: '' } }, { op: 'object', fields: {} })); }
       else if (r.kind === 'text') set.push({ op: 'object', fields: { [r.attr]: e } });
     }
@@ -225,9 +264,9 @@ export function writeModule(text, M, o) {
     return { op: 'object', fields: { tag: el.tag, attrs, children: seqE(heap.get(`${id}.kids`)?.parts ?? [], node, s), ...(on.length ? { on: { op: 'object', fields: Object.fromEntries(on.map((/** @type {any} */ b) => [b.event, b.binding])) } } : {}) } };
   };
   /** A node no rule writes: listed for the model, and written as null so the rest can be read. @param {any} node @param {S} s */
-  const hole = (node, s) => { if (!holes.some((h) => h.start === node.start && h.source === s.ctx.id)) holes.push({ source: s.ctx.id, line: node.loc.start.line, node: node.type, text: excerpt(node), start: node.start }); return null; };
+  const hole = (node, s) => { if (!holes.some((h) => h.start === node.start && h.source === s.ctx.id)) holes.push({ source: s.ctx.id, ...place(node), node: node.type, text: excerpt(node), start: node.start }); return null; };
   /** @param {S} s @param {string} form @param {any} r @param {any} node */
-  const mark = (s, form, r, node) => s.ctx.forms.push({ form, by: r && r.of !== 'read' ? 'rule' : 'read', of: r?.of ?? null, rule: r?.id ?? null, n: r?.n ?? null, line: node.loc.start.line });
+  const mark = (s, form, r, node) => s.ctx.forms.push({ form, by: r && r.of !== 'read' ? 'rule' : 'read', of: r?.of ?? null, rule: r?.id ?? null, n: r?.n ?? null, ...place(node) });
   /** What the boundary itself writes (an instance's replay, the draw, a listener's port), traced to the view boundary. */
   const VIEW = { id: 'boundary.view', of: 'draws', n: 1 };
 
@@ -312,6 +351,15 @@ export function writeModule(text, M, o) {
     if (t.$list) return list(t.$list, n, s, r);
     if (t.$append || t.$replace || t.$push) return add(t.$append ?? t.$replace ?? t.$push, recv(), n, s, r, t.$replace ? 'replace' : t.$push ? 'items' : 'kids');
     if (t.$listen) { const to = recv(), type = at(n, t.$listen.event); if (to.k !== 'el' || type?.type !== 'Literal') { hole(n, s); return X(null); } listen(to, type.value, ev(at(n, t.$listen.fn), s), n, s, r); return X(null); }
+    if (t.$attribute) {
+      // An attribute set by name, kept with the element as a property of it is.
+      const el = recv(), name = at(n, t.$attribute.name), c = eff(s);
+      if (el.k !== 'el' || name?.type !== 'Literal') { hole(n, s); return X(null); }
+      const key = `${el.id}.prop.@${name.value}`, v = textOf(toE(ev(at(n, t.$attribute.value), s), n, s));
+      put(s.ctx.heap, key, X(c === true ? v : ifx(c, v, toE(s.ctx.heap.get(key) ?? X(null), n, s))));
+      mark(s, 'draw:property', r, n);
+      return X(null);
+    }
     if (t.$prevent) { if (s.ctx.listening) s.ctx.listening.prevent = true; mark(s, 'draw:prevent', r, n); return X(null); }
     const e = fill(t, n, s, pre);
     for (const op of opsOf(t)) mark(s, `op:${op}`, r, n);
@@ -483,6 +531,7 @@ export function writeModule(text, M, o) {
           return X(P(`${stateKey}.${key}`));
         }
         if (obj.k === 'obj' && key) return obj.fields.get(key) ?? X(null);
+        if (/** @type {any} */ (obj).k === 'dep' && key) return /** @type {any} */ ({ .../** @type {any} */ (obj), path: /** @type {any} */ (obj).path ? `${/** @type {any} */ (obj).path}.${key}` : key });
         if (obj.k === 'el' && key && B.view?.reflects?.[key]) return readProp(obj, key, s);
         if (r) return byRule(r, n, s, new Map([['$val:object', obj]]));
         if (obj.k === 'x' && key) { mark(s, 'op:path', null, n); return X(member(obj.e, key)); }
@@ -496,9 +545,16 @@ export function writeModule(text, M, o) {
           : null;
         const r = ruleFor(n, kind);
         if (r) return byRule(r, n, s, pre);
-        const f = ev(n.callee, s);
+        const f = /** @type {any} */ (ev(n.callee, s));
         const args = n.arguments.map((/** @type {any} */ a) => ev(a, s));
+        if (f.k === 'dep') return required(f, args, n, s);
         if (f.k === 'fn') {
+          // What a component's listener calls on itself is its own port, raised with what it was called with, by its parameters' names.
+          if (f.method && drawn && s.ctx.listening) {
+            s.ctx.raises.push({ when: eff(s), port: f.method, with: args.length ? { op: 'object', fields: Object.fromEntries(f.node.params.map((/** @type {any} */ p, /** @type {number} */ i) => [paramName(p, i), args[i] ? toE(args[i], n, s) : null])) } : null });
+            mark(s, `port:${f.method}`, VIEW, n);
+            return X(null);
+          }
           if (f.method) return kept(f.method, f.node, args, s);
           if (f.name && keeps.has(f.name)) return made(f, args, n, s);
           return run(f.node, args, s, f.env);
@@ -531,6 +587,22 @@ export function writeModule(text, M, o) {
         hole(n, s); return HOLE;
       }
     }
+  }
+  /**
+   * An operation of a package called: the step that requires its provider, where the project's bindings know it, else a hole at the call.
+   * Whether the circuit may call that provider is the estate's to say: the code only says it needs it. @param {any} f @param {Val[]} args @param {any} n @param {S} s @returns {Val}
+   */
+  function required(f, args, n, s) {
+    const called0 = [f.name, f.path].filter(Boolean).join('.');
+    const op = (o.operations ?? []).find((/** @type {any} */ x) => x.module === f.of.from && x.call === called0);
+    const one = { call: called0, ...place(n), provider: op?.provider ?? null };
+    if (!f.of.calls.some((/** @type {any} */ x) => x.file === one.file && x.line === one.line && x.call === one.call)) f.of.calls.push(one);
+    if (!op || s.ctx.inline) { hole(n, s); return HOLE; }
+    const ctx = s.ctx, k = (ctx.count[op.step] = (ctx.count[op.step] ?? 0) + 1), name = `${op.step}-${k}`, when = eff(s);
+    ctx.steps.push({ name, provider: op.provider, ...(when === true ? {} : { when }), expression: args[0] ? toE(args[0], n, s) : { op: 'literal', value: {} } });
+    ctx.forms.push({ form: `provider:${op.provider}`, by: 'binding', of: op.effect, rule: op.provider, n: null, ...place(n) });
+    claim(ctx, name);
+    return X(P(name));
   }
   /** A member of what an expression answers: a path one step longer, or the value bound and read. @param {any} e @param {string} key */
   const member = (e, key) => {
@@ -686,7 +758,7 @@ export function writeModule(text, M, o) {
       case 'ThrowStatement': {
         const r = ruleFor(n, null), c = eff(s);
         const msg = n.argument?.type === 'NewExpression' ? n.argument.arguments[0] : n.argument;
-        s.ctx.failures.push({ when: c, message: msg?.type === 'Literal' ? msg.value : excerpt(n), line: n.loc.start.line });
+        s.ctx.failures.push({ when: c, message: msg?.type === 'Literal' ? msg.value : excerpt(n), ...place(n) });
         mark(s, 'failure', r, n);
         /** @type {any} */ (s.ctx.forms.at(-1)).at = `outcome#${msg?.type === 'Literal' ? msg.value : excerpt(n)}`;
         s.ctx.thrown = keepWhen(s, or(s.ctx.thrown, c));
@@ -876,7 +948,9 @@ export function writeModule(text, M, o) {
     const outcomes = [
       ...ctx.failures.map((f) => ({ id: names[`${id}#${f.message}`] ?? failureId(f.message), classification: 'failure', when: f.when === true ? always() : f.when })),
       ...(o.failures ?? []).filter((f) => f.source === id).map((f) => ({ id: f.id, classification: 'failure', when: f.when })),
-      { id: names[`${id}#done`] ?? B.success.replace('{PORT}', port.toUpperCase().replace(/-/g, '_')), classification: 'success', when: always() },
+      // Where what the person asked for declares the outcomes, those are all of them: a run that ends at none of them is caught.
+      ...(o.outcomes ?? []).filter((f) => f.source === id).map((f) => ({ id: f.id, classification: f.classification ?? 'success', when: f.when })),
+      ...((o.outcomes ?? []).some((f) => f.source === id) ? [] : [{ id: names[`${id}#done`] ?? B.success.replace('{PORT}', port.toUpperCase().replace(/-/g, '_')), classification: 'success', when: always() }]),
     ];
     sources[id] = { id, intent, given, steps, outcomes };
     for (const f of ctx.forms) if (typeof f.at === 'string' && f.at.startsWith('outcome#')) { const msg = f.at.slice(8); f.at = `outcome:${names[`${id}#${msg}`] ?? failureId(msg)}`; }
@@ -884,6 +958,7 @@ export function writeModule(text, M, o) {
     const model = [
       ...outcomes.filter((x) => names[`${id}#done`] === x.id || Object.entries(names).some(([k, v]) => k.startsWith(`${id}#`) && v === x.id)).map((x) => ({ form: 'name', by: 'model', at: `outcome:${x.id}` })),
       ...(o.failures ?? []).filter((f) => f.source === id).map((f) => ({ form: 'failure', by: 'model', at: `outcome:${f.id}` })),
+      ...(o.outcomes ?? []).filter((f) => f.source === id).map((f) => ({ form: 'outcome', by: 'intent', at: `outcome:${f.id}` })),
     ];
     trace[id] = [...ctx.forms, ...model];
     return id;
@@ -904,8 +979,16 @@ export function writeModule(text, M, o) {
   // ---------------------------------------------------------------- a machine: the constructor, each method and each getter
   /** @type {Map<string, any>} */ let methods = new Map();
   /** @type {Map<string, any>} */ let getters = new Map();
-  if (cls) return machine();
-  return view();
+  /** @type {any} the method a component draws itself with */ let drawn = null;
+  /** Whether a function draws into its first parameter: a rule that adds members or replaces them is called on it. @param {any} fn */
+  const drawsInto = (fn) => {
+    const p = fn.params[0]?.type === 'Identifier' ? fn.params[0].name : null;
+    let yes = false;
+    if (p) walk(fn.body, (n) => { if (n.type === 'CallExpression' && n.callee.type === 'MemberExpression' && n.callee.object.type === 'Identifier' && n.callee.object.name === p) { const t = ruleFor(n)?.sej; if (t?.$append || t?.$replace) yes = true; } });
+    return yes;
+  };
+  const written = cls ? machine() : view();
+  return o.files ? { ...written, imports } : written;
 
   function machine() {
     stateKey = B.machine.state.replace('{class}', cls.id.name[0].toLowerCase() + cls.id.name.slice(1));
@@ -913,6 +996,8 @@ export function writeModule(text, M, o) {
     const ctor = members.find((/** @type {any} */ m) => m.kind === 'constructor');
     methods = new Map(members.filter((/** @type {any} */ m) => m.kind === 'method').map((/** @type {any} */ m) => [m.key.name, m.value]));
     getters = new Map(members.filter((/** @type {any} */ m) => m.kind === 'get').map((/** @type {any} */ m) => [m.key.name, m.value]));
+    const own = [...methods].find(([, fn]) => o.files && drawsInto(fn)) ?? null;
+    if (own) { drawn = { name: own[0], fn: own[1] }; methods.delete(own[0]); }
     const ctorParams = ctor ? ctor.value.params : [];
     /** @type {any[]} the constructor's parameters: data (from the load port's event), a port handed out, or an option a host stands behind */
     const construct = [];
@@ -971,9 +1056,31 @@ export function writeModule(text, M, o) {
       ports[name] = { says: `the ${name} getter`, source: id, given: { op: 'object', fields: { [stateKey]: P(stateKey, 'state') } }, commit: stateKey, answer: stateKey, raises: 'raises' };
       ports[out] = { says: B.machine.answersSays.replace('{name}', name), out: true };
     }
+    /** A component's view: the method that fills its region, run over the state, its members drawn by the draw host. */
+    function drawing() {
+      const { name, fn } = drawn, region = B.view.region.replace('{function}', kebab(name));
+      const ctx = ctxOf(`${o.id}-${kebab(name)}`, new Map(fns)), sc = scope(moduleScope), counter = scope(null);
+      counter.vars.set('#made', X(0));
+      const inst = { path: B.view.root, counter, listeners: [], fn: name };
+      const ds = { pc: true, frame: { live: true, ret: null, owns: inst }, ctx, sc, inst };
+      const into = fn.params[0].name;
+      sc.vars.set(into, { k: 'el', id: 'region' });
+      labels.set('region', into);
+      born.set('region', ++serial);
+      put(ctx.heap, 'region.kids', { k: 'seq', parts: [] });
+      exec(fn.body, ds);
+      replay(ds, fn);
+      ctx.steps.push({ name: 'view', expression: seqE(ctx.heap.get('region.kids').parts, fn, ds) });
+      claim(ctx, 'view');
+      ctx.steps.push({ name: 'drawn', provider: B.view.draw.provider, expression: { op: 'object', fields: { region, view: P('view') } } });
+      mark(ds, `provider:${B.view.draw.provider}`, VIEW, fn);
+      claim(ctx, 'drawn');
+      const id = finish(kebab(name), ctx, P('drawn'), [{ name: stateKey, type: 'object' }, ...(inst.listeners.length ? [{ name: 'instances', type: 'object' }] : [])], B.view.drawSays.replace('{name}', name));
+      return { region, source: id, when: isObjectAt(P(stateKey, 'state')), given: { op: 'object', fields: { [stateKey]: P(stateKey, 'state'), ...(inst.listeners.length ? { instances: P(`${stateKey}.instances`, 'state') } : {}) } } };
+    }
     return {
-      shape: { kind: 'machine', call: cls.id.name, state: stateKey, construct, throws: Object.fromEntries(collectThrows(cls)) },
-      app: { state: { [stateKey]: null }, views: [], ports },
+      shape: { kind: drawn ? 'component' : 'machine', call: cls.id.name, state: stateKey, construct, throws: Object.fromEntries(collectThrows(cls)) },
+      app: { state: { [stateKey]: null }, views: drawn ? [drawing()] : [], ports },
       sources,
       trace,
       holes: holes.map(({ start, ...h }) => h),
@@ -984,13 +1091,6 @@ export function writeModule(text, M, o) {
   function view() {
     const fnTop = top.filter((/** @type {any} */ x) => x.node.type === 'FunctionDeclaration');
     for (const x of fnTop) moduleScope.vars.set(x.node.id.name, { k: 'fn', node: x.node, env: moduleScope, name: x.node.id.name });
-    /** Whether a function draws into its first parameter: a rule that adds members or replaces them is called on it. @param {any} fn */
-    const drawsInto = (fn) => {
-      const p = fn.params[0]?.type === 'Identifier' ? fn.params[0].name : null;
-      let yes = false;
-      if (p) walk(fn.body, (n) => { if (n.type === 'CallExpression' && n.callee.type === 'MemberExpression' && n.callee.object.type === 'Identifier' && n.callee.object.name === p) { const t = ruleFor(n)?.sej; if (t?.$append || t?.$replace) yes = true; } });
-      return yes;
-    };
     const fnNode = fnTop.find((/** @type {any} */ x) => x.exported && drawsInto(x.node))?.node;
     if (!fnNode) throw new Error(`${o.id}: the boundary rules find no machine and no view`);
     // Which functions keep an instance (a function inside changes what they declare), and which call themselves.

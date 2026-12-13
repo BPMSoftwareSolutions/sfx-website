@@ -1,0 +1,393 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "stock",
+  "title": "Ask for it, see it run",
+  "about": "A new project of two files in the coding agent's IDE. You ask how many units of a part a store has. The agent writes the lookup, and both files read as one set of circuits. You go from a line to the board and back, run three fixtures, and find the exact line where a store that couldn't answer became a store with none. Then a reservation nobody asked for turns up, no fixture sees it, and the circuit does. It ends live, on the revision you inspected, with the estate's receipt.",
+  "project": "stock",
+  "start": {
+    "screen": "ide"
+  },
+  "chapters": [
+    {
+      "id": "ask",
+      "title": "You ask",
+      "beats": [
+        {
+          "id": "ask",
+          "say": "The panel's here, but nothing looks up the stock yet. You ask for it the way you'd say it.",
+          "do": [
+            {
+              "type": "input:ask",
+              "text": "Show me how many units of this part are available at the selected store."
+            },
+            {
+              "click": "ask:go"
+            }
+          ]
+        },
+        {
+          "id": "write",
+          "by": "agent",
+          "say": "The agent writes the lookup in a second file. Both files are read by rule into one set of circuits, and none of this code has run.",
+          "note": "I wrote the lookup in its own file. It asks the store's inventory, then takes off what's already reserved.",
+          "do": [
+            {
+              "turn": "agent"
+            },
+            {
+              "click": "src:stock-check"
+            }
+          ],
+          "edits": [
+            {
+              "file": "src/stock.js",
+              "write": [
+                "// How many units of a part a store can sell.",
+                "import { inventory } from 'store-inventory';",
+                "",
+                "export async function availableUnits(store, part) {",
+                "  const stock = await inventory.read({ store, sku: part.sku });",
+                "  const onHand = stock.onHand ?? 0;",
+                "  const reserved = stock.reserved ?? 0;",
+                "  return { units: onHand - reserved };",
+                "}"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "links",
+      "title": "Source and circuit",
+      "beats": [
+        {
+          "id": "import",
+          "say": "Put the agent away for a moment, and pick the import in the panel. The board marks every part that came across from the other file.",
+          "do": [
+            {
+              "click": "agent"
+            },
+            {
+              "click": "at:src/stock-panel.js:2"
+            }
+          ]
+        },
+        {
+          "id": "call",
+          "say": "Now pick the call in the lookup. It's the one thing this project needs from outside, so the board shows it as a port, with the provider that can answer it.",
+          "do": [
+            {
+              "click": "at:src/stock.js:5"
+            }
+          ]
+        },
+        {
+          "id": "back",
+          "say": "It works the other way too. You're back in the panel's file, you press the port, and the editor opens the line that made the call.",
+          "do": [
+            {
+              "click": "tab:src/stock-panel.js"
+            },
+            {
+              "click": "part:provider:read-store-inventory"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fixtures",
+      "title": "Three fixtures",
+      "beats": [
+        {
+          "id": "twelve",
+          "say": "Run the circuit. That makes it revision one, and the preview, the board and the trace are all on it now. There are twelve units, and that's what it says.",
+          "do": [
+            {
+              "click": "run:go"
+            }
+          ]
+        },
+        {
+          "id": "none",
+          "say": "This store has three on the shelf, and all three are promised. It says none, and that's right.",
+          "do": [
+            {
+              "click": "fx:ide:1"
+            }
+          ]
+        },
+        {
+          "id": "unavailable",
+          "say": "Here the lookup can't answer, and the panel still says zero. You asked for something else there, so the first check turns red.",
+          "do": [
+            {
+              "click": "fx:ide:2"
+            },
+            {
+              "click": "tie:outcome"
+            }
+          ]
+        },
+        {
+          "id": "where",
+          "say": "This is the exact spot. The answer had no count in it, and this line put a zero in its place. That's where we couldn't find out turned into the store has none.",
+          "do": [
+            {
+              "click": "find:fell-on-hand-1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fix",
+      "title": "Put it right",
+      "beats": [
+        {
+          "id": "tell",
+          "say": "So you tell the agent what you found, in your own words.",
+          "do": [
+            {
+              "type": "input:ask",
+              "text": "If the store can't answer, don't call it zero. Say we couldn't find out."
+            },
+            {
+              "click": "ask:go"
+            }
+          ]
+        },
+        {
+          "id": "fix",
+          "by": "agent",
+          "say": "The agent takes the zeros out, so when the store can't say, the code says so. You see the change as code, and as the circuit before and after.",
+          "note": "I took the zeros out. When the store can't answer, the lookup says it isn't known, and the panel tells them.",
+          "do": [
+            {
+              "turn": "agent"
+            },
+            {
+              "hover": "pane:change"
+            }
+          ],
+          "edits": [
+            {
+              "file": "src/stock-panel.js",
+              "find": [
+                "  return `${stock.units} available`;"
+              ],
+              "put": [
+                "  if (!stock.known) return 'No answer from the store. Try again.';",
+                "  return `${stock.units} available`;"
+              ]
+            },
+            {
+              "file": "src/stock.js",
+              "find": [
+                "  const onHand = stock.onHand ?? 0;",
+                "  const reserved = stock.reserved ?? 0;",
+                "  return { units: onHand - reserved };"
+              ],
+              "put": [
+                "  if (!stock.found) return { known: false };",
+                "  return { known: true, units: stock.onHand - stock.reserved };"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "two",
+          "say": "The preview says it's still running revision one, so you run the draft. Now the same fixture ends where you asked, and so do the other two.",
+          "do": [
+            {
+              "click": "run:go"
+            },
+            {
+              "click": "tie:outcome"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wider",
+      "title": "More than you asked",
+      "beats": [
+        {
+          "id": "last",
+          "say": "One more thing, you tell it. Let people know when it's the last one.",
+          "do": [
+            {
+              "type": "input:ask",
+              "text": "Tell them when it's the last one."
+            },
+            {
+              "click": "ask:go"
+            }
+          ]
+        },
+        {
+          "id": "reserve",
+          "by": "agent",
+          "say": "The agent adds the words, and it adds something else. When there's one left, the lookup reserves it.",
+          "note": "When there's one left, the panel says so, and I hold it so nobody else can take it.",
+          "do": [
+            {
+              "turn": "agent"
+            },
+            {
+              "click": "at:src/stock.js:8"
+            }
+          ],
+          "edits": [
+            {
+              "file": "src/stock-panel.js",
+              "find": [
+                "  return `${stock.units} available`;"
+              ],
+              "put": [
+                "  if (stock.units === 1) return '1 available, the last one';",
+                "  return `${stock.units} available`;"
+              ]
+            },
+            {
+              "file": "src/stock.js",
+              "find": [
+                "  return { known: true, units: stock.onHand - stock.reserved };"
+              ],
+              "put": [
+                "  const units = stock.onHand - stock.reserved;",
+                "  if (units === 1) await inventory.reserve({ store, sku: part.sku, units: 1 });",
+                "  return { known: true, units };"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "passes",
+          "say": "Run it, and all three fixtures still pass. But you said this only reads, and that's checked over every call the circuit can reach, whether a fixture goes there or not.",
+          "do": [
+            {
+              "click": "run:go"
+            },
+            {
+              "click": "tie:property-read-only"
+            }
+          ]
+        },
+        {
+          "id": "found",
+          "by": "agent",
+          "say": "The agent reads the same board, and it finds its own mistake. This branch can reserve a unit, and your request only asks for availability. Press it, and you're at the line.",
+          "note": "I looked at the board again. My last edit can reserve a unit, and you only asked what's available.",
+          "do": [
+            {
+              "turn": "agent"
+            },
+            {
+              "click": "find:read-only-inventory-reserve-1"
+            }
+          ]
+        },
+        {
+          "id": "out",
+          "by": "agent",
+          "say": "So it takes the reservation out, and it adds the fixture nobody had, a store with one left.",
+          "note": "The reservation's out. I added a fixture for the last one, so that path gets walked too.",
+          "do": [
+            {
+              "turn": "agent"
+            }
+          ],
+          "edits": [
+            {
+              "file": "src/stock.js",
+              "find": [
+                "  if (units === 1) await inventory.reserve({ store, sku: part.sku, units: 1 });",
+                ""
+              ],
+              "put": [
+                ""
+              ]
+            }
+          ],
+          "fixtures": [
+            "last"
+          ]
+        },
+        {
+          "id": "four",
+          "say": "Run it, then try the last one. It says so, and nothing in this circuit can write any more.",
+          "do": [
+            {
+              "click": "run:go"
+            },
+            {
+              "click": "fx:ide:3"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "live",
+      "title": "Live",
+      "beats": [
+        {
+          "id": "live",
+          "say": "Now ask the real store. The estate checks the circuit you inspected, the provider it calls and what you granted, and then it runs that.",
+          "do": [
+            {
+              "click": "agent"
+            },
+            {
+              "click": "admit:go"
+            }
+          ]
+        },
+        {
+          "id": "ties",
+          "say": "Seven available, and the receipt says what ran. The circuit admitted and the one on your screen are the same, down to the digest.",
+          "do": [
+            {
+              "click": "tie:circuit"
+            },
+            {
+              "click": "tie:scope"
+            }
+          ]
+        },
+        {
+          "id": "later",
+          "say": "Say you type a reservation back in later. It reads as a different circuit with a new effect, and that receipt doesn't cover it.",
+          "do": [
+            {
+              "type": "at:src/stock.js:7",
+              "text": "  if (units === 1) await inventory.reserve({ store, sku: part.sku, units: 1 });",
+              "append": true
+            },
+            {
+              "click": "tie:scope"
+            },
+            {
+              "click": "pane:receipt"
+            }
+          ]
+        },
+        {
+          "id": "undo",
+          "say": "Undo it, and it's the same circuit again, digest and all. The receipt covers what's on your screen, and everything you asked for holds.",
+          "do": [
+            {
+              "click": "undo"
+            },
+            {
+              "click": "pane:receipt"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

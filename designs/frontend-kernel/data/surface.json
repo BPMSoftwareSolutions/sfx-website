@@ -261,6 +261,11 @@
       "panes": "file and its SEJ",
       "code": "file",
       "parity": "parity",
+      "agent": "agent's dock",
+      "source": "files and source",
+      "tree": "files",
+      "under": "preview and checks",
+      "preview": "preview",
       "player": "scene player"
     }
   },

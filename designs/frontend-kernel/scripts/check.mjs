@@ -102,7 +102,7 @@ for (const [id, scene] of Object.entries(D.scenes)) {
       if (!drawn()) { const v = viaOf(D, S, t); if (v) S = apply(D, S, v); }
       ok(drawn(), `${id} beat ${k + 1} (${beats[k].id}) presses ${t}, which the screen doesn't draw`);
       if (a.click) S = apply(D, S, a.click);
-      else if (a.type) S = typeIn(S, a.type, a.text);
+      else if (a.type) S = typeIn(D, S, a.type, a.text, a);
       // A tie pressed on a verification board has both its ends drawn on that board, in view with it.
       if (a.click?.startsWith('tie:')) {
         const tie = Object.values(D.catalogue.boards).flatMap((/** @type {any} */ b) => b.ties).find((/** @type {any} */ x) => x.id === t.slice(4)) ?? (boardSource(D, S) ? sourceBoard(D, S, boardSource(D, S)).ties.find((/** @type {any} */ x) => x.id === t.slice(4)) : null);

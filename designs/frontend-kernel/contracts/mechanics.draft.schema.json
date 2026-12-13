@@ -647,7 +647,7 @@
         "says",
         "sej"
       ],
-      "description": "One rule that writes a node: the node kinds it matches and what else the node must hold, and the SEJ it writes, a template over the node's parts ($ a part written as it stands, $value, $fresh, $fields, $items, $quasis, $values, $as/$body, $port) or a directive the writer carries out ($assign, $element, $list, $append, $replace, $push, $listen, $prevent, $member). of is the mechanic or effect it writes (read: a plain kind). A rule's revisions replace its SEJ from the revision named on.",
+      "description": "One rule that writes a node: the node kinds it matches and what else the node must hold, and the SEJ it writes, a template over the node's parts ($ a part written as it stands, $value, $fresh, $fields, $items, $quasis, $values, $as/$body, $port) or a directive the writer carries out ($assign, $element, $list, $append, $replace, $push, $attribute, $listen, $prevent, $member). of is the mechanic or effect it writes (read: a plain kind). A rule's revisions replace its SEJ from the revision named on.",
       "properties": {
         "id": {
           "type": "string",

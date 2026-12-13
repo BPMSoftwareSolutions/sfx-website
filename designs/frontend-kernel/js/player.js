@@ -181,9 +181,9 @@ export function mount(lc, start) {
         const el = /** @type {HTMLInputElement} */ (await find(a.type, t));
         await moveTo(el, t);
         ripple();
-        const n = Math.max(1, Math.ceil(a.text.length / 4));
-        for (let i = 1; i <= n; i++) { el.value = a.text.slice(0, Math.ceil((a.text.length * i) / n)); await sleep(P.click / 4 / speed(), t); }
-        await lc.type(a.type, a.text);
+        const n = Math.max(1, Math.ceil(a.text.length / 4)), typed = lc.typist?.(a) ?? ((/** @type {string} */ s) => { el.value = s; });
+        for (let i = 1; i <= n; i++) { typed(a.text.slice(0, Math.ceil((a.text.length * i) / n))); await sleep(P.click / 4 / speed(), t); }
+        await lc.type(a.type, a.text, a);
         await sleep(P.gap / speed(), t);
         continue;
       }

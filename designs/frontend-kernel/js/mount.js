@@ -11,6 +11,7 @@
 import { morph } from '../../circuit-maintenance/js/morph.js';
 import { resizable } from '../../circuit-maintenance/js/splitter.js';
 import { mount as mountPlayer } from './player.js';
+import { boardCamera } from './boardcam.js';
 import { apply, begin, beatsOf, runSteps, seek, shellHtml, targets, typeIn, viaOf } from './view.js';
 
 const q = new URLSearchParams(location.search);
@@ -78,9 +79,23 @@ function render(state = S) {
   // The part picked stands in the middle of the circuit's view.
   if (S.sel && S.sel !== shownSel) app.querySelector(`.fk-svg [data-t="part:${CSS.escape(S.sel)}"]`)?.scrollIntoView({ block: 'nearest', inline: 'center' });
   shownSel = S.sel;
+  camera.draw();
+  // The editor's line picked is in its view, once, as the pick lands; a person's own scroll is left alone after.
+  const ed = /** @type {HTMLElement | null} */ (app.querySelector('.fk-ed[data-hit]')), hit = ed ? `${S.ide?.tab}:${ed.dataset.hit}` : '';
+  if (ed && hit !== shownHit && ed.dataset.hit) within(ed.querySelector('.is-hit'));
+  shownHit = hit;
   requestAnimationFrame(place);
 }
-let shownSel = /** @type {string | null} */ (null);
+let shownSel = /** @type {string | null} */ (null), shownHit = '';
+const camera = boardCamera(app, D.look.camera, () => hooks.speed);
+/** A part brought into the view of whatever scrolls it inside its panel: a line of the editor, a row of a pane. @param {Element | null} x */
+function within(x) {
+  for (let p = x?.parentElement; x && p && !p.classList.contains('fk-page'); p = p.parentElement) {
+    if (!/auto|scroll/.test(getComputedStyle(p).overflowY) || p.scrollHeight <= p.clientHeight + 1) continue;
+    const r = x.getBoundingClientRect(), c = p.getBoundingClientRect(), m = Math.min(c.height / 4, 60);
+    if (r.top < c.top + 4) p.scrollTop -= c.top + m - r.top; else if (r.bottom > c.bottom - 4) p.scrollTop += r.bottom - c.bottom + m;
+  }
+}
 /** After a jump, the part the beat last worked is brought into view, as the cursor left it. @param {number} k */
 function settle(k) {
   const b = beats[k - 1];
@@ -110,6 +125,7 @@ async function play() {
 }
 /** @param {string} t @returns {Promise<void> | undefined} the run a press starts on a board, played */
 function dispatch(t) {
+  if (t.startsWith('zoom:')) { camera.tool(t.slice(5)); hooks.onDispatch?.(t); return; }
   if (t === 'theme') { root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark'; localStorage.setItem('fk-theme', root.dataset.theme); liveSrc = ''; render(); return; }
   playing++;
   const onBoard = !!el(t)?.closest('.fk-board');
@@ -133,7 +149,26 @@ app.addEventListener('click', (ev) => {
 });
 app.addEventListener('input', (ev) => {
   const el = /** @type {HTMLInputElement} */ (ev.target);
-  if (el.dataset.form) S = typeIn(S, `input:${el.dataset.form}`, el.value);
+  // A project's source is read again with every key, and the board follows it.
+  if (el.dataset.code) { playing++; S = typeIn(D, S, `code:${el.dataset.code}`, el.value); render(); return; }
+  if (el.dataset.form) S = typeIn(D, S, `input:${el.dataset.form}`, el.value);
+});
+// The caret put on a line of the source picks it, and the board shows what it reads as; a drag that selects text only selects it.
+app.addEventListener('click', (ev) => {
+  const ta = /** @type {HTMLTextAreaElement} */ (ev.target);
+  if (!ta.dataset?.code || ta.selectionStart !== ta.selectionEnd) return;
+  const before = ta.value.slice(0, ta.selectionStart).split('\n'), t = `at:${ta.dataset.code}:${before.length}:${before[before.length - 1].length}`;
+  const line = `at:${ta.dataset.code}:${before.length}`;
+  if (hooks.guard && !hooks.guard(line)) return;
+  dispatch(t);
+  if (hooks.onDispatch) hooks.onDispatch(line);
+});
+// Tab indents in the source (Shift and Tab, or Escape, leaves it), and Enter presses a part that isn't a button of its own.
+app.addEventListener('keydown', (ev) => {
+  const x = /** @type {HTMLTextAreaElement} */ (ev.target);
+  if (x.dataset?.code && ev.key === 'Escape') { x.blur(); ev.stopPropagation(); return; }
+  if (x.dataset?.code && ev.key === 'Tab' && !ev.shiftKey) { ev.preventDefault(); x.setRangeText(' '.repeat(D.languages.javascript.tabWidth), x.selectionStart, x.selectionEnd, 'end'); x.dispatchEvent(new InputEvent('input', { bubbles: true })); return; }
+  if (ev.key === 'Enter' && x.dataset?.t && !/^(BUTTON|INPUT|TEXTAREA|A|SUMMARY)$/.test(x.tagName)) { ev.preventDefault(); x.click(); }
 });
 
 // ------------------------------------------------------------------ the scene player
@@ -145,7 +180,7 @@ app.addEventListener('input', (ev) => {
  */
 function bring(x) {
   const b = x.closest('.fk-board');
-  if (b) b.scrollIntoView({ block: 'start' }); else x.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  if (b) { b.scrollIntoView({ block: 'start' }); within(x); } else x.scrollIntoView({ block: 'nearest', inline: 'nearest' });
 }
 /** The part a beat names, as a person would find it on the screen. @param {string} t */
 const el = (t) => [...app.querySelectorAll(`[data-t="${CSS.escape(t)}"]`)].find((x) => x.getClientRects().length) ?? null;
@@ -161,7 +196,7 @@ function start(at, play) {
     el,
     frameOf: () => live,
     // A part is brought into view as a person scrolls to it; a live control brings the live panes it presses with it.
-    reveal: async (/** @type {HTMLElement} */ x) => { if (x.dataset.t?.startsWith('live:')) /** @type {HTMLElement} */ (x.closest('.fk-livebox') ?? x).scrollIntoView({ block: 'nearest', inline: 'nearest' }); else bring(x); await new Promise((ok) => requestAnimationFrame(ok)); place(); },
+    reveal: async (/** @type {HTMLElement} */ x) => { if (x.dataset.t?.startsWith('live:')) /** @type {HTMLElement} */ (x.closest('.fk-livebox') ?? x).scrollIntoView({ block: 'nearest', inline: 'nearest' }); else bring(x); await camera.see(x); await new Promise((ok) => requestAnimationFrame(ok)); place(); },
     // An open part's SEJ covers nothing, but a part of another source is reached by closing it first.
     cover: (/** @type {string} */ t) => (t !== 'close' && S.sel && !el(t) && targets(D, S).has('close') ? 'close' : null),
     // The place a part is on, pressed first when the part isn't shown yet.
@@ -169,7 +204,9 @@ function start(at, play) {
     covered: () => false,
     begin: (/** @type {number} */ k) => { S = begin(D, S, k); render(); },
     dispatch,
-    type: (/** @type {string} */ t, /** @type {string} */ text) => { S = typeIn(S, t, text); render(); },
+    type: (/** @type {string} */ t, /** @type {string} */ text, /** @type {any} */ a) => { S = typeIn(D, S, t, text, a); render(); },
+    // A line of a project's source as the cursor types it: the editor shows each letter land, and the board reads it when it's whole.
+    typist: (/** @type {any} */ a) => (a.type.startsWith('at:') ? (/** @type {string} */ s) => render(typeIn(D, S, a.type, s, { ...a, typing: true })) : null),
     setState: (/** @type {number} */ k) => { playing++; S = seek(D, sceneId, k); jumped = true; render(); settle(k); history.replaceState(null, '', address()); },
     left: () => { player = null; history.replaceState(null, '', address()); },
   }, { at, play, guided: q.get('guided') === '1' });

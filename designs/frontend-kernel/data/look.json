@@ -26,15 +26,32 @@
   "board": {
     "width": 1200
   },
+  "camera": {
+    "margin": 60,
+    "most": 1.3,
+    "glide": 520,
+    "wheel": 0.0015,
+    "drag": 4,
+    "step": 1.3
+  },
   "panels": [
     {
       "id": "dock",
-      "selector": "#fk .fk-dock",
+      "selector": "#fk .fk-dock:not(.fk-iddock)",
       "edge": "left",
       "variable": "--fk-dock",
       "min": 300,
       "max": 900,
       "size": 400
+    },
+    {
+      "id": "agent",
+      "selector": "#fk .fk-iddock",
+      "edge": "left",
+      "variable": "--fk-iddock",
+      "min": 260,
+      "max": 900,
+      "size": 290
     },
     {
       "id": "circuit",
@@ -80,6 +97,42 @@
       "min": 160,
       "max": 1600,
       "size": 680
+    },
+    {
+      "id": "source",
+      "selector": "#fk .fk-idleft",
+      "edge": "right",
+      "variable": "--fk-idleft",
+      "min": 260,
+      "max": 1000,
+      "size": 400
+    },
+    {
+      "id": "tree",
+      "selector": "#fk .fk-idtree",
+      "edge": "bottom",
+      "variable": "--fk-idtree",
+      "min": 60,
+      "max": 500,
+      "size": 132
+    },
+    {
+      "id": "under",
+      "selector": "#fk .fk-idlow",
+      "edge": "top",
+      "variable": "--fk-idlow",
+      "min": 120,
+      "max": 900,
+      "size": 240
+    },
+    {
+      "id": "preview",
+      "selector": "#fk .fk-idprev",
+      "edge": "right",
+      "variable": "--fk-idprev",
+      "min": 200,
+      "max": 900,
+      "size": 240
     },
     {
       "id": "player",

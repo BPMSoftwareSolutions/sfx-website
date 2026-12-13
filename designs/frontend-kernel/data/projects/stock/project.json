@@ -1,0 +1,48 @@
+{
+  "$schema": "../../../contracts/project.draft.schema.json",
+  "id": "stock",
+  "name": "Stock lookup",
+  "glyph": "archive",
+  "about": "A new Node project of two files: the panel a person asks from, and the lookup behind it. There's no original to compare it with, so what's right is what the person asked for, what's declared about its circuits, and its fixtures.",
+  "scene": "stock",
+  "entry": "src/stock-panel.js",
+  "open": "src/stock-panel.js",
+  "files": ["src/stock-panel.js"],
+  "revision": 1,
+  "intent": {
+    "asks": "Show me how many units of this part are available at the selected store.",
+    "only": "availability",
+    "outcomes": [
+      { "source": "stock-check", "id": "NOT_KNOWN", "says": "The store couldn't say. Nothing is claimed about its stock.", "when": { "op": "equals", "left": { "op": "path", "path": "answer.stockPanel.stock.known" }, "right": false } },
+      { "source": "stock-check", "id": "OUT_OF_STOCK", "says": "The store answered, and it has none to sell.", "when": { "op": "equals", "left": { "op": "path", "path": "answer.stockPanel.stock.units" }, "right": 0 } },
+      { "source": "stock-check", "id": "IN_STOCK", "says": "The store answered, and it has at least one to sell.", "when": { "op": "greater-than", "left": { "op": "path", "path": "answer.stockPanel.stock.units" }, "right": 0 } }
+    ],
+    "properties": [
+      { "id": "read-only", "word": "Only reads", "glyph": "eye", "says": "Every provider operation this project can reach is read-only, on every path, whether or not a fixture goes there.", "holds": { "op": "equals", "left": { "op": "path", "path": "effect" }, "right": "read" } }
+    ]
+  },
+  "operations": [
+    { "module": "store-inventory", "call": "inventory.read", "step": "inventory-read", "provider": "read-store-inventory", "word": "Store inventory", "glyph": "archive", "does": "look up a store's units", "kernel": "java", "from": { "file": "coding-agent/data/subjects/assess-pickup-availability.json", "at": "event" } },
+    { "module": "store-inventory", "call": "inventory.reserve", "step": "inventory-reserve", "provider": "reserve-store-inventory", "word": "Reserve units", "glyph": "lock", "does": "reserve a unit", "kernel": "java", "effect": "write", "authority": "Holds units for an order. The store's free stock goes down.",
+      "request": { "type": "object", "additionalProperties": false, "required": ["store", "sku", "units"], "properties": { "store": { "type": "string" }, "sku": { "type": "string" }, "units": { "type": "integer", "minimum": 1 } } },
+      "answer": { "type": "object", "additionalProperties": false, "required": ["held"], "properties": { "held": { "type": "boolean" } } } }
+  ],
+  "examples": {
+    "part": { "sku": "TRAIL-RUNNER-9", "name": "Trail runner, size 9" },
+    "stores": [{ "id": "417", "name": "Store 417" }, { "id": "212", "name": "Store 212" }]
+  },
+  "fixtures": [
+    { "id": "twelve", "label": "Twelve units", "given": { "part": { "$example": "part" }, "stores": { "$example": "stores" } }, "answers": { "read-store-inventory": { "found": true, "onHand": 14, "reserved": 2 } }, "do": ["ui:check-stock"], "expect": { "source": "stock-check", "outcome": "IN_STOCK" } },
+    { "id": "none", "label": "No units", "given": { "part": { "$example": "part" }, "stores": { "$example": "stores" } }, "answers": { "read-store-inventory": { "found": true, "onHand": 3, "reserved": 3 } }, "do": ["ui:check-stock"], "expect": { "source": "stock-check", "outcome": "OUT_OF_STOCK" } },
+    { "id": "unavailable", "label": "Lookup unavailable", "given": { "part": { "$example": "part" }, "stores": { "$example": "stores" } }, "answers": { "read-store-inventory": { "found": false } }, "do": ["ui:check-stock"], "expect": { "source": "stock-check", "outcome": "NOT_KNOWN" } },
+    { "id": "last", "label": "The last one", "added": true, "given": { "part": { "$example": "part" }, "stores": { "$example": "stores" } }, "answers": { "read-store-inventory": { "found": true, "onHand": 4, "reserved": 3 }, "reserve-store-inventory": { "held": true } }, "do": ["ui:check-stock"], "expect": { "source": "stock-check", "outcome": "IN_STOCK" } }
+  ],
+  "live": {
+    "grant": { "id": "grant-417-read", "says": "Look up stock at store 417. Nothing else.", "scope": ["read-store-inventory"], "at": "2026-12-13T15:04:00.000Z" },
+    "given": { "part": { "$example": "part" }, "stores": { "$example": "stores" } },
+    "answers": { "read-store-inventory": { "found": true, "onHand": 9, "reserved": 2 } },
+    "do": ["ui:check-stock"],
+    "source": "stock-check",
+    "receipt": { "id": "run-8c41f0", "at": "2026-12-13T15:06:12.000Z", "ms": 412 }
+  }
+}

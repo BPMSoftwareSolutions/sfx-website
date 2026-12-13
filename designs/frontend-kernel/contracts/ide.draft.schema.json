@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/designs/frontend-kernel/ide.draft.json",
+  "title": "The IDE's words and its ties",
+  "description": "data/ide.json: every word the IDE draws (js/ide.js), the panes under its board, what each kind of finding says, and the tie rules every project's board stands (js/ties.js ruled). A rule stands once, once for each provider a source calls, or once for each property the project declares ({property}, {word}, and {end}: the provider that breaks it, else the capability). {asks} is the first provider the source asks outside the page.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "about", "view", "bar", "tree", "source", "board", "preview", "panes", "sej", "change", "path", "receipt", "findings", "dock", "ties"],
+  "properties": {
+    "$schema": { "const": "../contracts/ide.draft.schema.json" },
+    "about": { "type": "string", "minLength": 1 },
+    "view": { "type": "object", "additionalProperties": false, "required": ["id", "label", "glyph", "about"], "properties": { "id": { "const": "ide" }, "label": { "$ref": "#/$defs/words" }, "glyph": { "$ref": "#/$defs/glyph" }, "about": { "$ref": "#/$defs/words" } } },
+    "bar": { "type": "object", "required": ["draft", "revision", "run", "admit", "admitWaits", "undo", "effect"] },
+    "tree": { "type": "object", "required": ["head", "about", "new", "name", "drop", "missing", "unbound", "bound", "changed", "fresh"] },
+    "source": { "type": "object", "required": ["label", "diff", "against", "line", "pick", "error", "fell", "hole", "import", "property"] },
+    "board": {
+      "type": "object",
+      "required": ["circuit", "about", "groups", "ties", "at", "side", "zoom", "unread"],
+      "properties": {
+        "groups": { "type": "object", "additionalProperties": { "type": "object", "additionalProperties": false, "required": ["glyph", "word", "says"], "properties": { "glyph": { "$ref": "#/$defs/glyph" }, "word": { "$ref": "#/$defs/words" }, "says": { "$ref": "#/$defs/words" } } } },
+        "ties": { "type": "object", "additionalProperties": { "$ref": "#/$defs/words" } },
+        "at": { "type": "object", "additionalProperties": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "$ref": "#/$defs/words" } } }
+      }
+    },
+    "preview": { "type": "object", "required": ["head", "about", "running", "changed", "waits"] },
+    "panes": { "type": "array", "minItems": 1, "items": { "type": "object", "additionalProperties": false, "required": ["id", "label", "glyph", "about"], "properties": { "id": { "enum": ["checks", "sej", "change", "path", "receipt"] }, "label": { "$ref": "#/$defs/words" }, "glyph": { "$ref": "#/$defs/glyph" }, "about": { "$ref": "#/$defs/words" } } } },
+    "sej": { "type": "object" },
+    "change": { "type": "object", "required": ["none", "same"] },
+    "path": { "type": "object", "required": ["none", "kinds"], "properties": { "kinds": { "type": "object", "additionalProperties": { "type": "object", "additionalProperties": false, "required": ["glyph", "word"], "properties": { "glyph": { "$ref": "#/$defs/glyph" }, "word": { "$ref": "#/$defs/words" } } } } } },
+    "receipt": { "type": "object", "required": ["none", "covers", "not", "rows"] },
+    "findings": { "type": "object", "additionalProperties": false, "required": ["property", "fallback", "import", "hole"], "patternProperties": { "^(property|fallback|import|hole)$": { "type": "object", "required": ["glyph", "tone", "head", "says", "went"], "properties": { "glyph": { "$ref": "#/$defs/glyph" }, "tone": { "enum": ["red", "amber"] } } } } },
+    "dock": { "type": "object", "required": ["title", "line", "ask", "send", "wrote", "looked", "evidence", "pinned"] },
+    "ties": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "group", "at", "expected", "observed"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z][a-z0-9]*$" },
+          "each": { "enum": ["provider", "property"] },
+          "group": { "enum": ["asked", "calls", "admitted"] },
+          "needs": { "enum": ["ends", "runs", "admission"], "description": "The record it stands only where the board has: an outcome this source's fixtures declare, a run, an admission." },
+          "at": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "string", "pattern": "^(\\{(end|asks)\\}|capability|event|given|then|outcome|(provider|kernel|operation|field|variant):[{}A-Za-z0-9_.-]+)$" } },
+          "expected": { "type": "object", "required": ["op"] },
+          "observed": { "type": "object", "required": ["op"] }
+        }
+      }
+    }
+  },
+  "$defs": { "words": { "type": "string" }, "glyph": { "type": "string", "pattern": "^[a-z][a-z-]*$" } }
+}

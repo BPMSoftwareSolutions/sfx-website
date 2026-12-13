@@ -2611,6 +2611,24 @@
         }
       },
       {
+        "id": "set-attribute",
+        "of": "draws",
+        "node": [
+          "CallExpression"
+        ],
+        "callee": [
+          ".setAttribute"
+        ],
+        "on": "el",
+        "says": "An attribute set by its name: kept with the element, drawn as it stands.",
+        "sej": {
+          "$attribute": {
+            "name": "arguments.0",
+            "value": "arguments.1"
+          }
+        }
+      },
+      {
         "id": "listen",
         "of": "draws",
         "node": [
@@ -2799,6 +2817,34 @@
         }
       },
       {
+        "id": "to-text",
+        "of": "serialization",
+        "node": [
+          "CallExpression"
+        ],
+        "callee": [
+          "String"
+        ],
+        "says": "A value written as text.",
+        "sej": {
+          "op": "to-text",
+          "value": {
+            "$": "arguments.0"
+          }
+        }
+      },
+      {
+        "id": "await",
+        "of": "promise",
+        "node": [
+          "AwaitExpression"
+        ],
+        "says": "An answer waited for: the call it waits for is a step, and its answer is there once the step is done, so it reads as the answer.",
+        "sej": {
+          "$": "argument"
+        }
+      },
+      {
         "id": "handed",
         "of": "callback",
         "node": [],
@@ -2859,6 +2905,10 @@
           },
           "title": {
             "attr": "title",
+            "kind": "text"
+          },
+          "type": {
+            "attr": "type",
             "kind": "text"
           },
           "textContent": {

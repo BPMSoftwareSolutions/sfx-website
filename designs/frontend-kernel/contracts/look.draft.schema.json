@@ -5,7 +5,7 @@
   "description": "data/look.json: the shared player's timing, and every panel's splitter (each resizable, hidden to its edge, its size kept).",
   "type": "object",
   "additionalProperties": false,
-  "required": ["$schema", "player", "files", "board", "panels"],
+  "required": ["$schema", "player", "files", "board", "camera", "panels"],
   "properties": {
     "$schema": { "const": "../contracts/look.draft.schema.json" },
     "player": {
@@ -16,6 +16,7 @@
     },
     "files": { "type": "object", "additionalProperties": false, "required": ["kb"], "properties": { "kb": { "const": 1024 } } },
     "board": { "type": "object", "additionalProperties": false, "required": ["width"], "properties": { "width": { "type": "integer", "minimum": 1, "description": "The width of circuit a board's band, callouts and tie numbers are drawn for: a wider circuit draws them larger by its width over this, so they read at one size on the screen however wide the circuit." } } },
+    "camera": { "type": "object", "additionalProperties": false, "required": ["margin", "most", "glide", "wheel", "drag", "step"], "description": "The camera over a project's circuit: the room left round what it frames, the closest it comes (screen pixels to a drawing unit), how long it glides, what a turn of the wheel and a press of zoom change, and how far a pointer moves before it drags.", "properties": { "margin": { "type": "integer" }, "most": { "type": "number", "exclusiveMinimum": 0 }, "glide": { "type": "integer" }, "wheel": { "type": "number", "exclusiveMinimum": 0 }, "drag": { "type": "integer" }, "step": { "type": "number", "exclusiveMinimum": 1 } } },
     "panels": {
       "type": "array",
       "items": { "type": "object", "additionalProperties": false, "required": ["id", "selector", "edge", "variable", "min", "max", "size"], "properties": { "id": { "type": "string" }, "selector": { "type": "string" }, "edge": { "enum": ["left", "right", "top", "bottom"] }, "variable": { "type": "string", "pattern": "^--" }, "min": { "type": "integer" }, "max": { "type": "integer" }, "size": { "type": "integer" } } }
