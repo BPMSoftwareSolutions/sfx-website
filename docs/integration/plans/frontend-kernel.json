@@ -4,7 +4,7 @@
   "title": "The frontend kernel",
   "doc": "frontend-kernel-integration.md",
   "dependsOn": ["sej-engine", "coding-agent"],
-  "about": "The console's files run as SEJ on node-page, the Node kernel's law in the page, with thirteen host providers for what only a browser can do. A file's mechanics are detected and its SEJ written by rule, every form credited; nothing is written by hand, and the model only names, types, writes the spec and reads what no rule writes. Each file is held by parity in a real browser and fixtures through the kernel, then replaced by digest, in use-case order, approved by pattern. Its view in the coding agent's place shows every file and the kernel, and the conversion is a conversation in the dock.",
+  "about": "The console's files run as SEJ on node-page, the Node kernel's law in the page, with thirteen host providers for what only a browser can do. A file's mechanics are detected and its SEJ written by rule, every form credited; the model only names, types, writes the spec and reads what no rule writes. Each file is held by parity and fixtures, then replaced by digest, in use-case order. A project is authored in the IDE, its source, circuit and preview linked, and runs only as a revision.",
   "kernels": { "design": "frontend-kernel", "file": "data/kernels.json" },
   "surfaces": [
     {
@@ -14,9 +14,9 @@
       "circuits": true,
       "page": "live-circuit/circuit/agent/js/frontend.js",
       "stylesheet": "live-circuit/circuit/agent/frontend.css",
-      "reach": "In the coding agent's place, Frontend kernel opens Files (frontend=files), Kernel (frontend=kernel) and a file's page (frontend=file&file=<path>). The conversion is a coding agent conversation in the one dock: Agent in the bar (Ctrl J).",
+      "reach": "In the coding agent's place, Frontend kernel opens Project (frontend=project&project=<id>, the IDE), Files (frontend=files), Kernel (frontend=kernel) and a file's page (frontend=file&file=<path>). The conversation is the one dock: Agent in the bar (Ctrl J).",
       "panels": [
-        { "design": "frontend-kernel", "file": "data/look.json", "pointer": "/panels", "except": ["dock", "player"] },
+        { "design": "frontend-kernel", "file": "data/look.json", "pointer": "/panels", "except": ["dock", "agent", "player"] },
         { "design": "sfx-platform-web-desktop-application-parity", "file": "data/workspaces/shell.json", "pointer": "/blocks/2/panels", "only": ["agent"] }
       ]
     }
@@ -24,10 +24,10 @@
   "designs": [
     {
       "id": "frontend-kernel",
-      "scenes": ["navigation", "playback-clock", "load"],
+      "scenes": ["navigation", "playback-clock", "load", "stock", "click"],
       "surface": "frontend-kernel",
       "replay": "live-circuit/circuit/agent/frontend/scenes.test.mjs",
-      "contracts": ["kernel", "mechanics", "module", "parity", "fixtures", "view", "inventory", "uses", "surface", "look", "scene"],
+      "contracts": ["kernel", "mechanics", "module", "parity", "fixtures", "view", "inventory", "uses", "surface", "look", "scene", "ties", "ide", "project"],
       "styles": ["styles/frontend.css"]
     }
   ],
@@ -48,6 +48,15 @@
       "surface": "frontend-kernel",
       "address": "/circuit/agent?frontend=kernel",
       "reach": "Frontend kernel, then Kernel: the loop, the thirteen host providers each with its request and answer, every mechanic with its rules and what it becomes, the kinds read plainly and what the model does, what each effect becomes, the two operators, and every source the manifest pins."
+    },
+    {
+      "id": "wide",
+      "design": "frontend-kernel",
+      "title": "The IDE at the end of {scene}, its {view} view given the whole screen",
+      "surface": "frontend-kernel",
+      "address": "/circuit/agent?frontend=project",
+      "reach": "Replay {scene} through its last beat, then press Expand in the corner of the {view} view: it lies over the others, the bar above it and the dock beside it. Escape puts it back.",
+      "axes": { "scene": { "values": ["stock", "click"] }, "view": { "values": ["src", "board", "prev", "pane"] } }
     }
   ],
   "captures": [
