@@ -19,6 +19,382 @@
   },
   "commands": ["read-code-into-circuit", "parse-frontend-syntax"],
   "checks": ["verify-provider-inspection"],
+  "boards": {
+    "inspection": {
+      "command": "verify-provider-inspection",
+      "records": [
+        "decision"
+      ],
+      "ties": [
+        {
+          "id": "same-key",
+          "word": "key",
+          "group": "same",
+          "at": [
+            "field:inspection",
+            "field:inspection"
+          ],
+          "expected": {
+            "op": "format",
+            "template": "{kind} {namespace}/{id}",
+            "values": {
+              "kind": {
+                "op": "path",
+                "path": "inspection.requested.kind"
+              },
+              "namespace": {
+                "op": "path",
+                "path": "inspection.requested.namespace"
+              },
+              "id": {
+                "op": "path",
+                "path": "inspection.requested.id"
+              }
+            }
+          },
+          "observed": {
+            "op": "format",
+            "template": "{kind} {namespace}/{id}",
+            "values": {
+              "kind": {
+                "op": "path",
+                "path": "inspection.returned.kind"
+              },
+              "namespace": {
+                "op": "path",
+                "path": "inspection.returned.namespace"
+              },
+              "id": {
+                "op": "path",
+                "path": "inspection.returned.id"
+              }
+            }
+          }
+        },
+        {
+          "id": "same-scope",
+          "word": "scope",
+          "group": "same",
+          "at": [
+            "field:inspection",
+            "operation:selection"
+          ],
+          "expected": {
+            "op": "object",
+            "fields": {
+              "environment": {
+                "op": "path",
+                "path": "inspection.scope.environment"
+              },
+              "generation": {
+                "op": "path",
+                "path": "inspection.scope.generation"
+              },
+              "snapshot": {
+                "op": "path",
+                "path": "inspection.scope.snapshot"
+              },
+              "access": {
+                "op": "path",
+                "path": "inspection.scope.access"
+              }
+            }
+          },
+          "observed": {
+            "op": "object",
+            "fields": {
+              "environment": {
+                "op": "path",
+                "path": "selection.scope.environment"
+              },
+              "generation": {
+                "op": "path",
+                "path": "selection.scope.generation"
+              },
+              "snapshot": {
+                "op": "path",
+                "path": "selection.scope.snapshot"
+              },
+              "access": {
+                "op": "path",
+                "path": "selection.scope.access"
+              }
+            }
+          }
+        },
+        {
+          "id": "every-page",
+          "word": "pages",
+          "group": "complete",
+          "at": [
+            "operation:receipt",
+            "operation:selection"
+          ],
+          "expected": {
+            "op": "divide",
+            "left": {
+              "op": "add",
+              "left": {
+                "op": "path",
+                "path": "receipt.count"
+              },
+              "right": {
+                "op": "subtract",
+                "left": {
+                  "op": "path",
+                  "path": "inspection.page"
+                },
+                "right": {
+                  "op": "literal",
+                  "value": 1
+                }
+              }
+            },
+            "right": {
+              "op": "path",
+              "path": "inspection.page"
+            }
+          },
+          "observed": {
+            "op": "length",
+            "value": {
+              "op": "path",
+              "path": "selection.pages"
+            }
+          }
+        },
+        {
+          "id": "key-count",
+          "word": "count",
+          "group": "complete",
+          "at": [
+            "operation:receipt",
+            "operation:selection"
+          ],
+          "expected": {
+            "op": "path",
+            "path": "receipt.count"
+          },
+          "observed": {
+            "op": "path",
+            "path": "selection.count"
+          }
+        },
+        {
+          "id": "list-digest",
+          "word": "digest",
+          "group": "complete",
+          "at": [
+            "operation:receipt",
+            "operation:selection"
+          ],
+          "expected": {
+            "op": "path",
+            "path": "receipt.digest"
+          },
+          "observed": {
+            "op": "path",
+            "path": "selection.digest"
+          }
+        },
+        {
+          "id": "on-no-page",
+          "word": "absent",
+          "group": "complete",
+          "at": [
+            "field:inspection",
+            "operation:selection"
+          ],
+          "expected": {
+            "op": "path",
+            "path": "inspection.reported"
+          },
+          "observed": {
+            "op": "if",
+            "when": {
+              "op": "path",
+              "path": "selection.key"
+            },
+            "then": {
+              "op": "literal",
+              "value": "DECLARED"
+            },
+            "else": {
+              "op": "literal",
+              "value": "ABSENT"
+            }
+          }
+        },
+        {
+          "id": "known-found",
+          "word": "known",
+          "group": "known",
+          "at": [
+            "operation:selection",
+            "operation:known"
+          ],
+          "vars": {
+            "id": {
+              "op": "path",
+              "path": "inspection.known"
+            }
+          },
+          "expected": {
+            "op": "object",
+            "fields": {
+              "state": {
+                "op": "literal",
+                "value": "DECLARED"
+              },
+              "digest": {
+                "op": "path",
+                "path": "selection.known.digest"
+              }
+            }
+          },
+          "observed": {
+            "op": "object",
+            "fields": {
+              "state": {
+                "op": "path",
+                "path": "known.reported"
+              },
+              "digest": {
+                "op": "path",
+                "path": "known.digest"
+              }
+            }
+          }
+        },
+        {
+          "id": "no-refs",
+          "word": "refs",
+          "group": "refs",
+          "at": [
+            "operation:compare",
+            "operation:selection"
+          ],
+          "expected": {
+            "op": "literal",
+            "value": {
+              "ARTIFACT": 0,
+              "BINDING": 0,
+              "DEPENDENCY": 0,
+              "PROFILE": 0
+            }
+          },
+          "observed": {
+            "op": "path",
+            "path": "selection.refs"
+          }
+        },
+        {
+          "id": "decision",
+          "word": "decision",
+          "group": "decide",
+          "at": [
+            "outcome",
+            "operation:decide"
+          ],
+          "expected": {
+            "op": "lookup",
+            "value": {
+              "op": "find",
+              "from": {
+                "op": "path",
+                "path": "decision"
+              },
+              "as": "row",
+              "where": {
+                "op": "every",
+                "as": "fact",
+                "where": {
+                  "op": "path",
+                  "from": "fact",
+                  "path": ""
+                },
+                "from": {
+                  "op": "array",
+                  "items": [
+                    {
+                      "op": "some",
+                      "from": {
+                        "op": "array",
+                        "items": [
+                          {
+                            "op": "literal",
+                            "value": "*"
+                          },
+                          {
+                            "op": "path",
+                            "path": "inspection.reported"
+                          }
+                        ]
+                      },
+                      "as": "r",
+                      "where": {
+                        "op": "equals",
+                        "left": {
+                          "op": "path",
+                          "from": "r",
+                          "path": ""
+                        },
+                        "right": {
+                          "op": "path",
+                          "from": "row",
+                          "path": "reported"
+                        }
+                      }
+                    },
+                    {
+                      "op": "every",
+                      "from": {
+                        "op": "object-entries",
+                        "value": {
+                          "op": "path",
+                          "from": "row",
+                          "path": "if"
+                        }
+                      },
+                      "as": "e",
+                      "where": {
+                        "op": "equals",
+                        "left": {
+                          "op": "path",
+                          "from": "e",
+                          "path": "value"
+                        },
+                        "right": {
+                          "op": "lookup",
+                          "value": {
+                            "op": "path",
+                            "path": "compare"
+                          },
+                          "path": {
+                            "op": "path",
+                            "from": "e",
+                            "path": "key"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "path": {
+              "op": "literal",
+              "value": "outcome"
+            }
+          },
+          "observed": {
+            "op": "path",
+            "path": "decide.status"
+          }
+        }
+      ]
+    }
+  },
   "files": {
     "root": "coding-agent/data/code/live-circuit",
     "clock": "circuit/playback-clock.js",

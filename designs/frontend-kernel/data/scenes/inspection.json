@@ -24,7 +24,8 @@
         { "id": "complete", "say": "Is the list complete? Every page was read, and the count and the digest match the receipt. The key is on none of them.", "do": [{ "click": "tie:every-page" }, { "click": "tie:key-count" }, { "click": "tie:list-digest" }, { "click": "tie:on-no-page" }] },
         { "id": "known", "say": "Can the same lookup find one you know is there? It finds the model provider, with the digest the receipt has for it.", "do": [{ "click": "tie:known-found" }] },
         { "id": "refs", "say": "Nothing points to the parser's provider yet. No binding, profile or dependency names it, so nothing conflicts.", "do": [{ "click": "tie:no-refs" }] },
-        { "id": "verdict", "say": "With all four in hand, the review confirms it's absent in this selection. You can review the proposal to create it.", "do": [{ "click": "tie:decision" }, { "hover": "verdict:inspection" }] }
+        { "id": "verdict", "say": "With all four in hand, the review confirms it's absent in this selection. You can review the proposal to create it.", "do": [{ "click": "tie:decision" }, { "hover": "verdict:inspection" }] },
+        { "id": "fixtures", "say": "This check has fixtures of its own, so you can watch it catch what it should. Run the one where the key sits on a page, and that tie turns red and it decides there's a conflict. Run one read for another snapshot, and the scope tie breaks instead.", "do": [{ "click": "fx:inspection:1" }, { "click": "tie:on-no-page" }, { "click": "fx:inspection:2" }, { "click": "tie:same-scope" }] }
       ]
     },
     {

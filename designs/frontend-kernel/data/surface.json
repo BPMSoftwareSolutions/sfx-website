@@ -654,7 +654,10 @@
       "tieAbout": "Each tie is one claim, expected beside observed, with its source. Point at one and its two ends light on the board; press it and they stay lit, its full values beside them.",
       "holds": "{n} of {all} ties hold",
       "waits": "Waits",
-      "pick": "Press a tie, and its two ends open here, each over its part of the circuit"
+      "pick": "Press a tie, and its two ends open here, each over its part of the circuit",
+      "fixtures": "Fixtures",
+      "fxAbout": "The capability’s own fixtures, each with its providers mocked. Press one and it runs here through the kernel, the dot going step by step, and every tie lights as the run reaches it.",
+      "fxSays": "Expects {expect}; its run through the {kernel} kernel reached {outcome}."
     },
     "trace": {
       "head": "Trace a file",
@@ -788,7 +791,7 @@
     },
     "inspection": {
       "head": "Is the provider there",
-      "about": "The catalogue’s verification of what the inspection reported, on its own circuit: given the record, it reads the selection, its receipt and a provider known to be there, compares them four ways and decides by the table. Press a tie and its two ends open over their parts.",
+      "about": "The catalogue’s verification of what the inspection reported, on its own circuit: given the record, it reads the selection, its receipt and a provider known to be there, compares them four ways and decides by the table. Run it on any of its fixtures and each tie lights as the run reaches it.",
       "verdict": "Verdict",
       "missing": "Evidence missing",
       "independent": "Independent selection",
@@ -819,7 +822,7 @@
         "decide": {
           "glyph": "route",
           "word": "How the review decides",
-          "says": "The facts the four comparisons gave, against the row of the decision table they meet."
+          "says": "The outcome the decision table’s row names for the facts compared, against the outcome the run decided."
         }
       },
       "ties": {
@@ -828,10 +831,10 @@
         "pages": "Every page the count needs was read",
         "count": "The pages hold the receipt’s count",
         "digest": "The pages give the receipt’s digest",
-        "absent": "The key is on no page, as reported",
+        "absent": "The pages agree with what was reported",
         "known": "The lookup finds {id} as selected",
         "refs": "Nothing in the selection points to it",
-        "decision": "The facts meet the row decided by"
+        "decision": "The table’s row and the run decide alike"
       },
       "circuit": "The verification’s run",
       "at": {
@@ -857,7 +860,7 @@
         ],
         "on-no-page": [
           "What the inspection reported",
-          "The key on the pages"
+          "Where the pages put the key"
         ],
         "known-found": [
           "Its digest in the selection",
@@ -868,8 +871,8 @@
           "What points to it"
         ],
         "decision": [
-          "The row it decides by",
-          "The facts compared"
+          "The decision table’s row",
+          "What the run decided"
         ]
       }
     },

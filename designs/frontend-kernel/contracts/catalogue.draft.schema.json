@@ -29,6 +29,38 @@
     },
     "commands": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/id" }, "description": "The commands reviewed, each kept as data/commands/<id>.json; the first is the spine." },
     "checks": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/id" }, "description": "The catalogue's own commands a check of the review runs, each kept as data/commands/<id>.json under the same SEJ source contract: a verification is a capability's run, and its ties stand on its circuit. The first verifies the recorded inspection." },
+    "boards": {
+      "type": "object",
+      "description": "A verification drawn on a command's circuit and driven by its fixtures: run any fixture and each tie lights as the run reaches it. A tie is two SEJ expressions read off the run (the given, each step's value by its name, and the records named), evaluated by the kernels' evaluator for every fixture; the step it waits for is the last step either reads, worked out, never typed. Its two ends are parts of the circuit, the expected end first; `outcome` is the outcome the run reached.",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["command", "ties"],
+        "properties": {
+          "command": { "$ref": "#/$defs/id" },
+          "opens": { "type": "integer", "minimum": 0, "description": "The fixture shown when the board opens, run; without it the board waits for a run." },
+          "records": { "type": "array", "uniqueItems": true, "items": { "type": "string", "minLength": 1 }, "description": "Members of this file the ties read by name, beside the run." },
+          "ties": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["id", "word", "at", "expected", "observed"],
+              "properties": {
+                "id": { "$ref": "#/$defs/id" },
+                "word": { "type": "string", "minLength": 1, "description": "Its words in surface.json, under the board's ties." },
+                "group": { "type": "string", "minLength": 1, "description": "The question it answers, its head under the board's groups." },
+                "at": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "string", "pattern": "^(outcome|[a-z]+:[A-Za-z0-9_.:-]+)$" } },
+                "vars": { "type": "object", "additionalProperties": { "type": "object", "required": ["op"] }, "description": "Values its words name, each an SEJ expression read off the run." },
+                "expected": { "type": "object", "required": ["op"] },
+                "observed": { "type": "object", "required": ["op"] }
+              }
+            }
+          }
+        }
+      }
+    },
     "files": {
       "type": "object",
       "required": ["root"],

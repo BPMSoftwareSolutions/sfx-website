@@ -1076,7 +1076,10 @@
       },
       "answers": {
         "selection": {
-          "$inspection": "selection"
+          "$inspection": "selection",
+          "key": {
+            "$inspection": "knownOn"
+          }
         },
         "receipt": {
           "$inspection": "receipt"

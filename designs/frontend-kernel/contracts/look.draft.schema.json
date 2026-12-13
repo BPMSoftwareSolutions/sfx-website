@@ -11,8 +11,8 @@
     "player": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["speed", "least", "most", "click", "cps", "hover", "hold", "perWord", "gap", "speeds", "height", "frameLoad"],
-      "properties": { "speed": { "type": "number", "exclusiveMinimum": 0 }, "least": { "type": "integer" }, "most": { "type": "integer" }, "click": { "type": "integer" }, "cps": { "type": "integer" }, "hover": { "type": "integer" }, "hold": { "type": "integer" }, "perWord": { "type": "integer" }, "gap": { "type": "integer" }, "speeds": { "type": "array", "items": { "type": "number", "exclusiveMinimum": 0 } }, "height": { "type": "integer" }, "frameLoad": { "type": "integer" } }
+      "required": ["speed", "least", "most", "click", "cps", "hover", "hold", "perWord", "gap", "speeds", "height", "frameLoad", "step"],
+      "properties": { "speed": { "type": "number", "exclusiveMinimum": 0 }, "least": { "type": "integer" }, "most": { "type": "integer" }, "click": { "type": "integer" }, "cps": { "type": "integer" }, "hover": { "type": "integer" }, "hold": { "type": "integer" }, "perWord": { "type": "integer" }, "gap": { "type": "integer" }, "speeds": { "type": "array", "items": { "type": "number", "exclusiveMinimum": 0 } }, "height": { "type": "integer" }, "frameLoad": { "type": "integer" }, "step": { "type": "integer", "minimum": 1, "description": "Milliseconds a fixture run on a board stands at each step as it plays." } }
     },
     "files": { "type": "object", "additionalProperties": false, "required": ["kb"], "properties": { "kb": { "const": 1024 } } },
     "panels": {

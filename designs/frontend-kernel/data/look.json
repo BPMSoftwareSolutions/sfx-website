@@ -17,7 +17,8 @@
       0.5
     ],
     "height": 140,
-    "frameLoad": 6000
+    "frameLoad": 6000,
+    "step": 650
   },
   "files": {
     "kb": 1024

@@ -22,7 +22,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { canonical, sha256 } from '../../circuit-maintenance/js/declaration.js';
 import { preview } from '../../circuit-maintenance/js/sej.js';
-import { fixtureRunOf } from '../../circuit-maintenance/js/from-sej.js';
+import { fixtureRunOf, readsOf } from '../../circuit-maintenance/js/from-sej.js';
 import '../js/operators.js';
 import { DESIGN, DESIGNS, mine, writtenOf } from './compose.mjs';
 
@@ -166,6 +166,8 @@ export function catalogueOf(ajv, o) {
     receipt: { snapshot: receipt.snapshot, recorded: receipt.recorded, count: receipt.count, digest: receipt.digest },
     known: lookup,
     knownKey: lookup.key,
+    // Where the known provider stands in the selection: the page it is on and its digest there.
+    knownOn: { page: knownPage, digest: known.digest },
     // A selection that holds a current definition of the key: the provider's own declaration, on a page of it.
     held: { page: pages.length - 1, digest: digests[declarations.find((/** @type {any} */ d) => d.definition.kind === I.requested.kind && d.definition.id === I.requested.id).id] },
   });
@@ -183,21 +185,38 @@ export function catalogueOf(ajv, o) {
   }
   const check = commands[C.checks[0]], verified = fixtureRunOf(check, check.examples[0], { world: commands, kernels, kernel: B.kernel });
   const valueOf = (/** @type {string} */ name) => { const st = verified.steps.find((/** @type {any} */ x) => x.name === name); return st?.kind === 'call' ? st.calls[0]?.answer ?? null : st?.value ?? null; };
-  const g = check.examples[0].given[check.given[0].name], sel = valueOf('selection'), rc = valueOf('receipt'), kn = valueOf('known'), facts = valueOf('compare');
+  const g = check.examples[0].given[check.given[0].name], facts = valueOf('compare');
   const decided = C.decision.find((/** @type {any} */ d) => (d.reported === '*' || d.reported === g.reported) && Object.entries(d.if).every(([k, v]) => facts[k] === v));
-  const V = { given: `field:${check.given[0].name}`, selection: 'operation:selection', receipt: 'operation:receipt', known: 'operation:known', compare: 'operation:compare', outcome: `variant:${verified.outcome}` };
-  const vt = (/** @type {string} */ id, /** @type {string} */ word, /** @type {string} */ after, /** @type {any} */ expected, /** @type {any} */ obs, /** @type {string} */ source, /** @type {string} */ x, /** @type {string} */ y, /** @type {string} */ group, /** @type {any} */ vars = {}) => tie(id, word, after, expected, obs, source, [...new Set([`part:${x}`, `part:${y}`])], vars, { at: [x, y], group });
-  const inspectionTies = numbered([
-    vt('same-key', 'key', 'open', keyOf(g.requested), keyOf(g.returned), 'inspection', V.given, V.given, 'same'),
-    vt('same-scope', 'scope', 'read', pick(g.scope, scoped), pick(sel.scope, scoped), 'selection', V.given, V.selection, 'same'),
-    vt('every-page', 'pages', 'read', Math.ceil(rc.count / g.page), sel.pages.length, 'receipt', V.receipt, V.selection, 'complete', { size: g.page }),
-    vt('key-count', 'count', 'read', rc.count, sel.count, 'receipt', V.receipt, V.selection, 'complete'),
-    vt('list-digest', 'digest', 'read', rc.digest, sel.digest, 'receipt', V.receipt, V.selection, 'complete'),
-    vt('on-no-page', 'absent', 'read', g.reported, sel.key ? 'PRESENT' : 'ABSENT', 'selection', V.given, V.selection, 'complete'),
-    vt('known-found', 'known', 'read', { state: 'DECLARED', digest: sel.known.digest }, { state: kn.reported, digest: kn.digest ?? null }, `selection, page ${sel.known.page}`, V.selection, V.known, 'known', { id: g.known }),
-    vt('no-refs', 'refs', 'read', Object.fromEntries(kinds.map((k) => [k, 0])), sel.refs, 'selection', V.compare, V.selection, 'refs'),
-    vt('decision', 'decision', 'decide', decided.if, pick(facts, Object.keys(decided.if)), 'decision table', V.outcome, V.compare, 'decide'),
-  ]);
+  /**
+   * A verification board, driven by its command's fixtures: every fixture runs through the kernel, and each tie's two expressions are read off
+   * that run by the kernels' evaluator (the given, each step's value by its name, the records the board names); the step a tie waits for is
+   * the last step either reads, and a tie whose step the run never reached waits. The words, ends and order are the board's data; the fixture
+   * the board opens on (else the first) gives the values it stands with.
+   * @param {string} q @param {any} b
+   */
+  const boardOf = (q, b) => {
+    const src = commands[b.command], names = src.steps.map((/** @type {any} */ x) => x.name), records = Object.fromEntries((b.records ?? []).map((/** @type {string} */ k) => [k, C[k]]));
+    // A tie waits for the last step it reads and the last step its ends stand on (an operation's own step, the outcome at the run's end).
+    const endOf = (/** @type {string} */ x) => (x === 'outcome' ? names.length - 1 : x.startsWith('operation:') ? names.indexOf(x.slice(10)) : -1);
+    const stepOf = (/** @type {any[]} */ xs, /** @type {string[]} */ at) => Math.max(-1, ...xs.flatMap((x) => readsOf(x)).map((n) => names.indexOf(n)), ...at.map(endOf));
+    const runs = src.examples.map((/** @type {any} */ e) => {
+      const run = fixtureRunOf(src, e, { world: commands, kernels, kernel: B.kernel });
+      const input = { ...records, ...run.given, ...Object.fromEntries(run.steps.filter((/** @type {any} */ x) => !x.skipped).map((/** @type {any} */ x) => [x.name, x.kind === 'call' ? x.calls?.[0]?.answer ?? null : x.value ?? null])) };
+      const ev = (/** @type {any} */ x, /** @type {string} */ what) => { const r = preview(x, { input }); if ('refused' in r) throw new Error(`catalogue: the ${q} board's ${what} refuses "${e.label}": ${r.refused}`); return r.value ?? null; };
+      const ties = Object.fromEntries(b.ties.map((/** @type {any} */ t) => {
+        const step = stepOf([t.expected, t.observed, ...Object.values(t.vars ?? {})], t.at), at = t.at.map((/** @type {string} */ x) => (x === 'outcome' ? `variant:${run.outcome}` : x));
+        const reached = step < 0 || (!!run.steps[step] && !run.steps[step].skipped);
+        if (!reached) return [t.id, { step, at, reached }];
+        const expected = ev(t.expected, `${t.id} expected`), observed = ev(t.observed, `${t.id} observed`);
+        return [t.id, { step, at, reached, expected, observed, same: canonical(expected) === canonical(observed), vars: Object.fromEntries(Object.entries(t.vars ?? {}).map(([k, x]) => [k, ev(x, `${t.id} ${k}`)])) }];
+      }));
+      return { label: e.label, expect: e.expect.outcome, outcome: run.outcome, holds: run.holds, steps: names.length, ties };
+    });
+    const first = runs[b.opens ?? 0];
+    const ties = numbered(b.ties.map((/** @type {any} */ t) => ({ id: t.id, word: t.word, group: t.group, on: t.at, after: 'run', source: first.label, ends: [...new Set(t.at.map((/** @type {string} */ x) => `part:${x}`))], ...first.ties[t.id] })));
+    return { command: b.command, opens: b.opens ?? null, ties, runs };
+  };
+  const inspectionBoard = boardOf('inspection', C.boards.inspection);
   const unverified = C.decision.find((/** @type {any} */ d) => d.reported === '*');
 
 
@@ -291,7 +310,7 @@ export function catalogueOf(ajv, o) {
     ...declarations.slice(3).map((/** @type {any} */ d) => tie(`stored-${d.definition.kind.toLowerCase()}`, 'stored', `stored:${d.id}`, d.digest, storedOf(d), 'receipt', [`decl:${d.definition.kind.toLowerCase()}:reviewed`, `decl:${d.definition.kind.toLowerCase()}:stored`], { kind: d.definition.kind.toLowerCase() }, { decl: d.id })),
     tie('ran', 'ran', 'ran', { profile: dBinding.definition.profile.id, kernel: profile.kernel, program: profile.digest }, { profile: res.profile ?? null, kernel: res.kernel ?? null, program: res.digest ?? null }, childSrc.examples[0].label, ['run:bound', 'run:resolved', `part:provider:${B.provider}`], {}),
   ]);
-  const boards = { inspection: { ties: inspectionTies, check: check.id, run: { label: check.examples[0].label, outcome: verified.outcome } }, declare: { of: 'inspection', ties: declareTies }, parser: { ties: parserTies, run: { label: childSrc.examples[0].label } }, bytes: { ties: bytesTies }, trace: { ties: traceTies } };
+  const boards = { inspection: inspectionBoard, declare: { of: 'inspection', ties: declareTies }, parser: { ties: parserTies, run: { label: childSrc.examples[0].label } }, bytes: { ties: bytesTies }, trace: { ties: traceTies } };
   const ids = Object.values(boards).flatMap((x) => x.ties.map((/** @type {any} */ t) => t.id));
   if (new Set(ids).size !== ids.length) throw new Error('catalogue: two ties of the review share an id');
 

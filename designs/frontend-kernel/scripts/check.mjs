@@ -250,7 +250,14 @@ function reviewed(scene, S) {
   ok(C.trace.evals.find((/** @type {any} */ e) => e.id === 'zero')?.value === 0, 'catalogue: the traced step doesn\'t keep a frame at zero');
   // Every board's tie-out holds: the trace's (an example tells the traced rule from its rival among them), which parser runs, and whether it
   // read the file (its digest computed again from the source the request carried). A tie's ends are parts the board marks.
-  for (const [q, b] of Object.entries(C.boards)) for (const t of /** @type {any[]} */ (b.ties)) ok(t.same, `catalogue: the ${q} board's ${t.id} tie differs: ${JSON.stringify(t.expected)} against ${JSON.stringify(t.observed)}`);
+  // A board its fixtures drive: every fixture reaches the outcome it declares, and one that ends in success differs on no tie it reached, so
+  // no tie can pass a run its check should have stopped.
+  for (const [q, b] of Object.entries(C.boards)) for (const r of /** @type {any[]} */ (b.runs ?? [])) {
+    ok(r.holds && r.outcome === r.expect, `catalogue: the ${q} board's fixture "${r.label}" ends at ${r.outcome}, expecting ${r.expect}`);
+    const ok2 = C.commands[b.command].outcomes.find((/** @type {any} */ o) => o.id === r.outcome)?.classification === 'success';
+    if (ok2) for (const [id, t] of Object.entries(/** @type {Record<string, any>} */ (r.ties))) ok(!t.reached || t.same, `catalogue: the ${q} board's ${id} tie differs on "${r.label}", which ends in success`);
+  }
+  for (const [q, b] of Object.entries(C.boards)) for (const t of /** @type {any[]} */ (b.ties)) ok(t.same,`catalogue: the ${q} board's ${t.id} tie differs: ${JSON.stringify(t.expected)} against ${JSON.stringify(t.observed)}`);
   // Activation: each generation's digest covers what it adds and the one before it; every case is paired with a distinct observation in the
   // candidate generation and matches; the receipt is the candidate as a fresh read finds it; every stage holds.
   const A = C.activation, Gs = A.generations;

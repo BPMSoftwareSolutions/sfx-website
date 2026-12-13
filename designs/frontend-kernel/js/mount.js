@@ -70,9 +70,10 @@ app.addEventListener('scroll', () => place(), true);
 // ------------------------------------------------------------------ drawing and pressing
 
 const hooks = { speed: 1, guard: /** @type {any} */ (null), onDispatch: /** @type {any} */ (null) };
-function render() {
+/** @param {any} [state] the state drawn: the page's, or a run on a board part way, as it plays */
+function render(state = S) {
   app.querySelectorAll('.split-handle').forEach((h) => h.remove());
-  morph(app, shellHtml(D, S));
+  morph(app, shellHtml(D, state));
   resizable(document.body, D.look.panels, { key: 'fk-panels', words: D.surface.panels });
   // The part picked stands in the middle of the circuit's view.
   if (S.sel && S.sel !== shownSel) app.querySelector(`.fk-svg [data-t="part:${CSS.escape(S.sel)}"]`)?.scrollIntoView({ block: 'nearest', inline: 'center' });
@@ -84,7 +85,8 @@ let shownSel = /** @type {string | null} */ (null);
 function settle(k) {
   const b = beats[k - 1];
   const t = [...(b?.do ?? [])].reverse().map((/** @type {any} */ a) => a.click ?? a.hover ?? a.type).find((/** @type {string | undefined} */ x) => x && el(x));
-  if (t) bring(/** @type {HTMLElement} */ (el(t)));
+  // A press that left nothing of itself on a board (a read that ran the check) leaves the board in view.
+  if (t) bring(/** @type {HTMLElement} */ (el(t))); else if (b?.do?.length) app.querySelector('.fk-board')?.scrollIntoView({ block: 'start' });
   // A beat that pressed the live panes leaves them in view.
   if (t?.startsWith('live:')) app.querySelector('.fk-livebox')?.scrollIntoView({ block: 'end' });
   if (t?.startsWith('fixture:')) app.querySelector('.fk-fixtures .fx-run, .fk-fixtures .fk-retained')?.scrollIntoView({ block: 'start' });
@@ -92,14 +94,32 @@ function settle(k) {
   if (t?.startsWith('walk:')) app.querySelector('.fk-circuitrow')?.scrollIntoView({ block: 'start' });
   requestAnimationFrame(place);
 }
+/**
+ * A fixture run on a board plays: the dot goes step by step, each step's parts light and every tie lights as the run reaches it, at the look's
+ * pace; the page's state is the run's end all along, so a press while it plays (or a jump) shows the run whole.
+ */
+let playing = 0;
+async function play() {
+  const token = ++playing, q = S.play, B = q ? D.catalogue.boards[q] : null, r = B?.runs?.[S.fx?.[q]];
+  if (!r) return;
+  for (let at = -1; at < r.steps; at++) {
+    if (token !== playing) return;
+    render({ ...S, fxAt: at });
+    await new Promise((ok) => setTimeout(ok, D.look.player.step / hooks.speed));
+  }
+  if (token === playing) render();
+}
 /** @param {string} t */
 function dispatch(t) {
   if (t === 'theme') { root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark'; localStorage.setItem('fk-theme', root.dataset.theme); liveSrc = ''; render(); return; }
+  playing++;
+  const onBoard = !!el(t)?.closest('.fk-board');
   S = apply(D, S, t);
   render();
+  if (S.play) play();
   // A question that opens a verification board brings the whole board into view, as a part pressed on one keeps it there.
   const pressed = el(t);
-  if (t.startsWith('q:') || pressed?.closest('.fk-board')) app.querySelector('.fk-board')?.scrollIntoView({ block: 'start' });
+  if (t.startsWith('q:') || onBoard || pressed?.closest('.fk-board')) app.querySelector('.fk-board')?.scrollIntoView({ block: 'start' });
   // A fixture opened shows its run through the kernel, not only its row.
   if (t.startsWith('fixture:')) app.querySelector('.fk-fixtures .fx-run, .fk-fixtures .fk-retained')?.scrollIntoView({ block: 'start' });
   if (t.startsWith('walk:')) app.querySelector('.fk-circuitrow')?.scrollIntoView({ block: 'start' });
@@ -151,7 +171,7 @@ function start(at, play) {
     begin: (/** @type {number} */ k) => { S = begin(D, S, k); render(); },
     dispatch,
     type: (/** @type {string} */ t, /** @type {string} */ text) => { S = typeIn(S, t, text); render(); },
-    setState: (/** @type {number} */ k) => { S = seek(D, sceneId, k); jumped = true; render(); settle(k); history.replaceState(null, '', address()); },
+    setState: (/** @type {number} */ k) => { playing++; S = seek(D, sceneId, k); jumped = true; render(); settle(k); history.replaceState(null, '', address()); },
     left: () => { player = null; history.replaceState(null, '', address()); },
   }, { at, play, guided: q.get('guided') === '1' });
 }

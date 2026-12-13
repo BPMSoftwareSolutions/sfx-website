@@ -45,7 +45,7 @@ export const paint = (D, lang, text) => paintOf(D, lang, text);
 /** @param {any} D @param {string} id */
 export function initial(D, id) {
   const sc = D.scenes[id];
-  return { scene: id, at: 0, screen: sc.start.screen, folder: 'circuit', file: null, dock: false, asked: false, form: {}, member: null, source: null, sel: null, parity: null, diff: false, lives: [], fixture: null, approved: false, mech: null, doc: null, consumer: null, review: null, cmd: null, q: null, seen: [], line: null, det: null, followed: null, tie: null, selRead: false, checked: [], declared: [], ran: false, req: null, walkAt: -1, walked: [], staged: [], groups: [] };
+  return { scene: id, at: 0, screen: sc.start.screen, folder: 'circuit', file: null, dock: false, asked: false, form: {}, member: null, source: null, sel: null, parity: null, diff: false, lives: [], fixture: null, approved: false, mech: null, doc: null, consumer: null, review: null, cmd: null, q: null, seen: [], line: null, det: null, followed: null, tie: null, selRead: false, checked: [], fx: {}, fxAt: null, play: null, declared: [], ran: false, req: null, walkAt: -1, walked: [], staged: [], groups: [] };
 }
 /** A scene that loads SEJ documents, not one that moves a file. @param {any} D @param {any} S */
 const loading = (D, S) => !!D.scenes[S.scene].loads;
@@ -93,7 +93,8 @@ function stateOf(D, S, id) {
 
 /** @param {any} D @param {any} s0 @param {string} t */
 export function apply(D, s0, t) {
-  const s = { ...s0 };
+  // A run started on a board plays once, from the press that started it.
+  const s = { ...s0, play: null };
   const [k, ...rest] = t.split(':'), id = rest.join(':');
   // The read-by-rule review, in the API catalogue's place (js/catalogue.js).
   if (catalogueApply(D, s, k, id)) return s;
