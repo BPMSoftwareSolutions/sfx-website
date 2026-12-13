@@ -3,7 +3,7 @@
   "id": "request",
   "reviews": "read-by-rule",
   "title": "One request through the reader, from the attachment to the answer",
-  "about": "How the API catalogue meets read-by-rule, as you review it. In API catalogue › Consumers › Frontend kernel, the review follows the playback clock through read-code-into-circuit at revision 2, one step at a time, on the reader's circuit drawn from its SEJ: check and measure, parse and parsed, observe and observed, name and named, and the answer. Each step shows what it does and what it passed on, and the circuit lights as the run passes each step, its provider and the Node kernel that resolved it. You ask three ways for the clock, then watch the reader keep a failure instead of falling back. Simulated: each request is one of the reader's fixtures, run through the Node kernel with every provider's answer mocked, and no model is called.",
+  "about": "How the API catalogue meets read-by-rule, as you review it. In API catalogue › Consumers › Frontend kernel, the review runs the playback clock through read-code-into-circuit at revision 2 on the reader's own circuit, drawn from its SEJ, and that circuit is the board. Each request is one of the reader's fixtures: pressed, it runs there through the Node kernel, the dot going step by step, and each tie lights as the run reaches its two ends: the file sent and the digest measured, the parser's files against the stored ones, the rules this generation selected, what the child is sent, and what comes back against the rules' own reading and writing. You ask three ways for the clock, then watch a failure caught at the step it happens, its tie red there, every tie past it off that run and nothing standing in for it. Simulated: no model is called and no run is admitted.",
   "start": { "screen": "catalogue" },
   "chapters": [
     {
@@ -11,35 +11,35 @@
       "title": "The request",
       "beats": [
         { "id": "open", "say": "You open the frontend kernel's review and ask how one request travels through the reader.", "do": [{ "click": "consumer:frontend-kernel" }, { "click": "review:read-by-rule" }, { "click": "q:request" }] },
-        { "id": "ordinary", "say": "An ordinary request comes first, with no frontend object. It takes the existing path, and none of the frontend calls are made.", "do": [{ "click": "req:7" }, { "click": "walk:all" }, { "hover": "outcome:request" }] }
+        { "id": "ordinary", "say": "An ordinary request comes first, with no frontend object. It takes the existing path, so none of the frontend calls are made, and it ends as ordinary with nothing else in its answer.", "do": [{ "click": "fx:request:7" }, { "click": "tie:ends" }, { "click": "tie:alone" }] }
       ]
     },
     {
       "id": "steps",
       "title": "Step by step",
       "beats": [
-        { "id": "measure", "say": "Now the clock goes in with a frontend object. The measure step decodes the bytes exactly as sent and checks them against their digest.", "do": [{ "click": "req:0" }, { "click": "walk:check" }, { "click": "walk:measure" }] },
-        { "id": "parsed", "say": "Then the parser's archive and its file are checked against the stored ones. Both digests hold, so the request is verified.", "do": [{ "click": "walk:parse" }, { "click": "walk:parsed" }] },
-        { "id": "observed", "say": "Next the reader looks up the rules this generation selected. With the mapping and its authority in hand, the request is ready.", "do": [{ "click": "walk:observe" }, { "click": "walk:observed" }] },
-        { "id": "named", "say": "Only now does it add the frontend questions and call the child. The child's read goes through the parser's port to the Node kernel.", "do": [{ "click": "walk:name" }, { "click": "walk:named" }] },
-        { "id": "answer", "say": "The answer comes back unchanged. The clock reads as 713 nodes, 82 detections and 634 plain reads, with nothing left to the model.", "do": [{ "click": "walk:answer" }, { "hover": "inside:reading" }] }
+        { "id": "measure", "say": "Now the clock goes in with a frontend object, and you watch it run. The measure step got the very file you attached, and the bytes measure to the digest they claim.", "do": [{ "click": "fx:request:0" }, { "click": "tie:sent" }, { "click": "tie:measured" }] },
+        { "id": "parsed", "say": "Then the parser's archive and its file are checked against the stored ones, and both digests hold.", "do": [{ "click": "tie:artifacts" }] },
+        { "id": "observed", "say": "Next the reader looks up the rules this generation selected, and the lookup brings back that mapping at authority three.", "do": [{ "click": "tie:rules" }] },
+        { "id": "named", "say": "Only now does it call the child, with the bytes it measured and the questions you asked.", "do": [{ "click": "tie:child" }] },
+        { "id": "answer", "say": "The child's answer comes back unchanged. The clock reads as 713 nodes, 82 detections and 634 plain reads, with nothing left to the model.", "do": [{ "click": "tie:unchanged" }, { "click": "tie:inside" }] }
       ]
     },
     {
       "id": "asks",
       "title": "Three ways to ask",
       "beats": [
-        { "id": "model", "say": "Add the model's names, types and failures. The same reading then brings back the default writing, ten sources at revision three.", "do": [{ "click": "req:1" }, { "click": "walk:all" }, { "hover": "inside:writing" }] },
-        { "id": "written", "say": "Ask for revision three as well, and it's written. Its sources match the default request's, digest for digest.", "do": [{ "click": "req:2" }, { "click": "walk:all" }, { "hover": "same:sej" }] }
+        { "id": "model", "say": "Add the model's names, types and failures. The same reading then brings back the default writing, ten sources at revision three.", "do": [{ "click": "fx:request:1" }, { "click": "tie:writing" }] },
+        { "id": "written", "say": "Ask for revision three as well, and it's written. Its writing is the default's, digest for digest.", "do": [{ "click": "fx:request:2" }, { "click": "tie:writing" }, { "click": "tie:ends" }] }
       ]
     },
     {
       "id": "failures",
       "title": "A failure is kept",
       "beats": [
-        { "id": "digest", "say": "Bytes that don't match their digest stop at the measure step. Nothing after that step is called, and the failure goes back unchanged.", "do": [{ "click": "req:3" }, { "click": "walk:all" }, { "hover": "outcome:request" }] },
-        { "id": "mapping", "say": "A stale mapping stops at the lookup. No earlier answer stands in, and the reader doesn't switch to the ordinary path.", "do": [{ "click": "req:5" }, { "click": "walk:all" }, { "hover": "outcome:request" }] },
-        { "id": "record", "say": "Your record keeps every request you followed and where each one ended. There's nothing left open.", "do": [{ "hover": "record:request" }] }
+        { "id": "digest", "say": "Bytes that don't match their digest stop at the measure step. That tie turns red where the bytes were measured. Nothing past that step gets called, and every tie past it stays off.", "do": [{ "click": "fx:request:3" }, { "click": "tie:measured" }, { "click": "tie:alone" }] },
+        { "id": "mapping", "say": "A stale mapping stops at the lookup, and the rules tie turns red there. No earlier answer stands in, and the reader doesn't switch to the ordinary path.", "do": [{ "click": "fx:request:5" }, { "click": "tie:rules" }, { "click": "tie:alone" }] },
+        { "id": "record", "say": "Your record keeps every request you ran and where each one ended. There's nothing left open.", "do": [{ "hover": "record:request" }] }
       ]
     }
   ]

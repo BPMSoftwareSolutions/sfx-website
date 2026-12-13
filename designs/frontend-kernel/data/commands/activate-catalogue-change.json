@@ -1,0 +1,1465 @@
+{
+  "id": "activate-catalogue-change",
+  "revision": 1,
+  "intent": "Activate a reviewed catalogue change one stage at a time, each checked before the next, then run the consumer’s cases in the generation a fresh read finds and roll back to the child’s generation if anything differs.",
+  "given": [
+    {
+      "name": "change",
+      "type": "object",
+      "schema": {
+        "type": "object",
+        "required": [
+          "need",
+          "consumer",
+          "environment",
+          "from",
+          "child",
+          "staged",
+          "cases"
+        ],
+        "properties": {
+          "need": {
+            "type": "string"
+          },
+          "consumer": {
+            "type": "string"
+          },
+          "environment": {
+            "type": "string"
+          },
+          "from": {
+            "type": "object",
+            "required": [
+              "generation",
+              "digest"
+            ],
+            "properties": {
+              "generation": {
+                "type": "integer"
+              },
+              "digest": {
+                "type": "string",
+                "pattern": "^sha256:[0-9a-f]{64}$"
+              }
+            }
+          },
+          "child": {
+            "type": "object",
+            "required": [
+              "command",
+              "records"
+            ],
+            "properties": {
+              "command": {
+                "type": "string"
+              },
+              "records": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "what",
+                    "digest"
+                  ],
+                  "properties": {
+                    "what": {
+                      "type": "string"
+                    },
+                    "digest": {
+                      "type": "string",
+                      "pattern": "^sha256:[0-9a-f]{64}$"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "staged": {
+            "type": "object",
+            "required": [
+              "reader",
+              "together"
+            ],
+            "properties": {
+              "reader": {
+                "type": "object",
+                "required": [
+                  "id",
+                  "revision",
+                  "steps",
+                  "calls"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "revision": {
+                    "type": "integer"
+                  },
+                  "steps": {
+                    "type": "integer"
+                  },
+                  "calls": {
+                    "type": "integer"
+                  }
+                }
+              },
+              "together": {
+                "type": "object",
+                "required": [
+                  "id",
+                  "authority"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "authority": {
+                    "type": "integer"
+                  }
+                }
+              }
+            }
+          },
+          "cases": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "position",
+                "group",
+                "file",
+                "answer"
+              ],
+              "properties": {
+                "position": {
+                  "type": "integer"
+                },
+                "group": {
+                  "type": "string"
+                },
+                "file": {
+                  "type": "string"
+                },
+                "revision": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "answer": {
+                  "type": "string",
+                  "pattern": "^sha256:[0-9a-f]{64}$"
+                }
+              }
+            }
+          }
+        },
+        "title": "activate-catalogue-change-request.v1"
+      }
+    }
+  ],
+  "providers": [
+    {
+      "id": "catalogue-generation",
+      "request": {
+        "type": "object",
+        "required": [
+          "environment"
+        ],
+        "properties": {
+          "environment": {
+            "type": "string"
+          }
+        }
+      },
+      "answer": {
+        "type": "object",
+        "required": [
+          "generation",
+          "digest"
+        ],
+        "properties": {
+          "generation": {
+            "type": "integer"
+          },
+          "digest": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          }
+        },
+        "title": "active-generation.v1"
+      }
+    },
+    {
+      "id": "store-frontend-reading",
+      "request": {
+        "type": "object",
+        "required": [
+          "records"
+        ],
+        "properties": {
+          "records": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "what",
+                "digest"
+              ],
+              "properties": {
+                "what": {
+                  "type": "string"
+                },
+                "digest": {
+                  "type": "string",
+                  "pattern": "^sha256:[0-9a-f]{64}$"
+                }
+              }
+            }
+          }
+        }
+      },
+      "answer": {
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "properties": {
+          "status": {
+            "enum": [
+              "STORED",
+              "REFUSED"
+            ]
+          },
+          "receipts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "what",
+                "digest"
+              ],
+              "properties": {
+                "what": {
+                  "type": "string"
+                },
+                "digest": {
+                  "type": "string",
+                  "pattern": "^sha256:[0-9a-f]{64}$"
+                }
+              }
+            }
+          },
+          "generation": {
+            "type": "integer"
+          },
+          "digest": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          }
+        },
+        "title": "stored-records.v1"
+      }
+    },
+    {
+      "id": "catalogue-stage",
+      "request": {
+        "type": "object",
+        "required": [
+          "reader",
+          "together",
+          "cases"
+        ],
+        "properties": {
+          "reader": {
+            "type": "object"
+          },
+          "together": {
+            "type": "object"
+          },
+          "cases": {
+            "type": "array"
+          }
+        }
+      },
+      "answer": {
+        "type": "object",
+        "required": [
+          "status",
+          "pairs"
+        ],
+        "properties": {
+          "status": {
+            "enum": [
+              "STAGED",
+              "REJECTED"
+            ]
+          },
+          "reader": {
+            "type": "object",
+            "required": [
+              "id",
+              "revision",
+              "steps",
+              "calls"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "revision": {
+                "type": "integer"
+              },
+              "steps": {
+                "type": "integer"
+              },
+              "calls": {
+                "type": "integer"
+              }
+            }
+          },
+          "authority": {
+            "type": "integer"
+          },
+          "pairs": {
+            "type": "object",
+            "required": [
+              "checked",
+              "stale"
+            ],
+            "properties": {
+              "checked": {
+                "type": "integer"
+              },
+              "stale": {
+                "type": "integer"
+              }
+            }
+          }
+        },
+        "title": "staged-change.v1"
+      }
+    },
+    {
+      "id": "catalogue-publish",
+      "request": {
+        "type": "object",
+        "required": [
+          "after"
+        ],
+        "properties": {
+          "after": {
+            "type": "integer"
+          }
+        }
+      },
+      "answer": {
+        "type": "object",
+        "required": [
+          "status",
+          "candidate",
+          "active"
+        ],
+        "properties": {
+          "status": {
+            "enum": [
+              "PUBLISHED"
+            ]
+          },
+          "candidate": {
+            "type": "object",
+            "required": [
+              "generation",
+              "digest"
+            ],
+            "properties": {
+              "generation": {
+                "type": "integer"
+              },
+              "digest": {
+                "type": "string",
+                "pattern": "^sha256:[0-9a-f]{64}$"
+              }
+            }
+          },
+          "active": {
+            "type": "integer"
+          }
+        },
+        "title": "published-candidate.v1"
+      }
+    },
+    {
+      "id": "catalogue-activate",
+      "request": {
+        "type": "object",
+        "required": [
+          "candidate"
+        ],
+        "properties": {
+          "candidate": {
+            "type": "object",
+            "required": [
+              "generation",
+              "digest"
+            ],
+            "properties": {
+              "generation": {
+                "type": "integer"
+              },
+              "digest": {
+                "type": "string",
+                "pattern": "^sha256:[0-9a-f]{64}$"
+              }
+            }
+          }
+        }
+      },
+      "answer": {
+        "type": "object",
+        "required": [
+          "status",
+          "run",
+          "generation",
+          "digest",
+          "failures"
+        ],
+        "properties": {
+          "status": {
+            "enum": [
+              "ACTIVATED"
+            ]
+          },
+          "run": {
+            "type": "string"
+          },
+          "generation": {
+            "type": "integer"
+          },
+          "digest": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "failures": {
+            "type": "array"
+          }
+        },
+        "title": "activation-receipt.v1"
+      }
+    },
+    {
+      "id": "catalogue-cases",
+      "request": {
+        "type": "object",
+        "required": [
+          "consumer",
+          "generation"
+        ],
+        "properties": {
+          "consumer": {
+            "type": "string"
+          },
+          "generation": {
+            "type": "integer"
+          }
+        }
+      },
+      "answer": {
+        "type": "object",
+        "required": [
+          "active",
+          "observations"
+        ],
+        "properties": {
+          "active": {
+            "type": "object",
+            "required": [
+              "generation",
+              "digest"
+            ],
+            "properties": {
+              "generation": {
+                "type": "integer"
+              },
+              "digest": {
+                "type": "string",
+                "pattern": "^sha256:[0-9a-f]{64}$"
+              }
+            }
+          },
+          "observations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "position",
+                "command",
+                "run",
+                "answer"
+              ],
+              "properties": {
+                "position": {
+                  "type": "integer"
+                },
+                "command": {
+                  "type": "string"
+                },
+                "run": {
+                  "type": "string"
+                },
+                "answer": {
+                  "type": "string",
+                  "pattern": "^sha256:[0-9a-f]{64}$"
+                }
+              }
+            }
+          }
+        },
+        "title": "case-observations.v1"
+      }
+    },
+    {
+      "id": "catalogue-rollback",
+      "request": {
+        "type": "object",
+        "required": [
+          "to"
+        ],
+        "properties": {
+          "to": {
+            "type": "object",
+            "required": [
+              "generation",
+              "digest"
+            ],
+            "properties": {
+              "generation": {
+                "type": "integer"
+              },
+              "digest": {
+                "type": "string",
+                "pattern": "^sha256:[0-9a-f]{64}$"
+              }
+            }
+          }
+        }
+      },
+      "answer": {
+        "type": "object",
+        "required": [
+          "status",
+          "generation",
+          "digest"
+        ],
+        "properties": {
+          "status": {
+            "enum": [
+              "ROLLED_BACK"
+            ]
+          },
+          "generation": {
+            "type": "integer"
+          },
+          "digest": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          }
+        },
+        "title": "rollback-receipt.v1"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "name": "start",
+      "provider": "catalogue-generation",
+      "expression": {
+        "op": "object",
+        "fields": {
+          "environment": {
+            "op": "path",
+            "path": "change.environment"
+          }
+        }
+      }
+    },
+    {
+      "name": "child",
+      "provider": "store-frontend-reading",
+      "when": {
+        "op": "structural-equals",
+        "left": {
+          "op": "object",
+          "fields": {
+            "generation": {
+              "op": "path",
+              "path": "start.generation"
+            },
+            "digest": {
+              "op": "path",
+              "path": "start.digest"
+            }
+          }
+        },
+        "right": {
+          "op": "path",
+          "path": "change.from"
+        }
+      },
+      "expression": {
+        "op": "object",
+        "fields": {
+          "records": {
+            "op": "path",
+            "path": "change.child.records"
+          }
+        }
+      }
+    },
+    {
+      "name": "stage",
+      "provider": "catalogue-stage",
+      "when": {
+        "op": "equals",
+        "left": {
+          "op": "path",
+          "path": "child.status"
+        },
+        "right": {
+          "op": "literal",
+          "value": "STORED"
+        }
+      },
+      "expression": {
+        "op": "object",
+        "fields": {
+          "reader": {
+            "op": "path",
+            "path": "change.staged.reader"
+          },
+          "together": {
+            "op": "path",
+            "path": "change.staged.together"
+          },
+          "cases": {
+            "op": "path",
+            "path": "change.cases"
+          }
+        }
+      }
+    },
+    {
+      "name": "publish",
+      "provider": "catalogue-publish",
+      "when": {
+        "op": "equals",
+        "left": {
+          "op": "path",
+          "path": "stage.status"
+        },
+        "right": {
+          "op": "literal",
+          "value": "STAGED"
+        }
+      },
+      "expression": {
+        "op": "object",
+        "fields": {
+          "after": {
+            "op": "path",
+            "path": "child.generation"
+          }
+        }
+      }
+    },
+    {
+      "name": "activate",
+      "provider": "catalogue-activate",
+      "when": {
+        "op": "equals",
+        "left": {
+          "op": "path",
+          "path": "publish.status"
+        },
+        "right": {
+          "op": "literal",
+          "value": "PUBLISHED"
+        }
+      },
+      "expression": {
+        "op": "object",
+        "fields": {
+          "candidate": {
+            "op": "path",
+            "path": "publish.candidate"
+          }
+        }
+      }
+    },
+    {
+      "name": "observe",
+      "provider": "catalogue-cases",
+      "when": {
+        "op": "equals",
+        "left": {
+          "op": "path",
+          "path": "activate.status"
+        },
+        "right": {
+          "op": "literal",
+          "value": "ACTIVATED"
+        }
+      },
+      "expression": {
+        "op": "object",
+        "fields": {
+          "consumer": {
+            "op": "path",
+            "path": "change.consumer"
+          },
+          "generation": {
+            "op": "path",
+            "path": "activate.generation"
+          }
+        }
+      }
+    },
+    {
+      "name": "compare",
+      "expression": {
+        "op": "object",
+        "fields": {
+          "receipt": {
+            "op": "structural-equals",
+            "left": {
+              "op": "object",
+              "fields": {
+                "generation": {
+                  "op": "path",
+                  "path": "activate.generation"
+                },
+                "digest": {
+                  "op": "path",
+                  "path": "activate.digest"
+                }
+              }
+            },
+            "right": {
+              "op": "path",
+              "path": "observe.active"
+            }
+          },
+          "matched": {
+            "op": "if",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "type",
+                "value": {
+                  "op": "path",
+                  "path": "observe.observations"
+                }
+              },
+              "right": {
+                "op": "literal",
+                "value": "array"
+              }
+            },
+            "then": {
+              "op": "length",
+              "value": {
+                "op": "filter",
+                "from": {
+                  "op": "path",
+                  "path": "change.cases"
+                },
+                "as": "c",
+                "where": {
+                  "op": "some",
+                  "from": {
+                    "op": "path",
+                    "path": "observe.observations"
+                  },
+                  "as": "o",
+                  "where": {
+                    "op": "every",
+                    "from": {
+                      "op": "array",
+                      "items": [
+                        {
+                          "op": "equals",
+                          "left": {
+                            "op": "path",
+                            "from": "o",
+                            "path": "position"
+                          },
+                          "right": {
+                            "op": "path",
+                            "from": "c",
+                            "path": "position"
+                          }
+                        },
+                        {
+                          "op": "equals",
+                          "left": {
+                            "op": "path",
+                            "from": "o",
+                            "path": "answer"
+                          },
+                          "right": {
+                            "op": "path",
+                            "from": "c",
+                            "path": "answer"
+                          }
+                        }
+                      ]
+                    },
+                    "as": "fact",
+                    "where": {
+                      "op": "path",
+                      "from": "fact",
+                      "path": ""
+                    }
+                  }
+                }
+              }
+            },
+            "else": {
+              "op": "literal",
+              "value": 0
+            }
+          },
+          "cases": {
+            "op": "length",
+            "value": {
+              "op": "path",
+              "path": "change.cases"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "rollback",
+      "provider": "catalogue-rollback",
+      "when": {
+        "op": "if",
+        "when": {
+          "op": "equals",
+          "left": {
+            "op": "path",
+            "path": "activate.status"
+          },
+          "right": {
+            "op": "literal",
+            "value": "ACTIVATED"
+          }
+        },
+        "then": {
+          "op": "if",
+          "when": {
+            "op": "every",
+            "from": {
+              "op": "array",
+              "items": [
+                {
+                  "op": "path",
+                  "path": "compare.receipt"
+                },
+                {
+                  "op": "equals",
+                  "left": {
+                    "op": "path",
+                    "path": "compare.matched"
+                  },
+                  "right": {
+                    "op": "path",
+                    "path": "compare.cases"
+                  }
+                }
+              ]
+            },
+            "as": "fact",
+            "where": {
+              "op": "path",
+              "from": "fact",
+              "path": ""
+            }
+          },
+          "then": {
+            "op": "literal",
+            "value": false
+          },
+          "else": {
+            "op": "literal",
+            "value": true
+          }
+        },
+        "else": {
+          "op": "literal",
+          "value": false
+        }
+      },
+      "expression": {
+        "op": "object",
+        "fields": {
+          "to": {
+            "op": "object",
+            "fields": {
+              "generation": {
+                "op": "path",
+                "path": "child.generation"
+              },
+              "digest": {
+                "op": "path",
+                "path": "child.digest"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "answer",
+      "expression": {
+        "op": "object",
+        "fields": {
+          "status": {
+            "op": "if",
+            "when": {
+              "op": "every",
+              "from": {
+                "op": "array",
+                "items": [
+                  {
+                    "op": "path",
+                    "path": "compare.receipt"
+                  },
+                  {
+                    "op": "equals",
+                    "left": {
+                      "op": "path",
+                      "path": "compare.matched"
+                    },
+                    "right": {
+                      "op": "path",
+                      "path": "compare.cases"
+                    }
+                  }
+                ]
+              },
+              "as": "fact",
+              "where": {
+                "op": "path",
+                "from": "fact",
+                "path": ""
+              }
+            },
+            "then": {
+              "op": "literal",
+              "value": "ACTIVATED"
+            },
+            "else": {
+              "op": "if",
+              "when": {
+                "op": "equals",
+                "left": {
+                  "op": "path",
+                  "path": "rollback.status"
+                },
+                "right": {
+                  "op": "literal",
+                  "value": "ROLLED_BACK"
+                }
+              },
+              "then": {
+                "op": "literal",
+                "value": "ROLLED_BACK"
+              },
+              "else": {
+                "op": "if",
+                "when": {
+                  "op": "equals",
+                  "left": {
+                    "op": "path",
+                    "path": "stage.status"
+                  },
+                  "right": {
+                    "op": "literal",
+                    "value": "REJECTED"
+                  }
+                },
+                "then": {
+                  "op": "literal",
+                  "value": "IMPORT_REJECTED"
+                },
+                "else": {
+                  "op": "literal",
+                  "value": "NOT_ACTIVATED"
+                }
+              }
+            }
+          },
+          "generation": {
+            "op": "if",
+            "when": {
+              "op": "every",
+              "from": {
+                "op": "array",
+                "items": [
+                  {
+                    "op": "path",
+                    "path": "compare.receipt"
+                  },
+                  {
+                    "op": "equals",
+                    "left": {
+                      "op": "path",
+                      "path": "compare.matched"
+                    },
+                    "right": {
+                      "op": "path",
+                      "path": "compare.cases"
+                    }
+                  }
+                ]
+              },
+              "as": "fact",
+              "where": {
+                "op": "path",
+                "from": "fact",
+                "path": ""
+              }
+            },
+            "then": {
+              "op": "path",
+              "path": "activate.generation"
+            },
+            "else": {
+              "op": "if",
+              "when": {
+                "op": "equals",
+                "left": {
+                  "op": "path",
+                  "path": "rollback.status"
+                },
+                "right": {
+                  "op": "literal",
+                  "value": "ROLLED_BACK"
+                }
+              },
+              "then": {
+                "op": "path",
+                "path": "rollback.generation"
+              },
+              "else": {
+                "op": "path",
+                "path": "start.generation"
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "ACTIVATED",
+      "classification": "success",
+      "when": {
+        "op": "equals",
+        "left": {
+          "op": "path",
+          "path": "answer.status"
+        },
+        "right": {
+          "op": "literal",
+          "value": "ACTIVATED"
+        }
+      }
+    },
+    {
+      "id": "IMPORT_REJECTED",
+      "classification": "failure",
+      "when": {
+        "op": "equals",
+        "left": {
+          "op": "path",
+          "path": "answer.status"
+        },
+        "right": {
+          "op": "literal",
+          "value": "IMPORT_REJECTED"
+        }
+      }
+    },
+    {
+      "id": "ROLLED_BACK",
+      "classification": "failure",
+      "when": {
+        "op": "equals",
+        "left": {
+          "op": "path",
+          "path": "answer.status"
+        },
+        "right": {
+          "op": "literal",
+          "value": "ROLLED_BACK"
+        }
+      }
+    },
+    {
+      "id": "NOT_ACTIVATED",
+      "classification": "failure",
+      "when": {
+        "op": "equals",
+        "left": {
+          "op": "path",
+          "path": "answer.status"
+        },
+        "right": {
+          "op": "literal",
+          "value": "NOT_ACTIVATED"
+        }
+      }
+    }
+  ],
+  "answer": {
+    "type": "object",
+    "required": [
+      "status",
+      "generation"
+    ],
+    "properties": {
+      "status": {
+        "enum": [
+          "ACTIVATED",
+          "IMPORT_REJECTED",
+          "ROLLED_BACK",
+          "NOT_ACTIVATED"
+        ]
+      },
+      "generation": {
+        "type": "integer"
+      }
+    }
+  },
+  "examples": [
+    {
+      "label": "The change, activated and verified",
+      "given": {
+        "change": {
+          "$activation": "change"
+        }
+      },
+      "answers": {
+        "start": {
+          "$activation": "start"
+        },
+        "child": {
+          "$activation": "child"
+        },
+        "stage": {
+          "$activation": "stage"
+        },
+        "publish": {
+          "$activation": "publish"
+        },
+        "activate": {
+          "$activation": "activate"
+        },
+        "observe": {
+          "$activation": "observe"
+        }
+      },
+      "expect": {
+        "outcome": "ACTIVATED"
+      }
+    },
+    {
+      "label": "One stale pair rejects the import",
+      "given": {
+        "change": {
+          "$activation": "change"
+        }
+      },
+      "answers": {
+        "start": {
+          "$activation": "start"
+        },
+        "child": {
+          "$activation": "child"
+        },
+        "stage": {
+          "$activation": "stage",
+          "status": "REJECTED",
+          "pairs": {
+            "$activation": "stalePairs"
+          }
+        }
+      },
+      "expect": {
+        "outcome": "IMPORT_REJECTED"
+      }
+    },
+    {
+      "label": "A case reads differently in the new generation",
+      "given": {
+        "change": {
+          "$activation": "change"
+        }
+      },
+      "answers": {
+        "start": {
+          "$activation": "start"
+        },
+        "child": {
+          "$activation": "child"
+        },
+        "stage": {
+          "$activation": "stage"
+        },
+        "publish": {
+          "$activation": "publish"
+        },
+        "activate": {
+          "$activation": "activate"
+        },
+        "observe": {
+          "$activation": "differs"
+        },
+        "rollback": {
+          "$activation": "rollback"
+        }
+      },
+      "expect": {
+        "outcome": "ROLLED_BACK"
+      }
+    },
+    {
+      "label": "A fresh read doesn’t find the receipt’s generation",
+      "given": {
+        "change": {
+          "$activation": "change"
+        }
+      },
+      "answers": {
+        "start": {
+          "$activation": "start"
+        },
+        "child": {
+          "$activation": "child"
+        },
+        "stage": {
+          "$activation": "stage"
+        },
+        "publish": {
+          "$activation": "publish"
+        },
+        "activate": {
+          "$activation": "activate"
+        },
+        "observe": {
+          "$activation": "observe",
+          "active": {
+            "$activation": "childGeneration"
+          }
+        },
+        "rollback": {
+          "$activation": "rollback"
+        }
+      },
+      "expect": {
+        "outcome": "ROLLED_BACK"
+      }
+    },
+    {
+      "label": "The active generation moved since the review",
+      "given": {
+        "change": {
+          "$activation": "change"
+        }
+      },
+      "answers": {
+        "start": {
+          "$activation": "childGeneration"
+        }
+      },
+      "expect": {
+        "outcome": "NOT_ACTIVATED"
+      }
+    }
+  ],
+  "feature": {
+    "id": "activate-catalogue-change",
+    "title": "activate-catalogue-change activates a reviewed change one stage at a time and verifies it against the consumer’s cases",
+    "status": "proposed-for-review",
+    "story": {
+      "as": "a reviewer of a catalogue change",
+      "want": "the change activated in order, each stage checked before the next, and the consumer’s cases run in the generation it activates",
+      "soThat": "a change that reads differently anywhere goes back to the generation before it"
+    },
+    "purpose": "Activation is work in stages, and each waits for the one before it. This records the active generation the change was reviewed against, stores the child’s records together and makes the child active first, stages the reader’s changes with every case pair checked before any is added, publishes the candidate, activates it, runs the consumer’s cases in the generation a fresh read finds, and rolls back to the child’s generation if the receipt or any case differs.",
+    "input": {
+      "contract": "activate-catalogue-change-request.v1",
+      "fields": [
+        {
+          "name": "change",
+          "type": "object",
+          "says": "The change reviewed: the need and its consumer, the active generation and digest it was reviewed against, the child’s records, the reader’s staged revision with the command revised with it, and the consumer’s cases, each with the answer it expects."
+        }
+      ]
+    },
+    "event": {
+      "id": "activate-catalogue-change-requested",
+      "responsibility": "a reviewed change is stored, staged, published and activated in order, then verified against its consumer’s cases or rolled back"
+    },
+    "outcomes": [
+      {
+        "id": "ACTIVATED",
+        "classification": "success",
+        "says": "The candidate is active, a fresh read finds the receipt’s generation, and every case reads as it expects."
+      },
+      {
+        "id": "IMPORT_REJECTED",
+        "classification": "failure",
+        "says": "A stale case pair rejected the whole import, so nothing was published and the child’s generation stays active."
+      },
+      {
+        "id": "ROLLED_BACK",
+        "classification": "failure",
+        "says": "The receipt or a case differed in the new generation, so it rolled back to the child’s generation."
+      },
+      {
+        "id": "NOT_ACTIVATED",
+        "classification": "failure",
+        "says": "The active generation isn’t the one the change was reviewed against, so nothing was stored."
+      }
+    ],
+    "outcomeContract": "activation-result.v1",
+    "providers": [
+      {
+        "id": "catalogue-generation",
+        "step": "start",
+        "kind": "statement",
+        "says": "the active generation and its digest, read fresh",
+        "spec": null
+      },
+      {
+        "id": "store-frontend-reading",
+        "step": "child",
+        "kind": "statement",
+        "says": "the child’s four records stored together, each receipt’s digest, and the generation that makes the child active",
+        "spec": null
+      },
+      {
+        "id": "catalogue-stage",
+        "step": "stage",
+        "kind": "statement",
+        "says": "the reader’s revision staged with the command revised with it, its steps, calls and authority, and every case pair checked before any is added",
+        "spec": null
+      },
+      {
+        "id": "catalogue-publish",
+        "step": "publish",
+        "kind": "statement",
+        "says": "the candidate generation stored with its digest, the active generation unchanged",
+        "spec": null
+      },
+      {
+        "id": "catalogue-activate",
+        "step": "activate",
+        "kind": "statement",
+        "says": "the candidate made active, its receipt naming the run, the generation and its digest",
+        "spec": null
+      },
+      {
+        "id": "catalogue-cases",
+        "step": "observe",
+        "kind": "statement",
+        "says": "the consumer’s cases run in the active generation, each observation by command and position, with the active generation read fresh",
+        "spec": null
+      },
+      {
+        "id": "catalogue-rollback",
+        "step": "rollback",
+        "kind": "statement",
+        "says": "the active generation taken back to the one named",
+        "spec": null
+      }
+    ],
+    "scenarios": [
+      {
+        "id": "activated",
+        "title": "A change is activated and verified",
+        "given": [
+          "a reviewed change and the generation it was reviewed against"
+        ],
+        "when": [
+          "each stage runs in order and the cases run in the new generation"
+        ],
+        "then": [
+          "it ends ACTIVATED"
+        ],
+        "status": "proposed-for-review",
+        "fixtures": [
+          "The change, activated and verified"
+        ]
+      },
+      {
+        "id": "stale",
+        "title": "One stale pair rejects the import",
+        "given": [
+          "a case pair that no longer matches its input"
+        ],
+        "when": [
+          "the reader’s changes are staged"
+        ],
+        "then": [
+          "it ends IMPORT_REJECTED"
+        ],
+        "status": "proposed-for-review",
+        "fixtures": [
+          "One stale pair rejects the import"
+        ]
+      },
+      {
+        "id": "rolled-back",
+        "title": "Anything that differs rolls back",
+        "given": [
+          "an activated change"
+        ],
+        "when": [
+          "a case reads differently, or a fresh read doesn’t find the receipt’s generation"
+        ],
+        "then": [
+          "it ends ROLLED_BACK"
+        ],
+        "status": "proposed-for-review",
+        "fixtures": [
+          "A case reads differently in the new generation",
+          "A fresh read doesn’t find the receipt’s generation"
+        ]
+      },
+      {
+        "id": "moved",
+        "title": "A generation that moved stores nothing",
+        "given": [
+          "a change reviewed against one generation"
+        ],
+        "when": [
+          "another generation is active"
+        ],
+        "then": [
+          "it ends NOT_ACTIVATED"
+        ],
+        "status": "proposed-for-review",
+        "fixtures": [
+          "The active generation moved since the review"
+        ]
+      }
+    ],
+    "levels": []
+  }
+}

@@ -210,8 +210,8 @@ function reviewed(scene, S) {
     ok(S.selRead && C.boards.inspection.ties.every((/** @type {any} */ t) => S.checked.includes(t.id)), `${scene.id}: it ends before every tie of the inspection was checked`);
     ok(C.declarations.every((/** @type {any} */ d) => S.declared.includes(d.id)) && S.fx?.declare != null, `${scene.id}: it ends with the parser not declared and run`);
   }
-  if (opened.has('activation')) ok(C.activation.stages.every((/** @type {any} */ s) => S.staged.includes(s.id)), `${scene.id}: it ends before every stage of activation was taken`);
-  if (opened.has('request')) ok(S.walked.length > 0 && S.walked.every((/** @type {number} */ n) => commandRuns(D).find((x) => x.source === C.order[0] && x.label === C.commands[C.order[0]].examples[n].label)?.run.holds), `${scene.id}: it ends with a request not followed to the end its fixture expects`);
+  if (opened.has('activation')) ok(S.fxRan.some((/** @type {string} */ x) => x.startsWith('activation:') && C.boards.activation.runs[Number(x.split(':')[1])].outcome === 'ACTIVATED'), `${scene.id}: it ends before the change was activated and verified`);
+  if (opened.has('request')) { const ran = S.fxRan.filter((/** @type {string} */ x) => x.startsWith('request:')); ok(ran.length > 0 && ran.every((/** @type {string} */ x) => C.boards.request.runs[Number(x.split(':')[1])].holds), `${scene.id}: it ends with a request not run to the end its fixture expects`); }
 }
 {
   const C = D.catalogue;
@@ -241,8 +241,9 @@ function reviewed(scene, S) {
   const I = C.inspection;
   ok(I.receipt.count === I.keys && I.observed.count === I.keys && I.receipt.digest === I.observed.digest, 'catalogue: the receipt is not the selection over every page');
   ok(I.decided.id === C.decision.find((/** @type {any} */ d) => (d.reported === '*' || d.reported === I.reported) && Object.entries(d.if).every(([k, v]) => I.facts[k] === v))?.id, 'catalogue: the decision is not the first row whose facts hold');
-  // The verification is held to the review's table: every fixture of it ends at the outcome of the first row its compared facts meet.
-  for (const id of C.checks) for (const x of runs.filter((r) => r.source === id)) {
+  // The inspection's verification (the first check) is held to the review's table: every fixture of it ends at the outcome of the first row
+  // its compared facts meet.
+  for (const id of C.checks.slice(0, 1)) for (const x of runs.filter((r) => r.source === id)) {
     const val = (/** @type {string} */ n) => x.run.steps.find((/** @type {any} */ st) => st.name === n)?.value, facts = val('compare'), reported = val('decide')?.reported;
     const row = C.decision.find((/** @type {any} */ d) => (d.reported === '*' || d.reported === reported) && Object.entries(d.if).every(([k, v]) => facts?.[k] === v));
     ok(row && row.outcome === x.run.outcome, `${id}: "${x.label}" ends at ${x.run.outcome}, and the table decides ${row?.outcome}`);
@@ -257,14 +258,18 @@ function reviewed(scene, S) {
     const ok2 = C.commands[b.command].outcomes.find((/** @type {any} */ o) => o.id === r.outcome)?.classification === 'success';
     if (ok2) for (const [id, t] of Object.entries(/** @type {Record<string, any>} */ (r.ties))) ok(!t.reached || t.same, `catalogue: the ${q} board's ${id} tie differs on "${r.label}", which ends in success`);
   }
-  for (const [q, b] of Object.entries(C.boards)) for (const t of /** @type {any[]} */ (b.ties)) ok(t.same,`catalogue: the ${q} board's ${t.id} tie differs: ${JSON.stringify(t.expected)} against ${JSON.stringify(t.observed)}`);
+  // A board's tie checks something: it is reached and holds on some run (a tie about some runs only, a rollback say, is off the rest), and a
+  // board no fixture drives holds every tie as it stands.
+  for (const [q, b] of Object.entries(C.boards)) for (const t of /** @type {any[]} */ (b.ties)) {
+    if (!b.runs) { ok(t.same, `catalogue: the ${q} board's ${t.id} tie differs: ${JSON.stringify(t.expected)} against ${JSON.stringify(t.observed)}`); continue; }
+    ok(b.runs.some((/** @type {any} */ r) => r.ties[t.id]?.reached && r.ties[t.id].same), `catalogue: the ${q} board's ${t.id} tie holds on no run`);
+  }
   // Activation: each generation's digest covers what it adds and the one before it; every case is paired with a distinct observation in the
-  // candidate generation and matches; the receipt is the candidate as a fresh read finds it; every stage holds.
+  // candidate generation and matches; the receipt is the candidate as a fresh read finds it. Each stage is held on its board, run by run.
   const A = C.activation, Gs = A.generations;
   Gs.forEach((/** @type {any} */ g, /** @type {number} */ i) => ok(g.digest === sha256(canonical({ n: g.n, previous: g.previous, adds: g.adds })) && (i === 0 || g.previous === Gs[i - 1].digest), `catalogue: generation ${g.n} doesn't chain to the one before it`));
   ok(A.pairs.length === C.cases.reduce((/** @type {number} */ a, /** @type {any} */ g) => a + g.count, 0) && A.pairs.every((/** @type {any} */ p) => p.same && p.observed?.generation === C.generations.candidate.n), 'catalogue: a case is unmatched or observed outside the candidate generation');
   ok(new Set(A.pairs.map((/** @type {any} */ p) => p.observed.run)).size === A.pairs.length && new Set(A.pairs.map((/** @type {any} */ p) => `${p.observed.command}#${p.observed.position}`)).size === A.pairs.length, 'catalogue: two cases share an observation');
   ok(A.receipt.generation === A.fresh.generation && A.receipt.digest === A.fresh.digest && A.fresh.digest === Gs.at(-1).digest && A.receipt.status === 'ACTIVATED' && !A.receipt.failures.length, 'catalogue: the receipt is not the candidate a fresh read finds');
-  for (const s of A.stages) ok(s.holds, `catalogue: activation's ${s.id} stage differs at ${s.first}`);
 }
 console.log(`${n} checks held in ${Date.now() - t0} ms.`);

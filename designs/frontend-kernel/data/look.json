@@ -23,6 +23,9 @@
   "files": {
     "kb": 1024
   },
+  "board": {
+    "width": 1200
+  },
   "panels": [
     {
       "id": "dock",

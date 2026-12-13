@@ -27,7 +27,7 @@ const shown = (v) => (typeof v === 'string' && /^sha256:[0-9a-f]{64}$/.test(v) ?
 // ------------------------------------------------------------------ state
 
 /** The question each part of a question's lens is on. */
-const ON = /** @type {Record<string, string>} */ ({ stage: 'activation', staged: 'activation', gen: 'activation', import: 'activation', receipt: 'activation', group: 'activation', pair: 'activation', rollback: 'activation', req: 'request', walk: 'request', inside: 'request', same: 'request', line: 'trace', det: 'trace', follow: 'trace', eval: 'trace', read: 'inspection', verdict: 'inspection', evidence: 'inspection', declare: 'declare', decl: 'declare', run: 'declare', chain: 'parser', bytes: 'bytes' });
+const ON = /** @type {Record<string, string>} */ ({ line: 'trace', det: 'trace', follow: 'trace', eval: 'trace', read: 'inspection', verdict: 'inspection', evidence: 'inspection', declare: 'declare', decl: 'declare', run: 'declare', chain: 'parser', bytes: 'bytes' });
 /** The fixture a board shows: the one last run on it, else the one it opens on; null while it waits for a run. @param {any} D @param {any} S @param {string} q */
 const fxOf = (D, S, q) => S.fx?.[q] ?? D.catalogue.boards[q]?.opens ?? null;
 
@@ -47,37 +47,11 @@ export function catalogueApply(D, s, k, id) {
   // The independent records read, the verification runs on them: the first of its fixtures is composed from those records.
   if (k === 'read') { s.selRead = true; s.fx = { ...s.fx, [ON.read]: 0 }; s.play = ON.read; return true; }
   // A fixture pressed on a board runs there, the dot going step by step, and each tie lights as the run reaches it.
-  if (k === 'fx') { const [q, n] = id.split(':'); s.fx = { ...s.fx, [q]: Number(n) }; s.play = q; return true; }
+  if (k === 'fx') { const [q, n] = id.split(':'); s.fx = { ...s.fx, [q]: Number(n) }; s.fxRan = [...new Set([...s.fxRan, id])]; s.play = q; return true; }
   if (k === 'declare') { s.declared = [...new Set([...s.declared, id])]; return true; }
-  // Activation goes one stage at a time, in order; a group of cases opens and closes; roll back takes the active generation back to the child's.
-  if (k === 'stage') { if (nextStage(D, s)?.id === id) s.staged = [...s.staged, id]; return true; }
-  if (k === 'group') { s.groups = s.groups.includes(id) ? s.groups.filter((/** @type {string} */ x) => x !== id) : [...s.groups, id]; return true; }
-  if (k === 'rollback') { s.staged = s.staged.filter((/** @type {string} */ x) => x !== 'activate' && x !== 'verify'); s.groups = []; return true; }
-  // A request is one of the reader's fixtures: picked, it stands at its input; each step pressed lights the run up to it, and its last step ends it.
-  if (k === 'req') { s.req = Number(id); s.walkAt = -1; s.cmd = C.order[0]; s.sel = null; return true; }
-  if (k === 'walk') {
-    const steps = C.commands[C.order[0]].steps;
-    s.walkAt = id === 'all' ? steps.length - 1 : steps.findIndex((/** @type {any} */ x) => x.name === id);
-    if (s.walkAt === steps.length - 1) s.walked = [...new Set([...s.walked, s.req])];
-    return true;
-  }
   return false;
 }
 
-/** The reader's fixture a request is, and its run through the Node kernel. @param {any} D @param {number} n */
-function requestOf(D, n) {
-  const src = D.catalogue.commands[D.catalogue.order[0]], e = src.examples[n];
-  return { src, e, run: commandRuns(D).find((x) => x.source === src.id && x.label === e.label)?.run ?? null };
-}
-/** Whether the request picked has run to its end. @param {any} D @param {any} S */
-const endedOf = (D, S) => S.req != null && S.walkAt >= D.catalogue.commands[D.catalogue.order[0]].steps.length - 1;
-/**
- * The reader's circuit lit by a request's run up to a step, as the platform's live circuit lights it: the input and each field it carries, each
- * step passed (its request, its call, its provider and the kernel that resolved it), the step under the dot current, a call its condition kept
- * from being made left unlit, and the outcome the run reached once it ends. Nothing is dimmed.
- * @param {any} D @param {any} doc @param {any} run @param {number} at
- */
-function requestLights(D, doc, run, at) { return runLights(D.catalogue.commands[D.catalogue.order[0]], doc, run, at); }
 /** A command's circuit lit by one of its runs up to a step, as the live circuit lights it. @param {any} src @param {any} doc @param {any} run @param {number} at */
 function runLights(src, doc, run, at) {
   const m = new Map();
@@ -111,8 +85,6 @@ function gist(x) {
   if (x.op === 'type') return `type of ${gist(x.value)}`;
   return x.op;
 }
-/** A value as the table shows it: long text cut to its start and its length, everything else whole. @param {any} v @returns {any} */
-const brief = (v) => (typeof v === 'string' ? (v.length > 72 ? `${v.slice(0, 32)}… (${v.length} characters)` : v) : Array.isArray(v) ? v.map(brief) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, brief(x)])) : v);
 
 /** The verdict by now: unverified until the independent records are read and every tie of the four comparisons is checked. @param {any} D @param {any} S */
 function verdictOf(D, S) {
@@ -121,6 +93,8 @@ function verdictOf(D, S) {
 }
 /** The declarations stored by now, in order: each one only after the one before it. @param {any} D @param {any} S */
 const nextDecl = (D, S) => D.catalogue.declarations.find((/** @type {any} */ d) => !S.declared.includes(d.id)) ?? null;
+/** The fixtures run on a board by now, in the order they were run. @param {any} S @param {string} q */
+const ranOn = (S, q) => S.fxRan.filter((/** @type {string} */ x) => x.startsWith(`${q}:`)).map((/** @type {string} */ x) => Number(x.slice(q.length + 1)));
 /** The checks done by now, in the order the record keeps them. @param {any} D @param {any} S */
 function done(D, S) {
   const C = D.catalogue, out = /** @type {string[]} */ ([]);
@@ -129,8 +103,8 @@ function done(D, S) {
   if (S.followed) out.push('trace');
   if (S.selRead && verdictOf(D, S).id === C.inspection.decided.id) out.push('inspection');
   if (S.fx?.declare != null) out.push('declare');
-  if (S.walked.length) out.push('request');
-  if (S.staged.includes('verify')) out.push('activation');
+  if (ranOn(S, 'request').length) out.push('request');
+  if (ranOn(S, 'activation').some((n) => D.catalogue.boards.activation.runs[n].outcome === 'ACTIVATED')) out.push('activation');
   return out;
 }
 
@@ -153,31 +127,6 @@ export function catalogueTargets(D, S, out) {
     for (let l = T.from; l < T.from + T.code.split('\n').length; l++) out.add(`line:${l}`);
     if (S.line === T.line) for (const f of T.found) { out.add(`det:${f.rule}`); out.add(`follow:${f.rule}`); }
     if (S.followed) for (const e of T.evals) out.add(`eval:${e.id}`);
-  }
-  if (S.q === 'activation') {
-    const A = C.activation, nx = nextStage(D, S);
-    for (const g of A.generations) out.add(`gen:${g.n}`);
-    if (nx) out.add(`stage:${nx.id}`);
-    for (const id of S.staged) out.add(`staged:${id}`);
-    if (S.staged.includes('stage')) out.add('import:pairs');
-    if (S.staged.includes('activate')) {
-      out.add('receipt:activation'); out.add('rollback:activation');
-      for (const g of C.cases) out.add(`group:${g.id}`);
-      for (const p of A.pairs) if (S.groups.includes(p.group)) out.add(`pair:${p.position}`);
-    }
-  }
-  if (S.q === 'request') {
-    C.commands[C.order[0]].examples.forEach((/** @type {any} */ _, /** @type {number} */ n) => out.add(`req:${n}`));
-    if (S.req != null) {
-      const { run } = requestOf(D, S.req);
-      for (const st of run?.steps ?? []) if (!st.skipped) out.add(`walk:${st.name}`);
-      out.add('walk:all');
-      if (endedOf(D, S)) {
-        out.add('outcome:request');
-        for (const k of Object.keys(insideOf(run))) out.add(`inside:${k}`);
-        if (sameOf(D, S)) out.add('same:sej');
-      }
-    }
   }
   if (S.q === 'parser') for (const d of C.declarations) out.add(`chain:${d.id}`);
   for (const t of boardTies(D, S, S.q)) if (t.reached) out.add(`tie:${t.id}`);
@@ -203,7 +152,7 @@ export function catalogueVia(D, S, t) {
   if (k === 'review' && S.consumer !== C.consumer.id) return `consumer:${C.consumer.id}`;
   if (review && !S.review) return S.consumer === C.consumer.id ? `review:${C.need}` : `consumer:${C.consumer.id}`;
   if (k === 'tie') { const q = Object.keys(C.boards).find((x) => C.boards[x].ties.some((/** @type {any} */ y) => y.id === t.slice(4))); if (q && S.q !== q) return `q:${q}`; }
-  if (k === 'fx' && S.q !== id.split(':')[0]) return `q:${id.split(':')[0]}`;
+  if (k === 'fx' && S.q !== t.split(':')[1]) return `q:${t.split(':')[1]}`;
   if (ON[k] && S.q !== ON[k]) return `q:${ON[k]}`;
   if ((k === 'det' || k === 'follow') && S.line !== C.trace.line) return `line:${C.trace.line}`;
   return null;
@@ -236,24 +185,7 @@ export function commandRuns(D) {
   runs = Object.values(C.commands).flatMap((/** @type {any} */ src) => src.examples.map((/** @type {any} */ e) => ({ source: src.id, label: e.label, run: fixtureRunOf(src, e, { world: C.commands, kernels: C.kernels, kernel: C.bound.kernel }) })));
   return runs;
 }
-/** The child run the review reads: the parser's first fixture, through the kernel. @param {any} D */
-function childRun(D) {
-  const C = D.catalogue, child = C.commands[C.order.at(-1)];
-  return commandRuns(D).find((x) => x.source === child.id && x.label === child.examples[0].label)?.run ?? null;
-}
-
 // ------------------------------------------------------------------ the screen
-
-/** An expected and observed row, with its source and whether it agrees. @param {any} D @param {string} what @param {any} e @param {any} o @param {string} source @param {string} [t] */
-function cmpRow(D, what, e, o, source, t = '') {
-  const W = D.surface.catalogue.compare, same = JSON.stringify(e) === JSON.stringify(o);
-  return `<tr class="${same ? '' : 'fk-differs'}"${t ? ` data-t="${esc(t)}" tabindex="0"` : ''}><td><b>${esc(what)}</b></td><td><code>${esc(shown(e))}</code></td><td><code>${esc(shown(o))}</code></td><td><span class="fk-st tone-${same ? 'ok' : 'red'}">${icon(same ? 'check' : 'difference')}${esc(same ? W.same : W.differs)}</span> <small class="fk-quiet">${esc(source)}</small></td></tr>`;
-}
-/** A comparison table: its rows, and its first difference. @param {any} D @param {any[]} rows */
-function cmpTable(D, rows) {
-  const W = D.surface.catalogue.compare, first = rows.find((r) => JSON.stringify(r.expected) !== JSON.stringify(r.observed));
-  return `<table class="lk-table fk-cmp"><thead><tr>${W.cols.map((/** @type {string} */ c) => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => cmpRow(D, r.what, r.expected, r.observed, r.source)).join('')}</tbody></table><p class="rp-proof">${icon(first ? 'difference' : 'check-circle')}<span>${esc(W.first)}: ${esc(first ? first.what : W.none)}</span></p>`;
-}
 
 /** @param {any} D @param {any} S */
 export function catalogueScreen(D, S) {
@@ -281,11 +213,8 @@ export function catalogueScreen(D, S) {
   const tabs = C.order.map((/** @type {string} */ id) => btn(`cmd:${id}`, `${icon('route')}<span>${esc(id)}</span>`, `seg-b${cur === id ? ' on' : ''}`)).join('');
   const sel = S.sel && lay.parts.some((/** @type {any} */ x) => x.t === S.sel) ? S.sel : null;
   const related = sel ? new Set([sel, ...lay.wires.filter((/** @type {any} */ w) => w.from === sel || w.to === sel).flatMap((/** @type {any} */ w) => [w.from, w.to])]) : new Set();
-  // A request followed lights the reader's circuit along its run, up to the step pressed.
-  const lights = S.q === 'request' && S.req != null && cur === C.order[0] ? requestLights(D, doc, requestOf(D, S.req).run, S.walkAt) : new Map();
-  const svg = drawCircuit(lay, { D: D.cm, c: doc, cap: src.id, sel, related, lights }).replace(/data-t="([^"]+)"/g, (_, t) => `data-t="part:${t}"`);
-  const walk = !sel && S.q === 'request' && S.req != null && cur === C.order[0] ? walkSideHtml(D, S) : '';
-  const circuit = `<section class="fk-circuitrow${sel || walk ? ' has-reveal' : ''}"><div class="fk-circuit fk-pane">${paneHead('route', W.circuit.head, W.circuit.about, `<span class="seg fk-tabs">${tabs}</span>`)}<div class="fk-svg" role="figure" aria-label="${esc(src.id)}">${svg}</div></div>${sel ? revealHtml(D, src, doc, sel) : walk}</section>`;
+  const svg = drawCircuit(lay, { D: D.cm, c: doc, cap: src.id, sel, related, lights: new Map() }).replace(/data-t="([^"]+)"/g, (_, t) => `data-t="part:${t}"`);
+  const circuit = `<section class="fk-circuitrow${sel ? ' has-reveal' : ''}"><div class="fk-circuit fk-pane">${paneHead('route', W.circuit.head, W.circuit.about, `<span class="seg fk-tabs">${tabs}</span>`)}<div class="fk-svg" role="figure" aria-label="${esc(src.id)}">${svg}</div></div>${sel ? revealHtml(D, src, doc, sel) : ''}</section>`;
 
   // The questions, each a tile that opens its evidence.
   const asked = C.boards[S.q]?.of ?? S.q;
@@ -317,7 +246,8 @@ function revealHtml(D, src, doc, sel) {
  * carries the tie's number; and the tie pressed opens in the band above the circuit, its expected end over the one part and its observed end
  * over the other, a line down to each and the verdict between them, so the check reads on the circuit, never in panes beside it. A tie whose
  * two ends are one part opens both over it. Nothing on it is pressed but the ties: the circuit above is the one that opens a part's SEJ.
- * Before a check can start, the band holds what it waits for (idle).
+ * Before a check can start, the band holds what it waits for (idle). The band, its callouts and the tie numbers are drawn for a circuit of the
+ * look's board width: a wider circuit draws them larger by its width over that (k), so they read at one size on the screen however wide it is.
  * @param {any} D @param {any} S @param {string} q @param {string} id the command whose circuit it is @param {Map<string, string>} lights @param {string} [idle]
  */
 function tiedCircuit(D, S, q, id, lights, idle = '') {
@@ -327,39 +257,40 @@ function tiedCircuit(D, S, q, id, lights, idle = '') {
   // Each part a tie ends on is marked as the end the tie's data names (the outcome by that name, on the outcome this run reached).
   const ends = new Map();
   for (const t of ties) t.at.forEach((/** @type {string} */ x, /** @type {number} */ i) => ends.set(x, new Set([...(ends.get(x) ?? []), `part:${t.on[i]}`])));
-  const band = 112, cw = 480, gap = 70, fz = 14, lh = 18, full = (/** @type {any} */ v) => (typeof v === 'string' ? v : inline(v));
-  const rows = (/** @type {any} */ v) => Math.max(1, Math.ceil(full(v).length * fz * 0.6 / (cw - 26)));
+  const k = Math.max(1, lay.w / D.look.board.width), band = 112 * k, cw = 480 * k, gap = 70 * k, lh = 18 * k, full = (/** @type {any} */ v) => (typeof v === 'string' ? v : inline(v));
+  const rows = (/** @type {any} */ v) => Math.max(1, Math.ceil(full(v).length * 14 * 0.6 / (480 - 26)));
   // Each part a tie ends on carries the tie's number, on its top edge.
   const per = new Map();
   for (const t of ties) for (const x of new Set(/** @type {string[]} */ (t.at))) per.set(x, [...(per.get(x) ?? []), t]);
-  const marks = [...per].map(([x, ts]) => { const r = box[x]; return r ? ts.map((/** @type {any} */ t, /** @type {number} */ j) => { const cx = r.x + r.w - 12 - j * 21, cy = r.y; return `<g class="fk-cbadge${t.same ? '' : ' is-red'}" data-tie="part:${esc(x)}"><circle cx="${cx}" cy="${cy}" r="10"/><text x="${cx}" y="${cy + 4}">${t.n}</text></g>`; }).join('') : ''; }).join('');
-  let open = idle ? `<foreignObject x="40" y="${-band + 12}" width="${lay.w - 80}" height="${band - 28}"><div xmlns="http://www.w3.org/1999/xhtml" class="fk-bandnote">${idle}</div></foreignObject>` : `<text class="fk-bandhint" x="${lay.w / 2}" y="${-band / 2 + 5}">${esc(Bw.pick)}</text>`;
+  const marks = [...per].map(([x, ts]) => { const r = box[x]; return r ? ts.map((/** @type {any} */ t, /** @type {number} */ j) => `<g class="fk-cbadge${t.same ? '' : ' is-red'}" data-tie="part:${esc(x)}" transform="translate(${r.x + r.w - (12 + j * 21) * k} ${r.y}) scale(${k})"><circle r="10"/><text y="4">${t.n}</text></g>`).join('') : ''; }).join('');
+  const html = (/** @type {string} */ cls, /** @type {string} */ body) => `<div xmlns="http://www.w3.org/1999/xhtml" class="${cls}" style="zoom:${k}">${body}</div>`;
+  let open = idle ? `<foreignObject x="${40 * k}" y="${-band + 12 * k}" width="${lay.w - 80 * k}" height="${band - 28 * k}">${html('fk-bandnote', idle)}</foreignObject>` : `<text class="fk-bandhint" x="${lay.w / 2}" y="${-band / 2 + 5 * k}" style="font-size:${15 * k}px">${esc(Bw.pick)}</text>`;
   if (pin) {
     const words = W.at?.[pin.id] ?? ['', ''], tone = pin.same ? 'ok' : 'red';
-    const card = (/** @type {number} */ x, /** @type {number} */ h, /** @type {string} */ body) => `<foreignObject x="${x}" y="${-band + 8}" width="${cw}" height="${h}"><div xmlns="http://www.w3.org/1999/xhtml" class="fk-callout is-${tone}">${body}</div></foreignObject>`;
+    const card = (/** @type {number} */ x, /** @type {number} */ h, /** @type {string} */ body) => `<foreignObject x="${x}" y="${-band + 8 * k}" width="${cw}" height="${h}">${html(`fk-callout is-${tone}`, body)}</foreignObject>`;
     const end = (/** @type {number} */ i, /** @type {any} */ v) => `<span class="fk-ck"><i class="fk-tn">${pin.n}</i><b>${esc(words[i])}</b><small>${esc(Cw.cols[i + 1])}</small></span><code>${esc(full(v))}</code>`;
-    const leader = (/** @type {number} */ x, /** @type {number} */ y0, /** @type {any} */ r) => `<path class="fk-leader" d="M${x} ${y0} C${x} ${(y0 + r.y) / 2} ${r.x + r.w / 2} ${(y0 + r.y) / 2} ${r.x + r.w / 2} ${r.y - 10}"/>`;
+    const leader = (/** @type {number} */ x, /** @type {number} */ y0, /** @type {any} */ r) => `<path class="fk-leader" style="stroke-width:${2 * k};stroke-dasharray:${6 * k} ${5 * k}" d="M${x} ${y0} C${x} ${(y0 + r.y) / 2} ${r.x + r.w / 2} ${(y0 + r.y) / 2} ${r.x + r.w / 2} ${r.y - 10 * k}"/>`;
     const [ea, eb] = pin.at, A = box[ea], B = box[eb];
     if (ea === eb) {
-      const h = 22 + (lh + rows(pin.expected) * lh) + (lh + rows(pin.observed) * lh), x = Math.min(Math.max(A.x + A.w / 2 - cw / 2, 6), lay.w - cw - 6);
-      open = `${card(x, h, `${end(0, pin.expected)}${end(1, pin.observed)}`)}${leader(x + cw / 2, -band + 8 + h, A)}`;
+      const h = 22 * k + (lh + rows(pin.expected) * lh) + (lh + rows(pin.observed) * lh), x = Math.min(Math.max(A.x + A.w / 2 - cw / 2, 6), lay.w - cw - 6);
+      open = `${card(x, h, `${end(0, pin.expected)}${end(1, pin.observed)}`)}${leader(x + cw / 2, -band + 8 * k + h, A)}`;
     } else {
       // The two ends side by side, each over its part as near as the band lets it, the verdict on the bridge between them.
       const ca = A.x + A.w / 2, cb = B.x + B.w / 2, la = ca <= cb, mid = (ca + cb) / 2;
       let xl = Math.min(Math.max(Math.min(ca, cb) - cw / 2, 6), mid - gap / 2 - cw), xr = Math.max(Math.max(ca, cb) - cw / 2, xl + cw + gap);
       xl = Math.max(xl, 6); xr = Math.max(xr, xl + cw + gap);
       if (xr + cw > lay.w - 6) { const d = xr + cw - (lay.w - 6); xr -= d; xl = Math.max(6, xl - d); }
-      const ha = lh + rows(pin.expected) * lh + 18, hb = lh + rows(pin.observed) * lh + 18, h = Math.max(ha, hb), y = -band + 8 + h / 2;
+      const ha = lh + rows(pin.expected) * lh + 18 * k, hb = lh + rows(pin.observed) * lh + 18 * k, h = Math.max(ha, hb), y = -band + 8 * k + h / 2;
       const [xa, xb] = la ? [xl, xr] : [xr, xl], vx = xl + cw + gap / 2;
       open = `${card(xa, h, end(0, pin.expected))}${card(xb, h, end(1, pin.observed))}`
-        + `<path class="fk-bridge is-${tone}" d="M${xl + cw} ${y} H${xr}"/><g class="fk-vmark is-${tone}"><circle cx="${vx}" cy="${y}" r="15"/><text x="${vx}" y="${y + 6}">${pin.same ? '✓' : '✗'}</text></g>`
-        + `${leader(xa + cw / 2, -band + 8 + h, A)}${leader(xb + cw / 2, -band + 8 + h, B)}`;
+        + `<path class="fk-bridge is-${tone}" style="stroke-width:${3 * k}" d="M${xl + cw} ${y} H${xr}"/><g class="fk-vmark is-${tone}" transform="translate(${vx} ${y}) scale(${k})"><circle r="15"/><text y="6">${pin.same ? '✓' : '✗'}</text></g>`
+        + `${leader(xa + cw / 2, -band + 8 * k + h, A)}${leader(xb + cw / 2, -band + 8 * k + h, B)}`;
     }
   }
   return drawCircuit(lay, { D: D.cm, c: doc, cap: id, sel: null, related: new Set(), lights })
     .replace(/viewBox="[^"]*" width="[^"]*" height="[^"]*"/, `viewBox="0 ${-band} ${lay.w} ${lay.h + band}" preserveAspectRatio="xMidYMid meet"`)
     .replace(/data-t="([^"]+)"/g, (_, t) => (ends.has(t) ? `data-part="${t}" data-tie="${[...ends.get(t)].join(' ')}"` : `data-part="${t}"`))
-    .replace(/<\/svg>\s*$/, `<g class="fk-tlayer"><rect class="fk-band" x="2" y="${-band + 2}" width="${lay.w - 4}" height="${band - 8}" rx="12"/>${open}${marks}</g></svg>`);
+    .replace(/<\/svg>\s*$/, `<g class="fk-tlayer"><rect class="fk-band" x="2" y="${-band + 2 * k}" width="${lay.w - 4}" height="${band - 8 * k}" rx="${12 * k}" style="stroke-dasharray:${4 * k} ${4 * k}"/>${open}${marks}</g></svg>`);
 }
 
 
@@ -415,7 +346,7 @@ function boardTies(D, S, q) {
   if (!B.runs) return B.ties.map((/** @type {any} */ t) => ({ ...t, on: t.on ?? t.at, reached: tieReached(D, S, t) }));
   // Before any run, a tie that reads only the records stands as they give it (still); any tie waits for the state it names as well.
   const n = fxOf(D, S, q), r = n == null ? null : B.runs[n], at = S.fxAt ?? Infinity;
-  return B.ties.map((/** @type {any} */ t) => { const v = r?.ties[t.id] ?? B.still?.[t.id]; return v ? { ...t, ...v, source: r?.label ?? '', reached: v.reached && v.step <= at && tieReached(D, S, t) } : { ...t, reached: false }; });
+  return B.ties.map((/** @type {any} */ t) => { const v = r?.ties[t.id] ?? B.still?.[t.id]; return v ? { ...t, ...v, source: r?.label ?? '', reached: v.reached && v.step <= at && tieReached(D, S, t), off: !!r && !v.reached && v.step <= at } : { ...t, reached: false }; });
 }
 /** Whether a board's fixtures can run there now: once what it waits for holds. @param {any} D @param {any} S @param {string} q */
 const fxOpen = (D, S, q) => !!D.catalogue.boards[q]?.runs && tieReached(D, S, { after: D.catalogue.boards[q].after ?? 'open' });
@@ -444,9 +375,9 @@ function tieoutHtml(D, S, q) {
   const Bw = D.surface.catalogue.board, Cw = D.surface.catalogue.compare, W = D.surface.catalogue[q], R = D.catalogue.reviewer, all = boardTies(D, S, q), runs = !!D.catalogue.boards[q].runs;
   const ties = all.filter((t) => t.reached), full = (/** @type {any} */ v) => (typeof v === 'string' ? v : inline(v)), what = (/** @type {any} */ t) => fill(W.ties[t.word], t.vars ?? {});
   const G = W.groups ?? {};
-  const rows = all.map((/** @type {any} */ t, /** @type {number} */ i) => { const on = t.reached, g = t.group && t.group !== all[i - 1]?.group ? G[t.group] : null, gh = g ? `<li class="fk-tiegroup">${guide(g.glyph, g.word, g.says, 'icon-only')}<span>${esc(g.word)}</span></li>` : '', word = on ? (t.same ? Cw.same : Cw.differs) : Bw.waits; return `${gh}<li class="fk-tie${on ? (t.same ? ' is-ok' : ' is-red') : ' is-wait'}${on && S.tie === t.id ? ' is-pinned' : ''}" data-t="tie:${esc(t.id)}" tabindex="0"><i class="fk-tn">${t.n}</i><div><b>${esc(what(t))}</b>${on ? `<small><code>${esc(shown(t.expected))}</code> ${icon('arrow-right')} <code>${esc(shown(t.observed))}</code>${runs ? '' : `<span>${esc(t.source)}</span>`}</small>` : ''}${on && S.tie === t.id && !t.at ? `<dl><dt>${esc(Cw.cols[1])}</dt><dd><code>${esc(full(t.expected))}</code></dd><dt>${esc(Cw.cols[2])}</dt><dd><code>${esc(full(t.observed))}</code></dd></dl>` : ''}</div>${guide(on ? (t.same ? 'check' : 'difference') : 'clock', word, on ? `${Cw.cols[1]}: ${full(t.expected)}\n${Cw.cols[2]}: ${full(t.observed)}\n${Cw.cols[3]}: ${t.source}` : '', 'icon-only')}</li>`; }).join('');
-  const held = ties.filter((/** @type {any} */ t) => t.same).length;
-  return `<div class="fk-bp fk-tieout" style="grid-area:ties"><h4>${icon('checklist')}<span>${esc(Bw.tieHead)}</span><small class="fk-tiesum">${icon(held === all.length ? 'check-circle' : 'clock')}${esc(fill(Bw.holds, { n: held, all: all.length }))}</small>${guide('info', Bw.tieHead, `${Bw.tieAbout} ${R.who} · ${R.client}`, 'icon-only')}</h4><ol class="fk-ties">${rows}</ol></div>`;
+  const rows = all.map((/** @type {any} */ t, /** @type {number} */ i) => { const on = t.reached, g = t.group && t.group !== all[i - 1]?.group ? G[t.group] : null, gh = g ? `<li class="fk-tiegroup">${guide(g.glyph, g.word, g.says, 'icon-only')}<span>${esc(g.word)}</span></li>` : '', word = on ? (t.same ? Cw.same : Cw.differs) : t.off ? Bw.off : Bw.waits; return `${gh}<li class="fk-tie${on ? (t.same ? ' is-ok' : ' is-red') : t.off ? ' is-off' : ' is-wait'}${on && S.tie === t.id ? ' is-pinned' : ''}" data-t="tie:${esc(t.id)}" tabindex="0"><i class="fk-tn">${t.n}</i><div><b>${esc(what(t))}</b>${on ? `<small><code>${esc(shown(t.expected))}</code> ${icon('arrow-right')} <code>${esc(shown(t.observed))}</code>${runs ? '' : `<span>${esc(t.source)}</span>`}</small>` : ''}${on && S.tie === t.id && !t.at ? `<dl><dt>${esc(Cw.cols[1])}</dt><dd><code>${esc(full(t.expected))}</code></dd><dt>${esc(Cw.cols[2])}</dt><dd><code>${esc(full(t.observed))}</code></dd></dl>` : ''}</div>${guide(on ? (t.same ? 'check' : 'difference') : t.off ? 'minus' : 'clock', word, on ? `${Cw.cols[1]}: ${full(t.expected)}\n${Cw.cols[2]}: ${full(t.observed)}\n${Cw.cols[3]}: ${t.source}` : '', 'icon-only')}</li>`; }).join('');
+  const held = ties.filter((/** @type {any} */ t) => t.same).length, of = all.filter((t) => !t.off).length;
+  return `<div class="fk-bp fk-tieout" style="grid-area:ties"><h4>${icon('checklist')}<span>${esc(Bw.tieHead)}</span><small class="fk-tiesum">${icon(held === of ? 'check-circle' : 'clock')}${esc(fill(Bw.holds, { n: held, all: of }))}</small>${guide('info', Bw.tieHead, `${Bw.tieAbout} ${R.who} · ${R.client}`, 'icon-only')}</h4><ol class="fk-ties">${rows}</ol></div>`;
 }
 /**
  * A verification board: its panes and its tie-out on one grid that fits the view, the tie pressed pinned with its two ends lit.
@@ -489,118 +420,6 @@ function traceHtml(D, S) {
   return boardLens(D, S, 'trace', 'violet', 'route', `${code}${found}${step}${evals}`);
 }
 
-/** What the answer holds beyond its status and file: the reading, the writing, the parser and the authority, as the run returned them. @param {any} run */
-const insideOf = (run) => Object.fromEntries(Object.entries(run?.result ?? {}).filter(([k, v]) => !['status', 'reason', 'file', 'digest'].includes(k) && v != null));
-/** A request that names its writing revision, beside the request that's the same without it: the SEJ it writes must be the default's. @param {any} D @param {any} S */
-function sameOf(D, S) {
-  if (S.req == null) return null;
-  const { src, e, run } = requestOf(D, S.req), f = e.given.frontend;
-  if (!f || f.revision == null || !run?.result?.writing) return null;
-  const { revision, ...rest } = f, n = src.examples.findIndex((/** @type {any} */ x) => x.given.frontend && x.given.frontend.revision == null && JSON.stringify(x.given.frontend) === JSON.stringify(rest) && x.given.file?.name === e.given.file?.name);
-  const base = n < 0 ? null : requestOf(D, n);
-  if (!base?.run?.result?.writing) return null;
-  const a = base.run.result.writing, b = run.result.writing;
-  return { against: base.e.label, rows: Object.keys(a).map((k) => ({ what: k, expected: a[k], observed: b[k], source: base.e.label })) };
-}
-/** Each step of the request picked: whether it ran, is under the dot, was not called, is next or was not reached, and what it passed on. @param {any} D @param {any} S */
-function stepsOf(D, S) {
-  const { src, run } = requestOf(D, S.req), ended = endedOf(D, S);
-  return src.steps.map((/** @type {any} */ st, /** @type {number} */ i) => {
-    const r = run?.steps[i] ?? null, call = !!st.provider;
-    const state = !r ? 'unreached' : r.skipped ? 'skipped' : i === S.walkAt && !ended ? 'current' : i <= S.walkAt ? 'ran' : 'waiting';
-    const passed = state === 'ran' || state === 'current' ? (call ? r.calls?.[0]?.answer : r.value) : undefined;
-    return { st, i, r, call, state, passed, press: !!r && !r.skipped };
-  });
-}
-const TONE = /** @type {Record<string, string>} */ ({ ran: 'ok', current: 'blue', skipped: 'plain', waiting: 'plain', unreached: 'plain' }), MARK = /** @type {Record<string, string>} */ ({ ran: 'check', current: 'play', skipped: 'minus', waiting: 'clock', unreached: 'minus' });
-/** The steps beside the circuit, so each press lights the circuit in view: each step, its provider, its state and the status it passed on. @param {any} D @param {any} S */
-function walkSideHtml(D, S) {
-  const W = D.surface.catalogue.request, { e, run } = requestOf(D, S.req), ended = endedOf(D, S);
-  const items = stepsOf(D, S).map((x) => `<li class="rp-item fk-wstep is-${x.state}"${x.press ? ` data-t="walk:${esc(x.st.name)}" tabindex="0"` : ''}><span class="fk-wn">${x.i + 1}</span><b>${esc(x.st.name)}</b>${x.call ? `<small>${esc(x.st.provider)}</small>` : ''}<span class="fk-st tone-${TONE[x.state]}">${icon(MARK[x.state])}${esc(x.passed?.status ?? W.states[x.state])}</span></li>`).join('');
-  const end = ended && run ? `<p class="rp-proof">${icon(run.holds ? 'check-circle' : 'difference')}<span>${esc(fill(W.ends, { outcome: run.outcome, expect: e.expect.outcome, kernel: run.kernel ?? '' }))}</span></p>` : `<span class="opts">${btn('walk:all', `${icon('play')}<span>${esc(W.runAll)}</span>`, 'act primary')}</span>`;
-  return `<aside class="fk-reveal fk-walkside">${lens('blue', 'walkthrough', W.side, e.label, `<ol class="rp-list fk-wsteps">${items}</ol>${end}`)}</aside>`;
-}
-/** One request through the reader: the fixtures as requests, the picked one's input, each step with what it does and what it passed on, and its end. @param {any} D @param {any} S */
-function requestHtml(D, S) {
-  const W = D.surface.catalogue.request, C = D.catalogue, src = C.commands[C.order[0]], spec = src.feature?.providers ?? [];
-  const tiles = src.examples.map((/** @type {any} */ e, /** @type {number} */ n) => {
-    const o = src.outcomes.find((/** @type {any} */ x) => x.id === e.expect.outcome), ok = o?.classification === 'success';
-    return `<button type="button" class="tile fk-req${S.req === n ? ' on' : ''} tone-${S.walked.includes(n) ? (ok ? 'ok' : 'amber') : S.req === n ? 'blue' : 'plain'}" data-t="req:${n}">${icon(ok ? 'play' : 'finding')}<span class="tile-l">${esc(e.expect.outcome)}</span><span class="tile-v">${esc(e.label)}</span><span class="tile-s">${esc(e.given.frontend ? Object.keys(e.given.frontend).join(' · ') : W.ordinary)}</span></button>`;
-  }).join('');
-  let body = `<p class="ed-note">${icon('info')}<span>${esc(W.pick)}</span></p>`;
-  if (S.req != null) {
-    const { e, run } = requestOf(D, S.req), ended = endedOf(D, S);
-    const rows = stepsOf(D, S).map(({ st, i, call, state, passed, press }) => {
-      const what = call ? `<b>${esc(st.provider)}</b> · ${esc(spec.find((/** @type {any} */ p) => p.step === st.name)?.says ?? '')}` : `<code>${esc(gist(st.expression))}</code>`;
-      return `<tr class="fk-walk is-${state}"${press ? ` data-t="walk:${esc(st.name)}" tabindex="0"` : ''}><td class="num">${i + 1}</td><td><b>${esc(st.name)}</b></td><td>${what}</td><td>${passed === undefined ? '' : `<code class="fk-passed">${paint(D, 'json', JSON.stringify(brief(passed)))}</code>`}</td><td><span class="fk-st tone-${TONE[state]}">${icon(MARK[state])}${esc(W.states[state])}</span></td></tr>`;
-    }).join('');
-    const steps = `<table class="lk-table fk-walks"><thead><tr>${W.cols.map((/** @type {string} */ c) => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>`;
-    const input = `<div class="fk-side"><h4>${icon('file')}<span>${esc(W.input)}</span><small>${esc(e.label)}</small></h4><pre class="sej-out">${paint(D, 'json', JSON.stringify(brief(run?.given ?? {}), null, 2))}</pre></div>`;
-    let end = '';
-    if (ended && run) {
-      const o = src.outcomes.find((/** @type {any} */ x) => x.id === run.outcome), ok = o?.classification === 'success';
-      end = `<div class="rp-item fk-outcome tone-${ok ? 'ok' : 'amber'}" data-t="outcome:request" tabindex="0"><div class="tb-row">${icon(ok ? 'check-circle' : 'finding')}<b>${esc(run.outcome)}</b><span class="fk-st tone-${run.holds ? 'ok' : 'red'}">${icon(run.holds ? 'check' : 'difference')}${esc(run.holds ? W.holds : W.breaks)}</span></div><small>${esc(fill(W.ends, { outcome: run.outcome, expect: e.expect.outcome, kernel: run.kernel ?? '' }))}</small></div>`;
-      const inside = Object.entries(insideOf(run)).map(([k, v]) => `<li class="tile fk-inside tone-blue" tabindex="0" data-t="inside:${esc(k)}">${icon(W.inside[k]?.glyph ?? 'braces')}<span class="tile-l">${esc(W.inside[k]?.word ?? k)}</span><span class="tile-v">${esc(typeof v === 'object' ? Object.entries(v).filter(([x]) => x !== 'digest').map(([x, y]) => `${x} ${typeof y === 'object' ? Object.entries(y).map(([p, q]) => `${p} ${q}`).join(', ') : y}`).join(' · ') : String(v))}</span><span class="pop" role="tooltip"><b>${esc(W.inside[k]?.word ?? k)}</b><span>${esc(W.inside[k]?.says ?? '')}\n${esc(JSON.stringify(v))}</span></span></li>`).join('');
-      if (inside) end += `<h4>${icon('inspect')}<span>${esc(W.insideHead)}</span></h4><ol class="tiles fk-insides">${inside}</ol>`;
-      if (!ok || run.outcome !== e.expect.outcome) end += `<h4>${icon('comparison')}<span>${esc(W.kept)}</span></h4>${cmpTable(D, [
-        { what: W.keptRows.outcome, expected: e.expect.outcome, observed: run.outcome, source: e.label },
-        { what: W.keptRows.earlier, expected: false, observed: ['READ', 'WRITTEN'].includes(run.result?.status) && !ok, source: e.label },
-        { what: W.keptRows.ordinary, expected: false, observed: run.outcome === 'ORDINARY' && !!e.given.frontend, source: e.label },
-      ])}`;
-      const same = sameOf(D, S);
-      if (same) end += `<div data-t="same:sej" tabindex="0"><h4>${icon('comparison')}<span>${esc(fill(W.same, { against: same.against }))}</span></h4>${cmpTable(D, same.rows)}</div>`;
-    }
-    body = `<div class="fk-reqrow">${input}${steps}${end}</div>`;
-  }
-  return lens('blue', 'walkthrough', W.head, fill(W.about, { id: src.id, n: src.revision ?? '' }), `<ol class="tiles fk-reqs">${tiles}</ol>${body}`, 'fk-qlens');
-}
-
-/** The stage activation can take next: each waits for the one before it, and a roll back takes the active generation back to the child's. @param {any} D @param {any} S */
-const nextStage = (D, S) => D.catalogue.activation.stages.find((/** @type {any} */ s) => !S.staged.includes(s.id)) ?? null;
-/** Which generation is active now. @param {any} D @param {any} S */
-function activeNow(D, S) {
-  const G = D.catalogue.generations;
-  return S.staged.includes('activate') ? G.candidate.n : S.staged.includes('child') ? G.child.n : G.active.n;
-}
-/** What changed on activation: the generations, the order of work one stage at a time, each with what it compared, the consumer's cases paired with their observations, and roll back. @param {any} D @param {any} S */
-function activationHtml(D, S) {
-  const W = D.surface.catalogue.activation, C = D.catalogue, A = C.activation, nx = nextStage(D, S), live = activeNow(D, S);
-  const gens = A.generations.map((/** @type {any} */ g) => {
-    const state = g.n === live ? 'active' : g.n < live ? 'before' : S.staged.includes(g.n === C.generations.candidate.n ? 'publish' : 'child') ? 'stored' : 'proposed';
-    const adds = g.adds.map((/** @type {any} */ x) => `${x.kind} ${x.id}${x.revision ? ` r${x.revision}` : ''}`).join('\n');
-    return `<li class="tile fk-gen tone-${state === 'active' ? 'ok' : state === 'proposed' ? 'plain' : 'blue'}" tabindex="0" data-t="gen:${g.n}">${icon(state === 'active' ? 'verified' : 'layers')}<span class="tile-l">${esc(fill(W.gen, { n: g.n }))}</span><span class="tile-v">${esc(W.genStates[state])}</span><span class="tile-s">${esc(short(g.digest))} · ${esc(fill(W.adds, { n: g.adds.length }))}</span><span class="pop" role="tooltip"><b>${esc(fill(W.gen, { n: g.n }))}</b><span>${esc(g.digest)}\n${esc(adds || W.selection)}</span></span></li>`;
-  }).join(`<i class="fk-arrow">${icon('arrow-right')}</i>`);
-  const stages = A.stages.map((/** @type {any} */ st) => {
-    const X = W.stages[st.id], done = S.staged.includes(st.id);
-    const act = done ? `<span class="fk-st tone-${st.holds ? 'ok' : 'red'}" data-t="staged:${esc(st.id)}" tabindex="0">${icon(st.holds ? 'check-circle' : 'difference')}${esc(st.holds ? W.holds : W.differs)}</span>` : nx === st ? btn(`stage:${st.id}`, `${icon(X.glyph)}<span>${esc(X.act)}</span>`, 'act primary') : `<span class="fk-quiet">${esc(W.waits)}</span>`;
-    let more = '';
-    if (done && st.id === 'stage') {
-      more = `<p class="rp-proof">${icon('route')}<span>${esc(A.calls.map((/** @type {any} */ c) => `${c.step} › ${c.provider}${c.added ? ` (${W.added})` : ''}`).join(' · '))}</span></p><p class="rp-proof" data-t="import:pairs" tabindex="0">${icon('checklist')}<span>${esc(fill(W.imported, { n: A.pairs.length, fresh: A.pairs.length, stale: 0 }))}</span></p>`;
-    }
-    if (done && st.id === 'child') {
-      const r = childRun(D);
-      more = `<p class="rp-proof">${icon('play')}<span>${esc(fill(W.childRan, { label: r?.label ?? '', outcome: r?.outcome ?? '', n: C.generations.child.n }))}</span></p>`;
-    }
-    if (done && st.id === 'activate') {
-      const R = A.receipt;
-      more = `<div class="fk-side" data-t="receipt:activation" tabindex="0"><h4>${icon('receipt')}<span>${esc(W.receipt)}</span><small>${esc(R.run)}</small></h4><pre class="sej-out">${paint(D, 'json', JSON.stringify(R, null, 2))}</pre></div>`;
-    }
-    return `<li class="rp-item fk-stage${done ? ' is-done' : ''}"><div class="tb-row">${icon(X.glyph)}<b>${esc(X.word)}</b><small>${esc(X.says)}</small><span class="opts">${act}</span></div>${done ? `${more}${cmpTable(D, st.rows.map((/** @type {any} */ r) => ({ ...r, what: W.rows[r.what] ?? r.what })))}` : ''}</li>`;
-  }).join('');
-  // The consumer's cases, once activation has a result: each group, and each case paired with its own observation by command and position.
-  let cases = '';
-  if (S.staged.includes('activate')) {
-    const groups = C.cases.map((/** @type {any} */ g) => {
-      const ps = A.pairs.filter((/** @type {any} */ p) => p.group === g.id), same = ps.filter((/** @type {any} */ p) => p.same).length, open = S.groups.includes(g.id);
-      const list = open ? `<tr class="fk-pairs"><td colspan="5"><table class="lk-table fk-cmp"><thead><tr>${W.pairCols.map((/** @type {string} */ c) => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${ps.map((/** @type {any} */ p) => `<tr data-t="pair:${p.position}" tabindex="0"><td class="num">${p.position}</td><td><code>${esc(p.file)}</code>${p.revision ? ` <small>r${p.revision}</small>` : ''}</td><td><code>${esc(short(p.answer))}</code></td><td><code>${esc(short(p.observed?.answer ?? ''))}</code> <small class="fk-quiet">${esc(p.observed?.run ?? W.missing)}</small></td><td><span class="fk-st tone-${p.same ? 'ok' : 'red'}">${icon(p.same ? 'check' : 'difference')}${esc(p.same ? D.surface.catalogue.compare.same : D.surface.catalogue.compare.differs)}</span> <small>${esc(p.status)}${p.writing ? ` · ${p.writing.sources} sources` : ` · ${p.reading.nodes} nodes`}</small></td></tr>`).join('')}</tbody></table></td></tr>` : '';
-      return `<tr data-t="group:${esc(g.id)}" tabindex="0" class="fk-group${open ? ' on' : ''}"><td>${icon(open ? 'chev-down' : 'chev-right')} ${esc(g.says)}</td><td class="num">${g.count}</td><td>${esc(g.compares)}</td><td><span class="fk-st tone-${same === ps.length ? 'ok' : 'red'}">${icon(same === ps.length ? 'check-circle' : 'difference')}${esc(fill(W.matched, { same, n: ps.length }))}</span></td></tr>${list}`;
-    }).join('');
-    cases = `<h4>${icon('comparison')}<span>${esc(W.casesHead)}</span><small>${esc(fill(W.casesAbout, { n: C.generations.candidate.n }))}</small></h4><table class="lk-table fk-groups"><thead><tr>${W.cols.map((/** @type {string} */ c) => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${groups}</tbody></table>`;
-  }
-  const back = S.staged.includes('activate') ? `<span class="opts">${btn('rollback:activation', `${icon('undo')}<span>${esc(fill(W.rollback, { n: C.generations.child.n }))}</span>`, 'act')}</span><p class="ed-note">${icon('info')}<span>${esc(fill(W.rollbackSays, { n: C.generations.child.n }))}</span></p>` : '';
-  return lens('blue', 'comparison', W.head, W.about, `<h4>${icon('layers')}<span>${esc(W.gensHead)}</span></h4><ol class="tiles fk-chainrow fk-gens">${gens}</ol><h4>${icon('stages')}<span>${esc(W.stagesHead)}</span></h4><ol class="rp-list fk-decls fk-stages">${stages}</ol>${cases}${back}`, 'fk-qlens');
-}
-
 
 /**
  * A board its fixtures drive, on its command's circuit: the fixtures above it, each a press that runs it there; the circuit lit by the run of
@@ -624,6 +443,27 @@ function fixtureBoard(D, S, q, tone, g, acts = '', idle = '', beside = '') {
  * @param {any} D @param {any} S
  */
 const parserHtml = (D, S) => fixtureBoard(D, S, 'parser', 'green', 'plug');
+/**
+ * One request through the reader, on the reader's own circuit: each of its fixtures is a request, run there through the Node kernel with every
+ * provider's answer mocked, the dot going step by step; the bytes sent and measured, the parser's files, the rules selected, what the child is
+ * sent and what comes back are tied between the parts that hold them, each lit as the run reaches it, and a request that stops early leaves the
+ * ties past where it stopped off that run, so a failure is seen to be caught where it happens and nothing else stands in for it.
+ * @param {any} D @param {any} S
+ */
+const requestHtml = (D, S) => fixtureBoard(D, S, 'request', 'blue', 'walkthrough');
+/**
+ * What changed on activation, on the circuit of the catalogue's own activation: given the change as reviewed, it records the starting point,
+ * stores and activates the child, stages the reader's changes with every case pair, publishes, activates, runs the consumer's cases in the
+ * generation a fresh read finds, and rolls back to the child's generation if the receipt or any case differs. Each stage is tied as it runs,
+ * the generations as the values the ties hold and the 25 cases by position in their groups; before it runs, the band offers to activate it,
+ * and its other fixtures show the import a stale pair rejects, the rollbacks and a generation that moved.
+ * @param {any} D @param {any} S
+ */
+function activationHtml(D, S) {
+  const W = D.surface.catalogue.activation, G = D.catalogue.generations;
+  const idle = `<div class="rp-item fk-missing"><div class="tb-row">${icon('layers')}<b>${esc(fill(W.active, { n: G.active.n }))}</b></div><small>${esc(W.idle)}</small></div>${btn('fx:activation:0', `${icon('play')}<span>${esc(fill(W.act, { n: G.candidate.n }))}</span>`, 'act primary')}`;
+  return fixtureBoard(D, S, 'activation', 'blue', 'comparison', '', idle);
+}
 /** @param {any} D @param {any} S */
 const bytesHtml = (D, S) => fixtureBoard(D, S, 'bytes', 'green', 'digest');
 
@@ -677,7 +517,7 @@ function recordHtml(D, S) {
     inspection: { verdict: C.inspection.decided.word },
     declare: { n: C.declarations.length, profile: C.profile.host.providerProfileId },
     activation: { n: C.generations.candidate.n, same: C.activation.pairs.filter((/** @type {any} */ p) => p.same).length, cases: C.activation.pairs.length },
-    request: { n: S.walked.length, outcomes: S.walked.map((/** @type {number} */ n) => requestOf(D, n).run?.outcome ?? '').join(', ') },
+    request: { n: ranOn(S, 'request').length, outcomes: ranOn(S, 'request').map((n) => C.boards.request.runs[n].outcome).join(', ') },
   };
   const against = {
     parser: `${C.bound.binding} · ${short(C.declarations.find((/** @type {any} */ x) => x.id === C.bound.binding).digest)}`,
@@ -686,7 +526,7 @@ function recordHtml(D, S) {
     inspection: `${C.inspection.receipt.snapshot} · receipt ${short(C.inspection.receipt.digest)}`,
     declare: C.declarations.map((/** @type {any} */ x) => short(x.digest)).join(' · '),
     activation: `${C.activation.receipt.run} · ${short(C.activation.receipt.digest)} · ${C.activation.together.id}`,
-    request: S.walked.map((/** @type {number} */ n) => `${requestOf(D, n).e.label} › ${requestOf(D, n).e.expect.outcome}`).join(' · '),
+    request: ranOn(S, 'request').map((n) => `${C.boards.request.runs[n].label} › ${C.boards.request.runs[n].expect}`).join(' · '),
   };
   const rows = d.map((id) => { const X = W.checks[id]; return `<tr data-t="record:${esc(id)}" tabindex="0"><td><b>${esc(R.who)}</b> · ${esc(R.client)} · ${esc(R.mode)}<br><small>${esc(id)}</small></td><td>${esc(fill(X.did, /** @type {any} */ (vars)[id]))}<br><small>${esc(fill(X.saw, /** @type {any} */ (vars)[id]))}</small></td><td><code>${esc(/** @type {any} */ (against)[id])}</code></td><td><span class="fk-st tone-ok">${icon('check')}${esc(W.open)}</span></td></tr>`; }).join('');
   return lens('cyan', 'ledger', W.head, W.about, d.length ? `<table class="lk-table fk-record"><thead><tr>${W.cols.map((/** @type {string} */ c) => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table><p class="ed-note">${icon('verified')}<span>${esc(W.approval)}</span></p>` : `<p class="ed-note">${icon('info')}<span>${esc(W.empty)}</span></p>`, 'fk-record-lens');

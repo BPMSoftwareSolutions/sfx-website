@@ -654,6 +654,7 @@
       "tieAbout": "Each tie is one claim, expected beside observed, with its source. Point at one and its two ends light on the board; press it and they stay lit, its full values beside them.",
       "holds": "{n} of {all} ties hold",
       "waits": "Waits",
+      "off": "Not on this run",
       "pick": "Press a tie, and its two ends open here, each over its part of the circuit",
       "fixtures": "Fixtures",
       "fxAbout": "The capability’s own fixtures, each with its providers mocked. Press one and it runs here through the kernel, the dot going step by step, and every tie lights as the run reaches it.",
@@ -695,99 +696,61 @@
     },
     "activation": {
       "head": "What changed on activation",
-      "about": "The order of work in the catalogue, one stage at a time, each checked before the next; then the consumer’s 25 cases, each paired with its own observation, all in one active generation.",
-      "gensHead": "The generations",
-      "gen": "Generation {n}",
-      "genStates": {
-        "active": "Active",
-        "before": "Before",
-        "stored": "Published, not active",
-        "proposed": "Proposed"
-      },
-      "adds": "{n} added",
-      "selection": "The selection its receipt records",
-      "stagesHead": "The order of work",
-      "waits": "Waits for the stage before",
-      "holds": "Every comparison holds",
-      "differs": "A comparison differs",
-      "stages": {
-        "start": {
+      "about": "The catalogue’s own activation, on its circuit: given the change as reviewed, each stage runs in order and is checked before the next, then the consumer’s 25 cases run in the generation a fresh read finds. Run it on any of its fixtures and each tie lights as the run reaches it.",
+      "circuit": "The activation’s run",
+      "active": "Generation {n} is active",
+      "idle": "Nothing is stored yet. Activating runs each stage in order, each one checked before the next, and rolls back if anything differs.",
+      "act": "Activate generation {n}",
+      "groups": {
+        "before": {
           "glyph": "ledger",
-          "word": "Review the starting point",
-          "says": "The active generation and its digest, the definitions this change replaces, the provider inspection and the proposed program.",
-          "act": "Record"
+          "word": "The starting point and the child",
+          "says": "The generation the change was reviewed against, the child’s four records as stored, and the child active first."
         },
-        "child": {
-          "glyph": "publish",
-          "word": "Verify the child",
-          "says": "The storage command stores four records together, each compared on return; the child becomes active first, and the ordinary reader stays in service.",
-          "act": "Store and activate the child"
-        },
-        "stage": {
+        "staged": {
           "glyph": "stages",
-          "word": "Stage the two reader changes",
-          "says": "The reader and read-declaration together, so both select the same authority; the 25 pairs are checked before any is added, and one stale pair rejects the whole import.",
-          "act": "Stage"
+          "word": "Staged and published",
+          "says": "The reader’s steps, calls and authority, every case pair checked before any is added, and the candidate published while the child’s generation stays active."
         },
-        "publish": {
-          "glyph": "publish",
-          "word": "Publish",
-          "says": "The catalogue stores the reviewed documents and the candidate digest; the active generation stays the same.",
-          "act": "Publish"
-        },
-        "activate": {
+        "active": {
           "glyph": "play",
-          "word": "Activate",
-          "says": "The candidate becomes active; the receipt names the run, the digest and the generation, and is compared with a fresh read.",
-          "act": "Activate"
+          "word": "Activated",
+          "says": "The receipt against what was published, a fresh read against the receipt, and the rollback when anything differs."
         },
-        "verify": {
-          "glyph": "verified",
-          "word": "Verify against the receipt",
-          "says": "The receipt and the selected authority, with every case matched.",
-          "act": "Verify"
+        "cases": {
+          "glyph": "comparison",
+          "word": "The 25 cases",
+          "says": "Each case paired with its own observation by position, run in the generation a fresh read finds."
         }
       },
-      "rows": {
-        "generation": "Active generation",
-        "digest": "Digest",
-        "inspection": "Provider inspection",
-        "program": "Program",
-        "steps": "Steps kept",
-        "calls": "Calls kept",
-        "authority": "Authority selected",
-        "pairs": "Pairs checked",
-        "stale": "Stale pairs",
-        "candidate": "Candidate stored",
-        "active": "Active generation unchanged",
-        "status": "Status",
-        "failures": "Failures",
-        "cases": "Cases matched",
-        "binding": "Binding selected"
+      "ties": {
+        "start": "The active generation is the one you reviewed",
+        "stored": "Each record stored is the one you reviewed",
+        "child-active": "The child is active in the next generation",
+        "staged": "The reader keeps its steps and calls at the new authority",
+        "pairs": "Every pair is checked before any is added",
+        "published": "The candidate is stored, the child’s generation still active",
+        "receipt": "The receipt is the candidate published",
+        "fresh": "A fresh read finds the receipt’s generation",
+        "retained": "Every other retained file reads as it did",
+        "defaults": "Both default requests bring back the same writing",
+        "revisions": "Each revision asked for is written as expected",
+        "rollback": "It rolls back to the child’s generation"
       },
-      "added": "the child",
-      "imported": "{n} pairs checked before the import: {fresh} fresh, {stale} stale. All {n} added to the draft.",
-      "childRan": "{label}: the child ran in generation {n} and ended {outcome}.",
-      "receipt": "Activation receipt",
-      "casesHead": "The 25 cases",
-      "casesAbout": "Each paired with its observation by command and fixture position, in generation {n}",
-      "cols": [
-        "Cases",
-        "Count",
-        "Required comparison",
-        "Observed"
-      ],
-      "pairCols": [
-        "",
-        "File",
-        "Expected answer",
-        "Observed answer and run",
-        ""
-      ],
-      "matched": "{same} of {n} match",
-      "missing": "no observation",
-      "rollback": "Roll back to generation {n}",
-      "rollbackSays": "Roll back returns the active generation to {n}. Check the selected generation and its receipt before resuming."
+      "at": {
+        "start": ["Reviewed against", "The active generation"],
+        "stored": ["The records reviewed", "Their receipts"],
+        "child-active": ["The next generation", "The child’s generation"],
+        "staged": ["Kept, at the new authority", "Staged"],
+        "pairs": ["Checked, none stale", "The import’s check"],
+        "published": ["The next, with the child’s active", "Published"],
+        "receipt": ["Published", "The receipt"],
+        "fresh": ["The receipt", "A fresh read"],
+        "retained": ["The cases", "Matched by their own observation"],
+        "defaults": ["The cases", "Matched by their own observation"],
+        "revisions": ["The cases", "Matched by their own observation"],
+        "rollback": ["The child’s generation", "Rolled back to"]
+      }
     },
     "inspection": {
       "head": "Is the provider there",
@@ -968,7 +931,7 @@
           "saw": "Every stored digest matched; the port called {profile}"
         },
         "request": {
-          "did": "Followed {n} requests through the reader, step by step",
+          "did": "Ran {n} requests through the reader on its circuit",
           "saw": "Each ended where its fixture expects: {outcomes}"
         },
         "activation": {
@@ -983,59 +946,64 @@
     },
     "request": {
       "head": "One request through the reader",
-      "about": "{id} at revision {n}: each of its fixtures is a request, run through the Node kernel with every provider’s answer mocked.",
-      "pick": "Pick a request. Press each step to follow the run, or run it through.",
-      "ordinary": "no frontend object",
-      "input": "The request",
-      "cols": [
-        "",
-        "Step",
-        "What it does",
-        "What it passed on",
-        "State"
-      ],
-      "states": {
-        "ran": "Ran",
-        "current": "Here",
-        "skipped": "Not called",
-        "waiting": "Next",
-        "unreached": "Not reached"
-      },
-      "runAll": "Run it through",
-      "holds": "As its fixture expects",
-      "breaks": "Not what its fixture expects",
-      "ends": "The run ended at {outcome} through the {kernel} kernel. Its fixture expects {expect}.",
-      "insideHead": "Inside the answer",
-      "inside": {
-        "reading": {
-          "glyph": "inspect",
-          "word": "Reading",
-          "says": "Syntax nodes, detections by rule, plain reads, and what was left to the model."
-        },
-        "writing": {
-          "glyph": "braces",
-          "word": "Writing",
-          "says": "The writing revision, the sources written, the call boundaries (each port beside the original call it stands for), every form’s credit, the holes, and the sources’ digest."
+      "about": "The reader’s own circuit, and each of its fixtures is a request. Run one and it goes through the Node kernel with every provider’s answer mocked, each tie lighting as the run reaches it.",
+      "circuit": "The reader’s run",
+      "groups": {
+        "bytes": {
+          "glyph": "digest",
+          "word": "The bytes",
+          "says": "What the measure step was sent, and the digest it measured against the one the file claims."
         },
         "parser": {
           "glyph": "plug",
-          "word": "Parser",
-          "says": "The library the bound provider ran."
+          "word": "The parser’s files",
+          "says": "The archive and the file the dependency step verified, against the ones stored."
         },
-        "authority": {
-          "glyph": "verified",
-          "word": "Authority",
-          "says": "The revision of the rules the estate selected."
+        "rules": {
+          "glyph": "braces",
+          "word": "The rules",
+          "says": "The mapping and authority the lookup returned, against the ones this generation selected."
+        },
+        "child": {
+          "glyph": "route",
+          "word": "The child’s call",
+          "says": "What the child was sent, against what was measured and what you asked."
+        },
+        "answer": {
+          "glyph": "inspect",
+          "word": "The answer",
+          "says": "What came back, against the child’s answer and the rules’ own reading and writing of the file."
+        },
+        "end": {
+          "glyph": "check-circle",
+          "word": "Where it ends",
+          "says": "The outcome against the one its fixture declares, and nothing standing in for a failure."
         }
       },
-      "kept": "The failure is kept",
-      "keptRows": {
-        "outcome": "Outcome",
-        "earlier": "An earlier answer stood in",
-        "ordinary": "Switched to the ordinary path"
+      "ties": {
+        "sent": "The measure step got the file attached",
+        "measured": "The bytes measure to the digest they claim",
+        "artifacts": "The parser’s archive and file are the stored ones",
+        "rules": "The rules are the ones this generation selected",
+        "child": "The child gets the bytes measured and your questions",
+        "unchanged": "The answer is the child’s, unchanged",
+        "inside": "It reads as the rules read the file",
+        "writing": "It writes what the default revision writes",
+        "ends": "It ends where its fixture says",
+        "alone": "Nothing stands in for what didn’t run"
       },
-      "same": "The same SEJ as {against}",
-      "side": "The run, step by step"
+      "at": {
+        "sent": ["The file attached", "Sent to the measure step"],
+        "measured": ["The digest it claims", "The digest measured"],
+        "artifacts": ["As stored", "As verified"],
+        "rules": ["Selected for this generation", "What the lookup returned"],
+        "child": ["Measured, and your questions", "What the child was sent"],
+        "unchanged": ["The child’s answer", "The reader’s answer"],
+        "inside": ["The rules’ reading of the file", "Inside the answer"],
+        "writing": ["Written at the default revision", "The answer’s writing"],
+        "ends": ["Its fixture expects", "The run ended at"],
+        "alone": ["Nothing", "The answer carries"]
+      }
     }
   }
 }

@@ -2,52 +2,58 @@
   "$schema": "../../contracts/scene.draft.schema.json",
   "id": "activate",
   "reviews": "read-by-rule",
-  "title": "Prove it and activate it, one stage at a time, then compare all 25 cases",
-  "about": "How the API catalogue meets read-by-rule, as you review it. In API catalogue › Consumers › Frontend kernel, the review follows the order of work to activation: the starting point recorded, the child stored and active first in generation 58 while the ordinary reader stays in service, the two reader changes staged together with the consumer's 25 pairs checked before the import, then publish and activate generation 59. The receipt is compared with a fresh read, each of the 25 cases is paired with its own observation by command and position, and the activation is verified against the receipt and the selected authority. Roll back stays one press away. Simulated: every generation's digest, every case and every observation is worked out from what the design holds, and no run is admitted.",
+  "title": "Activate it one stage at a time, then compare all 25 cases",
+  "about": "How the API catalogue meets read-by-rule, as you review it. Activation is the catalogue's own capability, activate-catalogue-change, and its circuit is the board: given the change as reviewed, it records the starting point, stores the child and makes it active first in generation 58, stages the reader's changes with the consumer's 25 pairs checked before any is added, publishes and activates 59, runs the 25 cases in the generation a fresh read finds, and rolls back to 58 if anything differs. Each stage is tied on the circuit as the run reaches it, the cases by position in their groups. Its fixtures show what it catches: a case read differently rolls back on its own, and one stale pair rejects the import. Simulated: every provider's answer is mocked through the Node kernel, and no model is called.",
   "start": { "screen": "catalogue" },
   "chapters": [
     {
       "id": "open",
       "title": "The order of work",
       "beats": [
-        { "id": "open", "say": "You ask what changed on activation. The work goes in stages, and each one waits for the one before it.", "do": [{ "click": "consumer:frontend-kernel" }, { "click": "review:read-by-rule" }, { "click": "q:activation" }] },
-        { "id": "start", "say": "First you record the starting point. That's the active generation, the definitions this change replaces, and the parser you declared.", "do": [{ "click": "stage:start" }, { "hover": "gen:57" }] }
+        { "id": "open", "say": "You ask what changed on activation. It's the catalogue's own activation, drawn as a circuit, and each stage waits for the one before it.", "do": [{ "click": "consumer:frontend-kernel" }, { "click": "review:read-by-rule" }, { "click": "q:activation" }] },
+        { "id": "start", "say": "You activate it and watch it run. First it reads the active generation, and that's fifty seven, the one you reviewed.", "do": [{ "click": "fx:activation:0" }, { "click": "tie:start" }] }
       ]
     },
     {
       "id": "child",
       "title": "The child first",
       "beats": [
-        { "id": "stored", "say": "The child goes first. Its four records are stored together, and each one comes back with the digest you reviewed.", "do": [{ "click": "stage:child" }, { "hover": "staged:child" }] },
-        { "id": "active", "say": "Generation fifty eight makes the child active, so the reader can call it later. The ordinary reader stays in service meanwhile.", "do": [{ "hover": "gen:58" }] }
+        { "id": "stored", "say": "The child goes first. Its four records are stored together, and each receipt carries the digest you reviewed.", "do": [{ "click": "tie:stored" }] },
+        { "id": "active", "say": "Generation fifty eight makes the child active, so the reader can call it later. The ordinary reader stays in service.", "do": [{ "click": "tie:child-active" }] }
       ]
     },
     {
       "id": "stage",
       "title": "The reader staged",
       "beats": [
-        { "id": "staged", "say": "Then you stage both reader changes together. The reader keeps its nine steps and four calls, and its last call now goes to the child.", "do": [{ "click": "stage:stage" }, { "hover": "staged:stage" }] },
-        { "id": "pairs", "say": "All twenty five pairs are checked before any is added. A single stale pair would reject the whole import, and none of them is stale.", "do": [{ "hover": "import:pairs" }] }
+        { "id": "staged", "say": "Then both reader changes are staged together. The reader keeps its nine steps and four calls, at authority three.", "do": [{ "click": "tie:staged" }] },
+        { "id": "pairs", "say": "All twenty five pairs are checked before any is added, and none of them is stale.", "do": [{ "click": "tie:pairs" }] }
       ]
     },
     {
       "id": "activate",
       "title": "Publish, then activate",
       "beats": [
-        { "id": "publish", "say": "You publish generation fifty nine. The catalogue stores what you reviewed, and the active generation stays at fifty eight.", "do": [{ "click": "stage:publish" }, { "hover": "gen:59" }] },
-        { "id": "activate", "say": "Then you activate it. The receipt names the run, the generation and its digest, and it matches a fresh read.", "do": [{ "click": "stage:activate" }, { "hover": "receipt:activation" }] }
+        { "id": "publish", "say": "Generation fifty nine is published. The catalogue stores what you reviewed, and fifty eight stays active.", "do": [{ "click": "tie:published" }] },
+        { "id": "activate", "say": "Then generation fifty nine is activated. Its receipt names what was published, and a fresh read finds the same generation and digest.", "do": [{ "click": "tie:receipt" }, { "click": "tie:fresh" }] }
       ]
     },
     {
       "id": "cases",
       "title": "The 25 cases",
       "beats": [
-        { "id": "retained", "say": "Each case is paired with its own observation by command and position. The eighteen other files read exactly as expected.", "do": [{ "click": "group:retained" }, { "hover": "pair:18" }] },
-        { "id": "defaults", "say": "Both pilots' default requests read as expected and bring back the same writing as revision three.", "do": [{ "click": "group:retained" }, { "click": "group:defaults" }, { "hover": "pair:20" }] },
-        { "id": "revisions", "say": "Navigation at revisions one, two and three is written as expected, and so is the clock at two and three.", "do": [{ "click": "group:navigation" }, { "click": "group:clock" }, { "hover": "pair:25" }] },
-        { "id": "verify", "say": "With all twenty five matching, you verify against the receipt and the selected authority, and it holds.", "do": [{ "click": "stage:verify" }, { "hover": "staged:verify" }] },
-        { "id": "rollback", "say": "Roll back stays one press away and would return to generation fifty eight. Nothing here calls for it.", "do": [{ "hover": "rollback:activation" }] },
-        { "id": "record", "say": "Your record keeps every stage and what you compared it with. There's nothing left open.", "do": [{ "hover": "record:activation" }] }
+        { "id": "retained", "say": "Each case is paired with its own observation by position. The eighteen other files read exactly as they did.", "do": [{ "click": "tie:retained" }] },
+        { "id": "defaults", "say": "Both pilots' default requests bring back the same writing as revision three.", "do": [{ "click": "tie:defaults" }] },
+        { "id": "revisions", "say": "Navigation at revisions one, two and three is written as expected, and so is the clock at two and three.", "do": [{ "click": "tie:revisions" }] }
+      ]
+    },
+    {
+      "id": "catches",
+      "title": "What it catches",
+      "beats": [
+        { "id": "differs", "say": "Run the fixture where a case reads differently. That case drops out of its tie, which turns red, and the circuit rolls back to fifty eight on its own.", "do": [{ "click": "fx:activation:2" }, { "click": "tie:defaults" }, { "click": "tie:rollback" }] },
+        { "id": "stale", "say": "One stale pair rejects the whole import instead. Its tie turns red where the pairs are checked, and nothing is published.", "do": [{ "click": "fx:activation:1" }, { "click": "tie:pairs" }] },
+        { "id": "record", "say": "Back on the change as reviewed, every tie holds. Your record keeps every stage and what you compared it with, and there's nothing left open.", "do": [{ "click": "fx:activation:0" }, { "hover": "record:activation" }] }
       ]
     }
   ]

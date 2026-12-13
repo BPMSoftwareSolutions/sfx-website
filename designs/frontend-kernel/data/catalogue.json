@@ -18,7 +18,7 @@
     "candidate": { "n": 59 }
   },
   "commands": ["read-code-into-circuit", "parse-frontend-syntax"],
-  "checks": ["verify-provider-inspection"],
+  "checks": ["verify-provider-inspection", "activate-catalogue-change"],
   "boards": {
     "inspection": {
       "command": "verify-provider-inspection",
@@ -994,6 +994,1017 @@
               "program": {
                 "op": "path",
                 "path": "calls.read.resolution.digest"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "request": {
+      "command": "read-code-into-circuit",
+      "opens": 0,
+      "records": [
+        "artifacts",
+        "selected",
+        "parser",
+        "reading",
+        "writing"
+      ],
+      "ties": [
+        {
+          "id": "sent",
+          "word": "sent",
+          "group": "bytes",
+          "at": [
+            "field:file",
+            "operation:measure-request"
+          ],
+          "expected": {
+            "op": "object",
+            "fields": {
+              "name": {
+                "op": "path",
+                "path": "file.name"
+              },
+              "digest": {
+                "op": "path",
+                "path": "file.digest"
+              }
+            }
+          },
+          "observed": {
+            "op": "object",
+            "fields": {
+              "name": {
+                "op": "path",
+                "path": "calls.measure.request.name"
+              },
+              "digest": {
+                "op": "path",
+                "path": "calls.measure.request.digest"
+              }
+            }
+          }
+        },
+        {
+          "id": "measured",
+          "word": "measured",
+          "group": "bytes",
+          "at": [
+            "field:file",
+            "provider:reading-measure"
+          ],
+          "expected": {
+            "op": "path",
+            "path": "file.digest"
+          },
+          "observed": {
+            "op": "path",
+            "path": "measure.digest"
+          }
+        },
+        {
+          "id": "artifacts",
+          "word": "artifacts",
+          "group": "parser",
+          "at": [
+            "operation:parse",
+            "provider:reading-dependency"
+          ],
+          "expected": {
+            "op": "path",
+            "path": "artifacts"
+          },
+          "observed": {
+            "op": "path",
+            "path": "parsed.artifacts"
+          }
+        },
+        {
+          "id": "rules",
+          "word": "rules",
+          "group": "rules",
+          "at": [
+            "operation:observe",
+            "provider:reading-select"
+          ],
+          "expected": {
+            "op": "path",
+            "path": "selected"
+          },
+          "observed": {
+            "op": "object",
+            "fields": {
+              "mapping": {
+                "op": "path",
+                "path": "observed.mapping"
+              },
+              "authority": {
+                "op": "path",
+                "path": "observed.authority"
+              }
+            }
+          }
+        },
+        {
+          "id": "child",
+          "word": "child",
+          "group": "child",
+          "at": [
+            "provider:reading-measure",
+            "provider:parse-frontend-syntax"
+          ],
+          "expected": {
+            "op": "object",
+            "fields": {
+              "file": {
+                "op": "path",
+                "path": "measure.file"
+              },
+              "bytes": {
+                "op": "path",
+                "path": "measure.bytes"
+              },
+              "digest": {
+                "op": "path",
+                "path": "measure.digest"
+              },
+              "questions": {
+                "op": "path",
+                "path": "frontend"
+              }
+            }
+          },
+          "observed": {
+            "op": "object",
+            "fields": {
+              "file": {
+                "op": "path",
+                "path": "calls.named.request.request.file"
+              },
+              "bytes": {
+                "op": "path",
+                "path": "calls.named.request.request.bytes"
+              },
+              "digest": {
+                "op": "path",
+                "path": "calls.named.request.request.digest"
+              },
+              "questions": {
+                "op": "path",
+                "path": "calls.named.request.request.questions"
+              }
+            }
+          }
+        },
+        {
+          "id": "unchanged",
+          "word": "unchanged",
+          "group": "answer",
+          "at": [
+            "provider:parse-frontend-syntax",
+            "outcome"
+          ],
+          "expected": {
+            "op": "path",
+            "path": "named"
+          },
+          "observed": {
+            "op": "path",
+            "path": "answer"
+          }
+        },
+        {
+          "id": "inside",
+          "word": "inside",
+          "group": "answer",
+          "when": {
+            "op": "includes",
+            "in": {
+              "op": "literal",
+              "value": [
+                "READ",
+                "WRITTEN"
+              ]
+            },
+            "value": {
+              "op": "path",
+              "path": "answer.status"
+            }
+          },
+          "at": [
+            "field:file",
+            "outcome"
+          ],
+          "expected": {
+            "op": "object",
+            "fields": {
+              "parser": {
+                "op": "path",
+                "path": "parser"
+              },
+              "authority": {
+                "op": "path",
+                "path": "selected.authority"
+              },
+              "reading": {
+                "op": "path",
+                "path": "reading"
+              }
+            }
+          },
+          "observed": {
+            "op": "object",
+            "fields": {
+              "parser": {
+                "op": "path",
+                "path": "answer.parser"
+              },
+              "authority": {
+                "op": "path",
+                "path": "answer.authority"
+              },
+              "reading": {
+                "op": "path",
+                "path": "answer.reading"
+              }
+            }
+          }
+        },
+        {
+          "id": "writing",
+          "word": "writing",
+          "group": "answer",
+          "when": {
+            "op": "equals",
+            "left": {
+              "op": "type",
+              "value": {
+                "op": "path",
+                "path": "answer.writing"
+              }
+            },
+            "right": {
+              "op": "literal",
+              "value": "object"
+            }
+          },
+          "at": [
+            "field:frontend",
+            "outcome"
+          ],
+          "expected": {
+            "op": "path",
+            "path": "writing"
+          },
+          "observed": {
+            "op": "path",
+            "path": "answer.writing"
+          }
+        },
+        {
+          "id": "ends",
+          "word": "ends",
+          "group": "end",
+          "at": [
+            "outcome",
+            "outcome"
+          ],
+          "expected": {
+            "op": "path",
+            "path": "expect"
+          },
+          "observed": {
+            "op": "path",
+            "path": "answer.status"
+          }
+        },
+        {
+          "id": "alone",
+          "word": "alone",
+          "group": "end",
+          "when": {
+            "op": "equals",
+            "left": {
+              "op": "includes",
+              "in": {
+                "op": "literal",
+                "value": [
+                  "READ",
+                  "WRITTEN"
+                ]
+              },
+              "value": {
+                "op": "path",
+                "path": "answer.status"
+              }
+            },
+            "right": {
+              "op": "literal",
+              "value": false
+            }
+          },
+          "at": [
+            "operation:answer",
+            "outcome"
+          ],
+          "expected": {
+            "op": "object",
+            "fields": {
+              "reading": {
+                "op": "literal",
+                "value": null
+              },
+              "writing": {
+                "op": "literal",
+                "value": null
+              }
+            }
+          },
+          "observed": {
+            "op": "object",
+            "fields": {
+              "reading": {
+                "op": "path",
+                "path": "answer.reading"
+              },
+              "writing": {
+                "op": "path",
+                "path": "answer.writing"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "activation": {
+      "command": "activate-catalogue-change",
+      "ties": [
+        {
+          "id": "start",
+          "word": "start",
+          "group": "before",
+          "at": [
+            "field:change",
+            "provider:catalogue-generation"
+          ],
+          "expected": {
+            "op": "path",
+            "path": "change.from"
+          },
+          "observed": {
+            "op": "object",
+            "fields": {
+              "generation": {
+                "op": "path",
+                "path": "start.generation"
+              },
+              "digest": {
+                "op": "path",
+                "path": "start.digest"
+              }
+            }
+          }
+        },
+        {
+          "id": "stored",
+          "word": "stored",
+          "group": "before",
+          "at": [
+            "field:change",
+            "provider:store-frontend-reading"
+          ],
+          "expected": {
+            "op": "path",
+            "path": "change.child.records"
+          },
+          "observed": {
+            "op": "path",
+            "path": "child.receipts"
+          }
+        },
+        {
+          "id": "child-active",
+          "word": "child-active",
+          "group": "before",
+          "at": [
+            "provider:catalogue-generation",
+            "provider:store-frontend-reading"
+          ],
+          "expected": {
+            "op": "add",
+            "left": {
+              "op": "path",
+              "path": "start.generation"
+            },
+            "right": {
+              "op": "literal",
+              "value": 1
+            }
+          },
+          "observed": {
+            "op": "path",
+            "path": "child.generation"
+          }
+        },
+        {
+          "id": "staged",
+          "word": "staged",
+          "group": "staged",
+          "at": [
+            "field:change",
+            "provider:catalogue-stage"
+          ],
+          "expected": {
+            "op": "object",
+            "fields": {
+              "steps": {
+                "op": "path",
+                "path": "change.staged.reader.steps"
+              },
+              "calls": {
+                "op": "path",
+                "path": "change.staged.reader.calls"
+              },
+              "authority": {
+                "op": "path",
+                "path": "change.staged.together.authority"
+              }
+            }
+          },
+          "observed": {
+            "op": "object",
+            "fields": {
+              "steps": {
+                "op": "path",
+                "path": "stage.reader.steps"
+              },
+              "calls": {
+                "op": "path",
+                "path": "stage.reader.calls"
+              },
+              "authority": {
+                "op": "path",
+                "path": "stage.authority"
+              }
+            }
+          }
+        },
+        {
+          "id": "pairs",
+          "word": "pairs",
+          "group": "staged",
+          "at": [
+            "field:change",
+            "provider:catalogue-stage"
+          ],
+          "expected": {
+            "op": "object",
+            "fields": {
+              "checked": {
+                "op": "length",
+                "value": {
+                  "op": "path",
+                  "path": "change.cases"
+                }
+              },
+              "stale": {
+                "op": "literal",
+                "value": 0
+              }
+            }
+          },
+          "observed": {
+            "op": "path",
+            "path": "stage.pairs"
+          }
+        },
+        {
+          "id": "published",
+          "word": "published",
+          "group": "staged",
+          "at": [
+            "provider:store-frontend-reading",
+            "provider:catalogue-publish"
+          ],
+          "expected": {
+            "op": "object",
+            "fields": {
+              "candidate": {
+                "op": "add",
+                "left": {
+                  "op": "path",
+                  "path": "child.generation"
+                },
+                "right": {
+                  "op": "literal",
+                  "value": 1
+                }
+              },
+              "active": {
+                "op": "path",
+                "path": "child.generation"
+              }
+            }
+          },
+          "observed": {
+            "op": "object",
+            "fields": {
+              "candidate": {
+                "op": "path",
+                "path": "publish.candidate.generation"
+              },
+              "active": {
+                "op": "path",
+                "path": "publish.active"
+              }
+            }
+          }
+        },
+        {
+          "id": "receipt",
+          "word": "receipt",
+          "group": "active",
+          "at": [
+            "provider:catalogue-publish",
+            "provider:catalogue-activate"
+          ],
+          "expected": {
+            "op": "path",
+            "path": "publish.candidate"
+          },
+          "observed": {
+            "op": "object",
+            "fields": {
+              "generation": {
+                "op": "path",
+                "path": "activate.generation"
+              },
+              "digest": {
+                "op": "path",
+                "path": "activate.digest"
+              }
+            }
+          }
+        },
+        {
+          "id": "fresh",
+          "word": "fresh",
+          "group": "active",
+          "at": [
+            "provider:catalogue-activate",
+            "provider:catalogue-cases"
+          ],
+          "expected": {
+            "op": "object",
+            "fields": {
+              "generation": {
+                "op": "path",
+                "path": "activate.generation"
+              },
+              "digest": {
+                "op": "path",
+                "path": "activate.digest"
+              }
+            }
+          },
+          "observed": {
+            "op": "path",
+            "path": "observe.active"
+          }
+        },
+        {
+          "id": "retained",
+          "word": "retained",
+          "group": "cases",
+          "at": [
+            "field:change",
+            "provider:catalogue-cases"
+          ],
+          "expected": {
+            "op": "map",
+            "from": {
+              "op": "filter",
+              "from": {
+                "op": "path",
+                "path": "change.cases"
+              },
+              "as": "c",
+              "where": {
+                "op": "includes",
+                "in": {
+                  "op": "literal",
+                  "value": [
+                    "retained"
+                  ]
+                },
+                "value": {
+                  "op": "path",
+                  "from": "c",
+                  "path": "group"
+                }
+              }
+            },
+            "as": "c",
+            "value": {
+              "op": "path",
+              "from": "c",
+              "path": "position"
+            }
+          },
+          "observed": {
+            "op": "map",
+            "from": {
+              "op": "filter",
+              "from": {
+                "op": "path",
+                "path": "change.cases"
+              },
+              "as": "c",
+              "where": {
+                "op": "every",
+                "from": {
+                  "op": "array",
+                  "items": [
+                    {
+                      "op": "includes",
+                      "in": {
+                        "op": "literal",
+                        "value": [
+                          "retained"
+                        ]
+                      },
+                      "value": {
+                        "op": "path",
+                        "from": "c",
+                        "path": "group"
+                      }
+                    },
+                    {
+                      "op": "some",
+                      "from": {
+                        "op": "path",
+                        "path": "observe.observations"
+                      },
+                      "as": "o",
+                      "where": {
+                        "op": "every",
+                        "from": {
+                          "op": "array",
+                          "items": [
+                            {
+                              "op": "equals",
+                              "left": {
+                                "op": "path",
+                                "from": "o",
+                                "path": "position"
+                              },
+                              "right": {
+                                "op": "path",
+                                "from": "c",
+                                "path": "position"
+                              }
+                            },
+                            {
+                              "op": "equals",
+                              "left": {
+                                "op": "path",
+                                "from": "o",
+                                "path": "answer"
+                              },
+                              "right": {
+                                "op": "path",
+                                "from": "c",
+                                "path": "answer"
+                              }
+                            }
+                          ]
+                        },
+                        "as": "fact",
+                        "where": {
+                          "op": "path",
+                          "from": "fact",
+                          "path": ""
+                        }
+                      }
+                    }
+                  ]
+                },
+                "as": "fact",
+                "where": {
+                  "op": "path",
+                  "from": "fact",
+                  "path": ""
+                }
+              }
+            },
+            "as": "c",
+            "value": {
+              "op": "path",
+              "from": "c",
+              "path": "position"
+            }
+          }
+        },
+        {
+          "id": "defaults",
+          "word": "defaults",
+          "group": "cases",
+          "at": [
+            "field:change",
+            "provider:catalogue-cases"
+          ],
+          "expected": {
+            "op": "map",
+            "from": {
+              "op": "filter",
+              "from": {
+                "op": "path",
+                "path": "change.cases"
+              },
+              "as": "c",
+              "where": {
+                "op": "includes",
+                "in": {
+                  "op": "literal",
+                  "value": [
+                    "defaults"
+                  ]
+                },
+                "value": {
+                  "op": "path",
+                  "from": "c",
+                  "path": "group"
+                }
+              }
+            },
+            "as": "c",
+            "value": {
+              "op": "path",
+              "from": "c",
+              "path": "position"
+            }
+          },
+          "observed": {
+            "op": "map",
+            "from": {
+              "op": "filter",
+              "from": {
+                "op": "path",
+                "path": "change.cases"
+              },
+              "as": "c",
+              "where": {
+                "op": "every",
+                "from": {
+                  "op": "array",
+                  "items": [
+                    {
+                      "op": "includes",
+                      "in": {
+                        "op": "literal",
+                        "value": [
+                          "defaults"
+                        ]
+                      },
+                      "value": {
+                        "op": "path",
+                        "from": "c",
+                        "path": "group"
+                      }
+                    },
+                    {
+                      "op": "some",
+                      "from": {
+                        "op": "path",
+                        "path": "observe.observations"
+                      },
+                      "as": "o",
+                      "where": {
+                        "op": "every",
+                        "from": {
+                          "op": "array",
+                          "items": [
+                            {
+                              "op": "equals",
+                              "left": {
+                                "op": "path",
+                                "from": "o",
+                                "path": "position"
+                              },
+                              "right": {
+                                "op": "path",
+                                "from": "c",
+                                "path": "position"
+                              }
+                            },
+                            {
+                              "op": "equals",
+                              "left": {
+                                "op": "path",
+                                "from": "o",
+                                "path": "answer"
+                              },
+                              "right": {
+                                "op": "path",
+                                "from": "c",
+                                "path": "answer"
+                              }
+                            }
+                          ]
+                        },
+                        "as": "fact",
+                        "where": {
+                          "op": "path",
+                          "from": "fact",
+                          "path": ""
+                        }
+                      }
+                    }
+                  ]
+                },
+                "as": "fact",
+                "where": {
+                  "op": "path",
+                  "from": "fact",
+                  "path": ""
+                }
+              }
+            },
+            "as": "c",
+            "value": {
+              "op": "path",
+              "from": "c",
+              "path": "position"
+            }
+          }
+        },
+        {
+          "id": "revisions",
+          "word": "revisions",
+          "group": "cases",
+          "at": [
+            "field:change",
+            "provider:catalogue-cases"
+          ],
+          "expected": {
+            "op": "map",
+            "from": {
+              "op": "filter",
+              "from": {
+                "op": "path",
+                "path": "change.cases"
+              },
+              "as": "c",
+              "where": {
+                "op": "includes",
+                "in": {
+                  "op": "literal",
+                  "value": [
+                    "navigation",
+                    "clock"
+                  ]
+                },
+                "value": {
+                  "op": "path",
+                  "from": "c",
+                  "path": "group"
+                }
+              }
+            },
+            "as": "c",
+            "value": {
+              "op": "path",
+              "from": "c",
+              "path": "position"
+            }
+          },
+          "observed": {
+            "op": "map",
+            "from": {
+              "op": "filter",
+              "from": {
+                "op": "path",
+                "path": "change.cases"
+              },
+              "as": "c",
+              "where": {
+                "op": "every",
+                "from": {
+                  "op": "array",
+                  "items": [
+                    {
+                      "op": "includes",
+                      "in": {
+                        "op": "literal",
+                        "value": [
+                          "navigation",
+                          "clock"
+                        ]
+                      },
+                      "value": {
+                        "op": "path",
+                        "from": "c",
+                        "path": "group"
+                      }
+                    },
+                    {
+                      "op": "some",
+                      "from": {
+                        "op": "path",
+                        "path": "observe.observations"
+                      },
+                      "as": "o",
+                      "where": {
+                        "op": "every",
+                        "from": {
+                          "op": "array",
+                          "items": [
+                            {
+                              "op": "equals",
+                              "left": {
+                                "op": "path",
+                                "from": "o",
+                                "path": "position"
+                              },
+                              "right": {
+                                "op": "path",
+                                "from": "c",
+                                "path": "position"
+                              }
+                            },
+                            {
+                              "op": "equals",
+                              "left": {
+                                "op": "path",
+                                "from": "o",
+                                "path": "answer"
+                              },
+                              "right": {
+                                "op": "path",
+                                "from": "c",
+                                "path": "answer"
+                              }
+                            }
+                          ]
+                        },
+                        "as": "fact",
+                        "where": {
+                          "op": "path",
+                          "from": "fact",
+                          "path": ""
+                        }
+                      }
+                    }
+                  ]
+                },
+                "as": "fact",
+                "where": {
+                  "op": "path",
+                  "from": "fact",
+                  "path": ""
+                }
+              }
+            },
+            "as": "c",
+            "value": {
+              "op": "path",
+              "from": "c",
+              "path": "position"
+            }
+          }
+        },
+        {
+          "id": "rollback",
+          "word": "rollback",
+          "group": "active",
+          "at": [
+            "provider:store-frontend-reading",
+            "provider:catalogue-rollback"
+          ],
+          "expected": {
+            "op": "object",
+            "fields": {
+              "generation": {
+                "op": "path",
+                "path": "child.generation"
+              },
+              "digest": {
+                "op": "path",
+                "path": "child.digest"
+              }
+            }
+          },
+          "observed": {
+            "op": "object",
+            "fields": {
+              "generation": {
+                "op": "path",
+                "path": "rollback.generation"
+              },
+              "digest": {
+                "op": "path",
+                "path": "rollback.digest"
               }
             }
           }

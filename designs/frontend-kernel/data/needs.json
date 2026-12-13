@@ -185,7 +185,7 @@
         "activate#publish",
         "activate#activate",
         "activate#retained",
-        "activate#rollback"
+        "activate#differs"
       ]
     },
     {

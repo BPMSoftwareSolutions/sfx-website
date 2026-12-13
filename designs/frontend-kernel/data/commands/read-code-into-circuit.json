@@ -767,6 +767,7 @@
       },
       "answers": {
         "measure": {
+          "$measured": "clock",
           "status": "DIGEST_MISMATCH"
         }
       },

@@ -90,13 +90,12 @@ function settle(k) {
   // A beat that pressed the live panes leaves them in view.
   if (t?.startsWith('live:')) app.querySelector('.fk-livebox')?.scrollIntoView({ block: 'end' });
   if (t?.startsWith('fixture:')) app.querySelector('.fk-fixtures .fx-run, .fk-fixtures .fk-retained')?.scrollIntoView({ block: 'start' });
-  // A step of a request followed leaves the circuit it lights in view.
-  if (t?.startsWith('walk:')) app.querySelector('.fk-circuitrow')?.scrollIntoView({ block: 'start' });
   requestAnimationFrame(place);
 }
 /**
  * A fixture run on a board plays: the dot goes step by step, each step's parts light and every tie lights as the run reaches it, at the look's
- * pace; the page's state is the run's end all along, so a press while it plays (or a jump) shows the run whole.
+ * pace; the page's state is the run's end all along, so a press while it plays (or a jump) shows the run whole. A scene's player waits for the
+ * run to end before its next press, as a person watches it.
  */
 let playing = 0;
 async function play() {
@@ -109,21 +108,21 @@ async function play() {
   }
   if (token === playing) render();
 }
-/** @param {string} t */
+/** @param {string} t @returns {Promise<void> | undefined} the run a press starts on a board, played */
 function dispatch(t) {
   if (t === 'theme') { root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark'; localStorage.setItem('fk-theme', root.dataset.theme); liveSrc = ''; render(); return; }
   playing++;
   const onBoard = !!el(t)?.closest('.fk-board');
   S = apply(D, S, t);
   render();
-  if (S.play) play();
+  const run = S.play ? play() : undefined;
   // A question that opens a verification board brings the whole board into view, as a part pressed on one keeps it there.
   const pressed = el(t);
   if (t.startsWith('q:') || onBoard || pressed?.closest('.fk-board')) app.querySelector('.fk-board')?.scrollIntoView({ block: 'start' });
   // A fixture opened shows its run through the kernel, not only its row.
   if (t.startsWith('fixture:')) app.querySelector('.fk-fixtures .fx-run, .fk-fixtures .fk-retained')?.scrollIntoView({ block: 'start' });
-  if (t.startsWith('walk:')) app.querySelector('.fk-circuitrow')?.scrollIntoView({ block: 'start' });
   hooks.onDispatch?.(t);
+  return run;
 }
 app.addEventListener('click', (ev) => {
   const el = /** @type {HTMLElement | null} */ (/** @type {HTMLElement} */ (ev.target).closest('[data-t]'));
