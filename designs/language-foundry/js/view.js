@@ -316,7 +316,7 @@ function manifestWork(D, s) {
   const rows = cat.revisions.filter((/** @type {any} */ r) => s.published.includes(r.n)).map((/** @type {any} */ r) => {
     const b = D.bundles[inv.id][r.n], rc = D.work[r.scene].receipt;
     const says = fill(W.receiptSays, { passages: inv.passages.length, changed: Object.keys(r.changes).length, moments: rc.moments.length, frontier: rc.calls.frontier, typesafe: rc.calls.typesafe, deployments: rc.deployments });
-    const sel = r.n === s.selected ? `<span class="rp-done">${icon('check-circle')}${esc(W.selected)}</span>` : btn(`select:${r.n}`, `${icon('restoration')}<span>${esc(fill(W.select, { n: r.n }))}</span>`, 'act');
+    const sel = r.n === s.selected ? `<span class="rp-done">${icon('check-circle')}${esc(W.selected)}</span>` : btn(`select:${r.n}`, `${icon('restoration')}<span>${esc(W.select)}</span>`, 'act', fill(W.selectFull, { n: r.n }));
     return `<tr class="${r.n === s.selected ? 'is-selected' : ''}"><td><b>${esc(r.n)}</b><br><small>${esc(r.approved.by)} · ${esc(r.approved.at.slice(0, 16).replace('T', ' '))}</small></td><td>${esc(Object.keys(r.changes).length)} · <small>${esc(r.says)}</small></td><td><span class="lf-tags">${guide('digest', b.digest.slice(7, 19) + '…', `${b.digest} · ${b.bytes} B · ${fill(W.stored, { at: b.at })}`, 'icon-only')}${guide('receipt', W.receipt, says, 'icon-only', `receipt:${r.n}`)}</span></td><td>${sel}</td></tr>`;
   }).join('');
   return lens('cyan', 'publish', fill(W.head, { title: inv.title, locale: cat.locale }), W.line, rows ? `<table class="lk-table lf-table"><thead><tr>${W.cols.map((/** @type {string} */ c) => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>` : `<p class="ed-note">${icon('info')}<span>${esc(W.none)}</span></p>`);
@@ -376,7 +376,15 @@ function revealHtml(D, s, cap, sel) {
   }
   const spec = kind === 'kernel' ? null : specOfPart(src.feature ?? null, sel);
   const linked = linkedRevealHtmlOf(spec, `<div class="lf-sejof">${body}</div>`, { D: D.cm, W: D.cm.panels.feature, paint: (/** @type {string} */ l, /** @type {string} */ t) => paint(D, l, t), icon });
-  return `<div class="lf-reveal"><header>${icon('inspect')}<b>${esc(W.reveal)}</b><small>${esc(cap)} · ${esc(sel)}</small><span class="opts">${btn('close', `${icon('x')}<span>${esc(W.close)}</span>`, 'act')}</span></header>${linked}</div>`;
+  return `<div class="lf-reveal"><header>${icon('inspect')}<b>${esc(W.reveal)}</b><small>${esc(cap)} · ${esc(sel)}</small><span class="opts">${btn('close', `${icon('x')}<span>${esc(W.close)}</span>`, 'act')}</span></header>${labelled(linked)}</div>`;
+}
+
+/** Every cell of a drawn table carries its column's head (data-h), so a narrow box can stack a row as head and value. @param {string} html */
+function labelled(html) {
+  return html.replace(/<table class="lk-table[^"]*">[\s\S]*?<\/table>/g, (t) => {
+    const heads = [...(t.match(/<thead>[\s\S]*?<\/thead>/)?.[0] ?? '').matchAll(/<th>([\s\S]*?)<\/th>/g)].map((m) => m[1].replace(/<[^>]+>/g, ''));
+    return t.replace(/<tr>([\s\S]*?)<\/tr>/g, (row, cells) => { let i = 0; return `<tr>${cells.replace(/<td>/g, () => `<td data-h="${heads[i++] ?? ''}">`)}</tr>`; });
+  });
 }
 
 /** Rules: the checks, the routes, and each rule drafted or kept with its fixtures. @param {any} D @param {any} s */

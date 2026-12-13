@@ -8,9 +8,12 @@
  *     [--beats 4,9]     only these beats of a beats-<scene> look (counted from 1)
  *     [--width 1440] [--height 900]
  *     [--probe '<expression>']   printed after each shot, evaluated in the page (a layout measured, a value read)
+ *     [--press 'cam:zoom-in,drag|.lf-canvas|-120|0,…']   after each beat's shot, each step with the browser's own mouse, a shot after
+ *                       each: a target (data-t) pressed at its middle, or drag|<selector>|dx|dy (pressed, moved held, released)
  *     [--bleed]         after each shot, every run of words that leaves the box that holds it (the nearest ancestor with a border or a
  *                       background): spilling over its edge, or cut by it with no ellipsis; and whether the circuit stands whole in its
- *                       canvas (its viewBox holds the whole drawing) with no scroll. Words in a scroller, a popup or the frame aren't counted.
+ *                       canvas (its viewBox holds the whole drawing) with no scroll; and a column or panel pushed sideways by what it holds. Words a
+ *                       scroll down, in a code block or table that scrolls in its own box, in a popup or in the frame aren't counted.
  *
  *   review              the review page, top and its sections
  *   beats-<scene>       every beat of a scene, paused at it (the state the scene leaves there)
@@ -30,6 +33,7 @@ const { launch } = await import(pathToFileURL(path.join(ROOT, 'designs/sidefx-le
 const args = process.argv.slice(2);
 const option = (/** @type {string} */ flag) => { const i = args.indexOf(flag); return i >= 0 ? args.splice(i, 2)[1] : undefined; };
 const bleed = args.includes('--bleed'); if (bleed) args.splice(args.indexOf('--bleed'), 1);
+const press = option('--press')?.split(',');
 const beatsAt = option('--beats')?.split(',').map(Number), probe = option('--probe');
 const only = option('--only')?.split(','), themeArg = option('--theme') ?? 'dark', width = Number(option('--width') ?? 1440), height = Number(option('--height') ?? 900);
 const out = args[0];
@@ -67,7 +71,11 @@ const BLEED = `JSON.stringify((() => {
     for (let a = el; a && a !== document.body; a = a.parentElement) {
       const c = getComputedStyle(a);
       if (c.textOverflow === 'ellipsis') ellipsis = true;
-      if (/(auto|scroll)/.test(c.overflowX + c.overflowY) && a !== el) { scroller = true; break; }
+      if (/(auto|scroll)/.test(c.overflowX + c.overflowY) && a !== el) {
+        // A column, a panel or a lens pushed sideways is words out of sight; a code block or a table may scroll sideways in its own box.
+        if (a.scrollWidth > a.clientWidth + 1 && !a.matches('pre, table, textarea, .sej-out')) { const key = 'sideways|' + (a.className || a.tagName); if (!found.has(key)) found.set(key, { how: 'sideways', by: a.scrollWidth - a.clientWidth, box: String(a.className || a.tagName).slice(0, 60), text: n.textContent.trim().slice(0, 50) }); }
+        scroller = true; break;
+      }
       if (/(hidden|clip)/.test(c.overflowX + c.overflowY) && !clipped) clipped = a;
       if (drawn(c)) { box = a; break; }
       box = null;
@@ -82,6 +90,26 @@ const BLEED = `JSON.stringify((() => {
     const key = how + '|' + (box.className || box.tagName) + '|' + n.textContent.trim().slice(0, 40);
     if (!found.has(key)) found.set(key, { how, by: Math.round(over), box: String(box.className || box.tagName).slice(0, 60), text: n.textContent.trim().slice(0, 50) });
   }
+  // A box (a button, a chip, a table, a tile) that runs out of the box that holds it. Laid-over things (popups, the frame, the expanded run) are their own.
+  for (const e of document.querySelectorAll('#lf *, #review *')) {
+    const c = getComputedStyle(e);
+    if (!drawn(c) || /(absolute|fixed)/.test(c.position) || e.closest('svg, .pop, [hidden], .sr') || c.display === 'none') continue;
+    const r = e.getBoundingClientRect();
+    if (r.width < 2 || r.height < 2) continue;
+    let up = null, cut = false;
+    for (let a = e.parentElement; a && a !== document.body; a = a.parentElement) {
+      const ac = getComputedStyle(a);
+      if (/(auto|scroll)/.test(ac.overflowX + ac.overflowY)) { up = null; break; }
+      if (/(hidden|clip)/.test(ac.overflowX + ac.overflowY)) cut = true;
+      if (drawn(ac) || /(absolute|fixed)/.test(ac.position)) { up = drawn(ac) ? a : null; break; }
+    }
+    if (!up) continue;
+    const b = up.getBoundingClientRect(), bc = getComputedStyle(up);
+    const over = Math.max(b.left + parseFloat(bc.borderLeftWidth) - r.left, r.right - b.right + parseFloat(bc.borderRightWidth), b.top + parseFloat(bc.borderTopWidth) - r.top, r.bottom - b.bottom + parseFloat(bc.borderBottomWidth));
+    if (over <= 1.5) continue;
+    const how = cut ? 'box cut' : 'box spills', key = how + '|' + (e.className || e.tagName) + '|' + (up.className || up.tagName);
+    if (!found.has(key)) found.set(key, { how, by: Math.round(over), box: String(up.className || up.tagName).slice(0, 40) + ' > ' + String(e.className || e.tagName).slice(0, 40), text: (e.textContent || '').trim().slice(0, 40) });
+  }
   const svg = document.querySelector('.lf-canvas > svg'), cv = document.querySelector('.lf-canvas');
   let circuit = null;
   if (svg && cv) {
@@ -91,6 +119,18 @@ const BLEED = `JSON.stringify((() => {
   return { bleeds: [...found.values()], circuit };
 })())`;
 const ready = `!!document.querySelector('#lf .viewbar') || !!document.querySelector('#review h1')`;
+
+/** A step with the browser's own mouse: a target pressed at its middle, or a drag by dx, dy. @param {Page} page @param {string} step */
+async function act(page, step) {
+  const [kind, sel, dx, dy] = step.startsWith('drag|') ? step.split('|') : ['press', `[data-t="${step}"]`, '0', '0'];
+  const at = await page.evaluate(`(() => { const e = document.querySelector(${JSON.stringify(sel)}); if (!e) return null; e.scrollIntoView({ block: 'nearest' }); const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })()`);
+  if (!at) { console.log(`  ${step}: nothing to press`); return; }
+  const [x, y] = at;
+  await page.sleep(150);
+  await page.mouse('mouseMoved', x, y); await page.mouse('mousePressed', x, y);
+  if (kind === 'drag') for (let i = 1; i <= 8; i += 1) { await page.mouse('mouseMoved', x + (Number(dx) * i) / 8, y + (Number(dy) * i) / 8, true); await page.sleep(30); }
+  await page.mouse('mouseReleased', x + Number(dx), y + Number(dy));
+}
 
 /** @type {{ name: string, address: string, take: (page: Page, shot: (suffix?: string) => Promise<void>) => Promise<void> }[]} */
 const LOOKS = [
@@ -106,6 +146,7 @@ const LOOKS = [
       await page.goto(`${page.base}prototype.html?scene=${id}&play=0&at=${k}&theme=${page.theme}`);
       await page.until(ready, 20000); await page.sleep(3500);
       await shot(String(k).padStart(2, '0'));
+      for (const [i, step] of (press ?? []).entries()) { await act(page, step); await page.sleep(700); await shot(`${String(k).padStart(2, '0')}-p${i + 1}`); }
     }
   } })),
   ...scenes.map((/** @type {string} */ id) => ({ name: `play-${id}`, address: `prototype.html?scene=${id}`, async take(/** @type {Page} */ page, /** @type {any} */ shot) {

@@ -41,10 +41,13 @@
       "id": "line",
       "title": "Line fifty eight",
       "beats": [
-        { "id": "line", "say": "Then you trace the file. You open the playback clock and press line fifty eight.", "do": [{ "click": "q:trace" }, { "click": "line:58" }] },
-        { "id": "found", "say": "The rules found two things on that line. The optional access ends at the frame's time, and the nullish rule covers the whole fallback.", "do": [{ "hover": "det:optional" }, { "hover": "det:nullish" }] },
-        { "id": "follow", "say": "You follow the nullish rule to the step it wrote in the clock's gap. The rule wrote the test, and plain reads wrote the paths.", "do": [{ "click": "follow:nullish" }] },
-        { "id": "zero", "say": "The step asks whether the time is missing, not whether it's truthy. A frame at zero keeps zero, and only a missing frame falls back to the position.", "do": [{ "hover": "eval:zero" }, { "hover": "eval:missing" }] }
+        { "id": "line", "say": "Then you trace the file. You open the playback clock and press line fifty eight. Its bytes are the very bytes the parser received.", "do": [{ "click": "q:trace" }, { "click": "line:58" }, { "click": "tie:bytes" }] },
+        { "id": "found", "say": "The rules found two things on that line. The nullish rule covers the whole fallback, and the optional access ends at the frame's time.", "do": [{ "hover": "det:nullish" }, { "hover": "det:optional" }] },
+        { "id": "spans", "say": "Each one ties back to the bytes. The columns it names hold exactly the text it found.", "do": [{ "click": "tie:span-nullish" }, { "click": "tie:span-optional" }] },
+        { "id": "follow", "say": "You follow the nullish rule to the step it wrote in the clock's gap. Its template's three forms are the three credited to it.", "do": [{ "click": "follow:nullish" }, { "click": "tie:template" }] },
+        { "id": "credits", "say": "Every form in the step credits line fifty eight. Nothing came from the model, and nothing's left unresolved.", "do": [{ "click": "tie:line" }, { "click": "tie:model" }] },
+        { "id": "parity", "say": "Then you run the line itself on both examples. The step gives what the line gives, and past the last frame its left answers nothing.", "do": [{ "hover": "eval:missing" }, { "click": "tie:left" }, { "click": "tie:parity" }] },
+        { "id": "zero", "say": "A frame at zero is the example that tells them apart. A truthy test would answer a hundred and twenty, and the step keeps zero.", "do": [{ "hover": "eval:zero" }, { "click": "tie:tells" }] }
       ]
     },
     {

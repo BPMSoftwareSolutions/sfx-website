@@ -24,7 +24,7 @@ import { layoutCircuit } from '../../circuit-maintenance/js/layout.js';
 import { bundle } from './bundle.mjs';
 import { DESIGN, writtenOf } from './compose.mjs';
 import { validator, sejSchema } from './bundle.mjs';
-import { canonical } from '../../circuit-maintenance/js/declaration.js';
+import { canonical, sha256 } from '../../circuit-maintenance/js/declaration.js';
 import { kernelsDoc } from './kernels.mjs';
 import { fixtureRun } from '../js/kernel.js';
 import { commandCircuit, commandRuns } from '../js/catalogue.js';
@@ -196,7 +196,6 @@ function reviewed(scene, S) {
   const opened = new Set(beatsOf(scene).flatMap((/** @type {any} */ b) => b.do.map((/** @type {any} */ a) => a.click ?? '')).filter((/** @type {string} */ t) => t.startsWith('q:')).map((/** @type {string} */ t) => t.slice(2)));
   for (const q of opened) {
     const rec = q === 'inspection' ? ['inspection', 'declare'] : q === 'trace' ? ['trace'] : [q];
-    if (q === 'activation') continue;
     for (const r of rec) ok(html.includes(`data-t="record:${r}"`), `${scene.id}: it opened ${q}, and the record holds no ${r}`);
   }
   ok(!html.includes('fk-differs'), `${scene.id}: it ends with a comparison that differs`);
@@ -204,6 +203,8 @@ function reviewed(scene, S) {
     ok(S.selRead && C.inspection.compares.every((/** @type {any} */ c) => S.compared.includes(c.id)), `${scene.id}: it ends before every comparison was made`);
     ok(C.declarations.every((/** @type {any} */ d) => S.declared.includes(d.id)) && S.ran, `${scene.id}: it ends with the parser not declared and run`);
   }
+  if (opened.has('activation')) ok(C.activation.stages.every((/** @type {any} */ s) => S.staged.includes(s.id)), `${scene.id}: it ends before every stage of activation was taken`);
+  if (opened.has('request')) ok(S.walked.length > 0 && S.walked.every((/** @type {number} */ n) => commandRuns(D).find((x) => x.source === C.order[0] && x.label === C.commands[C.order[0]].examples[n].label)?.run.holds), `${scene.id}: it ends with a request not followed to the end its fixture expects`);
 }
 {
   const C = D.catalogue;
@@ -234,5 +235,15 @@ function reviewed(scene, S) {
   ok(I.receipt.count === I.keys && I.observed.count === I.keys && I.receipt.digest === I.observed.digest, 'catalogue: the receipt is not the selection over every page');
   ok(I.decided.id === C.decision.find((/** @type {any} */ d) => (d.reported === '*' || d.reported === I.reported) && Object.entries(d.if).every(([k, v]) => I.facts[k] === v))?.id, 'catalogue: the decision is not the first row whose facts hold');
   ok(C.trace.evals.find((/** @type {any} */ e) => e.id === 'zero')?.value === 0, 'catalogue: the traced step doesn\'t keep a frame at zero');
+  // The trace's tie-out: every tie holds, and an example tells the traced rule from its rival.
+  for (const t of C.trace.ties) ok(t.same, `catalogue: the trace's ${t.id} tie differs: ${JSON.stringify(t.expected)} against ${JSON.stringify(t.observed)}`);
+  // Activation: each generation's digest covers what it adds and the one before it; every case is paired with a distinct observation in the
+  // candidate generation and matches; the receipt is the candidate as a fresh read finds it; every stage holds.
+  const A = C.activation, Gs = A.generations;
+  Gs.forEach((/** @type {any} */ g, /** @type {number} */ i) => ok(g.digest === sha256(canonical({ n: g.n, previous: g.previous, adds: g.adds })) && (i === 0 || g.previous === Gs[i - 1].digest), `catalogue: generation ${g.n} doesn't chain to the one before it`));
+  ok(A.pairs.length === C.cases.reduce((/** @type {number} */ a, /** @type {any} */ g) => a + g.count, 0) && A.pairs.every((/** @type {any} */ p) => p.same && p.observed?.generation === C.generations.candidate.n), 'catalogue: a case is unmatched or observed outside the candidate generation');
+  ok(new Set(A.pairs.map((/** @type {any} */ p) => p.observed.run)).size === A.pairs.length && new Set(A.pairs.map((/** @type {any} */ p) => `${p.observed.command}#${p.observed.position}`)).size === A.pairs.length, 'catalogue: two cases share an observation');
+  ok(A.receipt.generation === A.fresh.generation && A.receipt.digest === A.fresh.digest && A.fresh.digest === Gs.at(-1).digest && A.receipt.status === 'ACTIVATED' && !A.receipt.failures.length, 'catalogue: the receipt is not the candidate a fresh read finds');
+  for (const s of A.stages) ok(s.holds, `catalogue: activation's ${s.id} stage differs at ${s.first}`);
 }
 console.log(`${n} checks held in ${Date.now() - t0} ms.`);

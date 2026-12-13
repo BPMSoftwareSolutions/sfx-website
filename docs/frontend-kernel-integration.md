@@ -594,7 +594,7 @@ sfx-website's [`docs/integration/`](integration/README.md) holds its contracts, 
 
 <!-- coverage:begin: written by docs/integration/scripts/coverage.mjs from docs/integration/plans/frontend-kernel.json and the designs' data. Do not edit it by hand: run the tool. -->
 
-**The map:** [`docs/integration/coverage/frontend-kernel.json`](integration/coverage/frontend-kernel.json), held to [its contract](integration/contracts/coverage.draft.schema.json). Map digest `sha256:22f9edec3681d1e428412ce4a6dce46d388f847d89f7c5b710fa766665ec425a`. Every count here is the map's, read from the designs' data; where other prose in this plan gives a different number, the map is right.
+**The map:** [`docs/integration/coverage/frontend-kernel.json`](integration/coverage/frontend-kernel.json), held to [its contract](integration/contracts/coverage.draft.schema.json). Map digest `sha256:8f76be7ab74f55a7a0af2a210247801c16aadcdfbcfbb226898f302e6b09ff85`. Every count here is the map's, read from the designs' data; where other prose in this plan gives a different number, the map is right.
 
 | Design | Plays on | Replayed by | Scenes | Screens | Beats | With SEJ edits | The agent's | Hooks |
 |---|---|---|---|---|---|---|---|---|
@@ -605,9 +605,9 @@ sfx-website's [`docs/integration/`](integration/README.md) holds its contracts, 
 
 | Scene | Screens (chapters) | Beats | With SEJ edits | The agent's |
 |---|---|---|---|---|
-| `frontend-kernel/load`: A converted file opens as a circuit | `open` · `load` · `circuit` · `proof` · `view` | 15 | 0 | 0 |
 | `frontend-kernel/navigation`: A view becomes SEJ | `file` · `sej` · `parity` · `replace` | 21 | 8 | 13 |
 | `frontend-kernel/playback-clock`: Time becomes SEJ | `file` · `sej` · `parity` · `replace` | 18 | 6 | 11 |
+| `frontend-kernel/load`: A converted file opens as a circuit | `open` · `load` · `circuit` · `proof` · `view` | 15 | 0 | 0 |
 
 **Screens without a scene.** Each is reached at its address, then as it says.
 

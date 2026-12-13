@@ -3,7 +3,9 @@
  * A look at the frontend kernel design as a person sees it: the design's server (on a free port, closed when the look ends, with the sibling
  * designs' servers it starts), Chrome (the repository's own pipe driver, headless, closed when the look ends) and screenshots, written to the
  * folder named (throwaway images, never the design's). Prints each file with what the page shows then: the screen, the file and the live frame, the
- * line said and what the dock lists. A walk, not a check: the owner's eye judges it. Exit 1 when a page threw.
+ * line said and what the dock lists. A walk, not a check: the owner's eye judges it. At a beat that works on a verification board, it measures
+ * the board: whole in view and nothing on it cut off, since everything a verification needs stands on one screen (docs/sdlc.md). Exit 1 when a
+ * page threw or such a board doesn't fit.
  *
  *   node designs/frontend-kernel/scripts/look.mjs <out-dir> [--only review,beats-navigation,play-playback-clock,…] [--theme dark|light|both]
  *     [--beats 4,9]     only these beats of a beats-<scene> look (counted from 1)
@@ -46,6 +48,15 @@ const SEEN = `JSON.stringify({
   say: document.querySelector('.pl-say p')?.textContent?.slice(0, 90) ?? '',
   dock: [...document.querySelectorAll('.fk-dock [data-t]')].map((e) => e.getAttribute('data-t')).filter((t) => /^(need|approve)/.test(t)).join(' '),
   overflow: document.documentElement.scrollWidth > innerWidth })`;
+// A beat that works on a verification board: the board whole in the page's view, and no pane or block on it cut off.
+const FIT = (/** @type {string[]} */ ts) => `(() => {
+  const on = ${JSON.stringify(ts)}.some((t) => document.querySelector('[data-t="' + CSS.escape(t) + '"]')?.closest('.fk-board'));
+  const b = on && document.querySelector('.fk-board');
+  if (!b) return null;
+  const r = b.getBoundingClientRect(), pg = b.closest('.fk-page').getBoundingClientRect();
+  const cut = [...b.querySelectorAll('.fk-bp, pre')].filter((x) => x.scrollHeight > x.clientHeight + 1 || x.scrollWidth > x.clientWidth + 1).map((x) => x.style.gridArea || x.className);
+  return { whole: r.top >= pg.top - 1 && r.bottom <= pg.bottom + 1, cut };
+})()`;
 const ready = `!!document.querySelector('#fk .viewbar') || !!document.querySelector('#review h1')`;
 
 /** @type {{ name: string, address: string, take: (page: Page, shot: (suffix?: string) => Promise<void>) => Promise<void> }[]} */
@@ -62,6 +73,9 @@ const LOOKS = [
       await page.goto(`${page.base}prototype.html?scene=${id}&play=0&at=${k}&theme=${page.theme}`);
       await page.until(ready, 20000); await page.sleep(3500);
       await shot(String(k).padStart(2, '0'));
+      const ts = beatsOf(id)[k - 1].do.map((/** @type {any} */ a) => a.click ?? a.hover ?? a.type).filter(Boolean);
+      const fit = await page.evaluate(FIT(ts));
+      if (fit) { console.log(`  board: ${JSON.stringify(fit)}`); if (!fit.whole || fit.cut.length) unfit = true; }
     }
   } })),
   ...scenes.map((/** @type {string} */ id) => ({ name: `play-${id}`, address: `prototype.html?scene=${id}`, async take(/** @type {Page} */ page, /** @type {any} */ shot) {
@@ -77,7 +91,7 @@ const LOOKS = [
 
 const server = await start(0);
 const browser = await launch();
-let threw = false;
+let threw = false, unfit = false;
 try {
   for (const look of LOOKS.filter((l) => !only || only.includes(l.name))) {
     for (const t of themes) {
@@ -104,4 +118,5 @@ try {
   await server.close();
 }
 console.log(threw ? 'A page threw.' : 'No page threw.');
-process.exit(threw ? 1 : 0);
+if (unfit) console.log('A verification board doesn\'t fit its view.');
+process.exit(threw || unfit ? 1 : 0);

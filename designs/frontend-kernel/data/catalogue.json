@@ -146,6 +146,8 @@
     "line": 58,
     "source": "playback-clock-gap",
     "step": "next-1",
+    "this": "playbackClock",
+    "rival": "or-default",
     "examples": [
       { "id": "zero", "label": "A frame at zero", "given": { "playbackClock": { "timeline": { "duration": 900, "frames": [{ "at": 0 }, { "at": 400 }] }, "index": 0, "position": 120, "rate": 1 } } },
       { "id": "missing", "label": "No frame left", "given": { "playbackClock": { "timeline": { "duration": 900, "frames": [{ "at": 0 }, { "at": 400 }] }, "index": 2, "position": 120, "rate": 1 } } }

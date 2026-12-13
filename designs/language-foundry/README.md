@@ -14,7 +14,7 @@ node designs/language-foundry/scripts/serve.mjs
 - Scene: http://127.0.0.1:4415/designs/language-foundry/prototype.html?scene=files-screen
 - Scene: http://127.0.0.1:4415/designs/language-foundry/prototype.html?scene=correct-and-restore
 
-Fixture data only: no sign-in, no estate, no model called, no run admitted. Every check, in seconds: `node designs/language-foundry/scripts/check.mjs`. Screenshots for a look: `node designs/language-foundry/scripts/look.mjs <out-dir>`.
+Fixture data only: no sign-in, no estate, no model called, no run admitted. Every check, in seconds: `node designs/language-foundry/scripts/check.mjs`. Screenshots for a look: `node designs/language-foundry/scripts/look.mjs <out-dir>`; with `--bleed` it also reports any words that leave their box and whether each circuit stands whole, and `--press` walks controls with the browser's own mouse.
 
 ## What it holds to
 
@@ -25,6 +25,7 @@ Fixture data only: no sign-in, no estate, no model called, no run admitted. Ever
 5. **Published without a build.** A revision is projected, sealed (`{ surface, locale, revision, approved, wording }`), stored once named by its SHA-256 and selected in the screen's manifest. A correction is a publication; a rollback is a selection, checked against the stored bundle's digest.
 6. **Rules from decisions.** What a review approves and refuses becomes a rule with its revision and fixtures, passages held out of it among them, kept by the person. The next screen needs fewer model calls.
 7. **Capabilities of the API catalogue, SEJ first.** Propose, publish and select are SEJ sources ([data/capabilities](data/capabilities)) under circuit maintenance's contract, each with its feature spec and examples. The shared engine draws each circuit from its SEJ, the kernels standing over the providers (the projector on Python, the rest on Node, select bound into publish as a provider through its port), and runs every example through its kernel with only the providers' answers mocked. Every part clicked reveals its SEJ beside its piece of the spec.
+8. **The circuit whole, the words inside their boxes.** Each circuit stands on a canvas whose camera (circuit maintenance's) fits the whole circuit, and fits it again as the client, the dock or the window changes size; it never scrolls. The wheel and Zoom in and Zoom out zoom, a drag moves the view, Fit gives the whole back and Expand lays the run over the page ([js/camera.js](js/camera.js), its numbers in [data/look.json](data/look.json)). Buttons, chips and tiles grow with their words, and a table too narrow for its columns stacks each row as head and value, measured by its own box ([the rule](../../docs/sdlc.md#who-does-what)).
 
 ## The use cases
 
@@ -46,7 +47,7 @@ Fixture data only: no sign-in, no estate, no model called, no run admitted. Ever
 All data under draft contracts ([contracts](contracts)), read by a few shared functions:
 
 - [js/view.js](js/view.js): the state each beat leaves and the shell drawn from it, in circuit maintenance's shell, lenses and `ag-dock` ([circuit.css](../circuit-maintenance/styles/circuit.css)); [styles/foundry.css](styles/foundry.css) lays out only what that sheet lacks.
-- [js/mount.js](js/mount.js): the shell in the browser, the client in its frame, and the shared scene player ([js/player.js](js/player.js), circuit maintenance's).
+- [js/mount.js](js/mount.js): the shell in the browser, the client in its frame, and the shared scene player ([js/player.js](js/player.js), circuit maintenance's); [js/camera.js](js/camera.js) moves the camera over a run's circuit.
 - [js/rules.js](js/rules.js): what a rule holds, pure, the same in the browser and the checks.
 - [scripts/bundle.mjs](scripts/bundle.mjs): the data held to its contracts, each revision's wording and bundle digest, each circuit and every example's run.
 - [scripts/serve.mjs](scripts/serve.mjs): the server; it answers the client design's `bundle.json` with the revision its frame asks for (`words=<n>`), each passage's wording at its pointer.

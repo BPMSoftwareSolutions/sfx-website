@@ -84,7 +84,7 @@ let shownSel = /** @type {string | null} */ (null);
 function settle(k) {
   const b = beats[k - 1];
   const t = [...(b?.do ?? [])].reverse().map((/** @type {any} */ a) => a.click ?? a.hover ?? a.type).find((/** @type {string | undefined} */ x) => x && el(x));
-  if (t) /** @type {HTMLElement} */ (el(t)).scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  if (t) bring(/** @type {HTMLElement} */ (el(t)));
   // A beat that pressed the live panes leaves them in view.
   if (t?.startsWith('live:')) app.querySelector('.fk-livebox')?.scrollIntoView({ block: 'end' });
   if (t?.startsWith('fixture:')) app.querySelector('.fk-fixtures .fx-run, .fk-fixtures .fk-retained')?.scrollIntoView({ block: 'start' });
@@ -97,6 +97,9 @@ function dispatch(t) {
   if (t === 'theme') { root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark'; localStorage.setItem('fk-theme', root.dataset.theme); liveSrc = ''; render(); return; }
   S = apply(D, S, t);
   render();
+  // A question that opens a verification board brings the whole board into view, as a part pressed on one keeps it there.
+  const pressed = el(t);
+  if (t.startsWith('q:') || pressed?.closest('.fk-board')) app.querySelector('.fk-board')?.scrollIntoView({ block: 'start' });
   // A fixture opened shows its run through the kernel, not only its row.
   if (t.startsWith('fixture:')) app.querySelector('.fk-fixtures .fx-run, .fk-fixtures .fk-retained')?.scrollIntoView({ block: 'start' });
   if (t.startsWith('walk:')) app.querySelector('.fk-circuitrow')?.scrollIntoView({ block: 'start' });
@@ -116,6 +119,15 @@ app.addEventListener('input', (ev) => {
 
 // ------------------------------------------------------------------ the scene player
 
+/**
+ * A part brought into view: on a verification board, the whole board, top to bottom, since everything a check is verified by stands on it and
+ * nobody scrolls to follow it; elsewhere the part itself.
+ * @param {HTMLElement} x
+ */
+function bring(x) {
+  const b = x.closest('.fk-board');
+  if (b) b.scrollIntoView({ block: 'start' }); else x.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+}
 /** The part a beat names, as a person would find it on the screen. @param {string} t */
 const el = (t) => [...app.querySelectorAll(`[data-t="${CSS.escape(t)}"]`)].find((x) => x.getClientRects().length) ?? null;
 let player = /** @type {any} */ (null);
@@ -130,7 +142,7 @@ function start(at, play) {
     el,
     frameOf: () => live,
     // A part is brought into view as a person scrolls to it; a live control brings the live panes it presses with it.
-    reveal: async (/** @type {HTMLElement} */ x) => { (x.dataset.t?.startsWith('live:') ? /** @type {HTMLElement} */ (x.closest('.fk-livebox') ?? x) : x).scrollIntoView({ block: 'nearest', inline: 'nearest' }); await new Promise((ok) => requestAnimationFrame(ok)); place(); },
+    reveal: async (/** @type {HTMLElement} */ x) => { if (x.dataset.t?.startsWith('live:')) /** @type {HTMLElement} */ (x.closest('.fk-livebox') ?? x).scrollIntoView({ block: 'nearest', inline: 'nearest' }); else bring(x); await new Promise((ok) => requestAnimationFrame(ok)); place(); },
     // An open part's SEJ covers nothing, but a part of another source is reached by closing it first.
     cover: (/** @type {string} */ t) => (t !== 'close' && S.sel && !el(t) && targets(D, S).has('close') ? 'close' : null),
     // The place a part is on, pressed first when the part isn't shown yet.

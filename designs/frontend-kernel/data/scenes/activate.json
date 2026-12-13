@@ -1,0 +1,54 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "activate",
+  "reviews": "read-by-rule",
+  "title": "Prove it and activate it, one stage at a time, then compare all 25 cases",
+  "about": "How the API catalogue meets read-by-rule, as you review it. In API catalogue › Consumers › Frontend kernel, the review follows the order of work to activation: the starting point recorded, the child stored and active first in generation 58 while the ordinary reader stays in service, the two reader changes staged together with the consumer's 25 pairs checked before the import, then publish and activate generation 59. The receipt is compared with a fresh read, each of the 25 cases is paired with its own observation by command and position, and the activation is verified against the receipt and the selected authority. Roll back stays one press away. Simulated: every generation's digest, every case and every observation is worked out from what the design holds, and no run is admitted.",
+  "start": { "screen": "catalogue" },
+  "chapters": [
+    {
+      "id": "open",
+      "title": "The order of work",
+      "beats": [
+        { "id": "open", "say": "You ask what changed on activation. The work goes in stages, and each one waits for the one before it.", "do": [{ "click": "consumer:frontend-kernel" }, { "click": "review:read-by-rule" }, { "click": "q:activation" }] },
+        { "id": "start", "say": "First you record the starting point. That's the active generation, the definitions this change replaces, and the parser you declared.", "do": [{ "click": "stage:start" }, { "hover": "gen:57" }] }
+      ]
+    },
+    {
+      "id": "child",
+      "title": "The child first",
+      "beats": [
+        { "id": "stored", "say": "The child goes first. Its four records are stored together, and each one comes back with the digest you reviewed.", "do": [{ "click": "stage:child" }, { "hover": "staged:child" }] },
+        { "id": "active", "say": "Generation fifty eight makes the child active, so the reader can call it later. The ordinary reader stays in service meanwhile.", "do": [{ "hover": "gen:58" }] }
+      ]
+    },
+    {
+      "id": "stage",
+      "title": "The reader staged",
+      "beats": [
+        { "id": "staged", "say": "Then you stage both reader changes together. The reader keeps its nine steps and four calls, and its last call now goes to the child.", "do": [{ "click": "stage:stage" }, { "hover": "staged:stage" }] },
+        { "id": "pairs", "say": "All twenty five pairs are checked before any is added. A single stale pair would reject the whole import, and none of them is stale.", "do": [{ "hover": "import:pairs" }] }
+      ]
+    },
+    {
+      "id": "activate",
+      "title": "Publish, then activate",
+      "beats": [
+        { "id": "publish", "say": "You publish generation fifty nine. The catalogue stores what you reviewed, and the active generation stays at fifty eight.", "do": [{ "click": "stage:publish" }, { "hover": "gen:59" }] },
+        { "id": "activate", "say": "Then you activate it. The receipt names the run, the generation and its digest, and it matches a fresh read.", "do": [{ "click": "stage:activate" }, { "hover": "receipt:activation" }] }
+      ]
+    },
+    {
+      "id": "cases",
+      "title": "The 25 cases",
+      "beats": [
+        { "id": "retained", "say": "Each case is paired with its own observation by command and position. The eighteen other files read exactly as expected.", "do": [{ "click": "group:retained" }, { "hover": "pair:18" }] },
+        { "id": "defaults", "say": "Both pilots' default requests read as expected and bring back the same writing as revision three.", "do": [{ "click": "group:retained" }, { "click": "group:defaults" }, { "hover": "pair:20" }] },
+        { "id": "revisions", "say": "Navigation at revisions one, two and three is written as expected, and so is the clock at two and three.", "do": [{ "click": "group:navigation" }, { "click": "group:clock" }, { "hover": "pair:25" }] },
+        { "id": "verify", "say": "With all twenty five matching, you verify against the receipt and the selected authority, and it holds.", "do": [{ "click": "stage:verify" }, { "hover": "staged:verify" }] },
+        { "id": "rollback", "say": "Roll back stays one press away and would return to generation fifty eight. Nothing here calls for it.", "do": [{ "hover": "rollback:activation" }] },
+        { "id": "record", "say": "Your record keeps every stage and what you compared it with. There's nothing left open.", "do": [{ "hover": "record:activation" }] }
+      ]
+    }
+  ]
+}

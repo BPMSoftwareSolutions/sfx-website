@@ -24,7 +24,7 @@
   "designs": [
     {
       "id": "frontend-kernel",
-      "scenes": "all",
+      "scenes": ["navigation", "playback-clock", "load"],
       "surface": "frontend-kernel",
       "replay": "live-circuit/circuit/agent/frontend/scenes.test.mjs",
       "contracts": ["kernel", "mechanics", "module", "parity", "fixtures", "view", "inventory", "uses", "surface", "look", "scene"],

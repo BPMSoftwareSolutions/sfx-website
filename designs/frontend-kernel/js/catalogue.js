@@ -27,7 +27,7 @@ const shown = (v) => (typeof v === 'string' && /^sha256:[0-9a-f]{64}$/.test(v) ?
 // ------------------------------------------------------------------ state
 
 /** The question each part of a question's lens is on. */
-const ON = /** @type {Record<string, string>} */ ({ req: 'request', walk: 'request', inside: 'request', same: 'request', line: 'trace', det: 'trace', follow: 'trace', eval: 'trace', read: 'inspection', cmp: 'inspection', page: 'inspection', verdict: 'inspection', evidence: 'inspection', declare: 'inspection', decl: 'inspection', run: 'inspection', chain: 'parser', bytes: 'bytes' });
+const ON = /** @type {Record<string, string>} */ ({ stage: 'activation', staged: 'activation', gen: 'activation', import: 'activation', receipt: 'activation', group: 'activation', pair: 'activation', rollback: 'activation', req: 'request', walk: 'request', inside: 'request', same: 'request', line: 'trace', det: 'trace', follow: 'trace', eval: 'trace', tie: 'trace', read: 'inspection', cmp: 'inspection', page: 'inspection', verdict: 'inspection', evidence: 'inspection', declare: 'inspection', decl: 'inspection', run: 'inspection', chain: 'parser', bytes: 'bytes' });
 
 /** A press on the review. @param {any} D @param {any} s @param {string} k @param {string} id @returns {boolean} whether it was the review's */
 export function catalogueApply(D, s, k, id) {
@@ -40,10 +40,16 @@ export function catalogueApply(D, s, k, id) {
   if (k === 'line') { s.line = Number(id); s.det = null; s.followed = null; return true; }
   if (k === 'det') { s.det = id; return true; }
   if (k === 'follow') { s.det = id; s.followed = id; return true; }
+  // A tie pressed stays pinned, its two ends lit, until another is pressed.
+  if (k === 'tie') { s.tie = id; return true; }
   if (k === 'read') { s.selRead = true; return true; }
   if (k === 'cmp') { s.cmp = id; s.compared = [...new Set([...s.compared, id])]; return true; }
   if (k === 'declare') { s.declared = [...new Set([...s.declared, id])]; return true; }
   if (k === 'run') { s.ran = true; return true; }
+  // Activation goes one stage at a time, in order; a group of cases opens and closes; roll back takes the active generation back to the child's.
+  if (k === 'stage') { if (nextStage(D, s)?.id === id) s.staged = [...s.staged, id]; return true; }
+  if (k === 'group') { s.groups = s.groups.includes(id) ? s.groups.filter((/** @type {string} */ x) => x !== id) : [...s.groups, id]; return true; }
+  if (k === 'rollback') { s.staged = s.staged.filter((/** @type {string} */ x) => x !== 'activate' && x !== 'verify'); s.groups = []; return true; }
   // A request is one of the reader's fixtures: picked, it stands at its input; each step pressed lights the run up to it, and its last step ends it.
   if (k === 'req') { s.req = Number(id); s.walkAt = -1; s.cmd = C.order[0]; s.sel = null; return true; }
   if (k === 'walk') {
@@ -91,6 +97,7 @@ function requestLights(D, doc, run, at) {
 /** A step's SEJ in one line: an object's fields, a condition's branches, a path, a value. @param {any} x @returns {string} */
 function gist(x) {
   if (!x || typeof x !== 'object') return JSON.stringify(x);
+  if (typeof x.$ === 'string') return x.$;
   if (x.op === 'object') return `{ ${Object.keys(x.fields ?? {}).join(', ')} }`;
   if (x.op === 'if') return `if ${gist(x.when)} then ${gist(x.then)} else ${gist(x.else)}`;
   if (x.op === 'path') return x.path;
@@ -118,6 +125,7 @@ function done(D, S) {
   if (S.selRead && verdictOf(D, S).id === C.inspection.decided.id) out.push('inspection');
   if (S.ran) out.push('declare');
   if (S.walked.length) out.push('request');
+  if (S.staged.includes('verify')) out.push('activation');
   return out;
 }
 
@@ -140,6 +148,19 @@ export function catalogueTargets(D, S, out) {
     for (let l = T.from; l < T.from + T.code.split('\n').length; l++) out.add(`line:${l}`);
     if (S.line === T.line) for (const f of T.found) { out.add(`det:${f.rule}`); out.add(`follow:${f.rule}`); }
     if (S.followed) for (const e of T.evals) out.add(`eval:${e.id}`);
+    for (const t of T.ties) if (tieReached(D, S, t)) out.add(`tie:${t.id}`);
+  }
+  if (S.q === 'activation') {
+    const A = C.activation, nx = nextStage(D, S);
+    for (const g of A.generations) out.add(`gen:${g.n}`);
+    if (nx) out.add(`stage:${nx.id}`);
+    for (const id of S.staged) out.add(`staged:${id}`);
+    if (S.staged.includes('stage')) out.add('import:pairs');
+    if (S.staged.includes('activate')) {
+      out.add('receipt:activation'); out.add('rollback:activation');
+      for (const g of C.cases) out.add(`group:${g.id}`);
+      for (const p of A.pairs) if (S.groups.includes(p.group)) out.add(`pair:${p.position}`);
+    }
   }
   if (S.q === 'request') {
     C.commands[C.order[0]].examples.forEach((/** @type {any} */ _, /** @type {number} */ n) => out.add(`req:${n}`));
@@ -248,7 +269,7 @@ export function catalogueScreen(D, S) {
   // The active catalogue beside the proposed change.
   const G = C.generations, A = W.active, P = W.candidate;
   const active = `<div class="fk-side"><h4>${icon('verified')}<span>${esc(A.head)}</span><small>${esc(fill(A.line, G.active))}</small></h4><ol class="rp-list"><li class="rp-item tb-row">${icon('route')}<span>${esc(A.reader)}</span></li><li class="rp-item tb-row">${icon('plug')}<span>${esc(A.parser)}</span></li><li class="rp-item tb-row">${icon('braces')}<span>${esc(fill(A.authority, { mapping: C.mapping.id, n: C.mapping.from }))}</span></li></ol></div>`;
-  const proposed = `<div class="fk-side is-proposed"><h4>${icon('proposal')}<span>${esc(P.head)}</span><small>${esc(fill(P.line, G.candidate))}</small></h4><ol class="rp-list">${C.order.map((/** @type {string} */ id) => `<li class="rp-item tb-row">${icon('route')}<span>${esc(fill(P.commands, { id, n: C.commands[id]?.revision ?? '' }))}</span></li>`).join('')}<li class="rp-item tb-row">${icon('plug')}<span>${esc(fill(P.declarations, { n: C.declarations.length }))}</span></li><li class="rp-item tb-row">${icon('braces')}<span>${esc(fill(P.authority, { mapping: C.mapping.id, n: C.mapping.authority, writing: C.mapping.writing.join(', ') }))}</span></li></ol></div>`;
+  const proposed = `<div class="fk-side is-proposed"><h4>${icon('proposal')}<span>${esc(P.head)}</span><small>${esc(fill(P.line, { ...G.candidate, child: G.child.n }))}</small></h4><ol class="rp-list">${C.order.map((/** @type {string} */ id) => `<li class="rp-item tb-row">${icon('route')}<span>${esc(fill(P.commands, { id, n: C.commands[id]?.revision ?? '' }))}</span></li>`).join('')}<li class="rp-item tb-row">${icon('plug')}<span>${esc(fill(P.declarations, { n: C.declarations.length }))}</span></li><li class="rp-item tb-row">${icon('braces')}<span>${esc(fill(P.authority, { mapping: C.mapping.id, n: C.mapping.authority, writing: C.mapping.writing.join(', ') }))}</span></li></ol></div>`;
   const review = lens('violet', 'route', W.review.head, fill(W.review.line, { need: C.need }), `<p class="ed-note">${icon('info')}<span>${esc(W.review.reads)}</span></p><div class="fk-two fk-sides">${active}${proposed}</div>`);
 
   // The scenario circuit, each command's, drawn from its SEJ; a part pressed shows its SEJ and its spec.
@@ -265,7 +286,7 @@ export function catalogueScreen(D, S) {
 
   // The questions, each a tile that opens its evidence.
   const qs = W.questions.map((/** @type {any} */ q) => `<button type="button" class="tile fk-q${S.q === q.id ? ' on' : ''} tone-${S.q === q.id ? 'blue' : done(D, S).includes(q.id) ? 'ok' : 'plain'}" data-t="q:${esc(q.id)}">${icon(q.glyph)}<span class="tile-v">${esc(q.word)}</span><span class="tile-s">${esc(q.says)}</span></button>`).join('');
-  const body = S.q === 'request' ? requestHtml(D, S) : S.q === 'parser' ? parserHtml(D, S) : S.q === 'bytes' ? bytesHtml(D, S) : S.q === 'trace' ? traceHtml(D, S) : S.q === 'activation' ? activationHtml(D) : S.q === 'inspection' ? inspectionHtml(D, S) : '';
+  const body = S.q === 'request' ? requestHtml(D, S) : S.q === 'parser' ? parserHtml(D, S) : S.q === 'bytes' ? bytesHtml(D, S) : S.q === 'trace' ? traceHtml(D, S) : S.q === 'activation' ? activationHtml(D, S) : S.q === 'inspection' ? inspectionHtml(D, S) : '';
   // What the backend must add, as each beat that shows it reaches it.
   const N = needsShown(D, S), needs2 = N.length ? lens('violet', 'proposal', W.needs.head, W.needs.about, `<span class="fk-marks fk-catneeds">${N.map((/** @type {any} */ n) => guide('proposal', n.title, `${W.consumers.where[n.where] ?? n.where} · ${n.what}`, 'tone-violet')).join('')}</span>`) : '';
   return `<div class="fk-page fk-catpage">${head}${review}${circuit}<div class="tiles fk-qs">${qs}</div>${body}${recordHtml(D, S)}${needs2}</div>`;
@@ -315,24 +336,79 @@ function bytesHtml(D, S) {
   return lens('green', 'digest', W.head, W.about, `<div class="fk-two">${side('bytes:attached', W.attached, { file: C.clock.name, bytes: C.clock.bytes, digest: C.clock.digest })}${side('bytes:received', W.received, { file: req.file, bytes: got, digest: req.digest })}</div>${cmpTable(D, rows)}`, 'fk-qlens');
 }
 
-/** Trace a file: the original's lines, what the rules found on the line pressed, and each rule followed to the step and forms it wrote. @param {any} D @param {any} S */
+/** A value inline, as JSON reads with a space after each colon and comma. @param {any} v @returns {string} */
+const inline = (v) => (Array.isArray(v) ? `[${v.map(inline).join(', ')}]` : v && typeof v === 'object' ? `{ ${Object.entries(v).map(([k, x]) => `${JSON.stringify(k)}: ${inline(x)}`).join(', ')} }` : JSON.stringify(v));
+/**
+ * JSON folded to a width, so a step stands whole in its pane: a value inline where it fits, else one member to a line, an operation's op kept on
+ * the line that opens it and each closing brace on the line it closes. Still JSON, painted by the one renderer.
+ * @param {any} v @param {number} width @param {string} [ind] @param {string} [lead] @returns {string[]}
+ */
+function fold(v, width, ind = '', lead = '') {
+  const one = `${ind}${lead}${inline(v)}`;
+  if (one.length <= width || !v || typeof v !== 'object') return [one];
+  const arr = Array.isArray(v), xs = arr ? v.map((x) => ['', x]) : Object.entries(v).map(([k, x]) => [`${JSON.stringify(k)}: `, x]);
+  // An object of one member that isn't an operation opens its member on its own line, so a binding reads as one.
+  if (!arr && xs.length === 1 && typeof v.op !== 'string') { const sub = fold(xs[0][1], width, ind, `${lead}{ ${xs[0][0]}`); sub[sub.length - 1] += ' }'; return sub; }
+  const head = !arr && typeof v.op === 'string' ? xs.shift() : null;
+  if (!xs.length) return [one];
+  const lines = [`${ind}${lead}${arr ? '[' : '{'}${head ? ` ${head[0]}${JSON.stringify(head[1])},` : ''}`];
+  xs.forEach(([k, x], i) => { const sub = fold(x, width, `${ind}  `, k); sub[sub.length - 1] += i < xs.length - 1 ? ',' : ` ${arr ? ']' : '}'}`; lines.push(...sub); });
+  return lines;
+}
+/** A board's ties: each tie's two ends light when it is pointed at, and the tie lights when an end is, by rules written from the data. @param {string} board @param {any[]} ties */
+function tieStyle(board, ties) {
+  const b = `.fk-board.fk-b-${board}`;
+  const lit = 'outline:2px solid var(--gold);outline-offset:1px;background-color:color-mix(in srgb,var(--gold) 14%,transparent)';
+  return `<style>${ties.map((t) => [
+    `${b}.pin-${t.id} :is(${t.ends.map((/** @type {string} */ e) => `[data-tie~="${e}"]`).join(',')}){${lit}}`,
+    `${b}:has([data-t="tie:${t.id}"]:is(:hover,.is-hover,:focus-visible)) :is(${t.ends.map((/** @type {string} */ e) => `[data-tie~="${e}"]`).join(',')}){${lit}}`,
+    `${b}:has(${t.ends.map((/** @type {string} */ e) => `[data-tie~="${e}"]:is(:hover,.is-hover)`).join(',')}) [data-t="tie:${t.id}"]{outline:2px solid var(--gold);outline-offset:-2px}`,
+  ].join('')).join('')}</style>`;
+}
+/** The numbers of the ties a part of a board is an end of, each a badge. @param {any[]} ties @param {string} end */
+const badges = (ties, end) => { const xs = ties.filter((t) => t.ends.includes(end)); return xs.length ? `<span class="fk-tns">${xs.map((t) => `<i class="fk-tn">${t.n}</i>`).join('')}</span>` : ''; };
+/** Where a tie stands: waiting for the part it needs, else holding or differing. @param {any} D @param {any} S @param {any} t */
+const tieReached = (D, S, t) => t.after === 'open' || (t.after === 'line' ? S.line === D.catalogue.trace.line : !!S.followed);
+
+/**
+ * Trace a file, on one board that fits the screen: everything the trace is verified by stands in view at once, so nobody scrolls to follow it.
+ * The code, its line lit and each detection's columns underlined; what the rules found, each with its template; the step it wrote, its forms
+ * marked by who wrote them; the examples, the line run as JavaScript beside the step, its left and the rival's test; and the tie-out, each tie
+ * numbered on its two ends, which light when it is pointed at.
+ * @param {any} D @param {any} S
+ */
 function traceHtml(D, S) {
-  const W = D.surface.catalogue.trace, T = D.catalogue.trace;
-  const lit = S.line === T.line ? new Map(T.found.map((/** @type {any} */ f) => [f.rule, f])) : new Map();
+  const W = D.surface.catalogue.trace, T = D.catalogue.trace, R = D.catalogue.reviewer, onLine = S.line === T.line;
+  const ties = T.ties.filter((/** @type {any} */ t) => tieReached(D, S, t)), tb = (/** @type {string} */ end) => badges(ties, end);
+  const tones = ['gold', 'cyan', 'violet'];
+  // The code: each line a button; the line pressed lit, each detection on it underlined over its own columns.
   const html = paint(D, 'javascript', T.code), open = html.slice(0, html.indexOf('>') + 1), inner = html.slice(open.length, html.lastIndexOf('</code>'));
-  const rows = inner.split('\n').map((l, i) => { const n = T.from + i; return `<button type="button" class="fk-tl${S.line === n ? ' is-lit' : ''}" data-t="line:${n}"><span class="fk-ln">${n}</span><span class="fk-lc">${l || ' '}</span></button>`; }).join('');
-  const code = `<div class="fk-src fk-tracesrc"><p class="rp-proof">${icon('file')}<span>${esc(T.file)} · ${esc(T.bytes)} B · ${esc(short(T.digest))}</span></p>${open}${rows}</code></div>`;
-  let found = `<p class="ed-note">${icon('info')}<span>${esc(W.pick)}</span></p>`, followed = '';
-  if (S.line === T.line) {
-    found = `<h4>${icon('inspect')}<span>${esc(fill(W.found, { line: T.line }))}</span></h4><ol class="rp-list">${T.found.map((/** @type {any} */ f) => { const g = mechOf(D, f.of); return `<li class="rp-item fk-det${S.det === f.rule ? ' is-open' : ''}" tabindex="0" data-t="det:${esc(f.rule)}"><div class="tb-row">${icon(g?.glyph ?? 'braces')}<b>${esc(f.rule)}</b><small>${esc(g?.word ?? f.of)} · ${esc(fill(W.at, { line: f.line, from: f.col + 1, to: f.endCol }))}</small></div><pre class="sej-out fk-excerpt">${paint(D, 'javascript', f.text)}</pre><span class="opts">${btn(`follow:${f.rule}`, `${icon('arrow-right')}<span>${esc(W.follow)}</span>`, `act${S.followed === f.rule ? ' on' : ''}`)}</span></li>`; }).join('')}</ol>`;
-  }
-  if (S.followed) {
-    const by = (/** @type {string} */ who) => T.forms.filter((/** @type {any} */ f) => f.by === who);
-    const groups = [['rule', W.byRule, 'braces'], ['read', W.byRead, 'eye'], ['model', W.byModel, 'sparkle']].map(([who, word, g]) => { const xs = by(who); return `<li class="rp-item fk-wrote tone-${who === 'rule' ? 'blue' : who === 'model' ? 'violet' : 'plain'}">${icon(g)}<b>${esc(word)}</b><small>${esc(xs.length ? [...new Set(xs.map((/** @type {any} */ f) => `${f.form.replace(/^op:/, '')}${f.rule ? ` (${f.rule})` : ''}`))].join(' · ') : W.none)}</small></li>`; }).join('');
-    const evals = T.evals.map((/** @type {any} */ e) => `<li class="tile fk-eval tone-ok" tabindex="0" data-t="eval:${esc(e.id)}">${icon('play')}<span class="tile-l">${esc(e.label)}</span><span class="tile-v">${esc(fill(W.gives, { value: JSON.stringify(e.value) }))}</span><span class="tile-s">${esc(JSON.stringify(e.given.playbackClock.timeline.frames[e.given.playbackClock.index] ?? null))} · position ${esc(e.given.playbackClock.position)}</span></li>`).join('');
-    followed = `<div class="fk-follow"><h4>${icon('braces')}<span>${esc(fill(W.wrote, { source: T.source, step: T.step, n: T.revision }))}</span></h4><pre class="sej-out fk-json">${paint(D, 'json', JSON.stringify(T.expression, null, 2))}</pre><h4>${icon('checklist')}<span>${esc(W.forms)}</span></h4><ol class="rp-list">${groups}</ol><p class="ed-note">${icon('sparkle')}<span>${esc(W.model)}</span></p><h4>${icon('play')}<span>${esc(W.check)}</span><small>${esc(W.checkAbout)}</small></h4><ol class="tiles fk-evals">${evals}</ol></div>`;
-  }
-  return lens('violet', 'route', W.head, W.about, `<div class="fk-two fk-trace">${code}<div>${found}</div></div>${followed}`, 'fk-qlens');
+  const spans = onLine ? T.found.map((/** @type {any} */ f, /** @type {number} */ k) => `<i class="fk-span tone-${tones[k % tones.length]}" data-tie="span:${esc(f.rule)}" style="left:${f.col}ch;width:${f.endCol - f.col}ch;--k:${k}">${tb(`span:${f.rule}`)}</i>`).join('') : '';
+  const rows = inner.split('\n').map((l, i) => { const n = T.from + i; return `<button type="button" class="fk-tl${S.line === n ? ' is-lit' : ''}" data-t="line:${n}"><span class="fk-ln">${n}</span><span class="fk-lc">${l || ' '}${n === T.line ? spans : ''}</span></button>`; }).join('');
+  const code = `<div class="fk-bp" style="grid-area:code"><h4 data-tie="code">${icon('file')}<span>${esc(W.code)}</span><small>${esc(T.file)} · ${esc(T.bytes)} B · ${esc(short(T.digest))}</small>${tb('code')}</h4><div class="fk-src fk-tracesrc">${open}${rows}</code></div></div>`;
+  // What the rules found: each detection, its columns, its template or the rule it's the left of, and the way to the step it wrote.
+  const found = `<div class="fk-bp" style="grid-area:found"><h4>${icon('inspect')}<span>${esc(fill(W.found, { line: T.line }))}</span></h4>${onLine ? `<ol class="fk-dets">${T.found.map((/** @type {any} */ f, /** @type {number} */ k) => { const g = mechOf(D, f.of); return `<li class="fk-det tone-${tones[k % tones.length]}${S.det === f.rule ? ' is-open' : ''}" tabindex="0" data-t="det:${esc(f.rule)}" data-tie="det:${esc(f.rule)}"><div class="tb-row">${icon(g?.glyph ?? 'braces')}<b>${esc(f.rule)}</b><small>${esc(g?.word ?? f.of)} · ${esc(fill(W.at, { line: f.line, from: f.col + 1, to: f.endCol }))}</small>${tb(`det:${f.rule}`)}</div><code class="fk-tpl">${f.template ? `${esc(W.template)}: ${esc(gist(f.template))}` : esc(fill(W.plain, { rule: T.outer }))}</code>${f.template ? `<span class="opts">${btn(`follow:${f.rule}`, `${icon('arrow-right')}<span>${esc(W.follow)}</span>`, `act${S.followed === f.rule ? ' on' : ''}`)}</span>` : ''}</li>`; }).join('')}</ol>` : `<p class="ed-note">${icon('info')}<span>${esc(W.pick)}</span></p>`}</div>`;
+  // The step it wrote, folded to stand whole; each operation marked by who wrote it, the legend tying each kind of credit to the tie-out.
+  const byOp = new Map(T.all.map((/** @type {any} */ f) => [f.form.replace(/^op:/, ''), f.by]));
+  const json = paint(D, 'json', fold(T.expression, 74).join('\n')).replace(/(<span class="wb-ls-syn-property">&quot;op&quot;<\/span><span class="wb-ls-syn-punctuation">:<\/span> )(<span class="wb-ls-syn-string">&quot;([\w-]+)&quot;<\/span>)/g, (_, a, s, op) => `${a}<mark class="fk-by is-${esc(byOp.get(op) ?? 'read')}" data-tie="by:${esc(byOp.get(op) ?? 'read')}">${s}</mark>`);
+  const legend = [['rule', W.byRule, 'braces'], ['read', W.byRead, 'eye'], ['model', W.byModel, 'sparkle']].map(([who, word, g]) => { const xs = T.all.filter((/** @type {any} */ f) => f.by === who); return `<li class="fk-wrote is-${who}" data-tie="by:${who}">${icon(g)}<b>${esc(word)}</b><small>${esc(xs.length ? [...new Set(xs.map((/** @type {any} */ f) => `${f.form.replace(/^op:/, '')}${f.rule ? ` (${f.rule} r${f.n})` : ''}`))].join(' · ') : W.none)} · line ${esc([...new Set(xs.map((/** @type {any} */ f) => f.line))].join(', ') || '–')}</small>${tb(`by:${who}`)}</li>`; }).join('');
+  const strip = T.steps.map((/** @type {string} */ s) => `<span class="fk-sstep${s === T.step ? ' on' : ''}">${esc(s)}</span>`).join(`<i class="fk-arrow">${icon('arrow-right')}</i>`);
+  const step = `<div class="fk-bp" style="grid-area:step"><h4>${icon('braces')}<span>${esc(W.wrote)}</span><small>${esc(fill(W.wroteAbout, { source: T.source, step: T.step, n: T.revision }))}</small></h4>${S.followed ? `<div class="fk-sstrip">${strip}</div><pre class="sej-out fk-json">${json}</pre><ol class="fk-legend">${legend}</ol>` : `<p class="ed-note">${icon('info')}<span>${esc(onLine ? W.waitFollow : fill(W.waitLine, { line: T.line }))}</span></p>`}</div>`;
+  // The examples: the line as JavaScript, the step, its left and the rival's test, each column an end of the ties it holds.
+  const tells = T.ties.find((/** @type {any} */ t) => t.id === 'tells')?.at, said = (/** @type {any} */ v) => (v == null ? W.nothing : JSON.stringify(v));
+  const th = W.cols.map((/** @type {string} */ c, /** @type {number} */ i) => { const end = [null, null, 'col:js', 'col:step', 'col:left', 'col:rival'][i]; return `<th${end ? ` data-tie="${end}"` : ''}>${esc(c)}${end ? tb(end) : ''}</th>`; }).join('');
+  const tr = T.evals.map((/** @type {any} */ e) => { const m = e.given[T.this], fr = m.timeline.frames[m.index]; return `<tr data-t="eval:${esc(e.id)}" data-tie="eval:${esc(e.id)}" tabindex="0"><td><b>${esc(e.label)}</b>${tb(`eval:${e.id}`)}</td><td><small>${esc(fill(W.given, { index: m.index, frame: fr ? inline(fr) : W.nothing, position: m.position }))}</small></td><td data-tie="col:js"><code>${esc(said(e.js))}</code></td><td data-tie="col:step"><code>${esc(said(e.value))}</code></td><td data-tie="col:left"><code>${esc(said(e.left.sej))}</code></td><td data-tie="col:rival" class="${e.id === tells ? 'fk-rival' : ''}"><code>${esc(said(e.rival))}</code></td></tr>`; }).join('');
+  const evals = `<div class="fk-bp" style="grid-area:evals"><h4>${icon('play')}<span>${esc(W.check)}</span><small>${esc(W.checkAbout)}</small></h4>${S.followed ? `<table class="lk-table fk-evaltable"><thead><tr>${th}</tr></thead><tbody>${tr}</tbody></table>` : `<p class="ed-note">${icon('info')}<span>${esc(W.waitFollow)}</span></p>`}</div>`;
+  // The tie-out: every tie, numbered, expected beside observed with its source; one still waiting says what it waits for.
+  const what = (/** @type {any} */ t) => fill(W.ties[t.id.replace(/-.*$/, '')], { line: T.line, from: t.from ?? '', to: t.to ?? '', rule: t.rule ?? '' });
+  const Cw = D.surface.catalogue.compare, full = (/** @type {any} */ v) => (typeof v === 'string' ? v : inline(v));
+  const tieRows = T.ties.map((/** @type {any} */ t) => { const on = tieReached(D, S, t), word = on ? (t.same ? Cw.same : Cw.differs) : W.waits; return `<li class="fk-tie${on ? (t.same ? ' is-ok' : ' is-red') : ' is-wait'}${on && S.tie === t.id ? ' is-pinned' : ''}" data-t="tie:${esc(t.id)}" tabindex="0"><i class="fk-tn">${t.n}</i><div><b>${esc(what(t))}</b>${on ? `<small><code>${esc(shown(t.expected))}</code> ${icon('arrow-right')} <code>${esc(shown(t.observed))}</code><span>${esc(t.source)}</span></small>` : ''}</div>${guide(on ? (t.same ? 'check' : 'difference') : 'clock', word, on ? `${Cw.cols[1]}: ${full(t.expected)}\n${Cw.cols[2]}: ${full(t.observed)}` : '', 'icon-only')}</li>`; }).join('');
+  // The tie pinned, whole: what it expected and what it observed, never cut, with its source.
+  const pin = ties.find((/** @type {any} */ t) => t.id === S.tie);
+  const detail = pin ? `<div class="fk-tiedetail${pin.same ? '' : ' is-red'}"><p><i class="fk-tn">${pin.n}</i><b>${esc(what(pin))}</b></p><dl><dt>${esc(Cw.cols[1])}</dt><dd><code>${esc(full(pin.expected))}</code></dd><dt>${esc(Cw.cols[2])}</dt><dd><code>${esc(full(pin.observed))}</code></dd><dt>${esc(Cw.cols[3])}</dt><dd>${esc(pin.source)}</dd></dl></div>` : '';
+  const held = ties.filter((/** @type {any} */ t) => t.same).length;
+  const tieout = `<div class="fk-bp fk-tieout" style="grid-area:ties"><h4>${icon('checklist')}<span>${esc(W.tieHead)}</span><small>${esc(R.who)} · ${esc(R.client)}</small>${guide('info', W.tieHead, W.tieAbout, 'icon-only')}</h4><p class="rp-proof fk-tiesum">${icon(held === T.ties.length ? 'check-circle' : 'clock')}<span>${esc(fill(W.holds, { n: held, all: T.ties.length }))}</span></p><ol class="fk-ties">${tieRows}</ol>${detail}</div>`;
+  return lens('violet', 'route', W.head, W.about, `${tieStyle('trace', T.ties)}<div class="fk-bgrid fk-tracegrid">${code}${found}${step}${evals}${tieout}</div>`, `fk-qlens fk-board fk-b-trace${S.tie && ties.some((/** @type {any} */ t) => t.id === S.tie) ? ` pin-${S.tie}` : ''}`);
 }
 
 /** What the answer holds beyond its status and file: the reading, the writing, the parser and the authority, as the run returned them. @param {any} run */
@@ -401,11 +477,50 @@ function requestHtml(D, S) {
   return lens('blue', 'walkthrough', W.head, fill(W.about, { id: src.id, n: src.revision ?? '' }), `<ol class="tiles fk-reqs">${tiles}</ol>${body}`, 'fk-qlens');
 }
 
-/** What changed on activation: the 25 cases, each to be compared once the candidate is active. @param {any} D */
-function activationHtml(D) {
-  const W = D.surface.catalogue.activation, C = D.catalogue, total = C.cases.reduce((/** @type {number} */ a, /** @type {any} */ c) => a + c.count, 0);
-  const rows = C.cases.map((/** @type {any} */ c) => `<tr><td>${esc(c.says)}</td><td class="num">${esc(c.count)}</td><td>${esc(c.compares)}</td><td><span class="fk-st tone-plain">${icon('clock')}${esc(W.waiting)}</span></td></tr>`).join('');
-  return lens('blue', 'comparison', W.head, W.about, `<table class="lk-table"><thead><tr>${W.cols.map((/** @type {string} */ c) => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${rows}<tr><td><b>${esc(W.total)}</b></td><td class="num"><b>${esc(total)}</b></td><td></td><td></td></tr></tbody></table>`, 'fk-qlens');
+/** The stage activation can take next: each waits for the one before it, and a roll back takes the active generation back to the child's. @param {any} D @param {any} S */
+const nextStage = (D, S) => D.catalogue.activation.stages.find((/** @type {any} */ s) => !S.staged.includes(s.id)) ?? null;
+/** Which generation is active now. @param {any} D @param {any} S */
+function activeNow(D, S) {
+  const G = D.catalogue.generations;
+  return S.staged.includes('activate') ? G.candidate.n : S.staged.includes('child') ? G.child.n : G.active.n;
+}
+/** What changed on activation: the generations, the order of work one stage at a time, each with what it compared, the consumer's cases paired with their observations, and roll back. @param {any} D @param {any} S */
+function activationHtml(D, S) {
+  const W = D.surface.catalogue.activation, C = D.catalogue, A = C.activation, nx = nextStage(D, S), live = activeNow(D, S);
+  const gens = A.generations.map((/** @type {any} */ g) => {
+    const state = g.n === live ? 'active' : g.n < live ? 'before' : S.staged.includes(g.n === C.generations.candidate.n ? 'publish' : 'child') ? 'stored' : 'proposed';
+    const adds = g.adds.map((/** @type {any} */ x) => `${x.kind} ${x.id}${x.revision ? ` r${x.revision}` : ''}`).join('\n');
+    return `<li class="tile fk-gen tone-${state === 'active' ? 'ok' : state === 'proposed' ? 'plain' : 'blue'}" tabindex="0" data-t="gen:${g.n}">${icon(state === 'active' ? 'verified' : 'layers')}<span class="tile-l">${esc(fill(W.gen, { n: g.n }))}</span><span class="tile-v">${esc(W.genStates[state])}</span><span class="tile-s">${esc(short(g.digest))} · ${esc(fill(W.adds, { n: g.adds.length }))}</span><span class="pop" role="tooltip"><b>${esc(fill(W.gen, { n: g.n }))}</b><span>${esc(g.digest)}\n${esc(adds || W.selection)}</span></span></li>`;
+  }).join(`<i class="fk-arrow">${icon('arrow-right')}</i>`);
+  const stages = A.stages.map((/** @type {any} */ st) => {
+    const X = W.stages[st.id], done = S.staged.includes(st.id);
+    const act = done ? `<span class="fk-st tone-${st.holds ? 'ok' : 'red'}" data-t="staged:${esc(st.id)}" tabindex="0">${icon(st.holds ? 'check-circle' : 'difference')}${esc(st.holds ? W.holds : W.differs)}</span>` : nx === st ? btn(`stage:${st.id}`, `${icon(X.glyph)}<span>${esc(X.act)}</span>`, 'act primary') : `<span class="fk-quiet">${esc(W.waits)}</span>`;
+    let more = '';
+    if (done && st.id === 'stage') {
+      more = `<p class="rp-proof">${icon('route')}<span>${esc(A.calls.map((/** @type {any} */ c) => `${c.step} › ${c.provider}${c.added ? ` (${W.added})` : ''}`).join(' · '))}</span></p><p class="rp-proof" data-t="import:pairs" tabindex="0">${icon('checklist')}<span>${esc(fill(W.imported, { n: A.pairs.length, fresh: A.pairs.length, stale: 0 }))}</span></p>`;
+    }
+    if (done && st.id === 'child') {
+      const r = childRun(D);
+      more = `<p class="rp-proof">${icon('play')}<span>${esc(fill(W.childRan, { label: r?.label ?? '', outcome: r?.outcome ?? '', n: C.generations.child.n }))}</span></p>`;
+    }
+    if (done && st.id === 'activate') {
+      const R = A.receipt;
+      more = `<div class="fk-side" data-t="receipt:activation" tabindex="0"><h4>${icon('receipt')}<span>${esc(W.receipt)}</span><small>${esc(R.run)}</small></h4><pre class="sej-out">${paint(D, 'json', JSON.stringify(R, null, 2))}</pre></div>`;
+    }
+    return `<li class="rp-item fk-stage${done ? ' is-done' : ''}"><div class="tb-row">${icon(X.glyph)}<b>${esc(X.word)}</b><small>${esc(X.says)}</small><span class="opts">${act}</span></div>${done ? `${more}${cmpTable(D, st.rows.map((/** @type {any} */ r) => ({ ...r, what: W.rows[r.what] ?? r.what })))}` : ''}</li>`;
+  }).join('');
+  // The consumer's cases, once activation has a result: each group, and each case paired with its own observation by command and position.
+  let cases = '';
+  if (S.staged.includes('activate')) {
+    const groups = C.cases.map((/** @type {any} */ g) => {
+      const ps = A.pairs.filter((/** @type {any} */ p) => p.group === g.id), same = ps.filter((/** @type {any} */ p) => p.same).length, open = S.groups.includes(g.id);
+      const list = open ? `<tr class="fk-pairs"><td colspan="5"><table class="lk-table fk-cmp"><thead><tr>${W.pairCols.map((/** @type {string} */ c) => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${ps.map((/** @type {any} */ p) => `<tr data-t="pair:${p.position}" tabindex="0"><td class="num">${p.position}</td><td><code>${esc(p.file)}</code>${p.revision ? ` <small>r${p.revision}</small>` : ''}</td><td><code>${esc(short(p.answer))}</code></td><td><code>${esc(short(p.observed?.answer ?? ''))}</code> <small class="fk-quiet">${esc(p.observed?.run ?? W.missing)}</small></td><td><span class="fk-st tone-${p.same ? 'ok' : 'red'}">${icon(p.same ? 'check' : 'difference')}${esc(p.same ? D.surface.catalogue.compare.same : D.surface.catalogue.compare.differs)}</span> <small>${esc(p.status)}${p.writing ? ` · ${p.writing.sources} sources` : ` · ${p.reading.nodes} nodes`}</small></td></tr>`).join('')}</tbody></table></td></tr>` : '';
+      return `<tr data-t="group:${esc(g.id)}" tabindex="0" class="fk-group${open ? ' on' : ''}"><td>${icon(open ? 'chev-down' : 'chev-right')} ${esc(g.says)}</td><td class="num">${g.count}</td><td>${esc(g.compares)}</td><td><span class="fk-st tone-${same === ps.length ? 'ok' : 'red'}">${icon(same === ps.length ? 'check-circle' : 'difference')}${esc(fill(W.matched, { same, n: ps.length }))}</span></td></tr>${list}`;
+    }).join('');
+    cases = `<h4>${icon('comparison')}<span>${esc(W.casesHead)}</span><small>${esc(fill(W.casesAbout, { n: C.generations.candidate.n }))}</small></h4><table class="lk-table fk-groups"><thead><tr>${W.cols.map((/** @type {string} */ c) => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${groups}</tbody></table>`;
+  }
+  const back = S.staged.includes('activate') ? `<span class="opts">${btn('rollback:activation', `${icon('undo')}<span>${esc(fill(W.rollback, { n: C.generations.child.n }))}</span>`, 'act')}</span><p class="ed-note">${icon('info')}<span>${esc(fill(W.rollbackSays, { n: C.generations.child.n }))}</span></p>` : '';
+  return lens('blue', 'comparison', W.head, W.about, `<h4>${icon('layers')}<span>${esc(W.gensHead)}</span></h4><ol class="tiles fk-chainrow fk-gens">${gens}</ol><h4>${icon('stages')}<span>${esc(W.stagesHead)}</span></h4><ol class="rp-list fk-decls fk-stages">${stages}</ol>${cases}${back}`, 'fk-qlens');
 }
 
 /** Is the provider there: the recorded inspection, the independent records, the four comparisons, the decision, and the parser declared. @param {any} D @param {any} S */
@@ -452,9 +567,10 @@ function recordHtml(D, S) {
   const vars = {
     parser: { profile: C.profile.host.providerProfileId, kernel: C.profile.kernel, program: C.program.digest.slice(7, 19) },
     bytes: { bytes: C.clock.bytes, digest: C.clock.digest.slice(7, 19) },
-    trace: { line: T.line, rule: S.followed ?? '', source: T.source, step: T.step, examples: T.evals.map((/** @type {any} */ e) => `${e.label.toLowerCase()} gives ${JSON.stringify(e.value)}`).join(', ') },
+    trace: { line: T.line, rule: S.followed ?? '', source: T.source, step: T.step, held: T.ties.filter((/** @type {any} */ t) => t.same).length, ties: T.ties.length, examples: T.evals.map((/** @type {any} */ e) => `${e.label.toLowerCase()} gives ${JSON.stringify(e.value)}`).join(', ') },
     inspection: { verdict: C.inspection.decided.word },
     declare: { n: C.declarations.length, profile: C.profile.host.providerProfileId },
+    activation: { n: C.generations.candidate.n, same: C.activation.pairs.filter((/** @type {any} */ p) => p.same).length, cases: C.activation.pairs.length },
     request: { n: S.walked.length, outcomes: S.walked.map((/** @type {number} */ n) => requestOf(D, n).run?.outcome ?? '').join(', ') },
   };
   const against = {
@@ -463,6 +579,7 @@ function recordHtml(D, S) {
     trace: `${T.file} · ${short(T.digest)} · rules revision ${T.revision}`,
     inspection: `${C.inspection.receipt.snapshot} · receipt ${short(C.inspection.receipt.digest)}`,
     declare: C.declarations.map((/** @type {any} */ x) => short(x.digest)).join(' · '),
+    activation: `${C.activation.receipt.run} · ${short(C.activation.receipt.digest)} · ${C.activation.together.id}`,
     request: S.walked.map((/** @type {number} */ n) => `${requestOf(D, n).e.label} › ${requestOf(D, n).e.expect.outcome}`).join(' · '),
   };
   const rows = d.map((id) => { const X = W.checks[id]; return `<tr data-t="record:${esc(id)}" tabindex="0"><td><b>${esc(R.who)}</b> · ${esc(R.client)} · ${esc(R.mode)}<br><small>${esc(id)}</small></td><td>${esc(fill(X.did, /** @type {any} */ (vars)[id]))}<br><small>${esc(fill(X.saw, /** @type {any} */ (vars)[id]))}</small></td><td><code>${esc(/** @type {any} */ (against)[id])}</code></td><td><span class="fk-st tone-ok">${icon('check')}${esc(W.open)}</span></td></tr>`; }).join('');

@@ -79,7 +79,7 @@ body { overflow: hidden; }
 .lf-runh { display: flex; align-items: center; gap: 8px; padding: 0 4px 6px; }
 .lf-runh .lf-cam { margin-left: auto; }
 .lf-end.chip { font-weight: 700; color: var(--tone); }
-.lf-canvas { position: relative; width: 100%; aspect-ratio: var(--lf-aspect); min-height: var(--lf-least); max-height: var(--lf-most); overflow: hidden; border-radius: 10px; cursor: grab; touch-action: none; overscroll-behavior: contain; }
+.lf-canvas { position: relative; width: 100%; aspect-ratio: var(--lf-aspect); min-height: var(--lf-least); max-height: var(--lf-most); overflow: hidden; border-radius: 10px; border: 1px solid var(--line); background: var(--bg2); cursor: grab; touch-action: none; overscroll-behavior: contain; }
 .lf-canvas:active { cursor: grabbing; }
 .lf-canvas > svg { display: block; width: 100%; height: 100%; }
 .lf-canvas [data-t] { cursor: pointer; }
@@ -152,7 +152,8 @@ body.lf-expanded .lf-run .lf-reveal { flex: none; max-height: 45%; overflow: aut
 .lf-app .lf-g .chip:not(.icon-only), .lf-app .chips .chip { height: auto; min-height: 30px; padding-block: 4px; white-space: normal; overflow-wrap: anywhere; text-align: left; line-height: 1.3; }
 .lf-app .act { height: auto; min-height: 38px; padding-block: 6px; text-align: left; line-height: 1.3; }
 .lf-app .act > .ic { flex: none; }
-.lf-table .act { white-space: nowrap; }
+.lf-app .lens > * { min-width: 0; }
+.lf-table th { white-space: normal; }
 .lf-table td { overflow-wrap: anywhere; }
 .lf-table td:last-child { width: 1%; }
 .lf-app .tile > *, .rv .tile > * { min-width: 0; }
@@ -164,4 +165,15 @@ body.lf-expanded .lf-run .lf-reveal { flex: none; max-height: 45%; overflow: aut
 @container (max-width: 760px) { .lf-reveal .lk-reveal { grid-template-columns: minmax(0, 1fr); } .lf-reveal .lk-arrow { padding-top: 0; } }
 .lf-reveal .lk-reveal > * { min-width: 0; }
 .lf-reveal pre, .lf-reveal .sej-out { white-space: pre-wrap; overflow-wrap: anywhere; }
+/* A spec's data table in a narrow box: each row stacks, every value beside its column's head (data-h), its words whole. */
+.lf-reveal .lk-spec { container-type: inline-size; min-width: 0; }
+@container (max-width: 620px) {
+  .lf-reveal .lk-spec .lk-table, .lf-reveal .lk-spec .lk-table tbody, .lf-reveal .lk-spec .lk-table tr { display: block; }
+  .lf-reveal .lk-spec .lk-table thead { display: none; }
+  .lf-reveal .lk-spec .lk-table tr { padding: 4px 0; }
+  .lf-reveal .lk-spec .lk-table tr + tr { border-top: 1px solid var(--line); }
+  .lf-reveal .lk-spec .lk-table td { display: flow-root; padding: 2px 8px 2px 112px; overflow-wrap: break-word; }
+  .lf-reveal .lk-spec .lk-table td::before { content: attr(data-h); float: left; width: 96px; margin-left: -104px; padding-top: 1px; color: var(--ink3); font-size: 10.5px; font-weight: 600; overflow-wrap: anywhere; }
+}
+.lf-table .act, .lf-table .rp-done { overflow-wrap: normal; white-space: nowrap; }
 .rv-need, .rv-rule, .lf-tablex td { overflow-wrap: anywhere; }

@@ -501,7 +501,7 @@
     },
     "candidate": {
       "head": "Proposed",
-      "line": "Candidate generation {n} · not active",
+      "line": "Candidate generations {child}, the child first, and {n} · not active",
       "commands": "{id}, revision {n}",
       "declarations": "{n} declarations for the parser",
       "authority": "{mapping}, authority revision {n} · writing revisions {writing}"
@@ -543,7 +543,7 @@
         "id": "activation",
         "glyph": "comparison",
         "word": "What changed on activation?",
-        "says": "Compare the expected and observed answers for all 25 cases in the active catalogue."
+        "says": "Follow the order of work to activation, then compare the expected and observed answers for all 25 cases."
       },
       {
         "id": "inspection",
@@ -592,33 +592,137 @@
     },
     "trace": {
       "head": "Trace a file",
-      "about": "Press a line of the original. What the rules found on it lights, and each rule leads to the step and the forms it wrote.",
+      "about": "Everything the trace is verified by stands on this one board: the bytes, what the rules found, the step they wrote, the examples and the tie-out. Each tie lights its two ends.",
+      "code": "The code",
       "pick": "Press a line to see what the rules found on it.",
       "found": "Found on line {line}",
       "follow": "Follow it to the SEJ",
-      "wrote": "{source} › {step}, written at revision {n}",
-      "forms": "Who wrote each form",
+      "template": "Its template",
+      "plain": "No template of its own: read plainly, as the left of {rule}",
+      "wrote": "The step it wrote",
+      "wroteAbout": "{source} › {step}, written at revision {n}",
+      "waitFollow": "Follow a rule to the step it wrote.",
+      "waitLine": "Press line {line} first.",
       "byRule": "By rule",
       "byRead": "Read plainly",
       "byModel": "By the model",
       "none": "none",
-      "model": "The model supplied nothing on this line, and the writer left nothing unresolved.",
       "check": "The step on examples",
-      "checkAbout": "Evaluated by the kernels’ evaluator, as a run evaluates it.",
-      "gives": "gives {value}",
+      "checkAbout": "The line run as JavaScript, beside the step the kernels’ evaluator gives and beside a truthy test.",
+      "cols": ["Example", "Given", "The line", "The step", "Its left", "Truthy test"],
+      "given": "frame {index} {frame} · position {position}",
+      "nothing": "nothing",
+      "tieHead": "The tie-out",
+      "tieAbout": "Each tie is one claim of the trace, expected beside observed, with its source. Point at one and its two ends light on the board.",
+      "holds": "{n} of {all} ties hold",
+      "waits": "Waits",
+      "ties": {
+        "bytes": "Line {line} is cut from the bytes the parser received",
+        "span": "Columns {from}–{to} of line {line} hold what {rule} found",
+        "template": "{rule}’s template writes the forms credited to it",
+        "line": "Every form of the step credits line {line}",
+        "model": "Nothing came from the model, and nothing is left unresolved",
+        "left": "The step’s left answers as {rule} does, nothing where the frame is missing",
+        "parity": "The step gives what the line gives, on every example",
+        "tells": "An example tells {rule} from a truthy test"
+      },
       "at": "line {line}, columns {from}–{to}"
     },
     "activation": {
       "head": "What changed on activation",
-      "about": "The 25 cases the consumer names, each a complete input and expected answer by canonical digest, all in one active generation.",
+      "about": "The order of work in the catalogue, one stage at a time, each checked before the next; then the consumer’s 25 cases, each paired with its own observation, all in one active generation.",
+      "gensHead": "The generations",
+      "gen": "Generation {n}",
+      "genStates": {
+        "active": "Active",
+        "before": "Before",
+        "stored": "Published, not active",
+        "proposed": "Proposed"
+      },
+      "adds": "{n} added",
+      "selection": "The selection its receipt records",
+      "stagesHead": "The order of work",
+      "waits": "Waits for the stage before",
+      "holds": "Every comparison holds",
+      "differs": "A comparison differs",
+      "stages": {
+        "start": {
+          "glyph": "ledger",
+          "word": "Review the starting point",
+          "says": "The active generation and its digest, the definitions this change replaces, the provider inspection and the proposed program.",
+          "act": "Record"
+        },
+        "child": {
+          "glyph": "publish",
+          "word": "Verify the child",
+          "says": "The storage command stores four records together, each compared on return; the child becomes active first, and the ordinary reader stays in service.",
+          "act": "Store and activate the child"
+        },
+        "stage": {
+          "glyph": "stages",
+          "word": "Stage the two reader changes",
+          "says": "The reader and read-declaration together, so both select the same authority; the 25 pairs are checked before any is added, and one stale pair rejects the whole import.",
+          "act": "Stage"
+        },
+        "publish": {
+          "glyph": "publish",
+          "word": "Publish",
+          "says": "The catalogue stores the reviewed documents and the candidate digest; the active generation stays the same.",
+          "act": "Publish"
+        },
+        "activate": {
+          "glyph": "play",
+          "word": "Activate",
+          "says": "The candidate becomes active; the receipt names the run, the digest and the generation, and is compared with a fresh read.",
+          "act": "Activate"
+        },
+        "verify": {
+          "glyph": "verified",
+          "word": "Verify against the receipt",
+          "says": "The receipt and the selected authority, with every case matched.",
+          "act": "Verify"
+        }
+      },
+      "rows": {
+        "generation": "Active generation",
+        "digest": "Digest",
+        "inspection": "Provider inspection",
+        "program": "Program",
+        "steps": "Steps kept",
+        "calls": "Calls kept",
+        "authority": "Authority selected",
+        "pairs": "Pairs checked",
+        "stale": "Stale pairs",
+        "candidate": "Candidate stored",
+        "active": "Active generation unchanged",
+        "status": "Status",
+        "failures": "Failures",
+        "cases": "Cases matched",
+        "binding": "Binding selected"
+      },
+      "added": "the child",
+      "imported": "{n} pairs checked before the import: {fresh} fresh, {stale} stale. All {n} added to the draft.",
+      "childRan": "{label}: the child ran in generation {n} and ended {outcome}.",
+      "receipt": "Activation receipt",
+      "casesHead": "The 25 cases",
+      "casesAbout": "Each paired with its observation by command and fixture position, in generation {n}",
       "cols": [
         "Cases",
         "Count",
         "Required comparison",
         "Observed"
       ],
-      "waiting": "After activation",
-      "total": "Total"
+      "pairCols": [
+        "",
+        "File",
+        "Expected answer",
+        "Observed answer and run",
+        ""
+      ],
+      "matched": "{same} of {n} match",
+      "missing": "no observation",
+      "rollback": "Roll back to generation {n}",
+      "rollbackSays": "Roll back returns the active generation to {n}. Check the selected generation and its receipt before resuming."
     },
     "inspection": {
       "head": "Is the provider there",
@@ -695,7 +799,7 @@
         },
         "trace": {
           "did": "Pressed line {line} and followed {rule} to {source} › {step}",
-          "saw": "The step tests for a missing value: {examples}"
+          "saw": "{held} of {ties} ties hold, and the step tests for a missing value: {examples}"
         },
         "inspection": {
           "did": "Read the independent records and compared all four",
@@ -708,6 +812,10 @@
         "request": {
           "did": "Followed {n} requests through the reader, step by step",
           "saw": "Each ended where its fixture expects: {outcomes}"
+        },
+        "activation": {
+          "did": "Activated generation {n} and verified it against the receipt",
+          "saw": "{same} of {cases} cases matched; the receipt matched a fresh read"
         }
       }
     },

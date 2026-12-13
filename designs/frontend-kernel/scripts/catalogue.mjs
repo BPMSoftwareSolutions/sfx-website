@@ -169,8 +169,40 @@ export function catalogueOf(ajv, o) {
     if ('refused' in r) throw new Error(`catalogue: ${T.step} refuses ${e.label}: ${r.refused}`);
     return { ...e, value: r.value };
   });
-  const lines = clock.text.split('\n');
-  const trace = { ...T, file: clock.name, digest: clock.digest, bytes: clock.bytes, code: lines.slice(Math.max(0, T.line - 9), T.line + 4).join('\n'), from: Math.max(1, T.line - 8), text: lines[T.line - 1], found, forms, expression: step.expression, evals, rules: o.mechanics.writes.revisions.find((/** @type {any} */ r) => r.n === T.revision) };
+  const lines = clock.text.split('\n'), text = lines[T.line - 1];
+  // The tie-out: each tie holds one claim of the trace, expected beside observed, and names the parts of the board at its two ends. The line
+  // runs as JavaScript on each example (its this the example's member) beside the step the kernels' evaluator gives, and beside the rival
+  // rule's operator in place of the traced rule's, so the example that tells the two apart is shown; a detection the writer has no template
+  // for is the left of the one it has, and that part of the step answers on each example as the detection's own JavaScript does.
+  const detects = o.mechanics.mechanics.flatMap((/** @type {any} */ m) => m.rules), detectOf = (/** @type {string} */ id) => detects.find((/** @type {any} */ r) => r.id === id);
+  const templateOf = (/** @type {string} */ id) => o.mechanics.writes.rules.find((/** @type {any} */ r) => r.id === id)?.sej ?? null;
+  /** @param {any} v @param {string[]} out */
+  const opsOf = (v, out = []) => { if (Array.isArray(v)) v.forEach((x) => opsOf(x, out)); else if (v && typeof v === 'object') { if (typeof v.op === 'string') out.push(v.op); Object.values(v).forEach((x) => opsOf(x, out)); } return out; };
+  /** The part of an expression where a template holds {$: name}. @param {any} t @param {any} x @param {string} name @returns {any} */
+  const bound = (t, x, name) => { if (!t || typeof t !== 'object') return undefined; if (t.$ === name) return x; for (const [k, v] of Object.entries(t)) { const r = bound(v, x?.[k], name); if (r !== undefined) return r; } return undefined; };
+  const js = (/** @type {string} */ code, /** @type {any} */ e) => { const v = Function(`"use strict"; return (${code});`).call(e.given[T.this]); return v === undefined ? null : v; };
+  const sej = (/** @type {any} */ x, /** @type {any} */ e) => { const r = preview(x, { input: e.given }); if ('refused' in r) throw new Error(`catalogue: the step refuses ${e.label}: ${r.refused}`); return r.value ?? null; };
+  const outer = found.find((/** @type {any} */ f) => templateOf(f.rule)), op = detectOf(outer.rule).operator[0], rival = detectOf(T.rival);
+  const rivalText = outer.text.split(op).join(rival.operator[0]);
+  const inner = found.filter((/** @type {any} */ f) => f !== outer && !templateOf(f.rule) && outer.text.startsWith(f.text) && outer.text.slice(f.text.length).trim().startsWith(op));
+  const left = bound(templateOf(outer.rule), step.expression, 'left');
+  const tried = evals.map((/** @type {any} */ e) => ({ ...e, js: js(outer.text, e), rival: js(rivalText, e), left: { js: inner[0] ? js(inner[0].text, e) : null, sej: left ? sej(left, e) : null } }));
+  const all = (w.trace[T.source] ?? []).filter((/** @type {any} */ x) => x.at === T.step), holes = w.holes.filter((/** @type {any} */ h) => h.source === T.source && h.line === T.line);
+  const credited = [...new Set(all.filter((/** @type {any} */ x) => x.rule === outer.rule).map((/** @type {any} */ x) => x.form.replace(/^op:/, '')))];
+  const req = commands[C.commands[1]].examples[0];
+  const tells = tried.find((/** @type {any} */ e) => canonical(e.rival) !== canonical(e.js));
+  const tie = (/** @type {string} */ id, /** @type {string} */ after, /** @type {any} */ expected, /** @type {any} */ observed, /** @type {string} */ source, /** @type {string[]} */ ends, /** @type {any} */ more = {}) => ({ id, after, expected, observed, same: canonical(expected) === canonical(observed), source, ends, ...more });
+  const ties = [
+    tie('bytes', 'open', req.given.request.digest, clock.digest, req.label, ['code']),
+    ...found.map((/** @type {any} */ f) => tie(`span-${f.rule}`, 'line', f.text, text.slice(f.col, f.endCol), clock.name, [`span:${f.rule}`, `det:${f.rule}`], { rule: f.rule, from: f.col + 1, to: f.endCol })),
+    tie('template', 'follow', [...new Set(opsOf(templateOf(outer.rule)))], credited, `${outer.rule} · revision ${forms.find((/** @type {any} */ x) => x.rule === outer.rule)?.n ?? ''}`, [`det:${outer.rule}`, 'by:rule'], { rule: outer.rule }),
+    tie('line', 'follow', all.length, all.filter((/** @type {any} */ x) => x.line === T.line).length, `${T.source} › ${T.step}`, ['by:rule', 'by:read', 'by:model']),
+    tie('model', 'follow', [0, 0], [all.filter((/** @type {any} */ x) => x.by === 'model').length, holes.length], `${T.module} revision ${T.revision}`, ['by:model']),
+    ...inner.map((/** @type {any} */ f) => tie('left', 'follow', tried.map((e) => e.left.js), tried.map((e) => e.left.sej), `${outer.rule} › left`, [`det:${f.rule}`, 'col:left'], { rule: f.rule })),
+    tie('parity', 'follow', tried.map((e) => e.js), tried.map((e) => e.value), 'kernels’ evaluator', ['col:js', 'col:step']),
+    tie('tells', 'follow', 'differs', tells ? 'differs' : 'same', tells?.label ?? '', [`eval:${tells?.id ?? ''}`, 'col:rival'], { rule: outer.rule, rival: T.rival, at: tells?.id ?? null }),
+  ].map((x, i) => ({ ...x, n: i + 1 }));
+  const trace = { ...T, file: clock.name, digest: clock.digest, bytes: clock.bytes, code: lines.slice(Math.max(0, T.line - 5), T.line + 3).join('\n'), from: Math.max(1, T.line - 4), text, found: found.map((/** @type {any} */ f) => ({ ...f, template: templateOf(f.rule) })), forms, all, expression: step.expression, evals: tried, rivalText, outer: outer.rule, steps: src.steps.map((/** @type {any} */ s) => s.name), ties, rules: o.mechanics.writes.revisions.find((/** @type {any} */ r) => r.n === T.revision) };
 
   // Activation, worked out from what the review holds. A generation is what it adds over the one before it, each by kind, id and digest, and
   // its digest covers that and the one before: 57 is the selection its receipt records; 58 adds the parser's declarations, the child command

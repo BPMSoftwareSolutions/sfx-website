@@ -152,8 +152,10 @@
     "trace": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["module", "revision", "line", "source", "step", "examples"],
+      "required": ["module", "revision", "line", "source", "step", "this", "rival", "examples"],
       "properties": {
+        "this": { "type": "string", "minLength": 1, "description": "The example's member the line runs on as JavaScript: its this." },
+        "rival": { "$ref": "#/$defs/id", "description": "The detection rule the traced rule must be told from, by an example where their operators answer differently." },
         "module": { "$ref": "#/$defs/id" },
         "revision": { "type": "integer", "minimum": 1 },
         "line": { "type": "integer", "minimum": 1 },
