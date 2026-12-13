@@ -1,0 +1,756 @@
+{
+  "$schema": "../../.sej.schema.json",
+  "file": "footer.js",
+  "imports": [
+    "dom.js"
+  ],
+  "boundary": {
+    "callers": {
+      "circuit/page.js": [
+        "mountFooter"
+      ]
+    },
+    "mount": {
+      "regionId": "region-footer",
+      "defaults": {
+        "0": "FOOTER_NAVIGATION"
+      },
+      "values": {
+        "FOOTER_NAVIGATION": [
+          {
+            "href": "/circuit/home",
+            "label": "Home"
+          },
+          {
+            "href": "/circuit/explorer",
+            "label": "Live Circuit"
+          },
+          {
+            "href": "/healthz",
+            "label": "Status"
+          }
+        ]
+      },
+      "absent": "return"
+    },
+    "approval": {
+      "original": "sha256:8364bae8fd9d99fbba9f082a43fbb1a8d0f2826c3c9500eb7cd90ff5a8ebbf03",
+      "writing": "sha256:0444145e340f547849cd5fbb0307f2288f0a6c4e6049478d98e7e05d38891d72",
+      "boundary": "sha256:0b8a26ae6b1eacbc5c9b9f34c817b50c9d4fd0336f18f6aaca02e14fd1ef96d8",
+      "mount": "sha256:105e65307148566999df5c85d7b1b564ceac67003c111fc4f865ea61466588d3"
+    },
+    "checks": [
+      "mounted-view"
+    ]
+  },
+  "written": {
+    "$schema": "../contracts/written.schema.json",
+    "module": "footer",
+    "revision": {
+      "n": 4,
+      "digest": "sha256:0444145e340f547849cd5fbb0307f2288f0a6c4e6049478d98e7e05d38891d72"
+    },
+    "app": {
+      "state": {
+        "mountFooter": null
+      },
+      "views": [
+        {
+          "region": "mount-footer",
+          "source": "footer-mount-footer",
+          "when": {
+            "op": "equals",
+            "left": {
+              "op": "type",
+              "value": {
+                "op": "path",
+                "from": "state",
+                "path": "mountFooter"
+              }
+            },
+            "right": "object"
+          },
+          "given": {
+            "op": "object",
+            "fields": {
+              "links": {
+                "op": "path",
+                "from": "state",
+                "path": "mountFooter.links"
+              },
+              "instances": {
+                "op": "path",
+                "from": "state",
+                "path": "mountFooter.instances"
+              }
+            }
+          }
+        }
+      ],
+      "ports": {
+        "open": {
+          "says": "mountFooter(root, links)",
+          "source": "footer-open",
+          "given": {
+            "op": "object",
+            "fields": {
+              "links": {
+                "op": "path",
+                "from": "event",
+                "path": "links"
+              }
+            }
+          },
+          "commit": "mountFooter",
+          "answer": "mountFooter",
+          "raises": "raises"
+        }
+      }
+    },
+    "original": {
+      "kind": "view",
+      "call": "mountFooter",
+      "region": "mount-footer",
+      "state": "mountFooter",
+      "open": [
+        "root",
+        "links"
+      ],
+      "out": {},
+      "throws": {}
+    },
+    "sources": [
+      "footer-open",
+      "footer-mount-footer"
+    ]
+  },
+  "manifest": {
+    "sources": [
+      {
+        "module": "footer",
+        "id": "footer-open",
+        "file": "footer.js",
+        "retired": "retirement/footer.js",
+        "original": "sha256:8364bae8fd9d99fbba9f082a43fbb1a8d0f2826c3c9500eb7cd90ff5a8ebbf03",
+        "parity": "sha256:0444145e340f547849cd5fbb0307f2288f0a6c4e6049478d98e7e05d38891d72",
+        "boundary": "sha256:0b8a26ae6b1eacbc5c9b9f34c817b50c9d4fd0336f18f6aaca02e14fd1ef96d8",
+        "digest": "sha256:f13d50c16b7459e7fef74bc5565cab4714748883a8f131ab520547430f10b035"
+      },
+      {
+        "module": "footer",
+        "id": "footer-mount-footer",
+        "file": "footer.js",
+        "retired": "retirement/footer.js",
+        "original": "sha256:8364bae8fd9d99fbba9f082a43fbb1a8d0f2826c3c9500eb7cd90ff5a8ebbf03",
+        "parity": "sha256:0444145e340f547849cd5fbb0307f2288f0a6c4e6049478d98e7e05d38891d72",
+        "boundary": "sha256:0b8a26ae6b1eacbc5c9b9f34c817b50c9d4fd0336f18f6aaca02e14fd1ef96d8",
+        "digest": "sha256:39aadf3a7689e0e3bd6ee7b7fb2065aa2bca1a9f795a0e7a2d2118908f6f89a7"
+      }
+    ]
+  },
+  "parity": {
+    "module": "footer",
+    "copy": {
+      "path": "retirement/footer.js",
+      "digest": "sha256:8364bae8fd9d99fbba9f082a43fbb1a8d0f2826c3c9500eb7cd90ff5a8ebbf03",
+      "bytes": 814
+    },
+    "kernel": "sha256:d94285125fd0f9ad1e7189bb8a9bc5ade8b624018d157ef10f326f647638c82d",
+    "hosts": "sha256:c8dc127991dedb41ab6c7519edddcadd799061b44ecfc22c43fabe5004c8f786",
+    "revisions": [
+      {
+        "n": 4,
+        "digest": "sha256:0444145e340f547849cd5fbb0307f2288f0a6c4e6049478d98e7e05d38891d72",
+        "holds": true,
+        "examples": 1,
+        "digestOfExamples": "sha256:06ddf9b87f4c432ae9f0d4f1eed30fa4e22df3e91e0ed7a7fcec3275491a7267"
+      }
+    ]
+  },
+  "sources": {
+    "footer-open": {
+      "id": "footer-open",
+      "intent": "The view opened: what the console called it with, kept; what its instances heard starts over, as a new call makes everything anew.",
+      "given": [
+        {
+          "name": "links",
+          "type": "array"
+        }
+      ],
+      "steps": [
+        {
+          "name": "answer",
+          "expression": {
+            "op": "object",
+            "fields": {
+              "mountFooter": {
+                "op": "object",
+                "fields": {
+                  "links": {
+                    "op": "path",
+                    "path": "links"
+                  },
+                  "instances": {
+                    "op": "literal",
+                    "value": {}
+                  }
+                }
+              },
+              "raises": {
+                "op": "literal",
+                "value": []
+              }
+            }
+          }
+        }
+      ],
+      "outcomes": [
+        {
+          "id": "OPEN_DONE",
+          "classification": "success",
+          "when": true
+        }
+      ]
+    },
+    "footer-mount-footer": {
+      "id": "footer-mount-footer",
+      "intent": "mountFooter, run over what open kept and what its instances heard: its region’s members, drawn.",
+      "given": [
+        {
+          "name": "links",
+          "type": "array"
+        },
+        {
+          "name": "instances",
+          "type": "object"
+        }
+      ],
+      "steps": [
+        {
+          "name": "view",
+          "expression": {
+            "op": "array",
+            "items": [
+              {
+                "op": "object",
+                "fields": {
+                  "tag": "footer",
+                  "attrs": {
+                    "op": "object",
+                    "fields": {
+                      "class": "site-footer"
+                    }
+                  },
+                  "children": {
+                    "op": "array",
+                    "items": [
+                      {
+                        "op": "object",
+                        "fields": {
+                          "tag": "div",
+                          "attrs": {
+                            "op": "object",
+                            "fields": {
+                              "class": "wrap"
+                            }
+                          },
+                          "children": {
+                            "op": "array",
+                            "items": [
+                              {
+                                "op": "object",
+                                "fields": {
+                                  "tag": "img",
+                                  "attrs": {
+                                    "op": "object",
+                                    "fields": {
+                                      "src": "/circuit/assets/sfx-logo-wordmark.png",
+                                      "alt": "SFX"
+                                    }
+                                  },
+                                  "children": {
+                                    "op": "array",
+                                    "items": []
+                                  }
+                                }
+                              },
+                              {
+                                "op": "object",
+                                "fields": {
+                                  "tag": "span",
+                                  "attrs": {
+                                    "op": "object",
+                                    "fields": {
+                                      "class": "credit"
+                                    }
+                                  },
+                                  "children": {
+                                    "op": "array",
+                                    "items": [
+                                      "SideFX / a BPM Intelligence product"
+                                    ]
+                                  }
+                                }
+                              },
+                              {
+                                "op": "object",
+                                "fields": {
+                                  "tag": "nav",
+                                  "attrs": {
+                                    "op": "object",
+                                    "fields": {
+                                      "class": "links",
+                                      "aria-label": "Footer"
+                                    }
+                                  },
+                                  "children": {
+                                    "op": "flat-map",
+                                    "from": {
+                                      "op": "array",
+                                      "items": [
+                                        {
+                                          "op": "map",
+                                          "from": {
+                                            "op": "path",
+                                            "path": "links"
+                                          },
+                                          "as": "$6",
+                                          "value": {
+                                            "op": "object",
+                                            "fields": {
+                                              "tag": "a",
+                                              "attrs": {
+                                                "op": "object",
+                                                "fields": {
+                                                  "href": {
+                                                    "op": "path",
+                                                    "from": "$6",
+                                                    "path": "href"
+                                                  }
+                                                }
+                                              },
+                                              "children": {
+                                                "op": "array",
+                                                "items": [
+                                                  {
+                                                    "op": "to-text",
+                                                    "value": {
+                                                      "op": "path",
+                                                      "from": "$6",
+                                                      "path": "label"
+                                                    }
+                                                  }
+                                                ]
+                                              }
+                                            }
+                                          }
+                                        }
+                                      ]
+                                    },
+                                    "as": "$part",
+                                    "value": {
+                                      "op": "path",
+                                      "from": "$part",
+                                      "path": ""
+                                    }
+                                  }
+                                }
+                              },
+                              {
+                                "op": "object",
+                                "fields": {
+                                  "tag": "span",
+                                  "attrs": {
+                                    "op": "object",
+                                    "fields": {
+                                      "class": "release",
+                                      "id": "release"
+                                    }
+                                  },
+                                  "children": {
+                                    "op": "array",
+                                    "items": []
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "name": "drawn",
+          "provider": "embody",
+          "expression": {
+            "op": "object",
+            "fields": {
+              "region": "mount-footer",
+              "view": {
+                "op": "path",
+                "path": "view"
+              }
+            }
+          }
+        },
+        {
+          "name": "answer",
+          "expression": {
+            "op": "path",
+            "path": "drawn"
+          }
+        }
+      ],
+      "outcomes": [
+        {
+          "id": "MOUNT_FOOTER_DONE",
+          "classification": "success",
+          "when": true
+        }
+      ]
+    }
+  },
+  "evidence": {
+    "reading": {
+      "file": "circuit/footer.js",
+      "digest": "sha256:8364bae8fd9d99fbba9f082a43fbb1a8d0f2826c3c9500eb7cd90ff5a8ebbf03",
+      "bytes": 814,
+      "detections": 25
+    },
+    "writer": {
+      "command": "read-code-into-circuit",
+      "authority": "node-syntax-mappings.v1",
+      "revision": 4,
+      "origin": "local declared-provider qualification",
+      "program": "sha256:c49ea06de27241b408be2ab62d2db5a9fe16556fee01e44e3a723268f7dcf07f",
+      "mapping": "sha256:66461e0ef92954692b44366e43572ad839ee7e87b0f0ecadd17ba71d1d028812",
+      "lower": "sha256:043958d479ce1632821cd94e243d5e65e4b132d5c12f6a5ffb885b3e5995bafe"
+    },
+    "trace": {
+      "footer-open": [
+        {
+          "form": "type:links",
+          "by": "model",
+          "at": "given"
+        }
+      ],
+      "footer-mount-footer": [
+        {
+          "form": "draw:element",
+          "by": "rule",
+          "of": "draws",
+          "rule": "element",
+          "n": 1,
+          "line": 13,
+          "at": "view"
+        },
+        {
+          "form": "draw:element",
+          "by": "rule",
+          "of": "draws",
+          "rule": "element",
+          "n": 1,
+          "line": 14,
+          "at": "view"
+        },
+        {
+          "form": "draw:element",
+          "by": "rule",
+          "of": "draws",
+          "rule": "element",
+          "n": 1,
+          "line": 15,
+          "at": "view"
+        },
+        {
+          "form": "op:map",
+          "by": "rule",
+          "of": "iteration",
+          "rule": "map",
+          "n": 1,
+          "line": 15,
+          "at": "view"
+        },
+        {
+          "form": "draw:element",
+          "by": "rule",
+          "of": "draws",
+          "rule": "element",
+          "n": 1,
+          "line": 15,
+          "at": "view"
+        },
+        {
+          "form": "draw:element",
+          "by": "rule",
+          "of": "draws",
+          "rule": "element",
+          "n": 1,
+          "line": 16,
+          "at": "view"
+        },
+        {
+          "form": "op:array",
+          "by": "rule",
+          "of": "object-construction",
+          "rule": "array",
+          "n": 1,
+          "line": 12,
+          "at": "view"
+        },
+        {
+          "form": "draw:element",
+          "by": "rule",
+          "of": "draws",
+          "rule": "element",
+          "n": 1,
+          "line": 12,
+          "at": "view"
+        },
+        {
+          "form": "op:array",
+          "by": "rule",
+          "of": "object-construction",
+          "rule": "array",
+          "n": 1,
+          "line": 18,
+          "at": "view"
+        },
+        {
+          "form": "draw:element",
+          "by": "rule",
+          "of": "draws",
+          "rule": "element",
+          "n": 1,
+          "line": 18,
+          "at": "view"
+        },
+        {
+          "form": "draw:replace",
+          "by": "rule",
+          "of": "draws",
+          "rule": "replace-children",
+          "n": 1,
+          "line": 18,
+          "at": "view"
+        },
+        {
+          "form": "provider:embody",
+          "by": "rule",
+          "of": "draws",
+          "rule": "boundary.view",
+          "n": 1,
+          "line": 9,
+          "at": "drawn"
+        },
+        {
+          "form": "type:links",
+          "by": "model",
+          "at": "given"
+        }
+      ]
+    },
+    "holes": [],
+    "examples": [
+      {
+        "from": "/circuit/healthcare-solutions",
+        "pageDigest": "75887d52255a2426cfae6681e4e05bada6a68fd946ed507e853f616e055ea67f",
+        "holds": true,
+        "steps": [
+          {
+            "args": [],
+            "same": true,
+            "original": "sha256:be6131a2d20e5cff06c69eb0390dcba3953654e4366f9543d41d22945dd97e3d",
+            "generated": "sha256:be6131a2d20e5cff06c69eb0390dcba3953654e4366f9543d41d22945dd97e3d"
+          },
+          {
+            "args": [
+              [
+                {
+                  "label": "Home",
+                  "href": "/circuit/home"
+                },
+                {
+                  "label": "Healthcare Solutions",
+                  "href": "/circuit/healthcare-solutions"
+                }
+              ]
+            ],
+            "same": true,
+            "original": "sha256:383b472b7b02e2c0494e69dd6d67ffc14e66bb04fe40ea791b4e8db7450c82ce",
+            "generated": "sha256:383b472b7b02e2c0494e69dd6d67ffc14e66bb04fe40ea791b4e8db7450c82ce"
+          },
+          {
+            "args": [],
+            "same": true,
+            "original": "sha256:be6131a2d20e5cff06c69eb0390dcba3953654e4366f9543d41d22945dd97e3d",
+            "generated": "sha256:be6131a2d20e5cff06c69eb0390dcba3953654e4366f9543d41d22945dd97e3d"
+          },
+          {
+            "args": [],
+            "absent": true,
+            "same": true,
+            "original": "sha256:be6131a2d20e5cff06c69eb0390dcba3953654e4366f9543d41d22945dd97e3d",
+            "generated": "sha256:be6131a2d20e5cff06c69eb0390dcba3953654e4366f9543d41d22945dd97e3d"
+          }
+        ]
+      }
+    ],
+    "fixtures": [
+      {
+        "source": "footer-open",
+        "given": {
+          "links": [
+            {
+              "href": "/circuit/home",
+              "label": "Home"
+            },
+            {
+              "href": "/circuit/explorer",
+              "label": "Live Circuit"
+            },
+            {
+              "href": "/healthz",
+              "label": "Status"
+            }
+          ]
+        },
+        "answers": {},
+        "label": "port:open",
+        "from": "/circuit/healthcare-solutions",
+        "expect": {
+          "outcome": "OPEN_DONE"
+        }
+      },
+      {
+        "source": "footer-mount-footer",
+        "given": {
+          "links": [
+            {
+              "href": "/circuit/home",
+              "label": "Home"
+            },
+            {
+              "href": "/circuit/explorer",
+              "label": "Live Circuit"
+            },
+            {
+              "href": "/healthz",
+              "label": "Status"
+            }
+          ],
+          "instances": {}
+        },
+        "answers": {
+          "drawn": {
+            "drawn": 9,
+            "digest": "sha256:90eb73144418f0806ca786e947dcb7e947278f5bcd9d0d8c5c22e7774e0d88c3"
+          }
+        },
+        "label": "view:mount-footer",
+        "from": "/circuit/healthcare-solutions",
+        "expect": {
+          "outcome": "MOUNT_FOOTER_DONE"
+        }
+      }
+    ]
+  },
+  "proof": {
+    "file": "circuit/footer.js",
+    "fingerprint": "sha256:8fcf47db795560faea8dd25881eaf3cde600c449684acdb9c59c3bafef09e33c",
+    "original": "sha256:8364bae8fd9d99fbba9f082a43fbb1a8d0f2826c3c9500eb7cd90ff5a8ebbf03",
+    "writing": "sha256:0444145e340f547849cd5fbb0307f2288f0a6c4e6049478d98e7e05d38891d72",
+    "revision": 4,
+    "boundary": "sha256:0b8a26ae6b1eacbc5c9b9f34c817b50c9d4fd0336f18f6aaca02e14fd1ef96d8",
+    "sources": 2,
+    "fixtures": 2,
+    "passed": [
+      "mounted-view"
+    ],
+    "carriedFrom": {
+      "fingerprint": "sha256:cba7c0cf69b35612e4157b90a571ba002a2b9dde951f610b471113bd1f6c50c6",
+      "base": "fa5fd91ab1cff8eda6a73a2ffd4ea26124aa35ab",
+      "method": "Added only the root schema reference. The verified writing, caller boundary, approval and client observations are unchanged. Both fixture paths passed.",
+      "carriedFrom": {
+        "fingerprint": "sha256:b3d0bd0ad4e233b851f9c8fe05d83fde0609383d79ad66abe9d6e796d5da7223",
+        "base": "11222b1b47dc715394fa94f0f32efbeb33fc4701",
+        "delta": {
+          "live-circuit/circuit/kernel/js/stand-in.js": {
+            "before": "sha256:915109096d43982aba98b6382cb6b3ab1c8a6fa6f0e412fc7c72e94b9736b829",
+            "next": "sha256:c0b83677c81cbf7a89330a311b93049bb280d1241c570c642fc1c8d9d6a70a32",
+            "outsideValuePorts": "sha256:689b20ac15130f638aa74003fb179600ece86ca9667e8021bc3c41a65718d735"
+          },
+          "tools/frontend-kernel/script.mjs": {
+            "before": "sha256:c279de6b5f52e108da23deabb5bab1861c3d5b00a34280c3e7d31cbf80f7f3e7",
+            "next": "sha256:312000c633199ad36e8a2c64165cf358277b844ea94ff82a62a93438e480a7ec",
+            "outsideValuePorts": "sha256:b59b55da0a83c045da3b938bded93964ec1707f66bf77cca6de7914d871d7d3f"
+          }
+        },
+        "method": "Non-value boundary. Compared the unchanged branch of both programs and replayed both fixture paths. Original client observations retained.",
+        "carriedFrom": {
+          "fingerprint": "sha256:f8b9ee993716385c929d3000177dc719a841b889e4d2bc30ddd6ea86678b6e96",
+          "unchangedOperators": {
+            "before": "sha256:459197d5b32a382a9dde9a1a3557b3290ff42be9b918b34d51a5e934b2933b2c",
+            "next": "sha256:2c094299eb7e99de62470952dbd03e5e770157d9965bcb04c96d619bf36c5a80",
+            "added": "locale-sort",
+            "reference": "6e49aad23a7cb192c51b251f7c5ff86f9588cc9a"
+          },
+          "method": "An additional operator is not referenced in any source. All previously declared operators are byte-identical. Replayed both fixture paths.",
+          "carriedFrom": {
+            "fingerprint": "sha256:08ef153bf54f6eadb617a600d5abba975218bd7e24193ad7e8c711d2392b91eb",
+            "base": "6e49aad23a7cb192c51b251f7c5ff86f9588cc9a",
+            "delta": {
+              "live-circuit/circuit/kernel/js/stand-in.js": {
+                "before": "sha256:0aacb5ba4ef1cda88addd94179accef8be77e239277008e2a09eeb0394322651",
+                "next": "sha256:915109096d43982aba98b6382cb6b3ab1c8a6fa6f0e412fc7c72e94b9736b829",
+                "outsideValuePorts": "sha256:689b20ac15130f638aa74003fb179600ece86ca9667e8021bc3c41a65718d735"
+              },
+              "tools/frontend-kernel/script.mjs": {
+                "before": "sha256:0fc63777914b35980f63b2a667125cb303e27c7cb24658183b8def3ccbf0dab1",
+                "next": "sha256:c279de6b5f52e108da23deabb5bab1861c3d5b00a34280c3e7d31cbf80f7f3e7",
+                "outsideValuePorts": "sha256:b59b55da0a83c045da3b938bded93964ec1707f66bf77cca6de7914d871d7d3f"
+              }
+            },
+            "method": "Non-value boundary. Compared the unchanged branch of both programs and replayed both fixture paths. Original client observations retained.",
+            "carriedFrom": {
+              "fingerprint": "sha256:5f6b980a5860e1b58fbd4bf66a5a79ffd2971f913483fc1f6430553d9f9778d5",
+              "identicalInputs": {
+                "base": "0ab125e81ffbd7356b5b75a662e4aca852db3349",
+                "delta": {
+                  "migration.mjs": {
+                    "before": "sha256:04188cdf1b087aaa92536d940003b0be8b9061f62b0b6e241364ee06ac1aa318",
+                    "next": "sha256:aa719427a057d5546096df979d1721850a43aa1aa4e93c89586b8d1258c131fe"
+                  },
+                  "script.mjs": {
+                    "before": "sha256:a4a1b560c3d40f7f474636d7c0fd1df61204890ab74e503382acded4c9e40891",
+                    "next": "sha256:0fc63777914b35980f63b2a667125cb303e27c7cb24658183b8def3ccbf0dab1"
+                  },
+                  "retained.mjs": {
+                    "next": "sha256:683d1c7cc9a45a8d6ee04dff264f138bfb88687dcef7a75d0c32acaddd70fd03"
+                  }
+                },
+                "method": "Compared validators on inline evidence by identity and reproduced both fixture paths. Prior client observations retained."
+              },
+              "carriedFrom": {
+                "fingerprint": "sha256:bb4d3151200c25303c8510b01a2a4a41a5965210606dfc377366a1b9514afd02",
+                "identicalPackage": {
+                  "base": "bda68362825279e8aaa1b9626464e9da14f3e53a",
+                  "input": "deploy/frontend/prepare.mjs",
+                  "previous": "sha256:a50e02223ac7699c595dc11d159dce356a76ddc14b6eada638d78631df0bd86c",
+                  "next": "sha256:40c617e94672073672cfcaaf2ebf5b5b6f15dc57f8def247bd4682a100b5cff0",
+                  "files": 727,
+                  "package": "sha256:6d5542072b2fafbc1b3b20914be771d9f7f545bf35c6d3a518626e59c9fb2c2f"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

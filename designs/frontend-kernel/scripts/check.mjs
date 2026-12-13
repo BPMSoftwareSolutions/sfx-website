@@ -23,7 +23,7 @@ import { circuitDocOfSej } from '../../circuit-maintenance/js/from-sej.js';
 import { layoutCircuit } from '../../circuit-maintenance/js/layout.js';
 import { bundle } from './bundle.mjs';
 import { DESIGN, writtenOf } from './compose.mjs';
-import { validator } from './bundle.mjs';
+import { validator, sejSchema } from './bundle.mjs';
 import { canonical } from '../../circuit-maintenance/js/declaration.js';
 import { kernelsDoc } from './kernels.mjs';
 import { fixtureRun } from '../js/kernel.js';
@@ -66,10 +66,14 @@ for (const m of /** @type {any[]} */ (Object.values(D.modules))) {
   }
 }
 
-// Every source the design's writer writes, at every revision of the rules, holds the shared SEJ source contract, as a converted file's
-// sources must when they load.
+// Every source the design's writer writes, at every revision of the rules, holds the shared SEJ source contract the engine draws by, and
+// the source definition of the schema sfx-platform holds its converted files to (as taken), as a converted file's sources must when they load.
 const sourceOk = /** @type {any} */ (validator().getSchema('https://www.sidefx.io/designs/circuit-maintenance/sej-source.draft.json'));
-for (const m of /** @type {any[]} */ (Object.values(D.modules))) for (const r of M.writes.revisions) for (const src of Object.values(writtenOf(m.id, r.n).sources)) ok(sourceOk(src), `${m.id}: revision ${r.n} writes ${/** @type {any} */ (src).id}, which breaks the SEJ source contract: ${JSON.stringify(sourceOk.errors?.slice(0, 2))}`);
+const takenOk = sejSchema().source;
+for (const m of /** @type {any[]} */ (Object.values(D.modules))) for (const r of M.writes.revisions) for (const src of Object.values(writtenOf(m.id, r.n).sources)) {
+  ok(sourceOk(src), `${m.id}: revision ${r.n} writes ${/** @type {any} */ (src).id}, which breaks the SEJ source contract: ${JSON.stringify(sourceOk.errors?.slice(0, 2))}`);
+  ok(takenOk(src), `${m.id}: revision ${r.n} writes ${/** @type {any} */ (src).id}, which the converted files' schema refuses: ${JSON.stringify(takenOk.errors?.slice(0, 2))}`);
+}
 
 // Needs: every one a beat files is kept, every beat a need names is a beat, and every operator names its need.
 const beatIds = new Set(Object.values(D.scenes).flatMap((/** @type {any} */ s) => beatsOf(s).map((/** @type {any} */ b) => `${s.id}#${b.id}`)));
@@ -141,7 +145,7 @@ for (const [id, scene] of Object.entries(D.scenes)) {
 }
 /**
  * A scene that loads converted files ends with every document it loads opened. Every document kept loads as the boot loads it: its seal,
- * its boundary, its pins, its parity and the original it replaced all agree with what it holds, and what the SEJ source contract finds in it
+ * its boundary, its pins, its parity and the original it replaced all agree with what it holds, and what the schema it names finds in it
  * is filed as a need on a beat that shows it. Each source the scene opens stands the frontend kernel over every host provider it calls;
  * each fixture that carries its inputs holds here through the kernel, and those that name them by digest are the ones the proof counts.
  * @param {any} scene @param {Set<string>} opened

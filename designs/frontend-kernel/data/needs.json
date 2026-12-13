@@ -86,22 +86,11 @@
       ]
     },
     {
-      "id": "sej-source-conformance",
-      "where": "api-catalogue",
-      "ref": "coding-agent#read-code",
-      "title": "Every source written by rule holds the shared SEJ source contract",
-      "what": "The writer (read-code-into-circuit, node-syntax-mappings.v1 revision 12) writes each outcome's when as a bare true, and some step names in camel case. Circuit maintenance's SEJ source contract wants an expression there ({op: literal, value: true}) and step names in kebab case. All fifteen converted documents carry the first; the playback clock carries both. The route is a revision of the writing rules: the writer writes what the contract holds, every converted file is written again and its parity run again, and the boot holds each source to the contract as it loads, a source that fails being a finding, never a document that boots.",
-      "beats": [
-        "load#contract",
-        "load#end"
-      ]
-    },
-    {
       "id": "sej-file-spec",
       "where": "api-catalogue",
       "ref": "coding-agent#read-code",
       "title": "Each converted source carries its canonical feature spec",
-      "what": "The converted documents carry each source's intent and no feature spec, so a click on a part shows its SEJ and who wrote it but no piece of a spec beside it, and nothing holds the spec and the SEJ in step. The writing writes each source's spec as the design's scenes do (purpose, input, event, outcomes, providers and a scenario for each fixture), the model writing only its sentences, and the document carries it with the source.",
+      "what": "The converted documents carry each source's intent and no feature spec: the schema sfx-platform holds them to keeps a place for it (each source's feature), and no document fills it yet, so a click on a part shows its SEJ and who wrote it but no piece of a spec beside it, and nothing holds the spec and the SEJ in step. The writing writes each source's spec as the design's scenes do (purpose, input, event, outcomes, providers and a scenario for each fixture), the model writing only its sentences, and the document carries it with the source.",
       "beats": [
         "load#step"
       ]

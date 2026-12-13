@@ -13,7 +13,7 @@
     {
       "id": "frontend-kernel",
       "scenes": 3,
-      "digest": "sha256:eb4c0d0596d1110da4080f1fbc81209f1577091fcbbaf7d4b96d3be448ca9edc"
+      "digest": "sha256:dd2833c3685cc7efcc5c9da7e61d53383492400c9a69bb168bd18359aa8b0e1f"
     }
   ],
   "surfaces": [
@@ -91,7 +91,7 @@
       "title": "A converted file opens as a circuit",
       "surface": "frontend-kernel",
       "replay": "live-circuit/circuit/agent/frontend/scenes.test.mjs",
-      "digest": "sha256:016dfbb04e81dcf6311ca57d5c0af74a18fddfbe51416bf3e3a1f4f2693ed319",
+      "digest": "sha256:9954e94dae74414b6d33b576a7de92b1f2cb1f5e69b836823006bb81c8f82a93",
       "chapters": [
         {
           "id": "open",
@@ -1871,7 +1871,7 @@
       {
         "design": "frontend-kernel",
         "name": "styles/frontend.css",
-        "digest": "sha256:e0836f2c54e0f2e014d1e87c8f32b40a0791f65aca107bd0d0e8eac6237bcad3"
+        "digest": "sha256:cb8b835e63e080bb80157b5344aff8cdd5f8da76c489fc98549b8f493c13300b"
       }
     ]
   },

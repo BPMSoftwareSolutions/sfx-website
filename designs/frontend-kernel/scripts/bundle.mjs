@@ -88,18 +88,32 @@ function authoredOf(scene, sej, m) {
   return out;
 }
 
+/** What was taken from sfx-platform, kept as it is kept there from its root, so every document's $schema names the schema beside it. */
+const TAKEN = path.join(DESIGN, 'data/sej-files');
 /**
- * The SEJ files sfx-platform's conversion wrote, as taken (data/sej-files.json), each loaded as the page boots one: held to its contract,
- * every digest it carries worked out again from what it holds (the boundary and each source against their pins, the writing parity ran
- * and held, the original it retired, what the person approved), its sources held to the SEJ source contract, each finding kept with the
- * source and place it is at. Keyed by its path without .sej.json.
+ * The schema sfx-platform holds its SEJ documents to (.sej.schema.json, generated there from the shared source, writing and manifest
+ * contracts), as taken: the whole document by its root, and one source by #/$defs/source, as sfx-platform's validator selects them.
+ */
+export function sejSchema() {
+  const text = fs.readFileSync(path.join(TAKEN, '.sej.schema.json'), 'utf8').replace(/\r\n/g, '\n');
+  const ajv = new Ajv2020({ allErrors: true, strict: false });
+  ajv.addSchema(JSON.parse(text), 'sej');
+  return { path: path.join(TAKEN, '.sej.schema.json'), digest: sha256(text), document: /** @type {any} */ (ajv.getSchema('sej')), source: /** @type {any} */ (ajv.getSchema('sej#/$defs/source')) };
+}
+
+/**
+ * The SEJ files sfx-platform's conversion wrote, as taken (data/sej-files.json), each loaded as the page boots one: held to the schema its
+ * $schema names (sfx-platform's, taken beside it), every digest it carries worked out again from what it holds (the boundary and each
+ * source against their pins, the writing parity ran and held, the original it retired, what the person approved), each finding kept with
+ * the source and place it is at. Keyed by its path without .sej.json.
  * @param {any} ajv @param {any} inventory @param {Set<string>} opened the documents a scene opens
  */
 function loadedOf(ajv, inventory, opened) {
-  hold(ajv, 'sej-files', mine('data/sej-files.json'), 'data/sej-files.json');
+  const taken = mine('data/sej-files.json');
+  hold(ajv, 'sej-files', taken, 'data/sej-files.json');
   const ids = new Map(inventory.folders.flatMap((/** @type {any} */ f) => f.files.map((/** @type {any[]} */ [n]) => [(f.path ? f.path + '/' : '') + n, `${f.id}/${n}`])));
-  const sourceOk = ajv.getSchema('https://www.sidefx.io/designs/circuit-maintenance/sej-source.draft.json');
-  const base = path.join(DESIGN, 'data/sej-files');
+  const schema = sejSchema();
+  const base = path.join(TAKEN, taken.from.path);
   /** @param {string} d @returns {string[]} */
   const walk = (d) => fs.readdirSync(path.join(base, d), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(d ? `${d}/${e.name}` : e.name) : [d ? `${d}/${e.name}` : e.name]));
   /** @type {Record<string, any>} */
@@ -107,7 +121,6 @@ function loadedOf(ajv, inventory, opened) {
   for (const p of walk('').filter((x) => x.endsWith('.sej.json')).sort()) {
     // The seal is the page's: the document's text, its line ends made one, as the boot reads it.
     const text = fs.readFileSync(path.join(base, p), 'utf8').replace(/\r\n/g, '\n'), doc = JSON.parse(text);
-    hold(ajv, 'sej-file', doc, `data/sej-files/${p}`);
     const id = p.slice(0, -'.sej.json'.length), W = doc.written, file = ids.get(doc.file);
     if (doc.file !== `${id}.js`) throw new Error(`data/sej-files/${p} stands for ${doc.file}`);
     if (!file) throw new Error(`data/sej-files/${p}: the listing has no ${doc.file}`);
@@ -116,7 +129,14 @@ function loadedOf(ajv, inventory, opened) {
     const pinOf = (/** @type {string} */ s) => pins.find((/** @type {any} */ x) => x.id === s);
     const ran = doc.parity.revisions.find((/** @type {any} */ r) => r.n === W.revision.n && r.digest === W.revision.digest);
     const A = doc.boundary.approval;
-    const findings = Object.values(doc.sources).flatMap((/** @type {any} */ s) => (sourceOk?.(s) ? [] : (sourceOk?.errors ?? []).map((e) => ({ source: s.id, at: e.instancePath, says: e.message ?? '' }))));
+    // Held as sfx-platform's validator holds it: the schema it names must be the one taken, and the whole document must hold it. A finding
+    // keeps the source it is in (or the member of the document) and its place; the if-then wrappers that only point at one are left out.
+    const named = path.resolve(path.dirname(path.join(base, p)), doc.$schema ?? '') === schema.path;
+    const errors = schema.document(doc) ? [] : /** @type {any[]} */ (schema.document.errors).filter((e, _, all) => e.keyword !== 'if' || all.every((x) => x.keyword === 'if'));
+    const findings = [
+      ...(named ? [] : [{ source: '$schema', at: '/$schema', says: `names ${doc.$schema ?? 'no schema'}, not the schema taken beside it` }]),
+      ...errors.map((e) => { const [, member, src] = e.instancePath.split('/'); return { source: member === 'sources' && src ? src : member || 'document', at: e.instancePath, says: e.message ?? '' }; }),
+    ];
     const loads = [
       { id: 'seal', holds: true, value: sha256(text) },
       { id: 'boundary', holds: pins.length === W.sources.length && pins.every((/** @type {any} */ x) => x.boundary === boundary), value: boundary },
@@ -124,7 +144,7 @@ function loadedOf(ajv, inventory, opened) {
       { id: 'parity', holds: !!ran?.holds && pins.every((/** @type {any} */ x) => x.parity === W.revision.digest), value: W.revision.digest },
       { id: 'original', holds: sha256(code) === doc.parity.copy.digest && pins.every((/** @type {any} */ x) => x.original === doc.parity.copy.digest), value: doc.parity.copy.digest },
       { id: 'approved', holds: A.original === doc.parity.copy.digest && A.writing === W.revision.digest && A.boundary === boundary, value: A.writing },
-      { id: 'contract', holds: !findings.length, value: findings.length },
+      { id: 'contract', holds: !findings.length, value: schema.digest },
     ];
     const E = doc.evidence ?? {};
     // Every document is checked as it loads; one a scene opens comes whole, and the rest as what Files and the review draw of them, so the

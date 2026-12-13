@@ -1,6 +1,6 @@
 {
   "$schema": "../contracts/sej-files.draft.schema.json",
-  "about": "The console's files sfx-platform's frontend kernel has converted so far: each SEJ document as it stands where its file stood, and the original it retired, taken as text byte for byte. The design loads each as the page boots it and draws it as an inspectable circuit.",
-  "from": { "repository": "sfx-platform", "commit": "e602573958f079c3ec7932e52c375f018379ab3b", "at": "2026-12-13T01:28:28-05:00", "path": "live-circuit/circuit" },
+  "about": "The console's files sfx-platform's frontend kernel has converted so far, and the schema it holds them to: each SEJ document as it stands where its file stood, the original it retired, and .sej.schema.json, taken as text byte for byte and kept as sfx-platform keeps them from its root, so each document's $schema names the schema beside it. The design loads each as the page boots it, holds it to that schema and draws it as an inspectable circuit.",
+  "from": { "repository": "sfx-platform", "commit": "b1d0d639463ae5e2cee2d3a49bb34f48738a4475", "at": "2026-12-13T07:39:55-05:00", "path": "live-circuit/circuit", "schema": ".sej.schema.json" },
   "taken": "2026-12-13"
 }

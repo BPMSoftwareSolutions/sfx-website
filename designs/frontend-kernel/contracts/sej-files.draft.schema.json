@@ -2,24 +2,60 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://www.sidefx.io/designs/frontend-kernel/sej-files.draft.json",
   "title": "The SEJ files taken",
-  "description": "data/sej-files.json: where the SEJ files in data/sej-files were taken from, as text, once: sfx-platform's console at one commit, each converted file's SEJ document byte for byte with the original it retired (retirement/). The design loads them as the page boots one (scripts/bundle.mjs) and nothing here reads sfx-platform; a later conversion is taken again at its own commit, replacing these.",
+  "description": "data/sej-files.json: where what is in data/sej-files was taken from, as text, once: sfx-platform at one commit, kept as it is kept there from its root. Each converted file's SEJ document byte for byte with the original it retired (retirement/), under the folder path names, and the schema sfx-platform holds them to at the root, so each document's $schema resolves to it here as it does there. The design loads them as the page boots one and holds each to that schema (scripts/bundle.mjs); nothing here reads sfx-platform, and a later conversion is taken again at its own commit, replacing these.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["$schema", "about", "from", "taken"],
+  "required": [
+    "$schema",
+    "about",
+    "from",
+    "taken"
+  ],
   "properties": {
-    "$schema": { "const": "../contracts/sej-files.draft.schema.json" },
-    "about": { "type": "string", "minLength": 1, "maxLength": 600 },
+    "$schema": {
+      "const": "../contracts/sej-files.draft.schema.json"
+    },
+    "about": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 600
+    },
     "from": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["repository", "commit", "at", "path"],
+      "required": [
+        "repository",
+        "commit",
+        "at",
+        "path",
+        "schema"
+      ],
       "properties": {
-        "repository": { "const": "sfx-platform" },
-        "commit": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
-        "at": { "type": "string", "format": "date-time" },
-        "path": { "type": "string", "minLength": 1, "description": "The folder the files were taken from, which data/sej-files stands for." }
+        "repository": {
+          "const": "sfx-platform"
+        },
+        "commit": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The folder the documents were taken from, kept under data/sej-files at the same path."
+        },
+        "schema": {
+          "const": ".sej.schema.json",
+          "description": "The schema sfx-platform holds every SEJ document to, at its root and so at data/sej-files: the one each document's $schema names."
+        }
       }
     },
-    "taken": { "type": "string", "format": "date" }
+    "taken": {
+      "type": "string",
+      "format": "date"
+    }
   }
 }

@@ -317,7 +317,7 @@
     "needsHead": "What the backend must add",
     "hostsHead": "Host providers",
     "loadedHead": "Converted files, loaded as circuits",
-    "loadedAbout": "The SEJ documents sfx-platform's frontend kernel has written so far, taken as text at {commit}. Each loads as the boot loads it: every digest it carries worked out again from what it holds, its sources held to the shared SEJ source contract, each drawn as its circuit.",
+    "loadedAbout": "The SEJ documents sfx-platform's frontend kernel has written so far, taken as text at {commit}. Each loads as the boot loads it: every digest it carries worked out again from what it holds, held to the schema it names (sfx-platform's .sej.schema.json, taken beside it), each source drawn as its circuit.",
     "loadedCols": [
       "Document",
       "Kind",
@@ -387,16 +387,16 @@
           "about": "What the person approved, by digest: this original, this writing and this boundary."
         },
         "contract": {
-          "label": "SEJ contract",
+          "label": "Schema",
           "glyph": "contract",
-          "about": "Every source holds the SEJ source contract the shared engine draws and runs by."
+          "about": "The document holds the schema its $schema names, the one sfx-platform holds every SEJ document to (.sej.schema.json): each source, its boundary, its writing, its evidence and its proof. By the schema's digest:"
         }
       },
       "holds": "Holds",
-      "findings": "What the contract finds",
+      "findings": "What the schema finds",
       "findingsN": "{n} in {sources} sources",
-      "route": "Written by the writing rules, so mended there: a revision of the rules writes it again, and the file is written again and its pins renewed. The design's writer writes it so from 2026-12-13.",
-      "noFindings": "Every source holds the SEJ source contract."
+      "route": "Written by the writing rules and the migration tools, so mended there: a revision of the rules writes it again, the file is written again and its pins renewed, and the boot never runs a document its schema refuses.",
+      "noFindings": "The document holds the schema it names, every source and every record of its writing and its proof."
     },
     "boundary": {
       "head": "The module",

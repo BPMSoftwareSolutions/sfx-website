@@ -1,6 +1,6 @@
 # The frontend kernel in sfx-platform: the integration plan
 
-**As of:** 2026-12-12, revised the same day: the SEJ is written by rule; revised 2026-12-13: a converted file opens as an inspectable circuit, and what loading found is corrected (see [What this revision changes](#what-this-revision-changes)). **For:** sfx-platform's coding agent.
+**As of:** 2026-12-12, revised the same day: the SEJ is written by rule; revised 2026-12-13: a converted file opens as an inspectable circuit, and what loading found is corrected; revised again the same day: every document is held to your own `.sej.schema.json` (see [What this revision changes](#what-this-revision-changes)). **For:** sfx-platform's coding agent.
 
 **The design:** [`designs/frontend-kernel/`](../designs/frontend-kernel/README.md) in sfx-website, at the commit of 2026-12-12 that adds this plan (`git log -1 --format=%H -- docs/frontend-kernel-integration.md`). Its three scenes, *A view becomes SEJ* (`navigation`), *Time becomes SEJ* (`playback-clock`) and *A converted file opens as a circuit* (`load`), are this plan's acceptance. Its other eight use cases are in its `data/uses.json`, every one of the console's 181 files placed in exactly one. Their files are converted by the same writer, use case by use case, without waiting for more scenes (decision 13).
 
@@ -37,10 +37,10 @@ If you adopted the first revision of this plan, this is what changes. Everything
 5. **The other 179 files don't wait.** They are converted by the same writer, use case by use case, with approvals by pattern and only exceptions coming back. The first boundary revision the sweep adds is a module of exported functions, the shape 17 of the 20 copied files have (decision 13).
 6. **The need `conditional-scenario` is gone.** The writer runs a method the class calls on itself in place, so no scenario enters another.
 
-On 2026-12-13, the design took the fifteen `.sej.json` documents sfx-platform had written at `e602573` (2026-12-13T01:28:28-05:00) and loaded them, as text, the way `kernel/js/boot.js` loads them. Every pin held. This revision adds:
+On 2026-12-13, the design took the `.sej.json` documents sfx-platform had written and loaded them, as text, the way `kernel/js/boot.js` loads them: fifteen at `e602573` (01:28), then twenty-four at `b1d0d63` (07:39) with `.sej.schema.json`, the schema you now hold every document to, taken beside them. Every pin held, and every document holds its schema. This revision adds:
 
 7. **A converted file opens as an inspectable circuit.** Files links each `.sej.json` document, and the document's screen shows it checked as it loads, its module, each source drawn as its circuit with who wrote every part, the original it replaced with those lines lit, and its proof (decision 14, the scene `load`).
-8. **Every source holds the shared SEJ source contract.** All fifteen documents write each outcome's `when` as a bare `true`, and the playback clock names eleven steps in camel case. The contract wants an expression (`{"op": "literal", "value": true}`) and kebab-case names. The design's own writer wrote both until 2026-12-13, and you inherited them from it. The route is one revision of the writing rules, then every file written again, and then `boot.js` holds each source to the contract as it loads (decision 14).
+8. **Every document holds `.sej.schema.json`.** Your schema, built by `tools/frontend-kernel/build-sej-schema.mjs` and checked by `tools/frontend-kernel/validate-sej.mjs`, is the contract a document loads by: the load's `contract` check holds the document to the schema its `$schema` names, and the boot runs no document it refuses (decision 14). All twenty-four hold it. Its frontend source accepts an outcome's `when` as `true` and step names in camel case, so this revision asks no change to the writing rules for either. An earlier text of this item asked for one; that request is withdrawn.
 9. **Each source carries its spec.** The documents keep each source's `intent` and no `feature`, so nothing holds a spec and its SEJ in step. The writing writes each source's spec, the model writing only its sentences (decision 14).
 
 ## What the owner asked for
@@ -76,7 +76,7 @@ The owner, on SEJ, kernels, fixtures, panels and inference (recorded in sfx-webs
 | **Files** | The owner's listing by folder: each file's size, the mechanics and effects the rules found in it, its state (code, SEJ, replaced, staying), and the ten use cases in order |
 | **A file** | Its mechanics, detected by rule: a tile for each with its count; one pressed lights every line it was found on and shows its rules beside each place. Then the circuit the shared engine draws from the SEJ, with `node-page` over every host provider; a click on a part shows its SEJ and spec, linked. Then the code in colour, the SEJ with the strip of the last step's change, the ports, parity as the browser kept it, the fixtures run through the kernel, and the file and the kernel live side by side |
 | **Kernel** | Its loop, its host providers and their contracts, how mechanics are detected (every rule), what code becomes, its operators and its manifest |
-| **A converted file's document** | Checked as it loads, as the boot checks it and against the SEJ source contract; its module; each source's circuit, a part pressed showing its SEJ, its spec and who wrote it, its lines lit in the original; and its proof (decision 14) |
+| **A converted file's document** | Checked as it loads, as the boot checks it and against `.sej.schema.json`; its module; each source's circuit, a part pressed showing its SEJ, its spec and who wrote it, its lines lit in the original; and its proof (decision 14) |
 
 **The conversion, a coding agent conversation in the one dock.** The person asks the agent to convert a file. The dock shows the plan:
 
@@ -421,7 +421,7 @@ The dock is the shell's panel `agent`. Each panel is drawn with its handle by th
 
 ### 14. A converted file opens as an inspectable circuit
 
-**Read against** sfx-platform at `e602573`, where fifteen files stand as `.sej.json` documents beside where the code stood, their originals in `retirement/`. The scene `load` opens two of them: `workbench/js/graph-of.sej.json` (a library of two functions, writer revision 12) and `footer.sej.json` (a view whose second function draws through embody).
+**Read against** sfx-platform at `b1d0d63`, where twenty-four files stand as `.sej.json` documents beside where the code stood, their originals in `retirement/`, each naming `.sej.schema.json` at the repository's root by its `$schema`. The scene `load` opens two of them: `workbench/js/graph-of.sej.json` (a library of two functions, writer revision 12) and `footer.sej.json` (a view whose second function draws through embody).
 
 **Files.** A file that has a document is in the state *SEJ document* (`files.states.document`), and its name is the document's (`graph-of.sej.json`), a link to it (`/circuit/agent?frontend=doc&doc=<path without .sej.json>`). The listing's head adds how many documents there are (`files.documents`), with `{commit}` filled by the commit the app was built at.
 
@@ -438,7 +438,7 @@ The dock is the shell's panel `agent`. Each panel is drawn with its handle by th
    | `parity` | the parity revision with `written.revision`'s `n` and `digest` holds, and every pin's `parity` is that digest |
    | `original` | the retired copy's sha256 equals `parity.copy.digest`, and every pin's `original` is that digest |
    | `approved` | `boundary.approval` names that original, that writing and that boundary |
-   | `contract` | every source holds `sej/contracts/sej-source.schema.json`; each finding is kept with its source, its place and what it says |
+   | `contract` | the document's `$schema` resolves to `.sej.schema.json`, and the document holds it as `validate-sej.mjs` holds an installed module (the root, which selects `frontend` or `tool`); each finding is kept with its source (or the document's member), its place and what it says, and the tile shows the schema's digest |
 
    A check that doesn't hold is drawn amber with its findings grouped by place and message, and the route (`sejFile.load.route`) under them.
 3. **The module:** its kind as a tile (`sejFile.kinds`: library, view, machine, script), a button for each port that opens its source, a guide for each file that calls it with the names it imports, and the checks its boundary is proved by.
@@ -448,12 +448,13 @@ The dock is the shell's panel `agent`. Each panel is drawn with its handle by th
 
 **The order for what loading found**, before the sweep converts another file (decision 13):
 
-1. **One revision of the writing rules** (your revision 13 of `node-syntax-mappings`) writes an outcome taken whenever it's reached as `{"op": "literal", "value": true}`, and each step's name in kebab case (`base = kebab(base)` before the name is made unique, as the design's `js/writer.js` does).
-2. **The same revision writes each source's spec** (`feature`, held to `sej/contracts/feature-spec.schema.json`), its structure projected from the source and its sentences asked of the model in the rounds decision 4 holds. A source and its spec are kept in step: `featureFindingsOf` finds nothing on any source.
-3. **Every converted file is written again** at that revision, its parity run again and its fixtures again, its pins renewed and its approval made again by pattern. Nothing is edited by hand.
-4. **Then `boot.js` holds each source to the SEJ source contract** as it loads. A source that fails is a finding on the document's screen and doesn't boot.
+1. **One revision of the writing rules writes each source's spec** (`feature`, the place `.sej.schema.json` keeps for it in a source, held to `sej/contracts/feature-spec.schema.json`), its structure projected from the source and its sentences asked of the model in the rounds decision 4 holds. A source and its spec are kept in step: `featureFindingsOf` finds nothing on any source.
+2. **Every converted file is written again** at that revision, its parity run again and its fixtures again, its pins renewed and its approval made again by pattern. Nothing is edited by hand.
+3. **`boot.js` runs no document its schema refuses.** The `contract` check is a finding on the document's screen, and a document that fails it doesn't boot.
 
-**The page scripts.** `website`, `explorer-shell`, `home`, `login`, `page` and `place` call embody with element actions (`read`, `set`, `attribute`, `toggle`, `focus`, `listen`, each on a target by `css`, `id` or the event's target). The design's embody contract takes a region and a view tree only, and the design has no script shape. A script is a new boundary shape, so it is the design's to add, as decision 13 routes every new shape, and this plan gains a revision when it does. Until then, keep the element actions exactly as your writer wrote them and as their parity held them. Don't widen `kernel.json`'s embody contract on your own.
+The writing rules keep writing what `.sej.schema.json` holds. The design's own writer writes an outcome taken whenever it's reached as `{"op": "literal", "value": true}` and step names in kebab case; the schema holds both forms and yours, so neither writer changes for it.
+
+**The page scripts.** `website`, `explorer-shell`, `home`, `login`, `page` and `place` call embody with element actions (`read`, `set`, `attribute`, `toggle`, `focus`, `listen`, each on a target by `css`, `id` or the event's target). Your schema names the shape (`written.original.kind` `script`, proved by `boundary.checks` `["script"]`), and the document's screen draws it as a kind (`sejFile.kinds.script`). The design's embody contract still takes a region and a view tree only, so embody's element actions are the design's to add, as decision 13 routes every new shape, and this plan gains a revision when it does. Until then, keep the element actions exactly as your writer wrote them and as their parity held them. Don't widen `kernel.json`'s embody contract on your own.
 
 **Proved by:** the scene `load` replayed against the page (decision 11), and Tests 1 and 4.
 
@@ -483,8 +484,8 @@ live-circuit/circuit/
     js/kernel.js                   the loop over sej/js/sej.js, and fixtureRun (decision 1)
     js/hosts.js                    embody, clock and timer; the rest with their use cases (decision 8)
     js/operators.js                entries and json-text; the coding agent's declared operators by import (decision 9)
-    js/boot.js                     the manifest read once; only matching digests run (decision 7); each source held to the
-                                   SEJ source contract once every file is written again (decision 14)
+    js/boot.js                     the manifest read once; only matching digests run (decision 7); no document booted
+                                   that .sej.schema.json refuses (decision 14)
     js/loads.js                    the checks a document loads by, taken out of boot.js, for the boot and the screen (decision 14)
     js/stand-in.js                 standIn(module, kernel), from the writer's original and ports (decision 6)
     contracts/                     the design's kernel, module, parity, fixtures, view, inventory and uses, .draft dropped
@@ -593,7 +594,7 @@ sfx-website's [`docs/integration/`](integration/README.md) holds its contracts, 
 
 <!-- coverage:begin: written by docs/integration/scripts/coverage.mjs from docs/integration/plans/frontend-kernel.json and the designs' data. Do not edit it by hand: run the tool. -->
 
-**The map:** [`docs/integration/coverage/frontend-kernel.json`](integration/coverage/frontend-kernel.json), held to [its contract](integration/contracts/coverage.draft.schema.json). Map digest `sha256:ca1aae106deb096218face3497a7f0c879350ac67dfa5a482208fd5200146d53`. Every count here is the map's, read from the designs' data; where other prose in this plan gives a different number, the map is right.
+**The map:** [`docs/integration/coverage/frontend-kernel.json`](integration/coverage/frontend-kernel.json), held to [its contract](integration/contracts/coverage.draft.schema.json). Map digest `sha256:22f9edec3681d1e428412ce4a6dce46d388f847d89f7c5b710fa766665ec425a`. Every count here is the map's, read from the designs' data; where other prose in this plan gives a different number, the map is right.
 
 | Design | Plays on | Replayed by | Scenes | Screens | Beats | With SEJ edits | The agent's | Hooks |
 |---|---|---|---|---|---|---|---|---|
@@ -633,7 +634,7 @@ sfx-website's [`docs/integration/`](integration/README.md) holds its contracts, 
 
 All of these are driven by the contracts, the data and the kept evidence. None types an expected word, value, selector or count.
 
-1. **`kernel/contracts.test.mjs`:** every file is registered once; every served file is in `web-assets.mjs`, and no kept evidence is; every document holds its contract, the manifest's digests included. Every `.sej.json` document loads with all seven of decision 14's checks holding, through `js/loads.js`, the contract check included once every file is written again.
+1. **`kernel/contracts.test.mjs`:** every file is registered once; every served file is in `web-assets.mjs`, and no kept evidence is; every document holds its contract, the manifest's digests included. Every `.sej.json` document loads with all seven of decision 14's checks holding, through `js/loads.js`, the contract check holding `.sej.schema.json` as `validate-sej.mjs` does.
 2. **`kernel/kernel.test.mjs`:** the loop as decision 1 says it, over the kept examples: one event at a time, a failure commits nothing, raised ports run before waiting events, every host call resolved by its profile with its request and answer held. `sej.js` answers every kernel vector with the two operators registered.
 3. **`agent/frontend/reading.test.mjs`,** over the kept reading and the kept rules:
    - every rule's forms and every plain kind's operators are operators `sej.js` evaluates;
@@ -707,7 +708,7 @@ Every item below holds:
 - The coverage gate (`node tools/coverage/coverage.mjs frontend-kernel`) finds every item of this plan's map evidenced: every beat of all three scenes held with its hooks found, every capture shot with its console clean and nothing admitted, every panel, every contract and the stylesheet, every provider under its kernel.
 - `read-code-into-circuit` answers the kept reading for all 20 files and the kept writing for both converted files, from the authority's revision.
 - Both files are removed, their fourteen sources pinned in the manifest, and the console does everything it did, its tests passing.
-- Every converted file's document opens as decision 14 draws it and loads with all seven checks holding, every source holding the SEJ source contract and carrying its spec.
+- Every converted file's document opens as decision 14 draws it and loads with all seven checks holding, every document holding `.sej.schema.json` and every source carrying its spec.
 - Every file of use cases 3 to 10 is on SEJ or is data the sources read where it is kept, each held by parity and fixtures, and `dom.js` has left with its last importer.
 - Tests 1 to 9 pass.
 - Every need in decision 10 is served on staging or requested where this plan says.

@@ -2,7 +2,7 @@
   "$schema": "../../contracts/scene.draft.schema.json",
   "id": "load",
   "title": "A converted file opens as a circuit",
-  "about": "sfx-platform's frontend kernel has converted fifteen of the console's files so far. Each stands as an SEJ document where its code stood, and the page boots from it. This scene opens two of them as they are kept: the workbench's graph reader, a library of two functions, and the footer, a view the embody host draws. Each is checked as it loads, the way the boot checks it, and held to the shared SEJ source contract; each source is drawn as the circuit the shared engine draws from it, every part showing its SEJ and who wrote it, beside the original it replaced and its proof. Simulated: no model is called and no run is admitted; the documents were taken as text from sfx-platform at the commit data/sej-files.json names.",
+  "about": "sfx-platform's frontend kernel has converted twenty-four of the console's files so far. Each stands as an SEJ document where its code stood, and the page boots from it. This scene opens two of them as they are kept: the workbench's graph reader, a library of two functions, and the footer, a view the embody host draws. Each is checked as it loads, the way the boot checks it, and held to the schema its $schema names, the one sfx-platform keeps for every SEJ document (.sej.schema.json, taken beside them); each source is drawn as the circuit the shared engine draws from it, every part showing its SEJ and who wrote it, beside the original it replaced and its proof. Simulated: no model is called and no run is admitted; the documents and their schema were taken as text from sfx-platform at the commit data/sej-files.json names.",
   "loads": [
     "workbench/js/graph-of",
     "footer"
@@ -17,7 +17,7 @@
       "beats": [
         {
           "id": "files",
-          "say": "Files now shows fifteen of the console's files as documents. Each one stands where its code stood, and the page boots from it.",
+          "say": "Files now shows twenty-four of the console's files as documents. Each one stands where its code stood, and the page boots from it.",
           "do": [
             {
               "hover": "folder:circuit"
@@ -74,7 +74,7 @@
         },
         {
           "id": "contract",
-          "say": "One check finds something. Each outcome is written as a bare true, and the shared source contract wants an expression there. That goes back to the writer as a rule revision, so every converted file is written again.",
+          "say": "The last check holds this whole document to the schema it names. The platform keeps that schema for every converted file, and this one holds it everywhere.",
           "do": [
             {
               "hover": "check:contract"
@@ -200,7 +200,7 @@
         },
         {
           "id": "end",
-          "say": "Both documents are open, checked and proven. The one finding is already routed to the writer, and nothing waits on you.",
+          "say": "Both documents are open, checked and proven. Each one holds its schema, and nothing waits on you.",
           "do": [
             {
               "hover": "check:contract"
