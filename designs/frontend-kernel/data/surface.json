@@ -814,15 +814,15 @@
         }
       },
       "ties": {
-        "key": "The key that came back is the key asked for",
-        "scope": "Both reads share one environment, generation, snapshot and access",
-        "pages": "Every page the receipt’s count needs was read, {size} to a page",
-        "count": "The keys counted over the pages are the receipt’s count",
-        "digest": "The digest computed over the pages is the receipt’s",
-        "absent": "The key is on no page, as the inspection reported",
-        "known": "The same lookup finds {id} with the selection’s digest",
+        "key": "The key that came back is the one asked",
+        "scope": "Both reads share one scope",
+        "pages": "Every page the count needs was read",
+        "count": "The pages hold the receipt’s count",
+        "digest": "The pages give the receipt’s digest",
+        "absent": "The key is on no page, as reported",
+        "known": "The lookup finds {id} as selected",
         "refs": "Nothing in the selection points to it",
-        "decision": "The facts meet the row the review decides by"
+        "decision": "The facts meet the row decided by"
       }
     },
     "declare": {
@@ -851,9 +851,9 @@
         "program": "program"
       },
       "ties": {
-        "expects": "Each definition is sent expecting the absence the review confirmed",
-        "stored": "The estate stored the {kind} you reviewed",
-        "carries": "The {from} carries the stored {to}’s digest",
+        "expects": "Each is sent expecting the absence",
+        "stored": "The {kind} stored is the one reviewed",
+        "carries": "The {from} carries the stored {to}",
         "ran": "The port called the profile you bound"
       }
     },

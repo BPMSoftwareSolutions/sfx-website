@@ -368,7 +368,8 @@ mark.fk-by.is-model { background: color-mix(in srgb, var(--violet) 26%, transpar
 .fk-evaltable td small { color: var(--ink2); }
 .fk-evaltable tr[data-t] { cursor: default; }
 .fk-evaltable td.fk-rival code { color: var(--red); font-weight: 700; }
-.fk-tieout .fk-tiesum { margin: 0; }
+.fk-tieout .fk-tiesum { display: inline-flex; align-items: center; gap: 4px; color: var(--ink2); text-transform: none; letter-spacing: 0; font-size: 11px; }
+.fk-tieout .fk-tiesum .ic { width: 12px; height: 12px; color: var(--green); }
 .fk-tieout { gap: 4px; }
 .fk-ties { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; flex: none; }
 .fk-tie.is-pinned { outline: 2px solid var(--gold); outline-offset: -2px; }
@@ -399,17 +400,36 @@ mark.fk-by.is-model { background: color-mix(in srgb, var(--violet) 26%, transpar
 .fk-parsergrid { grid-template-columns: minmax(0, 22fr) minmax(0, 26fr) minmax(0, 26fr) minmax(0, 26fr); grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "circuit chain chain ties" "circuit run profile ties"; }
 .fk-bytesgrid { grid-template-columns: minmax(0, 28fr) minmax(0, 46fr) minmax(0, 26fr); grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "circuit attached ties" "circuit received ties"; }
 .fk-inspectiongrid { grid-template-columns: minmax(0, 25fr) minmax(0, 31fr) minmax(0, 20fr) minmax(0, 24fr); grid-template-rows: auto minmax(0, 1fr) auto; grid-template-areas: "record selection known ties" "record selection refs ties" "decision decision decision ties"; }
-.fk-declaregrid { grid-template-columns: minmax(0, 25fr) minmax(0, 27fr) minmax(0, 24fr) minmax(0, 24fr); grid-template-rows: minmax(0, 1fr); grid-template-areas: "chain def run ties"; }
+.fk-declaregrid { grid-template-columns: minmax(0, 23fr) minmax(0, 31fr) minmax(0, 22fr) minmax(0, 24fr); grid-template-rows: minmax(0, 1fr); grid-template-areas: "chain def run ties"; }
 .fk-kv { gap: 1px 8px; font-size: 11px; }
 .fk-kv code { font-size: 10.5px; }
 .fk-board .fk-kv dt { white-space: nowrap; }
+.fk-kv.is-two { grid-template-columns: auto auto auto minmax(0, 1fr); }
+.fk-kv.is-two dd.is-wide { grid-column: span 3; }
+.fk-kv.is-stack { grid-template-columns: minmax(0, 1fr); gap: 0 0; }
+.fk-kv.is-stack dd { margin-bottom: 3px; }
+.fk-facttable th { font: 600 9.5px "JetBrains Mono", Consolas, monospace; letter-spacing: .04em; color: var(--ink3); text-align: center; padding: 2px 4px; white-space: nowrap; }
+.fk-facttable th:first-child, .fk-facttable th:last-child { text-align: left; }
+.fk-board .fk-facttable td { text-align: center; font-family: "JetBrains Mono", Consolas, monospace; }
+.fk-board .fk-facttable td:first-child, .fk-board .fk-facttable td:last-child { text-align: left; }
+.fk-board .fk-facttable td:last-child { width: auto; max-width: none; overflow: visible; }
+.fk-facttable .fk-gave td { border-bottom: 1px solid var(--line2); }
+.fk-facttable .fk-gave td b { font-family: inherit; }
+.fk-facttable .fk-gave td:first-child b { font-family: "Inter", system-ui, sans-serif; font-size: 11px; }
+.fk-facttable .fk-gave .fk-tn { min-width: 13px; height: 13px; font-size: 8.5px; padding: 0 3px; margin-left: 2px; }
+.fk-facttable .fk-gave .ic { width: 12px; height: 12px; color: var(--ink3); }
+.fk-board .fk-facttable td { padding-top: 1px; padding-bottom: 1px; line-height: 17px; }
+.fk-facttable .chip { font-size: 10.5px; height: 19px; min-height: 0; padding: 0 7px; }
+.fk-facttable .chip .ic { width: 12px; height: 12px; }
 .fk-verdict { margin: 2px 0 0; display: flex; align-items: center; gap: 8px; font-size: 11px; color: var(--ink2); }
 .fk-pagest { font-size: 11px; table-layout: fixed; width: 100%; }
-.fk-pagest td { padding-top: 2px; padding-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fk-pagest td { padding-top: 0; padding-bottom: 0; line-height: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .fk-pagest td:nth-child(1) { width: 52px; }
 .fk-pagest td:nth-child(2) { width: 58px; color: var(--ink2); }
 .fk-pagest td:nth-child(4) { width: 28px; }
 .fk-pagest code { font-size: 10px; }
+.fk-pagest .chip.icon-only { height: 16px; width: 16px; border: 0; background: none; }
+.fk-pagest .chip.icon-only .ic { width: 12px; height: 12px; color: var(--green); }
 .fk-refs { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 2px 8px; font-size: 11px; }
 .fk-refs li { display: flex; align-items: center; gap: 5px; min-width: 0; }
 .fk-refs .ic { width: 12px; height: 12px; color: var(--green); flex: none; }
@@ -421,9 +441,10 @@ mark.fk-by.is-model { background: color-mix(in srgb, var(--violet) 26%, transpar
 .fk-board .fk-decision td { padding-top: 2px; padding-bottom: 2px; }
 .fk-board .fk-decision td:first-child, .fk-board .fk-decision td:nth-child(2) { white-space: nowrap; }
 .fk-board .fk-decision td:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 0; width: 50%; }
-.fk-tiegroup { display: flex; align-items: center; gap: 4px; margin-top: 3px; font: 600 10px "JetBrains Mono", Consolas, monospace; letter-spacing: .06em; text-transform: uppercase; color: var(--ink3); }
+.fk-tiegroup { display: flex; align-items: center; gap: 4px; height: 13px; margin-top: 0; font: 600 9.5px "JetBrains Mono", Consolas, monospace; letter-spacing: .06em; text-transform: uppercase; color: var(--ink3); }
 .fk-tiegroup .fk-g { margin: 0; }
-.fk-tiegroup .chip.icon-only { height: 18px; width: 18px; }
+.fk-tiegroup .chip.icon-only { height: 15px; width: 15px; border: 0; background: none; }
+.fk-tiegroup .chip.icon-only .ic { width: 12px; height: 12px; }
 .fk-confirmed { margin: 0; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 11px; padding: 4px 6px; border: 1px solid color-mix(in srgb, var(--green) 40%, var(--line)); border-radius: 7px; }
 .fk-confirmed .ic { width: 13px; height: 13px; color: var(--green); }
 .fk-confirmed span { color: var(--ink3); }
