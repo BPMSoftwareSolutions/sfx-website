@@ -710,45 +710,39 @@
         "staged": {
           "glyph": "stages",
           "word": "Staged and published",
-          "says": "The reader’s steps, calls and authority, every case pair checked before any is added, and the candidate published while the child’s generation stays active."
+          "says": "The reader’s steps, calls and authority with every case pair checked before any is added, then the candidate published while the child’s generation stays active."
         },
         "active": {
           "glyph": "play",
           "word": "Activated",
-          "says": "The receipt against what was published, a fresh read against the receipt, and the rollback when anything differs."
+          "says": "The receipt against what was published, and a fresh read against the receipt."
         },
         "cases": {
           "glyph": "comparison",
           "word": "The 25 cases",
-          "says": "Each case paired with its own observation by position, run in the generation a fresh read finds."
+          "says": "Each case paired with its own observation by position, group by group, in the generation a fresh read finds, and the rollback to the child’s generation when any differs."
         }
       },
       "ties": {
         "start": "The active generation is the one you reviewed",
         "stored": "Each record stored is the one you reviewed",
         "child-active": "The child is active in the next generation",
-        "staged": "The reader keeps its steps and calls at the new authority",
-        "pairs": "Every pair is checked before any is added",
-        "published": "The candidate is stored, the child’s generation still active",
+        "staged": "Staged as reviewed, with every pair checked",
+        "published": "Stored as the candidate, the child still active",
         "receipt": "The receipt is the candidate published",
         "fresh": "A fresh read finds the receipt’s generation",
-        "retained": "Every other retained file reads as it did",
-        "defaults": "Both default requests bring back the same writing",
-        "revisions": "Each revision asked for is written as expected",
+        "cases": "Every case reads as expected, group by group",
         "rollback": "It rolls back to the child’s generation"
       },
       "at": {
         "start": ["Reviewed against", "The active generation"],
         "stored": ["The records reviewed", "Their receipts"],
         "child-active": ["The next generation", "The child’s generation"],
-        "staged": ["Kept, at the new authority", "Staged"],
-        "pairs": ["Checked, none stale", "The import’s check"],
+        "staged": ["Kept, every pair checked", "Staged"],
         "published": ["The next, with the child’s active", "Published"],
         "receipt": ["Published", "The receipt"],
         "fresh": ["The receipt", "A fresh read"],
-        "retained": ["The cases", "Matched by their own observation"],
-        "defaults": ["The cases", "Matched by their own observation"],
-        "revisions": ["The cases", "Matched by their own observation"],
+        "cases": ["The cases, by group", "Matched by their own observation"],
         "rollback": ["The child’s generation", "Rolled back to"]
       }
     },

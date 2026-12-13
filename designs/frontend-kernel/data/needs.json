@@ -184,7 +184,7 @@
       "beats": [
         "activate#publish",
         "activate#activate",
-        "activate#retained",
+        "activate#cases",
         "activate#differs"
       ]
     },

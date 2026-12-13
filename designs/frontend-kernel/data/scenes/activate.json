@@ -26,8 +26,7 @@
       "id": "stage",
       "title": "The reader staged",
       "beats": [
-        { "id": "staged", "say": "Then both reader changes are staged together. The reader keeps its nine steps and four calls, at authority three.", "do": [{ "click": "tie:staged" }] },
-        { "id": "pairs", "say": "All twenty five pairs are checked before any is added, and none of them is stale.", "do": [{ "click": "tie:pairs" }] }
+        { "id": "staged", "say": "Then both reader changes are staged together. The reader keeps its nine steps and four calls at authority three, and all twenty five pairs are checked before any is added.", "do": [{ "click": "tie:staged" }] }
       ]
     },
     {
@@ -42,18 +41,17 @@
       "id": "cases",
       "title": "The 25 cases",
       "beats": [
-        { "id": "retained", "say": "Each case is paired with its own observation by position. The eighteen other files read exactly as they did.", "do": [{ "click": "tie:retained" }] },
-        { "id": "defaults", "say": "Both pilots' default requests bring back the same writing as revision three.", "do": [{ "click": "tie:defaults" }] },
-        { "id": "revisions", "say": "Navigation at revisions one, two and three is written as expected, and so is the clock at two and three.", "do": [{ "click": "tie:revisions" }] }
+        { "id": "cases", "say": "Each case is paired with its own observation by position. The eighteen other files read as they did, and both pilots' defaults bring back the same writing. Every revision asked for is written as expected.", "do": [{ "click": "tie:cases" }] }
       ]
     },
     {
       "id": "catches",
       "title": "What it catches",
       "beats": [
-        { "id": "differs", "say": "Run the fixture where a case reads differently. That case drops out of its tie, which turns red, and the circuit rolls back to fifty eight on its own.", "do": [{ "click": "fx:activation:2" }, { "click": "tie:defaults" }, { "click": "tie:rollback" }] },
-        { "id": "stale", "say": "One stale pair rejects the whole import instead. Its tie turns red where the pairs are checked, and nothing is published.", "do": [{ "click": "fx:activation:1" }, { "click": "tie:pairs" }] },
-        { "id": "record", "say": "Back on the change as reviewed, every tie holds. Your record keeps every stage and what you compared it with, and there's nothing left open.", "do": [{ "click": "fx:activation:0" }, { "hover": "record:activation" }] }
+        { "id": "differs", "say": "Run the fixture where a case reads differently. Its group drops that case, the tie turns red, and the circuit rolls back to fifty eight on its own.", "do": [{ "click": "fx:activation:2" }, { "click": "tie:cases" }, { "click": "tie:rollback" }] },
+        { "id": "stale", "say": "One stale pair rejects the whole import instead. Its tie turns red where the reader is staged, and nothing is published.", "do": [{ "click": "fx:activation:1" }, { "click": "tie:staged" }] },
+        { "id": "back", "say": "Run it again on the change as reviewed, and every tie on the circuit holds.", "do": [{ "click": "fx:activation:0" }] },
+        { "id": "record", "say": "Your record keeps every stage and what you compared it with, and there's nothing left open.", "do": [{ "hover": "record:activation" }] }
       ]
     }
   ]

@@ -1429,6 +1429,17 @@
               "authority": {
                 "op": "path",
                 "path": "change.staged.together.authority"
+              },
+              "checked": {
+                "op": "length",
+                "value": {
+                  "op": "path",
+                  "path": "change.cases"
+                }
+              },
+              "stale": {
+                "op": "literal",
+                "value": 0
               }
             }
           },
@@ -1446,37 +1457,16 @@
               "authority": {
                 "op": "path",
                 "path": "stage.authority"
-              }
-            }
-          }
-        },
-        {
-          "id": "pairs",
-          "word": "pairs",
-          "group": "staged",
-          "at": [
-            "field:change",
-            "provider:catalogue-stage"
-          ],
-          "expected": {
-            "op": "object",
-            "fields": {
+              },
               "checked": {
-                "op": "length",
-                "value": {
-                  "op": "path",
-                  "path": "change.cases"
-                }
+                "op": "path",
+                "path": "stage.pairs.checked"
               },
               "stale": {
-                "op": "literal",
-                "value": 0
+                "op": "path",
+                "path": "stage.pairs.stale"
               }
             }
-          },
-          "observed": {
-            "op": "path",
-            "path": "stage.pairs"
           }
         },
         {
@@ -1574,410 +1564,385 @@
           }
         },
         {
-          "id": "retained",
-          "word": "retained",
+          "id": "cases",
+          "word": "cases",
           "group": "cases",
-          "at": [
-            "field:change",
-            "provider:catalogue-cases"
-          ],
+          "at": ["field:change", "provider:catalogue-cases"],
           "expected": {
-            "op": "map",
-            "from": {
-              "op": "filter",
-              "from": {
-                "op": "path",
-                "path": "change.cases"
-              },
-              "as": "c",
-              "where": {
-                "op": "includes",
-                "in": {
-                  "op": "literal",
-                  "value": [
-                    "retained"
-                  ]
+            "op": "object",
+            "fields": {
+              "retained": {
+                "op": "map",
+                "from": {
+                  "op": "filter",
+                  "from": {
+                    "op": "path",
+                    "path": "change.cases"
+                  },
+                  "as": "c",
+                  "where": {
+                    "op": "includes",
+                    "in": {
+                      "op": "literal",
+                      "value": ["retained"]
+                    },
+                    "value": {
+                      "op": "path",
+                      "from": "c",
+                      "path": "group"
+                    }
+                  }
                 },
+                "as": "c",
                 "value": {
                   "op": "path",
                   "from": "c",
-                  "path": "group"
+                  "path": "position"
                 }
-              }
-            },
-            "as": "c",
-            "value": {
-              "op": "path",
-              "from": "c",
-              "path": "position"
-            }
-          },
-          "observed": {
-            "op": "map",
-            "from": {
-              "op": "filter",
-              "from": {
-                "op": "path",
-                "path": "change.cases"
               },
-              "as": "c",
-              "where": {
-                "op": "every",
+              "defaults": {
+                "op": "map",
                 "from": {
-                  "op": "array",
-                  "items": [
-                    {
-                      "op": "includes",
-                      "in": {
-                        "op": "literal",
-                        "value": [
-                          "retained"
-                        ]
-                      },
-                      "value": {
-                        "op": "path",
-                        "from": "c",
-                        "path": "group"
-                      }
+                  "op": "filter",
+                  "from": {
+                    "op": "path",
+                    "path": "change.cases"
+                  },
+                  "as": "c",
+                  "where": {
+                    "op": "includes",
+                    "in": {
+                      "op": "literal",
+                      "value": ["defaults"]
                     },
-                    {
-                      "op": "some",
-                      "from": {
-                        "op": "path",
-                        "path": "observe.observations"
-                      },
-                      "as": "o",
-                      "where": {
-                        "op": "every",
-                        "from": {
-                          "op": "array",
-                          "items": [
-                            {
-                              "op": "equals",
-                              "left": {
-                                "op": "path",
-                                "from": "o",
-                                "path": "position"
-                              },
-                              "right": {
-                                "op": "path",
-                                "from": "c",
-                                "path": "position"
-                              }
-                            },
-                            {
-                              "op": "equals",
-                              "left": {
-                                "op": "path",
-                                "from": "o",
-                                "path": "answer"
-                              },
-                              "right": {
-                                "op": "path",
-                                "from": "c",
-                                "path": "answer"
-                              }
-                            }
-                          ]
-                        },
-                        "as": "fact",
-                        "where": {
-                          "op": "path",
-                          "from": "fact",
-                          "path": ""
-                        }
-                      }
+                    "value": {
+                      "op": "path",
+                      "from": "c",
+                      "path": "group"
                     }
-                  ]
+                  }
                 },
-                "as": "fact",
-                "where": {
-                  "op": "path",
-                  "from": "fact",
-                  "path": ""
-                }
-              }
-            },
-            "as": "c",
-            "value": {
-              "op": "path",
-              "from": "c",
-              "path": "position"
-            }
-          }
-        },
-        {
-          "id": "defaults",
-          "word": "defaults",
-          "group": "cases",
-          "at": [
-            "field:change",
-            "provider:catalogue-cases"
-          ],
-          "expected": {
-            "op": "map",
-            "from": {
-              "op": "filter",
-              "from": {
-                "op": "path",
-                "path": "change.cases"
-              },
-              "as": "c",
-              "where": {
-                "op": "includes",
-                "in": {
-                  "op": "literal",
-                  "value": [
-                    "defaults"
-                  ]
-                },
+                "as": "c",
                 "value": {
                   "op": "path",
                   "from": "c",
-                  "path": "group"
+                  "path": "position"
                 }
-              }
-            },
-            "as": "c",
-            "value": {
-              "op": "path",
-              "from": "c",
-              "path": "position"
-            }
-          },
-          "observed": {
-            "op": "map",
-            "from": {
-              "op": "filter",
-              "from": {
-                "op": "path",
-                "path": "change.cases"
               },
-              "as": "c",
-              "where": {
-                "op": "every",
+              "revisions": {
+                "op": "map",
                 "from": {
-                  "op": "array",
-                  "items": [
-                    {
-                      "op": "includes",
-                      "in": {
-                        "op": "literal",
-                        "value": [
-                          "defaults"
-                        ]
-                      },
-                      "value": {
-                        "op": "path",
-                        "from": "c",
-                        "path": "group"
-                      }
+                  "op": "filter",
+                  "from": {
+                    "op": "path",
+                    "path": "change.cases"
+                  },
+                  "as": "c",
+                  "where": {
+                    "op": "includes",
+                    "in": {
+                      "op": "literal",
+                      "value": ["navigation", "clock"]
                     },
-                    {
-                      "op": "some",
-                      "from": {
-                        "op": "path",
-                        "path": "observe.observations"
-                      },
-                      "as": "o",
-                      "where": {
-                        "op": "every",
-                        "from": {
-                          "op": "array",
-                          "items": [
-                            {
-                              "op": "equals",
-                              "left": {
-                                "op": "path",
-                                "from": "o",
-                                "path": "position"
-                              },
-                              "right": {
-                                "op": "path",
-                                "from": "c",
-                                "path": "position"
-                              }
-                            },
-                            {
-                              "op": "equals",
-                              "left": {
-                                "op": "path",
-                                "from": "o",
-                                "path": "answer"
-                              },
-                              "right": {
-                                "op": "path",
-                                "from": "c",
-                                "path": "answer"
-                              }
-                            }
-                          ]
-                        },
-                        "as": "fact",
-                        "where": {
-                          "op": "path",
-                          "from": "fact",
-                          "path": ""
-                        }
-                      }
+                    "value": {
+                      "op": "path",
+                      "from": "c",
+                      "path": "group"
                     }
-                  ]
+                  }
                 },
-                "as": "fact",
-                "where": {
-                  "op": "path",
-                  "from": "fact",
-                  "path": ""
-                }
-              }
-            },
-            "as": "c",
-            "value": {
-              "op": "path",
-              "from": "c",
-              "path": "position"
-            }
-          }
-        },
-        {
-          "id": "revisions",
-          "word": "revisions",
-          "group": "cases",
-          "at": [
-            "field:change",
-            "provider:catalogue-cases"
-          ],
-          "expected": {
-            "op": "map",
-            "from": {
-              "op": "filter",
-              "from": {
-                "op": "path",
-                "path": "change.cases"
-              },
-              "as": "c",
-              "where": {
-                "op": "includes",
-                "in": {
-                  "op": "literal",
-                  "value": [
-                    "navigation",
-                    "clock"
-                  ]
-                },
+                "as": "c",
                 "value": {
                   "op": "path",
                   "from": "c",
-                  "path": "group"
+                  "path": "position"
                 }
               }
-            },
-            "as": "c",
-            "value": {
-              "op": "path",
-              "from": "c",
-              "path": "position"
             }
           },
           "observed": {
-            "op": "map",
-            "from": {
-              "op": "filter",
-              "from": {
-                "op": "path",
-                "path": "change.cases"
-              },
-              "as": "c",
-              "where": {
-                "op": "every",
+            "op": "object",
+            "fields": {
+              "retained": {
+                "op": "map",
                 "from": {
-                  "op": "array",
-                  "items": [
-                    {
-                      "op": "includes",
-                      "in": {
-                        "op": "literal",
-                        "value": [
-                          "navigation",
-                          "clock"
-                        ]
-                      },
-                      "value": {
-                        "op": "path",
-                        "from": "c",
-                        "path": "group"
-                      }
-                    },
-                    {
-                      "op": "some",
-                      "from": {
-                        "op": "path",
-                        "path": "observe.observations"
-                      },
-                      "as": "o",
-                      "where": {
-                        "op": "every",
-                        "from": {
-                          "op": "array",
-                          "items": [
-                            {
-                              "op": "equals",
-                              "left": {
-                                "op": "path",
-                                "from": "o",
-                                "path": "position"
-                              },
-                              "right": {
-                                "op": "path",
-                                "from": "c",
-                                "path": "position"
-                              }
-                            },
-                            {
-                              "op": "equals",
-                              "left": {
-                                "op": "path",
-                                "from": "o",
-                                "path": "answer"
-                              },
-                              "right": {
-                                "op": "path",
-                                "from": "c",
-                                "path": "answer"
-                              }
-                            }
-                          ]
+                  "op": "filter",
+                  "from": {
+                    "op": "path",
+                    "path": "change.cases"
+                  },
+                  "as": "c",
+                  "where": {
+                    "op": "every",
+                    "from": {
+                      "op": "array",
+                      "items": [
+                        {
+                          "op": "includes",
+                          "in": {
+                            "op": "literal",
+                            "value": ["retained"]
+                          },
+                          "value": {
+                            "op": "path",
+                            "from": "c",
+                            "path": "group"
+                          }
                         },
-                        "as": "fact",
-                        "where": {
-                          "op": "path",
-                          "from": "fact",
-                          "path": ""
+                        {
+                          "op": "some",
+                          "from": {
+                            "op": "path",
+                            "path": "observe.observations"
+                          },
+                          "as": "o",
+                          "where": {
+                            "op": "every",
+                            "from": {
+                              "op": "array",
+                              "items": [
+                                {
+                                  "op": "equals",
+                                  "left": {
+                                    "op": "path",
+                                    "from": "o",
+                                    "path": "position"
+                                  },
+                                  "right": {
+                                    "op": "path",
+                                    "from": "c",
+                                    "path": "position"
+                                  }
+                                },
+                                {
+                                  "op": "equals",
+                                  "left": {
+                                    "op": "path",
+                                    "from": "o",
+                                    "path": "answer"
+                                  },
+                                  "right": {
+                                    "op": "path",
+                                    "from": "c",
+                                    "path": "answer"
+                                  }
+                                }
+                              ]
+                            },
+                            "as": "fact",
+                            "where": {
+                              "op": "path",
+                              "from": "fact",
+                              "path": ""
+                            }
+                          }
                         }
-                      }
+                      ]
+                    },
+                    "as": "fact",
+                    "where": {
+                      "op": "path",
+                      "from": "fact",
+                      "path": ""
                     }
-                  ]
+                  }
                 },
-                "as": "fact",
-                "where": {
+                "as": "c",
+                "value": {
                   "op": "path",
-                  "from": "fact",
-                  "path": ""
+                  "from": "c",
+                  "path": "position"
+                }
+              },
+              "defaults": {
+                "op": "map",
+                "from": {
+                  "op": "filter",
+                  "from": {
+                    "op": "path",
+                    "path": "change.cases"
+                  },
+                  "as": "c",
+                  "where": {
+                    "op": "every",
+                    "from": {
+                      "op": "array",
+                      "items": [
+                        {
+                          "op": "includes",
+                          "in": {
+                            "op": "literal",
+                            "value": ["defaults"]
+                          },
+                          "value": {
+                            "op": "path",
+                            "from": "c",
+                            "path": "group"
+                          }
+                        },
+                        {
+                          "op": "some",
+                          "from": {
+                            "op": "path",
+                            "path": "observe.observations"
+                          },
+                          "as": "o",
+                          "where": {
+                            "op": "every",
+                            "from": {
+                              "op": "array",
+                              "items": [
+                                {
+                                  "op": "equals",
+                                  "left": {
+                                    "op": "path",
+                                    "from": "o",
+                                    "path": "position"
+                                  },
+                                  "right": {
+                                    "op": "path",
+                                    "from": "c",
+                                    "path": "position"
+                                  }
+                                },
+                                {
+                                  "op": "equals",
+                                  "left": {
+                                    "op": "path",
+                                    "from": "o",
+                                    "path": "answer"
+                                  },
+                                  "right": {
+                                    "op": "path",
+                                    "from": "c",
+                                    "path": "answer"
+                                  }
+                                }
+                              ]
+                            },
+                            "as": "fact",
+                            "where": {
+                              "op": "path",
+                              "from": "fact",
+                              "path": ""
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    "as": "fact",
+                    "where": {
+                      "op": "path",
+                      "from": "fact",
+                      "path": ""
+                    }
+                  }
+                },
+                "as": "c",
+                "value": {
+                  "op": "path",
+                  "from": "c",
+                  "path": "position"
+                }
+              },
+              "revisions": {
+                "op": "map",
+                "from": {
+                  "op": "filter",
+                  "from": {
+                    "op": "path",
+                    "path": "change.cases"
+                  },
+                  "as": "c",
+                  "where": {
+                    "op": "every",
+                    "from": {
+                      "op": "array",
+                      "items": [
+                        {
+                          "op": "includes",
+                          "in": {
+                            "op": "literal",
+                            "value": ["navigation", "clock"]
+                          },
+                          "value": {
+                            "op": "path",
+                            "from": "c",
+                            "path": "group"
+                          }
+                        },
+                        {
+                          "op": "some",
+                          "from": {
+                            "op": "path",
+                            "path": "observe.observations"
+                          },
+                          "as": "o",
+                          "where": {
+                            "op": "every",
+                            "from": {
+                              "op": "array",
+                              "items": [
+                                {
+                                  "op": "equals",
+                                  "left": {
+                                    "op": "path",
+                                    "from": "o",
+                                    "path": "position"
+                                  },
+                                  "right": {
+                                    "op": "path",
+                                    "from": "c",
+                                    "path": "position"
+                                  }
+                                },
+                                {
+                                  "op": "equals",
+                                  "left": {
+                                    "op": "path",
+                                    "from": "o",
+                                    "path": "answer"
+                                  },
+                                  "right": {
+                                    "op": "path",
+                                    "from": "c",
+                                    "path": "answer"
+                                  }
+                                }
+                              ]
+                            },
+                            "as": "fact",
+                            "where": {
+                              "op": "path",
+                              "from": "fact",
+                              "path": ""
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    "as": "fact",
+                    "where": {
+                      "op": "path",
+                      "from": "fact",
+                      "path": ""
+                    }
+                  }
+                },
+                "as": "c",
+                "value": {
+                  "op": "path",
+                  "from": "c",
+                  "path": "position"
                 }
               }
-            },
-            "as": "c",
-            "value": {
-              "op": "path",
-              "from": "c",
-              "path": "position"
             }
           }
         },
         {
           "id": "rollback",
           "word": "rollback",
-          "group": "active",
+          "group": "cases",
           "at": [
             "provider:store-frontend-reading",
             "provider:catalogue-rollback"
