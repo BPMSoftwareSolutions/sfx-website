@@ -11,6 +11,11 @@
  * fixture, fresh by digest, holds through both runners (the shared engine's fixture law and the frontend kernel's own), each ending where
  * it expects, every source's spec proved by the fixtures its scenarios name.
  *
+ * A scene of a project (data/projects) in the IDE ends complete: the draft is the revision last run, read whole, with nothing found, every
+ * fixture ending where it should and saying what it should, every property holding on every path, and the receipt covering the draft where the
+ * project runs live; what a press drew is credited to one line each time it is traced; every provider of every circuit it reads stands under its
+ * kernel; and the IDE's loop and the frontend kernel's own (js/kernel.js) reach the same state and the same page on every fixture.
+ *
  *   node designs/frontend-kernel/scripts/check.mjs
  */
 import assert from 'node:assert/strict';
@@ -26,8 +31,10 @@ import { DESIGN, writtenOf } from './compose.mjs';
 import { validator, sejSchema } from './bundle.mjs';
 import { canonical, sha256 } from '../../circuit-maintenance/js/declaration.js';
 import { kernelsDoc } from './kernels.mjs';
-import { fixtureRun } from '../js/kernel.js';
+import { createKernel, fixtureRun } from '../js/kernel.js';
 import { commandCircuit, commandRuns } from '../js/catalogue.js';
+import { boardOf, circuitFor, here } from '../js/ide.js';
+import { composed, readProject, runApp, uiOf, admissionOf } from '../js/project.js';
 import { apply, begin, beatsOf, boardSource, docFixtures, fixtureRuns, givenOf, initial, runnable, shellHtml, sourceBoard, sourcesAt, targets, typeIn, viaOf } from '../js/view.js';
 
 const t0 = Date.now();
@@ -50,7 +57,9 @@ const named = [
 // The review's: its consumers, questions, comparisons, declarations and decision.
 const Cw = D.surface.catalogue, Cd = D.catalogue;
 named.push(...Cd.consumers.map((/** @type {any} */ c) => c.glyph), ...Cw.questions.map((/** @type {any} */ q) => q.glyph), ...Object.values(Cw.inspection.groups).map((/** @type {any} */ c) => c.glyph), ...Cd.declarations.map((/** @type {any} */ d) => d.glyph), ...Cd.decision.map((/** @type {any} */ d) => d.glyph));
-for (const f of ['js/view.js', 'js/review.js', 'js/catalogue.js']) for (const x of fs.readFileSync(path.join(DESIGN, f), 'utf8').matchAll(/icon\('([a-z-]+)'\)/g)) named.push(x[1]);
+// The IDE's: its panes, its groups, the steps of a press, its findings, what the agent looked at, and each project's.
+named.push(D.ide.view.glyph, ...D.ide.panes.map((/** @type {any} */ p) => p.glyph), ...[D.ide.board.groups, D.ide.path.kinds, D.ide.findings, D.ide.dock.evidence].flatMap((x) => Object.values(x).map((/** @type {any} */ y) => y.glyph)), ...Object.values(D.projects).flatMap((/** @type {any} */ p) => [p.glyph, ...p.operations, ...p.intent.properties].map((x) => (typeof x === 'string' ? x : x.glyph))));
+for (const f of ['js/view.js', 'js/review.js', 'js/catalogue.js', 'js/ide.js']) for (const x of fs.readFileSync(path.join(DESIGN, f), 'utf8').matchAll(/icon\('([a-z-]+)'\)/g)) named.push(x[1]);
 for (const g of named) ok(glyphs.has(g), `the app has no glyph ${g}`);
 
 // The kernels every circuit draws, and the coverage map holds every provider to, are what scripts/kernels.mjs writes from where each part is kept.
@@ -105,17 +114,20 @@ for (const [id, scene] of Object.entries(D.scenes)) {
       else if (a.type) S = typeIn(D, S, a.type, a.text, a);
       // A tie pressed on a verification board has both its ends drawn on that board, in view with it.
       if (a.click?.startsWith('tie:')) {
-        const tie = Object.values(D.catalogue.boards).flatMap((/** @type {any} */ b) => b.ties).find((/** @type {any} */ x) => x.id === t.slice(4)) ?? (boardSource(D, S) ? sourceBoard(D, S, boardSource(D, S)).ties.find((/** @type {any} */ x) => x.id === t.slice(4)) : null);
+        const tie = S.ide ? boardOf(D, S).ties.find((/** @type {any} */ x) => x.id === t.slice(4)) : Object.values(D.catalogue.boards).flatMap((/** @type {any} */ b) => b.ties).find((/** @type {any} */ x) => x.id === t.slice(4)) ?? (boardSource(D, S) ? sourceBoard(D, S, boardSource(D, S)).ties.find((/** @type {any} */ x) => x.id === t.slice(4)) : null);
         ok(!!tie, `${id} beat ${k + 1} (${beats[k].id}) presses ${t}, which no board on the screen ties`);
-        const html = shellHtml(D, S), board = html.slice(html.indexOf('fk-board'), html.indexOf('</section>', html.indexOf('fk-board')));
+        const html = shellHtml(D, S), from = html.indexOf(S.ide ? 'fk-idboard' : 'fk-board'), board = html.slice(from, html.indexOf('</section>', from));
         const marked = new Set([...board.matchAll(/data-tie="([^"]+)"/g)].flatMap((x) => x[1].split(' ')));
         for (const e of tie?.ends ?? []) ok(marked.has(e), `${id} beat ${k + 1} (${beats[k].id}) presses ${t}, and its board draws no ${e}`);
       }
       if (S.screen === 'doc') opened.add(S.doc);
+      // What a press drew, traced, opens at the line that drew it.
+      if (/^hop:(draw|shows)$/.test(a.click ?? '')) ok(!!S.ide?.hit, `${id} beat ${k + 1} (${beats[k].id}) traces what a press drew, and no one line of the files drew it`);
     }
   }
   if (/** @type {any} */ (scene).loads) { loaded(/** @type {any} */ (scene), opened); continue; }
   if (/** @type {any} */ (scene).reviews) { reviewed(/** @type {any} */ (scene), S); continue; }
+  if (/** @type {any} */ (scene).project) { await projected(/** @type {any} */ (scene), S); continue; }
   const m = /** @type {any} */ (Object.values(D.modules).find((/** @type {any} */ x) => x.scene === id));
   ok(S.approved, `${id} ends with the file not replaced`);
   ok(S.parity === m.revisions.at(-1).n, `${id} ends without parity run on its last revision`);
@@ -204,6 +216,36 @@ function loaded(scene, opened) {
     ok(d.proof.fixtures === fx.length, `${d.id}: its proof counts ${d.proof.fixtures} fixtures, and it carries ${fx.length}`);
     for (const sid of d.order) { const S1 = { ...initial(D, scene.id), screen: 'doc', doc: d.id, source: sid }; heldOnBoard(`${d.id}: ${sid}`, sourceBoard(D, S1, d.sources[sid])); }
     if (fx.some((y) => y.retained)) ok(d.retained.length > 0, `${d.id}: a fixture names its inputs by digest, and the document retains none`);
+  }
+}
+/**
+ * A scene of a project ends complete, and its project runs the same here and in the frontend kernel. @param {any} scene @param {any} S
+ */
+async function projected(scene, S) {
+  const c = here(D, S), P = c.P, I = S.ide, id = scene.id;
+  ok(c.R.ok && !c.R.holes.length && c.same, `${id}: it ends on a draft that isn't read whole, or isn't the revision last run`);
+  ok(!c.draft.findings.length, `${id}: it ends with something found: ${c.draft.findings.map((/** @type {any} */ f) => f.id).join(', ')}`);
+  ok(I.fixtures.length === P.fixtures.length, `${id}: it ends without ${P.fixtures.filter((/** @type {any} */ f) => !I.fixtures.includes(f.id)).map((/** @type {any} */ f) => f.id).join(', ')}`);
+  for (const x of c.draft.runs) ok(x.holds, `${id}: "${x.f.label}" doesn't end where it should: ${x.outcome ?? JSON.stringify(x.caught)}`);
+  for (const p of c.draft.properties) ok(!p.breaks.length, `${id}: ${p.id} is broken by ${p.breaks.map((/** @type {any} */ b) => b.provider).join(', ')}`);
+  if (P.live) ok(!!I.receipt && canonical(I.receipt.admission) === canonical(admissionOf(P, c.R)), `${id}: it ends without a receipt that covers its draft`);
+  for (const t of boardOf(D, S).ties) ok(!t.reached || t.same, `${id}: it ends with the tie ${t.id} open`);
+  for (const src of Object.values(c.R.sources)) {
+    const { lay } = circuitFor(D, P, src), at = new Set(lay.parts.map((/** @type {any} */ p) => p.t));
+    for (const p of lay.parts.filter((/** @type {any} */ x) => x.kind === 'provider')) ok(!!p.kernel && at.has(`kernel:${p.kernel}`), `${id}: ${/** @type {any} */ (src).id} stands no kernel over ${p.t}`);
+  }
+  // The same files, fixtures and presses through the frontend kernel's own loop: the same state, the same page.
+  const R = readProject(D, P, I.files), profiles = { ...D.kernel.profiles, ...Object.fromEntries(P.operations.map((/** @type {any} */ o) => [o.provider, { ...P.kernels.profiles[o.provider], profile: o.provider }])) };
+  for (const f of P.fixtures) {
+    const mine = runApp(D, P, R, f, f.do);
+    let tree = /** @type {any[]} */ ([]);
+    const answers = Object.fromEntries(P.operations.map((/** @type {any} */ o) => [o.provider, () => f.answers[o.provider]])), count = (/** @type {any[]} */ xs) => xs.reduce((/** @type {number} */ s, x) => s + (typeof x === 'string' ? 0 : 1 + count(x.children ?? [])), 0);
+    const kernel = createKernel({ app: R.app, sources: R.sources, profiles, hosts: { ...answers, embody: (/** @type {any} */ q) => { tree = q.view; return { drawn: count(q.view), digest: sha256(canonical(q.view)) }; } }, contracts: { ...D.kernel.contracts, ...P.contracts } });
+    for (const v of R.app.views) await kernel.mount(v.region, /** @type {any} */ ({}));
+    await kernel.raise(R.shape.kind === 'view' ? 'open' : M.writes.boundary.machine.load, composed(P, f.given));
+    const open = new Set();
+    for (const t of f.do) { const ui = uiOf(tree, open).get(t.slice(3)); ok(!!ui, `${id}: "${f.label}" presses ${t}, which the kernel's page doesn't draw`); if (ui?.event === 'toggle') { if (ui.data.open) open.add(ui.key); else open.delete(ui.key); } if (ui) await kernel.raise(ui.port, ui.data); }
+    ok(canonical(kernel.state()) === canonical(mine.state) && canonical(tree) === canonical(mine.tree), `${id}: "${f.label}" ends on another state or page in the frontend kernel than in the IDE`);
   }
 }
 /**

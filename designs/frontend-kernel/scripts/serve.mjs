@@ -15,6 +15,7 @@ import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { Worker } from 'node:worker_threads';
 import { DESIGN, DESIGNS } from './compose.mjs';
 
 const ROOT = path.resolve(DESIGNS, '..');
@@ -24,6 +25,15 @@ const { iconSprite } = await import(pathToFileURL(path.join(ROOT, 'src/views/wor
 const types = { html: 'text/html', js: 'text/javascript', mjs: 'text/javascript', css: 'text/css', json: 'application/json', svg: 'image/svg+xml', md: 'text/plain', png: 'image/png', woff2: 'font/woff2', webp: 'image/webp' };
 /** What the pages may read: the designs, and the app's own fonts and stylesheets the shared shell links. */
 const served = [['/designs/', DESIGNS], ['/fonts/', path.join(ROOT, 'public/fonts')], ['/css/', path.join(ROOT, 'public/css')], ['/src/', path.join(ROOT, 'src')]];
+
+/**
+ * The bundle as the scripts and the data are now: put together in a worker of its own each time, so a server left running never serves what an
+ * earlier version of the scripts would have built. @returns {Promise<string>}
+ */
+const built = () => new Promise((ok, no) => {
+  const w = new Worker(`import(${JSON.stringify(new URL('./bundle.mjs', import.meta.url).href)}).then(({ bundle }) => require('node:worker_threads').parentPort.postMessage(JSON.stringify(bundle())))`, { eval: true });
+  w.once('message', ok).once('error', no);
+});
 
 /** @param {number} port */
 export async function start(port = 0) {
@@ -36,10 +46,7 @@ export async function start(port = 0) {
       if (p === base) return send('text/html', fs.readFileSync(path.join(DESIGN, 'index.html')));
       // The app's own icon sprite, where the shared shell reads it (src/views/workbench/icons.js).
       if (p === '/designs/circuit-maintenance/icons.svg') return send('image/svg+xml', String(iconSprite().value ?? iconSprite()).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" '));
-      if (p === `${base}bundle.json`) {
-        const { bundle } = await import('./bundle.mjs');
-        return send('application/json', JSON.stringify(bundle()));
-      }
+      if (p === `${base}bundle.json`) return send('application/json', await built());
       const hit = served.find(([prefix]) => p.startsWith(prefix));
       const type = types[p.split('.').at(-1) ?? ''];
       if (!hit || !type || p.includes('..')) { res.writeHead(404); return res.end(); }
@@ -58,6 +65,5 @@ if (path.resolve(process.argv[1] ?? '') === fileURLToPath(import.meta.url)) {
   const i = process.argv.indexOf('--port');
   const s = await start(i < 0 ? 4412 : Number(process.argv[i + 1]));
   console.log(`The frontend kernel: ${s.url} (Ctrl+C stops it)`);
-  const { bundle } = await import('./bundle.mjs');
-  for (const id of Object.keys(bundle().scenes)) console.log(`  scene:     ${s.url}prototype.html?scene=${id}`);
+  for (const id of Object.keys(JSON.parse(await built()).scenes)) console.log(`  scene:     ${s.url}prototype.html?scene=${id}`);
 }

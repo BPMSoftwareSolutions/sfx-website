@@ -12,7 +12,7 @@
       "beats": [
         {
           "id": "run",
-          "say": "This is the tree the console opens a declaration with. It's two files, and nothing about it is running yet. Run the circuit, and it opens in the preview.",
+          "say": "This is the tree the console opens a declaration with. It's two files, and none of it's running yet. Run the circuit, and the tree opens in the preview.",
           "do": [{ "click": "run:go" }]
         },
         {
@@ -27,7 +27,7 @@
         },
         {
           "id": "drew",
-          "say": "Then the page was drawn again. Press that step, and you're on the line that put those rows there. Take that line out and the rows are gone, and that's how the IDE knows it's the one.",
+          "say": "Then the page was drawn again. Press that step, and you're on the line that put those rows there. How does it know? Take that one line out, and the rows are gone.",
           "do": [{ "click": "hop:draw" }]
         }
       ]
@@ -42,8 +42,13 @@
           "do": [{ "click": "fx:ide:1" }]
         },
         {
+          "id": "room",
+          "say": "You want to see this the way the person using it will, so give the preview the whole view. It's the same page, still running, with its fixtures above it.",
+          "do": [{ "click": "wide:prev" }]
+        },
+        {
           "id": "nothing",
-          "say": "So you press it, and nothing happens. The code did what it was told, and it still looks broken to anyone using it. You had to see that yourself.",
+          "say": "So you press it, and nothing happens. The code did what you told it to, but to anyone using the page it looks broken. You had to see that yourself.",
           "do": [{ "click": "ui:declared-authority-0-items" }]
         }
       ]
@@ -54,8 +59,8 @@
       "beats": [
         {
           "id": "say",
-          "say": "So you say what you'd want to see there.",
-          "do": [{ "type": "input:ask", "text": "When there's nothing inside, say so." }, { "click": "ask:go" }]
+          "say": "So you say what you'd want there, right beside the page. Then put the preview back, and watch the code change.",
+          "do": [{ "type": "input:ask", "text": "When there's nothing inside, say so." }, { "click": "ask:go" }, { "click": "wide:prev" }]
         },
         {
           "id": "agent",

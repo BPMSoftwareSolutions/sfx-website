@@ -426,9 +426,10 @@ export function writeModule(text, M, o) {
   function listen(el, event, fn, n, s, r) {
     if (fn.k !== 'fn') { hole(n, s); return; }
     const c = eff(s), seen = heard(el.id, fn, s);
-    let binding;
+    let binding, raised = /** @type {string} */ ('');
     if (!seen.changed.length && seen.raises.length === 1 && seen.raises[0].when === true && !seen.raises[0].list) {
-      binding = { op: 'object', fields: { port: seen.raises[0].port, with: wrap(seen.ctx, seen.raises[0].with), ...(seen.prevent ? { prevent: true } : {}) } };
+      raised = seen.raises[0].port;
+      binding = { op: 'object', fields: { port: raised, with: wrap(seen.ctx, seen.raises[0].with), ...(seen.prevent ? { prevent: true } : {}) } };
     } else {
       if (seen.raises.length) hole(n, s);
       const inst = s.inst, base = `${kebab(inst.fn)}-${labels.get(el.id) ?? elements.get(el.id)?.tag}-${event}`;
@@ -436,11 +437,14 @@ export function writeModule(text, M, o) {
       for (let i = 2; inst.listeners.some((/** @type {any} */ x) => x.port === port && x.fn !== fn); i++) port = `${base}-${i}`;
       inst.listeners.push({ port, fn, el: el.id, reads: seen.reads });
       heardPort(port, seen.reads, n);
+      raised = port;
       binding = { op: 'object', fields: { port, with: { op: 'object', fields: { path: inst.path } }, ...(seen.reads.length ? { read: lit(seen.reads) } : {}), ...(seen.prevent ? { prevent: true } : {}) } };
     }
     const key = `${el.id}.on`;
     put(s.ctx.heap, key, [...(s.ctx.heap.get(key) ?? []), { event, binding: ifx(c, binding, null) }]);
     mark(s, 'draw:listen', r, n);
+    // The port it raises, so a press can be traced to the line that listened for it.
+    s.ctx.forms[s.ctx.forms.length - 1].port = raised;
   }
   /** What a listener does, run once and put back: what it changes, what it raises, which of its element's properties it reads, whether it stops the browser's own action. @param {string} el @param {any} fn @param {S} s */
   function heard(el, fn, s) {

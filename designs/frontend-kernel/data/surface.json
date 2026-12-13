@@ -266,6 +266,7 @@
       "tree": "files",
       "under": "preview and checks",
       "preview": "preview",
+      "beside": "pane beside the circuit",
       "player": "scene player"
     }
   },
@@ -333,6 +334,14 @@
       "Fixtures"
     ],
     "loadedPlay": "Open two of them in the scene",
+    "ideHead": "The project IDE",
+    "ideAbout": "A whole project, with its source, its circuits and its running UI side by side. You and the agent write the same draft, and only a revision runs. Press a line, a part of the circuit or the UI itself, and you're at the same place in the other two.",
+    "ideCols": [
+      "Scene",
+      "What it plays",
+      "Its fixtures",
+      "Play"
+    ],
     "catalogueHead": "How the catalogue meets read-by-rule",
     "catalogueAbout": "The review a person opens in API catalogue › Consumers › Frontend kernel: the active catalogue beside the proposed change, the circuits of read-code-into-circuit and parse-frontend-syntax drawn from their SEJ, and every result opening its evidence. Two scenes first; the rest follow once you confirm them.",
     "catalogueCols": [

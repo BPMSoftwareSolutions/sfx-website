@@ -1,6 +1,6 @@
 // @ts-check
 /**
- * The review page: what the frontend kernel holds to, its loop and host providers, how a file's mechanics are detected by rule, the console's files placed in use cases in the order
+ * The review page: what the frontend kernel holds to, the project IDE's scenes, its loop and host providers, how a file's mechanics are detected by rule, the console's files placed in use cases in the order
  * they move (the first two open their scenes), the files sfx-platform has converted as each loads (a scene opens two), parity as the browser kept it for each converted file, and what the backend must add.
  * Drawn from bundle.json; every word is data/surface.json's or the data's own.
  */
@@ -33,12 +33,15 @@ const loaded = Object.values(D.sejFiles).map((/** @type {any} */ d) => { const K
 const C = D.catalogue, runs = commandRuns(D);
 const reviewScenes = Object.values(D.scenes).filter((/** @type {any} */ x) => x.reviews).map((/** @type {any} */ x) => `<tr><td>${icon('route')} <b>${esc(x.title)}</b></td><td>${esc(x.about)}</td><td><a href="prototype.html?scene=${esc(x.id)}">${icon('play')} ${esc(R.play)}</a></td></tr>`).join('')
   + R.catalogueNext.map((/** @type {any} */ x) => `<tr><td>${icon('route')} <b>${esc(x.title)}</b></td><td>${esc(x.says)}</td><td><span class="fk-quiet">${esc(R.next)}</span></td></tr>`).join('');
+// The project IDE: each scene on its project, and the fixtures that hold it.
+const ideScenes = Object.values(D.scenes).filter((/** @type {any} */ x) => x.project).sort((/** @type {any} */ a, /** @type {any} */ b) => D.projects[a.project].revision - D.projects[b.project].revision).map((/** @type {any} */ x) => { const p = D.projects[x.project]; return `<tr><td>${icon(p.glyph)} <b>${esc(x.title)}</b> <small class="fk-quiet">${esc(p.name)}</small></td><td>${esc(x.about)}</td><td><span class="fk-marks">${p.fixtures.map((/** @type {any} */ f) => `<span class="fk-st tone-ok" title="${esc(f.expect.outcome)}">${icon('fixture')}${esc(f.label)}</span>`).join('')}</span></td><td><a href="prototype.html?scene=${esc(x.id)}">${icon('play')} ${esc(R.play)}</a></td></tr>`; }).join('');
 const commands = C.order.map((/** @type {string} */ id) => { const src = C.commands[id], mine = runs.filter((/** @type {any} */ r) => r.source === id); return `<tr><td>${icon('braces')} <b>${esc(id)}</b> <small class="fk-quiet">r${esc(src.revision)}</small></td><td>${esc(src.steps.map((/** @type {any} */ s) => s.name).join(' · '))}</td><td>${esc(src.outcomes.map((/** @type {any} */ o) => o.id).join(' · '))}</td><td>${icon(mine.every((/** @type {any} */ r) => r.run.holds) ? 'check-circle' : 'difference')} ${mine.filter((/** @type {any} */ r) => r.run.holds).length} / ${mine.length}</td></tr>`; }).join('');
 const decls = C.declarations.map((/** @type {any} */ d) => `<tr><td>${icon(d.glyph)} <b>${esc(d.word)}</b></td><td>${esc(d.definition.kind)}</td><td><code>${esc(d.digest.slice(0, 19))}…</code></td><td>${esc(d.says)}</td></tr>`).join('');
 const needs = D.needs.map((/** @type {any} */ n) => `<div class="rv-need"><b>${icon('proposal')} ${esc(n.title)}</b> <small class="fk-quiet">${esc(n.where)}${n.ref ? ` · ${esc(n.ref)}` : ''}</small><p>${esc(n.what)}</p></div>`).join('');
 
 /** @type {HTMLElement} */ (document.getElementById('review')).innerHTML = `<h1>${icon(K.kernel.glyph)} ${esc(R.title)}</h1><p class="lede">${esc(R.lede)}</p>`
   + `<div class="rv-rules">${R.rules.map((/** @type {any} */ r) => `<div class="rv-rule">${icon(r.glyph)}<b>${esc(r.title)}</b><p>${esc(r.text)}</p></div>`).join('')}</div>`
+  + `<h2>${icon('cube')} ${esc(R.ideHead)}</h2><p class="sub">${esc(R.ideAbout)}</p><table class="lk-table rv-uses"><thead><tr>${R.ideCols.map((/** @type {string} */ c) => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${ideScenes}</tbody></table>`
   + `<h2>${icon('loop')} ${esc(R.loopHead)}</h2><p class="sub">${esc(R.loopAbout)}</p><ol class="tiles fk-loop">${loop}</ol>`
   + `<h2>${icon('plug')} ${esc(R.hostsHead)}</h2><p class="sub">${esc(D.surface.kernel.hostsAbout)}</p><ol class="tiles fk-hosts">${hosts}</ol>`
   + `<div class="rv-detect">${detectHtml(D)}</div>`

@@ -3,7 +3,7 @@
 The console's own code becomes SEJ that a kernel runs. Every file in `live-circuit/circuit` (181 files, 3,539,233 bytes, as listed on 2026-12-12) is converted to SEJ sources, and the frontend kernel runs them in the page. The frontend kernel is the Node kernel's law hosted in the browser. Each file is held to its original by parity in a real browser, then replaced. The page itself is not a second runtime: it is the kernel's host, and only thirteen host providers reach the browser.
 
 - **Review page:** `index.html`. It covers what the design holds to, the kernel's loop, its host providers, how mechanics are detected, every file placed in a use case, the files sfx-platform has converted as each loads, parity as the browser kept it, and what the backend must add.
-- **Prototype:** `prototype.html?scene=navigation` and `prototype.html?scene=playback-clock`. These are the two scenes built first, as the rule for a heavy visual asks, to try before the rest are built. `prototype.html?scene=load` opens files sfx-platform has already converted, as their SEJ documents load into inspectable circuits. `prototype.html?scene=trace` and `prototype.html?scene=inspection` review how the API catalogue meets read-by-rule (see [How the catalogue meets read-by-rule](#how-the-catalogue-meets-read-by-rule)).
+- **Prototype:** `prototype.html?scene=navigation` and `prototype.html?scene=playback-clock`. These are the two scenes built first, as the rule for a heavy visual asks, to try before the rest are built. `prototype.html?scene=load` opens files sfx-platform has already converted, as their SEJ documents load into inspectable circuits. `prototype.html?scene=trace` and `prototype.html?scene=inspection` review how the API catalogue meets read-by-rule (see [How the catalogue meets read-by-rule](#how-the-catalogue-meets-read-by-rule)). `prototype.html?scene=stock` and `prototype.html?scene=click` open whole projects in the IDE (see [The project IDE](#the-project-ide)).
 
 ## What it holds to
 
@@ -102,6 +102,26 @@ What loading found, each filed as a need on the beat that shows it:
 
 The bundle carries the documents a scene opens whole, and every other document as what Files and the review draw of it, so it grows by a few hundred bytes for each file converted.
 
+## The project IDE
+
+The owner's brief is [frontend-kernel-ide.md](frontend-kernel-ide.md). A person and the agent write a project together, and its source, its circuits and its running UI stand side by side. Two scenes play it, each on a project of two files.
+
+- **stock** (22 steps, `data/projects/stock`). The person asks how many units of a part a store has. The agent writes the lookup in a second file, and both files read as one set of circuits. The person goes from a line to the board and back, then runs three fixtures. One shows "we couldn't find out" turning into "the store has none", and the board names the line that did it. Later the agent adds a reservation nobody asked for. All three fixtures still pass, and the property "only reads" breaks, because it's held over every call the circuits can reach. The agent finds its own mistake on the same board and takes it out. The scene ends live on revision 4, with a receipt that covers the draft.
+- **click** (13 steps, `data/projects/navigation`). The console's own declaration tree, read from the coding agent's copy. The person presses a disclosure in the preview and three rows open. The way that press went stands under the board, from the event to the line that drew the rows. Then a declaration with nothing inside: every check holds, and the page still looks broken. The agent and the person each change a line while the preview stays on revision 12. Revision 13 says it's empty, and the same press traces to the new line.
+
+What it holds to:
+
+- **A project is what's written, and a revision is what runs.** A revision is the digest of the circuits the files read as, their ports, and each provider's contract and kernel. The preview, the board and the trace stay on the revision last run, and the bar and the preview say when the draft has moved on. A comment is the same revision, and an edit typed back is the revision it was before.
+- **The three views lead to one another.** The writer credits every form to its file, line and span, so a line finds its part, and a part finds its line across files. A local import joins the same circuits. A package's operation is a port bound to a provider (`operations` in the project). An import with no file is listed at its line, and the rest is still read.
+- **A press is traced to the line that drew what you see.** The press is credited to the line that listened for it. What it drew is credited to one statement: each statement the press could have run is taken out in turn, the files are read again and the same press is run, and the one without which it isn't drawn is the one (`drewOf` in `js/project.js`).
+- **Every verification is on the circuit.** The fixtures stand above the board and run there. Each tie opens its expected and observed values over its two ends: where the run ends, what the page says, each property, each provider's contract and kernel, and what was admitted. The tie rules are data (`ties` in `data/ide.json`).
+- **A fixture can press the UI and say what the page should say** (`do` and `expect.shows`), so something a person noticed once is checked from then on.
+- **No code of a project is ever run.** Its files are only parsed. The preview runs the SEJ they read as, with every provider answered by the fixture. `scripts/check.mjs` runs each fixture through the frontend kernel's own loop as well, and both must reach the same state and the same page.
+
+Everything is simulated: no model is called and no run is admitted. The live run's answer, grant and receipt are the project's data.
+
+A new project is data only: a folder in `data/projects` with its `project.json` (contract `contracts/project.draft.schema.json`) and its files, or `from`, the sibling design that keeps them. A scene names it with `project`, and its beats hold the edits.
+
 ## How the catalogue meets read-by-rule
 
 sfx-platform's proposal of 2026-12-13 (`read-by-rule`, taken here as text) says how the coding agent turns JavaScript into SEJ through the API catalogue: `read-code-into-circuit` at revision 2 calls a new child command, `parse-frontend-syntax`, whose read step goes through a parser's port to a bound provider that runs the acorn program on the Node kernel. The review of that change is drawn where it happens: API catalogue › Consumers › Frontend kernel › `read-by-rule`, the active catalogue (generation 57) beside the proposed one (generation 58), and the reviewer's four questions as tiles: which parser will run, did the parser read my file, how did the code become SEJ, what changed on activation. A fifth, is the provider there, takes the recorded inspection that found it absent.
@@ -139,7 +159,7 @@ The trace and inspection were built first, as the rule for a heavy visual asks; 
 ## Cost
 
 - **A port:** one scenario run. Each host call is one provider call, held to two contracts. Views are drawn again once per port.
-- **The bundle** (`bundle.json`) is about 930 KB and is put together on request in under two seconds, the 20 files' reading by rule, both files' writing by rule and the 15 converted documents' loading included (the two the load scene opens whole, about 160 KB). It is read once per page.
+- **The bundle** (`bundle.json`) is about 1.4 MB and is put together on request in about four seconds, most of it the 20 files' reading by rule, both files' writing by rule and the 15 converted documents' loading included (the two the load scene opens whole, about 160 KB). It is read once per page.
 - **Writing a file:** one pass of the writer, under 60 ms for either file. The sources are about 24 KB and 86 KB: a method called from inside the class runs in place, so the clock's sources repeat the tick's steps where resume, pause, speed and next call it.
 - **Parity:** one headless browser, run when a file or its sources change. The bundle marks it stale by digest.
 - **What is kept:** each converted file's sources, by digest, in place of the file.
@@ -168,10 +188,15 @@ From `data/needs.json`:
 - bindings and dependencies, as read
 - run evidence, parent and child
 - the review record, in both clients
+- a project read as one from its entry, and every form with the place it was read from
+- a draft and the revisions that ran, with the running UI in a frame of its own
+- a property held over everything a circuit can reach, and the place a missing answer was filled in
+- a live run admitted for one revision, with a receipt any later draft can be held to
+- a fixture that says what the page should say, and the agent's finding kept with everything it looked at
 
 ## Files
 
-`data/` holds the words, look, use cases, needs, kernel, the rules mechanics are detected by (`data/mechanics.json`), the owner's listing, each converted file's module (with the model's share) and scene (which of the writer's parts each beat lands), parity as the browser kept it, the fixtures parity's examples became (`data/fixtures`), and sfx-platform's converted files as taken with the schema it holds them to (`data/sej-files`, recorded in `data/sej-files.json`). `contracts/` holds the draft schemas for every data file but those: the taken documents are held to their own schema, `data/sej-files/.sej.schema.json`, as taken. `js/kernel.js` and `js/hosts.js` are the kernel and the browser's hosts, `js/mechanics.js` the reading by rule over acorn's tree (`vendor/acorn`), and `js/writer.js` the writing by rule. `data/catalogue.json` and `data/commands` are the catalogue's side of read-by-rule, worked out by `scripts/catalogue.mjs` and drawn by `js/catalogue.js`. `js/view.js` is the screens, `js/mount.js` the shell, `js/player.js` the shared player, `js/live.js` the live panes and `js/parity.js` the parity bench. In `scripts/`: `serve.mjs` serves the design and prints every scene's address as it starts, read from the bundle in the use cases' order (a new scene is listed without touching the script), `bundle.mjs` puts the data together, `compose.mjs` computes each beat's SEJ from the writer and holds the examples, `parity.mjs` runs parity, `fixtures.mjs` writes the fixtures, `look.mjs` takes screenshots and `check.mjs` runs the checks.
+`data/` holds the words, look, the IDE's words and ties (`data/ide.json`), its projects (`data/projects`), use cases, needs, kernel, the rules mechanics are detected by (`data/mechanics.json`), the owner's listing, each converted file's module (with the model's share) and scene (which of the writer's parts each beat lands), parity as the browser kept it, the fixtures parity's examples became (`data/fixtures`), and sfx-platform's converted files as taken with the schema it holds them to (`data/sej-files`, recorded in `data/sej-files.json`). `contracts/` holds the draft schemas for every data file but those: the taken documents are held to their own schema, `data/sej-files/.sej.schema.json`, as taken. `js/kernel.js` and `js/hosts.js` are the kernel and the browser's hosts, `js/mechanics.js` the reading by rule over acorn's tree (`vendor/acorn`), and `js/writer.js` the writing by rule. `data/catalogue.json` and `data/commands` are the catalogue's side of read-by-rule, worked out by `scripts/catalogue.mjs` and drawn by `js/catalogue.js`. `js/view.js` is the screens, `js/mount.js` the shell, `js/player.js` the shared player, `js/live.js` the live panes and `js/parity.js` the parity bench. In `scripts/`: `serve.mjs` serves the design and prints every scene's address as it starts, read from the bundle in the use cases' order (a new scene is listed without touching the script), `bundle.mjs` puts the data together, `compose.mjs` computes each beat's SEJ from the writer and holds the examples, `parity.mjs` runs parity, `fixtures.mjs` writes the fixtures, `look.mjs` takes screenshots and `check.mjs` runs the checks.
 
 ```
 node designs/frontend-kernel/scripts/serve.mjs              http://127.0.0.1:4412/designs/frontend-kernel/, and every scene's address

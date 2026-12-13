@@ -197,6 +197,103 @@
         "trace#record",
         "inspection#record"
       ]
+    },
+    {
+      "id": "project-reading",
+      "where": "api-catalogue",
+      "title": "A project read as one, from its entry",
+      "what": "read-code-into-circuit takes a project's files and the one it starts from. A file imported from beside it joins the same circuits. A package's operation becomes a port, bound to the provider its project names for it, with that provider's contract, effect and kernel. An import with no file, or a call no provider answers, is listed at its line, and the rest is still read.",
+      "beats": [
+        "stock#ask",
+        "stock#write",
+        "stock#import"
+      ]
+    },
+    {
+      "id": "source-links",
+      "where": "api-catalogue",
+      "title": "Every form with the place it was read from",
+      "what": "The reading returns each form it writes with its file, line and span, the rule that read it, and the event it listens for. From that, a line finds its part of the circuit, a part finds its line across files, and a press finds the line that listened for it. What a press drew is credited to one line: the statement without which it isn't drawn, found by reading the files again without it and running the same press.",
+      "beats": [
+        "stock#call",
+        "stock#back",
+        "click#drew",
+        "click#line"
+      ]
+    },
+    {
+      "id": "project-revisions",
+      "where": "sfx-platform",
+      "title": "A draft, and the revisions that ran",
+      "what": "A project's files are kept as a draft that's read as it's typed. Running it makes a revision: the digest of its circuits, its ports and each provider's contract and kernel. The preview, the board and the trace stay on the revision last run and say so while the draft moves on. A comment is the same revision, and so is an edit undone.",
+      "beats": [
+        "stock#twelve",
+        "stock#undo",
+        "click#agent",
+        "click#thirteen"
+      ]
+    },
+    {
+      "id": "preview-frame",
+      "where": "sfx-platform",
+      "title": "The running UI, in a frame of its own",
+      "what": "The frontend kernel runs the revision in a frame beside its source and its circuit, with the fixture's answers in place of every provider's. The project's code never runs there, only the SEJ its reading wrote. A press in it is an event at a port, and its run comes back to the board: the event, what was kept, each call, and what was drawn. In this design the preview is the same loop, drawn by the page itself.",
+      "beats": [
+        "click#run",
+        "click#open",
+        "click#kept"
+      ]
+    },
+    {
+      "id": "reachable-properties",
+      "where": "api-catalogue",
+      "title": "A property held over everything a circuit can reach",
+      "what": "A property is one SEJ expression over a call: its provider, its effect and where it stands. It's held for every call any event or view can start, whether a fixture goes there or not. Each call that breaks it comes back with its step, its line and the fixtures that went there, and a run isn't offered live until none does.",
+      "beats": [
+        "stock#passes",
+        "stock#found",
+        "stock#out"
+      ]
+    },
+    {
+      "id": "fallback-finding",
+      "where": "api-catalogue",
+      "title": "The place an answer that wasn't there was filled in",
+      "what": "When a run puts a value in place of a member the answer didn't hold, the run says which member, at which step, and what went in. The finding stands at the line that did it, with the fixtures it was seen on.",
+      "beats": [
+        "stock#unavailable",
+        "stock#where"
+      ]
+    },
+    {
+      "id": "run-admission",
+      "where": "sfx-platform",
+      "title": "A live run admitted for one revision",
+      "what": "The run is admitted through the admission there is today, and names the revision by digest, each provider by its contract and kernel, and what the person granted. The receipt keeps all three beside the outcome and the answer, so any later draft can be held to it: covered, or a different circuit.",
+      "beats": [
+        "stock#live",
+        "stock#ties",
+        "stock#later"
+      ]
+    },
+    {
+      "id": "page-expectation",
+      "where": "api-catalogue",
+      "title": "A fixture that says what the page should say",
+      "what": "A fixture can press the UI and declare the words an element should show once it has. It holds only when the run ends where it should and the page says it, so what a person saw once is checked from then on.",
+      "beats": [
+        "click#agent",
+        "click#held"
+      ]
+    },
+    {
+      "id": "pinned-finding",
+      "where": "sfx-platform",
+      "title": "The agent's finding, with everything it looked at",
+      "what": "A finding the agent makes on a board keeps the board as drawn, the circuit behind it, what was declared and the fixtures' runs, each by digest and all of one revision. Pressing it opens the part, its line and the property together, for the person and the agent alike.",
+      "beats": [
+        "stock#found"
+      ]
     }
   ]
 }

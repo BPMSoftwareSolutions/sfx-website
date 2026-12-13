@@ -102,7 +102,7 @@
       "beats": [
         {
           "id": "twelve",
-          "say": "Run the circuit. That makes it revision one, and the preview, the board and the trace are all on it now. There are twelve units, and that's what it says.",
+          "say": "Run the circuit, and that makes it revision one. The preview, the board and the trace are all on it now. There are twelve units, and that's what it says.",
           "do": [
             {
               "click": "run:go"

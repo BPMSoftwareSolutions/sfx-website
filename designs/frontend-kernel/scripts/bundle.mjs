@@ -286,6 +286,7 @@ export function bundle() {
   const cm = cmDrawing();
   const hostsCode = text('frontend-kernel/js/hosts.js'), kernelCode = text('frontend-kernel/js/kernel.js');
   cm.kernels = { kernels: kernels.kernels, profiles: kernels.profiles };
+  cm.look = { ...cm.look, layout: { ...cm.look.layout, middle: { ...cm.look.layout.middle, least: look.board.middle } } };
   const profiles = Object.fromEntries(kernel.hosts.map((/** @type {any} */ h) => [h.id, kernels.profiles[h.id]]));
   const known = new Set(cm.kernel.sej.operators.map((/** @type {any} */ o) => o.op));
   cm.kernel = { sej: { operators: [...cm.kernel.sej.operators, ...[...Object.keys(CODING), ...Object.keys(MINE)].filter((op) => !known.has(op)).map((op) => ({ op, declared: true }))] } };

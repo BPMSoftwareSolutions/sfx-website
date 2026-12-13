@@ -24,7 +24,8 @@
     "kb": 1024
   },
   "board": {
-    "width": 1200
+    "width": 1200,
+    "middle": 640
   },
   "camera": {
     "margin": 60,
@@ -132,7 +133,16 @@
       "variable": "--fk-idprev",
       "min": 200,
       "max": 900,
-      "size": 240
+      "size": 300
+    },
+    {
+      "id": "beside",
+      "selector": "#fk .fk-idp.is-beside",
+      "edge": "left",
+      "variable": "--fk-idside",
+      "min": 280,
+      "max": 1000,
+      "size": 440
     },
     {
       "id": "player",

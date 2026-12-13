@@ -65,7 +65,8 @@ async function replayLives() {
     livePlaced.push(c);
   }
 }
-new ResizeObserver(() => place()).observe(app);
+// The player's bar takes its room below, more when a line wraps: what was in view is brought there again.
+new ResizeObserver(() => { place(); shownHit = shownUi = shownTurn = ''; stand(); }).observe(app);
 app.addEventListener('scroll', () => place(), true);
 
 // ------------------------------------------------------------------ drawing and pressing
@@ -80,17 +81,25 @@ function render(state = S) {
   if (S.sel && S.sel !== shownSel) app.querySelector(`.fk-svg [data-t="part:${CSS.escape(S.sel)}"]`)?.scrollIntoView({ block: 'nearest', inline: 'center' });
   shownSel = S.sel;
   camera.draw();
-  // The editor's line picked is in its view, once, as the pick lands; a person's own scroll is left alone after.
+  stand();
+  requestAnimationFrame(place);
+}
+/** What the last press landed on stands in its view, once: the editor's line picked, what the preview drew, the agent's last turn; a person's own scroll is left alone after. */
+function stand() {
   const ed = /** @type {HTMLElement | null} */ (app.querySelector('.fk-ed[data-hit]')), hit = ed ? `${S.ide?.tab}:${ed.dataset.hit}` : '';
   if (ed && hit !== shownHit && ed.dataset.hit) within(ed.querySelector('.is-hit'));
   shownHit = hit;
-  // The agent's thread stands at its last turn when one is added.
+  const box = /** @type {HTMLElement | null} */ (app.querySelector('.fk-uibox')), shown = box?.dataset.shown ?? '';
+  if (box && shown !== shownUi && !shown.endsWith('|on')) {
+    const drew = box.querySelector('.is-fresh'), at = drew?.closest('details') ?? drew ?? box.querySelector(`[data-t="ui:${CSS.escape(box.dataset.press ?? '')}"]`);
+    box.scrollTop = at ? box.scrollTop + at.getBoundingClientRect().top - box.getBoundingClientRect().top - 8 : 0;
+  }
+  shownUi = shown;
   const says = /** @type {HTMLElement | null} */ (app.querySelector('.fk-says'));
   if (says && says.dataset.n !== shownTurn) says.scrollTop = says.scrollHeight;
   shownTurn = says?.dataset.n ?? '';
-  requestAnimationFrame(place);
 }
-let shownSel = /** @type {string | null} */ (null), shownHit = '', shownTurn = '';
+let shownSel = /** @type {string | null} */ (null), shownHit = '', shownTurn = '', shownUi = '';
 const camera = boardCamera(app, D.look.camera, () => hooks.speed);
 /** A part brought into the view of whatever scrolls it inside its panel: a line of the editor, a row of a pane. @param {Element | null} x */
 function within(x) {
@@ -186,8 +195,8 @@ function bring(x) {
   const b = x.closest('.fk-board');
   if (b) { b.scrollIntoView({ block: 'start' }); within(x); } else x.scrollIntoView({ block: 'nearest', inline: 'nearest' });
 }
-/** The part a beat names, as a person would find it on the screen. @param {string} t */
-const el = (t) => [...app.querySelectorAll(`[data-t="${CSS.escape(t)}"]`)].find((x) => x.getClientRects().length) ?? null;
+/** The part a beat names, as a person would find it on the screen: never one under the view that has it. @param {string} t */
+const el = (t) => [...app.querySelectorAll(`[data-t="${CSS.escape(t)}"]`)].find((x) => x.getClientRects().length && !x.closest('[inert]')) ?? null;
 let player = /** @type {any} */ (null);
 /** @param {number} at @param {boolean} play */
 function start(at, play) {
@@ -219,6 +228,7 @@ const address = () => { const u = new URL(location.href); u.searchParams.set('sc
 document.addEventListener('keydown', (ev) => {
   const tag = /** @type {HTMLElement} */ (ev.target).tagName;
   if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+  if (ev.key === 'Escape' && S.ide?.wide) { dispatch(`wide:${S.ide.wide}`); return; }
   if (player?.key(ev)) return;
   if (ev.key === 'Escape') player?.leave();
 });

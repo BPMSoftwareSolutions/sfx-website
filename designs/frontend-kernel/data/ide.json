@@ -95,6 +95,11 @@
     "live": "Live answer, {at}",
     "caught": "The run stopped at {step}, so nothing new was drawn."
   },
+  "wide": {
+    "open": "Give {what} the whole view",
+    "close": "Put {what} back beside the others (Esc)",
+    "what": { "src": "the source", "board": "the circuit", "prev": "the preview", "pane": "this pane" }
+  },
   "panes": [
     { "id": "checks", "label": "Checks", "glyph": "checklist", "about": "What holds and what doesn't, on this circuit. Press one, and its two ends open on the board." },
     { "id": "sej", "label": "SEJ", "glyph": "braces", "about": "What the part you picked says, the line that wrote it and the rule that read it." },
@@ -119,7 +124,7 @@
     "does": "{word} · {effect}",
     "kernel": "Runs on the {kernel} kernel"
   },
-  "change": { "none": "No edit yet.", "same": "This edit changed no circuit. The revision is the same." },
+  "change": { "none": "No edit yet.", "same": "This edit changed no circuit. The revision is the same.", "gap": "… {n} lines the same" },
   "path": {
     "none": "Press something in the preview.",
     "kinds": {
