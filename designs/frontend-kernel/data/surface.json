@@ -788,53 +788,12 @@
     },
     "inspection": {
       "head": "Is the provider there",
-      "about": "Everything the decision rests on stands on this one board: what the inspection recorded, the selection read independently with its receipt, a provider you know, what points to it, and how the review decides. Each tie lights its two ends.",
-      "recorded": "What the inspection recorded",
-      "fields": {
-        "requested": "Asked for",
-        "returned": "Came back",
-        "read": "Answered",
-        "reported": "Reported",
-        "environment": "Environment",
-        "generation": "Generation",
-        "snapshot": "Snapshot",
-        "access": "Access",
-        "readAt": "Read at",
-        "recorded": "Recorded",
-        "count": "Keys",
-        "digest": "Digest"
-      },
+      "about": "The catalogue’s verification of what the inspection reported, on its own circuit: given the record, it reads the selection, its receipt and a provider known to be there, compares them four ways and decides by the table. Press a tie and its two ends open over their parts.",
       "verdict": "Verdict",
-      "selection": "The selection, read independently",
-      "from": "{from} · pages of {page}",
       "missing": "Evidence missing",
       "independent": "Independent selection",
       "missingSays": "The provider list for this snapshot is missing, so nothing independent says what was selected.",
       "read": "Read the independent records",
-      "receipt": "Its receipt",
-      "pages": "Pages read",
-      "page": "page {n}",
-      "keys": "{count} keys",
-      "notHere": "Not on this page",
-      "here": "On this page",
-      "counted": "Counted over the pages",
-      "computed": "Computed over the pages",
-      "known": "A provider you know",
-      "inSelection": "In the selection, page {page}",
-      "lookup": "The same lookup answered",
-      "refs": "What points to it",
-      "none": "none",
-      "decision": "How the review decides",
-      "facts": "What the comparisons gave",
-      "factsWait": "Waits for all four comparisons",
-      "factWords": {
-        "complete": "complete",
-        "inSelection": "in the selection",
-        "known": "known found",
-        "conflicts": "pointed to",
-        "scope": "same scope",
-        "sameDigest": "same digest"
-      },
       "declare": "Declare the parser",
       "groups": {
         "same": {
@@ -873,6 +832,45 @@
         "known": "The lookup finds {id} as selected",
         "refs": "Nothing in the selection points to it",
         "decision": "The facts meet the row decided by"
+      },
+      "circuit": "The verification’s run",
+      "at": {
+        "same-key": [
+          "The key asked for",
+          "The key that came back"
+        ],
+        "same-scope": [
+          "The inspection’s scope",
+          "The selection’s scope"
+        ],
+        "every-page": [
+          "Pages the receipt’s count needs",
+          "Pages read"
+        ],
+        "key-count": [
+          "The receipt’s count",
+          "Keys counted over the pages"
+        ],
+        "list-digest": [
+          "The receipt’s digest",
+          "Computed over the pages"
+        ],
+        "on-no-page": [
+          "What the inspection reported",
+          "The key on the pages"
+        ],
+        "known-found": [
+          "Its digest in the selection",
+          "The lookup answered"
+        ],
+        "no-refs": [
+          "Nothing may point to it",
+          "What points to it"
+        ],
+        "decision": [
+          "The row it decides by",
+          "The facts compared"
+        ]
       }
     },
     "declare": {

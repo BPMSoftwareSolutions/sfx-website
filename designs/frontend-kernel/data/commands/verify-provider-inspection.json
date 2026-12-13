@@ -1,0 +1,1235 @@
+{
+  "id": "verify-provider-inspection",
+  "revision": 1,
+  "intent": "Verify what a recorded provider inspection reported against records read independently of its lookup: the same provider and scope, the whole selection against its receipt, a provider known to be there found by the same lookup, and nothing pointing to the key; then decide by the review’s table.",
+  "given": [
+    {
+      "name": "inspection",
+      "type": "object",
+      "schema": {
+        "type": "object",
+        "title": "verify-provider-inspection-request.v1",
+        "required": [
+          "requested",
+          "returned",
+          "read",
+          "reported",
+          "scope",
+          "known",
+          "page"
+        ],
+        "properties": {
+          "requested": {
+            "type": "object",
+            "required": [
+              "kind",
+              "namespace",
+              "id"
+            ],
+            "properties": {
+              "kind": {
+                "type": "string"
+              },
+              "namespace": {
+                "type": "string"
+              },
+              "id": {
+                "type": "string"
+              }
+            }
+          },
+          "returned": {
+            "type": "object",
+            "required": [
+              "kind",
+              "namespace",
+              "id"
+            ],
+            "properties": {
+              "kind": {
+                "type": "string"
+              },
+              "namespace": {
+                "type": "string"
+              },
+              "id": {
+                "type": "string"
+              }
+            }
+          },
+          "read": {
+            "enum": [
+              "READ"
+            ]
+          },
+          "reported": {
+            "enum": [
+              "ABSENT",
+              "DECLARED"
+            ]
+          },
+          "scope": {
+            "type": "object",
+            "required": [
+              "environment",
+              "generation",
+              "snapshot",
+              "access"
+            ],
+            "properties": {
+              "environment": {
+                "type": "string"
+              },
+              "generation": {
+                "type": "integer"
+              },
+              "snapshot": {
+                "type": "string"
+              },
+              "access": {
+                "type": "string"
+              },
+              "readAt": {
+                "type": "string"
+              }
+            }
+          },
+          "known": {
+            "type": "string",
+            "minLength": 1
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      }
+    }
+  ],
+  "providers": [
+    {
+      "id": "catalogue-provider-selection",
+      "request": {
+        "type": "object",
+        "required": [
+          "snapshot",
+          "kind",
+          "page",
+          "key",
+          "known"
+        ],
+        "properties": {
+          "snapshot": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "key": {
+            "type": "object",
+            "required": [
+              "kind",
+              "namespace",
+              "id"
+            ],
+            "properties": {
+              "kind": {
+                "type": "string"
+              },
+              "namespace": {
+                "type": "string"
+              },
+              "id": {
+                "type": "string"
+              }
+            }
+          },
+          "known": {
+            "type": "string"
+          }
+        }
+      },
+      "answer": {
+        "type": "object",
+        "title": "provider-selection.v1",
+        "required": [
+          "scope",
+          "pages",
+          "count",
+          "digest",
+          "key",
+          "known",
+          "refs"
+        ],
+        "properties": {
+          "scope": {
+            "type": "object",
+            "required": [
+              "environment",
+              "generation",
+              "snapshot",
+              "access"
+            ],
+            "properties": {
+              "environment": {
+                "type": "string"
+              },
+              "generation": {
+                "type": "integer"
+              },
+              "snapshot": {
+                "type": "string"
+              },
+              "access": {
+                "type": "string"
+              },
+              "readAt": {
+                "type": "string"
+              }
+            }
+          },
+          "pages": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "n",
+                "count",
+                "first",
+                "last"
+              ],
+              "properties": {
+                "n": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "count": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "first": {
+                  "type": "string"
+                },
+                "last": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "digest": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "key": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "required": [
+              "page",
+              "digest"
+            ],
+            "properties": {
+              "page": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "digest": {
+                "type": "string",
+                "pattern": "^sha256:[0-9a-f]{64}$"
+              }
+            }
+          },
+          "known": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "required": [
+              "page",
+              "digest"
+            ],
+            "properties": {
+              "page": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "digest": {
+                "type": "string",
+                "pattern": "^sha256:[0-9a-f]{64}$"
+              }
+            }
+          },
+          "refs": {
+            "type": "object",
+            "required": [
+              "BINDING",
+              "PROFILE",
+              "DEPENDENCY",
+              "ARTIFACT"
+            ],
+            "additionalProperties": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "catalogue-selection-receipt",
+      "request": {
+        "type": "object",
+        "required": [
+          "snapshot"
+        ],
+        "properties": {
+          "snapshot": {
+            "type": "string"
+          }
+        }
+      },
+      "answer": {
+        "type": "object",
+        "title": "selection-receipt.v1",
+        "required": [
+          "snapshot",
+          "recorded",
+          "count",
+          "digest"
+        ],
+        "properties": {
+          "snapshot": {
+            "type": "string"
+          },
+          "recorded": {
+            "type": "string"
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "digest": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          }
+        }
+      }
+    },
+    {
+      "id": "catalogue-lookup",
+      "request": {
+        "type": "object",
+        "required": [
+          "kind",
+          "namespace",
+          "id"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string"
+          },
+          "namespace": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          }
+        }
+      },
+      "answer": {
+        "type": "object",
+        "title": "catalogue-lookup.v1",
+        "required": [
+          "key",
+          "reported"
+        ],
+        "properties": {
+          "key": {
+            "type": "object",
+            "required": [
+              "kind",
+              "namespace",
+              "id"
+            ],
+            "properties": {
+              "kind": {
+                "type": "string"
+              },
+              "namespace": {
+                "type": "string"
+              },
+              "id": {
+                "type": "string"
+              }
+            }
+          },
+          "reported": {
+            "enum": [
+              "ABSENT",
+              "DECLARED"
+            ]
+          },
+          "digest": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          }
+        }
+      }
+    }
+  ],
+  "steps": [
+    {
+      "name": "selection",
+      "provider": "catalogue-provider-selection",
+      "expression": {
+        "op": "object",
+        "fields": {
+          "snapshot": {
+            "op": "path",
+            "path": "inspection.scope.snapshot"
+          },
+          "kind": {
+            "op": "path",
+            "path": "inspection.requested.kind"
+          },
+          "page": {
+            "op": "path",
+            "path": "inspection.page"
+          },
+          "key": {
+            "op": "path",
+            "path": "inspection.requested"
+          },
+          "known": {
+            "op": "path",
+            "path": "inspection.known"
+          }
+        }
+      }
+    },
+    {
+      "name": "receipt",
+      "provider": "catalogue-selection-receipt",
+      "expression": {
+        "op": "object",
+        "fields": {
+          "snapshot": {
+            "op": "path",
+            "path": "inspection.scope.snapshot"
+          }
+        }
+      }
+    },
+    {
+      "name": "known",
+      "provider": "catalogue-lookup",
+      "expression": {
+        "op": "object",
+        "fields": {
+          "kind": {
+            "op": "path",
+            "path": "inspection.requested.kind"
+          },
+          "namespace": {
+            "op": "path",
+            "path": "inspection.requested.namespace"
+          },
+          "id": {
+            "op": "path",
+            "path": "inspection.known"
+          }
+        }
+      }
+    },
+    {
+      "name": "compare",
+      "expression": {
+        "op": "object",
+        "fields": {
+          "scope": {
+            "op": "every",
+            "from": {
+              "op": "array",
+              "items": [
+                {
+                  "op": "structural-equals",
+                  "left": {
+                    "op": "path",
+                    "path": "inspection.requested"
+                  },
+                  "right": {
+                    "op": "path",
+                    "path": "inspection.returned"
+                  }
+                },
+                {
+                  "op": "structural-equals",
+                  "left": {
+                    "op": "object",
+                    "fields": {
+                      "environment": {
+                        "op": "path",
+                        "path": "inspection.scope.environment"
+                      },
+                      "generation": {
+                        "op": "path",
+                        "path": "inspection.scope.generation"
+                      },
+                      "snapshot": {
+                        "op": "path",
+                        "path": "inspection.scope.snapshot"
+                      },
+                      "access": {
+                        "op": "path",
+                        "path": "inspection.scope.access"
+                      }
+                    }
+                  },
+                  "right": {
+                    "op": "object",
+                    "fields": {
+                      "environment": {
+                        "op": "path",
+                        "path": "selection.scope.environment"
+                      },
+                      "generation": {
+                        "op": "path",
+                        "path": "selection.scope.generation"
+                      },
+                      "snapshot": {
+                        "op": "path",
+                        "path": "selection.scope.snapshot"
+                      },
+                      "access": {
+                        "op": "path",
+                        "path": "selection.scope.access"
+                      }
+                    }
+                  }
+                }
+              ]
+            },
+            "as": "fact",
+            "where": {
+              "op": "path",
+              "from": "fact",
+              "path": ""
+            }
+          },
+          "complete": {
+            "op": "every",
+            "from": {
+              "op": "array",
+              "items": [
+                {
+                  "op": "equals",
+                  "left": {
+                    "op": "length",
+                    "value": {
+                      "op": "path",
+                      "path": "selection.pages"
+                    }
+                  },
+                  "right": {
+                    "op": "divide",
+                    "left": {
+                      "op": "add",
+                      "left": {
+                        "op": "path",
+                        "path": "receipt.count"
+                      },
+                      "right": {
+                        "op": "subtract",
+                        "left": {
+                          "op": "path",
+                          "path": "inspection.page"
+                        },
+                        "right": {
+                          "op": "literal",
+                          "value": 1
+                        }
+                      }
+                    },
+                    "right": {
+                      "op": "path",
+                      "path": "inspection.page"
+                    }
+                  }
+                },
+                {
+                  "op": "equals",
+                  "left": {
+                    "op": "path",
+                    "path": "selection.count"
+                  },
+                  "right": {
+                    "op": "path",
+                    "path": "receipt.count"
+                  }
+                },
+                {
+                  "op": "equals",
+                  "left": {
+                    "op": "path",
+                    "path": "selection.digest"
+                  },
+                  "right": {
+                    "op": "path",
+                    "path": "receipt.digest"
+                  }
+                }
+              ]
+            },
+            "as": "fact",
+            "where": {
+              "op": "path",
+              "from": "fact",
+              "path": ""
+            }
+          },
+          "inSelection": {
+            "op": "if",
+            "when": {
+              "op": "path",
+              "path": "selection.key"
+            },
+            "then": {
+              "op": "literal",
+              "value": true
+            },
+            "else": {
+              "op": "literal",
+              "value": false
+            }
+          },
+          "known": {
+            "op": "every",
+            "from": {
+              "op": "array",
+              "items": [
+                {
+                  "op": "equals",
+                  "left": {
+                    "op": "path",
+                    "path": "known.reported"
+                  },
+                  "right": {
+                    "op": "literal",
+                    "value": "DECLARED"
+                  }
+                },
+                {
+                  "op": "equals",
+                  "left": {
+                    "op": "path",
+                    "path": "known.digest"
+                  },
+                  "right": {
+                    "op": "path",
+                    "path": "selection.known.digest"
+                  }
+                }
+              ]
+            },
+            "as": "fact",
+            "where": {
+              "op": "path",
+              "from": "fact",
+              "path": ""
+            }
+          },
+          "conflicts": {
+            "op": "some",
+            "from": {
+              "op": "object-values",
+              "value": {
+                "op": "path",
+                "path": "selection.refs"
+              }
+            },
+            "as": "n",
+            "where": {
+              "op": "greater-than",
+              "left": {
+                "op": "path",
+                "from": "n",
+                "path": ""
+              },
+              "right": {
+                "op": "literal",
+                "value": 0
+              }
+            }
+          },
+          "sameDigest": {
+            "op": "equals",
+            "left": {
+              "op": "path",
+              "path": "known.digest"
+            },
+            "right": {
+              "op": "path",
+              "path": "selection.known.digest"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "decide",
+      "expression": {
+        "op": "object",
+        "fields": {
+          "reported": {
+            "op": "path",
+            "path": "inspection.reported"
+          },
+          "facts": {
+            "op": "path",
+            "path": "compare"
+          },
+          "status": {
+            "op": "if",
+            "when": {
+              "op": "every",
+              "from": {
+                "op": "array",
+                "items": [
+                  {
+                    "op": "equals",
+                    "left": {
+                      "op": "path",
+                      "path": "inspection.reported"
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": "ABSENT"
+                    }
+                  },
+                  {
+                    "op": "path",
+                    "path": "compare.complete"
+                  },
+                  {
+                    "op": "equals",
+                    "left": {
+                      "op": "path",
+                      "path": "compare.inSelection"
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": false
+                    }
+                  },
+                  {
+                    "op": "path",
+                    "path": "compare.known"
+                  },
+                  {
+                    "op": "equals",
+                    "left": {
+                      "op": "path",
+                      "path": "compare.conflicts"
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": false
+                    }
+                  },
+                  {
+                    "op": "path",
+                    "path": "compare.scope"
+                  }
+                ]
+              },
+              "as": "fact",
+              "where": {
+                "op": "path",
+                "from": "fact",
+                "path": ""
+              }
+            },
+            "then": {
+              "op": "literal",
+              "value": "CONFIRMED_ABSENT"
+            },
+            "else": {
+              "op": "if",
+              "when": {
+                "op": "every",
+                "from": {
+                  "op": "array",
+                  "items": [
+                    {
+                      "op": "equals",
+                      "left": {
+                        "op": "path",
+                        "path": "inspection.reported"
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": "ABSENT"
+                      }
+                    },
+                    {
+                      "op": "path",
+                      "path": "compare.inSelection"
+                    }
+                  ]
+                },
+                "as": "fact",
+                "where": {
+                  "op": "path",
+                  "from": "fact",
+                  "path": ""
+                }
+              },
+              "then": {
+                "op": "literal",
+                "value": "CONFLICT"
+              },
+              "else": {
+                "op": "if",
+                "when": {
+                  "op": "every",
+                  "from": {
+                    "op": "array",
+                    "items": [
+                      {
+                        "op": "equals",
+                        "left": {
+                          "op": "path",
+                          "path": "inspection.reported"
+                        },
+                        "right": {
+                          "op": "literal",
+                          "value": "DECLARED"
+                        }
+                      },
+                      {
+                        "op": "path",
+                        "path": "compare.known"
+                      },
+                      {
+                        "op": "path",
+                        "path": "compare.sameDigest"
+                      },
+                      {
+                        "op": "path",
+                        "path": "compare.scope"
+                      }
+                    ]
+                  },
+                  "as": "fact",
+                  "where": {
+                    "op": "path",
+                    "from": "fact",
+                    "path": ""
+                  }
+                },
+                "then": {
+                  "op": "literal",
+                  "value": "DECLARATION_CONFIRMED"
+                },
+                "else": {
+                  "op": "if",
+                  "when": {
+                    "op": "every",
+                    "from": {
+                      "op": "array",
+                      "items": [
+                        {
+                          "op": "equals",
+                          "left": {
+                            "op": "path",
+                            "path": "inspection.reported"
+                          },
+                          "right": {
+                            "op": "literal",
+                            "value": "DECLARED"
+                          }
+                        },
+                        {
+                          "op": "equals",
+                          "left": {
+                            "op": "path",
+                            "path": "compare.sameDigest"
+                          },
+                          "right": {
+                            "op": "literal",
+                            "value": false
+                          }
+                        }
+                      ]
+                    },
+                    "as": "fact",
+                    "where": {
+                      "op": "path",
+                      "from": "fact",
+                      "path": ""
+                    }
+                  },
+                  "then": {
+                    "op": "literal",
+                    "value": "CONFLICT"
+                  },
+                  "else": {
+                    "op": "literal",
+                    "value": "UNVERIFIED"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "CONFIRMED_ABSENT",
+      "classification": "success",
+      "when": {
+        "op": "equals",
+        "left": {
+          "op": "path",
+          "path": "decide.status"
+        },
+        "right": {
+          "op": "literal",
+          "value": "CONFIRMED_ABSENT"
+        }
+      }
+    },
+    {
+      "id": "DECLARATION_CONFIRMED",
+      "classification": "success",
+      "when": {
+        "op": "equals",
+        "left": {
+          "op": "path",
+          "path": "decide.status"
+        },
+        "right": {
+          "op": "literal",
+          "value": "DECLARATION_CONFIRMED"
+        }
+      }
+    },
+    {
+      "id": "CONFLICT",
+      "classification": "failure",
+      "when": {
+        "op": "equals",
+        "left": {
+          "op": "path",
+          "path": "decide.status"
+        },
+        "right": {
+          "op": "literal",
+          "value": "CONFLICT"
+        }
+      }
+    },
+    {
+      "id": "UNVERIFIED",
+      "classification": "failure",
+      "when": {
+        "op": "equals",
+        "left": {
+          "op": "path",
+          "path": "decide.status"
+        },
+        "right": {
+          "op": "literal",
+          "value": "UNVERIFIED"
+        }
+      }
+    }
+  ],
+  "answer": {
+    "type": "object",
+    "required": [
+      "status",
+      "reported",
+      "facts"
+    ],
+    "properties": {
+      "status": {
+        "enum": [
+          "CONFIRMED_ABSENT",
+          "DECLARATION_CONFIRMED",
+          "CONFLICT",
+          "UNVERIFIED"
+        ]
+      },
+      "reported": {
+        "enum": [
+          "ABSENT",
+          "DECLARED"
+        ]
+      },
+      "facts": {
+        "type": "object"
+      }
+    }
+  },
+  "examples": [
+    {
+      "label": "The parser’s provider, confirmed absent",
+      "given": {
+        "inspection": {
+          "$inspection": "given"
+        }
+      },
+      "answers": {
+        "selection": {
+          "$inspection": "selection"
+        },
+        "receipt": {
+          "$inspection": "receipt"
+        },
+        "known": {
+          "$inspection": "known"
+        }
+      },
+      "expect": {
+        "outcome": "CONFIRMED_ABSENT"
+      }
+    },
+    {
+      "label": "The key is on a page of the selection",
+      "given": {
+        "inspection": {
+          "$inspection": "given"
+        }
+      },
+      "answers": {
+        "selection": {
+          "$inspection": "selection",
+          "key": {
+            "$inspection": "held"
+          }
+        },
+        "receipt": {
+          "$inspection": "receipt"
+        },
+        "known": {
+          "$inspection": "known"
+        }
+      },
+      "expect": {
+        "outcome": "CONFLICT"
+      }
+    },
+    {
+      "label": "A selection read for another snapshot",
+      "given": {
+        "inspection": {
+          "$inspection": "given"
+        }
+      },
+      "answers": {
+        "selection": {
+          "$inspection": "selection",
+          "scope": {
+            "environment": "staging",
+            "generation": 56,
+            "snapshot": "estate-2026-12-12T09:00Z",
+            "access": "catalogue-reader",
+            "readAt": "2026-12-13T09:12:09Z"
+          }
+        },
+        "receipt": {
+          "$inspection": "receipt"
+        },
+        "known": {
+          "$inspection": "known"
+        }
+      },
+      "expect": {
+        "outcome": "UNVERIFIED"
+      }
+    },
+    {
+      "label": "A declared provider, its digest the selection’s",
+      "given": {
+        "inspection": {
+          "$inspection": "given",
+          "reported": "DECLARED",
+          "requested": {
+            "$inspection": "knownKey"
+          },
+          "returned": {
+            "$inspection": "knownKey"
+          }
+        }
+      },
+      "answers": {
+        "selection": {
+          "$inspection": "selection"
+        },
+        "receipt": {
+          "$inspection": "receipt"
+        },
+        "known": {
+          "$inspection": "known"
+        }
+      },
+      "expect": {
+        "outcome": "DECLARATION_CONFIRMED"
+      }
+    }
+  ],
+  "feature": {
+    "id": "verify-provider-inspection",
+    "title": "verify-provider-inspection checks what an inspection reported against records read independently of its lookup",
+    "status": "proposed-for-review",
+    "story": {
+      "as": "a reviewer of a catalogue change",
+      "want": "what a recorded inspection reported checked against the selection, its receipt and a provider known to be there",
+      "soThat": "a missing record is never taken for an absent provider"
+    },
+    "purpose": "An inspection that answered isn’t enough to create anything. This reads the providers selected for the same snapshot page by page, the receipt recorded when that selection took effect and the same lookup on a provider known to be there, compares them with what the inspection recorded, and decides by the review’s table: confirmed absent, a declaration confirmed, a conflict, or unverified.",
+    "input": {
+      "contract": "verify-provider-inspection-request.v1",
+      "fields": [
+        {
+          "name": "inspection",
+          "type": "object",
+          "says": "What the inspection recorded (the key asked for and returned, what it reported and its scope), the provider known to be there and the page size to read in."
+        }
+      ]
+    },
+    "event": {
+      "id": "verify-provider-inspection-requested",
+      "responsibility": "a recorded inspection is checked four ways against independent records and decided by the review’s table"
+    },
+    "outcomes": [
+      {
+        "id": "CONFIRMED_ABSENT",
+        "classification": "success",
+        "says": "The key is absent from a complete selection read in the inspection’s scope, the known provider is found, and nothing points to the key."
+      },
+      {
+        "id": "DECLARATION_CONFIRMED",
+        "classification": "success",
+        "says": "The inspection reported it declared, and the lookup finds it with the digest the selection has."
+      },
+      {
+        "id": "CONFLICT",
+        "classification": "failure",
+        "says": "The selection holds the key the inspection reported absent, or a declared digest differs from the selection’s."
+      },
+      {
+        "id": "UNVERIFIED",
+        "classification": "failure",
+        "says": "The scope changed, the selection is incomplete or the known provider isn’t found, so the reads are refreshed against one snapshot."
+      }
+    ],
+    "outcomeContract": "provider-inspection-verdict.v1",
+    "providers": [
+      {
+        "id": "catalogue-provider-selection",
+        "step": "selection",
+        "kind": "statement",
+        "says": "the providers selected for the snapshot, read page by page, with their count and digest, the entries for the key and the known provider, and what points to the key",
+        "spec": null
+      },
+      {
+        "id": "catalogue-selection-receipt",
+        "step": "receipt",
+        "kind": "statement",
+        "says": "the receipt recorded when the selection took effect: its count and the digest over its keys",
+        "spec": null
+      },
+      {
+        "id": "catalogue-lookup",
+        "step": "known",
+        "kind": "statement",
+        "says": "the same lookup the inspection used, on a provider known to be there",
+        "spec": null
+      }
+    ],
+    "scenarios": [
+      {
+        "id": "absent",
+        "title": "An absence is confirmed",
+        "given": [
+          "an inspection that reported the parser’s provider absent"
+        ],
+        "when": [
+          "the selection, its receipt and the known lookup are read"
+        ],
+        "then": [
+          "it ends CONFIRMED_ABSENT"
+        ],
+        "status": "proposed-for-review",
+        "fixtures": [
+          "The parser’s provider, confirmed absent"
+        ]
+      },
+      {
+        "id": "declared",
+        "title": "A declaration is confirmed",
+        "given": [
+          "an inspection that reported a provider declared"
+        ],
+        "when": [
+          "the lookup finds the digest the selection has"
+        ],
+        "then": [
+          "it ends DECLARATION_CONFIRMED"
+        ],
+        "status": "proposed-for-review",
+        "fixtures": [
+          "A declared provider, its digest the selection’s"
+        ]
+      },
+      {
+        "id": "conflict",
+        "title": "A key the selection holds is a conflict",
+        "given": [
+          "an inspection that reported a key absent"
+        ],
+        "when": [
+          "a page of the selection holds the key"
+        ],
+        "then": [
+          "it ends CONFLICT"
+        ],
+        "status": "proposed-for-review",
+        "fixtures": [
+          "The key is on a page of the selection"
+        ]
+      },
+      {
+        "id": "unverified",
+        "title": "Reads of another snapshot decide nothing",
+        "given": [
+          "an inspection of one snapshot"
+        ],
+        "when": [
+          "the selection is read for another"
+        ],
+        "then": [
+          "it ends UNVERIFIED"
+        ],
+        "status": "proposed-for-review",
+        "fixtures": [
+          "A selection read for another snapshot"
+        ]
+      }
+    ],
+    "levels": []
+  }
+}

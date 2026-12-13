@@ -18,6 +18,7 @@
     "candidate": { "n": 59 }
   },
   "commands": ["read-code-into-circuit", "parse-frontend-syntax"],
+  "checks": ["verify-provider-inspection"],
   "files": {
     "root": "coding-agent/data/code/live-circuit",
     "clock": "circuit/playback-clock.js",
@@ -139,11 +140,11 @@
     "known": "ask-model"
   },
   "decision": [
-    { "id": "confirmed-absent", "reported": "ABSENT", "if": { "complete": true, "inSelection": false, "known": true, "conflicts": false, "scope": true }, "tone": "ok", "glyph": "check-circle", "word": "Confirmed absent in this selection", "says": "You can review a proposal to create it. Earlier definitions may exist." },
-    { "id": "absent-conflict", "reported": "ABSENT", "if": { "inSelection": true }, "tone": "red", "glyph": "difference", "word": "Conflict", "says": "The selection holds a current definition for this key. Compare it with the lookup before creating anything." },
-    { "id": "declared", "reported": "DECLARED", "if": { "known": true, "sameDigest": true, "scope": true }, "tone": "ok", "glyph": "check-circle", "word": "Declaration confirmed", "says": "Check the binding and the run separately." },
-    { "id": "declared-conflict", "reported": "DECLARED", "if": { "sameDigest": false }, "tone": "red", "glyph": "difference", "word": "Conflict", "says": "Open both records at the first difference." },
-    { "id": "unverified", "reported": "*", "if": {}, "tone": "amber", "glyph": "finding", "word": "Unverified", "says": "The scope changed, the known provider check failed or the evidence is incomplete. Refresh the affected reads against one snapshot." }
+    { "id": "confirmed-absent", "reported": "ABSENT", "outcome": "CONFIRMED_ABSENT", "if": { "complete": true, "inSelection": false, "known": true, "conflicts": false, "scope": true }, "tone": "ok", "glyph": "check-circle", "word": "Confirmed absent in this selection", "says": "You can review a proposal to create it. Earlier definitions may exist." },
+    { "id": "absent-conflict", "reported": "ABSENT", "outcome": "CONFLICT", "if": { "inSelection": true }, "tone": "red", "glyph": "difference", "word": "Conflict", "says": "The selection holds a current definition for this key. Compare it with the lookup before creating anything." },
+    { "id": "declared", "reported": "DECLARED", "outcome": "DECLARATION_CONFIRMED", "if": { "known": true, "sameDigest": true, "scope": true }, "tone": "ok", "glyph": "check-circle", "word": "Declaration confirmed", "says": "Check the binding and the run separately." },
+    { "id": "declared-conflict", "reported": "DECLARED", "outcome": "CONFLICT", "if": { "sameDigest": false }, "tone": "red", "glyph": "difference", "word": "Conflict", "says": "Open both records at the first difference." },
+    { "id": "unverified", "reported": "*", "outcome": "UNVERIFIED", "if": {}, "tone": "amber", "glyph": "finding", "word": "Unverified", "says": "The scope changed, the known provider check failed or the evidence is incomplete. Refresh the affected reads against one snapshot." }
   ],
   "trace": {
     "module": "playback-clock",

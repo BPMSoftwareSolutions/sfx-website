@@ -241,6 +241,12 @@ function reviewed(scene, S) {
   const I = C.inspection;
   ok(I.receipt.count === I.keys && I.observed.count === I.keys && I.receipt.digest === I.observed.digest, 'catalogue: the receipt is not the selection over every page');
   ok(I.decided.id === C.decision.find((/** @type {any} */ d) => (d.reported === '*' || d.reported === I.reported) && Object.entries(d.if).every(([k, v]) => I.facts[k] === v))?.id, 'catalogue: the decision is not the first row whose facts hold');
+  // The verification is held to the review's table: every fixture of it ends at the outcome of the first row its compared facts meet.
+  for (const id of C.checks) for (const x of runs.filter((r) => r.source === id)) {
+    const val = (/** @type {string} */ n) => x.run.steps.find((/** @type {any} */ st) => st.name === n)?.value, facts = val('compare'), reported = val('decide')?.reported;
+    const row = C.decision.find((/** @type {any} */ d) => (d.reported === '*' || d.reported === reported) && Object.entries(d.if).every(([k, v]) => facts?.[k] === v));
+    ok(row && row.outcome === x.run.outcome, `${id}: "${x.label}" ends at ${x.run.outcome}, and the table decides ${row?.outcome}`);
+  }
   ok(C.trace.evals.find((/** @type {any} */ e) => e.id === 'zero')?.value === 0, 'catalogue: the traced step doesn\'t keep a frame at zero');
   // Every board's tie-out holds: the trace's (an example tells the traced rule from its rival among them), which parser runs, and whether it
   // read the file (its digest computed again from the source the request carried). A tie's ends are parts the board marks.

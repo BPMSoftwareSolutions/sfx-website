@@ -27,7 +27,7 @@ const shown = (v) => (typeof v === 'string' && /^sha256:[0-9a-f]{64}$/.test(v) ?
 // ------------------------------------------------------------------ state
 
 /** The question each part of a question's lens is on. */
-const ON = /** @type {Record<string, string>} */ ({ stage: 'activation', staged: 'activation', gen: 'activation', import: 'activation', receipt: 'activation', group: 'activation', pair: 'activation', rollback: 'activation', req: 'request', walk: 'request', inside: 'request', same: 'request', line: 'trace', det: 'trace', follow: 'trace', eval: 'trace', read: 'inspection', page: 'inspection', verdict: 'inspection', evidence: 'inspection', declare: 'declare', decl: 'declare', run: 'declare', chain: 'parser', bytes: 'bytes' });
+const ON = /** @type {Record<string, string>} */ ({ stage: 'activation', staged: 'activation', gen: 'activation', import: 'activation', receipt: 'activation', group: 'activation', pair: 'activation', rollback: 'activation', req: 'request', walk: 'request', inside: 'request', same: 'request', line: 'trace', det: 'trace', follow: 'trace', eval: 'trace', read: 'inspection', verdict: 'inspection', evidence: 'inspection', declare: 'declare', decl: 'declare', run: 'declare', chain: 'parser', bytes: 'bytes' });
 
 /** A press on the review. @param {any} D @param {any} s @param {string} k @param {string} id @returns {boolean} whether it was the review's */
 export function catalogueApply(D, s, k, id) {
@@ -181,7 +181,6 @@ export function catalogueTargets(D, S, out) {
   if (S.q === 'inspection') {
     out.add('verdict:inspection');
     if (!S.selRead) { out.add('evidence:selection'); out.add('read:selection'); }
-    else for (const p of I.pages) out.add(`page:${p.n}`);
     if (verdictOf(D, S).id === I.decided.id) out.add('q:declare');
   }
   if (S.q === 'declare') {
@@ -313,9 +312,10 @@ function revealHtml(D, src, doc, sel) {
  * carries the tie's number; and the tie pressed opens in the band above the circuit, its expected end over the one part and its observed end
  * over the other, a line down to each and the verdict between them, so the check reads on the circuit, never in panes beside it. A tie whose
  * two ends are one part opens both over it. Nothing on it is pressed but the ties: the circuit above is the one that opens a part's SEJ.
- * @param {any} D @param {any} S @param {string} q @param {string} id the command whose circuit it is @param {Map<string, string>} lights
+ * Before a check can start, the band holds what it waits for (idle).
+ * @param {any} D @param {any} S @param {string} q @param {string} id the command whose circuit it is @param {Map<string, string>} lights @param {string} [idle]
  */
-function tiedCircuit(D, S, q, id, lights) {
+function tiedCircuit(D, S, q, id, lights, idle = '') {
   const W = D.surface.catalogue[q], Bw = D.surface.catalogue.board, Cw = D.surface.catalogue.compare, { doc, lay } = commandCircuit(D, id);
   const ties = D.catalogue.boards[q].ties.filter((/** @type {any} */ t) => tieReached(D, S, t)), pin = ties.find((/** @type {any} */ t) => t.id === S.tie);
   const box = Object.fromEntries(lay.parts.map((/** @type {any} */ x) => [x.t, x])), ends = new Set(ties.flatMap((/** @type {any} */ t) => t.at));
@@ -325,7 +325,7 @@ function tiedCircuit(D, S, q, id, lights) {
   const per = new Map();
   for (const t of ties) for (const x of new Set(/** @type {string[]} */ (t.at))) per.set(x, [...(per.get(x) ?? []), t]);
   const marks = [...per].map(([x, ts]) => { const r = box[x]; return r ? ts.map((/** @type {any} */ t, /** @type {number} */ j) => { const cx = r.x + r.w - 12 - j * 21, cy = r.y; return `<g class="fk-cbadge${t.same ? '' : ' is-red'}" data-tie="part:${esc(x)}"><circle cx="${cx}" cy="${cy}" r="10"/><text x="${cx}" y="${cy + 4}">${t.n}</text></g>`; }).join('') : ''; }).join('');
-  let open = `<text class="fk-bandhint" x="${lay.w / 2}" y="${-band / 2 + 5}">${esc(Bw.pick)}</text>`;
+  let open = idle ? `<foreignObject x="40" y="${-band + 12}" width="${lay.w - 80}" height="${band - 28}"><div xmlns="http://www.w3.org/1999/xhtml" class="fk-bandnote">${idle}</div></foreignObject>` : `<text class="fk-bandhint" x="${lay.w / 2}" y="${-band / 2 + 5}">${esc(Bw.pick)}</text>`;
   if (pin) {
     const words = W.at?.[pin.id] ?? ['', ''], tone = pin.same ? 'ok' : 'red';
     const card = (/** @type {number} */ x, /** @type {number} */ h, /** @type {string} */ body) => `<foreignObject x="${x}" y="${-band + 8}" width="${cw}" height="${h}"><div xmlns="http://www.w3.org/1999/xhtml" class="fk-callout is-${tone}">${body}</div></foreignObject>`;
@@ -627,36 +627,20 @@ function kv(ties, rows, cls = '') {
 }
 
 /**
- * Is the provider there, on one board: what the inspection recorded; the selection read independently, its receipt, its pages and the count
- * and digest worked out over them; a provider you know, found by the same lookup; what points to it; and how the review decides, the facts
- * the comparisons gave beside the row they meet. Each comparison is its ties in the tie-out, and the verdict waits for every one.
+ * Is the provider there, on the circuit of the catalogue's verification: given what the inspection recorded, it reads the selection, its
+ * receipt and a provider known to be there, compares them and decides by the table. Before it runs, the band says the independent evidence
+ * is missing and offers to read it; once it has run, the circuit lights along its run and each comparison is a tie between the parts that
+ * hold its two values, grouped by the question it answers. The verdict stands in the head, and Declare the parser once it is confirmed.
  * @param {any} D @param {any} S
  */
 function inspectionHtml(D, S) {
-  const W = D.surface.catalogue.inspection, F = W.fields, C = D.catalogue, I = C.inspection, Bd = C.boards.inspection, v = verdictOf(D, S);
-  const ties = Bd.ties.filter((/** @type {any} */ t) => tieReached(D, S, t)), tb = (/** @type {string} */ e) => badges(ties, e), decided = v.id === I.decided.id;
-  const keyOf = (/** @type {any} */ k) => `${k.kind} ${k.namespace}/${k.id}`, scoped = Object.keys(Bd.ties.find((/** @type {any} */ t) => t.word === 'scope').expected);
-  const scope = (/** @type {any} */ x, /** @type {string} */ end, /** @type {string[]} */ order = Object.keys(x)) => order.map((k) => /** @type {[string, any, string | null, boolean]} */ ([F[k] ?? k, x[k], scoped.includes(k) ? end : null, k === 'snapshot']));
-  const record = `<div class="fk-bp" style="grid-area:record"><h4>${icon('inspect')}<span>${esc(W.recorded)}</span></h4>${kv(ties, [[F.requested, keyOf(I.requested), 'ins:requested'], [F.returned, keyOf(I.returned), 'ins:returned'], [F.read, I.read, null], [F.reported, I.reported, 'ins:reported'], ...scope(I.scope, 'ins:scope')])}<p class="fk-verdict"><span>${esc(W.verdict)}</span><span class="fk-st tone-${v.tone}" data-t="verdict:inspection" tabindex="0">${icon(v.glyph)}${esc(v.word)}</span></p></div>`;
-  const X = I.selection;
-  let selection;
-  if (!S.selRead) selection = `<div class="rp-item fk-missing" data-t="evidence:selection" tabindex="0"><div class="tb-row">${icon('finding')}<b>${esc(W.independent)}</b><span class="fk-st tone-amber">${esc(W.missing)}</span></div><small>${esc(W.missingSays)}</small></div><span class="opts">${btn('read:selection', `${icon('database')}<span>${esc(W.read)}</span>`, 'act primary')}</span>`;
-  else {
-    const pages = I.pages.map((/** @type {any} */ p) => `<tr data-t="page:${p.n}" tabindex="0" data-tie="sel:pages"><td><b>${esc(fill(W.page, { n: p.n }))}</b></td><td>${esc(fill(W.keys, { count: p.count }))}</td><td><code>${esc(p.first)} … ${esc(p.last)}</code></td><td>${guide(p.holds ? 'difference' : 'check', p.holds ? W.here : W.notHere, keyOf(I.requested), `icon-only ${p.holds ? 'tone-red' : 'tone-ok'}`)}</td></tr>`).join('');
-    selection = `${kv(ties, scope(X.scope, 'sel:scope', ['environment', 'generation', 'access', 'readAt', 'snapshot']), 'is-two')}<h4>${icon('digest')}<span>${esc(W.receipt)}</span></h4>${kv(ties, [[F.snapshot, I.receipt.snapshot, null, true], [F.recorded, I.receipt.recorded, null], [F.count, I.receipt.count, 'rcpt:count'], [F.digest, I.receipt.digest, 'rcpt:digest', true]], 'is-two')}<h4>${icon('checklist')}<span>${esc(W.pages)}</span>${tb('sel:pages')}</h4><table class="lk-table fk-pagest"><tbody>${pages}</tbody></table>${kv(ties, [[W.counted, I.observed.count, 'sel:count'], [W.computed, I.observed.digest, 'sel:digest']], 'is-stack')}`;
-  }
-  const selPane = `<div class="fk-bp" style="grid-area:selection"><h4>${icon('database')}<span>${esc(W.selection)}</span><small>${esc(fill(W.from, { from: X.from, page: X.page }))}</small></h4>${selection}</div>`;
-  const kt = Bd.ties.find((/** @type {any} */ t) => t.word === 'known');
-  const known = `<div class="fk-bp" style="grid-area:known"><h4>${icon('search')}<span>${esc(W.known)}</span></h4>${S.selRead ? kv(ties, [[F.requested, Bd.known.key, null], [fill(W.inSelection, { page: Bd.known.page }), `${kt.expected.state} · ${kt.expected.digest}`, 'known:selection'], [W.lookup, `${kt.observed.state} · ${kt.observed.digest}`, 'known:lookup']], 'is-stack') : `<p class="fk-quiet">${esc(W.missing)}</p>`}</div>`;
-  const refs = `<div class="fk-bp" style="grid-area:refs"><h4>${icon('link')}<span>${esc(W.refs)}</span>${tb('refs:kinds')}</h4>${S.selRead ? `<ul class="fk-refs" data-tie="refs:kinds">${Bd.kinds.map((/** @type {string} */ k) => `<li>${icon(Bd.refs[k] ? 'difference' : 'check')}<b>${esc(k)}</b><code>${esc(Bd.refs[k] || W.none)}</code></li>`).join('')}</ul>` : `<p class="fk-quiet">${esc(W.missing)}</p>`}</div>`;
-  const fw = W.factWords, fs = Object.keys(fw), mark = (/** @type {boolean} */ x) => (x ? '✓' : '✗');
-  // A fact stands once every tie it comes from is checked, with their numbers.
-  const fact = (/** @type {string} */ f) => { const from = Bd.facts[f] ?? []; return from.every((/** @type {string} */ id) => S.checked.includes(id)) ? `<b>${mark(I.facts[f])}</b>${from.map((/** @type {string} */ id) => `<i class="fk-tn">${Bd.ties.find((/** @type {any} */ t) => t.id === id).n}</i>`).join('')}` : icon('clock'); };
-  const head = `<tr><th>${esc(F.reported)}</th>${fs.map((f) => `<th>${esc(fw[f])}</th>`).join('')}<th>${esc(W.verdict)}</th></tr>`;
-  const gave = `<tr class="fk-gave" data-tie="facts"><td><b>${esc(W.facts)}</b>${tb('facts')}</td>${fs.map((f) => `<td>${S.selRead ? fact(f) : ''}</td>`).join('')}<td>${decided ? '' : `<small>${esc(W.factsWait)}</small>`}</td></tr>`;
-  const rows = C.decision.map((/** @type {any} */ d) => `<tr class="${d.id === v.id ? 'fk-on' : ''}"${d.id === I.decided.id ? ' data-tie="decision:row"' : ''}><td><code>${esc(d.reported === '*' ? 'ABSENT · DECLARED' : d.reported)}</code>${d.id === I.decided.id ? tb('decision:row') : ''}</td>${fs.map((f) => `<td>${f in d.if ? mark(d.if[f]) : ''}</td>`).join('')}<td>${guide(d.glyph, d.word, d.says, `tone-${d.tone}`)}</td></tr>`).join('');
-  const decision = `<div class="fk-bp" style="grid-area:decision"><h4>${icon('route')}<span>${esc(W.decision)}</span>${decided ? `<span class="opts">${btn('q:declare', `${icon('publish')}<span>${esc(W.declare)}</span>`, 'act primary')}</span>` : ''}</h4><table class="lk-table fk-decision fk-facttable"><thead>${head}</thead><tbody>${gave}${rows}</tbody></table></div>`;
-  return boardLens(D, S, 'inspection', v.tone === 'ok' ? 'green' : v.tone === 'red' ? 'red' : 'amber', 'inspect', `${record}${selPane}${known}${refs}${decision}`);
+  const W = D.surface.catalogue.inspection, C = D.catalogue, I = C.inspection, Bd = C.boards.inspection, v = verdictOf(D, S), id = Bd.check;
+  const { src, doc } = commandCircuit(D, id), run = commandRuns(D).find((x) => x.source === id && x.label === Bd.run.label)?.run;
+  const idle = S.selRead ? '' : `<div class="rp-item fk-missing" data-t="evidence:selection" tabindex="0"><div class="tb-row">${icon('finding')}<b>${esc(W.independent)}</b><span class="fk-st tone-amber">${esc(W.missing)}</span></div><small>${esc(W.missingSays)}</small></div>${btn('read:selection', `${icon('database')}<span>${esc(W.read)}</span>`, 'act primary')}`;
+  const verdict = `<span class="fk-st tone-${v.tone}" data-t="verdict:inspection" tabindex="0">${icon(v.glyph)}${esc(v.word)}</span>`;
+  const declare = v.id === I.decided.id ? btn('q:declare', `${icon('publish')}<span>${esc(W.declare)}</span>`, 'act primary') : '';
+  const pane = `<div class="fk-bp fk-cpane" style="grid-area:circuit"><h4>${icon('route')}<span>${esc(W.circuit)}</span><small>${esc(id)} · ${esc(Bd.run.label)}</small><span class="fk-hacts">${verdict}${declare}</span></h4><div class="fk-svg fk-csvg" role="figure" aria-label="${esc(id)}">${tiedCircuit(D, S, 'inspection', id, S.selRead && run ? runLights(src, doc, run, src.steps.length - 1) : new Map(), idle)}</div></div>`;
+  return boardLens(D, S, 'inspection', v.tone === 'ok' ? 'green' : v.tone === 'red' ? 'red' : 'amber', 'inspect', pane);
 }
 
 /**

@@ -152,29 +152,52 @@ export function catalogueOf(ajv, o) {
   const numbered = (/** @type {any[]} */ xs) => xs.map((x, i) => ({ ...x, n: i + 1 }));
   const pick = (/** @type {any} */ o, /** @type {string[]} */ ks) => Object.fromEntries(ks.map((k) => [k, o[k]]));
 
-  // Is the provider there, on one board: the recorded inspection beside the selection read independently, compared four ways (the same
-  // provider, the whole list, a known provider found, nothing pointing to it), each comparison its ties; the facts come from those ties, and
-  // the decision is the first row of the table they meet.
+  // Is the provider there: the verification is a capability's run. The catalogue's own command (C.checks), given what the inspection
+  // recorded, reads the selection, its receipt and a provider known to be there through their providers, compares them four ways and decides
+  // by the review's table; its fixtures' answers are composed by reference from the records read above, never copied. Its ties stand on its
+  // circuit: each end is the part that holds the value (the inspection given, the selection, the receipt, the lookup, the comparison, the
+  // outcome), the expected end first.
   const kinds = ['BINDING', 'PROFILE', 'DEPENDENCY', 'ARTIFACT'];
-  const knownPage = pages.find((p, i) => keys.slice(i * S.page, i * S.page + p.count).some((k) => k.id === known.id))?.n ?? null;
+  const pageOf = (/** @type {string} */ id) => pages.find((p, i) => keys.slice(i * S.page, i * S.page + p.count).some((k) => k.id === id))?.n ?? null;
+  const knownPage = pageOf(known.id), held = keys.find((k) => keyOf(k) === keyOf(I.requested));
+  const inspected = /** @type {Record<string, any>} */ ({
+    given: { requested: I.requested, returned: I.returned, read: I.read, reported: I.reported, scope: I.scope, known: I.known, page: S.page },
+    selection: { scope: S.scope, pages: pages.map(({ n, count, first, last }) => ({ n, count, first, last })), count: observed.count, digest: observed.digest, key: held ? { page: pageOf(held.id), digest: held.digest } : null, known: { page: knownPage, digest: known.digest }, refs: Object.fromEntries(kinds.map((k) => [k, refs.filter((r) => r.kind === k).length])) },
+    receipt: { snapshot: receipt.snapshot, recorded: receipt.recorded, count: receipt.count, digest: receipt.digest },
+    known: lookup,
+    knownKey: lookup.key,
+    // A selection that holds a current definition of the key: the provider's own declaration, on a page of it.
+    held: { page: pages.length - 1, digest: digests[declarations.find((/** @type {any} */ d) => d.definition.kind === I.requested.kind && d.definition.id === I.requested.id).id] },
+  });
+  /** A check's fixture values, filled by reference from the records read here. @param {any} v @returns {any} */
+  const byRef = (v) => {
+    if (Array.isArray(v)) return v.map(byRef);
+    if (!v || typeof v !== 'object') return v;
+    if ('$inspection' in v) { const { $inspection, ...rest } = v; if (!($inspection in inspected)) throw new Error(`catalogue: no record ${$inspection} to compose`); return { ...inspected[$inspection], ...byRef(rest) }; }
+    return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, byRef(x)]));
+  };
+  for (const id of C.checks) {
+    const src = mine(`data/commands/${id}.json`);
+    if (!sourceOk(src)) throw new Error(`data/commands/${id}.json breaks the SEJ source contract: ${ajv.errorsText(sourceOk.errors, { separator: '; ' })}`);
+    commands[id] = { ...src, examples: src.examples.map((/** @type {any} */ e) => ({ ...e, given: byRef(e.given), answers: byRef(e.answers ?? {}) })) };
+  }
+  const check = commands[C.checks[0]], verified = fixtureRunOf(check, check.examples[0], { world: commands, kernels, kernel: B.kernel });
+  const valueOf = (/** @type {string} */ name) => { const st = verified.steps.find((/** @type {any} */ x) => x.name === name); return st?.kind === 'call' ? st.calls[0]?.answer ?? null : st?.value ?? null; };
+  const g = check.examples[0].given[check.given[0].name], sel = valueOf('selection'), rc = valueOf('receipt'), kn = valueOf('known'), facts = valueOf('compare');
+  const decided = C.decision.find((/** @type {any} */ d) => (d.reported === '*' || d.reported === g.reported) && Object.entries(d.if).every(([k, v]) => facts[k] === v));
+  const V = { given: `field:${check.given[0].name}`, selection: 'operation:selection', receipt: 'operation:receipt', known: 'operation:known', compare: 'operation:compare', outcome: `variant:${verified.outcome}` };
+  const vt = (/** @type {string} */ id, /** @type {string} */ word, /** @type {string} */ after, /** @type {any} */ expected, /** @type {any} */ obs, /** @type {string} */ source, /** @type {string} */ x, /** @type {string} */ y, /** @type {string} */ group, /** @type {any} */ vars = {}) => tie(id, word, after, expected, obs, source, [...new Set([`part:${x}`, `part:${y}`])], vars, { at: [x, y], group });
   const inspectionTies = numbered([
-    tie('same-key', 'key', 'open', keyOf(I.requested), keyOf(I.returned), 'inspection', ['ins:requested', 'ins:returned'], {}, { group: 'same' }),
-    tie('same-scope', 'scope', 'read', pick(I.scope, scoped), pick(S.scope, scoped), 'selection', ['ins:scope', 'sel:scope'], {}, { group: 'same' }),
-    tie('every-page', 'pages', 'read', Math.ceil(receipt.count / S.page), pages.length, 'receipt', ['rcpt:count', 'sel:pages'], { size: S.page }, { group: 'complete' }),
-    tie('key-count', 'count', 'read', receipt.count, observed.count, 'receipt', ['rcpt:count', 'sel:count'], {}, { group: 'complete' }),
-    tie('list-digest', 'digest', 'read', receipt.digest, observed.digest, 'receipt', ['rcpt:digest', 'sel:digest'], {}, { group: 'complete' }),
-    tie('on-no-page', 'absent', 'read', I.reported, pages.some((p) => p.holds) ? 'PRESENT' : 'ABSENT', 'selection', ['ins:reported', 'sel:pages'], {}, { group: 'complete' }),
-    tie('known-found', 'known', 'read', { state: 'DECLARED', digest: known.digest }, { state: lookup.reported, digest: lookup.digest }, `selection, page ${knownPage}`, ['known:selection', 'known:lookup'], { id: known.id }, { group: 'known' }),
-    tie('no-refs', 'refs', 'read', Object.fromEntries(kinds.map((k) => [k, 0])), Object.fromEntries(kinds.map((k) => [k, refs.filter((r) => r.kind === k).length])), 'selection', ['refs:kinds', 'sel:pages'], {}, { group: 'refs' }),
+    vt('same-key', 'key', 'open', keyOf(g.requested), keyOf(g.returned), 'inspection', V.given, V.given, 'same'),
+    vt('same-scope', 'scope', 'read', pick(g.scope, scoped), pick(sel.scope, scoped), 'selection', V.given, V.selection, 'same'),
+    vt('every-page', 'pages', 'read', Math.ceil(rc.count / g.page), sel.pages.length, 'receipt', V.receipt, V.selection, 'complete', { size: g.page }),
+    vt('key-count', 'count', 'read', rc.count, sel.count, 'receipt', V.receipt, V.selection, 'complete'),
+    vt('list-digest', 'digest', 'read', rc.digest, sel.digest, 'receipt', V.receipt, V.selection, 'complete'),
+    vt('on-no-page', 'absent', 'read', g.reported, sel.key ? 'PRESENT' : 'ABSENT', 'selection', V.given, V.selection, 'complete'),
+    vt('known-found', 'known', 'read', { state: 'DECLARED', digest: sel.known.digest }, { state: kn.reported, digest: kn.digest ?? null }, `selection, page ${sel.known.page}`, V.selection, V.known, 'known', { id: g.known }),
+    vt('no-refs', 'refs', 'read', Object.fromEntries(kinds.map((k) => [k, 0])), sel.refs, 'selection', V.compare, V.selection, 'refs'),
+    vt('decision', 'decision', 'decide', decided.if, pick(facts, Object.keys(decided.if)), 'decision table', V.outcome, V.compare, 'decide'),
   ]);
-  const by = Object.fromEntries(inspectionTies.map((t) => [t.word, t.same]));
-  const compares = ['same', 'complete', 'known', 'refs'].map((id) => ({ id, holds: inspectionTies.filter((t) => t.group === id).every((t) => t.same) }));
-  const facts = { complete: by.pages && by.count && by.digest, inSelection: pages.some((p) => p.holds), known: by.known, conflicts: !by.refs, scope: by.key && by.scope, sameDigest: by.known };
-  // The ties each fact comes from, by the words they check, so the board shows a fact once they're checked, with their numbers.
-  const factsFrom = { complete: ['pages', 'count', 'digest'], inSelection: ['absent'], known: ['known'], conflicts: ['refs'], scope: ['key', 'scope'], sameDigest: ['known'] };
-  const factTies = Object.fromEntries(Object.entries(factsFrom).map(([f, ws]) => [f, ws.map((w) => inspectionTies.find((t) => t.word === w).id)]));
-  const decided = C.decision.find((/** @type {any} */ d) => (d.reported === '*' || d.reported === I.reported) && Object.entries(d.if).every(([k, v]) => /** @type {any} */ (facts)[k] === v));
-  inspectionTies.push({ ...tie('decision', 'decision', 'decide', decided.if, pick(facts, Object.keys(decided.if)), 'decision', ['facts', 'decision:row'], {}, { group: 'decide' }), n: inspectionTies.length + 1 });
   const unverified = C.decision.find((/** @type {any} */ d) => d.reported === '*');
 
 
@@ -268,7 +291,7 @@ export function catalogueOf(ajv, o) {
     ...declarations.slice(3).map((/** @type {any} */ d) => tie(`stored-${d.definition.kind.toLowerCase()}`, 'stored', `stored:${d.id}`, d.digest, storedOf(d), 'receipt', [`decl:${d.definition.kind.toLowerCase()}:reviewed`, `decl:${d.definition.kind.toLowerCase()}:stored`], { kind: d.definition.kind.toLowerCase() }, { decl: d.id })),
     tie('ran', 'ran', 'ran', { profile: dBinding.definition.profile.id, kernel: profile.kernel, program: profile.digest }, { profile: res.profile ?? null, kernel: res.kernel ?? null, program: res.digest ?? null }, childSrc.examples[0].label, ['run:bound', 'run:resolved', `part:provider:${B.provider}`], {}),
   ]);
-  const boards = { inspection: { ties: inspectionTies, facts: factTies, known: { key: keyOf(lookup.key), page: knownPage }, kinds, refs: Object.fromEntries(kinds.map((k) => [k, refs.filter((r) => r.kind === k).length])) }, declare: { of: 'inspection', ties: declareTies }, parser: { ties: parserTies, run: { label: childSrc.examples[0].label } }, bytes: { ties: bytesTies }, trace: { ties: traceTies } };
+  const boards = { inspection: { ties: inspectionTies, check: check.id, run: { label: check.examples[0].label, outcome: verified.outcome } }, declare: { of: 'inspection', ties: declareTies }, parser: { ties: parserTies, run: { label: childSrc.examples[0].label } }, bytes: { ties: bytesTies }, trace: { ties: traceTies } };
   const ids = Object.values(boards).flatMap((x) => x.ties.map((/** @type {any} */ t) => t.id));
   if (new Set(ids).size !== ids.length) throw new Error('catalogue: two ties of the review share an id');
 
@@ -348,7 +371,7 @@ export function catalogueOf(ajv, o) {
   return {
     ...C, order: C.commands, commands, declarations, profile, kernels, program: { ...program, modules }, artifacts, writing: writing(files.clock.name, T.revision),
     clock: { name: clock.name, bytes: clock.bytes, digest: clock.digest, reading: { nodes: R.nodes, detections: R.found.length, plain: R.plain, model: R.model.length } },
-    inspection: { ...I, keys: keys.length, pages, receipt, observed, lookup, compares, facts, decided, unverified },
+    inspection: { ...I, keys: keys.length, pages, receipt, observed, lookup, facts, decided, unverified },
     trace, activation, boards,
   };
 }
