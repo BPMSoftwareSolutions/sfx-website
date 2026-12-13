@@ -102,7 +102,10 @@
       "what": "The reader keeps its nine steps and four calls, and takes the frontend path only when frontend is an object at the root of the request: the bytes measured against their digest, acorn-v1 verified against the stored archive and parser file, the Node rules selected for the generation looked up, and parse-frontend-syntax called with the frontend questions only. The child takes parse-frontend-syntax-request.v1, requires READY and matching artifacts, resolves the bound Node provider and runs the trusted program in memory, and answers agent-occurrence.v1 whole. A failure is kept (DIGEST_MISMATCH, ARTIFACTS_UNVERIFIED, MAPPINGS_NOT_DECLARED, REFUSED with its reason); nothing switches to an earlier answer or the ordinary path. Both are SEJ under the shared source contract, each with its feature spec and fixtures that reach every outcome through the Node kernel (data/commands).",
       "beats": [
         "trace#spine",
-        "trace#child"
+        "trace#child",
+        "request#measure",
+        "request#named",
+        "request#mapping"
       ]
     },
     {
@@ -160,7 +163,8 @@
       "beats": [
         "trace#resolved",
         "trace#bytes",
-        "inspection#run"
+        "inspection#run",
+        "request#answer"
       ]
     },
     {

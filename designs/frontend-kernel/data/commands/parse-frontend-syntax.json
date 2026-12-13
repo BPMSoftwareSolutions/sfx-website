@@ -78,7 +78,10 @@
             "properties": {
               "revision": { "type": "integer", "minimum": 1 },
               "sources": { "type": "integer", "minimum": 0 },
-              "holes": { "type": "integer", "minimum": 0 }
+              "boundaries": { "type": "integer", "minimum": 0, "description": "The call boundaries: each port of the application, beside the original call it stands for." },
+              "credits": { "type": "object", "required": ["rule", "read", "model"], "properties": { "rule": { "type": "integer", "minimum": 0 }, "read": { "type": "integer", "minimum": 0 }, "model": { "type": "integer", "minimum": 0 } }, "description": "The forms written, credited to a rule, a plain read or the model." },
+              "holes": { "type": "integer", "minimum": 0 },
+              "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$", "description": "The digest of the sources, canonical JSON." }
             }
           }
         }

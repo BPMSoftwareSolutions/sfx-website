@@ -47,7 +47,6 @@ body { overflow: hidden; }
 .lf-work { flex: 1; min-width: 0; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 14px; padding: 14px 16px; }
 
 /* Units and passages */
-.lf-counts { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .lf-h { display: flex; align-items: center; gap: 6px; margin: 6px 0; font-size: 12.5px; color: var(--ink2); }
 .lf-h .ic { width: 14px; height: 14px; }
 .lf-units { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
@@ -73,12 +72,20 @@ body { overflow: hidden; }
 .lf-acts { justify-content: flex-start; gap: 8px; margin-top: 8px; }
 .act.on { border-color: var(--amber); }
 
-/* The run: the circuit, and what a part holds. */
-.lf-runh { display: flex; justify-content: flex-start; padding: 0 4px 6px; }
+/* The run: the circuit on its canvas, and what a part holds. The canvas takes the circuit's shape at the column's width, between the look's
+   least and most heights, and the camera (js/camera.js) fits the whole circuit in it, again whenever a panel or the window changes its size:
+   nothing of the circuit is ever cut off or a scroll away. The wheel zooms, a drag moves it, Fit gives it back whole; Expand lays the run over
+   the page, beside the dock and under the bars. */
+.lf-runh { display: flex; align-items: center; gap: 8px; padding: 0 4px 6px; }
+.lf-runh .lf-cam { margin-left: auto; }
 .lf-end.chip { font-weight: 700; color: var(--tone); }
-.lf-svg { overflow: auto; max-height: 560px; border-radius: 10px; }
-.lf-svg svg { display: block; }
-.lf-svg [data-t] { cursor: pointer; }
+.lf-canvas { position: relative; width: 100%; aspect-ratio: var(--lf-aspect); min-height: var(--lf-least); max-height: var(--lf-most); overflow: hidden; border-radius: 10px; cursor: grab; touch-action: none; overscroll-behavior: contain; }
+.lf-canvas:active { cursor: grabbing; }
+.lf-canvas > svg { display: block; width: 100%; height: 100%; }
+.lf-canvas [data-t] { cursor: pointer; }
+body.lf-expanded .lf-run { position: fixed; z-index: 6; margin: 0; display: flex; flex-direction: column; gap: 10px; overflow: auto; border-radius: 0; background: var(--bg); box-shadow: 0 0 0 1px var(--line2); }
+body.lf-expanded .lf-run .lf-canvas { flex: 1 1 auto; aspect-ratio: auto; min-height: var(--lf-least); max-height: none; }
+body.lf-expanded .lf-run .lf-reveal { flex: none; max-height: 45%; overflow: auto; }
 .lf-reveal { margin-top: 10px; display: grid; gap: 8px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--blue); background: var(--bg); }
 .lf-reveal > header { display: flex; align-items: center; gap: 8px; }
 .lf-reveal > header small { color: var(--ink3); font: 11px/1.4 var(--mono, monospace); }
@@ -112,7 +119,6 @@ body { overflow: hidden; }
 .lf-row { display: flex; gap: 8px; align-items: flex-start; font-size: 12.5px; }
 .lf-row > .ic { width: 16px; height: 16px; flex: none; margin-top: 2px; color: var(--violet); }
 .lf-routes { display: flex; flex-wrap: wrap; gap: 4px; }
-.lf-dtiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .lf-dtiles .tile-v { font-size: 18px; }
 .lf-prop { display: grid; gap: 3px; font-size: 12.5px; }
 .lf-prop s, .lf-ref s { color: var(--ink3); }
@@ -140,3 +146,22 @@ body { overflow: hidden; }
 .rv-need { padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel); }
 .rv-need p { margin: 4px 0 0; color: var(--ink2); font-size: 13px; }
 .rv-need small { color: var(--ink3); }
+
+/* Words stay inside what holds them. The shared shell sets some boxes to one line's height (a chip, a button); here they grow with their
+   words, and a narrow column stacks what sits side by side, measured by the column (a container), never the window. */
+.lf-app .lf-g .chip:not(.icon-only), .lf-app .chips .chip { height: auto; min-height: 30px; padding-block: 4px; white-space: normal; overflow-wrap: anywhere; text-align: left; line-height: 1.3; }
+.lf-app .act { height: auto; min-height: 38px; padding-block: 6px; text-align: left; line-height: 1.3; }
+.lf-app .act > .ic { flex: none; }
+.lf-table .act { white-space: nowrap; }
+.lf-table td { overflow-wrap: anywhere; }
+.lf-table td:last-child { width: 1%; }
+.lf-app .tile > *, .rv .tile > * { min-width: 0; }
+.lf-app .tile-l, .rv .tile-l { overflow-wrap: anywhere; letter-spacing: 0.05em; }
+.lf-app .tb:not(.icon-only):not(.seg-b) { height: auto; min-height: 34px; white-space: normal; }
+.lf-work, .lf-dock, .lf-reveal, .rv { container-type: inline-size; }
+.lf-counts { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.lf-dtiles { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
+@container (max-width: 760px) { .lf-reveal .lk-reveal { grid-template-columns: minmax(0, 1fr); } .lf-reveal .lk-arrow { padding-top: 0; } }
+.lf-reveal .lk-reveal > * { min-width: 0; }
+.lf-reveal pre, .lf-reveal .sej-out { white-space: pre-wrap; overflow-wrap: anywhere; }
+.rv-need, .rv-rule, .lf-tablex td { overflow-wrap: anywhere; }

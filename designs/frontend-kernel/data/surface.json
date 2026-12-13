@@ -534,6 +534,12 @@
         "says": "Follow a rule from the code to the form it wrote, and check what the model supplied and what was left unresolved."
       },
       {
+        "id": "request",
+        "glyph": "walkthrough",
+        "word": "How does one request travel?",
+        "says": "Follow the clock through the reader step by step, and see what each step passes on and where it ends."
+      },
+      {
         "id": "activation",
         "glyph": "comparison",
         "word": "What changed on activation?",
@@ -698,12 +704,72 @@
         "declare": {
           "did": "Declared {n} definitions and ran the child once",
           "saw": "Every stored digest matched; the port called {profile}"
+        },
+        "request": {
+          "did": "Followed {n} requests through the reader, step by step",
+          "saw": "Each ended where its fixture expects: {outcomes}"
         }
       }
     },
     "needs": {
       "head": "What the backend must add",
       "about": "Each need the review has reached so far, filed where it lands. The frontend defines what it needs to see."
+    },
+    "request": {
+      "head": "One request through the reader",
+      "about": "{id} at revision {n}: each of its fixtures is a request, run through the Node kernel with every provider’s answer mocked.",
+      "pick": "Pick a request. Press each step to follow the run, or run it through.",
+      "ordinary": "no frontend object",
+      "input": "The request",
+      "cols": [
+        "",
+        "Step",
+        "What it does",
+        "What it passed on",
+        "State"
+      ],
+      "states": {
+        "ran": "Ran",
+        "current": "Here",
+        "skipped": "Not called",
+        "waiting": "Next",
+        "unreached": "Not reached"
+      },
+      "runAll": "Run it through",
+      "holds": "As its fixture expects",
+      "breaks": "Not what its fixture expects",
+      "ends": "The run ended at {outcome} through the {kernel} kernel. Its fixture expects {expect}.",
+      "insideHead": "Inside the answer",
+      "inside": {
+        "reading": {
+          "glyph": "inspect",
+          "word": "Reading",
+          "says": "Syntax nodes, detections by rule, plain reads, and what was left to the model."
+        },
+        "writing": {
+          "glyph": "braces",
+          "word": "Writing",
+          "says": "The writing revision, the sources written, the call boundaries (each port beside the original call it stands for), every form’s credit, the holes, and the sources’ digest."
+        },
+        "parser": {
+          "glyph": "plug",
+          "word": "Parser",
+          "says": "The library the bound provider ran."
+        },
+        "authority": {
+          "glyph": "verified",
+          "word": "Authority",
+          "says": "The revision of the rules the estate selected."
+        }
+      },
+      "kept": "The failure is kept",
+      "keptRows": {
+        "outcome": "Outcome",
+        "earlier": "An earlier answer stood in",
+        "ordinary": "Switched to the ordinary path"
+      },
+      "same": "The same SEJ as {against}",
+      "side": "The run, step by step"
     }
   }
 }

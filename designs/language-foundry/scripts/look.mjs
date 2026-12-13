@@ -8,6 +8,9 @@
  *     [--beats 4,9]     only these beats of a beats-<scene> look (counted from 1)
  *     [--width 1440] [--height 900]
  *     [--probe '<expression>']   printed after each shot, evaluated in the page (a layout measured, a value read)
+ *     [--bleed]         after each shot, every run of words that leaves the box that holds it (the nearest ancestor with a border or a
+ *                       background): spilling over its edge, or cut by it with no ellipsis; and whether the circuit stands whole in its
+ *                       canvas (its viewBox holds the whole drawing) with no scroll. Words in a scroller, a popup or the frame aren't counted.
  *
  *   review              the review page, top and its sections
  *   beats-<scene>       every beat of a scene, paused at it (the state the scene leaves there)
@@ -26,6 +29,7 @@ const { launch } = await import(pathToFileURL(path.join(ROOT, 'designs/sidefx-le
 
 const args = process.argv.slice(2);
 const option = (/** @type {string} */ flag) => { const i = args.indexOf(flag); return i >= 0 ? args.splice(i, 2)[1] : undefined; };
+const bleed = args.includes('--bleed'); if (bleed) args.splice(args.indexOf('--bleed'), 1);
 const beatsAt = option('--beats')?.split(',').map(Number), probe = option('--probe');
 const only = option('--only')?.split(','), themeArg = option('--theme') ?? 'dark', width = Number(option('--width') ?? 1440), height = Number(option('--height') ?? 900);
 const out = args[0];
@@ -45,6 +49,47 @@ const SEEN = `JSON.stringify({
   turns: document.querySelectorAll('.lf-dock .lf-turn').length,
   sel: document.querySelector('.lf-reveal small')?.textContent ?? '',
   overflow: document.documentElement.scrollWidth > innerWidth })`;
+// Words that leave their box, and the circuit's framing. A box is the nearest ancestor drawn as one (a border or a background); a scroller on
+// the way means the words are a scroll away by design, and aren't counted.
+const BLEED = `JSON.stringify((() => {
+  const drawn = (/** @type {CSSStyleDeclaration} */ c) => (parseFloat(c.borderTopWidth) > 0 && c.borderTopStyle !== 'none') || (parseFloat(c.borderLeftWidth) > 0 && c.borderLeftStyle !== 'none') || !/^(transparent|rgba\\(0, 0, 0, 0\\))$/.test(c.backgroundColor);
+  const found = new Map();
+  const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+    const el = n.parentElement;
+    if (!el || !n.textContent.trim() || el.closest('svg, iframe, script, style, .pop, [hidden]')) continue;
+    const r = document.createRange(); r.selectNodeContents(n);
+    const t = r.getBoundingClientRect();
+    if (t.width < 1 || t.height < 1) continue;
+    const own = el.getBoundingClientRect();
+    if (own.width <= 1 || own.height <= 1) continue;
+    let box = el, ellipsis = false, clipped = null, scroller = false;
+    for (let a = el; a && a !== document.body; a = a.parentElement) {
+      const c = getComputedStyle(a);
+      if (c.textOverflow === 'ellipsis') ellipsis = true;
+      if (/(auto|scroll)/.test(c.overflowX + c.overflowY) && a !== el) { scroller = true; break; }
+      if (/(hidden|clip)/.test(c.overflowX + c.overflowY) && !clipped) clipped = a;
+      if (drawn(c)) { box = a; break; }
+      box = null;
+    }
+    if (scroller || !box) continue;
+    const b = box.getBoundingClientRect(), c = getComputedStyle(box);
+    const x0 = b.left + parseFloat(c.borderLeftWidth), x1 = b.right - parseFloat(c.borderRightWidth), y0 = b.top + parseFloat(c.borderTopWidth), y1 = b.bottom - parseFloat(c.borderBottomWidth);
+    const over = Math.max(x0 - t.left, t.right - x1, y0 - t.top, t.bottom - y1);
+    if (over <= 1.5) continue;
+    if (clipped && ellipsis) continue;
+    const how = clipped ? 'cut' : 'spills';
+    const key = how + '|' + (box.className || box.tagName) + '|' + n.textContent.trim().slice(0, 40);
+    if (!found.has(key)) found.set(key, { how, by: Math.round(over), box: String(box.className || box.tagName).slice(0, 60), text: n.textContent.trim().slice(0, 50) });
+  }
+  const svg = document.querySelector('.lf-canvas > svg'), cv = document.querySelector('.lf-canvas');
+  let circuit = null;
+  if (svg && cv) {
+    const v = svg.viewBox.baseVal, w = Number(svg.getAttribute('width')), h = Number(svg.getAttribute('height'));
+    circuit = { whole: v.x <= 0.5 && v.y <= 0.5 && v.x + v.width >= w - 0.5 && v.y + v.height >= h - 0.5, canvas: [Math.round(cv.clientWidth), Math.round(cv.clientHeight)], scrolls: cv.scrollHeight > cv.clientHeight + 1 || cv.scrollWidth > cv.clientWidth + 1 };
+  }
+  return { bleeds: [...found.values()], circuit };
+})())`;
 const ready = `!!document.querySelector('#lf .viewbar') || !!document.querySelector('#review h1')`;
 
 /** @type {{ name: string, address: string, take: (page: Page, shot: (suffix?: string) => Promise<void>) => Promise<void> }[]} */
@@ -92,6 +137,7 @@ try {
         await page.screenshot(name);
         console.log(`${name}  ${await page.evaluate(SEEN)}`);
         if (probe) console.log(`  probe: ${JSON.stringify(await page.evaluate(probe))}`);
+        if (bleed) { const m = JSON.parse(await page.evaluate(BLEED)); if (m.circuit) console.log(`  circuit: ${JSON.stringify(m.circuit)}`); for (const x of m.bleeds) console.log(`  ${x.how} ${x.by}px  [${x.box}]  ${x.text}`); }
       };
       try { await look.take(page, shot); } catch (e) { threw = true; console.log(`${look.name} ${t}: ${/** @type {Error} */ (e).message}`); await shot('failed'); }
       if (page.errors.length) { threw = true; console.log(`${look.name} ${t} threw: ${page.errors.join(' | ')}`); }

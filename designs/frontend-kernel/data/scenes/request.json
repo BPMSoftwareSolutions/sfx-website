@@ -1,0 +1,46 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "request",
+  "reviews": "read-by-rule",
+  "title": "One request through the reader, from the attachment to the answer",
+  "about": "How the API catalogue meets read-by-rule, as you review it. In API catalogue › Consumers › Frontend kernel, the review follows the playback clock through read-code-into-circuit at revision 2, one step at a time, on the reader's circuit drawn from its SEJ: check and measure, parse and parsed, observe and observed, name and named, and the answer. Each step shows what it does and what it passed on, and the circuit lights as the run passes each step, its provider and the Node kernel that resolved it. You ask three ways for the clock, then watch the reader keep a failure instead of falling back. Simulated: each request is one of the reader's fixtures, run through the Node kernel with every provider's answer mocked, and no model is called.",
+  "start": { "screen": "catalogue" },
+  "chapters": [
+    {
+      "id": "open",
+      "title": "The request",
+      "beats": [
+        { "id": "open", "say": "You open the frontend kernel's review and ask how one request travels through the reader.", "do": [{ "click": "consumer:frontend-kernel" }, { "click": "review:read-by-rule" }, { "click": "q:request" }] },
+        { "id": "ordinary", "say": "An ordinary request comes first, with no frontend object. It takes the existing path, and none of the frontend calls are made.", "do": [{ "click": "req:7" }, { "click": "walk:all" }, { "hover": "outcome:request" }] }
+      ]
+    },
+    {
+      "id": "steps",
+      "title": "Step by step",
+      "beats": [
+        { "id": "measure", "say": "Now the clock goes in with a frontend object. The measure step decodes the bytes exactly as sent and checks them against their digest.", "do": [{ "click": "req:0" }, { "click": "walk:check" }, { "click": "walk:measure" }] },
+        { "id": "parsed", "say": "Then the parser's archive and its file are checked against the stored ones. Both digests hold, so the request is verified.", "do": [{ "click": "walk:parse" }, { "click": "walk:parsed" }] },
+        { "id": "observed", "say": "Next the reader looks up the rules this generation selected. With the mapping and its authority in hand, the request is ready.", "do": [{ "click": "walk:observe" }, { "click": "walk:observed" }] },
+        { "id": "named", "say": "Only now does it add the frontend questions and call the child. The child's read goes through the parser's port to the Node kernel.", "do": [{ "click": "walk:name" }, { "click": "walk:named" }] },
+        { "id": "answer", "say": "The answer comes back unchanged. The clock reads as 713 nodes, 82 detections and 634 plain reads, with nothing left to the model.", "do": [{ "click": "walk:answer" }, { "hover": "inside:reading" }] }
+      ]
+    },
+    {
+      "id": "asks",
+      "title": "Three ways to ask",
+      "beats": [
+        { "id": "model", "say": "Add the model's names, types and failures. The same reading then brings back the default writing, ten sources at revision three.", "do": [{ "click": "req:1" }, { "click": "walk:all" }, { "hover": "inside:writing" }] },
+        { "id": "written", "say": "Ask for revision three as well, and it's written. Its sources match the default request's, digest for digest.", "do": [{ "click": "req:2" }, { "click": "walk:all" }, { "hover": "same:sej" }] }
+      ]
+    },
+    {
+      "id": "failures",
+      "title": "A failure is kept",
+      "beats": [
+        { "id": "digest", "say": "Bytes that don't match their digest stop at the measure step. Nothing after that step is called, and the failure goes back unchanged.", "do": [{ "click": "req:3" }, { "click": "walk:all" }, { "hover": "outcome:request" }] },
+        { "id": "mapping", "say": "A stale mapping stops at the lookup. No earlier answer stands in, and the reader doesn't switch to the ordinary path.", "do": [{ "click": "req:5" }, { "click": "walk:all" }, { "hover": "outcome:request" }] },
+        { "id": "record", "say": "Your record keeps every request you followed and where each one ended. There's nothing left open.", "do": [{ "hover": "record:request" }] }
+      ]
+    }
+  ]
+}

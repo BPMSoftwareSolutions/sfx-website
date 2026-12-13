@@ -2,13 +2,14 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://www.sidefx.io/designs/language-foundry/look.draft.json",
   "title": "The look's numbers",
-  "description": "data/look.json: the player's pace, the width the client is drawn at, and every panel the shared splitter resizes (circuit maintenance's panels contract): the dock, the client and the player.",
+  "description": "data/look.json: the player's pace, the width the client is drawn at, the camera over a circuit, and every panel the shared splitter resizes (circuit maintenance's panels contract): the dock, the client and the player.",
   "type": "object",
   "additionalProperties": false,
   "required": [
     "$schema",
     "player",
     "client",
+    "camera",
     "panels"
   ],
   "properties": {
@@ -90,6 +91,64 @@
           "type": "integer",
           "minimum": 320,
           "description": "The width the client is drawn at, at least: its page laid out as it lays out in use, scaled to the client column until the column is wider."
+        }
+      }
+    },
+    "camera": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "controls",
+        "step",
+        "wheel",
+        "drag",
+        "canvas"
+      ],
+      "description": "The camera over a circuit, circuit maintenance's (js/camera.js): it fits the whole circuit to its canvas and fits it again as panels resize, until the person zooms or drags; Fit gives it back. controls are the bar's, in order, each its glyph; step is one zoom's factor; wheel the zoom per wheel unit; drag the pixels a press moves before it pans. canvas: the least height in pixels, and the most as a share of the window.",
+      "properties": {
+        "controls": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "zoom-out",
+              "zoom-in",
+              "fit",
+              "expand"
+            ]
+          },
+          "minItems": 4,
+          "uniqueItems": true
+        },
+        "step": {
+          "type": "number",
+          "exclusiveMinimum": 1
+        },
+        "wheel": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "drag": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "canvas": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "least",
+            "most"
+          ],
+          "properties": {
+            "least": {
+              "type": "integer",
+              "minimum": 120
+            },
+            "most": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 1
+            }
+          }
         }
       }
     }

@@ -39,6 +39,8 @@ for (const u of D.uses) g(u.glyph, `use ${u.id}`);
 for (const x of [...D.rules.checks, ...D.rules.routes, ...D.rules.rules]) g(x.glyph, x.id);
 for (const inv of Object.values(D.inventories)) for (const x of [inv, ...inv.facts, ...inv.units, ...inv.moments]) g(x.glyph, `${inv.id} ${x.id}`);
 for (const w of Object.values(D.work)) for (const t of w.turns) g(t.glyph, `${w.id} turn ${t.id}`);
+// The camera's controls wear their own glyphs, and each has its words.
+for (const k of D.look.camera.controls) { g(k, `camera control ${k}`); ok(!!D.surface.run.cam[k], `camera control ${k} has no words`); }
 for (const f of ['js/view.js', 'js/review.js']) for (const m of fs.readFileSync(path.join(DESIGN, f), 'utf8').matchAll(/icon\('([a-z0-9-]+)'\)/g)) g(m[1], f);
 
 const checks = new Set(D.rules.checks.map((/** @type {any} */ c) => c.id)), routes = new Set(D.rules.routes.map((/** @type {any} */ r) => r.id));

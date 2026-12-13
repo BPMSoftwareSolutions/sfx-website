@@ -332,7 +332,10 @@ function runHtml(D, s) {
   const related = sel ? new Set([sel, ...c.lay.wires.filter((/** @type {any} */ x) => x.from === sel || x.to === sel).flatMap((/** @type {any} */ x) => [x.from, x.to])]) : new Set();
   const svg = drawCircuit(c.lay, { D: D.cm, c: c.doc, cap, sel, related, lights, lit: false }).replace(/data-t="([^"]+)"/g, (_, t) => `data-t="part:${t}"`);
   const end = guide(r.classification === 'success' ? 'check-circle' : 'refused', fill(W.outcome, { outcome: r.outcome }), W.holds, `lf-end tone-${r.classification === 'success' ? 'ok' : 'red'}`);
-  return lens('violet', 'route', `${W.head} · ${cap}`, fill(W.line, { capability: cap, example: s.run.example }), `<div class="lf-runh">${end}</div><div class="lf-svg" role="figure" aria-label="${esc(cap)}">${svg}</div>${sel ? revealHtml(D, s, cap, sel) : ''}`, 'lf-run');
+  // The camera's bar, circuit maintenance's: its controls in order, each its glyph (look.json camera); the browser moves the camera (js/mount.js).
+  const bar = `<div class="cam lf-cam">${D.look.camera.controls.map((/** @type {string} */ k) => btn(`cam:${k}`, `${icon(k)}<span class="sr">${esc(W.cam[k])}</span>`, 'tb icon-only', W.cam[k])).join('')}</div>`;
+  const canvas = `<div class="lf-canvas" data-drawing="${esc(cap)}" style="--lf-aspect: ${c.lay.w} / ${c.lay.h}; --lf-least: ${D.look.camera.canvas.least}px; --lf-most: ${D.look.camera.canvas.most * 100}vh" role="figure" aria-label="${esc(`${cap} · ${W.canvas}`)}">${svg}</div>`;
+  return lens('violet', 'route', `${W.head} · ${cap}`, fill(W.line, { capability: cap, example: s.run.example }), `<div class="lf-runh">${end}${bar}</div>${canvas}${sel ? revealHtml(D, s, cap, sel) : ''}`, 'lf-run');
 }
 
 /** The kernel that resolves a provider: its profile's, else the run's through the generic capability invocation. @param {any} D @param {string} id */

@@ -15,6 +15,7 @@
     "frameLoad": 8000
   },
   "client": { "width": 760 },
+  "camera": { "controls": ["zoom-out", "zoom-in", "fit", "expand"], "step": 1.28, "wheel": 0.0015, "drag": 4, "canvas": { "least": 240, "most": 0.64 } },
   "panels": [
     { "id": "dock", "selector": "#lf .lf-dock", "edge": "left", "variable": "--lf-dock", "min": 300, "max": 900, "size": 340 },
     { "id": "client", "selector": "#lf .lf-client", "edge": "right", "variable": "--lf-client", "min": 320, "max": 1400, "size": 600 },

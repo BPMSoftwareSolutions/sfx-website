@@ -14,7 +14,8 @@
   "need": "read-by-rule",
   "generations": {
     "active": { "n": 57, "environment": "staging", "snapshot": "estate-2026-12-13T09:00Z" },
-    "candidate": { "n": 58 }
+    "child": { "n": 58 },
+    "candidate": { "n": 59 }
   },
   "commands": ["read-code-into-circuit", "parse-frontend-syntax"],
   "files": {
@@ -151,10 +152,18 @@
     ]
   },
   "cases": [
-    { "id": "retained", "count": 18, "says": "Every other retained JavaScript file", "compares": "The complete READ result for each original digest" },
-    { "id": "defaults", "count": 2, "says": "Navigation and the playback clock, default requests", "compares": "The complete READ result, the same writing as revision 3" },
-    { "id": "navigation", "count": 3, "says": "Navigation at revisions 1, 2 and 3", "compares": "The complete WRITTEN result for each revision" },
-    { "id": "clock", "count": 2, "says": "The playback clock at revisions 2 and 3", "compares": "The complete WRITTEN result for each revision" }
+    { "id": "retained", "count": 18, "says": "Every other retained JavaScript file", "compares": "The complete READ result for each original digest", "take": { "files": "others", "revisions": [null], "model": false } },
+    { "id": "defaults", "count": 2, "says": "Navigation and the playback clock, default requests", "compares": "The complete READ result, the same writing as revision 3", "take": { "files": ["navigation", "clock"], "revisions": [null], "model": true } },
+    { "id": "navigation", "count": 3, "says": "Navigation at revisions 1, 2 and 3", "compares": "The complete WRITTEN result for each revision", "take": { "files": ["navigation"], "revisions": [1, 2, 3], "model": true } },
+    { "id": "clock", "count": 2, "says": "The playback clock at revisions 2 and 3", "compares": "The complete WRITTEN result for each revision", "take": { "files": ["clock"], "revisions": [2, 3], "model": true } }
   ],
+  "activation": {
+    "previous": [
+      { "kind": "COMMAND", "id": "read-code-into-circuit", "revision": 1, "steps": 9, "calls": 4, "says": "The reader as generation 57 selects it, the ordinary path only, with nine steps and four calls." },
+      { "kind": "MAPPING", "id": "node-syntax-mappings.v1", "revision": 2, "says": "The Node rules as generation 57 selects them." }
+    ],
+    "stored": { "command": "store-frontend-reading", "records": ["authority", "library", "archive", "member"] },
+    "together": { "id": "read-declaration", "says": "Revised with the reader, so both select the same authority on activation. The old digest still retrieves its historical definition." }
+  },
   "reviewer": { "who": "You", "client": "Desktop · 0.9", "mode": "Design example" }
 }

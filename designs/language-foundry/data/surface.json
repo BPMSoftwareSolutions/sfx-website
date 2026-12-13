@@ -76,7 +76,9 @@
     "role": "The model role",
     "profile": "Resolved by {kernel}",
     "generic": "Resolved by {kernel} through the generic capability invocation",
-    "capability": "A capability of the API catalogue, bound here as a provider through its port"
+    "capability": "A capability of the API catalogue, bound here as a provider through its port",
+    "cam": { "zoom-out": "Zoom out", "zoom-in": "Zoom in", "fit": "Fit the whole circuit", "expand": "Expand over the page" },
+    "canvas": "The circuit: wheel to zoom, drag to move, Fit to see it whole"
   },
   "rules": {
     "checks": "Every candidate is held to",

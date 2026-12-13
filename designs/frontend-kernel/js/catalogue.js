@@ -27,7 +27,7 @@ const shown = (v) => (typeof v === 'string' && /^sha256:[0-9a-f]{64}$/.test(v) ?
 // ------------------------------------------------------------------ state
 
 /** The question each part of a question's lens is on. */
-const ON = /** @type {Record<string, string>} */ ({ line: 'trace', det: 'trace', follow: 'trace', eval: 'trace', read: 'inspection', cmp: 'inspection', page: 'inspection', verdict: 'inspection', evidence: 'inspection', declare: 'inspection', decl: 'inspection', run: 'inspection', chain: 'parser', bytes: 'bytes' });
+const ON = /** @type {Record<string, string>} */ ({ req: 'request', walk: 'request', inside: 'request', same: 'request', line: 'trace', det: 'trace', follow: 'trace', eval: 'trace', read: 'inspection', cmp: 'inspection', page: 'inspection', verdict: 'inspection', evidence: 'inspection', declare: 'inspection', decl: 'inspection', run: 'inspection', chain: 'parser', bytes: 'bytes' });
 
 /** A press on the review. @param {any} D @param {any} s @param {string} k @param {string} id @returns {boolean} whether it was the review's */
 export function catalogueApply(D, s, k, id) {
@@ -44,8 +44,63 @@ export function catalogueApply(D, s, k, id) {
   if (k === 'cmp') { s.cmp = id; s.compared = [...new Set([...s.compared, id])]; return true; }
   if (k === 'declare') { s.declared = [...new Set([...s.declared, id])]; return true; }
   if (k === 'run') { s.ran = true; return true; }
+  // A request is one of the reader's fixtures: picked, it stands at its input; each step pressed lights the run up to it, and its last step ends it.
+  if (k === 'req') { s.req = Number(id); s.walkAt = -1; s.cmd = C.order[0]; s.sel = null; return true; }
+  if (k === 'walk') {
+    const steps = C.commands[C.order[0]].steps;
+    s.walkAt = id === 'all' ? steps.length - 1 : steps.findIndex((/** @type {any} */ x) => x.name === id);
+    if (s.walkAt === steps.length - 1) s.walked = [...new Set([...s.walked, s.req])];
+    return true;
+  }
   return false;
 }
+
+/** The reader's fixture a request is, and its run through the Node kernel. @param {any} D @param {number} n */
+function requestOf(D, n) {
+  const src = D.catalogue.commands[D.catalogue.order[0]], e = src.examples[n];
+  return { src, e, run: commandRuns(D).find((x) => x.source === src.id && x.label === e.label)?.run ?? null };
+}
+/** Whether the request picked has run to its end. @param {any} D @param {any} S */
+const endedOf = (D, S) => S.req != null && S.walkAt >= D.catalogue.commands[D.catalogue.order[0]].steps.length - 1;
+/**
+ * The reader's circuit lit by a request's run up to a step, as the platform's live circuit lights it: the input and each field it carries, each
+ * step passed (its request, its call, its provider and the kernel that resolved it), the step under the dot current, a call its condition kept
+ * from being made left unlit, and the outcome the run reached once it ends. Nothing is dimmed.
+ * @param {any} D @param {any} doc @param {any} run @param {number} at
+ */
+function requestLights(D, doc, run, at) {
+  const m = new Map(), src = D.catalogue.commands[D.catalogue.order[0]];
+  m.set('given', 'lt-in');
+  for (const f of Object.keys(run.given ?? {})) m.set(`field:${f}`, 'lt-in-field');
+  run.steps.forEach((/** @type {any} */ st, /** @type {number} */ i) => {
+    if (i > at || st.skipped) return;
+    const op = doc.operations.find((/** @type {any} */ o) => o.name === st.name), here = i === at && at < src.steps.length - 1, cls = run.caught?.step === st.name ? 'lt-fail' : here ? 'lt-current' : 'lt-ok';
+    if (op?.kind === 'invocation') {
+      m.set(`operation:${op.request}`, 'lt-ok');
+      m.set(`provider:${op.provider}`, here ? 'lt-via' : cls);
+      if (st.resolution?.kernel) m.set(`kernel:${st.resolution.kernel}`, here ? 'lt-busy' : 'lt-ok');
+    }
+    m.set(`operation:${st.name}`, cls);
+  });
+  if (at >= src.steps.length - 1 && run.outcome) {
+    const o = src.outcomes.find((/** @type {any} */ x) => x.id === run.outcome), ok = o?.classification === 'success', cls = ok ? 'lt-out-ok' : 'lt-out-fail';
+    m.set('then', cls); m.set(`variant:${run.outcome}`, cls); m.set('event', ok ? 'lt-ok' : 'lt-fail');
+  } else m.set('event', 'lt-busy');
+  return m;
+}
+/** A step's SEJ in one line: an object's fields, a condition's branches, a path, a value. @param {any} x @returns {string} */
+function gist(x) {
+  if (!x || typeof x !== 'object') return JSON.stringify(x);
+  if (x.op === 'object') return `{ ${Object.keys(x.fields ?? {}).join(', ')} }`;
+  if (x.op === 'if') return `if ${gist(x.when)} then ${gist(x.then)} else ${gist(x.else)}`;
+  if (x.op === 'path') return x.path;
+  if (x.op === 'literal') return JSON.stringify(x.value);
+  if (x.op === 'equals') return `${gist(x.left)} = ${gist(x.right)}`;
+  if (x.op === 'type') return `type of ${gist(x.value)}`;
+  return x.op;
+}
+/** A value as the table shows it: long text cut to its start and its length, everything else whole. @param {any} v @returns {any} */
+const brief = (v) => (typeof v === 'string' ? (v.length > 72 ? `${v.slice(0, 32)}… (${v.length} characters)` : v) : Array.isArray(v) ? v.map(brief) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, brief(x)])) : v);
 
 /** The facts the inspection has by now: before the independent records are read, only the inspection's own. @param {any} D @param {any} S */
 function verdictOf(D, S) {
@@ -62,6 +117,7 @@ function done(D, S) {
   if (S.followed) out.push('trace');
   if (S.selRead && verdictOf(D, S).id === C.inspection.decided.id) out.push('inspection');
   if (S.ran) out.push('declare');
+  if (S.walked.length) out.push('request');
   return out;
 }
 
@@ -84,6 +140,19 @@ export function catalogueTargets(D, S, out) {
     for (let l = T.from; l < T.from + T.code.split('\n').length; l++) out.add(`line:${l}`);
     if (S.line === T.line) for (const f of T.found) { out.add(`det:${f.rule}`); out.add(`follow:${f.rule}`); }
     if (S.followed) for (const e of T.evals) out.add(`eval:${e.id}`);
+  }
+  if (S.q === 'request') {
+    C.commands[C.order[0]].examples.forEach((/** @type {any} */ _, /** @type {number} */ n) => out.add(`req:${n}`));
+    if (S.req != null) {
+      const { run } = requestOf(D, S.req);
+      for (const st of run?.steps ?? []) if (!st.skipped) out.add(`walk:${st.name}`);
+      out.add('walk:all');
+      if (endedOf(D, S)) {
+        out.add('outcome:request');
+        for (const k of Object.keys(insideOf(run))) out.add(`inside:${k}`);
+        if (sameOf(D, S)) out.add('same:sej');
+      }
+    }
   }
   if (S.q === 'parser') for (const d of C.declarations) out.add(`chain:${d.id}`);
   if (S.q === 'bytes') { out.add('bytes:attached'); out.add('bytes:received'); }
@@ -188,12 +257,15 @@ export function catalogueScreen(D, S) {
   const tabs = C.order.map((/** @type {string} */ id) => btn(`cmd:${id}`, `${icon('route')}<span>${esc(id)}</span>`, `seg-b${cur === id ? ' on' : ''}`)).join('');
   const sel = S.sel && lay.parts.some((/** @type {any} */ x) => x.t === S.sel) ? S.sel : null;
   const related = sel ? new Set([sel, ...lay.wires.filter((/** @type {any} */ w) => w.from === sel || w.to === sel).flatMap((/** @type {any} */ w) => [w.from, w.to])]) : new Set();
-  const svg = drawCircuit(lay, { D: D.cm, c: doc, cap: src.id, sel, related, lights: new Map(), lit: false }).replace(/data-t="([^"]+)"/g, (_, t) => `data-t="part:${t}"`);
-  const circuit = `<section class="fk-circuitrow${sel ? ' has-reveal' : ''}"><div class="fk-circuit fk-pane">${paneHead('route', W.circuit.head, W.circuit.about, `<span class="seg fk-tabs">${tabs}</span>`)}<div class="fk-svg" role="figure" aria-label="${esc(src.id)}">${svg}</div></div>${sel ? revealHtml(D, src, doc, sel) : ''}</section>`;
+  // A request followed lights the reader's circuit along its run, up to the step pressed.
+  const lights = S.q === 'request' && S.req != null && cur === C.order[0] ? requestLights(D, doc, requestOf(D, S.req).run, S.walkAt) : new Map();
+  const svg = drawCircuit(lay, { D: D.cm, c: doc, cap: src.id, sel, related, lights }).replace(/data-t="([^"]+)"/g, (_, t) => `data-t="part:${t}"`);
+  const walk = !sel && S.q === 'request' && S.req != null && cur === C.order[0] ? walkSideHtml(D, S) : '';
+  const circuit = `<section class="fk-circuitrow${sel || walk ? ' has-reveal' : ''}"><div class="fk-circuit fk-pane">${paneHead('route', W.circuit.head, W.circuit.about, `<span class="seg fk-tabs">${tabs}</span>`)}<div class="fk-svg" role="figure" aria-label="${esc(src.id)}">${svg}</div></div>${sel ? revealHtml(D, src, doc, sel) : walk}</section>`;
 
   // The questions, each a tile that opens its evidence.
   const qs = W.questions.map((/** @type {any} */ q) => `<button type="button" class="tile fk-q${S.q === q.id ? ' on' : ''} tone-${S.q === q.id ? 'blue' : done(D, S).includes(q.id) ? 'ok' : 'plain'}" data-t="q:${esc(q.id)}">${icon(q.glyph)}<span class="tile-v">${esc(q.word)}</span><span class="tile-s">${esc(q.says)}</span></button>`).join('');
-  const body = S.q === 'parser' ? parserHtml(D, S) : S.q === 'bytes' ? bytesHtml(D, S) : S.q === 'trace' ? traceHtml(D, S) : S.q === 'activation' ? activationHtml(D) : S.q === 'inspection' ? inspectionHtml(D, S) : '';
+  const body = S.q === 'request' ? requestHtml(D, S) : S.q === 'parser' ? parserHtml(D, S) : S.q === 'bytes' ? bytesHtml(D, S) : S.q === 'trace' ? traceHtml(D, S) : S.q === 'activation' ? activationHtml(D) : S.q === 'inspection' ? inspectionHtml(D, S) : '';
   // What the backend must add, as each beat that shows it reaches it.
   const N = needsShown(D, S), needs2 = N.length ? lens('violet', 'proposal', W.needs.head, W.needs.about, `<span class="fk-marks fk-catneeds">${N.map((/** @type {any} */ n) => guide('proposal', n.title, `${W.consumers.where[n.where] ?? n.where} · ${n.what}`, 'tone-violet')).join('')}</span>`) : '';
   return `<div class="fk-page fk-catpage">${head}${review}${circuit}<div class="tiles fk-qs">${qs}</div>${body}${recordHtml(D, S)}${needs2}</div>`;
@@ -263,6 +335,72 @@ function traceHtml(D, S) {
   return lens('violet', 'route', W.head, W.about, `<div class="fk-two fk-trace">${code}<div>${found}</div></div>${followed}`, 'fk-qlens');
 }
 
+/** What the answer holds beyond its status and file: the reading, the writing, the parser and the authority, as the run returned them. @param {any} run */
+const insideOf = (run) => Object.fromEntries(Object.entries(run?.result ?? {}).filter(([k, v]) => !['status', 'reason', 'file', 'digest'].includes(k) && v != null));
+/** A request that names its writing revision, beside the request that's the same without it: the SEJ it writes must be the default's. @param {any} D @param {any} S */
+function sameOf(D, S) {
+  if (S.req == null) return null;
+  const { src, e, run } = requestOf(D, S.req), f = e.given.frontend;
+  if (!f || f.revision == null || !run?.result?.writing) return null;
+  const { revision, ...rest } = f, n = src.examples.findIndex((/** @type {any} */ x) => x.given.frontend && x.given.frontend.revision == null && JSON.stringify(x.given.frontend) === JSON.stringify(rest) && x.given.file?.name === e.given.file?.name);
+  const base = n < 0 ? null : requestOf(D, n);
+  if (!base?.run?.result?.writing) return null;
+  const a = base.run.result.writing, b = run.result.writing;
+  return { against: base.e.label, rows: Object.keys(a).map((k) => ({ what: k, expected: a[k], observed: b[k], source: base.e.label })) };
+}
+/** Each step of the request picked: whether it ran, is under the dot, was not called, is next or was not reached, and what it passed on. @param {any} D @param {any} S */
+function stepsOf(D, S) {
+  const { src, run } = requestOf(D, S.req), ended = endedOf(D, S);
+  return src.steps.map((/** @type {any} */ st, /** @type {number} */ i) => {
+    const r = run?.steps[i] ?? null, call = !!st.provider;
+    const state = !r ? 'unreached' : r.skipped ? 'skipped' : i === S.walkAt && !ended ? 'current' : i <= S.walkAt ? 'ran' : 'waiting';
+    const passed = state === 'ran' || state === 'current' ? (call ? r.calls?.[0]?.answer : r.value) : undefined;
+    return { st, i, r, call, state, passed, press: !!r && !r.skipped };
+  });
+}
+const TONE = /** @type {Record<string, string>} */ ({ ran: 'ok', current: 'blue', skipped: 'plain', waiting: 'plain', unreached: 'plain' }), MARK = /** @type {Record<string, string>} */ ({ ran: 'check', current: 'play', skipped: 'minus', waiting: 'clock', unreached: 'minus' });
+/** The steps beside the circuit, so each press lights the circuit in view: each step, its provider, its state and the status it passed on. @param {any} D @param {any} S */
+function walkSideHtml(D, S) {
+  const W = D.surface.catalogue.request, { e, run } = requestOf(D, S.req), ended = endedOf(D, S);
+  const items = stepsOf(D, S).map((x) => `<li class="rp-item fk-wstep is-${x.state}"${x.press ? ` data-t="walk:${esc(x.st.name)}" tabindex="0"` : ''}><span class="fk-wn">${x.i + 1}</span><b>${esc(x.st.name)}</b>${x.call ? `<small>${esc(x.st.provider)}</small>` : ''}<span class="fk-st tone-${TONE[x.state]}">${icon(MARK[x.state])}${esc(x.passed?.status ?? W.states[x.state])}</span></li>`).join('');
+  const end = ended && run ? `<p class="rp-proof">${icon(run.holds ? 'check-circle' : 'difference')}<span>${esc(fill(W.ends, { outcome: run.outcome, expect: e.expect.outcome, kernel: run.kernel ?? '' }))}</span></p>` : `<span class="opts">${btn('walk:all', `${icon('play')}<span>${esc(W.runAll)}</span>`, 'act primary')}</span>`;
+  return `<aside class="fk-reveal fk-walkside">${lens('blue', 'walkthrough', W.side, e.label, `<ol class="rp-list fk-wsteps">${items}</ol>${end}`)}</aside>`;
+}
+/** One request through the reader: the fixtures as requests, the picked one's input, each step with what it does and what it passed on, and its end. @param {any} D @param {any} S */
+function requestHtml(D, S) {
+  const W = D.surface.catalogue.request, C = D.catalogue, src = C.commands[C.order[0]], spec = src.feature?.providers ?? [];
+  const tiles = src.examples.map((/** @type {any} */ e, /** @type {number} */ n) => {
+    const o = src.outcomes.find((/** @type {any} */ x) => x.id === e.expect.outcome), ok = o?.classification === 'success';
+    return `<button type="button" class="tile fk-req${S.req === n ? ' on' : ''} tone-${S.walked.includes(n) ? (ok ? 'ok' : 'amber') : S.req === n ? 'blue' : 'plain'}" data-t="req:${n}">${icon(ok ? 'play' : 'finding')}<span class="tile-l">${esc(e.expect.outcome)}</span><span class="tile-v">${esc(e.label)}</span><span class="tile-s">${esc(e.given.frontend ? Object.keys(e.given.frontend).join(' · ') : W.ordinary)}</span></button>`;
+  }).join('');
+  let body = `<p class="ed-note">${icon('info')}<span>${esc(W.pick)}</span></p>`;
+  if (S.req != null) {
+    const { e, run } = requestOf(D, S.req), ended = endedOf(D, S);
+    const rows = stepsOf(D, S).map(({ st, i, call, state, passed, press }) => {
+      const what = call ? `<b>${esc(st.provider)}</b> · ${esc(spec.find((/** @type {any} */ p) => p.step === st.name)?.says ?? '')}` : `<code>${esc(gist(st.expression))}</code>`;
+      return `<tr class="fk-walk is-${state}"${press ? ` data-t="walk:${esc(st.name)}" tabindex="0"` : ''}><td class="num">${i + 1}</td><td><b>${esc(st.name)}</b></td><td>${what}</td><td>${passed === undefined ? '' : `<code class="fk-passed">${paint(D, 'json', JSON.stringify(brief(passed)))}</code>`}</td><td><span class="fk-st tone-${TONE[state]}">${icon(MARK[state])}${esc(W.states[state])}</span></td></tr>`;
+    }).join('');
+    const steps = `<table class="lk-table fk-walks"><thead><tr>${W.cols.map((/** @type {string} */ c) => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>`;
+    const input = `<div class="fk-side"><h4>${icon('file')}<span>${esc(W.input)}</span><small>${esc(e.label)}</small></h4><pre class="sej-out">${paint(D, 'json', JSON.stringify(brief(run?.given ?? {}), null, 2))}</pre></div>`;
+    let end = '';
+    if (ended && run) {
+      const o = src.outcomes.find((/** @type {any} */ x) => x.id === run.outcome), ok = o?.classification === 'success';
+      end = `<div class="rp-item fk-outcome tone-${ok ? 'ok' : 'amber'}" data-t="outcome:request" tabindex="0"><div class="tb-row">${icon(ok ? 'check-circle' : 'finding')}<b>${esc(run.outcome)}</b><span class="fk-st tone-${run.holds ? 'ok' : 'red'}">${icon(run.holds ? 'check' : 'difference')}${esc(run.holds ? W.holds : W.breaks)}</span></div><small>${esc(fill(W.ends, { outcome: run.outcome, expect: e.expect.outcome, kernel: run.kernel ?? '' }))}</small></div>`;
+      const inside = Object.entries(insideOf(run)).map(([k, v]) => `<li class="tile fk-inside tone-blue" tabindex="0" data-t="inside:${esc(k)}">${icon(W.inside[k]?.glyph ?? 'braces')}<span class="tile-l">${esc(W.inside[k]?.word ?? k)}</span><span class="tile-v">${esc(typeof v === 'object' ? Object.entries(v).filter(([x]) => x !== 'digest').map(([x, y]) => `${x} ${typeof y === 'object' ? Object.entries(y).map(([p, q]) => `${p} ${q}`).join(', ') : y}`).join(' · ') : String(v))}</span><span class="pop" role="tooltip"><b>${esc(W.inside[k]?.word ?? k)}</b><span>${esc(W.inside[k]?.says ?? '')}\n${esc(JSON.stringify(v))}</span></span></li>`).join('');
+      if (inside) end += `<h4>${icon('inspect')}<span>${esc(W.insideHead)}</span></h4><ol class="tiles fk-insides">${inside}</ol>`;
+      if (!ok || run.outcome !== e.expect.outcome) end += `<h4>${icon('comparison')}<span>${esc(W.kept)}</span></h4>${cmpTable(D, [
+        { what: W.keptRows.outcome, expected: e.expect.outcome, observed: run.outcome, source: e.label },
+        { what: W.keptRows.earlier, expected: false, observed: ['READ', 'WRITTEN'].includes(run.result?.status) && !ok, source: e.label },
+        { what: W.keptRows.ordinary, expected: false, observed: run.outcome === 'ORDINARY' && !!e.given.frontend, source: e.label },
+      ])}`;
+      const same = sameOf(D, S);
+      if (same) end += `<div data-t="same:sej" tabindex="0"><h4>${icon('comparison')}<span>${esc(fill(W.same, { against: same.against }))}</span></h4>${cmpTable(D, same.rows)}</div>`;
+    }
+    body = `<div class="fk-reqrow">${input}${steps}${end}</div>`;
+  }
+  return lens('blue', 'walkthrough', W.head, fill(W.about, { id: src.id, n: src.revision ?? '' }), `<ol class="tiles fk-reqs">${tiles}</ol>${body}`, 'fk-qlens');
+}
+
 /** What changed on activation: the 25 cases, each to be compared once the candidate is active. @param {any} D */
 function activationHtml(D) {
   const W = D.surface.catalogue.activation, C = D.catalogue, total = C.cases.reduce((/** @type {number} */ a, /** @type {any} */ c) => a + c.count, 0);
@@ -317,6 +455,7 @@ function recordHtml(D, S) {
     trace: { line: T.line, rule: S.followed ?? '', source: T.source, step: T.step, examples: T.evals.map((/** @type {any} */ e) => `${e.label.toLowerCase()} gives ${JSON.stringify(e.value)}`).join(', ') },
     inspection: { verdict: C.inspection.decided.word },
     declare: { n: C.declarations.length, profile: C.profile.host.providerProfileId },
+    request: { n: S.walked.length, outcomes: S.walked.map((/** @type {number} */ n) => requestOf(D, n).run?.outcome ?? '').join(', ') },
   };
   const against = {
     parser: `${C.bound.binding} · ${short(C.declarations.find((/** @type {any} */ x) => x.id === C.bound.binding).digest)}`,
@@ -324,6 +463,7 @@ function recordHtml(D, S) {
     trace: `${T.file} · ${short(T.digest)} · rules revision ${T.revision}`,
     inspection: `${C.inspection.receipt.snapshot} · receipt ${short(C.inspection.receipt.digest)}`,
     declare: C.declarations.map((/** @type {any} */ x) => short(x.digest)).join(' · '),
+    request: S.walked.map((/** @type {number} */ n) => `${requestOf(D, n).e.label} › ${requestOf(D, n).e.expect.outcome}`).join(' · '),
   };
   const rows = d.map((id) => { const X = W.checks[id]; return `<tr data-t="record:${esc(id)}" tabindex="0"><td><b>${esc(R.who)}</b> · ${esc(R.client)} · ${esc(R.mode)}<br><small>${esc(id)}</small></td><td>${esc(fill(X.did, /** @type {any} */ (vars)[id]))}<br><small>${esc(fill(X.saw, /** @type {any} */ (vars)[id]))}</small></td><td><code>${esc(/** @type {any} */ (against)[id])}</code></td><td><span class="fk-st tone-ok">${icon('check')}${esc(W.open)}</span></td></tr>`; }).join('');
   return lens('cyan', 'ledger', W.head, W.about, d.length ? `<table class="lk-table fk-record"><thead><tr>${W.cols.map((/** @type {string} */ c) => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table><p class="ed-note">${icon('verified')}<span>${esc(W.approval)}</span></p>` : `<p class="ed-note">${icon('info')}<span>${esc(W.empty)}</span></p>`, 'fk-record-lens');

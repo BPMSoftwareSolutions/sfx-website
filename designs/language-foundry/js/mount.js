@@ -11,6 +11,7 @@
  */
 import { morph } from '../../circuit-maintenance/js/morph.js';
 import { resizable } from '../../circuit-maintenance/js/splitter.js';
+import { camera } from './camera.js';
 import { mount as mountPlayer } from './player.js';
 import { apply, begin, beatsOf, seek, shellHtml, targets, typeIn, viaOf } from './view.js';
 
@@ -74,7 +75,8 @@ held.addEventListener('load', () => {
   doc.head.appendChild(style);
   doc.documentElement.dataset.theme = root.dataset.theme ?? 'dark';
 });
-new ResizeObserver(() => place()).observe(app);
+const cam = camera(app, D.look.camera);
+new ResizeObserver(() => { place(); cam.frame(); }).observe(app);
 app.addEventListener('scroll', () => place(), true);
 
 // ------------------------------------------------------------------ drawing and pressing
@@ -85,12 +87,14 @@ function render() {
   app.querySelectorAll('.split-handle').forEach((h) => h.remove());
   morph(app, shellHtml(D, S));
   resizable(document.body, D.look.panels, { key: 'lf-panels', words: D.surface.panels });
-  // The part picked stands in the middle of the circuit's view, and what it holds in sight.
-  if (S.sel && S.sel !== shownSel) { app.querySelector(`.lf-svg [data-t="part:${CSS.escape(S.sel)}"]`)?.scrollIntoView({ block: 'nearest', inline: 'center' }); app.querySelector('.lf-reveal')?.scrollIntoView({ block: 'nearest' }); }
+  // The circuit whole in its canvas (or where the person moved it), before the page is painted.
+  cam.frame();
+  // What a picked part holds, in sight.
+  if (S.sel && S.sel !== shownSel) app.querySelector('.lf-reveal')?.scrollIntoView({ block: 'nearest' });
   shownSel = S.sel;
   // The agent's newest turn stands in sight as it lands.
   if (S.turns !== shownTurns) { [...app.querySelectorAll('.lf-dock .lf-turn')].at(-1)?.scrollIntoView({ block: 'start' }); shownTurns = S.turns; }
-  requestAnimationFrame(place);
+  requestAnimationFrame(() => { place(); cam.frame(); });
 }
 /** @param {string} t */
 function dispatch(t) {
@@ -103,6 +107,9 @@ app.addEventListener('click', (ev) => {
   const el = /** @type {HTMLElement | null} */ (/** @type {HTMLElement} */ (ev.target).closest('[data-t]'));
   if (!el || el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') return;
   const t = /** @type {string} */ (el.dataset.t);
+  // The camera's controls are the browser's; a drag across the circuit isn't a click on a part.
+  if (t.startsWith('cam:')) { cam.command(t.slice(4)); requestAnimationFrame(place); return; }
+  if (cam.dragged()) return;
   if (hooks.guard && !hooks.guard(t)) return;
   if (t === 'theme' || targets(D, S).has(t)) dispatch(t);
 });

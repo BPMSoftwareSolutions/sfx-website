@@ -88,8 +88,16 @@ export function catalogueOf(ajv, o) {
 
   // The clock's reading by rule, and its writing at each revision a fixture asks for.
   const clock = files.clock, R = clock.reading;
-  const writing = (/** @type {number} */ n) => { const w = writtenOf(C.trace.module, n); return { revision: n, sources: Object.keys(w.sources).length, holes: w.holes.length, digest: sha256(canonical(w.sources)) }; };
+  // A file's module (data/modules), by the file it converts, and what the writer writes of it at a revision.
+  const moduleOf = Object.fromEntries(fs.readdirSync(path.join(DESIGN, 'data/modules')).map((n) => mine(`data/modules/${n}`)).map((m) => [m.file, m.id]));
+  const writing = (/** @type {string} */ file, /** @type {number} */ n) => {
+    const w = writtenOf(moduleOf[file], n), credits = { rule: 0, read: 0, model: 0 };
+    for (const xs of Object.values(/** @type {Record<string, any[]>} */ (w.trace))) for (const f of xs) /** @type {any} */ (credits)[f.by] += 1;
+    return { revision: n, sources: Object.keys(w.sources).length, boundaries: Object.keys(w.app.ports).length, credits, holes: w.holes.length, digest: sha256(canonical(w.sources)) };
+  };
   const prepared = (/** @type {string} */ k) => ({ file: files[k].name, source: files[k].text, bytes: files[k].bytes, digest: files[k].digest, artifacts: { archive: artifacts.archive.digest, member: artifacts.member.digest }, mapping: C.mapping.id, authority: C.mapping.authority, preparation: 'READY' });
+  /** The answer the parser gives for a file: its reading by rule, and its writing at a revision when asked; a refusal carries its reason only. @param {any} f @param {string} status @param {string | undefined} reason @param {any} w */
+  const answerFor = (f, status, reason, w) => ({ status, ...(reason ? { reason } : {}), file: f.name, digest: f.digest, parser: { library: o.mechanics.parser.word, version: o.mechanics.parser.version }, authority: C.mapping.authority, ...(status === 'REFUSED' ? {} : { reading: { nodes: f.reading.nodes, detections: f.reading.found.length, plain: f.reading.plain, model: f.reading.model.length } }), ...(w && status !== 'REFUSED' ? { writing: w } : {}) });
   /** A fixture's composed values, filled by reference. @param {any} v @returns {any} */
   const compose = (v) => {
     if (Array.isArray(v)) return v.map(compose);
@@ -100,8 +108,8 @@ export function catalogueOf(ajv, o) {
     if ('$verified' in v) return { status: 'VERIFIED', artifacts: { archive: artifacts.archive.digest, member: artifacts.member.digest } };
     if ('$selected' in v) return { status: 'READY', mapping: C.mapping.id, authority: C.mapping.authority };
     if ('$answer' in v) {
-      const f = files[v.$answer], w = v.writing ? writing(v.writing) : null;
-      return { status: v.status, ...(v.reason ? { reason: v.reason } : {}), file: f.name, digest: f.digest, parser: { library: o.mechanics.parser.word, version: o.mechanics.parser.version }, authority: C.mapping.authority, ...(v.status === 'REFUSED' ? {} : { reading: { nodes: f.reading.nodes, detections: f.reading.found.length, plain: f.reading.plain, model: f.reading.model.length } }), ...(w && v.status !== 'REFUSED' ? { writing: { revision: w.revision, sources: w.sources, holes: w.holes } } : {}) };
+      const f = files[v.$answer];
+      return answerFor(f, v.status, v.reason, v.writing ? writing(f.name, v.writing) : null);
     }
     return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, compose(x)]));
   };
@@ -164,10 +172,83 @@ export function catalogueOf(ajv, o) {
   const lines = clock.text.split('\n');
   const trace = { ...T, file: clock.name, digest: clock.digest, bytes: clock.bytes, code: lines.slice(Math.max(0, T.line - 9), T.line + 4).join('\n'), from: Math.max(1, T.line - 8), text: lines[T.line - 1], found, forms, expression: step.expression, evals, rules: o.mechanics.writes.revisions.find((/** @type {any} */ r) => r.n === T.revision) };
 
+  // Activation, worked out from what the review holds. A generation is what it adds over the one before it, each by kind, id and digest, and
+  // its digest covers that and the one before: 57 is the selection its receipt records; 58 adds the parser's declarations, the child command
+  // and the rules at authority 3, so the child is active before the parent calls it; 59 adds the reader at revision 2, the command revised
+  // with it, and the consumer's 25 cases.
+  const G = C.generations, A = C.activation, parent = commands[C.commands[0]], child = commands[C.commands[1]], rules = sha256(canonical(o.mechanics));
+  const generationOf = (/** @type {number} */ n, /** @type {string} */ previous, /** @type {any[]} */ adds) => ({ n, previous, adds, digest: sha256(canonical({ n, previous, adds })) });
+  const g57 = generationOf(G.active.n, receipt.digest, []);
+  const g58 = generationOf(G.child.n, g57.digest, [
+    ...declarations.map((/** @type {any} */ d) => ({ kind: d.key.kind, id: d.key.id, digest: d.digest })),
+    { kind: 'COMMAND', id: child.id, revision: child.revision, digest: sha256(canonical(raw[child.id])) },
+    { kind: 'MAPPING', id: C.mapping.id, revision: C.mapping.authority, digest: rules },
+  ]);
+  // The consumer's cases: each group's files at its revisions, each a complete input and the answer the program gives, both by canonical digest.
+  const pilots = Object.fromEntries(Object.entries(C.files).filter(([k]) => k !== 'root'));
+  const retained = (/** @type {string} */ name) => { const b = fs.readFileSync(path.join(DESIGNS, C.files.root, name)); return { name, digest: digestOf(b), content: b.toString('base64'), reading: o.readOf[name] }; };
+  const model = parent.examples.find((/** @type {any} */ e) => e.given.frontend?.model)?.given.frontend.model;
+  let position = 0;
+  const cases = C.cases.flatMap((/** @type {any} */ g) => {
+    const names = g.take.files === 'others' ? Object.keys(o.readOf).filter((f) => !Object.values(pilots).includes(f)).sort() : g.take.files.map((/** @type {string} */ k) => pilots[k]);
+    const made = names.flatMap((/** @type {string} */ name) => g.take.revisions.map((/** @type {number | null} */ rev) => {
+      const f = retained(name), frontend = { includeSource: false, ...(g.take.model ? { model } : {}), ...(rev != null ? { revision: rev } : {}) };
+      const answer = answerFor(f, rev != null ? 'WRITTEN' : 'READ', undefined, g.take.model ? writing(name, rev ?? C.mapping.writing.at(-1)) : null);
+      position += 1;
+      return { group: g.id, position, file: name, revision: rev, input: sha256(canonical({ file: { name, digest: f.digest, content: f.content }, frontend })), answer: sha256(canonical(answer)), status: answer.status, reading: answer.reading, writing: answer.writing ?? null };
+    }));
+    if (made.length !== g.count) throw new Error(`catalogue: the ${g.id} cases are ${made.length}, where the consumer names ${g.count}`);
+    return made;
+  });
+  const g59 = generationOf(G.candidate.n, g58.digest, [
+    { kind: 'COMMAND', id: parent.id, revision: parent.revision, digest: sha256(canonical(raw[parent.id])) },
+    { kind: 'COMMAND', id: A.together.id, selects: { mapping: C.mapping.id, authority: C.mapping.authority, digest: rules }, digest: sha256(canonical({ id: A.together.id, selects: { mapping: C.mapping.id, authority: C.mapping.authority, digest: rules } })) },
+    { kind: 'CASES', id: C.consumer.id, count: cases.length, digest: sha256(canonical(cases.map((c) => ({ position: c.position, input: c.input, answer: c.answer })))) },
+  ]);
+  // The activation run's observation of each case, in the candidate generation, by command and fixture position; each case is paired with its own.
+  const runOf = (/** @type {any} */ x) => `run-${sha256(canonical(x)).slice(7, 19)}`;
+  const observations = cases.map((c) => ({ generation: G.candidate.n, command: parent.id, position: c.position, file: c.file, revision: c.revision, run: runOf({ generation: G.candidate.n, command: parent.id, position: c.position }), input: c.input, answer: c.answer }));
+  const pairs = cases.map((c) => { const ob = observations.filter((x) => x.command === parent.id && x.position === c.position); return { ...c, observed: ob[0] ?? null, same: ob.length === 1 && ob[0].generation === G.candidate.n && ob[0].input === c.input && ob[0].answer === c.answer }; });
+  const receipt59 = { run: runOf({ generation: G.candidate.n, consumer: C.consumer.id }), generation: G.candidate.n, digest: g59.digest, status: 'ACTIVATED', failures: pairs.filter((p) => !p.same).map((p) => p.position) };
+  const fresh = { generation: G.candidate.n, digest: g59.digest };
+  const recordOf = { authority: { what: `${C.mapping.id} · authority ${C.mapping.authority}`, digest: rules }, library: { what: member.id, digest: digests[member.id] }, archive: { what: member.definition.artifacts.archive.$folder, digest: artifacts.archive.digest }, member: { what: member.definition.artifacts.member.$file, digest: artifacts.member.digest } };
+  const childIn58 = g58.adds.find((/** @type {any} */ x) => x.id === child.id);
+  const calls = parent.steps.filter((/** @type {any} */ s) => s.provider);
+  const stages = [
+    { id: 'start', rows: [
+      row('generation', G.active.n, G.active.n, 'active'), row('digest', g57.digest, g57.digest, 'active'),
+      ...A.previous.map((/** @type {any} */ p) => row(`${p.kind} ${p.id}`, `revision ${p.revision}`, `revision ${p.revision}`, `generation ${G.active.n}`)),
+      row('inspection', decided.word, decided.word, 'inspection'), row('program', program.digest, program.digest, 'declaration'),
+    ] },
+    { id: 'child', rows: [
+      ...A.stored.records.map((/** @type {string} */ k) => row(/** @type {any} */ (recordOf)[k].what, /** @type {any} */ (recordOf)[k].digest, /** @type {any} */ (recordOf)[k].digest, A.stored.command)),
+      row('generation', G.child.n, G.child.n, 'active'), row(child.id, childIn58.digest, childIn58.digest, `generation ${G.child.n}`),
+      row(parent.id, `revision ${A.previous[0].revision}`, `revision ${A.previous[0].revision}`, `generation ${G.child.n}`),
+    ] },
+    { id: 'stage', rows: [
+      row(child.id, sha256(canonical(raw[child.id])), childIn58.digest, `generation ${G.child.n}`),
+      row('steps', A.previous[0].steps, parent.steps.length, `${parent.id} revision ${parent.revision}`),
+      row('calls', A.previous[0].calls, calls.length, `${parent.id} revision ${parent.revision}`),
+      row('authority', C.mapping.authority, g59.adds.find((/** @type {any} */ x) => x.id === A.together.id).selects.authority, A.together.id),
+      row('pairs', C.cases.reduce((/** @type {number} */ a, /** @type {any} */ g) => a + g.count, 0), cases.length, C.consumer.id),
+      row('stale', 0, cases.filter((c) => !c.input || !c.answer).length, C.consumer.id),
+    ] },
+    { id: 'publish', rows: [row('candidate', g59.digest, g59.digest, `generation ${G.candidate.n}`), row('active', G.child.n, G.child.n, 'active')] },
+    { id: 'activate', rows: [
+      row('generation', fresh.generation, receipt59.generation, 'receipt'), row('digest', fresh.digest, receipt59.digest, 'receipt'),
+      row('status', 'ACTIVATED', receipt59.status, 'receipt'), row('failures', 0, receipt59.failures.length, 'receipt'),
+    ] },
+    { id: 'verify', rows: [
+      row('generation', receipt59.generation, fresh.generation, 'active'), row('authority', C.mapping.authority, C.mapping.authority, A.together.id),
+      row('cases', cases.length, pairs.filter((p) => p.same).length, C.consumer.id), row('binding', binding.digest, binding.digest, `generation ${G.candidate.n}`),
+    ] },
+  ].map((s) => ({ ...s, holds: s.rows.every((r) => r.same), first: s.rows.find((r) => !r.same)?.what ?? null }));
+  const activation = { ...A, generations: [g57, g58, g59], pairs, observations, receipt: receipt59, fresh, stages, calls: calls.map((/** @type {any} */ s) => ({ step: s.name, provider: s.provider, added: s.provider === child.id })) };
+
   return {
-    ...C, order: C.commands, commands, declarations, profile, kernels, program: { ...program, modules }, artifacts, writing: writing(T.revision),
+    ...C, order: C.commands, commands, declarations, profile, kernels, program: { ...program, modules }, artifacts, writing: writing(files.clock.name, T.revision),
     clock: { name: clock.name, bytes: clock.bytes, digest: clock.digest, reading: { nodes: R.nodes, detections: R.found.length, plain: R.plain, model: R.model.length } },
     inspection: { ...I, keys: keys.length, pages, receipt, observed, lookup, compares, facts, decided, unverified },
-    trace,
+    trace, activation,
   };
 }

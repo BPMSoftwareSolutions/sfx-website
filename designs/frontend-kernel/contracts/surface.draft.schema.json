@@ -121,7 +121,8 @@
         "activation",
         "inspection",
         "declare",
-        "record"
+        "record",
+        "request"
       ],
       "additionalProperties": {
         "type": [

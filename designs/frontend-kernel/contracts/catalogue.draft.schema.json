@@ -5,7 +5,7 @@
   "description": "data/catalogue.json: the review a consumer's need opens in API catalogue › Consumers (js/catalogue.js draws it, scripts/catalogue.mjs puts it together). The commands it reviews are kept as their SEJ in data/commands (circuit maintenance's SEJ source contract) and drawn by the shared engine. What can be worked out is worked out, never typed: a declaration's definition names the values it holds by reference ($parser, $file, $folder, $program, $contract, $digest), each filled from the bytes and data this design holds and digested in order, so a later declaration carries an earlier one's digest; the independent selection is the estate's providers as the infographic layer read them (inspection.selection.from), its receipt the digest of their ordered keys; the trace's detections, forms and step are the reading and the writer's, by rule, and its examples are evaluated by the kernels' evaluator; the decision is the first row whose facts all hold.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["$schema", "about", "consumer", "consumers", "need", "generations", "commands", "files", "mapping", "program", "declarations", "bound", "inspection", "decision", "trace", "cases", "reviewer"],
+  "required": ["$schema", "about", "consumer", "consumers", "need", "generations", "commands", "files", "mapping", "program", "declarations", "bound", "inspection", "decision", "trace", "cases", "activation", "reviewer"],
   "properties": {
     "$schema": { "const": "../contracts/catalogue.draft.schema.json" },
     "about": { "type": "string", "minLength": 1, "maxLength": 1200 },
@@ -15,7 +15,7 @@
     "generations": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["active", "candidate"],
+      "required": ["active", "child", "candidate"],
       "properties": {
         "active": {
           "type": "object",
@@ -23,7 +23,8 @@
           "required": ["n", "environment", "snapshot"],
           "properties": { "n": { "type": "integer", "minimum": 1 }, "environment": { "type": "string" }, "snapshot": { "type": "string" } }
         },
-        "candidate": { "type": "object", "additionalProperties": false, "required": ["n"], "properties": { "n": { "type": "integer", "minimum": 2 } } }
+        "child": { "type": "object", "additionalProperties": false, "required": ["n"], "properties": { "n": { "type": "integer", "minimum": 2 } }, "description": "The generation that makes the child command active first: the publisher looks up commands in the active generation, so the child is active before the parent can call it." },
+        "candidate": { "type": "object", "additionalProperties": false, "required": ["n"], "properties": { "n": { "type": "integer", "minimum": 3 } }, "description": "The generation that stages the two reader changes and the consumer’s cases, published and then activated." }
       }
     },
     "commands": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/id" }, "description": "The commands reviewed, each kept as data/commands/<id>.json; the first is the spine." },
@@ -176,8 +177,35 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["id", "count", "says", "compares"],
-        "properties": { "id": { "$ref": "#/$defs/id" }, "count": { "type": "integer", "minimum": 1 }, "says": { "type": "string" }, "compares": { "type": "string" } }
+        "required": ["id", "count", "says", "compares", "take"],
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "count": { "type": "integer", "minimum": 1, "description": "How many cases the group holds, as the consumer names them; the bundle refuses a group whose files and revisions make another count." },
+          "says": { "type": "string" },
+          "compares": { "type": "string" },
+          "take": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["files", "revisions", "model"],
+            "description": "How the group’s cases are made: which retained files (the pilots by their short names, or every other one), at which writing revisions (null asks for the default), and whether the request carries the model’s names.",
+            "properties": {
+              "files": { "oneOf": [{ "const": "others" }, { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/id" } }] },
+              "revisions": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": ["integer", "null"], "minimum": 1 } },
+              "model": { "type": "boolean" }
+            }
+          }
+        }
+      }
+    },
+    "activation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["previous", "stored", "together"],
+      "description": "What activation reads and stores beyond what the review already holds: the definitions this change replaces, as generation 57 selects them; the four records the storage command stores together; and the command revised with the reader so both select the same authority.",
+      "properties": {
+        "previous": { "type": "array", "minItems": 1, "items": { "type": "object", "additionalProperties": false, "required": ["kind", "id", "revision", "says"], "properties": { "kind": { "type": "string" }, "id": { "type": "string" }, "revision": { "type": "integer", "minimum": 1 }, "steps": { "type": "integer", "minimum": 1, "description": "The step names the revision keeps; the next revision keeps all of them." }, "calls": { "type": "integer", "minimum": 0, "description": "The calls the revision makes; the next revision keeps all of them." }, "says": { "type": "string" } } } },
+        "stored": { "type": "object", "additionalProperties": false, "required": ["command", "records"], "properties": { "command": { "$ref": "#/$defs/id" }, "records": { "type": "array", "minItems": 1, "items": { "enum": ["authority", "library", "archive", "member"] } } } },
+        "together": { "type": "object", "additionalProperties": false, "required": ["id", "says"], "properties": { "id": { "$ref": "#/$defs/id" }, "says": { "type": "string" } } }
       }
     },
     "reviewer": {

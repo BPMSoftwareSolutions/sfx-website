@@ -88,6 +88,8 @@ function settle(k) {
   // A beat that pressed the live panes leaves them in view.
   if (t?.startsWith('live:')) app.querySelector('.fk-livebox')?.scrollIntoView({ block: 'end' });
   if (t?.startsWith('fixture:')) app.querySelector('.fk-fixtures .fx-run, .fk-fixtures .fk-retained')?.scrollIntoView({ block: 'start' });
+  // A step of a request followed leaves the circuit it lights in view.
+  if (t?.startsWith('walk:')) app.querySelector('.fk-circuitrow')?.scrollIntoView({ block: 'start' });
   requestAnimationFrame(place);
 }
 /** @param {string} t */
@@ -97,6 +99,7 @@ function dispatch(t) {
   render();
   // A fixture opened shows its run through the kernel, not only its row.
   if (t.startsWith('fixture:')) app.querySelector('.fk-fixtures .fx-run, .fk-fixtures .fk-retained')?.scrollIntoView({ block: 'start' });
+  if (t.startsWith('walk:')) app.querySelector('.fk-circuitrow')?.scrollIntoView({ block: 'start' });
   hooks.onDispatch?.(t);
 }
 app.addEventListener('click', (ev) => {
