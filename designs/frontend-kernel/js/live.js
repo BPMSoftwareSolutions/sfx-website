@@ -52,8 +52,15 @@ kernel.on('fault', (/** @type {any} */ f) => handed(logB, 'fault', f?.caught?.er
 if (m.original.kind === 'machine') {
   // The class on its own defaults (performance.now and setTimeout), the kernel on its clock and timer hosts: each keeps its own time.
   const step = ex.actions.find((/** @type {any} */ a) => a.method === 'new');
-  const Class = mod[m.original.call];
-  clock = new Class(ex.timeline, (/** @type {any} */ f) => handed(logA, 'frame', f), () => handed(logA, 'changed', null), { frameMilliseconds: step.with.frameMilliseconds });
+  // Constructed as its shape says: data from the example's load step, each callback a port it hands out, each option a host stands
+  // behind left to the class's own default.
+  const w = { ...step.with, timeline: ex.timeline };
+  const args = m.original.construct.map((/** @type {any} */ c) => {
+    if (c.data) return w[c.param];
+    if (c.port) return (/** @type {any} */ x) => handed(logA, c.port, x ?? null);
+    return Object.fromEntries(c.options.filter((/** @type {any} */ x) => x.data && w[x.key] !== undefined && w[x.key] !== null).map((/** @type {any} */ x) => [x.key, w[x.key]]));
+  });
+  clock = new (mod[m.original.call])(...args);
   await kernel.raise(step.port, { ...step.with, timeline: ex.timeline });
   A.innerHTML = B.innerHTML = '<div class="lv-bar"><i></i></div><p class="lv-at"></p><pre class="lv-fields"></pre>';
   const show = (/** @type {HTMLElement} */ el, /** @type {any} */ c) => {
@@ -66,11 +73,11 @@ if (m.original.kind === 'machine') {
   frame();
 } else {
   // The function on the example's declaration, on the left; the kernel's region on the right, opened on the same data.
-  const { deck, detail } = ex.data;
-  const args = { root: A, deck, detail, [m.original.out?.navigate ?? 'navigate']: (/** @type {any} */ t) => handed(logA, 'navigate', t) };
-  mod[m.original.call](...m.original.open.map((/** @type {string} */ n) => /** @type {any} */ (args)[n]));
+  // Called as its shape says: its region first, each callback a port it hands out, the rest the example's data.
+  const [region] = m.original.open;
+  mod[m.original.call](...m.original.open.map((/** @type {string} */ n) => (n === region ? A : m.original.out?.[n] ? (/** @type {any} */ t) => handed(logA, m.original.out[n], t) : ex.data[n])));
   await kernel.mount(m.original.region, B);
-  await kernel.raise('open', { deck, detail });
+  await kernel.raise('open', Object.fromEntries(m.original.open.filter((/** @type {string} */ n) => n !== region && !m.original.out?.[n]).map((/** @type {string} */ n) => [n, ex.data[n]])));
 }
 
 /** The tree at a path of member labels. @param {Element} root @param {string[]} at */

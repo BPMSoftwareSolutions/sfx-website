@@ -61,10 +61,13 @@ function elementOf(root, a) {
     return true;
   },
   async open() {
-    const { deck, detail } = job.example;
-    const args = { root: A, deck, detail, [job.out.navigate ?? 'navigate']: (/** @type {any} */ t) => outA.push({ port: 'navigate', with: t ?? null }) };
-    try { mod[job.call](...job.args.map((/** @type {string} */ n) => /** @type {any} */ (args)[n])); } catch (e) { faults.push({ side: 'a', threw: String(/** @type {any} */ (e).message) }); }
-    await kernel.raise('open', { deck, detail });
+    // The shape says what the function is called with: its region first (region A here), then data from the example, each callback a
+    // recorder of the port it stands for. The kernel's open port is handed the same data.
+    const ex = job.example, [region, ...rest] = job.args;
+    const data = rest.filter((/** @type {string} */ n) => !job.out?.[n]);
+    const args = job.args.map((/** @type {string} */ n) => (n === region ? A : job.out?.[n] ? (/** @type {any} */ t) => outA.push({ port: job.out[n], with: t ?? null }) : ex[n]));
+    try { mod[job.call](...args); } catch (e) { faults.push({ side: 'a', threw: String(/** @type {any} */ (e).message) }); }
+    await kernel.raise('open', Object.fromEntries(data.map((/** @type {string} */ n) => [n, ex[n]])));
   },
   /** @param {any} step */
   async call(step) {
@@ -72,7 +75,8 @@ function elementOf(root, a) {
     if (step.method === 'new') machine = original(step.with);
     else {
       machine.nowList = [...(step.now ?? [])];
-      const args = (step.args ?? []).map((/** @type {any} */ a) => (a === '@reset' ? () => outA.push({ port: 'reset', with: null }) : a));
+      // A function handed as an argument is named by the port it stands for: '@<port>'.
+      const args = (step.args ?? []).map((/** @type {any} */ a) => (typeof a === 'string' && a.startsWith('@') ? () => outA.push({ port: a.slice(1), with: null }) : a));
       try {
         if (step.get) outA.push({ port: step.out, with: machine.clock[step.get] });
         else machine.clock[step.method](...args);
@@ -122,21 +126,33 @@ function scripted() {
     },
   };
 }
-/** The original class made with the same injected time and timers. @param {any} w what the kernel's load port is handed */
+/**
+ * The original class made as its shape says (the writer's, from the constructor's parameters): each data parameter from what the load port
+ * is handed, each function it calls a callback that records the port it stands for, each option a host stands behind handed the same time
+ * and timers the kernel's side is.
+ * @param {any} w what the kernel's load port is handed
+ */
 function original(w) {
   /** @type {any} */
   const m = { nowList: [], timers: [] };
-  const Class = mod[job.call];
-  const timeline = w.timeline;
-  m.clock = new Class(timeline, (/** @type {any} */ frame) => outA.push({ port: 'frame', with: frame ?? null }), () => outA.push({ port: 'changed', with: null }), {
-    now: () => m.nowList.shift() ?? NaN,
-    set: (/** @type {any} */ fn, /** @type {number} */ after) => { const t = { id: m.timers.length + 1, fn, after, cleared: false }; m.timers.push(t); return t.id; },
-    clear: (/** @type {any} */ id) => { const t = m.timers.find((/** @type {any} */ x) => x.id === id); if (t) t.cleared = true; },
-    frameMilliseconds: w.frameMilliseconds,
+  /** @type {Record<string, Record<string, any>>} what each host's option is, on the original's side */
+  const injected = {
+    clock: { _: () => m.nowList.shift() ?? NaN },
+    timer: {
+      set: (/** @type {any} */ fn, /** @type {number} */ after) => { const t = { id: m.timers.length + 1, fn, after, cleared: false }; m.timers.push(t); return t.id; },
+      clear: (/** @type {any} */ id) => { const t = m.timers.find((/** @type {any} */ x) => x.id === id); if (t) t.cleared = true; },
+    },
+  };
+  const args = job.construct.map((/** @type {any} */ c) => {
+    if (c.data) return w[c.param];
+    if (c.port) return (/** @type {any} */ x) => outA.push({ port: c.port, with: x ?? null });
+    return Object.fromEntries(c.options.flatMap((/** @type {any} */ x) => (x.data ? (w[x.key] === undefined || w[x.key] === null ? [] : [[x.key, w[x.key]]]) : [[x.key, injected[x.host.provider][x.host.request ?? '_']]])));
   });
+  const Class = mod[job.call];
+  m.clock = new Class(...args);
   return m;
 }
-/** The fields of an instance, as a document: what the kernel keeps in its state instead. @param {any} o */
-const fieldsOf = (o) => Object.fromEntries(Object.entries(o).filter(([k, v]) => typeof v !== 'function' && !['timeline', 'apply', 'changed', 'now', 'set', 'clear', 'reset'].includes(k)));
-/** A document as text with its keys in order, so two sides that keep the same fields compare equal. @param {any} v @returns {string} */
-const sorted = (v) => JSON.stringify(v, (_, x) => (x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.keys(x).sort().map((k) => [k, x[k]])) : x));
+/** The fields of an instance, as a document: what the kernel keeps in its state instead (a function is a port or a host, never state). @param {any} o */
+const fieldsOf = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => typeof v !== 'function'));
+/** A document as text with its keys in order, a member that is nothing left out (JSON holds no undefined, so absent and null are one), so two sides that keep the same fields compare equal. @param {any} v @returns {string} */
+const sorted = (v) => JSON.stringify(v, (_, x) => (x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.keys(x).sort().filter((k) => x[k] !== null && x[k] !== undefined).map((k) => [k, x[k]])) : x));

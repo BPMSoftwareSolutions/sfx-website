@@ -171,7 +171,7 @@
   "mechanics": {
     "head": "Mechanics, detected by rule",
     "about": "The file is parsed into its syntax tree and every node is tested against the rules. Press a mechanic to light each line it was found on, with the rules that found it.",
-    "parsed": "{parser} {version} parsed {nodes} nodes: {found} found by rule, {plain} read plainly, {model} left to the model",
+    "parsed": "{parser} {version} parsed {nodes} nodes: {found} detections by rule, {plain} nodes read plainly, {model} left to the model",
     "pick": "Press a mechanic to light where the rules found it.",
     "rules": "The rules",
     "found": "Found here",
@@ -192,7 +192,8 @@
       "Rules"
     ],
     "plain": "Read plainly",
-    "modelDoes": "What the model does"
+    "modelDoes": "What the model does",
+    "edits": "{n} edits by the writer"
   },
   "kernel": {
     "head": "The frontend kernel",
@@ -216,7 +217,7 @@
     "send": "Ask",
     "plan": "The plan",
     "steps": {
-      "read": "Read by rule: {found} found, {model} left to the model",
+      "read": "Read by rule: {found} detections, {model} left to the model",
       "sej": "Write the SEJ: {rule} forms by rule, {read} read plainly, {byModel} by the model",
       "parity": "Run parity in the browser",
       "replace": "Replace the file"

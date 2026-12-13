@@ -2,41 +2,180 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://www.sidefx.io/designs/frontend-kernel/scene.draft.json",
   "title": "A frontend kernel scene",
-  "description": "data/scenes/<id>.json: one file moved onto the frontend kernel, played on the shell in circuit maintenance's scene grammar (its action, by reference): chapters of beats, each what is said and what is done, by the person or by the agent with a cursor of its own (by: agent). A beat that writes SEJ carries its edits (circuit maintenance's SEJ edit contract): the scene is the one home of the file's SEJ, and every source, circuit, strip and parity revision is computed from it. scripts/check.mjs replays every beat against the state before it. Every say is written to be heard. A scene ends complete: parity held and the file replaced.",
+  "description": "data/scenes/<id>.json: one file moved onto the frontend kernel, played on the shell in circuit maintenance's scene grammar (its action, by reference): chapters of beats, each what is said and what is done, by the person or by the agent with a cursor of its own (by: agent). The scene holds no SEJ of its own: the file's SEJ is written by rule (js/writer.js over data/mechanics.json), and a beat that lands some of it names what (write), at the revision of the rules the scene writes at (rules); a mend lands what the next revision writes otherwise. scripts/compose.mjs computes each beat's SEJ edits (circuit maintenance's SEJ edit contract) from the writer, and every source, circuit, strip and parity revision from them. scripts/check.mjs replays every beat against the state before it. Every say is written to be heard. A scene ends complete: parity held and the file replaced.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["$schema", "id", "use", "title", "about", "file", "start", "chapters"],
+  "required": [
+    "$schema",
+    "id",
+    "use",
+    "title",
+    "about",
+    "file",
+    "rules",
+    "start",
+    "chapters"
+  ],
   "properties": {
-    "$schema": { "const": "../../contracts/scene.draft.schema.json" },
-    "id": { "$ref": "#/$defs/id" },
-    "use": { "$ref": "#/$defs/id" },
-    "title": { "type": "string", "minLength": 1, "maxLength": 120 },
-    "about": { "type": "string", "minLength": 1, "maxLength": 900 },
-    "file": { "type": "string", "pattern": "^[a-z-]+/[a-z0-9.-]+\\.js$", "description": "The file the scene moves, as the inventory names it (folder/name)." },
-    "start": { "type": "object", "additionalProperties": false, "required": ["screen"], "properties": { "screen": { "enum": ["files", "file", "kernel"] } } },
+    "$schema": {
+      "const": "../../contracts/scene.draft.schema.json"
+    },
+    "id": {
+      "$ref": "#/$defs/id"
+    },
+    "use": {
+      "$ref": "#/$defs/id"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "about": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 900
+    },
+    "file": {
+      "type": "string",
+      "pattern": "^[a-z-]+/[a-z0-9.-]+\\.js$",
+      "description": "The file the scene moves, as the inventory names it (folder/name)."
+    },
+    "rules": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "The revision of the rules (data/mechanics.json writes.revisions) the scene's writing starts at."
+    },
+    "start": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "screen"
+      ],
+      "properties": {
+        "screen": {
+          "enum": [
+            "files",
+            "file",
+            "kernel"
+          ]
+        }
+      }
+    },
     "chapters": {
       "type": "array",
       "minItems": 1,
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["id", "title", "beats"],
+        "required": [
+          "id",
+          "title",
+          "beats"
+        ],
         "properties": {
-          "id": { "$ref": "#/$defs/id" },
-          "title": { "type": "string", "minLength": 1, "maxLength": 40 },
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
           "beats": {
             "type": "array",
             "minItems": 1,
             "items": {
               "type": "object",
               "additionalProperties": false,
-              "required": ["id", "say", "do"],
+              "required": [
+                "id",
+                "say",
+                "do"
+              ],
               "properties": {
-                "id": { "$ref": "#/$defs/id" },
-                "say": { "type": "string", "minLength": 1, "maxLength": 400 },
-                "by": { "const": "agent" },
-                "do": { "type": "array", "minItems": 1, "items": { "$ref": "https://www.sidefx.io/designs/circuit-maintenance/scene.draft.json#/$defs/action" } },
-                "sej": { "$ref": "https://www.sidefx.io/designs/circuit-maintenance/sej-edit.draft.json" }
+                "id": {
+                  "$ref": "#/$defs/id"
+                },
+                "say": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 400
+                },
+                "by": {
+                  "const": "agent"
+                },
+                "do": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "$ref": "https://www.sidefx.io/designs/circuit-maintenance/scene.draft.json#/$defs/action"
+                  }
+                },
+                "write": {
+                  "type": "array",
+                  "minItems": 1,
+                  "description": "What of the writer's output the beat lands, each pick of one source: the whole source (source alone), or its steps by name (rest: every step not yet landed), its named transformations by id (all: every one) and its outcomes. A source's first pick creates it, and a source whose outcomes land carries its spec. Parts land in the writer's order.",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "source"
+                    ],
+                    "properties": {
+                      "source": {
+                        "type": "string",
+                        "pattern": "^[a-z][a-z0-9.-]*$"
+                      },
+                      "steps": {
+                        "oneOf": [
+                          {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "minLength": 1
+                            }
+                          },
+                          {
+                            "const": "rest"
+                          }
+                        ]
+                      },
+                      "named": {
+                        "oneOf": [
+                          {
+                            "type": "array",
+                            "minItems": 1,
+                            "items": {
+                              "type": "string",
+                              "minLength": 1
+                            }
+                          },
+                          {
+                            "const": "all"
+                          }
+                        ]
+                      },
+                      "outcomes": {
+                        "const": true
+                      }
+                    }
+                  }
+                },
+                "mend": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "n"
+                  ],
+                  "description": "A revision of the rules: the beat lands what that revision writes otherwise, each change at the deepest place it differs, and the scene writes at it from then on.",
+                  "properties": {
+                    "n": {
+                      "type": "integer",
+                      "minimum": 2
+                    }
+                  }
+                }
               }
             }
           }
@@ -44,5 +183,11 @@
       }
     }
   },
-  "$defs": { "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "maxLength": 80 } }
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "maxLength": 80
+    }
+  }
 }

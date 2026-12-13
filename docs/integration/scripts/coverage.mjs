@@ -194,7 +194,8 @@ export function mapOf(plan) {
           if (b.by) beat.by = b.by;
           beat.hooks = [...new Set(acts.flatMap(hooksOf))];
           beat.keys = [...new Set(acts.filter((/** @type {any} */ a) => typeof a.key === 'string').map((/** @type {any} */ a) => a.key))];
-          beat.sej = Array.isArray(b.sej) ? b.sej.length : 0;
+          // A beat's SEJ: the edits it carries, or, where a design's SEJ is written by rule, the writer's parts it picks and the mend it lands.
+          beat.sej = Array.isArray(b.sej) ? b.sej.length : (Array.isArray(b.write) ? b.write.length : 0) + (b.mend ? 1 : 0);
           return beat;
         });
         const screen = `${id}/${c.id}`;

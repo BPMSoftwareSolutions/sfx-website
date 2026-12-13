@@ -1,10 +1,11 @@
 // @ts-check
 /**
  * The frontend kernel design's data, put together on every request and held to its contracts: its words, look, use cases, needs, kernel,
- * the owner's listing of the console's files, each converted file's module and scene (the scene is the one home of its SEJ), and the
- * parity a headless browser kept. Every JavaScript file of the copy is read by rule (data/mechanics.json, js/mechanics.js): its mechanics
- * and effects detected in its syntax tree, and every form a scene's SEJ edit writes traced to the rule that wrote it, the node kind read
- * plainly, or the model. What it reads from elsewhere is read where it is kept, never copied: the one shell (the parity design's
+ * the owner's listing of the console's files, each converted file's module and scene, and the parity a headless browser kept. Every
+ * JavaScript file of the copy is read by rule (data/mechanics.json, js/mechanics.js): its mechanics and effects detected in its syntax
+ * tree. A converted file's SEJ is written by rule (js/writer.js, put together by scripts/compose.mjs): each beat's SEJ edits are computed
+ * from the writer and land in the bundled scene, and every form an edit holds is credited as the writer traced it: to the rule that wrote
+ * it (and the line it read), the node kind read plainly, or the model (the names it gave, the failures it declared). What it reads from elsewhere is read where it is kept, never copied: the one shell (the parity design's
  * navigation), the coding agent's copy of the console's files, circuit maintenance's engine data (the
  * kernels, the layout, the SEJ derivation, the strip's words), the app's language profiles, and the kept circuits and run the examples
  * are composed from.
@@ -16,10 +17,10 @@ import path from 'node:path';
 import Ajv2020 from 'ajv/dist/2020.js';
 import { sha256 } from '../../circuit-maintenance/js/declaration.js';
 import { cmDrawing } from '../../coding-agent/scripts/programs.mjs';
-import { detect, formsIn, scopeOf, authorOf } from '../js/mechanics.js';
+import { detect } from '../js/mechanics.js';
 import { OPERATORS as CODING } from '../../coding-agent/js/operators.js';
 import { OPERATORS as MINE } from '../js/operators.js';
-import { DESIGN, DESIGNS, read, mine, moduleOf, revisionsOf, deckOf, timelineOf } from './compose.mjs';
+import { DESIGN, DESIGNS, read, mine, moduleOf, sejOf, writtenOf, revisionsOf, againOf, deckOf, timelineOf } from './compose.mjs';
 
 const ROOT = path.resolve(DESIGNS, '..');
 const dir = (/** @type {string} */ p) => fs.readdirSync(path.join(DESIGN, p)).filter((f) => f.endsWith('.json')).sort();
@@ -51,14 +52,38 @@ function readings(M) {
   walk(base);
   return out;
 }
-/** Who wrote each form of each SEJ edit a scene makes: traced in the file it was written from (js/mechanics.js). @param {any} scene @param {any} reading @param {any} M */
-function authoredOf(scene, reading, M) {
+/** The parts of a source an SEJ edit lands, as the writer's trace names where each form landed: a step, named:<id>, outcome:<id>. @param {any} e */
+function partsOf(e) {
+  const c = e.create;
+  if (c) return ['given', ...c.steps.map((/** @type {any} */ s) => s.name), ...(c.named ?? []).map((/** @type {any} */ x) => `named:${x.id}`), ...c.outcomes.map((/** @type {any} */ o) => `outcome:${o.id}`)];
+  if (e.step) return [e.step.name];
+  if (e.named) return [`named:${e.named.id}`];
+  if (e.outcome) return [`outcome:${e.outcome.id}`];
+  if (e.change) { const [, list, name] = e.change.split('/').map((x) => x.replace(/~1/g, '/').replace(/~0/g, '~')); return [list === 'steps' ? name : list === 'named' ? `named:${name}` : `outcome:${name}`]; }
+  return [];
+}
+/**
+ * Who wrote each form of each SEJ edit a scene makes, as the writer traced it: every form in the parts the edit lands, once each, credited
+ * to its rule (with the revision and the line), the plain read, or the model. A mend's change holds the forms the revised rules wrote there.
+ * The model's names are the outcome names it gave in the parts the edit lands; spec is whether the edit carries the spec's sentences.
+ * @param {any} scene @param {Record<string, any[]>} sej @param {any} m the module
+ */
+function authoredOf(scene, sej, m) {
   /** @type {Record<string, any[]>} */
   const out = {};
+  let n = scene.rules;
+  const named = new Set([...Object.values(m.model.names), ...m.model.failures.map((/** @type {any} */ x) => x.id)]);
   for (const c of scene.chapters) for (const b of c.beats) {
-    if (!b.sej?.length) continue;
-    const members = b.do.map((/** @type {any} */ x) => x.hover ?? x.click ?? '').filter((/** @type {string} */ t) => t.startsWith('member:')).map((/** @type {string} */ t) => t.slice(7));
-    out[b.id] = b.sej.map((/** @type {any} */ e) => { const { forms, names, spec } = formsIn(e); return { source: e.source, names, spec, forms: authorOf(forms, scopeOf(reading.found, e.note, members), M) }; });
+    if (!sej[b.id]?.length) continue;
+    const before = n;
+    if (b.mend) n = b.mend.n;
+    out[b.id] = sej[b.id].map((e) => {
+      const parts = new Set(partsOf(e)), trace = writtenOf(m.id, e.change ? n : before).trace[e.source] ?? [];
+      const seen = new Set();
+      const forms = trace.filter((/** @type {any} */ x) => parts.has(x.at) && (!e.change || x.n === n || x.by === 'model')).filter((/** @type {any} */ x) => { const k = `${x.at}|${x.form}|${x.by}|${x.rule}|${x.line}`; if (seen.has(k)) return false; seen.add(k); return true; });
+      const names = [...parts].filter((p) => p.startsWith('outcome:') && named.has(p.slice(8))).map((p) => p.slice(8));
+      return { source: e.source, names, spec: !!e.feature, forms };
+    });
   }
   return out;
 }
@@ -93,26 +118,42 @@ export function bundle() {
   for (const u of uses.uses) if (u.rest) u.files = all.map((x) => x.id).filter((f) => !placed.has(f));
 
   /** @type {Record<string, any>} */ const scenes = {}, modules = {};
-  for (const f of dir('data/scenes')) { const x = mine('data/scenes/' + f); hold(ajv, 'scene', x, 'data/scenes/' + f); scenes[x.id] = x; }
+  /** @type {Record<string, Record<string, any[]>>} */ const sejs = {};
+  for (const f of dir('data/scenes')) {
+    const x = mine('data/scenes/' + f);
+    hold(ajv, 'scene', x, 'data/scenes/' + f);
+    // Each beat's SEJ edits, computed from the writer, land in the scene the pages play.
+    const sej = (sejs[x.id] = sejOf(x.id));
+    for (const c of x.chapters) for (const b of c.beats) if (sej[b.id].length) b.sej = sej[b.id];
+    scenes[x.id] = x;
+  }
   const readOf = readings(mechanics);
   for (const f of dir('data/modules')) {
-    const m = mine('data/modules/' + f);
-    hold(ajv, 'module', m, 'data/modules/' + f);
+    hold(ajv, 'module', mine('data/modules/' + f), 'data/modules/' + f);
+    const m = moduleOf(f.replace(/\.json$/, ''));
     if (!scenes[m.scene]) throw new Error(`${m.id}: no scene ${m.scene}`);
+    // What the writer wrote is held to the module contract's own definitions: the app the kernel runs, the shape the bench calls.
+    for (const [part, doc] of /** @type {[string, any][]} */ ([['app', m.app], ['shape', m.original]])) {
+      const v = ajv.getSchema(`https://www.sidefx.io/designs/frontend-kernel/module.draft.json#/$defs/${part}`);
+      if (!v) throw new Error(`no definition ${part} in the module contract`);
+      if (!v(doc)) throw new Error(`${m.id}: the writer's ${part} breaks the module contract: ${ajv.errorsText(v.errors, { separator: '; ' })}`);
+    }
     const copy = text(m.copy);
     const revisions = revisionsOf(m.scene).map((r) => ({ n: r.n, beat: r.beat, digest: r.digest }));
+    // Written again by a later revision of the rules than the scene ends at, as every converted file is when a rule changes.
+    const a = againOf(m.id), again = a ? { n: a.n, digest: a.digest } : null;
     // Parity as the headless browser kept it; stale when the copy or the sources it ran are not the ones here now.
     const pf = path.join(DESIGN, `data/parity/${m.id}.json`);
     const parity = fs.existsSync(pf) ? mine(`data/parity/${m.id}.json`) : null;
     if (parity) hold(ajv, 'parity', parity, `data/parity/${m.id}.json`);
-    const stale = !parity || parity.copy.digest !== sha256(copy) || revisions.some((r) => !parity.revisions.some((/** @type {any} */ p) => p.n === r.n && p.digest === r.digest));
+    const stale = !parity || parity.copy.digest !== sha256(copy) || revisions.some((r) => !parity.revisions.some((/** @type {any} */ p) => p.n === r.n && p.digest === r.digest)) || (!!again && !parity.revisions.some((/** @type {any} */ p) => p.again && p.n === again.n && p.digest === again.digest));
     // Its fixtures, written from the kernel's own runs (scripts/fixtures.mjs); stale when the last revision isn't the one they ran on.
     const fxf = path.join(DESIGN, `data/fixtures/${m.id}.json`);
     const fx = fs.existsSync(fxf) ? mine(`data/fixtures/${m.id}.json`) : null;
     if (fx) hold(ajv, 'fixtures', fx, `data/fixtures/${m.id}.json`);
     const fixturesStale = !fx || fx.revision.digest !== revisions.at(-1)?.digest;
     const examples = m.examples.map((/** @type {any} */ ex) => ({ ...ex, ...(ex.deck ? { data: deckOf(ex.deck) } : {}), ...(ex.actions?.[0]?.method === 'new' ? { timeline: timelineOf(ex.actions[0].with.timeline) } : {}) }));
-    modules[m.id] = { ...m, address: `/designs/${m.copy}`, examples, code: copy, bytes: Buffer.byteLength(copy), digest: sha256(copy), members: readOf[m.file].members, reading: { nodes: readOf[m.file].nodes, plain: readOf[m.file].plain, model: readOf[m.file].model, found: readOf[m.file].found }, authored: authoredOf(scenes[m.scene], readOf[m.file], mechanics), revisions, parity, stale, fixtures: fx?.fixtures ?? [], fixturesStale };
+    modules[m.id] = { ...m, address: `/designs/${m.copy}`, examples, code: copy, bytes: Buffer.byteLength(copy), digest: sha256(copy), members: readOf[m.file].members, reading: { nodes: readOf[m.file].nodes, plain: readOf[m.file].plain, model: readOf[m.file].model, found: readOf[m.file].found }, authored: authoredOf(scenes[m.scene], sejs[m.scene], m), holes: writtenOf(m.id, m.rules).holes, revisions, again, parity, stale, fixtures: fx?.fixtures ?? [], fixturesStale };
   }
   // The other files the scenes show in colour: those the converted ones import.
   /** @type {Record<string, any>} */

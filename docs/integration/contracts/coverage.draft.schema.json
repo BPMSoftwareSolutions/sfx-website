@@ -89,7 +89,7 @@
                       "by": { "type": "string", "pattern": "^[a-z][a-z-]*$", "description": "Who acts when it is not the person: repair is the repair agent, with its own cursor." },
                       "hooks": { "type": "array", "uniqueItems": true, "items": { "type": "string", "minLength": 1, "maxLength": 300 }, "description": "Every data-t target the beat presses, hovers, types into, selects in, chooses from or opens a menu on, in order. Each is found on the screen the state before it draws." },
                       "keys": { "type": "array", "uniqueItems": true, "items": { "type": "string", "minLength": 1, "maxLength": 40 }, "description": "The keys it presses." },
-                      "sej": { "type": "integer", "minimum": 0, "description": "How many SEJ edits it carries; each applies and the strip shows it." }
+                      "sej": { "type": "integer", "minimum": 0, "description": "How many SEJ edits it carries, each applied and shown in the strip; where the design's SEJ is written by rule, how many of the writer's parts it picks (write) and the mend it lands, each computed into its edits." }
                     }
                   }
                 }

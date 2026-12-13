@@ -4,7 +4,7 @@
   "title": "The frontend kernel",
   "doc": "frontend-kernel-integration.md",
   "dependsOn": ["sej-engine", "coding-agent"],
-  "about": "The console's own files run as SEJ on node-page, the Node kernel's law hosted in the page, with thirteen host providers for what only a browser can do. A file's mechanics are detected by rule in its syntax tree, each rule writing its SEJ form and the model only naming the parts and writing the spec. Each file is held to its original by parity in a real browser and by fixtures through the kernel, then replaced, pinned by digest. Frontend kernel, a view of the coding agent's place, shows every file, each file's page and the kernel; the conversion is a coding agent conversation in the one dock.",
+  "about": "The console's files run as SEJ on node-page, the Node kernel's law in the page, with thirteen host providers for what only a browser can do. A file's mechanics are detected and its SEJ written by rule, every form credited; nothing is written by hand, and the model only names, types, writes the spec and reads what no rule writes. Each file is held by parity in a real browser and fixtures through the kernel, then replaced by digest, in use-case order, approved by pattern. Its view in the coding agent's place shows every file and the kernel, and the conversion is a conversation in the dock.",
   "kernels": { "design": "frontend-kernel", "file": "data/kernels.json" },
   "surfaces": [
     {

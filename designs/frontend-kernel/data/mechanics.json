@@ -1350,9 +1350,1522 @@
     }
   ],
   "model": [
-    "Names each source, step and outcome where the code gives no name to keep.",
-    "Writes each source's feature spec in sentences: its purpose, its story and what each scenario does.",
+    "Names each outcome a source ends at, where the code gives no name to keep (a source and a step are named by the code's own names).",
+    "Gives each input its type, which JavaScript doesn't state.",
+    "Writes each source's feature spec in sentences: its purpose, its story and what each scenario does. The spec's structure is projected from the source.",
     "Declares a failure the code met only by crashing (a region not mounted, no timeline) and the check that reaches it.",
-    "Reads a construct no rule here recognizes, and says it read it, until parity proves the reading and it becomes a rule."
-  ]
+    "Reads a node no rule writes (a hole the writer lists), and says it read it, until parity proves the reading and it becomes a rule. Navigation and the playback clock have none."
+  ],
+  "writes": {
+    "about": "What each node writes, and what becomes the module's boundary. The writer (js/writer.js) runs every entry of a file over its syntax tree, each statement in order, and writes each expression by the first rule here that matches its node: an SEJ template over the node's parts ($ a part written, $value a part as it stands, $as and $body a function's parameter and body, $fresh a name of its own, $port the port a function handed to a host raises). A rule that names a provider writes a step that calls that host; a rule with a directive ($element, $append, $replace, $listen, $prevent, $list, $push, $assign) changes what the code made; `on` says what a method's receiver must be, `gives` what a value is. A rule's revisions are the authority's: each is a construct parity proved, kept with the reason.",
+    "revisions": [
+      {
+        "n": 1,
+        "says": "The first writing: every mechanic and effect the reading finds, and every kind it reads plainly."
+      },
+      {
+        "n": 2,
+        "says": "Object.entries writes entries: the members in the order they were written, and a list’s by index, as a page shows them. The kernels’ object-entries sorts its keys and takes no list. Navigation’s parity asked for it."
+      },
+      {
+        "n": 3,
+        "says": "Arithmetic writes the fraction operators: the browser’s time isn’t whole milliseconds, and the kernels’ arithmetic is whole numbers. The clock’s parity asked for it."
+      }
+    ],
+    "rules": [
+      {
+        "id": "literal",
+        "of": "read",
+        "node": [
+          "Literal"
+        ],
+        "says": "A number, text, true, false or null, as it stands.",
+        "sej": {
+          "$value": "value"
+        }
+      },
+      {
+        "id": "template",
+        "of": "serialization",
+        "node": [
+          "TemplateLiteral"
+        ],
+        "says": "Text with values in it.",
+        "sej": {
+          "op": "format",
+          "template": {
+            "$quasis": ""
+          },
+          "values": {
+            "$values": ""
+          }
+        }
+      },
+      {
+        "id": "object",
+        "of": "object-construction",
+        "node": [
+          "ObjectExpression"
+        ],
+        "says": "An object of values.",
+        "sej": {
+          "op": "object",
+          "fields": {
+            "$fields": "properties"
+          }
+        }
+      },
+      {
+        "id": "array",
+        "of": "object-construction",
+        "node": [
+          "ArrayExpression"
+        ],
+        "says": "A list of values, that the code may add to.",
+        "sej": {
+          "$list": "elements"
+        }
+      },
+      {
+        "id": "at-place",
+        "of": "read",
+        "node": [
+          "MemberExpression"
+        ],
+        "computed": true,
+        "index": [
+          "number",
+          "string"
+        ],
+        "says": "A member at a place the code writes: read by that place, as a path.",
+        "sej": {
+          "$member": {
+            "object": "object",
+            "key": "property.value"
+          }
+        }
+      },
+      {
+        "id": "at-index",
+        "of": "read",
+        "node": [
+          "MemberExpression"
+        ],
+        "computed": true,
+        "says": "A list’s member at a position worked out: the one-member slice there, read.",
+        "sej": {
+          "op": "let",
+          "bindings": {
+            "$at": {
+              "op": "slice",
+              "value": {
+                "$": "object"
+              },
+              "from": {
+                "$": "property"
+              },
+              "to": {
+                "op": "add",
+                "left": {
+                  "$": "property"
+                },
+                "right": 1
+              }
+            }
+          },
+          "value": {
+            "op": "path",
+            "from": "$at",
+            "path": "0"
+          }
+        }
+      },
+      {
+        "id": "length",
+        "of": "read",
+        "node": [
+          "MemberExpression"
+        ],
+        "property": [
+          "length"
+        ],
+        "says": "How many members a list or how long a text is.",
+        "sej": {
+          "op": "length",
+          "value": {
+            "$": "object"
+          }
+        }
+      },
+      {
+        "id": "is-nothing",
+        "of": "validation",
+        "node": [
+          "BinaryExpression"
+        ],
+        "operator": [
+          "===",
+          "=="
+        ],
+        "nothing": "right",
+        "says": "A value that is nothing: null, and undefined with it, as JSON holds both.",
+        "sej": {
+          "op": "equals",
+          "left": {
+            "op": "type",
+            "value": {
+              "$": "left"
+            }
+          },
+          "right": "null"
+        }
+      },
+      {
+        "id": "is-something",
+        "of": "validation",
+        "node": [
+          "BinaryExpression"
+        ],
+        "operator": [
+          "!==",
+          "!="
+        ],
+        "nothing": "right",
+        "says": "A value that is something: not null.",
+        "sej": {
+          "op": "if",
+          "when": {
+            "op": "equals",
+            "left": {
+              "op": "type",
+              "value": {
+                "$": "left"
+              }
+            },
+            "right": "null"
+          },
+          "then": false,
+          "else": true
+        }
+      },
+      {
+        "id": "equals",
+        "of": "read",
+        "node": [
+          "BinaryExpression"
+        ],
+        "operator": [
+          "===",
+          "=="
+        ],
+        "says": "Two values the same.",
+        "sej": {
+          "op": "equals",
+          "left": {
+            "$": "left"
+          },
+          "right": {
+            "$": "right"
+          }
+        }
+      },
+      {
+        "id": "differs",
+        "of": "read",
+        "node": [
+          "BinaryExpression"
+        ],
+        "operator": [
+          "!==",
+          "!="
+        ],
+        "says": "Two values not the same.",
+        "sej": {
+          "op": "if",
+          "when": {
+            "op": "equals",
+            "left": {
+              "$": "left"
+            },
+            "right": {
+              "$": "right"
+            }
+          },
+          "then": false,
+          "else": true
+        }
+      },
+      {
+        "id": "greater",
+        "of": "read",
+        "node": [
+          "BinaryExpression"
+        ],
+        "operator": [
+          ">"
+        ],
+        "says": "Greater than.",
+        "sej": {
+          "op": "greater-than",
+          "left": {
+            "$": "left"
+          },
+          "right": {
+            "$": "right"
+          }
+        }
+      },
+      {
+        "id": "less",
+        "of": "read",
+        "node": [
+          "BinaryExpression"
+        ],
+        "operator": [
+          "<"
+        ],
+        "says": "Less than: the other greater.",
+        "sej": {
+          "op": "greater-than",
+          "left": {
+            "$": "right"
+          },
+          "right": {
+            "$": "left"
+          }
+        }
+      },
+      {
+        "id": "at-most",
+        "of": "read",
+        "node": [
+          "BinaryExpression"
+        ],
+        "operator": [
+          "<="
+        ],
+        "says": "At most: not greater.",
+        "sej": {
+          "op": "if",
+          "when": {
+            "op": "greater-than",
+            "left": {
+              "$": "left"
+            },
+            "right": {
+              "$": "right"
+            }
+          },
+          "then": false,
+          "else": true
+        }
+      },
+      {
+        "id": "at-least",
+        "of": "read",
+        "node": [
+          "BinaryExpression"
+        ],
+        "operator": [
+          ">="
+        ],
+        "says": "At least: the other not greater.",
+        "sej": {
+          "op": "if",
+          "when": {
+            "op": "greater-than",
+            "left": {
+              "$": "right"
+            },
+            "right": {
+              "$": "left"
+            }
+          },
+          "then": false,
+          "else": true
+        }
+      },
+      {
+        "id": "arithmetic-add",
+        "of": "read",
+        "node": [
+          "BinaryExpression"
+        ],
+        "operator": [
+          "+"
+        ],
+        "says": "+ of two numbers.",
+        "sej": {
+          "op": "add",
+          "left": {
+            "$": "left"
+          },
+          "right": {
+            "$": "right"
+          }
+        },
+        "revisions": [
+          {
+            "n": 3,
+            "sej": {
+              "op": "fraction-add",
+              "left": {
+                "$": "left"
+              },
+              "right": {
+                "$": "right"
+              }
+            },
+            "says": "Floating arithmetic, as the browser works time: the clock’s parity asked for it."
+          }
+        ]
+      },
+      {
+        "id": "arithmetic-subtract",
+        "of": "read",
+        "node": [
+          "BinaryExpression"
+        ],
+        "operator": [
+          "-"
+        ],
+        "says": "- of two numbers.",
+        "sej": {
+          "op": "subtract",
+          "left": {
+            "$": "left"
+          },
+          "right": {
+            "$": "right"
+          }
+        },
+        "revisions": [
+          {
+            "n": 3,
+            "sej": {
+              "op": "fraction-subtract",
+              "left": {
+                "$": "left"
+              },
+              "right": {
+                "$": "right"
+              }
+            },
+            "says": "Floating arithmetic, as the browser works time: the clock’s parity asked for it."
+          }
+        ]
+      },
+      {
+        "id": "arithmetic-multiply",
+        "of": "read",
+        "node": [
+          "BinaryExpression"
+        ],
+        "operator": [
+          "*"
+        ],
+        "says": "* of two numbers.",
+        "sej": {
+          "op": "multiply",
+          "left": {
+            "$": "left"
+          },
+          "right": {
+            "$": "right"
+          }
+        },
+        "revisions": [
+          {
+            "n": 3,
+            "sej": {
+              "op": "fraction-multiply",
+              "left": {
+                "$": "left"
+              },
+              "right": {
+                "$": "right"
+              }
+            },
+            "says": "Floating arithmetic, as the browser works time: the clock’s parity asked for it."
+          }
+        ]
+      },
+      {
+        "id": "arithmetic-divide",
+        "of": "read",
+        "node": [
+          "BinaryExpression"
+        ],
+        "operator": [
+          "/"
+        ],
+        "says": "/ of two numbers.",
+        "sej": {
+          "op": "divide",
+          "left": {
+            "$": "left"
+          },
+          "right": {
+            "$": "right"
+          }
+        },
+        "revisions": [
+          {
+            "n": 3,
+            "sej": {
+              "op": "fraction-divide",
+              "left": {
+                "$": "left"
+              },
+              "right": {
+                "$": "right"
+              }
+            },
+            "says": "Floating arithmetic, as the browser works time: the clock’s parity asked for it."
+          }
+        ]
+      },
+      {
+        "id": "remainder",
+        "of": "read",
+        "node": [
+          "BinaryExpression"
+        ],
+        "operator": [
+          "%"
+        ],
+        "says": "What is left over.",
+        "sej": {
+          "op": "modulo",
+          "left": {
+            "$": "left"
+          },
+          "right": {
+            "$": "right"
+          }
+        }
+      },
+      {
+        "id": "not",
+        "of": "branch",
+        "node": [
+          "UnaryExpression"
+        ],
+        "operator": [
+          "!"
+        ],
+        "says": "Not: false where it holds, true where it doesn’t.",
+        "sej": {
+          "op": "if",
+          "when": {
+            "$": "argument"
+          },
+          "then": false,
+          "else": true
+        }
+      },
+      {
+        "id": "negative",
+        "of": "read",
+        "node": [
+          "UnaryExpression"
+        ],
+        "operator": [
+          "-"
+        ],
+        "says": "The negative.",
+        "sej": {
+          "op": "subtract",
+          "left": 0,
+          "right": {
+            "$": "argument"
+          }
+        }
+      },
+      {
+        "id": "typeof",
+        "of": "validation",
+        "node": [
+          "UnaryExpression"
+        ],
+        "operator": [
+          "typeof"
+        ],
+        "says": "What kind a value is, as JavaScript names it: a list and nothing are both object.",
+        "sej": {
+          "op": "if",
+          "when": {
+            "op": "includes",
+            "in": [
+              "array",
+              "null"
+            ],
+            "value": {
+              "op": "type",
+              "value": {
+                "$": "argument"
+              }
+            }
+          },
+          "then": "object",
+          "else": {
+            "op": "type",
+            "value": {
+              "$": "argument"
+            }
+          }
+        }
+      },
+      {
+        "id": "and",
+        "of": "branch",
+        "node": [
+          "LogicalExpression"
+        ],
+        "operator": [
+          "&&"
+        ],
+        "says": "The right side only where the left holds.",
+        "sej": {
+          "op": "if",
+          "when": {
+            "$": "left"
+          },
+          "then": {
+            "$": "right"
+          },
+          "else": {
+            "$": "left"
+          }
+        }
+      },
+      {
+        "id": "or",
+        "of": "fallback",
+        "node": [
+          "LogicalExpression"
+        ],
+        "operator": [
+          "||"
+        ],
+        "says": "The right side only where the left doesn’t hold.",
+        "sej": {
+          "op": "if",
+          "when": {
+            "$": "left"
+          },
+          "then": {
+            "$": "left"
+          },
+          "else": {
+            "$": "right"
+          }
+        }
+      },
+      {
+        "id": "nullish",
+        "of": "fallback",
+        "node": [
+          "LogicalExpression"
+        ],
+        "operator": [
+          "??"
+        ],
+        "says": "The right side where the left is nothing.",
+        "sej": {
+          "op": "if",
+          "when": {
+            "op": "equals",
+            "left": {
+              "op": "type",
+              "value": {
+                "$": "left"
+              }
+            },
+            "right": "null"
+          },
+          "then": {
+            "$": "right"
+          },
+          "else": {
+            "$": "left"
+          }
+        }
+      },
+      {
+        "id": "conditional",
+        "of": "branch",
+        "node": [
+          "ConditionalExpression"
+        ],
+        "says": "One value or the other.",
+        "sej": {
+          "op": "if",
+          "when": {
+            "$": "test"
+          },
+          "then": {
+            "$": "consequent"
+          },
+          "else": {
+            "$": "alternate"
+          }
+        }
+      },
+      {
+        "id": "step-up",
+        "of": "state-mutation",
+        "node": [
+          "UpdateExpression"
+        ],
+        "operator": [
+          "++"
+        ],
+        "says": "One more.",
+        "sej": {
+          "op": "add",
+          "left": {
+            "$": "argument"
+          },
+          "right": 1
+        }
+      },
+      {
+        "id": "step-down",
+        "of": "state-mutation",
+        "node": [
+          "UpdateExpression"
+        ],
+        "operator": [
+          "--"
+        ],
+        "says": "One fewer.",
+        "sej": {
+          "op": "subtract",
+          "left": {
+            "$": "argument"
+          },
+          "right": 1
+        }
+      },
+      {
+        "id": "least",
+        "of": "normalization",
+        "node": [
+          "CallExpression"
+        ],
+        "callee": [
+          "Math.min"
+        ],
+        "says": "The smaller of two.",
+        "sej": {
+          "op": "if",
+          "when": {
+            "op": "greater-than",
+            "left": {
+              "$": "arguments.0"
+            },
+            "right": {
+              "$": "arguments.1"
+            }
+          },
+          "then": {
+            "$": "arguments.1"
+          },
+          "else": {
+            "$": "arguments.0"
+          }
+        }
+      },
+      {
+        "id": "most",
+        "of": "normalization",
+        "node": [
+          "CallExpression"
+        ],
+        "callee": [
+          "Math.max"
+        ],
+        "says": "The larger of two.",
+        "sej": {
+          "op": "if",
+          "when": {
+            "op": "greater-than",
+            "left": {
+              "$": "arguments.0"
+            },
+            "right": {
+              "$": "arguments.1"
+            }
+          },
+          "then": {
+            "$": "arguments.0"
+          },
+          "else": {
+            "$": "arguments.1"
+          }
+        }
+      },
+      {
+        "id": "finite",
+        "of": "validation",
+        "node": [
+          "CallExpression"
+        ],
+        "callee": [
+          "Number.isFinite"
+        ],
+        "says": "A number: JSON holds no other kind.",
+        "sej": {
+          "op": "equals",
+          "left": {
+            "op": "type",
+            "value": {
+              "$": "arguments.0"
+            }
+          },
+          "right": "number"
+        }
+      },
+      {
+        "id": "is-list",
+        "of": "validation",
+        "node": [
+          "CallExpression"
+        ],
+        "callee": [
+          "Array.isArray"
+        ],
+        "says": "A list.",
+        "sej": {
+          "op": "equals",
+          "left": {
+            "op": "type",
+            "value": {
+              "$": "arguments.0"
+            }
+          },
+          "right": "array"
+        }
+      },
+      {
+        "id": "json-indented",
+        "of": "serialization",
+        "node": [
+          "CallExpression"
+        ],
+        "callee": [
+          "JSON.stringify"
+        ],
+        "args": 3,
+        "says": "JSON written with an indent.",
+        "sej": {
+          "op": "json-text",
+          "value": {
+            "$": "arguments.0"
+          },
+          "indent": {
+            "$": "arguments.2"
+          }
+        }
+      },
+      {
+        "id": "json",
+        "of": "serialization",
+        "node": [
+          "CallExpression"
+        ],
+        "callee": [
+          "JSON.stringify"
+        ],
+        "says": "JSON written.",
+        "sej": {
+          "op": "json-stringify",
+          "value": {
+            "$": "arguments.0"
+          }
+        }
+      },
+      {
+        "id": "members",
+        "of": "normalization",
+        "node": [
+          "CallExpression"
+        ],
+        "callee": [
+          "Object.entries"
+        ],
+        "says": "Each member and its value, as a pair: [key, value].",
+        "sej": {
+          "op": "map",
+          "from": {
+            "op": "object-entries",
+            "value": {
+              "$": "arguments.0"
+            }
+          },
+          "as": {
+            "$fresh": "e"
+          },
+          "value": {
+            "op": "array",
+            "items": [
+              {
+                "op": "path",
+                "from": {
+                  "$fresh": "e"
+                },
+                "path": "key"
+              },
+              {
+                "op": "path",
+                "from": {
+                  "$fresh": "e"
+                },
+                "path": "value"
+              }
+            ]
+          }
+        },
+        "revisions": [
+          {
+            "n": 2,
+            "sej": {
+              "op": "map",
+              "from": {
+                "op": "entries",
+                "value": {
+                  "$": "arguments.0"
+                }
+              },
+              "as": {
+                "$fresh": "e"
+              },
+              "value": {
+                "op": "array",
+                "items": [
+                  {
+                    "op": "path",
+                    "from": {
+                      "$fresh": "e"
+                    },
+                    "path": "key"
+                  },
+                  {
+                    "op": "path",
+                    "from": {
+                      "$fresh": "e"
+                    },
+                    "path": "value"
+                  }
+                ]
+              }
+            },
+            "says": "In the order they were written, and a list member by member, as Object.entries answers: the kernels’ object-entries sorts its keys and takes no list. Navigation’s parity asked for it."
+          }
+        ]
+      },
+      {
+        "id": "assign-this",
+        "of": "state-mutation",
+        "node": [
+          "CallExpression"
+        ],
+        "callee": [
+          "Object.assign"
+        ],
+        "first": [
+          "ThisExpression"
+        ],
+        "says": "Each member of an object kept on this instance.",
+        "sej": {
+          "$assign": {
+            "to": "arguments.0",
+            "from": "arguments.1"
+          }
+        }
+      },
+      {
+        "id": "map",
+        "of": "iteration",
+        "node": [
+          "CallExpression"
+        ],
+        "callee": [
+          ".map"
+        ],
+        "says": ".map over a list.",
+        "sej": {
+          "op": "map",
+          "from": {
+            "$": "callee.object"
+          },
+          "as": {
+            "$as": "arguments.0"
+          },
+          "value": {
+            "$body": "arguments.0"
+          }
+        }
+      },
+      {
+        "id": "flat-map",
+        "of": "iteration",
+        "node": [
+          "CallExpression"
+        ],
+        "callee": [
+          ".flatMap"
+        ],
+        "says": ".flatMap over a list.",
+        "sej": {
+          "op": "flat-map",
+          "from": {
+            "$": "callee.object"
+          },
+          "as": {
+            "$as": "arguments.0"
+          },
+          "value": {
+            "$body": "arguments.0"
+          }
+        }
+      },
+      {
+        "id": "filter",
+        "of": "iteration",
+        "node": [
+          "CallExpression"
+        ],
+        "callee": [
+          ".filter"
+        ],
+        "says": ".filter over a list.",
+        "sej": {
+          "op": "filter",
+          "from": {
+            "$": "callee.object"
+          },
+          "as": {
+            "$as": "arguments.0"
+          },
+          "where": {
+            "$body": "arguments.0"
+          }
+        }
+      },
+      {
+        "id": "find",
+        "of": "iteration",
+        "node": [
+          "CallExpression"
+        ],
+        "callee": [
+          ".find"
+        ],
+        "says": ".find over a list.",
+        "sej": {
+          "op": "find",
+          "from": {
+            "$": "callee.object"
+          },
+          "as": {
+            "$as": "arguments.0"
+          },
+          "where": {
+            "$body": "arguments.0"
+          }
+        }
+      },
+      {
+        "id": "some",
+        "of": "iteration",
+        "node": [
+          "CallExpression"
+        ],
+        "callee": [
+          ".some"
+        ],
+        "says": ".some over a list.",
+        "sej": {
+          "op": "some",
+          "from": {
+            "$": "callee.object"
+          },
+          "as": {
+            "$as": "arguments.0"
+          },
+          "where": {
+            "$body": "arguments.0"
+          }
+        }
+      },
+      {
+        "id": "every",
+        "of": "iteration",
+        "node": [
+          "CallExpression"
+        ],
+        "callee": [
+          ".every"
+        ],
+        "says": ".every over a list.",
+        "sej": {
+          "op": "every",
+          "from": {
+            "$": "callee.object"
+          },
+          "as": {
+            "$as": "arguments.0"
+          },
+          "where": {
+            "$body": "arguments.0"
+          }
+        }
+      },
+      {
+        "id": "includes",
+        "of": "iteration",
+        "node": [
+          "CallExpression"
+        ],
+        "callee": [
+          ".includes"
+        ],
+        "says": "Whether a list holds a value.",
+        "sej": {
+          "op": "includes",
+          "in": {
+            "$": "callee.object"
+          },
+          "value": {
+            "$": "arguments.0"
+          }
+        }
+      },
+      {
+        "id": "join",
+        "of": "serialization",
+        "node": [
+          "CallExpression"
+        ],
+        "callee": [
+          ".join"
+        ],
+        "says": "A list’s members as one text.",
+        "sej": {
+          "op": "join",
+          "value": {
+            "$": "callee.object"
+          },
+          "separator": {
+            "$value": "arguments.0.value"
+          }
+        }
+      },
+      {
+        "id": "now",
+        "of": "clock",
+        "node": [
+          "CallExpression"
+        ],
+        "callee": [
+          "performance.now",
+          "Date.now"
+        ],
+        "says": "The time: the clock host answers it.",
+        "sej": {
+          "provider": "clock",
+          "request": {
+            "op": "literal",
+            "value": {
+              "read": "now"
+            }
+          },
+          "answer": "now"
+        }
+      },
+      {
+        "id": "wait",
+        "of": "timer",
+        "node": [
+          "CallExpression"
+        ],
+        "callee": [
+          "setTimeout"
+        ],
+        "says": "A function run later: the timer host raises its port after the delay.",
+        "sej": {
+          "provider": "timer",
+          "request": {
+            "op": "object",
+            "fields": {
+              "set": {
+                "op": "object",
+                "fields": {
+                  "port": {
+                    "$port": "arguments.0"
+                  },
+                  "after": {
+                    "$": "arguments.1"
+                  }
+                }
+              }
+            }
+          },
+          "answer": "id"
+        }
+      },
+      {
+        "id": "stop-waiting",
+        "of": "timer",
+        "node": [
+          "CallExpression"
+        ],
+        "callee": [
+          "clearTimeout"
+        ],
+        "says": "A timer set earlier, cleared by the timer host.",
+        "sej": {
+          "provider": "timer",
+          "request": {
+            "op": "object",
+            "fields": {
+              "clear": {
+                "$": "arguments.0"
+              }
+            }
+          },
+          "answer": "cleared"
+        }
+      },
+      {
+        "id": "element",
+        "of": "draws",
+        "node": [
+          "CallExpression"
+        ],
+        "callee": [
+          "el"
+        ],
+        "says": "The console’s one DOM helper: an element with its attributes, its listeners (on…), its text, and its members.",
+        "sej": {
+          "$element": {
+            "tag": "arguments.0",
+            "attributes": "arguments.1",
+            "children": "arguments.2",
+            "text": "text",
+            "listeners": "on"
+          }
+        }
+      },
+      {
+        "id": "create-element",
+        "of": "draws",
+        "node": [
+          "CallExpression"
+        ],
+        "callee": [
+          "document.createElement"
+        ],
+        "says": "An element of a tag.",
+        "sej": {
+          "$element": {
+            "tag": "arguments.0"
+          }
+        }
+      },
+      {
+        "id": "append",
+        "of": "draws",
+        "node": [
+          "CallExpression"
+        ],
+        "callee": [
+          ".append",
+          ".appendChild"
+        ],
+        "on": "el",
+        "says": "Members added to an element, after those it has.",
+        "sej": {
+          "$append": {
+            "items": "arguments"
+          }
+        }
+      },
+      {
+        "id": "replace-children",
+        "of": "draws",
+        "node": [
+          "CallExpression"
+        ],
+        "callee": [
+          ".replaceChildren"
+        ],
+        "on": "el",
+        "says": "An element’s members replaced.",
+        "sej": {
+          "$replace": {
+            "items": "arguments"
+          }
+        }
+      },
+      {
+        "id": "listen",
+        "of": "draws",
+        "node": [
+          "CallExpression"
+        ],
+        "callee": [
+          ".addEventListener"
+        ],
+        "on": "el",
+        "says": "A listener: one that only hands a port its data is bound to that port; one that changes what its function made is an event its instance keeps.",
+        "sej": {
+          "$listen": {
+            "event": "arguments.0",
+            "fn": "arguments.1"
+          }
+        }
+      },
+      {
+        "id": "prevent",
+        "of": "draws",
+        "node": [
+          "CallExpression"
+        ],
+        "callee": [
+          ".preventDefault"
+        ],
+        "on": "event",
+        "says": "The browser’s own action stopped: the binding says prevent.",
+        "sej": {
+          "$prevent": true
+        }
+      },
+      {
+        "id": "push",
+        "of": "state-mutation",
+        "node": [
+          "CallExpression"
+        ],
+        "callee": [
+          ".push"
+        ],
+        "on": "list",
+        "says": "Members added to a list the code made.",
+        "sej": {
+          "$push": {
+            "items": "arguments"
+          }
+        }
+      },
+      {
+        "id": "keyed",
+        "of": "object-construction",
+        "node": [
+          "NewExpression"
+        ],
+        "new": [
+          "Map"
+        ],
+        "gives": "keyed",
+        "says": "A Map of pairs: kept as its pairs, read by key.",
+        "sej": {
+          "$": "arguments.0"
+        }
+      },
+      {
+        "id": "keyed-has",
+        "of": "iteration",
+        "node": [
+          "CallExpression"
+        ],
+        "callee": [
+          ".has"
+        ],
+        "on": "keyed",
+        "says": "Whether a Map holds a key: some pair has it.",
+        "sej": {
+          "op": "some",
+          "from": {
+            "$": "callee.object"
+          },
+          "as": {
+            "$fresh": "p"
+          },
+          "where": {
+            "op": "equals",
+            "left": {
+              "op": "path",
+              "from": {
+                "$fresh": "p"
+              },
+              "path": "0"
+            },
+            "right": {
+              "$": "arguments.0"
+            }
+          }
+        }
+      },
+      {
+        "id": "keyed-get",
+        "of": "iteration",
+        "node": [
+          "CallExpression"
+        ],
+        "callee": [
+          ".get"
+        ],
+        "on": "keyed",
+        "says": "A Map’s value for a key: the pair that has it, its value.",
+        "sej": {
+          "op": "let",
+          "bindings": {
+            "$found": {
+              "op": "find",
+              "from": {
+                "$": "callee.object"
+              },
+              "as": {
+                "$fresh": "p"
+              },
+              "where": {
+                "op": "equals",
+                "left": {
+                  "op": "path",
+                  "from": {
+                    "$fresh": "p"
+                  },
+                  "path": "0"
+                },
+                "right": {
+                  "$": "arguments.0"
+                }
+              }
+            }
+          },
+          "value": {
+            "op": "path",
+            "from": "$found",
+            "path": "1"
+          }
+        }
+      },
+      {
+        "id": "if",
+        "of": "branch",
+        "node": [
+          "IfStatement"
+        ],
+        "says": "What follows taken only where the test holds: each step’s when, each value’s if.",
+        "sej": {
+          "op": "if"
+        }
+      },
+      {
+        "id": "loop",
+        "of": "iteration",
+        "node": [
+          "WhileStatement",
+          "ForStatement"
+        ],
+        "says": "A loop: iterate over every value its body changes.",
+        "sej": {
+          "op": "iterate"
+        }
+      },
+      {
+        "id": "each",
+        "of": "iteration",
+        "node": [
+          "ForOfStatement"
+        ],
+        "says": "A for-of: fold over the list, carrying every value its body changes.",
+        "sej": {
+          "op": "fold"
+        }
+      },
+      {
+        "id": "throw",
+        "of": "throw",
+        "node": [
+          "ThrowStatement"
+        ],
+        "says": "A failure outcome, taken where the throw stood.",
+        "sej": {
+          "failure": true
+        }
+      },
+      {
+        "id": "handed",
+        "of": "callback",
+        "node": [],
+        "raise": true,
+        "says": "A function the caller handed, called: its port raised with what it was called with.",
+        "sej": {}
+      }
+    ],
+    "boundary": {
+      "about": "What becomes the module's state and its ports. A class is a machine: its fields one state document, its constructor the load port, each method a port, each getter a port that hands out what it reads, each parameter it calls a port it hands out, each option whose default does what only a host may a host provider. A module with no class draws: its view is the function it exports that draws into its first parameter, the region.",
+      "machine": {
+        "node": [
+          "ClassDeclaration"
+        ],
+        "state": "{class}",
+        "load": "load",
+        "loadSays": "The instance made: its fields, as the constructor sets them, become the state.",
+        "methodSays": "The {name} method, run on the state.",
+        "getterSays": "The {name} getter: what it reads, handed out.",
+        "handed": "the {name} callback",
+        "answers": "{name}-value",
+        "answersSays": "what the {name} getter answered"
+      },
+      "success": "{PORT}_DONE",
+      "view": {
+        "says": "A module with no class draws. Its view is the function it exports that draws into its first parameter (the region): open keeps what the console calls it with, and the view source runs the function over that, its region’s members drawn by the draw host. Each other parameter the code calls is a port it hands out. An element is a value with parts, made into a view node at the end; a listener that only hands a port its data is bound to that port. A function keeps an instance when a function inside it changes what it declares: the events its listeners hear are kept by where it was made (its path: its maker’s path and its place among what that made), and the view replays them each time it is drawn, so nothing about the page is kept but what was heard.",
+        "state": "{function}",
+        "region": "{function}",
+        "root": "~",
+        "open": "open",
+        "openSays": "The view opened: what the console called it with, kept; what its instances heard starts over, as a new call makes everything anew.",
+        "drawSays": "{name}, run over what open kept and what its instances heard: its region’s members, drawn.",
+        "heardSays": "An event the {port} listener heard, kept with its instance by where it was made; the view replays it.",
+        "handed": "the {name} callback",
+        "draw": {
+          "provider": "embody"
+        },
+        "reflects": {
+          "hidden": {
+            "attr": "hidden",
+            "kind": "boolean"
+          },
+          "open": {
+            "attr": "open",
+            "kind": "boolean"
+          },
+          "disabled": {
+            "attr": "disabled",
+            "kind": "boolean"
+          },
+          "checked": {
+            "attr": "checked",
+            "kind": "boolean"
+          },
+          "className": {
+            "attr": "class",
+            "kind": "text"
+          },
+          "title": {
+            "attr": "title",
+            "kind": "text"
+          },
+          "textContent": {
+            "kind": "children"
+          }
+        }
+      }
+    }
+  }
 }

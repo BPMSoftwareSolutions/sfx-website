@@ -9,13 +9,13 @@
  },
  "hosts": "sha256:9e7086dcb16fd47825890a59bc9c23161ebd2faee51bf2c759cc8efd2667a207",
  "kernel": "sha256:8137121202dfa2ffc7b6c596d3f24f7e4f47de511dce35d2703d66812366b38b",
- "ran": "2026-12-12T18:50:11.882Z",
+ "ran": "2026-12-13T00:22:55.201Z",
  "browser": "Chrome, headless, the installed one",
  "revisions": [
   {
    "n": 1,
    "beat": "ports",
-   "digest": "sha256:818eb19fe6a9a8b4c4e7545c8ca24e7ed37ba3c03d1fc5bb9c630eae9d9bd66a",
+   "digest": "sha256:d6712d3e1a138889a4555dc87d3a85fb3933442160f052cdca5fbb470c95bdae",
    "holds": false,
    "examples": [
     {
@@ -71,10 +71,10 @@
        "faults": [
         {
          "side": "b",
-         "source": "navigation-detail",
-         "why": "view:detail",
+         "source": "navigation-render-detail",
+         "why": "view:render-detail",
          "caught": {
-          "step": "authority",
+          "step": "tree-1",
           "side": "refused",
           "errors": [
            {
@@ -117,10 +117,10 @@
        "faults": [
         {
          "side": "b",
-         "source": "navigation-detail",
-         "why": "view:detail",
+         "source": "navigation-render-detail",
+         "why": "view:render-detail",
          "caught": {
-          "step": "authority",
+          "step": "tree-1",
           "side": "refused",
           "errors": [
            {
@@ -164,10 +164,10 @@
        "faults": [
         {
          "side": "b",
-         "source": "navigation-detail",
-         "why": "view:detail",
+         "source": "navigation-render-detail",
+         "why": "view:render-detail",
          "caught": {
-          "step": "authority",
+          "step": "tree-1",
           "side": "refused",
           "errors": [
            {
@@ -211,10 +211,10 @@
        "faults": [
         {
          "side": "b",
-         "source": "navigation-detail",
-         "why": "view:detail",
+         "source": "navigation-render-detail",
+         "why": "view:render-detail",
          "caught": {
-          "step": "authority",
+          "step": "tree-1",
           "side": "refused",
           "errors": [
            {
@@ -255,10 +255,10 @@
        "faults": [
         {
          "side": "b",
-         "source": "navigation-detail",
-         "why": "view:detail",
+         "source": "navigation-render-detail",
+         "why": "view:render-detail",
          "caught": {
-          "step": "authority",
+          "step": "tree-1",
           "side": "refused",
           "errors": [
            {
@@ -271,10 +271,10 @@
         },
         {
          "side": "b",
-         "source": "navigation-detail",
-         "why": "view:detail",
+         "source": "navigation-render-detail",
+         "why": "view:render-detail",
          "caught": {
-          "step": "authority",
+          "step": "tree-1",
           "side": "refused",
           "errors": [
            {
@@ -315,10 +315,10 @@
        "faults": [
         {
          "side": "b",
-         "source": "navigation-detail",
-         "why": "view:detail",
+         "source": "navigation-render-detail",
+         "why": "view:render-detail",
          "caught": {
-          "step": "authority",
+          "step": "tree-1",
           "side": "refused",
           "errors": [
            {
@@ -331,10 +331,10 @@
         },
         {
          "side": "b",
-         "source": "navigation-detail",
-         "why": "view:detail",
+         "source": "navigation-render-detail",
+         "why": "view:render-detail",
          "caught": {
-          "step": "authority",
+          "step": "tree-1",
           "side": "refused",
           "errors": [
            {
@@ -347,10 +347,10 @@
         },
         {
          "side": "b",
-         "source": "navigation-detail",
-         "why": "view:detail",
+         "source": "navigation-render-detail",
+         "why": "view:render-detail",
          "caught": {
-          "step": "authority",
+          "step": "tree-1",
           "side": "refused",
           "errors": [
            {
@@ -390,10 +390,10 @@
        "faults": [
         {
          "side": "b",
-         "source": "navigation-detail",
-         "why": "view:detail",
+         "source": "navigation-render-detail",
+         "why": "view:render-detail",
          "caught": {
-          "step": "authority",
+          "step": "tree-1",
           "side": "refused",
           "errors": [
            {
@@ -406,10 +406,10 @@
         },
         {
          "side": "b",
-         "source": "navigation-detail",
-         "why": "view:detail",
+         "source": "navigation-render-detail",
+         "why": "view:render-detail",
          "caught": {
-          "step": "authority",
+          "step": "tree-1",
           "side": "refused",
           "errors": [
            {
@@ -422,26 +422,10 @@
         },
         {
          "side": "b",
-         "source": "navigation-detail",
-         "why": "view:detail",
+         "source": "navigation-render-detail",
+         "why": "view:render-detail",
          "caught": {
-          "step": "authority",
-          "side": "refused",
-          "errors": [
-           {
-            "at": "",
-            "message": "OPERAND_NOT_OBJECT"
-           }
-          ]
-         },
-         "outcome": null
-        },
-        {
-         "side": "b",
-         "source": "navigation-detail",
-         "why": "view:detail",
-         "caught": {
-          "step": "authority",
+          "step": "tree-1",
           "side": "refused",
           "errors": [
            {
@@ -498,10 +482,10 @@
        "faults": [
         {
          "side": "b",
-         "source": "navigation-detail",
-         "why": "view:detail",
+         "source": "navigation-render-detail",
+         "why": "view:render-detail",
          "caught": {
-          "step": "authority",
+          "step": "tree-1",
           "side": "refused",
           "errors": [
            {
@@ -514,10 +498,10 @@
         },
         {
          "side": "b",
-         "source": "navigation-detail",
-         "why": "view:detail",
+         "source": "navigation-render-detail",
+         "why": "view:render-detail",
          "caught": {
-          "step": "authority",
+          "step": "tree-1",
           "side": "refused",
           "errors": [
            {
@@ -530,26 +514,10 @@
         },
         {
          "side": "b",
-         "source": "navigation-detail",
-         "why": "view:detail",
+         "source": "navigation-render-detail",
+         "why": "view:render-detail",
          "caught": {
-          "step": "authority",
-          "side": "refused",
-          "errors": [
-           {
-            "at": "",
-            "message": "OPERAND_NOT_OBJECT"
-           }
-          ]
-         },
-         "outcome": null
-        },
-        {
-         "side": "b",
-         "source": "navigation-detail",
-         "why": "view:detail",
-         "caught": {
-          "step": "authority",
+          "step": "tree-1",
           "side": "refused",
           "errors": [
            {
@@ -620,10 +588,10 @@
        "faults": [
         {
          "side": "b",
-         "source": "navigation-detail",
-         "why": "view:detail",
+         "source": "navigation-render-detail",
+         "why": "view:render-detail",
          "caught": {
-          "step": "authority",
+          "step": "tree-1",
           "side": "refused",
           "errors": [
            {
@@ -636,10 +604,10 @@
         },
         {
          "side": "b",
-         "source": "navigation-detail",
-         "why": "view:detail",
+         "source": "navigation-render-detail",
+         "why": "view:render-detail",
          "caught": {
-          "step": "authority",
+          "step": "tree-1",
           "side": "refused",
           "errors": [
            {
@@ -652,26 +620,10 @@
         },
         {
          "side": "b",
-         "source": "navigation-detail",
-         "why": "view:detail",
+         "source": "navigation-render-detail",
+         "why": "view:render-detail",
          "caught": {
-          "step": "authority",
-          "side": "refused",
-          "errors": [
-           {
-            "at": "",
-            "message": "OPERAND_NOT_OBJECT"
-           }
-          ]
-         },
-         "outcome": null
-        },
-        {
-         "side": "b",
-         "source": "navigation-detail",
-         "why": "view:detail",
-         "caught": {
-          "step": "authority",
+          "step": "tree-1",
           "side": "refused",
           "errors": [
            {
@@ -740,10 +692,10 @@
        "faults": [
         {
          "side": "b",
-         "source": "navigation-detail",
-         "why": "view:detail",
+         "source": "navigation-render-detail",
+         "why": "view:render-detail",
          "caught": {
-          "step": "authority",
+          "step": "tree-1",
           "side": "refused",
           "errors": [
            {
@@ -786,10 +738,10 @@
        "faults": [
         {
          "side": "b",
-         "source": "navigation-detail",
-         "why": "view:detail",
+         "source": "navigation-render-detail",
+         "why": "view:render-detail",
          "caught": {
-          "step": "authority",
+          "step": "tree-1",
           "side": "refused",
           "errors": [
            {
@@ -833,10 +785,10 @@
        "faults": [
         {
          "side": "b",
-         "source": "navigation-detail",
-         "why": "view:detail",
+         "source": "navigation-render-detail",
+         "why": "view:render-detail",
          "caught": {
-          "step": "authority",
+          "step": "tree-1",
           "side": "refused",
           "errors": [
            {
@@ -876,26 +828,10 @@
        "faults": [
         {
          "side": "b",
-         "source": "navigation-detail",
-         "why": "view:detail",
+         "source": "navigation-render-detail",
+         "why": "view:render-detail",
          "caught": {
-          "step": "authority",
-          "side": "refused",
-          "errors": [
-           {
-            "at": "",
-            "message": "OPERAND_NOT_OBJECT"
-           }
-          ]
-         },
-         "outcome": null
-        },
-        {
-         "side": "b",
-         "source": "navigation-detail",
-         "why": "view:detail",
-         "caught": {
-          "step": "authority",
+          "step": "tree-1",
           "side": "refused",
           "errors": [
            {
@@ -952,26 +888,10 @@
        "faults": [
         {
          "side": "b",
-         "source": "navigation-detail",
-         "why": "view:detail",
+         "source": "navigation-render-detail",
+         "why": "view:render-detail",
          "caught": {
-          "step": "authority",
-          "side": "refused",
-          "errors": [
-           {
-            "at": "",
-            "message": "OPERAND_NOT_OBJECT"
-           }
-          ]
-         },
-         "outcome": null
-        },
-        {
-         "side": "b",
-         "source": "navigation-detail",
-         "why": "view:detail",
-         "caught": {
-          "step": "authority",
+          "step": "tree-1",
           "side": "refused",
           "errors": [
            {
@@ -1119,7 +1039,582 @@
   {
    "n": 2,
    "beat": "mend",
-   "digest": "sha256:894bcbb9ca10fe765f37dea544efc9681dfe5c1815bcd577d67e76733ea6cd1e",
+   "digest": "sha256:8e4094c6e95561b03c5c73f517c3451edf2ef06eb1afe09f53a11eff19e138dd",
+   "holds": true,
+   "examples": [
+    {
+     "label": "A capability its callers use",
+     "holds": true,
+     "steps": [
+      {
+       "action": {
+        "do": "open"
+       },
+       "same": true,
+       "pressed": {
+        "a": true,
+        "b": true
+       },
+       "drew": {
+        "a": "sha256:315bb615c20d020f2d4f7552293ccd670fef5729ac6fd99b9703de3a43b78535",
+        "b": "sha256:315bb615c20d020f2d4f7552293ccd670fef5729ac6fd99b9703de3a43b78535",
+        "parting": null
+       },
+       "out": {
+        "a": [],
+        "b": [],
+        "parting": null
+       },
+       "faults": [],
+       "followedHref": false
+      },
+      {
+       "action": {
+        "do": "toggle",
+        "at": []
+       },
+       "same": true,
+       "pressed": {
+        "a": true,
+        "b": true
+       },
+       "drew": {
+        "a": "sha256:1f2f758669111740b21ced7373eece43128e6967356e95f430fe3ffca8b58f7e",
+        "b": "sha256:1f2f758669111740b21ced7373eece43128e6967356e95f430fe3ffca8b58f7e",
+        "parting": null
+       },
+       "out": {
+        "a": [],
+        "b": [],
+        "parting": null
+       },
+       "faults": [],
+       "followedHref": false
+      },
+      {
+       "action": {
+        "do": "toggle",
+        "at": [
+         "identity"
+        ]
+       },
+       "same": true,
+       "pressed": {
+        "a": true,
+        "b": true
+       },
+       "drew": {
+        "a": "sha256:e5b5a4a8ae97117c6b959eae3315032e29908b10dea1dc348217bc8f7235b257",
+        "b": "sha256:e5b5a4a8ae97117c6b959eae3315032e29908b10dea1dc348217bc8f7235b257",
+        "parting": null
+       },
+       "out": {
+        "a": [],
+        "b": [],
+        "parting": null
+       },
+       "faults": [],
+       "followedHref": false
+      },
+      {
+       "action": {
+        "do": "toggle",
+        "at": [
+         "identity",
+         "callers"
+        ]
+       },
+       "same": true,
+       "pressed": {
+        "a": true,
+        "b": true
+       },
+       "drew": {
+        "a": "sha256:a93c3a6b03d8d1d939164d0ae26d89a95acec82475571f0c1f84f239769c2459",
+        "b": "sha256:a93c3a6b03d8d1d939164d0ae26d89a95acec82475571f0c1f84f239769c2459",
+        "parting": null
+       },
+       "out": {
+        "a": [],
+        "b": [],
+        "parting": null
+       },
+       "faults": [],
+       "followedHref": false
+      },
+      {
+       "action": {
+        "do": "more",
+        "at": [
+         "identity",
+         "callers"
+        ]
+       },
+       "same": true,
+       "pressed": {
+        "a": true,
+        "b": true
+       },
+       "drew": {
+        "a": "sha256:e9322cc50c8bbcbaf965ce33424af5452fdbb98912dd1baa15e7dc29b7e799b7",
+        "b": "sha256:e9322cc50c8bbcbaf965ce33424af5452fdbb98912dd1baa15e7dc29b7e799b7",
+        "parting": null
+       },
+       "out": {
+        "a": [],
+        "b": [],
+        "parting": null
+       },
+       "faults": [],
+       "followedHref": false
+      },
+      {
+       "action": {
+        "do": "toggle",
+        "at": []
+       },
+       "same": true,
+       "pressed": {
+        "a": true,
+        "b": true
+       },
+       "drew": {
+        "a": "sha256:0a4de61a51d2e9a6661328e9a881ffe274d34d941719f74d21a462c8dc65eb3e",
+        "b": "sha256:0a4de61a51d2e9a6661328e9a881ffe274d34d941719f74d21a462c8dc65eb3e",
+        "parting": null
+       },
+       "out": {
+        "a": [],
+        "b": [],
+        "parting": null
+       },
+       "faults": [],
+       "followedHref": false
+      },
+      {
+       "action": {
+        "do": "toggle",
+        "at": []
+       },
+       "same": true,
+       "pressed": {
+        "a": true,
+        "b": true
+       },
+       "drew": {
+        "a": "sha256:e9322cc50c8bbcbaf965ce33424af5452fdbb98912dd1baa15e7dc29b7e799b7",
+        "b": "sha256:e9322cc50c8bbcbaf965ce33424af5452fdbb98912dd1baa15e7dc29b7e799b7",
+        "parting": null
+       },
+       "out": {
+        "a": [],
+        "b": [],
+        "parting": null
+       },
+       "faults": [],
+       "followedHref": false
+      },
+      {
+       "action": {
+        "do": "json"
+       },
+       "same": true,
+       "pressed": {
+        "a": true,
+        "b": true
+       },
+       "drew": {
+        "a": "sha256:810b932f67264b2e1fb23189562e8bd1ae5b96054add127dcb39cefc9d954c01",
+        "b": "sha256:810b932f67264b2e1fb23189562e8bd1ae5b96054add127dcb39cefc9d954c01",
+        "parting": null
+       },
+       "out": {
+        "a": [],
+        "b": [],
+        "parting": null
+       },
+       "faults": [],
+       "followedHref": false
+      },
+      {
+       "action": {
+        "do": "link",
+        "n": 0
+       },
+       "same": true,
+       "pressed": {
+        "a": true,
+        "b": true
+       },
+       "drew": {
+        "a": "sha256:810b932f67264b2e1fb23189562e8bd1ae5b96054add127dcb39cefc9d954c01",
+        "b": "sha256:810b932f67264b2e1fb23189562e8bd1ae5b96054add127dcb39cefc9d954c01",
+        "parting": null
+       },
+       "out": {
+        "a": [
+         {
+          "port": "navigate",
+          "with": {
+           "kind": "detail",
+           "id": "sfx-vault-file-host"
+          }
+         }
+        ],
+        "b": [
+         {
+          "port": "navigate",
+          "with": {
+           "kind": "detail",
+           "id": "sfx-vault-file-host"
+          }
+         }
+        ],
+        "parting": null
+       },
+       "faults": [],
+       "followedHref": false
+      },
+      {
+       "action": {
+        "do": "link",
+        "n": -1
+       },
+       "same": true,
+       "pressed": {
+        "a": true,
+        "b": true
+       },
+       "drew": {
+        "a": "sha256:810b932f67264b2e1fb23189562e8bd1ae5b96054add127dcb39cefc9d954c01",
+        "b": "sha256:810b932f67264b2e1fb23189562e8bd1ae5b96054add127dcb39cefc9d954c01",
+        "parting": null
+       },
+       "out": {
+        "a": [
+         {
+          "port": "navigate",
+          "with": {
+           "kind": "detail",
+           "id": "sfx-vault-file-host"
+          }
+         },
+         {
+          "port": "navigate",
+          "with": {
+           "kind": "detail",
+           "id": "serve-api-request"
+          }
+         }
+        ],
+        "b": [
+         {
+          "port": "navigate",
+          "with": {
+           "kind": "detail",
+           "id": "sfx-vault-file-host"
+          }
+         },
+         {
+          "port": "navigate",
+          "with": {
+           "kind": "detail",
+           "id": "serve-api-request"
+          }
+         }
+        ],
+        "parting": null
+       },
+       "faults": [],
+       "followedHref": false
+      }
+     ]
+    },
+    {
+     "label": "A capability with providers the catalogue doesn't name",
+     "holds": true,
+     "steps": [
+      {
+       "action": {
+        "do": "open"
+       },
+       "same": true,
+       "pressed": {
+        "a": true,
+        "b": true
+       },
+       "drew": {
+        "a": "sha256:21e2ee67e4198e5e2fc0a92c1279e7d3173d8fd77a9b535e3c91fb7a12c764d3",
+        "b": "sha256:21e2ee67e4198e5e2fc0a92c1279e7d3173d8fd77a9b535e3c91fb7a12c764d3",
+        "parting": null
+       },
+       "out": {
+        "a": [],
+        "b": [],
+        "parting": null
+       },
+       "faults": [],
+       "followedHref": false
+      },
+      {
+       "action": {
+        "do": "toggle",
+        "at": []
+       },
+       "same": true,
+       "pressed": {
+        "a": true,
+        "b": true
+       },
+       "drew": {
+        "a": "sha256:201838520b6fe056498132db04473272cd6cef72a8ffff527c9f436dcff6c0d6",
+        "b": "sha256:201838520b6fe056498132db04473272cd6cef72a8ffff527c9f436dcff6c0d6",
+        "parting": null
+       },
+       "out": {
+        "a": [],
+        "b": [],
+        "parting": null
+       },
+       "faults": [],
+       "followedHref": false
+      },
+      {
+       "action": {
+        "do": "toggle",
+        "at": [
+         "providers"
+        ]
+       },
+       "same": true,
+       "pressed": {
+        "a": true,
+        "b": true
+       },
+       "drew": {
+        "a": "sha256:c5cf17db21e572b3ba3b26dd6da7510b0a07f548fdf38d46feab7bf64cd576e0",
+        "b": "sha256:c5cf17db21e572b3ba3b26dd6da7510b0a07f548fdf38d46feab7bf64cd576e0",
+        "parting": null
+       },
+       "out": {
+        "a": [],
+        "b": [],
+        "parting": null
+       },
+       "faults": [],
+       "followedHref": false
+      },
+      {
+       "action": {
+        "do": "toggle",
+        "at": [
+         "providers",
+         "0"
+        ]
+       },
+       "same": true,
+       "pressed": {
+        "a": true,
+        "b": true
+       },
+       "drew": {
+        "a": "sha256:b123115d82e3e085c20e4e44be5a8fa00673f50db01323bbdf587561b7b13dd2",
+        "b": "sha256:b123115d82e3e085c20e4e44be5a8fa00673f50db01323bbdf587561b7b13dd2",
+        "parting": null
+       },
+       "out": {
+        "a": [],
+        "b": [],
+        "parting": null
+       },
+       "faults": [],
+       "followedHref": false
+      },
+      {
+       "action": {
+        "do": "json"
+       },
+       "same": true,
+       "pressed": {
+        "a": true,
+        "b": true
+       },
+       "drew": {
+        "a": "sha256:7769e63e09a9f08a8b8c476f8aaefc6ab81755e374c6278562658ce284b2236c",
+        "b": "sha256:7769e63e09a9f08a8b8c476f8aaefc6ab81755e374c6278562658ce284b2236c",
+        "parting": null
+       },
+       "out": {
+        "a": [],
+        "b": [],
+        "parting": null
+       },
+       "faults": [],
+       "followedHref": false
+      },
+      {
+       "action": {
+        "do": "link",
+        "n": 0
+       },
+       "same": true,
+       "pressed": {
+        "a": true,
+        "b": true
+       },
+       "drew": {
+        "a": "sha256:7769e63e09a9f08a8b8c476f8aaefc6ab81755e374c6278562658ce284b2236c",
+        "b": "sha256:7769e63e09a9f08a8b8c476f8aaefc6ab81755e374c6278562658ce284b2236c",
+        "parting": null
+       },
+       "out": {
+        "a": [
+         {
+          "port": "navigate",
+          "with": {
+           "kind": "detail",
+           "id": "google/gemini-select"
+          }
+         }
+        ],
+        "b": [
+         {
+          "port": "navigate",
+          "with": {
+           "kind": "detail",
+           "id": "google/gemini-select"
+          }
+         }
+        ],
+        "parting": null
+       },
+       "faults": [],
+       "followedHref": false
+      }
+     ]
+    },
+    {
+     "label": "A provider, with the capability that uses it",
+     "holds": true,
+     "steps": [
+      {
+       "action": {
+        "do": "open"
+       },
+       "same": true,
+       "pressed": {
+        "a": true,
+        "b": true
+       },
+       "drew": {
+        "a": "sha256:8128473316f2cdc183e90e1ed80e16ecb50e8870ed23f8868e6fab0dd2f4caab",
+        "b": "sha256:8128473316f2cdc183e90e1ed80e16ecb50e8870ed23f8868e6fab0dd2f4caab",
+        "parting": null
+       },
+       "out": {
+        "a": [],
+        "b": [],
+        "parting": null
+       },
+       "faults": [],
+       "followedHref": false
+      },
+      {
+       "action": {
+        "do": "toggle",
+        "at": []
+       },
+       "same": true,
+       "pressed": {
+        "a": true,
+        "b": true
+       },
+       "drew": {
+        "a": "sha256:e7fd378decde537c50645962a2de68d4e361dd6627468fcb01ae65a63aa3c769",
+        "b": "sha256:e7fd378decde537c50645962a2de68d4e361dd6627468fcb01ae65a63aa3c769",
+        "parting": null
+       },
+       "out": {
+        "a": [],
+        "b": [],
+        "parting": null
+       },
+       "faults": [],
+       "followedHref": false
+      },
+      {
+       "action": {
+        "do": "toggle",
+        "at": [
+         "emblem"
+        ]
+       },
+       "same": true,
+       "pressed": {
+        "a": true,
+        "b": true
+       },
+       "drew": {
+        "a": "sha256:7f7c02b108edda4365152a59ded4d5ddced312d9cdf250941329467b0c999f9e",
+        "b": "sha256:7f7c02b108edda4365152a59ded4d5ddced312d9cdf250941329467b0c999f9e",
+        "parting": null
+       },
+       "out": {
+        "a": [],
+        "b": [],
+        "parting": null
+       },
+       "faults": [],
+       "followedHref": false
+      },
+      {
+       "action": {
+        "do": "link",
+        "n": 0
+       },
+       "same": true,
+       "pressed": {
+        "a": true,
+        "b": true
+       },
+       "drew": {
+        "a": "sha256:7f7c02b108edda4365152a59ded4d5ddced312d9cdf250941329467b0c999f9e",
+        "b": "sha256:7f7c02b108edda4365152a59ded4d5ddced312d9cdf250941329467b0c999f9e",
+        "parting": null
+       },
+       "out": {
+        "a": [
+         {
+          "port": "navigate",
+          "with": {
+           "kind": "detail",
+           "id": "sql-database-reader"
+          }
+         }
+        ],
+        "b": [
+         {
+          "port": "navigate",
+          "with": {
+           "kind": "detail",
+           "id": "sql-database-reader"
+          }
+         }
+        ],
+        "parting": null
+       },
+       "faults": [],
+       "followedHref": false
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "beat": "mend",
+   "again": true,
+   "digest": "sha256:7fe6c3a4a4905a2ce1bd54b296dd4823e15c6d607ee9955d62cc09454274564c",
    "holds": true,
    "examples": [
     {

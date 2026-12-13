@@ -1,8 +1,8 @@
 # The frontend kernel in sfx-platform: the integration plan
 
-**As of:** 2026-12-12. **For:** sfx-platform's coding agent.
+**As of:** 2026-12-12, revised the same day: the SEJ is written by rule (see [What this revision changes](#what-this-revision-changes)). **For:** sfx-platform's coding agent.
 
-**The design:** [`designs/frontend-kernel/`](../designs/frontend-kernel/README.md) in sfx-website, at the commit of 2026-12-12 that adds this plan (`git log -1 --format=%H -- docs/frontend-kernel-integration.md`). Its two scenes, *A view becomes SEJ* (`navigation`) and *Time becomes SEJ* (`playback-clock`), are this plan's acceptance. Its other eight use cases are in its `data/uses.json`, every one of the console's 181 files placed in exactly one. They follow as revisions of this plan once the owner has tried the first two (decision 13).
+**The design:** [`designs/frontend-kernel/`](../designs/frontend-kernel/README.md) in sfx-website, at the commit of 2026-12-12 that adds this plan (`git log -1 --format=%H -- docs/frontend-kernel-integration.md`). Its two scenes, *A view becomes SEJ* (`navigation`) and *Time becomes SEJ* (`playback-clock`), are this plan's acceptance. Its other eight use cases are in its `data/uses.json`, every one of the console's 181 files placed in exactly one. Their files are converted by the same writer, use case by use case, without waiting for more scenes (decision 13).
 
 **Adopt these two plans first:** [the shared SEJ engine](sej-engine-integration.md) (the SEJ evaluator `sej/js/sej.js`, the kernels document, the fixture law, the strip, the spec, the dock as the shell's panel `agent`, the one splitter) and [the coding agent](coding-agent-integration.md) (the place, its conversation, its declared operators, and reading code through the estate's mapping authorities). This plan builds none of what they build. It adds a kernel that runs in the page, a view of the coding agent's place, a reading by rule that the estate answers, and the conversion of two of the console's files.
 
@@ -26,6 +26,17 @@ Read this plan whole before you change anything. It makes every choice the work 
 
 Read this plan and the design once, as the specification, and write what they say into sfx-platform's own source. Take the design's JSON and stylesheet as text, changed only where a decision below says. From then on those files are sfx-platform's, changed in place. The adoption commit's message names the design commit it was read at. No file does.
 
+## What this revision changes
+
+If you adopted the first revision of this plan, this is what changes. Everything else stands.
+
+1. **No SEJ is written by hand.** The design's writer (`js/writer.js`) writes each file's SEJ from its syntax tree by the writing rules in `data/mechanics.json` (`writes`). A scene holds no SEJ: each beat names which of the writer's parts it lands (`write`) or which revision of the rules it mends to (`mend`), and the edits are computed. The first revision's scenes held SEJ written by hand, and its "every form traced" credited forms by where they sat near a detection. Both are gone (decision 2).
+2. **The two files' sources are different, and there are fourteen.** Navigation's four are `navigation-render-detail`, `navigation-open`, `navigation-authority-tree-root-toggle` and `navigation-authority-tree-more-click`. The clock's ten are `playback-clock-load`, `-cancel`, `-arm`, `-tick`, `-resume`, `-pause`, `-speed`, `-next`, `-seek` and `-gap`: there is no `rate`, and the getter hands its value out on `gap-value`. The thirteen sources you took from the first revision's scenes are replaced by these, from the kept written evidence (decision 5).
+3. **Module data holds only what no rule can know.** `app` and `original` are the writer's (its boundary). A module keeps the model's share (`model`: outcome names, input types, spec sentences and the failures the code met only by crashing), its examples, its live controls and its cases (decision 5).
+4. **A parity difference is mended in the rules, never in the SEJ.** Navigation's `entries` is revision 2 of the rules, and the clock's fraction operators are revision 3. When a revision lands, every converted file is written again and its parity run again (decision 2).
+5. **The other 179 files don't wait.** They are converted by the same writer, use case by use case, with approvals by pattern and only exceptions coming back. The first boundary revision the sweep adds is a module of exported functions, the shape 17 of the 20 copied files have (decision 13).
+6. **The need `conditional-scenario` is gone.** The writer runs a method the class calls on itself in place, so no scenario enters another.
+
 ## What the owner asked for
 
 The owner, 2026-12-12:
@@ -36,6 +47,7 @@ The owner, 2026-12-12:
 - “The mechanics in node code can be easily extracted so that we rely on the model for very little inference”.
 - “These mechanics should be easy to detect: branch, iteration, exception-handling, throw, object-construction, serialization, normalization, validation, fallback, retry, state-mutation”.
 - “the design should highlight how they are detected deterministically”.
+- “Is there something missing from the design scenes and integration plan?”, on sfx-platform's report that two files were on SEJ copied from the design, the reading and the conversion loop not built, and the other 179 files waiting on the owner's word.
 
 The owner, on SEJ, kernels, fixtures, panels and inference (recorded in sfx-website's `docs/sdlc.md`):
 
@@ -49,7 +61,7 @@ The owner, on SEJ, kernels, fixtures, panels and inference (recorded in sfx-webs
 
 **The frontend kernel, `node-page`.** The Node kernel's law, hosted in the page: the same SEJ evaluator (`sej/js/sej.js`), the same loop, the same contract holds. An event at a port starts its scenario on the state. Its steps are expressions, and each call of a host provider is resolved by its profile (`node-page/<host>`), entry and digest, with its request and answer held to its contracts. The outcome the SEJ selects is committed by the kernel. The ports it raised are delivered in order, and every view is drawn again and patched in place. What only a browser can do is a host provider, thirteen of them: embody, measure, clock, timer, chance, keep, address, exchange, stream, clipboard, download, print and file. Nothing converted touches the page, the time, a timer or the network on its own.
 
-**The reading by rule.** A file's mechanics are detected in its syntax tree by rules, never by a model reading its text. The mechanics are branch, iteration, exception handling, throw, object construction, serialization, normalization, validation, fallback, retry and state mutation, and the effects are only a host provider's. Each rule writes its SEJ form. A node no rule matches is read plainly by its kind. Every form a source holds is traced to the rule, the plain read or the model that wrote it. The model names the parts, writes the spec's sentences, and declares a failure the code met only by crashing.
+**The reading and the writing by rule.** A file's mechanics are detected in its syntax tree by rules, never by a model reading its text. The mechanics are branch, iteration, exception handling, throw, object construction, serialization, normalization, validation, fallback, retry and state mutation, and the effects are only a host provider's. Then its SEJ is written by rule: each statement in order, each expression by the first writing rule its node matches, a loop over what its body changes, and the module's boundary (a class is a machine, a module that draws is a view) by the boundary rules. Every form is credited as it is written, to its rule (with the rule's revision and the line it read), the plain read or the model. The model names the outcomes, types the inputs, writes the spec's sentences and declares a failure the code met only by crashing. A node no rule writes is a hole, listed for the model.
 
 **Frontend kernel, a view of the coding agent's place**, with three screens:
 
@@ -61,21 +73,21 @@ The owner, on SEJ, kernels, fixtures, panels and inference (recorded in sfx-webs
 
 **The conversion, a coding agent conversation in the one dock.** The person asks the agent to convert a file. The dock shows the plan:
 
-1. read by rule (how many found, how many left to the model);
+1. read by rule (how many detections, how many nodes left to the model);
 2. write the SEJ (how many forms by rule, read plainly and by the model);
 3. run parity in the browser;
 4. replace the file.
 
-Each turn's edits are marked by who wrote each form. The needs it files appear as they are reached. With parity held, the replacement is proposed, and the person approves it.
+Each turn's edits are listed by the source they land in and marked by who wrote each form. The needs it files appear as they are reached. With parity held, the replacement is proposed, and the person approves it.
 
 **Two of the console's files converted, now:**
 
 | File | Becomes | Parity | Fixtures |
 |---|---|---|---|
-| `navigation.js` (`renderDetail`, a view) | four sources: `navigation-detail`, `navigation-open`, `navigation-tree-toggle`, `navigation-tree-more` | three declarations, every step | six, every outcome, `NOT_DRAWN` and `NO_DETAIL` among them |
-| `playback-clock.js` (`PlaybackClock`, a machine) | nine sources: load, tick, resume, pause, speed, rate, next, seek and gap | two replays, every step, every event handed out and every timer | fifteen, every outcome, `INVALID_RATE` and `NO_TIMELINE` among them |
+| `navigation.js` (`renderDetail`, a view) | four sources: `navigation-render-detail`, `navigation-open`, `navigation-authority-tree-root-toggle`, `navigation-authority-tree-more-click` | three declarations, every step, at revisions 2 and 3 | six, every outcome, `NOT_DRAWN` and `NO_DETAIL` among them |
+| `playback-clock.js` (`PlaybackClock`, a machine) | ten sources: load, cancel, arm, tick, resume, pause, speed, next, seek and gap | two replays, every step, every event handed out and every timer, at revision 3 | thirteen, every outcome, `INVALID_REPLAY_RATE`, `INVALID_REPLAY_POSITION` and `NO_TIMELINE` among them |
 
-Both files are removed, their sources pinned by digest in the kernel's manifest, and `circuit-runtime.js` reaches them through stand-ins. `dom.js` stays, because `circuit-runtime.js` and `run-context.js` still import it.
+Both files are removed, their fourteen sources pinned by digest in the kernel's manifest, and `circuit-runtime.js` reaches them through stand-ins. `dom.js` stays, because `circuit-runtime.js` and `run-context.js` still import it.
 
 ## Where sfx-platform stands, and what stays
 
@@ -90,11 +102,11 @@ At `f310649` with the two plans landed:
 
 ## What you must not do
 
-1. **Do not run the design's reader.** The design's `js/mechanics.js`, its `data/mechanics.json` and its vendored parser are the design's own reader, as the coding agent's regular-expression profiles are. Reading is the estate's, through `read-code-into-circuit` and the mapping authority (decision 2). Nothing in sfx-platform parses a file to detect its mechanics.
-2. **Let no model write a form a rule writes.** A model names, writes the spec's sentences and declares a failure the code met only by crashing. A reply that writes an operator, a provider call, a step's `when` or a view field is turned back (decision 4).
+1. **Do not run the design's reader or writer.** The design's `js/mechanics.js`, `js/writer.js`, its `data/mechanics.json` and its vendored parser are the design's own, as the coding agent's regular-expression profiles are. Reading and writing are the estate's, through `read-code-into-circuit` and the mapping authority (decision 2), which you make yourself from the API catalogue's Consumers view (step 4 of the order of work). Nothing in sfx-platform parses a file.
+2. **Write no SEJ by hand, and let no model write a form a rule writes.** The model names the outcomes, types the inputs, writes the spec's sentences and declares a failure the code met only by crashing. A reply that writes an operator, a provider call, a step's `when` or a view field is turned back (decision 4). A node no rule writes (a hole) goes to the model, which reads it and is credited with it until parity proves the reading and it becomes a rule. A parity difference is mended by a revision of the rules, never by an edit to the SEJ.
 3. **Do not build a second evaluator.** `node-page` evaluates with `sej/js/sej.js`. The kernel adds the loop, the hosts and the state, nothing else.
 4. **Nothing converted touches the page on its own.** A source draws only through embody, reads the time only through clock and sets a timer only through timer. A source that calls anything else directly is wrong.
-5. **Do not remove a file before parity holds and its fixtures reach every outcome.** Parity holds on every example at every step, and every outcome of every source is reached by a fixture through the kernel (decision 6).
+5. **Do not remove a file before parity holds and its fixtures reach every outcome.** This holds file by file, in the sweep too (decision 13). Parity holds on every example at every step, and every outcome of every source is reached by a fixture through the kernel (decision 6).
 6. **Put no words in code, and name no file, capability or source in code.** The view's words are `agent/frontend/data/surface.json`. A module's ports, calls and throws are its module data. The kernel's hosts and contracts are `kernel/data/kernel.json`.
 7. **Change nothing in sfx-website.**
 
@@ -115,42 +127,57 @@ Its evaluator is `sej/js/sej.js`. The design's import of circuit maintenance's `
 
 **Reason:** the owner asked for a frontend node kernel as a foundational invariant. The Node kernel's law in the page means one law runs everything, and a converted file's behaviour is the SEJ's, held by the same vectors as every other kernel.
 
-### 2. Mechanics are detected by rule, and the estate's reading answers them
+### 2. Mechanics are detected by rule, the SEJ is written by rule, and the estate's reading answers both
 
-This is the owner's question answered: the conversion is deterministic, and the model does very little.
+This is the owner's question answered: the conversion is deterministic, and the model does very little. Nobody writes a file's SEJ: the rules write it, and the model fills only what JavaScript doesn't say.
 
 **Where the rules live.** In the estate's Node mapping authority, `node-syntax-mappings`, as the coding agent's decision 3 says every reading's structure does. This plan's need `read-by-rule` is a forward revision of that authority, written from the design's `data/mechanics.json`:
 
-- **one mapping per rule:** the node types it matches and what the node must hold (an operator, a callee by its dotted name or a method, a constructor, a member, the kind of a right side, a first argument, a consequent, what a test holds, what a change targets (`this`, a local, an outer binding or a member of one), what it is inside or within, whether it stands as a statement, an import it calls, a function it recalls, a parameter it calls), the mechanic or effect it finds, and the SEJ form it writes (operators, a host provider, a step's `when`, a failure outcome, a view field, a commit, an out port);
+- **one mapping per detection rule:** the node types it matches and what the node must hold (an operator, a callee by its dotted name or a method, a constructor, a member, the kind of a right side, a first argument, a consequent, what a test holds, what a change targets (`this`, a local, an outer binding or a member of one), what it is inside or within, whether it stands as a statement, an import it calls, a function it recalls, a parameter it calls), and the mechanic or effect it finds;
 - **one mapping per plain kind:** the node kinds read as SEJ directly when no rule matched, and the operators each is read as (a name is a path, a literal a literal, `===` an `equals`, an object's key a field);
-- **the model's share,** as the authority's typed questions: a name for each source, step and outcome where the code gives none to keep; the spec's sentences; and a failure the code met only by crashing, with the check that reaches it.
+- **one mapping per writing rule** (`writes.rules`, 63 of them): the node it matches, by its type and what it holds (an operator, a prefix, whether a member is computed, its property, a constructor, its first argument, its arguments, its callee, what it is called on, what it gives, whether it raises), and the SEJ form it writes, as a template over the node's parts or a directive the writer carries out (make an element, add to a list, bind a listener);
+- **the boundary rules** (`writes.boundary`): a class is a machine, its fields one state document, its constructor the load port, each method a port, each getter a port that hands out what it reads on `<name>-value`, a parameter the code calls a port it hands out, and an option whose default does what only a host may (`performance.now`, `setTimeout`) a host provider; a module with no class is a view, the function it exports that draws into its first parameter, opened with what the console calls it with; and the success outcome's id;
+- **the revisions** (`writes.revisions`), each with what it says and the parity that asked for it: 1, the first writing; 2, `Object.entries` writes `entries` (navigation's); 3, arithmetic writes the fraction operators (the clock's). Every writing rule is kept with its revisions, so a file can be written at any of them;
+- **the model's share,** as the authority's typed questions: a name for each outcome where the code gives none to keep; a type for each input; the spec's sentences; a failure the code met only by crashing, with the check that reaches it; and a reading of each node no rule writes, until parity proves the reading and it becomes a rule.
 
-**Its fixtures** are the design's own reading of the 20 JavaScript files its copy holds, each file at its digest with every detection: rule, mechanic or effect, line, column, end, the member and the named functions it stands in, and the code it matched. Add the nodes read plainly and the nodes left to the model. They are kept in `docs/frontend-kernel/design/scenes.json.gz` (`reading`). The revision is active only when it answers every one exactly: 52,184 nodes, 6,121 detections, 46,168 read plainly and three left to the model (an import attribute, `import.meta` and a dynamic import).
+**How a file is written** (the design's `js/writer.js`; the catalogue's answer reproduces it, and nothing in sfx-platform runs it):
 
-**What `read-code-into-circuit` answers** (revised, the same need): each derived element with its node, type, span, mechanic or effect, rule and form, under the parser's and the authority's revisions; each inferred element as its typed question; and, for each SEJ source the conversion writes, every form traced:
+- statements in order, each expression by the first writing rule its node matches; a branch is the condition it is taken under; a return ends what follows; a throw is a failure outcome, named from its message (`INVALID_REPLAY_RATE`);
+- a loop is run once to see what its body changes, then written as `iterate` (while, for) or `fold` (for-of) over those values; a function called from inside the file runs in place, and one that calls itself is written once, as a named transformation;
+- a view's listener that only hands a port its data is bound to that port; any other keeps what it heard with its instance, and the view replays it;
+- a node no rule writes is a hole: written as nothing and listed for the model.
 
-- to the rule, by the element it found, nearest first: in a function the edit came from (a function its note calls by name, never a method called on something), then in the member it was written from, then anywhere in the file;
-- else to the kind read plainly;
-- else to the model.
+**Every form is credited as it is written:** to the rule that wrote it (with that rule's revision and the line it read), to the kind read plainly, or to the model, and to the part of the source it lands in (a step, a named transformation, an outcome, the given). An edit's credit is exactly the forms in the parts it lands. Nothing is credited by where it sits near a detection. The first revision of this plan credited forms by proximity to a detection: that is withdrawn.
+
+**Its fixtures** are the design's own reading and writing, kept in `docs/frontend-kernel/design/scenes.json.gz`:
+
+- `reading`: the 20 JavaScript files the design's copy holds, each at its digest with every detection (rule, mechanic or effect, line, column, end, the member and the named functions it stands in, and the code it matched), the nodes read plainly and the nodes left to the model;
+- `written`: each converted file's sources at each revision its parity ran, every form with its credit: navigation at revisions 1 and 2, the clock at 2 and 3, and navigation at revision 3 by its digest.
+
+The revision is active only when it answers every one exactly: 52,184 nodes, 6,121 detections, 46,168 nodes read plainly and three left to the model (an import attribute, `import.meta` and a dynamic import); and each written source equal to the kept one, form for form, with its credit. Equal means the same canonical digest, the shared engine's `canonical` over the sources keyed by id, without their specs (the model's sentences are compared by the loop, decision 4).
+
+**What `read-code-into-circuit` answers** (revised, the same need): each derived element with its node, type, span, mechanic or effect, rule and form, under the parser's and the authority's revisions; each source the rules write, at the revision asked for (the active one when none is named), with every form's credit; each hole and each inferred element as its typed question.
 
 **What the page draws from it** (decision 3):
 
 - The file's lens: a tile for each mechanic and each effect found, with its count. Pressed, it lights every line it was found on, lists each place with the code it matched, and shows each rule as the authority holds it, read by `read-declaration` by digest, in colour.
-- The dock: each edit marked by the rules that wrote its forms, the plain reads and the model's names.
+- The dock: each turn's edits by the source they land in, with the parts they land and the rules that wrote their forms, the plain reads and the model's names.
 - The Kernel screen: every mechanic with its rules and what it becomes, the kinds read plainly and what the model does.
 
 **Measured on the two files**, and held by the replay (Tests 3):
 
-| File | Nodes | Found by rule | Read plainly | Left to the model | The SEJ's forms |
+| File | Nodes | Detections by rule | Nodes read plainly | Left to the model | Its SEJ's forms |
 |---|---|---|---|---|---|
-| `navigation.js` | 615 | 102 | 514 | 0 | 90 by rule, 66 read plainly, 4 by the model |
-| `playback-clock.js` | 713 | 82 | 634 | 0 | 93 by rule, 94 read plainly, 0 by the model |
+| `navigation.js` | 615 | 102 | 514 | 0 | 110 by rule, 33 read plainly, 14 by the model |
+| `playback-clock.js` | 713 | 82 | 634 | 0 | 215 by rule, 283 read plainly, 15 by the model |
 
-The model's four forms in navigation are the two failures the code never declared (`NOT_DRAWN`, `NO_DETAIL`), and the `includes` and `every` that find a tree's entry in the kept state.
+A node can be found by more than one rule, so detections are not nodes. The model's forms are its names for the outcomes (four in navigation, ten in the clock), the types of the inputs, and the failures the code only met by crashing (`NOT_DRAWN` and `NO_DETAIL` in navigation, `NO_TIMELINE` in the clock). Neither file has a hole.
 
-**A construct parity proves** is a forward revision of the authority, with the example that proved it (SRC-03): the design's two mends are that ratchet. Navigation's `entries` keeps the declared order, and the clock's fraction operators keep floating time.
+**The writer's reach today.** Of the 20 files the design's copy holds, the boundary rules take three: `navigation.js` (a view), `playback-clock.js` and `traversal.js` (machines; traversal has 53 holes). The other 17 are modules of exported functions with no class and no view, a shape the boundary rules don't have yet. That shape is the first boundary revision the sweep makes (decision 13).
 
-**Reason:** the owner: “The mechanics in node code can be easily extracted so that we rely on the model for very little inference.” sfx-platform's governing SLA already holds that structure is derived and never prompt text, and the coding agent's decision 3 puts every reading's structure in the estate's mapping authorities. Detection by rule there means one reading for the conversation, the page and every kernel, and its fixtures make it the design's detections exactly.
+**A construct parity proves** is a forward revision of the authority, with the example that proved it (SRC-03): the design's revisions 2 and 3 are that ratchet. When a revision lands, every converted file is written again at it and its parity run again; navigation, written again at revision 3, holds on all three declarations.
+
+**Reason:** the owner: “The mechanics in node code can be easily extracted so that we rely on the model for very little inference.” sfx-platform's governing SLA already holds that structure is derived and never prompt text, and the coding agent's decision 3 puts every reading's structure in the estate's mapping authorities. Writing by rule there means one reading and one writing for the conversation, the page and every kernel, and its fixtures make them the design's exactly.
 
 ### 3. Frontend kernel is a view of the coding agent's place
 
@@ -186,21 +213,25 @@ A file the reading hasn't read yet shows its listed size and its state only: *No
 **In the one dock.** On the Frontend kernel view, the dock (the shell's panel `agent`) shows the coding agent's conversation about the file open, drawn by the coding agent page's dock adapter (`agent/js/repairs.js`, its decision 21). Its lines are the coding agent's line kinds, kept with `send-agent-message`, plus two this plan adds to `agent/contracts/conversation.schema.json`:
 
 - **`reading`:** the file read by rule, its counts (found, read plainly, left to the model) and its reading's run identity;
-- **`forms`:** one SEJ edit, each of its forms with who wrote it (rule, by element; plain read, by kind; model), and its names.
+- **`forms`:** a turn's SEJ edits by the source they land in, the parts each lands, each of its forms with who wrote it (rule, with its revision and line; plain read, by kind; model), and its names.
 
 The plan's four steps, the needs as each is reached, and the replacement (`replace`, which the conversation already draws) are the design's `dock()`, drawn by the adapter.
 
 **The model's share, asked in rounds.** `agent/js/frontend-loop.js` is the harness. Each round is an `ask-model` run. Its reply is held to `agent/frontend/contracts/frontend-turn.schema.json`, made of the shared contracts by reference:
 
-- `names`: a name for each form the reading left unnamed, by its path in the source;
-- `feature`: the spec's sentences (purpose, story, each scenario's sentence), held to `feature-spec`;
-- `failures`: each failure the code met only by crashing, with its outcome id and the check that reaches it, made only of operators a rule or a plain kind writes.
+- `names`: a name for each outcome the writer left unnamed, by its source and its place (the source's success, or a thrown message);
+- `types`: a type for each input of each source, by its given field;
+- `feature`: the spec's sentences (purpose, story, each scenario's sentence), held to `feature-spec`; the spec's structure is projected from the source and is never the model's;
+- `failures`: each failure the code met only by crashing, with its outcome id, why, and the check that reaches it, made only of operators a rule or a plain kind writes;
+- `holes`: a reading of each node the writer listed as a hole, by its line and kind, made only of operators a rule or a plain kind writes.
+
+This is what the design keeps in each module's `model`, and the replies the loop accepts are kept there in sfx-platform's module data.
 
 **Its checks, in order:**
 
 1. holds its contract;
 2. writes no form a rule writes (no operator, provider call, step `when` or view field outside a declared failure's check);
-3. every name is for a form the reading wrote;
+3. every name and type is for a part the writer wrote, and every hole reading for a hole it listed;
 4. the spec and the SEJ agree (`featureFindingsOf` finds nothing);
 5. what it sends holds no secret's value and no unredacted classified value.
 
@@ -210,19 +241,23 @@ What fails goes back into the same conversation as the next round's given. The l
 
 **Reason:** the design shows the loop by simulation, and the build's loop is the consumer's, as Troubleshoot's and Run Analysis's are. The harness, not the model, holds that the forms are the rules'.
 
-### 5. The two files are converted from the design's SEJ
+### 5. The two files' sources are written by rule
 
-The design's scenes are the one home of each file's SEJ: every source at every revision, each with its feature spec. `tools/frontend-kernel/sources.mjs` replays each scene's edits from `scenes.json.gz` with sfx-platform's own `applySejEdits` (`sej/js/from-sej.js`). It writes each source of the last revision to `kernel/sources/<id>.json`, held to `sej-source`, and pins each by digest in `kernel/manifest.json` (decision 7). Thirteen sources: navigation's four and the clock's nine.
+The writer's output is the one home of each file's SEJ, and no source is written by hand.
 
-`kernel/modules/navigation.json` and `kernel/modules/playback-clock.json` are the design's module data, held to `module`:
+- **Until `read-by-rule` answers** (step 4 of the order of work), the expected sources are the kept writing. `tools/frontend-kernel/sources.mjs` replays each scene's beats from `scenes.json.gz` with sfx-platform's own `applySejEdits` (`sej/js/from-sej.js`): each beat's edits are the ones the design computed from the writer, carried in the beat's `sej`. It writes each source of the scene's last revision to `kernel/sources/<id>.json`, held to `sej-source`, checks each against the kept `written` by digest, and pins each by digest in `kernel/manifest.json` (decision 7).
+- **Once it answers,** `sources.mjs` writes them from `read-code-into-circuit`'s answer at the active revision instead, with the model's share from the module data (names, types, sentences, failures). The clock's ten must equal the kept ones. Navigation's four are written at revision 3, and must equal the kept digest of navigation written again at revision 3; parity runs on them at once, as the design's did, and they are pinned in place of revision 2's.
 
-- the module's state and views (`app`), and its ports (each with its source and given, and either the state it commits or an out port it hands to the page);
-- the original's shape (`original`): a view's call, region, the arguments it opens with and what it hands out; a machine's class, its state and the failure each thrown message is;
+Fourteen sources: navigation's four (`navigation-render-detail`, `navigation-open`, `navigation-authority-tree-root-toggle`, `navigation-authority-tree-more-click`) and the clock's ten (`playback-clock-load`, `-cancel`, `-arm`, `-tick`, `-resume`, `-pause`, `-speed`, `-next`, `-seek`, `-gap`).
+
+`kernel/modules/navigation.json` and `kernel/modules/playback-clock.json` are the design's module data, held to `module`. They keep only what no rule can know:
+
+- the model's share (`model`): its status, the outcome names, the failures with why, the providers named by their request, and each source's spec sentences and input types;
 - its examples, its live controls and its cases.
 
-`copy` names sfx-platform's own file.
+The module's state, views and ports (`app`) and the original's shape (`original`: a view's call, region, the arguments it opens with and what it hands out; a machine's class, its construction, its state and the failure each thrown message is) are the writer's, from the boundary rules, carried in the reading's answer and in the kept writing. `copy` names sfx-platform's own file.
 
-**Reason:** the SEJ is already written, held by parity and by fixtures. Taking it as data converts both files today. The in-app conversation (decision 4) is how every later file converts, and its forms must equal these, form for form (Live verification, 2).
+**Reason:** the owner asked for code to become SEJ by rule, with the model doing very little. The first revision of this plan took SEJ that had been written by hand in the design's scenes; that is withdrawn, and the sources sfx-platform holds from it are replaced by these fourteen.
 
 ### 6. Parity in a real browser decides, then the importers use stand-ins
 
@@ -236,7 +271,7 @@ The design's scenes are the one home of each file's SEJ: every source at every r
 
 The result is kept in `kernel/parity/<module>.json`, held to `parity`, by the digest of the file and the digest of each revision's sources. It is stale when either changes.
 
-**Where sfx-platform's file differs from the design's copy** (by the digests above), parity runs on sfx-platform's file. Where it differs, the difference is mended in the SEJ as the design's mends are, each mend a revision kept in `docs/frontend-kernel/README.md` (step 1), until every example holds at every step.
+**Where sfx-platform's file differs from the design's copy** (by the digests above), parity runs on sfx-platform's file. Where it differs, the difference is mended as the design's mends are: a revision of the writing rules, made through `read-by-rule` (decision 2), never an edit to the SEJ. Every converted file is written again at the new revision and its parity run again, until every example holds at every step. Each revision is kept in `docs/frontend-kernel/README.md` (step 1) with the example that asked for it.
 
 **Fixtures:** `kernel/fixtures/<module>.json`, the design's, held to `fixtures`. Each is run twice:
 
@@ -248,7 +283,7 @@ Both must reach the outcome the fixture declares, and every outcome of every sou
 **The stand-ins.** `kernel/js/stand-in.js` exports `standIn(module, kernel)`. It is one generic function, driven by the module's `original` and `app.ports`, that gives the importer what it imported:
 
 - **A view** (`original.call`, `region`, `open`, `out`): a function of the same arguments. Called, it mounts `region` on the element handed as `root` and raises the open port with the arguments `open` names. It binds each out port to the callback handed in its place (`out.navigate` → the `navigate` argument).
-- **A machine** (`kind: "machine"`, `call`, `state`, `throws`): a class of the same name. `new` raises `load` with its arguments. Each method raises the port of the same name. A getter answers from its port's answer, as `gap` is answered on `measured`. A failure outcome throws an `Error` whose message is the `throws` key that names it, so a caller's `try` and `catch` behave as before. Each field it had reads from `kernel.state()[state]`.
+- **A machine** (`kind: "machine"`, `call`, `construct`, `state`, `throws`): a class of the same name. `new` raises `load` with the arguments `construct` maps into its given. Each method raises the port of the same name. A getter raises its port and answers what the port hands out on `<name>-value`, as `gap` answers on `gap-value`. A failure outcome throws an `Error` whose message is the `throws` key that names it, so a caller's `try` and `catch` behave as before. Each field it had reads from `kernel.state()[state]`.
 
 `circuit-runtime.js` imports `standIn` and the two modules' data in place of the two files, and nothing else in it changes. `stand-in.test.mjs` runs both parity examples through the stand-ins as `circuit-runtime.js` calls them, and they must match the kept parity.
 
@@ -288,12 +323,11 @@ Every kernel evaluates them only once the kernels repository adopts them with ve
 
 | Need | What | Lands in | Made as |
 |---|---|---|---|
-| `read-by-rule` | Mechanics detected by rule, each SEJ form written by its rule, every form traced | The estate's `node-syntax-mappings` and the catalogue's `read-code-into-circuit` | A forward revision of the authority (the coding agent's `reading-profiles`, foundation `profiles`) and `read-code-into-circuit` revised; from the Consumers view (decision 2) |
+| `read-by-rule` | Mechanics detected by rule, the SEJ written by rule at a revision of the rules, every form credited as it is written | The estate's `node-syntax-mappings` and the catalogue's `read-code-into-circuit` | A forward revision of the authority (the coding agent's `reading-profiles`, foundation `profiles`) with its detection, plain, writing and boundary rules and its revisions, and `read-code-into-circuit` revised; from the Consumers view (decision 2) |
 | `frontend-kernel` | The Node kernel's law in the page | sfx-platform now (`kernel/js/kernel.js`); the kernels repository by request | Decision 1; the request (step 1, 4) for its browser runtime held to the same vectors |
 | `host-providers` | Thirteen host providers, each with its contract | sfx-platform | Decision 8 |
 | `frontend-operators` | `entries` and `json-text` | sfx-platform now; every kernel by request | Decision 9 |
 | `sej-fraction` | Floating arithmetic, slices and iteration | The coding agent's declared operators; the kernels by its `sej-text-time-order` | Decision 9 |
-| `conditional-scenario` | A scenario entered only when its condition holds | The coding agent's `conditional-step` (foundation `when-step`) | Its plan; until then the clock's speed raises a port of its own, as the design does |
 | `kernel-manifest` | The kernel's manifest | sfx-platform | Decision 7 |
 | `parity-check` | Parity as a check | sfx-platform | Decision 6; in the conversation, the coding agent's `run-application` (`run-application-on-examples`) once served |
 | `view-contract` | The view tree's contract | sfx-platform | Decision 8 |
@@ -302,7 +336,7 @@ Every kernel evaluates them only once the kernels repository adopts them with ve
 
 - its two scenes are the use cases;
 - its catalogue need is `read-by-rule`;
-- its fixtures are the kept reading (decision 2).
+- its fixtures are the kept reading and the kept writing (decision 2).
 
 The authority's revision is published with its generation and activated from the API catalogue page, its fixtures passing first.
 
@@ -312,8 +346,8 @@ The authority's revision is published with its generation and activated from the
 
 - the person's acts go through the page's own `step` and the dock's;
 - the agent's acts (`by: "agent"`) go through the same, with the agent's cursor drawn;
-- each beat's SEJ edits land as the scene writes them;
-- `read-code-into-circuit` is answered from the kept reading, the authority's rules from the kept `mechanics`, and each model round from the scene's names and sentences, so no model is called and nothing is admitted;
+- each beat's SEJ edits land as the design computed them from the writer (the beat's `write` picks and `mend`, carried as its `sej`), and the writing they land is the kept writing at the scene's revision;
+- `read-code-into-circuit` is answered from the kept reading and writing, the authority's rules from the kept `mechanics`, and each model round from the module's `model`, so no model is called and nothing is admitted;
 - parity is answered from `kernel/parity/<module>.json`, and the fixtures run through `node-page` for real.
 
 **Reason:** the scenes are the design's acceptance, and the replay holds every hook a beat names to what the page draws.
@@ -338,7 +372,7 @@ The dock is the shell's panel `agent`. Each panel is drawn with its handle by th
 
 **Reason:** “the UI should never have frozen panels or frozen sidebars that the user can't resize.” “The runtime kernel (Node, C#, Python, Java) must exist in the scenario circuit topology above each provider.”
 
-### 13. The other eight use cases follow on the owner's word
+### 13. The other 179 files are converted in use-case order, without waiting
 
 `kernel/data/uses.json` places every file in exactly one use case, in this order:
 
@@ -355,9 +389,28 @@ The dock is the shell's panel `agent`. Each panel is drawn with its handle by th
 | 9 | The engine runs on itself | 15 | embody |
 | 10 | Every remaining file | 98 | data, styles and assets the sources read where they are kept |
 
-After the owner has used the two scenes and given the word, the design gains each use case's scenes, and this plan gains a revision for each. Nothing beyond the two scenes is converted before that.
+**The sweep** (step 8 of the order of work) converts every other file, use case by use case in this order, by the same reading, writing, parity, fixtures and replacement as the two files, in the conversation on the Frontend kernel view. It doesn't wait for scenes of its own. For each use case:
 
-**Reason:** a heavy visual that repeats is built on two first, and the owner confirms before the rest.
+1. **Its hosts** are built in `hosts.js` to the contracts already in `kernel.json` (decision 8), before its first file.
+2. **Each file is read and written by `read-code-into-circuit`** at the active revision.
+3. **Its examples are recorded from the console's own use.** `tools/frontend-kernel/record.mjs` wraps each export of the file and walks both apps as `tools/live-circuit/parity-record.mjs` does, keeping every call that reaches the file: a view's call and every press in its region, a machine's construction and each method call with the times and timer ids it saw, a function's arguments. Those calls are the module's `examples`; its live controls are one for each port an example raises; its cases are one for each failure outcome no example reaches, written in the conversation from the failure's check.
+4. **The model's share** is asked in rounds and held (decision 4): names, types, sentences, crash-only failures and hole readings.
+5. **Parity and fixtures** run (decision 6); a file leaves by digest (decision 7) and its importers reach it through `standIn`.
+
+**Approved by pattern.** The person approves a use case's replacements as one pattern (every file whose parity held at the active revision, with no hole and every outcome reached), and can put the pattern on autopilot, so each later use case lands without asking. Only exceptions come back to the conversation, each with its one route:
+
+| Exception | Its route |
+|---|---|
+| A file the boundary rules take in no shape | A boundary revision of the authority, through `read-by-rule` (decision 2), with the file that needed it as its fixture |
+| A hole | The model reads it (`holes`); when parity holds on the reading, it becomes a writing rule in the next revision |
+| A parity difference | A revision of the writing rules; every converted file is written again and its parity run again |
+| A host no use case has built yet | Built to its contract in `kernel.json` with the file that calls it (decision 8) |
+
+**The first boundary revision** is a module of functions, the shape 17 of the 20 files the design's copy holds have: each exported function a source of its own and a port of the same name, its parameters the port's given, what it returns handed out on `<name>-value`, and the module's top-level bindings that its functions change one state document. Its stand-in is a function of the same name that raises its port and answers what the port hands out.
+
+**Scenes** for use cases 3 to 10 are the design's to add, and this plan gains a revision for each when it does. The files don't wait for them.
+
+**Reason:** the owner's question, “Is there something missing from the design scenes and integration plan?”, was asked on a report that 179 files were waiting on the owner's word. The first revision of this plan made them wait by applying the rule for a heavy visual that repeats, which is about pages drawn for the owner's eye, not about converting files. Converting a file holds to the model: it is deterministic, decided by parity and fixtures, and approved by pattern, with only exceptions coming back.
 
 ## Step 1: the governing documents, in sfx-platform
 
@@ -366,14 +419,14 @@ In sfx-platform, only `docs/sla/` governs. Correct these first:
 1. **`docs/sla/product-contract.md`:** after the row *Coding agent*, add this row, as written:
 
    ```
-   | Frontend kernel | The console's own files run as SEJ on the frontend kernel, node-page: the Node kernel's law hosted in the page, with thirteen host providers for what only a browser can do, each resolved by its profile and held to its contracts. A file's mechanics are detected by rule in its syntax tree by the estate's Node mapping authority, each rule writing its SEJ form and every form traced to the rule, the plain read or the model; the model only names the parts, writes the spec and declares a failure the code met only by crashing. A file leaves only when parity in a real browser holds on every example and its fixtures reach every outcome through the kernel; its sources are pinned by digest in the kernel's manifest and its importers reach them through stand-ins | SFX platform build; the reading is the estate's (read-code-into-circuit, node-syntax-mappings); the kernel runs in the page | The design's two scenes replay against the page (agent/frontend/scenes.test.mjs); parity and fixtures hold for both files; each scene is done against staging by the owner (Live verification) |
+   | Frontend kernel | The console's own files run as SEJ on the frontend kernel, node-page: the Node kernel's law hosted in the page, with thirteen host providers for what only a browser can do, each resolved by its profile and held to its contracts. A file's mechanics are detected by rule in its syntax tree by the estate's Node mapping authority, and its SEJ is written by that authority's writing rules at a revision of them, every form credited as it is written to its rule, the plain read or the model; no SEJ is written by hand, and the model only names outcomes, types inputs, writes the spec's sentences, declares a failure the code met only by crashing and reads a node no rule writes. A parity difference is a revision of the rules. A file leaves only when parity in a real browser holds on every example and its fixtures reach every outcome through the kernel; its sources are pinned by digest in the kernel's manifest and its importers reach them through stand-ins. Every file of the console is converted this way in use-case order, approved by pattern | SFX platform build; the reading is the estate's (read-code-into-circuit, node-syntax-mappings); the kernel runs in the page | The design's two scenes replay against the page (agent/frontend/scenes.test.mjs); parity and fixtures hold for both files; each scene is done against staging by the owner (Live verification) |
    ```
 2. **`AGENTS.md`:** after the Coding agent bullet, add:
 
-   > The frontend kernel (`kernel/`) runs the console's converted files as SEJ: `node-page`, the Node kernel's law in the page over `sej/js/sej.js`, with host providers for what only a browser can do. A file's mechanics are detected by rule by the estate's reading (`read-code-into-circuit`, `node-syntax-mappings`); no model writes a form a rule writes. A file is removed only when parity holds and its fixtures reach every outcome; its importers use `standIn`, driven by its module data.
+   > The frontend kernel (`kernel/`) runs the console's converted files as SEJ: `node-page`, the Node kernel's law in the page over `sej/js/sej.js`, with host providers for what only a browser can do. A file's mechanics are detected and its SEJ is written by rule by the estate's reading (`read-code-into-circuit`, `node-syntax-mappings`); no SEJ is written by hand, no model writes a form a rule writes, and a parity difference is a revision of the rules. A file is removed only when parity holds and its fixtures reach every outcome; its importers use `standIn`, driven by its module data. Every file is converted in use-case order, approved by pattern, with only exceptions coming back.
 3. **`docs/implementation-skills/frontend-kernel/README.md`:** write it as sfx-platform's own guide, naming no sfx-website path, with this plan's decisions, the files and the tests. Add its row to `docs/implementation-skills/README.md`.
 4. **`docs/request-frontend-kernel-backends-2026-12-12.md`:** a dated request, written as `request-coding-agent-backends-2026-12-08.md` is, with decision 10's table: `read-by-rule` for the catalogue and the estate, and `frontend-kernel`, `frontend-operators` and `sej-fraction` for the kernels repository, each with its vectors.
-5. **`docs/frontend-kernel/README.md`:** the dated record of this adoption, kept as each step lands, with every mend parity asks for (decision 6).
+5. **`docs/frontend-kernel/README.md`:** the dated record of this adoption, kept as each step lands, with every revision of the rules parity asks for (decision 6) and each use case of the sweep as it lands (decision 13).
 
 ## Files, in sfx-platform
 
@@ -384,13 +437,13 @@ live-circuit/circuit/
     js/hosts.js                    embody, clock and timer; the rest with their use cases (decision 8)
     js/operators.js                entries and json-text; the coding agent's declared operators by import (decision 9)
     js/boot.js                     the manifest read once; only matching digests run (decision 7)
-    js/stand-in.js                 standIn(module, kernel), from the module's original and ports (decision 6)
+    js/stand-in.js                 standIn(module, kernel), from the writer's original and ports (decision 6)
     contracts/                     the design's kernel, module, parity, fixtures, view, inventory and uses, .draft dropped
     data/kernel.json               the kernel, its loop, the thirteen hosts and their contracts, what code becomes, its operators
     data/inventory.json            the owner's listing: 181 files, 3,539,233 bytes
     data/uses.json                 the ten use cases
-    modules/navigation.json  modules/playback-clock.json     the design's module data (decision 5)
-    sources/<id>.json              the thirteen sources (decision 5)
+    modules/<module>.json          the model's share, examples, live controls and cases (decisions 5 and 13)
+    sources/<id>.json              the sources the rules write (decision 5): fourteen, then every file the sweep converts
     manifest.json                  every source by id and digest, the file it replaced, the parity that held it (decision 7)
     parity/<module>.json           parity as the headless browser kept it (decision 6)
     fixtures/<module>.json         the fixtures (decision 6)
@@ -414,17 +467,19 @@ live-circuit/circuit/
   navigation.js  playback-clock.js removed (decision 7)
   web-assets.mjs                   the modules and files above
 tools/frontend-kernel/
-  sources.mjs                      the sources from the kept scenes (decision 5)
+  sources.mjs                      the sources from the kept writing, then from read-code-into-circuit (decision 5)
+  record.mjs                       a module's examples, recorded from the console's own walks (decision 13)
   parity.mjs                       parity in headless Chrome (decision 6)
   fixtures.mjs                     the fixtures from parity's examples (decision 6)
 api-catalogue/data/consumers/frontend-kernel.json   its need (decision 10)
 docs/frontend-kernel/design/
-  scenes.json.gz                   each scene's beats and SEJ edits, the reading of the 20 files, the rules (mechanics), each
-                                   edit's form trace; never served
+  scenes.json.gz                   each scene's beats and their computed SEJ edits, the reading of the 20 files, the writing of
+                                   the two files at each revision (written), the rules (mechanics), each edit's form credit;
+                                   never served
 docs/app-parity/observed/          both apps recorded again
 ```
 
-The design's player, review page, bundle, `needs.json` (this plan's decision 10), its reader (`js/mechanics.js`), its vendored parser and every script of its own but `parity.mjs` and `fixtures.mjs` (decision 6) are not taken.
+The design's player, review page, bundle, `needs.json` (this plan's decision 10), its reader (`js/mechanics.js`), its writer (`js/writer.js`), its vendored parser and every script of its own but `parity.mjs` and `fixtures.mjs` (decision 6) are not taken.
 
 ## Everything the design draws
 
@@ -441,7 +496,7 @@ Build every item, in both apps and both themes. Each is in the design's data and
 
 - The head: the file, its size, its digest and its state.
 - *Mechanics, detected by rule:*
-  - the parser's line (nodes; found by rule, read plainly, left to the model);
+  - the parser's line (nodes; detections by rule, nodes read plainly, left to the model);
   - a tile for every mechanic, found or not, and each effect found, with its count and its rules found;
   - pressed, the rules as JSON in colour, each with how many it found, beside each place it was found (rule, line and column, the function it stands in, the code it matched in colour, the forms it writes, and the sources and steps it was written into);
   - the code's lines it was found on, lit.
@@ -453,7 +508,7 @@ Build every item, in both apps and both themes. Each is in the design's data and
 
 **Kernel:** the loop as tiles; the thirteen hosts with their contracts in popups; how mechanics are detected (the parser, each mechanic with what the code does, what it becomes and its rules; the kinds read plainly; what the model does); what code becomes; the operators with their needs; the manifest.
 
-**The dock:** the ask, the plan's four steps with their counts, each turn with its edits and their marks (the rules that wrote its forms, the plain reads, the model's names), the needs as they are reached, the replacement with *Approve* and then *Replaced*.
+**The dock:** the ask, the plan's four steps with their counts, each turn with its edits grouped by the source they land in (*N edits by the writer*, the parts they land) and their marks (the rules that wrote its forms with their revision, the plain reads, the model's names), the needs as they are reached, the replacement with *Approve* and then *Replaced*.
 
 ## Coverage: every scene and screen, traced and proved
 
@@ -480,7 +535,7 @@ sfx-website's [`docs/integration/`](integration/README.md) holds its contracts, 
 
 <!-- coverage:begin: written by docs/integration/scripts/coverage.mjs from docs/integration/plans/frontend-kernel.json and the designs' data. Do not edit it by hand: run the tool. -->
 
-**The map:** [`docs/integration/coverage/frontend-kernel.json`](integration/coverage/frontend-kernel.json), held to [its contract](integration/contracts/coverage.draft.schema.json). Map digest `sha256:0cca0a9e8564878458c657cf4777752b21205cab6767e83c0d32aaf75174bb94`. Every count here is the map's, read from the designs' data; where other prose in this plan gives a different number, the map is right.
+**The map:** [`docs/integration/coverage/frontend-kernel.json`](integration/coverage/frontend-kernel.json), held to [its contract](integration/contracts/coverage.draft.schema.json). Map digest `sha256:a7604b7f1aa0cc1c9ed39b8c36040078bc38dfdf1758926622f216b56bf6fad9`. Every count here is the map's, read from the designs' data; where other prose in this plan gives a different number, the map is right.
 
 | Design | Plays on | Replayed by | Scenes | Screens | Beats | With SEJ edits | The agent's | Hooks |
 |---|---|---|---|---|---|---|---|---|
@@ -523,9 +578,10 @@ All of these are driven by the contracts, the data and the kept evidence. None t
 2. **`kernel/kernel.test.mjs`:** the loop as decision 1 says it, over the kept examples: one event at a time, a failure commits nothing, raised ports run before waiting events, every host call resolved by its profile with its request and answer held. `sej.js` answers every kernel vector with the two operators registered.
 3. **`agent/frontend/reading.test.mjs`,** over the kept reading and the kept rules:
    - every rule's forms and every plain kind's operators are operators `sej.js` evaluates;
-   - in each converted file, every mechanic found is written into its SEJ, by a form one of the rules that found it writes;
-   - every form of every edit is traced to a rule found where the edit came from, a plain kind, or the model, as `read-code-into-circuit` answers it, and the model's forms are only those decision 2 lists;
-   - `read-code-into-circuit`'s answer for each of the 20 files equals the kept reading, once the revision is active.
+   - in each converted file, every mechanic found is written into its SEJ;
+   - every form of every edit is credited to its rule (with its revision and line), a plain kind, or the model, as the kept writing credits it, and the model's forms are only those decision 2 lists;
+   - each scene's final sources equal the kept writing at the scene's revision, and neither file has a hole;
+   - `read-code-into-circuit`'s answer for each of the 20 files equals the kept reading, and for each converted file the kept writing at every kept revision, once the revision is active.
 4. **`agent/frontend/scenes.test.mjs`** replays both scenes, every beat (decision 11; the coverage map's count):
    - each act held to the screen the state before it draws: every target it presses is drawn;
    - after each beat, the page draws exactly the targets the design's `targets()` gives;
@@ -534,7 +590,7 @@ All of these are driven by the contracts, the data and the kept evidence. None t
    - each scene ends with parity held on its last revision and the file replaced.
 5. **`kernel/parity.test.mjs` and `kernel/fixtures.test.mjs`:** parity fresh by both digests, its last revision holding on every example at every step; every fixture holding through `fixtureRun` and `fixtureRunOf` alike, every outcome of every source reached, every call resolved by `node-page`.
 6. **`kernel/stand-in.test.mjs`:** both parity examples run through `standIn` as `circuit-runtime.js` calls it, matching the kept parity; a machine's failure throws its `throws` message.
-7. **`agent/frontend/loop.test.mjs`** runs the harness on the kept rounds, and on cases derived from them that each break one check (a reply that writes an operator, a name for a form the reading didn't write, a spec that disagrees with its SEJ, a classified value unredacted). Each kept round holds every check, and each derived case fails exactly the check it breaks.
+7. **`agent/frontend/loop.test.mjs`** runs the harness on the kept rounds (each module's `model`), and on cases derived from them that each break one check (a reply that writes an operator, a name for an outcome the writer didn't write, a hole reading for a node that isn't a hole, a spec that disagrees with its SEJ, a classified value unredacted). Each kept round holds every check, and each derived case fails exactly the check it breaks.
 8. **`kernel/guard.test.mjs`** fails when a module holds as a string literal a word of two or more words from the data, a file path, a source id or a capability id, or when a glyph the data names is not in the console's sprite.
 9. **The console's own tests** pass unchanged with the two files removed, and both apps are recorded again with `tools/live-circuit/parity-record.mjs`. **The coding agent's tests** pass unchanged.
 
@@ -542,32 +598,38 @@ All of these are driven by the contracts, the data and the kept evidence. None t
 
 0. **The two plans first,** each by its own plan.
 1. **The governing documents** (step 1).
-2. **The kernel and the two files' sources.** `kernel.js`, the three hosts, the operators, `kernels.json`'s `node-page`, the thirteen sources from the kept scenes, parity and fixtures on sfx-platform's own files. Tests 1, 2 and 5 pass.
+2. **The kernel and the two files' sources.** `kernel.js`, the three hosts, the operators, `kernels.json`'s `node-page`, the fourteen sources from the kept writing (decision 5), parity and fixtures on sfx-platform's own files. Tests 1, 2 and 5 pass.
 
    **This is the first thing the owner sees.** Open `kernel/parity.html` for each module in an inspection browser, as sfx-platform's live-app inspection skill describes. The file and its SEJ run side by side: navigation's detail drawn by `node-page` beside the original's, and the clock's frames and timers matched. Tell the owner as soon as it can be seen, with the address, and carry on.
 3. **Frontend kernel, the view, from the kept evidence.** `frontend.js`, its words and look, the five panels, the dock's conversation lines, and the replay of both scenes. Tests 3 (on the kept reading), 4 and 8 pass. Tell the owner the address in both apps. Your walk: both themes, 1600 × 1000 and a narrow width, both scenes to the end, a mechanic pressed and its lines lit, a panel resized and its size kept after a reload.
-4. **`read-by-rule`,** made from the Consumers view: the authority's revision and `read-code-into-circuit`'s answer, published and activated from the API catalogue page, its fixtures passing on every kernel first. Then the live verification of the reading (Live verification, 1) at once.
+4. **`read-by-rule`,** made from the Consumers view: the authority's revision (detection, plain, writing and boundary rules, and the three revisions) and `read-code-into-circuit`'s answer, published and activated from the API catalogue page, its fixtures passing on every kernel first: the kept reading and the kept writing, exactly. Then `sources.mjs` writes the fourteen sources from the answer (decision 5), and parity runs on navigation at revision 3. Then the live verification of the reading (Live verification, 1) at once.
 5. **The loop, live,** with `ask-model` rounds held to `frontend-turn`. Then the live verification of the conversion (Live verification, 2), on `playback-clock.js` while it is still kept.
 6. **The replacement.** `standIn`, the manifest, `boot.js`, both files removed, `circuit-runtime.js` through the stand-ins. Tests 6 and 9 pass. Then the live verification of the console (Live verification, 3).
 7. **The owner's local proof,** then one push, on the owner's word.
+8. **The sweep,** use case by use case from 3 to 10 (decision 13), starting at once after step 7. For each: its hosts, its files read and written, its examples recorded, the model's share held, parity and fixtures, the files replaced. Tests 5, 6 and 9 pass for it, Live verification 4 runs on it, and the owner's local proof and one push follow on the owner's word. The first boundary revision (a module of functions) lands with use case 3. Tell the owner as each use case lands, with what moved: files on SEJ, bytes replaced, revisions made and exceptions met.
 
 ## Live verification
 
 The conversion runs on inference: the model names the parts, writes the spec and declares crash-only failures, and each round is a model's. So this plan is made now, before building, and runs as soon as each step lands. The owner, in both apps against staging, then in the local proof:
 
 1. **The reading is the rules', live.** After step 4, open Frontend kernel › `navigation.js`, then `playback-clock.js`.
-   - The lens's counts are the kept reading's: 102 and 82 found by rule, nothing left to the model.
+   - The lens's counts are the kept reading's: 102 and 82 detections by rule, nothing left to the model.
+   - The SEJ's forms are credited as decision 2's table says: 110, 33 and 14 in navigation; 215, 283 and 15 in the clock.
    - Press each mechanic: its lines light, and each rule shown is the authority's, by its digest.
    - Open Files: every file read shows its mechanics; a file not read says so.
 2. **The conversion holds the model to its share.** After step 5, on `playback-clock.js`, ask the agent to convert it.
-   - Watch each turn's edits marked: every form by a rule or a plain read, the model's marks only on names and the spec.
-   - The sources it writes equal the pinned sources form for form; only names and sentences may differ.
+   - Watch each turn's edits marked: every form by a rule or a plain read, the model's marks only on names, types, the spec and crash-only failures.
+   - The sources it writes equal the pinned sources form for form; only the spec's sentences may differ.
    - Open each round in Run Analysis as its `ask-model` run, and see a reply the harness turned back with the check it failed (a form the model tried to write), and the next round's given.
    - See parity run in the browser and hold, the fixtures reach every outcome, and the replacement proposed; approve it.
 3. **The console behaves as it did.** After step 6, with both files removed:
    - open declarations, open a tree, show more of its members, and follow a related link;
    - play a replay, speed it up, step a frame, seek back, and pause;
-   - see nothing differ from before, and open the Kernel screen's manifest: thirteen sources, each by its digest.
+   - see nothing differ from before, and open the Kernel screen's manifest: fourteen sources, each by its digest.
+4. **Each use case of the sweep.** After it lands (step 8):
+   - Files shows its files on SEJ and the bytes replaced, and each one's page shows parity held and every outcome reached;
+   - the console does what that use case's files did (the page starting, a read, a layout, a drag, a live run, a download), with nothing different;
+   - the conversation shows the pattern approved, and only its exceptions, each with its route taken.
 
 **Who:** the owner. You admit no run beyond the reading's and the model's rounds the steps name. Your walks use the kept scenes and reads only.
 
@@ -577,11 +639,12 @@ Every item below holds:
 
 - Everything in [Everything the design draws](#everything-the-design-draws) is drawn, in both apps and both themes, from real reads.
 - The coverage gate (`node tools/coverage/coverage.mjs frontend-kernel`) finds every item of this plan's map evidenced: every beat of both scenes held with its hooks found, every capture shot with its console clean and nothing admitted, every panel, every contract and the stylesheet, every provider under its kernel.
-- `read-code-into-circuit` answers the kept reading for all 20 files, from the authority's revision.
-- Both files are removed, their thirteen sources pinned in the manifest, and the console does everything it did, its tests passing.
+- `read-code-into-circuit` answers the kept reading for all 20 files and the kept writing for both converted files, from the authority's revision.
+- Both files are removed, their fourteen sources pinned in the manifest, and the console does everything it did, its tests passing.
+- Every file of use cases 3 to 10 is on SEJ or is data the sources read where it is kept, each held by parity and fixtures, and `dom.js` has left with its last importer.
 - Tests 1 to 9 pass.
 - Every need in decision 10 is served on staging or requested where this plan says.
-- The owner has done the three live verifications against staging.
+- The owner has done the four live verifications against staging.
 - The governing documents say what this plan says.
 - The owner has used it locally and given the word to push.
 
@@ -593,9 +656,11 @@ Every item below holds:
 | A host call | One provider call in the page, two contract holds | Nothing |
 | Drawing | Every view drawn once per port, patched in place | The views a page has |
 | Boot | `manifest.json` read once, each source's digest checked | The sources pinned |
-| Reading a file | One `read-code-into-circuit` run, by the file's digest; read again only when the digest changes | The file's size |
+| Reading and writing a file | One `read-code-into-circuit` run, by the file's digest and the rules' revision; run again only when either changes | The file's size |
+| A revision of the rules | Each converted file written again (one run each) and its parity run again | The files converted |
+| Recording a module's examples | One walk of both apps with the recorder, when the module has no examples or its file changes | The calls that reach the file |
 | The authority's rules | Read once per page by `read-declaration`, by digest | The rules |
-| A round of the model | One `ask-model` run; its given is the forms left unnamed, the spec's outline and the file's reading counts, never the file's whole text | The parts the reading left unnamed |
+| A round of the model | One `ask-model` run; its given is the outcomes left unnamed, the inputs untyped, the holes, the spec's outline and the file's reading counts, never the file's whole text | The parts the writer left to the model |
 | Parity | One headless browser, run when a file or its sources change; kept by both digests | The examples |
 | A fixture | Computed in the page through `node-page`; no read, no run | The source's steps |
 | A panel resized | Nothing but the browser's own storage | Nothing |

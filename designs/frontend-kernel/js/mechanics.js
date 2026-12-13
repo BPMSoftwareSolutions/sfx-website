@@ -4,11 +4,11 @@
  * data/mechanics.json, each a node type and what it must hold (its operator, its callee, what it changes, what it is inside). What a rule
  * matches is a detection, with the rule, the mechanic or effect it finds and where it stands in the file. A node no rule matches is read
  * plainly when its kind is one SEJ says directly (`reads`); any other is left to the model, and the reading lists it. Nothing here names a
- * construct, a mechanic or a file: the same text and the same rules give the same detections, in the browser and in Node.
+ * construct, a mechanic or a file: the same text and the same rules give the same detections, in the browser and in Node. Writing the
+ * SEJ is the writer's (js/writer.js), and it credits every form it writes to the rule that wrote it.
  *
  *   import { detect } from './mechanics.js';
  *   detect(text, M) → { members, found, plain, model, nodes }
- *   formsIn(edit) → { forms, names, spec }   scopeOf(found, note, members) → [detections, nearest first]   authorOf(forms, scope, M) → [{ form, by, of, rule, line }]
  *     members  [{ name, kind, line, end, mechanics, effects }]   each function, class and function-holding constant at the top of the file
  *     found    [{ rule, of, family, line, col, end, endCol, member, in, text }]   every detection, in the order it stands in the file
  *     plain    how many nodes were read plainly;  model  [{ node, line, col, member, text }] the nodes left to the model;  nodes  how many in all
@@ -247,75 +247,4 @@ export function detect(text, M) {
     model,
     nodes,
   };
-}
-
-/**
- * The forms an SEJ edit writes, in the order it writes them: each operator of its expressions (op:<name>), each host provider a step calls
- * (provider:<id>), a step taken only when something holds (when), a failure outcome (failure), and each field of a view node a rule names
- * (field:<name>). Its names (a source's, a step's, a named expression's, an outcome's, a given's) and its spec's sentences are kept apart:
- * those are the model's.
- * @param {any} edit @returns {{ forms: string[], names: string[], spec: boolean }}
- */
-export function formsIn(edit) {
-  /** @type {string[]} */ const forms = [], names = [];
-  const add = (/** @type {string[]} */ to, /** @type {string} */ x) => { if (x && !to.includes(x)) to.push(x); };
-  const expr = (/** @type {any} */ v) => {
-    if (Array.isArray(v)) { for (const x of v) expr(x); return; }
-    if (!v || typeof v !== 'object') return;
-    if (typeof v.op === 'string') add(forms, `op:${v.op}`);
-    if (v.op === 'object' && v.fields && typeof v.fields === 'object') for (const k of Object.keys(v.fields)) add(forms, `field:${k}`);
-    for (const [k, x] of Object.entries(v)) if (k !== 'op') expr(x);
-  };
-  const step = (/** @type {any} */ s) => {
-    add(names, s.name);
-    if (s.provider) add(forms, `provider:${s.provider}`);
-    if (s.when) { add(forms, 'when'); expr(s.when); }
-    expr(s.expression);
-  };
-  const outcome = (/** @type {any} */ o) => { add(names, o.id); if (o.classification === 'failure') add(forms, 'failure'); expr(o.when); };
-  const c = edit.create;
-  if (c) { add(names, c.id); for (const g of c.given ?? []) add(names, g.name); for (const s of c.steps ?? []) step(s); for (const o of c.outcomes ?? []) outcome(o); for (const n of c.named ?? []) { add(names, n.id); expr(n.expression); } }
-  if (edit.step) step(edit.step);
-  if (edit.named) { add(names, edit.named.id); expr(edit.named.expression); }
-  if (edit.outcome) outcome(edit.outcome);
-  if (edit.to !== undefined) expr(edit.to);
-  return { forms, names, spec: !!c?.feature };
-}
-
-/**
- * Where an edit came from in the file, nearest first: the detections inside a function its note calls by name (a method called on something
- * is not one), then those of the members it was written from, or the whole file's where it names none.
- * @param {any[]} found @param {string} note @param {string[]} members @returns {any[][]}
- */
-export function scopeOf(found, note, members) {
-  const called = new Set([...String(note ?? '').matchAll(/(?<![.\w$])([A-Za-z_$][\w$]*)\s*\(/g)].map((x) => x[1]));
-  const inCalled = found.filter((f) => String(f.in).split(' › ').some((n) => called.has(n)));
-  const inMember = members.length ? found.filter((f) => members.includes(f.member)) : found;
-  return inCalled.length ? [inCalled, inMember] : [inMember];
-}
-
-/**
- * Who wrote each form: a rule whose match stands where the edit came from and whose SEJ form it is, else a node kind read plainly, else the
- * model. A key of an object it writes is read from the kind that reads fields, where no rule names it. The same edit, detections and rules
- * give the same answer.
- * @param {string[]} forms @param {any[][]} scope the detections where it came from, nearest first (scopeOf) @param {any} M
- * @returns {{ form: string, by: 'rule' | 'read' | 'model', of?: string, rule?: string, family?: string, line?: number, node?: string }[]}
- */
-export function authorOf(forms, scope, M) {
-  /** @type {Map<string, any>} */
-  const sej = new Map([...M.mechanics, ...M.effects].flatMap((g) => g.rules.map((/** @type {any} */ r) => [`${g.id}/${r.id}`, r.sej ?? {}])));
-  /** @param {any} s @param {string} form */
-  const writes = (s, form) => {
-    const [k, v] = form.split(':');
-    return k === 'op' ? (s.op ?? []).includes(v) : k === 'provider' ? (s.provider ?? []).includes(v) : k === 'field' ? (s.field ?? []).includes(v) : k === 'when' ? !!s.when : k === 'failure' ? !!s.failure : false;
-  };
-  return forms.map((form) => {
-    const hit = scope.map((tier) => tier.find((f) => writes(sej.get(`${f.of}/${f.rule}`) ?? {}, form))).find(Boolean);
-    if (hit) return { form, by: /** @type {const} */ ('rule'), of: hit.of, rule: hit.rule, family: hit.family, line: hit.line };
-    const [k, v] = form.split(':');
-    const named = k === 'field' && [...M.mechanics, ...M.effects].some((g) => g.rules.some((/** @type {any} */ r) => (r.sej?.field ?? []).includes(v)));
-    const read = k === 'op' ? M.reads.find((/** @type {any} */ r) => r.op.includes(v)) : k === 'field' && !named ? M.reads.find((/** @type {any} */ r) => r.fields) : null;
-    if (read) return { form, by: /** @type {const} */ ('read'), node: read.node[0] };
-    return { form, by: /** @type {const} */ ('model') };
-  });
 }

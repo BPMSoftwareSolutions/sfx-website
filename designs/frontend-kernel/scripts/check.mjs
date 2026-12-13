@@ -3,7 +3,8 @@
  * Every check this design holds, in seconds, with no browser and nothing read live: the data holds its contracts (the bundle throws on the
  * first that fails, the owner's listing and the use cases included); every glyph it names is one of the app's sprite; every need a beat files
  * and every operator's need is in needs.json; each scene's words are written to be heard (src/policy/video-production.json speech); each
- * source carries its feature spec, in step with its SEJ; every circuit the scenes draw stands the frontend kernel over each host provider it
+ * source carries its feature spec, in step with its SEJ; the SEJ a scene lands is exactly what the writer wrote by rule at the revision it
+ * ends at (the scene's own data holds none), with no node left to the model; every circuit the scenes draw stands the frontend kernel over each host provider it
  * calls, by the kernels document scripts/kernels.mjs writes (fresh); the reading by rule (data/mechanics.json) names only operators a kernel
  * evaluates, and every mechanic its rules find in a converted file is written into that file's SEJ; each scene, replayed beat by beat as the player plays it, presses only what the screen draws and ends complete (parity held on the
  * last revision, the file replaced); parity is fresh by digest, its last revision holding on every example at every step; and every
@@ -21,7 +22,8 @@ import { featureFindingsOf } from '../../circuit-maintenance/js/feature.js';
 import { circuitDocOfSej } from '../../circuit-maintenance/js/from-sej.js';
 import { layoutCircuit } from '../../circuit-maintenance/js/layout.js';
 import { bundle } from './bundle.mjs';
-import { DESIGN } from './compose.mjs';
+import { DESIGN, writtenOf } from './compose.mjs';
+import { canonical } from '../../circuit-maintenance/js/declaration.js';
 import { kernelsDoc } from './kernels.mjs';
 import { fixtureRun } from '../js/kernel.js';
 import { apply, begin, beatsOf, fixtureRuns, givenOf, initial, runnable, shellHtml, sourcesAt, targets, typeIn, viaOf } from '../js/view.js';
@@ -91,8 +93,15 @@ for (const [id, scene] of Object.entries(D.scenes)) {
   ok(S.approved, `${id} ends with the file not replaced`);
   ok(S.parity === m.revisions.at(-1).n, `${id} ends without parity run on its last revision`);
 
-  // Every source carries its spec, in step with its SEJ; every circuit stands the frontend kernel over each host provider it calls.
+  // What the scene lands is what the writer wrote by rule, at the revision of the rules it ends at, and nothing was left to the model.
   const sources = sourcesAt(D, S);
+  const w = writtenOf(m.id, m.rules);
+  const runs = Object.fromEntries(Object.entries(sources).map(([k, v]) => { const { feature, ...x } = /** @type {any} */ (v); return [k, x]; }));
+  ok(canonical(runs) === canonical(w.sources), `${id}: the SEJ the scene lands is not what the writer wrote at revision ${m.rules}`);
+  ok(!w.holes.length, `${m.id}: the writer left ${w.holes.length} nodes to the model: ${w.holes.map((/** @type {any} */ h) => `line ${h.line} ${h.node}`).join(', ')}`);
+  ok(Object.values(m.authored).flat().every((/** @type {any} */ e) => e.forms.every((/** @type {any} */ x) => ['rule', 'read', 'model'].includes(x.by))), `${m.id}: a form is credited to no one`);
+
+  // Every source carries its spec, in step with its SEJ; every circuit stands the frontend kernel over each host provider it calls.
   for (const src0 of Object.values(sources)) {
     const src = { ...src0, examples: m.fixtures.filter((/** @type {any} */ f) => f.source === src0.id).map((/** @type {any} */ f) => ({ label: f.label, given: givenOf(m, f), answers: f.answers, expect: f.expect })) };
     const found = featureFindingsOf(src.feature, src);

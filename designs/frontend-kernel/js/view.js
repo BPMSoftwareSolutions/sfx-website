@@ -286,7 +286,7 @@ function mechanicsHtml(D, S, m) {
     // Where each detection was written: the forms a scene's edits trace to this rule at this line, by the edits made so far.
     const made = beatsOf(D.scenes[S.scene]).slice(0, S.at).flatMap((/** @type {any} */ b) => m.authored[b.id] ?? []);
     const dets = here.map((/** @type {any} */ d) => {
-      const r = g.rules.find((/** @type {any} */ x) => x.id === d.rule), into = [...new Set(made.flatMap((/** @type {any} */ e) => e.forms.filter((/** @type {any} */ f) => f.by === 'rule' && f.of === d.of && f.rule === d.rule && f.line === d.line).map(() => `${e.source} › ${e.names[0] ?? ''}`)))];
+      const r = g.rules.find((/** @type {any} */ x) => x.id === d.rule), into = [...new Set(made.flatMap((/** @type {any} */ e) => e.forms.filter((/** @type {any} */ f) => f.by === 'rule' && f.line === d.line).map((/** @type {any} */ f) => `${e.source} › ${f.at}`)))];
       const forms = [...(r?.sej?.op ?? []), ...(r?.sej?.provider ?? []).map((/** @type {string} */ x) => `provider ${x}`), ...(r?.sej?.field ?? []).map((/** @type {string} */ x) => `field ${x}`), ...(r?.sej?.when ? ['when'] : []), ...(r?.sej?.failure ? ['failure'] : []), ...(r?.sej?.commit ? ['commit'] : []), ...(r?.sej?.out ? ['out port'] : [])];
       return `<li class="rp-item fk-det"><div class="tb-row">${icon(g.glyph)}<b>${esc(d.rule)}</b><small>${esc(fill(W.at, { line: d.line, col: d.col + 1 }))}${d.in ? ` · ${esc(d.in)}` : ''}</small></div><pre class="sej-out fk-excerpt">${paint(D, 'javascript', d.text)}</pre><small class="fk-became">${icon('arrow-right')}<span>${esc(forms.join(', '))}</span>${into.length ? `<span class="fk-into">${icon('braces')}${esc(into.join(' · '))}</span>` : ''}</small></li>`;
     }).join('');
@@ -299,6 +299,20 @@ function mechanicsHtml(D, S, m) {
 function paintLines(D, text, from, lit) {
   const html = paint(D, 'javascript', text), open = html.slice(0, html.indexOf('>') + 1), body = html.slice(open.length, html.lastIndexOf('</code>'));
   return `${open}${body.split('\n').map((l, i) => { const t = lit.get(from + i); return `<span class="fk-l${t ? ' is-lit' : ''}"${t ? ` title="${esc(t)}"` : ''}>${l || ' '}</span>`; }).join('')}</code>`;
+}
+/** A turn's SEJ edits, one line for each source they land in: how many edits, the parts they land, and who wrote their forms. @param {any} D @param {any} b @param {any} m */
+function editsHtml(D, b, m) {
+  /** @type {Map<string, { n: number, parts: string[], a: any }>} */
+  const by = new Map();
+  (b.sej ?? []).forEach((/** @type {any} */ e, /** @type {number} */ i) => {
+    const a = m.authored[b.id]?.[i] ?? { source: e.source, names: [], spec: false, forms: [] }, x = by.get(e.source) ?? { n: 0, parts: [], a: { ...a, names: [], forms: [], spec: false } };
+    x.n++;
+    for (const p of e.create ? ['create'] : e.feature ? ['spec'] : [e.step?.name ?? (e.named ? `named:${e.named.id}` : e.outcome ? `outcome:${e.outcome.id}` : (e.change ?? '').split('/').slice(1, 3).join(':'))]) if (p && !x.parts.includes(p)) x.parts.push(p);
+    x.a = { ...x.a, names: [...new Set([...x.a.names, ...a.names])], spec: x.a.spec || a.spec, forms: [...x.a.forms, ...a.forms] };
+    by.set(e.source, x);
+  });
+  const W = D.surface.mechanics;
+  return [...by].map(([src, x]) => `<small class="fk-edit">${icon('pencil')} ${esc(src)} · ${esc(fill(W.edits, { n: x.n }))}${x.parts.length ? ` · ${esc(x.parts.slice(0, 6).join(', '))}${x.parts.length > 6 ? ' …' : ''}` : ''}</small>${byHtml(D, x.a)}`).join('');
 }
 /** Who wrote an edit's forms, as guides: each rule that wrote some, the plain reads, and the model's names and forms. @param {any} D @param {any} a */
 function byHtml(D, a) {
@@ -495,7 +509,7 @@ function dock(D, S) {
   const t = tallyOf(D, S);
   const step = (/** @type {string} */ id, /** @type {boolean} */ done, /** @type {string} */ g) => `<li class="rp-item tb-row${done ? ' is-done' : ''}">${icon(done ? 'check-circle' : g)}<span>${esc(fill(W.steps[id], { found: m.reading.found.length, model: m.reading.model.length, rule: t.rule, read: t.read, byModel: t.model }))}</span></li>`;
   const plan = `<ol class="rp-list">${step('read', true, 'eye')}${step('sej', !!rev, 'braces')}${step('parity', held, 'comparison')}${step('replace', S.approved, 'verified')}</ol>`;
-  const turns = beats.filter((/** @type {any} */ b) => b.by === 'agent').map((/** @type {any} */ b) => `<li class="rp-item fk-turn">${icon(b.sej?.length ? 'braces' : 'sparkle')}<div><span>${esc(b.say)}</span>${(b.sej ?? []).map((/** @type {any} */ e, /** @type {number} */ i) => `<small class="fk-edit">${icon('pencil')} ${esc(e.source)}${e.note ? ` · ${esc(e.note)}` : ''}</small>${m.authored[b.id]?.[i] ? byHtml(D, m.authored[b.id][i]) : ''}`).join('')}</div></li>`).join('');
+  const turns = beats.filter((/** @type {any} */ b) => b.by === 'agent').map((/** @type {any} */ b) => `<li class="rp-item fk-turn">${icon(b.sej?.length ? 'braces' : 'sparkle')}<div><span>${esc(b.say)}</span>${editsHtml(D, b, m)}</div></li>`).join('');
   const needs = needsShown(D, S).map((/** @type {any} */ n) => `<span class="chips fk-g"><span class="chip tone-violet" tabindex="0" data-t="need:${esc(n.id)}">${icon('proposal')}<span class="chip-w">${esc(W.need)}: ${esc(n.title)}</span><span class="pop" role="tooltip"><b>${esc(n.title)}</b><span>${esc(n.what)}</span></span></span></span>`).join('');
   const R = D.surface.replace;
   const replace = held ? `<div class="rp-item fk-replace">${icon('verified')}<div><b>${esc(R.head)}</b><small>${esc(fill(R.says, { sources: m.sources.length }))}</small></div>${S.approved ? `<span class="rp-done">${icon('check')}${esc(R.replaced)}</span>` : `<span class="opts">${btn('approve:replace', `${icon('check')}<span>${esc(R.approve)}</span>`, 'act primary')}</span>`}</div>` : '';
