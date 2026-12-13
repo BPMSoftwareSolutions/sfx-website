@@ -21,7 +21,7 @@ import { icon } from '../../circuit-maintenance/js/lens.js';
 import { editOf, inlineOf } from '../../coding-agent/js/syntax.js';
 import { tiedCircuit, tieoutHtml, fixtureStrip, tieStyle, fold, runLights } from './catalogue.js';
 import { ruled, tiesOfRun, stillOf } from './ties.js';
-import { readProject, runApp, provenOf, uiOf, isOpen, hopsOf, partsAt, formsOf, diffLines, admissionOf, operationOf, actOf, sourceRun, composed } from './project.js';
+import { readProject, runApp, provenOf, says, drewOf, uiOf, isOpen, hopsOf, partsAt, formsOf, diffLines, admissionOf, operationOf, actOf, sourceRun, composed } from './project.js';
 import { esc, btn, guide, paint } from './view.js';
 
 const short = (/** @type {string} */ d) => `${d.slice(7, 15)}…`;
@@ -60,11 +60,13 @@ export function here(D, S) {
   return out;
 }
 
-/** The files changed by a hand or the agent: the draft read again, the board on it, what was kept for the change and for undo. @param {any} D @param {any} I @param {Record<string, string>} files @param {string} tab */
+/** The circuits one reading has that another hasn't, or has differently. @param {any} a @param {any} b @returns {string[]} */
+const changedIn = (a, b) => [...new Set([...Object.keys(b.sources ?? {}), ...Object.keys(a?.sources ?? {})])].filter((id) => canonical(b.sources?.[id] ?? null) !== canonical(a?.sources?.[id] ?? null));
+/** The files changed by a hand or the agent: the draft read again, the board on a circuit the change reached, what was kept for the change and for undo. @param {any} D @param {any} I @param {Record<string, string>} files @param {string} tab */
 function edited(D, I, files, tab) {
   const P = D.projects[I.project], R = readProject(D, P, files), rev = I.run ? I.revs[I.run.rev] : null;
-  const ran = rev ? readProject(D, P, rev.files).digest : null;
-  return { ...I, files, good: R.ok ? files : I.good, was: I.good, history: [...I.history, I.files], tab, open: [...new Set([...I.open, tab])].filter((x) => x in files), side: R.ok && R.digest === ran ? 'run' : 'draft', part: null, hit: null, hop: null, act: null, found: null, pane: 'change' };
+  const ran = rev ? readProject(D, P, rev.files).digest : null, hit = R.ok ? changedIn(readProject(D, P, I.good), R).filter((id) => R.sources[id]) : [], source = hit.length && !hit.includes(I.source) ? hit[0] : I.source;
+  return { ...I, source, files, good: R.ok ? files : I.good, was: I.good, history: [...I.history, I.files], tab, open: [...new Set([...I.open, tab])].filter((x) => x in files), side: R.ok && R.digest === ran ? 'run' : 'draft', part: null, hit: null, hop: null, act: null, found: null, pane: 'change' };
 }
 /** One edit made to the files: a file written whole, or one place in it found and replaced. @param {Record<string, string>} files @param {any} e */
 function edit(files, e) {
@@ -82,7 +84,7 @@ export function ideBegin(D, s, b) {
     I = edited(D, I, files, tab in files ? tab : I.tab);
     const wrote = [...new Set(b.edits.map((/** @type {any} */ e) => e.file))].map((f) => { const d = diffLines(was[f] ?? '', files[f] ?? ''); return { file: f, added: d.filter((x) => x.k === '+' && x.text).length, removed: d.filter((x) => x.k === '-' && x.text).length }; });
     I = { ...I, turns: [...I.turns, { by: b.by ?? 'you', says: b.note ?? b.say, wrote }] };
-  }
+  } else if (b.note) I = { ...I, turns: [...I.turns, { by: b.by ?? 'you', says: b.note }] };
   if (b.fixtures) I = { ...I, fixtures: [...I.fixtures, ...b.fixtures] };
   return { ...s, ide: I };
 }
@@ -106,11 +108,17 @@ function lineNow(D, S, file, line) {
   const c = here(D, S), a = c.files[file], b = S.ide.files[file];
   return a === b ? line : diffLines(a ?? '', b ?? '').find((x) => x.a === line)?.b ?? null;
 }
-/** A part opened: the board on it, and the editor at the line that wrote it, in whichever file. @param {any} D @param {any} s @param {string} source @param {string} part */
-function openPart(D, s, source, part) {
-  const c = here(D, s), forms = formsOf(c.B, source, part).filter((/** @type {any} */ f) => f.file);
-  // The line that says it plainest: the package's call, then an element put on the page, then the first line the part was read from.
-  const main = forms.find((/** @type {any} */ f) => f.by === 'binding') ?? forms.findLast((/** @type {any} */ f) => f.form === 'draw:append' || f.form === 'draw:replace') ?? forms[0];
+/** The line a hop of the last press was written at: what it drew is credited to the one statement that drew it. @param {any} D @param {any} S @param {any} h */
+function lineOfHop(D, S, h) {
+  const c = here(D, S), I = S.ide, i = c.app.acts.findLastIndex((/** @type {any} */ a) => a.ui);
+  const drew = h.kind === 'draw' || h.kind === 'shows' ? drewOf(D, c.P, c.rev.files, c.fx, I.run.presses, i < 0 ? c.app.acts.length - 1 : i) : null;
+  return drew ?? mainOf(formsOf(c.RR, h.source, h.part));
+}
+/** The line that says a part plainest: the package's call, then an element put on the page, then the first line the part was read from. @param {any[]} forms */
+const mainOf = (forms) => { const fs = forms.filter((f) => f.file); return fs.find((f) => f.by === 'binding') ?? fs.findLast((f) => f.form === 'draw:append' || f.form === 'draw:replace') ?? fs[0] ?? null; };
+/** A part opened: the board on it, and the editor at the line that wrote it, in whichever file. @param {any} D @param {any} s @param {string} source @param {string} part @param {any} [at] the form to open at, where it's known */
+function openPart(D, s, source, part, at) {
+  const c = here(D, s), main = at ?? mainOf(formsOf(c.B, source, part));
   const line = main ? lineNow(D, s, main.file, main.line) : null;
   return { ...s.ide, source, part, hit: main && line ? { file: main.file, line } : null, tab: main && line ? main.file : s.ide.tab, open: main && line ? [...new Set([...s.ide.open, main.file])] : s.ide.open };
 }
@@ -143,7 +151,7 @@ export function ideApply(D, s, k, id, t) {
     const [file, line, col] = id.split(':'), c = here(D, s), side = c.side === 'run' && !c.same && c.files[file] !== I.files[file] ? 'draft' : c.side;
     const B = side === 'draft' ? c.G : c.B, found = partsAt(B, { file, line: Number(line), col: col == null ? null : Number(col) }, c.source, I.files);
     s.tie = null;
-    s.ide = { ...I, side, tab: file, open: [...new Set([...I.open, file])], hit: { file, line: Number(line) }, source: found?.source ?? I.source, part: found?.main ?? null, hop: null, act: null, also: found?.parts ?? [], pane: found?.main ? 'sej' : I.pane };
+    s.ide = { ...I, side, tab: file, open: [...new Set([...I.open, file])], hit: { file, line: Number(line) }, source: found?.source ?? I.source, part: found?.imp ? null : found?.main ?? null, hop: null, act: null, also: found?.parts ?? [], pane: found?.main ? 'sej' : I.pane };
     return true;
   }
   if (k === 'part') { s.tie = null; s.ide = { ...openPart(D, s, here(D, s).source, id), hop: null, also: null, pane: 'sej' }; return true; }
@@ -167,7 +175,7 @@ export function ideApply(D, s, k, id, t) {
   if (k === 'hop') {
     const c = here(D, s), act = c.app.acts.findLast((/** @type {any} */ a) => a.ui) ?? c.app.acts.at(-1), h = hopsOf(D, c.P, c.RR, act).find((/** @type {any} */ x) => x.id === id), s1 = { ...s, ide: { ...I, side: 'run', source: h.source } };
     s.tie = null;
-    s.ide = { ...openPart(D, s1, h.source, h.part), act: c.app.acts.indexOf(act), hop: id, also: null, pane: 'path' };
+    s.ide = { ...openPart(D, s1, h.source, h.part, lineOfHop(D, s1, h)), act: c.app.acts.indexOf(act), hop: id, also: null, pane: 'path' };
     return true;
   }
   if (k === 'find') {
@@ -266,9 +274,10 @@ function boardOf(D, S) {
   let b = boards.get(I);
   if (!b) {
     const kernelOf = (/** @type {string} */ p) => c.P.kernels.profiles[p]?.kernel ?? D.kernel.kernel.id, asks = c.B.effects.find((/** @type {any} */ e) => e.own && e.source === c.source);
-    const ends = c.fx && c.fx.expect.source === c.source && !I.run.live ? c.fx.expect.outcome : null;
-    const records = { runs: c.run ? true : null, ends, properties: Object.fromEntries(c.proven.properties.map((/** @type {any} */ p) => [p.id, p.breaks.map((/** @type {any} */ x) => `${x.provider} ${D.ide.bar.effect[x.effect] ?? x.effect}`)])), admission: I.receipt?.admission ?? null, draft: admissionOf(c.P, c.same || c.side === 'draft' ? c.G : c.B) };
-    const rules = ruled(D.ide.ties, src, { kernelOf, records, vars: { asks: asks ? `provider:${asks.provider}` : 'capability' }, properties: c.proven.properties.map((/** @type {any} */ p) => { const x = p.breaks.find((/** @type {any} */ y) => y.source === c.source); return { property: p.id, word: p.word, end: x ? `provider:${x.provider}` : 'capability', key: p.id }; }) });
+    const want = c.fx && c.fx.expect.source === c.source && !I.run.live ? c.fx.expect : null, ends = want?.outcome ?? null;
+    const shows = want?.shows ?? null, draws = src.steps.findLast((/** @type {any} */ s) => s.provider && s.expression?.fields?.view)?.provider;
+    const records = { runs: c.run ? true : null, ends, shows, shown: shows === null ? null : says(c.app.tree, shows) ? shows : (c.app.acts.at(-1).fresh?.added ?? []).flatMap((/** @type {any} */ n) => (n.text ? [n.text] : [])).join(' '), properties: Object.fromEntries(c.proven.properties.map((/** @type {any} */ p) => [p.id, p.breaks.map((/** @type {any} */ x) => `${x.provider} ${D.ide.bar.effect[x.effect] ?? x.effect}`)])), admission: I.receipt?.admission ?? null, draft: c.P.live ? admissionOf(c.P, c.same || c.side === 'draft' ? c.G : c.B) : null };
+    const rules = ruled(D.ide.ties, src, { kernelOf, records, vars: { asks: asks ? `provider:${asks.provider}` : 'capability', draws: draws ? `provider:${draws}` : 'capability' }, properties: c.proven.properties.map((/** @type {any} */ p) => { const x = p.breaks.find((/** @type {any} */ y) => y.source === c.source); return { property: p.id, word: p.word, end: x ? `provider:${x.provider}` : 'capability', key: p.id }; }) });
     const o = { designated: kernelOf, board: src.id }, run = c.run ? { ...c.run, label: c.fx.label, expect: ends ? { outcome: ends } : null } : null;
     b = { rules, run, still: stillOf(rules, records, o), ties: run ? tiesOfRun(src, run, rules, records, o) : {} };
     boards.set(I, b);
@@ -383,7 +392,7 @@ function previewHtml(D, S) {
   const names = new Map(app ? [...uiOf(app.tree, app.open)].map(([k, v]) => [v.node, k]) : []), act = app?.acts.at(-1), fresh = new Set(!busy && act?.ui && act.fresh ? [...act.fresh.added, ...act.fresh.changed.map((/** @type {any} */ x) => x.node)] : []);
   const pin = c.rev ? `<span class="fk-pin${c.changed ? ' is-old' : ''}">${icon(c.changed ? 'stale' : 'pin')}${esc(fill(c.changed ? W.changed : W.running, { n: c.rev.n }))}</span>` : '';
   const body = !app ? `<p class="ed-note">${icon('info')}<span>${esc(W.waits)}</span></p>` : `${app.caught ? `<p class="ed-note is-red">${icon('alert')}<span>${esc(fill(W.caught, { step: app.caught.step ?? app.caught.side }))}</span></p>` : ''}<div class="fk-ui">${uiHtml(app.tree, names, app.open, fresh)}</div>`;
-  return `<section class="fk-idp fk-idprev" aria-label="${esc(W.head)}"><header class="fk-idh">${icon('desktop')}<b>${esc(W.head)}</b>${pin}${guide('info', W.head, W.about, 'icon-only')}</header>${c.fx ? `<small class="fk-on">${icon(I.run.live ? 'bolt' : 'fixture')}${esc(I.run.live ? fill(W.live, { at: c.P.live.receipt.at.slice(11, 16) }) : c.fx.label)}</small>` : ''}<div class="fk-uibox">${body}</div></section>`;
+  return `<section class="fk-idp fk-idprev" aria-label="${esc(W.head)}"><header class="fk-idh">${icon('desktop')}<b>${esc(W.head)}</b>${guide('info', W.head, W.about, 'icon-only')}</header>${pin}${c.fx ? `<small class="fk-on">${icon(I.run.live ? 'bolt' : 'fixture')}${esc(I.run.live ? fill(W.live, { at: c.P.live.receipt.at.slice(11, 16) }) : c.fx.label)}</small>` : ''}<div class="fk-uibox">${body}</div></section>`;
 }
 
 // ------------------------------------------------------------------ the pane under the board
@@ -401,6 +410,12 @@ const worth = (c) => { const fs = c.draft.findings, gone = fs.some((/** @type {a
 /** The part open: its SEJ, beside where it was written and what was asked of it. @param {any} D @param {any} S */
 function sejHtml(D, S) {
   const W = D.ide.sej, I = S.ide, c = here(D, S), src = c.B.sources[c.source];
+  // An import picked: the steps that came across from the file it names, or the package's calls, together.
+  if (!I.part && I.also?.length) {
+    const came = src.steps.filter((/** @type {any} */ s) => I.also.includes(`operation:${s.name}`) || (s.provider && I.also.includes(`provider:${s.provider}`)));
+    const imp = c.B.imports.find((/** @type {any} */ i) => I.hit && i.file === I.hit.file && i.line === I.hit.line);
+    if (came.length) return `<div class="fk-two fk-sejpane"><pre class="sej-out fk-json">${paint(D, 'json', fold(Object.fromEntries(came.map((/** @type {any} */ s) => [s.name, { ...(s.provider ? { provider: s.provider } : {}), expression: s.expression }])), 52).join('\n'))}</pre><div><h4>${icon('link')}<span>${esc(fill(W.came, { file: imp?.to ?? imp?.from ?? '' }))}</span></h4><ul class="fk-wrotes">${came.map((/** @type {any} */ s) => `<li>${btn(`part:${s.provider ? `provider:${s.provider}` : `operation:${s.name}`}`, esc(s.name), 'fk-link')}</li>`).join('')}</ul></div></div>`;
+  }
   if (!I.part) return `<p class="ed-note">${icon('info')}<span>${esc(W.none)}</span></p>`;
   const [kind, ...rest] = I.part.split(':'), key = rest.join(':'), steps = src.steps.filter((/** @type {any} */ s) => (kind === 'provider' ? s.provider === key : s.name === key || s.name === key.replace(/-request$/, '')));
   const op = kind === 'provider' ? operationOf(c.P, key) : steps[0]?.provider ? operationOf(c.P, steps[0].provider) : null, out = src.outcomes.find((/** @type {any} */ o) => kind === 'variant' && o.id === key);
@@ -414,14 +429,16 @@ function sejHtml(D, S) {
   const contract = op ? `<h4>${icon('contract')}<span>${esc(W.contract)}</span></h4><ul class="fk-io"><li><b>${esc(W.takes)}</b>${inlineOf(D, Object.fromEntries(Object.entries(op.request.properties ?? {}).map(([k, v]) => [k, /** @type {any} */ (v).type])))}</li><li><b>${esc(W.answers)}</b>${inlineOf(D, Object.fromEntries(Object.entries(op.answer.properties ?? {}).map(([k, v]) => [k, /** @type {any} */ (v).type])))}</li></ul><small class="fk-on">${icon('plug')}${esc(fill(W.does, { word: op.provider, effect: D.ide.bar.effect[op.effect] }))} · ${esc(fill(W.kernel, { kernel: c.P.kernels.kernels.find((/** @type {any} */ k) => k.id === op.kernel)?.word ?? op.kernel }))}</small>` : '';
   return `<div class="fk-two fk-sejpane"><pre class="sej-out fk-json">${paint(D, 'json', fold(held, 52).join('\n'))}</pre><div><h4>${icon('target')}<span>${esc(op && !out ? W.authority : W.spec)}</span></h4><p class="fk-asked">${esc(asked ?? '')}</p>${wrote ? `<h4>${icon('file')}<span>${esc(W.wrote)}</span></h4><ul class="fk-wrotes">${wrote}</ul>` : ''}${contract}</div></div>`;
 }
+/** A value's JSON folded to the pane, so a change reads without a scroll; any other text as it is. @param {string} t */
+const tight = (t) => { try { return fold(JSON.parse(t), 58).join('\n'); } catch { return t; } };
 /** What the last edit did to the SEJ, source by source. @param {any} D @param {any} S */
 function changeHtml(D, S) {
   const W = D.ide.change, I = S.ide, c = here(D, S), was = I.was ? readProject(D, c.P, I.was) : null;
   if (!was) return `<p class="ed-note">${icon('info')}<span>${esc(W.none)}</span></p>`;
-  const ids = [...new Set([...Object.keys(c.G.sources), ...Object.keys(was.sources ?? {})])].filter((id) => canonical(c.G.sources[id] ?? null) !== canonical(was.sources?.[id] ?? null));
+  const ids = changedIn(was, c.G);
   if (!ids.length) return `<p class="ed-note">${icon('check-circle')}<span>${esc(W.same)}</span></p>`;
   const bare = (/** @type {any} */ x) => x ?? null;
-  return `<section class="sej-strip fk-strip fk-idstrip">${ids.map((id) => stripHtmlOf(stripOfSources(bare(was.sources?.[id]), bare(c.G.sources[id]), { D: D.cm }), { D: D.cm, W: D.cm.strip, paint: (/** @type {string} */ l, /** @type {string} */ t) => paint(D, l, t) })).join('')}</section>`;
+  return `<section class="sej-strip fk-strip fk-idstrip">${ids.map((id) => stripHtmlOf(stripOfSources(bare(was.sources?.[id]), bare(c.G.sources[id]), { D: D.cm }), { D: D.cm, W: D.cm.strip, paint: (/** @type {string} */ l, /** @type {string} */ t) => paint(D, l, tight(t)) })).join('')}</section>`;
 }
 /** The way the last press went. @param {any} D @param {any} S */
 function pathHtml(D, S) {
@@ -436,7 +453,7 @@ function pathHtml(D, S) {
     const { added, changed } = h.value;
     return added.length ? `<b>${esc(fill(W.added, { n: added.length }))}</b><span>${esc(added.slice(0, 3).join(' · '))}</span>` : changed.length ? `<b>${esc(changed[0].now)}</b>` : `<b>${esc(W.nothing)}</b>`;
   };
-  return `<ol class="fk-hops">${hops.map((/** @type {any} */ h) => { const K = W.kinds[h.kind], f = formsOf(c.RR, h.source, h.part).find((/** @type {any} */ x) => x.file); return `<li class="fk-hop tone-${h.kind === 'call' ? 'violet' : h.kind === 'state' ? 'green' : h.kind === 'draw' ? 'cyan' : 'gold'}${S.ide.hop === h.id ? ' on' : ''}${playing ? ' is-wait' : ''}" data-t="hop:${esc(h.id)}" tabindex="0">${icon(K.glyph)}<small>${esc(K.word)}</small><span class="fk-hv">${says(h)}</span><span class="fk-hs">${esc(h.source?.replace(`${c.P.id}-`, '') ?? '')}${f && h.kind !== 'opens' ? ` · ${esc(last(f.file))}` : ''}</span></li>`; }).join(`<li class="fk-harrow" aria-hidden="true">${icon('arrow-right')}</li>`)}</ol>`;
+  return `<ol class="fk-hops">${hops.map((/** @type {any} */ h) => { const K = W.kinds[h.kind], f = h.source ? lineOfHop(D, S, h) : null; return `<li class="fk-hop tone-${h.kind === 'call' ? 'violet' : h.kind === 'state' ? 'green' : h.kind === 'draw' ? 'cyan' : 'gold'}${S.ide.hop === h.id ? ' on' : ''}${playing ? ' is-wait' : ''}" data-t="hop:${esc(h.id)}" tabindex="0">${icon(K.glyph)}<small>${esc(K.word)}</small><span class="fk-hv">${says(h)}</span><span class="fk-hs">${esc(h.source?.replace(`${c.P.id}-`, '') ?? '')}${f && h.kind !== 'opens' ? ` · ${esc(last(f.file))}:${f.line}` : ''}</span></li>`; }).join(`<li class="fk-harrow" aria-hidden="true">${icon('arrow-right')}</li>`)}</ol>`;
 }
 /** The receipt of the live run, and whether it still covers the draft. @param {any} D @param {any} S */
 function receiptHtml(D, S) {
@@ -481,7 +498,7 @@ export function ideDock(D, S) {
   const turns = I.turns.map((/** @type {any} */ t) => `<li class="fk-say is-${t.by}">${icon(t.by === 'agent' ? 'sparkle' : 'user')}<div><span>${esc(t.says)}</span>${(t.wrote ?? []).map((/** @type {any} */ w) => `<small class="fk-on">${icon('file')}${esc(fill(W.wrote, { file: last(w.file), added: w.added, removed: w.removed }))}</small>`).join('')}</div></li>`).join('');
   const M = found.length ? boardOf(D, S) : null, pins = M ? { board: sha256(canonical({ lay: M.lay.parts.map((/** @type {any} */ p) => [p.t, p.x, p.y]), marks: M.marks })), circuit: c.G.digest, properties: sha256(canonical(c.P.intent.properties)), fixtures: sha256(canonical(c.draft.runs.map((/** @type {any} */ r) => [r.f.id, r.outcome]))) } : {};
   const rev = I.revs.find((/** @type {any} */ r) => r.digest === c.G.digest), looked = found.length ? `<h4>${icon('inspect')}<span>${esc(W.looked)}</span></h4><div class="fk-pins">${Object.entries(W.evidence).map(([k, e]) => guide(/** @type {any} */ (e).glyph, /** @type {any} */ (e).word, `${/** @type {any} */ (pins)[k].slice(0, 23)}…${rev ? `\n${fill(W.pinned, { n: rev.n, digest: short(rev.digest) })}` : ''}`)).join('')}</div>` : '';
-  return `<aside class="ag-dock fk-dock fk-iddock" aria-label="${esc(D.shell.dock.label)}"><header>${icon('sparkle')}<div><b>${esc(W.title)}</b><small>${esc(W.line)}</small></div>${btn('agent', icon('x'), 'tb icon-only', D.shell.dock.label)}</header><ol class="fk-says">${turns}</ol>${findingsHtml(D, S, found, 'in-dock')}${looked}<div class="fk-compose"><textarea class="fk-ask" data-t="input:ask" data-form="ask" rows="2" placeholder="${esc(W.ask)}" aria-label="${esc(W.ask)}">${esc(S.form.ask ?? '')}</textarea>${btn('ask:go', icon('arrow-up'), 'act primary icon-only', W.send)}</div></aside>`;
+  return `<aside class="ag-dock fk-dock fk-iddock" aria-label="${esc(D.shell.dock.label)}"><header>${icon('sparkle')}<div><b>${esc(W.title)}</b><small>${esc(W.line)}</small></div>${btn('agent', icon('x'), 'tb icon-only', D.shell.dock.label)}</header><ol class="fk-says" data-n="${I.turns.length}">${turns}</ol>${findingsHtml(D, S, found, 'in-dock')}${looked}<div class="fk-compose"><textarea class="fk-ask" data-t="input:ask" data-form="ask" rows="2" placeholder="${esc(W.ask)}" aria-label="${esc(W.ask)}">${esc(S.form.ask ?? '')}</textarea>${btn('ask:go', icon('arrow-up'), 'act primary icon-only', W.send)}</div></aside>`;
 }
 
 export { composed };

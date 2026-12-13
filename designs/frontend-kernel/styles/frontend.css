@@ -584,7 +584,7 @@ mark.fk-by.is-model { background: color-mix(in srgb, var(--violet) 26%, transpar
 .fk-srcs { overflow-x: auto; scrollbar-width: none; } .fk-sides .seg-b.on { color: var(--amber); }
 
 /* The running UI, in the theme's own plain controls. */
-.fk-pin { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; color: var(--green); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .fk-pin .ic { width: 11px; height: 11px; } .fk-pin.is-old { color: var(--amber); }
+.fk-pin { display: flex; align-items: baseline; gap: 5px; font-size: 11.5px; font-weight: 600; line-height: 1.35; color: var(--green); padding: 6px 10px 0; } .fk-pin .ic { width: 11px; height: 11px; flex: none; align-self: center; } .fk-pin.is-old { color: var(--amber); }
 .fk-on { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--ink3); padding: 4px 10px 0; } .fk-on .ic { width: 11px; height: 11px; flex: none; }
 .fk-uibox { flex: 1 1 auto; min-height: 0; overflow: auto; padding: 8px 10px 10px; } .fk-uibox > .ed-note { font-size: 12px; } .ed-note.is-red, .ed-note.is-red .ic { color: var(--red); }
 .fk-ui { font: 13px/1.45 Inter, system-ui, sans-serif; color: var(--ink); display: grid; gap: 9px; align-content: start; }
@@ -600,7 +600,7 @@ mark.fk-by.is-model { background: color-mix(in srgb, var(--violet) 26%, transpar
 .fk-idbody { flex: 1 1 auto; min-height: 0; overflow: auto; padding: 6px 8px; } .fk-idpane > .fk-idh > .tb { margin-left: auto; }
 .fk-idbody h4 { margin: 2px 0 4px; } .fk-idbody > .ed-note { font-size: 12px; }
 .fk-checks.has-found { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; align-items: start; }
-.fk-idbody .fk-tieout { border: 0; padding: 0; background: none; overflow: visible; } .fk-checks:not(.has-found) .fk-ties { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 3px 8px; } .fk-checks:not(.has-found) .fk-tiegroup { grid-column: 1 / -1; }
+.fk-idbody .fk-tieout { grid-area: auto !important; border: 0; padding: 0; background: none; overflow: visible; } .fk-checks:not(.has-found) .fk-ties { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 3px 8px; } .fk-checks:not(.has-found) .fk-tiegroup { grid-column: 1 / -1; }
 .fk-finds { display: grid; gap: 6px; }
 .fk-find { --tone: var(--amber); display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 8px; text-align: left; border: 1px solid color-mix(in srgb, var(--tone) 55%, var(--line2)); border-left: 3px solid var(--tone); border-radius: 9px; background: color-mix(in srgb, var(--tone) 8%, var(--panel)); color: var(--ink); padding: 7px 9px; cursor: pointer; font: inherit; }
 .fk-find.tone-red { --tone: var(--red); } .fk-find > .ic { width: 17px; height: 17px; color: var(--tone); margin-top: 1px; } .fk-find > span { display: grid; gap: 2px; } .fk-find b { font-size: 12.5px; } .fk-find span span { font-size: 12px; line-height: 1.4; color: var(--ink2); } .fk-find small { font-size: 11px; color: var(--ink3); }
@@ -609,7 +609,7 @@ mark.fk-by.is-model { background: color-mix(in srgb, var(--violet) 26%, transpar
 .fk-board .fk-sejpane pre.sej-out.fk-json { overflow: auto; max-height: none; white-space: pre; } .fk-sejpane pre code.ca-paint { white-space: pre; } .fk-asked { margin: 0 0 6px; font-size: 12px; line-height: 1.4; color: var(--ink2); }
 .fk-wrotes { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; } .fk-wrotes li { display: flex; align-items: baseline; gap: 7px; min-width: 0; font-size: 11px; } .fk-wrotes code { font: 11px "JetBrains Mono", Consolas, monospace; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .fk-wrotes .fk-link { font-size: 11px; flex: none; margin: 0; }
 .fk-io { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; font-size: 11px; } .fk-io b { font-weight: 600; color: var(--ink3); margin-right: 6px; } .fk-io code { font-size: 11px; } .fk-sejpane .fk-on { padding: 4px 0 0; }
-.fk-idstrip.sej-strip { margin: 0; padding: 0; border: 0; background: none; } .fk-idstrip :is(code, small, .strip-path) { overflow-wrap: anywhere; }
+.fk-idstrip.sej-strip { margin: 0; padding: 0; border: 0; background: none; } .fk-idstrip :is(code, small, .strip-path) { overflow-wrap: anywhere; } .fk-idstrip pre, .fk-idstrip code.ca-paint { font-size: 11px; line-height: 15px; }
 .fk-hops { list-style: none; margin: 0; padding: 0; display: flex; align-items: stretch; gap: 3px; min-height: 100%; }
 .fk-hop { --tone: var(--gold); flex: 1 1 0; min-width: 84px; display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; justify-items: start; gap: 3px; border: 1px solid color-mix(in srgb, var(--tone) 45%, var(--line2)); border-top: 3px solid var(--tone); border-radius: 9px; padding: 7px 8px; background: var(--panel); cursor: pointer; min-height: 92px; overflow: hidden; }
 .fk-hop.tone-violet { --tone: var(--violet); } .fk-hop.tone-green { --tone: var(--green); } .fk-hop.tone-cyan { --tone: var(--cyan, var(--blue)); }
@@ -620,11 +620,11 @@ mark.fk-by.is-model { background: color-mix(in srgb, var(--violet) 26%, transpar
 .fk-receipt { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); } .fk-covers { --tone: var(--green); display: grid; justify-items: start; gap: 4px; border: 1px solid var(--tone); border-radius: 11px; padding: 11px 12px; background: color-mix(in srgb, var(--tone) 10%, var(--panel)); } .fk-covers.tone-red { --tone: var(--red); } .fk-covers .ic { width: 24px; height: 24px; color: var(--tone); } .fk-covers b { font-size: 14px; } .fk-covers span { font-size: 12px; color: var(--ink2); line-height: 1.4; }
 
 /* The agent beside it */
-.fk-iddock .fk-says { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.ag-dock.fk-iddock { overflow: visible; } .fk-iddock > .fk-says { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; align-content: start; flex: 1 1 0; min-height: 80px; overflow: auto; }
 .fk-say { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 8px; font-size: 12.5px; line-height: 1.45; } .fk-say > .ic { width: 17px; height: 17px; color: var(--violet); margin-top: 2px; } .fk-say.is-you > .ic { color: var(--blue); }
 .fk-say.is-you > div { background: var(--panel); border: 1px solid var(--line); border-radius: 9px; padding: 6px 9px; } .fk-say .fk-on { padding: 3px 0 0; font-family: "JetBrains Mono", Consolas, monospace; }
 .fk-pins { display: flex; gap: 4px; } .fk-pins .fk-g .chip { border: 1px solid var(--line); border-radius: 8px; } .fk-iddock .fk-pins .fk-g .chip .pop { left: 0; right: auto; width: 250px; }
 .fk-pins .fk-g .chip-w { display: none; } .fk-pins .fk-g .chip { width: 30px; padding: 0; justify-content: center; } .fk-pins .fk-g:nth-child(n+3) .chip .pop { left: -60px; }
-.fk-compose { margin-top: auto; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; align-items: end; } .fk-compose .fk-ask { margin: 0; } .fk-compose .act { width: 38px; padding: 0; justify-content: center; }
+.fk-iddock > .fk-compose { margin-top: 0; } .fk-compose { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; align-items: end; } .fk-compose .fk-ask { margin: 0; } .fk-compose .act { width: 38px; padding: 0; justify-content: center; }
 @media (max-width: 1000px) { .fk-stage > .fk-idpage { overflow: auto; } .fk-board.fk-ide { height: auto; grid-template-columns: minmax(0, 1fr); grid-template-rows: none; } .fk-idleft { grid-template-rows: auto 320px; } .fk-idright { grid-template-rows: 380px auto; } .fk-idlow { height: auto; grid-template-columns: minmax(0, 1fr); } .fk-idprev { width: auto; min-height: 200px; } .fk-idbar { flex-wrap: wrap; } .viewbar:has(.fk-idbar) { height: auto; flex-wrap: wrap; padding-block: 6px; } .fk-stage.has-dock:has(> .fk-iddock) { grid-template-columns: minmax(0, 1fr); } }
 .fk-fx.tone-plain { --tone: var(--ink3); } .fk-fx.tone-plain b { color: var(--ink2); }

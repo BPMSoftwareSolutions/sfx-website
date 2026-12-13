@@ -60,12 +60,13 @@
     "unread": "The code can't be read yet, so there's no circuit to draw.",
     "zoom": { "in": "Zoom in", "out": "Zoom out", "fit": "Fit" },
     "groups": {
-      "asked": { "glyph": "target", "word": "What you asked for", "says": "Where this fixture's run should end, and each property you declared, over every call the circuits can reach." },
+      "asked": { "glyph": "target", "word": "What you asked for", "says": "Where this fixture's run should end, what the page should say then, and each property you declared, over every call the circuits can reach." },
       "calls": { "glyph": "plug", "word": "Each provider it calls", "says": "Every request and answer held to the provider's contract, and every call run by the kernel its profile names." },
       "admitted": { "glyph": "admission", "word": "What the estate admitted", "says": "The revision, the providers and the scope it was admitted with, beside the draft as it stands." }
     },
     "ties": {
       "outcome": "It ends where you asked",
+      "shows": "The page says it",
       "property": "{word}, on every path",
       "calls": "Calls to {provider} hold its contract",
       "kernel": "{provider} runs on its kernel",
@@ -75,6 +76,7 @@
     },
     "at": {
       "outcome": ["Asked for", "The run ended at"],
+      "shows": ["It should say", "The page says"],
       "property": ["Calls allowed to break it", "Calls that break it"],
       "calls": ["Contract findings", "Found on its calls"],
       "kernel": ["Its profile names", "Run by"],
@@ -110,6 +112,7 @@
     "model": "named by the model",
     "spec": "What you asked for",
     "authority": "What it does",
+    "came": "Came from {file}",
     "contract": "Its contract",
     "takes": "takes",
     "answers": "answers",
@@ -167,6 +170,7 @@
   },
   "ties": [
     { "id": "outcome", "group": "asked", "needs": "ends", "at": ["outcome", "outcome"], "expected": { "op": "path", "path": "expect" }, "observed": { "op": "path", "path": "outcome" } },
+    { "id": "shows", "group": "asked", "needs": "shows", "at": ["outcome", "{draws}"], "expected": { "op": "path", "path": "shows" }, "observed": { "op": "path", "path": "shown" } },
     { "id": "property", "each": "property", "group": "asked", "at": ["{end}", "{end}"], "expected": { "op": "literal", "value": [] }, "observed": { "op": "path", "path": "properties.{property}" } },
     { "id": "calls", "each": "provider", "group": "calls", "needs": "runs", "at": ["provider:{provider}", "provider:{provider}"], "expected": { "op": "literal", "value": { "requests": 0, "answers": 0 } }, "observed": { "op": "object", "fields": { "requests": { "op": "path", "path": "hosts.{provider}.requests" }, "answers": { "op": "path", "path": "hosts.{provider}.answers" } } } },
     { "id": "kernel", "each": "provider", "group": "calls", "needs": "runs", "at": ["kernel:{kernel}", "provider:{provider}"], "expected": { "op": "path", "path": "hosts.{provider}.designated" }, "observed": { "op": "path", "path": "hosts.{provider}.resolved" } },

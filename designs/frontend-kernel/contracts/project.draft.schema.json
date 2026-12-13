@@ -17,6 +17,7 @@
     "open": { "$ref": "#/$defs/file" },
     "from": { "type": "string", "description": "A sibling design's folder the files are read from, where the project's own folder keeps none." },
     "files": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/file" } },
+    "named": { "$ref": "#/$defs/id", "description": "A converted module (data/modules) whose outcome names the model already gave: read there, never named twice." },
     "revision": { "type": "integer", "minimum": 1, "description": "The number its next revision takes." },
     "intent": {
       "type": "object",
@@ -51,7 +52,7 @@
         "type": "object",
         "additionalProperties": false,
         "required": ["id", "label", "given", "answers", "do", "expect"],
-        "properties": { "id": { "$ref": "#/$defs/id" }, "label": { "$ref": "#/$defs/words" }, "added": { "type": "boolean", "description": "Added while the scene plays, by a beat's fixtures." }, "given": { "type": "object" }, "answers": { "type": "object", "description": "Each provider's mocked answer, by the provider." }, "do": { "type": "array", "items": { "type": "string", "pattern": "^ui:[a-z0-9-]+$" }, "description": "What it presses in the UI once it's open." }, "expect": { "type": "object", "additionalProperties": false, "required": ["source", "outcome"], "properties": { "source": { "$ref": "#/$defs/id" }, "outcome": { "type": "string" } } } }
+        "properties": { "id": { "$ref": "#/$defs/id" }, "label": { "$ref": "#/$defs/words" }, "added": { "type": "boolean", "description": "Added while the scene plays, by a beat's fixtures." }, "given": { "type": "object" }, "answers": { "type": "object", "description": "Each provider's mocked answer, by the provider." }, "do": { "type": "array", "items": { "type": "string", "pattern": "^ui:[a-z0-9-]+$" }, "description": "What it presses in the UI once it's open." }, "expect": { "type": "object", "additionalProperties": false, "required": ["source", "outcome"], "properties": { "source": { "$ref": "#/$defs/id" }, "outcome": { "type": "string" }, "shows": { "$ref": "#/$defs/words", "description": "The words an element of the page should say once its presses are made." } } } }
       }
     },
     "live": {

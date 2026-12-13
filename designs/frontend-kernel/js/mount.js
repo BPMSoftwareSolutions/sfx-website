@@ -84,9 +84,13 @@ function render(state = S) {
   const ed = /** @type {HTMLElement | null} */ (app.querySelector('.fk-ed[data-hit]')), hit = ed ? `${S.ide?.tab}:${ed.dataset.hit}` : '';
   if (ed && hit !== shownHit && ed.dataset.hit) within(ed.querySelector('.is-hit'));
   shownHit = hit;
+  // The agent's thread stands at its last turn when one is added.
+  const says = /** @type {HTMLElement | null} */ (app.querySelector('.fk-says'));
+  if (says && says.dataset.n !== shownTurn) says.scrollTop = says.scrollHeight;
+  shownTurn = says?.dataset.n ?? '';
   requestAnimationFrame(place);
 }
-let shownSel = /** @type {string | null} */ (null), shownHit = '';
+let shownSel = /** @type {string | null} */ (null), shownHit = '', shownTurn = '';
 const camera = boardCamera(app, D.look.camera, () => hooks.speed);
 /** A part brought into the view of whatever scrolls it inside its panel: a line of the editor, a row of a pane. @param {Element | null} x */
 function within(x) {

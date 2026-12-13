@@ -1,0 +1,115 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "click",
+  "title": "Click it, trace the click",
+  "about": "The console's own declaration tree, two files of it, running inside the IDE. You press its arrow and three rows open, and the way that press went stands under the board, from the event to the exact line that put the rows there. Then you open one with nothing inside. Every check holds, and it still looks broken. You and the agent each change a line in the same draft while the preview stays on revision twelve, and then you run thirteen and trace the same press to the line that's new.",
+  "project": "navigation",
+  "start": { "screen": "ide" },
+  "chapters": [
+    {
+      "id": "press",
+      "title": "Press it",
+      "beats": [
+        {
+          "id": "run",
+          "say": "This is the tree the console opens a declaration with. It's two files, and nothing about it is running yet. Run the circuit, and it opens in the preview.",
+          "do": [{ "click": "run:go" }]
+        },
+        {
+          "id": "open",
+          "say": "This declaration has three things inside it. Press it the way you would anywhere, and three rows open.",
+          "do": [{ "click": "ui:declared-authority-3-members" }]
+        },
+        {
+          "id": "kept",
+          "say": "Underneath is the way your press went. It raised one event, and the circuit that heard it kept one thing, that this branch is open now.",
+          "do": [{ "click": "hop:event" }, { "click": "hop:state" }]
+        },
+        {
+          "id": "drew",
+          "say": "Then the page was drawn again. Press that step, and you're on the line that put those rows there. Take that line out and the rows are gone, and that's how the IDE knows it's the one.",
+          "do": [{ "click": "hop:draw" }]
+        }
+      ]
+    },
+    {
+      "id": "empty",
+      "title": "Nothing inside",
+      "beats": [
+        {
+          "id": "none",
+          "say": "Now open a declaration with nothing inside it. The fixture runs, and every check holds.",
+          "do": [{ "click": "fx:ide:1" }]
+        },
+        {
+          "id": "nothing",
+          "say": "So you press it, and nothing happens. The code did what it was told, and it still looks broken to anyone using it. You had to see that yourself.",
+          "do": [{ "click": "ui:declared-authority-0-items" }]
+        }
+      ]
+    },
+    {
+      "id": "draft",
+      "title": "Change it together",
+      "beats": [
+        {
+          "id": "say",
+          "say": "So you say what you'd want to see there.",
+          "do": [{ "type": "input:ask", "text": "When there's nothing inside, say so." }, { "click": "ask:go" }]
+        },
+        {
+          "id": "agent",
+          "by": "agent",
+          "say": "The agent adds one line, and a fixture that opens an empty one and reads the page for those words. The preview hasn't moved. It says the draft changed, and that you're still on twelve.",
+          "note": "When a branch opens with nothing in it, it says so now. I added a fixture that opens an empty one and reads the page for those words.",
+          "do": [{ "turn": "agent" }],
+          "edits": [
+            {
+              "file": "circuit/navigation.js",
+              "find": ["    more.hidden=index>=entries.length;"],
+              "put": ["    if(!entries.length) children.append(el('p',{class:'muted',text:'Nothing declared inside.'}));", "    more.hidden=index>=entries.length;"]
+            }
+          ],
+          "fixtures": ["opened"]
+        },
+        {
+          "id": "you",
+          "say": "You saw something too. One of those rows said one items. So you fix that line yourself, in the same draft, and the circuit takes both changes.",
+          "do": [
+            { "click": "agent" },
+            {
+              "type": "at:circuit/navigation.js:27",
+              "text": "  const entries=Object.entries(value),root=el('details',{class:'authority-tree'},[el('summary',{text:`${label} · ${entries.length} ${Array.isArray(value)?'item':'member'}${entries.length===1?'':'s'}`})]);"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "again",
+      "title": "Press it again",
+      "beats": [
+        {
+          "id": "thirteen",
+          "say": "Run the draft, and it's revision thirteen. The preview, the board and the trace all move to it together. Press the empty one again, and now it tells you.",
+          "do": [{ "click": "run:go" }, { "click": "ui:declared-authority-0-items" }]
+        },
+        {
+          "id": "line",
+          "say": "And where did that come from? Press what you see, and it's the line the agent wrote a minute ago, the only one that drew anything on this press.",
+          "do": [{ "click": "hop:shows" }]
+        },
+        {
+          "id": "held",
+          "say": "You won't have to look for it again. The new fixture opens an empty one by itself, and this check reads the page for the words.",
+          "do": [{ "click": "fx:ide:2" }, { "click": "tie:shows" }]
+        },
+        {
+          "id": "three",
+          "say": "Then go back to the one with three inside, and press it once more. The rows are there, and it says one item, the way you wrote it.",
+          "do": [{ "click": "fx:ide:0" }, { "click": "ui:declared-authority-3-members" }]
+        }
+      ]
+    }
+  ]
+}

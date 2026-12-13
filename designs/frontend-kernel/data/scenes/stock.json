@@ -360,7 +360,7 @@
         },
         {
           "id": "later",
-          "say": "Say you type a reservation back in later. It reads as a different circuit with a new effect, and that receipt doesn't cover it.",
+          "say": "Type the reservation back in, and it's revision three again, the one that writes. The receipt was for revision four, so it doesn't cover this.",
           "do": [
             {
               "type": "at:src/stock.js:7",
@@ -377,7 +377,7 @@
         },
         {
           "id": "undo",
-          "say": "Undo it, and it's the same circuit again, digest and all. The receipt covers what's on your screen, and everything you asked for holds.",
+          "say": "Undo it, and you're back on revision four, digest and all. The receipt covers what's on your screen, and everything you asked for holds.",
           "do": [
             {
               "click": "undo"

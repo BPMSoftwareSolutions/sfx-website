@@ -1,0 +1,86 @@
+{
+  "$schema": "../../../contracts/project.draft.schema.json",
+  "id": "navigation",
+  "name": "Declaration tree",
+  "glyph": "layers",
+  "about": "The console's own declaration tree, two files of it, as the coding agent's copy keeps them. A declaration opens as a tree whose members are drawn only when a person opens them.",
+  "scene": "click",
+  "entry": "circuit/navigation.js",
+  "open": "circuit/navigation.js",
+  "from": "coding-agent/data/code/live-circuit",
+  "files": [
+    "circuit/navigation.js",
+    "circuit/dom.js"
+  ],
+  "named": "navigation",
+  "revision": 12,
+  "intent": {
+    "asks": "Show what's inside a declaration when someone opens it.",
+    "only": "what it holds",
+    "outcomes": [],
+    "properties": []
+  },
+  "operations": [],
+  "examples": {
+    "three": {
+      "$deck": {
+        "circuit": "sql-database-reader",
+        "detail": "capability"
+      },
+      "body": "then"
+    },
+    "none": {
+      "$deck": {
+        "circuit": "sql-database-reader",
+        "detail": "capability"
+      },
+      "body": "then.named"
+    }
+  },
+  "fixtures": [
+    {
+      "id": "three",
+      "label": "Three inside",
+      "given": {
+        "$example": "three"
+      },
+      "answers": {},
+      "do": [],
+      "expect": {
+        "source": "navigation-render-detail",
+        "outcome": "DRAWN"
+      }
+    },
+    {
+      "id": "none",
+      "label": "Nothing inside",
+      "given": {
+        "$example": "none"
+      },
+      "answers": {},
+      "do": [],
+      "expect": {
+        "source": "navigation-render-detail",
+        "outcome": "DRAWN"
+      }
+    },
+    {
+      "id": "opened",
+      "label": "Opened, nothing inside",
+      "added": true,
+      "given": {
+        "$example": "none"
+      },
+      "answers": {},
+      "do": [
+        "ui:declared-authority-0-items"
+      ],
+      "expect": {
+        "source": "navigation-render-detail",
+        "outcome": "DRAWN",
+        "shows": "Nothing declared inside."
+      }
+    }
+  ],
+  "live": null
+}

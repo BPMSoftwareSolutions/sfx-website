@@ -187,7 +187,8 @@ function projectsOf(ajv, kernels) {
       return { ...o, effect: e.effect, authority: e.authority, request: { type: 'object', additionalProperties: false, required: Object.keys(e.passes), properties: Object.fromEntries(Object.entries(e.passes).map(([k, g]) => [k, given[/** @type {string} */ (g)]])) }, answer: e.returns };
     });
     const examples = Object.fromEntries(Object.entries(P.examples).map(([k, v]) => { const x = /** @type {any} */ (v); if (!x?.$deck) return [k, v]; const d = deckOf(x.$deck); return [k, x.body ? { ...d, detail: { ...d.detail, body: memberOf(d.detail.body, x.body) } } : d]; }));
-    out[id] = { ...P, texts, operations, examples, contracts: Object.fromEntries(operations.map((/** @type {any} */ o) => [o.provider, { request: o.request, answer: o.answer }])), kernels: { kernels: kernels.kernels, profiles: { ...kernels.profiles, ...Object.fromEntries(operations.map((/** @type {any} */ o) => [o.provider, { kernel: o.kernel }])) } } };
+    const names = P.named ? mine(`data/modules/${P.named}.json`).model.names : {};
+    out[id] = { ...P, names, texts, operations, examples, contracts: Object.fromEntries(operations.map((/** @type {any} */ o) => [o.provider, { request: o.request, answer: o.answer }])), kernels: { kernels: kernels.kernels, profiles: { ...kernels.profiles, ...Object.fromEntries(operations.map((/** @type {any} */ o) => [o.provider, { kernel: o.kernel }])) } } };
   }
   return out;
 }

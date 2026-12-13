@@ -266,7 +266,7 @@ export function writeModule(text, M, o) {
   /** A node no rule writes: listed for the model, and written as null so the rest can be read. @param {any} node @param {S} s */
   const hole = (node, s) => { if (!holes.some((h) => h.start === node.start && h.source === s.ctx.id)) holes.push({ source: s.ctx.id, ...place(node), node: node.type, text: excerpt(node), start: node.start }); return null; };
   /** @param {S} s @param {string} form @param {any} r @param {any} node */
-  const mark = (s, form, r, node) => s.ctx.forms.push({ form, by: r && r.of !== 'read' ? 'rule' : 'read', of: r?.of ?? null, rule: r?.id ?? null, n: r?.n ?? null, ...place(node) });
+  const mark = (s, form, r, node) => s.ctx.forms.push({ form, by: r && r.of !== 'read' ? 'rule' : 'read', of: r?.of ?? null, rule: r?.id ?? null, n: r?.n ?? null, ...place(node), ...(s.ctx.listening?.port ? { via: s.ctx.listening.port } : {}) });
   /** What the boundary itself writes (an instance's replay, the draw, a listener's port), traced to the view boundary. */
   const VIEW = { id: 'boundary.view', of: 'draws', n: 1 };
 
@@ -902,7 +902,7 @@ export function writeModule(text, M, o) {
     const e = `$e${++uid}`, acc = `$acc${++uid}`;
     const one = (/** @type {any} */ l, /** @type {S} */ s1) => {
       for (const p of l.reads) put(heap, `${l.el}.prop.${p}`, X(P(`read.${p}`, e)));
-      s1.ctx.listening = { el: l.el, entry: e, reads: [], prevent: false };
+      s1.ctx.listening = { el: l.el, entry: e, reads: [], prevent: false, port: l.port };
       run(l.fn.node, [{ k: 'event' }], s1, l.fn.env);
     };
     const changed = probe(s, (ps) => { ps.ctx.inline = true; for (const l of inst.listeners) one(l, ps); });

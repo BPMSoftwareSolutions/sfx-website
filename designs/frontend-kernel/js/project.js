@@ -14,6 +14,7 @@
  *   runApp(D, P, R, fx, presses) → { acts, tree, state, caught }   the project opened on the fixture, then each press (ui:<name>) run:
  *                                  each act its event, its port's run, what it committed and raised, the view's run, and what it drew anew
  *   provenOf(D, P, R, ids) → { runs, properties, findings }   every fixture run, each property over everything reachable, and what was found
+ *   drewOf(D, P, files, fx, presses, i) → the form that drew what an act drew anew: the one without which it isn't drawn
  *   uiOf(tree, open) · hopsOf(D, P, R, act) · partsAt(R, at, now) · formsOf(R, source, part) · diffLines(a, b) · admissionOf(P, R)
  */
 import { fixtureRunOf } from '../../circuit-maintenance/js/from-sej.js';
@@ -54,7 +55,7 @@ export function readProject(D, P, files) {
   /** @type {any} */
   let R;
   try {
-    const w = writeModule(files[P.entry], D.mechanics, { id: P.id, names: {}, files, entry: P.entry, operations: P.operations, outcomes: P.intent.outcomes });
+    const w = writeModule(files[P.entry], D.mechanics, { id: P.id, names: P.names, files, entry: P.entry, operations: P.operations, outcomes: P.intent.outcomes });
     const places = [...Object.entries(w.app.ports).filter(([, p]) => /** @type {any} */ (p).source).map(([port, p]) => ({ port, source: /** @type {any} */ (p).source })), ...w.app.views.map((/** @type {any} */ v) => ({ port: null, source: v.source }))];
     // Everything a run could ever call, whatever a fixture visits: each provider step of each source an event or the view can start.
     const effects = places.flatMap((x) => (w.sources[x.source].steps ?? []).filter((/** @type {any} */ s) => s.provider).map((/** @type {any} */ s) => {
@@ -122,6 +123,8 @@ function drawnAnew(a, b) {
   walk(a, b);
   return out;
 }
+/** Whether a page has an element that says exactly these words. @param {any[]} nodes @param {string} words @returns {boolean} */
+export const says = (nodes, words) => nodes.some((n) => wordsOf(n) === words || (typeof n !== 'string' && says(n.children ?? [], words)));
 /** @param {any[]} nodes @returns {number} */
 const count = (nodes) => nodes.reduce((s, n) => s + (typeof n === 'string' ? 0 : 1 + count(n.children ?? [])), 0);
 
@@ -217,14 +220,14 @@ function fellBack(/** @type {any} */ src, /** @type {any} */ run) {
 }
 
 /**
- * What holds on a reading: each fixture run and where it ended beside where it should; each property over every operation the circuits can
+ * What holds on a reading: each fixture run, where it ended beside where it should, and whether the page says what it should; each property over every operation the circuits can
  * reach, with the fixtures that went there; and what was found, each at its part of a circuit and its line of a file.
  * @param {any} D @param {any} P @param {any} R @param {string[]} ids the fixtures it has now
  */
 export function provenOf(D, P, R, ids) {
   const list = P.fixtures.filter((/** @type {any} */ f) => ids.includes(f.id)).map((/** @type {any} */ f) => {
     const run = runApp(D, P, R, f, f.do), act = actOf(run, f.expect.source), own = sourceRun(act, f.expect.source), outcome = run.caught ? null : own?.outcome ?? null;
-    return { f, run, act, outcome, caught: run.caught, holds: !run.caught && outcome === f.expect.outcome };
+    return { f, run, act, outcome, caught: run.caught, holds: !run.caught && outcome === f.expect.outcome && (!f.expect.shows || says(run.tree, f.expect.shows)) };
   });
   const line = (/** @type {string} */ source, /** @type {string} */ step, /** @type {string | null} */ of) => { const fs = (R.trace[source] ?? []).filter((/** @type {any} */ x) => x.at === step && x.file), f = (of && fs.find((/** @type {any} */ x) => x.of === of)) || fs.find((/** @type {any} */ x) => x.by === 'binding') || fs[0]; return f ? { file: f.file, line: f.line } : { file: null, line: null }; };
   const went = (/** @type {any} */ e) => list.filter((/** @type {any} */ x) => x.run.acts.some((/** @type {any} */ a) => sourceRun(a, e.source)?.steps.some((/** @type {any} */ s) => s.name === e.step && !s.skipped))).map((/** @type {any} */ x) => x.f.label);
@@ -270,6 +273,26 @@ export function hopsOf(D, P, R, act) {
   if (act.run) out.push({ id: 'state', kind: 'state', source: act.source, part: `operation:${last(act.source)}`, value: wrote });
   if (act.view?.step) out.push({ id: 'draw', kind: 'draw', source: act.view.source, part: `provider:${act.view.provider}`, step: act.view.step, provider: act.view.provider, value: act.view.run.steps.find((/** @type {any} */ s) => s.name === act.view.step)?.calls[0]?.answer ?? null });
   if (act.fresh) out.push({ id: 'shows', kind: 'shows', source: act.view?.source ?? null, part: act.view?.step ? `provider:${act.view.provider}` : null, value: { added: act.fresh.added.map(wordsOf), changed: act.fresh.changed.map((/** @type {any} */ c) => ({ was: c.was, now: c.now })) } });
+  return out;
+}
+
+/** What an act drew anew, as words, or null when it drew nothing again. @param {any} act */
+const anew = (act) => (act?.fresh ? canonical([act.fresh.added.map(wordsOf), act.fresh.changed.map((/** @type {any} */ c) => [c.was, c.now])]) : null);
+/** @type {Map<string, any>} */
+const drew = new Map();
+/**
+ * The form that drew what an act drew anew: a statement of the drawing is taken out of the files, they're read again and the same presses run,
+ * and the one without which what was seen isn't drawn is the one that drew it. The statements tried are those the act's own listener runs,
+ * else those the drawing always runs; null where no one statement of them did. @param {any} D @param {any} P @param {Record<string, string>} files @param {any} fx
+ * @param {string[]} presses @param {number} i the act, by its place in the run
+ */
+export function drewOf(D, P, files, fx, presses, i) {
+  const R = readProject(D, P, files), key = `${P.id}|${R.digest}|${sha256(canonical(files))}|${fx.id}|${presses.join('|')}|${i}`;
+  if (drew.has(key)) return drew.get(key);
+  const act = runApp(D, P, R, fx, presses).acts[i], was = anew(act), all = (R.trace[act?.view?.source] ?? []).filter((/** @type {any} */ f) => f.file && f.span && /^draw:(append|replace|property)$/.test(f.form)), own = all.filter((/** @type {any} */ f) => f.via === act.port);
+  const without = (/** @type {any} */ f) => { const R2 = readProject(D, P, { ...files, [f.file]: `${files[f.file].slice(0, f.span[0])}{}${files[f.file].slice(f.span[1])}` }), a = R2.ok ? runApp(D, P, R2, fx, presses).acts[i] : null; return a ? anew(a) : was; };
+  const out = !was || was === '[[],[]]' ? null : (own.length ? own : all.filter((/** @type {any} */ f) => !f.via)).find((/** @type {any} */ f) => without(f) !== was) ?? null;
+  drew.set(key, out);
   return out;
 }
 
