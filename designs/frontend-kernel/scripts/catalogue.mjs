@@ -189,34 +189,47 @@ export function catalogueOf(ajv, o) {
   const decided = C.decision.find((/** @type {any} */ d) => (d.reported === '*' || d.reported === g.reported) && Object.entries(d.if).every(([k, v]) => facts[k] === v));
   /**
    * A verification board, driven by its command's fixtures: every fixture runs through the kernel, and each tie's two expressions are read off
-   * that run by the kernels' evaluator (the given, each step's value by its name, the records the board names); the step a tie waits for is
-   * the last step either reads, and a tie whose step the run never reached waits. The words, ends and order are the board's data; the fixture
-   * the board opens on (else the first) gives the values it stands with.
-   * @param {string} q @param {any} b
+   * that run by the kernels' evaluator (the given, each step's value by its name, each call's request and resolution under calls, and the
+   * records the board names); the step a tie waits for is the last step either reads or its ends stand on, and a tie whose step the run never
+   * reached waits. The words, ends and order are the board's data; the fixture the board opens on (else the first) gives its values.
+   * @param {string} q @param {any} b @param {Record<string, any>} kept the records a board may name
    */
-  const boardOf = (q, b) => {
-    const src = commands[b.command], names = src.steps.map((/** @type {any} */ x) => x.name), records = Object.fromEntries((b.records ?? []).map((/** @type {string} */ k) => [k, C[k]]));
-    // A tie waits for the last step it reads and the last step its ends stand on (an operation's own step, the outcome at the run's end).
+  const boardOf = (q, b, kept) => {
+    const src = commands[b.command], names = src.steps.map((/** @type {any} */ x) => x.name);
+    const records = Object.fromEntries((b.records ?? []).map((/** @type {string} */ k) => { if (!(k in kept)) throw new Error(`catalogue: the ${q} board names no record ${k}`); return [k, kept[k]]; }));
+    for (const n of [...names, ...src.given.map((/** @type {any} */ g) => g.name)]) if (n === 'calls' || n in records) throw new Error(`catalogue: the ${q} board's run names ${n}, which its scope keeps for itself`);
+    // A tie waits for the last step it reads and the last step its ends stand on (an operation's own step, the outcome at the run's end); one
+    // that reads only the records holds whatever runs, and stands before any run as well (still).
     const endOf = (/** @type {string} */ x) => (x === 'outcome' ? names.length - 1 : x.startsWith('operation:') ? names.indexOf(x.slice(10)) : -1);
-    const stepOf = (/** @type {any[]} */ xs, /** @type {string[]} */ at) => Math.max(-1, ...xs.flatMap((x) => readsOf(x)).map((n) => names.indexOf(n)), ...at.map(endOf));
+    const recordsOnly = (/** @type {any} */ t) => [t.expected, t.observed, ...Object.values(t.vars ?? {})].flatMap((x) => readsOf(x)).every((n) => n in records) && !t.at.includes('outcome');
+    // A call's request and resolution (calls.<step>) are that step's.
+    const reads = new Set([...names, ...names.map((n) => `calls.${n}`)]);
+    const stepsOf = (/** @type {any[]} */ xs, /** @type {string[]} */ at) => [...xs.flatMap((x) => readsOf(x, new Set(), reads)).map((n) => names.indexOf(n.replace(/^calls\./, ''))), ...at.map(endOf)].filter((i) => i >= 0);
     const runs = src.examples.map((/** @type {any} */ e) => {
       const run = fixtureRunOf(src, e, { world: commands, kernels, kernel: B.kernel });
-      const input = { ...records, ...run.given, ...Object.fromEntries(run.steps.filter((/** @type {any} */ x) => !x.skipped).map((/** @type {any} */ x) => [x.name, x.kind === 'call' ? x.calls?.[0]?.answer ?? null : x.value ?? null])) };
+      const ran = run.steps.filter((/** @type {any} */ x) => !x.skipped);
+      const calls = Object.fromEntries(ran.filter((/** @type {any} */ x) => x.kind === 'call').map((/** @type {any} */ x) => [x.name, { provider: x.provider, request: x.calls?.[0]?.request ?? null, resolution: x.resolution ?? null }]));
+      const input = { ...records, ...run.given, ...Object.fromEntries(ran.map((/** @type {any} */ x) => [x.name, x.kind === 'call' ? x.calls?.[0]?.answer ?? null : x.value ?? null])), calls };
       const ev = (/** @type {any} */ x, /** @type {string} */ what) => { const r = preview(x, { input }); if ('refused' in r) throw new Error(`catalogue: the ${q} board's ${what} refuses "${e.label}": ${r.refused}`); return r.value ?? null; };
       const ties = Object.fromEntries(b.ties.map((/** @type {any} */ t) => {
-        const step = stepOf([t.expected, t.observed, ...Object.values(t.vars ?? {})], t.at), at = t.at.map((/** @type {string} */ x) => (x === 'outcome' ? `variant:${run.outcome}` : x));
-        const reached = step < 0 || (!!run.steps[step] && !run.steps[step].skipped);
+        // Reached once every step it needs has run: a step the run skipped or never came to leaves it waiting.
+        const needs = stepsOf([t.expected, t.observed, ...Object.values(t.vars ?? {})], t.at), step = Math.max(-1, ...needs), at = t.at.map((/** @type {string} */ x) => (x === 'outcome' ? `variant:${run.outcome}` : x));
+        const reached = needs.every((i) => !!run.steps[i] && !run.steps[i].skipped);
         if (!reached) return [t.id, { step, at, reached }];
         const expected = ev(t.expected, `${t.id} expected`), observed = ev(t.observed, `${t.id} observed`);
         return [t.id, { step, at, reached, expected, observed, same: canonical(expected) === canonical(observed), vars: Object.fromEntries(Object.entries(t.vars ?? {}).map(([k, x]) => [k, ev(x, `${t.id} ${k}`)])) }];
       }));
       return { label: e.label, expect: e.expect.outcome, outcome: run.outcome, holds: run.holds, steps: names.length, ties };
     });
+    const evRecords = (/** @type {any} */ x, /** @type {string} */ what) => { const r = preview(x, { input: records }); if ('refused' in r) throw new Error(`catalogue: the ${q} board's ${what} refuses its records: ${r.refused}`); return r.value ?? null; };
+    const still = Object.fromEntries(b.ties.filter(recordsOnly).map((/** @type {any} */ t) => {
+      const expected = evRecords(t.expected, `${t.id} expected`), observed = evRecords(t.observed, `${t.id} observed`);
+      return [t.id, { step: -1, at: t.at, reached: true, expected, observed, same: canonical(expected) === canonical(observed), vars: Object.fromEntries(Object.entries(t.vars ?? {}).map(([k, x]) => [k, evRecords(x, `${t.id} ${k}`)])) }];
+    }));
     const first = runs[b.opens ?? 0];
-    const ties = numbered(b.ties.map((/** @type {any} */ t) => ({ id: t.id, word: t.word, group: t.group, on: t.at, after: 'run', source: first.label, ends: [...new Set(t.at.map((/** @type {string} */ x) => `part:${x}`))], ...first.ties[t.id] })));
-    return { command: b.command, opens: b.opens ?? null, ties, runs };
+    const ties = numbered(b.ties.map((/** @type {any} */ t) => ({ id: t.id, word: t.word, group: t.group, on: t.at, after: t.after ?? 'run', decl: t.decl, source: first.label, ends: [...new Set(t.at.map((/** @type {string} */ x) => `part:${x}`))], ...first.ties[t.id] })));
+    return { command: b.command, opens: b.opens ?? null, after: b.after ?? null, ties, runs, still };
   };
-  const inspectionBoard = boardOf('inspection', C.boards.inspection);
   const unverified = C.decision.find((/** @type {any} */ d) => d.reported === '*');
 
 
@@ -265,52 +278,18 @@ export function catalogueOf(ajv, o) {
   ]);
   const trace = { ...T, file: clock.name, digest: clock.digest, bytes: clock.bytes, code: lines.slice(Math.max(0, T.line - 5), T.line + 3).join('\n'), from: Math.max(1, T.line - 4), text, found: found.map((/** @type {any} */ f) => ({ ...f, template: templateOf(f.rule) })), forms, all, expression: step.expression, evals: tried, rivalText, outer: outer.rule, steps: src.steps.map((/** @type {any} */ s) => s.name), tells: tells?.id ?? null, rules: o.mechanics.writes.revisions.find((/** @type {any} */ r) => r.n === T.revision) };
 
-  // Which parser will run, and did it read the file: the child run through the Node kernel, its read step resolved by the bound provider's
-  // profile; the chain of declarations, each carrying the digest of the next; and the request the read step sent, its bytes counted and its
-  // digest computed again from the source it carried, so a digest the request only claims can't pass for one that was read.
-  const childSrc = commands[C.commands[1]], childRun = fixtureRunOf(childSrc, childSrc.examples[0], { world: commands, kernels, kernel: B.kernel });
-  const readStep = childRun.steps.find((/** @type {any} */ x) => x.provider === B.provider), res = readStep?.resolution ?? {}, sent = readStep?.calls?.[0]?.request ?? {};
-  const kind = (/** @type {string} */ k) => declarations.find((/** @type {any} */ d) => d.definition.kind === k);
-  const [dBinding, dProvider, dPort, dDependency, dLibrary] = ['BINDING', 'PROVIDER', 'PORT', 'DEPENDENCY', 'LIBRARY'].map(kind);
-  const lib = dLibrary.definition, said = childRun.result?.parser ?? {};
-  // Both checks stand on the child's own circuit: each tie's two ends are parts of it, the expected end first, so the board draws the tie
-  // between them (the request it was given, the read step, the slot on the parser's port, the provider, the Node kernel, the outcome).
-  const P = { provider: `provider:${B.provider}`, kernel: `kernel:${B.kernel}`, slot: `slot:${childSrc.id}-${readStep?.name}`, read: `operation:${readStep?.name}`, given: `field:${childSrc.given[0].name}`, outcome: `variant:${childRun.outcome}` };
-  const on = (/** @type {string} */ x, /** @type {string} */ y) => /** @type {[string[], any]} */ ([[...new Set([`part:${x}`, `part:${y}`])], { at: [x, y] }]);
-  const circuitTie = (/** @type {string} */ id, /** @type {string} */ word, /** @type {any} */ expected, /** @type {any} */ observed, /** @type {string} */ source, /** @type {[string[], any]} */ at, /** @type {any} */ vars = {}) => tie(id, word, 'open', expected, observed, source, at[0], vars, at[1]);
-  const parserTies = numbered([
-    circuitTie('binding-provider', 'carries', dProvider.digest, dBinding.definition.provider.digest, dBinding.id, on(P.provider, P.slot), { from: dBinding.definition.kind, to: dProvider.definition.kind }),
-    circuitTie('provider-port', 'carries', dPort.digest, dProvider.definition.port.digest, dProvider.id, on(P.slot, P.provider), { from: dProvider.definition.kind, to: dPort.definition.kind }),
-    circuitTie('port-dependency', 'carries', dDependency.digest, dPort.definition.implementation.digest, dPort.id, on(P.kernel, P.slot), { from: dPort.definition.kind, to: dDependency.definition.kind }),
-    circuitTie('dependency-library', 'carries', dLibrary.digest, dDependency.definition.library.digest, dDependency.id, on(P.kernel, P.kernel), { from: dDependency.definition.kind, to: dLibrary.definition.kind }),
-    circuitTie('profile-provider', 'profileOf', dProvider.digest, profile.host.providerProfileDigest, B.kernel, on(P.provider, P.kernel)),
-    circuitTie('kernel', 'kernel', profile.kernel, res.kernel ?? null, childSrc.examples[0].label, on(P.kernel, P.read)),
-    circuitTie('profile', 'profile', dProvider.definition.profile, res.profile ?? null, childSrc.examples[0].label, on(P.provider, P.read)),
-    circuitTie('program', 'program', program.digest, res.digest ?? null, childSrc.examples[0].label, on(P.kernel, P.read)),
-    circuitTie('library', 'library', `${lib.library} ${lib.version}`, `${said.library ?? ''} ${said.version ?? ''}`, childSrc.examples[0].label, on(P.kernel, P.outcome)),
-  ]);
-  const got = { file: sent.file ?? null, bytes: typeof sent.source === 'string' ? Buffer.byteLength(sent.source, 'utf8') : null, digest: sent.digest ?? null, computed: typeof sent.source === 'string' ? digestOf(Buffer.from(sent.source, 'utf8')) : null };
-  const bytesTies = numbered([
-    circuitTie('call', 'call', B.provider, readStep?.provider ?? null, `${childSrc.id} › ${readStep?.name ?? ''}`, on(P.provider, P.read)),
-    circuitTie('file', 'file', clock.name, got.file, childSrc.examples[0].label, on(P.given, P.provider)),
-    circuitTie('count', 'count', clock.bytes, got.bytes, childSrc.examples[0].label, on(P.given, P.provider)),
-    circuitTie('claimed', 'claimed', clock.digest, got.digest, childSrc.examples[0].label, on(P.given, P.read)),
-    circuitTie('computed', 'computed', clock.digest, got.computed, childSrc.examples[0].label, on(P.given, P.provider)),
-  ]);
-  // The parser declared, on one board: each definition sent whole, expecting the absence the review confirmed; each one the estate stores
-  // compared by digest, the receipt's against the definition reviewed; the provider carrying the stored port's and program's digests before
-  // it is declared; and the child run once, its read step resolved through the port to the profile bound.
-  const storedOf = (/** @type {any} */ d) => sha256(canonical(JSON.parse(JSON.stringify(d.definition))));
-  const sentWith = Object.fromEntries(declarations.map((/** @type {any} */ d) => [d.definition.kind.toLowerCase(), d.expects]));
-  const declareTies = numbered([
-    tie('expects', 'expects', 'open', Object.fromEntries(Object.keys(sentWith).map((k) => [k, decided.reported])), sentWith, decided.word, ['confirmed', 'sent:expect'], {}),
-    ...declarations.slice(0, 3).map((/** @type {any} */ d) => tie(`stored-${d.definition.kind.toLowerCase()}`, 'stored', `stored:${d.id}`, d.digest, storedOf(d), 'receipt', [`decl:${d.definition.kind.toLowerCase()}:reviewed`, `decl:${d.definition.kind.toLowerCase()}:stored`], { kind: d.definition.kind.toLowerCase() }, { decl: d.id })),
-    tie('profile-port', 'carries', `stored:${dPort.id}`, dPort.digest, dProvider.definition.port.digest, 'receipt', ['def:port', 'decl:port:stored'], { from: 'provider', to: 'port' }, { decl: dProvider.id }),
-    tie('profile-program', 'carries', `stored:${dPort.id}`, dDependency.digest, dProvider.definition.dependency.digest, 'receipt', ['def:dependency', 'decl:dependency:stored'], { from: 'provider', to: 'program' }, { decl: dProvider.id }),
-    ...declarations.slice(3).map((/** @type {any} */ d) => tie(`stored-${d.definition.kind.toLowerCase()}`, 'stored', `stored:${d.id}`, d.digest, storedOf(d), 'receipt', [`decl:${d.definition.kind.toLowerCase()}:reviewed`, `decl:${d.definition.kind.toLowerCase()}:stored`], { kind: d.definition.kind.toLowerCase() }, { decl: d.id })),
-    tie('ran', 'ran', 'ran', { profile: dBinding.definition.profile.id, kernel: profile.kernel, program: profile.digest }, { profile: res.profile ?? null, kernel: res.kernel ?? null, program: res.digest ?? null }, childSrc.examples[0].label, ['run:bound', 'run:resolved', `part:provider:${B.provider}`], {}),
-  ]);
-  const boards = { inspection: inspectionBoard, declare: { of: 'inspection', ties: declareTies }, parser: { ties: parserTies, run: { label: childSrc.examples[0].label } }, bytes: { ties: bytesTies }, trace: { ties: traceTies } };
+  // Every verification board is its command's fixtures, every tie read off the run of whichever is shown, from the records the review keeps:
+  // which parser runs, whether it read the file and the parser declared, on the child's own circuit; the inspection on its verification's.
+  const kept = {
+    decision: C.decision, bound: B, profile, program: { digest: program.digest },
+    file: { name: clock.name, length: clock.text.length, digest: clock.digest },
+    declared: Object.fromEntries(declarations.map((/** @type {any} */ d) => [d.definition.kind.toLowerCase(), { id: d.id, digest: d.digest, definition: d.definition, expects: d.expects }])),
+    // What the estate stored for each declaration, by its receipt: the digest of the definition as stored.
+    receipts: Object.fromEntries(declarations.map((/** @type {any} */ d) => [d.definition.kind.toLowerCase(), { digest: sha256(canonical(JSON.parse(JSON.stringify(d.definition)))) }])),
+    review: { reported: decided.reported },
+  };
+  const ran = Object.fromEntries(Object.entries(C.boards).map(([q, b]) => [q, boardOf(q, b, kept)]));
+  const boards = { ...ran, trace: { ties: traceTies } };
   const ids = Object.values(boards).flatMap((x) => x.ties.map((/** @type {any} */ t) => t.id));
   if (new Set(ids).size !== ids.length) throw new Error('catalogue: two ties of the review share an id');
 

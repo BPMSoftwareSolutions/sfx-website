@@ -1859,7 +1859,7 @@
       {
         "design": "frontend-kernel",
         "name": "look",
-        "digest": "sha256:4e9b75e8c518566cd929c4f8c97d166f30a9f408123acf15367836b6ae583c60"
+        "digest": "sha256:2ed68d88be5a70da56c54877d8cb12e6cbc9f59788deb83863c17309631fc217"
       },
       {
         "design": "frontend-kernel",
@@ -1871,7 +1871,7 @@
       {
         "design": "frontend-kernel",
         "name": "styles/frontend.css",
-        "digest": "sha256:ce960653fd22cd8603e43612fddcbe049d3e799b82ba6a49f9942621ba35245f"
+        "digest": "sha256:95a2bc5260bb69d5dad17177b6f8148a1395e5657be40741bd540ae79af19949"
       }
     ]
   },

@@ -17,7 +17,7 @@
     {
       "id": "frontend-kernel",
       "scenes": 4,
-      "digest": "sha256:4b657184528e52e93dad9c208c1e5c740152737f59173d93fbd02aa93100cfba"
+      "digest": "sha256:9cbb40aad9c0efc7000acd91535c0eb8ae4e4176ea2e7b35d3d72c5526467073"
     },
     {
       "id": "capability-foundation",
@@ -5641,7 +5641,7 @@
       "title": "Walk the recorded inspection, then declare the parser",
       "surface": "api-catalogue",
       "replay": "live-circuit/circuit/api-catalogue/read-by-rule.test.mjs",
-      "digest": "sha256:907092882eea860ff85a818336f420bcfd19df071d1390dfc845c12cb9c9a52d",
+      "digest": "sha256:569fd8e7165377789e230fadb801add3b535b1e901c398e55b1239c444ab3a2d",
       "chapters": [
         {
           "id": "absent",
@@ -5733,6 +5733,17 @@
               ],
               "keys": [],
               "sej": 0
+            },
+            {
+              "id": "frontend-kernel/inspection/records/fixtures",
+              "hooks": [
+                "fx:inspection:1",
+                "tie:on-no-page",
+                "fx:inspection:2",
+                "tie:same-scope"
+              ],
+              "keys": [],
+              "sej": 0
             }
           ]
         },
@@ -5779,7 +5790,7 @@
               "hooks": [
                 "tie:stored-provider",
                 "tie:stored-binding",
-                "run:child",
+                "fx:declare:0",
                 "tie:ran"
               ],
               "keys": [],
@@ -11094,7 +11105,7 @@
       "title": "Walk the recorded inspection, then declare the parser: The independent records",
       "surface": "api-catalogue",
       "scene": "frontend-kernel/inspection",
-      "beat": "frontend-kernel/inspection/records/verdict",
+      "beat": "frontend-kernel/inspection/records/fixtures",
       "captures": [
         "frontend-kernel/inspection/records@web-dark-1600",
         "frontend-kernel/inspection/records@web-light-1600",
@@ -17916,7 +17927,7 @@
       {
         "design": "frontend-kernel",
         "name": "catalogue",
-        "digest": "sha256:14c8466acaf9b5ffb73894eb35bc00545e32e280e5f37b9e4a1b66b7dd3b205a"
+        "digest": "sha256:a5aecd2616d027cf9bee09ac3e720b92b2cb877fb0bd73f4b0d28dbb3bcad9c1"
       },
       {
         "design": "frontend-kernel",
@@ -17926,7 +17937,7 @@
       {
         "design": "frontend-kernel",
         "name": "look",
-        "digest": "sha256:4e9b75e8c518566cd929c4f8c97d166f30a9f408123acf15367836b6ae583c60"
+        "digest": "sha256:2ed68d88be5a70da56c54877d8cb12e6cbc9f59788deb83863c17309631fc217"
       },
       {
         "design": "frontend-kernel",
@@ -17988,7 +17999,7 @@
       {
         "design": "frontend-kernel",
         "name": "styles/frontend.css",
-        "digest": "sha256:ce960653fd22cd8603e43612fddcbe049d3e799b82ba6a49f9942621ba35245f"
+        "digest": "sha256:95a2bc5260bb69d5dad17177b6f8148a1395e5657be40741bd540ae79af19949"
       },
       {
         "design": "capability-foundation",
@@ -18066,10 +18077,10 @@
   "totals": {
     "scenes": 47,
     "chapters": 179,
-    "beats": 856,
+    "beats": 857,
     "sej": 102,
     "agent": 2,
-    "hooks": 487,
+    "hooks": 489,
     "screens": 179,
     "captures": 754,
     "panels": 22,

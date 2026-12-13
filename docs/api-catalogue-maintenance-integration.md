@@ -889,14 +889,14 @@ This plan's coverage map names every scene of API catalogue maintenance and ever
 
 <!-- coverage:begin: written by docs/integration/scripts/coverage.mjs from docs/integration/plans/api-catalogue-maintenance.json and the designs' data. Do not edit it by hand: run the tool. -->
 
-**The map:** [`docs/integration/coverage/api-catalogue-maintenance.json`](integration/coverage/api-catalogue-maintenance.json), held to [its contract](integration/contracts/coverage.draft.schema.json). Map digest `sha256:0d4eb58583fb5b9cc3566bc756dc6ce927ca258ad601b10793e786cc2fe7c153`. Every count here is the map's, read from the designs' data; where other prose in this plan gives a different number, the map is right.
+**The map:** [`docs/integration/coverage/api-catalogue-maintenance.json`](integration/coverage/api-catalogue-maintenance.json), held to [its contract](integration/contracts/coverage.draft.schema.json). Map digest `sha256:39239f692a5c5c25bde5750eaeec29cae3d58163b49e5c15c3477c555bcf1bb4`. Every count here is the map's, read from the designs' data; where other prose in this plan gives a different number, the map is right.
 
 | Design | Plays on | Replayed by | Scenes | Screens | Beats | With SEJ edits | The agent's | Hooks |
 |---|---|---|---|---|---|---|---|---|
 | `api-catalogue-maintenance` | The API catalogue (`/circuit/api-catalogue`) | `live-circuit/circuit/api-catalogue/scenes.test.mjs` | 24 | 122 | 469 | 102 | 1 | 256 |
-| `frontend-kernel` | The API catalogue (`/circuit/api-catalogue`) | `live-circuit/circuit/api-catalogue/read-by-rule.test.mjs` | 4 | 18 | 57 | 0 | 0 | 118 |
+| `frontend-kernel` | The API catalogue (`/circuit/api-catalogue`) | `live-circuit/circuit/api-catalogue/read-by-rule.test.mjs` | 4 | 18 | 58 | 0 | 0 | 120 |
 | `capability-foundation` | The Lifecycle view, mounted in the API catalogue (`/circuit/api-catalogue?view=lifecycle`) | `live-circuit/circuit/api-catalogue/lifecycle.test.mjs` | 19 | 39 | 330 | 0 | 1 | 116 |
-| **All** | | | 47 | 179 | 856 | 102 | 2 | 487 |
+| **All** | | | 47 | 179 | 857 | 102 | 2 | 489 |
 
 **Every scene, and the screens it ends its chapters on, in order.** A scene's screen is reached by replaying the scene through that chapter's last beat.
 
@@ -927,7 +927,7 @@ This plan's coverage map names every scene of API catalogue maintenance and ever
 | `api-catalogue-maintenance/vault-agent`: The repair agent mends a capability that needs a credential, and never touches a secret’s value (starts where `declare-selection` ends) | `ask` · `bind` · `person` · `refused` | 9 | 1 | 0 |
 | `api-catalogue-maintenance/vault`: Keep the platform’s secrets in the vault: add one, grant it, rotate it, revoke one and read who used it (starts where `declare-selection` ends) | `open` · `add` · `grant` · `use` · `rotate` · `revoke` · `replace` · `repair` | 18 | 1 | 0 |
 | `frontend-kernel/trace`: Follow a line of the playback clock, from the code to the rule to the step | `open` · `circuit` · `parser` · `bytes` · `line` · `record` | 17 | 0 | 0 |
-| `frontend-kernel/inspection`: Walk the recorded inspection, then declare the parser | `absent` · `records` · `declare` | 14 | 0 | 0 |
+| `frontend-kernel/inspection`: Walk the recorded inspection, then declare the parser | `absent` · `records` · `declare` | 15 | 0 | 0 |
 | `frontend-kernel/request`: One request through the reader, from the attachment to the answer | `open` · `steps` · `asks` · `failures` | 12 | 0 | 0 |
 | `frontend-kernel/activate`: Prove it and activate it, one stage at a time, then compare all 25 cases | `open` · `child` · `stage` · `activate` · `cases` | 14 | 0 | 0 |
 | `capability-foundation/absent`: Retry only after proving absence | `held` · `settled` | 11 | 0 | 0 |

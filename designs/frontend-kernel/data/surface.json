@@ -566,7 +566,7 @@
     },
     "parser": {
       "head": "Which parser will run",
-      "about": "Everything that settles which parser runs is tied on the child’s own circuit: the slot on the parser’s port, the provider bound to it, the Node kernel that runs its program, and the outcome. Press a tie and its two ends open over their parts.",
+      "about": "Everything that settles which parser runs is tied on the child’s own circuit: the slot on the parser’s port, the provider bound to it, the Node kernel that runs its program, and the outcome. Run any of the child’s fixtures and each tie lights as the run reaches it.",
       "circuit": "The child’s run",
       "ties": {
         "carries": "The {from} carries the {to}’s digest",
@@ -617,12 +617,12 @@
     },
     "bytes": {
       "head": "Did the parser read my file",
-      "about": "The file you attached, tied on the child’s circuit to the read step that sent it and the provider that received it, its bytes counted and its digest computed again from its source, so a claimed digest can’t pass.",
+      "about": "The file you attached, tied on the child’s circuit to the read step that sent it and the provider that received it, its length measured and its digest computed again from its source, so a claimed digest can’t pass. Run any of the child’s fixtures and each tie lights as the run reaches it.",
       "circuit": "The call that carried them",
       "ties": {
         "call": "The read step sent the request to the bound provider",
         "file": "The parser received the file you attached",
-        "count": "Its source counts the bytes you attached",
+        "count": "Its source is as long as the file you attached",
         "claimed": "The digest it claims is the attachment’s",
         "computed": "The digest computed from its source is the attachment’s"
       },
@@ -636,8 +636,8 @@
           "The file received"
         ],
         "count": [
-          "The bytes attached",
-          "Counted from its source"
+          "The file’s length",
+          "The source’s length"
         ],
         "claimed": [
           "The digest attached",
@@ -878,34 +878,60 @@
     },
     "declare": {
       "head": "The parser, declared",
-      "about": "The catalogue prepares each definition whole with the confirmed absence it expects; the estate stores it and returns a receipt; you compare the stored definition by digest with the one you reviewed. The binding comes only after the provider holds, and the child runs once.",
-      "confirmed": "The review confirmed",
+      "about": "The catalogue prepares each definition whole with the confirmed absence it expects; the estate stores it and returns a receipt, and each stored digest is tied to the one you reviewed on the part of the child’s circuit it stands up. Once all five are stored, the child’s fixtures run there.",
       "chain": "The definitions, in order",
-      "act": "Declare",
+      "act": "Declare the {kind}",
+      "next": "Declared next",
+      "waits": "Waits for the one before it",
+      "all": "All five stored",
       "stored": "Stored",
-      "reviewed": "Reviewed",
-      "expects": "Expects absent",
       "definition": "The definition, whole",
       "sentWith": "Sent expecting",
-      "digest": "Its digest, computed",
-      "receipt": "The estate’s receipt",
-      "waiting": "Not stored yet",
-      "run": "Run the child once",
-      "runWaits": "Runs once the binding is stored",
-      "ran": "The child’s run",
-      "runAbout": "parse-frontend-syntax on the playback clock, through the Node kernel. Its read step resolved through the port to this profile.",
-      "bound": "Bound {row}",
-      "resolved": "Resolved {row}",
-      "rows": {
-        "profile": "profile",
-        "kernel": "kernel",
-        "program": "program"
-      },
+      "runWaits": "The child’s fixtures run once all five are stored",
       "ties": {
         "expects": "Each is sent expecting the absence",
         "stored": "The {kind} stored is the one reviewed",
         "carries": "The {from} carries the stored {to}",
         "ran": "The port called the profile you bound"
+      },
+      "circuit": "The child, as it’s declared",
+      "at": {
+        "expects": [
+          "What the review confirmed",
+          "What each is sent expecting"
+        ],
+        "stored-library": [
+          "The library reviewed",
+          "The library stored"
+        ],
+        "stored-dependency": [
+          "The program reviewed",
+          "The program stored"
+        ],
+        "stored-port": [
+          "The port reviewed",
+          "The port stored"
+        ],
+        "profile-port": [
+          "The port stored",
+          "The port the provider carries"
+        ],
+        "profile-program": [
+          "The program stored",
+          "The program the provider carries"
+        ],
+        "stored-provider": [
+          "The provider reviewed",
+          "The provider stored"
+        ],
+        "stored-binding": [
+          "The binding reviewed",
+          "The binding stored"
+        ],
+        "ran": [
+          "What the binding names",
+          "What the run resolved"
+        ]
       }
     },
     "record": {

@@ -393,6 +393,612 @@
           }
         }
       ]
+    },
+    "parser": {
+      "command": "parse-frontend-syntax",
+      "opens": 0,
+      "records": [
+        "declared",
+        "profile",
+        "program"
+      ],
+      "ties": [
+        {
+          "id": "binding-provider",
+          "word": "carries",
+          "at": [
+            "provider:frontend-parser-v1",
+            "slot:parse-frontend-syntax-read"
+          ],
+          "vars": {
+            "from": {
+              "op": "path",
+              "path": "declared.binding.definition.kind"
+            },
+            "to": {
+              "op": "path",
+              "path": "declared.provider.definition.kind"
+            }
+          },
+          "expected": {
+            "op": "path",
+            "path": "declared.provider.digest"
+          },
+          "observed": {
+            "op": "path",
+            "path": "declared.binding.definition.provider.digest"
+          }
+        },
+        {
+          "id": "provider-port",
+          "word": "carries",
+          "at": [
+            "slot:parse-frontend-syntax-read",
+            "provider:frontend-parser-v1"
+          ],
+          "vars": {
+            "from": {
+              "op": "path",
+              "path": "declared.provider.definition.kind"
+            },
+            "to": {
+              "op": "path",
+              "path": "declared.port.definition.kind"
+            }
+          },
+          "expected": {
+            "op": "path",
+            "path": "declared.port.digest"
+          },
+          "observed": {
+            "op": "path",
+            "path": "declared.provider.definition.port.digest"
+          }
+        },
+        {
+          "id": "port-dependency",
+          "word": "carries",
+          "at": [
+            "kernel:node",
+            "slot:parse-frontend-syntax-read"
+          ],
+          "vars": {
+            "from": {
+              "op": "path",
+              "path": "declared.port.definition.kind"
+            },
+            "to": {
+              "op": "path",
+              "path": "declared.dependency.definition.kind"
+            }
+          },
+          "expected": {
+            "op": "path",
+            "path": "declared.dependency.digest"
+          },
+          "observed": {
+            "op": "path",
+            "path": "declared.port.definition.implementation.digest"
+          }
+        },
+        {
+          "id": "dependency-library",
+          "word": "carries",
+          "at": [
+            "kernel:node",
+            "kernel:node"
+          ],
+          "vars": {
+            "from": {
+              "op": "path",
+              "path": "declared.dependency.definition.kind"
+            },
+            "to": {
+              "op": "path",
+              "path": "declared.library.definition.kind"
+            }
+          },
+          "expected": {
+            "op": "path",
+            "path": "declared.library.digest"
+          },
+          "observed": {
+            "op": "path",
+            "path": "declared.dependency.definition.library.digest"
+          }
+        },
+        {
+          "id": "profile-provider",
+          "word": "profileOf",
+          "at": [
+            "provider:frontend-parser-v1",
+            "kernel:node"
+          ],
+          "expected": {
+            "op": "path",
+            "path": "declared.provider.digest"
+          },
+          "observed": {
+            "op": "path",
+            "path": "profile.host.providerProfileDigest"
+          }
+        },
+        {
+          "id": "kernel",
+          "word": "kernel",
+          "at": [
+            "kernel:node",
+            "operation:read"
+          ],
+          "expected": {
+            "op": "path",
+            "path": "profile.kernel"
+          },
+          "observed": {
+            "op": "path",
+            "path": "calls.read.resolution.kernel"
+          }
+        },
+        {
+          "id": "profile",
+          "word": "profile",
+          "at": [
+            "provider:frontend-parser-v1",
+            "operation:read"
+          ],
+          "expected": {
+            "op": "path",
+            "path": "declared.provider.definition.profile"
+          },
+          "observed": {
+            "op": "path",
+            "path": "calls.read.resolution.profile"
+          }
+        },
+        {
+          "id": "program",
+          "word": "program",
+          "at": [
+            "kernel:node",
+            "operation:read"
+          ],
+          "expected": {
+            "op": "path",
+            "path": "program.digest"
+          },
+          "observed": {
+            "op": "path",
+            "path": "calls.read.resolution.digest"
+          }
+        },
+        {
+          "id": "library",
+          "word": "library",
+          "at": [
+            "kernel:node",
+            "outcome"
+          ],
+          "expected": {
+            "op": "format",
+            "template": "{library} {version}",
+            "values": {
+              "library": {
+                "op": "path",
+                "path": "declared.library.definition.library"
+              },
+              "version": {
+                "op": "path",
+                "path": "declared.library.definition.version"
+              }
+            }
+          },
+          "observed": {
+            "op": "format",
+            "template": "{library} {version}",
+            "values": {
+              "library": {
+                "op": "path",
+                "path": "read.parser.library"
+              },
+              "version": {
+                "op": "path",
+                "path": "read.parser.version"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "bytes": {
+      "command": "parse-frontend-syntax",
+      "opens": 0,
+      "records": [
+        "bound",
+        "file"
+      ],
+      "ties": [
+        {
+          "id": "call",
+          "word": "call",
+          "at": [
+            "provider:frontend-parser-v1",
+            "operation:read"
+          ],
+          "expected": {
+            "op": "path",
+            "path": "bound.provider"
+          },
+          "observed": {
+            "op": "path",
+            "path": "calls.read.provider"
+          }
+        },
+        {
+          "id": "file",
+          "word": "file",
+          "at": [
+            "field:request",
+            "provider:frontend-parser-v1"
+          ],
+          "expected": {
+            "op": "path",
+            "path": "file.name"
+          },
+          "observed": {
+            "op": "path",
+            "path": "calls.read.request.file"
+          }
+        },
+        {
+          "id": "count",
+          "word": "count",
+          "at": [
+            "field:request",
+            "provider:frontend-parser-v1"
+          ],
+          "expected": {
+            "op": "path",
+            "path": "file.length"
+          },
+          "observed": {
+            "op": "length",
+            "value": {
+              "op": "path",
+              "path": "calls.read.request.source"
+            }
+          }
+        },
+        {
+          "id": "claimed",
+          "word": "claimed",
+          "at": [
+            "field:request",
+            "operation:read"
+          ],
+          "expected": {
+            "op": "path",
+            "path": "file.digest"
+          },
+          "observed": {
+            "op": "path",
+            "path": "calls.read.request.digest"
+          }
+        },
+        {
+          "id": "computed",
+          "word": "computed",
+          "at": [
+            "field:request",
+            "provider:frontend-parser-v1"
+          ],
+          "expected": {
+            "op": "path",
+            "path": "file.digest"
+          },
+          "observed": {
+            "op": "format",
+            "template": "sha256:{h}",
+            "values": {
+              "h": {
+                "op": "sha256",
+                "value": {
+                  "op": "path",
+                  "path": "calls.read.request.source"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "declare": {
+      "command": "parse-frontend-syntax",
+      "after": "declared",
+      "records": [
+        "declared",
+        "receipts",
+        "review",
+        "profile"
+      ],
+      "ties": [
+        {
+          "id": "expects",
+          "word": "expects",
+          "decl": "acorn-v1",
+          "at": [
+            "provider:frontend-parser-v1",
+            "provider:frontend-parser-v1"
+          ],
+          "expected": {
+            "op": "object",
+            "fields": {
+              "library": {
+                "op": "path",
+                "path": "review.reported"
+              },
+              "dependency": {
+                "op": "path",
+                "path": "review.reported"
+              },
+              "port": {
+                "op": "path",
+                "path": "review.reported"
+              },
+              "provider": {
+                "op": "path",
+                "path": "review.reported"
+              },
+              "binding": {
+                "op": "path",
+                "path": "review.reported"
+              }
+            }
+          },
+          "observed": {
+            "op": "object",
+            "fields": {
+              "library": {
+                "op": "path",
+                "path": "declared.library.expects"
+              },
+              "dependency": {
+                "op": "path",
+                "path": "declared.dependency.expects"
+              },
+              "port": {
+                "op": "path",
+                "path": "declared.port.expects"
+              },
+              "provider": {
+                "op": "path",
+                "path": "declared.provider.expects"
+              },
+              "binding": {
+                "op": "path",
+                "path": "declared.binding.expects"
+              }
+            }
+          }
+        },
+        {
+          "id": "stored-library",
+          "word": "stored",
+          "after": "stored:acorn-v1",
+          "decl": "acorn-v1",
+          "at": [
+            "kernel:node",
+            "kernel:node"
+          ],
+          "vars": {
+            "kind": {
+              "op": "literal",
+              "value": "library"
+            }
+          },
+          "expected": {
+            "op": "path",
+            "path": "declared.library.digest"
+          },
+          "observed": {
+            "op": "path",
+            "path": "receipts.library.digest"
+          }
+        },
+        {
+          "id": "stored-dependency",
+          "word": "stored",
+          "after": "stored:frontend-parser-v1-dependency",
+          "decl": "frontend-parser-v1-dependency",
+          "at": [
+            "kernel:node",
+            "kernel:node"
+          ],
+          "vars": {
+            "kind": {
+              "op": "literal",
+              "value": "dependency"
+            }
+          },
+          "expected": {
+            "op": "path",
+            "path": "declared.dependency.digest"
+          },
+          "observed": {
+            "op": "path",
+            "path": "receipts.dependency.digest"
+          }
+        },
+        {
+          "id": "stored-port",
+          "word": "stored",
+          "after": "stored:frontend-parser-v1-port",
+          "decl": "frontend-parser-v1-port",
+          "at": [
+            "slot:parse-frontend-syntax-read",
+            "slot:parse-frontend-syntax-read"
+          ],
+          "vars": {
+            "kind": {
+              "op": "literal",
+              "value": "port"
+            }
+          },
+          "expected": {
+            "op": "path",
+            "path": "declared.port.digest"
+          },
+          "observed": {
+            "op": "path",
+            "path": "receipts.port.digest"
+          }
+        },
+        {
+          "id": "profile-port",
+          "word": "carries",
+          "after": "stored:frontend-parser-v1-port",
+          "decl": "frontend-parser-v1-provider",
+          "at": [
+            "slot:parse-frontend-syntax-read",
+            "provider:frontend-parser-v1"
+          ],
+          "vars": {
+            "from": {
+              "op": "literal",
+              "value": "provider"
+            },
+            "to": {
+              "op": "literal",
+              "value": "port"
+            }
+          },
+          "expected": {
+            "op": "path",
+            "path": "receipts.port.digest"
+          },
+          "observed": {
+            "op": "path",
+            "path": "declared.provider.definition.port.digest"
+          }
+        },
+        {
+          "id": "profile-program",
+          "word": "carries",
+          "after": "stored:frontend-parser-v1-port",
+          "decl": "frontend-parser-v1-provider",
+          "at": [
+            "kernel:node",
+            "provider:frontend-parser-v1"
+          ],
+          "vars": {
+            "from": {
+              "op": "literal",
+              "value": "provider"
+            },
+            "to": {
+              "op": "literal",
+              "value": "program"
+            }
+          },
+          "expected": {
+            "op": "path",
+            "path": "receipts.dependency.digest"
+          },
+          "observed": {
+            "op": "path",
+            "path": "declared.provider.definition.dependency.digest"
+          }
+        },
+        {
+          "id": "stored-provider",
+          "word": "stored",
+          "after": "stored:frontend-parser-v1-provider",
+          "decl": "frontend-parser-v1-provider",
+          "at": [
+            "provider:frontend-parser-v1",
+            "provider:frontend-parser-v1"
+          ],
+          "vars": {
+            "kind": {
+              "op": "literal",
+              "value": "provider"
+            }
+          },
+          "expected": {
+            "op": "path",
+            "path": "declared.provider.digest"
+          },
+          "observed": {
+            "op": "path",
+            "path": "receipts.provider.digest"
+          }
+        },
+        {
+          "id": "stored-binding",
+          "word": "stored",
+          "after": "stored:frontend-parser-v1-binding",
+          "decl": "frontend-parser-v1-binding",
+          "at": [
+            "slot:parse-frontend-syntax-read",
+            "slot:parse-frontend-syntax-read"
+          ],
+          "vars": {
+            "kind": {
+              "op": "literal",
+              "value": "binding"
+            }
+          },
+          "expected": {
+            "op": "path",
+            "path": "declared.binding.digest"
+          },
+          "observed": {
+            "op": "path",
+            "path": "receipts.binding.digest"
+          }
+        },
+        {
+          "id": "ran",
+          "word": "ran",
+          "at": [
+            "provider:frontend-parser-v1",
+            "operation:read"
+          ],
+          "expected": {
+            "op": "object",
+            "fields": {
+              "profile": {
+                "op": "path",
+                "path": "declared.binding.definition.profile.id"
+              },
+              "kernel": {
+                "op": "path",
+                "path": "profile.kernel"
+              },
+              "program": {
+                "op": "path",
+                "path": "profile.digest"
+              }
+            }
+          },
+          "observed": {
+            "op": "object",
+            "fields": {
+              "profile": {
+                "op": "path",
+                "path": "calls.read.resolution.profile"
+              },
+              "kernel": {
+                "op": "path",
+                "path": "calls.read.resolution.kernel"
+              },
+              "program": {
+                "op": "path",
+                "path": "calls.read.resolution.digest"
+              }
+            }
+          }
+        }
+      ]
     }
   },
   "files": {

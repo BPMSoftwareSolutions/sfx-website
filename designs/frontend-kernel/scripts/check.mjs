@@ -208,7 +208,7 @@ function reviewed(scene, S) {
   ok(!html.includes('fk-differs'), `${scene.id}: it ends with a comparison that differs`);
   if (opened.has('inspection')) {
     ok(S.selRead && C.boards.inspection.ties.every((/** @type {any} */ t) => S.checked.includes(t.id)), `${scene.id}: it ends before every tie of the inspection was checked`);
-    ok(C.declarations.every((/** @type {any} */ d) => S.declared.includes(d.id)) && S.ran, `${scene.id}: it ends with the parser not declared and run`);
+    ok(C.declarations.every((/** @type {any} */ d) => S.declared.includes(d.id)) && S.fx?.declare != null, `${scene.id}: it ends with the parser not declared and run`);
   }
   if (opened.has('activation')) ok(C.activation.stages.every((/** @type {any} */ s) => S.staged.includes(s.id)), `${scene.id}: it ends before every stage of activation was taken`);
   if (opened.has('request')) ok(S.walked.length > 0 && S.walked.every((/** @type {number} */ n) => commandRuns(D).find((x) => x.source === C.order[0] && x.label === C.commands[C.order[0]].examples[n].label)?.run.holds), `${scene.id}: it ends with a request not followed to the end its fixture expects`);
