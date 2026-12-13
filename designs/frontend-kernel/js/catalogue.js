@@ -27,7 +27,7 @@ const shown = (v) => (typeof v === 'string' && /^sha256:[0-9a-f]{64}$/.test(v) ?
 // ------------------------------------------------------------------ state
 
 /** The question each part of a question's lens is on. */
-const ON = /** @type {Record<string, string>} */ ({ stage: 'activation', staged: 'activation', gen: 'activation', import: 'activation', receipt: 'activation', group: 'activation', pair: 'activation', rollback: 'activation', req: 'request', walk: 'request', inside: 'request', same: 'request', line: 'trace', det: 'trace', follow: 'trace', eval: 'trace', tie: 'trace', read: 'inspection', cmp: 'inspection', page: 'inspection', verdict: 'inspection', evidence: 'inspection', declare: 'inspection', decl: 'inspection', run: 'inspection', chain: 'parser', bytes: 'bytes' });
+const ON = /** @type {Record<string, string>} */ ({ stage: 'activation', staged: 'activation', gen: 'activation', import: 'activation', receipt: 'activation', group: 'activation', pair: 'activation', rollback: 'activation', req: 'request', walk: 'request', inside: 'request', same: 'request', line: 'trace', det: 'trace', follow: 'trace', eval: 'trace', read: 'inspection', page: 'inspection', verdict: 'inspection', evidence: 'inspection', declare: 'declare', decl: 'declare', run: 'declare', chain: 'parser', bytes: 'bytes' });
 
 /** A press on the review. @param {any} D @param {any} s @param {string} k @param {string} id @returns {boolean} whether it was the review's */
 export function catalogueApply(D, s, k, id) {
@@ -40,10 +40,9 @@ export function catalogueApply(D, s, k, id) {
   if (k === 'line') { s.line = Number(id); s.det = null; s.followed = null; return true; }
   if (k === 'det') { s.det = id; return true; }
   if (k === 'follow') { s.det = id; s.followed = id; return true; }
-  // A tie pressed stays pinned, its two ends lit, until another is pressed.
-  if (k === 'tie') { s.tie = id; return true; }
+  // A tie pressed stays pinned, its two ends lit, until another is pressed; a tie pressed is a tie checked.
+  if (k === 'tie') { s.tie = id; s.checked = [...new Set([...s.checked, id])]; return true; }
   if (k === 'read') { s.selRead = true; return true; }
-  if (k === 'cmp') { s.cmp = id; s.compared = [...new Set([...s.compared, id])]; return true; }
   if (k === 'declare') { s.declared = [...new Set([...s.declared, id])]; return true; }
   if (k === 'run') { s.ran = true; return true; }
   // Activation goes one stage at a time, in order; a group of cases opens and closes; roll back takes the active generation back to the child's.
@@ -74,8 +73,10 @@ const endedOf = (D, S) => S.req != null && S.walkAt >= D.catalogue.commands[D.ca
  * from being made left unlit, and the outcome the run reached once it ends. Nothing is dimmed.
  * @param {any} D @param {any} doc @param {any} run @param {number} at
  */
-function requestLights(D, doc, run, at) {
-  const m = new Map(), src = D.catalogue.commands[D.catalogue.order[0]];
+function requestLights(D, doc, run, at) { return runLights(D.catalogue.commands[D.catalogue.order[0]], doc, run, at); }
+/** A command's circuit lit by one of its runs up to a step, as the live circuit lights it. @param {any} src @param {any} doc @param {any} run @param {number} at */
+function runLights(src, doc, run, at) {
+  const m = new Map();
   m.set('given', 'lt-in');
   for (const f of Object.keys(run.given ?? {})) m.set(`field:${f}`, 'lt-in-field');
   run.steps.forEach((/** @type {any} */ st, /** @type {number} */ i) => {
@@ -109,10 +110,10 @@ function gist(x) {
 /** A value as the table shows it: long text cut to its start and its length, everything else whole. @param {any} v @returns {any} */
 const brief = (v) => (typeof v === 'string' ? (v.length > 72 ? `${v.slice(0, 32)}… (${v.length} characters)` : v) : Array.isArray(v) ? v.map(brief) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, brief(x)])) : v);
 
-/** The facts the inspection has by now: before the independent records are read, only the inspection's own. @param {any} D @param {any} S */
+/** The verdict by now: unverified until the independent records are read and every tie of the four comparisons is checked. @param {any} D @param {any} S */
 function verdictOf(D, S) {
   const I = D.catalogue.inspection;
-  return S.selRead && I.compares.every((/** @type {any} */ c) => S.compared.includes(c.id)) ? I.decided : I.unverified;
+  return S.selRead && D.catalogue.boards.inspection.ties.every((/** @type {any} */ t) => t.after === 'decide' || S.checked.includes(t.id)) ? I.decided : I.unverified;
 }
 /** The declarations stored by now, in order: each one only after the one before it. @param {any} D @param {any} S */
 const nextDecl = (D, S) => D.catalogue.declarations.find((/** @type {any} */ d) => !S.declared.includes(d.id)) ?? null;
@@ -148,7 +149,6 @@ export function catalogueTargets(D, S, out) {
     for (let l = T.from; l < T.from + T.code.split('\n').length; l++) out.add(`line:${l}`);
     if (S.line === T.line) for (const f of T.found) { out.add(`det:${f.rule}`); out.add(`follow:${f.rule}`); }
     if (S.followed) for (const e of T.evals) out.add(`eval:${e.id}`);
-    for (const t of T.ties) if (tieReached(D, S, t)) out.add(`tie:${t.id}`);
   }
   if (S.q === 'activation') {
     const A = C.activation, nx = nextStage(D, S);
@@ -176,33 +176,32 @@ export function catalogueTargets(D, S, out) {
     }
   }
   if (S.q === 'parser') for (const d of C.declarations) out.add(`chain:${d.id}`);
+  for (const t of C.boards[S.q]?.ties ?? []) if (tieReached(D, S, t)) out.add(`tie:${t.id}`);
   if (S.q === 'bytes') { out.add('bytes:attached'); out.add('bytes:received'); }
   if (S.q === 'inspection') {
     out.add('verdict:inspection');
     if (!S.selRead) { out.add('evidence:selection'); out.add('read:selection'); }
-    else {
-      for (const c of I.compares) out.add(`cmp:${c.id}`);
-      for (const p of I.pages) out.add(`page:${p.n}`);
-    }
-    if (verdictOf(D, S).id === I.decided.id) {
-      const nx = nextDecl(D, S);
-      if (nx) out.add(`declare:${nx.id}`);
-      for (const id of S.declared) out.add(`decl:${id}`);
-      if (!nx) out.add('run:child');
-      if (S.ran) out.add('run:resolution');
-    }
+    else for (const p of I.pages) out.add(`page:${p.n}`);
+    if (verdictOf(D, S).id === I.decided.id) out.add('q:declare');
+  }
+  if (S.q === 'declare') {
+    const nx = nextDecl(D, S);
+    if (nx) out.add(`declare:${nx.id}`);
+    for (const id of S.declared) out.add(`decl:${id}`);
+    if (!nx) out.add('run:child');
+    if (S.ran) out.add('run:resolution');
   }
 }
 /** The place a part of the review is on, pressed first when it isn't shown. @param {any} D @param {any} S @param {string} t */
 export function catalogueVia(D, S, t) {
   const C = D.catalogue, k = t.split(':')[0];
-  const review = ['cmd', 'q', 'record', ...Object.keys(ON)].includes(k) || (k === 'part' && S.screen === 'catalogue');
+  const review = ['cmd', 'q', 'record', 'tie', ...Object.keys(ON)].includes(k) || (k === 'part' && S.screen === 'catalogue');
   if ((k === 'consumer' || review || k === 'review') && S.screen !== 'catalogue') return `place:${D.surface.catalogue.place}`;
   if (k === 'review' && S.consumer !== C.consumer.id) return `consumer:${C.consumer.id}`;
   if (review && !S.review) return S.consumer === C.consumer.id ? `review:${C.need}` : `consumer:${C.consumer.id}`;
+  if (k === 'tie') { const q = Object.keys(C.boards).find((x) => C.boards[x].ties.some((/** @type {any} */ y) => y.id === t.slice(4))); if (q && S.q !== q) return `q:${q}`; }
   if (ON[k] && S.q !== ON[k]) return `q:${ON[k]}`;
   if ((k === 'det' || k === 'follow') && S.line !== C.trace.line) return `line:${C.trace.line}`;
-  if (k === 'cmp' && !S.selRead) return 'read:selection';
   return null;
 }
 
@@ -285,8 +284,9 @@ export function catalogueScreen(D, S) {
   const circuit = `<section class="fk-circuitrow${sel || walk ? ' has-reveal' : ''}"><div class="fk-circuit fk-pane">${paneHead('route', W.circuit.head, W.circuit.about, `<span class="seg fk-tabs">${tabs}</span>`)}<div class="fk-svg" role="figure" aria-label="${esc(src.id)}">${svg}</div></div>${sel ? revealHtml(D, src, doc, sel) : walk}</section>`;
 
   // The questions, each a tile that opens its evidence.
-  const qs = W.questions.map((/** @type {any} */ q) => `<button type="button" class="tile fk-q${S.q === q.id ? ' on' : ''} tone-${S.q === q.id ? 'blue' : done(D, S).includes(q.id) ? 'ok' : 'plain'}" data-t="q:${esc(q.id)}">${icon(q.glyph)}<span class="tile-v">${esc(q.word)}</span><span class="tile-s">${esc(q.says)}</span></button>`).join('');
-  const body = S.q === 'request' ? requestHtml(D, S) : S.q === 'parser' ? parserHtml(D, S) : S.q === 'bytes' ? bytesHtml(D, S) : S.q === 'trace' ? traceHtml(D, S) : S.q === 'activation' ? activationHtml(D, S) : S.q === 'inspection' ? inspectionHtml(D, S) : '';
+  const asked = C.boards[S.q]?.of ?? S.q;
+  const qs = W.questions.map((/** @type {any} */ q) => `<button type="button" class="tile fk-q${asked === q.id ? ' on' : ''} tone-${asked === q.id ? 'blue' : done(D, S).includes(q.id) ? 'ok' : 'plain'}" data-t="q:${esc(q.id)}">${icon(q.glyph)}<span class="tile-v">${esc(q.word)}</span><span class="tile-s">${esc(q.says)}</span></button>`).join('');
+  const body = S.q === 'request' ? requestHtml(D, S) : S.q === 'parser' ? parserHtml(D, S) : S.q === 'bytes' ? bytesHtml(D, S) : S.q === 'trace' ? traceHtml(D, S) : S.q === 'activation' ? activationHtml(D, S) : S.q === 'inspection' ? inspectionHtml(D, S) : S.q === 'declare' ? declareHtml(D, S) : '';
   // What the backend must add, as each beat that shows it reaches it.
   const N = needsShown(D, S), needs2 = N.length ? lens('violet', 'proposal', W.needs.head, W.needs.about, `<span class="fk-marks fk-catneeds">${N.map((/** @type {any} */ n) => guide('proposal', n.title, `${W.consumers.where[n.where] ?? n.where} · ${n.what}`, 'tone-violet')).join('')}</span>`) : '';
   return `<div class="fk-page fk-catpage">${head}${review}${circuit}<div class="tiles fk-qs">${qs}</div>${body}${recordHtml(D, S)}${needs2}</div>`;
@@ -308,32 +308,43 @@ function revealHtml(D, src, doc, sel) {
   return `<aside class="fk-reveal">${lens('blue', 'inspect', W.reveal, `${src.id} · ${sel}`, `<span class="opts">${btn('close', `${icon('x')}<span>${esc(W.close)}</span>`, 'act')}</span>${linked}`)}</aside>`;
 }
 
-/** Which parser will run: the chain from the port to the bytes, and what the child run resolved beside what was reviewed. @param {any} D @param {any} S */
+/**
+ * Which parser will run, on one board: the child's circuit framed on its read step, its slot, the bound provider and the kernel over it, lit by
+ * the child run; the chain from the binding to the library, each declaration with its digest and the digest it carries; the profile; the
+ * program's modules; what the child run resolved; and the tie-out.
+ * @param {any} D @param {any} S
+ */
 function parserHtml(D, S) {
-  const W = D.surface.catalogue.parser, C = D.catalogue, run = childRun(D), res = run?.steps.find((/** @type {any} */ s) => s.provider === C.bound.provider)?.resolution ?? {};
-  const chain = [...C.declarations].reverse().map((/** @type {any} */ d) => `<li class="tile fk-chain tone-green" tabindex="0" data-t="chain:${esc(d.id)}">${icon(d.glyph)}<span class="tile-l">${esc(d.definition.kind)}</span><span class="tile-v">${esc(d.word)}</span><span class="tile-s">${esc(short(d.digest))}</span><span class="pop" role="tooltip"><b>${esc(d.word)}</b><span>${esc(d.says)}\n${esc(d.digest)}</span></span></li>`).join(`<i class="fk-arrow">${icon('arrow-right')}</i>`);
-  const lib = C.declarations.find((/** @type {any} */ d) => d.definition.kind === 'LIBRARY').definition;
-  const rows = [
-    { what: W.rows.kernel, expected: C.profile.kernel, observed: res.kernel, source: run?.label ?? '' },
-    { what: W.rows.profile, expected: C.profile.host.providerProfileId, observed: res.profile, source: run?.label ?? '' },
-    { what: W.rows.program, expected: C.program.digest, observed: res.digest, source: run?.label ?? '' },
-    { what: W.rows.library, expected: `${lib.library} ${lib.version}`, observed: `${run?.result?.parser?.library ?? ''} ${run?.result?.parser?.version ?? ''}`, source: run?.label ?? '' },
-  ];
-  const modules = C.program.modules.map((/** @type {any} */ m) => `<tr><td><b>${esc(m.role)}</b></td><td><code>${esc(m.path)}</code></td><td class="num">${esc(m.bytes)}</td><td><code>${esc(short(m.digest))}</code></td><td>${esc(m.says)}</td></tr>`).join('');
-  return lens('green', 'plug', W.head, W.about, `<h4>${icon('route')}<span>${esc(W.chain)}</span></h4><ol class="tiles fk-chainrow">${chain}</ol><h4>${icon('comparison')}<span>${esc(W.run)}</span></h4>${cmpTable(D, rows)}<h4>${icon('layers')}<span>${esc(W.modules)}</span></h4><table class="lk-table"><tbody>${modules}</tbody></table>`, 'fk-qlens');
+  const W = D.surface.catalogue.parser, C = D.catalogue, Bd = C.boards.parser, B = C.bound, ties = Bd.ties.filter((/** @type {any} */ t) => tieReached(D, S, t)), tb = (/** @type {string} */ e) => badges(ties, e);
+  const child = C.order.at(-1), { src, doc, lay } = commandCircuit(D, child), run = childRun(D), read = src.steps.find((/** @type {any} */ x) => x.provider === B.provider);
+  const frame = lay.parts.filter((/** @type {any} */ x) => x.kind === 'kernel' || x.t === `provider:${B.provider}` || x.t === `operation:${read.name}` || (x.kind === 'slot' && x.t.endsWith(`-${read.name}`))).map((/** @type {any} */ x) => x.t);
+  const circuit = `<div class="fk-bp" style="grid-area:circuit"><h4>${icon('route')}<span>${esc(W.circuit)}</span><small>${esc(child)} · ${esc(Bd.run.label)}</small>${tb(`part:kernel:${B.kernel}`)}</h4><div class="fk-svg fk-bsvg" role="figure" aria-label="${esc(child)}">${boardCircuit(D, child, runLights(src, doc, run, src.steps.length - 1), Bd.ties, frame)}</div></div>`;
+  const chain = Bd.chain.map((/** @type {string} */ id) => {
+    const d = C.declarations.find((/** @type {any} */ x) => x.id === id), end = `chain:${d.definition.kind.toLowerCase()}`, carried = Bd.ties.find((/** @type {any} */ t) => t.word === 'carries' && t.ends[0] === end);
+    return `<li class="fk-chainlink tone-green" tabindex="0" data-t="chain:${esc(d.id)}" data-tie="${end}"><span class="fk-lk">${icon(d.glyph)}${esc(d.definition.kind)}${tb(end)}</span><b>${esc(d.word)}</b><code>${esc(short(d.digest))}</code>${carried ? `<small>${esc(fill(W.carries, { digest: short(carried.observed) }))}</small>` : ''}</li>`;
+  }).join(`<i class="fk-arrow">${icon('arrow-right')}</i>`);
+  const chainPane = `<div class="fk-bp" style="grid-area:chain"><h4>${icon('plug')}<span>${esc(W.chain)}</span></h4><ol class="fk-chainlinks">${chain}</ol></div>`;
+  const profile = `<div class="fk-bp" style="grid-area:profile"><h4>${icon('braces')}<span>${esc(W.profile)}</span><small>${esc(C.profile.host.providerProfileId)}</small></h4>${tiedJson(D, C.profile, 60, { kernel: 'profile:kernel', providerProfileId: 'profile:id', providerProfileDigest: 'profile:pdigest' }, ties)}</div>`;
+  const modules = C.program.modules.map((/** @type {any} */ m) => `<tr><td><b>${esc(m.role)}</b></td><td><code>${esc(m.path)}</code></td><td><code>${esc(short(m.digest))}</code></td></tr>`).join('');
+  const resolved = `<div class="fk-bp" style="grid-area:run"><h4>${icon('play')}<span>${esc(W.run)}</span><small>${esc(Bd.run.label)} · ${esc(Bd.run.step)}</small></h4>${tiedJson(D, { resolution: Bd.run.resolution, parser: Bd.run.parser }, 60, { kernel: 'run:kernel', profile: 'run:profile', digest: 'run:digest', parser: 'run:parser' }, ties)}<h4>${icon('layers')}<span>${esc(W.modules)}</span></h4><table class="lk-table fk-mods"><tbody>${modules}<tr data-tie="modules"><td><b>${esc(W.program)}</b></td><td></td><td><code>${esc(short(C.program.digest))}</code>${tb('modules')}</td></tr></tbody></table></div>`;
+  return boardLens(D, S, 'parser', 'green', 'plug', `${circuit}${chainPane}${profile}${resolved}`);
 }
 
-/** Did the parser read the file: the attachment beside the bytes the parser was handed. @param {any} D @param {any} S */
+/**
+ * Did the parser read the file, on one board: the child's circuit framed on the call that carried the bytes, lit up to it; the attachment;
+ * the request the read step sent, its source counted and its digest computed again; and the tie-out, a claimed digest never taken for a read one.
+ * @param {any} D @param {any} S
+ */
 function bytesHtml(D, S) {
-  const W = D.surface.catalogue.bytes, C = D.catalogue, run = childRun(D), req = run?.steps.find((/** @type {any} */ s) => s.provider === C.bound.provider)?.calls?.[0]?.request ?? {};
-  const got = typeof req.source === 'string' ? new TextEncoder().encode(req.source).length : null;
-  const side = (/** @type {string} */ t, /** @type {string} */ head, /** @type {any} */ v) => `<div class="fk-side" data-t="${t}" tabindex="0"><h4>${icon('file')}<span>${esc(head)}</span></h4><table class="lk-table"><tbody><tr><td>${esc(W.rows.file)}</td><td><code>${esc(v.file)}</code></td></tr><tr><td>${esc(W.rows.bytes)}</td><td><code>${esc(v.bytes)}</code></td></tr><tr><td>${esc(W.rows.digest)}</td><td><code>${esc(v.digest)}</code></td></tr></tbody></table></div>`;
-  const rows = [
-    { what: W.rows.file, expected: C.clock.name, observed: req.file, source: run?.label ?? '' },
-    { what: W.rows.bytes, expected: C.clock.bytes, observed: got, source: run?.label ?? '' },
-    { what: W.rows.digest, expected: C.clock.digest, observed: req.digest, source: run?.label ?? '' },
-  ];
-  return lens('green', 'digest', W.head, W.about, `<div class="fk-two">${side('bytes:attached', W.attached, { file: C.clock.name, bytes: C.clock.bytes, digest: C.clock.digest })}${side('bytes:received', W.received, { file: req.file, bytes: got, digest: req.digest })}</div>${cmpTable(D, rows)}`, 'fk-qlens');
+  const W = D.surface.catalogue.bytes, C = D.catalogue, Bd = C.boards.bytes, B = C.bound, ties = Bd.ties.filter((/** @type {any} */ t) => tieReached(D, S, t)), tb = (/** @type {string} */ e) => badges(ties, e);
+  const child = C.order.at(-1), { src, doc, lay } = commandCircuit(D, child), run = childRun(D), at = src.steps.findIndex((/** @type {any} */ x) => x.provider === B.provider), read = src.steps[at];
+  const frame = lay.parts.filter((/** @type {any} */ x) => x.kind === 'kernel' || x.t === `provider:${B.provider}` || x.t === `operation:${read.name}` || x.t === `operation:${src.steps[at - 1]?.name}` || (x.kind === 'slot' && x.t.endsWith(`-${read.name}`))).map((/** @type {any} */ x) => x.t);
+  const circuit = `<div class="fk-bp" style="grid-area:circuit"><h4>${icon('route')}<span>${esc(W.circuit)}</span><small>${esc(child)} › ${esc(read.name)}</small>${tb(`part:provider:${B.provider}`)}</h4><div class="fk-svg fk-bsvg" role="figure" aria-label="${esc(child)}">${boardCircuit(D, child, runLights(src, doc, run, at), Bd.ties, frame)}</div></div>`;
+  const attached = `<div class="fk-bp" style="grid-area:attached"><h4>${icon('file')}<span>${esc(W.attached)}</span></h4>${tiedJson(D, { file: C.clock.name, bytes: C.clock.bytes, digest: C.clock.digest }, 58, { file: 'att:file', bytes: 'att:bytes', digest: 'att:digest' }, ties)}</div>`;
+  const sent = { file: Bd.sent.file, source: fill(W.source, { n: Bd.length }), digest: Bd.sent.digest, ...Object.fromEntries(Object.entries(Bd.sent).filter(([k]) => !['file', 'source', 'digest'].includes(k))) };
+  const measured = `<dl class="fk-measured"><dt data-tie="rec:bytes">${esc(W.counted)}${tb('rec:bytes')}</dt><dd data-tie="rec:bytes"><code>${esc(Bd.got.bytes)}</code></dd><dt data-tie="rec:computed">${esc(W.computed)}${tb('rec:computed')}</dt><dd data-tie="rec:computed"><code>${esc(Bd.got.computed)}</code></dd></dl>`;
+  const received = `<div class="fk-bp" style="grid-area:received"><h4 data-tie="rec:head">${icon('download')}<span>${esc(W.received)}</span><small>${esc(read.name)} → ${esc(B.provider)}</small>${tb('rec:head')}</h4>${tiedJson(D, sent, 58, { file: 'rec:file', digest: 'rec:digest' }, ties)}${measured}</div>`;
+  return boardLens(D, S, 'bytes', 'green', 'digest', `${circuit}${attached}${received}`);
 }
 
 /** A value inline, as JSON reads with a space after each colon and comma. @param {any} v @returns {string} */
@@ -358,17 +369,77 @@ function fold(v, width, ind = '', lead = '') {
 /** A board's ties: each tie's two ends light when it is pointed at, and the tie lights when an end is, by rules written from the data. @param {string} board @param {any[]} ties */
 function tieStyle(board, ties) {
   const b = `.fk-board.fk-b-${board}`;
-  const lit = 'outline:2px solid var(--gold);outline-offset:1px;background-color:color-mix(in srgb,var(--gold) 14%,transparent)';
+  const lit = 'outline:2px solid var(--gold);outline-offset:1px;background-color:color-mix(in srgb,var(--gold) 14%,transparent)', glow = 'filter:drop-shadow(0 0 3px var(--gold)) drop-shadow(0 0 6px var(--gold))';
+  const on = (/** @type {any} */ t) => t.ends.map((/** @type {string} */ e) => `[data-tie~="${e}"]`).join(',');
   return `<style>${ties.map((t) => [
-    `${b}.pin-${t.id} :is(${t.ends.map((/** @type {string} */ e) => `[data-tie~="${e}"]`).join(',')}){${lit}}`,
-    `${b}:has([data-t="tie:${t.id}"]:is(:hover,.is-hover,:focus-visible)) :is(${t.ends.map((/** @type {string} */ e) => `[data-tie~="${e}"]`).join(',')}){${lit}}`,
+    `${b}.pin-${t.id} :is(${on(t)}){${lit}}${b}.pin-${t.id} svg :is(${on(t)}){${glow}}`,
+    `${b}:has([data-t="tie:${t.id}"]:is(:hover,.is-hover,:focus-visible)) :is(${on(t)}){${lit}}${b}:has([data-t="tie:${t.id}"]:is(:hover,.is-hover,:focus-visible)) svg :is(${on(t)}){${glow}}`,
     `${b}:has(${t.ends.map((/** @type {string} */ e) => `[data-tie~="${e}"]:is(:hover,.is-hover)`).join(',')}) [data-t="tie:${t.id}"]{outline:2px solid var(--gold);outline-offset:-2px}`,
   ].join('')).join('')}</style>`;
 }
 /** The numbers of the ties a part of a board is an end of, each a badge. @param {any[]} ties @param {string} end */
 const badges = (ties, end) => { const xs = ties.filter((t) => t.ends.includes(end)); return xs.length ? `<span class="fk-tns">${xs.map((t) => `<i class="fk-tn">${t.n}</i>`).join('')}</span>` : ''; };
+/**
+ * What a tie waits for, by the name its data gives: nothing, the traced line pressed, a rule followed to its step, the independent records read,
+ * the review decided, a declaration stored (named after the colon), or the child run.
+ */
+const AFTER = /** @type {Record<string, (D: any, S: any, arg: string) => boolean>} */ ({ open: () => true, line: (D, S) => S.line === D.catalogue.trace.line, follow: (D, S) => !!S.followed, read: (D, S) => !!S.selRead, decide: (D, S) => verdictOf(D, S).id === D.catalogue.inspection.decided.id, stored: (D, S, id) => S.declared.includes(id), ran: (D, S) => !!S.ran });
 /** Where a tie stands: waiting for the part it needs, else holding or differing. @param {any} D @param {any} S @param {any} t */
-const tieReached = (D, S, t) => t.after === 'open' || (t.after === 'line' ? S.line === D.catalogue.trace.line : !!S.followed);
+const tieReached = (D, S, t) => { const [a, arg] = String(t.after).split(/:(.*)/); return (AFTER[a] ?? AFTER.open)(D, S, arg); };
+/**
+ * A board's tie-out: every tie numbered, expected beside observed with its source, its verdict an icon that guides; a tie still waiting says so;
+ * the tie pressed opens in place, its expected and observed whole, never cut, with its source.
+ * @param {any} D @param {any} S @param {string} q
+ */
+function tieoutHtml(D, S, q) {
+  const Bw = D.surface.catalogue.board, Cw = D.surface.catalogue.compare, W = D.surface.catalogue[q], R = D.catalogue.reviewer, all = D.catalogue.boards[q].ties;
+  const ties = all.filter((/** @type {any} */ t) => tieReached(D, S, t)), full = (/** @type {any} */ v) => (typeof v === 'string' ? v : inline(v)), what = (/** @type {any} */ t) => fill(W.ties[t.word], t.vars ?? {});
+  const G = W.groups ?? {};
+  const rows = all.map((/** @type {any} */ t, /** @type {number} */ i) => { const on = tieReached(D, S, t), g = t.group && t.group !== all[i - 1]?.group ? G[t.group] : null, gh = g ? `<li class="fk-tiegroup">${guide(g.glyph, g.word, g.says, 'icon-only')}<span>${esc(g.word)}</span></li>` : '', word = on ? (t.same ? Cw.same : Cw.differs) : Bw.waits; return `${gh}<li class="fk-tie${on ? (t.same ? ' is-ok' : ' is-red') : ' is-wait'}${on && S.tie === t.id ? ' is-pinned' : ''}" data-t="tie:${esc(t.id)}" tabindex="0"><i class="fk-tn">${t.n}</i><div><b>${esc(what(t))}</b>${on ? `<small><code>${esc(shown(t.expected))}</code> ${icon('arrow-right')} <code>${esc(shown(t.observed))}</code><span>${esc(t.source)}</span></small>` : ''}${on && S.tie === t.id ? `<dl><dt>${esc(Cw.cols[1])}</dt><dd><code>${esc(full(t.expected))}</code></dd><dt>${esc(Cw.cols[2])}</dt><dd><code>${esc(full(t.observed))}</code></dd><dt>${esc(Cw.cols[3])}</dt><dd>${esc(t.source)}</dd></dl>` : ''}</div>${guide(on ? (t.same ? 'check' : 'difference') : 'clock', word, on ? `${Cw.cols[1]}: ${full(t.expected)}\n${Cw.cols[2]}: ${full(t.observed)}` : '', 'icon-only')}</li>`; }).join('');
+  const held = ties.filter((/** @type {any} */ t) => t.same).length;
+  return `<div class="fk-bp fk-tieout" style="grid-area:ties"><h4>${icon('checklist')}<span>${esc(Bw.tieHead)}</span><small class="fk-tiesum">${icon(held === all.length ? 'check-circle' : 'clock')}${esc(fill(Bw.holds, { n: held, all: all.length }))}</small>${guide('info', Bw.tieHead, `${Bw.tieAbout} ${R.who} · ${R.client}`, 'icon-only')}</h4><ol class="fk-ties">${rows}</ol></div>`;
+}
+/**
+ * A verification board: its panes and its tie-out on one grid that fits the view, the tie pressed pinned with its two ends lit.
+ * @param {any} D @param {any} S @param {string} q @param {string} tone @param {string} g @param {string} panes
+ */
+function boardLens(D, S, q, tone, g, panes) {
+  const W = D.surface.catalogue[q], ties = D.catalogue.boards[q].ties, pinned = ties.some((/** @type {any} */ t) => t.id === S.tie && tieReached(D, S, t));
+  return lens(tone, g, W.head, W.about, `${tieStyle(q, ties)}<div class="fk-bgrid fk-${q}grid">${panes}${tieoutHtml(D, S, q)}</div>`, `fk-qlens fk-board fk-b-${q}${pinned ? ` pin-${S.tie}` : ''}`);
+}
+/**
+ * JSON in colour, folded to a width, each line whose first member is an end of a tie marked as that end, with the tie's number.
+ * @param {any} D @param {any} v @param {number} width @param {Record<string, string>} endOf a member's name → the end it is @param {any[]} ties
+ */
+function tiedJson(D, v, width, endOf, ties) {
+  const raw = fold(v, width), html = paint(D, 'json', raw.join('\n')), open = html.slice(0, html.indexOf('>') + 1), inner = html.slice(open.length, html.lastIndexOf('</code>'));
+  let carry = /** @type {string | null} */ (null), depth = -1;
+  const lines = inner.split('\n').map((l, i) => {
+    const r = raw[i] ?? '', ind = r.length - r.trimStart().length, k = /"([^"]+)":/.exec(r)?.[1], own = k ? endOf[k] : null;
+    if (carry && ind <= depth) carry = null;
+    const end = own ?? carry;
+    if (own && /[{[]$/.test(r.trimEnd())) { carry = own; depth = ind; }
+    return `<span class="fk-jl"${end ? ` data-tie="${esc(end)}"` : ''}>${l || ' '}${own ? badges(ties, own) : ''}</span>`;
+  }).join('');
+  return `<pre class="sej-out fk-json fk-tj">${open}${lines}</code></pre>`;
+}
+/**
+ * A command's circuit on a board, drawn by the shared engine from its SEJ and lit by its run, framed on the parts the check is about; a part
+ * that is a tie's end is marked as one. Nothing on it is pressed: the circuit above is the one that opens a part's SEJ.
+ * @param {any} D @param {string} id @param {Map<string, string>} lights @param {any[]} ties @param {string[]} frame the parts to frame
+ */
+function boardCircuit(D, id, lights, ties, frame) {
+  const { src, doc, lay } = commandCircuit(D, id), pad = 14;
+  const ends = new Set(ties.flatMap((t) => t.ends).filter((/** @type {string} */ e) => e.startsWith('part:')).map((/** @type {string} */ e) => e.slice(5)));
+  const xs = lay.parts.filter((/** @type {any} */ p) => frame.includes(p.t));
+  const x0 = Math.min(...xs.map((/** @type {any} */ p) => p.x)) - pad, y0 = Math.min(...xs.map((/** @type {any} */ p) => p.y)) - pad, x1 = Math.max(...xs.map((/** @type {any} */ p) => p.x + p.w)) + pad, y1 = Math.max(...xs.map((/** @type {any} */ p) => p.y + p.h)) + pad;
+  // Clipped to the frame, so nothing beyond it shows when the pane is wider or taller than the frame.
+  const clip = `fk-frame-${id}-${frame.length}-${Math.round(x0)}-${Math.round(y0)}`;
+  return drawCircuit(lay, { D: D.cm, c: doc, cap: src.id, sel: null, related: new Set(), lights })
+    .replace(/viewBox="[^"]*" width="[^"]*" height="[^"]*"([^>]*)>/, `viewBox="${x0} ${y0} ${x1 - x0} ${y1 - y0}" preserveAspectRatio="xMidYMid meet"$1><clipPath id="${clip}"><rect x="${x0}" y="${y0}" width="${x1 - x0}" height="${y1 - y0}" rx="10"/></clipPath><g clip-path="url(#${clip})">`)
+    .replace(/<\/svg>\s*$/, '</g></svg>')
+    .replace(/data-t="([^"]+)"/g, (_, t) => (ends.has(t) ? `data-part="${t}" data-tie="part:${t}"` : `data-part="${t}"`));
+}
 
 /**
  * Trace a file, on one board that fits the screen: everything the trace is verified by stands in view at once, so nobody scrolls to follow it.
@@ -378,8 +449,8 @@ const tieReached = (D, S, t) => t.after === 'open' || (t.after === 'line' ? S.li
  * @param {any} D @param {any} S
  */
 function traceHtml(D, S) {
-  const W = D.surface.catalogue.trace, T = D.catalogue.trace, R = D.catalogue.reviewer, onLine = S.line === T.line;
-  const ties = T.ties.filter((/** @type {any} */ t) => tieReached(D, S, t)), tb = (/** @type {string} */ end) => badges(ties, end);
+  const W = D.surface.catalogue.trace, T = D.catalogue.trace, onLine = S.line === T.line, all = D.catalogue.boards.trace.ties;
+  const ties = all.filter((/** @type {any} */ t) => tieReached(D, S, t)), tb = (/** @type {string} */ end) => badges(ties, end);
   const tones = ['gold', 'cyan', 'violet'];
   // The code: each line a button; the line pressed lit, each detection on it underlined over its own columns.
   const html = paint(D, 'javascript', T.code), open = html.slice(0, html.indexOf('>') + 1), inner = html.slice(open.length, html.lastIndexOf('</code>'));
@@ -395,20 +466,11 @@ function traceHtml(D, S) {
   const strip = T.steps.map((/** @type {string} */ s) => `<span class="fk-sstep${s === T.step ? ' on' : ''}">${esc(s)}</span>`).join(`<i class="fk-arrow">${icon('arrow-right')}</i>`);
   const step = `<div class="fk-bp" style="grid-area:step"><h4>${icon('braces')}<span>${esc(W.wrote)}</span><small>${esc(fill(W.wroteAbout, { source: T.source, step: T.step, n: T.revision }))}</small></h4>${S.followed ? `<div class="fk-sstrip">${strip}</div><pre class="sej-out fk-json">${json}</pre><ol class="fk-legend">${legend}</ol>` : `<p class="ed-note">${icon('info')}<span>${esc(onLine ? W.waitFollow : fill(W.waitLine, { line: T.line }))}</span></p>`}</div>`;
   // The examples: the line as JavaScript, the step, its left and the rival's test, each column an end of the ties it holds.
-  const tells = T.ties.find((/** @type {any} */ t) => t.id === 'tells')?.at, said = (/** @type {any} */ v) => (v == null ? W.nothing : JSON.stringify(v));
+  const tells = T.tells, said = (/** @type {any} */ v) => (v == null ? W.nothing : JSON.stringify(v));
   const th = W.cols.map((/** @type {string} */ c, /** @type {number} */ i) => { const end = [null, null, 'col:js', 'col:step', 'col:left', 'col:rival'][i]; return `<th${end ? ` data-tie="${end}"` : ''}>${esc(c)}${end ? tb(end) : ''}</th>`; }).join('');
   const tr = T.evals.map((/** @type {any} */ e) => { const m = e.given[T.this], fr = m.timeline.frames[m.index]; return `<tr data-t="eval:${esc(e.id)}" data-tie="eval:${esc(e.id)}" tabindex="0"><td><b>${esc(e.label)}</b>${tb(`eval:${e.id}`)}</td><td><small>${esc(fill(W.given, { index: m.index, frame: fr ? inline(fr) : W.nothing, position: m.position }))}</small></td><td data-tie="col:js"><code>${esc(said(e.js))}</code></td><td data-tie="col:step"><code>${esc(said(e.value))}</code></td><td data-tie="col:left"><code>${esc(said(e.left.sej))}</code></td><td data-tie="col:rival" class="${e.id === tells ? 'fk-rival' : ''}"><code>${esc(said(e.rival))}</code></td></tr>`; }).join('');
   const evals = `<div class="fk-bp" style="grid-area:evals"><h4>${icon('play')}<span>${esc(W.check)}</span><small>${esc(W.checkAbout)}</small></h4>${S.followed ? `<table class="lk-table fk-evaltable"><thead><tr>${th}</tr></thead><tbody>${tr}</tbody></table>` : `<p class="ed-note">${icon('info')}<span>${esc(W.waitFollow)}</span></p>`}</div>`;
-  // The tie-out: every tie, numbered, expected beside observed with its source; one still waiting says what it waits for.
-  const what = (/** @type {any} */ t) => fill(W.ties[t.id.replace(/-.*$/, '')], { line: T.line, from: t.from ?? '', to: t.to ?? '', rule: t.rule ?? '' });
-  const Cw = D.surface.catalogue.compare, full = (/** @type {any} */ v) => (typeof v === 'string' ? v : inline(v));
-  const tieRows = T.ties.map((/** @type {any} */ t) => { const on = tieReached(D, S, t), word = on ? (t.same ? Cw.same : Cw.differs) : W.waits; return `<li class="fk-tie${on ? (t.same ? ' is-ok' : ' is-red') : ' is-wait'}${on && S.tie === t.id ? ' is-pinned' : ''}" data-t="tie:${esc(t.id)}" tabindex="0"><i class="fk-tn">${t.n}</i><div><b>${esc(what(t))}</b>${on ? `<small><code>${esc(shown(t.expected))}</code> ${icon('arrow-right')} <code>${esc(shown(t.observed))}</code><span>${esc(t.source)}</span></small>` : ''}</div>${guide(on ? (t.same ? 'check' : 'difference') : 'clock', word, on ? `${Cw.cols[1]}: ${full(t.expected)}\n${Cw.cols[2]}: ${full(t.observed)}` : '', 'icon-only')}</li>`; }).join('');
-  // The tie pinned, whole: what it expected and what it observed, never cut, with its source.
-  const pin = ties.find((/** @type {any} */ t) => t.id === S.tie);
-  const detail = pin ? `<div class="fk-tiedetail${pin.same ? '' : ' is-red'}"><p><i class="fk-tn">${pin.n}</i><b>${esc(what(pin))}</b></p><dl><dt>${esc(Cw.cols[1])}</dt><dd><code>${esc(full(pin.expected))}</code></dd><dt>${esc(Cw.cols[2])}</dt><dd><code>${esc(full(pin.observed))}</code></dd><dt>${esc(Cw.cols[3])}</dt><dd>${esc(pin.source)}</dd></dl></div>` : '';
-  const held = ties.filter((/** @type {any} */ t) => t.same).length;
-  const tieout = `<div class="fk-bp fk-tieout" style="grid-area:ties"><h4>${icon('checklist')}<span>${esc(W.tieHead)}</span><small>${esc(R.who)} · ${esc(R.client)}</small>${guide('info', W.tieHead, W.tieAbout, 'icon-only')}</h4><p class="rp-proof fk-tiesum">${icon(held === T.ties.length ? 'check-circle' : 'clock')}<span>${esc(fill(W.holds, { n: held, all: T.ties.length }))}</span></p><ol class="fk-ties">${tieRows}</ol>${detail}</div>`;
-  return lens('violet', 'route', W.head, W.about, `${tieStyle('trace', T.ties)}<div class="fk-bgrid fk-tracegrid">${code}${found}${step}${evals}${tieout}</div>`, `fk-qlens fk-board fk-b-trace${S.tie && ties.some((/** @type {any} */ t) => t.id === S.tie) ? ` pin-${S.tie}` : ''}`);
+  return boardLens(D, S, 'trace', 'violet', 'route', `${code}${found}${step}${evals}`);
 }
 
 /** What the answer holds beyond its status and file: the reading, the writing, the parser and the authority, as the run returned them. @param {any} run */
@@ -523,42 +585,79 @@ function activationHtml(D, S) {
   return lens('blue', 'comparison', W.head, W.about, `<h4>${icon('layers')}<span>${esc(W.gensHead)}</span></h4><ol class="tiles fk-chainrow fk-gens">${gens}</ol><h4>${icon('stages')}<span>${esc(W.stagesHead)}</span></h4><ol class="rp-list fk-decls fk-stages">${stages}</ol>${cases}${back}`, 'fk-qlens');
 }
 
-/** Is the provider there: the recorded inspection, the independent records, the four comparisons, the decision, and the parser declared. @param {any} D @param {any} S */
-function inspectionHtml(D, S) {
-  const W = D.surface.catalogue.inspection, C = D.catalogue, I = C.inspection, v = verdictOf(D, S);
-  const key = `${I.requested.namespace}/${I.requested.id}`;
-  const record = `<table class="lk-table"><thead><tr>${W.cols.map((/** @type {string} */ c) => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody><tr><td><code>${esc(key)}</code></td><td>${esc(I.read)}</td><td><code>${esc(I.reported)}</code></td><td><span class="fk-st tone-${v.tone}" data-t="verdict:inspection" tabindex="0">${icon(v.glyph)}${esc(v.word)}</span></td></tr></tbody></table>`;
-  const scope = `<p class="rp-proof">${icon('ledger')}<span>${esc(Object.entries(I.scope).map(([k, x]) => `${k} ${x}`).join(' · '))}</span></p>`;
-  let evidence;
-  if (!S.selRead) {
-    evidence = `<div class="rp-item fk-missing" data-t="evidence:selection" tabindex="0"><div class="tb-row">${icon('finding')}<b>${esc(W.independent)}</b><span class="fk-st tone-amber">${esc(W.missing)}</span></div><small>${esc(W.missingSays)}</small></div><span class="opts">${btn('read:selection', `${icon('database')}<span>${esc(W.read)}</span>`, 'act primary')}</span>`;
-  } else {
-    const pages = I.pages.map((/** @type {any} */ p) => `<li class="tile fk-page-t tone-${p.holds ? 'red' : 'ok'}" tabindex="0" data-t="page:${p.n}">${icon(p.holds ? 'difference' : 'check-circle')}<span class="tile-l">${esc(fill(W.page, { n: p.n, count: p.count, first: '', last: '' }).split(' · ').slice(0, 2).join(' · '))}</span><span class="tile-s">${esc(p.first)} … ${esc(p.last)}</span></li>`).join('');
-    const tiles = I.compares.map((/** @type {any} */ c) => { const X = W.compares[c.id], seen = S.compared.includes(c.id); return `<button type="button" class="tile fk-cmpt${S.cmp === c.id ? ' on' : ''} tone-${seen ? (c.holds ? 'ok' : 'red') : 'plain'}" data-t="cmp:${esc(c.id)}">${icon(X.glyph)}<span class="tile-v">${esc(X.word)}</span><span class="tile-s">${esc(X.says)}</span>${seen ? `<span class="tile-l">${icon(c.holds ? 'check-circle' : 'difference')}</span>` : ''}</button>`; }).join('');
-    const open = I.compares.find((/** @type {any} */ c) => c.id === S.cmp);
-    evidence = `<p class="rp-proof">${icon('digest')}<span>${esc(fill(W.receipt, { snapshot: I.receipt.snapshot, count: I.receipt.count, digest: I.receipt.digest.slice(7, 19) }))}</span></p><h4>${icon('checklist')}<span>${esc(W.pages)}</span></h4><ol class="tiles fk-pages">${pages}</ol><div class="tiles fk-cmps">${tiles}</div>${open ? cmpTable(D, open.rows) : ''}`;
-  }
-  const rows = C.decision.map((/** @type {any} */ d) => `<tr class="${d.id === v.id ? 'fk-on' : ''}"><td><code>${esc(d.reported === '*' ? 'ABSENT · DECLARED' : d.reported)}</code></td><td>${esc(Object.entries(d.if).map(([k, x]) => `${k} ${x ? '✓' : '✗'}`).join(' · ') || '—')}</td><td><span class="fk-st tone-${d.tone}">${icon(d.glyph)}${esc(d.word)}</span> <small>${esc(d.says)}</small></td></tr>`).join('');
-  const decision = `<h4>${icon('route')}<span>${esc(W.decision)}</span></h4><table class="lk-table fk-decision"><tbody>${rows}</tbody></table>`;
-  return lens(v.tone === 'ok' ? 'green' : v.tone === 'red' ? 'red' : 'amber', 'inspect', W.head, W.about, `${record}${scope}${evidence}${decision}`, 'fk-qlens') + (v.id === I.decided.id ? declareHtml(D, S) : '');
+/**
+ * Rows of names and values on a board, each row that is a tie's end marked as that end, with the tie's number the first time the end shows;
+ * in pairs (is-two), a row marked wide stands across the pair beside it, and stacked (is-stack), each name stands over its value.
+ * @param {any[]} ties @param {[string, any, string | null | undefined, boolean?][]} rows @param {string} [cls]
+ */
+function kv(ties, rows, cls = '') {
+  const seen = new Set();
+  return `<dl class="fk-measured fk-kv${cls ? ` ${cls}` : ''}">${rows.map(([label, value, end, wide]) => { const tag = end ? ` data-tie="${esc(end)}"` : '', n = end && !seen.has(end) ? badges(ties, end) : ''; if (end) seen.add(end); return `<dt${tag}>${esc(label)}${n}</dt><dd${tag}${wide ? ' class="is-wide"' : ''}><code>${esc(value)}</code></dd>`; }).join('')}</dl>`;
 }
 
-/** The parser declared, one definition at a time, each stored digest compared with the one reviewed; then the child run once. @param {any} D @param {any} S */
-function declareHtml(D, S) {
-  const W = D.surface.catalogue.declare, C = D.catalogue, nx = nextDecl(D, S);
-  const items = C.declarations.map((/** @type {any} */ d) => {
-    const stored = S.declared.includes(d.id), key = `${d.key.kind} ${d.key.namespace}/${d.key.id}`;
-    const act = stored ? `<span class="fk-st tone-ok" data-t="decl:${esc(d.id)}" tabindex="0">${icon('check-circle')}${esc(W.stored)} · ${esc(short(d.digest))}</span>` : nx === d ? btn(`declare:${d.id}`, `${icon('publish')}<span>${esc(W.act)}</span>`, 'act primary') : `<span class="fk-quiet">${esc(W.expects)}</span>`;
-    const cmp = stored ? cmpTable(D, [{ what: key, expected: d.digest, observed: d.digest, source: `${W.receipt} ${short(d.digest)}` }, { what: W.expects, expected: 'ABSENT', observed: 'ABSENT', source: C.inspection.decided.word }]) : '';
-    return `<li class="rp-item fk-decl${stored ? ' is-done' : ''}"><div class="tb-row">${icon(d.glyph)}<span class="fk-kind">${esc(d.definition.kind)}</span><b>${esc(d.word)}</b><small>${esc(d.says)}</small><span class="opts">${act}</span></div>${stored ? `<pre class="sej-out">${paint(D, 'json', JSON.stringify(d.definition, null, 2))}</pre>` : ''}${cmp}</li>`;
-  }).join('');
-  let run = '';
-  if (!nx) {
-    const r = childRun(D), res = r?.steps.find((/** @type {any} */ s) => s.provider === C.bound.provider)?.resolution ?? {};
-    run = S.ran ? `<div class="rp-item fk-ran" data-t="run:resolution" tabindex="0"><div class="tb-row">${icon('verified')}<b>${esc(W.ran)}</b><span class="fk-st tone-ok">${icon('check-circle')}${esc(r?.outcome ?? '')}</span></div><small>${esc(W.runAbout)}</small>${cmpTable(D, [{ what: 'profile', expected: C.profile.host.providerProfileId, observed: res.profile, source: r?.label ?? '' }, { what: 'kernel', expected: C.profile.kernel, observed: res.kernel, source: r?.label ?? '' }, { what: 'program', expected: C.profile.digest, observed: res.digest, source: r?.label ?? '' }])}</div>`
-      : `<span class="opts">${btn('run:child', `${icon('play')}<span>${esc(W.run)}</span>`, 'act primary')}</span>`;
+/**
+ * Is the provider there, on one board: what the inspection recorded; the selection read independently, its receipt, its pages and the count
+ * and digest worked out over them; a provider you know, found by the same lookup; what points to it; and how the review decides, the facts
+ * the comparisons gave beside the row they meet. Each comparison is its ties in the tie-out, and the verdict waits for every one.
+ * @param {any} D @param {any} S
+ */
+function inspectionHtml(D, S) {
+  const W = D.surface.catalogue.inspection, F = W.fields, C = D.catalogue, I = C.inspection, Bd = C.boards.inspection, v = verdictOf(D, S);
+  const ties = Bd.ties.filter((/** @type {any} */ t) => tieReached(D, S, t)), tb = (/** @type {string} */ e) => badges(ties, e), decided = v.id === I.decided.id;
+  const keyOf = (/** @type {any} */ k) => `${k.kind} ${k.namespace}/${k.id}`, scoped = Object.keys(Bd.ties.find((/** @type {any} */ t) => t.word === 'scope').expected);
+  const scope = (/** @type {any} */ x, /** @type {string} */ end, /** @type {string[]} */ order = Object.keys(x)) => order.map((k) => /** @type {[string, any, string | null, boolean]} */ ([F[k] ?? k, x[k], scoped.includes(k) ? end : null, k === 'snapshot']));
+  const record = `<div class="fk-bp" style="grid-area:record"><h4>${icon('inspect')}<span>${esc(W.recorded)}</span></h4>${kv(ties, [[F.requested, keyOf(I.requested), 'ins:requested'], [F.returned, keyOf(I.returned), 'ins:returned'], [F.read, I.read, null], [F.reported, I.reported, 'ins:reported'], ...scope(I.scope, 'ins:scope')])}<p class="fk-verdict"><span>${esc(W.verdict)}</span><span class="fk-st tone-${v.tone}" data-t="verdict:inspection" tabindex="0">${icon(v.glyph)}${esc(v.word)}</span></p></div>`;
+  const X = I.selection;
+  let selection;
+  if (!S.selRead) selection = `<div class="rp-item fk-missing" data-t="evidence:selection" tabindex="0"><div class="tb-row">${icon('finding')}<b>${esc(W.independent)}</b><span class="fk-st tone-amber">${esc(W.missing)}</span></div><small>${esc(W.missingSays)}</small></div><span class="opts">${btn('read:selection', `${icon('database')}<span>${esc(W.read)}</span>`, 'act primary')}</span>`;
+  else {
+    const pages = I.pages.map((/** @type {any} */ p) => `<tr data-t="page:${p.n}" tabindex="0" data-tie="sel:pages"><td><b>${esc(fill(W.page, { n: p.n }))}</b></td><td>${esc(fill(W.keys, { count: p.count }))}</td><td><code>${esc(p.first)} … ${esc(p.last)}</code></td><td>${guide(p.holds ? 'difference' : 'check', p.holds ? W.here : W.notHere, keyOf(I.requested), `icon-only ${p.holds ? 'tone-red' : 'tone-ok'}`)}</td></tr>`).join('');
+    selection = `${kv(ties, scope(X.scope, 'sel:scope', ['environment', 'generation', 'access', 'readAt', 'snapshot']), 'is-two')}<h4>${icon('digest')}<span>${esc(W.receipt)}</span></h4>${kv(ties, [[F.snapshot, I.receipt.snapshot, null, true], [F.recorded, I.receipt.recorded, null], [F.count, I.receipt.count, 'rcpt:count'], [F.digest, I.receipt.digest, 'rcpt:digest', true]], 'is-two')}<h4>${icon('checklist')}<span>${esc(W.pages)}</span>${tb('sel:pages')}</h4><table class="lk-table fk-pagest"><tbody>${pages}</tbody></table>${kv(ties, [[W.counted, I.observed.count, 'sel:count'], [W.computed, I.observed.digest, 'sel:digest']], 'is-stack')}`;
   }
-  return lens('green', 'plug', W.head, W.about, `<ol class="rp-list fk-decls">${items}</ol>${run}`, 'fk-qlens');
+  const selPane = `<div class="fk-bp" style="grid-area:selection"><h4>${icon('database')}<span>${esc(W.selection)}</span><small>${esc(fill(W.from, { from: X.from, page: X.page }))}</small></h4>${selection}</div>`;
+  const kt = Bd.ties.find((/** @type {any} */ t) => t.word === 'known');
+  const known = `<div class="fk-bp" style="grid-area:known"><h4>${icon('search')}<span>${esc(W.known)}</span></h4>${S.selRead ? kv(ties, [[F.requested, Bd.known.key, null], [fill(W.inSelection, { page: Bd.known.page }), `${kt.expected.state} · ${kt.expected.digest}`, 'known:selection'], [W.lookup, `${kt.observed.state} · ${kt.observed.digest}`, 'known:lookup']], 'is-stack') : `<p class="fk-quiet">${esc(W.missing)}</p>`}</div>`;
+  const refs = `<div class="fk-bp" style="grid-area:refs"><h4>${icon('link')}<span>${esc(W.refs)}</span>${tb('refs:kinds')}</h4>${S.selRead ? `<ul class="fk-refs" data-tie="refs:kinds">${Bd.kinds.map((/** @type {string} */ k) => `<li>${icon(Bd.refs[k] ? 'difference' : 'check')}<b>${esc(k)}</b><code>${esc(Bd.refs[k] || W.none)}</code></li>`).join('')}</ul>` : `<p class="fk-quiet">${esc(W.missing)}</p>`}</div>`;
+  const fw = W.factWords, fs = Object.keys(fw), mark = (/** @type {boolean} */ x) => (x ? '✓' : '✗');
+  // A fact stands once every tie it comes from is checked, with their numbers.
+  const fact = (/** @type {string} */ f) => { const from = Bd.facts[f] ?? []; return from.every((/** @type {string} */ id) => S.checked.includes(id)) ? `<b>${mark(I.facts[f])}</b>${from.map((/** @type {string} */ id) => `<i class="fk-tn">${Bd.ties.find((/** @type {any} */ t) => t.id === id).n}</i>`).join('')}` : icon('clock'); };
+  const head = `<tr><th>${esc(F.reported)}</th>${fs.map((f) => `<th>${esc(fw[f])}</th>`).join('')}<th>${esc(W.verdict)}</th></tr>`;
+  const gave = `<tr class="fk-gave" data-tie="facts"><td><b>${esc(W.facts)}</b>${tb('facts')}</td>${fs.map((f) => `<td>${S.selRead ? fact(f) : ''}</td>`).join('')}<td>${decided ? '' : `<small>${esc(W.factsWait)}</small>`}</td></tr>`;
+  const rows = C.decision.map((/** @type {any} */ d) => `<tr class="${d.id === v.id ? 'fk-on' : ''}"${d.id === I.decided.id ? ' data-tie="decision:row"' : ''}><td><code>${esc(d.reported === '*' ? 'ABSENT · DECLARED' : d.reported)}</code>${d.id === I.decided.id ? tb('decision:row') : ''}</td>${fs.map((f) => `<td>${f in d.if ? mark(d.if[f]) : ''}</td>`).join('')}<td>${guide(d.glyph, d.word, d.says, `tone-${d.tone}`)}</td></tr>`).join('');
+  const decision = `<div class="fk-bp" style="grid-area:decision"><h4>${icon('route')}<span>${esc(W.decision)}</span>${decided ? `<span class="opts">${btn('q:declare', `${icon('publish')}<span>${esc(W.declare)}</span>`, 'act primary')}</span>` : ''}</h4><table class="lk-table fk-decision fk-facttable"><thead>${head}</thead><tbody>${gave}${rows}</tbody></table></div>`;
+  return boardLens(D, S, 'inspection', v.tone === 'ok' ? 'green' : v.tone === 'red' ? 'red' : 'amber', 'inspect', `${record}${selPane}${known}${refs}${decision}`);
+}
+
+/**
+ * The parser declared, on one board: the definitions in order, each with the digest reviewed and, once stored, the estate's receipt; the
+ * definition the check is about, whole, sent expecting the confirmed absence; the child's circuit framed on the read step, lit when it runs,
+ * the profile bound beside the one its run resolved; and the tie-out. Each is declared only after the one before it.
+ * @param {any} D @param {any} S
+ */
+function declareHtml(D, S) {
+  const W = D.surface.catalogue.declare, C = D.catalogue, I = C.inspection, Bd = C.boards.declare, B = C.bound, nx = nextDecl(D, S);
+  const ties = Bd.ties.filter((/** @type {any} */ t) => tieReached(D, S, t)), tb = (/** @type {string} */ e) => badges(ties, e);
+  const kindOf = (/** @type {any} */ d) => d.definition.kind.toLowerCase(), storedOf = (/** @type {any} */ d) => Bd.ties.find((/** @type {any} */ t) => t.id === `stored-${kindOf(d)}`);
+  const pin = Bd.ties.find((/** @type {any} */ t) => t.id === S.tie && t.decl);
+  const shown = C.declarations.find((/** @type {any} */ d) => d.id === (pin?.decl ?? S.declared.at(-1) ?? nx?.id)) ?? C.declarations[0];
+  const confirmed = `<p class="fk-confirmed" data-tie="confirmed">${icon(I.decided.glyph)}<span>${esc(W.confirmed)}</span><b>${esc(I.decided.word)}</b><code>${esc(short(I.receipt.digest))}</code>${tb('confirmed')}</p>`;
+  const items = C.declarations.map((/** @type {any} */ d) => {
+    const k = kindOf(d), stored = S.declared.includes(d.id);
+    const act = stored ? `<span class="fk-st tone-ok" data-t="decl:${esc(d.id)}" tabindex="0">${icon('check-circle')}${esc(W.stored)}</span>` : nx === d ? btn(`declare:${d.id}`, `${icon('publish')}<span>${esc(W.act)}</span>`, 'act primary') : '';
+    const last = stored ? [W.receipt, storedOf(d).observed, `decl:${k}:stored`] : [W.sentWith, d.expects, 'sent:expect'];
+    return `<li class="fk-decltile${stored ? ' is-done' : ''}${shown === d ? ' is-shown' : ''}"><div class="tb-row">${icon(d.glyph)}<span class="fk-kind">${esc(d.definition.kind)}</span><b>${esc(d.word)}</b>${act}</div>${kv(ties, [[W.reviewed, short(d.digest), `decl:${k}:reviewed`], /** @type {[string, any, string]} */ ([last[0], last[2] === 'sent:expect' ? last[1] : short(last[1]), last[2]])])}</li>`;
+  }).join('');
+  const chain = `<div class="fk-bp" style="grid-area:chain"><h4>${icon('plug')}<span>${esc(W.chain)}</span></h4>${confirmed}<ol class="fk-decltiles">${items}</ol></div>`;
+  const k = kindOf(shown), stored = S.declared.includes(shown.id);
+  const endOf = Object.fromEntries(Bd.ties.filter((/** @type {any} */ t) => t.decl === shown.id).flatMap((/** @type {any} */ t) => t.ends).filter((/** @type {string} */ e) => e.startsWith('def:')).map((/** @type {string} */ e) => [e.slice(4), e]));
+  const def = `<div class="fk-bp" style="grid-area:def"><h4>${icon(shown.glyph)}<span>${esc(W.definition)}</span><small>${esc(shown.definition.kind)} · ${esc(shown.word)}</small></h4>${tiedJson(D, shown.definition, 54, endOf, ties)}${kv(ties, [[W.sentWith, shown.expects, 'sent:expect'], [W.digest, shown.digest, `decl:${k}:reviewed`], [W.receipt, stored ? storedOf(shown).observed : W.waiting, stored ? `decl:${k}:stored` : null]])}</div>`;
+  const child = C.order.at(-1), { src, doc, lay } = commandCircuit(D, child), run = childRun(D), read = src.steps.find((/** @type {any} */ x) => x.provider === B.provider);
+  const frame = lay.parts.filter((/** @type {any} */ x) => x.kind === 'kernel' || x.t === `provider:${B.provider}` || x.t === `operation:${read.name}` || (x.kind === 'slot' && x.t.endsWith(`-${read.name}`))).map((/** @type {any} */ x) => x.t);
+  const rt = Bd.ties.find((/** @type {any} */ t) => t.id === 'ran'), val = (/** @type {any} */ x) => (typeof x === 'string' && x.startsWith('sha256:') ? short(x) : x ?? '—');
+  const rows = Object.keys(rt.expected).flatMap((r) => [/** @type {[string, any, string]} */ ([fill(W.bound, { row: W.rows[r] }), val(rt.expected[r]), 'run:bound']), /** @type {[string, any, string]} */ ([fill(W.resolved, { row: W.rows[r] }), S.ran ? val(rt.observed[r]) : '—', 'run:resolved'])]);
+  const act = nx ? `<p class="fk-quiet">${esc(W.runWaits)}</p>` : S.ran ? `<div data-t="run:resolution" tabindex="0">${kv(ties, rows)}</div>` : `<span class="opts">${btn('run:child', `${icon('play')}<span>${esc(W.run)}</span>`, 'act primary')}</span>`;
+  const runPane = `<div class="fk-bp" style="grid-area:run"><h4>${icon('route')}<span>${esc(W.ran)}</span><small>${esc(child)} › ${esc(read.name)}</small>${tb(`part:provider:${B.provider}`)}</h4><div class="fk-svg fk-bsvg" role="figure" aria-label="${esc(child)}">${boardCircuit(D, child, S.ran ? runLights(src, doc, run, src.steps.length - 1) : new Map(), Bd.ties, frame)}</div>${act}</div>`;
+  return boardLens(D, S, 'declare', 'green', 'plug', `${chain}${def}${runPane}`);
 }
 
 /** The review record: who checked what, what they did and saw, what they compared it with, and what remains open. @param {any} D @param {any} S */
@@ -567,7 +666,7 @@ function recordHtml(D, S) {
   const vars = {
     parser: { profile: C.profile.host.providerProfileId, kernel: C.profile.kernel, program: C.program.digest.slice(7, 19) },
     bytes: { bytes: C.clock.bytes, digest: C.clock.digest.slice(7, 19) },
-    trace: { line: T.line, rule: S.followed ?? '', source: T.source, step: T.step, held: T.ties.filter((/** @type {any} */ t) => t.same).length, ties: T.ties.length, examples: T.evals.map((/** @type {any} */ e) => `${e.label.toLowerCase()} gives ${JSON.stringify(e.value)}`).join(', ') },
+    trace: { line: T.line, rule: S.followed ?? '', source: T.source, step: T.step, held: C.boards.trace.ties.filter((/** @type {any} */ t) => t.same).length, ties: C.boards.trace.ties.length, examples: T.evals.map((/** @type {any} */ e) => `${e.label.toLowerCase()} gives ${JSON.stringify(e.value)}`).join(', ') },
     inspection: { verdict: C.inspection.decided.word },
     declare: { n: C.declarations.length, profile: C.profile.host.providerProfileId },
     activation: { n: C.generations.candidate.n, same: C.activation.pairs.filter((/** @type {any} */ p) => p.same).length, cases: C.activation.pairs.length },

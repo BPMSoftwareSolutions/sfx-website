@@ -70,12 +70,13 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["id", "word", "glyph", "says", "definition"],
+        "required": ["id", "word", "glyph", "says", "expects", "definition"],
         "properties": {
           "id": { "$ref": "#/$defs/id" },
           "word": { "type": "string" },
           "glyph": { "type": "string" },
           "says": { "type": "string", "maxLength": 300 },
+          "expects": { "description": "The state the catalogue sends the definition expecting to find, as the storage request carries it: the absence a review confirmed, or the declaration it replaces.", "enum": ["ABSENT", "DECLARED"] },
           "definition": {
             "type": "object",
             "required": ["kind", "namespace", "id"],

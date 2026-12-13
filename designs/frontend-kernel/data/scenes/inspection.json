@@ -20,21 +20,21 @@
       "title": "The independent records",
       "beats": [
         { "id": "read", "say": "You read the providers selected for that same snapshot. Beside them is the receipt recorded when the selection took effect.", "do": [{ "click": "read:selection" }] },
-        { "id": "same", "say": "First, is it the same provider? The key asked for is the key that came back, and both reads share one snapshot.", "do": [{ "click": "cmp:same" }] },
-        { "id": "complete", "say": "Is the list complete? Every page was read, and the count and the digest match the receipt. The key is on none of them.", "do": [{ "click": "cmp:complete" }, { "hover": "page:4" }] },
-        { "id": "known", "say": "Can the same lookup find one you know is there? It finds the model provider, with the digest the receipt has for it.", "do": [{ "click": "cmp:known" }] },
-        { "id": "refs", "say": "Nothing points to the parser's provider yet. No binding, profile or dependency names it, so nothing conflicts.", "do": [{ "click": "cmp:refs" }] },
-        { "id": "verdict", "say": "With all four in hand, the review confirms it's absent in this selection. You can review the proposal to create it.", "do": [{ "hover": "verdict:inspection" }] }
+        { "id": "same", "say": "First, is it the same provider? The key asked for is the key that came back, and both reads share one snapshot.", "do": [{ "click": "tie:same-key" }, { "click": "tie:same-scope" }] },
+        { "id": "complete", "say": "Is the list complete? Every page was read, and the count and the digest match the receipt. The key is on none of them.", "do": [{ "click": "tie:every-page" }, { "click": "tie:key-count" }, { "click": "tie:list-digest" }, { "click": "tie:on-no-page" }] },
+        { "id": "known", "say": "Can the same lookup find one you know is there? It finds the model provider, with the digest the receipt has for it.", "do": [{ "click": "tie:known-found" }] },
+        { "id": "refs", "say": "Nothing points to the parser's provider yet. No binding, profile or dependency names it, so nothing conflicts.", "do": [{ "click": "tie:no-refs" }] },
+        { "id": "verdict", "say": "With all four in hand, the review confirms it's absent in this selection. You can review the proposal to create it.", "do": [{ "click": "tie:decision" }, { "hover": "verdict:inspection" }] }
       ]
     },
     {
       "id": "declare",
       "title": "Declared",
       "beats": [
-        { "id": "library", "say": "The catalogue prepares each definition whole, expecting the absence you just confirmed. You declare the library and then the program.", "do": [{ "click": "declare:acorn-v1" }, { "click": "declare:frontend-parser-v1-dependency" }, { "hover": "decl:frontend-parser-v1-dependency" }] },
-        { "id": "port", "say": "The estate stores each one and hands back a receipt. You compare every stored digest with the one you reviewed, then declare the port.", "do": [{ "hover": "decl:acorn-v1" }, { "click": "declare:frontend-parser-v1-port" }, { "hover": "decl:frontend-parser-v1-port" }] },
-        { "id": "profile", "say": "Next comes the provider's profile, carrying the port's digest and the program's. The binding comes only after both of those comparisons hold.", "do": [{ "click": "declare:frontend-parser-v1-provider" }, { "click": "declare:frontend-parser-v1-binding" }, { "hover": "decl:frontend-parser-v1-binding" }] },
-        { "id": "run", "say": "Last, you run the child command once. Its run shows the port called the profile you bound, so the parser is declared and bound.", "do": [{ "click": "run:child" }, { "hover": "run:resolution" }] },
+        { "id": "library", "say": "The catalogue prepares each definition whole, expecting the absence you just confirmed. You declare the library and then the program.", "do": [{ "click": "q:declare" }, { "click": "tie:expects" }, { "click": "declare:acorn-v1" }, { "click": "declare:frontend-parser-v1-dependency" }] },
+        { "id": "port", "say": "The estate stores each one and hands back a receipt. You compare every stored digest with the one you reviewed, then declare the port.", "do": [{ "click": "tie:stored-library" }, { "click": "tie:stored-dependency" }, { "click": "declare:frontend-parser-v1-port" }] },
+        { "id": "profile", "say": "Next comes the provider's profile, carrying the port's digest and the program's. The binding comes only after both of those comparisons hold.", "do": [{ "click": "tie:stored-port" }, { "click": "tie:profile-port" }, { "click": "tie:profile-program" }, { "click": "declare:frontend-parser-v1-provider" }, { "click": "declare:frontend-parser-v1-binding" }] },
+        { "id": "run", "say": "Last, you run the child command once. Its run shows the port called the profile you bound, so the parser is declared and bound.", "do": [{ "click": "tie:stored-provider" }, { "click": "tie:stored-binding" }, { "click": "run:child" }, { "click": "tie:ran" }] },
         { "id": "record", "say": "The record keeps what you compared and what each read returned. There's nothing left open.", "do": [{ "hover": "record:inspection" }, { "hover": "record:declare" }] }
       ]
     }

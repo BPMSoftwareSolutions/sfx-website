@@ -17,7 +17,7 @@
     {
       "id": "frontend-kernel",
       "scenes": 4,
-      "digest": "sha256:e52380199d72be733e83cb7761a27417d0ec72a4eced4fd7d568887466ce18a7"
+      "digest": "sha256:cddbfd49617a26366514be1c9c141dd78f9da8090f2b7939ec9b477a3583d840"
     },
     {
       "id": "capability-foundation",
@@ -5429,7 +5429,7 @@
       "title": "Follow a line of the playback clock, from the code to the rule to the step",
       "surface": "api-catalogue",
       "replay": "live-circuit/circuit/api-catalogue/read-by-rule.test.mjs",
-      "digest": "sha256:b3ebcb05d45f020d31c7ebf3350ddc1a98de12e346416f704a484a6d0f7b1281",
+      "digest": "sha256:e29d6b39c6250d75892dafe52201a4d0a55b686f61b9d612f8fc8dd9da26d43f",
       "chapters": [
         {
           "id": "open",
@@ -5488,7 +5488,18 @@
               "hooks": [
                 "close",
                 "q:parser",
-                "chain:frontend-parser-v1-binding"
+                "tie:binding-provider",
+                "tie:provider-port"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "frontend-kernel/trace/parser/chain",
+              "hooks": [
+                "tie:port-dependency",
+                "tie:dependency-library",
+                "tie:profile-provider"
               ],
               "keys": [],
               "sej": 0
@@ -5496,7 +5507,10 @@
             {
               "id": "frontend-kernel/trace/parser/resolved",
               "hooks": [
-                "chain:acorn-v1"
+                "tie:kernel",
+                "tie:profile",
+                "tie:program",
+                "tie:library"
               ],
               "keys": [],
               "sej": 0
@@ -5512,8 +5526,18 @@
               "id": "frontend-kernel/trace/bytes/bytes",
               "hooks": [
                 "q:bytes",
-                "bytes:attached",
-                "bytes:received"
+                "tie:call",
+                "tie:file",
+                "tie:count"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "frontend-kernel/trace/bytes/computed",
+              "hooks": [
+                "tie:claimed",
+                "tie:computed"
               ],
               "keys": [],
               "sej": 0
@@ -11005,7 +11029,7 @@
       "title": "Follow a line of the playback clock, from the code to the rule to the step: The bytes",
       "surface": "api-catalogue",
       "scene": "frontend-kernel/trace",
-      "beat": "frontend-kernel/trace/bytes/bytes",
+      "beat": "frontend-kernel/trace/bytes/computed",
       "captures": [
         "frontend-kernel/trace/bytes@web-dark-1600",
         "frontend-kernel/trace/bytes@web-light-1600",
@@ -17955,7 +17979,7 @@
       {
         "design": "frontend-kernel",
         "name": "styles/frontend.css",
-        "digest": "sha256:273f5826390599bbbf3a49854bb846c17fa3fd49b4321684388cbfa228e4d470"
+        "digest": "sha256:052292f76ea773b11630f4ef3e5e3a9167259ea4a970f7fd53da41ac4b3bc7bf"
       },
       {
         "design": "capability-foundation",
@@ -18033,10 +18057,10 @@
   "totals": {
     "scenes": 47,
     "chapters": 179,
-    "beats": 854,
+    "beats": 856,
     "sej": 102,
     "agent": 2,
-    "hooks": 468,
+    "hooks": 478,
     "screens": 179,
     "captures": 754,
     "panels": 22,

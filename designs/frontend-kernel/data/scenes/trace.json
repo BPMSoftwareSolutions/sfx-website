@@ -26,15 +26,17 @@
       "id": "parser",
       "title": "Which parser",
       "beats": [
-        { "id": "parser", "say": "You ask which parser will run. The chain goes from the port down to the bytes, and each declaration carries its digest.", "do": [{ "click": "close" }, { "click": "q:parser" }, { "hover": "chain:frontend-parser-v1-binding" }] },
-        { "id": "resolved", "say": "The child run resolved the kernel, the profile and the program you reviewed. The library is the acorn version you reviewed too.", "do": [{ "hover": "chain:acorn-v1" }] }
+        { "id": "parser", "say": "You ask which parser will run. The binding carries the provider's digest, and the provider carries the port's.", "do": [{ "click": "close" }, { "click": "q:parser" }, { "click": "tie:binding-provider" }, { "click": "tie:provider-port" }] },
+        { "id": "chain", "say": "The port's implementation carries the dependency's digest, and the dependency carries the library's. The profile names that same provider.", "do": [{ "click": "tie:port-dependency" }, { "click": "tie:dependency-library" }, { "click": "tie:profile-provider" }] },
+        { "id": "resolved", "say": "The child run resolved the kernel, the profile and the program you reviewed. The library is the acorn version you reviewed too.", "do": [{ "click": "tie:kernel" }, { "click": "tie:profile" }, { "click": "tie:program" }, { "click": "tie:library" }] }
       ]
     },
     {
       "id": "bytes",
       "title": "The bytes",
       "beats": [
-        { "id": "bytes", "say": "Next you check the bytes. The clock's digest matches the digest of what the parser received, and so does the byte count.", "do": [{ "click": "q:bytes" }, { "hover": "bytes:attached" }, { "hover": "bytes:received" }] }
+        { "id": "bytes", "say": "Next you check the bytes. The read step sent the clock to the bound provider, with the name and byte count you attached.", "do": [{ "click": "q:bytes" }, { "click": "tie:call" }, { "click": "tie:file" }, { "click": "tie:count" }] },
+        { "id": "computed", "say": "The digest the request claims matches yours. You compute it again from the source it carried, and that matches too.", "do": [{ "click": "tie:claimed" }, { "click": "tie:computed" }] }
       ]
     },
     {

@@ -22,6 +22,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { canonical, sha256 } from '../../circuit-maintenance/js/declaration.js';
 import { preview } from '../../circuit-maintenance/js/sej.js';
+import { fixtureRunOf } from '../../circuit-maintenance/js/from-sej.js';
 import '../js/operators.js';
 import { DESIGN, DESIGNS, mine, writtenOf } from './compose.mjs';
 
@@ -141,23 +142,41 @@ export function catalogueOf(ajv, o) {
   const refs = keys.filter((k) => k.id !== I.requested.id && JSON.stringify(k).includes(I.requested.id));
   const scoped = ['environment', 'generation', 'snapshot', 'access'];
   const row = (/** @type {string} */ what, /** @type {any} */ expected, /** @type {any} */ obs, /** @type {string} */ source) => ({ what, expected, observed: obs, same: canonical(expected) === canonical(obs), source });
-  const compares = [
-    { id: 'same', rows: [
-      ...['kind', 'namespace', 'id'].map((k) => row(k, I.requested[k], I.returned[k], 'inspection')),
-      ...scoped.map((k) => row(k, I.scope[k], S.scope[k], 'selection')),
-    ] },
-    { id: 'complete', rows: [
-      row('count', receipt.count, observed.count, 'receipt'),
-      row('digest', receipt.digest, observed.digest, 'receipt'),
-      row('pages', pages.length, pages.length, 'selection'),
-      row(keyOf(I.requested), 'absent', pages.some((p) => p.holds) ? 'present' : 'absent', 'selection'),
-    ] },
-    { id: 'known', rows: [row(keyOf(lookup.key), known.digest, lookup.digest, 'receipt'), row('state', 'DECLARED', lookup.reported, 'inspection')] },
-    { id: 'refs', rows: ['BINDING', 'PROFILE', 'DEPENDENCY', 'ARTIFACT'].map((k) => row(k, 'none', refs.filter((r) => r.kind === k).length ? `${refs.length}` : 'none', 'selection')) },
-  ].map((c) => ({ ...c, holds: c.rows.every((r) => r.same), first: c.rows.find((r) => !r.same)?.what ?? null }));
-  const facts = { complete: compares[1].holds, inSelection: pages.some((p) => p.holds), known: compares[2].holds, conflicts: !compares[3].holds, scope: compares[0].holds, sameDigest: compares[2].holds };
+  /**
+   * A tie of a board: one claim, expected beside observed by canonical value, its source, the parts of the board at its two ends, the state it
+   * waits for (open, line, follow, read, decide, stored:<declaration>, ran), the values its words take, and anything else it carries (the
+   * comparison it belongs to, the declaration it is about).
+   * @param {string} id @param {string} word @param {string} after @param {any} expected @param {any} observed @param {string} source @param {string[]} ends @param {any} vars @param {any} [more]
+   */
+  const tie = (id, word, after, expected, observed, source, ends, vars, more = {}) => ({ id, word, after, expected, observed, same: canonical(expected) === canonical(observed), source, ends, vars, ...more });
+  const numbered = (/** @type {any[]} */ xs) => xs.map((x, i) => ({ ...x, n: i + 1 }));
+  const pick = (/** @type {any} */ o, /** @type {string[]} */ ks) => Object.fromEntries(ks.map((k) => [k, o[k]]));
+
+  // Is the provider there, on one board: the recorded inspection beside the selection read independently, compared four ways (the same
+  // provider, the whole list, a known provider found, nothing pointing to it), each comparison its ties; the facts come from those ties, and
+  // the decision is the first row of the table they meet.
+  const kinds = ['BINDING', 'PROFILE', 'DEPENDENCY', 'ARTIFACT'];
+  const knownPage = pages.find((p, i) => keys.slice(i * S.page, i * S.page + p.count).some((k) => k.id === known.id))?.n ?? null;
+  const inspectionTies = numbered([
+    tie('same-key', 'key', 'open', keyOf(I.requested), keyOf(I.returned), 'inspection', ['ins:requested', 'ins:returned'], {}, { group: 'same' }),
+    tie('same-scope', 'scope', 'read', pick(I.scope, scoped), pick(S.scope, scoped), 'selection', ['ins:scope', 'sel:scope'], {}, { group: 'same' }),
+    tie('every-page', 'pages', 'read', Math.ceil(receipt.count / S.page), pages.length, 'receipt', ['rcpt:count', 'sel:pages'], { size: S.page }, { group: 'complete' }),
+    tie('key-count', 'count', 'read', receipt.count, observed.count, 'receipt', ['rcpt:count', 'sel:count'], {}, { group: 'complete' }),
+    tie('list-digest', 'digest', 'read', receipt.digest, observed.digest, 'receipt', ['rcpt:digest', 'sel:digest'], {}, { group: 'complete' }),
+    tie('on-no-page', 'absent', 'read', I.reported, pages.some((p) => p.holds) ? 'PRESENT' : 'ABSENT', 'selection', ['ins:reported', 'sel:pages'], {}, { group: 'complete' }),
+    tie('known-found', 'known', 'read', { state: 'DECLARED', digest: known.digest }, { state: lookup.reported, digest: lookup.digest }, `selection, page ${knownPage}`, ['known:selection', 'known:lookup'], { id: known.id }, { group: 'known' }),
+    tie('no-refs', 'refs', 'read', Object.fromEntries(kinds.map((k) => [k, 0])), Object.fromEntries(kinds.map((k) => [k, refs.filter((r) => r.kind === k).length])), 'selection', ['refs:kinds', 'sel:pages'], {}, { group: 'refs' }),
+  ]);
+  const by = Object.fromEntries(inspectionTies.map((t) => [t.word, t.same]));
+  const compares = ['same', 'complete', 'known', 'refs'].map((id) => ({ id, holds: inspectionTies.filter((t) => t.group === id).every((t) => t.same) }));
+  const facts = { complete: by.pages && by.count && by.digest, inSelection: pages.some((p) => p.holds), known: by.known, conflicts: !by.refs, scope: by.key && by.scope, sameDigest: by.known };
+  // The ties each fact comes from, by the words they check, so the board shows a fact once they're checked, with their numbers.
+  const factsFrom = { complete: ['pages', 'count', 'digest'], inSelection: ['absent'], known: ['known'], conflicts: ['refs'], scope: ['key', 'scope'], sameDigest: ['known'] };
+  const factTies = Object.fromEntries(Object.entries(factsFrom).map(([f, ws]) => [f, ws.map((w) => inspectionTies.find((t) => t.word === w).id)]));
   const decided = C.decision.find((/** @type {any} */ d) => (d.reported === '*' || d.reported === I.reported) && Object.entries(d.if).every(([k, v]) => /** @type {any} */ (facts)[k] === v));
+  inspectionTies.push({ ...tie('decision', 'decision', 'decide', decided.if, pick(facts, Object.keys(decided.if)), 'decision', ['facts', 'decision:row'], {}, { group: 'decide' }), n: inspectionTies.length + 1 });
   const unverified = C.decision.find((/** @type {any} */ d) => d.reported === '*');
+
 
   // The trace of one line: what the rules found there, the step the writer wrote from it, who wrote each form, and the step on each example.
   const T = C.trace, w = writtenOf(T.module, T.revision), src = w.sources[T.source], step = src.steps.find((/** @type {any} */ s) => s.name === T.step);
@@ -191,18 +210,62 @@ export function catalogueOf(ajv, o) {
   const credited = [...new Set(all.filter((/** @type {any} */ x) => x.rule === outer.rule).map((/** @type {any} */ x) => x.form.replace(/^op:/, '')))];
   const req = commands[C.commands[1]].examples[0];
   const tells = tried.find((/** @type {any} */ e) => canonical(e.rival) !== canonical(e.js));
-  const tie = (/** @type {string} */ id, /** @type {string} */ after, /** @type {any} */ expected, /** @type {any} */ observed, /** @type {string} */ source, /** @type {string[]} */ ends, /** @type {any} */ more = {}) => ({ id, after, expected, observed, same: canonical(expected) === canonical(observed), source, ends, ...more });
-  const ties = [
-    tie('bytes', 'open', req.given.request.digest, clock.digest, req.label, ['code']),
-    ...found.map((/** @type {any} */ f) => tie(`span-${f.rule}`, 'line', f.text, text.slice(f.col, f.endCol), clock.name, [`span:${f.rule}`, `det:${f.rule}`], { rule: f.rule, from: f.col + 1, to: f.endCol })),
-    tie('template', 'follow', [...new Set(opsOf(templateOf(outer.rule)))], credited, `${outer.rule} · revision ${forms.find((/** @type {any} */ x) => x.rule === outer.rule)?.n ?? ''}`, [`det:${outer.rule}`, 'by:rule'], { rule: outer.rule }),
-    tie('line', 'follow', all.length, all.filter((/** @type {any} */ x) => x.line === T.line).length, `${T.source} › ${T.step}`, ['by:rule', 'by:read', 'by:model']),
-    tie('model', 'follow', [0, 0], [all.filter((/** @type {any} */ x) => x.by === 'model').length, holes.length], `${T.module} revision ${T.revision}`, ['by:model']),
-    ...inner.map((/** @type {any} */ f) => tie('left', 'follow', tried.map((e) => e.left.js), tried.map((e) => e.left.sej), `${outer.rule} › left`, [`det:${f.rule}`, 'col:left'], { rule: f.rule })),
-    tie('parity', 'follow', tried.map((e) => e.js), tried.map((e) => e.value), 'kernels’ evaluator', ['col:js', 'col:step']),
-    tie('tells', 'follow', 'differs', tells ? 'differs' : 'same', tells?.label ?? '', [`eval:${tells?.id ?? ''}`, 'col:rival'], { rule: outer.rule, rival: T.rival, at: tells?.id ?? null }),
-  ].map((x, i) => ({ ...x, n: i + 1 }));
-  const trace = { ...T, file: clock.name, digest: clock.digest, bytes: clock.bytes, code: lines.slice(Math.max(0, T.line - 5), T.line + 3).join('\n'), from: Math.max(1, T.line - 4), text, found: found.map((/** @type {any} */ f) => ({ ...f, template: templateOf(f.rule) })), forms, all, expression: step.expression, evals: tried, rivalText, outer: outer.rule, steps: src.steps.map((/** @type {any} */ s) => s.name), ties, rules: o.mechanics.writes.revisions.find((/** @type {any} */ r) => r.n === T.revision) };
+  const at = { line: T.line };
+  const traceTies = numbered([
+    tie('bytes', 'bytes', 'open', req.given.request.digest, clock.digest, req.label, ['code'], at),
+    ...found.map((/** @type {any} */ f) => tie(`span-${f.rule}`, 'span', 'line', f.text, text.slice(f.col, f.endCol), clock.name, [`span:${f.rule}`, `det:${f.rule}`], { ...at, rule: f.rule, from: f.col + 1, to: f.endCol })),
+    tie('template', 'template', 'follow', [...new Set(opsOf(templateOf(outer.rule)))], credited, `${outer.rule} · revision ${forms.find((/** @type {any} */ x) => x.rule === outer.rule)?.n ?? ''}`, [`det:${outer.rule}`, 'by:rule'], { rule: outer.rule }),
+    tie('line', 'line', 'follow', all.length, all.filter((/** @type {any} */ x) => x.line === T.line).length, `${T.source} › ${T.step}`, ['by:rule', 'by:read', 'by:model'], at),
+    tie('model', 'model', 'follow', [0, 0], [all.filter((/** @type {any} */ x) => x.by === 'model').length, holes.length], `${T.module} revision ${T.revision}`, ['by:model'], {}),
+    ...inner.map((/** @type {any} */ f) => tie('left', 'left', 'follow', tried.map((e) => e.left.js), tried.map((e) => e.left.sej), `${outer.rule} › left`, [`det:${f.rule}`, 'col:left'], { rule: f.rule })),
+    tie('parity', 'parity', 'follow', tried.map((e) => e.js), tried.map((e) => e.value), 'kernels’ evaluator', ['col:js', 'col:step'], {}),
+    tie('tells', 'tells', 'follow', 'differs', tells ? 'differs' : 'same', tells?.label ?? '', [`eval:${tells?.id ?? ''}`, 'col:rival'], { rule: outer.rule, at: tells?.id ?? null }),
+  ]);
+  const trace = { ...T, file: clock.name, digest: clock.digest, bytes: clock.bytes, code: lines.slice(Math.max(0, T.line - 5), T.line + 3).join('\n'), from: Math.max(1, T.line - 4), text, found: found.map((/** @type {any} */ f) => ({ ...f, template: templateOf(f.rule) })), forms, all, expression: step.expression, evals: tried, rivalText, outer: outer.rule, steps: src.steps.map((/** @type {any} */ s) => s.name), tells: tells?.id ?? null, rules: o.mechanics.writes.revisions.find((/** @type {any} */ r) => r.n === T.revision) };
+
+  // Which parser will run, and did it read the file: the child run through the Node kernel, its read step resolved by the bound provider's
+  // profile; the chain of declarations, each carrying the digest of the next; and the request the read step sent, its bytes counted and its
+  // digest computed again from the source it carried, so a digest the request only claims can't pass for one that was read.
+  const childSrc = commands[C.commands[1]], childRun = fixtureRunOf(childSrc, childSrc.examples[0], { world: commands, kernels, kernel: B.kernel });
+  const readStep = childRun.steps.find((/** @type {any} */ x) => x.provider === B.provider), res = readStep?.resolution ?? {}, sent = readStep?.calls?.[0]?.request ?? {};
+  const kind = (/** @type {string} */ k) => declarations.find((/** @type {any} */ d) => d.definition.kind === k);
+  const [dBinding, dProvider, dPort, dDependency, dLibrary] = ['BINDING', 'PROVIDER', 'PORT', 'DEPENDENCY', 'LIBRARY'].map(kind);
+  const lib = dLibrary.definition, said = childRun.result?.parser ?? {};
+  const parserTies = numbered([
+    tie('binding-provider', 'carries', 'open', dProvider.digest, dBinding.definition.provider.digest, dBinding.id, ['chain:binding', 'chain:provider'], { from: dBinding.definition.kind, to: dProvider.definition.kind }),
+    tie('provider-port', 'carries', 'open', dPort.digest, dProvider.definition.port.digest, dProvider.id, ['chain:provider', 'chain:port'], { from: dProvider.definition.kind, to: dPort.definition.kind }),
+    tie('port-dependency', 'carries', 'open', dDependency.digest, dPort.definition.implementation.digest, dPort.id, ['chain:port', 'chain:dependency'], { from: dPort.definition.kind, to: dDependency.definition.kind }),
+    tie('dependency-library', 'carries', 'open', dLibrary.digest, dDependency.definition.library.digest, dDependency.id, ['chain:dependency', 'chain:library'], { from: dDependency.definition.kind, to: dLibrary.definition.kind }),
+    tie('profile-provider', 'profileOf', 'open', dProvider.digest, profile.host.providerProfileDigest, B.kernel, ['profile:pdigest', 'chain:provider'], {}),
+    tie('kernel', 'kernel', 'open', profile.kernel, res.kernel ?? null, childSrc.examples[0].label, ['profile:kernel', 'run:kernel', `part:kernel:${B.kernel}`], {}),
+    tie('profile', 'profile', 'open', dProvider.definition.profile, res.profile ?? null, childSrc.examples[0].label, ['profile:id', 'run:profile'], {}),
+    tie('program', 'program', 'open', program.digest, res.digest ?? null, childSrc.examples[0].label, ['modules', 'run:digest'], {}),
+    tie('library', 'library', 'open', `${lib.library} ${lib.version}`, `${said.library ?? ''} ${said.version ?? ''}`, childSrc.examples[0].label, ['chain:library', 'run:parser'], {}),
+  ]);
+  const got = { file: sent.file ?? null, bytes: typeof sent.source === 'string' ? Buffer.byteLength(sent.source, 'utf8') : null, digest: sent.digest ?? null, computed: typeof sent.source === 'string' ? digestOf(Buffer.from(sent.source, 'utf8')) : null };
+  const bytesTies = numbered([
+    tie('call', 'call', 'open', B.provider, readStep?.provider ?? null, `${childSrc.id} › ${readStep?.name ?? ''}`, [`part:provider:${B.provider}`, 'rec:head'], {}),
+    tie('file', 'file', 'open', clock.name, got.file, childSrc.examples[0].label, ['att:file', 'rec:file'], {}),
+    tie('count', 'count', 'open', clock.bytes, got.bytes, childSrc.examples[0].label, ['att:bytes', 'rec:bytes'], {}),
+    tie('claimed', 'claimed', 'open', clock.digest, got.digest, childSrc.examples[0].label, ['att:digest', 'rec:digest'], {}),
+    tie('computed', 'computed', 'open', clock.digest, got.computed, childSrc.examples[0].label, ['att:digest', 'rec:computed'], {}),
+  ]);
+  // The parser declared, on one board: each definition sent whole, expecting the absence the review confirmed; each one the estate stores
+  // compared by digest, the receipt's against the definition reviewed; the provider carrying the stored port's and program's digests before
+  // it is declared; and the child run once, its read step resolved through the port to the profile bound.
+  const storedOf = (/** @type {any} */ d) => sha256(canonical(JSON.parse(JSON.stringify(d.definition))));
+  const sentWith = Object.fromEntries(declarations.map((/** @type {any} */ d) => [d.definition.kind.toLowerCase(), d.expects]));
+  const declareTies = numbered([
+    tie('expects', 'expects', 'open', Object.fromEntries(Object.keys(sentWith).map((k) => [k, decided.reported])), sentWith, decided.word, ['confirmed', 'sent:expect'], {}),
+    ...declarations.slice(0, 3).map((/** @type {any} */ d) => tie(`stored-${d.definition.kind.toLowerCase()}`, 'stored', `stored:${d.id}`, d.digest, storedOf(d), 'receipt', [`decl:${d.definition.kind.toLowerCase()}:reviewed`, `decl:${d.definition.kind.toLowerCase()}:stored`], { kind: d.definition.kind.toLowerCase() }, { decl: d.id })),
+    tie('profile-port', 'carries', `stored:${dPort.id}`, dPort.digest, dProvider.definition.port.digest, 'receipt', ['def:port', 'decl:port:stored'], { from: 'provider', to: 'port' }, { decl: dProvider.id }),
+    tie('profile-program', 'carries', `stored:${dPort.id}`, dDependency.digest, dProvider.definition.dependency.digest, 'receipt', ['def:dependency', 'decl:dependency:stored'], { from: 'provider', to: 'program' }, { decl: dProvider.id }),
+    ...declarations.slice(3).map((/** @type {any} */ d) => tie(`stored-${d.definition.kind.toLowerCase()}`, 'stored', `stored:${d.id}`, d.digest, storedOf(d), 'receipt', [`decl:${d.definition.kind.toLowerCase()}:reviewed`, `decl:${d.definition.kind.toLowerCase()}:stored`], { kind: d.definition.kind.toLowerCase() }, { decl: d.id })),
+    tie('ran', 'ran', 'ran', { profile: dBinding.definition.profile.id, kernel: profile.kernel, program: profile.digest }, { profile: res.profile ?? null, kernel: res.kernel ?? null, program: res.digest ?? null }, childSrc.examples[0].label, ['run:bound', 'run:resolved', `part:provider:${B.provider}`], {}),
+  ]);
+  const boards = { inspection: { ties: inspectionTies, facts: factTies, known: { key: keyOf(lookup.key), page: knownPage }, kinds, refs: Object.fromEntries(kinds.map((k) => [k, refs.filter((r) => r.kind === k).length])) }, declare: { of: 'inspection', ties: declareTies }, parser: { ties: parserTies, run: { label: childSrc.examples[0].label, resolution: res, parser: said, step: readStep?.name ?? null }, chain: [dBinding, dProvider, dPort, dDependency, dLibrary].map((d) => d.id) }, bytes: { ties: bytesTies, sent: { ...sent, source: undefined }, got, length: typeof sent.source === 'string' ? sent.source.length : 0 }, trace: { ties: traceTies } };
+  const ids = Object.values(boards).flatMap((x) => x.ties.map((/** @type {any} */ t) => t.id));
+  if (new Set(ids).size !== ids.length) throw new Error('catalogue: two ties of the review share an id');
 
   // Activation, worked out from what the review holds. A generation is what it adds over the one before it, each by kind, id and digest, and
   // its digest covers that and the one before: 57 is the selection its receipt records; 58 adds the parser's declarations, the child command
@@ -281,6 +344,6 @@ export function catalogueOf(ajv, o) {
     ...C, order: C.commands, commands, declarations, profile, kernels, program: { ...program, modules }, artifacts, writing: writing(files.clock.name, T.revision),
     clock: { name: clock.name, bytes: clock.bytes, digest: clock.digest, reading: { nodes: R.nodes, detections: R.found.length, plain: R.plain, model: R.model.length } },
     inspection: { ...I, keys: keys.length, pages, receipt, observed, lookup, compares, facts, decided, unverified },
-    trace, activation,
+    trace, activation, boards,
   };
 }

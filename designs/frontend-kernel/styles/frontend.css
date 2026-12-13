@@ -324,7 +324,8 @@ body.fk-livepage { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr
 .fk-tracegrid { grid-template-columns: minmax(0, 38fr) minmax(0, 36fr) minmax(0, 26fr); grid-template-rows: auto auto minmax(0, 1fr); grid-template-areas: "code step ties" "found step ties" "evals step ties"; }
 .fk-bp { min-width: 0; min-height: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 10px; padding: 6px 8px; display: flex; flex-direction: column; gap: 5px; background: color-mix(in srgb, var(--bg2) 40%, transparent); }
 .fk-bp > h4 { margin: 0; min-width: 0; }
-.fk-bp > h4 > span { white-space: nowrap; }
+.fk-bp > h4 > span { white-space: nowrap; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.fk-bp > h4 > .ic, .fk-bp > h4 > .fk-tns { flex: none; }
 .fk-bp > h4 small { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fk-bp > h4 .fk-g { margin-left: auto; }
 .fk-bp .ed-note { margin: 0; }
@@ -369,7 +370,7 @@ mark.fk-by.is-model { background: color-mix(in srgb, var(--violet) 26%, transpar
 .fk-evaltable td.fk-rival code { color: var(--red); font-weight: 700; }
 .fk-tieout .fk-tiesum { margin: 0; }
 .fk-tieout { gap: 4px; }
-.fk-ties { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; min-height: 0; }
+.fk-ties { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; flex: none; }
 .fk-tie.is-pinned { outline: 2px solid var(--gold); outline-offset: -2px; }
 .fk-tns { display: inline-flex; gap: 2px; flex: none; }
 .fk-tns > .fk-tn { margin-left: 0; }
@@ -386,18 +387,79 @@ mark.fk-by.is-model { background: color-mix(in srgb, var(--violet) 26%, transpar
 .fk-tie.is-ok .fk-g .chip { --tone: var(--green); }
 .fk-tie.is-red .fk-g .chip { --tone: var(--red); }
 .fk-tie .fk-g .chip .pop { left: auto; right: 0; width: 340px; overflow-wrap: anywhere; }
-.fk-tiedetail { margin-top: auto; border: 1px solid color-mix(in srgb, var(--gold) 60%, var(--line)); border-radius: 8px; padding: 5px 8px; display: grid; gap: 3px; background: color-mix(in srgb, var(--gold) 7%, transparent); }
-.fk-tiedetail.is-red { border-color: var(--red); }
-.fk-tiedetail p { margin: 0; display: flex; align-items: center; gap: 6px; font-size: 11.5px; }
-.fk-tiedetail p .fk-tn { margin: 0; }
-.fk-tiedetail dl { margin: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 8px; font-size: 11px; }
-.fk-tiedetail dt { color: var(--ink3); }
-.fk-tiedetail dd { margin: 0; min-width: 0; }
-.fk-tiedetail code { font-size: 10.5px; overflow-wrap: anywhere; white-space: pre-wrap; }
+.fk-tie dl { margin: 3px 0 1px; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1px 8px; font-size: 10.5px; }
+.fk-tie dt { color: var(--ink3); }
+.fk-tie dd { margin: 0; min-width: 0; }
+.fk-tie dd code { font-size: 10.5px; overflow-wrap: anywhere; white-space: pre-wrap; color: var(--ink); }
+.fk-tie.is-pinned { background: color-mix(in srgb, var(--gold) 7%, transparent); }
 .fk-tie.is-ok { box-shadow: inset 3px 0 var(--green); }
 .fk-tie.is-red { box-shadow: inset 3px 0 var(--red); background: color-mix(in srgb, var(--red) 8%, transparent); }
 .fk-tie.is-wait { border-style: dashed; }
 .fk-tie.is-wait > .fk-tn { background: var(--line2); color: var(--ink3); }
+.fk-parsergrid { grid-template-columns: minmax(0, 22fr) minmax(0, 26fr) minmax(0, 26fr) minmax(0, 26fr); grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "circuit chain chain ties" "circuit run profile ties"; }
+.fk-bytesgrid { grid-template-columns: minmax(0, 28fr) minmax(0, 46fr) minmax(0, 26fr); grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "circuit attached ties" "circuit received ties"; }
+.fk-inspectiongrid { grid-template-columns: minmax(0, 25fr) minmax(0, 31fr) minmax(0, 20fr) minmax(0, 24fr); grid-template-rows: auto minmax(0, 1fr) auto; grid-template-areas: "record selection known ties" "record selection refs ties" "decision decision decision ties"; }
+.fk-declaregrid { grid-template-columns: minmax(0, 25fr) minmax(0, 27fr) minmax(0, 24fr) minmax(0, 24fr); grid-template-rows: minmax(0, 1fr); grid-template-areas: "chain def run ties"; }
+.fk-kv { gap: 1px 8px; font-size: 11px; }
+.fk-kv code { font-size: 10.5px; }
+.fk-board .fk-kv dt { white-space: nowrap; }
+.fk-verdict { margin: 2px 0 0; display: flex; align-items: center; gap: 8px; font-size: 11px; color: var(--ink2); }
+.fk-pagest { font-size: 11px; table-layout: fixed; width: 100%; }
+.fk-pagest td { padding-top: 2px; padding-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fk-pagest td:nth-child(1) { width: 52px; }
+.fk-pagest td:nth-child(2) { width: 58px; color: var(--ink2); }
+.fk-pagest td:nth-child(4) { width: 28px; }
+.fk-pagest code { font-size: 10px; }
+.fk-refs { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 2px 8px; font-size: 11px; }
+.fk-refs li { display: flex; align-items: center; gap: 5px; min-width: 0; }
+.fk-refs .ic { width: 12px; height: 12px; color: var(--green); flex: none; }
+.fk-refs code { margin-left: auto; font-size: 10.5px; color: var(--ink2); }
+.fk-facts { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; font-size: 11px; }
+.fk-fact { padding: 1px 6px; border-radius: 9px; border: 1px solid var(--line); color: var(--ink2); font-family: "JetBrains Mono", Consolas, monospace; font-size: 10.5px; }
+.fk-fact.is-yes { border-color: color-mix(in srgb, var(--green) 50%, var(--line)); color: var(--ink); }
+.fk-board .fk-decision { font-size: 11px; }
+.fk-board .fk-decision td { padding-top: 2px; padding-bottom: 2px; }
+.fk-board .fk-decision td:first-child, .fk-board .fk-decision td:nth-child(2) { white-space: nowrap; }
+.fk-board .fk-decision td:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 0; width: 50%; }
+.fk-tiegroup { display: flex; align-items: center; gap: 4px; margin-top: 3px; font: 600 10px "JetBrains Mono", Consolas, monospace; letter-spacing: .06em; text-transform: uppercase; color: var(--ink3); }
+.fk-tiegroup .fk-g { margin: 0; }
+.fk-tiegroup .chip.icon-only { height: 18px; width: 18px; }
+.fk-confirmed { margin: 0; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 11px; padding: 4px 6px; border: 1px solid color-mix(in srgb, var(--green) 40%, var(--line)); border-radius: 7px; }
+.fk-confirmed .ic { width: 13px; height: 13px; color: var(--green); }
+.fk-confirmed span { color: var(--ink3); }
+.fk-confirmed code { font-size: 10.5px; color: var(--ink2); }
+.fk-decltiles { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; min-height: 0; }
+.fk-decltile { border: 1px solid var(--line); border-left: 3px solid var(--line2); border-radius: 7px; padding: 4px 7px; display: grid; gap: 3px; }
+.fk-decltile.is-done { border-left-color: var(--green); }
+.fk-decltile.is-shown { background: color-mix(in srgb, var(--blue) 7%, transparent); }
+.fk-decltile .tb-row { display: flex; align-items: center; gap: 6px; min-width: 0; font-size: 12px; }
+.fk-decltile .tb-row b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fk-decltile .tb-row > .ic { width: 13px; height: 13px; color: var(--green); flex: none; }
+.fk-decltile .tb-row > :last-child:not(b) { margin-left: auto; flex: none; }
+.fk-decltile .act { padding: 2px 9px; font-size: 11px; }
+.fk-decltile .fk-kind { font: 600 9.5px "JetBrains Mono", Consolas, monospace; letter-spacing: .06em; color: var(--ink3); }
+.fk-bsvg { flex: 1 1 auto; min-height: 0; overflow: hidden; }
+.fk-catpage .fk-bsvg > svg { width: 100%; height: 100%; }
+.fk-chainlinks { list-style: none; margin: 0; padding: 0; display: flex; align-items: stretch; gap: 2px; }
+.fk-chainlinks .fk-arrow { align-self: center; color: var(--ink3); }
+.fk-chainlinks .fk-arrow .ic { width: 12px; height: 12px; }
+.fk-chainlink { flex: 1 1 0; min-width: 0; display: grid; align-content: start; gap: 2px; padding: 5px 7px; border: 1px solid var(--line); border-top: 3px solid var(--green); border-radius: 7px; outline: none; }
+.fk-chainlink .fk-lk { display: flex; align-items: center; gap: 5px; font: 600 10px "JetBrains Mono", Consolas, monospace; letter-spacing: .06em; color: var(--ink3); }
+.fk-chainlink .fk-lk .ic { width: 13px; height: 13px; color: var(--green); }
+.fk-chainlink .fk-lk .fk-tns { margin-left: auto; }
+.fk-chainlink b { font-size: 12px; line-height: 1.25; overflow-wrap: anywhere; }
+.fk-chainlink code { font-size: 10.5px; color: var(--ink2); }
+.fk-chainlink small { font: 10px "JetBrains Mono", Consolas, monospace; color: var(--ink3); overflow-wrap: anywhere; }
+.fk-board pre.sej-out.fk-tj { flex: none; white-space: pre-wrap; overflow-wrap: anywhere; }
+.fk-board pre.sej-out.fk-tj code.ca-paint { white-space: pre-wrap; }
+.fk-tj .fk-jl { display: block; }
+.fk-tj .fk-jl .fk-tns { margin-left: 6px; vertical-align: 1px; }
+.fk-measured { margin: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 3px 10px; font-size: 11.5px; align-items: center; }
+.fk-measured dt { color: var(--ink2); display: flex; align-items: center; gap: 4px; }
+.fk-measured dd { margin: 0; min-width: 0; }
+.fk-measured code { font-size: 10.5px; overflow-wrap: anywhere; }
+.fk-mods { font-size: 11px; }
+.fk-mods td { padding-top: 3px; padding-bottom: 3px; white-space: nowrap; }
 /* A board scales with the view it stands in, so it stays whole on a smaller screen: the page is its container, and each step down scales the
    board's panes by the room the page has. */
 @container (max-height: 625px) or (max-width: 1400px) { .fk-board > .fk-bgrid { zoom: .92; } }

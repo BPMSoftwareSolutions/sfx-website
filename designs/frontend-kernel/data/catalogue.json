@@ -37,6 +37,7 @@
       "word": "acorn-v1",
       "glyph": "archive",
       "says": "The library: acorn 8.19.2, its parsing options, and the bytes and digests of what the design vendors. It names frontend-parser-v1 to perform parse in Node.",
+      "expects": "ABSENT",
       "definition": {
         "kind": "LIBRARY",
         "namespace": "sidefx:dependencies",
@@ -56,6 +57,7 @@
       "word": "frontend-parser-v1",
       "glyph": "layers",
       "says": "The program that performs read. Its digest covers the parser, the detector and the writer, and each module's digest can be inspected.",
+      "expects": "ABSENT",
       "definition": {
         "kind": "DEPENDENCY",
         "namespace": "sidefx:dependencies",
@@ -70,6 +72,7 @@
       "word": "frontend-parser-v1-port.v1",
       "glyph": "plug",
       "says": "The port names the operation a command needs, read, and refers to the Node implementation through the program dependency.",
+      "expects": "ABSENT",
       "definition": {
         "kind": "PORT",
         "namespace": "sidefx:ports",
@@ -85,6 +88,7 @@
       "word": "frontend-parser-v1",
       "glyph": "cube",
       "says": "The provider profile: the port, the selected dependency's definition digest and the operation. It classifies the operation as an observation.",
+      "expects": "ABSENT",
       "definition": {
         "kind": "PROVIDER",
         "namespace": "sidefx:providers",
@@ -101,6 +105,7 @@
       "word": "frontend-parser-v1-binding",
       "glyph": "binding",
       "says": "The binding connects the port to the profile: the provider's definition by digest, the profile's id and digest, and the implementation reference.",
+      "expects": "ABSENT",
       "definition": {
         "kind": "BINDING",
         "namespace": "sidefx:bindings",

@@ -566,29 +566,45 @@
     },
     "parser": {
       "head": "Which parser will run",
-      "about": "From the port to the bytes: each declaration by its digest, and what the child run resolved, beside what you reviewed.",
-      "chain": "From the port to the bytes",
-      "run": "What the child run resolved",
-      "reviewed": "Reviewed",
+      "about": "Everything that settles which parser runs stands on this board: the child’s circuit, the chain of declarations each carrying the next one’s digest, the profile, the program and what the child run resolved.",
+      "circuit": "The child’s run",
+      "chain": "From the binding to the library",
+      "carries": "carries {digest}",
+      "profile": "The profile",
       "modules": "The program’s modules",
-      "rows": {
-        "kernel": "Kernel",
-        "profile": "Profile",
-        "program": "Program",
-        "library": "Library",
-        "member": "Parser file"
+      "program": "Program",
+      "run": "What the child run resolved",
+      "ties": {
+        "carries": "The {from} carries the {to}’s digest",
+        "profileOf": "The profile names the provider by its digest",
+        "kernel": "The run resolved the kernel the profile names",
+        "profile": "The run resolved the profile the provider names",
+        "program": "The run ran the program you reviewed, by digest",
+        "library": "The parser that answered is the library reviewed"
       }
     },
     "bytes": {
       "head": "Did the parser read my file",
-      "about": "The digest of the file you attached, beside the digest of the bytes the parser was handed in the child run.",
-      "rows": {
-        "file": "File",
-        "bytes": "Bytes",
-        "digest": "Digest"
-      },
+      "about": "The file you attached beside the request the read step sent, its bytes counted and its digest computed again from the source it carried, so a digest that is only claimed can’t pass.",
+      "circuit": "The call that carried them",
       "attached": "The attachment",
-      "received": "What the parser received"
+      "received": "What the parser received",
+      "counted": "Counted from its source",
+      "computed": "Computed from its source",
+      "source": "{n} characters of source",
+      "ties": {
+        "call": "The read step sent the request to the bound provider",
+        "file": "The parser received the file you attached",
+        "count": "Its source counts the bytes you attached",
+        "claimed": "The digest it claims is the attachment’s",
+        "computed": "The digest computed from its source is the attachment’s"
+      }
+    },
+    "board": {
+      "tieHead": "The tie-out",
+      "tieAbout": "Each tie is one claim, expected beside observed, with its source. Point at one and its two ends light on the board; press it and they stay lit, its full values beside them.",
+      "holds": "{n} of {all} ties hold",
+      "waits": "Waits"
     },
     "trace": {
       "head": "Trace a file",
@@ -612,10 +628,6 @@
       "cols": ["Example", "Given", "The line", "The step", "Its left", "Truthy test"],
       "given": "frame {index} {frame} · position {position}",
       "nothing": "nothing",
-      "tieHead": "The tie-out",
-      "tieAbout": "Each tie is one claim of the trace, expected beside observed, with its source. Point at one and its two ends light on the board.",
-      "holds": "{n} of {all} ties hold",
-      "waits": "Waits",
       "ties": {
         "bytes": "Line {line} is cut from the bytes the parser received",
         "span": "Columns {from}–{to} of line {line} hold what {rule} found",
@@ -726,18 +738,55 @@
     },
     "inspection": {
       "head": "Is the provider there",
-      "about": "What the inspection reported, and whether it can be confirmed against records read independently of the lookup.",
-      "cols": [
-        "Provider",
-        "Did the inspection answer?",
-        "What did it report?",
-        "Can we confirm it?"
-      ],
+      "about": "Everything the decision rests on stands on this one board: what the inspection recorded, the selection read independently with its receipt, a provider you know, what points to it, and how the review decides. Each tie lights its two ends.",
+      "recorded": "What the inspection recorded",
+      "fields": {
+        "requested": "Asked for",
+        "returned": "Came back",
+        "read": "Answered",
+        "reported": "Reported",
+        "environment": "Environment",
+        "generation": "Generation",
+        "snapshot": "Snapshot",
+        "access": "Access",
+        "readAt": "Read at",
+        "recorded": "Recorded",
+        "count": "Keys",
+        "digest": "Digest"
+      },
+      "verdict": "Verdict",
+      "selection": "The selection, read independently",
+      "from": "{from} · pages of {page}",
       "missing": "Evidence missing",
       "independent": "Independent selection",
       "missingSays": "The provider list for this snapshot is missing, so nothing independent says what was selected.",
       "read": "Read the independent records",
-      "compares": {
+      "receipt": "Its receipt",
+      "pages": "Pages read",
+      "page": "page {n}",
+      "keys": "{count} keys",
+      "notHere": "Not on this page",
+      "here": "On this page",
+      "counted": "Counted over the pages",
+      "computed": "Computed over the pages",
+      "known": "A provider you know",
+      "inSelection": "In the selection, page {page}",
+      "lookup": "The same lookup answered",
+      "refs": "What points to it",
+      "none": "none",
+      "decision": "How the review decides",
+      "facts": "What the comparisons gave",
+      "factsWait": "Waits for all four comparisons",
+      "factWords": {
+        "complete": "complete",
+        "inSelection": "in the selection",
+        "known": "known found",
+        "conflicts": "pointed to",
+        "scope": "same scope",
+        "sameDigest": "same digest"
+      },
+      "declare": "Declare the parser",
+      "groups": {
         "same": {
           "glyph": "ledger",
           "word": "Same provider?",
@@ -751,30 +800,62 @@
         "known": {
           "glyph": "search",
           "word": "Finds one you know?",
-          "says": "The same lookup on a provider the receipt lists, its digest compared with the receipt’s."
+          "says": "The same lookup on a provider the receipt lists, its digest compared with the selection’s."
         },
         "refs": {
           "glyph": "link",
           "word": "What points to it?",
           "says": "Bindings, profiles, dependencies and artifacts in the selection that name this provider."
+        },
+        "decide": {
+          "glyph": "route",
+          "word": "How the review decides",
+          "says": "The facts the four comparisons gave, against the row of the decision table they meet."
         }
       },
-      "pages": "Pages read",
-      "page": "page {n} · {count} · {first} … {last}",
-      "receipt": "Selection receipt · {snapshot} · {count} keys · {digest}…",
-      "decision": "How the review decides",
-      "verdict": "Verdict"
+      "ties": {
+        "key": "The key that came back is the key asked for",
+        "scope": "Both reads share one environment, generation, snapshot and access",
+        "pages": "Every page the receipt’s count needs was read, {size} to a page",
+        "count": "The keys counted over the pages are the receipt’s count",
+        "digest": "The digest computed over the pages is the receipt’s",
+        "absent": "The key is on no page, as the inspection reported",
+        "known": "The same lookup finds {id} with the selection’s digest",
+        "refs": "Nothing in the selection points to it",
+        "decision": "The facts meet the row the review decides by"
+      }
     },
     "declare": {
       "head": "The parser, declared",
-      "about": "The catalogue prepares each definition whole with the confirmed absence it expects; the estate stores it and returns a receipt; you compare the stored definition by digest with the one you reviewed. The binding comes only after the profile holds.",
+      "about": "The catalogue prepares each definition whole with the confirmed absence it expects; the estate stores it and returns a receipt; you compare the stored definition by digest with the one you reviewed. The binding comes only after the provider holds, and the child runs once.",
+      "confirmed": "The review confirmed",
+      "chain": "The definitions, in order",
       "act": "Declare",
       "stored": "Stored",
+      "reviewed": "Reviewed",
       "expects": "Expects absent",
-      "receipt": "Receipt",
+      "definition": "The definition, whole",
+      "sentWith": "Sent expecting",
+      "digest": "Its digest, computed",
+      "receipt": "The estate’s receipt",
+      "waiting": "Not stored yet",
       "run": "Run the child once",
-      "ran": "The port called the profile you bound",
-      "runAbout": "parse-frontend-syntax on the playback clock, through the Node kernel. Its read step resolved through the port to this profile."
+      "runWaits": "Runs once the binding is stored",
+      "ran": "The child’s run",
+      "runAbout": "parse-frontend-syntax on the playback clock, through the Node kernel. Its read step resolved through the port to this profile.",
+      "bound": "Bound {row}",
+      "resolved": "Resolved {row}",
+      "rows": {
+        "profile": "profile",
+        "kernel": "kernel",
+        "program": "program"
+      },
+      "ties": {
+        "expects": "Each definition is sent expecting the absence the review confirmed",
+        "stored": "The estate stored the {kind} you reviewed",
+        "carries": "The {from} carries the stored {to}’s digest",
+        "ran": "The port called the profile you bound"
+      }
     },
     "record": {
       "head": "Review record",

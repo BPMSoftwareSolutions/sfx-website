@@ -49,7 +49,7 @@ const named = [
 ];
 // The review's: its consumers, questions, comparisons, declarations and decision.
 const Cw = D.surface.catalogue, Cd = D.catalogue;
-named.push(...Cd.consumers.map((/** @type {any} */ c) => c.glyph), ...Cw.questions.map((/** @type {any} */ q) => q.glyph), ...Object.values(Cw.inspection.compares).map((/** @type {any} */ c) => c.glyph), ...Cd.declarations.map((/** @type {any} */ d) => d.glyph), ...Cd.decision.map((/** @type {any} */ d) => d.glyph));
+named.push(...Cd.consumers.map((/** @type {any} */ c) => c.glyph), ...Cw.questions.map((/** @type {any} */ q) => q.glyph), ...Object.values(Cw.inspection.groups).map((/** @type {any} */ c) => c.glyph), ...Cd.declarations.map((/** @type {any} */ d) => d.glyph), ...Cd.decision.map((/** @type {any} */ d) => d.glyph));
 for (const f of ['js/view.js', 'js/review.js', 'js/catalogue.js']) for (const x of fs.readFileSync(path.join(DESIGN, f), 'utf8').matchAll(/icon\('([a-z-]+)'\)/g)) named.push(x[1]);
 for (const g of named) ok(glyphs.has(g), `the app has no glyph ${g}`);
 
@@ -103,6 +103,13 @@ for (const [id, scene] of Object.entries(D.scenes)) {
       ok(drawn(), `${id} beat ${k + 1} (${beats[k].id}) presses ${t}, which the screen doesn't draw`);
       if (a.click) S = apply(D, S, a.click);
       else if (a.type) S = typeIn(S, a.type, a.text);
+      // A tie pressed on a verification board has both its ends drawn on that board, in view with it.
+      if (a.click?.startsWith('tie:')) {
+        const tie = Object.values(D.catalogue.boards).flatMap((/** @type {any} */ b) => b.ties).find((/** @type {any} */ x) => x.id === t.slice(4));
+        const html = shellHtml(D, S), board = html.slice(html.indexOf('fk-board'), html.indexOf('</section>', html.indexOf('fk-board')));
+        const marked = new Set([...board.matchAll(/data-tie="([^"]+)"/g)].flatMap((x) => x[1].split(' ')));
+        for (const e of tie?.ends ?? []) ok(marked.has(e), `${id} beat ${k + 1} (${beats[k].id}) presses ${t}, and its board draws no ${e}`);
+      }
       if (S.screen === 'doc') opened.add(S.doc);
     }
   }
@@ -200,7 +207,7 @@ function reviewed(scene, S) {
   }
   ok(!html.includes('fk-differs'), `${scene.id}: it ends with a comparison that differs`);
   if (opened.has('inspection')) {
-    ok(S.selRead && C.inspection.compares.every((/** @type {any} */ c) => S.compared.includes(c.id)), `${scene.id}: it ends before every comparison was made`);
+    ok(S.selRead && C.boards.inspection.ties.every((/** @type {any} */ t) => S.checked.includes(t.id)), `${scene.id}: it ends before every tie of the inspection was checked`);
     ok(C.declarations.every((/** @type {any} */ d) => S.declared.includes(d.id)) && S.ran, `${scene.id}: it ends with the parser not declared and run`);
   }
   if (opened.has('activation')) ok(C.activation.stages.every((/** @type {any} */ s) => S.staged.includes(s.id)), `${scene.id}: it ends before every stage of activation was taken`);
@@ -235,8 +242,9 @@ function reviewed(scene, S) {
   ok(I.receipt.count === I.keys && I.observed.count === I.keys && I.receipt.digest === I.observed.digest, 'catalogue: the receipt is not the selection over every page');
   ok(I.decided.id === C.decision.find((/** @type {any} */ d) => (d.reported === '*' || d.reported === I.reported) && Object.entries(d.if).every(([k, v]) => I.facts[k] === v))?.id, 'catalogue: the decision is not the first row whose facts hold');
   ok(C.trace.evals.find((/** @type {any} */ e) => e.id === 'zero')?.value === 0, 'catalogue: the traced step doesn\'t keep a frame at zero');
-  // The trace's tie-out: every tie holds, and an example tells the traced rule from its rival.
-  for (const t of C.trace.ties) ok(t.same, `catalogue: the trace's ${t.id} tie differs: ${JSON.stringify(t.expected)} against ${JSON.stringify(t.observed)}`);
+  // Every board's tie-out holds: the trace's (an example tells the traced rule from its rival among them), which parser runs, and whether it
+  // read the file (its digest computed again from the source the request carried). A tie's ends are parts the board marks.
+  for (const [q, b] of Object.entries(C.boards)) for (const t of /** @type {any[]} */ (b.ties)) ok(t.same, `catalogue: the ${q} board's ${t.id} tie differs: ${JSON.stringify(t.expected)} against ${JSON.stringify(t.observed)}`);
   // Activation: each generation's digest covers what it adds and the one before it; every case is paired with a distinct observation in the
   // candidate generation and matches; the receipt is the candidate as a fresh read finds it; every stage holds.
   const A = C.activation, Gs = A.generations;
