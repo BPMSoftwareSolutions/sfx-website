@@ -28,6 +28,7 @@
       "styles": ["styles/dock.css"]
     }
   ],
+  "needs": { "design": "troubleshooting", "file": "data/needs.json", "pointer": "/needs", "scenes": "/beats", "heading": "7. Where each need lands" },
   "captures": [
     { "screens": "all", "clients": ["web", "desktop"], "themes": ["dark", "light"], "width": 1600, "height": 1000 },
     { "screens": "last", "clients": ["web"], "themes": ["dark", "light"], "width": 390, "height": 844 }

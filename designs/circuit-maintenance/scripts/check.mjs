@@ -31,6 +31,7 @@ import { pathToFileURL } from 'node:url';
 import Ajv2020 from 'ajv/dist/2020.js';
 import { DESIGN, ROOT, bundle } from './bundle.mjs';
 import { findingsOf as heardFindingsOf } from './speech.mjs';
+import { holdIntegration, integrationHolds } from '../../../docs/integration/scripts/coverage.mjs';
 
 const { iconNames } = await import(pathToFileURL(path.join(ROOT, 'src/views/workbench/icons.js')).href);
 const { beatsOf, act } = await import(pathToFileURL(path.join(DESIGN, 'js/scene.js')).href);
@@ -840,5 +841,7 @@ for (const id of D.story.scenes) report(`scene ${id}: its narration reads as spe
   report(`a circuit that played a run lights its parts at full strength, whatever is selected (${lit} lit parts and wires seen, none faded)`, [...new Set(found)]);
 }
 
+// The plans written for sfx-platform follow this design: their maps, sections, facts, needs tables and references (docs/integration/README.md).
+if (!integrationHolds()) failed++;
 console.log(failed ? `${failed} check(s) found something.` : 'Everything holds.');
 process.exit(failed ? 1 : 0);

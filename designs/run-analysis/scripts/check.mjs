@@ -34,6 +34,7 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 import { bundle, DESIGN, ROOT } from './bundle.mjs';
+import { holdIntegration, integrationHolds } from '../../../docs/integration/scripts/coverage.mjs';
 
 const { default: Ajv2020 } = await import(pathToFileURL(path.join(ROOT, 'node_modules/ajv/dist/2020.js')).href);
 const { iconNames } = await import(pathToFileURL(path.join(ROOT, 'src/views/workbench/icons.js')).href);
@@ -438,5 +439,7 @@ if (on('engine')) {
   report('the T-SQL engine answers every vector (scripts/sql-check.mjs)', r.status === 0 ? [] : (r.stdout + r.stderr).split('\n').filter((l) => l.startsWith('✗') || /Error/.test(l)));
 }
 
+// The plans written for sfx-platform follow this design: their maps, sections, facts, needs tables and references (docs/integration/README.md).
+if (!integrationHolds()) failed++;
 console.log(failed ? `\n${failed} check${failed > 1 ? 's' : ''} failed` : '\nevery check holds');
 process.exit(failed ? 1 : 0);

@@ -7,25 +7,32 @@
  * draws without a scene), every capture each screen needs (client, theme, size), every declared panel of each surface, every
  * contract and stylesheet the plan takes from the design, by digest, and the runtime kernels every circuit on its surfaces stands over
  * its providers (the kernels document by digest, its profiles, and the rule the verifier holds each capture's providers to). It also writes the plan's coverage section, between the markers in
- * the plan, and a worked example of the evidence ledger sfx-platform keeps. Nothing is typed: every count is the designs' data.
+ * the plan, and a worked example of the evidence ledger sfx-platform keeps. Nothing is typed: every count is the designs' data. And the rest of each
+ * plan's prose, by scripts/prose.mjs: every value it quotes from a design written from its source (the plan's facts), as is every value
+ * this folder's README quotes (readme.json); every link, design path and cited decision held; and its needs table held to the design's needs.
+ * Every adopted design's check calls holdIntegration (or integrationHolds), so no design changes without its plans following.
  *
- *   node docs/integration/scripts/coverage.mjs             write every map, every plan's section and the example ledger
+ *   node docs/integration/scripts/coverage.mjs             write every map, every plan's section and facts, the README's facts and the example ledger
  *   node docs/integration/scripts/coverage.mjs --check     exit 1 when any of them is not what the data gives, a document breaks its
- *                                                          contract, or a design's scene is owned by no plan or by two
+ *                                                          contract, a design's scene is owned by no plan or by two, or a reference or
+ *                                                          needs table doesn't hold
+ *   import { holdIntegration, integrationHolds } from '…/docs/integration/scripts/coverage.mjs'   the same check, for a design's own check
  *   node docs/integration/scripts/coverage.mjs --verify <map.json> <ledger.json> [--root <dir>]
  *                                                          the verifier sfx-platform takes as its own: every beat, capture, panel,
  *                                                          adopted contract and stylesheet evidenced as the map's rules require, and
  *                                                          every provider a capture draws under the kernel the rule gives it
  *                                                          (with --root, every file read and its digest held). Exit 1 when not
  *
- * Reads only this repository's files, in a second or two. Writes only docs/integration/coverage/, docs/integration/examples/ and the
- * section between `<!-- coverage:begin` and `<!-- coverage:end -->` in each plan.
+ * Reads only this repository's files, in a second or two. Writes only docs/integration/coverage/, docs/integration/examples/, the
+ * section between `<!-- coverage:begin` and `<!-- coverage:end -->` in each plan, and what stands between fact markers in each plan and
+ * the README.
  */
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import Ajv from 'ajv/dist/2020.js';
+import { factsOf, withFacts, referencesOf, needsOf } from './prose.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const BASE = path.resolve(HERE, '..');
@@ -89,7 +96,7 @@ function validators() {
   ajv.addFormat('date-time', true);
   /** @type {Record<string, import('ajv').ValidateFunction>} */
   const v = {};
-  for (const name of ['plan', 'coverage', 'evidence']) v[name] = ajv.compile(json(path.join(BASE, 'contracts', `${name}.draft.schema.json`)));
+  for (const name of ['plan', 'coverage', 'evidence', 'readme']) v[name] = ajv.compile(json(path.join(BASE, 'contracts', `${name}.draft.schema.json`)));
   return v;
 }
 /** @param {import('ajv').ValidateFunction} validate @param {unknown} doc @param {string} what */
@@ -554,25 +561,36 @@ function main() {
     process.exit(r.complete ? 0 : 1);
   }
   const check = args.includes('--check');
+  const r = integrationOf({ write: !check, log: true });
+  if (r.problems.length) { console.log(r.problems.join('\n')); process.exit(1); }
+  if (check && r.stale.length) { console.log(`not what the designs' data gives (run the tool to write them):\n  ${r.stale.join('\n  ')}`); process.exit(1); }
+  if (check) console.log('every map, section, fact and example is what the data gives, every reference and needs table holds, and each holds its contract');
+}
+
+/**
+ * Every map, plan section, fact and example as the designs' data gives them, the references and needs tables held, and what is not so.
+ * With write, what differs is written; else it is listed as stale. @param {{ write?: boolean, log?: boolean }} [o]
+ * @returns {{ problems: string[], stale: string[] }}
+ */
+export function integrationOf(o = {}) {
+  const check = !o.write;
   const v = validators();
+  /** @type {string[]} */
   const problems = [];
   const plans = plansOf();
   for (const { file, plan } of plans) problems.push(...hold(v.plan, plan, path.relative(ROOT, file)));
-  if (problems.length) { console.log(problems.join('\n')); process.exit(1); }
+  if (problems.length) return { problems, stale: [] };
   problems.push(...ownership(plans.map(p => p.plan)));
   /** @type {[string, string][]} */
   const writes = [];
+  /** @type {Record<string, any>} */
+  const maps = {};
   for (const { plan } of plans) {
     const map = mapOf(plan);
+    maps[plan.id] = map;
     problems.push(...hold(v.coverage, map, `coverage/${plan.id}.json`));
     writes.push([path.join(BASE, 'coverage', `${plan.id}.json`), `${JSON.stringify(map, null, 2)}\n`]);
-    const docFile = path.join(ROOT, 'docs', plan.doc);
-    const doc = fs.readFileSync(docFile, 'utf8');
-    const b = doc.indexOf(BEGIN);
-    const e = doc.indexOf(END);
-    if (b < 0 || e < b) problems.push(`docs/${plan.doc} has no coverage markers`);
-    else writes.push([docFile, doc.slice(0, b) + sectionOf(map, plan) + doc.slice(e + END.length)]);
-    console.log(`${plan.id.padEnd(28)} ${String(map.totals.scenes).padStart(3)} scenes ${String(map.totals.beats).padStart(5)} beats ${String(map.totals.screens).padStart(4)} screens ${String(map.totals.captures).padStart(5)} captures ${String(map.totals.panels).padStart(3)} panels`);
+    if (o.log) console.log(`${plan.id.padEnd(28)} ${String(map.totals.scenes).padStart(3)} scenes ${String(map.totals.beats).padStart(5)} beats ${String(map.totals.screens).padStart(4)} screens ${String(map.totals.captures).padStart(5)} captures ${String(map.totals.panels).padStart(3)} panels`);
     if (plan.id === 'run-analysis') {
       const example = exampleOf(map);
       problems.push(...hold(v.evidence, example, 'examples/evidence.json'));
@@ -582,16 +600,47 @@ function main() {
       writes.push([path.join(BASE, 'examples', 'evidence.json'), `${JSON.stringify(example, null, 2)}\n`]);
     }
   }
-  if (problems.length) { console.log(problems.join('\n')); process.exit(1); }
+  // Each plan's prose: its coverage section written from its map, every value it quotes written from its source, and every reference held.
+  for (const { plan } of plans) {
+    const docFile = path.join(ROOT, 'docs', plan.doc);
+    const doc = fs.readFileSync(docFile, 'utf8').replace(/\r\n/g, '\n');
+    const b = doc.indexOf(BEGIN);
+    const e = doc.indexOf(END);
+    if (b < 0 || e < b) { problems.push(`docs/${plan.doc} has no coverage markers`); continue; }
+    const { facts, problems: fp } = factsOf(plan, { root: ROOT, maps });
+    const filled = withFacts(doc.slice(0, b) + sectionOf(maps[plan.id], plan) + doc.slice(e + END.length), plan, facts);
+    problems.push(...fp, ...filled.problems, ...referencesOf(docFile, filled.text, plan, ROOT), ...needsOf(filled.text, plan, maps[plan.id], ROOT));
+    writes.push([docFile, filled.text]);
+  }
+  // The README: the values it quotes from the maps, and its references.
+  const readme = json(path.join(BASE, 'readme.json')), readmeFile = path.join(ROOT, 'docs', readme.doc);
+  problems.push(...hold(v.readme, readme, 'readme.json'));
+  { const { facts, problems: fp } = factsOf(readme, { root: ROOT, maps }); const filled = withFacts(fs.readFileSync(readmeFile, 'utf8').replace(/\r\n/g, '\n'), readme, facts); problems.push(...fp, ...filled.problems, ...referencesOf(readmeFile, filled.text, { designs: [] }, ROOT)); writes.push([readmeFile, filled.text]); }
+  if (problems.length) return { problems, stale: [] };
+  /** @type {string[]} */
   const stale = [];
   for (const [file, text] of writes) {
     const now = fs.existsSync(file) ? fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n') : null;
     if (now === text.replace(/\r\n/g, '\n')) continue;
     if (check) stale.push(path.relative(ROOT, file));
-    else { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, text); console.log(`wrote ${path.relative(ROOT, file)}`); }
+    else { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, text); if (o.log) console.log(`wrote ${path.relative(ROOT, file)}`); }
   }
-  if (check && stale.length) { console.log(`not what the designs' data gives (run the tool to write them):\n  ${stale.join('\n  ')}`); process.exit(1); }
-  if (check) console.log('every map, section and example is what the data gives, and holds its contract');
+  return { problems, stale };
+}
+
+/**
+ * For a design's own check: throws, naming what to do, unless every integration plan (and the README) is what the designs' data gives,
+ * so no design changes without the plans written for sfx-platform following it. About a second.
+ */
+export function holdIntegration() {
+  const r = integrationOf();
+  if (r.problems.length) throw new Error(`The integration plans don't hold to the designs (docs/integration/README.md); correct the plan's prose or data:\n  ${r.problems.join('\n  ')}`);
+  if (r.stale.length) throw new Error(`The integration plans are not what the designs' data gives; run node docs/integration/scripts/coverage.mjs to write them:\n  ${r.stale.join('\n  ')}`);
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main();
+
+/** The same, for a check that counts what fails: prints what doesn't hold and answers whether everything does. */
+export function integrationHolds() {
+  try { holdIntegration(); return true; } catch (e) { console.log(/** @type {Error} */ (e).message); return false; }
+}

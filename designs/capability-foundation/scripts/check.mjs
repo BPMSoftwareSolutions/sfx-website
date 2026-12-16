@@ -15,6 +15,7 @@ import { repairOf, proveRepair } from '../../circuit-maintenance/js/repair.js';
 import { draftOf as dockDraftOf } from '../../circuit-maintenance/js/dock.js';
 import { gherkinOf, featureOfGherkin, specOfPart, featureFindingsOf } from '../../circuit-maintenance/js/feature.js';
 import fs from 'node:fs';
+import { holdIntegration, integrationHolds } from '../../../docs/integration/scripts/coverage.mjs';
 const d = data(),
   L = d.lifecycle,
   V = validator(),
@@ -392,3 +393,6 @@ console.log(
     Buffer.byteLength(JSON.stringify(d)) +
     ' bytes in the lifecycle bundle',
 );
+
+// The plans written for sfx-platform follow this design: their maps, sections, facts, needs tables and references (docs/integration/README.md).
+holdIntegration();

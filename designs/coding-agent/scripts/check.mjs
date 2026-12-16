@@ -50,6 +50,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import Ajv2020 from 'ajv/dist/2020.js';
 import { DESIGN, ROOT, bundle } from './bundle.mjs';
+import { holdIntegration, integrationHolds } from '../../../docs/integration/scripts/coverage.mjs';
 
 const write = process.argv.includes('--write');
 const { iconNames } = await import(pathToFileURL(path.join(ROOT, 'src/views/workbench/icons.js')).href);
@@ -907,5 +908,7 @@ const CODE = /<(pre|code) class="(?:ca-code|ca-json)[^"]*"(?: data-language="([^
   }
 }
 
+// The plans written for sfx-platform follow this design: their maps, sections, facts, needs tables and references (docs/integration/README.md).
+if (!integrationHolds()) failed++;
 console.log(failed ? `${failed} check${failed === 1 ? '' : 's'} found something.` : 'Everything holds.');
 process.exit(failed ? 1 : 0);

@@ -49,6 +49,7 @@ import { createHash } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
 import Ajv2020 from 'ajv/dist/2020.js';
 import { DESIGN, ROOT, artNamed, bundle } from './bundle.mjs';
+import { holdIntegration, integrationHolds } from '../../../docs/integration/scripts/coverage.mjs';
 
 const { iconNames } = await import(pathToFileURL(path.join(ROOT, 'src/views/workbench/icons.js')).href);
 const { beatsOf, act, targetIn, startOf, worldAt, stripAt } = await import(pathToFileURL(path.join(DESIGN, 'js/scene.js')).href);
@@ -801,5 +802,7 @@ const seePanels = (/** @type {string} */ html) => { for (const p of D.look.panel
   report('data/platform.json is what scripts/platform-read.mjs reads from sfx-api now', p.status === 0 ? [] : (p.stdout + p.stderr).trim().split('\n'));
 }
 
+// The plans written for sfx-platform follow this design: their maps, sections, facts, needs tables and references (docs/integration/README.md).
+if (!integrationHolds()) failed++;
 console.log(failed ? `${failed} check(s) found something.` : 'Everything holds.');
 process.exit(failed ? 1 : 0);

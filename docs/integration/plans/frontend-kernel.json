@@ -67,6 +67,28 @@
       "axes": { "scene": { "values": ["stock", "click"] }, "view": { "values": ["src", "board", "prev", "pane"] } }
     }
   ],
+  "needs": { "design": "frontend-kernel", "file": "data/needs.json", "pointer": "/needs", "scenes": "/beats", "heading": "10. Where each need lands" },
+  "facts": {
+    "scenes": { "map": "frontend-kernel", "value": "/totals/scenes", "form": "word" },
+    "inspect-scenes": { "design": "frontend-kernel", "folder": "data/scenes", "count": "", "match": "inspect-*", "form": "word" },
+    "inspect-scenes-cap": { "design": "frontend-kernel", "folder": "data/scenes", "count": "", "match": "inspect-*", "form": "Word" },
+    "reader-scenes": { "map": "api-catalogue-maintenance", "count": "/scenes", "match": "frontend-kernel/*", "form": "word" },
+    "reader-revision": { "design": "frontend-kernel", "file": "data/reader.json", "value": "/revision" },
+    "app-circuits": { "design": "frontend-kernel", "file": "data/inspections/run-analysis-app.json", "value": "/written/measures/circuits", "form": "digits" },
+    "app-steps": { "design": "frontend-kernel", "file": "data/inspections/run-analysis-app.json", "value": "/written/measures/steps", "form": "digits" },
+    "app-lines": { "design": "frontend-kernel", "lines": "data/inspections/run-analysis-app/app.js", "form": "digits" },
+    "app-digest": { "design": "frontend-kernel", "digest": "data/inspections/run-analysis-app/app.js", "short": 12, "form": "code" },
+    "time-digest": { "design": "frontend-kernel", "digest": "data/inspections/run-analysis-app/time.js", "short": 12, "form": "code" },
+    "responsibilities": { "design": "frontend-kernel", "file": "data/decompositions/run-analysis-app.json", "count": "/responsibilities", "form": "word" },
+    "coherence-operations": { "design": "frontend-kernel", "file": "data/coherence.json", "value": "/operations" },
+    "coherence-decisions": { "design": "frontend-kernel", "file": "data/coherence.json", "value": "/decisions" },
+    "coherence-steps": { "design": "frontend-kernel", "file": "data/coherence.json", "value": "/steps" },
+    "boundary-revision": { "design": "frontend-kernel", "file": "data/inspections/run-analysis-app.json", "value": "/pairs/3/boundary/revision" },
+    "hosts": { "design": "frontend-kernel", "file": "data/kernel.json", "count": "/hosts", "form": "word" },
+    "uses": { "design": "frontend-kernel", "file": "data/uses.json", "count": "/uses", "form": "word" },
+    "inventory-files": { "design": "frontend-kernel", "file": "data/inventory.json", "value": "/total/files", "form": "digits" },
+    "inventory-bytes": { "design": "frontend-kernel", "file": "data/inventory.json", "value": "/total/bytes", "form": "digits" }
+  },
   "captures": [
     { "screens": "all", "clients": ["web", "desktop"], "themes": ["dark", "light"], "width": 1600, "height": 1000 },
     { "screens": "last", "clients": ["web"], "themes": ["dark", "light"], "width": 390, "height": 844 }

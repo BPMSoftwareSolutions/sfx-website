@@ -13,7 +13,10 @@ import { check } from '../../workspace-layer/scripts/check.mjs';
 import { DESIGN } from './serve.mjs';
 import { panelsHold } from './panels-check.mjs';
 import { dockHolds, dockDrawn } from './dock.mjs';
+import { holdIntegration, integrationHolds } from '../../../docs/integration/scripts/coverage.mjs';
 
 const found = await check(DESIGN);
 const panels = panelsHold(DESIGN), docks = dockHolds() + dockDrawn();
-process.exit(found || panels || docks ? 1 : 0);
+// The plans written for sfx-platform follow this design: their maps, sections, facts, needs tables and references (docs/integration/README.md).
+const plans = integrationHolds();
+process.exit(found || panels || docks || !plans ? 1 : 0);

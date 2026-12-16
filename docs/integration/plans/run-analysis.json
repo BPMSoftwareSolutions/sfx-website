@@ -27,6 +27,7 @@
       "styles": ["styles/run-analysis.css"]
     }
   ],
+  "needs": { "design": "run-analysis", "file": "data/needs.json", "pointer": "/needs", "scenes": "/scene", "heading": "9. Where each need lands" },
   "captures": [
     { "screens": "all", "clients": ["web", "desktop"], "themes": ["dark", "light"], "width": 1600, "height": 1000 },
     { "screens": "last", "clients": ["web"], "themes": ["dark", "light"], "width": 390, "height": 844 }

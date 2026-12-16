@@ -1,0 +1,44 @@
+{
+  "$schema": "contracts/readme.draft.schema.json",
+  "doc": "integration/README.md",
+  "facts": {
+    "map-smallest": {
+      "map": "troubleshooting",
+      "bytes": true,
+      "form": "kb"
+    },
+    "map-largest": {
+      "map": "api-catalogue-maintenance",
+      "bytes": true,
+      "form": "kb"
+    },
+    "captures-troubleshooting": {
+      "map": "troubleshooting",
+      "value": "/totals/captures"
+    },
+    "captures-run-analysis": {
+      "map": "run-analysis",
+      "value": "/totals/captures"
+    },
+    "captures-frontend-kernel": {
+      "map": "frontend-kernel",
+      "value": "/totals/captures"
+    },
+    "captures-coding-agent": {
+      "map": "coding-agent",
+      "value": "/totals/captures"
+    },
+    "captures-capability-experience": {
+      "map": "capability-experience",
+      "value": "/totals/captures"
+    },
+    "captures-sej-engine": {
+      "map": "sej-engine",
+      "value": "/totals/captures"
+    },
+    "captures-api-catalogue-maintenance": {
+      "map": "api-catalogue-maintenance",
+      "value": "/totals/captures"
+    }
+  }
+}

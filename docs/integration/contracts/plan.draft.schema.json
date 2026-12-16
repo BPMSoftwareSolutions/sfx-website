@@ -104,6 +104,8 @@
       },
       "description": "Screens a design draws that no scene plays: pages reached by address and state."
     },
+    "needs": { "type": "object", "additionalProperties": false, "required": ["design", "file", "pointer", "scenes", "heading"], "description": "Where the plan lists the needs its scenes reach, held by scripts/coverage.mjs: under the heading, the first table's first column names, in code, exactly the design's needs whose scenes this plan owns.", "properties": { "design": { "$ref": "#/$defs/slug" }, "file": { "type": "string", "pattern": "^[a-z0-9][a-z0-9/._-]*\\.json$" }, "pointer": { "type": "string", "pattern": "^(/[^/]+)*$", "description": "The list of needs in that file." }, "scenes": { "type": "string", "pattern": "^(/[^/]+)+$", "description": "Within a need, the scene (or scene#beat) it names, or a list of them." }, "heading": { "type": "string", "minLength": 3 } } },
+    "facts": { "type": "object", "propertyNames": { "$ref": "#/$defs/slug" }, "additionalProperties": { "$ref": "#/$defs/fact" }, "description": "Every value the plan's prose quotes from the designs' data or a coverage map, by name: the prose holds it between <!--fact:<name>--> and <!--/fact-->, and scripts/coverage.mjs writes it there from its source (scripts/prose.mjs). Never typed, so it cannot drift." },
     "captures": {
       "type": "array",
       "minItems": 1,
@@ -130,6 +132,35 @@
   },
   "$defs": {
     "slug": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$", "maxLength": 80 },
+    "fact": {
+      "type": "object", "additionalProperties": false,
+      "description": "One value a document quotes, and where it comes from: a pointer into a design's file (value), a count or list of what a pointer, a design's folder or a coverage map holds (count, list), a design file's digest or line count, or the size of a coverage map. form says how it is written: digits (3,823), word (thirteen), Word (Thirteen), code, codes (a list of code, joined with and), kb, or text.",
+      "properties": {
+        "design": { "$ref": "#/$defs/slug" },
+        "file": { "type": "string", "pattern": "^[a-z0-9][a-z0-9/._-]*\\.json$", "description": "A JSON file of the design." },
+        "folder": { "type": "string", "pattern": "^[a-z0-9][a-z0-9/._-]*$", "description": "A folder of the design; its items are its .json files by name." },
+        "map": { "$ref": "#/$defs/slug", "description": "A plan whose coverage map is read." },
+        "digest": { "type": "string", "pattern": "^[a-z0-9][a-z0-9/._-]*$", "description": "A file of the design, by its SHA-256." },
+        "short": { "type": "integer", "minimum": 6, "maximum": 64 },
+        "lines": { "type": "string", "pattern": "^[a-z0-9][a-z0-9/._-]*$", "description": "A file of the design, by its line count." },
+        "bytes": { "const": true, "description": "With map: the size of that coverage map as written." },
+        "value": { "type": "string", "pattern": "^(/[^/]*)*$" },
+        "count": { "type": "string", "pattern": "^(/[^/]*)*$", "description": "A pointer (empty for the whole document or folder) to a list or object whose items are counted." },
+        "list": { "type": "string", "pattern": "^(/[^/]*)*$" },
+        "key": { "type": "string", "minLength": 1, "description": "The member that names an item (id when not given)." },
+        "match": { "type": "string", "minLength": 1, "description": "Only the items whose name matches this pattern (* for any run of characters)." },
+        "except": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "where": { "type": "object", "additionalProperties": { "type": ["string", "number", "boolean", "array"] }, "description": "Only the items whose member (or pointer) holds the value, or one of the values, given." },
+        "form": { "enum": ["digits", "word", "Word", "code", "codes", "kb", "text"] }
+      },
+      "oneOf": [
+        { "required": ["design", "file"], "oneOf": [{ "required": ["value"] }, { "required": ["count"] }, { "required": ["list"] }] },
+        { "required": ["design", "folder"], "oneOf": [{ "required": ["count"] }, { "required": ["list"] }] },
+        { "required": ["map"], "oneOf": [{ "required": ["value"] }, { "required": ["count"] }, { "required": ["list"] }, { "required": ["bytes"] }] },
+        { "required": ["design", "digest"] },
+        { "required": ["design", "lines"] }
+      ]
+    },
     "axis": {
       "oneOf": [
         {

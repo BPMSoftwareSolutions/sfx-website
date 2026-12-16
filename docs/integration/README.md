@@ -8,6 +8,19 @@ Every integration plan written for sfx-platform carries a **coverage map**: a JS
 
 Before this, each plan gave its scenes' counts in prose, typed by hand, and they drifted: Run Analysis said 114 steps and its `recover` scene 13, where the scenes held 119 and 18 at the plan's own commit; the coding agent's plan pinned `9ddfbb27` as the commit that last changed the design, and counted 282 beats there, but the design changed after it and holds 281; and circuit maintenance's 17 scenes, the console's own design, were in no plan at all (the parity design's build guide replays four of them). The map closes all three.
 
+## The prose never drifts
+
+The owner, 2026-12-16: “update the integration docs for sfx-platform. The documents should never drift”.
+
+A map and a coverage section can't drift, since the tool writes them. The prose around them did: the frontend kernel plan said its design supplied seven scenes when it supplied eighteen, quoted 3,820 steps where the writer writes 3,823, and its needs table lacked a need its own scene reaches, while the API catalogue plan cited by number a decision that had since become a named section. So the rest of a plan is held too, by the same tool, every time:
+
+- **Every value the prose quotes from a design is a fact.** It stands between `<!--fact:<name>-->` and `<!--/fact-->`, and the plan's mapping names its source (`facts`, contract [contracts/plan.draft.schema.json](contracts/plan.draft.schema.json) `fact`): a value at a pointer in a design's file, a count or list of what a pointer, a design's folder or a coverage map holds, a file's digest or line count, or a map's size. Its form says how it reads (3,823, thirteen, Thirteen, code, a list of code, KB). The tool writes it; nobody types it. A marker naming no fact, or a fact no marker uses, is a finding. The README's own values are facts too, mapped in [readme.json](readme.json). A dated record (what a revision changed on its day, what sfx-platform held at a commit) stays as written, since it is history and not the design's state.
+- **Every reference holds.** Every link reaches its file and, where it names one, its heading; every `designs/…` path is there; every design file the prose calls the design's is one; every decision a plan cites by number is one of its own.
+- **Every needs table is the design's.** A plan whose mapping names its needs (`needs`: the design's needs file, where a need names its scenes, and the heading of the table) lists, in that table's first column, exactly the needs its own scenes reach. A row the build adds in words (*The build's*) is the plan's own.
+- **Every adopted design's check holds them.** The check of each design a plan adopts ends by holding every plan and this README (`holdIntegration` or `integrationHolds` in [scripts/coverage.mjs](scripts/coverage.mjs), about a second), so a design never changes without the plans written for sfx-platform following it: what the data gives is written by running the tool, and what the prose says wrongly is corrected in the prose.
+
+A number the prose needs and no data gives is pinned in the design first, held by the design's check (as the frontend kernel's inspection pins its writing's measures in `written.measures`), then quoted as a fact. Counts in a code block a plan hands over as text (a file listing, a row to paste) aren't quoted at all, since a fact marker there would be pasted with it.
+
 ## The seven plans and their maps
 
 | Plan | Map | Designs it owns |
@@ -39,15 +52,18 @@ Every scene of every design a plan names is owned by exactly one plan; the tool 
 | `plans/<plan>.json`: what the plan maps onto sfx-platform (the designs and scenes it owns, the surfaces, the screens without a scene, the captures) | [contracts/plan.draft.schema.json](contracts/plan.draft.schema.json) | By hand, from the plan's own decisions |
 | `coverage/<plan>.json`: the coverage map | [contracts/coverage.draft.schema.json](contracts/coverage.draft.schema.json) | `scripts/coverage.mjs`, from the mapping and the designs' data |
 | The plan's coverage section, between `<!-- coverage:begin` and `<!-- coverage:end -->` | | `scripts/coverage.mjs` |
+| Every fact in a plan's prose, between `<!--fact:<name>-->` and `<!--/fact-->`, from its source in the plan's `facts`; every reference and needs table held | [contracts/plan.draft.schema.json](contracts/plan.draft.schema.json) `fact`, `needs` | `scripts/coverage.mjs` with [scripts/prose.mjs](scripts/prose.mjs) |
+| `readme.json`: the values this README quotes | [contracts/readme.draft.schema.json](contracts/readme.draft.schema.json) | By hand; the values themselves by `scripts/coverage.mjs` |
 | The evidence ledger, kept in sfx-platform | [contracts/evidence.draft.schema.json](contracts/evidence.draft.schema.json) | sfx-platform's own tools; [examples/evidence.json](examples/evidence.json) is a worked example, generated, for the first chapter of Run Analysis's first scene |
 
 ```
-node docs/integration/scripts/coverage.mjs            write every map, every plan's section and the example (a second or two)
-node docs/integration/scripts/coverage.mjs --check    exit 1 when any is not what the designs' data gives, or breaks its contract
+node docs/integration/scripts/coverage.mjs            write every map, every plan's section and facts, this README's facts and the example (a second or two)
+node docs/integration/scripts/coverage.mjs --check    exit 1 when any is not what the designs' data gives, a reference or needs table doesn't hold,
+                                                      or anything breaks its contract (every adopted design's check runs this too)
 node docs/integration/scripts/coverage.mjs --verify <map> <ledger> [--root <dir>]   the verifier
 ```
 
-**When a design changes,** its plan's map changes with it: run the tool, and the map, the plan's section and the example are written again. `--check` fails until they are. A revised plan carries its new map, and sfx-platform adopts it with the revision; a ledger made against the old map no longer verifies (its `map` digest names the old one), so the evidence is made again for what changed.
+**When a design changes,** its plan's map changes with it: run the tool, and the map, the plan's section, its facts and the example are written again. `--check`, and the design's own check, fail until they are, and until what the prose says by hand still holds. A revised plan carries its new map, and sfx-platform adopts it with the revision; a ledger made against the old map no longer verifies (its `map` digest names the old one), so the evidence is made again for what changed.
 
 **A new plan** gets its mapping in `plans/`, its coverage markers under a heading *Coverage: every scene and screen, traced and proved* before its Tests, and the adoption, evidence and verification its siblings have.
 
@@ -96,9 +112,9 @@ The agent runs the gate before it hands the plan back, and pastes its last lines
 
 | What | Cost | Grows with |
 |---|---|---|
-| A map in sfx-website | 31 KB (troubleshooting) to 585 KB (the API catalogue) of JSON each, computed in a second or two from files already here; no read of the estate | The designs' scenes |
+| A map in sfx-website | <!--fact:map-smallest-->31 KB<!--/fact--> (troubleshooting) to <!--fact:map-largest-->571 KB<!--/fact--> (the API catalogue) of JSON each, computed in a second or two from files already here; no read of the estate | The designs' scenes |
 | The beats' evidence | Nothing beyond the replay the plan already runs | The beats |
-| The captures | One page load and a replay per capture: 40 for troubleshooting, 142 for Run Analysis, 356 for the frontend kernel, 304 for the coding agent, 400 for the experience, 482 for the shared engine, 758 for the API catalogue. Their time is measured at the first run and recorded in the plan's record. No inference | The screens, times clients, themes and sizes |
+| The captures | One page load and a replay per capture: <!--fact:captures-troubleshooting-->40<!--/fact--> for troubleshooting, <!--fact:captures-run-analysis-->142<!--/fact--> for Run Analysis, <!--fact:captures-frontend-kernel-->356<!--/fact--> for the frontend kernel, <!--fact:captures-coding-agent-->304<!--/fact--> for the coding agent, <!--fact:captures-capability-experience-->400<!--/fact--> for the experience, <!--fact:captures-sej-engine-->482<!--/fact--> for the shared engine, <!--fact:captures-api-catalogue-maintenance-->758<!--/fact--> for the API catalogue. Their time is measured at the first run and recorded in the plan's record. No inference | The screens, times clients, themes and sizes |
 | The screenshots | About 150 to 400 KB each, kept under `.coverage/` on the machine that made them, never committed; the ledger names each by its SHA-256 | The captures |
 | The kernels' evidence | A few dozen bytes per provider drawn, on each capture of a screen that draws circuits; read from the drawing the capture already made | The providers each screen draws |
 | The ledger | A few hundred bytes per beat and per capture, committed | The map |

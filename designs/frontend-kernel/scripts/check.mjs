@@ -44,6 +44,7 @@ import { composed, readProject, runApp, uiOf, admissionOf } from '../js/project.
 import { addressOf, answersOf, inspectKey, boardCoherence } from '../js/inspect.js';
 import { opFits } from '../../circuit-maintenance/js/draw.js';
 import { apply, begin, beatsOf, boardSource, docFixtures, fixtureRuns, givenOf, initial, runnable, shellHtml, sourceBoard, sourcesAt, targets, typeIn, viaOf } from '../js/view.js';
+import { holdIntegration, integrationHolds } from '../../../docs/integration/scripts/coverage.mjs';
 
 const t0 = Date.now();
 const D = JSON.parse(JSON.stringify(bundle()));
@@ -456,4 +457,6 @@ function originalSide(I) {
     }
   }
 }
+// The plans written for sfx-platform follow this design: their maps, sections, facts, needs tables and references (docs/integration/README.md).
+holdIntegration();
 console.log(`${n} checks held in ${Date.now() - t0} ms.`);

@@ -500,6 +500,17 @@
       ]
     },
     {
+      "id": "boundary-writing",
+      "where": "api-catalogue",
+      "title": "An accepted merge written at the module's next boundary revision",
+      "what": "The module's boundary is data with revisions beside the writing rules. A merge the reviewer accepted becomes the boundary's next revision: the authority writes the same original again with the accepted code written once as a circuit of its own and a call at each site, under the site's guard, only when every site's run is the same code (the same forms over the same values, a guard aside), every other step keeping its name. read-code-into-circuit takes the boundary revision in its request and answers the writing, its trace and the circuits it moved; the new writing is a pair, compared on the same cases. No line of code changes, and no one edits the SEJ.",
+      "beats": [
+        "inspect-proposals#write",
+        "inspect-proposals#sej",
+        "inspect-structure#builders"
+      ]
+    },
+    {
       "id": "structure-measures",
       "where": "sfx-platform",
       "title": "Structure measured before and after, with behavior compared on the same inputs",

@@ -15,6 +15,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { bundle, DESIGN } from './bundle.mjs';
 import { apply, beatsOf, checkedFrom, complete, initial, invOf, seek, statusOf, targets, typeIn } from '../js/view.js';
+import { holdIntegration, integrationHolds } from '../../../docs/integration/scripts/coverage.mjs';
 
 const D = bundle();
 const glyphs = new Set(iconNames);
@@ -94,3 +95,6 @@ for (const [id, scene] of Object.entries(D.scenes)) {
   ok(invOf(D, s) === inv, `${id}`);
 }
 console.log(`troubleshooting: ${n} checks hold`);
+
+// The plans written for sfx-platform follow this design: their maps, sections, facts, needs tables and references (docs/integration/README.md).
+holdIntegration();

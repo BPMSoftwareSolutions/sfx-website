@@ -19,6 +19,7 @@ import { panelsHold } from '../../capability-maintenance/scripts/panels-check.mj
 import { dockHolds } from './dock-check.mjs';
 import { hold } from './dock.mjs';
 import { held } from '../../workspace-layer/scripts/layer.mjs';
+import { holdIntegration, integrationHolds } from '../../../docs/integration/scripts/coverage.mjs';
 
 let failed = (await check(DESIGN)) ? 1 : 0;
 const A = align(load());
@@ -34,4 +35,6 @@ held.set('designs/capability-experience/live/docks.json', hold());
 if (panelsHold(DESIGN)) failed = 1;
 held.delete('designs/capability-experience/live/docks.json');
 if (dockHolds()) failed = 1;
+// The plans written for sfx-platform follow this design: their maps, sections, facts, needs tables and references (docs/integration/README.md).
+if (!integrationHolds()) failed = 1;
 process.exit(failed);

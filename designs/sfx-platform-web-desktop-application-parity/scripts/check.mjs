@@ -14,8 +14,11 @@ import path from 'node:path';
 import { check } from '../../workspace-layer/scripts/check.mjs';
 import { DESIGN } from './serve.mjs';
 import { panelsHold } from '../../capability-maintenance/scripts/panels-check.mjs';
+import { holdIntegration, integrationHolds } from '../../../docs/integration/scripts/coverage.mjs';
 
 const found = await check(DESIGN);
 const parity = spawnSync(process.execPath, [path.join(DESIGN, 'scripts', 'parity.mjs'), '--check'], { stdio: 'inherit' });
 const frozen = panelsHold(DESIGN);
-process.exit(found || parity.status || frozen ? 1 : 0);
+// The plans written for sfx-platform follow this design: their maps, sections, facts, needs tables and references (docs/integration/README.md).
+const plans = integrationHolds();
+process.exit(found || parity.status || frozen || !plans ? 1 : 0);

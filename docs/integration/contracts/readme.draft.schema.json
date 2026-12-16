@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/docs/integration/readme.draft.json",
+  "title": "The values the integration README quotes",
+  "description": "docs/integration/readme.json: every value docs/integration/README.md quotes from the coverage maps (each plan's captures, the maps' sizes), by name, written there by scripts/coverage.mjs between its fact markers and never typed.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "doc",
+    "facts"
+  ],
+  "properties": {
+    "$schema": {
+      "const": "contracts/readme.draft.schema.json"
+    },
+    "doc": {
+      "const": "integration/README.md"
+    },
+    "facts": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "plan.draft.json#/$defs/fact"
+      }
+    }
+  }
+}

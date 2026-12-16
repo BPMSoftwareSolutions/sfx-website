@@ -1,6 +1,8 @@
-# How to convert a console file to SEJ and verify it in sfx-platform
+# How to transform a console file into well-designed SEJ circuits and modules, and verify it, in sfx-platform
 
-**Integration plan for the coding agent · December 12, revised December 16, 2026 (inspecting a conversion: every line traced, a file read by responsibility on the circuit)**
+**Integration plan for the coding agent · December 12, revised December 16, 2026 (transforming a file into modules: every line traced, a file read by responsibility on the circuit, an accepted merge written at the module's boundary revision)**
+
+**The point is the transformation.** Converting a console file isn't translating it line for line. Written function by function, a large file keeps its old shape: one handler doing a use case's whole work, the same request built in two places. The conversion turns existing code into well-designed circuits and modules: every function written by rule, the file read by responsibility into the use cases and scenarios a person reviews one at a time, every circuit drawn coherent, and each structural improvement the evidence supports written by the writer at the module's next boundary revision. Parity and fixtures prove the behavior is kept; measures counted from the writing prove the structure is better. The owner, 2026-12-16: “it's about transforming existing code to high quality design circuit and modularity.”
 
 Start with a question someone using the console can answer. When I step through a replay, does the clock stop on the same frame? When I open a declaration, do I see the same tree in the same order? To answer, run the JavaScript and the generated SEJ on the same inputs and compare what happens at each step.
 
@@ -12,22 +14,22 @@ Start with a question someone using the console can answer. When I step through 
 
 ### How to use this plan
 
-The [frontend kernel design](../designs/frontend-kernel/README.md) supplies seven scenes for this view. **A view becomes SEJ** (`navigation`) and **Time becomes SEJ** (`playback-clock`) follow the two conversions. **A converted file opens as a circuit** (`load`) opens saved documents. Two more play the project IDE on the view's **Project** screen (decision 15): **Ask for it, see it run** (`stock`), a new two-file project a person and the agent write together, run on fixtures and then live, and **Click it, trace the click** (`click`), the console's own declaration tree pressed in the preview and traced back to the line that drew what you see. Thirteen inspection scenes (`inspect-*`, decisions 16 to 20) open a converted file on what someone can do in it, drawn on the circuit, trace every line to its SEJ and back, compare the two sides on one input, keep reviews and decisions by revision, and do it all by keyboard. The [catalogue plan](api-catalogue-maintenance-integration.md#how-to-verify-the-reader) covers the four scenes that check the reader. Each scene belongs to one coverage map.
+The [frontend kernel design](../designs/frontend-kernel/README.md) supplies <!--fact:scenes-->eighteen<!--/fact--> scenes for this view. **A view becomes SEJ** (`navigation`) and **Time becomes SEJ** (`playback-clock`) follow the two conversions. **A converted file opens as a circuit** (`load`) opens saved documents. Two more play the project IDE on the view's **Project** screen (decision 15): **Ask for it, see it run** (`stock`), a new two-file project a person and the agent write together, run on fixtures and then live, and **Click it, trace the click** (`click`), the console's own declaration tree pressed in the preview and traced back to the line that drew what you see. <!--fact:inspect-scenes-cap-->Thirteen<!--/fact--> inspection scenes (`inspect-*`, decisions 16 to 20) transform a converted file into modules on the circuit: they open it on what someone can do in it, turn one handler into its scenarios, write an accepted merge at the module's next boundary revision and prove the structure better on the same inputs; they trace every line to its SEJ and back, compare the two sides on one input, keep reviews and decisions by revision, and do it all by keyboard. The [catalogue plan](api-catalogue-maintenance-integration.md#how-to-verify-the-reader) covers the <!--fact:reader-scenes-->four<!--/fact--> scenes that check the reader. Each scene belongs to one coverage map.
 
-The original listing in `data/uses.json` assigned 181 files to ten use cases. Those numbers describe the starting inventory. Follow [decision 13](#13-the-other-179-files-are-converted-in-use-case-order-without-waiting) for the other eight use cases. A file can proceed without a new scene.
+The original listing in `data/uses.json` assigned <!--fact:inventory-files-->181<!--/fact--> files to <!--fact:uses-->ten<!--/fact--> use cases. Those numbers describe the starting inventory. Follow [decision 13](#13-the-other-179-files-are-converted-in-use-case-order-without-waiting) for the use cases after the two pilots. A file can proceed without a new scene.
 
 Adopt [the shared SEJ engine](sej-engine-integration.md) and [the coding agent](coding-agent-integration.md) first. Reuse the evaluator (`sej/js/sej.js`), kernels document, fixture rules, strip, spec, shell dock (`agent`), splitter, conversation, operators and mapping authorities. This plan adds the in-page kernel and its view, specifies what the reader must return and describes the two pilot conversions.
 
 The original comparison used a clean sfx-platform checkout at `f310649` (December 9, 2026) with both prerequisites in place. Check these files when applying the plan to a later revision.
 
-- `live-circuit/circuit/`: the files the owner listed on 2026-12-12 (181 files, 3,539,233 bytes), above all `navigation.js`, `playback-clock.js`, `dom.js` and `circuit-runtime.js`, which imports the first two;
+- `live-circuit/circuit/`: the files the owner listed on 2026-12-12 (<!--fact:inventory-files-->181<!--/fact--> files, <!--fact:inventory-bytes-->3,539,233<!--/fact--> bytes), above all `navigation.js`, `playback-clock.js`, `dom.js` and `circuit-runtime.js`, which imports the first two;
 - `live-circuit/circuit/sej/js/sej.js`, `sej/js/kernels.js` and `sej/data/kernels.json`;
 - the coding agent's `agent.html`, `agent/js/`, `agent/data/` and its conversation;
 - `web-assets.mjs`.
 
 The design read the two files from the coding agent design's copy of `live-circuit`, taken at `dca3fb7`: `navigation.js` at `sha256:a4906fcf06124cf93d609eb24b9192c682c46c8f15a83497b560e2436a877c2e` and `playback-clock.js` at `sha256:c3d0997c76ccd0cdd0e6f2a7965a7f53797e1f1f6dabb05c3cd3778b6f2a313b`. Where sfx-platform's own file differs from those digests, parity runs on sfx-platform's file and decides (decision 6).
 
-Implement the change in sfx-platform. Read the plan and design together, including the exceptions below. Step 1 identifies the governing documents to update in sfx-platform. Use the design for details this plan leaves to it.
+A value between `<!--fact:…-->` and `<!--/fact-->` is written from the design's data when the plan is written, never typed, so it is the design's at the revision you read; take it as a value. Implement the change in sfx-platform. Read the plan and design together, including the exceptions below. Step 1 identifies the governing documents to update in sfx-platform. Use the design for details this plan leaves to it.
 
 Record the design revision in the adoption commit message. Check which design and plan revisions you read with `git log -1 --format=%H -- designs/frontend-kernel docs/frontend-kernel-integration.md`. Take the JSON and stylesheet as text once, applying the decisions below. Maintain them in sfx-platform from then on. The platform must have no importer, sync, path, URL, pin or tool that reads sfx-website. Implementation requires no change to the design repository.
 
@@ -64,12 +66,19 @@ Later on December 13 the design added the project IDE, its two scenes and the ne
 
 On December 16 the design grew the inspection of a converted file from two scenes to thirteen, from the owner's brief *Inspect a JavaScript to SEJ conversion* and its decomposition brief *From a code file to a set of scenario circuits*. Build it as decisions 16 to 19 say:
 
-15. **Every line of a converted file selects its SEJ.** The whole file is written (for the run analysis controller, 144 circuits and 3,820 steps at the reader's rules revision 39), every step credited to the exact range it was read from. A token is tied exactly, as part of a larger step, or as names only; nothing executable is partly mapped or unmapped (decision 16).
+15. **Every line of a converted file selects its SEJ.** The whole file is written (for the run analysis controller, <!--fact:app-circuits-->144<!--/fact--> circuits and <!--fact:app-steps-->3,823<!--/fact--> steps at the reader's rules revision <!--fact:reader-revision-->39<!--/fact-->), every step credited to the exact range it was read from. A token is tied exactly, as part of a larger step, or as names only; nothing executable is partly mapped or unmapped (decision 16).
 16. **The inspection screen answers three questions for any selection** (is there a saved conversion, where did it go, did it agree), with the positions the trace keeps, pairs after a repair, the files a call is followed into, an index counted three ways, a step's name reviewed and kept, a search by name or ID, the whole review by keyboard and a narrow layout (decision 17).
 17. **A file opens on what someone can do in it, drawn on the circuit.** Each responsibility is a chip holding the circuit it composes; a use case is its composition circuit, each scenario a step that runs its own circuit; a scenario cut from part of a function is a circuit of its own. Proposals and their decisions are marks on the parts they change (decision 18).
 18. **The shared engine gains three things:** an operation's name on two lines where one can't hold it, a key a scene presses, and a scenario run under a condition (decision 19).
 19. **Only a coherent circuit is ever drawn** (decision 20). What sfx-platform showed for `circuit/circuit-runtime.js`, an empty board under a rule's sentence marked *Purpose unknown*, never appears again.
 20. **Twenty needs join decision 10,** every one built in sfx-platform except `adapter-events`, which the kernels add.
+
+Later on December 16 the owner added: “and remember, it's about transforming existing code to high quality design circuit and modularity.” And: “make sure the scenes reflect that clearly.” The four decomposition scenes now play the transformation from the file as written to modules proved better (decision 18):
+
+21. **A file opens as its modules** (*From a file to its modules*, `inspect-overview`). Written function by function, it kept its old shape, so it opens on its responsibilities, each a module of scenario circuits.
+22. **One handler becomes scenarios** (*One handler becomes four scenarios*, `inspect-export-flow`): the export handler's whole work as its use case's composition of scenario circuits.
+23. **An accepted merge is written** (*Write a merge, decline a split*, `inspect-proposals`). The accepted request builder is written by the writer at the module's boundary revision <!--fact:boundary-revision-->2<!--/fact-->: a circuit of its own, run from both sites, every other step keeping its name, the expressions before and after under the board. A decision alone still changes nothing. The new need `boundary-writing` joins decision 10, and `sej-file-spec`, which `load` reaches, gets the row it lacked.
+24. **The improvement is proved** (*Prove the modules are better*, `inspect-structure`): the places that build the request counted from each writing, two as written and one as modules, and the behavior the same on the same inputs.
 
 ## What the owner asked for
 
@@ -110,6 +119,9 @@ The owner, on inspecting a conversion, 2026-12-16:
 - “Our main inspection surface is the circuit. These design scenes look weak”
 - “Create the integration documentation so that sfx-platform can integrate these design changes.”
 - On sfx-platform's inspection of `circuit/circuit-runtime.js`, an empty board titled *Run createCircuitRuntime on the page instance that owns this port.* and marked *Purpose unknown*: “Make sure the design establishes coherent circuits as mandatory. We never want see this mess”.
+- “and remember, it's about transforming existing code to high quality design circuit and modularity.”
+- “make sure the scenes reflect that clearly.”
+- “update the integration docs for sfx-platform. The documents should never drift”
 
 The briefs are sfx-platform's own: `docs/frontend-kernel/visible-conversion-verification.md` with `inspect-conversion.feature` (14 scenarios), and `docs/frontend-kernel/scenario-decomposition.md` with `scenario-decomposition.feature` (8 scenarios), at `293ccbf3`.
 
@@ -117,11 +129,13 @@ The briefs are sfx-platform's own: `docs/frontend-kernel/visible-conversion-veri
 
 **The frontend kernel runs the converted file in the page.** When a port receives an event, `node-page` starts the corresponding scenario with the current state. It evaluates the steps with `sej/js/sej.js`, commits the selected outcome, delivers the events the scenario raised in order and updates the views in place.
 
-The kernel resolves each browser call by profile (`node-page/<host>`), entry and digest. It checks the request and response against their contracts. Only the thirteen host providers can interact with the browser. They are embody, measure, clock, timer, chance, keep, address, exchange, stream, clipboard, download, print and file.
+The kernel resolves each browser call by profile (`node-page/<host>`), entry and digest. It checks the request and response against their contracts. Only the <!--fact:hosts-->thirteen<!--/fact--> host providers can interact with the browser. They are embody, measure, clock, timer, chance, keep, address, exchange, stream, clipboard, download, print and file.
 
 **The rules translate JavaScript into SEJ.** The reader finds branches, iteration, exception handling, throws, object construction, serialization, normalization, validation, fallbacks, retries and state changes in the syntax tree. It also identifies effects that require a host. The writer visits statements in order and applies the first matching rule to each expression. It tracks what each loop changes and uses the module's structure to recognize a machine or view.
 
 For each form, the writer records the rule, revision and source line, a direct translation (a *plain read*) or the model's contribution. The model names outcomes, assigns input types, writes the spec sentences and describes failures that previously caused a crash. The reader lists any node the rules cannot translate as a *hole*. Decision 4 explains how the model answers those questions.
+
+**The conversion improves the file's structure.** The writing keeps each function's shape. The inspection reads the file as its responsibilities, each a module of scenario circuits composed per use case, and draws only coherent circuits. Every merge the evidence accepts is written by the authority at the module's next boundary revision: the code written once as a circuit of its own and called from each place it was built, compared on the same cases, with not a line of code changed (decisions 18 and 20).
 
 **Frontend kernel, a view of the coding agent's place**, with five screens:
 
@@ -176,6 +190,7 @@ At `f310649` with the two plans landed:
 9. **Draw no responsibility, use case, scenario, proposal or measure as a tile, list or table standing in for a circuit** (decision 18).
 10. **Ship no design case or comparison of the design's.** The inspection's cases, its design case and the decomposition's visits are the design's data; sfx-platform's come from its own comparisons and inference, by revision.
 11. **Draw no circuit that isn't coherent** (decision 20): no empty board, no rule's sentence, identifier or *Purpose unknown* as a circuit's title, no unnamed step, no circuit over the bounds drawn whole, no name cut.
+12. **Make no structural change by hand.** An accepted merge is written only by the authority at the module's next boundary revision (`boundary-writing`, decision 18): never by editing SEJ, moving code, or a model writing a form. A decision alone changes nothing, and a merge whose sites aren't the same code is refused.
 
 ## Decisions
 
@@ -431,9 +446,11 @@ Verify these operators with the browser vectors in sfx-platform. For a catalogue
 | `scenario-boundaries` | Responsibilities and scenarios proposed by inference and kept by revision | sfx-platform, through the coding agent's model loop | Decision 18 |
 | `use-case-visits` | Visits through a use case, each its own | sfx-platform | Decision 18 |
 | `structure-decisions` | Merge and split decisions, kept by revision | sfx-platform | Decision 18 |
+| `boundary-writing` | An accepted merge written at the module's next boundary revision: the code once as a circuit of its own, a call at each site under its guard, every other step keeping its name, refused unless the sites are the same code | The estate's `node-syntax-mappings` and the catalogue's `read-code-into-circuit` | The module's boundary as data with revisions beside the writing rules; the request names the boundary revision, and the answer gives the writing, its trace and the circuits it moved; from the Consumers view (decision 18) |
+| `sej-file-spec` | Each converted source carries its canonical feature spec: its structure written by the writer, its sentences by the model | The catalogue's `read-code-into-circuit` | Its answer carries each source's `feature`, in step with its SEJ (decision 14) |
 | `structure-measures` | Structure counted before and after, behavior compared on the same inputs | sfx-platform | Decision 18 |
 
-**Where to check the reader.** In **API catalogue → Consumers → Frontend kernel**, open `read-by-rule`. Thirteen inspection scenes (`inspect-*`, decisions 16 to 20) open a converted file on what someone can do in it, drawn on the circuit, trace every line to its SEJ and back, compare the two sides on one input, keep reviews and decisions by revision, and do it all by keyboard. The [catalogue plan](api-catalogue-maintenance-integration.md#how-to-verify-the-reader) covers the inspection, parser binding, request and activation. Follow [the coding agent's decision 14](coding-agent-integration.md#14-the-needs-are-made-from-the-api-catalogues-consumers-view) for making a need. The consumer document `api-catalogue/data/consumers/frontend-kernel.json` follows the consumer contract and uses `data/needs.json`. Its two use cases are navigation and playback clock, and the nine needs of the IDE name the beats of `stock` and `click` that reach them.
+**Where to check the reader.** In **API catalogue → Consumers → Frontend kernel**, open `read-by-rule`. <!--fact:inspect-scenes-cap-->Thirteen<!--/fact--> inspection scenes (`inspect-*`, decisions 16 to 20) open a converted file on what someone can do in it, drawn on the circuit, trace every line to its SEJ and back, compare the two sides on one input, keep reviews and decisions by revision, and do it all by keyboard. The [catalogue plan](api-catalogue-maintenance-integration.md#how-to-verify-the-reader) covers the inspection, parser binding, request and activation. Follow [the coding agent's decision 14](coding-agent-integration.md#14-the-needs-are-made-from-the-api-catalogues-consumers-view) for making a need. The consumer document `api-catalogue/data/consumers/frontend-kernel.json` follows the consumer contract and uses `data/needs.json`. Its two use cases are navigation and playback clock, and the nine needs of the IDE name the beats of `stock` and `click` that reach them.
 
 The catalogue must supply the evidence the review needs. A missing read leaves the corresponding question unanswered. Confirm the selected library, program dependency, port, provider and binding. Check that the child command `parse-frontend-syntax` actually resolved the reviewed profile on Node before relying on the parent `read-code-into-circuit`. The frontend kernel runs the resulting SEJ in the page.
 
@@ -441,14 +458,14 @@ Compare all 25 input and answer pairs from decision 2 in one active generation. 
 
 ### 11. The scenes are replayed against the page
 
-`agent/frontend/scenes.test.mjs` replays all eighteen scenes, every beat:
+`agent/frontend/scenes.test.mjs` replays all <!--fact:scenes-->eighteen<!--/fact--> scenes, every beat:
 
 - the person's acts go through the page's own `step` and the dock's;
 - the agent's acts (`by: "agent"`) go through the same, with the agent's cursor drawn;
 - each beat's SEJ edits land as the design computed them from the writer (the beat's `write` picks and `mend`, carried as its `sej`), and the writing they land is the kept writing at the scene's revision;
 - `read-code-into-circuit` is answered from the kept reading and writing, the authority's rules from the kept `mechanics`, and each model round from the module's `model`, so no model is called and nothing is admitted;
 - in `stock` and `click`, each beat's code edits (`edits`) land as `edit` lines, by the person or the agent as the beat says, with the fixtures it adds (`fixtures`) and its words (`note`), as the design's `ideBegin` lands them. A line typed (`type: "at:<file>:<line>"`) goes into the editor a letter at a time, and the board keeps the last reading until the line is whole. Each draft's reading, each press traced and the live receipt are answered from the kept evidence. These beats carry code edits, not SEJ edits: the SEJ each one changes is the reading's, shown under Change;
-- in the thirteen `inspect-*` scenes, each key (`key` on `on`) makes the press the inspection's `keys.map` gives (decision 19); comparisons, pairs, reviews, decisions and the decomposition are answered from the kept evidence; and a scene that names a design case opens it as the design does;
+- in the <!--fact:inspect-scenes-->thirteen<!--/fact--> `inspect-*` scenes, each key (`key` on `on`) makes the press the inspection's `keys.map` gives (decision 19); comparisons, pairs, reviews, decisions and the decomposition are answered from the kept evidence; **Write it** opens the pair the kept writing gives at the module's boundary revision; and a scene that names a design case opens it as the design does;
 - use the recorded browser results in `kernel/parity/<module>.json`. Run fixtures that include their inputs through `node-page`. Show the proof for a fixture that only identifies an input by digest.
 
 #### How to verify a source on its circuit
@@ -648,9 +665,9 @@ The page asks the reading for that once for each revision, fixture and press, an
 
 ### 16. Every line of a converted file selects its SEJ
 
-**Read against** the design's inspection of `run-analysis/js/app.js` (taken from sfx-platform at `dbe6c175`, `sha256:0fe0488665bb…`, 645 lines), and its helper `run-analysis/js/time.js` (taken at `b7d92dca`, `sha256:5dd1757b9941…`).
+**Read against** the design's inspection of `run-analysis/js/app.js` (taken from sfx-platform at `dbe6c175`, <!--fact:app-digest-->`sha256:0fe0488665bb…`<!--/fact-->, <!--fact:app-lines-->645<!--/fact--> lines), and its helper `run-analysis/js/time.js` (taken at `b7d92dca`, <!--fact:time-digest-->`sha256:5dd1757b9941…`<!--/fact-->).
 
-**The writing is the estate's, by rule, whole.** A module of functions is the boundary revision decision 13 lands with use case 3. Its rules are the design's `data/reader.json` (contract `reader`): each function a circuit named `<file>-<name>`, a function made inside another `<within>-<name>`, a callback `<within>-<use>` and a loop's body `<within>-each-<n>`; every step counted per circuit by its stem; a page action a call to the page's provider (`embody`), its answer at `<step>.value.item`; a local function a `runs` step, its answer at `<step>.value`; credits `controller-value`, `controller-test`, `controller-binding`, `controller-port` and `controller-loop` at revision 39. Make them the authority's forward revision from the Consumers view, as decision 2 makes every rule; nothing in sfx-platform runs the design's `js/controller.js` writer. For `app.js` the design's writing has 144 circuits and 3,820 steps and no hole, and every circuit holds `.sej.schema.json` with the one extension of decision 19. Hold the authority's writing to the design's where the brief pins it (`inspection.written` in the design's inspection): the saved `global-25` is the step at `/sources/run-analysis-app-read/steps/24`, and each of the four reviewed ranges is one the writer credits to its step and field.
+**The writing is the estate's, by rule, whole.** A module of functions is the boundary revision decision 13 lands with use case 3. Its rules are the design's `data/reader.json` (contract `reader`): each function a circuit named `<file>-<name>`, a function made inside another `<within>-<name>`, a callback `<within>-<use>` and a loop's body `<within>-each-<n>`; every step counted per circuit by its stem; a page action a call to the page's provider (`embody`), its answer at `<step>.value.item`; a local function a `runs` step, its answer at `<step>.value`; credits `controller-value`, `controller-test`, `controller-binding`, `controller-port` and `controller-loop` at revision <!--fact:reader-revision-->39<!--/fact-->. Make them the authority's forward revision from the Consumers view, as decision 2 makes every rule; nothing in sfx-platform runs the design's `js/controller.js` writer. For `app.js` the design's writing has <!--fact:app-circuits-->144<!--/fact--> circuits and <!--fact:app-steps-->3,823<!--/fact--> steps and no hole (pinned in the inspection's `written.measures` and held as the writing loads), and every circuit holds `.sej.schema.json` with the one extension of decision 19. Hold the authority's writing to the design's where the brief pins it (`inspection.written` in the design's inspection): the saved `global-25` is the step at `/sources/run-analysis-app-read/steps/24`, and each of the four reviewed ranges is one the writer credits to its step and field.
 
 **The trace keeps the range** (`trace-ranges`). Every trace entry keeps `at`, `by`, `form`, `rule`, `n`, `line` and `span` (zero-based UTF-16 offsets, exclusive end, over the exact decoded text), the `node` type, `args` (each argument's range) and `recv` (the value a destructured read reads from). A loop's circuit spans its body only: what it iterates is evaluated, and credited, in the circuit around it.
 
@@ -666,7 +683,7 @@ The page asks the reading for that once for each revision, fixture and press, an
 | **Partly mapped**, **Unmapped** | some, or none, are held at all |
 | **No executable behavior** | nothing runs there: white space, punctuation, a comment |
 
-A token is held only by a step of its own circuit, so a branch nobody wrote stays untied even inside a function whose answer spans it. On the design's writing of `app.js`, all 645 lines and all 5,198 executable tokens are tied (3,343 exactly, 1,556 as part of a step, 299 as names only); none is partly mapped or unmapped. In sfx-platform, any line or token that is, on a saved writing, is a finding on the document, never hidden.
+A token is held only by a step of its own circuit, so a branch nobody wrote stays untied even inside a function whose answer spans it. On the design's writing of `app.js`, every line and every executable token is tied, exactly, as part of a step or as names only; none is partly mapped or unmapped. In sfx-platform, any line or token that is, on a saved writing, is a finding on the document, never hidden.
 
 **Proved by** Test 11, and the scenes `inspect-difference` and `inspect-operands`.
 
@@ -701,17 +718,20 @@ The design's design case (`variants`, a writing with a branch left out) and its 
 
 ### 18. A file read by responsibility, drawn on the circuit
 
+**The file becomes modules.** The inspection's four decomposition scenes are one transformation: the file as written opens as its modules (`inspect-overview`), one handler becomes its use case's scenarios (`inspect-export-flow`), a merge the evidence accepts is written by the writer and a split it rejects is declined (`inspect-proposals`), and the structure is proved better on the same inputs (`inspect-structure`). Build them as that one story.
+
 **The circuit is the inspection surface.** Never draw a responsibility, use case, scenario, proposal or measure as a tile, list or table standing in for a circuit. The owner: “Our main inspection surface is the circuit. These design scenes look weak”.
 
-**The decomposition is proposed by inference** (`scenario-boundaries`), as the design's `data/decompositions/run-analysis-app.json` holds it (contract `decomposition`): five responsibilities, each with its scenarios, each scenario its `at` (a circuit, or a run of its steps), its input, event and outcomes, the state it reads and writes and its effects; the shared operations, the external dependencies and the logic no one owns; the export use case's flow (call, event, loop, exit, effect, each pinned to the step it leaves from). Every function of the file has exactly one disposition, and every name resolves in the writing, or the decomposition is refused, as the design's `scripts/decomposition.mjs` holds it. It names circuits and creates none, and no navigation, label or decision changes the writing.
+**The decomposition is proposed by inference** (`scenario-boundaries`), as the design's `data/decompositions/run-analysis-app.json` holds it (contract `decomposition`): <!--fact:responsibilities-->five<!--/fact--> responsibilities, each with its scenarios, each scenario its `at` (a circuit, or a run of its steps), its input, event and outcomes, the state it reads and writes and its effects; the shared operations, the external dependencies and the logic no one owns; the export use case's flow (call, event, loop, exit, effect, each pinned to the step it leaves from). Every function of the file has exactly one disposition, and every name resolves in the writing, or the decomposition is refused, as the design's `scripts/decomposition.mjs` holds it. It names circuits and creates none, and no navigation, label or decision changes the writing.
 
 **What is drawn**, by the design's `js/decompose.js` and `js/map.js` (take both, as `agent/js/decompose.js` and `agent/js/map.js`):
 
 1. **The file**: a map of chips under the file's name, each drawn by the shared engine (`drawCircuit`, mini): each responsibility a chip holding the circuit it composes, the shared operations and unowned logic chips holding their own circuits, the external files as chips. Marks on a chip (*Proposed*, its scenarios, differences, untested outcomes) are guides with what they mean, and a difference mark opens the use case it affects. Sizes are `look.map`.
 2. **A use case**: its composition, written by rule by `compositionOf` from the decomposition as SEJ and drawn by the shared engine. Each scenario a step that `runs` its own circuit, given what the step before it hands it; a step reached on an outcome guarded by that outcome (decision 19); the page's effect a call to the page's provider; the exits, the wait for the next page and the download its outcomes. Its visits stand above it as fixtures do (`use-case-visits`): a visit chosen selects the scenario it reached, lights the way there and calls out what it observed. Each proposal is a mark on the scenarios it would change.
 3. **A scenario**: the code view with the scenario's circuit on the board. A scenario cut from part of a function is a circuit of its own (`cutOf`): its steps, and as its inputs what they read from before the cut, found from the steps' references. Its Input, Event and Outcomes stand in one line over it; each outcome opens the step it ends on.
-4. **A proposal**, on one board (`stackHtml` in `js/map.js`): a merge's sites, or a split's current update above the scenarios it would make in the order they'd run, each drawn whole by the shared engine. Each field compared is a numbered tie between the parts it is built at, both ends numbered, and the tie pressed opens both values between its ends with whether they agree; a field one side lacks is a tie with one end. Above the board: the proposal, its proposed contract, the evidence's verdict, each site's code, and the reviewer's Accept or Decline, kept with the writing's digest (`structure-decisions`) and restored on reload. The saved writing never changes.
-5. **The structure**, on one board: the use case as written (its purposes) above its proposed composition, and the time reader below them, each measure counted from the writing as a mark on the row it counts (largest scenario by operations and decisions, request builders, state written by several scenarios, cycles, unresolved code, uncovered outcomes, data handed between scenarios). The behavior cases stand above the board as fixtures: a case pressed calls out, over the part it concerns, what the original, the current writing and the proposed composition did, and a child's case keeps its parent's difference called out beside it, an earlier difference marked as one (`structure-measures`).
+4. **A proposal**, on one board (`stackHtml` in `js/map.js`): a merge's sites, or a split's current update above the scenarios it would make in the order they'd run, each drawn whole by the shared engine. Each field compared is a numbered tie between the parts it is built at, both ends numbered, and the tie pressed opens both values between its ends with whether they agree; a field one side lacks is a tie with one end. Above the board: the proposal, its proposed contract, the evidence's verdict, each site's code, and the reviewer's Accept or Decline, kept with the writing's digest (`structure-decisions`) and restored on reload. A decision alone changes no step.
+   **An accepted merge is written** (`boundary-writing`). **Write it** asks the authority to write the same original again at the module's next boundary revision, as the design's pair `modules` holds it (its `boundary`, contract `inspection`; the design's `extractOf` in `js/controller.js` shows the rule, and nothing in sfx-platform runs it). The accepted code is written once as a circuit of its own, given what it reads from outside its run and answering what is read of it afterwards. At each site, one `runs` step, under the site's guard (decision 19), takes the run's place, named for the first step it replaces. Every other step keeps its name and the extracted ones keep theirs, so the SEJ before and after differs only where the boundary moved; sites whose runs aren't the same code (the same forms over the same values, a guard aside) are refused. The written board stands each site's call side by side above the circuit it runs, a numbered tie from each call to it, and *The SEJ, before and after* under the board, a press away, in the shared strip. The new writing is a pair beside the checked one, compared on the same cases. Not a line of code changes.
+5. **The structure**, on one board: the use case *As written* (its purposes) above it *As modules* (its composition), and the time reader below them, each measure counted from the writing as a mark on the row it counts (largest scenario by operations and decisions, the places that build the request counted from each writing, so two as written and one once the accepted builder is written, state written by several scenarios, cycles, unresolved code, uncovered outcomes, data handed between scenarios). The behavior cases stand above the board as fixtures: a case pressed calls out, over the part it concerns, what the original, the current writing and the proposed composition did, and a child's case keeps its parent's difference called out beside it, an earlier difference marked as one (`structure-measures`).
 
 **Proved by** Tests 4 and 12, and the scenes `inspect-overview`, `inspect-export-flow`, `inspect-proposals` and `inspect-structure`.
 
@@ -733,9 +753,9 @@ The design's design case (`variants`, a writing with a branch left out) and its 
 |---|---|
 | Named | Its title and purpose are its interpretation's, never a rule's sentence, an identifier or the unknown mark |
 | Named step by step | Every step it draws has its interpretation's name |
-| Readable whole | At most `operations` steps (40) and `decisions` tests (8) |
+| Readable whole | At most `operations` steps (<!--fact:coherence-operations-->40<!--/fact-->) and `decisions` tests (<!--fact:coherence-decisions-->8<!--/fact-->) |
 | Drawn whole | Every name fits its part, on one line or two (decision 19) |
-| Not empty | At least `steps` step (1) |
+| Not empty | At least `steps` step (<!--fact:coherence-steps-->1<!--/fact-->) |
 
 **Over the bounds, its purposes.** A circuit over the bounds is drawn as its composition of purposes, the interpretation's groups, written as SEJ: each purpose a step that `runs` its own circuit, named by its `short` name, its inputs what it reads from earlier purposes. With a step open (everything the selection went to in the circuit lying in one purpose), or a purpose pressed, that purpose is drawn, titled *{label}, a purpose of {title}*, with its siblings and *All purposes* in the board's head. An interpretation's groups cover every step of a circuit over the bounds, and none is over the bounds itself.
 
@@ -752,11 +772,11 @@ In sfx-platform, only `docs/sla/` governs. Correct these first:
 1. **`docs/sla/product-contract.md`:** after the row *Coding agent*, add this row, as written:
 
    ```
-   | Frontend kernel | The console runs generated SEJ on node-page in the browser with thirteen host providers. The kernel resolves each provider by profile and checks its contracts. The estate's Node mapping authority identifies mechanics in the syntax tree and writes SEJ by revision. Credit each form to a rule, a plain read or the model. The model names outcomes, types inputs, supplies spec sentences, describes crash-only failures and answers questions about unresolved nodes. Correct differences in shared rules and regenerate. Never write SEJ by hand. Retire files in use-case order under an approved pattern after browser parity and complete fixture coverage through the kernel. Save the adjacent SEJ with its proof and pins, retain the original under retirement and use stand-ins for callers. A project is written in the IDE as a draft and runs only as a revision: its source, circuit and preview are linked, the preview is pinned to the revision run and runs no project code, a press is traced to the line that drew it, and a live run is admitted for one revision. | SFX platform build. The estate provides the reading (read-code-into-circuit, node-syntax-mappings). The kernel runs in the page. | Replay the five conversion, document and IDE scenes (agent/frontend/scenes.test.mjs). Verify both pilots in the browser and through fixtures. Record the owner's live checks separately. |
+   | Frontend kernel | The console runs generated SEJ on node-page in the browser with thirteen host providers. The kernel resolves each provider by profile and checks its contracts. The estate's Node mapping authority identifies mechanics in the syntax tree and writes SEJ by revision. Credit each form to a rule, a plain read or the model. The model names outcomes, types inputs, supplies spec sentences, describes crash-only failures and answers questions about unresolved nodes. Correct differences in shared rules and regenerate. Never write SEJ by hand. A converted file is read as its modules, only coherent circuits are drawn, and an accepted merge is written by the authority at the module's next boundary revision, never by hand. Retire files in use-case order under an approved pattern after browser parity and complete fixture coverage through the kernel. Save the adjacent SEJ with its proof and pins, retain the original under retirement and use stand-ins for callers. A project is written in the IDE as a draft and runs only as a revision: its source, circuit and preview are linked, the preview is pinned to the revision run and runs no project code, a press is traced to the line that drew it, and a live run is admitted for one revision. | SFX platform build. The estate provides the reading (read-code-into-circuit, node-syntax-mappings). The kernel runs in the page. | Replay every scene of this plan (agent/frontend/scenes.test.mjs). Verify both pilots in the browser and through fixtures. Record the owner's live checks separately. |
    ```
 2. **`AGENTS.md`:** after the Coding agent bullet, add:
 
-   > The frontend kernel (`kernel/`) runs the console's converted files as SEJ: `node-page`, the Node kernel's law in the page over `sej/js/sej.js`, with host providers for what only a browser can do. A file's mechanics are detected and its SEJ is written by rule by the estate's reading (`read-code-into-circuit`, `node-syntax-mappings`); no SEJ is written by hand, no model writes a form a rule writes, and a parity difference is a revision of the rules. A file is removed only when parity holds and its fixtures reach every outcome; its importers use `standIn`, driven by its module data. Every file is converted in use-case order, approved by pattern, with only exceptions coming back. A project is written in the IDE (Frontend kernel › Project) as a draft of edit lines, and runs only as a revision by digest; its preview runs that revision's SEJ on `node-page` in a frame, never the project's code. A converted file's inspection opens on what someone can do in it, drawn on the circuit; every line of it selects its SEJ, and every review and decision is kept by revision.
+   > The frontend kernel (`kernel/`) runs the console's converted files as SEJ: `node-page`, the Node kernel's law in the page over `sej/js/sej.js`, with host providers for what only a browser can do. A file's mechanics are detected and its SEJ is written by rule by the estate's reading (`read-code-into-circuit`, `node-syntax-mappings`); no SEJ is written by hand, no model writes a form a rule writes, and a parity difference is a revision of the rules. A file is removed only when parity holds and its fixtures reach every outcome; its importers use `standIn`, driven by its module data. Every file is converted in use-case order, approved by pattern, with only exceptions coming back. A project is written in the IDE (Frontend kernel › Project) as a draft of edit lines, and runs only as a revision by digest; its preview runs that revision's SEJ on `node-page` in a frame, never the project's code. Conversion transforms a file into well-designed circuits and modules: its inspection opens on what someone can do in it, drawn on the circuit; every line of it selects its SEJ; an accepted merge is written at the module's next boundary revision; and every review and decision is kept by revision.
 3. **`docs/implementation-skills/frontend-kernel/README.md`:** write it as sfx-platform's own guide, naming no sfx-website path, with this plan's decisions, the files and the tests. Add its row to `docs/implementation-skills/README.md`.
 4. **`docs/request-frontend-kernel-backends-2026-12-12.md`** records the original request in the format of `request-coding-agent-backends-2026-12-08.md`. Distinguish `read-by-rule`, provided through catalogue and estate declarations, from the page's `frontend-kernel`, `frontend-operators` and `sej-fraction` checks. Keep the vectors with the decisions they test.
 5. **`docs/frontend-kernel/README.md`** records each rule revision and the example that exposed the difference (decision 6), each use case (decision 13) and the observations from [live verification](#live-verification).
@@ -774,9 +794,9 @@ live-circuit/circuit/
     js/loads.js                    the checks a document loads by, taken out of boot.js, for the boot and the screen (decision 14)
     js/stand-in.js                 standIn(module, kernel), from the writer's original and ports (decision 6)
     contracts/                     the design's kernel, module, parity, fixtures, view, inventory and uses, .draft dropped
-    data/kernel.json               the kernel, its loop, the thirteen hosts and their contracts, what code becomes, its operators
-    data/inventory.json            the owner's listing: 181 files, 3,539,233 bytes
-    data/uses.json                 the ten use cases
+    data/kernel.json               the kernel, its loop, the hosts and their contracts, what code becomes, its operators
+    data/inventory.json            the owner's listing, as the design keeps it
+    data/uses.json                 the use cases, in order
     modules/<module>.json          the model's share, examples, live controls and cases (decisions 5 and 13)
     sources/<id>.json              initial pilot outputs for comparison (decision 5)
     manifest.json                  initial pilot pins. Installed files carry their own (decision 7)
@@ -795,7 +815,7 @@ live-circuit/circuit/
     frontend/data/coherence.json   what a drawn circuit holds (decision 20)
     js/decompose.js  js/map.js     a file read by responsibility, drawn on the circuit (decision 18)
     frontend/data/inspect.json     the inspection's words, constructs, keys, roles and marks (decision 17)
-    frontend/contracts/            gains the design's inspect, inspection, meaning, reader and decomposition, .draft dropped
+    frontend/contracts/            gains the design's inspect, inspection (with its boundary pairs), meaning, reader, decomposition and coherence, .draft dropped
     js/frontend-loop.js            the model's share, asked in rounds and held (decision 4)
     js/repairs.js                  the dock adapter draws the conversation's plan, forms and replacement (decision 4)
     frontend.css                   the design's styles/frontend.css, under .fk-app (decision 3)
@@ -864,7 +884,7 @@ Build every item, in both apps and both themes. Each is in the design's data and
 - *The original* with the pressed part's lines lit, and *its SEJ* with a tab for each source.
 - *Proven:* the writer, parity's examples, the fixtures (run here, or given by reference), the checks it passed.
 
-**Kernel:** the loop as tiles; the thirteen hosts with their contracts in popups; how mechanics are detected (the parser, each mechanic with what the code does, what it becomes and its rules; the kinds read plainly; what the model does); what code becomes; the operators with their needs; the manifest.
+**Kernel:** the loop as tiles; the <!--fact:hosts-->thirteen<!--/fact--> hosts with their contracts in popups; how mechanics are detected (the parser, each mechanic with what the code does, what it becomes and its rules; the kinds read plainly; what the model does); what code becomes; the operators with their needs; the manifest.
 
 **The dock:** the ask, the plan's four steps with their counts, each turn with its edits grouped by the source they land in (*N edits by the writer*, the parts they land) and their marks (the rules that wrote its forms with their revision, the plain reads, the model's names), the needs as they are reached, the replacement with *Approve* and then *Replaced*.
 
@@ -900,7 +920,8 @@ Build every item, in both apps and both themes. Each is in the design's data and
 - *The selection:* the three answers, the selected code, the destinations, the open step with its SEJ, field, rule, readers and visits, Follow into a file, the index, the search's results, a step of unknown origin.
 - *Meaning:* the step's name and why, *Purpose unknown* or *Needs review*, its reads and users, the review with Accept, Edit, Reject, before and after, *Why this name?* and the history.
 - *The comparison:* the cases, From and To, Apply, the visits, each observation typed on both sides, the first difference and what changed after it, *Not compared* for an input no case holds, a newer pair's state with the older difference kept beside it, a followed helper's calls.
-- *A proposal:* its sites, each field compared, the verdict, Accept and Decline and the decision kept. *The structure:* the measures before and after, and the behavior on the same inputs.
+- *A proposal:* its sites, each field compared, the verdict, Accept and Decline and the decision kept; once accepted, **Write it**, then the written board: *Written at boundary revision n*, each site's call side by side above the circuit it runs, a numbered tie from each call, the pair's comparison, and *The SEJ, before and after* a press away under the board.
+- *The structure:* *As written* above *As modules*, each measure a mark on its row (the places that build the request counted from each writing), and the behavior on the same inputs.
 
 ## Coverage: every scene and screen, traced and proved
 
@@ -927,12 +948,12 @@ sfx-website's [`docs/integration/`](integration/README.md) holds its contracts, 
 
 <!-- coverage:begin: written by docs/integration/scripts/coverage.mjs from docs/integration/plans/frontend-kernel.json and the designs' data. Do not edit it by hand: run the tool. -->
 
-**The map:** [`docs/integration/coverage/frontend-kernel.json`](integration/coverage/frontend-kernel.json), held to [its contract](integration/contracts/coverage.draft.schema.json). Map digest `sha256:440b4a12c2f29becb7680d1e8c3276a4c0ab92c68def85e7c9cd88328f0cb39d`. Every count here is the map's, read from the designs' data; where other prose in this plan gives a different number, the map is right.
+**The map:** [`docs/integration/coverage/frontend-kernel.json`](integration/coverage/frontend-kernel.json), held to [its contract](integration/contracts/coverage.draft.schema.json). Map digest `sha256:4729a9ae0d901ccaa70ecd78620c4ee389872942f157a81ed8184b8a230ddd1b`. Every count here is the map's, read from the designs' data; where other prose in this plan gives a different number, the map is right.
 
 | Design | Plays on | Replayed by | Scenes | Screens | Beats | With SEJ edits | The agent's | Hooks |
 |---|---|---|---|---|---|---|---|---|
-| `frontend-kernel` | Frontend kernel, a view of the coding agent's place (`/circuit/agent?frontend=files`) | `live-circuit/circuit/agent/frontend/scenes.test.mjs` | 18 | 80 | 236 | 14 | 30 | 200 |
-| **All** | | | 18 | 80 | 236 | 14 | 30 | 200 |
+| `frontend-kernel` | Frontend kernel, a view of the coding agent's place (`/circuit/agent?frontend=files`) | `live-circuit/circuit/agent/frontend/scenes.test.mjs` | 18 | 80 | 240 | 14 | 30 | 203 |
+| **All** | | | 18 | 80 | 240 | 14 | 30 | 203 |
 
 **Every scene, and the screens it ends its chapters on, in order.** A scene's screen is reached by replaying the scene through that chapter's last beat.
 
@@ -952,10 +973,10 @@ sfx-website's [`docs/integration/`](integration/README.md) holds its contracts, 
 | `frontend-kernel/inspect-keyboard`: A complete keyboard review | `narrow` · `dock` · `desktop` | 12 | 0 | 0 |
 | `frontend-kernel/inspect-export`: Understand two lists without reading code | `find` · `pages` · `lists` | 8 | 0 | 0 |
 | `frontend-kernel/inspect-correct`: Correct a plausible but wrong explanation | `wrong` · `fix` · `revision` | 9 | 0 | 0 |
-| `frontend-kernel/inspect-overview`: Understand a file at a glance | `glance` · `shared` · `difference` | 8 | 0 | 0 |
-| `frontend-kernel/inspect-export-flow`: Follow an export across events | `usecase` · `pages` · `scenario` | 10 | 0 | 0 |
-| `frontend-kernel/inspect-proposals`: Review a proposed split or merge | `merge` · `split` | 11 | 0 | 0 |
-| `frontend-kernel/inspect-structure`: Evaluate structural improvement | `measures` · `behavior` | 6 | 0 | 0 |
+| `frontend-kernel/inspect-overview`: From a file to its modules | `glance` · `shared` · `difference` | 8 | 0 | 0 |
+| `frontend-kernel/inspect-export-flow`: One handler becomes four scenarios | `usecase` · `pages` · `scenario` | 10 | 0 | 0 |
+| `frontend-kernel/inspect-proposals`: Write a merge, decline a split | `merge` · `split` | 14 | 0 | 0 |
+| `frontend-kernel/inspect-structure`: Prove the modules are better | `measures` · `behavior` | 7 | 0 | 0 |
 
 **Screens without a scene.** Each is reached at its address, then as it says.
 
@@ -992,7 +1013,7 @@ All of these are driven by the contracts, the data and the kept evidence. None t
    - every form of every edit is credited to its rule (with its revision and line), a plain kind, or the model, as the kept writing credits it, and the model's forms are only those decision 2 lists;
    - each scene's final sources equal the kept writing at the scene's revision, and neither file has a hole;
    - `read-code-into-circuit`'s answer for each of the 20 files equals the kept reading, and for each converted file the kept writing at every kept revision, once the revision is active.
-4. **`agent/frontend/scenes.test.mjs`** replays all eighteen scenes, every beat (decision 11; the coverage map's count):
+4. **`agent/frontend/scenes.test.mjs`** replays all <!--fact:scenes-->eighteen<!--/fact--> scenes, every beat (decision 11; the coverage map's count):
    - each act held to the screen the state before it draws: every target it presses is drawn;
    - after each beat, the page draws exactly the targets the design's `targets()` gives;
    - every word the view draws is in `agent/frontend/data/surface.json`;
@@ -1010,7 +1031,7 @@ All of these are driven by the contracts, the data and the kept evidence. None t
 9. **Console and coding agent.** Run the original tests unchanged after retiring both pilots. Record both clients again with `tools/live-circuit/parity-record.mjs`.
 10. **`agent/frontend/preview.test.mjs`:** across every view tree the kept runs draw, the frame draws no element and no attribute decision 15 excludes. A press's browser default is prevented. The frame's only scripts are the kernel's: no text of a project file reaches it except as values in the view tree.
 11. **`agent/frontend/inspection.test.mjs`,** over the kept writing and reading of `run-analysis/js/app.js`: the relations `relations.js` works out from the trace give every executable line and token one of decision 16's ties, none partly mapped or unmapped; the saved `global-25` is the step at its pointer; each reviewed range is credited to its step and field; a selection carried between pairs through their edits lands on the same code, or on what an edit put in its place; every key of `keys.map` makes a press the screen draws.
-12. **`agent/frontend/decomposition.test.mjs`:** the kept decomposition holds its contract, every function of the file has one disposition, every name resolves in the writing, every use case's flow joins its scenarios, and every visit reaches an outcome of its scenario; each composition `compositionOf` writes holds `.sej.schema.json` with decision 19; each scenario `cutOf` cuts takes as inputs exactly the steps and givens it reads from before the cut; every name a part draws is drawn whole (`opFits`).
+12. **`agent/frontend/decomposition.test.mjs`:** every boundary pair names an accepted merge and only its sites, and its kept writing holds: each extracted run the same code at every site, every circuit `.sej.schema.json` with decision 19, every step outside the runs keeping its name, and the request builders counted from both writings (two, then one). The kept decomposition holds its contract, every function of the file has one disposition, every name resolves in the writing, every use case's flow joins its scenarios, and every visit reaches an outcome of its scenario; each composition `compositionOf` writes holds `.sej.schema.json` with decision 19; each scenario `cutOf` cuts takes as inputs exactly the steps and givens it reads from before the cut; every name a part draws is drawn whole (`opFits`).
 13. **`agent/frontend/coherence.test.mjs`:** replaying every scene, the circuit the board draws at every beat holds decision 20: named by its interpretation, every step named, within the bounds or drawn as its purposes (which cover its steps), every name drawn whole, never empty, its title never a rule's sentence, an identifier or the unknown mark; and over every converted file, every circuit has a current interpretation before its inspection opens.
 
 ## Order of work
@@ -1033,9 +1054,9 @@ All of these are driven by the contracts, the data and the kept evidence. None t
 
     Then make the five catalogue needs from the Consumers view (decision 10), and draw what they answer as each is served. Then live checks 6 and 7, and the owner's local proof and one push, on the owner's word.
 
-11. **Inspecting a conversion, from the kept evidence,** as soon as step 8 lands, beside the rest: `inspect.js`, `relations.js`, `decompose.js`, `map.js`, `inspect.json`, `coherence.json`, decision 19 in the shared engine, and the replay of the thirteen `inspect-*` scenes. Tests 4, 11, 12 and 13 pass.
+11. **Inspecting a conversion, from the kept evidence,** as soon as step 8 lands, beside the rest: `inspect.js`, `relations.js`, `decompose.js`, `map.js`, `inspect.json`, `coherence.json`, decision 19 in the shared engine, and the replay of the <!--fact:inspect-scenes-->thirteen<!--/fact--> `inspect-*` scenes. Tests 4, 11, 12 and 13 pass.
 
-    **Tell the owner the address in both apps as soon as the run analysis controller opens on its overview.** Your walk: the file's map, Export results and a visit, a scenario opened and its code lit, NaN on line 605 with its three answers, a step's name edited and reloaded, the whole review by keyboard, and the narrow layout, in both themes.
+    **Tell the owner the address in both apps as soon as the run analysis controller opens on its overview.** Your walk: the file's map as its modules, Export results and a visit, a merge accepted and written with its SEJ before and after, the structure as written and as modules, a scenario opened and its code lit, NaN on line 605 with its three answers, a step's name edited and reloaded, the whole review by keyboard, and the narrow layout, in both themes.
 
     Then build the inspection's needs as decision 10 routes them, and draw each as it is served.
 
@@ -1097,7 +1118,7 @@ Every item below holds:
 - Every file of use cases 3 to 10 is on SEJ or is data the sources read where it is kept, each held by parity and fixtures, and `dom.js` has left with its last importer.
 - Tests 1 to 13 pass.
 - Decision 10 identifies the evidence for each need. Record what the clients verified locally, which declarations and observations establish live service and which checks are still pending.
-- Every converted file's inspection opens as decisions 16 to 18 draw it, in both apps and both themes: every line and token of a saved writing tied by decision 16's rules, every responsibility, use case, scenario and proposal drawn on the circuit, and every review, decision and link kept by revision.
+- Every converted file's inspection opens as decisions 16 to 18 draw it, in both apps and both themes: every line and token of a saved writing tied by decision 16's rules, every responsibility, use case, scenario and proposal drawn on the circuit, every accepted merge written at the module's next boundary revision and proved on the same inputs, and every review, decision and link kept by revision.
 - The owner has done the eight live verifications against staging.
 - The governing documents say what this plan says.
 - The owner has used it locally and given the word to push.
@@ -1130,6 +1151,7 @@ Every item below holds:
 | A click in the original | Tokens drawn only near the view (`look.inspect.reach`), the rest read by the caret; nothing asked of the estate | Nothing |
 | A newer pair | Its edits, applied to the original, and that text read again: never a second copy of the writing | The edits |
 | A review, a decision, a link | One kept line each, by the writing's digest | Nothing |
+| An accepted merge written | One `read-code-into-circuit` request at the boundary revision, kept by the original's and the boundary's digests; the expressions before and after worked out in the page from the two writings | The sites and the steps it moves |
 | The file's map and a use case | Each circuit drawn once by the shared engine; a composition written by rule in the page | The responsibilities and scenarios |
 
 Opening the view, pressing a mechanic, opening a part or a fixture, running the live panes, pressing the preview and expanding a view admit no run, start no reader job and poll nothing. In the IDE, only a draft's reading, a press traced and Run live ask the estate anything.

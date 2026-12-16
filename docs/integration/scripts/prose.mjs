@@ -49,52 +49,39 @@ function at(doc, pointer) {
 const globbed = (pattern, s) => new RegExp(`^${pattern.split('*').map(x => x.replace(/[.+?^${}()|[\]\\]/g, '\\$&')).join('.*')}$`).test(s);
 
 /**
- * A fact's value, from its source. @param {any} fact @param {{root: string, map: any, maps: Record<string, any>}} o
- * @returns {number | string | string[]}
+ * A fact's value, from its source (docs/integration/contracts/plan.draft.schema.json, fact). @param {any} fact
+ * @param {{root: string, maps: Record<string, any>}} o @returns {number | string | string[]}
  */
 function sourceOf(fact, o) {
-  const designs = path.join(o.root, 'designs');
   /** @param {string} rel */
   const file = rel => {
-    const p = path.join(designs, fact.design, rel);
+    const p = path.join(o.root, 'designs', fact.design, rel);
     if (!fs.existsSync(p)) throw new Error(`designs/${fact.design}/${rel} is not there`);
     return p;
   };
-  /** @param {any[]} items */
-  const kept = items => items.filter(item => {
-    const id = item && typeof item === 'object' ? item[fact.key || 'id'] : item;
-    if (fact.match && !globbed(fact.match, String(id))) return false;
-    if (fact.except && fact.except.some((/** @type {string} */ p) => globbed(p, String(id)))) return false;
-    return Object.entries(fact.where || {}).every(([k, v]) => {
-      const w = item && typeof item === 'object' ? (k.startsWith('/') ? (() => { try { return at(item, k); } catch { return undefined; } })() : item[k]) : undefined;
-      return Array.isArray(v) ? v.includes(w) : w === v;
-    });
-  });
-  if (fact.value !== undefined) return at(JSON.parse(fs.readFileSync(file(fact.file), 'utf8')), fact.value);
-  if (fact.count !== undefined || fact.list !== undefined) {
-    const pointer = fact.count ?? fact.list;
-    let items;
-    if (fact.folder) items = fs.readdirSync(file(fact.folder)).filter(f => f.endsWith('.json')).sort().map(f => f.slice(0, -5));
-    else if (fact.map) {
-      const map = fact.plan ? o.maps[fact.plan] : o.map;
-      if (!map) throw new Error(`no coverage map ${fact.plan}`);
-      items = at(map, pointer);
-    } else items = at(JSON.parse(fs.readFileSync(file(fact.file), 'utf8')), pointer);
-    if (fact.map && typeof items === 'number') return items;
-    const list = Array.isArray(items) ? items : Object.keys(items).map(k => ({ id: k, ...(typeof items[k] === 'object' ? items[k] : { value: items[k] }) }));
-    const chosen = kept(list);
-    if (fact.count !== undefined) return chosen.length;
-    return chosen.map(item => String(item && typeof item === 'object' ? item[fact.key || 'id'] : item));
-  }
-  if (fact.digest !== undefined) {
+  if (fact.digest) {
     const hex = crypto.createHash('sha256').update(fs.readFileSync(file(fact.digest))).digest('hex');
     return `sha256:${fact.short ? `${hex.slice(0, fact.short)}…` : hex}`;
   }
-  if (fact.lines !== undefined) {
-    const text = fs.readFileSync(file(fact.lines), 'utf8');
-    return text.split('\n').length - (text.endsWith('\n') ? 1 : 0);
-  }
-  throw new Error('a fact names no source');
+  if (fact.lines) { const text = fs.readFileSync(file(fact.lines), 'utf8'); return text.split('\n').length - (text.endsWith('\n') ? 1 : 0); }
+  const map = fact.map ? o.maps[fact.map] : null;
+  if (fact.map && !map) throw new Error(`no plan ${fact.map} has a coverage map`);
+  if (fact.bytes) return Buffer.byteLength(`${JSON.stringify(map, null, 2)}\n`);
+  const doc = map ?? (fact.folder ? fs.readdirSync(file(fact.folder)).filter(x => x.endsWith('.json')).sort().map(x => x.slice(0, -5)) : JSON.parse(fs.readFileSync(file(fact.file), 'utf8')));
+  if (fact.value !== undefined) return at(doc, fact.value);
+  const items = at(doc, fact.count ?? fact.list);
+  const list = Array.isArray(items) ? items : Object.keys(items).map(k => ({ id: k, ...(items[k] && typeof items[k] === 'object' ? items[k] : { value: items[k] }) }));
+  const nameOf = (/** @type {any} */ item) => String(item && typeof item === 'object' ? item[fact.key || 'id'] : item);
+  const chosen = list.filter(item => {
+    const id = nameOf(item);
+    if (fact.match && !globbed(fact.match, id)) return false;
+    if (fact.except && fact.except.some((/** @type {string} */ p) => globbed(p, id))) return false;
+    return Object.entries(fact.where || {}).every(([k, v]) => {
+      let w; try { w = k.startsWith('/') ? at(item, k) : item?.[k]; } catch { w = undefined; }
+      return Array.isArray(v) ? v.includes(w) : w === v;
+    });
+  });
+  return fact.count !== undefined ? chosen.length : chosen.map(nameOf);
 }
 
 /** A fact's value written in its form. @param {any} fact @param {number | string | string[]} v */
@@ -108,11 +95,12 @@ function formOf(fact, v) {
     const list = (Array.isArray(v) ? v : [v]).map(x => `\`${x}\``);
     return list.length < 3 ? list.join(' and ') : `${list.slice(0, -1).join(', ')} and ${list[list.length - 1]}`;
   }
+  if (form === 'kb') return `${Math.round(Number(v) / 1024)} KB`;
   if (form === 'text') return String(v);
   throw new Error(`no form ${form}`);
 }
 
-/** Every fact of a plan, written. @param {any} plan @param {{root: string, map: any, maps: Record<string, any>}} o */
+/** Every fact of a plan (or of the README's mapping), written. @param {any} plan @param {{root: string, maps: Record<string, any>}} o */
 export function factsOf(plan, o) {
   /** @type {Map<string, string>} */
   const out = new Map();
@@ -239,4 +227,30 @@ export function referencesOf(docFile, doc, plan, root) {
     }
   }
   return problems;
+}
+
+/**
+ * A plan's needs table, held to the design's needs (plan `needs`): under the heading it names, the first table's first column lists, in
+ * code or as written, exactly the needs of the design whose scenes this plan owns reach, by the scene each need names (a scene, or
+ * `scene#beat`). A row that names no need (the build's own, in words) is the plan's and is not held.
+ * @param {string} doc the plan's text @param {any} plan @param {any} map its coverage map @param {string} root
+ */
+export function needsOf(doc, plan, map, root) {
+  const N = plan.needs;
+  if (!N) return [];
+  const where = `docs/${plan.doc}`;
+  const lines = doc.split('\n'), h = lines.findIndex(l => /^#{2,4}\s/.test(l) && l.includes(N.heading));
+  if (h < 0) return [`${where}: no heading ${N.heading} holds its needs`];
+  let i = h + 1;
+  while (i < lines.length && !lines[i].startsWith('|') && !/^#{2,4}\s/.test(lines[i])) i++;
+  const listed = [];
+  for (let k = i + 2; k < lines.length && lines[k].startsWith('|'); k++) listed.push(...lines[k].split('|')[1].split(/,|\band\b/).map(x => x.replace(/`/g, '').trim()).filter(x => /^[A-Za-z0-9][A-Za-z0-9-]*$/.test(x)));
+  const owned = new Set(map.scenes.map((/** @type {any} */ s) => s.id).filter((/** @type {string} */ id) => id.startsWith(`${N.design}/`)).map((/** @type {string} */ id) => id.slice(N.design.length + 1)));
+  const all = at(JSON.parse(fs.readFileSync(path.join(root, 'designs', N.design, N.file), 'utf8')), N.pointer);
+  const scenesOf = (/** @type {any} */ need) => { let v; try { v = at(need, N.scenes); } catch { v = []; } return (Array.isArray(v) ? v : [v]).filter(x => typeof x === 'string').map(x => x.split('#')[0]); };
+  const reached = all.filter((/** @type {any} */ n) => scenesOf(n).some(s => owned.has(s))).map((/** @type {any} */ n) => n.id);
+  return [
+    ...reached.filter((/** @type {string} */ id) => !listed.includes(id)).map((/** @type {string} */ id) => `${where}: ${N.heading} lists no row for ${id}, a need its scenes reach`),
+    ...listed.filter(id => !reached.includes(id)).map(id => `${where}: ${N.heading} lists ${id}, which is no need its scenes reach`),
+  ];
 }
