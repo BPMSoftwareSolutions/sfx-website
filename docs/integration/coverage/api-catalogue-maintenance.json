@@ -18026,7 +18026,7 @@
       {
         "design": "frontend-kernel",
         "name": "styles/frontend.css",
-        "digest": "sha256:42b4afb4b7c50d48d234a966a92475789702192a01470a267554f769495a0a8f"
+        "digest": "sha256:8332b810e8cc767ffa5756b459208cb6787d9ed9d0d6d9c15067b0e597a641b0"
       },
       {
         "design": "capability-foundation",

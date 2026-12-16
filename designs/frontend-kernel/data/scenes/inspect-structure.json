@@ -2,8 +2,8 @@
   "$schema": "../../contracts/scene.draft.schema.json",
   "id": "inspect-structure",
   "inspects": "run-analysis-app",
-  "title": "Evaluate structural improvement",
-  "about": "The export use case as written stands above its proposed composition, and the time reader below them, each drawn by the shared engine with its measures as marks on its row: the largest scenario, the request builders, state several scenarios write, cycles, unresolved code and uncovered outcomes. The behavior cases stand above the board as fixtures. Each one pressed calls out what the original, the current writing and the proposed composition did over the part it concerns, and a passing child keeps its parent's earlier difference beside it.",
+  "title": "Prove the modules are better",
+  "about": "The export use case as written stands above it as modules, and the time reader below them, each drawn by the shared engine with its measures as marks on its row: the largest scenario, the places that build the request (counted from the writing, two as written and one once the accepted builder is written), state several scenarios write, cycles, unresolved code and uncovered outcomes. The behavior cases stand above the board as fixtures. Each one pressed calls out what the original, the current writing and the modules did over the part it concerns, and a passing child keeps its parent's earlier difference beside it.",
   "start": {
     "screen": "files"
   },
@@ -14,7 +14,7 @@
       "beats": [
         {
           "id": "open",
-          "say": "Open the app, accept the shared request builder, and open the structure.",
+          "say": "Open the app and accept the shared request builder. Have it written, then open the structure.",
           "do": [
             {
               "click": "folder:run-analysis"
@@ -32,13 +32,25 @@
               "click": "decide:request-builder:accept"
             },
             {
+              "click": "write:request-builder"
+            },
+            {
               "click": "mode:structure"
             }
           ]
         },
         {
           "id": "largest",
-          "say": "The export as written stands above its proposed composition. The largest scenario shrinks from the whole handler to processing one page.",
+          "say": "The export as written stands above it as modules. The largest scenario shrinks from the whole handler to processing one page.",
+          "do": [
+            {
+              "hover": "mode:structure"
+            }
+          ]
+        },
+        {
+          "id": "builders",
+          "say": "As written, two places build the export's request. As modules, one circuit does, and that count comes from the writing itself.",
           "do": [
             {
               "hover": "mode:structure"
@@ -47,7 +59,7 @@
         },
         {
           "id": "state",
-          "say": "The proposed row marks the state three scenarios write. The split has to keep each write with its owner, so it's flagged for review.",
+          "say": "The modules mark the state three scenarios write. Each write has to stay with its owner, so it's flagged for review.",
           "do": [
             {
               "hover": "mode:structure"
@@ -62,7 +74,7 @@
       "beats": [
         {
           "id": "same",
-          "say": "Press the case with two pages. The original, the current writing and the proposed composition each end with one download of the same lines.",
+          "say": "Press the case with two pages. The original, the current writing and the modules each end with one download of the same lines.",
           "do": [
             {
               "click": "bh:two-pages"

@@ -518,7 +518,111 @@ export function writeController(text, R, o) {
   }
   finish(M, tree, o.file);
   for (const [name, b] of module) if (b.kind === 'circuit') lower(fn(b.id, null, 'function'), b.node, name);
+  if (o.boundary?.extract?.length) extractOf({ sources, trace, circuits }, o.boundary, R, o.file);
   return { sources, trace, circuits, holes };
+}
+
+// ------------------------------------------------------------------ the module's boundary: code written once, run from each place
+
+/** A value as JSON compares it. @param {any} v @returns {string} */
+const canon = (v) => (Array.isArray(v) ? `[${v.map(canon).join(',')}]` : v && typeof v === 'object' ? `{${Object.keys(v).sort().map((k) => `${JSON.stringify(k)}:${canon(v[k])}`).join(',')}}` : JSON.stringify(v));
+/** A path's root (the step or given it reads) and the rest of it. @param {string} p */
+const rootOf = (p) => { const i = p.indexOf('.'); return i < 0 ? [p, ''] : [p.slice(0, i), p.slice(i)]; };
+/** Every path an expression reads, rewritten by its root. @param {any} x @param {(root: string, rest: string) => string} f @returns {any} */
+const repath = (x, f) => (Array.isArray(x) ? x.map((y) => repath(y, f)) : x && typeof x === 'object'
+  ? (x.op === 'path' && typeof x.path === 'string' && !x.from ? { ...x, path: f(...rootOf(x.path)) } : Object.fromEntries(Object.entries(x).map(([k, v]) => [k, repath(v, f)])))
+  : x);
+/** The roots an expression reads, in order. @param {any} x @param {string[]} out */
+const rootsIn = (x, out = []) => { if (Array.isArray(x)) x.forEach((y) => rootsIn(y, out)); else if (x && typeof x === 'object') { if (x.op === 'path' && typeof x.path === 'string' && !x.from) out.push(rootOf(x.path)[0]); else for (const v of Object.values(x)) rootsIn(v, out); } return out; };
+
+/**
+ * The module's boundary revision, applied by the writer after it has written every circuit (data: an inspection pair's `boundary`). Each
+ * `extract` names one run of steps at each of its sites. They must be the same code: the same forms in the same order over the same values,
+ * a site's guard aside (a run whose every step holds under one `when` is that code under its guard). The first site's run is written once
+ * as a circuit of its own (`<file>-<as>`), given what the run reads from outside it and answering what is read of it afterwards. At each
+ * site, one `runs` step takes the run's place, under the site's guard, named for the first step it replaces; what read a replaced step
+ * reads the run's answer. Every other step keeps its name, and the extracted steps keep theirs in the new circuit, so the SEJ before and
+ * after differs exactly where the boundary moved. Code no site's run holds the same way is refused, never written.
+ * @param {{ sources: Record<string, any>, trace: Record<string, any[]>, circuits: any[] }} w @param {any} boundary @param {any} R @param {string} file
+ */
+export function extractOf(w, boundary, R, file) {
+  const stem = (/** @type {string} */ n) => n.replace(/-\d+$/, '');
+  for (const x of boundary.extract) {
+    const id = named(R.names.function, { file, name: x.as });
+    if (w.sources[id]) throw new Error(`${id}: the boundary names a circuit the file already has`);
+    const sites = x.sites.map((/** @type {any} */ s) => {
+      const cid = named(R.names.function, { file, name: s.circuit }), src = w.sources[cid];
+      if (!src) throw new Error(`${x.as}: no circuit ${cid}`);
+      const names = src.steps.map((/** @type {any} */ st) => st.name), i = names.indexOf(s.from), j = names.indexOf(s.to);
+      if (i < 0 || j < i) throw new Error(`${x.as}: ${s.from} to ${s.to} is no run of ${cid}`);
+      const run = src.steps.slice(i, j + 1), whens = new Set(run.filter((/** @type {any} */ st) => st.when).map((/** @type {any} */ st) => canon(st.when)));
+      if (whens.size > 1) throw new Error(`${x.as}: the run in ${cid} isn't under one guard`);
+      const guard = run.find((/** @type {any} */ st) => st.when)?.when ?? null;
+      // The code under its guard: the guard taken off each step, and off each value the writer worked out only where it holds.
+      const bare = run.map((/** @type {any} */ st) => {
+        const { when, ...rest } = st, e = st.expression;
+        const off = guard && e?.op === 'if' && canon(e.when) === canon(guard) && (e.else === null || canon(e.else) === canon({ op: 'literal', value: null }));
+        return { ...rest, expression: off ? e.then : e };
+      });
+      return { cid, src, i, j, run, bare, guard, inside: new Set(run.map((/** @type {any} */ st) => st.name)) };
+    });
+    const body = sites[0];
+    // Each site's run against the first's: step by step, a name inside the run for the name in the same place, a value from outside the
+    // run for the same one every time it is read.
+    const outside = sites.map((/** @type {any} */ s) => {
+      if (s.bare.length !== body.bare.length) throw new Error(`${x.as}: ${s.cid} holds ${s.bare.length} steps where ${body.cid} holds ${body.bare.length}`);
+      /** @type {Map<string, string>} */ const sigma = new Map();
+      const place = new Map(s.bare.map((/** @type {any} */ st, /** @type {number} */ k) => [st.name, body.bare[k].name]));
+      /** @param {any} a @param {any} b @returns {boolean} */
+      const same = (a, b) => {
+        if (Array.isArray(a) || Array.isArray(b)) return Array.isArray(a) && Array.isArray(b) && a.length === b.length && a.every((y, k) => same(y, b[k]));
+        if (!a || !b || typeof a !== 'object' || typeof b !== 'object') return canon(a) === canon(b);
+        if (a.op === 'path' && b.op === 'path' && typeof a.path === 'string' && !a.from && !b.from) {
+          const [ra, ta] = rootOf(a.path), [rb, tb] = rootOf(b.path);
+          if (ta !== tb) return false;
+          if (s.inside.has(ra)) return place.get(ra) === rb;
+          if (body.inside.has(rb)) return false;
+          if (sigma.has(ra)) return sigma.get(ra) === rb;
+          sigma.set(ra, rb);
+          return true;
+        }
+        const ka = Object.keys(a).sort(), kb = Object.keys(b).sort();
+        return canon(ka) === canon(kb) && ka.every((k) => same(a[k], b[k]));
+      };
+      s.bare.forEach((/** @type {any} */ st, /** @type {number} */ k) => {
+        const b = body.bare[k];
+        if (stem(st.name) !== stem(b.name) || (st.provider ?? null) !== (b.provider ?? null) || (st.runs ?? null) !== (b.runs ?? null) || !same(st.expression, b.expression))
+          throw new Error(`${x.as}: ${s.cid} › ${st.name} isn't the code of ${body.cid} › ${b.name}`);
+      });
+      return new Map([...sigma].map(([site, own]) => [own, site]));
+    });
+    // What the run reads from outside it is what the new circuit is given; what is read of it afterwards, at any site, is what it answers.
+    const given = [...new Set(body.bare.flatMap((/** @type {any} */ st) => rootsIn(st.expression)).filter((r) => !body.inside.has(r)))];
+    const read = (/** @type {any} */ s) => [...new Set([...s.src.steps.slice(s.j + 1), ...s.src.outcomes].flatMap((st) => rootsIn(st)).filter((r) => s.inside.has(r)))];
+    const answers = [...new Set(sites.flatMap((/** @type {any} */ s, /** @type {number} */ k) => read(s).map((r) => body.bare[s.run.findIndex((/** @type {any} */ st) => st.name === r)].name)))]
+      .sort((a, b) => body.bare.findIndex((/** @type {any} */ st) => st.name === a) - body.bare.findIndex((/** @type {any} */ st) => st.name === b));
+    if (!answers.length) throw new Error(`${x.as}: nothing reads what the run works out`);
+    const P = (/** @type {string} */ p) => ({ op: 'path', path: p });
+    const value = answers.length === 1 ? P(answers[0]) : { op: 'object', fields: Object.fromEntries(answers.map((a) => [a, P(a)])) };
+    w.sources[id] = { id, given: given.map((name) => ({ name })), steps: [...body.bare, { name: R.stems.answer, expression: { op: 'object', fields: { failed: false, value } } }], outcomes: [{ id: 'RETURNED', classification: 'success', when: true }] };
+    const bodyTrace = w.trace[body.cid].filter((t) => body.inside.has(t.at));
+    w.trace[id] = bodyTrace;
+    const lo = Math.min(...bodyTrace.map((t) => t.span[0])), hi = Math.max(...bodyTrace.map((t) => t.span[1]));
+    w.circuits.push({ id, port: x.as, says: x.says, kind: 'function', within: null, span: [lo, hi], line: Math.min(...bodyTrace.map((t) => t.line)), boundary: boundary.revision });
+    // Each site runs it in the run's place.
+    sites.forEach((/** @type {any} */ s, /** @type {number} */ k) => {
+      const call = `${R.stems.runs}-${s.run[0].name.match(/-(\d+)$/)[1]}`, back = outside[k];
+      const step = { name: call, runs: id, expression: { op: 'object', fields: Object.fromEntries(given.map((g) => [g, P(back.get(g) ?? g)])) }, ...(s.guard ? { when: s.guard } : {}) };
+      const own = new Map(s.run.map((/** @type {any} */ st, /** @type {number} */ q) => [st.name, body.bare[q].name]));
+      const rewire = (/** @type {any} */ x) => repath(x, (root, rest) => (s.inside.has(root) ? `${call}.value${answers.length === 1 ? '' : `.${own.get(root)}`}${rest}` : `${root}${rest}`));
+      s.src.steps = [...s.src.steps.slice(0, s.i), step, ...s.src.steps.slice(s.j + 1).map(rewire)];
+      s.src.outcomes = s.src.outcomes.map(rewire);
+      const tr = w.trace[s.cid], spans = tr.filter((t) => s.inside.has(t.at));
+      const at = { at: call, by: 'rule', form: 'port:runs', rule: R.credits.runs, n: R.revision, boundary: boundary.revision, line: Math.min(...spans.map((t) => t.line)), span: [Math.min(...spans.map((t) => t.span[0])), Math.max(...spans.map((t) => t.span[1]))], node: spans.find((t) => t.at === s.run.at(-1).name)?.node ?? 'CallExpression' };
+      const first = tr.findIndex((t) => s.inside.has(t.at));
+      w.trace[s.cid] = [...tr.slice(0, first).filter((t) => !s.inside.has(t.at)), at, ...tr.slice(first).filter((t) => !s.inside.has(t.at))];
+    });
+  }
 }
 
 // ------------------------------------------------------------------ the reading and the writing, as the inspection reads them

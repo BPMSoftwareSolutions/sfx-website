@@ -13,7 +13,7 @@
     {
       "id": "frontend-kernel",
       "scenes": 18,
-      "digest": "sha256:9ac0c32ced5dd95078f04b5a0e7fdb763d974bc27b2a61c349ae986e1cf84c75"
+      "digest": "sha256:c1d7ec243a07110182ac846bbed45419d10edd2c0edbc549ae6a34fdb81c883e"
     }
   ],
   "surfaces": [
@@ -2642,7 +2642,7 @@
       "title": "Review a proposed split or merge",
       "surface": "frontend-kernel",
       "replay": "live-circuit/circuit/agent/frontend/scenes.test.mjs",
-      "digest": "sha256:bf1fd06b4167e73900edaea1275abc60168d8132ddbfb50c3addba9f30cc181e",
+      "digest": "sha256:1f5e6d44fc3eef7cb365cf71727e49637922e3f01d1f9ed6f6f0c6c1b4945376",
       "chapters": [
         {
           "id": "merge",
@@ -2682,7 +2682,16 @@
               "id": "frontend-kernel/inspect-proposals/merge/fields",
               "hooks": [
                 "uc:export",
-                "prop:request-builder"
+                "prop:request-builder",
+                "ptie:4"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "frontend-kernel/inspect-proposals/merge/guard",
+              "hooks": [
+                "ptie:7"
               ],
               "keys": [],
               "sej": 0
@@ -2714,7 +2723,7 @@
             {
               "id": "frontend-kernel/inspect-proposals/split/state",
               "hooks": [
-                "decide:separate-download:decline"
+                "ptie:1"
               ],
               "keys": [],
               "sej": 0
@@ -2756,11 +2765,11 @@
       "title": "Evaluate structural improvement",
       "surface": "frontend-kernel",
       "replay": "live-circuit/circuit/agent/frontend/scenes.test.mjs",
-      "digest": "sha256:bae0a564db87da1e9e103ce438c690cf1e34a8134f2be240ea9f70695b5bc296",
+      "digest": "sha256:d59ae248a860a80064666657487e73a8ec83da45a6da6261266411da26b6fd7f",
       "chapters": [
         {
           "id": "measures",
-          "title": "Measured, not drawn smaller",
+          "title": "Measured on the circuits",
           "screen": "frontend-kernel/inspect-structure/measures",
           "beats": [
             {
@@ -2802,7 +2811,7 @@
             {
               "id": "frontend-kernel/inspect-structure/behavior/same",
               "hooks": [
-                "mode:structure"
+                "bh:two-pages"
               ],
               "keys": [],
               "sej": 0
@@ -2810,7 +2819,7 @@
             {
               "id": "frontend-kernel/inspect-structure/behavior/earlier",
               "hooks": [
-                "mode:structure"
+                "bh:skipped-hour"
               ],
               "keys": [],
               "sej": 0
@@ -2818,6 +2827,7 @@
             {
               "id": "frontend-kernel/inspect-structure/behavior/child",
               "hooks": [
+                "bh:time-child",
                 "mode:file",
                 "uc:find",
                 "sc:resolve-time-range",
@@ -3695,7 +3705,7 @@
     {
       "id": "frontend-kernel/inspect-structure/measures",
       "design": "frontend-kernel",
-      "title": "Evaluate structural improvement: Measured, not drawn smaller",
+      "title": "Evaluate structural improvement: Measured on the circuits",
       "surface": "frontend-kernel",
       "scene": "frontend-kernel/inspect-structure",
       "beat": "frontend-kernel/inspect-structure/measures/state",
@@ -6934,7 +6944,7 @@
       {
         "design": "frontend-kernel",
         "name": "decomposition",
-        "digest": "sha256:0d4404bbed70da3f0aa87c819de9d5a15a550728eccc3f36bbbe44b5ff37ec1c"
+        "digest": "sha256:03ad423191beeb68a4e4f729922e9b5bf8aae779ad9c187f21e0a2d2640b04d4"
       },
       {
         "design": "frontend-kernel",
@@ -6946,7 +6956,7 @@
       {
         "design": "frontend-kernel",
         "name": "styles/frontend.css",
-        "digest": "sha256:42b4afb4b7c50d48d234a966a92475789702192a01470a267554f769495a0a8f"
+        "digest": "sha256:8332b810e8cc767ffa5756b459208cb6787d9ed9d0d6d9c15067b0e597a641b0"
       }
     ]
   },
@@ -7036,10 +7046,10 @@
   "totals": {
     "scenes": 18,
     "chapters": 61,
-    "beats": 235,
+    "beats": 236,
     "sej": 14,
     "agent": 30,
-    "hooks": 194,
+    "hooks": 200,
     "screens": 80,
     "captures": 356,
     "panels": 14,

@@ -98,6 +98,9 @@ export function inspectionsOf(ajv, o) {
     for (const r of Object.keys(I.writing.rules)) if (!o.reader.rules[r]) throw new Error(`${where}: the writing names rule ${r}, which the reader doesn't hold`);
     /** @type {Map<string, any>} */
     const circuits = new Map(writingOf(w).circuits.map((/** @type {any} */ c) => [c.id, c]));
+    // What the writing measures is what the inspection pins, so a document quoting it reads it from here.
+    const ms = I.written.measures, got = { revision: o.reader.revision, circuits: circuits.size, steps: [...circuits.values()].reduce((n, x) => n + x.source.steps.length, 0), holes: w.holes.length };
+    for (const k of /** @type {const} */ (['revision', 'circuits', 'steps', 'holes'])) if (ms[k] !== got[k]) throw new Error(`${where}: written.measures.${k} is ${ms[k]}, and the writing gives ${got[k]}`);
     for (const c of circuits.values()) if (!o.schema.source(asTaken(c.source, o.reader.provider))) throw new Error(`${where}: ${c.id} breaks the SEJ source schema as taken: ${JSON.stringify(o.schema.source.errors?.slice(0, 2))}`);
     // What the brief pins: each saved step is the step written at its pointer, and each reviewed range is one the writer credits to its step.
     for (const [name, x] of Object.entries(I.written.saved)) {
@@ -166,6 +169,14 @@ export function inspectionsOf(ajv, o) {
       if (!p.edits) continue;
       const after = editsOf(files, p.edits, `${where} ${p.id}`);
       for (const [k, text] of Object.entries(after)) if (text !== /** @type {any} */ (files)[k] && writeController(text, o.reader, { file: I.id, options: o.options }).holes.length) throw new Error(`${where}: ${p.id} edits ${k} into something the rules leave holes in`);
+    }
+    // Each boundary pair: the same original written again at the module's boundary revision, every run it extracts the same code at each
+    // site (the writer refuses one that isn't), no holes, and every circuit it writes holding sfx-platform's SEJ schema as taken.
+    for (const p of I.pairs ?? []) {
+      if (!p.boundary) continue;
+      const bw = writeController(code, o.reader, { file: I.id, options: o.options, boundary: p.boundary });
+      if (bw.holes.length) throw new Error(`${where}: ${p.id} leaves ${bw.holes.length} holes`);
+      for (const [id, src] of Object.entries(bw.sources)) if (!o.schema.source(asTaken(src, o.reader.provider))) throw new Error(`${where}: ${p.id} writes ${id} against the SEJ source schema as taken: ${JSON.stringify(o.schema.source.errors?.slice(0, 2))}`);
     }
     // A design case: what it leaves out found by its text, and each untraced step one its writing writes.
     const variants = (I.variants ?? []).map((/** @type {any} */ v) => {

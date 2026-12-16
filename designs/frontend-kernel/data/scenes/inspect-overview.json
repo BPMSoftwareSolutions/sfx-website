@@ -2,7 +2,7 @@
   "$schema": "../../contracts/scene.draft.schema.json",
   "id": "inspect-overview",
   "inspects": "run-analysis-app",
-  "title": "Understand a file at a glance",
+  "title": "From a file to its modules",
   "about": "Before any operation, the file answers what someone can do here: five responsibilities proposed from its code, each counting its scenarios, untested outcomes and differences, then its shared operations, its external dependencies and the logic no one owns. Shared work counts once and opens on every call site. From the time filter's difference, the use case it affects is one press away.",
   "start": {
     "screen": "files"
@@ -14,7 +14,7 @@
       "beats": [
         {
           "id": "open",
-          "say": "Open the run analysis app. Before any code, it answers what someone can do here.",
+          "say": "Open the run analysis app. Written function by function, it kept the file's old shape, so here it's read as five modules of what someone can do.",
           "do": [
             {
               "click": "folder:run-analysis"

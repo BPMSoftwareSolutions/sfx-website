@@ -710,10 +710,8 @@ The design's design case (`variants`, a writing with a branch left out) and its 
 1. **The file**: a map of chips under the file's name, each drawn by the shared engine (`drawCircuit`, mini): each responsibility a chip holding the circuit it composes, the shared operations and unowned logic chips holding their own circuits, the external files as chips. Marks on a chip (*Proposed*, its scenarios, differences, untested outcomes) are guides with what they mean, and a difference mark opens the use case it affects. Sizes are `look.map`.
 2. **A use case**: its composition, written by rule by `compositionOf` from the decomposition as SEJ and drawn by the shared engine. Each scenario a step that `runs` its own circuit, given what the step before it hands it; a step reached on an outcome guarded by that outcome (decision 19); the page's effect a call to the page's provider; the exits, the wait for the next page and the download its outcomes. Its visits stand above it as fixtures do (`use-case-visits`): a visit chosen selects the scenario it reached, lights the way there and calls out what it observed. Each proposal is a mark on the scenarios it would change.
 3. **A scenario**: the code view with the scenario's circuit on the board. A scenario cut from part of a function is a circuit of its own (`cutOf`): its steps, and as its inputs what they read from before the cut, found from the steps' references. Its Input, Event and Outcomes stand in one line over it; each outcome opens the step it ends on.
-4. **A proposal**: its sites, the fields compared at each, the evidence's verdict, and the reviewer's Accept or Decline, kept with the writing's digest (`structure-decisions`) and restored on reload. The saved writing never changes.
-5. **The structure**: the use case counted from the writing before and after (largest scenario by operations and decisions, request builders, state written by several scenarios, cycles, unresolved code, uncovered outcomes, data handed between scenarios), and the same ordered inputs run on the original, the current writing and the proposed composition, an earlier difference kept apart from one a split would add (`structure-measures`).
-
-Scenes `inspect-proposals` and `inspect-structure` are redrawn on the circuit in the design's next revision, and this plan gains a revision with it. Until then, build their data, presses and decisions, and draw them as the design draws them at the revision you adopt.
+4. **A proposal**, on one board (`stackHtml` in `js/map.js`): a merge's sites, or a split's current update above the scenarios it would make in the order they'd run, each drawn whole by the shared engine. Each field compared is a numbered tie between the parts it is built at, both ends numbered, and the tie pressed opens both values between its ends with whether they agree; a field one side lacks is a tie with one end. Above the board: the proposal, its proposed contract, the evidence's verdict, each site's code, and the reviewer's Accept or Decline, kept with the writing's digest (`structure-decisions`) and restored on reload. The saved writing never changes.
+5. **The structure**, on one board: the use case as written (its purposes) above its proposed composition, and the time reader below them, each measure counted from the writing as a mark on the row it counts (largest scenario by operations and decisions, request builders, state written by several scenarios, cycles, unresolved code, uncovered outcomes, data handed between scenarios). The behavior cases stand above the board as fixtures: a case pressed calls out, over the part it concerns, what the original, the current writing and the proposed composition did, and a child's case keeps its parent's difference called out beside it, an earlier difference marked as one (`structure-measures`).
 
 **Proved by** Tests 4 and 12, and the scenes `inspect-overview`, `inspect-export-flow`, `inspect-proposals` and `inspect-structure`.
 
@@ -929,12 +927,12 @@ sfx-website's [`docs/integration/`](integration/README.md) holds its contracts, 
 
 <!-- coverage:begin: written by docs/integration/scripts/coverage.mjs from docs/integration/plans/frontend-kernel.json and the designs' data. Do not edit it by hand: run the tool. -->
 
-**The map:** [`docs/integration/coverage/frontend-kernel.json`](integration/coverage/frontend-kernel.json), held to [its contract](integration/contracts/coverage.draft.schema.json). Map digest `sha256:94b6fd90d31c055ab78db90d4e64f306f5aa609a7032125f6162b2b8d6dc17b6`. Every count here is the map's, read from the designs' data; where other prose in this plan gives a different number, the map is right.
+**The map:** [`docs/integration/coverage/frontend-kernel.json`](integration/coverage/frontend-kernel.json), held to [its contract](integration/contracts/coverage.draft.schema.json). Map digest `sha256:440b4a12c2f29becb7680d1e8c3276a4c0ab92c68def85e7c9cd88328f0cb39d`. Every count here is the map's, read from the designs' data; where other prose in this plan gives a different number, the map is right.
 
 | Design | Plays on | Replayed by | Scenes | Screens | Beats | With SEJ edits | The agent's | Hooks |
 |---|---|---|---|---|---|---|---|---|
-| `frontend-kernel` | Frontend kernel, a view of the coding agent's place (`/circuit/agent?frontend=files`) | `live-circuit/circuit/agent/frontend/scenes.test.mjs` | 18 | 80 | 235 | 14 | 30 | 194 |
-| **All** | | | 18 | 80 | 235 | 14 | 30 | 194 |
+| `frontend-kernel` | Frontend kernel, a view of the coding agent's place (`/circuit/agent?frontend=files`) | `live-circuit/circuit/agent/frontend/scenes.test.mjs` | 18 | 80 | 236 | 14 | 30 | 200 |
+| **All** | | | 18 | 80 | 236 | 14 | 30 | 200 |
 
 **Every scene, and the screens it ends its chapters on, in order.** A scene's screen is reached by replaying the scene through that chapter's last beat.
 
@@ -956,7 +954,7 @@ sfx-website's [`docs/integration/`](integration/README.md) holds its contracts, 
 | `frontend-kernel/inspect-correct`: Correct a plausible but wrong explanation | `wrong` · `fix` · `revision` | 9 | 0 | 0 |
 | `frontend-kernel/inspect-overview`: Understand a file at a glance | `glance` · `shared` · `difference` | 8 | 0 | 0 |
 | `frontend-kernel/inspect-export-flow`: Follow an export across events | `usecase` · `pages` · `scenario` | 10 | 0 | 0 |
-| `frontend-kernel/inspect-proposals`: Review a proposed split or merge | `merge` · `split` | 10 | 0 | 0 |
+| `frontend-kernel/inspect-proposals`: Review a proposed split or merge | `merge` · `split` | 11 | 0 | 0 |
 | `frontend-kernel/inspect-structure`: Evaluate structural improvement | `measures` · `behavior` | 6 | 0 | 0 |
 
 **Screens without a scene.** Each is reached at its address, then as it says.

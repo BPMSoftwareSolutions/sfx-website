@@ -2,7 +2,7 @@
   "$schema": "../../contracts/scene.draft.schema.json",
   "id": "inspect-export-flow",
   "inspects": "run-analysis-app",
-  "title": "Follow an export across events",
+  "title": "One handler becomes four scenarios",
   "about": "Export results as four proposed scenarios: start, the next page request, each page processed and the JSONL download prepared. Two pages walk through them with an unrelated answer between, the continuation looping back as an event rather than a call; a failure ends the export without a download; the download request leads to the page's own handler; and the way back keeps the visit chosen.",
   "start": {
     "screen": "files"
@@ -14,7 +14,7 @@
       "beats": [
         {
           "id": "open",
-          "say": "Open the app and choose Export results. Its four scenarios stand in order, joined by what passes between them.",
+          "say": "Open the app and choose Export results. One long handler becomes four scenarios in order, joined by what passes between them.",
           "do": [
             {
               "click": "folder:run-analysis"

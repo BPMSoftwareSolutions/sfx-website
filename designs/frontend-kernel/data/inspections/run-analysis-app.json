@@ -49,6 +49,12 @@
   "written": {
     "by": "data/reader.json",
     "says": "Written here by the reader's controller rules at revision 39 (data/reader.json), standing in for the saved writing: every circuit of the file, each step credited to its rule and the exact range of code it came from. global-25 is the saved step the brief quotes, and the writer must write it there. The ranges the brief checked by hand must be where the writer credits them.",
+    "measures": {
+      "revision": 39,
+      "circuits": 144,
+      "steps": 3823,
+      "holes": 0
+    },
     "saved": {
       "global-25": {
         "pointer": "/sources/run-analysis-app-read/steps/24",
@@ -943,6 +949,38 @@
         "at": 1,
         "of": 3,
         "says": "The comparison of this pair stopped after the first of three cases: the original's page didn't answer its second read in time. What it observed before then is kept; nothing after it was compared."
+      }
+    },
+    {
+      "id": "modules",
+      "word": "Written as modules",
+      "on": "2026-12-16",
+      "says": "The same original, written again by the same rules at the module's boundary revision 2: the export page request, accepted as one shared builder, is a circuit of its own, and the two places that built it run it. Not a line of code changed.",
+      "boundary": {
+        "revision": 2,
+        "extract": [
+          {
+            "proposal": "request-builder",
+            "as": "export-page-request",
+            "says": "the export page request, built once",
+            "sites": [
+              {
+                "circuit": "export-answered",
+                "from": "read-1",
+                "to": "import-12"
+              },
+              {
+                "circuit": "reads-of",
+                "from": "read-121",
+                "to": "import-132"
+              }
+            ]
+          }
+        ]
+      },
+      "comparison": {
+        "state": "completed",
+        "says": "Every case ran again on both sides, the original and the writing at boundary revision 2, and each answered as the checked pair did: the same requests, the same keys, the same download. The skipped hour differs as it did before the boundary moved."
       }
     }
   ],

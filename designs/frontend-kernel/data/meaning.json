@@ -1069,6 +1069,44 @@
               }
             }
           }
+        },
+        "modules": {
+          "says": "What inference proposed on the writing at boundary revision 2: the shared builder whole, and the call that runs it at each place.",
+          "circuits": {
+            "run-analysis-app-export-page-request": {
+              "basis": "sha256:e196ea2200fbd480f3aafd730ba0d3b21ca045f5a5f4acd2230123a807d1ec36",
+              "origin": "inferred",
+              "title": "Build the export page request",
+              "purpose": "Given the tab's query and pending export, the zone and the page sizes, answer the read for the export's next page and its key, the same way wherever it's asked for.",
+              "steps": {
+                "read-1": ["Read the query", "The export repeats the query the tab ran."],
+                "read-2": ["Read the look", "Page sizes live in the look the page keeps."],
+                "read-3": ["Explorer settings", "The explorer's part of the look."],
+                "read-4": ["Page sizes", "Every page size the explorer offers."],
+                "static-5": ["Largest page size", "An export reads the largest page there is, so it needs the fewest reads."],
+                "read-6": ["Pending export", "What the tab keeps while an export is in progress."],
+                "read-7": ["Resume point", "Where the last page stopped, so the next read starts after it."],
+                "value-8": ["One-page request", "One page of the largest size, after the resume point."],
+                "value-9": ["Query for the page", "The tab's query with this page in place of its own."],
+                "read-10": ["Selected zone", "Times are read in the zone the person chose."],
+                "value-11": ["Zone for the read", "The zone the read is made in."],
+                "import-12": ["Build page read", "The read the explorer sends for this page, with its key."],
+                "answer": ["Hand back the read", "The read and its key, for the caller to send or to match an answer against."]
+              }
+            },
+            "run-analysis-app-export-answered": {
+              "basis": "sha256:e48cafaeaccc340b96416ba9d8dc58fc8a72d2fd87e0fcfdcfbac18b9e532383",
+              "steps": {
+                "call-1": ["Build the expected request", "Run the shared builder for the read this export is waiting for."]
+              }
+            },
+            "run-analysis-app-reads-of": {
+              "basis": "sha256:2c45fbe460075062c47f790883bcb549ab0d797eb20ca807b3b7629368882f47",
+              "steps": {
+                "call-121": ["Build the next page read", "Run the shared builder for the export's next page, while the export is pending."]
+              }
+            }
+          }
         }
       },
       "variants": {

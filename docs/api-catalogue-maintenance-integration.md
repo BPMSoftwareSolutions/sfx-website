@@ -84,7 +84,7 @@ The following work builds on that baseline. The first nine items cover the catal
 8. **Security, a place of its own.** The Credentials area becomes **Security**, a tab of the view bar: the vault, where a person adds, grants, rotates and revokes the platform's secrets and reads who used each one. Everything a model or an agent can read holds a secret's reference, never its value (decision 15).
 9. **Classified data.** A field that holds personal or health information says so in its schema, in the spec, the SEJ and the contract. A model step that reads it as written is a blocking finding, and the repair agent redacts it for a person to approve (decision 16).
 
-10. **Review the frontend reader.** Open **Consumers → Frontend kernel → `read-by-rule`** to trace a file, check the parser's binding and compare the active generation with the proposal. [Decision 18](#how-to-verify-the-reader) explains what a person or coding agent should see before drawing a conclusion.
+10. **Review the frontend reader.** Open **Consumers → Frontend kernel → `read-by-rule`** to trace a file, check the parser's binding and compare the active generation with the proposal. [How to verify the reader](#how-to-verify-the-reader) explains what a person or coding agent should see before drawing a conclusion.
 
 Every panel must resize. **Agent** opens the repair dock on every view. **Repair across the estate** appears on Consumers and the catalogue's commands (decision 13). Every fixture runs through a kernel (decisions 10 and 12).
 
@@ -342,7 +342,7 @@ While `author-capability` is not served, the action is *Not available yet*, with
 
 A foundation describes behavior a consumer relies on. To check it, open the need and follow it to the active commands and their fixtures. Compare the observed answers in the activation receipt with the required results. Show the declaration, generation, digest, kernel and supporting result beside each comparison. A missing observation leaves that part unverified.
 
-The original design groups additions under `foundations` in its example manifest. Keep that representation in the saved replay. For a live generation, a missing `foundations` entry tells you nothing about whether the behavior works. Use the active declarations and observations whether or not that entry exists. The frontend reader in [decision 18](#how-to-verify-the-reader) shows why this distinction matters.
+The original design groups additions under `foundations` in its example manifest. Keep that representation in the saved replay. For a live generation, a missing `foundations` entry tells you nothing about whether the behavior works. Use the active declarations and observations whether or not that entry exists. The frontend reader ([How to verify the reader](#how-to-verify-the-reader)) shows why this distinction matters.
 
 **What the person can do.** Inspect each proposed addition and its tests in Changes. Stage the commands, reads, fixtures or revised steps that provide it. Publish those declarations through the existing catalogue operation. A draft with no publishable declarations stays in Changes with an explanation. Compare the publication receipt with the submitted change, then check the active generation and the observed results after activation.
 
@@ -695,7 +695,7 @@ Every circuit the page draws stands, above each provider, the runtime kernel tha
   - *Its circuit*: every command's circuit, lit by its last try (the design's `circuitOf`).
   - A declaration's editor: the circuit its spec scaffolds, the circuit each expression resolves into, tab by tab (`engineSvg`, `circuitPanel`), and the bind's before and after.
   - A fixture's circuit, lit along the picked fixture's run: each kernel stands over the providers whose calls it resolved, and lights as that run's `resolution` names it.
-   - The reader review (decision 18) draws the reader, its child, the inspection and activation from their SEJ. Show the profile the selected call resolved and the kernel that handled it.
+   - The reader review (*How to verify the reader*) draws the reader, its child, the inspection and activation from their SEJ. Show the profile the selected call resolved and the kernel that handled it.
   - The Lifecycle (decision 14): its blueprint, full and folded. The folded placement keeps the chain: the selected provider's kernel stands above it, wired to it, the step's wire to its port beside it. And each lane's chips, and the estate view's chips, each holding its own blueprint.
 - **Which kernel.** `kernelOfProvider(kernels, provider, run)` for each provider. The run's kernel is the one the command's fixture runs are resolved through: the kernel its providers' profiles name, else the first in `kernels.json` (Node). The catalogue's own capabilities and the estate's have no provider profiles today, so their providers stand under Node; a language named on a fixture (`scale.json` `languages`) is that kernel's mark.
 - **A run.** As a command's try or a Lifecycle run plays, the dot goes from each provider into its kernel and back; the kernel lights busy, then done, and stays lit. The Lifecycle's route goes operation, port, provider, kernel, provider, port, operation.
@@ -709,7 +709,7 @@ Every circuit the page draws stands, above each provider, the runtime kernel tha
 
 ### How to verify the reader
 
-**Decision 18.** In **API catalogue → Consumers → Frontend kernel**, open **Mechanics detected by rule, and the SEJ written by rule** (`read-by-rule`). Put the active generation beside the proposed change. The [frontend kernel plan](frontend-kernel-integration.md#how-to-verify-a-source-on-its-circuit) covers what happens after the reader returns the SEJ. This review answers how it got there.
+In **API catalogue → Consumers → Frontend kernel**, open **Mechanics detected by rule, and the SEJ written by rule** (`read-by-rule`). Put the active generation beside the proposed change. The [frontend kernel plan](frontend-kernel-integration.md#how-to-verify-a-source-on-its-circuit) covers what happens after the reader returns the SEJ. This review answers how it got there.
 
 The review determines which evidence the backend must supply. Declare missing reads, operations and dependencies through the catalogue. The estate stores the finished declarations. Show which evidence is missing and which decision depends on it. Opening the review only reads existing records. A fixture runs locally through the kernel with mocked provider answers. Only the person's explicit actions admit live changes.
 
@@ -827,7 +827,7 @@ live-circuit/circuit/
       engineering.schema.json       + read-gcp-sku-prices's request and answer
     data/
       consumers/coding-agent.json   new, resolved whole, with its declarations (decisions 5, 12)
-      consumers/frontend-kernel.json   the reader requirement and expected digest pairs (decision 18)
+      consumers/frontend-kernel.json   the reader requirement and expected digest pairs (How to verify the reader)
       features/*.feature            new: the 31 served circuits' specs and the vault's seven (decisions 11, 15)
       sej/*.json                    new: ten SEJ sources, each with its spec (decision 12)
       flow.json                     new: the authoring flow (decision 12)
@@ -892,7 +892,7 @@ Build every item. Each is in the designs' data and modules, and their READMEs de
 **Frontend kernel in Consumers** (`?consumer=frontend-kernel&sel=need:read-by-rule`)
 
 - Show the selected generation, proposed change and the source of each result. Keep the review on the catalogue page.
-- Open the inspection, declaration, child, reader and activation circuits from their SEJ. Show the fixture controls, numbered comparisons and the evidence behind each result as [decision 18](#how-to-verify-the-reader) describes.
+- Open the inspection, declaration, child, reader and activation circuits from their SEJ. Show the fixture controls, numbered comparisons and the evidence behind each result as [How to verify the reader](#how-to-verify-the-reader) describes.
 - Let a person or an agent follow the file from the original line to the writing rule and generated step. Keep both examples in view. Link the review record to the underlying evidence.
 
 **Coding agent in Consumers** (`?consumer=coding-agent`)
@@ -968,7 +968,7 @@ The [coverage map](integration/coverage/api-catalogue-maintenance.json) covers t
 
 <!-- coverage:begin: written by docs/integration/scripts/coverage.mjs from docs/integration/plans/api-catalogue-maintenance.json and the designs' data. Do not edit it by hand: run the tool. -->
 
-**The map:** [`docs/integration/coverage/api-catalogue-maintenance.json`](integration/coverage/api-catalogue-maintenance.json), held to [its contract](integration/contracts/coverage.draft.schema.json). Map digest `sha256:d4188532a10be35813e614174fb9979b0351484de223e417b77fc1078d7e188b`. Every count here is the map's, read from the designs' data; where other prose in this plan gives a different number, the map is right.
+**The map:** [`docs/integration/coverage/api-catalogue-maintenance.json`](integration/coverage/api-catalogue-maintenance.json), held to [its contract](integration/contracts/coverage.draft.schema.json). Map digest `sha256:e73b071329d7dd301479634b0b43f18ed7238400fdd9a16c5703f20178503b7b`. Every count here is the map's, read from the designs' data; where other prose in this plan gives a different number, the map is right.
 
 | Design | Plays on | Replayed by | Scenes | Screens | Beats | With SEJ edits | The agent's | Hooks |
 |---|---|---|---|---|---|---|---|---|
@@ -1142,7 +1142,7 @@ All of these are driven by the contracts, the designs' bundles and the retained 
    - press **Make it** on a command, and see New command filled in with its spec, then cancel;
    - press **Make it** on a store, and see its script in a new query tab, without F5.
 
-   In **Consumers → Frontend kernel**, open `read-by-rule` (decision 18). Replay the four saved scenes with test 8. Check the source of the inspection verdict, the clock's zero example and the first mismatch on the request and activation circuits. Compare with published records where available. An unavailable read stays visible with the decision it prevents.
+   In **Consumers → Frontend kernel**, open `read-by-rule` (*How to verify the reader*). Replay the four saved scenes with test 8. Check the source of the inspection verdict, the clock's zero example and the first mismatch on the request and activation circuits. Compare with published records where available. An unavailable read stays visible with the decision it prevents.
 6. **The hard parts** (decisions 10 and 12): New command from its source, then the authoring editor, with `authoring.test.mjs` and the seven declare scenes' replays. Your walk, in the web app on staging and in the desktop app:
    - press **Author the capability** on a need, paste the spec from the declare-compose scene and resolve it: the circuit is scaffolded, and the strip shows the SEJ, spec and telemetry;
    - paste its first expression and resolve it: the circuit grows by what it created;
@@ -1194,7 +1194,7 @@ After step 11, use the desktop app or local web gateway against the real catalog
 | 8. Follow a lease | Check provider status against the reads. Once `capability-lifecycle` is served, choose **Run it** on the lease and open **Agent** on a chip. | Each readiness change against its receipt, then the dock's repairs and proofs against the selected spec and SEJ. |
 | 9. Use the vault | The owner seals a disposable secret under a new reference. When served, exercise `rotate-credential`, `grant-credential`, `revoke-credential` and `read-credential-uses`. | Compare the reference, version and dates with the `store-credential` receipt and records of use. Verify that the value is absent from screens, addresses, storage and logs. |
 | 10. Verify a repair | Approve one repair the dock proved on a stored capability, then read the capability again. | The `author-capability` receipt, revised declaration and disappearance of the specific finding. |
-| 11. Verify the reader | Open **Consumers → Frontend kernel** and follow [decision 18](#how-to-verify-the-reader) against the selected snapshot and actual runs. | The provider selection and binding, child's input and resolution, rule credits, activation receipt and fresh read, and all 25 observed pairs. Identify the first missing record or difference. |
+| 11. Verify the reader | Open **Consumers → Frontend kernel** and follow [How to verify the reader](#how-to-verify-the-reader) against the selected snapshot and actual runs. | The provider selection and binding, child's input and resolution, rule credits, activation receipt and fresh read, and all 25 observed pairs. Identify the first missing record or difference. |
 
 ## Done
 

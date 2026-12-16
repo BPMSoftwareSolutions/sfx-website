@@ -2,15 +2,15 @@
   "$schema": "../../contracts/scene.draft.schema.json",
   "id": "inspect-proposals",
   "inspects": "run-analysis-app",
-  "title": "Review a proposed split or merge",
-  "about": "Two sites build the export's page request and its key. Drawn as circuits one above the other, each field they're built from is a numbered tie between the parts that build it, and every tie agrees but a guard that changes no result, so one shared builder is accepted by contract. A split that would ask for the download apart from clearing the export is drawn above the two scenarios it would make, in their order; its ties show the effect it would reorder, so it's declined. Both decisions come back after a reload.",
+  "title": "Write a merge, decline a split",
+  "about": "Two sites build the export's page request and its key. Drawn as circuits one above the other, each field they're built from is a numbered tie between the parts that build it, and every tie agrees but a guard that changes no result, so one shared builder is accepted by contract. Accepted, it is written: the writer writes the same file again at the module's next boundary revision, the builder a circuit of its own and both sites running it, the expressions before and after under the board. A split that would ask for the download apart from clearing the export is drawn above the two scenarios it would make, in their order; its ties show the effect it would reorder, so it's declined. Both decisions come back after a reload, and the code is the file as it was.",
   "start": {
     "screen": "files"
   },
   "chapters": [
     {
       "id": "merge",
-      "title": "Share one request builder",
+      "title": "Share one request builder, and write it",
       "beats": [
         {
           "id": "open",
@@ -80,10 +80,37 @@
         },
         {
           "id": "accept",
-          "say": "Accept the shared builder. The decision is kept against this writing, and the saved writing doesn't change.",
+          "say": "Accept the shared builder. On its own the decision changes nothing, and it's kept against this writing until the writer writes it.",
           "do": [
             {
               "click": "decide:request-builder:accept"
+            }
+          ]
+        },
+        {
+          "id": "write",
+          "say": "Now have the writer write it, at the module's next boundary. The request is built once in a circuit of its own, and both places run that circuit.",
+          "do": [
+            {
+              "click": "write:request-builder"
+            }
+          ]
+        },
+        {
+          "id": "runs",
+          "say": "Press the second tie. The outstanding reads run the same builder under the export's guard, given the tab they found.",
+          "do": [
+            {
+              "click": "ptie:2"
+            }
+          ]
+        },
+        {
+          "id": "sej",
+          "say": "Open the expressions under the board, before and after. Twelve steps leave each place, one call takes their place, and no other step is renamed.",
+          "do": [
+            {
+              "click": "written-sej"
             }
           ]
         }
@@ -137,7 +164,7 @@
         },
         {
           "id": "site",
-          "say": "Open the request builder's second site once more. The code is exactly as it was saved.",
+          "say": "Open the second site once more. Not a line of the code changed. The boundary moved only in what the writer wrote.",
           "do": [
             {
               "click": "uc:export"

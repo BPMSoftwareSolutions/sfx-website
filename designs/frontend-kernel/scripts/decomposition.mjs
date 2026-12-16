@@ -55,6 +55,12 @@ export function decompositionsOf(ajv, o) {
     for (const u of X.useCases) for (const e of u.flow) for (const end of [e.from, e.to]) if (!u.scenarios.includes(end) && !X.external.some((/** @type {any} */ x) => x.from === end)) throw new Error(`${where}: ${u.id}'s flow joins ${end}, which is neither its scenario nor an external dependency`);
     for (const v of X.visits) { const s = scenarios.get(v.scenario); if (!s?.outcomes.some((/** @type {any} */ x) => x.id === v.outcome)) throw new Error(`${where}: visit ${v.id} reaches ${v.outcome}, which ${v.scenario} doesn't have`); }
     for (const p of X.proposals) for (const s of p.sites) at(s.at, `proposal ${p.id}`);
+    // A boundary pair writes only an accepted merge, at the sites the merge names: the decision is what lets the writer move the boundary.
+    for (const P of I.pairs ?? []) for (const e of P.boundary?.extract ?? []) {
+      const p = X.proposals.find((/** @type {any} */ y) => y.id === e.proposal);
+      if (p?.kind !== 'merge' || p.verdict.proposed !== 'accept') throw new Error(`${where}: ${P.id} writes ${e.proposal}, which is no merge the evidence accepts`);
+      for (const s of e.sites) { at(s, `${P.id}'s boundary`); if (!p.sites.some((/** @type {any} */ y) => y.at.circuit === s.circuit)) throw new Error(`${where}: ${P.id} extracts from ${s.circuit}, which ${p.id} names no site in`); }
+    }
     out[X.inspection] = X;
   }
   return out;
