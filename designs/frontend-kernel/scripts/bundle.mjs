@@ -210,6 +210,8 @@ export function bundle() {
   hold(ajv, 'kernels', kernels, 'data/kernels.json');
   hold(ajv, 'mechanics', mechanics, 'data/mechanics.json');
   hold(ajv, 'inspect', inspect, 'data/inspect.json');
+  const coherence = mine('data/coherence.json');
+  hold(ajv, 'coherence', coherence, 'data/coherence.json');
   const reader = mine('data/reader.json');
   hold(ajv, 'reader', reader, 'data/reader.json');
 
@@ -318,7 +320,7 @@ export function bundle() {
   for (const x of Object.values(scenes)) if (x.project && projects[x.project]?.scene !== x.id) throw new Error(`${x.id}: opens the project ${x.project}, which ${projects[x.project] ? `is ${projects[x.project].scene}'s` : 'data/projects doesn\'t hold'}`);
 
   return {
-    ide, projects, inspect, reader, inspections, meaning, decompositions,
+    ide, projects, inspect, reader, inspections, meaning, decompositions, coherence,
     surface, look, ties: ties.rules, uses: uses.uses, catalogue, needs: needs.needs, scenes, modules, sejFiles, sejTaken: mine('data/sej-files.json').from, code, shell, cm, languages, mechanics,
     // Each file the reading read: how many nodes, how many read plainly, how many left to the model, and how many of each mechanic and effect.
     read: Object.fromEntries(Object.entries(readOf).map(([f, r]) => [f, { nodes: r.nodes, plain: r.plain, model: r.model.length, found: r.found.reduce((/** @type {Record<string, number>} */ a, /** @type {any} */ x) => ({ ...a, [x.of]: (a[x.of] ?? 0) + 1 }), {}) }])),

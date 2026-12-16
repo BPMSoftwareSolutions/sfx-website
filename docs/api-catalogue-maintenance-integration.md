@@ -968,7 +968,7 @@ The [coverage map](integration/coverage/api-catalogue-maintenance.json) covers t
 
 <!-- coverage:begin: written by docs/integration/scripts/coverage.mjs from docs/integration/plans/api-catalogue-maintenance.json and the designs' data. Do not edit it by hand: run the tool. -->
 
-**The map:** [`docs/integration/coverage/api-catalogue-maintenance.json`](integration/coverage/api-catalogue-maintenance.json), held to [its contract](integration/contracts/coverage.draft.schema.json). Map digest `sha256:5f2d7b2024c768abb5ac553177d60a536020d6fb8c66e37add76b401105c5136`. Every count here is the map's, read from the designs' data; where other prose in this plan gives a different number, the map is right.
+**The map:** [`docs/integration/coverage/api-catalogue-maintenance.json`](integration/coverage/api-catalogue-maintenance.json), held to [its contract](integration/contracts/coverage.draft.schema.json). Map digest `sha256:d4188532a10be35813e614174fb9979b0351484de223e417b77fc1078d7e188b`. Every count here is the map's, read from the designs' data; where other prose in this plan gives a different number, the map is right.
 
 | Design | Plays on | Replayed by | Scenes | Screens | Beats | With SEJ edits | The agent's | Hooks |
 |---|---|---|---|---|---|---|---|---|

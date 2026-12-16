@@ -68,13 +68,13 @@
         },
         {
           "id": "unassigned",
-          "say": "Back on the overview, the logic nobody owns is listed too, with the reason for each.",
+          "say": "Back on the overview, the logic nobody owns is here too. A function inference hasn't named yet isn't drawn as a circuit, and it says so.",
           "do": [
             {
               "click": "mode:file"
             },
             {
-              "hover": "sh:select-cmd"
+              "hover": "pending:select-cmd"
             }
           ]
         }

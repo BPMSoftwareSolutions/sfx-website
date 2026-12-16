@@ -41,7 +41,8 @@ import { createKernel, fixtureRun } from '../js/kernel.js';
 import { commandCircuit, commandRuns } from '../js/catalogue.js';
 import { boardOf, circuitFor, here } from '../js/ide.js';
 import { composed, readProject, runApp, uiOf, admissionOf } from '../js/project.js';
-import { addressOf, answersOf, inspectKey } from '../js/inspect.js';
+import { addressOf, answersOf, inspectKey, boardCoherence } from '../js/inspect.js';
+import { opFits } from '../../circuit-maintenance/js/draw.js';
 import { apply, begin, beatsOf, boardSource, docFixtures, fixtureRuns, givenOf, initial, runnable, shellHtml, sourceBoard, sourcesAt, targets, typeIn, viaOf } from '../js/view.js';
 
 const t0 = Date.now();
@@ -158,6 +159,18 @@ for (const [id, scene] of Object.entries(D.scenes)) {
       if (S.screen === 'doc') opened.add(S.doc);
       // What a press drew, traced, opens at the line that drew it.
       if (/^hop:(draw|shows)$/.test(a.click ?? '')) ok(!!S.ide?.hit, `${id} beat ${k + 1} (${beats[k].id}) traces what a press drew, and no one line of the files drew it`);
+    }
+    // Only a coherent circuit is ever drawn (data/coherence.json): named by its interpretation, every step named, readable whole or
+    // drawn as its purposes, every name drawn whole, never empty, its title never a rule's sentence, an identifier or the unknown mark.
+    if (S.screen === 'inspect' && S.insp?.mode === 'code') {
+      const b = boardCoherence(D, S), C = D.coherence, at = `${id} beat ${k + 1} (${beats[k].id}) draws ${b.circuit}`;
+      ok(b.ops >= C.steps, `${at}, an empty circuit`);
+      ok(b.interpreted, `${at}, which no interpretation names`);
+      ok(!b.unnamed.length, `${at} with ${b.unnamed.length} steps no interpretation names (${b.unnamed.slice(0, 4).join(', ')})`);
+      ok(b.covered, `${at} as purposes that don't cover its steps`);
+      ok(b.kind === 'composed' || (b.ops <= C.operations && b.decisions <= C.decisions), `${at} whole, ${b.ops} steps and ${b.decisions} decisions, over the bounds`);
+      for (const n of b.names) ok(opFits(n.name, n.w), `${at} with ${n.name} cut`);
+      ok(b.title !== b.circuit && b.title !== D.inspect.known.mark && !Object.values(D.reader.rules).some((/** @type {any} */ r) => b.title.includes(r.says.split('{')[0].trim())), `${at} titled ${b.title}, not by its interpretation`);
     }
     const bare = unpainted(shellHtml(D, S));
     ok(!bare, `${id} beat ${k + 1} (${beats[k].id}) draws ${bare} code tokens outside the shared palette's frame, so they lose their colour`);

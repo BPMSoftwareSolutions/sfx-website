@@ -16,6 +16,8 @@ Adopt this plan first, once. Each page then uses what it builds and builds none 
 
 **sfx-website is not the change surface.** Every change here is made in sfx-platform. Nothing in sfx-platform reads, imports, links or pins sfx-website. Read the design once, as the specification. Write what it says into sfx-platform's own source, taking its contracts, data and functions as they stand. From then on they are sfx-platform's, changed in place. The adoption commit's message names the sfx-website commit they were written from.
 
+**Revised 2026-12-16.** The engine gains three things for the frontend kernel's inspection, settled in [its decision 19](frontend-kernel-integration.md#19-the-shared-engine-gains-three-things): an operation's name drawn on two lines where one can't hold it (`opLines`, `opFits`); a key a scene presses (the scene contract's action `{ "key", "on" }`, the player's `keyOf`); and a scenario run under a condition (`when` on a `runs` step, in `.sej.schema.json` and `sej.js`). Build them with this plan's engine. Every circuit maintenance scene replays as before; this plan's map changed because the scene contract it takes changed, so a ledger made against the earlier map is made again.
+
 ## What the owner asked for
 
 All of the following was asked for on 2026-12-10 and 2026-12-11. Each rule is recorded in sfx-website's `docs/sdlc.md` and `AGENTS.md`.
@@ -357,7 +359,7 @@ This plan is adopted first, so it lays down what every later plan's coverage use
 
 <!-- coverage:begin: written by docs/integration/scripts/coverage.mjs from docs/integration/plans/sej-engine.json and the designs' data. Do not edit it by hand: run the tool. -->
 
-**The map:** [`docs/integration/coverage/sej-engine.json`](integration/coverage/sej-engine.json), held to [its contract](integration/contracts/coverage.draft.schema.json). Map digest `sha256:eb91e31daddfda25264fee5b12a63af94dac6ca32cc71240d5861a935b590e01`. Every count here is the map's, read from the designs' data; where other prose in this plan gives a different number, the map is right.
+**The map:** [`docs/integration/coverage/sej-engine.json`](integration/coverage/sej-engine.json), held to [its contract](integration/contracts/coverage.draft.schema.json). Map digest `sha256:32a76e09424022500aacb27ae2f4b34cd0823f04da33db459b631e3cef308c73`. Every count here is the map's, read from the designs' data; where other prose in this plan gives a different number, the map is right.
 
 | Design | Plays on | Replayed by | Scenes | Screens | Beats | With SEJ edits | The agent's | Hooks |
 |---|---|---|---|---|---|---|---|---|

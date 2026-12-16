@@ -3,7 +3,7 @@
   "id": "inspect-proposals",
   "inspects": "run-analysis-app",
   "title": "Review a proposed split or merge",
-  "about": "Two sites build the export's page request and its key. Compared field by field they agree, so sharing one builder is accepted by contract, never by a similar name. A split that would request the download apart from clearing the export would reorder an effect on shared state, so it's declined and stays a visual group. Both decisions come back after a reload, each against the writing it was made on.",
+  "about": "Two sites build the export's page request and its key. Drawn as circuits one above the other, each field they're built from is a numbered tie between the parts that build it, and every tie agrees but a guard that changes no result, so one shared builder is accepted by contract. A split that would ask for the download apart from clearing the export is drawn above the two scenarios it would make, in their order; its ties show the effect it would reorder, so it's declined. Both decisions come back after a reload.",
   "start": {
     "screen": "files"
   },
@@ -14,7 +14,7 @@
       "beats": [
         {
           "id": "open",
-          "say": "Open the export use case and its proposal to share one request builder. Both sites stand side by side.",
+          "say": "Open the export use case and its proposal to share one request builder. Both sites stand as circuits, with a numbered tie for each field they're built from.",
           "do": [
             {
               "click": "folder:run-analysis"
@@ -56,13 +56,25 @@
         },
         {
           "id": "fields",
-          "say": "Every field agrees at both sites. Only a guard differs, and it changes no result.",
+          "say": "Back on the proposal, press the continuation's tie. Both sites read where the last page stopped, the same way.",
           "do": [
             {
               "click": "uc:export"
             },
             {
               "click": "prop:request-builder"
+            },
+            {
+              "click": "ptie:4"
+            }
+          ]
+        },
+        {
+          "id": "guard",
+          "say": "The guard's tie has one end. Only the outstanding reads check that the export isn't done, and nothing sets that today.",
+          "do": [
+            {
+              "click": "ptie:7"
             }
           ]
         },
@@ -83,7 +95,7 @@
       "beats": [
         {
           "id": "split",
-          "say": "Now a split that would move the download into a scenario of its own.",
+          "say": "Now the split that would move the download into a scenario of its own. Today's update stands above the two scenarios the split would make.",
           "do": [
             {
               "click": "uc:export"
@@ -95,10 +107,10 @@
         },
         {
           "id": "state",
-          "say": "The two operations share the tab's state and have to happen together, so the evidence says decline.",
+          "say": "Press the first tie. Today the export is cleared in the same update that asks for the download, and split, it's cleared first.",
           "do": [
             {
-              "hover": "decide:separate-download:decline"
+              "click": "ptie:1"
             }
           ]
         },

@@ -64,7 +64,7 @@ export function mapHtml(D, M) {
     out.push(`<g class="fk-marrow is-${a.kind}${a.on ? ' on' : ''}"><path d="${d}" marker-end="url(#fk-map-${a.kind})"/>${s.edge ? '' : `<circle cx="${s.x}" cy="${s.y}" r="4"/>`}<text x="${lx}" y="${ly}" text-anchor="middle">${esc(a.label)}${a.n > 1 ? ` ×${a.n}` : ''}</text></g>`);
   });
   for (const c of chips.values()) {
-    out.push(`<g class="fk-mchip is-${c.kind}${c.on ? ' on' : ''}" data-t="${esc(c.press)}" tabindex="0" role="button" aria-label="${esc(`${c.title}. ${c.says ?? ''}`)}"><title>${esc(c.says ?? c.title)}</title>`);
+    out.push(`<g class="fk-mchip is-${c.kind}${c.on ? ' on' : ''}"${c.press ? ` data-t="${esc(c.press)}" tabindex="0" role="button"` : ''} aria-label="${esc(`${c.title}. ${c.says ?? ''}`)}"><title>${esc(c.says ?? c.title)}</title>`);
     out.push(`<rect class="fk-mframe" data-t="part:map:${esc(c.id)}" x="${c.x - 4}" y="${c.y - 4}" width="${c.w + 8}" height="${c.h + 8}" rx="14"/><rect class="fk-mbox" x="${c.x}" y="${c.y}" width="${c.w}" height="${c.h}" rx="12"/>`);
     out.push(`<g transform="translate(${c.x + 10} ${c.y + 9})">${useGlyph(c.glyph, 16)}</g><text class="fk-mname" x="${c.x + 32}" y="${c.y + 22}">${esc(clip(c.title, (c.w - 44) / 7.2))}</text>`);
     if (c.view) {
@@ -87,3 +87,52 @@ const useGlyph = (g, s) => `<use href="#i-${g}" width="${s}" height="${s}" class
 /** @param {string} t @param {number} n */
 const clip = (t, n) => (t.length > n ? `${t.slice(0, Math.max(3, Math.floor(n) - 1))}…` : t);
 
+
+/**
+ * Circuits one above another on one board, each drawn whole by the shared engine at its own scale, with numbered ties between the parts a
+ * comparison relates: each tie's number on both its ends, a pressed tie's two values opened between them with whether they agree, and a
+ * callout over a part where a case observed something. Every cue of the comparison stands on this one board.
+ *
+ *   stackHtml(D, M)   M = { key, rows: [{ id, label, says?, glyph, marks?, view: { doc, lay }, press?: (part) => press }], ties: [tie], callouts?: [{ row, part, title, lines: [[k, v]], tone }], frame?: [target] }
+ *   tie = { n, label, a: { row, part }, b?: { row, part }, values: [string, string?], same, on? }
+ */
+export function stackHtml(D, M) {
+  const L = D.look.map, gap = L.rgap * 2, head = L.rhead;
+  let y = L.pad;
+  const rows = M.rows.map((/** @type {any} */ r) => { const at = { ...r, y: y + head, w: r.view.lay.w, h: r.view.lay.h }; y += head + r.view.lay.h + gap; return at; });
+  const Wd = Math.max(...rows.map((r) => r.w)) + L.pad * 2, Hd = y - gap + L.pad, x0 = L.pad;
+  const at = new Map(rows.map((r) => [r.id, r]));
+  const box = (/** @type {any} */ e) => { const r = at.get(e.row), p = r?.view.lay.parts.find((/** @type {any} */ z) => z.t === e.part); return p ? { x: x0 + p.x, y: r.y + p.y, w: p.w, h: p.h } : null; };
+  const out = [`<svg class="fk-map fk-stack" viewBox="0 0 ${Wd} ${Hd}" width="${Wd}" height="${Hd}" data-whole="0 0 ${Wd} ${Hd}" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" role="img">`];
+  for (const r of rows) {
+    let mx = x0 + 40 + r.label.length * 9.4;
+    out.push(`<g class="fk-srow"><g transform="translate(${x0} ${r.y - head + 12})">${useGlyph(r.glyph, 22)}</g><text class="fk-mrname" x="${x0 + 32}" y="${r.y - head + 30}">${esc(r.label)}</text>`);
+    for (const m of r.marks ?? []) { const w = 30 + m.word.length * 7.4; out.push(`<g class="fk-mmark tone-${m.tone}"><title>${esc(m.says)}</title><rect x="${mx}" y="${r.y - head + 12}" width="${w}" height="26" rx="13"/><g transform="translate(${mx + 7} ${r.y - head + 17})">${useGlyph(m.glyph, 16)}</g><text x="${mx + 28}" y="${r.y - head + 30}">${esc(m.word)}</text></g>`); mx += w + 8; }
+    if (r.says) out.push(`<text class="fk-mrsays" x="${x0 + 32}" y="${r.y - head + 48}">${esc(r.says)}</text>`);
+    const body = drawCircuit(r.view.lay, { D: D.cm, c: r.view.doc, cap: r.id }).replace(/^<svg[^>]*>/, '<g>').replace(/<\/svg>\s*$/, '</g>')
+      .replace(/data-t="([^"]+)"/g, (/** @type {string} */ _, /** @type {string} */ t) => { const p = r.press?.(t); return p ? `data-t="${esc(p)}"` : `data-p="${esc(t)}"`; });
+    out.push(`<g transform="translate(${x0} ${r.y})">${body}</g></g>`);
+  }
+  // The ties: a number on each end, joined; the one pressed lit, its two values between its ends.
+  for (const t of M.ties) {
+    const a = box(t.a), b = t.b ? box(t.b) : null, tone = t.same ? 'ok' : 'red';
+    if (!a) continue;
+    const end = (/** @type {any} */ p, /** @type {string} */ side) => `<rect class="fk-mframe" data-t="part:tie-${t.n}-${side}" x="${p.x - 8}" y="${p.y - 8}" width="${p.w + 16}" height="${p.h + 16}"/><g class="fk-cbadge fk-tie is-${tone}${t.on ? ' on' : ''}" data-t="ptie:${t.n}" role="button" tabindex="0" transform="translate(${p.x + p.w - 6} ${p.y + 6})"><title>${esc(t.label)}</title><circle r="13"/><text y="5">${t.n}</text></g>`;
+    if (b) out.push(`<path class="fk-tiepath is-${tone}${t.on ? ' on' : ''}" d="M${a.x + a.w - 6} ${a.y + 6} C${a.x + a.w + 60} ${(a.y + b.y) / 2}, ${b.x + b.w + 60} ${(a.y + b.y) / 2}, ${b.x + b.w - 6} ${b.y + 6}"/>`);
+    out.push(end(a, 'a'));
+    if (b) out.push(end(b, 'b'));
+    if (t.on) {
+      const mid = b ? { x: Math.max(a.x + a.w, b.x + b.w) + 40, y: (a.y + b.y) / 2 - 40 } : { x: a.x + a.w + 30, y: a.y - 90 };
+      const vals = t.values.map((/** @type {string} */ v, /** @type {number} */ i) => `<span><small>${i ? '②' : '①'}</small><code>${esc(v ?? '—')}</code></span>`).join('');
+      out.push(`<foreignObject x="${mid.x}" y="${mid.y}" width="380" height="112"><div xmlns="http://www.w3.org/1999/xhtml" class="fk-callout is-${tone} fk-tiecall"><b><i class="fk-tn">${t.n}</i>${esc(t.label)}</b>${vals}<em>${t.same ? '✓' : '✗'}</em></div></foreignObject>`);
+    }
+  }
+  for (const c of M.callouts ?? []) {
+    const p = box(c); if (!p) continue;
+    const h = 34 + 22 * c.lines.length;
+    out.push(`<path class="fk-leader" d="M${p.x + p.w / 2} ${p.y - 6} V${p.y - 24}"/><foreignObject x="${p.x + p.w / 2 - 190}" y="${p.y - 24 - h}" width="380" height="${h}"><div xmlns="http://www.w3.org/1999/xhtml" class="fk-callout is-${c.tone} fk-dobserved"><b>${esc(c.title)}</b>${c.lines.map((/** @type {string[]} */ [k, v]) => `<span><small>${esc(k)}</small><b>${esc(v)}</b></span>`).join('')}</div></foreignObject>`);
+  }
+  out.push('</svg>');
+  const frame = M.frame ?? [];
+  return `<div class="fk-svg fk-csvg fk-cam fk-mapcv" data-cam="${esc(M.key)}" data-frame="${esc(frame.join(' ') || 'whole')}" data-parts="${esc(frame.join(' '))}" data-band="${M.ties.some((/** @type {any} */ t) => t.on) || (M.callouts ?? []).length ? '1' : ''}" role="figure">${out.join('')}</div>`;
+}

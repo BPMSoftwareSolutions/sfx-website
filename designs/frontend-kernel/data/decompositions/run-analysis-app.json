@@ -855,7 +855,11 @@
             "{ ...t.q, page }",
             "{ ...t.q, page }"
           ],
-          "same": true
+          "same": true,
+          "ends": [
+            "value-129",
+            "value-9"
+          ]
         },
         {
           "field": "Page size",
@@ -863,7 +867,11 @@
             "Math.max(...pageSizes)",
             "Math.max(...pageSizes)"
           ],
-          "same": true
+          "same": true,
+          "ends": [
+            "static-125",
+            "static-5"
+          ]
         },
         {
           "field": "Pages",
@@ -871,7 +879,11 @@
             "1",
             "1"
           ],
-          "same": true
+          "same": true,
+          "ends": [
+            "value-128",
+            "value-8"
+          ]
         },
         {
           "field": "Continuation",
@@ -879,7 +891,11 @@
             "t.exporting.after",
             "t.exporting.after"
           ],
-          "same": true
+          "same": true,
+          "ends": [
+            "read-127",
+            "read-7"
+          ]
         },
         {
           "field": "Zone",
@@ -887,7 +903,11 @@
             "S.zone",
             "S.zone"
           ],
-          "same": true
+          "same": true,
+          "ends": [
+            "value-131",
+            "value-11"
+          ]
         },
         {
           "field": "Key",
@@ -895,7 +915,11 @@
             "readOf(…).key",
             "readOf(…).key"
           ],
-          "same": true
+          "same": true,
+          "ends": [
+            "import-132",
+            "import-12"
+          ]
         },
         {
           "field": "Guard",
@@ -904,7 +928,11 @@
             "none"
           ],
           "same": false,
-          "says": "The outstanding reads also check that the export isn't done. Nothing sets done today, so it changes no result, and the builder keeps the guard with its caller."
+          "says": "The outstanding reads also check that the export isn't done. Nothing sets done today, so it changes no result, and the builder keeps the guard with its caller.",
+          "ends": [
+            "test-119",
+            null
+          ]
         }
       ],
       "verdict": {
@@ -935,28 +963,63 @@
       ],
       "compare": [
         {
-          "field": "State written",
+          "field": "The export cleared",
           "sites": [
-            "tab.exporting, S.toast, S.fx in one update",
-            "tab.exporting first, S.fx later"
+            "in the same update as the request",
+            "first, on its own"
           ],
           "same": false,
-          "says": "The split would leave a state where the export is cleared and no download is asked for."
+          "ends": [
+            "call-89",
+            "call-89"
+          ],
+          "says": "The split clears the export before the download is asked for."
         },
         {
-          "field": "Effect order",
+          "field": "The download asked for",
           "sites": [
-            "clear and request together",
-            "clear, then request"
+            "in the same update as the clear",
+            "afterwards, in another scenario"
           ],
           "same": false,
+          "ends": [
+            "value-85",
+            "value-85"
+          ],
           "says": "A reload between the two would lose the download, or a replayed answer would ask twice."
+        },
+        {
+          "field": "State written together",
+          "sites": [
+            "tab.exporting, S.toast and S.fx in one update",
+            "in two updates"
+          ],
+          "same": false,
+          "ends": [
+            "value-86",
+            "value-86"
+          ],
+          "says": "The split would leave a state where the export is cleared and no download is asked for."
         }
       ],
       "verdict": {
         "proposed": "decline",
         "says": "The two operations share the tab's state and must happen together. Keep them as one scenario, grouped visually, and claim no new executable boundary."
-      }
+      },
+      "split": [
+        {
+          "label": "Clear the pending export",
+          "says": "The tab's export cleared and the notice shown, first.",
+          "from": "read-87",
+          "to": "completion-90"
+        },
+        {
+          "label": "Request the download",
+          "says": "The download asked for afterwards, in a scenario of its own.",
+          "from": "read-77",
+          "to": "value-86"
+        }
+      ]
     }
   ],
   "behavior": [
@@ -966,7 +1029,11 @@
       "original": "one download, 1,240 lines",
       "current": "one download, 1,240 lines",
       "proposed": "one download, 1,240 lines",
-      "scope": "parent"
+      "scope": "parent",
+      "on": {
+        "row": "proposed",
+        "part": "variant:requested"
+      }
     },
     {
       "id": "failure",
@@ -974,7 +1041,11 @@
       "original": "failure notice, no download",
       "current": "failure notice, no download",
       "proposed": "failure notice, no download",
-      "scope": "parent"
+      "scope": "parent",
+      "on": {
+        "row": "proposed",
+        "part": "variant:failed"
+      }
     },
     {
       "id": "request",
@@ -982,7 +1053,11 @@
       "original": "same key",
       "current": "same key",
       "proposed": "same key, one builder",
-      "scope": "child"
+      "scope": "child",
+      "on": {
+        "row": "proposed",
+        "part": "operation:next-page-request"
+      }
     },
     {
       "id": "skipped-hour",
@@ -991,7 +1066,11 @@
       "current": "none (null), no chip",
       "proposed": "none (null), no chip",
       "scope": "parent",
-      "earlier": true
+      "earlier": true,
+      "on": {
+        "row": "time",
+        "part": "operation:range"
+      }
     },
     {
       "id": "time-child",
@@ -999,7 +1078,11 @@
       "original": "invalid",
       "current": "invalid",
       "proposed": "invalid",
-      "scope": "child"
+      "scope": "child",
+      "on": {
+        "row": "time",
+        "part": "operation:typed"
+      }
     }
   ]
 }

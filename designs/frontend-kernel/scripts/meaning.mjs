@@ -12,7 +12,10 @@ export function bindMeanings(meaning, inspections, reader) {
     const m = meaning.inspections[shipped.id];
     if (!m) continue;
     // The writing as the page works it out from what is shipped, by the same rules.
-    const I = { ...shipped, ...writingOf(writeController(shipped.code, reader, { file: shipped.id, options: shipped.options })) };
+    // The writing as the page works it out from what is shipped, by the same rules: the file, and each file it can be followed into.
+    const own = writingOf(writeController(shipped.code, reader, { file: shipped.id, options: shipped.options }));
+    const helpers = (shipped.helpers ?? []).flatMap((/** @type {any} */ h) => writingOf(writeController(h.code, reader, { file: `${shipped.id.replace(/-app$/, '')}-${h.id}`, options: shipped.options })).circuits);
+    const I = { ...shipped, ...own, circuits: [...own.circuits, ...helpers] };
     const rels = relationsOf(reader, I.circuits);
     for (const [id, x] of Object.entries(/** @type {Record<string, any>} */ (m.circuits))) {
       const c = I.circuits.find((/** @type {any} */ y) => y.id === id);

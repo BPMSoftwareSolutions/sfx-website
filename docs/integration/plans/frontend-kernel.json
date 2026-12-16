@@ -4,7 +4,7 @@
   "title": "The frontend kernel",
   "doc": "frontend-kernel-integration.md",
   "dependsOn": ["sej-engine", "coding-agent"],
-  "about": "The console's files run as SEJ on node-page, the Node kernel's law in the page, with thirteen host providers for what only a browser can do. A file's mechanics are detected and its SEJ written by rule, every form credited; the model names, types, writes the spec, interprets the steps for review and reads what no rule writes. Each file is held by parity and fixtures, then replaced by digest, in use-case order. A project is authored in the IDE, its source, circuit and preview linked, and runs only as a revision.",
+  "about": "The console's files run as SEJ on node-page with thirteen host providers, each file's mechanics detected and its SEJ written by rule, every form credited, held by parity and fixtures and replaced by digest in use-case order. A project is authored in the IDE and runs only as a revision. A converted file's inspection opens on what someone can do in it, drawn on the circuit; every line selects its SEJ; reviews and decisions are kept by revision.",
   "kernels": { "design": "frontend-kernel", "file": "data/kernels.json" },
   "surfaces": [
     {
@@ -24,10 +24,10 @@
   "designs": [
     {
       "id": "frontend-kernel",
-      "scenes": ["navigation", "playback-clock", "load", "stock", "click", "inspect-difference", "inspect-skipped"],
+      "scenes": ["navigation", "playback-clock", "load", "stock", "click", "inspect-difference", "inspect-skipped", "inspect-operands", "inspect-gap", "inspect-helper", "inspect-repair", "inspect-keyboard", "inspect-export", "inspect-correct", "inspect-overview", "inspect-export-flow", "inspect-proposals", "inspect-structure"],
       "surface": "frontend-kernel",
       "replay": "live-circuit/circuit/agent/frontend/scenes.test.mjs",
-      "contracts": ["kernel", "mechanics", "module", "parity", "fixtures", "view", "inventory", "uses", "surface", "look", "scene", "ties", "ide", "project", "inspect", "inspection", "meaning"],
+      "contracts": ["kernel", "mechanics", "module", "parity", "fixtures", "view", "inventory", "uses", "surface", "look", "scene", "ties", "ide", "project", "inspect", "inspection", "meaning", "reader", "decomposition", "coherence"],
       "styles": ["styles/frontend.css"]
     }
   ],

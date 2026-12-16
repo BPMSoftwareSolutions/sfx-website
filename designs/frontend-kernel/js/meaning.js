@@ -58,13 +58,20 @@ export function interpretationOf(D, I, id) {
   /** @type {Record<string, [string, string]>} */ const steps = {};
   /** @type {Record<string, string[]>} */ const forms = {};
   const unknown = new Set();
+  // An interpretation names code: in another writing of the same code (a design case, a newer pair) a step takes the name of the step
+  // read from the same range by the same form; a step only that writing has takes its pair's own interpretation, where one names it.
+  const base = I.base?.circuits.find((/** @type {any} */ y) => y.id === id), byCode = new Map((base?.trace ?? []).map((/** @type {any} */ t) => [`${t.span}|${t.form}`, t.at]));
+  const own = { ...(I.pair ? D.meaning.inspections[I.id]?.pairs?.[I.pair]?.circuits[id]?.steps ?? {} : {}), ...(I.variant ? D.meaning.inspections[I.id]?.variants?.[I.variant]?.circuits[id]?.steps ?? {} : {}) };
+  const spanOf = (/** @type {number[]} */ sp) => (I.toBase ? sp.map((/** @type {number} */ o, /** @type {number} */ i) => (i ? (I.toBase(o - 1) ?? NaN) + 1 : I.toBase(o))) : sp);
+  const nameOf = (/** @type {any} */ s) => { if (!base) return s.name; const t = c.trace.find((/** @type {any} */ y) => y.at === s.name); return (t && byCode.get(`${spanOf(t.span)}|${t.form}`)) ?? (s.name === 'answer' ? 'answer' : null); };
   for (const s of c.source.steps) {
-    const p = x?.steps[s.name];
+    const was = nameOf(s), p = own[s.name] ?? (was ? x?.steps[was] : null);
     if (p) steps[s.name] = p;
     else { const f = knownOf(D, I, c, s); steps[s.name] = [f[0], K.says]; forms[s.name] = f; unknown.add(s.name); }
   }
   const current = !!x && x.basis === sha256(canonical(c.source)), names = c.source.steps.map((/** @type {any} */ s) => s.name);
-  const groups = (x?.groups ?? []).map((/** @type {any} */ g) => ({ id: g.id, label: g.label, says: g.says, steps: names.slice(names.indexOf(g.from), names.indexOf(g.to) + 1) })).filter((/** @type {any} */ g) => g.steps.length);
+  const back = new Map(c.source.steps.map((/** @type {any} */ s) => [nameOf(s), s.name])), at = (/** @type {string} */ n) => names.indexOf(back.get(n) ?? n);
+  const groups = (x?.groups ?? []).map((/** @type {any} */ g) => ({ id: g.id, label: g.label, ...(g.short ? { short: g.short } : {}), says: g.says, steps: names.slice(at(g.from), at(g.to) + 1) })).filter((/** @type {any} */ g) => g.steps.length);
   const out = { title: x?.title ?? c.says, purpose: x?.purpose ?? K.says, steps, forms, ...(current && x.requests ? { requests: x.requests } : {}), unknown, stale: !!x && !current, interpreted: !!x, groups };
   readings.set(key, out);
   return out;

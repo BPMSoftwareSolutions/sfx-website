@@ -941,3 +941,9 @@ mark.fk-by.is-model { background: color-mix(in srgb, var(--violet) 26%, transpar
 .fk-dpropbox .fk-dprop { font-size: 10px; padding: 1px 7px; gap: 3px; } .fk-dpropbox .fk-dprop .ic { width: 11px; height: 11px; }
 .fk-band[data-t] { cursor: pointer; } .fk-band[data-t]:is(:hover, :focus-visible) rect { stroke: var(--blue); stroke-dasharray: none; }
 .fk-inboard .fk-dstrip { flex-wrap: nowrap; overflow-x: auto; padding: 4px 10px; } .fk-inboard .fk-dstrip > * { flex: none; }
+.fk-purposes { margin-left: 8px; max-width: 60%; overflow-x: auto; flex-wrap: nowrap; } .fk-purposes .seg-b { white-space: nowrap; font-size: 11.5px; }
+.fk-stack .fk-tie circle { fill: var(--panel); stroke: var(--green); stroke-width: 2.5; } .fk-stack .fk-tie text { fill: var(--ink); font: 700 13px Inter, system-ui, sans-serif; text-anchor: middle; }
+.fk-stack .fk-tie.is-red circle { stroke: var(--red); } .fk-stack .fk-tie { cursor: pointer; } .fk-stack .fk-tie.on circle { fill: var(--gold); stroke: var(--gold); } .fk-stack .fk-tie.on text { fill: #1d1500; }
+.fk-stack .fk-tiepath { fill: none; stroke: color-mix(in srgb, var(--green) 55%, transparent); stroke-width: 2; stroke-dasharray: 6 5; } .fk-stack .fk-tiepath.is-red { stroke: color-mix(in srgb, var(--red) 60%, transparent); } .fk-stack .fk-tiepath.on { stroke: var(--gold); stroke-width: 3.5; stroke-dasharray: none; }
+.fk-tiecall { display: grid; gap: 4px; } .fk-tiecall b { display: flex; align-items: center; gap: 6px; } .fk-tiecall span { display: flex; gap: 8px; align-items: baseline; } .fk-tiecall code { font-size: 12px; } .fk-tiecall em { font-style: normal; font-weight: 800; justify-self: end; }
+.fk-stack .fk-srow .gl { color: var(--ink2); }

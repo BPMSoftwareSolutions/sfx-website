@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/designs/frontend-kernel/coherence.draft.json",
+  "title": "A coherent circuit",
+  "description": "data/coherence.json: the bounds every circuit the inspection draws holds. A circuit is drawn only when it is coherent: its title and purpose its interpretation's (never a rule's sentence, an identifier or the mark for a purpose unknown), every step it draws named by that interpretation, at most `operations` steps and `decisions` tests, every name drawn whole, and at least `steps` step. A circuit over the bounds is drawn as its composition of purposes (its interpretation's groups, which then cover every step), each purpose a step that opens its own circuit; with a step open, the purpose holding it is drawn. scripts/check.mjs holds every circuit every scene draws to it, at every beat.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "about",
+    "operations",
+    "decisions",
+    "steps",
+    "words"
+  ],
+  "properties": {
+    "$schema": {
+      "const": "../contracts/coherence.draft.schema.json"
+    },
+    "about": {
+      "type": "string",
+      "minLength": 1
+    },
+    "operations": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "The most steps a circuit drawn whole may have."
+    },
+    "decisions": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "The most tests (decisions) a circuit drawn whole may have."
+    },
+    "steps": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "The fewest steps a drawn circuit has: never an empty board."
+    },
+    "words": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "composed",
+        "unit",
+        "all"
+      ],
+      "properties": {
+        "composed": {
+          "type": "string",
+          "minLength": 1
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1
+        },
+        "all": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}

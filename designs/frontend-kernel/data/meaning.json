@@ -543,49 +543,56 @@
               "label": "Is the field empty?",
               "says": "An empty field is no filter, so the time is left unset. This exit stays separate from an invalid time.",
               "from": "value-1",
-              "to": "completion-4"
+              "to": "completion-4",
+              "short": "Field empty?"
             },
             {
               "id": "offset",
               "label": "Does the time carry its own offset?",
               "says": "A time typed with Z or an offset names one instant whatever the zone, so it is parsed as it is.",
               "from": "pattern-5",
-              "to": "completion-11"
+              "to": "completion-11",
+              "short": "Own offset?"
             },
             {
               "id": "find",
               "label": "Find matching instants in this zone",
               "says": "Read the wall time on the selected zone's clock: no instant in a skipped hour, two in a repeated one.",
               "from": "import-12",
-              "to": "read-14"
+              "to": "read-14",
+              "short": "Find instants"
             },
             {
               "id": "exists",
               "label": "Does this local time exist?",
               "says": "One or more matches chooses an instant. No matches marks the time invalid.",
               "from": "test-15",
-              "to": "test-15"
+              "to": "test-15",
+              "short": "Time exists?"
             },
             {
               "id": "choose",
               "label": "One or more matches: choose an instant",
               "says": "Take the occurrence the person picked, or the first, and never one past the last.",
               "from": "when-16",
-              "to": "read-23"
+              "to": "read-23",
+              "short": "Choose an instant"
             },
             {
               "id": "invalid",
               "label": "No matches: mark the time invalid",
               "says": "Ask the page for the invalid time marker, so the caller can tell an impossible time from an empty field.",
               "from": "when-24",
-              "to": "global-25"
+              "to": "global-25",
+              "short": "Mark it invalid"
             },
             {
               "id": "result",
               "label": "Hand back the time",
               "says": "Return the chosen instant, or the invalid marker, to the range reader.",
               "from": "value-26",
-              "to": "answer"
+              "to": "answer",
+              "short": "Hand back time"
             }
           ]
         },
@@ -597,8 +604,106 @@
             "bind-46": ["Bind reader zone", "Make the selected zone available to the function that reads each field."],
             "let-47": ["Keep field reader", "Reuse one reader for both ends of this time range."],
             "apply-56": ["Read start time", "Pass the From text and its own choice of occurrence to the reader."],
-            "apply-66": ["Read end time", "Pass the To text and its separate choice of occurrence to the same reader."]
-          }
+            "apply-66": ["Read end time", "Pass the To text and its separate choice of occurrence to the same reader."],
+            "read-38": ["Typed command?", "Whether the person typed the range."],
+            "test-39": ["Range was typed?", "Decides whether the typed bounds are read."],
+            "when-40": ["Typed range", "This arm reads what was typed."],
+            "read-41": ["Look for zones", "The look the zones are kept in."],
+            "read-42": ["Known zones", "Every zone the explorer offers."],
+            "read-43": ["Chosen zone", "The zone the person selected."],
+            "read-44": ["Zone rules", "The selected zone's offsets and changes."],
+            "let-45": ["Keep the zone", "The zone every typed bound is read in."]
+          },
+          "groups": [
+            {
+              "id": "clear",
+              "label": "Is the filter being cleared?",
+              "short": "Filter cleared?",
+              "says": "A clear command, or none, leaves no time filter.",
+              "from": "value-1",
+              "to": "completion-8"
+            },
+            {
+              "id": "keep",
+              "label": "Keep the time filter as it was",
+              "short": "Current filter",
+              "says": "The filter the query holds, or the grain's own time field.",
+              "from": "read-9",
+              "to": "let-17"
+            },
+            {
+              "id": "field",
+              "label": "A field is chosen",
+              "short": "Field chosen",
+              "says": "Filter on another time field, keeping the rest.",
+              "from": "read-18",
+              "to": "completion-23"
+            },
+            {
+              "id": "rolling",
+              "label": "A rolling window is chosen",
+              "short": "Rolling window",
+              "says": "The last hours or days, rolling with the clock.",
+              "from": "read-24",
+              "to": "completion-37"
+            },
+            {
+              "id": "zone",
+              "label": "Typed: the zone and the time reader",
+              "short": "Zone and reader",
+              "says": "The selected zone, and the reader each typed bound goes through.",
+              "from": "read-38",
+              "to": "let-47"
+            },
+            {
+              "id": "typed",
+              "label": "Read From and To in the zone",
+              "short": "Read From and To",
+              "says": "Each bound read in the zone, with its own choice of occurrence.",
+              "from": "read-48",
+              "to": "let-67"
+            },
+            {
+              "id": "range",
+              "label": "Hand back the typed range",
+              "short": "Typed range",
+              "says": "The two instants, and what was typed, kept for the next look.",
+              "from": "read-68",
+              "to": "completion-99"
+            },
+            {
+              "id": "exact",
+              "label": "An exact range is given",
+              "short": "Exact range",
+              "says": "Two instants given as text, each read as ticks.",
+              "from": "read-100",
+              "to": "completion-132"
+            },
+            {
+              "id": "hours",
+              "label": "Hours of the day are chosen",
+              "short": "Hours chosen",
+              "says": "Only these hours of each day.",
+              "from": "read-133",
+              "to": "completion-139"
+            },
+            {
+              "id": "weekdays",
+              "label": "Days of the week are chosen",
+              "short": "Weekdays chosen",
+              "says": "Only these days of the week.",
+              "from": "read-140",
+              "to": "completion-146"
+            },
+            {
+              "id": "same",
+              "label": "Nothing else asked: keep it",
+              "short": "Keep as it was",
+              "says": "Any other command keeps the filter as it was.",
+              "from": "completion-147",
+              "to": "answer"
+            }
+          ]
         },
         "run-analysis-app-export-answered": {
           "basis": "sha256:2d04f91bc2073ec97dcb07f7bf78162e1f340b86411a166842dc52791a118088",
@@ -611,70 +716,80 @@
               "label": "Ask for the page this export expects",
               "says": "Work out the read the pending export is waiting for: the same query, the largest page, from where the last page stopped.",
               "from": "read-1",
-              "to": "let-13"
+              "to": "let-13",
+              "short": "Expected page request"
             },
             {
               "id": "belongs",
               "label": "Does this answer belong to the export?",
               "says": "Ignore an unrelated answer so it cannot change the pending export.",
               "from": "read-14",
-              "to": "completion-19"
+              "to": "completion-19",
+              "short": "Belongs to the export?"
             },
             {
               "id": "ok",
               "label": "Did the page request succeed?",
               "says": "If the matching request failed, clear the pending export and show the failure.",
               "from": "read-20",
-              "to": "completion-35"
+              "to": "completion-35",
+              "short": "Page read succeeded?"
             },
             {
               "id": "page",
               "label": "Read the page",
               "says": "Read where this page sits in the whole result: its continuation and how many rows matched.",
               "from": "read-36",
-              "to": "let-38"
+              "to": "let-38",
+              "short": "Read the page"
             },
             {
               "id": "append",
               "label": "Append this page to the export rows",
               "says": "Keep previously collected rows and append the rows from the current answer in order.",
               "from": "read-39",
-              "to": "let-44"
+              "to": "let-44",
+              "short": "Append the page rows"
             },
             {
               "id": "more",
               "label": "Are there more pages?",
               "says": "More pages keeps the rows and the continuation for the next read. Last page continues to formatting.",
               "from": "read-45",
-              "to": "completion-51"
+              "to": "completion-51",
+              "short": "More pages?"
             },
             {
               "id": "columns",
               "label": "Last page: choose visible columns",
               "says": "Keep the IDs of columns marked for display for the selected grain.",
               "from": "read-52",
-              "to": "let-62"
+              "to": "let-62",
+              "short": "Choose columns"
             },
             {
               "id": "lines",
               "label": "Format each row as a JSON line",
               "says": "Use only the chosen columns. Write missing values as null.",
               "from": "bind-63",
-              "to": "let-65"
+              "to": "let-65",
+              "short": "Rows as JSON lines"
             },
             {
               "id": "count",
               "label": "Count the matched rows",
               "says": "Use the count the last page gave, or the one the export kept from an earlier page.",
               "from": "read-66",
-              "to": "let-76"
+              "to": "let-76",
+              "short": "Count matched rows"
             },
             {
               "id": "download",
               "label": "Request the JSONL download",
               "says": "Join the lines, request a download and clear the pending export. This step alone cannot prove that a file reached disk.",
               "from": "read-77",
-              "to": "answer"
+              "to": "answer",
+              "short": "Request the download"
             }
           ],
           "steps": {
@@ -770,6 +885,156 @@
             "completion-90": ["Return the request", "Hand back the state, the download among its effects."],
             "answer": ["Hand back state", "The caller gets the new page state."]
           }
+        },
+        "run-analysis-app-with-tab": {
+          "basis": "sha256:36727fb5dc7d2a5856ecc8077f2a5befa2355a48a8678e0eeba6271cceaec1d0",
+          "origin": "inferred",
+          "title": "Update one tab",
+          "purpose": "Replace the tab with this id by what the change makes of it, and keep every other tab as it was.",
+          "steps": {
+            "read-1": ["All the tabs", "Every tab the workspace has open."],
+            "bind-2": ["Replace one tab fn", "For each tab: the change for the one with this id, the tab itself for the rest."],
+            "method-3": ["Replace the tab", "The tabs, the one with this id changed."],
+            "value-4": ["State with tabs", "The workspace with its tabs replaced."],
+            "completion-5": ["Return the state", "Hand back the workspace."],
+            "answer": ["Hand back state", "The caller gets the new workspace."]
+          }
+        },
+        "run-analysis-app-reads-of": {
+          "basis": "sha256:d86fe8e50362c160f04f762cee636ed43ac699fbfc1fe4ac36dfa71f41e277f4",
+          "origin": "inferred",
+          "title": "List the outstanding reads",
+          "purpose": "Name every read the workspace needs for what is open, each once; the page makes those not yet answered.",
+          "groups": [
+            {
+              "id": "base",
+              "label": "The tree and package evidence",
+              "short": "Tree and packages",
+              "says": "The object tree, and each cited run a package still has to read.",
+              "from": "value-1",
+              "to": "fold-8"
+            },
+            {
+              "id": "active",
+              "label": "Find the open tab",
+              "short": "Open tab",
+              "says": "Everything after this reads for the tab in view.",
+              "from": "call-9",
+              "to": "let-10"
+            },
+            {
+              "id": "documents",
+              "label": "A claim, run or comparison's reads",
+              "short": "Claims, runs, compares",
+              "says": "What a claim, a run, a comparison or an analysis draws.",
+              "from": "read-11",
+              "to": "fold-49"
+            },
+            {
+              "id": "others",
+              "label": "A package, session, new run, object or SQL's reads",
+              "short": "Other documents",
+              "says": "What a package, a session, a new run, an object or SQL Studio draws.",
+              "from": "read-50",
+              "to": "when-79"
+            },
+            {
+              "id": "explorer",
+              "label": "The explorer's rows",
+              "short": "Explorer rows",
+              "says": "The explorer's read, and the same over all history when the person's own runs have none.",
+              "from": "call-80",
+              "to": "apply-111"
+            },
+            {
+              "id": "export",
+              "label": "Ask for the export's next page",
+              "short": "Export next page",
+              "says": "While an export is pending, the read for its next page.",
+              "from": "read-112",
+              "to": "apply-133"
+            },
+            {
+              "id": "suggest",
+              "label": "Suggestions and the calendar",
+              "short": "Suggestions",
+              "says": "What the search box suggests, and the calendar's days.",
+              "from": "call-134",
+              "to": "apply-145"
+            },
+            {
+              "id": "answer",
+              "label": "Hand back the reads",
+              "short": "The reads",
+              "says": "Every read named once.",
+              "from": "completion-146",
+              "to": "answer"
+            }
+          ],
+          "steps": {
+            "read-112": ["Pending export", "The export the tab has pending, if any."],
+            "test-113": ["Export pending?", "Only a pending export asks for a page."],
+            "when-114": ["Check if done", "This side runs only with an export pending."],
+            "read-115": ["Export state", "The pending export again, for its done mark."],
+            "read-116": ["Done flag", "Whether the export says it is done."],
+            "value-117": ["Not done", "The export hasn't said it is done."],
+            "value-118": ["Pending and open", "An export that is pending and not done."],
+            "test-119": ["Ask for a page?", "Decides whether the next page is read."],
+            "when-120": ["Export open", "This arm asks for the next page."],
+            "read-121": ["The tab's query", "The export repeats the tab's query."],
+            "read-122": ["The look", "Page sizes live in the look."],
+            "read-123": ["Explorer look", "The explorer's part of the look."],
+            "read-124": ["Page sizes", "Every page size the explorer offers."],
+            "static-125": ["Largest page", "An export reads the largest page there is."],
+            "read-126": ["Export progress", "Where the export has got to."],
+            "read-127": ["Resume after", "Where the last page stopped."],
+            "value-128": ["One page request", "One page of the largest size, after where it stopped."],
+            "value-129": ["Query for the page", "The tab's query with this page in place of its own."],
+            "read-130": ["Selected zone", "Times are read in the zone the person chose."],
+            "value-131": ["Zone for the read", "The zone the read is made in."],
+            "import-132": ["Build the page read", "The read and its key, as the answer will be matched by."],
+            "apply-133": ["Ask for the page", "Add the read, once, to the outstanding reads."]
+          }
+        },
+        "run-analysis-time-from-wall": {
+          "basis": "sha256:0ed4fe517cbed573c9237f852cd4cdf10765ce8eed27de3aaf5ee79cded47cb7",
+          "origin": "inferred",
+          "title": "Find the instants a wall time names",
+          "purpose": "Read a wall time in a zone: no instant in a skipped hour, one in an ordinary hour, two in a repeated one, earliest first.",
+          "steps": {
+            "static-1": ["Text of the time", "The time as text."],
+            "pattern-2": ["Offset pattern", "A trailing Z or offset."],
+            "method-3": ["Drop any offset", "The wall time without an offset of its own."],
+            "call-4": ["Read as ticks", "The wall time as if it were UTC."],
+            "let-5": ["Keep naive ticks", "The wall time, before any zone."],
+            "static-6": ["Unreadable?", "Whether the text is a time at all."],
+            "test-7": ["Time unreadable?", "An unreadable time names no instant."],
+            "when-8": ["Unreadable time", "This arm runs for text that isn't a time."],
+            "value-9": ["No instants", "An empty list."],
+            "completion-10": ["Return none", "Hand back no instants."],
+            "read-11": ["Fixed offset", "A zone with one offset all year."],
+            "value-12": ["Has a fixed offset?", "Whether the zone keeps one offset."],
+            "test-13": ["Zone is fixed?", "Decides which offsets to try."],
+            "when-14": ["Fixed zone", "This arm tries the one offset."],
+            "read-15": ["The fixed offset", "The zone's one offset."],
+            "value-16": ["Only that offset", "The one offset to try."],
+            "when-17": ["Zone with seasons", "This arm tries both offsets."],
+            "read-18": ["Standard offset", "The zone's winter offset."],
+            "read-19": ["Daylight offset", "The zone's summer offset."],
+            "value-20": ["Both offsets", "Standard and daylight."],
+            "value-21": ["Offsets to try", "The offsets the zone can be at."],
+            "let-22": ["Keep offsets", "The offsets to try."],
+            "new-23": ["Distinct offsets", "Each offset once."],
+            "value-24": ["Offset list", "The distinct offsets, in order."],
+            "bind-25": ["Shift by offset fn", "The instant the wall time names at one offset."],
+            "method-26": ["Candidate instants", "One instant for each offset."],
+            "bind-27": ["Zone shows it? fn", "Whether the zone's clock shows this wall time at that instant."],
+            "method-28": ["Keep times shown", "Drop the instants the zone never shows: a skipped hour keeps none."],
+            "bind-29": ["Earliest first fn", "Two instants by their order."],
+            "method-30": ["Sort the instants", "Earliest first."],
+            "completion-31": ["Return the instants", "Hand back the instants found."],
+            "answer": ["Hand back instants", "The caller gets none, one or two instants."]
+          }
         }
       },
       "revision": {
@@ -782,6 +1047,40 @@
         "consumers": {
           "read-14": "test-15",
           "read-20": "operate-21"
+        }
+      },
+      "pairs": {
+        "repaired": {
+          "says": "What inference proposed for the steps only the repaired writing has, read on that writing.",
+          "circuits": {
+            "run-analysis-app-read": {
+              "steps": {
+                "value-25": ["Invalid time record", "A record that says the time never occurred, which JSON carries, where NaN was."],
+                "when-24": ["No matching time?", "Take the invalid-time branch when the zone has no instant for the entered clock time."],
+                "value-26": ["Resolve local time", "The chosen instant, or the invalid time record."],
+                "completion-27": ["Finish time lookup", "Return the instant or the record."]
+              }
+            },
+            "run-analysis-app-export-answered": {
+              "steps": {
+                "read-79": ["Query for the name", "The query, for the file name."],
+                "read-80": ["Grain for the name", "The grain names the file."],
+                "value-81": ["Export file name", "The file is named export- and its grain."]
+              }
+            }
+          }
+        }
+      },
+      "variants": {
+        "omitted-branch": {
+          "says": "What inference proposed, from its SEJ alone, for the design case's step whose origin the trace does not record.",
+          "circuits": {
+            "run-analysis-app-read": {
+              "steps": {
+                "value-12": ["Pick a position", "The occurrence asked for, or the first: read from the step itself, since no code is recorded for it."]
+              }
+            }
+          }
         }
       }
     }

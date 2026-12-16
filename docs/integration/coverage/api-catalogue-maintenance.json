@@ -17964,12 +17964,12 @@
       {
         "design": "frontend-kernel",
         "name": "look",
-        "digest": "sha256:66d0be9813408d2a07bce5c5f257e49c07082af2c0faeb20e35bbef640a8d2eb"
+        "digest": "sha256:e8f8da806b15334b77dd7296336c2dbe7b7277dc8fe5615f8e3a922a74d5f9c5"
       },
       {
         "design": "frontend-kernel",
         "name": "scene",
-        "digest": "sha256:bfb5997d5de3ea5e6ede79f7f61c3b24b55715f6134a3e6241ebfe2425c12218"
+        "digest": "sha256:11332fea7ca09295ce6b6687e904ebcc0d1473e356a65daf22fa3f9965e3cd48"
       },
       {
         "design": "capability-foundation",
@@ -18026,7 +18026,7 @@
       {
         "design": "frontend-kernel",
         "name": "styles/frontend.css",
-        "digest": "sha256:efbfadd59212fecdadda6d986bce92e02acdea0b421630d0344bf2863cc9eaef"
+        "digest": "sha256:42b4afb4b7c50d48d234a966a92475789702192a01470a267554f769495a0a8f"
       },
       {
         "design": "capability-foundation",
