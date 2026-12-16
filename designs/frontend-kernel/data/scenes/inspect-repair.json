@@ -1,0 +1,157 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "inspect-repair",
+  "inspects": "run-analysis-app",
+  "pairs": [
+    "first",
+    "checked",
+    "repaired"
+  ],
+  "pair": "checked",
+  "title": "Review after a repair",
+  "about": "The skipped hour still differs on the checked pair when a repair lands: the original now marks an invalid time with a record JSON can carry, the download is renamed, and time.js changed under it. The old difference stays open beside the newer pair, stale for it. The newer pair's comparison was interrupted, the first pair's original was never retained, and a link to the earlier pair says so when it opens.",
+  "start": {
+    "screen": "files"
+  },
+  "chapters": [
+    {
+      "id": "old",
+      "title": "The difference on the checked pair",
+      "beats": [
+        {
+          "id": "open",
+          "say": "Open the app and select NaN on line 605.",
+          "do": [
+            {
+              "click": "folder:run-analysis"
+            },
+            {
+              "click": "insp:run-analysis-app"
+            },
+            {
+              "type": "input:insp-goto",
+              "text": "605"
+            },
+            {
+              "click": "goto"
+            },
+            {
+              "click": "at:605:257"
+            }
+          ]
+        },
+        {
+          "id": "differs",
+          "say": "Apply the skipped hour and open its first difference. NaN against null, on the checked pair.",
+          "do": [
+            {
+              "click": "case:skipped-hour"
+            },
+            {
+              "click": "apply"
+            },
+            {
+              "click": "first"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "newer",
+      "title": "A newer pair",
+      "beats": [
+        {
+          "id": "repaired",
+          "say": "Open the pair after the repair. The selection moves with the code, to what replaced NaN.",
+          "do": [
+            {
+              "click": "pair:repaired"
+            }
+          ]
+        },
+        {
+          "id": "changes",
+          "say": "What changed is listed with each edit, line by line, and time.js changed too, under the reader.",
+          "do": [
+            {
+              "hover": "qa:agree"
+            }
+          ]
+        },
+        {
+          "id": "interrupted",
+          "say": "This pair's comparison stopped after one of three cases. Nothing after that was compared, and nothing is claimed for it.",
+          "do": [
+            {
+              "hover": "pair:repaired"
+            }
+          ]
+        },
+        {
+          "id": "stale",
+          "say": "The checked pair's difference stays open beside it, marked stale. It can't qualify the newer pair.",
+          "do": [
+            {
+              "hover": "qa:agree"
+            }
+          ]
+        },
+        {
+          "id": "first",
+          "say": "The first pair's original was never retained. Its code can't be shown or compared, and your selection waits for another pair.",
+          "do": [
+            {
+              "click": "pair:first"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "links",
+      "title": "Links to each pair",
+      "beats": [
+        {
+          "id": "valid",
+          "say": "On the newest pair, copy the link and open it. It reopens exactly what it names.",
+          "do": [
+            {
+              "click": "pair:repaired"
+            },
+            {
+              "click": "link:copy"
+            },
+            {
+              "click": "link:open"
+            }
+          ]
+        },
+        {
+          "id": "stalelink",
+          "say": "Now copy a link on the checked pair and open it. It opens the pair it names, and says a newer one exists.",
+          "do": [
+            {
+              "click": "pair:checked"
+            },
+            {
+              "click": "link:copy"
+            },
+            {
+              "click": "link:open"
+            }
+          ]
+        },
+        {
+          "id": "newest",
+          "say": "Open the newest pair from there. The reviewer lands on the current evidence.",
+          "do": [
+            {
+              "click": "pair:repaired"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

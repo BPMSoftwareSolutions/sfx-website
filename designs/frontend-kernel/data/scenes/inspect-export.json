@@ -1,0 +1,134 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "inspect-export",
+  "inspects": "run-analysis-app",
+  "title": "Understand two lists without reading code",
+  "about": "The export handler keeps two lists: the rows collected page by page, and the columns a line is written with. Read by purpose, the circuit says when the download is requested, only after the last page. Pressing each list's purpose lights its own line, its SEJ, its inputs and the step that uses it. Technical IDs come and go without losing the selection, and a search by name or by ID opens the same step.",
+  "start": {
+    "screen": "files"
+  },
+  "chapters": [
+    {
+      "id": "find",
+      "title": "Find it by name",
+      "beats": [
+        {
+          "id": "open",
+          "say": "Open the app and search for the export handler by its name.",
+          "do": [
+            {
+              "click": "folder:run-analysis"
+            },
+            {
+              "click": "insp:run-analysis-app"
+            },
+            {
+              "type": "input:insp-find",
+              "text": "Prepare a paged export"
+            },
+            {
+              "click": "find"
+            }
+          ]
+        },
+        {
+          "id": "found",
+          "say": "Open it. The circuit reads by purpose, so the code can stay folded.",
+          "do": [
+            {
+              "click": "found:run-analysis-app-export-answered"
+            },
+            {
+              "click": "wide:board"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pages",
+      "title": "When the download is requested",
+      "beats": [
+        {
+          "id": "more",
+          "say": "Are there more pages? With more pages, it keeps the rows and where to continue, and waits for the next page.",
+          "do": [
+            {
+              "click": "group:more"
+            }
+          ]
+        },
+        {
+          "id": "last",
+          "say": "Only the last page goes on, to choose the columns, write each row as a line, and request the JSONL download.",
+          "do": [
+            {
+              "click": "group:download"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lists",
+      "title": "Two lists with different jobs",
+      "beats": [
+        {
+          "id": "append",
+          "say": "Press Append this page to the export rows. The original lights line 626, where the rows so far and the page's rows are joined.",
+          "do": [
+            {
+              "click": "wide:board"
+            },
+            {
+              "click": "group:append"
+            },
+            {
+              "click": "dest:5"
+            }
+          ]
+        },
+        {
+          "id": "columns",
+          "say": "Now press Choose visible columns. Line 628 lights instead, with its own SEJ, its inputs and the step that uses it.",
+          "do": [
+            {
+              "click": "group:columns"
+            },
+            {
+              "click": "dest:11"
+            }
+          ]
+        },
+        {
+          "id": "ids",
+          "say": "Technical IDs show the step names on demand. Turn them off again, and the selection hasn't moved.",
+          "do": [
+            {
+              "click": "names"
+            },
+            {
+              "click": "names"
+            }
+          ]
+        },
+        {
+          "id": "byid",
+          "say": "Search by an ID and you land on the same step a click on its name opens.",
+          "do": [
+            {
+              "type": "input:insp-find",
+              "text": "let-44"
+            },
+            {
+              "click": "find"
+            },
+            {
+              "click": "found:run-analysis-app-export-answered/let-44"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,133 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "inspect-helper",
+  "inspects": "run-analysis-app",
+  "title": "Repeated work across files",
+  "about": "The reader of a typed time calls fromWall, which time.js gives it, once for From and once for To. Following the call into time.js keeps each visit's own request and answer, so a skipped hour's empty answer is never lent to the next visit. The filter chip the converted side doesn't draw stays in view, and the way back lands on the call, where it was.",
+  "start": {
+    "screen": "files"
+  },
+  "chapters": [
+    {
+      "id": "call",
+      "title": "The call in app.js",
+      "beats": [
+        {
+          "id": "open",
+          "say": "Open the app and go to line 605, where the reader of a typed time calls fromWall.",
+          "do": [
+            {
+              "click": "folder:run-analysis"
+            },
+            {
+              "click": "insp:run-analysis-app"
+            },
+            {
+              "type": "input:insp-goto",
+              "text": "605"
+            },
+            {
+              "click": "goto"
+            }
+          ]
+        },
+        {
+          "id": "case",
+          "say": "Apply the skipped hour, so both visits have a run to look at.",
+          "do": [
+            {
+              "click": "case:skipped-hour"
+            },
+            {
+              "click": "apply"
+            }
+          ]
+        },
+        {
+          "id": "select",
+          "say": "Click fromWall. It's a call into another file, and the selection says which one.",
+          "do": [
+            {
+              "click": "at:605:181"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "helper",
+      "title": "Inside time.js",
+      "beats": [
+        {
+          "id": "follow",
+          "say": "Follow it into time.js. The file is pinned by its digest, and fromWall is selected there.",
+          "do": [
+            {
+              "click": "follow:time/fromWall"
+            }
+          ]
+        },
+        {
+          "id": "visits",
+          "say": "Each visit keeps its own call. From asked about a time the clocks skipped, and got no instants back.",
+          "do": [
+            {
+              "click": "visit:from"
+            }
+          ]
+        },
+        {
+          "id": "second",
+          "say": "Switch to To. Its own request and its own answer are shown, and nothing is borrowed from the From visit.",
+          "do": [
+            {
+              "click": "visit:to"
+            }
+          ]
+        },
+        {
+          "id": "step",
+          "say": "Open the step that drops times the zone never shows. That's what empties the skipped hour's answer.",
+          "do": [
+            {
+              "click": "part:operation:method-28"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "back",
+      "title": "Back to the caller",
+      "beats": [
+        {
+          "id": "effect",
+          "say": "The chip each side drew is here too. The original drew a filter chip, and the converted side drew none.",
+          "do": [
+            {
+              "hover": "fv:saved"
+            }
+          ]
+        },
+        {
+          "id": "callsite",
+          "say": "Back to the call site. The selection, the case and the scroll position are where they were.",
+          "do": [
+            {
+              "click": "callsite"
+            }
+          ]
+        },
+        {
+          "id": "first",
+          "say": "From here, the first difference is one press away, and it's that missing chip's cause, NaN against null.",
+          "do": [
+            {
+              "click": "first"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

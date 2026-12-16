@@ -1,0 +1,150 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "inspect-correct",
+  "inspects": "run-analysis-app",
+  "pairs": [
+    "checked",
+    "repaired"
+  ],
+  "pair": "checked",
+  "inferred": {
+    "run-analysis-app-export-answered": {
+      "call-89": [
+        "Download completed",
+        "The export's file has been downloaded to the person's machine."
+      ]
+    }
+  },
+  "title": "Correct a plausible but wrong explanation",
+  "about": "Inference named the download request on line 631 Download completed. The evidence shows a request and nothing that proves a file reached disk, so the reviewer corrects it to Request the JSONL download, sees the change before saving it, and finds it again after a reload, its history kept. When the supporting code changes in a newer pair, the wording says Needs review. The comparison's verdict never moves with a name.",
+  "start": {
+    "screen": "files"
+  },
+  "chapters": [
+    {
+      "id": "wrong",
+      "title": "A name that claims too much",
+      "beats": [
+        {
+          "id": "open",
+          "say": "Open the app and go to line 631, where the export ends.",
+          "do": [
+            {
+              "click": "folder:run-analysis"
+            },
+            {
+              "click": "insp:run-analysis-app"
+            },
+            {
+              "type": "input:insp-goto",
+              "text": "631"
+            },
+            {
+              "click": "goto"
+            }
+          ]
+        },
+        {
+          "id": "select",
+          "say": "Select the call that finishes the export, and open the step that requests the download.",
+          "do": [
+            {
+              "click": "at:631:10"
+            },
+            {
+              "click": "dest:14"
+            }
+          ]
+        },
+        {
+          "id": "meaning",
+          "say": "Its meaning says Download completed, and it's marked inferred. It sounds right, so check it.",
+          "do": [
+            {
+              "click": "meaning"
+            }
+          ]
+        },
+        {
+          "id": "why",
+          "say": "Why this name? The code only asks the page for a download. Nothing here proves a file reached disk.",
+          "do": [
+            {
+              "click": "mean:why"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fix",
+      "title": "Correct it",
+      "beats": [
+        {
+          "id": "edit",
+          "say": "Edit the name. The change is shown before it's saved, and it's marked unsaved until then.",
+          "do": [
+            {
+              "click": "mean:edit"
+            },
+            {
+              "type": "input:insp-label",
+              "text": "Request the JSONL download"
+            }
+          ]
+        },
+        {
+          "id": "save",
+          "say": "Save it. It's reviewed now, on this writing, and the history keeps what inference proposed.",
+          "do": [
+            {
+              "click": "mean:save"
+            }
+          ]
+        },
+        {
+          "id": "reload",
+          "say": "Copy the link and open it. The correction comes back on the circuit and in the step's SEJ.",
+          "do": [
+            {
+              "click": "link:copy"
+            },
+            {
+              "click": "link:open"
+            },
+            {
+              "click": "meaning"
+            }
+          ]
+        },
+        {
+          "id": "verdict",
+          "say": "The comparison's verdict hasn't moved. A name changes no evidence.",
+          "do": [
+            {
+              "hover": "qa:agree"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "revision",
+      "title": "When the code changes",
+      "beats": [
+        {
+          "id": "repaired",
+          "say": "Open the repaired pair, where the download's name changed on this line. The wording now says Needs review, and its earlier evidence is kept.",
+          "do": [
+            {
+              "click": "pair:repaired"
+            },
+            {
+              "click": "meaning"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

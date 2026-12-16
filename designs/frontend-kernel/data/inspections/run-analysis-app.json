@@ -945,7 +945,7 @@
       "untraced": [
         {
           "circuit": "run-analysis-app-read",
-          "step": "when-9"
+          "step": "value-12"
         }
       ]
     }

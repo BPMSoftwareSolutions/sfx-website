@@ -1,0 +1,187 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "inspect-operands",
+  "inspects": "run-analysis-app",
+  "loads": [
+    "playback-clock"
+  ],
+  "title": "Several meanings on one line",
+  "about": "Line 605 holds a call, a fallback and a nullish choice. Each operand goes to a step of its own, the whole conditional overlaps them, and the saved trace can only name the line. The playback clock shows why a nullish test has to keep zero.",
+  "start": {
+    "screen": "files"
+  },
+  "chapters": [
+    {
+      "id": "operands",
+      "title": "One line, several steps",
+      "beats": [
+        {
+          "id": "open",
+          "say": "Open the run analysis app from Console files. The reader wrote every line of it by rule, so any part of it can be selected.",
+          "do": [
+            {
+              "click": "folder:run-analysis"
+            },
+            {
+              "click": "insp:run-analysis-app"
+            }
+          ]
+        },
+        {
+          "id": "line",
+          "say": "Go to line 605. It holds the nested function that reads a typed time.",
+          "do": [
+            {
+              "type": "input:insp-goto",
+              "text": "605"
+            },
+            {
+              "click": "goto"
+            }
+          ]
+        },
+        {
+          "id": "fromwall",
+          "say": "Click fromWall. The call goes to one step that finds the instants in the zone, and each of its two arguments is tied to its own field.",
+          "do": [
+            {
+              "click": "at:605:181"
+            }
+          ]
+        },
+        {
+          "id": "nan",
+          "say": "Now click NaN. It goes somewhere else, to a request for the invalid time marker that only runs when nothing matched.",
+          "do": [
+            {
+              "click": "at:605:257"
+            }
+          ]
+        },
+        {
+          "id": "whole",
+          "say": "The breadcrumb selects the whole conditional. Its steps overlap the two we just opened, and they're listed in the order they run.",
+          "do": [
+            {
+              "click": "crumb:605:204-259"
+            }
+          ]
+        },
+        {
+          "id": "overlap",
+          "say": "The invalid marker is in this list too. One piece of code can belong to several steps, and every one of them is listed.",
+          "do": [
+            {
+              "click": "dest:16"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "zero",
+      "title": "A zero must survive",
+      "beats": [
+        {
+          "id": "nullish",
+          "say": "Click the two question marks in pick or zero. The choice can be zero, the first instant, so it has to survive this test.",
+          "do": [
+            {
+              "click": "at:605:233"
+            }
+          ]
+        },
+        {
+          "id": "test",
+          "say": "Open the test. It asks whether the choice is missing or null, never whether it's falsy, so a zero passes through as the choice.",
+          "do": [
+            {
+              "click": "dest:1"
+            }
+          ]
+        },
+        {
+          "id": "why",
+          "say": "Why this step? The branch rule wrote it from the nullish operator, and the rule's revision is named beside it.",
+          "do": [
+            {
+              "click": "why"
+            }
+          ]
+        },
+        {
+          "id": "clock",
+          "say": "The playback clock asks the same question about a frame time. Its saved writing tests for a missing value, so a frame at zero keeps its own time.",
+          "do": [
+            {
+              "click": "view:files"
+            },
+            {
+              "click": "folder:circuit"
+            },
+            {
+              "click": "doc:playback-clock"
+            },
+            {
+              "click": "source:playback-clock-gap"
+            },
+            {
+              "click": "part:operation:next-1"
+            }
+          ]
+        },
+        {
+          "id": "return",
+          "say": "Back in the app, the selection is where you left it.",
+          "do": [
+            {
+              "click": "view:files"
+            },
+            {
+              "click": "folder:run-analysis"
+            },
+            {
+              "click": "insp:run-analysis-app"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "trace",
+      "title": "When the trace only knows the line",
+      "beats": [
+        {
+          "id": "lineonly",
+          "say": "Switch to the saved trace. It credits steps to line 605 without columns, so every step on the line is listed by its circuit, and none is tied to one operand.",
+          "do": [
+            {
+              "click": "precision:line"
+            }
+          ]
+        },
+        {
+          "id": "said",
+          "say": "Where it went now says line only. It makes no claim about which part of the line went where.",
+          "do": [
+            {
+              "hover": "qa:where"
+            }
+          ]
+        },
+        {
+          "id": "exact",
+          "say": "Back on the proposed ranges, NaN is tied exactly again.",
+          "do": [
+            {
+              "click": "precision:exact"
+            },
+            {
+              "click": "at:605:257"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -193,7 +193,7 @@ function destinationsOf(D, I, sel) {
   const rels = relsOf(D, I), inside = ordered(I, rels.filter((/** @type {any} */ r) => r.start >= sel.s && r.end <= sel.e));
   const inert = D.inspect.constructs.inert, within = new Set(), imports = importsOf(I);
   for (const t of I.reading.tokens) {
-    if (t.s < sel.s || t.e > sel.e || inert.includes(t.k) || inside.some((/** @type {any} */ r) => r.start <= t.s && t.e <= r.end) || imports.some((/** @type {any} */ n) => n.s <= t.s && t.e <= n.e) || I.reading.heads.some((/** @type {any} */ n) => n.s <= t.s && t.e <= n.e)) continue;
+    if (t.s < sel.s || t.e > sel.e || inert.includes(t.k) || inside.some((/** @type {any} */ r) => r.start <= t.s && t.e <= r.end && r.circuit === homeOf(I, t.s) && r.step !== D.reader.stems.answer) || imports.some((/** @type {any} */ n) => n.s <= t.s && t.e <= n.e) || I.reading.heads.some((/** @type {any} */ n) => n.s <= t.s && t.e <= n.e)) continue;
     // Only a step of the circuit the code is in can hold it, never the answer that spans its whole function: code nobody wrote stays untied.
     const home = homeOf(I, t.s);
     let best = null;
@@ -215,7 +215,14 @@ function tokensOn(I, L) {
   return memo.get(key)[L] ?? [];
 }
 /** The circuit code at an offset is written into: the innermost whose span holds it. @param {any} I @param {number} at */
-function homeOf(I, at) { let best = null; for (const c of I.circuits) if (c.span[0] <= at && at < c.span[1] && (!best || c.span[1] - c.span[0] < best.span[1] - best.span[0])) best = c; return best?.id ?? null; }
+function homeOf(I, at) {
+  const key = `home|${I.key}|${at}`;
+  if (memo.has(key)) return memo.get(key);
+  let best = null;
+  for (const c of I.circuits) if (c.span[0] <= at && at < c.span[1] && (!best || c.span[1] - c.span[0] < best.span[1] - best.span[0])) best = c;
+  memo.set(key, best?.id ?? null);
+  return best?.id ?? null;
+}
 /** The file's import declarations, as the reading holds them. @param {any} I */
 function importsOf(I) { const key = `imports|${I.key}`; if (!memo.has(key)) memo.set(key, I.reading.nodes.filter((/** @type {any} */ n) => n.t === 'ImportDeclaration' || (n.t === 'ExportNamedDeclaration' && /^export\s*\{/.test(I.code.slice(n.s, n.e))))); return memo.get(key); }
 /** The steps the saved trace credits to a line, by circuit. @param {any} I @param {number} L */
@@ -232,7 +239,9 @@ function answersOf(D, S) {
     else if (X.precision === 'line') where = creditedOf(I, sel.line).length ? 'line' : 'unmapped';
     else {
       const ex = I.reading.tokens.filter((/** @type {any} */ t) => t.s >= sel.s && t.e <= sel.e && !D.inspect.constructs.inert.includes(t.k));
-      const by = (/** @type {boolean} */ w) => ex.filter((/** @type {any} */ t) => dests.some((/** @type {any} */ r) => !!r.within === w && r.start <= t.s && t.e <= r.end));
+      // Code is tied by a step of the circuit it is written into, never by the answer that spans a whole function or a closure made around it.
+      const ans = D.reader.stems.answer, holds = (/** @type {any} */ r, /** @type {any} */ t) => r.start <= t.s && t.e <= r.end && r.circuit === homeOf(I, t.s) && r.step !== ans;
+      const by = (/** @type {boolean} */ w) => ex.filter((/** @type {any} */ t) => dests.some((/** @type {any} */ r) => !!r.within === w && holds(r, t)));
       // What only names (an import, a function's name and parameters) runs nothing; the rest is judged by what holds it.
       const names = [...importsOf(I), ...I.reading.heads], free = ex.filter((/** @type {any} */ t) => !names.some((/** @type {any} */ n) => n.s <= t.s && t.e <= n.e));
       const own = by(false).filter((/** @type {any} */ t) => free.includes(t)), part = by(true).filter((/** @type {any} */ t) => free.includes(t) && !own.includes(t)), held = own.length + part.length;
@@ -384,7 +393,7 @@ export function inspectApply(D, s, k, id, t) {
   }
   else if (t === 'callsite' && X.caller) s.insp = { ...X.caller, store: X.store, draft: X.draft };
   else if (k === 'group') {
-    const d = drawnOf(D, I, X), g = meaningOf(D, I, d).groups.find((/** @type {any} */ x) => x.id === id), rs = relsOf(D, I).filter((/** @type {any} */ r) => r.circuit === d && g.steps.includes(r.step));
+    const d = drawnOf(D, I, X), g = meaningOf(D, I, d).groups.find((/** @type {any} */ x) => x.id === id), rs = g ? relsOf(D, I).filter((/** @type {any} */ r) => r.circuit === d && g.steps.includes(r.step)) : [];
     if (rs.length) { const a = Math.min(...rs.map((/** @type {any} */ r) => r.start)), b = Math.max(...rs.map((/** @type {any} */ r) => r.end)); moveTo(D, I, X, { s: a, e: b, line: lineAtOf(linesOf(D, I).starts, a) }); X.circuit = d; X.group = id; }
   }
   else if (t === 'find') X.found = String(s.form['insp-find'] ?? '').trim() || null;
