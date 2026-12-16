@@ -33,7 +33,7 @@
         },
         {
           "id": "found",
-          "say": "Open it. The circuit reads by purpose, so the code can stay folded.",
+          "say": "Open the handler from the results. The circuit reads by purpose, so the code can stay folded.",
           "do": [
             {
               "click": "found:run-analysis-app-export-answered"
@@ -60,7 +60,7 @@
         },
         {
           "id": "last",
-          "say": "Only the last page goes on, to choose the columns, write each row as a line, and request the JSONL download.",
+          "say": "Only the last page goes on. It chooses the columns, writes each row as a line and requests the download.",
           "do": [
             {
               "click": "group:download"
@@ -90,7 +90,7 @@
         },
         {
           "id": "columns",
-          "say": "Now press Choose visible columns. Line 628 lights instead, with its own SEJ, its inputs and the step that uses it.",
+          "say": "Now press Choose visible columns. Line 628 lights instead, with its own expression, its inputs and the step that uses it.",
           "do": [
             {
               "click": "group:columns"
@@ -114,7 +114,7 @@
         },
         {
           "id": "byid",
-          "say": "Search by an ID and you land on the same step a click on its name opens.",
+          "say": "Search by a step's technical name, and you land on the same step a click on its label opens.",
           "do": [
             {
               "type": "input:insp-find",

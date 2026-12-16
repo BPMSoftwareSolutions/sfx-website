@@ -42,7 +42,7 @@
         },
         {
           "id": "fromwall",
-          "say": "Click fromWall. The call goes to one step that finds the instants in the zone, and each of its two arguments is tied to its own field.",
+          "say": "Click the call that finds the matching times. It goes to one step, and each of its two arguments is tied to its own field.",
           "do": [
             {
               "click": "at:605:181"
@@ -51,7 +51,7 @@
         },
         {
           "id": "nan",
-          "say": "Now click NaN. It goes somewhere else, to a request for the invalid time marker that only runs when nothing matched.",
+          "say": "Now click the invalid time marker. It goes to a different step, a request that only runs when nothing matched.",
           "do": [
             {
               "click": "at:605:257"
@@ -93,7 +93,7 @@
         },
         {
           "id": "test",
-          "say": "Open the test. It asks whether the choice is missing or null, never whether it's falsy, so a zero passes through as the choice.",
+          "say": "Open the test that comes first. It asks whether the choice is missing or null, never whether it's falsy, so a zero passes through.",
           "do": [
             {
               "click": "dest:1"
@@ -102,7 +102,7 @@
         },
         {
           "id": "why",
-          "say": "Why this step? The branch rule wrote it from the nullish operator, and the rule's revision is named beside it.",
+          "say": "Ask why this step exists. The branch rule wrote it from the nullish operator, and the rule's revision is named beside it.",
           "do": [
             {
               "click": "why"
@@ -153,7 +153,7 @@
       "beats": [
         {
           "id": "lineonly",
-          "say": "Switch to the saved trace. It credits steps to line 605 without columns, so every step on the line is listed by its circuit, and none is tied to one operand.",
+          "say": "Switch to the saved trace. It credits steps to the line without columns, so they're listed by circuit and none is tied to one operand.",
           "do": [
             {
               "click": "precision:line"

@@ -72,7 +72,7 @@
         },
         {
           "id": "changes",
-          "say": "What changed is listed with each edit, line by line, and time.js changed too, under the reader.",
+          "say": "Each edit is listed with the line it changed. The time file changed too, underneath the reader.",
           "do": [
             {
               "hover": "qa:agree"

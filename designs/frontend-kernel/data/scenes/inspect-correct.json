@@ -67,7 +67,7 @@
         },
         {
           "id": "why",
-          "say": "Why this name? The code only asks the page for a download. Nothing here proves a file reached disk.",
+          "say": "Ask why it has this name. The code only asks the page for a download, and nothing here proves a file reached disk.",
           "do": [
             {
               "click": "mean:why"
@@ -82,7 +82,7 @@
       "beats": [
         {
           "id": "edit",
-          "say": "Edit the name. The change is shown before it's saved, and it's marked unsaved until then.",
+          "say": "Edit the name in place. The change is shown before it's saved, and it's marked unsaved until then.",
           "do": [
             {
               "click": "mean:edit"
@@ -95,7 +95,7 @@
         },
         {
           "id": "save",
-          "say": "Save it. It's reviewed now, on this writing, and the history keeps what inference proposed.",
+          "say": "Save the correction now. It's reviewed on this writing, and the history keeps what inference proposed.",
           "do": [
             {
               "click": "mean:save"
@@ -104,7 +104,7 @@
         },
         {
           "id": "reload",
-          "say": "Copy the link and open it. The correction comes back on the circuit and in the step's SEJ.",
+          "say": "Copy the link and open it again. The correction comes back on the circuit and in the step's expression.",
           "do": [
             {
               "click": "link:copy"
@@ -119,7 +119,7 @@
         },
         {
           "id": "verdict",
-          "say": "The comparison's verdict hasn't moved. A name changes no evidence.",
+          "say": "The comparison's verdict hasn't moved, because a name changes no evidence at all.",
           "do": [
             {
               "hover": "qa:agree"

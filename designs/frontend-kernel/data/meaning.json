@@ -141,6 +141,7 @@
         "answer": "Set up clock"
       },
       "versions": [
+        "sha256:cdd02c530bd13e61c1a57f2d73e860be7b01e8791050a750c0a8cd5643e00f8b",
         "sha256:e385b587ecb62650923907ef267b6fe2a8dd51ac1532497dddf2a09043facf2e"
       ]
     },
@@ -151,6 +152,7 @@
         "answer": "Clear timer state"
       },
       "versions": [
+        "sha256:d3e0ecafbad9f62fa9b7928e225e129c23230c6f6b088ef409c7fd8bac6bb696",
         "sha256:aa37dfb637a7c90df7177cfe1dc28589873714d330e4e3520b018a6c6a28423b"
       ]
     },
@@ -166,6 +168,7 @@
         "answer": "Return timer state"
       },
       "versions": [
+        "sha256:9090503d7951294e920aef7bbe5784bb6baf06a61126edfa886215e3c9a3023b",
         "sha256:1c78aa4f93452aeb4e413a4dcab6a499b038312a39987d70c8ad477c5b75a2bc",
         "sha256:365e2c4d98628bb24a42244f2e041fd1b4b8e8199ffb5eb0601e4aa70ae756f4"
       ]
@@ -191,9 +194,11 @@
         "wait-1": "Schedule next tick",
         "timer-2": "Save timer",
         "arm-1": "Finish scheduling",
-        "answer": "Report progress"
+        "answer": "Report progress",
+        "wallElapsed-1": "Wall time so far"
       },
       "versions": [
+        "sha256:34454c4b7db0aec9e941d39db84102903f18ae66186f66dbee467765f96b85d8",
         "sha256:d639b5898fb74c78acd20aff7dcbc3bfb0e06ad41e4140dd0c771b5c25bea3d9",
         "sha256:6c704530e718ccd4ea5b422067165eafa063171ed93563123a5ccc574b798e91"
       ]
@@ -229,9 +234,13 @@
         "timer-2": "Save timer",
         "arm-1": "Finish scheduling",
         "tick-1": "Finish first tick",
-        "answer": "Report resumption"
+        "answer": "Report resumption",
+        "wallBase-1": "Saved wall start",
+        "wallAccumulated-1": "Wall time banked",
+        "wallElapsed-1": "Wall time so far"
       },
       "versions": [
+        "sha256:add84392bf67206e1f7803f04b21876437be792689d4d984731e886c2098d54a",
         "sha256:def2fcf7b72fb6c7855f5655e147dbf19f43d65709964fcdc69b969ac722fa6c",
         "sha256:1b727f26bdad136f545f49158f19945d848335fecdc2523fb96efbebed2d5051"
       ]
@@ -260,9 +269,11 @@
         "tick-1": "Finish tick",
         "stop-waiting-2": "Stop next tick",
         "cancel-2": "Finish pause stop",
-        "answer": "Report pause"
+        "answer": "Report pause",
+        "wallElapsed-1": "Wall time so far"
       },
       "versions": [
+        "sha256:dff15b5c47d01c7b4f66e024c795fa344fc703001673a3ab6401bee78f37eabd",
         "sha256:6d82b48d42970b320823785d67fe0b1b9f7961af33e04526fab7ccd4036195b2",
         "sha256:7b7e67ef81f91ca9173fa532975968881a63aa924873bd35757bc4a2091a76e9"
       ]
@@ -337,9 +348,14 @@
         "arm-2": "Finish new arm",
         "tick-2": "Finish new tick",
         "resume-1": "Resume at new rate",
-        "answer": "Report speed"
+        "answer": "Report speed",
+        "wallElapsed-1": "Old rate wall time",
+        "wallBase-1": "Saved wall start",
+        "wallAccumulated-1": "Wall time banked",
+        "wallElapsed-2": "New rate wall time"
       },
       "versions": [
+        "sha256:8df590c90cc6b51d1d10bf43a40548aa8eee0a3787813ed5d63d500acff85c37",
         "sha256:2f04c714d1b6633fbf2f288c6e9f1fd6b515b47414b7b26d4e0631faea779864",
         "sha256:bf6f0ac63c8fefa2ef92ff7499be19bcaebe292279c6070bc65b75bbdce99006"
       ]
@@ -374,9 +390,11 @@
         "frame-1": "Get next frame",
         "position-3": "Move to frame",
         "done-2": "Check last frame",
-        "answer": "Report step"
+        "answer": "Report step",
+        "wallElapsed-1": "Wall time so far"
       },
       "versions": [
+        "sha256:f4d386d0c99d9d514fbdc0b705c0232ab21dd9d9fdf6aa3ffcc92de55294ebbe",
         "sha256:bf1d0c25fb74853f6b0c738dee143833f240144527cafc2f115ff923a1f7a5ae",
         "sha256:621cc5788a6f85fc46acd086924be0bb86baf9b34149a190a679c800bb21873a"
       ]
@@ -395,9 +413,11 @@
         "done-1": "All frames sent?",
         "stepped-1": "Mark manual seek",
         "wall-elapsed-1": "Reset wall time",
-        "answer": "Report position"
+        "answer": "Report position",
+        "wallElapsed-1": "Wall time so far"
       },
       "versions": [
+        "sha256:0c9f413b9c75a14ae699d67841f4f076876eb67ea62d2c79f233ace587abf600",
         "sha256:e456908fae83c5dc60089d78c5b965a512a4d5b3c0bcd521ad7f080483feeda8"
       ]
     },
@@ -408,6 +428,7 @@
         "answer": "Return wait time"
       },
       "versions": [
+        "sha256:a50c2944ca1f2f2e728dd3e72467534885792515618e4b59f4f488f0ad986d50",
         "sha256:7a2f6622fc5425b403e22c85ac8a42a058a5fc22f85e24cf6354e9097ea2bf05",
         "sha256:5f81f56b415a2db0f5e1def5271c90f4cfc2aea9d86ccd04aa7318ce03be4a70"
       ]

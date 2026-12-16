@@ -319,6 +319,34 @@ export function inspectInitial(D, sc) {
     pairs: sc.pairs ?? (checked ? [checked] : []), pair: sc.pair ?? checked, variant: sc.variant ?? null, inferred: sc.inferred ?? null, store: [], draft: null, editing: false, mwhy: false, file: null, caller: null, found: null, index: false, ix: null, group: null, unmatched: null, orphan: null };
   return sc.opens ? { ...fromAddress(D, X, sc.opens), link: X.link ?? 'reopened' } : X;
 }
+/**
+ * Where an offset of one pair's original stands in another's: through the base, by the edits each pair makes to it (each a find on its
+ * line replaced by its put), the code after an edit moved by what the edit added. @param {any} B @param {string | null} pair @param {number} at @param {number} dir 1 from the base to the pair, -1 back
+ */
+function shiftOf(B, pair, at, dir) {
+  const P = (B.pairs ?? []).find((/** @type {any} */ p) => p.id === pair);
+  if (!P?.edits) return { at, inside: null };
+  const lines = B.code.split('\n'), starts = lines.reduce((/** @type {number[]} */ a, /** @type {string} */ l, /** @type {number} */ i) => (a.push(i ? a[i - 1] + lines[i - 1].length + 1 : 0), a), []);
+  const es = P.edits.filter((/** @type {any} */ e) => e.file === 'original').map((/** @type {any} */ e) => ({ a: starts[e.line - 1] + lines[e.line - 1].indexOf(e.find), was: e.find.length, now: e.put.length })).sort((x, y) => x.a - y.a);
+  let delta = 0;
+  for (const e of es) {
+    const a = e.a + (dir > 0 ? 0 : delta), len = dir > 0 ? e.was : e.now, other = dir > 0 ? e.now : e.was;
+    if (at < a) break;
+    if (at < a + len) return { at, inside: { a: a + (dir > 0 ? delta : -delta), len: other } };
+    delta += e.now - e.was;
+  }
+  return { at: at + (dir > 0 ? delta : -delta), inside: null };
+}
+/** A selection carried from one pair's original to another's: the same code where it stands there, or what an edit put in its place. @param {any} D @param {any} from @param {any} to @param {any} sel */
+function carrySel(D, from, to, sel) {
+  const B = D.inspections[from.id], map = (/** @type {number} */ o) => { const b = shiftOf(B, from.pair, o, -1); if (b.inside) return b; return shiftOf(B, to.pair, b.at, 1); };
+  const a = map(sel.s), b = map(Math.max(sel.s, sel.e - 1));
+  const region = a.inside ?? b.inside;
+  let s = a.inside ? a.inside.a : a.at, e = b.inside ? b.inside.a + b.inside.len : b.at + 1;
+  if (region) { const inner = to.reading.nodes.filter((/** @type {any} */ n) => n.s >= region.a && n.e <= region.a + region.len).sort((x, y) => (y.e - y.s) - (x.e - x.s))[0]; if (inner && a.inside && b.inside) { s = inner.s; e = inner.e; } }
+  const node = to.reading.nodes.findIndex((/** @type {any} */ n) => n.s === s && n.e === e);
+  return { s, e, line: lineAtOf(linesOf(D, to).starts, s), ...(sel.whole ? { whole: true } : {}), ...(node >= 0 ? { node } : {}) };
+}
 /** The pair that is the inspection itself: the one with no edits whose original was retained. @param {any} B */
 const basePair = (B) => (B.pairs ?? []).find((/** @type {any} */ p) => !p.edits && !p.original)?.id ?? null;
 /** The pair shown, if its original wasn't retained. @param {any} I @param {any} X */
@@ -382,7 +410,12 @@ export function inspectApply(D, s, k, id, t) {
   else if (t === 'link:open') { const kept = { hist: X.hist, fwd: X.fwd, acked: X.acked, store: X.store }; const R = fromAddress(D, X, addressOf(D, s)); Object.assign(X, R, kept, { link: R.link ?? 'reopened', draft: null, editing: false }); }
   else if (k === 'precision') { X.precision = id; if (X.sel && !X.sel.none && id === 'line') { X.hist = [...X.hist, { sel: X.sel, step: X.step, circuit: X.circuit, dest: X.dest }]; X.sel = selectLine(D, I, X.sel.line); X.step = null; X.dest = 0; } }
   else if (k === 'wide') X.wide = X.wide === id ? null : id;
-  else if (k === 'pair') { X.pair = id; X.obs = null; X.draft = null; X.editing = false; if (X.link === 'stale') X.link = null; }
+  else if (k === 'pair') {
+    // The selection follows its code into the other pair, through the edits between them; a lost original keeps it for later.
+    const to = inspectionOf(D, X.id, { ...X, pair: id }), was = lostPair(I, X) ? null : I;
+    if (X.sel && was && !lostPair(to, { pair: id })) { X.sel = carrySel(D, was, to, X.sel); const ds = destinationsOf(D, to, X.sel); X.dest = Math.max(0, ds.findIndex((/** @type {any} */ r) => r.step === X.step && r.circuit === X.circuit)); }
+    X.pair = id; X.obs = null; X.draft = null; X.editing = false; X.hist = []; X.fwd = []; if (X.link === 'stale') X.link = null;
+  }
   else if (k === 'follow') {
     // Into the file a call's function is imported from: its function selected, the caller kept whole for the way back.
     const [hid, name] = id.split('/'), B = D.inspections[X.id], h = B.helpers.find((/** @type {any} */ x) => x.id === hid);
@@ -400,9 +433,9 @@ export function inspectApply(D, s, k, id, t) {
   else if (t === 'find:clear') { X.found = null; s.form = { ...s.form, 'insp-find': '' }; }
   else if (k === 'found') { const [c, step] = id.split('/'); X.found = null; if (step) goStep(D, I, X, step, c); else { const x = circuitIn(I, c); moveTo(D, I, X, { s: x.span[0], e: x.span[1], line: x.line }); X.circuit = c; } }
   else if (k === 'mean') reviewPress(D, s, I, X, id);
-  else if (t === 'index') { X.index = !X.index; X.ix = null; }
+  else if (t === 'index') X.index = !X.index;
   else if (k === 'ix') X.ix = id === 'back' ? null : id;
-  else if (k === 'ixi') { const [key, n] = id.split(':'), it = indexOf(D, I, X)[key]?.items[Number(n)]; if (it?.step && !it.range) { X.orphan = { circuit: it.circuit, step: it.step }; } else if (it?.step) { X.orphan = null; goStep(D, I, X, it.step, it.circuit); } else if (it?.range) { X.orphan = null; moveTo(D, I, X, { s: it.range[0], e: it.range[1], line: lineAtOf(linesOf(D, I).starts, it.range[0]) }); } }
+  else if (k === 'ixi') { const [key, n] = id.split(':'), it = indexOf(D, I, X)[key]?.items[Number(n)]; X.index = false; if (it?.step && !it.range) { X.orphan = { circuit: it.circuit, step: it.step }; } else if (it?.step) { X.orphan = null; goStep(D, I, X, it.step, it.circuit); } else if (it?.range) { X.orphan = null; moveTo(D, I, X, { s: it.range[0], e: it.range[1], line: lineAtOf(linesOf(D, I).starts, it.range[0]) }); } }
   else return false;
   return true;
 }
@@ -681,7 +714,7 @@ function boardHtml(D, S, A) {
   const bands = groups.map((g) => {
     const rows = new Map();
     for (const n of g.steps) { const r = box[`operation:${n}`]; if (r) rows.set(r.y, [...(rows.get(r.y) ?? []), r]); }
-    return [...rows.values()].map((rs, i) => { const x0 = Math.min(...rs.map((r) => r.x)) - 6 * k, x1 = Math.max(...rs.map((r) => r.x + r.w)) + 6 * k, y0 = rs[0].y - 22 * k, h = rs[0].h + 28 * k; return `<g class="fk-band${X.group === g.id ? ' on' : ''}${g.red ? ' is-red' : ''}"><rect x="${x0}" y="${y0}" width="${x1 - x0}" height="${h}" rx="${10 * k}" style="stroke-width:${1.5 * k}"/>${i ? '' : `<text x="${x0 + 8 * k}" y="${y0 + 13 * k}" style="font-size:${10 * k}px">${esc(g.label)}</text>`}</g>`; }).join('');
+    return [...rows.values()].map((rs, i) => { const x0 = Math.min(...rs.map((r) => r.x)) - 6 * k, x1 = Math.max(...rs.map((r) => r.x + r.w)) + 6 * k, y0 = rs[0].y - 32 * k, h = rs[0].h + 38 * k; return `<g class="fk-band${X.group === g.id ? ' on' : ''}${g.red ? ' is-red' : ''}"><rect x="${x0}" y="${y0}" width="${x1 - x0}" height="${h}" rx="${10 * k}" style="stroke-width:${1.5 * k}"/>${i ? '' : `<text x="${x0 + 8 * k}" y="${y0 + 12 * k}" style="font-size:${10 * k}px">${esc(g.label)}</text>`}</g>`; }).join('');
   }).join('');
   const svg = drawCircuit(X.raw ? lay : namedLayout(D, src, lay, reading), { D: D.cm, c: doc, cap: main.id, sel, related, lights })
     .replace(/viewBox="[^"]*" width="[^"]*" height="[^"]*"/, `viewBox="0 ${-band} ${lay.w} ${lay.h + band}" data-whole="0 ${-band} ${lay.w} ${lay.h + band}" preserveAspectRatio="xMidYMid meet"`)

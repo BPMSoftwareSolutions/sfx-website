@@ -14,7 +14,7 @@
       "beats": [
         {
           "id": "open",
-          "say": "Open the app and go to line 605, where the reader of a typed time calls fromWall.",
+          "say": "Open the app and go to line 605, where the reader of a typed time calls a helper from another file.",
           "do": [
             {
               "click": "folder:run-analysis"
@@ -45,7 +45,7 @@
         },
         {
           "id": "select",
-          "say": "Click fromWall. It's a call into another file, and the selection says which one.",
+          "say": "Click the call that finds the matching times. It's a call into another file, and the selection says which one.",
           "do": [
             {
               "click": "at:605:181"
@@ -60,7 +60,7 @@
       "beats": [
         {
           "id": "follow",
-          "say": "Follow it into time.js. The file is pinned by its digest, and fromWall is selected there.",
+          "say": "Follow it into the time file. That file is pinned by its digest, and the helper is selected there.",
           "do": [
             {
               "click": "follow:time/fromWall"
@@ -78,7 +78,7 @@
         },
         {
           "id": "second",
-          "say": "Switch to To. Its own request and its own answer are shown, and nothing is borrowed from the From visit.",
+          "say": "Switch to the second visit, To. Its own request and its own answer are shown, and nothing is borrowed from the first.",
           "do": [
             {
               "click": "visit:to"
@@ -120,7 +120,7 @@
         },
         {
           "id": "first",
-          "say": "From here, the first difference is one press away, and it's that missing chip's cause, NaN against null.",
+          "say": "From here the first difference is one press away. The chip went missing because NaN became null.",
           "do": [
             {
               "click": "first"

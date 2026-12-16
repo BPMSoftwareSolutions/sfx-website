@@ -42,7 +42,7 @@
       "beats": [
         {
           "id": "index",
-          "say": "Open the index. It counts the file three ways, from the original, from the writing and from behavior.",
+          "say": "Open the index of the file. It counts everything three ways, from the original, from the writing and from behavior.",
           "do": [
             {
               "click": "index"
@@ -60,7 +60,7 @@
         },
         {
           "id": "omitted",
-          "say": "Select it. It's the branch for a time typed with its own offset, and no step was written for it.",
+          "say": "Select the arm that was left out. It's the branch for a time typed with its own offset, and no step was written for it.",
           "do": [
             {
               "click": "ixi:arms:449"
@@ -69,7 +69,7 @@
         },
         {
           "id": "partly",
-          "say": "Select the whole line. It's partly mapped now: the empty field branch is tied, and the offset branch is tied to nothing.",
+          "say": "Select the whole line, and it's partly mapped now. The empty field branch is tied, and the offset branch is tied to nothing.",
           "do": [
             {
               "click": "line:605"
@@ -87,10 +87,13 @@
       "beats": [
         {
           "id": "unknown",
-          "say": "From the writing, one step has no recorded origin. Its SEJ is here, and the trace records no code for it.",
+          "say": "From the writing, one step has no recorded origin. Its expression is here, and the trace records no code for it.",
           "do": [
             {
               "click": "index"
+            },
+            {
+              "click": "ix:back"
             },
             {
               "click": "ix:unknown"
@@ -104,9 +107,6 @@
           "id": "comment",
           "say": "A comment is different. Nothing runs there, and the screen says so instead of calling it a gap.",
           "do": [
-            {
-              "click": "index"
-            },
             {
               "click": "at:597:1"
             },
@@ -129,7 +129,7 @@
         },
         {
           "id": "origins",
-          "say": "Why this step? It names its rule, and it reads the test it guards, so both places it comes from can be opened.",
+          "say": "Ask why this guard exists. Its rule is named, and the test it reads can be opened on its own.",
           "do": [
             {
               "click": "why"
