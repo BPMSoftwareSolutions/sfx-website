@@ -1,0 +1,226 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "reconstruct",
+  "use": "reconstruct",
+  "title": "Reconstruct the approval: from its ways in to its modules",
+  "about": "sfx-springboot's four ways in reach approve(). The method is read into SEJ by rule, with the original, the circuit and the SEJ as one selection. Then its six responsibilities are written as modules of their own, a merge is accepted and a split declined, each on the ties that decide it. Simulated: no model is called and no run is admitted.",
+  "start": {
+    "view": "repository",
+    "connected": true,
+    "discovered": true,
+    "read": true
+  },
+  "chapters": [
+    {
+      "id": "ways",
+      "title": "Four ways in, one capability",
+      "beats": [
+        {
+          "id": "desktop",
+          "say": "Three desktop screens and one web route all approve a request. Each way in is drawn as its own circuit.",
+          "do": [
+            {
+              "hover": "way:desktop-workbench"
+            },
+            {
+              "hover": "way:workbench-controller"
+            }
+          ]
+        },
+        {
+          "id": "open",
+          "say": "All four bind the same capability by reference, never a copy of it. You open approve to inspect it.",
+          "write": [
+            "r1-b1"
+          ],
+          "do": [
+            {
+              "click": "chip:approve"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "read",
+      "title": "Read by rule",
+      "beats": [
+        {
+          "id": "three",
+          "say": "The original's on the left, the circuit's in the middle, and its expressions go on the right. Each line is marked by what wrote the part it became.",
+          "do": [
+            {
+              "hover": "credit:rules"
+            }
+          ]
+        },
+        {
+          "id": "plain",
+          "say": "Rules wrote the steps and decisions. Names and literals were read plainly, because the expressions say them as they are.",
+          "do": [
+            {
+              "hover": "credit:plain"
+            }
+          ]
+        },
+        {
+          "id": "model",
+          "say": "One form came from the model. No rule covers a catch of RuntimeException yet, so the model read that catch.",
+          "do": [
+            {
+              "hover": "credit:model"
+            }
+          ]
+        },
+        {
+          "id": "status",
+          "say": "You press final status. Its line lights, and so do the catch clauses that decide it, with the model's reading of the second one.",
+          "do": [
+            {
+              "click": "part:operation:final-status"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "selection",
+      "title": "One selection",
+      "beats": [
+        {
+          "id": "admitted",
+          "say": "You press the step that asks the Host to admit the run. That line lights, and the request names the bearer by a vault reference.",
+          "do": [
+            {
+              "click": "part:operation:admitted"
+            }
+          ]
+        },
+        {
+          "id": "claim",
+          "say": "Now you press line ninety-three. The claim is a database update, read column by column, and it commits in a transaction of its own.",
+          "do": [
+            {
+              "click": "line:93"
+            }
+          ]
+        },
+        {
+          "id": "conflict",
+          "say": "You press the conflict outcome. It lights both places the code throws it, with its piece of the spec beside its expression.",
+          "do": [
+            {
+              "click": "part:variant:CONFLICT"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "modules",
+      "title": "Its responsibilities, as modules",
+      "beats": [
+        {
+          "id": "ask",
+          "say": "Approve does six things in one method. You ask for its modules.",
+          "write": [
+            "r1-b2"
+          ],
+          "do": [
+            {
+              "click": "view:modules"
+            },
+            {
+              "click": "propose"
+            }
+          ]
+        },
+        {
+          "id": "six",
+          "by": "agent",
+          "say": "The agent writes each responsibility from its own lines. Each one becomes a circuit of its own, and approve becomes the composition that runs them in order.",
+          "agent": {
+            "glyph": "blocks",
+            "says": "Six modules, each written by the same rules from its own lines: identity, the reviewed request, declaration currency, the claim, the submission, and keeping the outcome. Each is given what it reads from before it and hands back what's read after it.",
+            "shows": [
+              {
+                "glyph": "blocks",
+                "title": "{modules} modules",
+                "about": "Written by the writer at the module boundary, revision 2. Not a line of the Java has changed."
+              }
+            ]
+          },
+          "do": [
+            {
+              "turn": "agent"
+            },
+            {
+              "hover": "module:claim-submission"
+            }
+          ]
+        },
+        {
+          "id": "claim",
+          "say": "You open the claim. It checks the session and marks the request as submitting before any network call, so two approvals can never both send.",
+          "do": [
+            {
+              "click": "module:claim-submission"
+            }
+          ]
+        },
+        {
+          "id": "back",
+          "say": "Back on the board, the session check stands in three modules. You press the tie on the second site.",
+          "do": [
+            {
+              "click": "view:modules"
+            },
+            {
+              "click": "tie:confirm-signed-in-2"
+            }
+          ]
+        },
+        {
+          "id": "merge",
+          "say": "The call, its values and its failure match at every site. You accept the merge, so the check is written once and each site runs it.",
+          "write": [
+            "r1-b3"
+          ],
+          "do": [
+            {
+              "click": "accept:confirm-signed-in"
+            }
+          ]
+        },
+        {
+          "id": "split",
+          "say": "The split would claim after the Host answers. Its tie shows line ninety-one, the reason the claim comes first.",
+          "do": [
+            {
+              "click": "tie:claim-after-submit-1"
+            }
+          ]
+        },
+        {
+          "id": "decline",
+          "say": "That would reorder an effect, so you decline it. The session check's written once now, where it used to stand three times.",
+          "do": [
+            {
+              "click": "decline:claim-after-submit"
+            },
+            {
+              "hover": "measure:duplication"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "ends": {
+    "decisions": {
+      "confirm-signed-in": "accepted",
+      "claim-after-submit": "declined"
+    },
+    "writing": "r1-b3"
+  }
+}

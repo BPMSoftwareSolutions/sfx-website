@@ -1,0 +1,179 @@
+{
+  "$schema": "../contracts/boundary.draft.schema.json",
+  "about": "approve()'s module boundary, with its revisions. A boundary names lines of the method and creates nothing: the writer writes each module from its lines by the same rules, as a scenario circuit of its own (given what it reads from before it, handing back what is read after it), and approve() becomes the composition that runs them in order. A merge writes code found the same at several sites once, as a module each site runs. Not a line of the Java changes until the replacement is authorized.",
+  "method": "approve",
+  "revisions": [
+    {
+      "n": 1,
+      "note": "approve() as written: one method doing six things."
+    },
+    {
+      "n": 2,
+      "note": "Six modules, one for each responsibility the reading proposed and the reviewer accepted.",
+      "modules": [
+        {
+          "id": "recheck-approver",
+          "responsibility": "identity",
+          "lines": [
+            82,
+            82
+          ],
+          "continues": {
+            "id": "RECHECKED"
+          },
+          "name": "Re-check the approver",
+          "purpose": "Who is approving, from a session read again, never one remembered."
+        },
+        {
+          "id": "load-reviewed-request",
+          "responsibility": "validation",
+          "lines": [
+            83,
+            88
+          ],
+          "continues": {
+            "id": "REVIEWED"
+          },
+          "name": "Load the reviewed request",
+          "purpose": "The staged request, unchanged since it was reviewed, staged in this session."
+        },
+        {
+          "id": "require-current-declaration",
+          "responsibility": "currency",
+          "lines": [
+            89,
+            89
+          ],
+          "continues": {
+            "id": "CURRENT"
+          },
+          "name": "Require the declaration still current",
+          "purpose": "The declaration the request was prepared against is still the one in force."
+        },
+        {
+          "id": "claim-submission",
+          "responsibility": "transaction",
+          "lines": [
+            90,
+            96
+          ],
+          "continues": {
+            "id": "CLAIMED"
+          },
+          "name": "Claim the submission",
+          "purpose": "One committed claim before any network call, so two approvals can never both send."
+        },
+        {
+          "id": "submit-approved-request",
+          "responsibility": "submission",
+          "lines": [
+            97,
+            113
+          ],
+          "continues": {
+            "id": "SUBMITTED"
+          },
+          "name": "Submit the approved request",
+          "purpose": "Ask the Host to admit the run once, and decide what its answer means."
+        },
+        {
+          "id": "retain-admission-outcome",
+          "responsibility": "evidence",
+          "lines": [
+            114,
+            124
+          ],
+          "name": "Retain the admission outcome",
+          "purpose": "Keep what the Host answered before anything is returned, and return only to a live session."
+        }
+      ]
+    },
+    {
+      "n": 3,
+      "note": "The merge accepted: confirming the session is written once, and the claim, the submission and the retention each run it.",
+      "merges": [
+        {
+          "id": "confirm-signed-in",
+          "lines": [
+            90,
+            101,
+            123
+          ],
+          "continues": {
+            "id": "SIGNED_IN"
+          },
+          "name": "Confirm still signed in",
+          "purpose": "The approver's session is still live at this moment."
+        }
+      ]
+    }
+  ],
+  "proposals": [
+    {
+      "id": "confirm-signed-in",
+      "kind": "merge",
+      "sites": [
+        90,
+        101,
+        123
+      ],
+      "decision": "accepted",
+      "at": 3,
+      "says": "identity.current() stands at three sites, each the same call over the same values. Written once, each site runs it.",
+      "ties": [
+        "same-provider",
+        "same-request",
+        "same-failure"
+      ],
+      "title": "Write the session check once, for its three sites"
+    },
+    {
+      "id": "claim-after-submit",
+      "kind": "split",
+      "moves": {
+        "lines": [
+          90,
+          96
+        ],
+        "after": [
+          97,
+          113
+        ]
+      },
+      "decision": "declined",
+      "says": "Claiming after the Host answers would let two approvals both reach the Host. Line 91 says why the claim comes first: it commits before network I/O.",
+      "reorders": {
+        "effect": "host.admitRun",
+        "before": "jdbc.update",
+        "line": 91
+      },
+      "title": "Claim the submission after the Host answers"
+    }
+  ],
+  "responsibilities": {
+    "identity": {
+      "word": "Identity",
+      "glyph": "key"
+    },
+    "validation": {
+      "word": "Request validation",
+      "glyph": "check-circle"
+    },
+    "currency": {
+      "word": "Declaration currency",
+      "glyph": "clock"
+    },
+    "transaction": {
+      "word": "Transaction",
+      "glyph": "lock"
+    },
+    "submission": {
+      "word": "Submission",
+      "glyph": "release"
+    },
+    "evidence": {
+      "word": "Evidence retention",
+      "glyph": "archive"
+    }
+  }
+}

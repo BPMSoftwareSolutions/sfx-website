@@ -39,6 +39,10 @@
     "captures-api-catalogue-maintenance": {
       "map": "api-catalogue-maintenance",
       "value": "/totals/captures"
+    },
+    "captures-foundry": {
+      "map": "foundry",
+      "value": "/totals/captures"
     }
   }
 }

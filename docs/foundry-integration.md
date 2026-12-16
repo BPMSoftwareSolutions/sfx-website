@@ -1,0 +1,360 @@
+# SideFX Foundry in sfx-platform: the integration plan
+
+**As of:** 2026-12-16. **For:** sfx-platform's coding agent.
+
+**The design:** [`designs/sidefx-foundry/`](../designs/sidefx-foundry/README.md) in sfx-website, at the commit of 2026-12-16 that adds this plan (`git log -1 --format=%H -- docs/foundry-integration.md`). Its <!--fact:scenes-->three<!--/fact--> scenes (<!--fact:scene-ids-->`connect`, `reconstruct` and `replace`<!--/fact-->) are this plan's acceptance. They play the intent's worked example end to end: an empty foundry connects the organization, reads sfx-springboot, reconstructs `WorkbenchService.approve()`, writes it as modules, proves them against the original and replaces it. The design names <!--fact:uses-->nine<!--/fact--> use cases; each of the others becomes a scene under the same contracts once the owner confirms these three, and this plan's map grows with them (see [Coverage](#coverage-every-scene-and-screen-traced-and-proved)).
+
+**Adopt these three plans first:** [the shared SEJ engine](sej-engine-integration.md) (the engine every circuit is drawn by, the shell and its dock, the one splitter, the kernels over every provider), [the coding agent](coding-agent-integration.md) (projects, a repository read into a circuit group, profiles and the ratchet) and [the frontend kernel](frontend-kernel-integration.md) (code written as SEJ by rule with every form credited, the inspection that holds the original, the circuit and the SEJ as one selection, and `namedLayout`).
+
+**Read against:** sfx-platform with those three plans landed on it, with a clean working tree. Above all:
+
+- `live-circuit/circuit/shell/data/navigation.json` and the shell's bar, rail and dock;
+- the shared engine (`from-sej`, `layout`, `draw`, `lights`, the SEJ strip and the feature reveal) and the camera's `framing`;
+- the coding agent's reading, its profiles and its project page;
+- the frontend kernel's writer, its rules as data, its credits, and its inspection.
+
+Read this plan whole before you change anything. It makes every choice the work needs and gives each its reason. Nothing in it is open, and nothing in it is for you to decide or to ask the owner about. Where a document in sfx-platform says otherwise, step 1 corrects that document as written here. Where this plan says nothing, the design is the answer: do what it does.
+
+**sfx-website is not the change surface.** Every change this plan names is made in sfx-platform. Change nothing in sfx-website. Nothing in sfx-platform reads, imports, links or pins sfx-website, during the work or after it:
+
+- no importer;
+- no sync;
+- no tool pointed at sfx-website;
+- no path or URL to it in any file.
+
+Read this plan and the design once, as the specification, and write what they say into sfx-platform's own source. Take the design's JSON and stylesheet as text, changed only where a decision below says. From then on those files are sfx-platform's, changed in place. The adoption commit's message names the design commit it was read at. No file does.
+
+## What the owner asked for
+
+The owner, 2026-12-16, giving the foundry its intent: “Make the GitHub-to-Capability-Estate Foundry the next major engineering initiative around which the entire platform converges.” And, asking for these scenes: “Don't deviate from the UI/UX experience. Ensure we leverage what we have. The circuit is the primary inspection surface, along with the SEJ and original code that was converted/refactored. Code quality and modularity is key in the transformation.” And: “we are never limited on what is implemented in the backend today. The design drives what needs to be evolve in the backend moving forward.”
+
+The intent's principle is the foundry's: “Every file must be accounted for. Every behavior must be traceable. Every decision must be discoverable. Every effect must have an identifiable execution authority.” Its worked example is the design's: “Connect to sfx-springboot. Discover every capability involved in approving an execution request. Reconstruct the scenario circuits, identify shared responsibilities, generate fixtures, execute the original and proposed implementations in isolation, and report every behavioral difference. Then open the resulting circuit in the IDE. Then execute it. Then inspect it. Then authorize its replacement when the evidence is sufficient.”
+
+## What you are building
+
+SideFX Foundry, a place of the one shell, beside the coding agent. It turns an organization's repositories into a capability estate:
+
+1. **Estate.** The organization's repositories, each a chip, in lanes by language. Each lane names the reading profiles it has. The measures of the modernization dashboard sit above the board. A repository that has been read holds its reconstruction, with an arrow to each repository it depends on.
+2. **Repository.** Every file placed in one area. Each way in is a circuit of its own, bound by reference to the capability the ways in share, with an arrow to the repository that serves each Host operation it calls.
+3. **Inspect.** The circuit whole across the top, the original code and the SEJ side by side beneath it, as one selection. A line finds its part, a part finds its lines, and every form says who wrote it.
+4. **Modules.** The method's responsibilities as circuits of their own, composed in order. Each proposal is tied on the parts it concerns and decided there. The structure is counted before and after.
+5. **Verify.** Every case over the circuit, what the original did beside what the circuit did, tie by tie. The rule a difference teaches, and the replacement once every case holds.
+
+The <!--fact:views-->five<!--/fact--> views share the shell's bar, the view bar, the agent's dock and the player's controls. Every circuit is the shared engine's, with the kernel that runs each provider above it.
+
+## Where sfx-platform stands, and what stays
+
+The three plans above give the foundry everything it stands on: the shared engine draws every circuit, the coding agent reads a repository into a circuit group and keeps projects, and the frontend kernel writes code as SEJ by rule and inspects a conversion on its circuit. The foundry adds a place and the data it reads. It changes none of them: every page does everything it does today, and its tests pass unchanged.
+
+## What you must not do
+
+- Write no SEJ by hand, in code, data or a test. Every source is the writer's, from the code's syntax tree and the rules.
+- Copy no capability, declaration or run. A way in binds the capability it reaches by reference; a module is written from its lines; a case names its answers by line.
+- Show no secret's value. The GitHub token and the bearer token are vault references everywhere a model or a person can see them.
+- Name no private repository the grant doesn't let the person read, and never one in anything published.
+- Draw no limit as a refusal. What the backend can't do yet is a need (decision 8) and is drawn working.
+- Add no review, gate, branch or pull request step between the person and the replacement. The person authorizes it, and the change is written into the repository it came from.
+
+## Decisions
+
+### 1. A place of the one shell
+
+SideFX Foundry is a place of the shell at `/circuit/estate-foundry`, in the rail after the coding agent, glyph `hexagons`. It has <!--fact:views-->five<!--/fact--> views in the view bar, as the design's `data/surface.json` `views` lists them: Estate, Repository, Inspect, Modules and Verify. The trail reads the place, the organization, the repository and the view. The agent's dock is the shell's one dock, beside every view.
+
+**Reason:** “Don't deviate from the UI/UX experience. Ensure we leverage what we have.” A place of the shell is how every other surface stands.
+
+### 2. GitHub is a source provider, through the vault
+
+Connecting an organization asks the person for a read-only installation token, kept in the security vault (`vault://github/<organization>`). The person adds, grants, rotates and revokes it there. The foundry, the agent and every model see only the reference; the host puts the value in place when the foundry calls GitHub. Listing the organization and reading a repository at a commit are capabilities of the API catalogue (`list-source-repositories`, `read-source-repository`), admitted through `POST /runs`. The listing keeps each repository's name, language, size, last push, and whether it is private, archived or a fork. What the design keeps is the organization's listing as `gh repo list` gave it on <!--fact:taken-->2026-12-16<!--/fact--> (<!--fact:repositories-->157<!--/fact--> repositories). In the app every repository the grant reads is named; the design, published with the public website, names a private one only where the intent names it.
+
+**Reason:** the owner: “Secrets are the person's, never a model's.” And the intent: “GitHub becomes another provider of source material to an existing transformation process.”
+
+### 3. Every file is accounted for
+
+A repository's files are each placed in exactly one area by the first rule of `data/accounting.json` their path matches (<!--fact:areas-->11<!--/fact--> areas; sfx-springboot's <!--fact:files-->1,481<!--/fact--> files at <!--fact:commit-->`8f0f340`<!--/fact-->). The last rule takes every path, so nothing is unplaced. Each area says what the foundry makes of it, as the intent's table maps a construct to its representation. The Repository view draws an area as a tile with its count, its sample in the popup. The rules are data with the design's contract; a new kind of repository gets rules, never code.
+
+**Reason:** the intent: “Every file must be accounted for.”
+
+### 4. Java is written as SEJ by rule, every form credited
+
+The foundry reads Java as the frontend kernel reads JavaScript: into its syntax tree, then the SEJ written by rule from the same tree. The design's `js/java.js` is the tree (statements, and expressions by precedence, each node with its span and lines) and `js/writer.js` the writer. The rules are `data/rules.json`: <!--fact:statement-rules-->11<!--/fact--> statement rules (each a directive the writer carries out), <!--fact:call-rules-->6<!--/fact--> call rules (a collaborator's method, a Host operation by its name, a JDBC statement read column by column, the clock host) and <!--fact:expression-rules-->16<!--/fact--> expression rules (each an SEJ template over the node's parts), each in a profile (java, spring, jackson) with the revision that added it. The writer names no construct, class or method. Every form is credited as it is written: to its rule, its profile, its revision and the lines it read; to a plain read; or to the model. A node nothing writes is a hole, listed. A call's request is named as the code names it: by the member's own parameters, or by the collaborator's declaration read from the repository.
+
+In sfx-platform the tree and the writer are one pure module pair, `estate-foundry/js/java.js` and `estate-foundry/js/writer.js`, taken from the design with the rules as data. The page runs them to draw and compare. The catalogue's reader runs the same modules when it authors (need `java-syntax`, `java-rules`), as `read-code-into-circuit` runs the frontend kernel's for JavaScript.
+
+**Reason:** the owner, 2026-12-12: “The mechanics in node code can be easily extracted so that we rely on the model for very little inference.” The same holds for Java.
+
+### 5. The model's share is kept by line
+
+What the model does is `data/model.json`, keyed by the line it read: each outcome's name (with the code's own message as its sentence where the code has one), each input's type, each failure the code meets only by crashing, a node no rule writes, the purpose and each step's name. Kept by line, it follows its code into every writing: the method whole, its modules, a merge. Classified values (`session.principalId` as personal data, `session.bearer` as a secret) are marked, redacted before any model reads the circuit, and the token is only ever shown as its vault reference.
+
+**Reason:** the owner, 2026-12-16: “With inference, we should be able to establish meaning in the circuit.” And the model does very little, so what it does is kept where it can be checked.
+
+### 6. Modules are written by the writer, at a boundary with revisions
+
+A method's module boundary is data (`data/boundary.json`): each revision names the lines of each module and creates nothing. The writer writes each module from its lines by the same rules, as a scenario circuit of its own. A module is given what it reads from before it and hands back what is read after it, with the outcome it reached (extract method). The method becomes the composition that runs its modules in order, ending where a module ends. A merge writes code found the same at several sites once, as a module each site runs. `approve()` has <!--fact:modules-->six<!--/fact--> modules at revision 2 (<!--fact:module-ids-->`recheck-approver`, `load-reviewed-request`, `require-current-declaration`, `claim-submission`, `submit-approved-request` and `retain-admission-outcome`<!--/fact-->) and the merge `confirm-signed-in` at revision 3. A proposal is kept with its decision and the ties that decided it: the merge's three sites the same call over the same values, the split's reordered effect. Not a line of the code changes until the replacement is authorized.
+
+**Reason:** “Code quality and modularity is key in the transformation.” And the owner, 2026-12-16: “it's about transforming existing code to high quality design circuit and modularity.”
+
+### 7. Every case runs on the original and on the circuit, and parity decides
+
+The cases are `data/cases.json` (<!--fact:cases-->17<!--/fact--> for `approve()`): every assertion the repository's own tests make about the method, each named with the test and the lines that assert it, and one case for every branch the reading found that no test reaches. A case's answers are keyed by the line of the call they answer, so one case runs on any writing. The original runs as its own application in isolation, every provider answered from the case. The circuit runs through the Java kernel, every provider's answer mocked and held to its contract (the shared engine's `fixtureRunOf`). The two are compared on where the method ends, the admissions it sends and the rows it writes. Each comparison is three ties on the circuit: the outcome, the step that sends the admission, and the step that writes the outcome. A difference is mended in the rules, never in the SEJ: the rule it teaches (<!--fact:learned-->`catch-unchecked`<!--/fact-->) is kept with the case that proved it, and every writing is written again.
+
+**Reason:** the intent: “execute the original and proposed implementations in isolation, and report every behavioral difference.” And the owner: “We should never get a refusal in testing mocks.” A case holds only by ending where the original ends.
+
+### 8. Where each need lands
+
+Each need is the backend's, with the beats that rely on it (the design's `data/needs.json`, <!--fact:needs-->18<!--/fact--> needs). Write them into `docs/request-foundry-backends-2026-12-16.md` (step 1), and the API catalogue's consumer `api-catalogue/data/consumers/foundry.json`.
+
+| Need | Served by | What it is |
+|---|---|---|
+| `foundry-place` | sfx-platform | The SideFX Foundry place in the one shell, with its five views |
+| `github-source` | sfx-api | GitHub as a provider of source: an organization's listing and a repository's files at a commit, through an installation token kept in the vault |
+| `file-accounting` | API capability catalogue | Every file of a repository placed in one area by accounting rules kept as data |
+| `java-syntax` | API capability catalogue | Java read into its syntax tree in the reading |
+| `java-rules` | API capability catalogue | Java, Spring Boot and Jackson rules with revisions; the SEJ written by rule, every form credited with the lines it read |
+| `model-reading` | API capability catalogue | The model's share kept by line |
+| `collaborator-signatures` | API capability catalogue | Each collaborator's declaration read from the repository, so a request is named as the collaborator names what it takes |
+| `ways-in` | API capability catalogue | A repository's ways in found by rule, each written as a circuit that binds the capability it reaches by reference |
+| `java-kernel-profiles` | kernels | Every provider a Java repository calls profiled onto the Java kernel, a Host operation through the generic capability invocation |
+| `pii-classification` | API capability catalogue | Classified values marked in the spec, the SEJ and the contracts, redacted before any model reads the circuit |
+| `module-boundary` | API capability catalogue | A module boundary with revisions, each module written by the writer, a merge written once and run at each site |
+| `proposal-ties` | API capability catalogue | A proposal kept with its decision and the ties that decided it |
+| `cases-from-tests` | API capability catalogue | Cases from a repository's own tests, each assertion a case, and a case for every branch no test reaches |
+| `run-original` | kernels | The original run as its own application in isolation, every provider answered from the case, observed on where it ends, the effects it sends and the rows it writes |
+| `parity` | API capability catalogue | Original and circuit compared case by case, each difference tied on the part it concerns |
+| `rule-ratchet` | API capability catalogue | A rule learned from a difference, kept with the case that proved it, every writing written again |
+| `measures` | API capability catalogue | The modernization measures, worked out from the estate, the writings and the runs |
+| `replacement` | sfx-api | The replacement written by the profile's templates, committed to the repository on the person's word, its tests run again |
+
+**Reason:** the owner, 2026-12-07: “The backend serves the frontend.” Every need is the screens', never a limit on them.
+
+### 9. The replacement keeps the method's head, and pins the composition
+
+When every case holds on the composition and every outcome is reached, Verify offers Authorize the replacement. The replacement is written by the profile's templates (`data/rules.json` `replace`). The method's annotations and head are kept, so every way in calls it as before. Its body becomes a call of the composition by its id, handed the method's parameters by name. The composition's revision and digest, and each module's digest, are pinned beside the code as data (`src/main/resources/capabilities/pins.json`). The tests that assert something about the method run again on the code as replaced, and the change is written into the repository it came from, on the person's word (need `replacement`). The composition and its modules are authored through the API capability catalogue before the change is written; the estate only stores them.
+
+**Reason:** the intent: “authorize its replacement when the evidence is sufficient.” And the foundation decision: the catalogue authors, the estate only stores.
+
+### 10. The measures are worked out, never typed
+
+The <!--fact:measures-->eight<!--/fact--> measures of the intent's modernization dashboard (`data/surface.json` `measures`): source coverage, behavioral coverage, decision extraction, authority coverage, capability duplication, dependency exposure, unresolved semantics and retirement readiness. Each is worked out from the estate, the writings and the runs, as the design's `scripts/bundle.mjs` `measures` works them out. Each popup says what it reveals and how it is counted. They are tiles on the estate and the repository, and a row of icon guides beside a board.
+
+**Reason:** the owner: “Icons are the guides.” And the intent: “SideFX should be able to answer those questions directly from the reconstructed estate.”
+
+### 11. The scenes are replayed against the place
+
+The page's state is the design's `js/view.js`: `initial`, `begin` (the agent's turn, its words filled from the facts the data gives), `apply` (each target pressed), `seek` and `targets`. The page's step is that module, taken as sfx-platform's own. `estate-foundry/scenes.test.mjs` replays every scene beat by beat against it, holds each target a beat names to be drawn on the screen the state before it, and holds each scene's ending to its `ends`.
+
+**Reason:** the design is the acceptance. The map says how many beats, and the replay holds each one.
+
+### 12. No frozen panels
+
+The page declares its panels in `data/look.json` `panels`: the dock (`--fy-dock`, edge `left`), the circuit (`--fy-circ`, edge `bottom`) and the original code (`--fy-code`, edge `right`). Each is resized by the one splitter, hidden and brought back, and keeps its size. The player's panel is the design's own and is not taken. Every drawing stands on a canvas the camera fits; none scrolls.
+
+**Reason:** the owner, 2026-12-11: “the UI should never have frozen panels or frozen sidebars that the user can't resize.”
+
+### 13. Every circuit stands its runtime kernels over its providers
+
+Every provider a Java repository's circuit draws is profiled onto the Java kernel, and stands under it, wired once ([the shared engine's decision 11](sej-engine-integration.md#11-every-circuit-stands-its-runtime-kernels-over-its-providers)). A collaborator's method runs in the application's own context, a Host operation goes through the generic capability invocation by its name, a JDBC statement through Spring's JdbcClient, and the clock through the clock host. The design's bundle profiles each one (`kernel.says` in `data/surface.json`); the page draws them with circuit maintenance's `data/kernels.json`.
+
+**Reason:** the owner, 2026-12-12: “The runtime kernel (Node, C#, Python, Java) must exist in the scenario circuit topology above each provider.”
+
+### 14. Only a coherent circuit is drawn
+
+Every step is drawn by the name its interpretation gives it, with the frontend kernel's `namedLayout`, and its SEJ identifier kept for tracing. A circuit too wide to read whole opens on what is selected, or on the page of steps the run reached (the camera's `framing`), and Fit gives the whole back. A selection made by the person frames that part and the parts it touches. Once the person moves the camera, it stays theirs until Fit.
+
+**Reason:** the owner, 2026-12-16: “Make sure the design establishes coherent circuits as mandatory.”
+
+## Step 1: the governing documents, in sfx-platform
+
+In sfx-platform, only `docs/sla/` governs. Correct these first:
+
+1. **`docs/sla/product-contract.md`:** after the row *Coding agent*, add this row, as written:
+
+   ```
+   | SideFX Foundry | An organization connected through a token kept in the vault; its repositories in lanes by language; every file of a repository placed in one area; each way in a circuit bound to the capability it reaches; a method written as SEJ by rule from its syntax tree, every form credited to its rule, a plain read or the model; the original, the circuit and the SEJ as one selection; the method's responsibilities written as modules at a boundary with revisions, merges and splits decided on their ties; every case from the repository's tests and its branches run on the original in isolation and on the circuit through its kernel; a difference mended in the rules; the replacement authorized by the person once every case holds, the method's head kept and the composition pinned by digest. |
+   ```
+2. **`AGENTS.md`:** after the coding agent's bullet, add:
+
+   > SideFX Foundry is a place of the shell (`estate-foundry/`). Its Java reading is `js/java.js` and its writer `js/writer.js`, pure, run by the page and by the catalogue's reader alike; the rules, the model's share, the accounting, the boundary and the cases are data under contracts. No SEJ is written by hand. The page's state is `js/view.js`, replayed by `scenes.test.mjs`.
+3. **`docs/implementation-skills/foundry/README.md`:** write it as sfx-platform's own guide, naming no sfx-website path, with this plan's decisions, the files and the tests. Add its row to `docs/implementation-skills/README.md`.
+4. **`docs/request-foundry-backends-2026-12-16.md`:** a dated request, written as `request-coding-agent-backends-2026-12-08.md` is, with decision 8's table.
+5. **`docs/foundry/README.md`:** the dated record of this adoption, kept as each step lands.
+
+## Files, in sfx-platform
+
+```
+live-circuit/circuit/
+  estate-foundry.html                the place
+  estate-foundry/
+    js/java.js                       Java's syntax tree (decision 4)
+    js/writer.js                     the SEJ written by rule, and modules at a boundary (decisions 4 and 6)
+    js/view.js                       the state and the five views (decision 11)
+    js/camera.js                     the camera's framing over each view's drawing (decision 14)
+    foundry.css                      the design's styles/foundry.css, under the page's scope
+    contracts/                       the design's org, repo, accounting, rules, model, cases, boundary, scene, surface, look,
+                                     uses and needs, .draft dropped
+    data/
+      surface.json  look.json  uses.json  needs.json  rules.json  accounting.json
+      org.json  repos/<id>.json  model.json  boundary.json  cases.json   the design's, for the scenes' organization and repository
+      code/<id>/                     the copied files the scenes read, each held to its digest
+    scenes.test.mjs  contracts.test.mjs  writer.test.mjs  parity.test.mjs  guard.test.mjs
+  shell/data/navigation.json         the place in the rail
+  web-assets.mjs                     the modules and files above
+  api-catalogue/data/consumers/foundry.json   its needs (decision 8)
+```
+
+The design's player, review page, `scripts/` and screenshots are not served. The shell's words are `navigation.json`'s, and the design's `shell`, `player` and `panels` words are its own pages'.
+
+## Everything the design draws
+
+Build every item, in both apps and both themes. Each is in the design's data and its `js/view.js`.
+
+**Estate:**
+
+- With nothing connected: the empty state, Connect GitHub, and the vault's reference with Grant read access.
+- The measures as tiles, each with its icon, value and popup.
+- The board: a chip for every repository in lanes by language; each lane's head with its count and the profiles that read it, or that none does yet; a private repository by its language and size; a reconstructed repository marked and holding its reconstruction; the arrow to each repository it depends on, labelled by the Host operations it calls.
+- The guides for private repositories, reading profiles and the dependency; the camera's controls.
+
+**Repository:**
+
+- Every area as a compact tile, its count, what the foundry makes of it, its sample in the popup.
+- The board: each way in a chip holding its circuit, the shared capability holding its own, and the repository it depends on; an arrow for each call.
+- The Host operations as guides, each with the files that call it.
+
+**Inspect:**
+
+- The circuit across the top: its head, the writings (each revision of the rules crossed with each revision of the boundary), the sources of the writing (the method, or each module and the merge), the camera's controls, and the circuit itself with every step named by its interpretation.
+- The original beneath it: every line with its number, its mark (written by a rule, read plainly, read by the model, runs nothing) and its code in colour, lit by the selection; the tally of forms by rule, read plainly, by the model and the holes, each a guide.
+- The SEJ beside it: with nothing selected, the purpose, the classified values and the source's shape; with a part selected, its name, its piece of the spec linked to its SEJ, its credit (rule, profile, revision, lines, its catches), its `when` and expression in colour, and the kernel and profile that run its provider.
+
+**Modules:**
+
+- With nothing proposed: the empty state and Propose modules.
+- The structure before and after: circuits, the most steps in one circuit, the most ways one piece ends, and how many times the session check is written.
+- Each proposal as a guide with its decision (Accept and Decline, or the decision made).
+- The board: each module a chip holding its circuit, with its responsibility's glyph and lines, an arrow for the order, the merged module with an arrow from each site, and each tie numbered on the chips it ends on.
+- A tie pressed: its band, its two ends expected beside observed on one line, its verdict.
+- Once the merge is accepted, the shared SEJ strip: each source the merge changed, before against after.
+
+**Verify:**
+
+- The cases as guides, each from its test or its branch, tinted by whether it holds once run.
+- Run all, the Java kernel, and what the run found (cases that hold, outcomes reached, from tests, from branches) as guides.
+- The circuit lit by the case pressed, its three ties numbered on their parts, and the band for the tie pressed.
+- While cases differ: the rule proposed with Learn. Once learned: the shared SEJ strip of what the rule changed.
+- Once every case holds: Authorize the replacement; then the replacement, before beside after, the pins, the tests that pass and each pin as a guide.
+
+**The dock:** the person's words, each of the agent's turns with what it shows as guides, the question box and Send.
+
+**The shell:** the place in the rail, the trail, and the measures on every view.
+
+## Coverage: every scene and screen, traced and proved
+
+The owner, 2026-12-12: “There needs to be a clear mapping in the documentation that captures all design scenes and screens, and how they need to be integrated in sfx-platform with complete traceability and validation in a data-driven approach (JSON schema and contracts) so that when the sfx-platform agent is done with a specific integration plan, it can validate that all scenes and screens are covered (leveraging screenshots, logs, contracts, css, etc.).”
+
+This plan's coverage map names every scene of the foundry design, with every chapter, beat and hook, the screens they end on, the captures each screen needs (both apps and both themes at 1600 × 1000, and each scene's last screen at a phone's width), the page's <!--fact:panels-->three<!--/fact--> panels, the contracts and the stylesheet taken from the design, each by id and digest, and the kernel every provider must stand under. It is generated from the design's data, so its counts are the design's: <!--fact:beats-->41<!--/fact--> beats and <!--fact:captures-->50<!--/fact--> captures. sfx-website's [`docs/integration/`](integration/README.md) holds its contracts, the verifier and a worked example of the ledger.
+
+1. **Adopt the map** with the design, as `docs/coverage/foundry.json`.
+2. **Write the evidence as each step lands,** with `SFX_COVERAGE=foundry`:
+   - `estate-foundry/scenes.test.mjs` (Tests 2) writes each beat: held, every hook found on the screen the state before it draws, the view data's digest;
+   - `estate-foundry/contracts.test.mjs` (Tests 1) writes each adopted contract held;
+   - the capture tool shoots every capture, each panel on the first capture that draws it, and each capture's providers with the Java kernel each stands under;
+   - the stylesheet check writes the design's `styles/foundry.css` carried in `foundry.css`, value for value.
+3. **Run the gate** before you hand the plan back: `node tools/coverage/coverage.mjs foundry`. It exits 0 only when every item of the map is evidenced. Paste its last lines into `docs/foundry/README.md` (step 1).
+
+<!-- coverage:begin: written by docs/integration/scripts/coverage.mjs from docs/integration/plans/foundry.json and the designs' data. Do not edit it by hand: run the tool. -->
+
+**The map:** [`docs/integration/coverage/foundry.json`](integration/coverage/foundry.json), held to [its contract](integration/contracts/coverage.draft.schema.json). Map digest `sha256:5af1a6178c220fe9803ce287c520238a14ee4fc174df8b6e8b0048b36e3dfdf5`. Every count here is the map's, read from the designs' data; where other prose in this plan gives a different number, the map is right.
+
+| Design | Plays on | Replayed by | Scenes | Screens | Beats | With SEJ edits | The agent's | Hooks |
+|---|---|---|---|---|---|---|---|---|
+| `sidefx-foundry` | SideFX Foundry, a place of the one shell (`/circuit/estate-foundry`) | `live-circuit/circuit/estate-foundry/scenes.test.mjs` | 3 | 11 | 41 | 4 | 5 | 42 |
+| **All** | | | 3 | 11 | 41 | 4 | 5 | 42 |
+
+**Every scene, and the screens it ends its chapters on, in order.** A scene's screen is reached by replaying the scene through that chapter's last beat.
+
+| Scene | Screens (chapters) | Beats | With SEJ edits | The agent's |
+|---|---|---|---|---|
+| `sidefx-foundry/connect`: Connect the organization, and account for every repository | `empty` · `accounted` · `start` | 12 | 0 | 2 |
+| `sidefx-foundry/reconstruct`: Reconstruct the approval: from its ways in to its modules | `ways` · `read` · `selection` · `modules` | 16 | 3 | 1 |
+| `sidefx-foundry/replace`: Prove the modules against the original, and replace it | `cases` · `run` · `rule` · `replace` | 13 | 1 | 2 |
+
+**The surfaces, and the panels each declares.** Every panel is drawn with its handle and sized by its variable alone.
+
+| Surface | Address | Drawn by | Look | Panels (variable) | Screens |
+|---|---|---|---|---|---|
+| SideFX Foundry, a place of the one shell | `/circuit/estate-foundry` | `live-circuit/circuit/estate-foundry.html` | `live-circuit/circuit/estate-foundry/foundry.css` | `dock` (`--fy-dock`) · `circuit` (`--fy-circ`) · `code` (`--fy-code`) | 11 |
+
+**The captures.** every screen: the web app and the desktop app, Dark and Light, 1600 × 1000. each scene's last screen: the web app, Dark and Light, 390 × 844. 50 captures in all.
+
+**The runtime kernels in every circuit** ([the shared engine's decision 11](sej-engine-integration.md#11-every-circuit-stands-its-runtime-kernels-over-its-providers)). On *SideFX Foundry, a place of the one shell*, every provider a circuit draws stands under the runtime kernel that runs it, wired to it once. The kernels are Node (Node 20.19.0), .NET (.NET 10.0.6), Java (Java 21.0.12), Python (Python 3.12.10), from `circuit-maintenance/data/kernels.json` at `sha256:df6db8e4a400989bc9e96c5a9d0f1deab929acabbd92fa7d47ca6ee31173a7d7`. 4 providers have a profile that names their kernel (`triage-ticket` on Node, `invoice-late-fee` on .NET, `stock-reorder` on Java, `earnings-quality` on Python), and a provider whose port declares its entries' language is profiled by it. Every other provider stands under the run's own kernel through the generic capability invocation: Node when the run names none. Every capture of a screen on these surfaces (50 of them) records each provider it draws, the kernel it stands under, how, and its wires to a kernel. The verifier holds each provider to this rule, and each surface to at least one capture that draws one.
+
+**Taken from the designs.** Contracts: `sidefx-foundry`: `org`, `repo`, `accounting`, `rules`, `model`, `cases`, `boundary`, `scene`, `surface`, `look`, `uses`, `needs`. Stylesheets: `sidefx-foundry`: `styles/foundry.css`. Each is in the map with the digest it was taken at.
+
+<!-- coverage:end -->
+
+## Tests
+
+All of these are driven by the contracts, the data and the kept evidence. None types an expected word, value, selector or count.
+
+1. **`estate-foundry/contracts.test.mjs`**: every file is registered once and served from `web-assets.mjs`; every document holds its contract; every SEJ source a writing writes holds the shared SEJ source contract, and every feature spec its contract.
+2. **`estate-foundry/scenes.test.mjs`** replays every scene, every beat (decision 11; the coverage map's count): each target a beat names drawn on the screen the state before it; the agent's words naming only facts the data gives; each scene ending at its `ends`.
+3. **`estate-foundry/writer.test.mjs`**, over the copied code and the rules: no hole at any revision of the rules; the model's forms exactly those `data/model.json` names; every step and outcome credited with the lines it was read from; every file of the repository placed in exactly one area.
+4. **`estate-foundry/parity.test.mjs`**: every case on every writing through the Java kernel, no run caught; every writing at a revision of the rules ending every case where the method written whole does; at the rules' first revision exactly the cases that taught the learned rule differ, and at the learned revision every case holds and every outcome is reached; the merge writing the session check once; the replacement keeping the method's annotations and head and pinning the composition by digest.
+5. **`estate-foundry/guard.test.mjs`** fails when a module holds as a string literal a word of two or more words from the data, a rule id, a provider id or a repository name, or when a glyph the data names is not in the console's sprite.
+6. **The shared plan's tests** still hold every page's panels, and `foundry.css` fixes no size along a panel's edge.
+
+## Order of work
+
+0. **The three plans first,** each by its own plan.
+1. **The governing documents** (step 1).
+2. **The place and its data.** The rail's entry, the page, the contracts and the data; Tests 1 and 5 pass.
+3. **The writer and the parity.** `java.js`, `writer.js`, every writing and every case; Tests 3 and 4 pass.
+4. **The five views and the replay.** `view.js`, `camera.js`, `foundry.css`; Test 2 passes.
+
+   **This is the first thing the owner sees.** Answer everything from the kept data inside an inspection browser only, as sfx-platform's live-app inspection skill describes. Tell the owner as soon as it can be seen, with the address to open in both apps, and carry on. What they see first: `connect` from the empty state to sfx-springboot's repository, then `reconstruct` through its `selection` chapter, with the original, the circuit and the SEJ as one selection.
+5. **The needs,** each served through the catalogue as decision 8 says, the request updated as each is served.
+6. **The live verification** (below), as soon as `github-source`, `java-rules` and `run-original` are served.
+7. **The owner's local proof,** then one push, on the owner's word.
+
+## Live verification
+
+The foundry runs on inference where the model reads: outcome names, input types, crash-only failures, a node no rule writes, and each step's meaning. So this plan is made now, before building, and runs as soon as step 6 can. The owner, in both apps against staging, then in the local proof:
+
+1. **Connect the organization.** Add the installation token in the vault and grant read access. See every repository the grant reads, named, in lanes by language, and source coverage count them. Read sfx-springboot at its current commit: every file placed in one area, its four ways in to `approve()`, and the <!--fact:operations-->twelve<!--/fact--> Host operations it calls on sfx-api.
+2. **Reconstruct the approval.** Open `approve()` in Inspect. See every form credited: rules for nearly all, plain reads, and the model only where no rule writes (at the first revision, the catch of `RuntimeException`). Press a part and a line, and see the selection hold across the original, the circuit and the SEJ. Open each `ask-model` round in Run Analysis, and see any reply the harness turned back with the check it failed. Propose modules, accept the merge on its ties and decline the split on its reordered effect.
+3. **Prove and replace.** Run every case: the original in isolation, the circuit through the Java kernel. See the differences tied on the circuit, learn the rule, and see every writing written again and every case hold. Authorize the replacement, and see the change written into sfx-springboot with its tests passing on the code as it was and as replaced.
+
+**What failure looks like:** a form credited to the model that a rule writes, a case caught or ending where the original doesn't, a module that ends a case otherwise than the method written whole, a secret's value anywhere a model sees it. Each is mended where it arose (a rule, the model's share, the boundary) and the step run again.
+
+**Who:** the owner. You admit no run. Your walks use the kept data only.
+
+## Done
+
+Every item below holds:
+
+- Everything in [Everything the design draws](#everything-the-design-draws) is drawn, in both apps and both themes, from real reads.
+- The coverage gate (`node tools/coverage/coverage.mjs foundry`) finds every item of this plan's map evidenced: every beat of every scene held with its hooks found, every capture shot with its console clean and nothing admitted, every panel, every provider under its kernel, every contract and the stylesheet.
+- Every page does everything it did, and its tests pass.
+- Tests 1 to 6 pass.
+- No SEJ is written by hand anywhere in sfx-platform's foundry.
+- Every need in decision 8 is served on staging.
+- The owner has done the live verification against staging.
+- The governing documents say what this plan says.
+- The owner has used it locally and given the word to push.
+
+## What it costs
+
+| What | Cost | Grows with |
+|---|---|---|
+| Listing an organization | One `list-source-repositories` run, a few hundred bytes per repository kept | The repositories |
+| Reading a repository | One `read-source-repository` run at a commit; its file list kept, a few dozen bytes per file | The files |
+| Accounting | One pass of the rules over the file list, in the page | The files |
+| A writing | One pass of the writer over the method's tree, well under 100 ms in the page; cached by writing and source | The method's nodes |
+| A case | One fixture run per writing through the kernel, computed in the page; the original's run once per case by the backend | The cases |
+| Inspect, Modules, Verify | Computed from the writings and runs already made; no read, no run | Nothing |
+| A panel resized | Nothing but the browser's own storage | Nothing |
+| The replacement | One authoring of the composition through the catalogue, and one change written into the repository | The modules |
+
+Opening a view, selecting a part or pressing a tie admits no run, starts no reader job and polls nothing.

@@ -1,0 +1,1228 @@
+{
+  "$schema": "../contracts/coverage.draft.schema.json",
+  "plan": {
+    "id": "foundry",
+    "title": "SideFX Foundry",
+    "dependsOn": [
+      "sej-engine",
+      "coding-agent",
+      "frontend-kernel"
+    ],
+    "about": "SideFX Foundry, a place of the one shell: an organization connected through the vault, a repository's files accounted for and its ways in drawn as circuits, a method written as SEJ by rule with the original, circuit and SEJ as one selection, its modules, every case run on the original and the circuit, the rule a difference teaches, and the replacement. The foundry design's scenes are its acceptance, replayed against the place's own step and captured in both clients and themes."
+  },
+  "designs": [
+    {
+      "id": "sidefx-foundry",
+      "scenes": 3,
+      "digest": "sha256:5f4fd744dbc759f35d93305571defae068503b208105b6613b4a89ef308f8467"
+    }
+  ],
+  "surfaces": [
+    {
+      "id": "estate-foundry",
+      "title": "SideFX Foundry, a place of the one shell",
+      "address": "/circuit/estate-foundry",
+      "page": "live-circuit/circuit/estate-foundry.html",
+      "stylesheet": "live-circuit/circuit/estate-foundry/foundry.css",
+      "reach": "The rail's SideFX Foundry, after the coding agent; its five views (Estate, Repository, Inspect, Modules, Verify) in the view bar. Each scene opens on the view its start names.",
+      "circuits": true,
+      "panels": [
+        {
+          "id": "dock",
+          "selector": "#fy .fy-dock",
+          "edge": "left",
+          "variable": "--fy-dock",
+          "min": 300,
+          "max": 900,
+          "size": 360
+        },
+        {
+          "id": "circuit",
+          "selector": "#fy .fy-circuit",
+          "edge": "bottom",
+          "variable": "--fy-circ",
+          "min": 220,
+          "max": 1100,
+          "size": 380
+        },
+        {
+          "id": "code",
+          "selector": "#fy .fy-code",
+          "edge": "right",
+          "variable": "--fy-code",
+          "min": 280,
+          "max": 1400,
+          "size": 620
+        }
+      ],
+      "screens": 11
+    }
+  ],
+  "scenes": [
+    {
+      "id": "sidefx-foundry/connect",
+      "design": "sidefx-foundry",
+      "title": "Connect the organization, and account for every repository",
+      "surface": "estate-foundry",
+      "replay": "live-circuit/circuit/estate-foundry/scenes.test.mjs",
+      "digest": "sha256:4d0f47a82eea838d4e36be1c2575ed79ba6a7230ba382f816a075559ee1b0b08",
+      "chapters": [
+        {
+          "id": "empty",
+          "title": "An empty foundry",
+          "screen": "sidefx-foundry/connect/empty",
+          "beats": [
+            {
+              "id": "sidefx-foundry/connect/empty/open",
+              "hooks": [
+                "view:estate"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "sidefx-foundry/connect/empty/connect",
+              "hooks": [
+                "connect"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "sidefx-foundry/connect/empty/grant",
+              "hooks": [
+                "grant"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "accounted",
+          "title": "Every repository accounted for",
+          "screen": "sidefx-foundry/connect/accounted",
+          "beats": [
+            {
+              "id": "sidefx-foundry/connect/accounted/list",
+              "by": "agent",
+              "hooks": [
+                "lane:TypeScript"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "sidefx-foundry/connect/accounted/lanes",
+              "hooks": [
+                "lane:Java"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "sidefx-foundry/connect/accounted/source",
+              "hooks": [
+                "measure:source"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "start",
+          "title": "Where to start",
+          "screen": "sidefx-foundry/connect/start",
+          "beats": [
+            {
+              "id": "sidefx-foundry/connect/start/ask",
+              "hooks": [
+                "input:ask",
+                "ask:go"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "sidefx-foundry/connect/start/read",
+              "by": "agent",
+              "hooks": [
+                "repo:sfx-springboot"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "sidefx-foundry/connect/start/depends",
+              "hooks": [
+                "dep:sfx-api"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "sidefx-foundry/connect/start/open",
+              "hooks": [
+                "repo:sfx-springboot",
+                "area:tests"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "sidefx-foundry/connect/start/group",
+              "hooks": [
+                "chip:approve"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "sidefx-foundry/connect/start/end",
+              "hooks": [
+                "measure:source"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sidefx-foundry/reconstruct",
+      "design": "sidefx-foundry",
+      "title": "Reconstruct the approval: from its ways in to its modules",
+      "surface": "estate-foundry",
+      "replay": "live-circuit/circuit/estate-foundry/scenes.test.mjs",
+      "digest": "sha256:2ce9f284d01e42db977c5c6a44acb75906848eb18862ba719c302b6881e8fd57",
+      "chapters": [
+        {
+          "id": "ways",
+          "title": "Four ways in, one capability",
+          "screen": "sidefx-foundry/reconstruct/ways",
+          "beats": [
+            {
+              "id": "sidefx-foundry/reconstruct/ways/desktop",
+              "hooks": [
+                "way:desktop-workbench",
+                "way:workbench-controller"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "sidefx-foundry/reconstruct/ways/open",
+              "hooks": [
+                "chip:approve"
+              ],
+              "keys": [],
+              "sej": 1
+            }
+          ]
+        },
+        {
+          "id": "read",
+          "title": "Read by rule",
+          "screen": "sidefx-foundry/reconstruct/read",
+          "beats": [
+            {
+              "id": "sidefx-foundry/reconstruct/read/three",
+              "hooks": [
+                "credit:rules"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "sidefx-foundry/reconstruct/read/plain",
+              "hooks": [
+                "credit:plain"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "sidefx-foundry/reconstruct/read/model",
+              "hooks": [
+                "credit:model"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "sidefx-foundry/reconstruct/read/status",
+              "hooks": [
+                "part:operation:final-status"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "selection",
+          "title": "One selection",
+          "screen": "sidefx-foundry/reconstruct/selection",
+          "beats": [
+            {
+              "id": "sidefx-foundry/reconstruct/selection/admitted",
+              "hooks": [
+                "part:operation:admitted"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "sidefx-foundry/reconstruct/selection/claim",
+              "hooks": [
+                "line:93"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "sidefx-foundry/reconstruct/selection/conflict",
+              "hooks": [
+                "part:variant:CONFLICT"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "modules",
+          "title": "Its responsibilities, as modules",
+          "screen": "sidefx-foundry/reconstruct/modules",
+          "beats": [
+            {
+              "id": "sidefx-foundry/reconstruct/modules/ask",
+              "hooks": [
+                "view:modules",
+                "propose"
+              ],
+              "keys": [],
+              "sej": 1
+            },
+            {
+              "id": "sidefx-foundry/reconstruct/modules/six",
+              "by": "agent",
+              "hooks": [
+                "module:claim-submission"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "sidefx-foundry/reconstruct/modules/claim",
+              "hooks": [
+                "module:claim-submission"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "sidefx-foundry/reconstruct/modules/back",
+              "hooks": [
+                "view:modules",
+                "tie:confirm-signed-in-2"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "sidefx-foundry/reconstruct/modules/merge",
+              "hooks": [
+                "accept:confirm-signed-in"
+              ],
+              "keys": [],
+              "sej": 1
+            },
+            {
+              "id": "sidefx-foundry/reconstruct/modules/split",
+              "hooks": [
+                "tie:claim-after-submit-1"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "sidefx-foundry/reconstruct/modules/decline",
+              "hooks": [
+                "decline:claim-after-submit",
+                "measure:duplication"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sidefx-foundry/replace",
+      "design": "sidefx-foundry",
+      "title": "Prove the modules against the original, and replace it",
+      "surface": "estate-foundry",
+      "replay": "live-circuit/circuit/estate-foundry/scenes.test.mjs",
+      "digest": "sha256:0ec56b21b49c294d1782f7d7e4bdcbb0bb18bb1ef7c89816496721476fb8727a",
+      "chapters": [
+        {
+          "id": "cases",
+          "title": "Cases from its tests and its branches",
+          "screen": "sidefx-foundry/replace/cases",
+          "beats": [
+            {
+              "id": "sidefx-foundry/replace/cases/open",
+              "by": "agent",
+              "hooks": [
+                "case:race-second"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "sidefx-foundry/replace/cases/branch",
+              "hooks": [
+                "case:answer-breaks-contract"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "run",
+          "title": "Original and circuit, in isolation",
+          "screen": "sidefx-foundry/replace/run",
+          "beats": [
+            {
+              "id": "sidefx-foundry/replace/run/all",
+              "hooks": [
+                "run:all"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "sidefx-foundry/replace/run/ends",
+              "hooks": [
+                "tie:ends"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "sidefx-foundry/replace/run/rows",
+              "hooks": [
+                "tie:rows"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "sidefx-foundry/replace/run/second",
+              "hooks": [
+                "case:signed-out-before-admission",
+                "tie:rows"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "rule",
+          "title": "The rule, learned",
+          "screen": "sidefx-foundry/replace/rule",
+          "beats": [
+            {
+              "id": "sidefx-foundry/replace/rule/why",
+              "by": "agent",
+              "hooks": [
+                "learn"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "sidefx-foundry/replace/rule/learn",
+              "hooks": [
+                "learn"
+              ],
+              "keys": [],
+              "sej": 1
+            },
+            {
+              "id": "sidefx-foundry/replace/rule/holds",
+              "hooks": [
+                "case:answer-breaks-contract",
+                "tie:ends",
+                "measure:semantics"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "replace",
+          "title": "The replacement",
+          "screen": "sidefx-foundry/replace/replace",
+          "beats": [
+            {
+              "id": "sidefx-foundry/replace/replace/ready",
+              "hooks": [
+                "measure:behavior",
+                "authorize"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "sidefx-foundry/replace/replace/authorize",
+              "hooks": [
+                "authorize"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "sidefx-foundry/replace/replace/tests",
+              "hooks": [
+                "test:simultaneousApprovalCannotCrossTheCommittedSubmissionClaim",
+                "pin:approve"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "sidefx-foundry/replace/replace/end",
+              "hooks": [
+                "measure:retirement"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "screens": [
+    {
+      "id": "sidefx-foundry/connect/empty",
+      "design": "sidefx-foundry",
+      "title": "Connect the organization, and account for every repository: An empty foundry",
+      "surface": "estate-foundry",
+      "scene": "sidefx-foundry/connect",
+      "beat": "sidefx-foundry/connect/empty/grant",
+      "captures": [
+        "sidefx-foundry/connect/empty@web-dark-1600",
+        "sidefx-foundry/connect/empty@web-light-1600",
+        "sidefx-foundry/connect/empty@desktop-dark-1600",
+        "sidefx-foundry/connect/empty@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "sidefx-foundry/connect/accounted",
+      "design": "sidefx-foundry",
+      "title": "Connect the organization, and account for every repository: Every repository accounted for",
+      "surface": "estate-foundry",
+      "scene": "sidefx-foundry/connect",
+      "beat": "sidefx-foundry/connect/accounted/source",
+      "captures": [
+        "sidefx-foundry/connect/accounted@web-dark-1600",
+        "sidefx-foundry/connect/accounted@web-light-1600",
+        "sidefx-foundry/connect/accounted@desktop-dark-1600",
+        "sidefx-foundry/connect/accounted@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "sidefx-foundry/connect/start",
+      "design": "sidefx-foundry",
+      "title": "Connect the organization, and account for every repository: Where to start",
+      "surface": "estate-foundry",
+      "scene": "sidefx-foundry/connect",
+      "beat": "sidefx-foundry/connect/start/end",
+      "captures": [
+        "sidefx-foundry/connect/start@web-dark-1600",
+        "sidefx-foundry/connect/start@web-light-1600",
+        "sidefx-foundry/connect/start@desktop-dark-1600",
+        "sidefx-foundry/connect/start@desktop-light-1600",
+        "sidefx-foundry/connect/start@web-dark-390",
+        "sidefx-foundry/connect/start@web-light-390"
+      ]
+    },
+    {
+      "id": "sidefx-foundry/reconstruct/ways",
+      "design": "sidefx-foundry",
+      "title": "Reconstruct the approval: from its ways in to its modules: Four ways in, one capability",
+      "surface": "estate-foundry",
+      "scene": "sidefx-foundry/reconstruct",
+      "beat": "sidefx-foundry/reconstruct/ways/open",
+      "captures": [
+        "sidefx-foundry/reconstruct/ways@web-dark-1600",
+        "sidefx-foundry/reconstruct/ways@web-light-1600",
+        "sidefx-foundry/reconstruct/ways@desktop-dark-1600",
+        "sidefx-foundry/reconstruct/ways@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "sidefx-foundry/reconstruct/read",
+      "design": "sidefx-foundry",
+      "title": "Reconstruct the approval: from its ways in to its modules: Read by rule",
+      "surface": "estate-foundry",
+      "scene": "sidefx-foundry/reconstruct",
+      "beat": "sidefx-foundry/reconstruct/read/status",
+      "captures": [
+        "sidefx-foundry/reconstruct/read@web-dark-1600",
+        "sidefx-foundry/reconstruct/read@web-light-1600",
+        "sidefx-foundry/reconstruct/read@desktop-dark-1600",
+        "sidefx-foundry/reconstruct/read@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "sidefx-foundry/reconstruct/selection",
+      "design": "sidefx-foundry",
+      "title": "Reconstruct the approval: from its ways in to its modules: One selection",
+      "surface": "estate-foundry",
+      "scene": "sidefx-foundry/reconstruct",
+      "beat": "sidefx-foundry/reconstruct/selection/conflict",
+      "captures": [
+        "sidefx-foundry/reconstruct/selection@web-dark-1600",
+        "sidefx-foundry/reconstruct/selection@web-light-1600",
+        "sidefx-foundry/reconstruct/selection@desktop-dark-1600",
+        "sidefx-foundry/reconstruct/selection@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "sidefx-foundry/reconstruct/modules",
+      "design": "sidefx-foundry",
+      "title": "Reconstruct the approval: from its ways in to its modules: Its responsibilities, as modules",
+      "surface": "estate-foundry",
+      "scene": "sidefx-foundry/reconstruct",
+      "beat": "sidefx-foundry/reconstruct/modules/decline",
+      "captures": [
+        "sidefx-foundry/reconstruct/modules@web-dark-1600",
+        "sidefx-foundry/reconstruct/modules@web-light-1600",
+        "sidefx-foundry/reconstruct/modules@desktop-dark-1600",
+        "sidefx-foundry/reconstruct/modules@desktop-light-1600",
+        "sidefx-foundry/reconstruct/modules@web-dark-390",
+        "sidefx-foundry/reconstruct/modules@web-light-390"
+      ]
+    },
+    {
+      "id": "sidefx-foundry/replace/cases",
+      "design": "sidefx-foundry",
+      "title": "Prove the modules against the original, and replace it: Cases from its tests and its branches",
+      "surface": "estate-foundry",
+      "scene": "sidefx-foundry/replace",
+      "beat": "sidefx-foundry/replace/cases/branch",
+      "captures": [
+        "sidefx-foundry/replace/cases@web-dark-1600",
+        "sidefx-foundry/replace/cases@web-light-1600",
+        "sidefx-foundry/replace/cases@desktop-dark-1600",
+        "sidefx-foundry/replace/cases@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "sidefx-foundry/replace/run",
+      "design": "sidefx-foundry",
+      "title": "Prove the modules against the original, and replace it: Original and circuit, in isolation",
+      "surface": "estate-foundry",
+      "scene": "sidefx-foundry/replace",
+      "beat": "sidefx-foundry/replace/run/second",
+      "captures": [
+        "sidefx-foundry/replace/run@web-dark-1600",
+        "sidefx-foundry/replace/run@web-light-1600",
+        "sidefx-foundry/replace/run@desktop-dark-1600",
+        "sidefx-foundry/replace/run@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "sidefx-foundry/replace/rule",
+      "design": "sidefx-foundry",
+      "title": "Prove the modules against the original, and replace it: The rule, learned",
+      "surface": "estate-foundry",
+      "scene": "sidefx-foundry/replace",
+      "beat": "sidefx-foundry/replace/rule/holds",
+      "captures": [
+        "sidefx-foundry/replace/rule@web-dark-1600",
+        "sidefx-foundry/replace/rule@web-light-1600",
+        "sidefx-foundry/replace/rule@desktop-dark-1600",
+        "sidefx-foundry/replace/rule@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "sidefx-foundry/replace/replace",
+      "design": "sidefx-foundry",
+      "title": "Prove the modules against the original, and replace it: The replacement",
+      "surface": "estate-foundry",
+      "scene": "sidefx-foundry/replace",
+      "beat": "sidefx-foundry/replace/replace/end",
+      "captures": [
+        "sidefx-foundry/replace/replace@web-dark-1600",
+        "sidefx-foundry/replace/replace@web-light-1600",
+        "sidefx-foundry/replace/replace@desktop-dark-1600",
+        "sidefx-foundry/replace/replace@desktop-light-1600",
+        "sidefx-foundry/replace/replace@web-dark-390",
+        "sidefx-foundry/replace/replace@web-light-390"
+      ]
+    }
+  ],
+  "captures": [
+    {
+      "id": "sidefx-foundry/connect/empty@web-dark-1600",
+      "screen": "sidefx-foundry/connect/empty",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-foundry/connect/empty@web-light-1600",
+      "screen": "sidefx-foundry/connect/empty",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-foundry/connect/empty@desktop-dark-1600",
+      "screen": "sidefx-foundry/connect/empty",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-foundry/connect/empty@desktop-light-1600",
+      "screen": "sidefx-foundry/connect/empty",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-foundry/connect/accounted@web-dark-1600",
+      "screen": "sidefx-foundry/connect/accounted",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-foundry/connect/accounted@web-light-1600",
+      "screen": "sidefx-foundry/connect/accounted",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-foundry/connect/accounted@desktop-dark-1600",
+      "screen": "sidefx-foundry/connect/accounted",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-foundry/connect/accounted@desktop-light-1600",
+      "screen": "sidefx-foundry/connect/accounted",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-foundry/connect/start@web-dark-1600",
+      "screen": "sidefx-foundry/connect/start",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-foundry/connect/start@web-light-1600",
+      "screen": "sidefx-foundry/connect/start",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-foundry/connect/start@desktop-dark-1600",
+      "screen": "sidefx-foundry/connect/start",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-foundry/connect/start@desktop-light-1600",
+      "screen": "sidefx-foundry/connect/start",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-foundry/reconstruct/ways@web-dark-1600",
+      "screen": "sidefx-foundry/reconstruct/ways",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-foundry/reconstruct/ways@web-light-1600",
+      "screen": "sidefx-foundry/reconstruct/ways",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-foundry/reconstruct/ways@desktop-dark-1600",
+      "screen": "sidefx-foundry/reconstruct/ways",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-foundry/reconstruct/ways@desktop-light-1600",
+      "screen": "sidefx-foundry/reconstruct/ways",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-foundry/reconstruct/read@web-dark-1600",
+      "screen": "sidefx-foundry/reconstruct/read",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-foundry/reconstruct/read@web-light-1600",
+      "screen": "sidefx-foundry/reconstruct/read",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-foundry/reconstruct/read@desktop-dark-1600",
+      "screen": "sidefx-foundry/reconstruct/read",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-foundry/reconstruct/read@desktop-light-1600",
+      "screen": "sidefx-foundry/reconstruct/read",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-foundry/reconstruct/selection@web-dark-1600",
+      "screen": "sidefx-foundry/reconstruct/selection",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-foundry/reconstruct/selection@web-light-1600",
+      "screen": "sidefx-foundry/reconstruct/selection",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-foundry/reconstruct/selection@desktop-dark-1600",
+      "screen": "sidefx-foundry/reconstruct/selection",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-foundry/reconstruct/selection@desktop-light-1600",
+      "screen": "sidefx-foundry/reconstruct/selection",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-foundry/reconstruct/modules@web-dark-1600",
+      "screen": "sidefx-foundry/reconstruct/modules",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-foundry/reconstruct/modules@web-light-1600",
+      "screen": "sidefx-foundry/reconstruct/modules",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-foundry/reconstruct/modules@desktop-dark-1600",
+      "screen": "sidefx-foundry/reconstruct/modules",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-foundry/reconstruct/modules@desktop-light-1600",
+      "screen": "sidefx-foundry/reconstruct/modules",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-foundry/replace/cases@web-dark-1600",
+      "screen": "sidefx-foundry/replace/cases",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-foundry/replace/cases@web-light-1600",
+      "screen": "sidefx-foundry/replace/cases",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-foundry/replace/cases@desktop-dark-1600",
+      "screen": "sidefx-foundry/replace/cases",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-foundry/replace/cases@desktop-light-1600",
+      "screen": "sidefx-foundry/replace/cases",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-foundry/replace/run@web-dark-1600",
+      "screen": "sidefx-foundry/replace/run",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-foundry/replace/run@web-light-1600",
+      "screen": "sidefx-foundry/replace/run",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-foundry/replace/run@desktop-dark-1600",
+      "screen": "sidefx-foundry/replace/run",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-foundry/replace/run@desktop-light-1600",
+      "screen": "sidefx-foundry/replace/run",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-foundry/replace/rule@web-dark-1600",
+      "screen": "sidefx-foundry/replace/rule",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-foundry/replace/rule@web-light-1600",
+      "screen": "sidefx-foundry/replace/rule",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-foundry/replace/rule@desktop-dark-1600",
+      "screen": "sidefx-foundry/replace/rule",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-foundry/replace/rule@desktop-light-1600",
+      "screen": "sidefx-foundry/replace/rule",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-foundry/replace/replace@web-dark-1600",
+      "screen": "sidefx-foundry/replace/replace",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-foundry/replace/replace@web-light-1600",
+      "screen": "sidefx-foundry/replace/replace",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-foundry/replace/replace@desktop-dark-1600",
+      "screen": "sidefx-foundry/replace/replace",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-foundry/replace/replace@desktop-light-1600",
+      "screen": "sidefx-foundry/replace/replace",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-foundry/connect/start@web-dark-390",
+      "screen": "sidefx-foundry/connect/start",
+      "client": "web",
+      "theme": "dark",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "sidefx-foundry/connect/start@web-light-390",
+      "screen": "sidefx-foundry/connect/start",
+      "client": "web",
+      "theme": "light",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "sidefx-foundry/reconstruct/modules@web-dark-390",
+      "screen": "sidefx-foundry/reconstruct/modules",
+      "client": "web",
+      "theme": "dark",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "sidefx-foundry/reconstruct/modules@web-light-390",
+      "screen": "sidefx-foundry/reconstruct/modules",
+      "client": "web",
+      "theme": "light",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "sidefx-foundry/replace/replace@web-dark-390",
+      "screen": "sidefx-foundry/replace/replace",
+      "client": "web",
+      "theme": "dark",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "sidefx-foundry/replace/replace@web-light-390",
+      "screen": "sidefx-foundry/replace/replace",
+      "client": "web",
+      "theme": "light",
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "adopted": {
+    "contracts": [
+      {
+        "design": "sidefx-foundry",
+        "name": "org",
+        "digest": "sha256:e350618fa5354a3ed108893413385e3e56064ad21f5561b541c6872889c93ca9"
+      },
+      {
+        "design": "sidefx-foundry",
+        "name": "repo",
+        "digest": "sha256:e1b7a2cafdbc5cb16209a5cc829c23cd97ab43d923c0cfb0b20b4c9c56f1a742"
+      },
+      {
+        "design": "sidefx-foundry",
+        "name": "accounting",
+        "digest": "sha256:9ea24f21437bb7deff042388b119a42f64e195310a74130190b3c5ba7fc7e74d"
+      },
+      {
+        "design": "sidefx-foundry",
+        "name": "rules",
+        "digest": "sha256:1409ad3f3844315250e6adb2d9c2c44e922fc7476c46c95538cb2a153899cab8"
+      },
+      {
+        "design": "sidefx-foundry",
+        "name": "model",
+        "digest": "sha256:79adeca11de999dc46ab0f09c3d9a3737e6272de9332dd785ee831571dc6e9ae"
+      },
+      {
+        "design": "sidefx-foundry",
+        "name": "cases",
+        "digest": "sha256:15844521ee0240148c778fd67da7d1c71fe41483daa56f1887c32fce20ca70dc"
+      },
+      {
+        "design": "sidefx-foundry",
+        "name": "boundary",
+        "digest": "sha256:2eae31afd2e036cca894bb71fa72e306a96c0ad46f98f6a29bba189dbe8063ff"
+      },
+      {
+        "design": "sidefx-foundry",
+        "name": "scene",
+        "digest": "sha256:ee8a465e588e0baaca77c94243625ad05a018cdd73ed16e811a8e3a27035c98d"
+      },
+      {
+        "design": "sidefx-foundry",
+        "name": "surface",
+        "digest": "sha256:243f671026aa48509efc922e77127daf3fc6be714a8f4f5ccc53868f07959154"
+      },
+      {
+        "design": "sidefx-foundry",
+        "name": "look",
+        "digest": "sha256:7c777361f2e74558ff8b94ff20ca43648d596e12c28cb3aa2ed26e4444f62c5d"
+      },
+      {
+        "design": "sidefx-foundry",
+        "name": "uses",
+        "digest": "sha256:554cdb635cf90b1aa22abc7acc903bbd7185057a44fc0c93c29fac16be12d04a"
+      },
+      {
+        "design": "sidefx-foundry",
+        "name": "needs",
+        "digest": "sha256:e6588749abfaeb16fa38330c2bfea2b6f14e0add3e9be69a6c23318ca5654bb6"
+      }
+    ],
+    "styles": [
+      {
+        "design": "sidefx-foundry",
+        "name": "styles/foundry.css",
+        "digest": "sha256:fd6fe4fe69f5ce9d7d1f57a91808be45413273bec9e5a39b58d4a04816df7f5a"
+      }
+    ]
+  },
+  "kernels": {
+    "design": "circuit-maintenance",
+    "file": "data/kernels.json",
+    "digest": "sha256:df6db8e4a400989bc9e96c5a9d0f1deab929acabbd92fa7d47ca6ee31173a7d7",
+    "rule": "Every provider a circuit draws on a surface that draws circuits stands under exactly one runtime kernel, wired to it once: the kernel its profile names (a profile of the kernels document, or the one its port's declared language gives it), else the run's own kernel through the generic capability invocation, which is the document's first when the run names none.",
+    "kernels": [
+      {
+        "id": "node",
+        "word": "Node",
+        "runtime": "Node 20.19.0"
+      },
+      {
+        "id": "csharp",
+        "word": ".NET",
+        "runtime": ".NET 10.0.6"
+      },
+      {
+        "id": "java",
+        "word": "Java",
+        "runtime": "Java 21.0.12"
+      },
+      {
+        "id": "python",
+        "word": "Python",
+        "runtime": "Python 3.12.10"
+      }
+    ],
+    "profiles": {
+      "triage-ticket": "node",
+      "invoice-late-fee": "csharp",
+      "stock-reorder": "java",
+      "earnings-quality": "python"
+    },
+    "run": "node",
+    "surfaces": [
+      "estate-foundry"
+    ]
+  },
+  "evidence": {
+    "beat": [
+      "replay",
+      "hooks"
+    ],
+    "capture": [
+      "screenshot",
+      "console",
+      "nothing-admitted"
+    ],
+    "panel": [
+      "handle",
+      "variable"
+    ],
+    "contract": [
+      "held"
+    ],
+    "style": [
+      "carried"
+    ],
+    "kernels": [
+      "recorded",
+      "wired",
+      "rule",
+      "seen"
+    ]
+  },
+  "totals": {
+    "scenes": 3,
+    "chapters": 11,
+    "beats": 41,
+    "sej": 4,
+    "agent": 5,
+    "hooks": 42,
+    "screens": 11,
+    "captures": 50,
+    "panels": 3,
+    "contracts": 12,
+    "styles": 1,
+    "kernels": 50
+  }
+}

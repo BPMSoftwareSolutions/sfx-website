@@ -1,0 +1,108 @@
+// @ts-check
+/**
+ * The foundry's checks, in seconds. The bundle holds every document to its contract (every SEJ source to circuit maintenance's, every
+ * feature spec to its contract) and runs every case on every writing through the Java kernel; then this holds what the design promises:
+ *
+ *   - approve() is written by rule: no hole at either revision of the rules, one form the model read at revision 1 and none at revision 2,
+ *     and every step and outcome credited to a rule, a plain read, the model or the module boundary, with the lines it was read from;
+ *   - every file of the repository is placed in exactly one area;
+ *   - the modules are faithful: each writing at a revision of the rules ends every case where the method written whole does, and the merge
+ *     writes the session check once; at revision 1 exactly the cases that taught the learned rule differ, and at revision 2 every case holds
+ *     and every outcome is reached;
+ *   - the replacement keeps the method's annotations and head, and pins the composition's digest;
+ *   - every glyph the data names is one of the app's sprite;
+ *   - every scene: replayed as the player plays it, each part a beat names is on the screen at that beat (reached the way a person reaches
+ *     it); the agent's words name only the bundle's facts; its narration is written to be heard (src/policy/video-production.json speech);
+ *     it ends complete, at the state it declares (`ends`); every need names beats that exist;
+ *   - the integration plans written for sfx-platform still hold (docs/integration).
+ *
+ *   node designs/sidefx-foundry/scripts/check.mjs
+ */
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { bundle, DESIGN, DESIGNS } from './bundle.mjs';
+import { beatsOf, begin, apply, initial, targets, typeIn, viaOf, shellHtml } from '../js/view.js';
+import { measure, said } from '../../../scripts/video/speech.mjs';
+
+const ROOT = path.resolve(DESIGNS, '..');
+let n = 0;
+/** @param {any} cond @param {string} msg */
+const ok = (cond, msg) => { assert.ok(cond, msg); n++; };
+const t0 = Date.now();
+const D = bundle();
+n++;
+
+// ---------------------------------------------------------------- written by rule
+for (const [id, w] of Object.entries(D.writings)) {
+  ok(w.holes.length === 0, `${id}: holes ${JSON.stringify(w.holes)}`);
+  ok((w.forms.model ?? 0) === (w.rules === 1 ? 1 : 0), `${id}: the model read ${w.forms.model ?? 0} forms`);
+  for (const [sid, src] of Object.entries(w.sources)) {
+    const cr = w.credits[sid];
+    for (const st of /** @type {any} */ (src).steps) ok(!!cr[`operation:${st.name}`], `${id}/${sid}: step ${st.name} is credited to nothing`);
+    for (const oc of /** @type {any} */ (src).outcomes) ok(!!cr[`outcome:${oc.id}`] || oc.classification === 'success', `${id}/${sid}: outcome ${oc.id} is credited to nothing`);
+  }
+}
+
+// ---------------------------------------------------------------- every file accounted for
+ok(D.measures.placed === D.measures.files, `placed ${D.measures.placed} of ${D.measures.files}`);
+ok(D.repository.areas.reduce((a, /** @type {any} */ x) => a + x.count, 0) === D.repository.files, 'every file in exactly one area');
+
+// ---------------------------------------------------------------- faithful modules, and the rule the differences taught
+for (const w of Object.values(D.writings)) for (const k of D.cases.cases) {
+  const whole = D.runs[`r${w.rules}-b1`][k.id].observed, mine = D.runs[w.id][k.id].observed;
+  ok(JSON.stringify(whole) === JSON.stringify(mine), `${w.id}: ${k.id} ends otherwise than the method written whole`);
+}
+const learned = D.rules.revisions.find((/** @type {any} */ r) => r.learned);
+ok(D.parity['r1-b3'].differ.includes(learned.case), `the case that taught ${learned.learned} differs at revision 1`);
+ok(D.parity['r2-b3'].differ.length === 0, `every case holds at revision 2: ${D.parity['r2-b3'].differ.join(', ')}`);
+ok(D.parity['r2-b3'].reached.length === D.parity['r2-b3'].outcomes.length, 'every outcome reached at revision 2');
+ok(D.measures.structure['r2-b3'].sites === 1 && D.measures.structure['r2-b1'].sites === 3, 'the merge writes the session check once');
+
+// ---------------------------------------------------------------- the replacement
+const R = D.replacement;
+const head = D.code.lines.slice(R.lines[0] - 1, D.code.method.line).join('\n');
+ok(R.after.startsWith(head.slice(0, head.lastIndexOf('{')).trimEnd()), 'the replacement keeps the annotations and the head');
+ok(/^sha256:[0-9a-f]{64}$/.test(R.pins.doc[D.writings['r2-b3'].root].digest), 'the composition is pinned by digest');
+
+// ---------------------------------------------------------------- glyphs are data the sprite holds
+const { iconSprite } = await import(pathToFileURL(path.join(ROOT, 'src/views/workbench/icons.js')).href);
+const sprite = new Set([...String(iconSprite().value ?? iconSprite()).matchAll(/id="i-([a-z0-9-]+)"/g)].map((m) => m[1]));
+const glyphs = new Set();
+(function walk(/** @type {any} */ x) { if (!x || typeof x !== 'object') return; if (Array.isArray(x)) return x.forEach(walk); for (const [k, v] of Object.entries(x)) { if (k === 'glyph' && typeof v === 'string') glyphs.add(v); else walk(v); } })({ s: D.surface, b: D.boundary, a: D.repository.areas, r: D.rules.profiles, sc: D.scenes, sh: D.shell.places });
+for (const g of glyphs) ok(sprite.has(g), `no glyph ${g} in the app's sprite`);
+
+// ---------------------------------------------------------------- every scene, replayed as the player plays it
+const speech = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/policy/video-production.json'), 'utf8')).speech.rules;
+const beatIds = new Set();
+for (const [id, scene] of Object.entries(D.scenes)) {
+  const beats = beatsOf(scene);
+  for (const b of beats) beatIds.add(`${id}#${b.chapter}/${b.id}`);
+  assert.deepEqual(measure(beats, speech, (x) => said(x, { measured: true })), [], `${id}: narration`); n++;
+  let s = initial(D, id);
+  for (const [k, b] of beats.entries()) {
+    s = begin(D, s, k);
+    if (b.agent) { const t = s.said.at(-1); ok(!/\{[a-zA-Z]+\}/.test(JSON.stringify(t)), `${id} ${b.id}: the agent names a fact the bundle doesn't have: ${t.says}`); ok(b.do.some((/** @type {any} */ a) => a.turn), `${id} ${b.id}: an agent's beat takes its turn`); }
+    for (const a of b.do) {
+      const t = a.click ?? a.hover ?? a.type;
+      if (!t) continue;
+      if (!targets(D, s).has(t)) { const v = viaOf(D, s, t); if (v) s = apply(D, s, v); }
+      ok(targets(D, s).has(t), `${id} beat ${k + 1} (${b.id}): ${t} is not on the screen`);
+      ok(shellHtml(D, s).includes(`data-t="${t}"`), `${id} beat ${k + 1} (${b.id}): ${t} is not drawn`);
+      if (a.click) s = apply(D, s, a.click); else if (a.type) s = typeIn(s, a.type, a.text);
+    }
+    // A beat that lands a writing draws exactly that writing, the writer's: the scene holds no SEJ of its own.
+    if (b.write) { for (const w of b.write) ok(!!D.writings[w], `${id} ${b.id}: no writing ${w}`); ok(s.writing === b.write.at(-1), `${id} ${b.id}: draws ${s.writing}, not the writing it lands (${b.write.at(-1)})`); }
+  }
+  for (const [key, want] of Object.entries(scene.ends ?? {})) ok(JSON.stringify(s[key]) === JSON.stringify(want), `${id} ends with ${key} ${JSON.stringify(s[key])}, not ${JSON.stringify(want)}`);
+  ok(Object.keys(scene.ends ?? {}).length > 0, `${id} declares where it ends`);
+}
+for (const x of D.needs) for (const b of x.beats) ok(beatIds.has(b), `need ${x.id}: no beat ${b}`);
+for (const u of D.uses) if (u.scene) ok(!!D.scenes[u.scene], `use ${u.id}: no scene ${u.scene}`);
+
+// ---------------------------------------------------------------- the integration plans hold
+const coverage = path.join(ROOT, 'docs/integration/scripts/coverage.mjs');
+if (fs.existsSync(coverage)) { const { integrationHolds } = await import(pathToFileURL(coverage).href); ok(integrationHolds(), 'the integration plans written for sfx-platform hold (node docs/integration/scripts/coverage.mjs)'); }
+
+console.log(`${n} checks hold (${((Date.now() - t0) / 1000).toFixed(1)} s)`);

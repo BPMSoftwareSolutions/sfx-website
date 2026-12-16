@@ -1,0 +1,1043 @@
+{
+  "$schema": "../contracts/org.draft.schema.json",
+  "id": "BPMSoftwareSolutions",
+  "provider": "github",
+  "taken": "2026-12-16",
+  "by": "gh repo list",
+  "repositories": [
+    {
+      "name": "advanced-nodejs",
+      "private": false,
+      "language": "JavaScript",
+      "kb": 319,
+      "pushed": "2020-04-07",
+      "fork": true
+    },
+    {
+      "name": "agent-command-control",
+      "private": false,
+      "language": "TypeScript",
+      "kb": 103,
+      "pushed": "2026-08-07"
+    },
+    {
+      "name": "agentic-resume-tailor",
+      "private": false,
+      "language": "Python",
+      "kb": 2605,
+      "pushed": "2025-12-11"
+    },
+    {
+      "name": "agentic-site-foundry",
+      "private": false,
+      "language": null,
+      "kb": 9,
+      "pushed": "2025-10-10"
+    },
+    {
+      "name": "ascii-to-html",
+      "private": false,
+      "language": "JavaScript",
+      "kb": 75,
+      "pushed": "2025-09-01"
+    },
+    {
+      "name": "canonical-feature-authority",
+      "private": false,
+      "language": "JavaScript",
+      "kb": 7559,
+      "pushed": "2026-07-30"
+    },
+    {
+      "name": "conference-demo",
+      "private": false,
+      "language": "Java",
+      "kb": 134,
+      "pushed": "2022-01-13"
+    },
+    {
+      "name": "content-creation-mission",
+      "private": false,
+      "language": "Gherkin",
+      "kb": 789332,
+      "pushed": "2026-09-08"
+    },
+    {
+      "name": "contract-driven-artifact-governance-engine",
+      "private": false,
+      "language": "JavaScript",
+      "kb": 4535,
+      "pushed": "2026-08-06"
+    },
+    {
+      "name": "dance-cultures-competition-hub",
+      "private": false,
+      "language": "JavaScript",
+      "kb": 74,
+      "pushed": "2026-03-16"
+    },
+    {
+      "name": "DBS_Training",
+      "private": false,
+      "language": null,
+      "kb": 0,
+      "pushed": "2021-12-16"
+    },
+    {
+      "name": "defracto",
+      "private": false,
+      "language": "HTML",
+      "kb": 1453,
+      "pushed": "2026-06-25"
+    },
+    {
+      "name": "eCommerceApp",
+      "private": false,
+      "language": null,
+      "kb": 0,
+      "pushed": "2021-10-27"
+    },
+    {
+      "name": "ExchangeSharp",
+      "private": false,
+      "language": "C#",
+      "kb": 572,
+      "pushed": "2023-01-10",
+      "fork": true
+    },
+    {
+      "name": "execution-response-generator",
+      "private": false,
+      "language": "TypeScript",
+      "kb": 32,
+      "pushed": "2026-07-26"
+    },
+    {
+      "name": "file-system-shaper",
+      "private": false,
+      "language": "JavaScript",
+      "kb": 30,
+      "pushed": "2026-06-10"
+    },
+    {
+      "name": "fpa-score",
+      "private": false,
+      "language": "HTML",
+      "kb": 36,
+      "pushed": "2026-01-21"
+    },
+    {
+      "name": "fractal-conveyor",
+      "private": false,
+      "language": "TypeScript",
+      "kb": 25,
+      "pushed": "2026-07-06"
+    },
+    {
+      "name": "fs-shaper",
+      "private": false,
+      "language": "TypeScript",
+      "kb": 28,
+      "pushed": "2026-07-26"
+    },
+    {
+      "name": "generation-fabric",
+      "private": false,
+      "language": "Python",
+      "kb": 600,
+      "pushed": "2026-06-07"
+    },
+    {
+      "name": "generative-art",
+      "private": false,
+      "language": null,
+      "kb": 0,
+      "pushed": "2025-10-02"
+    },
+    {
+      "name": "generic-llm-conveyor",
+      "private": false,
+      "language": "TypeScript",
+      "kb": 128,
+      "pushed": "2026-09-24"
+    },
+    {
+      "name": "governed-response-normalizer",
+      "private": false,
+      "language": "JavaScript",
+      "kb": 76,
+      "pushed": "2026-07-31"
+    },
+    {
+      "name": "InventorWrapper",
+      "private": false,
+      "language": "C#",
+      "kb": 1184,
+      "pushed": "2023-04-20",
+      "fork": true
+    },
+    {
+      "name": "JavaGettingStarted",
+      "private": false,
+      "language": "Java",
+      "kb": 19,
+      "pushed": "2022-01-26"
+    },
+    {
+      "name": "jgsu-spring-petclinic",
+      "private": false,
+      "language": "Java",
+      "kb": 7462,
+      "pushed": "2021-12-17",
+      "fork": true
+    },
+    {
+      "name": "job-market-intelligence",
+      "private": false,
+      "language": "Gherkin",
+      "kb": 297,
+      "pushed": "2026-08-10"
+    },
+    {
+      "name": "js-microservice-spring-cloud",
+      "private": false,
+      "language": "Java",
+      "kb": 60,
+      "pushed": "2022-01-03"
+    },
+    {
+      "name": "layout-shaper",
+      "private": false,
+      "language": "TypeScript",
+      "kb": 72,
+      "pushed": "2026-07-26"
+    },
+    {
+      "name": "loc-website",
+      "private": false,
+      "language": "TypeScript",
+      "kb": 246,
+      "pushed": "2026-06-23"
+    },
+    {
+      "name": "logme",
+      "private": false,
+      "language": "JavaScript",
+      "kb": 3247,
+      "pushed": "2026-07-11"
+    },
+    {
+      "name": "multi-agent",
+      "private": false,
+      "language": "JavaScript",
+      "kb": 1062,
+      "pushed": "2026-06-10"
+    },
+    {
+      "name": "ngs",
+      "private": false,
+      "language": "JavaScript",
+      "kb": 183,
+      "pushed": "2021-12-07",
+      "fork": true
+    },
+    {
+      "name": "no-repo",
+      "private": false,
+      "language": "JavaScript",
+      "kb": 2217,
+      "pushed": "2026-05-14"
+    },
+    {
+      "name": "orchestration-wisdom",
+      "private": false,
+      "language": "C#",
+      "kb": 536,
+      "pushed": "2026-01-18"
+    },
+    {
+      "name": "ov3-workflow-authority",
+      "private": false,
+      "language": "TSQL",
+      "kb": 19561,
+      "pushed": "2026-11-06"
+    },
+    {
+      "name": "package-builder",
+      "private": false,
+      "language": "TypeScript",
+      "kb": 42560,
+      "pushed": "2025-10-21"
+    },
+    {
+      "name": "presentation-runtime-shell",
+      "private": false,
+      "language": "HTML",
+      "kb": 17076,
+      "pushed": "2026-04-27"
+    },
+    {
+      "name": "prompt-builder",
+      "private": false,
+      "language": "TypeScript",
+      "kb": 61,
+      "pushed": "2026-07-26"
+    },
+    {
+      "name": "python-skill-builder",
+      "private": false,
+      "language": "HTML",
+      "kb": 1477,
+      "pushed": "2025-10-19"
+    },
+    {
+      "name": "react-redux-building-application",
+      "private": false,
+      "language": "JavaScript",
+      "kb": 576,
+      "pushed": "2022-01-22"
+    },
+    {
+      "name": "react-redux-test-app",
+      "private": false,
+      "language": "JavaScript",
+      "kb": 161,
+      "pushed": "2022-01-14"
+    },
+    {
+      "name": "renderx-host-sdk",
+      "private": false,
+      "language": "JavaScript",
+      "kb": 305,
+      "pushed": "2025-11-07"
+    },
+    {
+      "name": "renderx-plugin-canvas",
+      "private": false,
+      "language": "TypeScript",
+      "kb": 12308,
+      "pushed": "2025-10-05"
+    },
+    {
+      "name": "renderx-plugin-canvas-component",
+      "private": false,
+      "language": "TypeScript",
+      "kb": 12503,
+      "pushed": "2025-10-05"
+    },
+    {
+      "name": "renderx-plugin-components",
+      "private": false,
+      "language": null,
+      "kb": 35,
+      "pushed": "2025-09-28"
+    },
+    {
+      "name": "renderx-plugin-control-panel",
+      "private": false,
+      "language": "TypeScript",
+      "kb": 359,
+      "pushed": "2025-09-26"
+    },
+    {
+      "name": "renderx-plugin-header",
+      "private": false,
+      "language": "TypeScript",
+      "kb": 184,
+      "pushed": "2025-10-05"
+    },
+    {
+      "name": "renderx-plugin-lab",
+      "private": false,
+      "language": "JavaScript",
+      "kb": 119,
+      "pushed": "2025-10-11"
+    },
+    {
+      "name": "renderx-plugin-library",
+      "private": false,
+      "language": "TypeScript",
+      "kb": 315,
+      "pushed": "2025-10-06"
+    },
+    {
+      "name": "renderx-plugin-library-component",
+      "private": false,
+      "language": "TypeScript",
+      "kb": 232,
+      "pushed": "2025-10-07"
+    },
+    {
+      "name": "renderx-plugin-manifest-tools",
+      "private": false,
+      "language": "TypeScript",
+      "kb": 4,
+      "pushed": "2025-09-09"
+    },
+    {
+      "name": "renderx-plugins",
+      "private": false,
+      "language": "TypeScript",
+      "kb": 684,
+      "pushed": "2025-09-08"
+    },
+    {
+      "name": "renderx-plugins-demo",
+      "private": false,
+      "language": "JavaScript",
+      "kb": 346126,
+      "pushed": "2026-01-17"
+    },
+    {
+      "name": "renderx-plugins-digital-assets",
+      "private": false,
+      "language": "JavaScript",
+      "kb": 39839,
+      "pushed": "2025-09-29"
+    },
+    {
+      "name": "repository-walkthrough-system",
+      "private": false,
+      "language": "TypeScript",
+      "kb": 236,
+      "pushed": "2026-07-26"
+    },
+    {
+      "name": "response-normalizer",
+      "private": false,
+      "language": "TypeScript",
+      "kb": 108,
+      "pushed": "2026-07-26"
+    },
+    {
+      "name": "runtime-capability-evaluator",
+      "private": false,
+      "language": "JavaScript",
+      "kb": 75,
+      "pushed": "2026-08-06"
+    },
+    {
+      "name": "scenario-driven-architecture",
+      "private": false,
+      "language": "Java",
+      "kb": 17359,
+      "pushed": "2026-12-10"
+    },
+    {
+      "name": "sda-bootstrap",
+      "private": false,
+      "language": "JavaScript",
+      "kb": 1684,
+      "pushed": "2026-09-08"
+    },
+    {
+      "name": "sda-legacy",
+      "private": false,
+      "language": "TypeScript",
+      "kb": 2903,
+      "pushed": "2026-09-20",
+      "archived": true
+    },
+    {
+      "name": "sej-runtime-query",
+      "private": false,
+      "language": "TypeScript",
+      "kb": 445,
+      "pushed": "2026-08-03"
+    },
+    {
+      "name": "semantic-body-shepherd",
+      "private": false,
+      "language": "TypeScript",
+      "kb": 33,
+      "pushed": "2026-07-26"
+    },
+    {
+      "name": "semantic-kernel",
+      "private": false,
+      "language": "TypeScript",
+      "kb": 77,
+      "pushed": "2026-07-26"
+    },
+    {
+      "name": "sfx-api",
+      "private": false,
+      "language": "Python",
+      "kb": 13759,
+      "pushed": "2026-12-15"
+    },
+    {
+      "name": "sfx-circuit-workbench",
+      "private": false,
+      "language": "Python",
+      "kb": 3662,
+      "pushed": "2026-09-11"
+    },
+    {
+      "name": "sfx-dal",
+      "private": false,
+      "language": "C#",
+      "kb": 2291,
+      "pushed": "2026-11-10"
+    },
+    {
+      "name": "sfx-mobile",
+      "private": false,
+      "language": "Swift",
+      "kb": 169,
+      "pushed": "2026-11-20"
+    },
+    {
+      "name": "sfx-platform",
+      "private": false,
+      "language": "JavaScript",
+      "kb": 168442,
+      "pushed": "2026-12-16"
+    },
+    {
+      "name": "sfx-providers",
+      "private": false,
+      "language": "JavaScript",
+      "kb": 62543,
+      "pushed": "2026-11-01"
+    },
+    {
+      "name": "sfx-springboot",
+      "private": true,
+      "language": "Java",
+      "kb": 6403,
+      "pushed": "2026-11-28"
+    },
+    {
+      "name": "sfx-website",
+      "private": false,
+      "language": "JavaScript",
+      "kb": 456421,
+      "pushed": "2026-12-16"
+    },
+    {
+      "name": "sidefx-cli",
+      "private": false,
+      "language": "JavaScript",
+      "kb": 496,
+      "pushed": "2026-09-18"
+    },
+    {
+      "name": "sidefx-database",
+      "private": false,
+      "language": "TSQL",
+      "kb": 552,
+      "pushed": "2026-09-14"
+    },
+    {
+      "name": "sidefx-ui",
+      "private": false,
+      "language": "Python",
+      "kb": 156,
+      "pushed": "2026-09-10"
+    },
+    {
+      "name": "source-code-taxonomy-scanner",
+      "private": false,
+      "language": "TypeScript",
+      "kb": 94,
+      "pushed": "2026-08-06"
+    },
+    {
+      "name": "source-facts-semantic-search-engine",
+      "private": false,
+      "language": "JavaScript",
+      "kb": 4295,
+      "pushed": "2026-09-03"
+    },
+    {
+      "name": "source-integrity-registry",
+      "private": false,
+      "language": "TypeScript",
+      "kb": 299,
+      "pushed": "2026-07-27"
+    },
+    {
+      "name": "StellarRemoteMVCCoreAngular",
+      "private": false,
+      "language": "JavaScript",
+      "kb": 1645,
+      "pushed": "2020-10-07"
+    },
+    {
+      "name": "store-locator",
+      "private": false,
+      "language": "JavaScript",
+      "kb": 4564,
+      "pushed": "2021-12-30"
+    },
+    {
+      "name": "TestRepository",
+      "private": false,
+      "language": "JavaScript",
+      "kb": 4236,
+      "pushed": "2021-10-27"
+    },
+    {
+      "name": "the-guiding-light",
+      "private": false,
+      "language": "HTML",
+      "kb": 144,
+      "pushed": "2026-06-09"
+    },
+    {
+      "name": "tiny-svg-editor",
+      "private": false,
+      "language": "TypeScript",
+      "kb": 3,
+      "pushed": "2025-10-04"
+    },
+    {
+      "name": "Training",
+      "private": false,
+      "language": "Java",
+      "kb": 6407,
+      "pushed": "2021-12-16"
+    },
+    {
+      "name": "webpage-classification-scanner",
+      "private": false,
+      "language": "TypeScript",
+      "kb": 102,
+      "pushed": "2026-07-26"
+    },
+    {
+      "name": "workspace-file-system-governor",
+      "private": false,
+      "language": "TypeScript",
+      "kb": 63,
+      "pushed": "2026-08-04"
+    },
+    {
+      "private": true,
+      "language": "C#",
+      "kb": 10,
+      "pushed": "2025-03-04"
+    },
+    {
+      "private": true,
+      "language": "C#",
+      "kb": 27,
+      "pushed": "2024-09-03"
+    },
+    {
+      "private": true,
+      "language": "C#",
+      "kb": 33,
+      "pushed": "2022-05-21"
+    },
+    {
+      "private": true,
+      "language": "C#",
+      "kb": 67,
+      "pushed": "2024-07-18"
+    },
+    {
+      "private": true,
+      "language": "C#",
+      "kb": 74,
+      "pushed": "2022-09-23"
+    },
+    {
+      "private": true,
+      "language": "C#",
+      "kb": 105,
+      "pushed": "2025-03-26"
+    },
+    {
+      "private": true,
+      "language": "C#",
+      "kb": 125,
+      "pushed": "2025-05-20"
+    },
+    {
+      "private": true,
+      "language": "C#",
+      "kb": 131,
+      "pushed": "2023-10-02"
+    },
+    {
+      "private": true,
+      "language": "C#",
+      "kb": 369,
+      "pushed": "2025-05-19"
+    },
+    {
+      "private": true,
+      "language": "C#",
+      "kb": 564,
+      "pushed": "2025-02-09"
+    },
+    {
+      "private": true,
+      "language": "C#",
+      "kb": 1039,
+      "pushed": "2025-01-09"
+    },
+    {
+      "private": true,
+      "language": "C#",
+      "kb": 1122,
+      "pushed": "2025-07-02"
+    },
+    {
+      "private": true,
+      "language": "C#",
+      "kb": 1168,
+      "pushed": "2026-07-24"
+    },
+    {
+      "private": true,
+      "language": "C#",
+      "kb": 2055,
+      "pushed": "2026-04-28"
+    },
+    {
+      "private": true,
+      "language": "C#",
+      "kb": 2541,
+      "pushed": "2025-04-24"
+    },
+    {
+      "private": true,
+      "language": "C#",
+      "kb": 2622,
+      "pushed": "2025-06-15"
+    },
+    {
+      "private": true,
+      "language": "C#",
+      "kb": 2973,
+      "pushed": "2025-01-27"
+    },
+    {
+      "private": true,
+      "language": "C#",
+      "kb": 4565,
+      "pushed": "2025-04-17"
+    },
+    {
+      "private": true,
+      "language": "C#",
+      "kb": 5680,
+      "pushed": "2025-06-02"
+    },
+    {
+      "private": true,
+      "language": "C#",
+      "kb": 7943,
+      "pushed": "2025-04-29"
+    },
+    {
+      "private": true,
+      "language": "C#",
+      "kb": 9313,
+      "pushed": "2025-03-26"
+    },
+    {
+      "private": true,
+      "language": "C#",
+      "kb": 9501,
+      "pushed": "2024-07-02"
+    },
+    {
+      "private": true,
+      "language": "C#",
+      "kb": 10149,
+      "pushed": "2024-06-10"
+    },
+    {
+      "private": true,
+      "language": "C#",
+      "kb": 17790,
+      "pushed": "2025-11-15"
+    },
+    {
+      "private": true,
+      "language": "C#",
+      "kb": 22732,
+      "pushed": "2026-01-21"
+    },
+    {
+      "private": true,
+      "language": "C#",
+      "kb": 34638,
+      "pushed": "2026-10-10"
+    },
+    {
+      "private": true,
+      "language": "C#",
+      "kb": 65380,
+      "pushed": "2021-11-25"
+    },
+    {
+      "private": true,
+      "language": "C#",
+      "kb": 287165,
+      "pushed": "2024-03-31"
+    },
+    {
+      "private": true,
+      "language": "Gherkin",
+      "kb": 115,
+      "pushed": "2026-07-21"
+    },
+    {
+      "private": true,
+      "language": "Gherkin",
+      "kb": 51941,
+      "pushed": "2026-09-08"
+    },
+    {
+      "private": true,
+      "language": "HTML",
+      "kb": 1111,
+      "pushed": "2025-08-31"
+    },
+    {
+      "private": true,
+      "language": "HTML",
+      "kb": 1849,
+      "pushed": "2026-03-14"
+    },
+    {
+      "private": true,
+      "language": "HTML",
+      "kb": 9749,
+      "pushed": "2026-04-28"
+    },
+    {
+      "private": true,
+      "language": "HTML",
+      "kb": 21977,
+      "pushed": "2026-03-25"
+    },
+    {
+      "private": true,
+      "language": "HTML",
+      "kb": 54959,
+      "pushed": "2024-08-05"
+    },
+    {
+      "private": true,
+      "language": "JavaScript",
+      "kb": 108,
+      "pushed": "2026-09-25"
+    },
+    {
+      "private": true,
+      "language": "JavaScript",
+      "kb": 122,
+      "pushed": "2026-09-24"
+    },
+    {
+      "private": true,
+      "language": "JavaScript",
+      "kb": 182,
+      "pushed": "2024-01-04"
+    },
+    {
+      "private": true,
+      "language": "JavaScript",
+      "kb": 232,
+      "pushed": "2026-07-22"
+    },
+    {
+      "private": true,
+      "language": "JavaScript",
+      "kb": 338,
+      "pushed": "2026-03-30"
+    },
+    {
+      "private": true,
+      "language": "JavaScript",
+      "kb": 431,
+      "pushed": "2026-07-23"
+    },
+    {
+      "private": true,
+      "language": "JavaScript",
+      "kb": 983,
+      "pushed": "2026-07-19"
+    },
+    {
+      "private": true,
+      "language": "JavaScript",
+      "kb": 1224,
+      "pushed": "2026-03-10"
+    },
+    {
+      "private": true,
+      "language": "JavaScript",
+      "kb": 3239,
+      "pushed": "2026-04-04"
+    },
+    {
+      "private": true,
+      "language": "JavaScript",
+      "kb": 8285,
+      "pushed": "2025-08-07"
+    },
+    {
+      "private": true,
+      "language": null,
+      "kb": 0,
+      "pushed": "2018-11-12"
+    },
+    {
+      "private": true,
+      "language": null,
+      "kb": 0,
+      "pushed": "2018-10-22"
+    },
+    {
+      "private": true,
+      "language": "Python",
+      "kb": 249,
+      "pushed": "2026-03-31"
+    },
+    {
+      "private": true,
+      "language": "Python",
+      "kb": 345,
+      "pushed": "2025-12-06"
+    },
+    {
+      "private": true,
+      "language": "Python",
+      "kb": 1048,
+      "pushed": "2026-09-10"
+    },
+    {
+      "private": true,
+      "language": "Python",
+      "kb": 98712,
+      "pushed": "2025-11-03"
+    },
+    {
+      "private": true,
+      "language": "Python",
+      "kb": 227062,
+      "pushed": "2026-06-20"
+    },
+    {
+      "private": true,
+      "language": "TSQL",
+      "kb": 40966,
+      "pushed": "2026-12-08"
+    },
+    {
+      "private": true,
+      "language": "TSQL",
+      "kb": 67010,
+      "pushed": "2022-08-30"
+    },
+    {
+      "private": true,
+      "language": "TypeScript",
+      "kb": 85,
+      "pushed": "2026-07-21"
+    },
+    {
+      "private": true,
+      "language": "TypeScript",
+      "kb": 89,
+      "pushed": "2026-07-09"
+    },
+    {
+      "private": true,
+      "language": "TypeScript",
+      "kb": 97,
+      "pushed": "2026-07-06"
+    },
+    {
+      "private": true,
+      "language": "TypeScript",
+      "kb": 204,
+      "pushed": "2026-07-29"
+    },
+    {
+      "private": true,
+      "language": "TypeScript",
+      "kb": 725,
+      "pushed": "2026-03-06"
+    },
+    {
+      "private": true,
+      "language": "TypeScript",
+      "kb": 838,
+      "pushed": "2026-04-03"
+    },
+    {
+      "private": true,
+      "language": "TypeScript",
+      "kb": 862,
+      "pushed": "2026-07-26"
+    },
+    {
+      "private": true,
+      "language": "TypeScript",
+      "kb": 5196,
+      "pushed": "2026-07-02"
+    },
+    {
+      "private": true,
+      "language": "TypeScript",
+      "kb": 6394,
+      "pushed": "2025-09-07"
+    },
+    {
+      "private": true,
+      "language": "TypeScript",
+      "kb": 8621,
+      "pushed": "2026-04-10"
+    },
+    {
+      "private": true,
+      "language": "TypeScript",
+      "kb": 9048,
+      "pushed": "2026-07-21"
+    },
+    {
+      "private": true,
+      "language": "TypeScript",
+      "kb": 9945,
+      "pushed": "2026-07-25"
+    },
+    {
+      "private": true,
+      "language": "TypeScript",
+      "kb": 39023,
+      "pushed": "2025-10-23"
+    },
+    {
+      "private": true,
+      "language": "TypeScript",
+      "kb": 49093,
+      "pushed": "2026-07-11"
+    },
+    {
+      "private": true,
+      "language": "TypeScript",
+      "kb": 50761,
+      "pushed": "2025-11-07"
+    },
+    {
+      "private": true,
+      "language": "TypeScript",
+      "kb": 146993,
+      "pushed": "2026-09-03"
+    },
+    {
+      "private": true,
+      "language": "TypeScript",
+      "kb": 153967,
+      "pushed": "2025-10-05"
+    }
+  ]
+}

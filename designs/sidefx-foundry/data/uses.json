@@ -1,0 +1,15 @@
+{
+  "$schema": "../contracts/uses.draft.schema.json",
+  "about": "What the foundry is for, each a use case of the intent (intent.md), played as a scene of its own. The first three play the intent's worked example end to end, from an empty foundry to a replaced method, and are the heavy visual tried first (AGENTS.md rule 7): the estate, the repository's group, the original, circuit and SEJ as one selection, the modules board and the verification board. The others are each their own data under the same contracts once those three are confirmed.",
+  "uses": [
+    { "id": "connect", "title": "Connect the organization, and account for every repository", "scene": "connect", "intent": "1. The SideFX Foundry; 3. The repository becomes the unit of modernization" },
+    { "id": "reconstruct", "title": "Reconstruct the approval: from its ways in to its modules", "scene": "reconstruct", "intent": "3. Every behavior must be traceable; 6. Discover every capability involved in approving an execution request" },
+    { "id": "replace", "title": "Prove the modules against the original, and replace it", "scene": "replace", "intent": "6. Execute the original and proposed implementations in isolation, and authorize the replacement when the evidence is sufficient" },
+    { "id": "ask-the-estate", "title": "Ask the estate: what can change an approval, what depends on its table, what authority admits a run", "scene": null, "intent": "4. Technical debt becomes measurable" },
+    { "id": "isolate", "title": "Isolate an incident: sfx-api unavailable, every circuit that depends on admitRun found, verified and held", "scene": null, "intent": "5. Security becomes an architectural concern" },
+    { "id": "contribute", "title": "A rule contributed: a TypeScript reading profile proposed, verified on independent examples, made durable", "scene": null, "intent": "7. The open-source opportunity" },
+    { "id": "next-repository", "title": "The next repository, cheaper: the learned rule read sfx-springboot's other services with nothing left to the model", "scene": null, "intent": "7. Every subsequent repository can benefit" },
+    { "id": "observe", "title": "From the flight recorder to improvement: the replaced approval's runs observed, and the next transformation proposed", "scene": null, "intent": "1. Flight recorder and observability; agentic analysis and improvement" },
+    { "id": "estate-spatial", "title": "The estate in Spatial: from the organization down to one decision and the evidence of its execution", "scene": null, "intent": "4. Navigating an entire enterprise estate in 3D" }
+  ]
+}

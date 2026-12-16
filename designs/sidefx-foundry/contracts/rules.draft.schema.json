@@ -1,0 +1,342 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/designs/sidefx-foundry/rules.draft.json",
+  "title": "How Java becomes SEJ, by rule",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "profiles",
+    "revisions",
+    "expressions",
+    "calls",
+    "statements",
+    "replace"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "minLength": 1
+    },
+    "about": {
+      "type": "string",
+      "minLength": 1
+    },
+    "profiles": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "word",
+          "glyph",
+          "language"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "word": {
+            "type": "string",
+            "minLength": 1
+          },
+          "glyph": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "description": "A glyph of the app's sprite (src/views/workbench/icons.js)."
+          },
+          "language": {
+            "type": "string",
+            "minLength": 1
+          },
+          "from": {
+            "type": "string",
+            "minLength": 1
+          },
+          "about": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "revisions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "n",
+          "note"
+        ],
+        "properties": {
+          "n": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "note": {
+            "type": "string",
+            "minLength": 1
+          },
+          "learned": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "case": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          }
+        }
+      }
+    },
+    "expressions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "profile",
+          "since",
+          "match",
+          "says",
+          "sej"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "profile": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "since": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "plain": {
+            "type": "boolean"
+          },
+          "match": {
+            "type": "object"
+          },
+          "says": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sej": {},
+          "writes": {
+            "enum": [
+              "call",
+              "alias",
+              "declare",
+              "fail",
+              "inline",
+              "assign",
+              "try",
+              "catch-named",
+              "catch-every",
+              "return"
+            ]
+          },
+          "provider": {},
+          "request": {
+            "enum": [
+              "sql",
+              "named",
+              "none"
+            ]
+          },
+          "answers": {
+            "enum": [
+              "count",
+              "rows",
+              "value"
+            ]
+          }
+        }
+      }
+    },
+    "calls": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "profile",
+          "since",
+          "match",
+          "says",
+          "provider",
+          "request"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "profile": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "since": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "plain": {
+            "type": "boolean"
+          },
+          "match": {
+            "type": "object"
+          },
+          "says": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sej": {},
+          "writes": {
+            "enum": [
+              "call",
+              "alias",
+              "declare",
+              "fail",
+              "inline",
+              "assign",
+              "try",
+              "catch-named",
+              "catch-every",
+              "return"
+            ]
+          },
+          "provider": {},
+          "request": {
+            "enum": [
+              "sql",
+              "named",
+              "none"
+            ]
+          },
+          "answers": {
+            "enum": [
+              "count",
+              "rows",
+              "value"
+            ]
+          }
+        }
+      }
+    },
+    "statements": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "profile",
+          "since",
+          "match",
+          "says",
+          "writes"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "profile": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "since": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "plain": {
+            "type": "boolean"
+          },
+          "match": {
+            "type": "object"
+          },
+          "says": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sej": {},
+          "writes": {
+            "enum": [
+              "call",
+              "alias",
+              "declare",
+              "fail",
+              "inline",
+              "assign",
+              "try",
+              "catch-named",
+              "catch-every",
+              "return"
+            ]
+          },
+          "provider": {},
+          "request": {
+            "enum": [
+              "sql",
+              "named",
+              "none"
+            ]
+          },
+          "answers": {
+            "enum": [
+              "count",
+              "rows",
+              "value"
+            ]
+          }
+        }
+      }
+    },
+    "replace": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "profile",
+        "says",
+        "member",
+        "param",
+        "separator",
+        "import",
+        "pins"
+      ],
+      "properties": {
+        "profile": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$"
+        },
+        "says": {
+          "type": "string",
+          "minLength": 1
+        },
+        "member": {
+          "type": "string",
+          "minLength": 1
+        },
+        "param": {
+          "type": "string",
+          "minLength": 1
+        },
+        "separator": {
+          "type": "string",
+          "minLength": 1
+        },
+        "import": {
+          "type": "string",
+          "minLength": 1
+        },
+        "pins": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,208 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/designs/sidefx-foundry/model.draft.json",
+  "title": "The model's share of reading a repository, keyed by line",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "simulated",
+    "methods"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "minLength": 1
+    },
+    "about": {
+      "type": "string",
+      "minLength": 1
+    },
+    "simulated": {
+      "const": true
+    },
+    "methods": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "purpose",
+          "inputs",
+          "throws",
+          "fails",
+          "returns",
+          "names"
+        ],
+        "properties": {
+          "purpose": {
+            "type": "string",
+            "minLength": 1
+          },
+          "inputs": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "required": [
+                "type",
+                "schema"
+              ]
+            }
+          },
+          "throws": {
+            "type": "object",
+            "propertyNames": {
+              "pattern": "^[0-9]+$"
+            },
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "outcome",
+                "says"
+              ],
+              "properties": {
+                "outcome": {
+                  "type": "string",
+                  "pattern": "^[A-Z][A-Z_]*$"
+                },
+                "says": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          },
+          "fails": {
+            "type": "object",
+            "propertyNames": {
+              "pattern": "^[0-9]+$"
+            },
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "outcome",
+                "says"
+              ],
+              "properties": {
+                "outcome": {
+                  "type": "string",
+                  "pattern": "^[A-Z][A-Z_]*$"
+                },
+                "says": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          },
+          "holes": {
+            "type": "object",
+            "propertyNames": {
+              "pattern": "^[0-9]+$"
+            },
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "node",
+                "reads",
+                "takes"
+              ],
+              "properties": {
+                "node": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "reads": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "takes": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer"
+                  }
+                }
+              }
+            }
+          },
+          "returns": {
+            "type": "object",
+            "required": [
+              "by",
+              "outcomes"
+            ],
+            "properties": {
+              "by": {
+                "type": "string",
+                "minLength": 1
+              },
+              "outcomes": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "object",
+                  "required": [
+                    "classification",
+                    "says"
+                  ],
+                  "properties": {
+                    "classification": {
+                      "enum": [
+                        "success",
+                        "failure"
+                      ]
+                    },
+                    "says": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "classified": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "path",
+                "as",
+                "says"
+              ],
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "as": {
+                  "enum": [
+                    "pii",
+                    "phi",
+                    "secret"
+                  ]
+                },
+                "says": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          },
+          "names": {
+            "type": "object",
+            "propertyNames": {
+              "pattern": "^[0-9]+$"
+            },
+            "additionalProperties": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    }
+  }
+}

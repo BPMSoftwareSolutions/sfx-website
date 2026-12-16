@@ -1,0 +1,169 @@
+/*
+ * SideFX Foundry. The shell, the lenses, the tiles, the chips with their popups, the buttons, the circuit and the agent's dock are circuit
+ * maintenance's (styles/circuit.css: .app, .top, .viewbar, .stage, .lens, .tile, .chips .chip .pop, .act, .tb, .ag-dock, .rp-list, .estate
+ * .chip-box …), read where that design keeps them. This sheet lays out only what the foundry adds: the boards on their canvases, the three
+ * panes of the inspection (the original, the circuit, the SEJ), the ties and their band, the cases, the replacement and the dock's turns.
+ * Every panel is resized by the shared splitter (look.json panels), and every drawing is fitted by the camera (js/camera.js).
+ */
+body { overflow: hidden; }
+
+/* An icon that guides: the shared chip, its words its name, its popup what it indicates. */
+.fy-g { display: inline-flex; flex-wrap: nowrap; }
+.fy-g .chip { cursor: default; }
+.fy-g .chip[data-t] { cursor: pointer; }
+.fy-g .chip .pop { left: 0; right: auto; bottom: auto; top: calc(100% + 6px); width: 340px; z-index: 30; }
+.ag-dock .fy-g .chip .pop, .top-acts .fy-g .chip .pop, .fy-sej .fy-g .chip .pop { left: auto; right: 0; }
+.fy-g .chip:focus-visible .pop, .fy-g .chip.is-hover .pop { display: grid; }
+.fy-g .chip.on { outline: 2px solid var(--blue); outline-offset: -1px; }
+.fy-g .chip.tone-green { --tone: var(--green); color: var(--green); border-color: color-mix(in srgb, var(--green) 45%, var(--line2)); }
+.fy-g .chip.tone-red { --tone: var(--red); color: var(--red); border-color: color-mix(in srgb, var(--red) 55%, var(--line2)); }
+.fy-g .chip.tone-gold { color: var(--amber); }
+.fy-g .chip.m-rule .ic { color: var(--green); }
+.fy-g .chip.m-plain .ic { color: var(--ink2); }
+.fy-g .chip.m-model .ic { color: var(--violet); }
+.tile.is-hover .pop, .tile:focus-visible .pop { display: grid; }
+
+/* The stage: the page, and the dock beside it at the width its splitter keeps. */
+.app.fy-app { grid-template-rows: 54px 46px minmax(0, 1fr); }
+.stage.fy-stage.has-dock { grid-template-columns: minmax(0, 1fr) var(--fy-dock, 360px); }
+.fy-page { grid-column: 1; position: relative; display: flex; flex-direction: column; gap: 14px; min-height: 0; min-width: 0; overflow: auto; padding: 14px 16px; }
+.viewbar .seg-b { white-space: nowrap; }
+.viewbar .seg-b .ic { width: 16px; height: 16px; }
+.viewbar span.seg-b { cursor: default; }
+.fy-empty { display: grid; justify-items: start; gap: 10px; padding: 18px; }
+.fy-empty > .ic { width: 34px; height: 34px; color: var(--blue); }
+.fy-grant { display: grid; gap: 8px; padding: 12px; border: 1px dashed var(--line2); border-radius: 10px; }
+
+/* The measures: the modernization dashboard, a tile for each, its popup what it indicates. */
+.fy-measures { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+/* Compact tiles: the icon, its name and its value; what it says in full is its popup's. */
+.fy-compact .tile { min-height: 0; padding: 8px 10px; grid-template-columns: 26px minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 8px; }
+.fy-compact .tile > .ic { grid-row: 1 / span 2; width: 26px; height: 26px; padding: 4px; }
+.fy-compact .tile-s { display: none; }
+.fy-compact .tile-l { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fy-compact .tile .pop { width: 300px; }
+.fy-measures .tile-s, .fy-areas .tile-s, .fy-structure .tile-s, .fy-parity .tile-s { white-space: normal; }
+.fy-areas { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.fy-structure, .fy-parity { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); margin: 0 0 10px; }
+
+/* A drawing on its canvas: the camera fits the whole of it, again whenever its box changes size; it never scrolls. */
+.fy-run { display: flex; flex-direction: column; min-height: 0; }
+.fy-runh { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; padding: 0 4px 8px; }
+.fy-runh .fy-cam, .fy-circuit header .fy-cam { margin-left: auto; }
+.fy-canvas { position: relative; width: 100%; aspect-ratio: var(--fy-aspect); min-height: 260px; max-height: 70vh; overflow: hidden; border-radius: 10px; border: 1px solid var(--line); background: var(--bg2); cursor: grab; touch-action: none; overscroll-behavior: contain; }
+.fy-canvas:active { cursor: grabbing; }
+.fy-canvas > svg { display: block; width: 100%; height: 100%; }
+.fy-canvas [data-t] { cursor: pointer; }
+body.fy-expanded .fy-over { position: fixed; z-index: 6; margin: 0; display: flex; flex-direction: column; gap: 10px; overflow: auto; border-radius: 0; background: var(--bg); box-shadow: 0 0 0 1px var(--line2); padding: 10px; }
+body.fy-expanded .fy-over .fy-canvas { flex: 1 1 auto; aspect-ratio: auto; max-height: none; }
+
+/* The boards: chips holding circuits (circuit maintenance's estate chip), with the foundry's tones and ties. */
+.fy-board .fy-chip.on .chip-box { stroke: var(--blue); stroke-width: 2.5; }
+.fy-board .fy-chip.tone-green .chip-box { stroke: color-mix(in srgb, var(--green) 60%, var(--line2)); }
+.fy-board .fy-chip.tone-gold .chip-box { stroke: color-mix(in srgb, var(--amber) 55%, var(--line2)); stroke-dasharray: 4 3; }
+.fy-board .fy-chip.tone-gold .chip-g { color: var(--amber); }
+.fy-board .fy-chip.tone-green .chip-g { color: var(--green); }
+.fy-board .fy-chip.is-hover .chip-box, .fy-board .fy-chip:hover .chip-box { stroke: var(--blue); }
+.fy-arrow-l { font-size: 12px; fill: var(--ink2); }
+.fy-tie circle { fill: var(--panel); stroke-width: 2; stroke: var(--line2); }
+.fy-tie text { font: 700 12px var(--sans, system-ui); fill: var(--ink); }
+.fy-tie.tone-green circle { stroke: var(--green); }
+.fy-tie.tone-red circle { stroke: var(--red); fill: color-mix(in srgb, var(--red) 20%, var(--panel)); }
+.fy-tie.tone-gold circle { stroke: var(--amber); }
+.fy-tie.on circle { stroke-width: 4; }
+.fy-tie { cursor: pointer; }
+
+/* A tie pressed: its two ends, expected beside observed, in a band over the drawing. */
+.fy-band { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; gap: 8px 10px; margin: 0 0 10px; padding: 10px 12px; border: 1px solid color-mix(in srgb, var(--green) 45%, var(--line2)); border-radius: 10px; background: var(--panel); }
+.fy-band.bad { border-color: color-mix(in srgb, var(--red) 60%, var(--line2)); }
+.fy-band > .ic { width: 18px; height: 18px; margin-top: 2px; }
+.fy-band .fy-ends { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.fy-band .fy-ends small, .fy-diff small { display: block; color: var(--ink3); margin-bottom: 4px; }
+.fy-band .sej-out, .fy-diff .sej-out { margin: 0; max-height: 220px; overflow: auto; }
+
+/* Inspect: the circuit whole across the top (its height its splitter's), the original and the SEJ under it, side by side. */
+.fy-inspect { gap: 0; padding: 0; overflow: hidden; }
+.fy-pane { display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: auto; }
+.fy-pane > header { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; padding: 10px 12px 6px; position: sticky; top: 0; z-index: 2; background: var(--bg); }
+.fy-pane > header .ic { width: 16px; height: 16px; color: var(--ink2); flex: none; }
+.fy-pane > header b { min-width: 0; overflow-wrap: anywhere; }
+.fy-pane > header small { color: var(--ink3); min-width: 0; overflow-wrap: anywhere; }
+.fy-circuit { flex: 0 0 var(--fy-circ, 380px); padding: 0 12px 10px; border-bottom: 1px solid var(--line); overflow: hidden; }
+.fy-circuit .fy-canvas { max-height: none; flex: 1 1 auto; aspect-ratio: auto; min-height: 120px; }
+.fy-below { display: flex; flex: 1 1 auto; min-height: 0; }
+.fy-code { flex: 0 0 var(--fy-code, 620px); border-right: 1px solid var(--line); background: var(--bg2); }
+.fy-sej { flex: 1 1 auto; padding: 0 12px 12px; gap: 8px; }
+.fy-sej .lk-reveal { grid-template-columns: minmax(0, 1fr); }
+.fy-sej .lk-arrow { padding-top: 0; justify-items: start; }
+.fy-sej .lk-spec { overflow-x: auto; }
+.fy-writings, .fy-sources { display: flex; flex-wrap: wrap; height: auto; margin: 0 0 8px; }
+.fy-writings .seg-b, .fy-sources .seg-b { font-size: 12px; height: auto; min-height: 28px; white-space: normal; text-align: left; }
+.fy-lines { list-style: none; margin: 0; padding: 0 0 10px; font: 12px/1.55 var(--mono, ui-monospace, monospace); }
+.fy-line { display: grid; grid-template-columns: 34px 10px minmax(0, 1fr); align-items: start; gap: 6px; padding: 0 10px 0 4px; cursor: pointer; border-left: 3px solid transparent; }
+.fy-line:hover { background: var(--raise); }
+.fy-line.on { background: color-mix(in srgb, var(--blue) 16%, transparent); border-left-color: var(--blue); }
+.fy-line code { white-space: pre-wrap; word-break: break-word; }
+.fy-ln { color: var(--ink3); text-align: right; }
+.fy-mk { width: 7px; height: 7px; margin-top: 6px; border-radius: 50%; }
+.fy-line.m-rule .fy-mk { background: var(--green); }
+.fy-line.m-plain .fy-mk { background: var(--ink3); }
+.fy-line.m-model .fy-mk { background: var(--violet); }
+.fy-tally { display: flex; flex-wrap: wrap; gap: 4px; padding: 8px 10px; border-top: 1px solid var(--line); position: sticky; bottom: 0; background: var(--bg2); }
+.fy-purpose { margin: 4px 0 8px; color: var(--ink2); }
+.fy-q { margin: 8px 0 4px; font-size: 12px; color: var(--ink3); }
+.fy-sej .rp-proof.m-model .ic { color: var(--violet); }
+.fy-sej .rp-proof.m-rule .ic { color: var(--green); }
+.fy-sej .sej-out { max-height: 40vh; overflow: auto; }
+
+/* The repository's operations, the proposals, the cases and the replacement. */
+.fy-ops, .fy-cases, .fy-tests { display: flex; flex-wrap: wrap; gap: 4px; margin: 10px 0 0; }
+.fy-cases { margin: 0 0 10px; }
+.fy-props { display: flex; flex-wrap: wrap; gap: 8px 16px; flex: 1 1 520px; min-width: 0; }
+.fy-prop, .fy-learn { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.fy-learn { margin: 0 0 10px; }
+.fy-row { display: flex; align-items: flex-start; gap: 8px; flex: 1 1 380px; min-width: 0; }
+.fy-row .ic { width: 16px; height: 16px; flex: none; margin-top: 2px; }
+.fy-diff { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 12px; }
+.fy-replaced .sej-out { max-height: 320px; }
+
+/* The dock: your words and the agent's turns. */
+.fy-dock .rp-list { overflow: auto; }
+.fy-you { display: grid; gap: 2px; background: var(--raise); }
+.fy-you small { color: var(--ink3); }
+.fy-turn { display: grid; gap: 6px; }
+.fy-ask { width: 100%; resize: vertical; border-radius: 9px; border: 1px solid var(--line2); background: var(--panel); color: var(--ink); font: inherit; padding: 8px 10px; }
+
+/* The review page. */
+#review { max-width: 1180px; margin: 0 auto; padding: 24px 24px 80px; overflow: auto; height: 100vh; }
+#review h1 { margin: 0 0 6px; }
+#review h2 { margin: 28px 0 8px; }
+#review .lede { color: var(--ink2); max-width: 880px; }
+#review table { width: 100%; border-collapse: collapse; font-size: 13px; }
+#review td, #review th { text-align: left; vertical-align: top; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+#review .fy-scenes a { font-weight: 600; }
+
+/* A board that verifies stands on one screen: its lens fills the stage, the canvas takes what is left of it. */
+.fy-page:has(> .fy-fill) { overflow: auto; }
+.lens.fy-fill { flex: none; height: max(440px, calc(100vh - var(--player-h, 140px) - 190px)); display: flex; flex-direction: column; overflow: hidden; }
+.lens.fy-fill .fy-canvas { flex: 1 1 auto; aspect-ratio: auto; min-height: 230px; max-height: none; }
+.fy-cases .chip { font-size: 11.5px; padding-top: 2px; padding-bottom: 2px; }
+.fy-props .fy-prop { display: flex; align-items: center; gap: 6px; }
+.fy-props .fy-prop .act { height: 30px; }
+.fy-learn { padding: 6px 10px; flex-wrap: nowrap; }
+.fy-learn > .ic { width: 18px; height: 18px; flex: none; }
+.fy-grow { flex: 1 1 auto; min-width: 0; }
+.fy-band { padding: 8px 12px; gap: 4px 10px; }
+.fy-band .fy-ends { gap: 8px; }
+.fy-one { display: block; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--line2); background: var(--bg2); font: 12px/1.5 var(--mono, ui-monospace, monospace); overflow-wrap: anywhere; }
+.fy-band small code { font: 11.5px var(--mono, ui-monospace, monospace); }
+.fy-band.fy-line1 { grid-template-columns: auto minmax(160px, 220px) minmax(0, 1fr) minmax(0, 1fr) auto; align-items: center; }
+.fy-band.fy-line1 > b { font-size: 13px; }
+.fy-band.fy-line1 small { display: block; color: var(--ink3); font-size: 11px; margin-bottom: 2px; }
+.fy-runh .fy-g .chip { font-size: 12px; }
+.sej-strip.fy-strip { margin: 4px 0 0; flex: none; }
+.fy-strip-h { display: flex; align-items: center; gap: 8px; margin: 4px 0 8px; font-size: 14px; }
+.fy-strip-h .ic { width: 16px; height: 16px; color: var(--violet); }
+.fy-measure-row { display: flex; flex-wrap: wrap; gap: 4px; }
+.fy-measure-row .chip { font-size: 12px; }
+/* A lens in the page's column keeps its own height; the page scrolls, never the lenses into one another. */
+.fy-page > .lens, .fy-page > .tiles, .fy-page > .fy-measure-row { flex: none; }

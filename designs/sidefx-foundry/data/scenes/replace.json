@@ -1,0 +1,221 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "replace",
+  "use": "replace",
+  "title": "Prove the modules against the original, and replace it",
+  "about": "approve()'s own tests become cases, and every branch no test reaches gets one. The original and the composition run each case in isolation. Two differences trace to the model's reading of one catch: the rule is learned, everything is written again, and every case holds. Then the replacement is authorized: approve()'s head is kept, and its body runs the composition, pinned by digest. Simulated: no model is called and no run is admitted.",
+  "start": {
+    "view": "modules",
+    "connected": true,
+    "discovered": true,
+    "read": true,
+    "proposed": true,
+    "decisions": {
+      "confirm-signed-in": "accepted",
+      "claim-after-submit": "declined"
+    },
+    "writing": "r1-b3"
+  },
+  "chapters": [
+    {
+      "id": "cases",
+      "title": "Cases from its tests and its branches",
+      "beats": [
+        {
+          "id": "open",
+          "by": "agent",
+          "say": "The agent turns every assertion the tests make about approve into a case. Then it adds one for each branch no test reaches.",
+          "agent": {
+            "glyph": "flask",
+            "says": "{cases} cases: {testCases} from the assertions of {tests} tests in ConsumerPersistenceTest, and {generated} for the branches no test reaches. The tests reach {byTests} of the {outcomes} outcomes; the cases reach all of them.",
+            "set": {
+              "view": "verify"
+            },
+            "shows": [
+              {
+                "glyph": "flask",
+                "title": "{testCases} from tests"
+              },
+              {
+                "glyph": "route",
+                "title": "{generated} from branches"
+              }
+            ]
+          },
+          "do": [
+            {
+              "turn": "agent"
+            },
+            {
+              "hover": "case:race-second"
+            }
+          ]
+        },
+        {
+          "id": "branch",
+          "say": "This case comes from a branch instead of a test. The Host answers, but its answer breaks the admitted contract.",
+          "do": [
+            {
+              "hover": "case:answer-breaks-contract"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "run",
+      "title": "Original and circuit, in isolation",
+      "beats": [
+        {
+          "id": "all",
+          "say": "You run every case. The original runs as its own application, and the circuit runs through the Java kernel, each with only its providers' answers mocked.",
+          "do": [
+            {
+              "click": "run:all"
+            }
+          ]
+        },
+        {
+          "id": "ends",
+          "say": "Two of the cases differ from the original. When the Host's answer breaks its contract, the original keeps the request as uncertain, and the circuit stops at a broken contract instead.",
+          "do": [
+            {
+              "click": "tie:ends"
+            }
+          ]
+        },
+        {
+          "id": "rows",
+          "say": "The rows differ too. The original records the request as uncertain, and the circuit records nothing after the claim.",
+          "do": [
+            {
+              "click": "tie:rows"
+            }
+          ]
+        },
+        {
+          "id": "second",
+          "say": "This second case ends signed out on both sides, but it still writes one row fewer. The same catch is behind both.",
+          "do": [
+            {
+              "click": "case:signed-out-before-admission"
+            },
+            {
+              "click": "tie:rows"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rule",
+      "title": "The rule, learned",
+      "beats": [
+        {
+          "id": "why",
+          "by": "agent",
+          "say": "No rule covered that catch, so the model had read it as covering the Host call only. In the code, it covers every call in the try.",
+          "agent": {
+            "glyph": "learning",
+            "says": "The catch at line 110 takes the failure of every call in its try: the session check, the Host call and the contract check. I read it as the Host call's only. I propose {learned}, proved by {firstDiffer}, so every Java file is read this way by rule.",
+            "shows": [
+              {
+                "glyph": "contract",
+                "title": "{learned}",
+                "about": "java profile, revision 2"
+              }
+            ]
+          },
+          "do": [
+            {
+              "turn": "agent"
+            },
+            {
+              "hover": "learn"
+            }
+          ]
+        },
+        {
+          "id": "learn",
+          "say": "You accept the rule. Approve gets written again with it, its modules too, and every case runs again.",
+          "write": [
+            "r2-b3"
+          ],
+          "do": [
+            {
+              "click": "learn"
+            }
+          ]
+        },
+        {
+          "id": "holds",
+          "say": "Every case holds now. The broken contract ends uncertain on both sides, and no form is left to the model.",
+          "do": [
+            {
+              "click": "case:answer-breaks-contract"
+            },
+            {
+              "click": "tie:ends"
+            },
+            {
+              "hover": "measure:semantics"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "replace",
+      "title": "The replacement",
+      "beats": [
+        {
+          "id": "ready",
+          "say": "Every outcome's verified, and the composition holds on every case. It's ready to replace the code.",
+          "do": [
+            {
+              "hover": "measure:behavior"
+            },
+            {
+              "hover": "authorize"
+            }
+          ]
+        },
+        {
+          "id": "authorize",
+          "say": "You authorize the replacement. Approve keeps its head, so the web route and the desktop screens call it as before. Its body runs the composition, pinned by digest.",
+          "do": [
+            {
+              "click": "authorize"
+            }
+          ]
+        },
+        {
+          "id": "tests",
+          "say": "Approve's tests pass on the code as it was and as it's now written. The race test is among them.",
+          "do": [
+            {
+              "hover": "test:simultaneousApprovalCannotCrossTheCommittedSubmissionClaim"
+            },
+            {
+              "hover": "pin:approve"
+            }
+          ]
+        },
+        {
+          "id": "end",
+          "say": "Retirement readiness reads replaced. Approve is now a capability the estate can see, run and keep improving.",
+          "do": [
+            {
+              "hover": "measure:retirement"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "ends": {
+    "learned": true,
+    "replaced": true,
+    "writing": "r2-b3"
+  }
+}

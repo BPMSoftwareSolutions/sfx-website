@@ -1,0 +1,3268 @@
+{
+  "$schema": "../../contracts/repo.draft.schema.json",
+  "id": "sfx-springboot",
+  "commit": "8f0f340",
+  "taken": "2026-12-16",
+  "by": "git ls-files",
+  "files": [
+    ".dockerignore",
+    ".gitattributes",
+    ".github/workflows/verify.yml",
+    ".gitignore",
+    ".mvn/wrapper/maven-wrapper.properties",
+    "AGENTS.md",
+    "Dockerfile",
+    "README.md",
+    "docs/architecture.md",
+    "docs/authoring-migration.md",
+    "docs/authority-compatibility.json",
+    "docs/checkpoint-verification.md",
+    "docs/composition-lifecycle.md",
+    "docs/composition-migration.md",
+    "docs/content-and-storage.md",
+    "docs/desktop-parity.md",
+    "docs/implementation-status.md",
+    "docs/migration-inventory.json",
+    "docs/migration-inventory.md",
+    "docs/migration-verification-2026-11-16.md",
+    "docs/migration-verification-2026-11-17.md",
+    "docs/parity-review-2026-11-18.md",
+    "docs/reference-migration.md",
+    "docs/runtime-schema-profile.md",
+    "docs/sfx-springboot-intent.md",
+    "docs/source-authority-delta.json",
+    "docs/website-custom-keywords.json",
+    "docs/website-design-sources.json",
+    "mvnw",
+    "mvnw.cmd",
+    "pom.xml",
+    "scripts/authoring-evaluation-fixtures.mjs",
+    "scripts/authoring-flight-vectors.mjs",
+    "scripts/authoring-kernel-vectors.mjs",
+    "scripts/build-migration-inventory.mjs",
+    "scripts/build-reference-contracts.mjs",
+    "scripts/canonical-fixtures.mjs",
+    "scripts/check-source-authority-delta.mjs",
+    "scripts/composition-chain-vectors.mjs",
+    "scripts/composition-fixtures.mjs",
+    "scripts/composition-promotion-vectors.mjs",
+    "scripts/estate-authoring-vectors.mjs",
+    "scripts/generate-markdown-reference.mjs",
+    "scripts/generate-outcome-reference.mjs",
+    "scripts/generate-progress-reference.mjs",
+    "scripts/import-website-authority.mjs",
+    "scripts/migrate-capability-art.mjs",
+    "scripts/migrate-dynamic-shells.mjs",
+    "scripts/migrate-public-views.mjs",
+    "scripts/migrate-signin.mjs",
+    "scripts/migrate-workbench-shell.mjs",
+    "scripts/package-desktop.ps1",
+    "scripts/reference/audit.py",
+    "scripts/reference/capture-declare.test.mjs",
+    "scripts/reference/capture-original.test.mjs",
+    "scripts/reference/motion.py",
+    "scripts/reference/prepare-original.mjs",
+    "scripts/reference/select-lifecycle.mjs",
+    "scripts/reference/select-representatives.mjs",
+    "scripts/reference/structure.py",
+    "scripts/refresh-reviewed-authority.mjs",
+    "scripts/source-regex-vectors.mjs",
+    "scripts/sync-design-assets.mjs",
+    "scripts/update-contract-inventory.mjs",
+    "scripts/update-contract-inventory.ps1",
+    "scripts/vendor-contracts.mjs",
+    "scripts/visual/README.md",
+    "scripts/visual/__pycache__/capture_web.cpython-312.pyc",
+    "scripts/visual/build_index.py",
+    "scripts/visual/capture-native.ps1",
+    "scripts/visual/capture_web.py",
+    "scripts/visual/compare.py",
+    "src/desktop-test/java/com/sidefx/consumer/desktop/DesktopLivePathSmokeTest.java",
+    "src/desktop-test/java/com/sidefx/consumer/desktop/MemoryPreferencesFactory.java",
+    "src/desktop-test/java/com/sidefx/consumer/desktop/SmokeHost.java",
+    "src/desktop-test/java/com/sidefx/consumer/desktop/kit/MotionSheetTest.java",
+    "src/desktop-test/java/com/sidefx/consumer/desktop/kit/WebMotionTest.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/DesktopAreas.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/DesktopCapture.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/DesktopLauncher.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/DesktopWorkbench.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/NativeAdministration.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/NativeAuthoring.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/NativeCapabilities.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/NativeCompositions.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/NativeContent.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/NativeConversations.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/NativeJson.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/NativeOperations.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/NativeOutcome.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/NativeOutcomeViews.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/NativeReview.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/admin/AdminArea.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/admin/ErrorScreen.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/admin/LeadsScreen.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/admin/LineBoxes.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/admin/Observations.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/admin/Prose.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/admin/PublicChrome.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/admin/RecordActions.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/admin/RecordLoaders.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/admin/RecordScreens.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/admin/SignInPort.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/admin/SignInScreen.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/admin/SiteTemplate.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/admin/TextWidth.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/admin/Tracked.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/admin/Ui.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/author/Au.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/author/AuEnv.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/author/AuForm.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/author/AuTable.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/author/AuthorActions.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/author/AuthorArea.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/author/AuthorFlights.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/author/AuthorState.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/author/AuthorViews.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/cms/ArticleForm.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/cms/ArticlePage.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/cms/Backdrop.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/cms/Blocks.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/cms/CmsActions.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/cms/CmsArea.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/cms/CmsLoaders.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/cms/EditorPages.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/cms/Fieldset.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/cms/FilePicker.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/cms/Flow.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/cms/FormKit.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/cms/Frame.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/cms/HtmlBody.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/cms/HtmlTable.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/cms/NativeCheck.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/cms/ParaBox.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/cms/RowGrid.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/cms/SiteChrome.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/cms/Ui.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/compose/CLabel.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/compose/ComposeArea.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/compose/ComposeAssistantPanel.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/compose/ComposeCanvas.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/compose/ComposeCatalogPanel.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/compose/ComposeChain.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/compose/ComposeDriver.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/compose/ComposeInspectorPanel.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/compose/ComposeKit.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/compose/ComposeOutlinePanel.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/compose/ComposePages.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/compose/ComposePagesArea.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/compose/ComposePanelKit.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/compose/ComposePanelsArea.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/compose/ComposeReview.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/compose/ComposeReviewArea.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/compose/ComposeSimulate.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/compose/ComposeView.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/conversations/Actions.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/conversations/ComposerView.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/conversations/ConversationsArea.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/conversations/Drag.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/conversations/Lay.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/conversations/Live.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/conversations/Markup.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/conversations/MenusView.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/conversations/PagesView.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/conversations/ProgramsView.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/conversations/ReviewView.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/conversations/Track.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/conversations/TurnsView.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/declare/DeclareArea.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/kit/Art.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/kit/Css.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/kit/Fonts.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/kit/J.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/kit/Lcd.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/kit/Motion.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/kit/MotionSheet.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/kit/Overlays.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/kit/Pseudo.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/kit/SvgNode.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/kit/Time.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/kit/Wb.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/kit/WbLabel.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/kit/WebMotion.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/network/NLabel.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/network/Net.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/network/NetworkActions.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/network/NetworkArea.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/network/NetworkIncidents.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/network/NetworkLevels.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/network/NetworkLoaders.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/network/NetworkOverview.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/network/NetworkPages.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/network/NetworkProviders.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/network/NetworkRehearsals.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/network/NetworkRunPage.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/network/NetworkRuns.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/network/NetworkViews.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/network/OrchestrationActions.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/network/OrchestrationView.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/network/OutcomeView.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/network/Tables.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/network/ViewActions.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/network/ViewEditor.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/network/ViewLoaders.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/network/ViewPages.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/package-info.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/shell/Ambient.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/shell/AppHost.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/shell/AreaRegistry.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/shell/Beans.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/shell/DesktopArea.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/shell/LoadRequest.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/shell/Loader.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/shell/PageModel.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/shell/RenderContext.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/shell/Renderer.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/shell/Router.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/shell/Shell.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/shell/ShellModels.java",
+    "src/desktop/java/com/sidefx/consumer/desktop/shell/ShellTemplate.java",
+    "src/desktop/resources/com/sidefx/consumer/desktop/css/admin.css",
+    "src/desktop/resources/com/sidefx/consumer/desktop/css/author.css",
+    "src/desktop/resources/com/sidefx/consumer/desktop/css/cms.css",
+    "src/desktop/resources/com/sidefx/consumer/desktop/css/compose-chain.css",
+    "src/desktop/resources/com/sidefx/consumer/desktop/css/compose-pages.css",
+    "src/desktop/resources/com/sidefx/consumer/desktop/css/compose-panels.css",
+    "src/desktop/resources/com/sidefx/consumer/desktop/css/compose-review.css",
+    "src/desktop/resources/com/sidefx/consumer/desktop/css/compose.css",
+    "src/desktop/resources/com/sidefx/consumer/desktop/css/conversations.css",
+    "src/desktop/resources/com/sidefx/consumer/desktop/css/declare.css",
+    "src/desktop/resources/com/sidefx/consumer/desktop/css/network.css",
+    "src/desktop/resources/com/sidefx/consumer/desktop/css/site.css",
+    "src/desktop/resources/com/sidefx/consumer/desktop/css/workbench.css",
+    "src/main/java/com/sidefx/consumer/ConsumerApplication.java",
+    "src/main/java/com/sidefx/consumer/DeclareEstateGateway.java",
+    "src/main/java/com/sidefx/consumer/authoring/AuthoringEdits.java",
+    "src/main/java/com/sidefx/consumer/authoring/AuthoringEvidence.java",
+    "src/main/java/com/sidefx/consumer/authoring/AuthoringFlightService.java",
+    "src/main/java/com/sidefx/consumer/authoring/AuthoringKernel.java",
+    "src/main/java/com/sidefx/consumer/authoring/AuthoringPolicy.java",
+    "src/main/java/com/sidefx/consumer/authoring/AuthoringProjection.java",
+    "src/main/java/com/sidefx/consumer/authoring/AuthoringRepository.java",
+    "src/main/java/com/sidefx/consumer/authoring/CapabilityAuthoringService.java",
+    "src/main/java/com/sidefx/consumer/authoring/Draft.java",
+    "src/main/java/com/sidefx/consumer/authoring/DraftRevision.java",
+    "src/main/java/com/sidefx/consumer/authoring/DraftRevisionStored.java",
+    "src/main/java/com/sidefx/consumer/authoring/DraftService.java",
+    "src/main/java/com/sidefx/consumer/authoring/TransientFlightCompiler.java",
+    "src/main/java/com/sidefx/consumer/authoring/package-info.java",
+    "src/main/java/com/sidefx/consumer/catalog/CatalogService.java",
+    "src/main/java/com/sidefx/consumer/catalog/DeclarationService.java",
+    "src/main/java/com/sidefx/consumer/catalog/package-info.java",
+    "src/main/java/com/sidefx/consumer/composition/CanvasGeometry.java",
+    "src/main/java/com/sidefx/consumer/composition/CompositionAsks.java",
+    "src/main/java/com/sidefx/consumer/composition/CompositionChain.java",
+    "src/main/java/com/sidefx/consumer/composition/CompositionChainService.java",
+    "src/main/java/com/sidefx/consumer/composition/CompositionCircuitService.java",
+    "src/main/java/com/sidefx/consumer/composition/CompositionDerivation.java",
+    "src/main/java/com/sidefx/consumer/composition/CompositionDocumentMigration.java",
+    "src/main/java/com/sidefx/consumer/composition/CompositionDsl.java",
+    "src/main/java/com/sidefx/consumer/composition/CompositionEconomy.java",
+    "src/main/java/com/sidefx/consumer/composition/CompositionKernel.java",
+    "src/main/java/com/sidefx/consumer/composition/CompositionPolicy.java",
+    "src/main/java/com/sidefx/consumer/composition/CompositionPromotionService.java",
+    "src/main/java/com/sidefx/consumer/composition/CompositionProposalGuard.java",
+    "src/main/java/com/sidefx/consumer/composition/CompositionProposals.java",
+    "src/main/java/com/sidefx/consumer/composition/CompositionReadService.java",
+    "src/main/java/com/sidefx/consumer/composition/CompositionRefusal.java",
+    "src/main/java/com/sidefx/consumer/composition/CompositionRequest.java",
+    "src/main/java/com/sidefx/consumer/composition/CompositionRunCalls.java",
+    "src/main/java/com/sidefx/consumer/composition/CompositionService.java",
+    "src/main/java/com/sidefx/consumer/composition/package-info.java",
+    "src/main/java/com/sidefx/consumer/configuration/AdminAuthenticationFilter.java",
+    "src/main/java/com/sidefx/consumer/configuration/ConsumerPolicy.java",
+    "src/main/java/com/sidefx/consumer/configuration/ExecutionConfiguration.java",
+    "src/main/java/com/sidefx/consumer/configuration/HttpPolicy.java",
+    "src/main/java/com/sidefx/consumer/configuration/IdentityRoutes.java",
+    "src/main/java/com/sidefx/consumer/configuration/JsonConfiguration.java",
+    "src/main/java/com/sidefx/consumer/configuration/MultipartConfiguration.java",
+    "src/main/java/com/sidefx/consumer/configuration/SessionLifecycleConfiguration.java",
+    "src/main/java/com/sidefx/consumer/configuration/WebSecurityConfiguration.java",
+    "src/main/java/com/sidefx/consumer/configuration/package-info.java",
+    "src/main/java/com/sidefx/consumer/content/CmsPolicy.java",
+    "src/main/java/com/sidefx/consumer/content/CmsService.java",
+    "src/main/java/com/sidefx/consumer/content/ContentPublished.java",
+    "src/main/java/com/sidefx/consumer/content/ContentRepository.java",
+    "src/main/java/com/sidefx/consumer/content/ContentRuleException.java",
+    "src/main/java/com/sidefx/consumer/content/ImageSniffer.java",
+    "src/main/java/com/sidefx/consumer/content/MediaFile.java",
+    "src/main/java/com/sidefx/consumer/content/ReadingService.java",
+    "src/main/java/com/sidefx/consumer/content/package-info.java",
+    "src/main/java/com/sidefx/consumer/contracts/AuthoringEvaluationWorker.java",
+    "src/main/java/com/sidefx/consumer/contracts/AuthoringSchemaEvaluator.java",
+    "src/main/java/com/sidefx/consumer/contracts/CanonicalJson.java",
+    "src/main/java/com/sidefx/consumer/contracts/ContractInventory.java",
+    "src/main/java/com/sidefx/consumer/contracts/ContractRegistry.java",
+    "src/main/java/com/sidefx/consumer/contracts/ContractViolation.java",
+    "src/main/java/com/sidefx/consumer/contracts/DeclaredSchemaProfile.java",
+    "src/main/java/com/sidefx/consumer/contracts/DocumentBytes.java",
+    "src/main/java/com/sidefx/consumer/contracts/SourceRegularExpression.java",
+    "src/main/java/com/sidefx/consumer/contracts/SourceSchemaEvaluation.java",
+    "src/main/java/com/sidefx/consumer/contracts/StoragePolicy.java",
+    "src/main/java/com/sidefx/consumer/contracts/WebsiteKeywords.java",
+    "src/main/java/com/sidefx/consumer/contracts/package-info.java",
+    "src/main/java/com/sidefx/consumer/estate/EstateAuthoring.java",
+    "src/main/java/com/sidefx/consumer/estate/EstateAuthoringResult.java",
+    "src/main/java/com/sidefx/consumer/estate/EstateConfiguration.java",
+    "src/main/java/com/sidefx/consumer/estate/EstateDatabase.java",
+    "src/main/java/com/sidefx/consumer/estate/EstateDatabaseReads.java",
+    "src/main/java/com/sidefx/consumer/estate/EstateDeclarations.java",
+    "src/main/java/com/sidefx/consumer/estate/EstateSettings.java",
+    "src/main/java/com/sidefx/consumer/estate/EstateSignIn.java",
+    "src/main/java/com/sidefx/consumer/estate/EstateStatements.java",
+    "src/main/java/com/sidefx/consumer/estate/JdbcEstateDatabase.java",
+    "src/main/java/com/sidefx/consumer/estate/JsText.java",
+    "src/main/java/com/sidefx/consumer/estate/package-info.java",
+    "src/main/java/com/sidefx/consumer/evidence/Evidence.java",
+    "src/main/java/com/sidefx/consumer/evidence/EvidenceService.java",
+    "src/main/java/com/sidefx/consumer/evidence/OutcomeRetained.java",
+    "src/main/java/com/sidefx/consumer/evidence/package-info.java",
+    "src/main/java/com/sidefx/consumer/experience/ArticleModels.java",
+    "src/main/java/com/sidefx/consumer/experience/AuthoringActions.java",
+    "src/main/java/com/sidefx/consumer/experience/AuthoringCopy.java",
+    "src/main/java/com/sidefx/consumer/experience/AuthoringFlightPages.java",
+    "src/main/java/com/sidefx/consumer/experience/AuthoringPageModel.java",
+    "src/main/java/com/sidefx/consumer/experience/AuthoringPresentation.java",
+    "src/main/java/com/sidefx/consumer/experience/CmsEditor.java",
+    "src/main/java/com/sidefx/consumer/experience/CmsPresentation.java",
+    "src/main/java/com/sidefx/consumer/experience/CompositionAssistantModel.java",
+    "src/main/java/com/sidefx/consumer/experience/CompositionPageModel.java",
+    "src/main/java/com/sidefx/consumer/experience/CompositionPagesModel.java",
+    "src/main/java/com/sidefx/consumer/experience/CompositionPresentation.java",
+    "src/main/java/com/sidefx/consumer/experience/ConversationIntents.java",
+    "src/main/java/com/sidefx/consumer/experience/ConversationPages.java",
+    "src/main/java/com/sidefx/consumer/experience/ConversationPresentation.java",
+    "src/main/java/com/sidefx/consumer/experience/DeclareEstate.java",
+    "src/main/java/com/sidefx/consumer/experience/DeclarePageModel.java",
+    "src/main/java/com/sidefx/consumer/experience/LeadsModels.java",
+    "src/main/java/com/sidefx/consumer/experience/NetworkGraph.java",
+    "src/main/java/com/sidefx/consumer/experience/NetworkModels.java",
+    "src/main/java/com/sidefx/consumer/experience/OrchestrationPresentation.java",
+    "src/main/java/com/sidefx/consumer/experience/RecordsModels.java",
+    "src/main/java/com/sidefx/consumer/experience/ReviewPresentation.java",
+    "src/main/java/com/sidefx/consumer/experience/SignInModel.java",
+    "src/main/java/com/sidefx/consumer/experience/ViewModels.java",
+    "src/main/java/com/sidefx/consumer/experience/WorkbenchInspection.java",
+    "src/main/java/com/sidefx/consumer/experience/WorkbenchPageModel.java",
+    "src/main/java/com/sidefx/consumer/experience/WorkbenchPresentation.java",
+    "src/main/java/com/sidefx/consumer/experience/package-info.java",
+    "src/main/java/com/sidefx/consumer/host/EventStreamParser.java",
+    "src/main/java/com/sidefx/consumer/host/HostConnectivityHealthIndicator.java",
+    "src/main/java/com/sidefx/consumer/host/HostException.java",
+    "src/main/java/com/sidefx/consumer/host/HostGateway.java",
+    "src/main/java/com/sidefx/consumer/host/HostResponse.java",
+    "src/main/java/com/sidefx/consumer/host/RetainedEventsDecoder.java",
+    "src/main/java/com/sidefx/consumer/host/StreamCancellation.java",
+    "src/main/java/com/sidefx/consumer/host/StreamFrame.java",
+    "src/main/java/com/sidefx/consumer/host/package-info.java",
+    "src/main/java/com/sidefx/consumer/identity/AccessPolicy.java",
+    "src/main/java/com/sidefx/consumer/identity/AccessService.java",
+    "src/main/java/com/sidefx/consumer/identity/AuthenticationAttempts.java",
+    "src/main/java/com/sidefx/consumer/identity/BreakGlassPrincipal.java",
+    "src/main/java/com/sidefx/consumer/identity/BreakGlassService.java",
+    "src/main/java/com/sidefx/consumer/identity/ConsumerSession.java",
+    "src/main/java/com/sidefx/consumer/identity/IdentityService.java",
+    "src/main/java/com/sidefx/consumer/identity/SessionEnded.java",
+    "src/main/java/com/sidefx/consumer/identity/SessionPolicy.java",
+    "src/main/java/com/sidefx/consumer/identity/SignInFailure.java",
+    "src/main/java/com/sidefx/consumer/identity/SignOutOperation.java",
+    "src/main/java/com/sidefx/consumer/identity/package-info.java",
+    "src/main/java/com/sidefx/consumer/leads/AzureTableLeadStore.java",
+    "src/main/java/com/sidefx/consumer/leads/FormTokens.java",
+    "src/main/java/com/sidefx/consumer/leads/JdbcLeadStore.java",
+    "src/main/java/com/sidefx/consumer/leads/LeadExport.java",
+    "src/main/java/com/sidefx/consumer/leads/LeadService.java",
+    "src/main/java/com/sidefx/consumer/leads/LeadStore.java",
+    "src/main/java/com/sidefx/consumer/leads/LeadStoreConfiguration.java",
+    "src/main/java/com/sidefx/consumer/leads/LeadSubmission.java",
+    "src/main/java/com/sidefx/consumer/leads/package-info.java",
+    "src/main/java/com/sidefx/consumer/operations/HealthController.java",
+    "src/main/java/com/sidefx/consumer/operations/IncidentProposalGuard.java",
+    "src/main/java/com/sidefx/consumer/operations/OperationReferences.java",
+    "src/main/java/com/sidefx/consumer/operations/OperationsService.java",
+    "src/main/java/com/sidefx/consumer/operations/ProgramBoard.java",
+    "src/main/java/com/sidefx/consumer/operations/RunAccountReduction.java",
+    "src/main/java/com/sidefx/consumer/operations/RunAccounts.java",
+    "src/main/java/com/sidefx/consumer/operations/package-info.java",
+    "src/main/java/com/sidefx/consumer/outcomeviews/OutcomeViewService.java",
+    "src/main/java/com/sidefx/consumer/outcomeviews/ViewRepository.java",
+    "src/main/java/com/sidefx/consumer/outcomeviews/package-info.java",
+    "src/main/java/com/sidefx/consumer/presentation/ArticleMarkdown.java",
+    "src/main/java/com/sidefx/consumer/presentation/OutcomeDisplay.java",
+    "src/main/java/com/sidefx/consumer/presentation/OutcomeHtml.java",
+    "src/main/java/com/sidefx/consumer/presentation/OutcomePresentation.java",
+    "src/main/java/com/sidefx/consumer/presentation/OutcomeResolver.java",
+    "src/main/java/com/sidefx/consumer/presentation/RunOrchestration.java",
+    "src/main/java/com/sidefx/consumer/presentation/package-info.java",
+    "src/main/java/com/sidefx/consumer/publicsite/PublicPages.java",
+    "src/main/java/com/sidefx/consumer/publicsite/package-info.java",
+    "src/main/java/com/sidefx/consumer/storage/AzureStorage.java",
+    "src/main/java/com/sidefx/consumer/storage/BlobDocuments.java",
+    "src/main/java/com/sidefx/consumer/storage/StorageFailure.java",
+    "src/main/java/com/sidefx/consumer/storage/StorageSettings.java",
+    "src/main/java/com/sidefx/consumer/storage/package-info.java",
+    "src/main/java/com/sidefx/consumer/web/ArticleController.java",
+    "src/main/java/com/sidefx/consumer/web/AuthoringController.java",
+    "src/main/java/com/sidefx/consumer/web/AuthoringFlightController.java",
+    "src/main/java/com/sidefx/consumer/web/CmsAdminController.java",
+    "src/main/java/com/sidefx/consumer/web/CmsPublicController.java",
+    "src/main/java/com/sidefx/consumer/web/CompositionController.java",
+    "src/main/java/com/sidefx/consumer/web/ConversationController.java",
+    "src/main/java/com/sidefx/consumer/web/DeclareController.java",
+    "src/main/java/com/sidefx/consumer/web/IdentityPresentation.java",
+    "src/main/java/com/sidefx/consumer/web/LeadController.java",
+    "src/main/java/com/sidefx/consumer/web/LeadFormBoundary.java",
+    "src/main/java/com/sidefx/consumer/web/NetworkController.java",
+    "src/main/java/com/sidefx/consumer/web/PublicErrorController.java",
+    "src/main/java/com/sidefx/consumer/web/PublicFeedsController.java",
+    "src/main/java/com/sidefx/consumer/web/PublicSiteController.java",
+    "src/main/java/com/sidefx/consumer/web/ViewController.java",
+    "src/main/java/com/sidefx/consumer/web/WebErrors.java",
+    "src/main/java/com/sidefx/consumer/web/WorkbenchController.java",
+    "src/main/java/com/sidefx/consumer/web/WorkbenchPageSupport.java",
+    "src/main/java/com/sidefx/consumer/web/package-info.java",
+    "src/main/java/com/sidefx/consumer/workbench/ConversationService.java",
+    "src/main/java/com/sidefx/consumer/workbench/DeclaredServices.java",
+    "src/main/java/com/sidefx/consumer/workbench/Interaction.java",
+    "src/main/java/com/sidefx/consumer/workbench/Observation.java",
+    "src/main/java/com/sidefx/consumer/workbench/ProposalGuard.java",
+    "src/main/java/com/sidefx/consumer/workbench/ReviewService.java",
+    "src/main/java/com/sidefx/consumer/workbench/RunObserver.java",
+    "src/main/java/com/sidefx/consumer/workbench/RunProgress.java",
+    "src/main/java/com/sidefx/consumer/workbench/WorkbenchPolicy.java",
+    "src/main/java/com/sidefx/consumer/workbench/WorkbenchService.java",
+    "src/main/java/com/sidefx/consumer/workbench/package-info.java",
+    "src/main/java/db/migration/V10__composition_by_reference.java",
+    "src/main/java/db/migration/V14__index_existing_runs.java",
+    "src/main/java/db/migration/V17__index_existing_incidents.java",
+    "src/main/java/db/migration/V7__prepared_references.java",
+    "src/main/resources/application-desktop.yml",
+    "src/main/resources/application-local.yml",
+    "src/main/resources/application.yml",
+    "src/main/resources/authority/website/baselines/04dc0d121e8d78f0ad22aadcf809d9e269a4e0af.json",
+    "src/main/resources/authority/website/baselines/2dae46df90b598c0945c918b54157670825c1cf2.json",
+    "src/main/resources/authority/website/baselines/3bb516a1797bb40f0155b448315136d614e1b443.json",
+    "src/main/resources/authority/website/baselines/c85e882e2fee1b07943edfc29a79c5abf92e172b.json",
+    "src/main/resources/authority/website/boundaries.json",
+    "src/main/resources/authority/website/manifest.json",
+    "src/main/resources/authority/website/observed/2dae46d/css-classes.json",
+    "src/main/resources/authority/website/observed/2dae46d/env-names.json",
+    "src/main/resources/authority/website/observed/2f3fac0/css-classes.json",
+    "src/main/resources/authority/website/observed/2f3fac0/env-names.json",
+    "src/main/resources/authority/website/observed/c85e882/css-classes.json",
+    "src/main/resources/authority/website/observed/d163d77/css-classes.json",
+    "src/main/resources/authority/website/provenance.json",
+    "src/main/resources/content/articles.json",
+    "src/main/resources/content/careers.json",
+    "src/main/resources/content/changelog.json",
+    "src/main/resources/content/cms-admin.json",
+    "src/main/resources/content/demo.json",
+    "src/main/resources/content/estate-readings.json",
+    "src/main/resources/content/footer.json",
+    "src/main/resources/content/form-copy.json",
+    "src/main/resources/content/identity.json",
+    "src/main/resources/content/integrations.json",
+    "src/main/resources/content/lens.json",
+    "src/main/resources/content/messages.json",
+    "src/main/resources/content/navigation.json",
+    "src/main/resources/content/outbound-links.json",
+    "src/main/resources/content/pages/about.json",
+    "src/main/resources/content/pages/agents.json",
+    "src/main/resources/content/pages/asks.json",
+    "src/main/resources/content/pages/build.json",
+    "src/main/resources/content/pages/careers.json",
+    "src/main/resources/content/pages/changelog.json",
+    "src/main/resources/content/pages/contact-thanks.json",
+    "src/main/resources/content/pages/contact.json",
+    "src/main/resources/content/pages/customers.json",
+    "src/main/resources/content/pages/error.json",
+    "src/main/resources/content/pages/get-started-thanks.json",
+    "src/main/resources/content/pages/get-started.json",
+    "src/main/resources/content/pages/home.json",
+    "src/main/resources/content/pages/insights.json",
+    "src/main/resources/content/pages/intake.json",
+    "src/main/resources/content/pages/integrations.json",
+    "src/main/resources/content/pages/method.json",
+    "src/main/resources/content/pages/not-found.json",
+    "src/main/resources/content/pages/observe-worksheet.json",
+    "src/main/resources/content/pages/observe.json",
+    "src/main/resources/content/pages/plan.json",
+    "src/main/resources/content/pages/privacy.json",
+    "src/main/resources/content/pages/product.json",
+    "src/main/resources/content/pages/terms.json",
+    "src/main/resources/content/public/articles.json",
+    "src/main/resources/content/public/changelog.json",
+    "src/main/resources/content/public/cms-admin.json",
+    "src/main/resources/content/public/estate-readings.json",
+    "src/main/resources/content/public/footer.json",
+    "src/main/resources/content/public/form-copy.json",
+    "src/main/resources/content/public/messages.json",
+    "src/main/resources/content/public/navigation.json",
+    "src/main/resources/content/public/page-registry.json",
+    "src/main/resources/content/public/routes.json",
+    "src/main/resources/content/public/site.json",
+    "src/main/resources/content/routes.json",
+    "src/main/resources/content/site.json",
+    "src/main/resources/content/stages.json",
+    "src/main/resources/content/workbench-author.json",
+    "src/main/resources/content/workbench-compose.json",
+    "src/main/resources/content/workbench-declare.json",
+    "src/main/resources/content/workbench-front-door.json",
+    "src/main/resources/content/workbench-machinery.json",
+    "src/main/resources/content/workbench-operations.json",
+    "src/main/resources/content/workbench-programs.json",
+    "src/main/resources/content/workbench-projects.json",
+    "src/main/resources/content/workbench-services.json",
+    "src/main/resources/content/workbench-views.json",
+    "src/main/resources/content/workbench.json",
+    "src/main/resources/contracts/architecture/composition-economy.schema.json",
+    "src/main/resources/contracts/architecture/sfx-api-boundary.schema.json",
+    "src/main/resources/contracts/assets/webmanifest.schema.json",
+    "src/main/resources/contracts/boundaries.json",
+    "src/main/resources/contracts/boundaries.schema.json",
+    "src/main/resources/contracts/cms/article.schema.json",
+    "src/main/resources/contracts/cms/author.schema.json",
+    "src/main/resources/contracts/cms/category.schema.json",
+    "src/main/resources/contracts/cms/defs.schema.json",
+    "src/main/resources/contracts/cms/editor-view.schema.json",
+    "src/main/resources/contracts/cms/estate-reading.schema.json",
+    "src/main/resources/contracts/cms/input/article.schema.json",
+    "src/main/resources/contracts/cms/input/author.schema.json",
+    "src/main/resources/contracts/cms/input/category.schema.json",
+    "src/main/resources/contracts/cms/input/delete.schema.json",
+    "src/main/resources/contracts/cms/input/reading.schema.json",
+    "src/main/resources/contracts/cms/input/restore.schema.json",
+    "src/main/resources/contracts/cms/input/settings.schema.json",
+    "src/main/resources/contracts/cms/input/upload.schema.json",
+    "src/main/resources/contracts/cms/input/video.schema.json",
+    "src/main/resources/contracts/cms/media.schema.json",
+    "src/main/resources/contracts/cms/revision.schema.json",
+    "src/main/resources/contracts/cms/settings.schema.json",
+    "src/main/resources/contracts/cms/video.schema.json",
+    "src/main/resources/contracts/consumer/authoring-check.schema.json",
+    "src/main/resources/contracts/consumer/authoring-draft.schema.json",
+    "src/main/resources/contracts/consumer/authoring-evaluation-request.schema.json",
+    "src/main/resources/contracts/consumer/authoring-evaluation-response.schema.json",
+    "src/main/resources/contracts/consumer/authoring-flight-form.schema.json",
+    "src/main/resources/contracts/consumer/authoring-flight-handoff.schema.json",
+    "src/main/resources/contracts/consumer/authoring-flight-plan.schema.json",
+    "src/main/resources/contracts/consumer/authoring-flight-policy.schema.json",
+    "src/main/resources/contracts/consumer/authoring-flight-record.schema.json",
+    "src/main/resources/contracts/consumer/authoring-flight-result.schema.json",
+    "src/main/resources/contracts/consumer/authoring-flight-selection.schema.json",
+    "src/main/resources/contracts/consumer/authoring-flight-value-reference.schema.json",
+    "src/main/resources/contracts/consumer/authoring-profile-reference.schema.json",
+    "src/main/resources/contracts/consumer/authoring-proposal-reference.schema.json",
+    "src/main/resources/contracts/consumer/authoring-requests.schema.json",
+    "src/main/resources/contracts/consumer/authoring-result.schema.json",
+    "src/main/resources/contracts/consumer/authoring-revision.schema.json",
+    "src/main/resources/contracts/consumer/authoring-view.schema.json",
+    "src/main/resources/contracts/consumer/authoring-worker-policy.schema.json",
+    "src/main/resources/contracts/consumer/boundaries.schema.json",
+    "src/main/resources/contracts/consumer/client-address.schema.json",
+    "src/main/resources/contracts/consumer/composition-canvas-v1.schema.json",
+    "src/main/resources/contracts/consumer/composition-canvas.schema.json",
+    "src/main/resources/contracts/consumer/composition-expansion.schema.json",
+    "src/main/resources/contracts/consumer/composition-proposal-preview.schema.json",
+    "src/main/resources/contracts/consumer/composition-read-v2.schema.json",
+    "src/main/resources/contracts/consumer/composition-read.schema.json",
+    "src/main/resources/contracts/consumer/composition-reference-revision-v1.schema.json",
+    "src/main/resources/contracts/consumer/composition-reference-revision.schema.json",
+    "src/main/resources/contracts/consumer/composition-reference-v1.schema.json",
+    "src/main/resources/contracts/consumer/composition-reference.schema.json",
+    "src/main/resources/contracts/consumer/composition-replay.schema.json",
+    "src/main/resources/contracts/consumer/composition-revision-summary.schema.json",
+    "src/main/resources/contracts/consumer/composition-summary.schema.json",
+    "src/main/resources/contracts/consumer/consumer-policy.schema.json",
+    "src/main/resources/contracts/consumer/conversation-reference.schema.json",
+    "src/main/resources/contracts/consumer/declaration-contract.schema.json",
+    "src/main/resources/contracts/consumer/declaration-input.schema.json",
+    "src/main/resources/contracts/consumer/draft-input.schema.json",
+    "src/main/resources/contracts/consumer/draft-revision.schema.json",
+    "src/main/resources/contracts/consumer/draft.schema.json",
+    "src/main/resources/contracts/consumer/evaluation-policy.schema.json",
+    "src/main/resources/contracts/consumer/evidence.schema.json",
+    "src/main/resources/contracts/consumer/interaction.schema.json",
+    "src/main/resources/contracts/consumer/manifest.schema.json",
+    "src/main/resources/contracts/consumer/migration-provenance.schema.json",
+    "src/main/resources/contracts/consumer/observation.schema.json",
+    "src/main/resources/contracts/consumer/operation-proposal-reference.schema.json",
+    "src/main/resources/contracts/consumer/operation-reference.schema.json",
+    "src/main/resources/contracts/consumer/orchestration-v1.schema.json",
+    "src/main/resources/contracts/consumer/orchestration.schema.json",
+    "src/main/resources/contracts/consumer/outcome-model-blocks.schema.json",
+    "src/main/resources/contracts/consumer/outcome-model.schema.json",
+    "src/main/resources/contracts/consumer/outcome-nested.schema.json",
+    "src/main/resources/contracts/consumer/outcome-section.schema.json",
+    "src/main/resources/contracts/consumer/policy.schema.json",
+    "src/main/resources/contracts/consumer/prepared-invocation.schema.json",
+    "src/main/resources/contracts/consumer/provenance.schema.json",
+    "src/main/resources/contracts/consumer/run-reference.schema.json",
+    "src/main/resources/contracts/consumer/storage-runtime.schema.json",
+    "src/main/resources/contracts/consumer/workbench-view.schema.json",
+    "src/main/resources/contracts/content/articles.schema.json",
+    "src/main/resources/contracts/content/blocks/actions.schema.json",
+    "src/main/resources/contracts/content/blocks/ctaBand.schema.json",
+    "src/main/resources/contracts/content/blocks/embodiment.schema.json",
+    "src/main/resources/contracts/content/blocks/errorHero.schema.json",
+    "src/main/resources/contracts/content/blocks/feature.schema.json",
+    "src/main/resources/contracts/content/blocks/featureGrid.schema.json",
+    "src/main/resources/contracts/content/blocks/hero.schema.json",
+    "src/main/resources/contracts/content/blocks/paragraph.schema.json",
+    "src/main/resources/contracts/content/blocks/quote.schema.json",
+    "src/main/resources/contracts/content/blocks/section.schema.json",
+    "src/main/resources/contracts/content/blocks/split.schema.json",
+    "src/main/resources/contracts/content/blocks/steps.schema.json",
+    "src/main/resources/contracts/content/careers.schema.json",
+    "src/main/resources/contracts/content/changelog.schema.json",
+    "src/main/resources/contracts/content/cms-admin.schema.json",
+    "src/main/resources/contracts/content/demo.schema.json",
+    "src/main/resources/contracts/content/estate-readings.schema.json",
+    "src/main/resources/contracts/content/evidence.schema.json",
+    "src/main/resources/contracts/content/features/activity-mock.schema.json",
+    "src/main/resources/contracts/content/features/agent-receipt-mock.schema.json",
+    "src/main/resources/contracts/content/features/agents-orbit.schema.json",
+    "src/main/resources/contracts/content/features/agreements-split.schema.json",
+    "src/main/resources/contracts/content/features/asks-mock.schema.json",
+    "src/main/resources/contracts/content/features/banner.schema.json",
+    "src/main/resources/contracts/content/features/bottleneck-mock.schema.json",
+    "src/main/resources/contracts/content/features/capability-mock.schema.json",
+    "src/main/resources/contracts/content/features/change-mock.schema.json",
+    "src/main/resources/contracts/content/features/changelog-list.schema.json",
+    "src/main/resources/contracts/content/features/code-figure.schema.json",
+    "src/main/resources/contracts/content/features/compare.schema.json",
+    "src/main/resources/contracts/content/features/contact-form.schema.json",
+    "src/main/resources/contracts/content/features/contract-mock.schema.json",
+    "src/main/resources/contracts/content/features/dashboard-mock.schema.json",
+    "src/main/resources/contracts/content/features/digest-mock.schema.json",
+    "src/main/resources/contracts/content/features/evidence-split.schema.json",
+    "src/main/resources/contracts/content/features/flow-mock.schema.json",
+    "src/main/resources/contracts/content/features/flow-pipeline.schema.json",
+    "src/main/resources/contracts/content/features/get-started-form.schema.json",
+    "src/main/resources/contracts/content/features/home-hero.schema.json",
+    "src/main/resources/contracts/content/features/integration-catalog.schema.json",
+    "src/main/resources/contracts/content/features/intent-mock.schema.json",
+    "src/main/resources/contracts/content/features/legal-document.schema.json",
+    "src/main/resources/contracts/content/features/lens-discipline.schema.json",
+    "src/main/resources/contracts/content/features/lens-facets.schema.json",
+    "src/main/resources/contracts/content/features/lens-footer.schema.json",
+    "src/main/resources/contracts/content/features/lens-glossary.schema.json",
+    "src/main/resources/contracts/content/features/lens-header.schema.json",
+    "src/main/resources/contracts/content/features/lens-loop.schema.json",
+    "src/main/resources/contracts/content/features/lens-record.schema.json",
+    "src/main/resources/contracts/content/features/lens-worksheet.schema.json",
+    "src/main/resources/contracts/content/features/method-pipeline.schema.json",
+    "src/main/resources/contracts/content/features/note-checklist.schema.json",
+    "src/main/resources/contracts/content/features/principles.schema.json",
+    "src/main/resources/contracts/content/features/receipt-split.schema.json",
+    "src/main/resources/contracts/content/features/roadmap-mock.schema.json",
+    "src/main/resources/contracts/content/features/roles-list.schema.json",
+    "src/main/resources/contracts/content/features/scope-mock.schema.json",
+    "src/main/resources/contracts/content/features/stage-cards.schema.json",
+    "src/main/resources/contracts/content/features/stage-nav.schema.json",
+    "src/main/resources/contracts/content/features/stages-strip.schema.json",
+    "src/main/resources/contracts/content/features/stats.schema.json",
+    "src/main/resources/contracts/content/features/thanks.schema.json",
+    "src/main/resources/contracts/content/features/thread-mock.schema.json",
+    "src/main/resources/contracts/content/features/triage-mock.schema.json",
+    "src/main/resources/contracts/content/features/usecases.schema.json",
+    "src/main/resources/contracts/content/features/watcher-mock.schema.json",
+    "src/main/resources/contracts/content/footer.schema.json",
+    "src/main/resources/contracts/content/form-copy.schema.json",
+    "src/main/resources/contracts/content/identity.schema.json",
+    "src/main/resources/contracts/content/integrations.schema.json",
+    "src/main/resources/contracts/content/lens.schema.json",
+    "src/main/resources/contracts/content/messages.schema.json",
+    "src/main/resources/contracts/content/navigation.schema.json",
+    "src/main/resources/contracts/content/outbound-links.schema.json",
+    "src/main/resources/contracts/content/pages/method-page.schema.json",
+    "src/main/resources/contracts/content/pages/page.schema.json",
+    "src/main/resources/contracts/content/pages/rich-text.schema.json",
+    "src/main/resources/contracts/content/routes.schema.json",
+    "src/main/resources/contracts/content/site.schema.json",
+    "src/main/resources/contracts/content/stages.schema.json",
+    "src/main/resources/contracts/content/workbench-author.schema.json",
+    "src/main/resources/contracts/content/workbench-compose.schema.json",
+    "src/main/resources/contracts/content/workbench-declare.schema.json",
+    "src/main/resources/contracts/content/workbench-front-door.schema.json",
+    "src/main/resources/contracts/content/workbench-machinery.schema.json",
+    "src/main/resources/contracts/content/workbench-operations.schema.json",
+    "src/main/resources/contracts/content/workbench-programs.schema.json",
+    "src/main/resources/contracts/content/workbench-projects.schema.json",
+    "src/main/resources/contracts/content/workbench-services.schema.json",
+    "src/main/resources/contracts/content/workbench-views.schema.json",
+    "src/main/resources/contracts/content/workbench.schema.json",
+    "src/main/resources/contracts/design/tokens.schema.json",
+    "src/main/resources/contracts/design/walkthrough-screens.schema.json",
+    "src/main/resources/contracts/design/walkthrough.schema.json",
+    "src/main/resources/contracts/env-ports.schema.json",
+    "src/main/resources/contracts/env-proof.schema.json",
+    "src/main/resources/contracts/env-settings.schema.json",
+    "src/main/resources/contracts/env.schema.json",
+    "src/main/resources/contracts/external/azure-cli-token.schema.json",
+    "src/main/resources/contracts/external/blob-list.schema.json",
+    "src/main/resources/contracts/external/msi-token.schema.json",
+    "src/main/resources/contracts/external/sfx-api-defs.schema.json",
+    "src/main/resources/contracts/external/sfx-api/action-approve-plan.schema.json",
+    "src/main/resources/contracts/external/sfx-api/action-program-decision.schema.json",
+    "src/main/resources/contracts/external/sfx-api/action-retrieve-page.schema.json",
+    "src/main/resources/contracts/external/sfx-api/admission.schema.json",
+    "src/main/resources/contracts/external/sfx-api/admitted.schema.json",
+    "src/main/resources/contracts/external/sfx-api/circuits.schema.json",
+    "src/main/resources/contracts/external/sfx-api/declared-admission.schema.json",
+    "src/main/resources/contracts/external/sfx-api/details.schema.json",
+    "src/main/resources/contracts/external/sfx-api/event.schema.json",
+    "src/main/resources/contracts/external/sfx-api/events.schema.json",
+    "src/main/resources/contracts/external/sfx-api/graph.schema.json",
+    "src/main/resources/contracts/external/sfx-api/inspection.schema.json",
+    "src/main/resources/contracts/external/sfx-api/output.schema.json",
+    "src/main/resources/contracts/external/sfx-api/refusal.schema.json",
+    "src/main/resources/contracts/external/sfx-api/retained.schema.json",
+    "src/main/resources/contracts/external/sfx-api/run.schema.json",
+    "src/main/resources/contracts/external/sfx-api/scenario.schema.json",
+    "src/main/resources/contracts/external/sfx-api/session.schema.json",
+    "src/main/resources/contracts/external/sfx-api/sessionend.schema.json",
+    "src/main/resources/contracts/external/sfx-api/signin.schema.json",
+    "src/main/resources/contracts/external/sfx-api/signout.schema.json",
+    "src/main/resources/contracts/external/sfx-api/streamend.schema.json",
+    "src/main/resources/contracts/external/sfx-api/whoami.schema.json",
+    "src/main/resources/contracts/external/sfx-estate-database/compile.schema.json",
+    "src/main/resources/contracts/external/sfx-estate-database/contracts.schema.json",
+    "src/main/resources/contracts/external/sfx-estate-database/read-back.schema.json",
+    "src/main/resources/contracts/external/sfx-estate-database/receipt.schema.json",
+    "src/main/resources/contracts/external/sfx-estate/gcp-infrastructure-apply-request.schema.json",
+    "src/main/resources/contracts/external/sfx-estate/gcp-infrastructure-plan-request.schema.json",
+    "src/main/resources/contracts/external/sfx-estate/incident-communication.schema.json",
+    "src/main/resources/contracts/external/sfx-estate/incident-defs.schema.json",
+    "src/main/resources/contracts/external/sfx-estate/incident-impact.schema.json",
+    "src/main/resources/contracts/external/sfx-estate/incident-learning.schema.json",
+    "src/main/resources/contracts/external/sfx-estate/incident-list-request.schema.json",
+    "src/main/resources/contracts/external/sfx-estate/incident-list.schema.json",
+    "src/main/resources/contracts/external/sfx-estate/incident-protocol.schema.json",
+    "src/main/resources/contracts/external/sfx-estate/incident-query-defs.schema.json",
+    "src/main/resources/contracts/external/sfx-estate/incident-read-request.schema.json",
+    "src/main/resources/contracts/external/sfx-estate/incident-read.schema.json",
+    "src/main/resources/contracts/external/sfx-estate/incident-response-act.schema.json",
+    "src/main/resources/contracts/external/sfx-estate/incident-response-plan.schema.json",
+    "src/main/resources/contracts/external/sfx-estate/incident-response-profile.schema.json",
+    "src/main/resources/contracts/external/sfx-estate/incident.schema.json",
+    "src/main/resources/contracts/external/sfx-estate/infrastructure-apply.schema.json",
+    "src/main/resources/contracts/external/sfx-estate/infrastructure-plan.schema.json",
+    "src/main/resources/contracts/external/sfx-estate/program-decision-read.schema.json",
+    "src/main/resources/contracts/external/sfx-estate/program-decision-request.schema.json",
+    "src/main/resources/contracts/external/sfx-estate/program-decision.schema.json",
+    "src/main/resources/contracts/external/sfx-estate/rehearsal-list-request.schema.json",
+    "src/main/resources/contracts/external/sfx-estate/rehearsal-list.schema.json",
+    "src/main/resources/contracts/external/sfx-estate/rehearsal-read-request.schema.json",
+    "src/main/resources/contracts/external/sfx-estate/rehearsal-read.schema.json",
+    "src/main/resources/contracts/external/sfx-estate/reliability-rehearsal.schema.json",
+    "src/main/resources/contracts/external/sfx-estate/reliability-scenario.schema.json",
+    "src/main/resources/contracts/external/sfx-estate/retained-artifact.schema.json",
+    "src/main/resources/contracts/external/sfx-estate/run-advisory-read.schema.json",
+    "src/main/resources/contracts/external/sfx-estate/run-advisory-request.schema.json",
+    "src/main/resources/contracts/external/sfx-estate/run-advisory.schema.json",
+    "src/main/resources/contracts/external/sfx-estate/service-condition.schema.json",
+    "src/main/resources/contracts/external/sfx-estate/service-conditions-request.schema.json",
+    "src/main/resources/contracts/external/sfx-estate/service-conditions.schema.json",
+    "src/main/resources/contracts/external/sfx-estate/service-level-evaluation.schema.json",
+    "src/main/resources/contracts/external/sfx-estate/service-restoration-assessment.schema.json",
+    "src/main/resources/contracts/external/sfx-estate/service-signal.schema.json",
+    "src/main/resources/contracts/external/sfx-estate/signal-channel.schema.json",
+    "src/main/resources/contracts/external/sfx-estate/sql-database-reader-request.schema.json",
+    "src/main/resources/contracts/external/table-entity.schema.json",
+    "src/main/resources/contracts/external/table-query.schema.json",
+    "src/main/resources/contracts/flight/case.schema.json",
+    "src/main/resources/contracts/flight/composition-request.schema.json",
+    "src/main/resources/contracts/flight/composition.schema.json",
+    "src/main/resources/contracts/flight/execution.schema.json",
+    "src/main/resources/contracts/flight/executor-plan.schema.json",
+    "src/main/resources/contracts/flight/foundation.schema.json",
+    "src/main/resources/contracts/flight/mission.schema.json",
+    "src/main/resources/contracts/flight/plan.schema.json",
+    "src/main/resources/contracts/flight/release.schema.json",
+    "src/main/resources/contracts/form-state.schema.json",
+    "src/main/resources/contracts/gcp-integration-defs.schema.json",
+    "src/main/resources/contracts/gcp-integration/apply-manifest.schema.json",
+    "src/main/resources/contracts/gcp-integration/assessor-token-record.schema.json",
+    "src/main/resources/contracts/gcp-integration/bootstrap-step-1-config.schema.json",
+    "src/main/resources/contracts/gcp-integration/bootstrap-step-1-record.schema.json",
+    "src/main/resources/contracts/gcp-integration/bootstrap-step-2-config.schema.json",
+    "src/main/resources/contracts/gcp-integration/bootstrap-step-2-manifest.schema.json",
+    "src/main/resources/contracts/gcp-integration/bootstrap-step-2-record.schema.json",
+    "src/main/resources/contracts/gcp-integration/build-manifest.schema.json",
+    "src/main/resources/contracts/gcp-integration/catalogue-baseline.schema.json",
+    "src/main/resources/contracts/gcp-integration/dependency-operations.schema.json",
+    "src/main/resources/contracts/gcp-integration/dependency-read.schema.json",
+    "src/main/resources/contracts/gcp-integration/environment.schema.json",
+    "src/main/resources/contracts/gcp-integration/estate-call.schema.json",
+    "src/main/resources/contracts/gcp-integration/estate-read-request.schema.json",
+    "src/main/resources/contracts/gcp-integration/flight-plan.schema.json",
+    "src/main/resources/contracts/gcp-integration/flight-promise.schema.json",
+    "src/main/resources/contracts/gcp-integration/gcloud-access-token.schema.json",
+    "src/main/resources/contracts/gcp-integration/gcloud-auth-list.schema.json",
+    "src/main/resources/contracts/gcp-integration/gcloud-billing-account.schema.json",
+    "src/main/resources/contracts/gcp-integration/gcloud-billing-project.schema.json",
+    "src/main/resources/contracts/gcp-integration/gcloud-bucket.schema.json",
+    "src/main/resources/contracts/gcp-integration/gcloud-budgets.schema.json",
+    "src/main/resources/contracts/gcp-integration/gcloud-cluster.schema.json",
+    "src/main/resources/contracts/gcp-integration/gcloud-iam-policy.schema.json",
+    "src/main/resources/contracts/gcp-integration/gcloud-project.schema.json",
+    "src/main/resources/contracts/gcp-integration/gcloud-service-account-key-file.schema.json",
+    "src/main/resources/contracts/gcp-integration/gcloud-service-account-keys.schema.json",
+    "src/main/resources/contracts/gcp-integration/gcloud-service-account.schema.json",
+    "src/main/resources/contracts/gcp-integration/gcloud-services.schema.json",
+    "src/main/resources/contracts/gcp-integration/gcloud-version.schema.json",
+    "src/main/resources/contracts/gcp-integration/infrastructure-key-record.schema.json",
+    "src/main/resources/contracts/gcp-integration/k8s-access-review.schema.json",
+    "src/main/resources/contracts/gcp-integration/k8s-deployment.schema.json",
+    "src/main/resources/contracts/gcp-integration/k8s-metadata-list.schema.json",
+    "src/main/resources/contracts/gcp-integration/k8s-object.schema.json",
+    "src/main/resources/contracts/gcp-integration/k8s-pod-list.schema.json",
+    "src/main/resources/contracts/gcp-integration/k8s-status.schema.json",
+    "src/main/resources/contracts/gcp-integration/k8s-token-secret.schema.json",
+    "src/main/resources/contracts/gcp-integration/limits.schema.json",
+    "src/main/resources/contracts/gcp-integration/non-disclosure-record.schema.json",
+    "src/main/resources/contracts/gcp-integration/query-build-manifest.schema.json",
+    "src/main/resources/contracts/gcp-integration/query-wiring.schema.json",
+    "src/main/resources/contracts/gcp-integration/store-credential-receipt.schema.json",
+    "src/main/resources/contracts/gcp-integration/store-credential-request.schema.json",
+    "src/main/resources/contracts/gcp-integration/wiring.schema.json",
+    "src/main/resources/contracts/generated/block-types.json",
+    "src/main/resources/contracts/generated/css-classes.json",
+    "src/main/resources/contracts/generated/env-names.json",
+    "src/main/resources/contracts/generated/feature-names.json",
+    "src/main/resources/contracts/generated/feature-props.json",
+    "src/main/resources/contracts/generated/feature-schemas.json",
+    "src/main/resources/contracts/generated/footer-features.json",
+    "src/main/resources/contracts/generated/form-ids.json",
+    "src/main/resources/contracts/generated/icon-names.json",
+    "src/main/resources/contracts/generated/lead-fields-by-type.json",
+    "src/main/resources/contracts/generated/lead-form-fields.json",
+    "src/main/resources/contracts/generated/outbound-links.json",
+    "src/main/resources/contracts/generated/outcome-blocks.json",
+    "src/main/resources/contracts/generated/outcome-model-blocks.json",
+    "src/main/resources/contracts/generated/outcome-primitives.json",
+    "src/main/resources/contracts/generated/page-blocks.json",
+    "src/main/resources/contracts/generated/public-assets.json",
+    "src/main/resources/contracts/generated/query-names.json",
+    "src/main/resources/contracts/generated/reading-kinds.json",
+    "src/main/resources/contracts/generated/role-slugs.json",
+    "src/main/resources/contracts/generated/route-paths.json",
+    "src/main/resources/contracts/generated/ui-hook-classes.json",
+    "src/main/resources/contracts/generated/workbench-action-ids.json",
+    "src/main/resources/contracts/generated/workbench-icon-names.json",
+    "src/main/resources/contracts/generated/workbench-program-ids.json",
+    "src/main/resources/contracts/generated/workbench-project-ids.json",
+    "src/main/resources/contracts/generated/workbench-provider-ids.json",
+    "src/main/resources/contracts/generated/workbench-service-ids.json",
+    "src/main/resources/contracts/generated/workbench-service-inputs.json",
+    "src/main/resources/contracts/health-ready.schema.json",
+    "src/main/resources/contracts/health.schema.json",
+    "src/main/resources/contracts/identity/actor.schema.json",
+    "src/main/resources/contracts/identity/defs.schema.json",
+    "src/main/resources/contracts/identity/input/signin.schema.json",
+    "src/main/resources/contracts/identity/input/signout.schema.json",
+    "src/main/resources/contracts/identity/session.schema.json",
+    "src/main/resources/contracts/identity/view.schema.json",
+    "src/main/resources/contracts/lead-form-definition.schema.json",
+    "src/main/resources/contracts/lead-form/contact.schema.json",
+    "src/main/resources/contracts/lead-form/getStarted.schema.json",
+    "src/main/resources/contracts/lead.schema.json",
+    "src/main/resources/contracts/manifest.json",
+    "src/main/resources/contracts/manifest.schema.json",
+    "src/main/resources/contracts/method/observation-record.schema.json",
+    "src/main/resources/contracts/migrations/content.schema.json",
+    "src/main/resources/contracts/migrations/lead.schema.json",
+    "src/main/resources/contracts/observed/article-jsonld.schema.json",
+    "src/main/resources/contracts/observed/articles-feed.schema.json",
+    "src/main/resources/contracts/observed/atom-feed.schema.json",
+    "src/main/resources/contracts/observed/authoring-contract-fidelity.schema.json",
+    "src/main/resources/contracts/observed/authoring-determinism.schema.json",
+    "src/main/resources/contracts/observed/authoring-evidence.schema.json",
+    "src/main/resources/contracts/observed/authoring-flight.schema.json",
+    "src/main/resources/contracts/observed/authoring-grammar.schema.json",
+    "src/main/resources/contracts/observed/authoring-independence.schema.json",
+    "src/main/resources/contracts/observed/authoring-invocations.schema.json",
+    "src/main/resources/contracts/observed/authoring-local-stability.schema.json",
+    "src/main/resources/contracts/observed/authoring-profile-scope.schema.json",
+    "src/main/resources/contracts/observed/authoring-proposals.schema.json",
+    "src/main/resources/contracts/observed/authoring-revisions.schema.json",
+    "src/main/resources/contracts/observed/authoring-transport.schema.json",
+    "src/main/resources/contracts/observed/authoring-validation-corpus.schema.json",
+    "src/main/resources/contracts/observed/authoring-validation.schema.json",
+    "src/main/resources/contracts/observed/authoring-verification.schema.json",
+    "src/main/resources/contracts/observed/compose-orchestration.schema.json",
+    "src/main/resources/contracts/observed/composition-promotion.schema.json",
+    "src/main/resources/contracts/observed/consumer-decision-cases.schema.json",
+    "src/main/resources/contracts/observed/consumer-decision-delivery.schema.json",
+    "src/main/resources/contracts/observed/consumer-outcome-continuity.schema.json",
+    "src/main/resources/contracts/observed/consumer-program-authority.schema.json",
+    "src/main/resources/contracts/observed/csv-export.schema.json",
+    "src/main/resources/contracts/observed/flight-foundation.schema.json",
+    "src/main/resources/contracts/observed/lead-check-report.schema.json",
+    "src/main/resources/contracts/observed/log-record.schema.json",
+    "src/main/resources/contracts/observed/media-response.schema.json",
+    "src/main/resources/contracts/observed/rendered-classes.schema.json",
+    "src/main/resources/contracts/observed/response-headers.schema.json",
+    "src/main/resources/contracts/observed/robots.schema.json",
+    "src/main/resources/contracts/observed/sitemap.schema.json",
+    "src/main/resources/contracts/page-context.schema.json",
+    "src/main/resources/contracts/policy/access.schema.json",
+    "src/main/resources/contracts/policy/authoring-evaluation.schema.json",
+    "src/main/resources/contracts/policy/cms.schema.json",
+    "src/main/resources/contracts/policy/crawlers.schema.json",
+    "src/main/resources/contracts/policy/endpoints.schema.json",
+    "src/main/resources/contracts/policy/estate-authoring.schema.json",
+    "src/main/resources/contracts/policy/estate-database.schema.json",
+    "src/main/resources/contracts/policy/estate-readings.schema.json",
+    "src/main/resources/contracts/policy/http.schema.json",
+    "src/main/resources/contracts/policy/sfx-api.schema.json",
+    "src/main/resources/contracts/policy/storage.schema.json",
+    "src/main/resources/contracts/policy/workbench.schema.json",
+    "src/main/resources/contracts/policy/youtube-csp.schema.json",
+    "src/main/resources/contracts/provenance.json",
+    "src/main/resources/contracts/query/admin.schema.json",
+    "src/main/resources/contracts/query/articles.schema.json",
+    "src/main/resources/contracts/query/asset.schema.json",
+    "src/main/resources/contracts/query/contact.schema.json",
+    "src/main/resources/contracts/query/editor.schema.json",
+    "src/main/resources/contracts/query/signin.schema.json",
+    "src/main/resources/contracts/query/workbench-author.schema.json",
+    "src/main/resources/contracts/query/workbench.schema.json",
+    "src/main/resources/contracts/records/authoring-transport.schema.json",
+    "src/main/resources/contracts/records/cli-session.schema.json",
+    "src/main/resources/contracts/records/compose-evidence.schema.json",
+    "src/main/resources/contracts/records/incident-evidence-config.schema.json",
+    "src/main/resources/contracts/records/incident-evidence.schema.json",
+    "src/main/resources/contracts/records/p0-2-evidence-config.schema.json",
+    "src/main/resources/contracts/records/p0-2-evidence.schema.json",
+    "src/main/resources/contracts/request/headers.schema.json",
+    "src/main/resources/contracts/retained/00402b5d91b9200f.schema.json",
+    "src/main/resources/contracts/retained/0083c17ed7cf09d7.schema.json",
+    "src/main/resources/contracts/retained/01f5dd448bfce21a.schema.json",
+    "src/main/resources/contracts/retained/02c5e9c4e7a78413.schema.json",
+    "src/main/resources/contracts/retained/06c49365ed645974.schema.json",
+    "src/main/resources/contracts/retained/0702bc21075c8be3.schema.json",
+    "src/main/resources/contracts/retained/078bccba8333b3dd.schema.json",
+    "src/main/resources/contracts/retained/07fcb3b7c5906ac9.schema.json",
+    "src/main/resources/contracts/retained/0a9aa058339711e4.schema.json",
+    "src/main/resources/contracts/retained/0c4970b1ba358c39.schema.json",
+    "src/main/resources/contracts/retained/0ecbeea255b76fcd.schema.json",
+    "src/main/resources/contracts/retained/0f13713fe71bbc7d.schema.json",
+    "src/main/resources/contracts/retained/10d26d5d88bb1f8c.schema.json",
+    "src/main/resources/contracts/retained/11508ad2989aa91f.schema.json",
+    "src/main/resources/contracts/retained/119fc9285ce53d8b.schema.json",
+    "src/main/resources/contracts/retained/13067c71fc649efd.schema.json",
+    "src/main/resources/contracts/retained/14a0be4cd803a6cd.schema.json",
+    "src/main/resources/contracts/retained/1858f93cfdb31e6e.schema.json",
+    "src/main/resources/contracts/retained/18a4164e7313576a.schema.json",
+    "src/main/resources/contracts/retained/1cb414f0f09a7949.schema.json",
+    "src/main/resources/contracts/retained/1e3d4f4fc9381f28.schema.json",
+    "src/main/resources/contracts/retained/219d404d12bc62e3.schema.json",
+    "src/main/resources/contracts/retained/223262a1e1489ec6.schema.json",
+    "src/main/resources/contracts/retained/23d5190c096499a2.schema.json",
+    "src/main/resources/contracts/retained/2657f2f582272cee.schema.json",
+    "src/main/resources/contracts/retained/268695425a77c49e.schema.json",
+    "src/main/resources/contracts/retained/27acaa2c758b94ac.schema.json",
+    "src/main/resources/contracts/retained/2a6405de1d69d40d.schema.json",
+    "src/main/resources/contracts/retained/2e63eac01a94a163.schema.json",
+    "src/main/resources/contracts/retained/2effd43edba60ece.schema.json",
+    "src/main/resources/contracts/retained/2f0d088dd5521102.schema.json",
+    "src/main/resources/contracts/retained/302c5dbb538f8810.schema.json",
+    "src/main/resources/contracts/retained/3424851b9c3ea5f9.schema.json",
+    "src/main/resources/contracts/retained/348a89653012f687.schema.json",
+    "src/main/resources/contracts/retained/34a9813ffcfe4d22.schema.json",
+    "src/main/resources/contracts/retained/364a5f33f83b1f30.schema.json",
+    "src/main/resources/contracts/retained/377619411efbf5f5.schema.json",
+    "src/main/resources/contracts/retained/39a29f151c8acc4d.schema.json",
+    "src/main/resources/contracts/retained/39c3e7e82cdff5a2.schema.json",
+    "src/main/resources/contracts/retained/3a322ff9ab08acb2.schema.json",
+    "src/main/resources/contracts/retained/3aa6db914a7f5ea4.schema.json",
+    "src/main/resources/contracts/retained/3ac08c3c45393e42.schema.json",
+    "src/main/resources/contracts/retained/3e9634335462016c.schema.json",
+    "src/main/resources/contracts/retained/3faa6ea0d82d9d9f.schema.json",
+    "src/main/resources/contracts/retained/437ed266d608424b.schema.json",
+    "src/main/resources/contracts/retained/46398cd022b89096.schema.json",
+    "src/main/resources/contracts/retained/46678abf520d307e.schema.json",
+    "src/main/resources/contracts/retained/468cd28d863a04eb.schema.json",
+    "src/main/resources/contracts/retained/4704afca10848187.schema.json",
+    "src/main/resources/contracts/retained/48d1e07d7a6954df.schema.json",
+    "src/main/resources/contracts/retained/4b2f62249ab10942.schema.json",
+    "src/main/resources/contracts/retained/4b96e9ab51fc907d.schema.json",
+    "src/main/resources/contracts/retained/509d47f43f2b2bb9.schema.json",
+    "src/main/resources/contracts/retained/54d0ee13c7a2090d.schema.json",
+    "src/main/resources/contracts/retained/570ca3b20dce5224.schema.json",
+    "src/main/resources/contracts/retained/57662be31d3dccbc.schema.json",
+    "src/main/resources/contracts/retained/577545f146f33a21.schema.json",
+    "src/main/resources/contracts/retained/582f84eb1dd09ed9.schema.json",
+    "src/main/resources/contracts/retained/5ef66538140e63d9.schema.json",
+    "src/main/resources/contracts/retained/5fe7354703b86a07.schema.json",
+    "src/main/resources/contracts/retained/5fe88755c1b7896a.schema.json",
+    "src/main/resources/contracts/retained/62351d4ece9f3c99.schema.json",
+    "src/main/resources/contracts/retained/63ef0371023b95d7.schema.json",
+    "src/main/resources/contracts/retained/63f2b5c5e580db88.schema.json",
+    "src/main/resources/contracts/retained/6627c2cbe7878065.schema.json",
+    "src/main/resources/contracts/retained/66789515d57048f5.schema.json",
+    "src/main/resources/contracts/retained/67312f1bea209b23.schema.json",
+    "src/main/resources/contracts/retained/6869fe3048a34d14.schema.json",
+    "src/main/resources/contracts/retained/6a3d1bff341fa986.schema.json",
+    "src/main/resources/contracts/retained/6b15859cf8053736.schema.json",
+    "src/main/resources/contracts/retained/6b5b081b135144b2.schema.json",
+    "src/main/resources/contracts/retained/6cf17f65606af9bd.schema.json",
+    "src/main/resources/contracts/retained/7012edb3e4cb0277.schema.json",
+    "src/main/resources/contracts/retained/704d2af09b392983.schema.json",
+    "src/main/resources/contracts/retained/710aebe47db821ca.schema.json",
+    "src/main/resources/contracts/retained/71b21941b6378fac.schema.json",
+    "src/main/resources/contracts/retained/729e527925af9ec2.schema.json",
+    "src/main/resources/contracts/retained/72abe14fed3267be.schema.json",
+    "src/main/resources/contracts/retained/73758fbf79a18c78.schema.json",
+    "src/main/resources/contracts/retained/74625d77dc7de17a.schema.json",
+    "src/main/resources/contracts/retained/7681222ce5b6329d.schema.json",
+    "src/main/resources/contracts/retained/77e1e6d39a6a8c64.schema.json",
+    "src/main/resources/contracts/retained/78fe2a48e737f23a.schema.json",
+    "src/main/resources/contracts/retained/7dff1e15149e105c.schema.json",
+    "src/main/resources/contracts/retained/849b951f602c0275.schema.json",
+    "src/main/resources/contracts/retained/85f20325f50e2bf4.schema.json",
+    "src/main/resources/contracts/retained/87345ac6b780c528.schema.json",
+    "src/main/resources/contracts/retained/8a55ac597a32f4eb.schema.json",
+    "src/main/resources/contracts/retained/8bb93adc463e2685.schema.json",
+    "src/main/resources/contracts/retained/8c27d3874e3646e8.schema.json",
+    "src/main/resources/contracts/retained/91c751a79622d1a4.schema.json",
+    "src/main/resources/contracts/retained/9471b375fbe6ad0e.schema.json",
+    "src/main/resources/contracts/retained/950a03b62c5a158b.schema.json",
+    "src/main/resources/contracts/retained/953477f7ee3d7948.schema.json",
+    "src/main/resources/contracts/retained/9656b3e81e74b6d3.schema.json",
+    "src/main/resources/contracts/retained/977c70f157101c31.schema.json",
+    "src/main/resources/contracts/retained/998b37ab38cc74fa.schema.json",
+    "src/main/resources/contracts/retained/9c22cd8292d2abea.schema.json",
+    "src/main/resources/contracts/retained/9d6962fd0a934857.schema.json",
+    "src/main/resources/contracts/retained/a0b9e516da80fd73.schema.json",
+    "src/main/resources/contracts/retained/a1e4887d145c68ff.schema.json",
+    "src/main/resources/contracts/retained/a1f881d2e10e7e6a.schema.json",
+    "src/main/resources/contracts/retained/a5e6afc1064514a4.schema.json",
+    "src/main/resources/contracts/retained/a6263066c440b192.schema.json",
+    "src/main/resources/contracts/retained/a970c2e37077fd96.schema.json",
+    "src/main/resources/contracts/retained/aabec4e87652d90e.schema.json",
+    "src/main/resources/contracts/retained/adaaa27063344ce8.schema.json",
+    "src/main/resources/contracts/retained/b07b5196d7c26e5e.schema.json",
+    "src/main/resources/contracts/retained/b10e5dac5abeaf79.schema.json",
+    "src/main/resources/contracts/retained/b498883d7d71d624.schema.json",
+    "src/main/resources/contracts/retained/b7bb6cc6e091fb7f.schema.json",
+    "src/main/resources/contracts/retained/b901641b78ec692a.schema.json",
+    "src/main/resources/contracts/retained/ba2cebc275340d1d.schema.json",
+    "src/main/resources/contracts/retained/beb592271375154e.schema.json",
+    "src/main/resources/contracts/retained/beca42e47b58ccb8.schema.json",
+    "src/main/resources/contracts/retained/bf6417b57b37e54f.schema.json",
+    "src/main/resources/contracts/retained/c3768ae1482df2d6.schema.json",
+    "src/main/resources/contracts/retained/c4e9d19c18e8fea1.schema.json",
+    "src/main/resources/contracts/retained/c5c35b5e66192a32.schema.json",
+    "src/main/resources/contracts/retained/c632540c24ff2772.schema.json",
+    "src/main/resources/contracts/retained/c7c0eaca3d893cc1.schema.json",
+    "src/main/resources/contracts/retained/c7e24075a96d1d3c.schema.json",
+    "src/main/resources/contracts/retained/c843bf5fa3e2a0f4.schema.json",
+    "src/main/resources/contracts/retained/c91ab5d6e64ae955.schema.json",
+    "src/main/resources/contracts/retained/cc8ed6e9d80632c4.schema.json",
+    "src/main/resources/contracts/retained/ccd9ab78ff39bff4.schema.json",
+    "src/main/resources/contracts/retained/ccf080fc1c9f0a20.schema.json",
+    "src/main/resources/contracts/retained/cd17658ef8cb9d8b.schema.json",
+    "src/main/resources/contracts/retained/ce55e346d579e056.schema.json",
+    "src/main/resources/contracts/retained/consumer-conversation-reference-v1.schema.json",
+    "src/main/resources/contracts/retained/consumer-migration-provenance-v1.schema.json",
+    "src/main/resources/contracts/retained/consumer-workbench-view-v1.schema.json",
+    "src/main/resources/contracts/retained/d14be5197bd56c36.schema.json",
+    "src/main/resources/contracts/retained/d2aab19f2f753e0b.schema.json",
+    "src/main/resources/contracts/retained/d2c4b6a64a0d1c12.schema.json",
+    "src/main/resources/contracts/retained/d3b8c8a901a467db.schema.json",
+    "src/main/resources/contracts/retained/d4fc2791856df5cf.schema.json",
+    "src/main/resources/contracts/retained/d7a9762b0fd902e9.schema.json",
+    "src/main/resources/contracts/retained/e172d9e0cc21a91e.schema.json",
+    "src/main/resources/contracts/retained/e3c444d0d0fb392f.schema.json",
+    "src/main/resources/contracts/retained/e4061e22ac979eff.schema.json",
+    "src/main/resources/contracts/retained/e6573184a7910f5a.schema.json",
+    "src/main/resources/contracts/retained/e8effa8341fe91fa.schema.json",
+    "src/main/resources/contracts/retained/ebb55918b1a9bca3.schema.json",
+    "src/main/resources/contracts/retained/ecabea7f3088083a.schema.json",
+    "src/main/resources/contracts/retained/ed837a91d6741985.schema.json",
+    "src/main/resources/contracts/retained/f12a8b793e3f7d66.schema.json",
+    "src/main/resources/contracts/retained/f3c74126a1b05fe4.schema.json",
+    "src/main/resources/contracts/retained/f598cfb896787609.schema.json",
+    "src/main/resources/contracts/retained/f8df3e062b7cdee8.schema.json",
+    "src/main/resources/contracts/retained/f91f57e74b8dca77.schema.json",
+    "src/main/resources/contracts/retained/fc36a62350006a36.schema.json",
+    "src/main/resources/contracts/retained/fdd8819eb19bfaf4.schema.json",
+    "src/main/resources/contracts/retained/fde9395081fdd346.schema.json",
+    "src/main/resources/contracts/route.schema.json",
+    "src/main/resources/contracts/ui/hooks.schema.json",
+    "src/main/resources/contracts/workbench/author-view.schema.json",
+    "src/main/resources/contracts/workbench/author/checks.schema.json",
+    "src/main/resources/contracts/workbench/author/profile.schema.json",
+    "src/main/resources/contracts/workbench/author/requests.schema.json",
+    "src/main/resources/contracts/workbench/authoring-case.schema.json",
+    "src/main/resources/contracts/workbench/authoring-check.schema.json",
+    "src/main/resources/contracts/workbench/authoring-defs.schema.json",
+    "src/main/resources/contracts/workbench/authoring-document.schema.json",
+    "src/main/resources/contracts/workbench/authoring-draft.schema.json",
+    "src/main/resources/contracts/workbench/authoring-flight-case.schema.json",
+    "src/main/resources/contracts/workbench/authoring-profile.schema.json",
+    "src/main/resources/contracts/workbench/authoring-proposal.schema.json",
+    "src/main/resources/contracts/workbench/authoring-revision.schema.json",
+    "src/main/resources/contracts/workbench/authoring-verification.schema.json",
+    "src/main/resources/contracts/workbench/authoring/validation-corpus.schema.json",
+    "src/main/resources/contracts/workbench/authoring/vocabulary.schema.json",
+    "src/main/resources/contracts/workbench/carried-advisory.schema.json",
+    "src/main/resources/contracts/workbench/compose-defs.schema.json",
+    "src/main/resources/contracts/workbench/compose-view.schema.json",
+    "src/main/resources/contracts/workbench/compose/ask.schema.json",
+    "src/main/resources/contracts/workbench/compose/canvas.schema.json",
+    "src/main/resources/contracts/workbench/compose/catalog.schema.json",
+    "src/main/resources/contracts/workbench/compose/chain.schema.json",
+    "src/main/resources/contracts/workbench/compose/edits.schema.json",
+    "src/main/resources/contracts/workbench/compose/imported-declaration.schema.json",
+    "src/main/resources/contracts/workbench/compose/orchestration-defs.schema.json",
+    "src/main/resources/contracts/workbench/compose/promotion-defs.schema.json",
+    "src/main/resources/contracts/workbench/compose/promotion-request.schema.json",
+    "src/main/resources/contracts/workbench/compose/promotion-result.schema.json",
+    "src/main/resources/contracts/workbench/compose/proposal.schema.json",
+    "src/main/resources/contracts/workbench/compose/run-capture.schema.json",
+    "src/main/resources/contracts/workbench/compose/simulate.schema.json",
+    "src/main/resources/contracts/workbench/composition-promotion-case.schema.json",
+    "src/main/resources/contracts/workbench/composition-proposal.schema.json",
+    "src/main/resources/contracts/workbench/composition-revision.schema.json",
+    "src/main/resources/contracts/workbench/composition.schema.json",
+    "src/main/resources/contracts/workbench/conversation.schema.json",
+    "src/main/resources/contracts/workbench/decision-binding.schema.json",
+    "src/main/resources/contracts/workbench/decision-case.schema.json",
+    "src/main/resources/contracts/workbench/declare-view.schema.json",
+    "src/main/resources/contracts/workbench/declared-invocation.schema.json",
+    "src/main/resources/contracts/workbench/defs.schema.json",
+    "src/main/resources/contracts/workbench/estate-authoring-request.schema.json",
+    "src/main/resources/contracts/workbench/evaluation.schema.json",
+    "src/main/resources/contracts/workbench/flight/grammar.schema.json",
+    "src/main/resources/contracts/workbench/flight/plan.schema.json",
+    "src/main/resources/contracts/workbench/flight/request.schema.json",
+    "src/main/resources/contracts/workbench/flight/response.schema.json",
+    "src/main/resources/contracts/workbench/incident-state.schema.json",
+    "src/main/resources/contracts/workbench/input/action.schema.json",
+    "src/main/resources/contracts/workbench/input/approve.schema.json",
+    "src/main/resources/contracts/workbench/input/archive.schema.json",
+    "src/main/resources/contracts/workbench/input/author-apply.schema.json",
+    "src/main/resources/contracts/workbench/input/author-case-remove.schema.json",
+    "src/main/resources/contracts/workbench/input/author-case.schema.json",
+    "src/main/resources/contracts/workbench/input/author-check.schema.json",
+    "src/main/resources/contracts/workbench/input/author-contracts.schema.json",
+    "src/main/resources/contracts/workbench/input/author-copy.schema.json",
+    "src/main/resources/contracts/workbench/input/author-delete.schema.json",
+    "src/main/resources/contracts/workbench/input/author-feature.schema.json",
+    "src/main/resources/contracts/workbench/input/author-forms.schema.json",
+    "src/main/resources/contracts/workbench/input/author-import.schema.json",
+    "src/main/resources/contracts/workbench/input/author-invoke.schema.json",
+    "src/main/resources/contracts/workbench/input/author-mechanic.schema.json",
+    "src/main/resources/contracts/workbench/input/author-new.schema.json",
+    "src/main/resources/contracts/workbench/input/author-proposal.schema.json",
+    "src/main/resources/contracts/workbench/input/author-rename.schema.json",
+    "src/main/resources/contracts/workbench/input/author-restore.schema.json",
+    "src/main/resources/contracts/workbench/input/cancel.schema.json",
+    "src/main/resources/contracts/workbench/input/compose-apply.schema.json",
+    "src/main/resources/contracts/workbench/input/compose-arrange.schema.json",
+    "src/main/resources/contracts/workbench/input/compose-ask.schema.json",
+    "src/main/resources/contracts/workbench/input/compose-bind.schema.json",
+    "src/main/resources/contracts/workbench/input/compose-delete.schema.json",
+    "src/main/resources/contracts/workbench/input/compose-derive-apply.schema.json",
+    "src/main/resources/contracts/workbench/input/compose-derive.schema.json",
+    "src/main/resources/contracts/workbench/input/compose-dismiss.schema.json",
+    "src/main/resources/contracts/workbench/input/compose-duplicate.schema.json",
+    "src/main/resources/contracts/workbench/input/compose-expand.schema.json",
+    "src/main/resources/contracts/workbench/input/compose-import-apply.schema.json",
+    "src/main/resources/contracts/workbench/input/compose-import.schema.json",
+    "src/main/resources/contracts/workbench/input/compose-move.schema.json",
+    "src/main/resources/contracts/workbench/input/compose-new.schema.json",
+    "src/main/resources/contracts/workbench/input/compose-place.schema.json",
+    "src/main/resources/contracts/workbench/input/compose-promote.schema.json",
+    "src/main/resources/contracts/workbench/input/compose-redo.schema.json",
+    "src/main/resources/contracts/workbench/input/compose-remove.schema.json",
+    "src/main/resources/contracts/workbench/input/compose-rename.schema.json",
+    "src/main/resources/contracts/workbench/input/compose-repin.schema.json",
+    "src/main/resources/contracts/workbench/input/compose-restore.schema.json",
+    "src/main/resources/contracts/workbench/input/compose-segment-remove.schema.json",
+    "src/main/resources/contracts/workbench/input/compose-unbind.schema.json",
+    "src/main/resources/contracts/workbench/input/compose-undo.schema.json",
+    "src/main/resources/contracts/workbench/input/continue.schema.json",
+    "src/main/resources/contracts/workbench/input/declare.schema.json",
+    "src/main/resources/contracts/workbench/input/delete.schema.json",
+    "src/main/resources/contracts/workbench/input/inspect.schema.json",
+    "src/main/resources/contracts/workbench/input/move.schema.json",
+    "src/main/resources/contracts/workbench/input/objective.schema.json",
+    "src/main/resources/contracts/workbench/input/pin.schema.json",
+    "src/main/resources/contracts/workbench/input/program-decision.schema.json",
+    "src/main/resources/contracts/workbench/input/propose.schema.json",
+    "src/main/resources/contracts/workbench/input/rename.schema.json",
+    "src/main/resources/contracts/workbench/input/restore.schema.json",
+    "src/main/resources/contracts/workbench/input/retrieve.schema.json",
+    "src/main/resources/contracts/workbench/input/service.schema.json",
+    "src/main/resources/contracts/workbench/input/view-archive.schema.json",
+    "src/main/resources/contracts/workbench/input/view-publish.schema.json",
+    "src/main/resources/contracts/workbench/input/view-restore.schema.json",
+    "src/main/resources/contracts/workbench/input/view-save.schema.json",
+    "src/main/resources/contracts/workbench/inspection.schema.json",
+    "src/main/resources/contracts/workbench/journey.schema.json",
+    "src/main/resources/contracts/workbench/legacy/defs-v1.schema.json",
+    "src/main/resources/contracts/workbench/operations-defs.schema.json",
+    "src/main/resources/contracts/workbench/operations-view.schema.json",
+    "src/main/resources/contracts/workbench/operations/health.schema.json",
+    "src/main/resources/contracts/workbench/operations/incident.schema.json",
+    "src/main/resources/contracts/workbench/operations/person.schema.json",
+    "src/main/resources/contracts/workbench/operations/rehearsals.schema.json",
+    "src/main/resources/contracts/workbench/operations/runs.schema.json",
+    "src/main/resources/contracts/workbench/outcome-defs.schema.json",
+    "src/main/resources/contracts/workbench/outcome-model.schema.json",
+    "src/main/resources/contracts/workbench/outcome-view.schema.json",
+    "src/main/resources/contracts/workbench/primitives/callout.schema.json",
+    "src/main/resources/contracts/workbench/primitives/comparison.schema.json",
+    "src/main/resources/contracts/workbench/primitives/document.schema.json",
+    "src/main/resources/contracts/workbench/primitives/evidence.schema.json",
+    "src/main/resources/contracts/workbench/primitives/facts.schema.json",
+    "src/main/resources/contracts/workbench/primitives/figure.schema.json",
+    "src/main/resources/contracts/workbench/primitives/headline.schema.json",
+    "src/main/resources/contracts/workbench/primitives/list.schema.json",
+    "src/main/resources/contracts/workbench/primitives/markdown.schema.json",
+    "src/main/resources/contracts/workbench/primitives/nested.schema.json",
+    "src/main/resources/contracts/workbench/primitives/relations.schema.json",
+    "src/main/resources/contracts/workbench/primitives/score.schema.json",
+    "src/main/resources/contracts/workbench/primitives/section.schema.json",
+    "src/main/resources/contracts/workbench/primitives/status.schema.json",
+    "src/main/resources/contracts/workbench/primitives/table.schema.json",
+    "src/main/resources/contracts/workbench/primitives/timeline.schema.json",
+    "src/main/resources/contracts/workbench/program-decision.schema.json",
+    "src/main/resources/contracts/workbench/query-capture.schema.json",
+    "src/main/resources/contracts/workbench/retained-outcome.schema.json",
+    "src/main/resources/contracts/workbench/retained-result.schema.json",
+    "src/main/resources/contracts/workbench/run-account.schema.json",
+    "src/main/resources/contracts/workbench/state.schema.json",
+    "src/main/resources/contracts/workbench/view-record.schema.json",
+    "src/main/resources/contracts/workbench/view-revision.schema.json",
+    "src/main/resources/contracts/workbench/view.schema.json",
+    "src/main/resources/contracts/workbench/views-page.schema.json",
+    "src/main/resources/db/migration/V11__authoring_flight_references.sql",
+    "src/main/resources/db/migration/V12__outcome_views_and_operation_references.sql",
+    "src/main/resources/db/migration/V13__continuation_claim_index.sql",
+    "src/main/resources/db/migration/V15__run_accounts_and_atomic_operation_references.sql",
+    "src/main/resources/db/migration/V16__conversation_display_indexes.sql",
+    "src/main/resources/db/migration/V1__consumer.sql",
+    "src/main/resources/db/migration/V2__content.sql",
+    "src/main/resources/db/migration/V3__workbench_conversations.sql",
+    "src/main/resources/db/migration/V4__composition_references.sql",
+    "src/main/resources/db/migration/V5__leads.sql",
+    "src/main/resources/db/migration/V6__evidence_references.sql",
+    "src/main/resources/db/migration/V8__authoring.sql",
+    "src/main/resources/db/migration/V9__authoring_profile_keys.sql",
+    "src/main/resources/desktop.css",
+    "src/main/resources/migrations/content.json",
+    "src/main/resources/migrations/lead.json",
+    "src/main/resources/policy/access.json",
+    "src/main/resources/policy/authoring-evaluation.json",
+    "src/main/resources/policy/authoring-flight.json",
+    "src/main/resources/policy/authoring-worker.json",
+    "src/main/resources/policy/azure-runtime.json",
+    "src/main/resources/policy/cms.json",
+    "src/main/resources/policy/consumer.json",
+    "src/main/resources/policy/crawlers.json",
+    "src/main/resources/policy/endpoints.json",
+    "src/main/resources/policy/estate-authoring.json",
+    "src/main/resources/policy/estate-database.json",
+    "src/main/resources/policy/estate-readings.json",
+    "src/main/resources/policy/evaluation.json",
+    "src/main/resources/policy/host.json",
+    "src/main/resources/policy/http.json",
+    "src/main/resources/policy/storage.json",
+    "src/main/resources/policy/website/access.json",
+    "src/main/resources/policy/website/authoring-evaluation.json",
+    "src/main/resources/policy/website/cms.json",
+    "src/main/resources/policy/website/crawlers.json",
+    "src/main/resources/policy/website/endpoints.json",
+    "src/main/resources/policy/website/estate-authoring.json",
+    "src/main/resources/policy/website/estate-database.json",
+    "src/main/resources/policy/website/estate-readings.json",
+    "src/main/resources/policy/website/http.json",
+    "src/main/resources/policy/website/sfx-api.json",
+    "src/main/resources/policy/website/storage.json",
+    "src/main/resources/policy/website/workbench.json",
+    "src/main/resources/policy/workbench.json",
+    "src/main/resources/static/apple-touch-icon.png",
+    "src/main/resources/static/contracts/method/observation-record/v1.json",
+    "src/main/resources/static/css/admin-content.css",
+    "src/main/resources/static/css/admin-sign-in.css",
+    "src/main/resources/static/css/app.css",
+    "src/main/resources/static/css/articles.css",
+    "src/main/resources/static/css/company.css",
+    "src/main/resources/static/css/observe.css",
+    "src/main/resources/static/css/product.css",
+    "src/main/resources/static/css/site.css",
+    "src/main/resources/static/css/workbench-author.css",
+    "src/main/resources/static/css/workbench-compose.css",
+    "src/main/resources/static/css/workbench-composition-adapter.css",
+    "src/main/resources/static/css/workbench-door.css",
+    "src/main/resources/static/css/workbench-machinery.css",
+    "src/main/resources/static/css/workbench-operations.css",
+    "src/main/resources/static/css/workbench-views.css",
+    "src/main/resources/static/css/workbench.css",
+    "src/main/resources/static/favicon.ico",
+    "src/main/resources/static/favicon.svg",
+    "src/main/resources/static/img/og.png",
+    "src/main/resources/static/js/site.js",
+    "src/main/resources/static/js/workbench-compose.js",
+    "src/main/resources/static/js/workbench-door.js",
+    "src/main/resources/static/js/workbench-operations.js",
+    "src/main/resources/static/js/workbench-views.js",
+    "src/main/resources/static/js/workbench.js",
+    "src/main/resources/static/site.webmanifest",
+    "src/main/resources/templates/catalog.html",
+    "src/main/resources/templates/declaration.html",
+    "src/main/resources/templates/design-icons.html",
+    "src/main/resources/templates/draft.html",
+    "src/main/resources/templates/drafts.html",
+    "src/main/resources/templates/error.html",
+    "src/main/resources/templates/evidence-detail.html",
+    "src/main/resources/templates/evidence.html",
+    "src/main/resources/templates/fragments.html",
+    "src/main/resources/templates/home.html",
+    "src/main/resources/templates/interaction.html",
+    "src/main/resources/templates/public/about.html",
+    "src/main/resources/templates/public/agents.html",
+    "src/main/resources/templates/public/article.html",
+    "src/main/resources/templates/public/articles.html",
+    "src/main/resources/templates/public/asks.html",
+    "src/main/resources/templates/public/build.html",
+    "src/main/resources/templates/public/careers.html",
+    "src/main/resources/templates/public/changelog.html",
+    "src/main/resources/templates/public/cms.html",
+    "src/main/resources/templates/public/contact-thanks.html",
+    "src/main/resources/templates/public/contact.html",
+    "src/main/resources/templates/public/customers.html",
+    "src/main/resources/templates/public/editor-pages.html",
+    "src/main/resources/templates/public/editor.html",
+    "src/main/resources/templates/public/error.html",
+    "src/main/resources/templates/public/get-started-thanks.html",
+    "src/main/resources/templates/public/get-started.html",
+    "src/main/resources/templates/public/home.html",
+    "src/main/resources/templates/public/insights.html",
+    "src/main/resources/templates/public/intake.html",
+    "src/main/resources/templates/public/integrations.html",
+    "src/main/resources/templates/public/leads.html",
+    "src/main/resources/templates/public/method.html",
+    "src/main/resources/templates/public/not-found.html",
+    "src/main/resources/templates/public/observe-worksheet.html",
+    "src/main/resources/templates/public/observe.html",
+    "src/main/resources/templates/public/plan.html",
+    "src/main/resources/templates/public/privacy.html",
+    "src/main/resources/templates/public/product.html",
+    "src/main/resources/templates/public/simple.html",
+    "src/main/resources/templates/public/terms.html",
+    "src/main/resources/templates/public/videos.html",
+    "src/main/resources/templates/public/workbench.html",
+    "src/main/resources/templates/signin.html",
+    "src/main/resources/templates/workbench.html",
+    "src/main/resources/templates/workbench/art.html",
+    "src/main/resources/templates/workbench/authoring-flight.html",
+    "src/main/resources/templates/workbench/authoring.html",
+    "src/main/resources/templates/workbench/capabilities.html",
+    "src/main/resources/templates/workbench/composer.html",
+    "src/main/resources/templates/workbench/composition-assembly.html",
+    "src/main/resources/templates/workbench/composition-assistant.html",
+    "src/main/resources/templates/workbench/composition-chain.html",
+    "src/main/resources/templates/workbench/composition-inspector.html",
+    "src/main/resources/templates/workbench/composition-list.html",
+    "src/main/resources/templates/workbench/composition-outline.html",
+    "src/main/resources/templates/workbench/composition-review.html",
+    "src/main/resources/templates/workbench/composition-simulate.html",
+    "src/main/resources/templates/workbench/composition.html",
+    "src/main/resources/templates/workbench/declare.html",
+    "src/main/resources/templates/workbench/groups-art.html",
+    "src/main/resources/templates/workbench/legacy-error.html",
+    "src/main/resources/templates/workbench/menus.html",
+    "src/main/resources/templates/workbench/navigation.html",
+    "src/main/resources/templates/workbench/network.html",
+    "src/main/resources/templates/workbench/orchestration.html",
+    "src/main/resources/templates/workbench/pages.html",
+    "src/main/resources/templates/workbench/programs.html",
+    "src/main/resources/templates/workbench/review.html",
+    "src/main/resources/templates/workbench/shell.html",
+    "src/main/resources/templates/workbench/turns.html",
+    "src/main/resources/templates/workbench/views.html",
+    "src/test/java/com/sidefx/consumer/ArchitectureTest.java",
+    "src/test/java/com/sidefx/consumer/authoring/AuthoringFlightConformanceTest.java",
+    "src/test/java/com/sidefx/consumer/authoring/AuthoringFlightServiceTest.java",
+    "src/test/java/com/sidefx/consumer/authoring/CapabilityAuthoringServiceTest.java",
+    "src/test/java/com/sidefx/consumer/composition/CompositionChainPageTest.java",
+    "src/test/java/com/sidefx/consumer/composition/CompositionChainTest.java",
+    "src/test/java/com/sidefx/consumer/composition/CompositionDeclarationTest.java",
+    "src/test/java/com/sidefx/consumer/composition/CompositionEconomyTest.java",
+    "src/test/java/com/sidefx/consumer/composition/CompositionKernelTest.java",
+    "src/test/java/com/sidefx/consumer/composition/CompositionMigrationTest.java",
+    "src/test/java/com/sidefx/consumer/composition/CompositionPersistenceTest.java",
+    "src/test/java/com/sidefx/consumer/composition/CompositionPromotionTest.java",
+    "src/test/java/com/sidefx/consumer/content/CmsServiceTest.java",
+    "src/test/java/com/sidefx/consumer/contracts/AuthoringKernelConformanceTest.java",
+    "src/test/java/com/sidefx/consumer/contracts/AuthoringSchemaEvaluatorTest.java",
+    "src/test/java/com/sidefx/consumer/contracts/CanonicalJsonTest.java",
+    "src/test/java/com/sidefx/consumer/contracts/ContractInventoryTest.java",
+    "src/test/java/com/sidefx/consumer/contracts/ContractRegistryTest.java",
+    "src/test/java/com/sidefx/consumer/contracts/DeclaredSchemaProfileTest.java",
+    "src/test/java/com/sidefx/consumer/contracts/EvidenceReferenceMigrationTest.java",
+    "src/test/java/com/sidefx/consumer/contracts/PreparedReferenceMigrationTest.java",
+    "src/test/java/com/sidefx/consumer/contracts/SourceRegularExpressionTest.java",
+    "src/test/java/com/sidefx/consumer/contracts/WebsiteKeywordsTest.java",
+    "src/test/java/com/sidefx/consumer/estate/EstateAuthoringInvariantTest.java",
+    "src/test/java/com/sidefx/consumer/estate/EstateAuthoringVectorsTest.java",
+    "src/test/java/com/sidefx/consumer/estate/EstateDatabaseReadsTest.java",
+    "src/test/java/com/sidefx/consumer/estate/EstateDeclarationsTest.java",
+    "src/test/java/com/sidefx/consumer/estate/EstateFixtures.java",
+    "src/test/java/com/sidefx/consumer/estate/JdbcEstateDatabaseTest.java",
+    "src/test/java/com/sidefx/consumer/estate/JsTextTest.java",
+    "src/test/java/com/sidefx/consumer/host/HostGatewayTest.java",
+    "src/test/java/com/sidefx/consumer/host/HostStreamTest.java",
+    "src/test/java/com/sidefx/consumer/host/RetainedEventsDecoderTest.java",
+    "src/test/java/com/sidefx/consumer/identity/BreakGlassTest.java",
+    "src/test/java/com/sidefx/consumer/identity/IdentityServiceTest.java",
+    "src/test/java/com/sidefx/consumer/leads/LeadServiceTest.java",
+    "src/test/java/com/sidefx/consumer/operations/IncidentProposalGuardTest.java",
+    "src/test/java/com/sidefx/consumer/operations/OperationsServiceTest.java",
+    "src/test/java/com/sidefx/consumer/operations/RunAccountReductionTest.java",
+    "src/test/java/com/sidefx/consumer/operations/RunAccountsTest.java",
+    "src/test/java/com/sidefx/consumer/outcomeviews/OutcomeViewServiceTest.java",
+    "src/test/java/com/sidefx/consumer/presentation/ArticleMarkdownTest.java",
+    "src/test/java/com/sidefx/consumer/presentation/OutcomePresentationTest.java",
+    "src/test/java/com/sidefx/consumer/presentation/RunOrchestrationTest.java",
+    "src/test/java/com/sidefx/consumer/storage/AzureStorageTest.java",
+    "src/test/java/com/sidefx/consumer/web/AuthoringJourneyTest.java",
+    "src/test/java/com/sidefx/consumer/web/CmsRenderingTest.java",
+    "src/test/java/com/sidefx/consumer/web/CompositionAssistantRenderingTest.java",
+    "src/test/java/com/sidefx/consumer/web/CompositionCatalogPanelTest.java",
+    "src/test/java/com/sidefx/consumer/web/CompositionChainWebPageTest.java",
+    "src/test/java/com/sidefx/consumer/web/CompositionDerivedJourneyTest.java",
+    "src/test/java/com/sidefx/consumer/web/CompositionInspectorRenderingTest.java",
+    "src/test/java/com/sidefx/consumer/web/CompositionOutlineTargetsTest.java",
+    "src/test/java/com/sidefx/consumer/web/CompositionPagesRenderingTest.java",
+    "src/test/java/com/sidefx/consumer/web/CompositionPromotionJourneyTest.java",
+    "src/test/java/com/sidefx/consumer/web/CompositionRenderingTest.java",
+    "src/test/java/com/sidefx/consumer/web/CompositionWebJourneyTest.java",
+    "src/test/java/com/sidefx/consumer/web/ConversationWebJourneyTest.java",
+    "src/test/java/com/sidefx/consumer/web/DeclareJourneyTest.java",
+    "src/test/java/com/sidefx/consumer/web/DeriveSheetWiredTest.java",
+    "src/test/java/com/sidefx/consumer/web/NetworkJourneyTest.java",
+    "src/test/java/com/sidefx/consumer/web/OrchestrationRenderingTest.java",
+    "src/test/java/com/sidefx/consumer/web/PublicDeliveryJourneyTest.java",
+    "src/test/java/com/sidefx/consumer/web/ReviewJourneyTest.java",
+    "src/test/java/com/sidefx/consumer/web/SignInJourneyTest.java",
+    "src/test/java/com/sidefx/consumer/web/SignInPresentationTest.java",
+    "src/test/java/com/sidefx/consumer/web/VisualCaptureConfiguration.java",
+    "src/test/java/com/sidefx/consumer/web/WebJourneyTest.java",
+    "src/test/java/com/sidefx/consumer/web/WorkbenchRenderingTest.java",
+    "src/test/java/com/sidefx/consumer/web/WorkbenchSourceRenderingTest.java",
+    "src/test/java/com/sidefx/consumer/workbench/ConsumerPersistenceTest.java",
+    "src/test/java/com/sidefx/consumer/workbench/ConversationServiceTest.java",
+    "src/test/java/com/sidefx/consumer/workbench/RunObserverTest.java",
+    "src/test/java/com/sidefx/consumer/workbench/RunProgressTest.java",
+    "src/test/resources/authoring-evaluation-vectors.json",
+    "src/test/resources/authoring-flight-vectors.json",
+    "src/test/resources/authoring-kernel-vectors.json",
+    "src/test/resources/compatibility/markdown.json",
+    "src/test/resources/compatibility/progress.json",
+    "src/test/resources/composition-chain-vectors.json",
+    "src/test/resources/composition-promotion-vectors.json",
+    "src/test/resources/contracts/canonical-fixtures.json",
+    "src/test/resources/estate-authoring-vectors.json",
+    "src/test/resources/reference/orchestration.json",
+    "src/test/resources/reference/outcome-display.json",
+    "src/test/resources/reference/run-account.json",
+    "src/test/resources/source-regex-reference.json",
+    "src/test/resources/spring.properties",
+    "src/test/resources/test/fixtures/composition-promotion-cases/java-inside-cards.json",
+    "src/test/resources/test/fixtures/composition-promotion-cases/java-reference-graph.json"
+  ],
+  "copied": [
+    {
+      "path": "src/main/java/com/sidefx/consumer/workbench/WorkbenchService.java",
+      "kept": "data/code/sfx-springboot/WorkbenchService.java",
+      "digest": "sha256:9260c5a4c2fd9d6b4662ff013a91a65e1379affae55398d3dc4f056bf34ebf81",
+      "lines": 179
+    },
+    {
+      "path": "src/test/java/com/sidefx/consumer/workbench/ConsumerPersistenceTest.java",
+      "kept": "data/code/sfx-springboot/ConsumerPersistenceTest.java",
+      "digest": "sha256:d18219477188c515d81bbdb10ff187b3c071237793d874ec4edce61b8d29a5cc",
+      "lines": 300
+    }
+  ],
+  "types": {
+    "IdentityService": {
+      "file": "src/main/java/com/sidefx/consumer/identity/IdentityService.java",
+      "methods": [
+        {
+          "name": "IdentityService",
+          "line": 26,
+          "params": [
+            {
+              "type": "HostGateway",
+              "name": "host"
+            },
+            {
+              "type": "ObjectMapper",
+              "name": "mapper"
+            },
+            {
+              "type": "ApplicationEventPublisher",
+              "name": "events"
+            },
+            {
+              "type": "SessionPolicy",
+              "name": "policy"
+            },
+            {
+              "type": "AccessPolicy",
+              "name": "access"
+            }
+          ],
+          "returns": ""
+        },
+        {
+          "name": "signIn",
+          "line": 30,
+          "params": [
+            {
+              "type": "String",
+              "name": "identifier"
+            },
+            {
+              "type": "String",
+              "name": "password"
+            }
+          ],
+          "returns": "Authentication"
+        },
+        {
+          "name": "signIn",
+          "line": 34,
+          "params": [
+            {
+              "type": "String",
+              "name": "identifier"
+            },
+            {
+              "type": "String",
+              "name": "password"
+            },
+            {
+              "type": "String",
+              "name": "clientAddress"
+            }
+          ],
+          "returns": "Authentication"
+        },
+        {
+          "name": "current",
+          "line": 60,
+          "params": [],
+          "returns": "ConsumerSession"
+        },
+        {
+          "name": "verifyRead",
+          "line": 70,
+          "params": [],
+          "returns": "ConsumerSession"
+        },
+        {
+          "name": "recheck",
+          "line": 75,
+          "params": [],
+          "returns": "ConsumerSession"
+        },
+        {
+          "name": "signOut",
+          "line": 94,
+          "params": [],
+          "returns": "void"
+        },
+        {
+          "name": "signOut",
+          "line": 99,
+          "params": [
+            {
+              "type": "Authentication",
+              "name": "authentication"
+            }
+          ],
+          "returns": "boolean"
+        },
+        {
+          "name": "prepareSignOut",
+          "line": 106,
+          "params": [
+            {
+              "type": "Authentication",
+              "name": "authentication"
+            }
+          ],
+          "returns": "SignOutOperation"
+        }
+      ]
+    },
+    "HostGateway": {
+      "file": "src/main/java/com/sidefx/consumer/host/HostGateway.java",
+      "methods": [
+        {
+          "name": "HostGateway",
+          "line": 59,
+          "params": [
+            {
+              "type": "ObjectMapper",
+              "name": "mapper"
+            },
+            {
+              "type": "ContractRegistry",
+              "name": "contracts"
+            },
+            {
+              "type": "ObservationRegistry",
+              "name": "observations"
+            },
+            {
+              "type": "String",
+              "name": "baseUrl"
+            }
+          ],
+          "returns": ""
+        },
+        {
+          "name": "call",
+          "line": 96,
+          "params": [
+            {
+              "type": "String",
+              "name": "operation"
+            },
+            {
+              "type": "String",
+              "name": "bearer"
+            },
+            {
+              "type": "String",
+              "name": "parameters"
+            },
+            {
+              "type": "JsonNode",
+              "name": "body"
+            },
+            {
+              "type": "String",
+              "name": "idempotencyKey"
+            }
+          ],
+          "returns": "JsonNode"
+        },
+        {
+          "name": "StreamBounds",
+          "line": 100,
+          "params": [
+            {
+              "type": "int",
+              "name": "maxEventBytes"
+            },
+            {
+              "type": "int",
+              "name": "maxEvents"
+            },
+            {
+              "type": "int",
+              "name": "maxSeconds"
+            },
+            {
+              "type": "int",
+              "name": "keepaliveTimeoutSeconds"
+            }
+          ],
+          "returns": "record"
+        },
+        {
+          "name": "follow",
+          "line": 105,
+          "params": [
+            {
+              "type": "String",
+              "name": "runId"
+            },
+            {
+              "type": "String",
+              "name": "bearer"
+            },
+            {
+              "type": "String",
+              "name": "after"
+            },
+            {
+              "type": "StreamBounds",
+              "name": "bounds"
+            },
+            {
+              "type": "StreamCancellation",
+              "name": "cancellation"
+            },
+            {
+              "type": "StreamFrame",
+              "name": "consumer"
+            }
+          ],
+          "returns": "void"
+        },
+        {
+          "name": "signIn",
+          "line": 155,
+          "params": [
+            {
+              "type": "JsonNode",
+              "name": "body"
+            },
+            {
+              "type": "String",
+              "name": "clientIp"
+            }
+          ],
+          "returns": "JsonNode"
+        },
+        {
+          "name": "callResponse",
+          "line": 159,
+          "params": [
+            {
+              "type": "String",
+              "name": "operation"
+            },
+            {
+              "type": "String",
+              "name": "bearer"
+            },
+            {
+              "type": "String",
+              "name": "parameters"
+            },
+            {
+              "type": "JsonNode",
+              "name": "body"
+            },
+            {
+              "type": "String",
+              "name": "idempotencyKey"
+            }
+          ],
+          "returns": "HostResponse"
+        },
+        {
+          "name": "last",
+          "line": 295,
+          "params": [],
+          "returns": "String"
+        },
+        {
+          "name": "configured",
+          "line": 296,
+          "params": [],
+          "returns": "boolean"
+        },
+        {
+          "name": "close",
+          "line": 297,
+          "params": [],
+          "returns": "void"
+        }
+      ]
+    },
+    "DeclarationService": {
+      "file": "src/main/java/com/sidefx/consumer/catalog/DeclarationService.java",
+      "methods": [
+        {
+          "name": "DeclarationService",
+          "line": 30,
+          "params": [
+            {
+              "type": "HostGateway",
+              "name": "host"
+            },
+            {
+              "type": "IdentityService",
+              "name": "identity"
+            },
+            {
+              "type": "ContractRegistry",
+              "name": "contracts"
+            },
+            {
+              "type": "StoragePolicy",
+              "name": "policy"
+            },
+            {
+              "type": "ObjectMapper",
+              "name": "mapper"
+            }
+          ],
+          "returns": ""
+        },
+        {
+          "name": "prepare",
+          "line": 35,
+          "params": [
+            {
+              "type": "JsonNode",
+              "name": "admission"
+            }
+          ],
+          "returns": "JsonNode"
+        },
+        {
+          "name": "prepare",
+          "line": 40,
+          "params": [
+            {
+              "type": "JsonNode",
+              "name": "admission"
+            },
+            {
+              "type": "String",
+              "name": "selectedContract"
+            }
+          ],
+          "returns": "JsonNode"
+        },
+        {
+          "name": "declaredInputs",
+          "line": 68,
+          "params": [
+            {
+              "type": "JsonNode",
+              "name": "cards"
+            }
+          ],
+          "returns": "Map < String , JsonNode >"
+        },
+        {
+          "name": "compositionInterfaces",
+          "line": 81,
+          "params": [
+            {
+              "type": "JsonNode",
+              "name": "inputCards"
+            },
+            {
+              "type": "JsonNode",
+              "name": "outputCard"
+            },
+            {
+              "type": "String",
+              "name": "outputRoles"
+            }
+          ],
+          "returns": "InterfaceReads"
+        },
+        {
+          "name": "InterfaceReads",
+          "line": 87,
+          "params": [
+            {
+              "type": "JsonNode",
+              "name": "inputs"
+            },
+            {
+              "type": "JsonNode",
+              "name": "output"
+            }
+          ],
+          "returns": "record"
+        },
+        {
+          "name": "requireCurrent",
+          "line": 138,
+          "params": [
+            {
+              "type": "JsonNode",
+              "name": "prepared"
+            }
+          ],
+          "returns": "void"
+        }
+      ]
+    },
+    "EvidenceService": {
+      "file": "src/main/java/com/sidefx/consumer/evidence/EvidenceService.java",
+      "methods": [
+        {
+          "name": "EvidenceService",
+          "line": 38,
+          "params": [
+            {
+              "type": "JdbcClient",
+              "name": "jdbc"
+            },
+            {
+              "type": "IdentityService",
+              "name": "identity"
+            },
+            {
+              "type": "HostGateway",
+              "name": "host"
+            },
+            {
+              "type": "ContractRegistry",
+              "name": "contracts"
+            },
+            {
+              "type": "DocumentBytes",
+              "name": "documents"
+            },
+            {
+              "type": "StoragePolicy",
+              "name": "policy"
+            },
+            {
+              "type": "ObjectMapper",
+              "name": "mapper"
+            },
+            {
+              "type": "ApplicationEventPublisher",
+              "name": "events"
+            },
+            {
+              "type": "PlatformTransactionManager",
+              "name": "transactionManager"
+            }
+          ],
+          "returns": ""
+        },
+        {
+          "name": "retain",
+          "line": 48,
+          "params": [
+            {
+              "type": "String",
+              "name": "runId"
+            }
+          ],
+          "returns": "Evidence"
+        },
+        {
+          "name": "list",
+          "line": 80,
+          "params": [],
+          "returns": "List < Evidence >"
+        },
+        {
+          "name": "get",
+          "line": 89,
+          "params": [
+            {
+              "type": "UUID",
+              "name": "id"
+            }
+          ],
+          "returns": "Evidence"
+        },
+        {
+          "name": "export",
+          "line": 106,
+          "params": [
+            {
+              "type": "UUID",
+              "name": "id"
+            }
+          ],
+          "returns": "String"
+        }
+      ]
+    },
+    "ContractRegistry": {
+      "file": "src/main/java/com/sidefx/consumer/contracts/ContractRegistry.java",
+      "methods": [
+        {
+          "name": "ContractRegistry",
+          "line": 40,
+          "params": [
+            {
+              "type": "ObjectMapper",
+              "name": "mapper"
+            }
+          ],
+          "returns": ""
+        },
+        {
+          "name": "require",
+          "line": 83,
+          "params": [
+            {
+              "type": "String",
+              "name": "shortName"
+            },
+            {
+              "type": "JsonNode",
+              "name": "value"
+            }
+          ],
+          "returns": "JsonNode"
+        },
+        {
+          "name": "requireSchema",
+          "line": 96,
+          "params": [
+            {
+              "type": "JsonNode",
+              "name": "schema"
+            },
+            {
+              "type": "JsonNode",
+              "name": "value"
+            }
+          ],
+          "returns": "JsonNode"
+        }
+      ]
+    },
+    "StoragePolicy": {
+      "file": "src/main/java/com/sidefx/consumer/contracts/StoragePolicy.java",
+      "methods": [
+        {
+          "name": "StoragePolicy",
+          "line": 15,
+          "params": [
+            {
+              "type": "ObjectMapper",
+              "name": "mapper"
+            },
+            {
+              "type": "ContractRegistry",
+              "name": "contracts"
+            }
+          ],
+          "returns": ""
+        },
+        {
+          "name": "draftMaxBytes",
+          "line": 21,
+          "params": [],
+          "returns": "int"
+        },
+        {
+          "name": "admissionMaxBytes",
+          "line": 22,
+          "params": [],
+          "returns": "int"
+        },
+        {
+          "name": "schemaMaxBytes",
+          "line": 23,
+          "params": [],
+          "returns": "int"
+        },
+        {
+          "name": "listLimit",
+          "line": 24,
+          "params": [],
+          "returns": "int"
+        },
+        {
+          "name": "inputRoles",
+          "line": 25,
+          "params": [],
+          "returns": "Set < String >"
+        }
+      ]
+    },
+    "DocumentBytes": {
+      "file": "src/main/java/com/sidefx/consumer/contracts/DocumentBytes.java",
+      "methods": [
+        {
+          "name": "DocumentBytes",
+          "line": 16,
+          "params": [
+            {
+              "type": "ObjectMapper",
+              "name": "mapper"
+            }
+          ],
+          "returns": ""
+        },
+        {
+          "name": "write",
+          "line": 18,
+          "params": [
+            {
+              "type": "JsonNode",
+              "name": "document"
+            }
+          ],
+          "returns": "String"
+        },
+        {
+          "name": "read",
+          "line": 23,
+          "params": [
+            {
+              "type": "String",
+              "name": "text"
+            }
+          ],
+          "returns": "JsonNode"
+        },
+        {
+          "name": "bounded",
+          "line": 28,
+          "params": [
+            {
+              "type": "JsonNode",
+              "name": "document"
+            },
+            {
+              "type": "int",
+              "name": "maxBytes"
+            }
+          ],
+          "returns": "String"
+        },
+        {
+          "name": "digest",
+          "line": 35,
+          "params": [
+            {
+              "type": "String",
+              "name": "text"
+            }
+          ],
+          "returns": "String"
+        }
+      ]
+    },
+    "DraftService": {
+      "file": "src/main/java/com/sidefx/consumer/authoring/DraftService.java",
+      "methods": [
+        {
+          "name": "DraftService",
+          "line": 33,
+          "params": [
+            {
+              "type": "JdbcClient",
+              "name": "jdbc"
+            },
+            {
+              "type": "IdentityService",
+              "name": "identity"
+            },
+            {
+              "type": "ContractRegistry",
+              "name": "contracts"
+            },
+            {
+              "type": "StoragePolicy",
+              "name": "policy"
+            },
+            {
+              "type": "DocumentBytes",
+              "name": "documents"
+            },
+            {
+              "type": "ObjectMapper",
+              "name": "mapper"
+            },
+            {
+              "type": "ApplicationEventPublisher",
+              "name": "events"
+            }
+          ],
+          "returns": ""
+        },
+        {
+          "name": "create",
+          "line": 41,
+          "params": [
+            {
+              "type": "String",
+              "name": "title"
+            },
+            {
+              "type": "JsonNode",
+              "name": "document"
+            }
+          ],
+          "returns": "Draft"
+        },
+        {
+          "name": "update",
+          "line": 53,
+          "params": [
+            {
+              "type": "UUID",
+              "name": "id"
+            },
+            {
+              "type": "long",
+              "name": "expectedVersion"
+            },
+            {
+              "type": "String",
+              "name": "title"
+            },
+            {
+              "type": "JsonNode",
+              "name": "document"
+            }
+          ],
+          "returns": "Draft"
+        },
+        {
+          "name": "get",
+          "line": 64,
+          "params": [
+            {
+              "type": "UUID",
+              "name": "id"
+            }
+          ],
+          "returns": "Draft"
+        },
+        {
+          "name": "list",
+          "line": 70,
+          "params": [],
+          "returns": "List < Draft >"
+        },
+        {
+          "name": "history",
+          "line": 75,
+          "params": [
+            {
+              "type": "UUID",
+              "name": "id"
+            }
+          ],
+          "returns": "List < DraftRevision >"
+        },
+        {
+          "name": "delete",
+          "line": 90,
+          "params": [
+            {
+              "type": "UUID",
+              "name": "id"
+            },
+            {
+              "type": "long",
+              "name": "expectedVersion"
+            }
+          ],
+          "returns": "void"
+        }
+      ]
+    },
+    "CatalogService": {
+      "file": "src/main/java/com/sidefx/consumer/catalog/CatalogService.java",
+      "methods": [
+        {
+          "name": "CatalogService",
+          "line": 16,
+          "params": [
+            {
+              "type": "HostGateway",
+              "name": "host"
+            },
+            {
+              "type": "IdentityService",
+              "name": "identity"
+            }
+          ],
+          "returns": ""
+        },
+        {
+          "name": "list",
+          "line": 18,
+          "params": [],
+          "returns": "JsonNode"
+        },
+        {
+          "name": "details",
+          "line": 24,
+          "params": [
+            {
+              "type": "String",
+              "name": "capabilityId"
+            }
+          ],
+          "returns": "JsonNode"
+        },
+        {
+          "name": "scenario",
+          "line": 32,
+          "params": [
+            {
+              "type": "String",
+              "name": "capabilityId"
+            },
+            {
+              "type": "String",
+              "name": "detailId"
+            }
+          ],
+          "returns": "JsonNode"
+        }
+      ]
+    },
+    "WorkbenchService": {
+      "file": "src/main/java/com/sidefx/consumer/workbench/WorkbenchService.java",
+      "methods": [
+        {
+          "name": "WorkbenchService",
+          "line": 48,
+          "params": [
+            {
+              "type": "JdbcClient",
+              "name": "jdbc"
+            },
+            {
+              "type": "IdentityService",
+              "name": "identity"
+            },
+            {
+              "type": "HostGateway",
+              "name": "host"
+            },
+            {
+              "type": "DeclarationService",
+              "name": "declarations"
+            },
+            {
+              "type": "EvidenceService",
+              "name": "evidence"
+            },
+            {
+              "type": "ContractRegistry",
+              "name": "contracts"
+            },
+            {
+              "type": "StoragePolicy",
+              "name": "policy"
+            },
+            {
+              "type": "DocumentBytes",
+              "name": "documents"
+            },
+            {
+              "type": "ObjectMapper",
+              "name": "mapper"
+            },
+            {
+              "type": "PlatformTransactionManager",
+              "name": "transactionManager"
+            }
+          ],
+          "returns": ""
+        },
+        {
+          "name": "stage",
+          "line": 58,
+          "params": [
+            {
+              "type": "JsonNode",
+              "name": "admission"
+            }
+          ],
+          "returns": "Interaction"
+        },
+        {
+          "name": "approve",
+          "line": 81,
+          "params": [
+            {
+              "type": "UUID",
+              "name": "id"
+            },
+            {
+              "type": "long",
+              "name": "expectedVersion"
+            },
+            {
+              "type": "String",
+              "name": "digest"
+            }
+          ],
+          "returns": "Interaction"
+        },
+        {
+          "name": "get",
+          "line": 127,
+          "params": [
+            {
+              "type": "UUID",
+              "name": "id"
+            }
+          ],
+          "returns": "Interaction"
+        },
+        {
+          "name": "list",
+          "line": 129,
+          "params": [],
+          "returns": "List < Interaction >"
+        },
+        {
+          "name": "observe",
+          "line": 134,
+          "params": [
+            {
+              "type": "UUID",
+              "name": "id"
+            }
+          ],
+          "returns": "Observation"
+        }
+      ]
+    },
+    "ConversationService": {
+      "file": "src/main/java/com/sidefx/consumer/workbench/ConversationService.java",
+      "methods": [
+        {
+          "name": "ConversationService",
+          "line": 62,
+          "params": [
+            {
+              "type": "JdbcClient",
+              "name": "jdbc"
+            },
+            {
+              "type": "IdentityService",
+              "name": "identity"
+            },
+            {
+              "type": "AccessService",
+              "name": "access"
+            },
+            {
+              "type": "ContractRegistry",
+              "name": "contracts"
+            },
+            {
+              "type": "DocumentBytes",
+              "name": "documents"
+            },
+            {
+              "type": "ObjectMapper",
+              "name": "json"
+            },
+            {
+              "type": "WorkbenchPolicy",
+              "name": "policy"
+            },
+            {
+              "type": "HostGateway",
+              "name": "host"
+            },
+            {
+              "type": "DeclarationService",
+              "name": "declarations"
+            },
+            {
+              "type": "EvidenceService",
+              "name": "evidence"
+            },
+            {
+              "type": "RunObserver",
+              "name": "observer"
+            },
+            {
+              "type": "OutcomePresentation",
+              "name": "outcomes"
+            },
+            {
+              "type": "PlatformTransactionManager",
+              "name": "manager"
+            }
+          ],
+          "returns": ""
+        },
+        {
+          "name": "Entry",
+          "line": 72,
+          "params": [
+            {
+              "type": "String",
+              "name": "conversationId"
+            },
+            {
+              "type": "String",
+              "name": "title"
+            },
+            {
+              "type": "String",
+              "name": "projectId"
+            },
+            {
+              "type": "boolean",
+              "name": "pinned"
+            },
+            {
+              "type": "boolean",
+              "name": "archived"
+            },
+            {
+              "type": "String",
+              "name": "phase"
+            },
+            {
+              "type": "String",
+              "name": "createdAt"
+            },
+            {
+              "type": "String",
+              "name": "updatedAt"
+            }
+          ],
+          "returns": "record"
+        },
+        {
+          "name": "Conversation",
+          "line": 74,
+          "params": [
+            {
+              "type": "JsonNode",
+              "name": "document"
+            },
+            {
+              "type": "long",
+              "name": "version"
+            }
+          ],
+          "returns": "record"
+        },
+        {
+          "name": "list",
+          "line": 77,
+          "params": [],
+          "returns": "List < Entry >"
+        },
+        {
+          "name": "get",
+          "line": 83,
+          "params": [
+            {
+              "type": "String",
+              "name": "id"
+            }
+          ],
+          "returns": "Conversation"
+        },
+        {
+          "name": "runReferences",
+          "line": 86,
+          "params": [],
+          "returns": "List < JsonNode >"
+        },
+        {
+          "name": "incidentReferences",
+          "line": 92,
+          "params": [
+            {
+              "type": "String",
+              "name": "incidentId"
+            }
+          ],
+          "returns": "List < Entry >"
+        },
+        {
+          "name": "unitReferences",
+          "line": 98,
+          "params": [
+            {
+              "type": "String",
+              "name": "projectId"
+            }
+          ],
+          "returns": "List < JsonNode >"
+        },
+        {
+          "name": "runReference",
+          "line": 103,
+          "params": [
+            {
+              "type": "String",
+              "name": "runId"
+            }
+          ],
+          "returns": "JsonNode"
+        },
+        {
+          "name": "projects",
+          "line": 109,
+          "params": [],
+          "returns": "JsonNode"
+        },
+        {
+          "name": "start",
+          "line": 117,
+          "params": [
+            {
+              "type": "String",
+              "name": "objective"
+            },
+            {
+              "type": "String",
+              "name": "projectId"
+            }
+          ],
+          "returns": "Conversation"
+        },
+        {
+          "name": "start",
+          "line": 120,
+          "params": [
+            {
+              "type": "String",
+              "name": "objective"
+            },
+            {
+              "type": "String",
+              "name": "projectId"
+            },
+            {
+              "type": "JsonNode",
+              "name": "service"
+            }
+          ],
+          "returns": "Conversation"
+        },
+        {
+          "name": "start",
+          "line": 123,
+          "params": [
+            {
+              "type": "String",
+              "name": "objective"
+            },
+            {
+              "type": "String",
+              "name": "projectId"
+            },
+            {
+              "type": "JsonNode",
+              "name": "service"
+            },
+            {
+              "type": "JsonNode",
+              "name": "unit"
+            }
+          ],
+          "returns": "Conversation"
+        },
+        {
+          "name": "proposeAction",
+          "line": 136,
+          "params": [
+            {
+              "type": "String",
+              "name": "conversationId"
+            },
+            {
+              "type": "String",
+              "name": "actionId"
+            },
+            {
+              "type": "JsonNode",
+              "name": "payload"
+            },
+            {
+              "type": "String",
+              "name": "aboutTurn"
+            }
+          ],
+          "returns": "Conversation"
+        },
+        {
+          "name": "proposeIncidentAction",
+          "line": 140,
+          "params": [
+            {
+              "type": "String",
+              "name": "actionId"
+            },
+            {
+              "type": "JsonNode",
+              "name": "payload"
+            },
+            {
+              "type": "JsonNode",
+              "name": "about"
+            }
+          ],
+          "returns": "Conversation"
+        },
+        {
+          "name": "proposeTurn",
+          "line": 181,
+          "params": [
+            {
+              "type": "String",
+              "name": "objective"
+            },
+            {
+              "type": "String",
+              "name": "proposedTitle"
+            },
+            {
+              "type": "String",
+              "name": "conversationId"
+            },
+            {
+              "type": "JsonNode",
+              "name": "invocation"
+            },
+            {
+              "type": "JsonNode",
+              "name": "attachment"
+            }
+          ],
+          "returns": "Conversation"
+        },
+        {
+          "name": "proposeContinuation",
+          "line": 186,
+          "params": [
+            {
+              "type": "String",
+              "name": "conversationId"
+            },
+            {
+              "type": "String",
+              "name": "objective"
+            },
+            {
+              "type": "JsonNode",
+              "name": "continues"
+            }
+          ],
+          "returns": "Conversation"
+        },
+        {
+          "name": "proposeCompositionTurn",
+          "line": 192,
+          "params": [
+            {
+              "type": "String",
+              "name": "objective"
+            },
+            {
+              "type": "String",
+              "name": "proposedTitle"
+            },
+            {
+              "type": "String",
+              "name": "conversationId"
+            },
+            {
+              "type": "JsonNode",
+              "name": "invocation"
+            },
+            {
+              "type": "String",
+              "name": "compositionId"
+            },
+            {
+              "type": "JsonNode",
+              "name": "compose"
+            }
+          ],
+          "returns": "Conversation"
+        },
+        {
+          "name": "followUp",
+          "line": 265,
+          "params": [
+            {
+              "type": "String",
+              "name": "id"
+            },
+            {
+              "type": "long",
+              "name": "version"
+            },
+            {
+              "type": "String",
+              "name": "raw"
+            }
+          ],
+          "returns": "Conversation"
+        },
+        {
+          "name": "followUp",
+          "line": 268,
+          "params": [
+            {
+              "type": "String",
+              "name": "id"
+            },
+            {
+              "type": "long",
+              "name": "version"
+            },
+            {
+              "type": "String",
+              "name": "raw"
+            },
+            {
+              "type": "JsonNode",
+              "name": "service"
+            }
+          ],
+          "returns": "Conversation"
+        },
+        {
+          "name": "rename",
+          "line": 281,
+          "params": [
+            {
+              "type": "String",
+              "name": "id"
+            },
+            {
+              "type": "long",
+              "name": "version"
+            },
+            {
+              "type": "String",
+              "name": "title"
+            }
+          ],
+          "returns": "Conversation"
+        },
+        {
+          "name": "move",
+          "line": 286,
+          "params": [
+            {
+              "type": "String",
+              "name": "id"
+            },
+            {
+              "type": "long",
+              "name": "version"
+            },
+            {
+              "type": "String",
+              "name": "project"
+            }
+          ],
+          "returns": "Conversation"
+        },
+        {
+          "name": "pin",
+          "line": 289,
+          "params": [
+            {
+              "type": "String",
+              "name": "id"
+            },
+            {
+              "type": "long",
+              "name": "version"
+            },
+            {
+              "type": "boolean",
+              "name": "pinned"
+            }
+          ],
+          "returns": "Conversation"
+        },
+        {
+          "name": "archive",
+          "line": 290,
+          "params": [
+            {
+              "type": "String",
+              "name": "id"
+            },
+            {
+              "type": "long",
+              "name": "version"
+            },
+            {
+              "type": "boolean",
+              "name": "archived"
+            }
+          ],
+          "returns": "Conversation"
+        },
+        {
+          "name": "cancel",
+          "line": 291,
+          "params": [
+            {
+              "type": "String",
+              "name": "id"
+            },
+            {
+              "type": "long",
+              "name": "version"
+            },
+            {
+              "type": "String",
+              "name": "turnId"
+            }
+          ],
+          "returns": "Conversation"
+        },
+        {
+          "name": "restore",
+          "line": 292,
+          "params": [
+            {
+              "type": "String",
+              "name": "id"
+            },
+            {
+              "type": "long",
+              "name": "version"
+            },
+            {
+              "type": "String",
+              "name": "turnId"
+            }
+          ],
+          "returns": "Conversation"
+        },
+        {
+          "name": "remove",
+          "line": 293,
+          "params": [
+            {
+              "type": "String",
+              "name": "id"
+            },
+            {
+              "type": "long",
+              "name": "version"
+            }
+          ],
+          "returns": "void"
+        },
+        {
+          "name": "approve",
+          "line": 311,
+          "params": [
+            {
+              "type": "String",
+              "name": "id"
+            },
+            {
+              "type": "long",
+              "name": "version"
+            },
+            {
+              "type": "String",
+              "name": "turnId"
+            }
+          ],
+          "returns": "Conversation"
+        },
+        {
+          "name": "refresh",
+          "line": 351,
+          "params": [
+            {
+              "type": "String",
+              "name": "id"
+            }
+          ],
+          "returns": "Conversation"
+        },
+        {
+          "name": "output",
+          "line": 393,
+          "params": [
+            {
+              "type": "String",
+              "name": "id"
+            },
+            {
+              "type": "String",
+              "name": "turnId"
+            }
+          ],
+          "returns": "HostResponse"
+        }
+      ]
+    },
+    "ConsumerSession": {
+      "file": "src/main/java/com/sidefx/consumer/identity/ConsumerSession.java",
+      "methods": [
+        {
+          "name": "ConsumerSession",
+          "line": 18,
+          "params": [
+            {
+              "type": "String",
+              "name": "principalId"
+            },
+            {
+              "type": "String",
+              "name": "sessionId"
+            },
+            {
+              "type": "Instant",
+              "name": "expiresAt"
+            },
+            {
+              "type": "String",
+              "name": "bearer"
+            }
+          ],
+          "returns": ""
+        },
+        {
+          "name": "getName",
+          "line": 24,
+          "params": [],
+          "returns": "String"
+        },
+        {
+          "name": "principalId",
+          "line": 25,
+          "params": [],
+          "returns": "String"
+        },
+        {
+          "name": "sessionId",
+          "line": 26,
+          "params": [],
+          "returns": "String"
+        },
+        {
+          "name": "expiresAt",
+          "line": 27,
+          "params": [],
+          "returns": "Instant"
+        },
+        {
+          "name": "bearer",
+          "line": 28,
+          "params": [],
+          "returns": "String"
+        },
+        {
+          "name": "active",
+          "line": 32,
+          "params": [],
+          "returns": "boolean"
+        },
+        {
+          "name": "end",
+          "line": 35,
+          "params": [],
+          "returns": "void"
+        },
+        {
+          "name": "toString",
+          "line": 36,
+          "params": [],
+          "returns": "String"
+        }
+      ]
+    }
+  },
+  "operations": [
+    {
+      "op": "admitRun",
+      "files": [
+        "src/main/java/com/sidefx/consumer/workbench/ConversationService.java",
+        "src/main/java/com/sidefx/consumer/workbench/WorkbenchService.java",
+        "src/test/java/com/sidefx/consumer/host/HostGatewayTest.java"
+      ]
+    },
+    {
+      "op": "openSession",
+      "files": [
+        "src/main/java/com/sidefx/consumer/identity/IdentityService.java"
+      ]
+    },
+    {
+      "op": "readCircuitDetails",
+      "files": [
+        "src/desktop-test/java/com/sidefx/consumer/desktop/DesktopLivePathSmokeTest.java",
+        "src/main/java/com/sidefx/consumer/catalog/CatalogService.java",
+        "src/main/java/com/sidefx/consumer/catalog/DeclarationService.java",
+        "src/main/java/com/sidefx/consumer/composition/CompositionService.java",
+        "src/test/java/com/sidefx/consumer/composition/CompositionChainPageTest.java",
+        "src/test/java/com/sidefx/consumer/web/CompositionChainWebPageTest.java",
+        "src/test/java/com/sidefx/consumer/web/CompositionDerivedJourneyTest.java",
+        "src/test/java/com/sidefx/consumer/web/DeriveSheetWiredTest.java"
+      ]
+    },
+    {
+      "op": "readCircuits",
+      "files": [
+        "src/main/java/com/sidefx/consumer/catalog/CatalogService.java",
+        "src/main/java/com/sidefx/consumer/catalog/DeclarationService.java",
+        "src/main/java/com/sidefx/consumer/composition/CompositionService.java",
+        "src/test/java/com/sidefx/consumer/host/HostGatewayTest.java"
+      ]
+    },
+    {
+      "op": "readCircuitScenario",
+      "files": [
+        "src/main/java/com/sidefx/consumer/catalog/CatalogService.java",
+        "src/main/java/com/sidefx/consumer/catalog/DeclarationService.java"
+      ]
+    },
+    {
+      "op": "readProviderInspection",
+      "files": [
+        "src/main/java/com/sidefx/consumer/operations/OperationsService.java"
+      ]
+    },
+    {
+      "op": "readRun",
+      "files": [
+        "src/main/java/com/sidefx/consumer/workbench/ConversationService.java",
+        "src/main/java/com/sidefx/consumer/workbench/WorkbenchService.java"
+      ]
+    },
+    {
+      "op": "readRunEvents",
+      "files": [
+        "src/main/java/com/sidefx/consumer/composition/CompositionChainService.java",
+        "src/main/java/com/sidefx/consumer/composition/CompositionReadService.java",
+        "src/main/java/com/sidefx/consumer/composition/CompositionService.java",
+        "src/main/java/com/sidefx/consumer/operations/OperationsService.java",
+        "src/main/java/com/sidefx/consumer/workbench/ReviewService.java"
+      ]
+    },
+    {
+      "op": "readRunGraph",
+      "files": [
+        "src/main/java/com/sidefx/consumer/workbench/ReviewService.java"
+      ]
+    },
+    {
+      "op": "readRunOutput",
+      "files": [
+        "src/main/java/com/sidefx/consumer/composition/CompositionReadService.java",
+        "src/main/java/com/sidefx/consumer/evidence/EvidenceService.java",
+        "src/main/java/com/sidefx/consumer/operations/OperationsService.java",
+        "src/main/java/com/sidefx/consumer/workbench/ConversationService.java",
+        "src/test/java/com/sidefx/consumer/host/HostGatewayTest.java"
+      ]
+    },
+    {
+      "op": "readSession",
+      "files": [
+        "src/main/java/com/sidefx/consumer/identity/IdentityService.java",
+        "src/test/java/com/sidefx/consumer/host/HostGatewayTest.java"
+      ]
+    },
+    {
+      "op": "revokeSession",
+      "files": [
+        "src/main/java/com/sidefx/consumer/identity/SignOutOperation.java"
+      ]
+    }
+  ],
+  "sites": [
+    {
+      "file": "src/desktop/java/com/sidefx/consumer/desktop/DesktopWorkbench.java",
+      "line": 252,
+      "member": "stage",
+      "text": "submit(\"Staging request without execution…\", () -> workbench.stage(parse(source)), result -> {"
+    },
+    {
+      "file": "src/desktop/java/com/sidefx/consumer/desktop/DesktopWorkbench.java",
+      "line": 272,
+      "member": "approve",
+      "text": "submit(\"Submitting approved request once…\", () -> workbench.approve(selected.id(), selected.version(), selected.digest()), result -> {"
+    },
+    {
+      "file": "src/desktop/java/com/sidefx/consumer/desktop/DesktopWorkbench.java",
+      "line": 281,
+      "member": "observe",
+      "text": "submit(\"Reading the existing run…\", () -> workbench.observe(selected.id()), result -> {"
+    },
+    {
+      "file": "src/desktop/java/com/sidefx/consumer/desktop/DesktopWorkbench.java",
+      "line": 335,
+      "member": "stage",
+      "text": "return workbench.stage(admission);"
+    },
+    {
+      "file": "src/desktop/java/com/sidefx/consumer/desktop/NativeCapabilities.java",
+      "line": 31,
+      "member": "stage",
+      "text": "Button stage=new Button(\"Prepare request for review\");stage.getStyleClass().add(\"primary\");stage.setOnAction(event->{try{JsonNode input=editJson.isSelected()?pa"
+    },
+    {
+      "file": "src/desktop/java/com/sidefx/consumer/desktop/NativeCapabilities.java",
+      "line": 43,
+      "member": "approve",
+      "text": "private void review(Interaction value){approval=value;VBox card=new VBox(12);card.getStyleClass().add(\"turn-card\");Label status=new Label(\"Prepared · \"+value.st"
+    },
+    {
+      "file": "src/desktop/java/com/sidefx/consumer/desktop/admin/RecordActions.java",
+      "line": 32,
+      "member": "stage",
+      "text": "ctx.submit(\"Staging request without execution…\",()->workbench.stage(RecordsModels.parse(json,request)),"
+    },
+    {
+      "file": "src/desktop/java/com/sidefx/consumer/desktop/admin/RecordActions.java",
+      "line": 39,
+      "member": "stage",
+      "text": "ctx.submit(\"Validating declaration and staging request…\",()->workbench.stage(RecordsModels.capabilityAdmission(json,capabilityId,namespace,input)),"
+    },
+    {
+      "file": "src/desktop/java/com/sidefx/consumer/desktop/admin/RecordActions.java",
+      "line": 54,
+      "member": "approve",
+      "text": "()->workbench.approve(UUID.fromString(id),version,digest),"
+    },
+    {
+      "file": "src/main/java/com/sidefx/consumer/experience/RecordsModels.java",
+      "line": 74,
+      "member": "list",
+      "text": "model.put(\"interactions\",workbench.list());"
+    },
+    {
+      "file": "src/main/java/com/sidefx/consumer/experience/RecordsModels.java",
+      "line": 79,
+      "member": "get",
+      "text": "model.put(\"interaction\",workbench.get(id));"
+    },
+    {
+      "file": "src/main/java/com/sidefx/consumer/experience/RecordsModels.java",
+      "line": 83,
+      "member": "observe",
+      "text": "public Observation observe(UUID id){return workbench.observe(id);}"
+    },
+    {
+      "file": "src/main/java/com/sidefx/consumer/web/WorkbenchController.java",
+      "line": 86,
+      "member": "stage",
+      "text": "var interaction = workbench.stage(parse(request));"
+    },
+    {
+      "file": "src/main/java/com/sidefx/consumer/web/WorkbenchController.java",
+      "line": 99,
+      "member": "approve",
+      "text": "workbench.approve(id, version, digest);"
+    },
+    {
+      "file": "src/main/java/com/sidefx/consumer/web/WorkbenchController.java",
+      "line": 128,
+      "member": "stage",
+      "text": "return \"redirect:/interactions/\" + workbench.stage(RecordsModels.capabilityAdmission(json, capabilityId, namespace, input)).id();"
+    }
+  ]
+}

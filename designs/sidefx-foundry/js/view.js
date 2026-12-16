@@ -1,0 +1,539 @@
+// @ts-check
+/**
+ * The foundry's screens, drawn in circuit maintenance's shell (its top bar, view bar, stage, lenses, tiles, chips and the agent's dock,
+ * styles/circuit.css) from the bundle alone, and the state each beat leaves. Every circuit is circuit maintenance's drawing of an SEJ source
+ * the writer wrote (layoutCircuit, drawCircuit), lit by a run of the shared engine (lightsOf). Every word is data/surface.json's.
+ *
+ * Five views, narrow and deep: Estate (the organization, a chip for every repository), Repository (its files accounted for and its ways in,
+ * each a circuit, bound to the capability they share), Inspect (the original, the circuit and the SEJ as one selection), Modules (the
+ * responsibilities as circuits, the proposals tied on them) and Verify (the cases over the circuit, original against circuit, tie by tie).
+ *
+ *   initial(D, id) · begin(D, s, k) · apply(D, s, t) · seek(D, id, k) · targets(D, s) · viaOf(D, s, t) · shellHtml(D, s)
+ */
+import { fill } from '../../circuit-maintenance/js/model.js';
+import { icon } from '../../circuit-maintenance/js/lens.js';
+import { layoutCircuit, kernelOfProvider } from '../../circuit-maintenance/js/layout.js';
+import { drawCircuit, cut } from '../../circuit-maintenance/js/draw.js';
+import { lightsOf } from '../../circuit-maintenance/js/lights.js';
+import { revealOfDoc, linkedRevealHtmlOf, stripOfSources, stripHtmlOf } from '../../circuit-maintenance/js/sej-strip.js';
+import { specOfPart } from '../../circuit-maintenance/js/feature.js';
+import { paintOf, lineOf, inlineOf } from '../../coding-agent/js/syntax.js';
+import { namedLayout } from '../../frontend-kernel/js/meaning.js';
+
+export const esc = (/** @type {any} */ v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+/** @param {any} scene */
+export const beatsOf = (scene) => scene.chapters.flatMap((/** @type {any} */ c) => c.beats.map((/** @type {any} */ b) => ({ ...b, chapter: c.id })));
+
+// ------------------------------------------------------------------ the state
+
+/** @param {any} D @param {string} id */
+export function initial(D, id) {
+  const st = D.scenes[id].start ?? {};
+  return {
+    scene: id, at: 0, view: st.view ?? 'estate', dock: !!st.dock, said: /** @type {any[]} */ ([...(st.said ?? [])]), form: /** @type {Record<string, string>} */ ({}),
+    connected: !!st.connected, granting: false, discovered: !!st.discovered, read: !!st.read,
+    writing: st.writing ?? 'r1-b1', source: 'approve', sel: /** @type {string | null} */ (null), line: /** @type {number | null} */ (null),
+    proposed: !!st.proposed, decisions: /** @type {Record<string, string>} */ ({ ...(st.decisions ?? {}) }), ran: /** @type {string[]} */ ([...(st.ran ?? [])]),
+    kase: /** @type {string | null} */ (null), tie: /** @type {string | null} */ (null), learned: !!st.learned, authorized: false, replaced: false,
+  };
+}
+
+/** As beat k begins: the agent's turn, when the beat is the agent's. @param {any} D @param {any} s @param {number} k */
+export function begin(D, s, k) {
+  const b = beatsOf(D.scenes[s.scene])[k];
+  let x = { ...s, at: k + 1 };
+  // The agent's words carry the bundle's facts ({files}, {held}, …), never a count typed into a scene.
+  if (b?.agent) x = { ...x, ...(b.agent.set ?? {}), dock: true, said: [...x.said, { glyph: b.agent.glyph ?? 'sparkle', says: fill(b.agent.says, D.facts), shows: (b.agent.shows ?? []).map((/** @type {any} */ g) => ({ ...g, title: fill(g.title, D.facts), about: fill(g.about ?? '', D.facts) })) }] };
+  return x;
+}
+
+/** The writing the boundary decisions and the rules have reached. @param {any} s */
+const reached = (s) => `r${s.learned ? 2 : 1}-b${s.decisions['confirm-signed-in'] === 'accepted' ? 3 : s.proposed ? 2 : 1}`;
+
+/** The state after a target is pressed. @param {any} D @param {any} s @param {string} t */
+export function apply(D, s, t) {
+  const [kind, ...rest] = t.split(':'), id = rest.join(':');
+  switch (kind) {
+    case 'agent': return { ...s, dock: !s.dock };
+    case 'ask': return { ...s, said: [...s.said, { you: true, says: s.form.ask ?? '' }], form: { ...s.form, ask: '' } };
+    case 'view': return { ...s, view: id, sel: null, line: null, tie: null };
+    case 'connect': return { ...s, granting: true };
+    case 'grant': return { ...s, granting: false, connected: true };
+    case 'repo': return id === D.repository.id && s.read ? { ...s, view: 'repository', sel: null } : s;
+    case 'chip': return { ...s, view: 'inspect', source: 'approve', writing: s.view === 'repository' ? 'r1-b1' : s.writing, sel: null, line: null };
+    case 'module': return { ...s, view: 'inspect', source: id, sel: null, line: null };
+    case 'source': return { ...s, source: id, sel: null, line: null };
+    case 'writing': { const w = D.writings[id]; return { ...s, writing: id, source: w.sources[s.source] ? s.source : w.root, sel: null, line: null }; }
+    case 'line': { const n = Number(id), parts = partsOfLine(D, s, n); return { ...s, line: n, sel: parts[0] ?? null }; }
+    case 'part': return { ...s, sel: s.sel === id ? null : id, line: null };
+    case 'close': return { ...s, sel: null, line: null };
+    case 'propose': return { ...s, proposed: true, view: 'modules', writing: reached({ ...s, proposed: true }) };
+    case 'accept': { const x = { ...s, decisions: { ...s.decisions, [id]: 'accepted' } }; return { ...x, writing: reached(x) }; }
+    case 'decline': return { ...s, decisions: { ...s.decisions, [id]: 'declined' } };
+    case 'run': return { ...s, view: 'verify', ran: s.ran.includes(s.writing) ? s.ran : [...s.ran, s.writing], kase: s.kase ?? firstDiffer(D, s.writing) ?? D.cases.cases[0].id, tie: null };
+    case 'case': return { ...s, kase: id, tie: null };
+    case 'tie': return { ...s, tie: s.tie === id ? null : id };
+    case 'learn': { const x = { ...s, learned: true }; const w = reached(x); return { ...x, writing: w, ran: x.ran.includes(w) ? x.ran : [...x.ran, w], tie: null }; }
+    case 'authorize': return { ...s, authorized: true, replaced: true };
+    case 'cam': case 'theme': case 'lane': case 'measure': case 'dep': case 'area': case 'way': case 'op': case 'credit': case 'pin': case 'test': case 'said': return s;
+    default: throw new Error(`no target ${t}`);
+  }
+}
+/** @param {any} s @param {string} t @param {string} text */
+export const typeIn = (s, t, text) => ({ ...s, form: { ...s.form, [t.replace(/^input:/, '')]: text } });
+/** The first case a writing differs on. @param {any} D @param {string} w */
+const firstDiffer = (D, w) => D.parity[w]?.differ[0] ?? null;
+
+/** The state after the first k beats of a scene. @param {any} D @param {string} id @param {number} k */
+export function seek(D, id, k) {
+  let s = initial(D, id);
+  for (const [j, b] of beatsOf(D.scenes[id]).slice(0, k).entries()) {
+    s = begin(D, s, j);
+    for (const a of b.do) {
+      const t = a.click ?? a.hover ?? a.type;
+      if (!t) continue;
+      if (!targets(D, s).has(t)) { const v = viaOf(D, s, t); if (v) s = apply(D, s, v); }
+      if (a.click) s = apply(D, s, a.click);
+      else if (a.type) s = typeIn(s, a.type, a.text);
+    }
+  }
+  return { ...s, at: k };
+}
+
+/** What a person presses first to bring a target into view. @param {any} D @param {any} s @param {string} t */
+export function viaOf(D, s, t) {
+  if (!s.dock && /^(input:ask|ask:go)$/.test(t)) return 'agent';
+  return null;
+}
+
+// ------------------------------------------------------------------ what the screen draws, and what each part is
+
+/** The writing shown and the source in it. @param {any} D @param {any} s */
+const wOf = (D, s) => D.writings[s.writing];
+const srcOf = (/** @type {any} */ D, /** @type {any} */ s) => wOf(D, s).sources[s.source] ? s.source : wOf(D, s).root;
+/** The parts of the source shown that a line of the original wrote. @param {any} D @param {any} s @param {number} n */
+function partsOfLine(D, s, n) {
+  const w = wOf(D, s), cr = w.credits[srcOf(D, s)] ?? {};
+  const covers = (/** @type {any} */ c) => c?.lines && n >= c.lines[0] && n <= (c.lines[1] ?? c.lines[0]);
+  return Object.entries(cr).filter(([, c]) => covers(c) || (c.catches ?? []).some(covers)).map(([k]) => k.replace(/^outcome:/, 'variant:'));
+}
+/** The lines of the original a part of the source shown was written from. @param {any} D @param {any} s @param {string} part */
+function linesOfPart(D, s, part) {
+  const w = wOf(D, s), cr = w.credits[srcOf(D, s)] ?? {}, [kind, ...rest] = part.split(':'), id = rest.join(':');
+  const c = kind === 'operation' ? cr[`operation:${id}`] : kind === 'variant' ? cr[`outcome:${id}`] : null;
+  if (!c?.lines) return [];
+  if (kind === 'variant') return [...c.lines];
+  // A step's own lines, and the lines of each catch that decides its value.
+  const out = [];
+  for (const r of [c, ...(c.catches ?? []).filter(Boolean)]) if (r.lines) for (let l = r.lines[0]; l <= (r.lines[1] ?? r.lines[0]); l++) out.push(l);
+  return out;
+}
+
+/** Every target the screen draws now, as beats name them. @param {any} D @param {any} s */
+export function targets(D, s) {
+  const out = new Set(['agent', 'theme', ...(s.dock ? ['input:ask', 'ask:go'] : []), ...D.surface.views.map((/** @type {any} */ v) => `view:${v.id}`)]);
+  for (const k of D.look.camera.controls) out.add(`cam:${k}`);
+  for (const m of D.surface.measures) out.add(`measure:${m.id}`);
+  if (s.view === 'estate') {
+    if (!s.connected) { out.add('connect'); if (s.granting) out.add('grant'); }
+    if (s.discovered) { for (const l of D.org.lanes) out.add(`lane:${l.language ?? 'none'}`); out.add(`repo:${D.repository.id}`); out.add('dep:sfx-api'); }
+  }
+  if (s.view === 'repository') { for (const a of D.repository.areas) out.add(`area:${a.id}`); for (const w of D.repository.ways) out.add(`way:${w.id}`); out.add('chip:approve'); for (const o of D.repository.operations) out.add(`op:${o.op}`); out.add('dep:sfx-api'); }
+  if (s.view === 'inspect') {
+    const w = wOf(D, s);
+    for (const id of Object.keys(D.writings)) out.add(`writing:${id}`);
+    for (const id of Object.keys(w.sources)) out.add(`source:${id}`);
+    for (let n = D.code.method.line; n <= D.code.method.end; n++) out.add(`line:${n}`);
+    for (const p of laid(D, s.writing, srcOf(D, s)).lay.parts) out.add(`part:${p.t}`);
+    for (const r of ['rules', 'plain', 'model', 'holes']) out.add(`credit:${r}`);
+    out.add('close');
+  }
+  if (s.view === 'modules') { for (const id of Object.keys(wOf(D, s).sources)) out.add(`module:${id}`); for (const p of D.boundary.proposals) { out.add(`accept:${p.id}`); out.add(`decline:${p.id}`); for (const n of [1, 2, 3]) out.add(`tie:${p.id}-${n}`); } out.add('propose'); out.add('run:all'); }
+  if (s.view === 'verify') { out.add('run:all'); for (const k of D.cases.cases) out.add(`case:${k.id}`); for (const n of ['ends', 'admissions', 'rows']) out.add(`tie:${n}`); out.add('learn'); out.add('authorize'); for (const t of D.replacement.tests) out.add(`test:${t}`); out.add('pin:approve'); }
+  return out;
+}
+
+// ------------------------------------------------------------------ small parts
+
+const btn = (/** @type {string} */ t, /** @type {string} */ inner, cls = '', label = '') => `<button type="button" class="${cls}" data-t="${esc(t)}"${label ? ` aria-label="${esc(label)}" title="${esc(label)}"` : ''}>${inner}</button>`;
+/** A lens: the shared panel with its medal, title and line. */
+const lens = (/** @type {string} */ tone, /** @type {string} */ g, /** @type {string} */ title, /** @type {string} */ line, /** @type {string} */ body, cls = '', acts = '') => `<section class="lens ${cls}"><header class="lens-head tone-${tone}"><span class="medal">${icon(g)}</span><div class="lens-title"><h2>${esc(title)}</h2>${line ? `<p>${esc(line)}</p>` : ''}</div>${acts ? `<span class="opts">${acts}</span>` : ''}</header>${body}</section>`;
+/** A tile with its popup: an icon as the guide, its value, and what it indicates at full fidelity. */
+const tile = (/** @type {string} */ tone, /** @type {string} */ g, /** @type {string} */ l, /** @type {any} */ v, /** @type {string} */ sub, /** @type {string} */ about, t = '') => `<div class="tile tone-${tone}" tabindex="0"${t ? ` data-t="${esc(t)}"` : ''}>${icon(g)}<span class="tile-l">${esc(l)}</span><span class="tile-v">${esc(v)}</span><span class="tile-s">${esc(sub)}</span><span class="pop" role="tooltip"><b>${esc(l)} · ${esc(v)}</b><span>${esc(sub)}</span><span>${esc(about)}</span></span></div>`;
+/** An icon as a guide: its name on hover, and what it indicates in its popup. */
+const guide = (/** @type {string} */ g, /** @type {string} */ title, about = '', cls = '', t = '') => `<span class="chips fy-g"><span class="chip ${cls}" tabindex="0" aria-label="${esc(title)}"${t ? ` data-t="${esc(t)}"` : ''}>${icon(g)}<span class="chip-w">${esc(title)}</span><span class="pop" role="tooltip"><b>${esc(title)}</b>${about ? `<span>${esc(about)}</span>` : ''}</span></span></span>`;
+const json = (/** @type {any} */ D, /** @type {any} */ v) => `<pre class="sej-out">${paintOf(D, 'json', JSON.stringify(v, null, 2))}</pre>`;
+/** A value on one line, in colour, for a tie's end. @param {any} D @param {any} v */
+const one = (D, v) => `<span class="fy-one">${inlineOf(D, v)}</span>`;
+const place = (/** @type {any} */ D) => D.shell.places.find((/** @type {any} */ p) => p.id === D.surface.place);
+const n = (/** @type {number} */ v) => v.toLocaleString('en-US');
+/** The camera's bar, circuit maintenance's controls in order (look.json camera), each its glyph. @param {any} D */
+const camBar = (D) => `<div class="cam fy-cam">${D.look.camera.controls.map((/** @type {string} */ k) => btn(`cam:${k}`, `${icon(k)}<span class="sr">${esc(D.surface.camera[k])}</span>`, 'tb icon-only', D.surface.camera[k])).join('')}</div>`;
+/** A canvas the camera fits a drawing to. @param {string} id @param {number} w @param {number} h @param {string} svg @param {string} label */
+const canvas = (id, w, h, svg, label, focus = '') => `<div class="fy-canvas" data-drawing="${esc(id)}" data-focus="${esc(focus)}" style="--fy-aspect: ${Math.round(w)} / ${Math.round(h)}" role="figure" aria-label="${esc(label)}">${svg}</div>`;
+
+/** A circuit laid out once per writing and source. @type {Map<string, any>} */
+const cache = new Map();
+/** @param {any} D @param {string} wid @param {string} id */
+export function laid(D, wid, id) {
+  const k = `${wid}/${id}`;
+  if (!cache.has(k)) {
+    const c = wid === 'entry' ? D.repository.entries[id] : D.circuits[wid][id];
+    const src = wid === 'entry' ? c.source : D.writings[wid].sources[id];
+    // Every step drawn by the name its interpretation gives it (the frontend kernel's namedLayout), its SEJ identifier kept for tracing.
+    const lay = layoutCircuit(c.doc, [], D.cm.look.layout, { edit: false, kernels: D.cm.kernels, kernel: 'java' });
+    const named = c.names ? namedLayout({ cm: D.cm, meaning: { words: D.surface.inspect.meaning } }, src, lay, { labels: c.names }) : lay;
+    cache.set(k, { doc: c.doc, names: c.names ?? {}, feature: c.feature ?? null, lay: named });
+  }
+  return cache.get(k);
+}
+/** A run's lights on its circuit. @param {any} D @param {any} c @param {string} cap @param {any} lit */
+const lightsFor = (D, c, cap, lit) => (lit ? lightsOf({ circuits: { [cap]: c.doc }, roles: [] }, D.cm, cap, lit, null, { kernel: 'java' }) : new Map());
+/** A circuit as an SVG, its parts pressable as part:<id> (or named by a prefix). @param {any} D @param {string} wid @param {string} id @param {any} o */
+function circuitSvg(D, wid, id, o = {}) {
+  const c = laid(D, wid, id);
+  const svg = drawCircuit(c.lay, { D: D.cm, c: c.doc, cap: id, sel: o.sel ?? null, related: o.related ?? new Set(), lights: o.lights ?? new Map(), lit: false, mini: !!o.mini });
+  return { c, svg: o.mini ? svg.replace(/ data-t="[^"]*"/g, '') : svg.replace(/data-t="([^"]+)"/g, (_, t) => `data-t="part:${t}"`) };
+}
+
+/**
+ * A board: chips, each holding a circuit's own drawing (circuit maintenance's, at the chip's scale), in a grid of columns and rows, with an
+ * arrow for each call from the chip that makes it to the one it reaches, and ties drawn as numbered marks on the chips they end on.
+ * @param {any} D @param {any[]} items { id, t, col, row, title, sub, glyph, circuit?: [writing, source], lit?, tone, w?, h? }
+ * @param {any[]} arrows { from, to, tone?, label? } @param {any} [o] { title }
+ */
+function board(D, items, arrows, o = {}) {
+  const L = { ...D.look.board, ...(o.look ?? {}) }, C = { ...D.look.board.chip, ...(o.look?.chip ?? {}) };
+  const at = new Map();
+  for (const it of items) {
+    const w = (it.w ?? 1) * C.w + ((it.w ?? 1) - 1) * L.gap, h = (it.h ?? 1) * C.h + ((it.h ?? 1) - 1) * L.gap;
+    at.set(it.id, { ...it, x: L.pad + it.col * (C.w + L.gap), y: L.pad + L.title + it.row * (C.h + L.gap), w, h });
+  }
+  const all = [...at.values()];
+  const W = Math.max(...all.map((c) => c.x + c.w)) + L.pad, H = Math.max(...all.map((c) => c.y + c.h)) + L.pad;
+  const out = [`<svg class="estate fy-board" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(o.title ?? '')}">`];
+  if (o.title) out.push(`<text class="est-t" x="${L.pad}" y="${L.pad + 18}">${esc(o.title)}</text>`);
+  out.push('<defs><marker id="fy-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrow-head"/></marker></defs>');
+  arrows.forEach((a, i) => {
+    const p = at.get(a.from), q = at.get(a.to);
+    if (!p || !q) return;
+    const down = q.row > p.row && q.col === p.col;
+    const sx = down ? p.x + p.w / 2 : p.x + p.w, sy = down ? p.y + p.h : p.y + p.h / 2 + ((i % 3) - 1) * 8;
+    const tx = down ? q.x + q.w / 2 : q.x - 2, ty = down ? q.y - 2 : q.y + Math.min(q.h / 2, 60) + ((i % 3) - 1) * 8;
+    const mx = (sx + tx) / 2;
+    const d = down ? `M${sx},${sy} V${(sy + ty) / 2} H${tx} V${ty}` : `M${sx},${sy} H${mx} V${ty} H${tx}`;
+    out.push(`<path class="inv end-${a.tone ?? 'success'}" d="${d}" marker-end="url(#fy-arrow)"/><circle class="pin end-${a.tone ?? 'success'}" cx="${sx}" cy="${sy}" r="3.5"/>`);
+    if (a.label) out.push(`<text class="fy-arrow-l" x="${mx + 4}" y="${Math.min(sy, ty) - 4}">${esc(a.label)}</text>`);
+  });
+  for (const c of all) {
+    out.push(`<g class="chip fy-chip tone-${c.tone ?? 'info'}${c.on ? ' on' : ''}" data-t="${esc(c.t)}" tabindex="0" role="button" aria-label="${esc(c.title)}">`);
+    out.push(`<title>${esc([c.title, c.sub, c.about].filter(Boolean).join(' · '))}</title><rect class="chip-box" x="${c.x}" y="${c.y}" width="${c.w}" height="${c.h}" rx="12"/>`);
+    out.push(`<use href="#i-${c.glyph}" x="${c.x + 12}" y="${c.y + 9}" width="18" height="18" class="gl chip-g"/>`);
+    out.push(`<text class="chip-name" x="${c.x + 38}" y="${c.y + 23}">${esc(cut(c.title, c.w - 50 - (c.mark ? 60 : 0), 14))}</text>`);
+    if (c.mark) out.push(`<text class="chip-go" x="${c.x + c.w - 12}" y="${c.y + 22}" text-anchor="end">${esc(c.mark)}</text>`);
+    if (c.circuit) {
+      const [wid, id] = c.circuit, lc = laid(D, wid, id);
+      const lights = c.lit ? lightsFor(D, lc, id, c.lit) : new Map();
+      const svg = drawCircuit(lc.lay, { D: D.cm, c: lc.doc, cap: id, mini: true, lights }).replace(/ data-t="[^"]*"/g, '');
+      out.push(`<svg x="${c.x + C.inset}" y="${c.y + C.head}" width="${c.w - C.inset * 2}" height="${c.h - C.head - C.foot}" viewBox="0 0 ${lc.lay.w} ${lc.lay.h}" preserveAspectRatio="xMidYMid meet">${svg.replace(/^<svg[^>]*>/, '<g>').replace(/<\/svg>$/, '</g>')}</svg>`);
+    }
+    if (c.sub) out.push(`<text class="chip-end" x="${c.x + 14}" y="${c.y + c.h - 12}">${esc(cut(c.sub, c.w - 28, 12))}</text>`);
+    (c.ties ?? []).forEach((/** @type {any} */ tie, /** @type {number} */ i) => out.push(`<g class="fy-tie tone-${tie.tone}${tie.on ? ' on' : ''}" data-t="${esc(tie.t)}"><circle cx="${c.x + c.w - 16 - i * 24}" cy="${c.y + c.h - 16}" r="10"/><text x="${c.x + c.w - 16 - i * 24}" y="${c.y + c.h - 12}" text-anchor="middle">${esc(tie.n)}</text></g>`));
+    out.push('</g>');
+  }
+  out.push('</svg>');
+  return { svg: out.join(''), w: W, h: H };
+}
+
+// ------------------------------------------------------------------ the measures: the modernization dashboard, every value worked out
+
+/** @param {any} D @param {any} s */
+function measuresOf(D, s) {
+  const M = D.measures, W = D.surface.measures, v = /** @type {Record<string, any>} */ ({});
+  const verified = s.ran.includes('r2-b3') || (s.learned && s.ran.length);
+  v.source = s.view === 'estate' ? { v: `${s.read ? 1 : 0} / ${M.repositories}`, sub: fill(D.surface.measure.reposRead, { n: M.withProfile }) } : { v: `${n(M.placed)} / ${n(M.files)}`, sub: D.surface.measure.filesPlaced };
+  v.behavior = { v: verified ? `${M.outcomes} / ${M.outcomes}` : s.read ? `${M.byTests} / ${M.outcomes}` : '·', sub: verified ? fill(D.surface.measure.cases, { tests: M.testCases, generated: M.generated }) : fill(D.surface.measure.byTests, { tests: M.tests }) };
+  v.decisions = { v: s.read ? `${M.decisions} / ${M.decisions}` : '·', sub: D.surface.measure.decisions };
+  v.authority = { v: s.read ? `${M.authorized} / ${M.effects}` : '·', sub: D.surface.measure.authority };
+  v.duplication = { v: s.read ? `${s.decisions['confirm-signed-in'] === 'accepted' ? M.identitySites.after : M.identitySites.before}` : '·', sub: fill(D.surface.measure.duplication, { shared: M.loadShared.length }) };
+  v.dependency = { v: s.discovered ? `${M.operations}` : '·', sub: D.surface.measure.dependency };
+  v.semantics = { v: s.read ? `${s.learned ? M.modelForms.after : M.modelForms.before}` : '·', sub: fill(D.surface.measure.semantics, { holes: M.holes }) };
+  v.retirement = { v: s.replaced ? D.surface.measure.replaced : verified ? `${M.ready.held} / ${M.ready.cases}` : '·', sub: s.replaced ? D.surface.measure.retired : D.surface.measure.ready };
+  // Beside a board, the measures are a row of icons that guide, each its value, what it says in full its popup's.
+  if (s.view === 'modules' || s.view === 'verify') return `<div class="fy-measure-row">${W.map((/** @type {any} */ m) => guide(m.glyph, `${m.label} · ${v[m.id].v}`, `${v[m.id].sub}. ${m.about}`, v[m.id].v === '·' ? '' : 'tone-green', `measure:${m.id}`)).join('')}</div>`;
+  return `<div class="tiles fy-measures fy-compact">${W.map((/** @type {any} */ m) => tile(v[m.id].v === '·' ? 'info' : 'green', m.glyph, m.label, v[m.id].v, v[m.id].sub, m.about, `measure:${m.id}`)).join('')}</div>`;
+}
+
+// ------------------------------------------------------------------ the shell
+
+/** @param {any} D @param {any} s */
+function top(D, s) {
+  const B = Object.fromEntries(D.shell.bar.map((/** @type {any} */ b) => [b.id, b])), p = place(D), v = D.surface.views.find((/** @type {any} */ x) => x.id === s.view);
+  const crumbs = [`<span class="crumb">${icon(p.glyph)}<span>${esc(p.label)}</span></span>`, `<span class="crumb">${icon('globe')}<span>${esc(D.org.id)}</span></span>`];
+  if (s.view !== 'estate') crumbs.push(btn('view:repository', `${icon('folder')}<span>${esc(D.repository.id)}</span>`, 'crumb'));
+  crumbs.push(`<span class="crumb here">${icon(v.glyph)}<span>${esc(v.label)}</span></span>`);
+  return `<header class="top"><span class="brand">${icon(B.brand.glyph)}<b>${esc(B.brand.label)}</b><span>${esc(D.surface.shell.client)}</span></span>`
+    + `<nav class="crumbs" aria-label="${esc(D.shell.trail.label)}">${crumbs.join(`<i class="sep">${icon('chev-right')}</i>`)}</nav>`
+    + `<div class="top-acts">${guide(B.environment.glyph, B.environment.label, B.environment.about)}`
+    + btn('agent', `${icon(B.agent.glyph)}<span>${esc(B.agent.label)}</span>`, `tb${s.dock ? ' on' : ''}`, B.agent.about)
+    + btn('theme', `${icon(B.theme.glyph)}<span class="sr">${esc(B.theme.label)}</span>`, 'tb icon-only', B.theme.label) + `</div></header>`;
+}
+/** @param {any} D @param {any} s */
+function viewbar(D, s) {
+  const seg = D.shell.places.map((/** @type {any} */ x) => `<span class="seg-b${x.id === D.surface.place ? ' on' : ''}" title="${esc(x.title)}">${icon(x.glyph)}${x.id === D.surface.place ? `<span>${esc(x.label)}</span>` : `<span class="sr">${esc(x.label)}</span>`}</span>`).join('');
+  const views = D.surface.views.map((/** @type {any} */ v) => btn(`view:${v.id}`, `${icon(v.glyph)}<span>${esc(v.label)}</span>`, `seg-b${v.id === s.view ? ' on' : ''}`, v.about)).join('');
+  return `<div class="viewbar"><div class="seg" role="tablist" aria-label="${esc(D.shell.rail.label)}">${seg}</div><div class="seg">${views}</div><p class="hint">${esc(place(D).about)}</p></div>`;
+}
+
+// ------------------------------------------------------------------ Estate
+
+/** @param {any} D @param {any} s */
+function estatePage(D, s) {
+  const W = D.surface.estate;
+  if (!s.connected) {
+    const grant = s.granting ? `<div class="fy-grant">${guide('key', W.vault.ref, W.vault.about, 'fy-secret')}<p class="ed-note">${icon('shield')}<span>${esc(W.vault.note)}</span></p><span class="opts">${btn('grant', `${icon('check-circle')}<span>${esc(W.vault.grant)}</span>`, 'act primary')}</span></div>` : '';
+    return lens('info', 'globe', W.empty.title, W.empty.line, `<div class="empty fy-empty">${icon('connect')}<p>${esc(W.empty.about)}</p><span class="opts">${btn('connect', `${icon('connect')}<span>${esc(W.empty.connect)}</span>`, 'act primary')}</span>${grant}</div>`, 'fy-page');
+  }
+  if (!s.discovered) return lens('info', 'globe', fill(W.title, { org: D.org.id }), W.waiting, `<p class="ed-note">${icon('hourglass')}<span>${esc(W.waiting)}</span></p>`, 'fy-page');
+  const L = D.look.estate, items = /** @type {any[]} */ ([]);
+  let row = 0;
+  const heads = /** @type {any[]} */ ([]);
+  for (const lane of D.org.lanes) {
+    const lang = lane.language ?? 'none', reads = lane.reads;
+    heads.push({ row, lang, lane });
+    lane.repositories.forEach((/** @type {any} */ r, /** @type {number} */ i) => {
+      const me = r.name === D.repository.id;
+      items.push({ id: r.name ?? `${lang}-${i}`, t: r.name ? `repo:${r.name}` : `lane:${lang}`, col: 1 + (i % L.cols), row: row + Math.floor(i / L.cols), title: r.name ?? W.private, sub: `${fill(W.kb, { kb: n(r.kb) })} · ${r.pushed}${r.archived ? ` · ${W.archived}` : ''}`, glyph: r.name ? (me && s.read ? 'cluster' : reads ? 'folder' : 'folder-x') : 'lock', tone: me && s.read ? 'green' : reads ? 'info' : 'gold', on: me, mark: me && s.read ? W.reconstructed : '' });
+    });
+    row += Math.ceil(lane.repositories.length / L.cols);
+  }
+  for (const h of heads) items.push({ id: `lane-${h.lang}`, t: `lane:${h.lang}`, col: 0, row: h.row, title: `${h.lane.language ?? W.noLanguage} · ${h.lane.repositories.length}`, sub: h.lane.reads ? fill(W.reads, { profiles: h.lane.reads.join(', ') }) : W.noProfile, glyph: h.lane.reads ? 'braces' : 'gap', tone: h.lane.reads ? 'green' : 'gold' });
+  const b = board(D, items, s.read ? [{ from: D.repository.id, to: 'sfx-api', tone: 'success', label: fill(W.depends, { n: D.measures.operations }) }] : [], { title: fill(W.title, { org: D.org.id }), look: L.board });
+  const line = fill(W.line, { n: D.measures.repositories, named: D.measures.named, private: D.measures.repositories - D.measures.named, taken: D.org.taken });
+  return `<div class="fy-page">${measuresOf(D, s)}${lens('info', 'globe', fill(W.title, { org: D.org.id }), line, `<div class="fy-runh">${guide('lock', W.privacy.title, W.privacy.about)}${guide('braces', W.profiles.title, W.profiles.about)}${guide('connect', W.dep.title, W.dep.about, '', 'dep:sfx-api')}${camBar(D)}</div>${canvas('estate', b.w, b.h, b.svg, line)}`, 'fy-run')}</div>`;
+}
+
+// ------------------------------------------------------------------ Repository
+
+/** @param {any} D @param {any} s */
+function repositoryPage(D, s) {
+  const W = D.surface.repository, R = D.repository;
+  const areas = `<div class="tiles fy-areas fy-compact">${R.areas.map((/** @type {any} */ a) => tile(a.count ? 'info' : 'gold', a.glyph, a.word, n(a.count), a.becomes, `${a.becomes}. ${fill(W.areaAbout, { n: n(a.count) })} ${a.sample.join(', ')}${a.count > a.sample.length ? ' …' : ''}`, `area:${a.id}`)).join('')}</div>`;
+  const items = [
+    ...R.ways.map((/** @type {any} */ w, /** @type {number} */ i) => ({ id: w.id, t: `way:${w.id}`, col: 0, row: i, title: fill(W.way, { file: w.file.split('/').pop() }), sub: `${w.file.split('/').slice(-2).join('/')}:${w.line}`, glyph: w.area === 'desktop' ? 'desktop' : 'globe', circuit: ['entry', w.id], tone: 'info' })),
+    { id: 'approve', t: 'chip:approve', col: 1, row: 0, w: 2, h: R.ways.length, title: fill(W.shared, { member: D.code.method.name }), sub: fill(W.sharedSub, { n: R.ways.length, lines: D.code.method.end - D.code.method.line + 1 }), glyph: 'cluster', circuit: [s.writing, 'approve'], tone: 'green', mark: W.open },
+    { id: 'sfx-api', t: 'dep:sfx-api', col: 3, row: 0, h: 2, title: R.depends.repository, sub: fill(W.ops, { n: R.operations.length }), glyph: 'plug', tone: 'gold' },
+  ];
+  const arrows = [...R.ways.map((/** @type {any} */ w) => ({ from: w.id, to: 'approve' })), { from: 'approve', to: 'sfx-api', label: 'admitRun', tone: 'success' }];
+  const b = board(D, items, arrows, { title: fill(W.title, { repo: R.id, commit: R.commit }) });
+  const ops = `<div class="fy-ops">${R.operations.map((/** @type {any} */ o) => guide('plug', o.op, fill(W.opAbout, { n: o.files.length, files: o.files.map((/** @type {string} */ f) => f.split('/').pop()).join(', '), repo: R.depends.repository }), o.op === 'admitRun' ? 'on' : '', `op:${o.op}`)).join('')}</div>`;
+  return `<div class="fy-page">${measuresOf(D, s)}${lens('info', 'folder', fill(W.files, { repo: R.id }), fill(W.filesLine, { n: n(R.files), commit: R.commit, taken: R.taken }), areas)}${lens('green', 'cluster', fill(W.group, { repo: R.id }), fill(W.groupLine, { n: R.ways.length, member: D.code.method.name }), `<div class="fy-runh">${camBar(D)}</div>${canvas('repository', b.w, b.h, b.svg, W.group)}${ops}`, 'fy-run')}</div>`;
+}
+
+// ------------------------------------------------------------------ Inspect: the original, the circuit and the SEJ, as one selection
+
+/** @param {any} D @param {any} s */
+function inspectPage(D, s) {
+  const W = D.surface.inspect, w = wOf(D, s), id = srcOf(D, s), c = laid(D, s.writing, id), src = w.sources[id];
+  const lit = new Set(s.sel ? linesOfPart(D, s, s.sel) : []);
+  const cr = w.credits[id] ?? {}, whole = w.wholeCredits ?? {};
+  // The original: every line of the method, marked by who wrote what it became (a rule, a plain read, the model) and lit by the selection.
+  /** @type {Record<number, string>} */ const by = {};
+  for (const [k, x] of Object.entries(whole)) for (let l = x.lines?.[0]; l && l <= (x.lines?.[1] ?? x.lines?.[0]); l++) by[l] = by[l] === 'model' || x.by === 'model' ? 'model' : 'rule';
+  const lines = [];
+  for (let l = D.code.method.line - 1; l <= D.code.method.end; l++) {
+    const text = D.code.lines[l - 1] ?? '', mark = by[l] ?? (text.trim() && !/^\s*(\/\/|\}|\{|$)/.test(text) ? 'plain' : 'none');
+    lines.push(`<li class="fy-line m-${mark}${lit.has(l) || s.line === l ? ' on' : ''}" data-t="line:${l}" title="${esc(W.marks[mark])}"><span class="fy-ln">${l}</span><i class="fy-mk"></i><code>${lineOf(D, 'java', text)}</code></li>`);
+  }
+  const code = `<div class="fy-pane fy-code"><header>${icon('braces')}<b>${esc(D.code.file.split('/').pop())}</b><small>${esc(fill(W.codeLine, { from: D.code.method.line, to: D.code.method.end, digest: D.code.digest.slice(7, 19), repo: D.repository.id }))}</small></header><ol class="fy-lines">${lines.join('')}</ol><footer class="fy-tally">${guide('contract', fill(W.byRule, { n: Object.entries(w.forms).filter(([k]) => k !== 'plain' && k !== 'model').reduce((a, [, v]) => a + Number(v), 0) }), W.byRuleAbout, 'm-rule', 'credit:rules')}${guide('equal', fill(W.plain, { n: w.forms.plain ?? 0 }), W.plainAbout, 'm-plain', 'credit:plain')}${guide('sparkle', fill(W.model, { n: w.forms.model ?? 0 }), w.forms.model ? W.modelAbout : W.noModel, 'm-model', 'credit:model')}${guide('gap', fill(W.holes, { n: w.holes.length }), W.holesAbout, '', 'credit:holes')}</footer></div>`;
+  // The circuit: the writing chosen, the source in it, drawn by circuit maintenance's engine with the selection's parts lit.
+  const related = s.sel ? new Set([s.sel, ...c.lay.wires.filter((/** @type {any} */ x) => x.from === s.sel || x.to === s.sel).flatMap((/** @type {any} */ x) => [x.from, x.to])]) : new Set();
+  const { svg } = circuitSvg(D, s.writing, id, { sel: s.sel, related });
+  const writings = Object.values(D.writings).map((/** @type {any} */ x) => btn(`writing:${x.id}`, `<span>${esc(fill(W.writing, { rules: x.rules, boundary: x.boundary }))}</span>`, `seg-b${x.id === s.writing ? ' on' : ''}`, D.surface.writings[x.id])).join('');
+  const sources = Object.keys(w.sources).length > 1 ? `<div class="seg fy-sources">${Object.keys(w.sources).map((k) => btn(`source:${k}`, `${icon(k === w.root ? 'cluster' : w.modules?.[k]?.merge ? 'nest' : D.boundary.responsibilities[w.modules?.[k]?.responsibility]?.glyph ?? 'cube')}<span>${esc(k === w.root ? D.code.method.name : w.modules?.[k]?.name ?? k)}</span>`, `seg-b${k === id ? ' on' : ''}`)).join('')}</div>` : '';
+  const head = `<header>${icon('route')}<b>${esc(id === w.root ? fill(W.circuitOf, { member: D.code.method.name }) : w.modules?.[id]?.name ?? id)}</b><small>${esc(fill(W.circuitLine, { steps: src.steps.length, outcomes: src.outcomes.length }))}</small>${camBar(D)}</header>`;
+  const circuit = `<div class="fy-pane fy-circuit">${head}<div class="seg fy-writings">${writings}</div>${sources}${canvas(`${s.writing}/${id}`, c.lay.w, c.lay.h, svg, W.circuit, s.sel ?? '')}</div>`;
+  // The circuit is the inspection surface: it stands whole across the top; the original and its SEJ stand under it, side by side.
+  return `<div class="fy-page fy-inspect">${circuit}<div class="fy-below">${code}${sejPane(D, s, id, c, src, cr)}</div></div>`;
+}
+
+/** The SEJ pane: what the selected part holds, its credit, its piece of the spec and the kernel that runs it. */
+function sejPane(/** @type {any} */ D, /** @type {any} */ s, /** @type {string} */ id, /** @type {any} */ c, /** @type {any} */ src, /** @type {any} */ cr) {
+  const W = D.surface.inspect;
+  if (!s.sel) {
+    const purpose = c.feature?.purpose ?? src.intent;
+    return `<div class="fy-pane fy-sej"><header>${icon('braces')}<b>${esc(W.sej)}</b><small>${esc(W.pick)}</small></header><p class="fy-purpose">${esc(purpose)}</p>${D.model.classified.map((/** @type {any} */ x) => guide(x.as === 'secret' ? 'key' : 'shield', `${x.path} · ${W.classified[x.as]}`, x.says)).join('')}${json(D, { id: src.id, revision: src.revision, given: src.given.map((/** @type {any} */ g) => g.name), steps: src.steps.map((/** @type {any} */ x) => x.name), outcomes: src.outcomes.map((/** @type {any} */ x) => x.id) })}</div>`;
+  }
+  const [kind, ...rest] = s.sel.split(':'), key = rest.join(':');
+  let body = '', credit = '';
+  if (kind === 'operation') {
+    const st = src.steps.find((/** @type {any} */ x) => x.name === key || `${x.name}-request` === key);
+    const x = cr[`operation:${st?.name}`] ?? {};
+    body = (st?.when ? `<p class="fy-q">${esc(W.when)}</p>${json(D, st.when)}` : '') + json(D, st?.expression ?? revealOfDoc(c.doc, s.sel)?.expression ?? null);
+    credit = creditHtml(D, x);
+    if (st?.provider) { const k = kernelOfProvider(D.cm.kernels, st.provider, 'java'), p = D.cm.kernels.profiles[st.provider]; body += `<p class="rp-proof">${icon('cube')}<span><b>${esc(fill(W.kernel, { kernel: D.cm.kernels.kernels.find((/** @type {any} */ q) => q.id === k?.kernel)?.word ?? 'Java' }))}</b> · ${esc(p?.runtime ?? '')} · ${esc(p?.entry?.module ?? '')}#${esc(p?.entry?.export ?? '')}<br>${esc(p?.says ?? '')}</span></p>`; }
+    if (st?.runs) body += `<p class="rp-proof">${icon('nest')}<span>${esc(fill(W.runs, { module: st.runs }))}</span></p>`;
+  } else if (kind === 'variant') {
+    const o = src.outcomes.find((/** @type {any} */ x) => x.id === key);
+    body = json(D, o ?? null);
+    credit = creditHtml(D, cr[`outcome:${key}`] ?? {});
+  } else if (kind === 'provider') {
+    const p = (src.providers ?? []).find((/** @type {any} */ x) => x.id === key), k = D.cm.kernels.profiles[key];
+    body = json(D, { provider: key, request: p?.request ?? null, answer: p?.answer ?? null, kernel: k ?? null });
+  } else body = json(D, revealOfDoc(c.doc, s.sel)?.expression ?? src.given);
+  const spec = kind === 'kernel' ? null : specOfPart(c.feature, s.sel);
+  const linked = linkedRevealHtmlOf(spec, `<div class="fy-sejof">${credit}${body}</div>`, { D: D.cm, W: D.cm.panels.feature, paint: (/** @type {string} */ l, /** @type {string} */ t) => paintOf(D, l === 'gherkin' ? 'gherkin' : 'json', t), icon });
+  const name = c.names[key] ?? key;
+  return `<div class="fy-pane fy-sej"><header>${icon('inspect')}<b>${esc(name)}</b><small>${esc(`${id} · ${s.sel}`)}</small>${btn('close', icon('x'), 'tb icon-only', W.close)}</header>${linked}</div>`;
+}
+/** Who wrote a form: its rule with its profile and revision, a plain read, the model's reading, or the module boundary. @param {any} D @param {any} x */
+function creditHtml(D, x) {
+  const W = D.surface.inspect;
+  if (x.by === 'model') return `<p class="rp-proof m-model">${icon('sparkle')}<span><b>${esc(W.byModel)}</b> · ${esc(fill(W.atLine, { line: x.line }))}${x.reads ? `<br>${esc(x.reads)}` : ''}</span></p>`;
+  if (x.by === 'boundary') return `<p class="rp-proof m-rule">${icon('nest')}<span><b>${esc(W.byBoundary)}</b>${x.lines ? ` · ${esc(fill(W.lines, { from: x.lines[0], to: x.lines[1] ?? x.lines[0] }))}` : ''}</span></p>`;
+  if (!x.rule) return '';
+  const r = [...D.rules.statements, ...D.rules.calls, ...D.rules.expressions].find((/** @type {any} */ q) => q.id === x.rule);
+  const catches = (x.catches ?? []).filter(Boolean).map((/** @type {any} */ c) => c.by === 'model' ? `<br>${icon('sparkle')} ${esc(W.catchByModel)}: ${esc(c.reads)}` : `<br>${icon('contract')} ${esc(c.rule)} (${esc(c.profile)} r${c.since})`).join('');
+  return `<p class="rp-proof m-rule">${icon('contract')}<span><b>${esc(x.rule)}</b> · ${esc(r?.profile ?? x.profile)} · ${esc(fill(W.since, { n: x.since }))} · ${esc(fill(W.lines, { from: x.lines?.[0], to: x.lines?.[1] ?? x.lines?.[0] }))}${x.transaction ? ` · ${esc(W.transaction)}` : ''}<br>${esc(r?.says ?? '')}${catches}</span></p>`;
+}
+
+/**
+ * What a step did to the expressions: circuit maintenance's shared strip, each source the step changed (or wrote) shown before against
+ * after, every changed expression in colour. The design keeps no SEJ diff of its own.
+ * @param {any} D @param {string} from @param {string} to @param {string} title
+ */
+function stripOf(D, from, to, title) {
+  const a = D.writings[from].sources, b = D.writings[to].sources;
+  const bare = (/** @type {any} */ x) => (x ? { ...x, providers: undefined } : null);
+  // Each source whose expressions the step changed, or that it wrote: a revision moved on alone changes no expression.
+  const same = (/** @type {any} */ x, /** @type {any} */ y) => JSON.stringify(x ? { ...x, revision: 0 } : null) === JSON.stringify(y ? { ...y, revision: 0 } : null);
+  const ids = [...new Set([...Object.keys(a), ...Object.keys(b)])].filter((k) => !same(a[k], b[k]));
+  const items = ids.map((id) => stripHtmlOf(stripOfSources(bare(a[id]), bare(b[id]), { D: D.cm }), { D: D.cm, W: D.cm.strip, paint: (/** @type {string} */ l, /** @type {string} */ t) => paintOf(D, l, t) })).join('');
+  return `<section class="sej-strip fy-strip" aria-label="${esc(title)}"><h3 class="fy-strip-h">${icon('braces')}<span>${esc(title)}</span></h3>${items}</section>`;
+}
+
+// ------------------------------------------------------------------ Modules: the responsibilities as circuits, the proposals tied on them
+
+/** @param {any} D @param {any} s */
+function modulesPage(D, s) {
+  const W = D.surface.modules;
+  if (!s.proposed) return lens('info', 'blocks', W.title, W.before, `<div class="empty fy-empty">${icon('proposal')}<p>${esc(W.ask)}</p><span class="opts">${btn('propose', `${icon('sparkle')}<span>${esc(W.propose)}</span>`, 'act primary')}</span></div>`, 'fy-page');
+  const w = wOf(D, s), merged = s.decisions['confirm-signed-in'] === 'accepted';
+  const mods = D.boundary.revisions.find((/** @type {any} */ r) => r.n === 2).modules;
+  const merge = D.boundary.proposals.find((/** @type {any} */ p) => p.kind === 'merge'), split = D.boundary.proposals.find((/** @type {any} */ p) => p.kind === 'split');
+  const resp = D.boundary.responsibilities;
+  const siteOf = (/** @type {number} */ line) => mods.find((/** @type {any} */ m) => line >= m.lines[0] && line <= m.lines[1])?.id;
+  const items = mods.map((/** @type {any} */ m, /** @type {number} */ i) => ({
+    id: m.id, t: `module:${m.id}`, col: i % 3 * 2, row: Math.floor(i / 3) * 2, w: 2, h: 2, title: m.name, sub: `${resp[m.responsibility].word} · ${fill(W.lines, { from: m.lines[0], to: m.lines[1] })}`, glyph: resp[m.responsibility].glyph, circuit: [s.writing, m.id], tone: 'green',
+    ties: [
+      ...(merge.sites.some((/** @type {number} */ l) => siteOf(l) === m.id) && s.decisions[merge.id] !== 'declined' ? [{ n: merge.sites.findIndex((/** @type {number} */ l) => siteOf(l) === m.id) + 1, t: `tie:${merge.id}-${merge.sites.findIndex((/** @type {number} */ l) => siteOf(l) === m.id) + 1}`, tone: merged ? 'green' : 'gold', on: s.tie === `${merge.id}-${merge.sites.findIndex((/** @type {number} */ l) => siteOf(l) === m.id) + 1}` }] : []),
+      ...(m.id === 'claim-submission' || m.id === 'submit-approved-request' ? [{ n: 'S', t: `tie:${split.id}-${m.id === 'claim-submission' ? 1 : 2}`, tone: s.decisions[split.id] === 'declined' ? 'info' : 'gold', on: s.tie?.startsWith(split.id) }] : []),
+    ],
+  }));
+  if (merged) items.push({ id: merge.id, t: `module:${merge.id}`, col: 6, row: 0, w: 1, h: 2, title: D.boundary.revisions.find((/** @type {any} */ r) => r.n === 3).merges[0].name, sub: fill(W.sites, { n: merge.sites.length }), glyph: 'nest', circuit: [s.writing, merge.id], tone: 'green' });
+  const arrows = mods.slice(1).map((/** @type {any} */ m, /** @type {number} */ i) => ({ from: mods[i].id, to: m.id }));
+  if (merged) for (const l of merge.sites) arrows.push({ from: siteOf(l), to: merge.id, tone: 'success' });
+  const b = board(D, items, arrows, { title: fill(W.boardTitle, { member: D.code.method.name, n: mods.length }) });
+  const st = D.measures.structure, before = st['r1-b1'], after = st[s.writing];
+  const marks = `<div class="tiles fy-structure fy-compact">${[
+    tile('info', 'blocks', W.circuits, `${before.circuits} → ${after.circuits}`, W.circuitsSub, W.circuitsAbout),
+    tile(after.most < before.most ? 'green' : 'info', 'rows', W.most, `${before.most} → ${after.most}`, W.mostSub, W.mostAbout),
+    tile(after.outcomes < before.outcomes ? 'green' : 'info', 'target', W.outcomes, `${before.outcomes} → ${after.outcomes}`, W.outcomesSub, W.outcomesAbout),
+    tile(after.sites < before.sites ? 'green' : 'gold', 'nest', W.sitesL, `${before.sites} → ${after.sites}`, W.sitesSub, W.sitesAbout),
+  ].join('')}</div>`;
+  const tieBand = s.tie ? tieOfProposal(D, s, merge, split) : '';
+  const decide = (/** @type {any} */ p) => s.decisions[p.id] ? `<span class="chip tone-${s.decisions[p.id] === 'accepted' ? 'green' : 'info'}">${icon(s.decisions[p.id] === 'accepted' ? 'check-circle' : 'x')}<span class="chip-w">${esc(W[s.decisions[p.id]])}</span></span>` : `${btn(`accept:${p.id}`, `${icon('check')}<span>${esc(W.accept)}</span>`, 'act primary')}${btn(`decline:${p.id}`, `${icon('x')}<span>${esc(W.decline)}</span>`, 'act')}`;
+  // Each proposal an icon that guides (its name on the chip, its reasoning in its popup), and its decision beside it.
+  const props = `<div class="fy-props">${[merge, split].map((p) => `<div class="fy-prop">${guide(p.kind === 'merge' ? 'converge' : 'parallel', `${W.kinds[p.kind]} · ${p.title}`, p.says, s.decisions[p.id] === 'accepted' ? 'tone-green' : '')}<span class="opts">${decide(p)}</span></div>`).join('')}</div>`;
+  return `<div class="fy-page">${measuresOf(D, s)}${lens('green', 'blocks', W.title, fill(W.line, { n: mods.length, member: D.code.method.name, writing: fill(D.surface.inspect.writing, { rules: w.rules, boundary: w.boundary }) }), `${marks}<div class="fy-runh">${props}${camBar(D)}</div>${tieBand}${canvas(`modules-${s.writing}`, b.w, b.h, b.svg, W.title, s.tie ?? '')}`, 'fy-run fy-fill')}${merged ? stripOf(D, s.writing.replace('b3', 'b2'), s.writing, W.strip) : ''}</div>`;
+}
+/** A proposal's tie pressed: its two ends, expected beside observed, over the board. */
+function tieOfProposal(/** @type {any} */ D, /** @type {any} */ s, /** @type {any} */ merge, /** @type {any} */ split) {
+  const W = D.surface.modules, [pid, k] = [s.tie.slice(0, s.tie.lastIndexOf('-')), Number(s.tie.slice(s.tie.lastIndexOf('-') + 1))];
+  const whole = D.writings['r1-b1'];
+  if (pid === merge.id) {
+    const line = merge.sites[k - 1], ref = merge.sites[0];
+    const at = (/** @type {number} */ l) => { const nm = Object.entries(whole.credits.approve).find(([, c]) => c.lines?.[0] === l && String(/** @type {any} */ (c).rule).includes('call'))?.[0]?.slice('operation:'.length); const st = whole.sources.approve.steps.find((/** @type {any} */ x) => x.name === nm); return { step: nm, provider: st?.provider, request: st?.expression, failure: D.model.fails[String(l)]?.outcome }; };
+    const a = at(ref), b = at(line);
+    return `<div class="fy-band fy-line1">${icon('converge')}<b>${esc(fill(W.tieMerge, { n: k, line, ref }))}</b><div><small>${esc(fill(W.expected, { line: ref }))}</small>${one(D, { provider: a.provider, request: a.request?.fields ?? {}, failure: a.failure })}</div><div><small>${esc(fill(W.observed, { line }))}</small>${one(D, { provider: b.provider, request: b.request?.fields ?? {}, failure: b.failure })}</div><span class="chip tone-green">${icon('equal')}<span class="chip-w">${esc(W.same)}</span></span></div>`;
+  }
+  const r = split.reorders;
+  return `<div class="fy-band fy-line1 bad">${icon('parallel')}<b>${esc(fill(W.tieSplit, { line: r.line }))}</b><div><small>${esc(W.asWritten)} · <code>${lineOf(D, 'java', D.code.lines[r.line - 1].trim())}</code></small>${one(D, { first: r.before, then: r.effect })}</div><div><small>${esc(W.asSplit)}</small>${one(D, { first: r.effect, then: r.before })}</div><span class="chip tone-red">${icon('difference')}<span class="chip-w">${esc(W.reorders)}</span></span></div>`;
+}
+
+// ------------------------------------------------------------------ Verify: the cases over the circuit, original against circuit
+
+/** @param {any} D @param {any} s */
+function verifyPage(D, s) {
+  const W = D.surface.verify, wid = s.writing, w = D.writings[wid], ran = s.ran.includes(wid), P = D.parity[wid];
+  const cases = `<div class="fy-cases">${D.cases.cases.map((/** @type {any} */ k) => {
+    const r = ran ? D.runs[wid][k.id] : null, tone = !r ? 'info' : r.differences.length ? 'red' : 'green';
+    const about = `${k.says} ${k.from.test ? fill(W.fromTest, { test: k.from.test, from: k.from.lines[0], to: k.from.lines[1] }) : fill(W.fromBranch, { branch: k.from.branch, from: k.from.lines[0], to: k.from.lines[1] })}`;
+    return guide(k.from.test ? 'flask' : 'route', k.id, about, `tone-${tone}${s.kase === k.id ? ' on' : ''}`, `case:${k.id}`);
+  }).join('')}</div>`;
+  // What the run found, as icons that guide: each its count, what it means in its popup.
+  const sum = ran ? `${guide(P.differ.length ? 'difference' : 'verified', `${W.held} · ${P.held} / ${P.cases}`, `${fill(W.heldSub, { writing: fill(D.surface.inspect.writing, { rules: w.rules, boundary: w.boundary }) })}. ${W.heldAbout}`, `tone-${P.differ.length ? 'red' : 'green'}`)}${guide('target', `${W.reached} · ${P.reached.length} / ${P.outcomes.length}`, `${W.reachedSub}. ${W.reachedAbout}`, 'tone-green')}${guide('flask', `${W.fromTests} · ${D.measures.testCases}`, `${fill(W.fromTestsSub, { tests: D.measures.tests })}. ${W.fromTestsAbout}`)}${guide('route', `${W.generated} · ${D.measures.generated}`, `${W.generatedSub}. ${W.generatedAbout}`)}` : '';
+  const acts = `${btn('run:all', `${icon('play')}<span>${esc(fill(W.runAll, { n: D.cases.cases.length }))}</span>`, 'act primary')}`;
+  // The circuit, lit by the case pressed, with the three ties on the parts they end on.
+  const lit = ran && s.kase ? D.runs[wid][s.kase] : null;
+  const root = w.root, c = laid(D, wid, root);
+  const lights = lit ? lightsFor(D, c, root, lit.lit) : new Map();
+  let svg = circuitSvg(D, wid, root, { lights }).svg;
+  const k = s.kase ? D.cases.cases.find((/** @type {any} */ x) => x.id === s.kase) : null;
+  const tieParts = tiePartsOf(D, wid);
+  let band = '';
+  if (lit && k) {
+    svg = svg.replace('</svg>', ['ends', 'admissions', 'rows'].map((m, i) => { const p = c.lay.parts.find((/** @type {any} */ x) => x.t === tieParts[m]); if (!p) return ''; const bad = lit.differences.some((/** @type {any} */ d) => d.member === m); return `<g class="fy-tie tone-${bad ? 'red' : 'green'}${s.tie === m ? ' on' : ''}" data-t="tie:${m}"><circle cx="${p.x + p.w - 6}" cy="${p.y + 6}" r="11"/><text x="${p.x + p.w - 6}" y="${p.y + 10}" text-anchor="middle">${i + 1}</text></g>`; }).join('') + '</svg>');
+    const m = s.tie ?? lit.differences[0]?.member ?? 'ends';
+    const o = k.original[m], v = lit.observed[m], same = JSON.stringify(o) === JSON.stringify(v);
+    band = `<div class="fy-band fy-line1${same ? '' : ' bad'}">${icon(same ? 'equal' : 'difference')}<b>${esc(fill(W.tie, { n: ['ends', 'admissions', 'rows'].indexOf(m) + 1, member: W.members[m], kase: k.id }))}</b><div><small>${esc(fill(W.original, { lines: k.original.lines.join(', ') }))}</small>${one(D, o)}</div><div><small>${esc(fill(W.circuit, { writing: fill(D.surface.inspect.writing, { rules: w.rules, boundary: w.boundary }) }))}</small>${one(D, v)}</div><span class="chip tone-${same ? 'green' : 'red'}">${icon(same ? 'check-circle' : 'difference')}<span class="chip-w">${esc(same ? W.same : W.differs)}</span></span></div>`;
+  }
+  const learn = ran && P.differ.length && !s.learned ? `<div class="rp-item fy-learn">${icon('learning')}<span class="fy-grow"><b>${esc(W.learnTitle)}</b> ${esc(D.rules.revisions.find((/** @type {any} */ r) => r.n === 2).note)}</span><span class="opts">${btn('learn', `${icon('check')}<span>${esc(W.learn)}</span>`, 'act primary')}</span></div>` : '';
+  const ready = ran && !P.differ.length && w.boundary === 3;
+  const authorize = ready && !s.replaced ? `<div class="rp-item fy-learn">${icon('verified')}<span class="fy-grow"><b>${esc(W.readyTitle)}</b> ${esc(fill(W.readyLine, { n: P.cases }))}</span><span class="opts">${btn('authorize', `${icon('check-circle')}<span>${esc(W.authorize)}</span>`, 'act primary')}</span></div>` : '';
+  const replaced = s.replaced ? replacedHtml(D) : '';
+  const head = `<div class="fy-runh">${acts}${guide('cube', W.kernel, W.kernelAbout)}${sum}${camBar(D)}</div>`;
+  return `<div class="fy-page">${measuresOf(D, s)}${lens(P.differ.length && ran ? 'red' : 'green', 'verified', W.title, fill(W.line, { n: D.cases.cases.length, member: D.code.method.name }), `${cases}${learn}${authorize}${head}${band}${canvas(`verify-${wid}`, c.lay.w, c.lay.h, svg, W.title, `${s.kase ?? ''}/${s.tie ?? ''}`)}`, `fy-run${s.replaced ? '' : ' fy-fill'}`)}${s.learned && !s.replaced ? stripOf(D, wid.replace('r2', 'r1'), wid, W.strip) : ''}${replaced}</div>`;
+}
+/** The parts each tie ends on, in the writing's root: the outcome, the step that asks the Host, the step that writes the outcome. @param {any} D @param {string} wid */
+function tiePartsOf(D, wid) {
+  const w = D.writings[wid], src = w.sources[w.root];
+  const stepOf = (/** @type {string} */ provider, last = false) => {
+    const find = (/** @type {string} */ id) => w.sources[id].steps.some((/** @type {any} */ x) => x.provider === provider) || w.sources[id].steps.some((/** @type {any} */ x) => x.runs && find(x.runs));
+    const list = src.steps.filter((/** @type {any} */ x) => x.provider === provider || (x.runs && find(x.runs)));
+    const st = last ? list.at(-1) : list[0];
+    return st ? `operation:${st.name}` : 'then';
+  };
+  return { ends: 'then', admissions: stepOf('host.admitRun'), rows: stepOf('jdbc.update', true) };
+}
+/** The replacement: approve()'s head kept, its body a call of the composed capability pinned by digest, and its tests run again. @param {any} D */
+function replacedHtml(D) {
+  const W = D.surface.verify, R = D.replacement;
+  const pins = Object.entries(R.pins.doc).filter(([k]) => k !== 'modules');
+  return lens('green', 'release', W.replacedTitle, fill(W.replacedLine, { file: R.file.split('/').pop(), from: R.lines[0], to: R.lines[1] }), `<div class="fy-diff"><div><small>${esc(W.before)}</small><pre class="sej-out">${paintOf(D, 'java', R.before)}</pre></div><div><small>${esc(W.after)}</small><pre class="sej-out">${paintOf(D, 'java', R.after)}</pre><small>${esc(R.pins.path)}</small>${json(D, R.pins.doc)}</div></div><div class="fy-tests">${R.tests.map((/** @type {string} */ t) => guide('check-circle', t, W.testAbout, 'tone-green', `test:${t}`)).join('')}${guide('verified', fill(W.testsHeld, { n: R.tests.length }), W.testsAbout, 'tone-green')}${pins.map(([k, p]) => guide('digest', `${k} · r${/** @type {any} */ (p).revision} · ${String(/** @type {any} */ (p).digest).slice(7, 19)}`, W.pinAbout, '', `pin:${k}`)).join('')}</div>`, 'fy-replaced');
+}
+
+// ------------------------------------------------------------------ the dock: the foundry's agent, beside every view
+
+/** @param {any} D @param {any} s */
+function dock(D, s) {
+  const W = D.surface.dock;
+  const head = `<header>${icon('sparkle')}<div><b>${esc(W.title)}</b><small>${esc(W.mode)}</small></div>${btn('agent', icon('x'), 'tb icon-only', D.shell.dock.label)}</header>`;
+  const turns = s.said.map((/** @type {any} */ t, /** @type {number} */ i) => t.you ? `<li class="rp-item fy-you"><small>${esc(W.you)}</small><span>${esc(t.says)}</span></li>` : `<li class="rp-item fy-turn" data-t="said:${i}"><div class="fy-row">${icon(t.glyph)}<span>${esc(t.says)}</span></div>${(t.shows ?? []).map((/** @type {any} */ x) => guide(x.glyph, x.title, x.about ?? '', x.tone ? `tone-${x.tone}` : '')).join('')}</li>`).join('');
+  const ask = `<textarea class="fy-ask" data-t="input:ask" data-form="ask" rows="3" placeholder="${esc(W.ask)}">${esc(s.form.ask ?? '')}</textarea><span class="opts">${btn('ask:go', `${icon('arrow-up')}<span>${esc(W.send)}</span>`, 'act primary')}</span>`;
+  return `<aside class="ag-dock fy-dock" aria-label="${esc(D.shell.dock.label)}">${head}${s.said.length ? '' : `<p class="ed-note">${icon('info')}<span>${esc(W.about)}</span></p>`}<ol class="rp-list">${turns}</ol>${ask}</aside>`;
+}
+
+/** @param {any} D @param {any} s */
+function page(D, s) {
+  if (s.view === 'repository') return s.read ? repositoryPage(D, s) : lens('info', 'folder', D.surface.repository.none, D.surface.repository.noneLine, '', 'fy-page');
+  if (s.view === 'inspect') return s.read ? inspectPage(D, s) : lens('info', 'inspect', D.surface.inspect.none, D.surface.inspect.noneLine, '', 'fy-page');
+  if (s.view === 'modules') return s.read ? modulesPage(D, s) : lens('info', 'blocks', D.surface.modules.title, D.surface.inspect.noneLine, '', 'fy-page');
+  if (s.view === 'verify') return s.read ? verifyPage(D, s) : lens('info', 'verified', D.surface.verify.title, D.surface.inspect.noneLine, '', 'fy-page');
+  return estatePage(D, s);
+}
+
+/** The whole page. @param {any} D @param {any} s */
+export function shellHtml(D, s) {
+  return `<div id="fy" class="app fy-app">${top(D, s)}${viewbar(D, s)}<main class="stage fy-stage${s.dock ? ' has-dock' : ''}">${page(D, s)}${s.dock ? dock(D, s) : ''}</main></div>`;
+}

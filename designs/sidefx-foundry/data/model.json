@@ -1,0 +1,141 @@
+{
+  "$schema": "../contracts/model.draft.schema.json",
+  "about": "The model's share of reading sfx-springboot, replayed: no model is called. Everything here is keyed to the line it was read from, so it follows its code into any writing (the method whole, its modules, a merge). The model names outcomes, types the inputs Java doesn't state, declares a failure the code meets only by crashing, reads a node no rule writes until parity makes it a rule, and gives the circuit its meaning: a purpose, and each step named for the work it does. Its sentences for outcomes are the code's own messages where the code has one.",
+  "simulated": true,
+  "methods": {
+    "approve": {
+      "purpose": "Approve a staged request once: confirm the approver, check the request is the one they reviewed and its declaration still current, claim the submission before any network call, ask the Host to admit the run, and keep what the Host answered before returning it.",
+      "inputs": {
+        "id": {
+          "type": "string",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "expectedVersion": {
+          "type": "integer",
+          "schema": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "digest": {
+          "type": "string",
+          "schema": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          }
+        }
+      },
+      "throws": {
+        "86": {
+          "outcome": "CONFLICT",
+          "says": "The reviewed request changed or was already submitted. No additional admission was sent."
+        },
+        "88": {
+          "outcome": "STAGED_ELSEWHERE",
+          "says": "Review and stage this request in the current session before approving it."
+        },
+        "95": {
+          "outcome": "CONFLICT",
+          "says": "The reviewed request changed or was already submitted. No additional admission was sent."
+        },
+        "121": {
+          "outcome": "OUTCOME_NOT_RETAINED",
+          "says": "Admission outcome could not be retained; do not resubmit."
+        }
+      },
+      "fails": {
+        "82": {
+          "outcome": "SIGNED_OUT",
+          "says": "The approver's session has ended; nothing is read or sent."
+        },
+        "83": {
+          "outcome": "UNAVAILABLE",
+          "says": "Interaction is unavailable."
+        },
+        "89": {
+          "outcome": "DECLARATION_CHANGED",
+          "says": "The declaration changed since the request was reviewed; review it again before any submission."
+        },
+        "90": {
+          "outcome": "SIGNED_OUT",
+          "says": "The approver's session has ended; nothing is read or sent."
+        },
+        "101": {
+          "outcome": "SIGNED_OUT",
+          "says": "The approver's session has ended; nothing is read or sent."
+        },
+        "103": {
+          "outcome": "CONTRACT_BROKEN",
+          "says": "The Host's answer breaks the admitted contract."
+        },
+        "123": {
+          "outcome": "SIGNED_OUT",
+          "says": "The session ended while the run was admitted: the outcome is kept, and no private data is returned."
+        },
+        "124": {
+          "outcome": "UNAVAILABLE",
+          "says": "Interaction is unavailable."
+        }
+      },
+      "holes": {
+        "110": {
+          "node": "Catch RuntimeException",
+          "reads": "This catch takes the admission's failure when no HostException says what happened: the call to the Host never answered.",
+          "takes": [
+            102
+          ]
+        }
+      },
+      "returns": {
+        "by": "finalStatus",
+        "outcomes": {
+          "ADMITTED": {
+            "classification": "success",
+            "says": "The Host admitted the run once; its run id is kept with the request."
+          },
+          "REFUSED": {
+            "classification": "failure",
+            "says": "The Host refused the run; the refusal is kept, and nothing ran."
+          },
+          "UNCERTAIN": {
+            "classification": "failure",
+            "says": "Whether the Host admitted the run is unknown; it is kept as uncertain and can never be submitted again."
+          }
+        }
+      },
+      "classified": [
+        {
+          "path": "session.principalId",
+          "as": "pii",
+          "says": "Identifies the approver. Redacted before any model reads the circuit."
+        },
+        {
+          "path": "session.bearer",
+          "as": "secret",
+          "says": "The approver's bearer token. Only its vault reference is ever shown; the host puts the value in place at the exchange."
+        }
+      ],
+      "names": {
+        "82": "Re-check the approver's session",
+        "83": "Load the staged request",
+        "89": "Require the declaration still current",
+        "90": "Confirm still signed in",
+        "93": "Claim the submission",
+        "94": "Read the clock",
+        "101": "Confirm still signed in",
+        "102": "Ask the Host to admit the run",
+        "103": "Hold the answer to the admitted contract",
+        "104": "Take the run id",
+        "105": "Decide the final status",
+        "106": "Decide the disposition",
+        "118": "Record the Host's outcome",
+        "120": "Read the clock",
+        "123": "Confirm still signed in",
+        "124": "Read the recorded request back"
+      }
+    }
+  }
+}

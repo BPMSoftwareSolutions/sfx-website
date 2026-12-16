@@ -1,0 +1,227 @@
+{
+  "$schema": "../contracts/plan.draft.schema.json",
+  "id": "foundry",
+  "title": "SideFX Foundry",
+  "doc": "foundry-integration.md",
+  "dependsOn": [
+    "sej-engine",
+    "coding-agent",
+    "frontend-kernel"
+  ],
+  "about": "SideFX Foundry, a place of the one shell: an organization connected through the vault, a repository's files accounted for and its ways in drawn as circuits, a method written as SEJ by rule with the original, circuit and SEJ as one selection, its modules, every case run on the original and the circuit, the rule a difference teaches, and the replacement. The foundry design's scenes are its acceptance, replayed against the place's own step and captured in both clients and themes.",
+  "kernels": {
+    "design": "circuit-maintenance",
+    "file": "data/kernels.json"
+  },
+  "surfaces": [
+    {
+      "id": "estate-foundry",
+      "title": "SideFX Foundry, a place of the one shell",
+      "address": "/circuit/estate-foundry",
+      "circuits": true,
+      "page": "live-circuit/circuit/estate-foundry.html",
+      "stylesheet": "live-circuit/circuit/estate-foundry/foundry.css",
+      "reach": "The rail's SideFX Foundry, after the coding agent; its five views (Estate, Repository, Inspect, Modules, Verify) in the view bar. Each scene opens on the view its start names.",
+      "panels": [
+        {
+          "design": "sidefx-foundry",
+          "file": "data/look.json",
+          "pointer": "/panels",
+          "except": [
+            "player"
+          ]
+        }
+      ]
+    }
+  ],
+  "designs": [
+    {
+      "id": "sidefx-foundry",
+      "scenes": "all",
+      "surface": "estate-foundry",
+      "replay": "live-circuit/circuit/estate-foundry/scenes.test.mjs",
+      "contracts": [
+        "org",
+        "repo",
+        "accounting",
+        "rules",
+        "model",
+        "cases",
+        "boundary",
+        "scene",
+        "surface",
+        "look",
+        "uses",
+        "needs"
+      ],
+      "styles": [
+        "styles/foundry.css"
+      ]
+    }
+  ],
+  "needs": {
+    "design": "sidefx-foundry",
+    "file": "data/needs.json",
+    "pointer": "/needs",
+    "scenes": "/beats",
+    "heading": "8. Where each need lands"
+  },
+  "captures": [
+    {
+      "screens": "all",
+      "clients": [
+        "web",
+        "desktop"
+      ],
+      "themes": [
+        "dark",
+        "light"
+      ],
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "screens": "last",
+      "clients": [
+        "web"
+      ],
+      "themes": [
+        "dark",
+        "light"
+      ],
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "facts": {
+    "scenes": {
+      "design": "sidefx-foundry",
+      "folder": "data/scenes",
+      "count": "",
+      "form": "word"
+    },
+    "scene-ids": {
+      "design": "sidefx-foundry",
+      "folder": "data/scenes",
+      "list": "",
+      "form": "codes"
+    },
+    "views": {
+      "design": "sidefx-foundry",
+      "file": "data/surface.json",
+      "count": "/views",
+      "form": "word"
+    },
+    "measures": {
+      "design": "sidefx-foundry",
+      "file": "data/surface.json",
+      "count": "/measures",
+      "form": "word"
+    },
+    "repositories": {
+      "design": "sidefx-foundry",
+      "file": "data/org.json",
+      "count": "/repositories",
+      "form": "digits"
+    },
+    "taken": {
+      "design": "sidefx-foundry",
+      "file": "data/org.json",
+      "value": "/taken",
+      "form": "text"
+    },
+    "files": {
+      "design": "sidefx-foundry",
+      "file": "data/repos/sfx-springboot.json",
+      "count": "/files",
+      "form": "digits"
+    },
+    "commit": {
+      "design": "sidefx-foundry",
+      "file": "data/repos/sfx-springboot.json",
+      "value": "/commit",
+      "form": "code"
+    },
+    "operations": {
+      "design": "sidefx-foundry",
+      "file": "data/repos/sfx-springboot.json",
+      "count": "/operations",
+      "form": "word"
+    },
+    "areas": {
+      "design": "sidefx-foundry",
+      "file": "data/accounting.json",
+      "count": "/areas",
+      "form": "digits"
+    },
+    "cases": {
+      "design": "sidefx-foundry",
+      "file": "data/cases.json",
+      "count": "/cases",
+      "form": "digits"
+    },
+    "modules": {
+      "design": "sidefx-foundry",
+      "file": "data/boundary.json",
+      "count": "/revisions/1/modules",
+      "form": "word"
+    },
+    "module-ids": {
+      "design": "sidefx-foundry",
+      "file": "data/boundary.json",
+      "list": "/revisions/1/modules",
+      "form": "codes"
+    },
+    "statement-rules": {
+      "design": "sidefx-foundry",
+      "file": "data/rules.json",
+      "count": "/statements",
+      "form": "digits"
+    },
+    "call-rules": {
+      "design": "sidefx-foundry",
+      "file": "data/rules.json",
+      "count": "/calls",
+      "form": "digits"
+    },
+    "expression-rules": {
+      "design": "sidefx-foundry",
+      "file": "data/rules.json",
+      "count": "/expressions",
+      "form": "digits"
+    },
+    "learned": {
+      "design": "sidefx-foundry",
+      "file": "data/rules.json",
+      "value": "/revisions/1/learned",
+      "form": "code"
+    },
+    "uses": {
+      "design": "sidefx-foundry",
+      "file": "data/uses.json",
+      "count": "/uses",
+      "form": "word"
+    },
+    "needs": {
+      "design": "sidefx-foundry",
+      "file": "data/needs.json",
+      "count": "/needs",
+      "form": "digits"
+    },
+    "beats": {
+      "map": "foundry",
+      "value": "/totals/beats",
+      "form": "digits"
+    },
+    "captures": {
+      "map": "foundry",
+      "value": "/totals/captures",
+      "form": "digits"
+    },
+    "panels": {
+      "map": "foundry",
+      "value": "/totals/panels",
+      "form": "word"
+    }
+  }
+}

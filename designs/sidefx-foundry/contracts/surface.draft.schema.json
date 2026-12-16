@@ -1,0 +1,142 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/designs/sidefx-foundry/surface.draft.json",
+  "title": "The foundry's words",
+  "type": "object",
+  "required": [
+    "title",
+    "place",
+    "shell",
+    "views",
+    "camera",
+    "measures",
+    "measure",
+    "estate",
+    "repository",
+    "inspect",
+    "writings",
+    "modules",
+    "verify",
+    "dock",
+    "kernel",
+    "player",
+    "panels"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "minLength": 1
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "place": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
+    },
+    "shell": {
+      "type": "object",
+      "required": [
+        "from",
+        "rail",
+        "added",
+        "client"
+      ]
+    },
+    "views": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "label",
+          "glyph",
+          "about"
+        ],
+        "properties": {
+          "id": {
+            "enum": [
+              "estate",
+              "repository",
+              "inspect",
+              "modules",
+              "verify"
+            ]
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1
+          },
+          "glyph": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "description": "A glyph of the app's sprite (src/views/workbench/icons.js)."
+          },
+          "about": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "measures": {
+      "type": "array",
+      "minItems": 8,
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "label",
+          "glyph",
+          "about"
+        ],
+        "properties": {
+          "id": {
+            "enum": [
+              "source",
+              "behavior",
+              "decisions",
+              "authority",
+              "duplication",
+              "dependency",
+              "semantics",
+              "retirement"
+            ]
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1
+          },
+          "glyph": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "description": "A glyph of the app's sprite (src/views/workbench/icons.js)."
+          },
+          "about": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "camera": {
+      "type": "object",
+      "required": [
+        "zoom-out",
+        "zoom-in",
+        "fit",
+        "expand"
+      ]
+    },
+    "player": {
+      "type": "object"
+    },
+    "panels": {
+      "type": "object"
+    }
+  }
+}

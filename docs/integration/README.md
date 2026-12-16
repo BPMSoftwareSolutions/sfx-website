@@ -21,7 +21,7 @@ A map and a coverage section can't drift, since the tool writes them. The prose 
 
 A number the prose needs and no data gives is pinned in the design first, held by the design's check (as the frontend kernel's inspection pins its writing's measures in `written.measures`), then quoted as a fact. Counts in a code block a plan hands over as text (a file listing, a row to paste) aren't quoted at all, since a fact marker there would be pasted with it.
 
-## The seven plans and their maps
+## The eight plans and their maps
 
 | Plan | Map | Designs it owns |
 |---|---|---|
@@ -32,6 +32,7 @@ A number the prose needs and no data gives is pinned in the design first, held b
 | [The capability experience](../capability-experience-integration.md#coverage-every-scene-and-screen-traced-and-proved) | [coverage/capability-experience.json](coverage/capability-experience.json) | Its run and alignment pages in every state of the repair walk, the second run, the empty state and the switch both ways |
 | [The frontend kernel](../frontend-kernel-integration.md#coverage-every-scene-and-screen-traced-and-proved) | [coverage/frontend-kernel.json](coverage/frontend-kernel.json) | The frontend kernel's conversion, document and IDE scenes (`navigation`, `playback-clock`, `load`, `stock`, `click`), its thirteen inspection scenes (`inspect-*`), its Files and Kernel screens, and the IDE's views each given the whole screen, played in the coding agent's place (Frontend kernel) |
 | [Troubleshooting from every angle](../troubleshooting-integration.md#coverage-every-scene-and-screen-traced-and-proved) | [coverage/troubleshooting.json](coverage/troubleshooting.json) | Every scene of troubleshooting, played in the agent's dock (Troubleshoot) across the shell's places |
+| [SideFX Foundry](../foundry-integration.md#coverage-every-scene-and-screen-traced-and-proved) | [coverage/foundry.json](coverage/foundry.json) | Every scene of the foundry, played on its place (SideFX Foundry): the organization connected, a repository's approval reconstructed into modules, proved against the original and replaced |
 
 Every scene of every design a plan names is owned by exactly one plan; the tool fails when one is owned by none or by two. Each plan's own section, between its coverage markers, is written by the tool from its map: the designs and where they play, every scene with its screens in order, the screens without a scene, the surfaces and their panels, the captures, and what is taken from the designs.
 
@@ -114,7 +115,7 @@ The agent runs the gate before it hands the plan back, and pastes its last lines
 |---|---|---|
 | A map in sfx-website | <!--fact:map-smallest-->31 KB<!--/fact--> (troubleshooting) to <!--fact:map-largest-->571 KB<!--/fact--> (the API catalogue) of JSON each, computed in a second or two from files already here; no read of the estate | The designs' scenes |
 | The beats' evidence | Nothing beyond the replay the plan already runs | The beats |
-| The captures | One page load and a replay per capture: <!--fact:captures-troubleshooting-->40<!--/fact--> for troubleshooting, <!--fact:captures-run-analysis-->142<!--/fact--> for Run Analysis, <!--fact:captures-frontend-kernel-->356<!--/fact--> for the frontend kernel, <!--fact:captures-coding-agent-->304<!--/fact--> for the coding agent, <!--fact:captures-capability-experience-->400<!--/fact--> for the experience, <!--fact:captures-sej-engine-->482<!--/fact--> for the shared engine, <!--fact:captures-api-catalogue-maintenance-->758<!--/fact--> for the API catalogue. Their time is measured at the first run and recorded in the plan's record. No inference | The screens, times clients, themes and sizes |
+| The captures | One page load and a replay per capture: <!--fact:captures-troubleshooting-->40<!--/fact--> for troubleshooting, <!--fact:captures-run-analysis-->142<!--/fact--> for Run Analysis, <!--fact:captures-frontend-kernel-->356<!--/fact--> for the frontend kernel, <!--fact:captures-coding-agent-->304<!--/fact--> for the coding agent, <!--fact:captures-capability-experience-->400<!--/fact--> for the experience, <!--fact:captures-sej-engine-->482<!--/fact--> for the shared engine, <!--fact:captures-api-catalogue-maintenance-->758<!--/fact--> for the API catalogue, <!--fact:captures-foundry-->50<!--/fact--> for the foundry. Their time is measured at the first run and recorded in the plan's record. No inference | The screens, times clients, themes and sizes |
 | The screenshots | About 150 to 400 KB each, kept under `.coverage/` on the machine that made them, never committed; the ledger names each by its SHA-256 | The captures |
 | The kernels' evidence | A few dozen bytes per provider drawn, on each capture of a screen that draws circuits; read from the drawing the capture already made | The providers each screen draws |
 | The ledger | A few hundred bytes per beat and per capture, committed | The map |

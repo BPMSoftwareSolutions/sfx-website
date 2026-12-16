@@ -1,0 +1,193 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "connect",
+  "use": "connect",
+  "title": "Connect the organization, and account for every repository",
+  "about": "An empty foundry connects BPMSoftwareSolutions through a token kept in the vault, lists its 157 repositories in lanes by language, and reads sfx-springboot: every file placed in an area, its four ways in found, and the capability they share. Simulated: no model is called and no run is admitted.",
+  "start": {
+    "view": "estate"
+  },
+  "chapters": [
+    {
+      "id": "empty",
+      "title": "An empty foundry",
+      "beats": [
+        {
+          "id": "open",
+          "say": "The foundry opens on the estate, and nothing's connected yet. Any repository an organization lists can become a source for it.",
+          "do": [
+            {
+              "hover": "view:estate"
+            }
+          ]
+        },
+        {
+          "id": "connect",
+          "say": "You press Connect GitHub. The foundry asks for read access, and the token for it stays in your vault.",
+          "do": [
+            {
+              "click": "connect"
+            }
+          ]
+        },
+        {
+          "id": "grant",
+          "say": "The agent only ever sees the vault's reference. The host puts the token in place when the foundry calls GitHub. You grant read access.",
+          "do": [
+            {
+              "hover": "grant"
+            },
+            {
+              "click": "grant"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "accounted",
+      "title": "Every repository accounted for",
+      "beats": [
+        {
+          "id": "list",
+          "by": "agent",
+          "say": "The agent lists the organization. Every repository becomes a chip, in lanes by language.",
+          "agent": {
+            "glyph": "globe",
+            "says": "I listed {org}: {repositories} repositories. {named} are named here; the other {unnamed} are private and kept by language and size only, since this page is public.",
+            "set": {
+              "discovered": true
+            },
+            "shows": [
+              {
+                "glyph": "folders",
+                "title": "{repositories} repositories",
+                "about": "Every repository the organization lists, read through the vault's reference."
+              }
+            ]
+          },
+          "do": [
+            {
+              "turn": "agent"
+            },
+            {
+              "hover": "lane:TypeScript"
+            }
+          ]
+        },
+        {
+          "id": "lanes",
+          "say": "Java and JavaScript have reading profiles, so they're read by rule. A lane with no profile yet is still listed and placed. It waits for someone to contribute one.",
+          "do": [
+            {
+              "hover": "lane:Java"
+            }
+          ]
+        },
+        {
+          "id": "source",
+          "say": "The measures start here. Source coverage counts the repositories reconstructed, and so far that's none.",
+          "do": [
+            {
+              "hover": "measure:source"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "start",
+      "title": "Where to start",
+      "beats": [
+        {
+          "id": "ask",
+          "say": "You ask the agent to start with sfx-springboot. It should find everything that approving a request involves, and report every way the new version behaves differently.",
+          "do": [
+            {
+              "type": "input:ask",
+              "text": "Connect to sfx-springboot. Discover every capability involved in approving an execution request, reconstruct its circuits, and report every behavioral difference."
+            },
+            {
+              "click": "ask:go"
+            }
+          ]
+        },
+        {
+          "id": "read",
+          "by": "agent",
+          "say": "The agent reads sfx-springboot. Every file gets placed, and four ways in turn out to reach the same method, approve.",
+          "agent": {
+            "glyph": "folder",
+            "says": "I read {repo} at {commit}. All {files} files are placed in an area. {ways} ways in reach WorkbenchService.approve(): the web route and three desktop screens. It calls {operations} Host operations, all served by sfx-api.",
+            "set": {
+              "read": true
+            },
+            "shows": [
+              {
+                "glyph": "cluster",
+                "title": "{ways} ways in, 1 shared capability",
+                "about": "WorkbenchController, DesktopWorkbench, NativeCapabilities and RecordActions all call approve()."
+              },
+              {
+                "glyph": "plug",
+                "title": "{operations} Host operations",
+                "about": "Each a provider on sfx-api."
+              }
+            ]
+          },
+          "do": [
+            {
+              "turn": "agent"
+            },
+            {
+              "hover": "repo:sfx-springboot"
+            }
+          ]
+        },
+        {
+          "id": "depends",
+          "say": "The repository is marked reconstructed now. Its arrow to sfx-api stands for the twelve Host operations it depends on.",
+          "do": [
+            {
+              "hover": "dep:sfx-api"
+            }
+          ]
+        },
+        {
+          "id": "open",
+          "say": "You open the repository. Every file has one area, and the tests are the evidence the cases will come from.",
+          "do": [
+            {
+              "click": "repo:sfx-springboot"
+            },
+            {
+              "hover": "area:tests"
+            }
+          ]
+        },
+        {
+          "id": "group",
+          "say": "Each way in is a circuit of its own. All four hand the same request to approve, and approve asks sfx-api to admit the run.",
+          "do": [
+            {
+              "hover": "chip:approve"
+            }
+          ]
+        },
+        {
+          "id": "end",
+          "say": "Source coverage now reads every file placed, and approve is ready to read.",
+          "do": [
+            {
+              "hover": "measure:source"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "ends": {
+    "read": true,
+    "view": "repository"
+  }
+}

@@ -1,0 +1,141 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/designs/sidefx-foundry/look.draft.json",
+  "title": "The foundry's measures, as data",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "player",
+    "camera",
+    "board",
+    "estate",
+    "panels"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "minLength": 1
+    },
+    "player": {
+      "type": "object"
+    },
+    "camera": {
+      "type": "object",
+      "required": [
+        "controls",
+        "step",
+        "wheel",
+        "drag",
+        "canvas"
+      ],
+      "properties": {
+        "controls": {
+          "const": [
+            "zoom-out",
+            "zoom-in",
+            "fit",
+            "expand"
+          ]
+        }
+      }
+    },
+    "board": {
+      "type": "object",
+      "required": [
+        "pad",
+        "title",
+        "gap",
+        "chip"
+      ],
+      "properties": {
+        "chip": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "w",
+            "h",
+            "inset",
+            "head",
+            "foot"
+          ],
+          "properties": {
+            "w": {
+              "type": "number",
+              "minimum": 0
+            },
+            "h": {
+              "type": "number",
+              "minimum": 0
+            },
+            "inset": {
+              "type": "number",
+              "minimum": 0
+            },
+            "head": {
+              "type": "number",
+              "minimum": 0
+            },
+            "foot": {
+              "type": "number",
+              "minimum": 0
+            }
+          }
+        }
+      }
+    },
+    "estate": {
+      "type": "object",
+      "required": [
+        "cols",
+        "board"
+      ]
+    },
+    "panels": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "selector",
+          "edge",
+          "variable",
+          "min",
+          "max",
+          "size"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "selector": {
+            "type": "string",
+            "minLength": 1
+          },
+          "edge": {
+            "enum": [
+              "left",
+              "right",
+              "top",
+              "bottom"
+            ]
+          },
+          "variable": {
+            "type": "string",
+            "pattern": "^--"
+          },
+          "min": {
+            "type": "integer"
+          },
+          "max": {
+            "type": "integer"
+          },
+          "size": {
+            "type": "integer"
+          }
+        }
+      }
+    }
+  }
+}
