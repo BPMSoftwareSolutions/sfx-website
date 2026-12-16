@@ -145,6 +145,33 @@
       "size": 440
     },
     {
+      "id": "inselection",
+      "selector": "#fk .fk-insel",
+      "edge": "right",
+      "variable": "--fk-insel",
+      "min": 260,
+      "max": 1100,
+      "size": 430
+    },
+    {
+      "id": "inunder",
+      "selector": "#fk .fk-inlow",
+      "edge": "top",
+      "variable": "--fk-inlow",
+      "min": 160,
+      "max": 1200,
+      "size": 320
+    },
+    {
+      "id": "insource",
+      "selector": "#fk .fk-inleft",
+      "edge": "right",
+      "variable": "--fk-inleft",
+      "min": 320,
+      "max": 1400,
+      "size": 540
+    },
+    {
       "id": "player",
       "selector": ".player",
       "edge": "top",
@@ -153,5 +180,8 @@
       "max": 600,
       "size": 140
     }
-  ]
+  ],
+  "inspect": {
+    "mark": 1.5
+  }
 }

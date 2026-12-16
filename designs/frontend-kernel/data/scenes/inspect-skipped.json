@@ -1,0 +1,138 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "inspect-skipped",
+  "inspects": "run-analysis-app",
+  "opens": "/circuit/agent?file=run-analysis%2Fapp.js&pair=0fe0488665bb.06cf101c57f3&at=605:257-259&step=global-25&case=skipped-hour&visit=from",
+  "title": "A matching case and a skipped branch",
+  "about": "A reviewer opens the link the first review kept: the same pair, selection, case and visit. Changing only the input to half past three, just after the clocks moved, every observation matches, and NaN's branch is skipped in that case, so nothing is carried over from the case before. The taken arm, the indexed read, matched. The second visit, To, tells its own story, and a malformed To is a current counterexample that acknowledging doesn't clear.",
+  "start": {
+    "screen": "inspect"
+  },
+  "chapters": [
+    {
+      "id": "reopen",
+      "title": "From the link",
+      "beats": [
+        {
+          "id": "reopened",
+          "say": "A reviewer sent you the link, and you open it. The same selection comes back with the pair, the case and the visit it had. It still differs on NaN in Skipped hour.",
+          "do": [
+            {
+              "hover": "qa:agree"
+            }
+          ]
+        },
+        {
+          "id": "input",
+          "say": "You change only the input. From becomes three thirty, just after the clocks moved forward, and To stays empty.",
+          "do": [
+            {
+              "type": "input:insp-from",
+              "text": "2026-03-08 03:30:00"
+            }
+          ]
+        },
+        {
+          "id": "apply",
+          "say": "Apply runs both sides again. This input is the retained case After the transition, and every observation matches. The From value is half past seven in the morning, U T C, on both sides.",
+          "do": [
+            {
+              "click": "apply"
+            }
+          ]
+        },
+        {
+          "id": "skipped",
+          "say": "NaN is skipped in this case. The test on x s length held, so neither side reached the global read. Nothing from the earlier case is carried over to it.",
+          "do": [
+            {
+              "hover": "qa:agree"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "taken",
+      "title": "The arm that ran",
+      "beats": [
+        {
+          "id": "item",
+          "say": "The arm that ran is the indexed read. Pressing read twenty three on the circuit moves the original to that read on line six oh five. It matched in this case.",
+          "do": [
+            {
+              "click": "part:operation:read-23"
+            },
+            {
+              "hover": "qa:agree"
+            }
+          ]
+        },
+        {
+          "id": "observed",
+          "say": "Its observation opens over the circuit, and both sides read the same number of ticks. The original's comes from its own time rule, and the expressions' comes from their run through the kernel.",
+          "do": [
+            {
+              "click": "obs:item"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "visit",
+      "title": "The other visit",
+      "beats": [
+        {
+          "id": "to",
+          "say": "You switch to visit two, the To field. Its input is empty, so read returned null straight away. On this visit the indexed read never ran on either side.",
+          "do": [
+            {
+              "click": "visit:to"
+            },
+            {
+              "hover": "qa:agree"
+            }
+          ]
+        },
+        {
+          "id": "malformed",
+          "say": "Next you type a malformed To, three slash eight four p m, and apply it. That's the retained case Malformed To. You switch to the To visit, where the difference is.",
+          "do": [
+            {
+              "type": "input:insp-to",
+              "text": "3/8 4pm"
+            },
+            {
+              "click": "apply"
+            },
+            {
+              "click": "visit:to"
+            }
+          ]
+        },
+        {
+          "id": "first",
+          "say": "First difference is the global read again, this time on the To visit, with NaN in the original and null in the expressions. The file still says Behavior differs, with two current counterexamples.",
+          "do": [
+            {
+              "click": "first"
+            },
+            {
+              "hover": "fv:differs"
+            }
+          ]
+        },
+        {
+          "id": "ack",
+          "say": "You acknowledge the finding, which records that you've seen it. Its evidence and its verdict stay exactly as they were, so it still differs and the file still says so.",
+          "do": [
+            {
+              "click": "ack"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

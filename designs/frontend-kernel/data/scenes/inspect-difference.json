@@ -1,0 +1,280 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "inspect-difference",
+  "inspects": "run-analysis-app",
+  "title": "Inspect a converted file with a difference",
+  "about": "The run analysis controller is converted: the reader wrote all of it at rules revision 39, and its SEJ is saved. A passing structural example hid a difference on one line. This scene follows that line from the original to its circuit and its saved SEJ as one selection, compares the two on the skipped hour of 8 March 2026 in New York, keeps the review as a link, and shows what a reviewer sees when the saved trace has positions by line only.",
+  "start": {
+    "screen": "files"
+  },
+  "chapters": [
+    {
+      "id": "where",
+      "title": "Where the code went",
+      "beats": [
+        {
+          "id": "open",
+          "say": "The run analysis controller is converted. You open it from Console files to see where one line of it went.",
+          "do": [
+            {
+              "click": "folder:run-analysis"
+            },
+            {
+              "click": "insp:run-analysis-app"
+            }
+          ]
+        },
+        {
+          "id": "file",
+          "say": "Before anything is selected, the file answers for itself. It's converted, and its behavior differs in two cases a comparison kept. Coverage is incomplete too, because the repeated hour in November has never been visited.",
+          "do": [
+            {
+              "hover": "fv:saved"
+            },
+            {
+              "hover": "fv:differs"
+            },
+            {
+              "hover": "fv:incomplete"
+            }
+          ]
+        },
+        {
+          "id": "line",
+          "say": "You go to line six oh five. It's the read helper inside time of, written all on one line.",
+          "do": [
+            {
+              "type": "input:insp-goto",
+              "text": "605"
+            },
+            {
+              "click": "goto"
+            }
+          ]
+        },
+        {
+          "id": "nan",
+          "say": "Clicking NaN near the end selects just that name. It went to two steps, when twenty four and global twenty five. The first is the guard that holds when no instant was found, and the second asks the page for NaN.",
+          "do": [
+            {
+              "click": "at:605:257"
+            }
+          ]
+        },
+        {
+          "id": "where",
+          "say": "Each step is tied to NaN by its own columns, so where it went is exact. Exact only says where the code went, not that its behavior is right.",
+          "do": [
+            {
+              "hover": "qa:where"
+            }
+          ]
+        },
+        {
+          "id": "field",
+          "say": "The second destination opens. Its field is the name, and its pointer is resolved by name in the pinned circuit. This step is the saved writing itself, just as the brief quotes it.",
+          "do": [
+            {
+              "click": "dest:2"
+            }
+          ]
+        },
+        {
+          "id": "why",
+          "say": "Why was this step written? The controller binding rule wrote it at revision thirty nine, as a call to the page's embody provider. The Node page kernel runs it only when its arm is taken and nothing has returned yet. Value twenty six reads its answer.",
+          "do": [
+            {
+              "click": "why"
+            }
+          ]
+        },
+        {
+          "id": "fromwall",
+          "say": "Now from wall, earlier on the same line. Clicking that name selects the whole call, and it went to import twelve. Its fields hold the function's name and its argument s, and z comes captured from time of.",
+          "do": [
+            {
+              "click": "at:605:181"
+            }
+          ]
+        },
+        {
+          "id": "back",
+          "say": "Back takes you to NaN again, as you left it, with global twenty five still open.",
+          "do": [
+            {
+              "click": "back"
+            }
+          ]
+        },
+        {
+          "id": "conditional",
+          "say": "The breadcrumb widens the selection to the whole conditional. Thirteen steps are numbered in evaluation order, from reading x s length to value twenty six. Value twenty six chooses between the two arms.",
+          "do": [
+            {
+              "click": "crumb:118"
+            }
+          ]
+        },
+        {
+          "id": "producer",
+          "say": "You open value twenty six. Its else arm reads the answer of global twenty five. Following that reference goes to the step that produced it, and the original goes back to NaN.",
+          "do": [
+            {
+              "click": "dest:13"
+            },
+            {
+              "click": "ref:global-25"
+            }
+          ]
+        },
+        {
+          "id": "visits",
+          "say": "Time of calls this function twice, on line six oh six. Apply fifty seven reads the From field, and apply sixty eight reads To. Each call is a visit of its own, and a comparison always belongs to one.",
+          "do": [
+            {
+              "hover": "visit:from"
+            },
+            {
+              "hover": "visit:to"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "agree",
+      "title": "What it did",
+      "beats": [
+        {
+          "id": "case",
+          "say": "Now for the comparison. You choose Skipped hour, half past two on the eighth of March, twenty twenty six. That never happens in New York, because the clocks go from one fifty nine straight to three.",
+          "do": [
+            {
+              "click": "case:skipped-hour"
+            }
+          ]
+        },
+        {
+          "id": "apply",
+          "say": "Apply runs both sides on that input, with the same zone, clock and data. The original runs in its page, and its expressions run through the frontend kernel. Each side's observations come back in its own order.",
+          "do": [
+            {
+              "click": "apply"
+            }
+          ]
+        },
+        {
+          "id": "differs",
+          "say": "For NaN on the From visit, the answer is now Differs. The original read NaN, a number that isn't finite, while the expressions got null back from the page.",
+          "do": [
+            {
+              "hover": "qa:agree"
+            }
+          ]
+        },
+        {
+          "id": "first",
+          "say": "First difference goes to the earliest disagreement, the global read at global twenty five. Both sides open over the circuit. The last match before it was x s length, zero on both sides.",
+          "do": [
+            {
+              "click": "first"
+            }
+          ]
+        },
+        {
+          "id": "changed",
+          "say": "What changed is laid out under the comparison. The original kept NaN, so its time chip shows NaN where a date should be. The expressions kept null and drew no chip, and both sides sent the same read. The null comes from the adapter, which writes a number that isn't finite as null.",
+          "do": [
+            {
+              "click": "changed"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "share",
+      "title": "Keep the review",
+      "beats": [
+        {
+          "id": "copy",
+          "say": "Copy link names this review by reference, from the file and the pair to the case and the visit. It carries none of the source text, payloads or credentials.",
+          "do": [
+            {
+              "click": "link:copy"
+            }
+          ]
+        },
+        {
+          "id": "reopen",
+          "say": "Opening the link brings back the same selection, case and visit. Opening and reloading only read, so nothing starts a reader job or a comparison.",
+          "do": [
+            {
+              "click": "link:open"
+            }
+          ]
+        },
+        {
+          "id": "back",
+          "say": "Back still works after the reload. It goes to the value step you came from, and Forward brings NaN back.",
+          "do": [
+            {
+              "click": "back"
+            },
+            {
+              "click": "forward"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "line",
+      "title": "Line only",
+      "beats": [
+        {
+          "id": "positions",
+          "say": "The ranges so far are what this design asks the saved trace to keep. Today's trace credits each step to a line and records no columns. You switch Positions to Saved trace.",
+          "do": [
+            {
+              "click": "precision:line"
+            }
+          ]
+        },
+        {
+          "id": "lineonly",
+          "say": "The same click on NaN now selects the whole line. The trace credits thirty entries to line six oh five, twenty eight in read and two in time of. Nothing says which part of the line each came from, so the answer is Line only, with no exact claim.",
+          "do": [
+            {
+              "click": "at:605:257"
+            },
+            {
+              "hover": "qa:where"
+            }
+          ]
+        },
+        {
+          "id": "ringed",
+          "say": "On the circuit, every step the trace credits to the line is ringed, and none is numbered. Did it agree can't be tied to the selection either, so it says that plainly.",
+          "do": [
+            {
+              "hover": "qa:agree"
+            }
+          ]
+        },
+        {
+          "id": "exact",
+          "say": "Switching back to Proposed ranges, you click NaN again. It's tied exactly, and its difference in Skipped hour stays open as this file's evidence.",
+          "do": [
+            {
+              "click": "precision:exact"
+            },
+            {
+              "click": "at:605:257"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

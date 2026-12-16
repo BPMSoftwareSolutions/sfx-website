@@ -98,8 +98,12 @@ function stand() {
   const says = /** @type {HTMLElement | null} */ (app.querySelector('.fk-says'));
   if (says && says.dataset.n !== shownTurn) says.scrollTop = says.scrollHeight;
   shownTurn = says?.dataset.n ?? '';
+  // A row a press opened (data-stand) is brought into its pane's view once; a person's own scroll is left alone after.
+  const opened = /** @type {HTMLElement | null} */ (app.querySelector('[data-stand]')), stood = opened?.dataset.stand ?? '';
+  if (opened && stood !== shownStand) within(opened);
+  shownStand = stood;
 }
-let shownSel = /** @type {string | null} */ (null), shownHit = '', shownTurn = '', shownUi = '';
+let shownSel = /** @type {string | null} */ (null), shownHit = '', shownTurn = '', shownUi = '', shownStand = '';
 const camera = boardCamera(app, D.look.camera, () => hooks.speed);
 /** A part brought into the view of whatever scrolls it inside its panel: a line of the editor, a row of a pane. @param {Element | null} x */
 function within(x) {

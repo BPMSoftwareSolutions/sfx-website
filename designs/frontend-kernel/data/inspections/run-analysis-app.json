@@ -1,0 +1,2236 @@
+{
+  "$schema": "../../contracts/inspection.draft.schema.json",
+  "id": "run-analysis-app",
+  "file": "run-analysis/app.js",
+  "listing": "run-analysis/app.js",
+  "about": "The worked inspection of sfx-platform's brief (Inspect a JavaScript to SEJ conversion, 16 December 2026): the console's run-analysis controller as the reader wrote it at rules revision 39, one selection across the original, its circuit and its saved SEJ, and the skipped-hour comparison that a passing structural example concealed.",
+  "original": {
+    "path": "run-analysis/js/app.js",
+    "text": "run-analysis-app/app.js",
+    "digest": "sha256:0fe0488665bb",
+    "taken": {
+      "from": "sfx-platform",
+      "commit": "dbe6c175",
+      "on": "2026-12-16"
+    }
+  },
+  "writing": {
+    "digest": "sha256:06cf101c57f3",
+    "reader": {
+      "run": "1275ca8e-7faf-1756-317b-889e66596a54",
+      "rules": 39
+    },
+    "was": {
+      "run": "f4f0f048-36aa-2530-c251-dbf6f8773964",
+      "rules": 38,
+      "state": "partial",
+      "finding": "import-ring"
+    },
+    "state": "converted",
+    "rules": {
+      "controller-port": {
+        "of": "boundary",
+        "says": "Run {name} on the page instance that owns this port."
+      },
+      "controller-test": {
+        "of": "branch",
+        "says": "Only the selected branch can reach a call or return."
+      },
+      "controller-value": {
+        "of": "normalization",
+        "says": "Compute a value using this port's input and the answers before it."
+      },
+      "controller-binding": {
+        "of": "boundary",
+        "says": "Exchange data at a declared page binding. A caller's reference stays on its page."
+      }
+    }
+  },
+  "composed": "The circuit run-analysis-app-read is design data: the steps the reader's controller rules write for line 605 at revision 39, each named by its stem and the source's own counter as the writer names it. The brief's own references land where the brief has them (completion-11, import-12, test-15, read-23, when-24, global-25 and value-26), and global-25 is the saved step as the brief quotes it, held to be the same. The saved writing itself is retained in sfx-platform.",
+  "circuits": [
+    {
+      "id": "run-analysis-app-read",
+      "port": "read",
+      "says": "read",
+      "saved": {
+        "global-25": {
+          "pointer": "/sources/run-analysis-app-read/steps/24",
+          "step": {
+            "name": "global-25",
+            "expression": {
+              "op": "object",
+              "fields": {
+                "action": "global",
+                "name": "NaN"
+              }
+            },
+            "provider": "embody",
+            "when": {
+              "op": "if",
+              "when": {
+                "op": "path",
+                "path": "when-24"
+              },
+              "then": {
+                "op": "structural-equals",
+                "left": {
+                  "op": "path",
+                  "path": "completion-11"
+                },
+                "right": null
+              },
+              "else": false
+            }
+          }
+        }
+      },
+      "source": {
+        "id": "run-analysis-app-read",
+        "intent": "Run read on the page instance that owns this port.",
+        "given": [
+          {
+            "name": "s"
+          },
+          {
+            "name": "pick"
+          },
+          {
+            "name": "captures",
+            "type": "object"
+          }
+        ],
+        "steps": [
+          {
+            "name": "value-1",
+            "expression": {
+              "op": "if",
+              "when": {
+                "op": "if",
+                "when": {
+                  "op": "if",
+                  "when": {
+                    "op": "structural-equals",
+                    "left": {
+                      "op": "path",
+                      "path": "s"
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": {
+                        "absent": true
+                      }
+                    }
+                  },
+                  "then": false,
+                  "else": true
+                },
+                "then": {
+                  "op": "if",
+                  "when": {
+                    "op": "path",
+                    "path": "s"
+                  },
+                  "then": true,
+                  "else": false
+                },
+                "else": false
+              },
+              "then": false,
+              "else": true
+            }
+          },
+          {
+            "name": "test-2",
+            "expression": {
+              "op": "if",
+              "when": {
+                "op": "if",
+                "when": {
+                  "op": "structural-equals",
+                  "left": {
+                    "op": "path",
+                    "path": "value-1"
+                  },
+                  "right": {
+                    "op": "literal",
+                    "value": {
+                      "absent": true
+                    }
+                  }
+                },
+                "then": false,
+                "else": true
+              },
+              "then": {
+                "op": "if",
+                "when": {
+                  "op": "path",
+                  "path": "value-1"
+                },
+                "then": true,
+                "else": false
+              },
+              "else": false
+            }
+          },
+          {
+            "name": "when-3",
+            "expression": {
+              "op": "path",
+              "path": "test-2"
+            }
+          },
+          {
+            "name": "completion-4",
+            "expression": {
+              "op": "if",
+              "when": {
+                "op": "path",
+                "path": "when-3"
+              },
+              "then": {
+                "op": "object",
+                "fields": {
+                  "kind": "return",
+                  "value": null
+                }
+              },
+              "else": null
+            }
+          },
+          {
+            "name": "pattern-5",
+            "provider": "embody",
+            "expression": {
+              "op": "object",
+              "fields": {
+                "action": "pattern",
+                "pattern": "Z|[+-]\\d{2}:\\d{2}$",
+                "flags": ""
+              }
+            },
+            "when": {
+              "op": "structural-equals",
+              "left": {
+                "op": "path",
+                "path": "completion-4"
+              },
+              "right": null
+            }
+          },
+          {
+            "name": "method-6",
+            "provider": "embody",
+            "expression": {
+              "op": "object",
+              "fields": {
+                "action": "method",
+                "receiver": {
+                  "op": "path",
+                  "path": "s"
+                },
+                "name": "trim",
+                "optional": false,
+                "args": {
+                  "op": "array",
+                  "items": []
+                }
+              }
+            },
+            "when": {
+              "op": "structural-equals",
+              "left": {
+                "op": "path",
+                "path": "completion-4"
+              },
+              "right": null
+            }
+          },
+          {
+            "name": "method-7",
+            "provider": "embody",
+            "expression": {
+              "op": "object",
+              "fields": {
+                "action": "method",
+                "receiver": {
+                  "op": "path",
+                  "path": "pattern-5.value.item"
+                },
+                "name": "test",
+                "optional": false,
+                "args": {
+                  "op": "array",
+                  "items": [
+                    {
+                      "op": "object",
+                      "fields": {
+                        "item": {
+                          "op": "path",
+                          "path": "method-6.value.item"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "when": {
+              "op": "structural-equals",
+              "left": {
+                "op": "path",
+                "path": "completion-4"
+              },
+              "right": null
+            }
+          },
+          {
+            "name": "test-8",
+            "expression": {
+              "op": "if",
+              "when": {
+                "op": "if",
+                "when": {
+                  "op": "structural-equals",
+                  "left": {
+                    "op": "path",
+                    "path": "method-7.value.item"
+                  },
+                  "right": {
+                    "op": "literal",
+                    "value": {
+                      "absent": true
+                    }
+                  }
+                },
+                "then": false,
+                "else": true
+              },
+              "then": {
+                "op": "if",
+                "when": {
+                  "op": "path",
+                  "path": "method-7.value.item"
+                },
+                "then": true,
+                "else": false
+              },
+              "else": false
+            }
+          },
+          {
+            "name": "when-9",
+            "expression": {
+              "op": "path",
+              "path": "test-8"
+            }
+          },
+          {
+            "name": "import-10",
+            "provider": "embody",
+            "expression": {
+              "op": "object",
+              "fields": {
+                "action": "import",
+                "name": "ticksOf",
+                "args": {
+                  "op": "array",
+                  "items": [
+                    {
+                      "op": "object",
+                      "fields": {
+                        "item": {
+                          "op": "path",
+                          "path": "s"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "when": {
+              "op": "if",
+              "when": {
+                "op": "path",
+                "path": "when-9"
+              },
+              "then": {
+                "op": "structural-equals",
+                "left": {
+                  "op": "path",
+                  "path": "completion-4"
+                },
+                "right": null
+              },
+              "else": false
+            }
+          },
+          {
+            "name": "completion-11",
+            "expression": {
+              "op": "if",
+              "when": {
+                "op": "if",
+                "when": {
+                  "op": "path",
+                  "path": "when-9"
+                },
+                "then": {
+                  "op": "structural-equals",
+                  "left": {
+                    "op": "path",
+                    "path": "completion-4"
+                  },
+                  "right": null
+                },
+                "else": false
+              },
+              "then": {
+                "op": "object",
+                "fields": {
+                  "kind": "return",
+                  "value": {
+                    "op": "path",
+                    "path": "import-10.value.item"
+                  }
+                }
+              },
+              "else": {
+                "op": "path",
+                "path": "completion-4"
+              }
+            }
+          },
+          {
+            "name": "import-12",
+            "provider": "embody",
+            "expression": {
+              "op": "object",
+              "fields": {
+                "action": "import",
+                "name": "fromWall",
+                "args": {
+                  "op": "array",
+                  "items": [
+                    {
+                      "op": "object",
+                      "fields": {
+                        "item": {
+                          "op": "path",
+                          "path": "s"
+                        }
+                      }
+                    },
+                    {
+                      "op": "object",
+                      "fields": {
+                        "item": {
+                          "op": "path",
+                          "path": "captures.z"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "when": {
+              "op": "structural-equals",
+              "left": {
+                "op": "path",
+                "path": "completion-11"
+              },
+              "right": null
+            }
+          },
+          {
+            "name": "let-13",
+            "expression": {
+              "op": "if",
+              "when": {
+                "op": "structural-equals",
+                "left": {
+                  "op": "path",
+                  "path": "completion-11"
+                },
+                "right": null
+              },
+              "then": {
+                "op": "path",
+                "path": "import-12.value.item"
+              },
+              "else": {
+                "op": "literal",
+                "value": {
+                  "absent": true
+                }
+              }
+            }
+          },
+          {
+            "name": "read-14",
+            "provider": "embody",
+            "expression": {
+              "op": "object",
+              "fields": {
+                "action": "read",
+                "receiver": {
+                  "op": "path",
+                  "path": "let-13"
+                },
+                "name": "length"
+              }
+            },
+            "when": {
+              "op": "structural-equals",
+              "left": {
+                "op": "path",
+                "path": "completion-11"
+              },
+              "right": null
+            }
+          },
+          {
+            "name": "test-15",
+            "expression": {
+              "op": "if",
+              "when": {
+                "op": "if",
+                "when": {
+                  "op": "structural-equals",
+                  "left": {
+                    "op": "path",
+                    "path": "read-14.value.item"
+                  },
+                  "right": {
+                    "op": "literal",
+                    "value": {
+                      "absent": true
+                    }
+                  }
+                },
+                "then": false,
+                "else": true
+              },
+              "then": {
+                "op": "if",
+                "when": {
+                  "op": "path",
+                  "path": "read-14.value.item"
+                },
+                "then": true,
+                "else": false
+              },
+              "else": false
+            }
+          },
+          {
+            "name": "when-16",
+            "expression": {
+              "op": "path",
+              "path": "test-15"
+            }
+          },
+          {
+            "name": "test-17",
+            "expression": {
+              "op": "if",
+              "when": {
+                "op": "structural-equals",
+                "left": {
+                  "op": "path",
+                  "path": "pick"
+                },
+                "right": {
+                  "op": "literal",
+                  "value": {
+                    "absent": true
+                  }
+                }
+              },
+              "then": true,
+              "else": {
+                "op": "structural-equals",
+                "left": {
+                  "op": "path",
+                  "path": "pick"
+                },
+                "right": null
+              }
+            }
+          },
+          {
+            "name": "when-18",
+            "expression": {
+              "op": "if",
+              "when": {
+                "op": "path",
+                "path": "when-16"
+              },
+              "then": {
+                "op": "path",
+                "path": "test-17"
+              },
+              "else": false
+            }
+          },
+          {
+            "name": "value-19",
+            "expression": {
+              "op": "if",
+              "when": {
+                "op": "if",
+                "when": {
+                  "op": "path",
+                  "path": "when-16"
+                },
+                "then": {
+                  "op": "structural-equals",
+                  "left": {
+                    "op": "path",
+                    "path": "completion-11"
+                  },
+                  "right": null
+                },
+                "else": false
+              },
+              "then": {
+                "op": "if",
+                "when": {
+                  "op": "path",
+                  "path": "test-17"
+                },
+                "then": 0,
+                "else": {
+                  "op": "path",
+                  "path": "pick"
+                }
+              },
+              "else": null
+            }
+          },
+          {
+            "name": "read-20",
+            "provider": "embody",
+            "expression": {
+              "op": "object",
+              "fields": {
+                "action": "read",
+                "receiver": {
+                  "op": "path",
+                  "path": "let-13"
+                },
+                "name": "length"
+              }
+            },
+            "when": {
+              "op": "if",
+              "when": {
+                "op": "path",
+                "path": "when-16"
+              },
+              "then": {
+                "op": "structural-equals",
+                "left": {
+                  "op": "path",
+                  "path": "completion-11"
+                },
+                "right": null
+              },
+              "else": false
+            }
+          },
+          {
+            "name": "operate-21",
+            "provider": "embody",
+            "expression": {
+              "op": "object",
+              "fields": {
+                "action": "operate",
+                "name": "-",
+                "args": {
+                  "op": "array",
+                  "items": [
+                    {
+                      "op": "object",
+                      "fields": {
+                        "item": {
+                          "op": "path",
+                          "path": "read-20.value.item"
+                        }
+                      }
+                    },
+                    {
+                      "op": "object",
+                      "fields": {
+                        "item": 1
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "when": {
+              "op": "if",
+              "when": {
+                "op": "path",
+                "path": "when-16"
+              },
+              "then": {
+                "op": "structural-equals",
+                "left": {
+                  "op": "path",
+                  "path": "completion-11"
+                },
+                "right": null
+              },
+              "else": false
+            }
+          },
+          {
+            "name": "static-22",
+            "provider": "embody",
+            "expression": {
+              "op": "object",
+              "fields": {
+                "action": "static",
+                "name": "Math.min",
+                "args": {
+                  "op": "array",
+                  "items": [
+                    {
+                      "op": "object",
+                      "fields": {
+                        "item": {
+                          "op": "path",
+                          "path": "value-19"
+                        }
+                      }
+                    },
+                    {
+                      "op": "object",
+                      "fields": {
+                        "item": {
+                          "op": "path",
+                          "path": "operate-21.value.item"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "when": {
+              "op": "if",
+              "when": {
+                "op": "path",
+                "path": "when-16"
+              },
+              "then": {
+                "op": "structural-equals",
+                "left": {
+                  "op": "path",
+                  "path": "completion-11"
+                },
+                "right": null
+              },
+              "else": false
+            }
+          },
+          {
+            "name": "read-23",
+            "provider": "embody",
+            "expression": {
+              "op": "object",
+              "fields": {
+                "action": "read",
+                "receiver": {
+                  "op": "path",
+                  "path": "let-13"
+                },
+                "name": {
+                  "op": "path",
+                  "path": "static-22.value.item"
+                }
+              }
+            },
+            "when": {
+              "op": "if",
+              "when": {
+                "op": "path",
+                "path": "when-16"
+              },
+              "then": {
+                "op": "structural-equals",
+                "left": {
+                  "op": "path",
+                  "path": "completion-11"
+                },
+                "right": null
+              },
+              "else": false
+            }
+          },
+          {
+            "name": "when-24",
+            "expression": {
+              "op": "if",
+              "when": {
+                "op": "path",
+                "path": "test-15"
+              },
+              "then": false,
+              "else": true
+            }
+          },
+          {
+            "name": "global-25",
+            "expression": {
+              "op": "object",
+              "fields": {
+                "action": "global",
+                "name": "NaN"
+              }
+            },
+            "provider": "embody",
+            "when": {
+              "op": "if",
+              "when": {
+                "op": "path",
+                "path": "when-24"
+              },
+              "then": {
+                "op": "structural-equals",
+                "left": {
+                  "op": "path",
+                  "path": "completion-11"
+                },
+                "right": null
+              },
+              "else": false
+            }
+          },
+          {
+            "name": "value-26",
+            "expression": {
+              "op": "if",
+              "when": {
+                "op": "structural-equals",
+                "left": {
+                  "op": "path",
+                  "path": "completion-11"
+                },
+                "right": null
+              },
+              "then": {
+                "op": "if",
+                "when": {
+                  "op": "path",
+                  "path": "test-15"
+                },
+                "then": {
+                  "op": "path",
+                  "path": "read-23.value.item"
+                },
+                "else": {
+                  "op": "path",
+                  "path": "global-25.value.item"
+                }
+              },
+              "else": null
+            }
+          },
+          {
+            "name": "completion-27",
+            "expression": {
+              "op": "if",
+              "when": {
+                "op": "structural-equals",
+                "left": {
+                  "op": "path",
+                  "path": "completion-11"
+                },
+                "right": null
+              },
+              "then": {
+                "op": "object",
+                "fields": {
+                  "kind": "return",
+                  "value": {
+                    "op": "path",
+                    "path": "value-26"
+                  }
+                }
+              },
+              "else": {
+                "op": "path",
+                "path": "completion-11"
+              }
+            }
+          },
+          {
+            "name": "answer",
+            "expression": {
+              "op": "object",
+              "fields": {
+                "failed": {
+                  "op": "structural-equals",
+                  "left": {
+                    "op": "path",
+                    "path": "completion-27.kind"
+                  },
+                  "right": "throw"
+                },
+                "value": {
+                  "op": "if",
+                  "when": {
+                    "op": "structural-equals",
+                    "left": {
+                      "op": "path",
+                      "path": "completion-27"
+                    },
+                    "right": null
+                  },
+                  "then": {
+                    "op": "literal",
+                    "value": {
+                      "absent": true
+                    }
+                  },
+                  "else": {
+                    "op": "path",
+                    "path": "completion-27.value"
+                  }
+                }
+              }
+            }
+          }
+        ],
+        "outcomes": [
+          {
+            "id": "RETURNED",
+            "classification": "success",
+            "when": true
+          }
+        ]
+      },
+      "trace": [
+        {
+          "at": "value-1",
+          "by": "rule",
+          "form": "op:if",
+          "rule": "controller-value",
+          "n": 39,
+          "line": 605
+        },
+        {
+          "at": "test-2",
+          "by": "rule",
+          "form": "op:if",
+          "rule": "controller-test",
+          "n": 39,
+          "line": 605
+        },
+        {
+          "at": "when-3",
+          "by": "rule",
+          "form": "op:path",
+          "rule": "controller-test",
+          "n": 39,
+          "line": 605
+        },
+        {
+          "at": "completion-4",
+          "by": "rule",
+          "form": "op:if",
+          "rule": "controller-test",
+          "n": 39,
+          "line": 605
+        },
+        {
+          "at": "pattern-5",
+          "by": "rule",
+          "form": "port:pattern",
+          "rule": "controller-binding",
+          "n": 39,
+          "line": 605
+        },
+        {
+          "at": "method-6",
+          "by": "rule",
+          "form": "port:method",
+          "rule": "controller-binding",
+          "n": 39,
+          "line": 605
+        },
+        {
+          "at": "method-7",
+          "by": "rule",
+          "form": "port:method",
+          "rule": "controller-binding",
+          "n": 39,
+          "line": 605
+        },
+        {
+          "at": "test-8",
+          "by": "rule",
+          "form": "op:if",
+          "rule": "controller-test",
+          "n": 39,
+          "line": 605
+        },
+        {
+          "at": "when-9",
+          "by": "rule",
+          "form": "op:path",
+          "rule": "controller-test",
+          "n": 39,
+          "line": 605
+        },
+        {
+          "at": "import-10",
+          "by": "rule",
+          "form": "port:import",
+          "rule": "controller-binding",
+          "n": 39,
+          "line": 605
+        },
+        {
+          "at": "completion-11",
+          "by": "rule",
+          "form": "op:if",
+          "rule": "controller-test",
+          "n": 39,
+          "line": 605
+        },
+        {
+          "at": "import-12",
+          "by": "rule",
+          "form": "port:import",
+          "rule": "controller-binding",
+          "n": 39,
+          "line": 605
+        },
+        {
+          "at": "let-13",
+          "by": "rule",
+          "form": "op:if",
+          "rule": "controller-value",
+          "n": 39,
+          "line": 605
+        },
+        {
+          "at": "read-14",
+          "by": "rule",
+          "form": "port:read",
+          "rule": "controller-binding",
+          "n": 39,
+          "line": 605
+        },
+        {
+          "at": "test-15",
+          "by": "rule",
+          "form": "op:if",
+          "rule": "controller-test",
+          "n": 39,
+          "line": 605
+        },
+        {
+          "at": "when-16",
+          "by": "rule",
+          "form": "op:path",
+          "rule": "controller-test",
+          "n": 39,
+          "line": 605
+        },
+        {
+          "at": "test-17",
+          "by": "rule",
+          "form": "op:if",
+          "rule": "controller-test",
+          "n": 39,
+          "line": 605
+        },
+        {
+          "at": "when-18",
+          "by": "rule",
+          "form": "op:if",
+          "rule": "controller-test",
+          "n": 39,
+          "line": 605
+        },
+        {
+          "at": "value-19",
+          "by": "rule",
+          "form": "op:if",
+          "rule": "controller-value",
+          "n": 39,
+          "line": 605
+        },
+        {
+          "at": "read-20",
+          "by": "rule",
+          "form": "port:read",
+          "rule": "controller-binding",
+          "n": 39,
+          "line": 605
+        },
+        {
+          "at": "operate-21",
+          "by": "rule",
+          "form": "port:operate",
+          "rule": "controller-binding",
+          "n": 39,
+          "line": 605
+        },
+        {
+          "at": "static-22",
+          "by": "rule",
+          "form": "port:static",
+          "rule": "controller-binding",
+          "n": 39,
+          "line": 605
+        },
+        {
+          "at": "read-23",
+          "by": "rule",
+          "form": "port:read",
+          "rule": "controller-binding",
+          "n": 39,
+          "line": 605
+        },
+        {
+          "at": "when-24",
+          "by": "rule",
+          "form": "op:if",
+          "rule": "controller-test",
+          "n": 39,
+          "line": 605
+        },
+        {
+          "at": "global-25",
+          "by": "rule",
+          "form": "port:global",
+          "rule": "controller-binding",
+          "n": 39,
+          "line": 605
+        },
+        {
+          "at": "value-26",
+          "by": "rule",
+          "form": "op:if",
+          "rule": "controller-value",
+          "n": 39,
+          "line": 605
+        },
+        {
+          "at": "completion-27",
+          "by": "rule",
+          "form": "op:if",
+          "rule": "controller-test",
+          "n": 39,
+          "line": 605
+        },
+        {
+          "at": "answer",
+          "by": "rule",
+          "form": "answer",
+          "rule": "controller-port",
+          "n": 39,
+          "line": 605
+        }
+      ]
+    },
+    {
+      "id": "run-analysis-app-time-of",
+      "port": "time-of",
+      "says": "timeOf",
+      "excerpt": [
+        {
+          "name": "bind-46",
+          "form": "port:bind",
+          "rule": "controller-binding",
+          "line": 605
+        },
+        {
+          "name": "let-47",
+          "form": "op:if",
+          "rule": "controller-value",
+          "line": 605
+        },
+        {
+          "name": "apply-57",
+          "form": "port:apply",
+          "rule": "controller-binding",
+          "line": 606
+        },
+        {
+          "name": "apply-68",
+          "form": "port:apply",
+          "rule": "controller-binding",
+          "line": 606
+        }
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "circuit": "run-analysis-app-time-of",
+      "step": "bind-46",
+      "role": "closure",
+      "at": {
+        "line": 605,
+        "text": "(/** @type {string} */ s",
+        "type": "ArrowFunctionExpression"
+      }
+    },
+    {
+      "circuit": "run-analysis-app-time-of",
+      "step": "let-47",
+      "role": "binding",
+      "at": {
+        "line": 605,
+        "text": "read = (",
+        "type": "VariableDeclarator"
+      }
+    },
+    {
+      "circuit": "run-analysis-app-read",
+      "step": "value-1",
+      "role": "value",
+      "at": {
+        "line": 605,
+        "text": "!s"
+      }
+    },
+    {
+      "circuit": "run-analysis-app-read",
+      "step": "test-2",
+      "role": "condition",
+      "at": {
+        "line": 605,
+        "text": "!s"
+      }
+    },
+    {
+      "circuit": "run-analysis-app-read",
+      "step": "when-3",
+      "role": "guard",
+      "at": {
+        "line": 605,
+        "text": "return null;"
+      }
+    },
+    {
+      "circuit": "run-analysis-app-read",
+      "step": "completion-4",
+      "role": "completion",
+      "at": {
+        "line": 605,
+        "text": "return null;"
+      }
+    },
+    {
+      "circuit": "run-analysis-app-read",
+      "step": "pattern-5",
+      "role": "call",
+      "at": {
+        "line": 605,
+        "text": "/Z|[+-]\\d{2}:\\d{2}$/"
+      }
+    },
+    {
+      "circuit": "run-analysis-app-read",
+      "step": "method-6",
+      "role": "call",
+      "at": {
+        "line": 605,
+        "text": "s.trim()"
+      }
+    },
+    {
+      "circuit": "run-analysis-app-read",
+      "step": "method-7",
+      "role": "call",
+      "at": {
+        "line": 605,
+        "text": "/Z|[+-]\\d{2}:\\d{2}$/.test(s.trim())"
+      }
+    },
+    {
+      "circuit": "run-analysis-app-read",
+      "step": "test-8",
+      "role": "condition",
+      "at": {
+        "line": 605,
+        "text": "/Z|[+-]\\d{2}:\\d{2}$/.test(s.trim())"
+      }
+    },
+    {
+      "circuit": "run-analysis-app-read",
+      "step": "when-9",
+      "role": "guard",
+      "at": {
+        "line": 605,
+        "text": "return ticksOf(s);"
+      }
+    },
+    {
+      "circuit": "run-analysis-app-read",
+      "step": "import-10",
+      "role": "call",
+      "at": {
+        "line": 605,
+        "text": "ticksOf(s)"
+      }
+    },
+    {
+      "circuit": "run-analysis-app-read",
+      "step": "completion-11",
+      "role": "completion",
+      "at": {
+        "line": 605,
+        "text": "return ticksOf(s);"
+      }
+    },
+    {
+      "circuit": "run-analysis-app-read",
+      "step": "import-12",
+      "role": "call",
+      "field": "/expression/fields/name",
+      "at": {
+        "line": 605,
+        "text": "fromWall(s, z)",
+        "cols": [
+          181,
+          194
+        ]
+      }
+    },
+    {
+      "circuit": "run-analysis-app-read",
+      "step": "import-12",
+      "role": "argument",
+      "field": "/expression/fields/args/items/0/fields/item",
+      "at": {
+        "line": 605,
+        "text": "s",
+        "in": "fromWall(s, z)"
+      }
+    },
+    {
+      "circuit": "run-analysis-app-read",
+      "step": "import-12",
+      "role": "captured",
+      "field": "/expression/fields/args/items/1/fields/item",
+      "at": {
+        "line": 605,
+        "text": "z",
+        "in": "fromWall(s, z)"
+      }
+    },
+    {
+      "circuit": "run-analysis-app-read",
+      "step": "let-13",
+      "role": "binding",
+      "at": {
+        "line": 605,
+        "text": "xs = fromWall(s, z)"
+      }
+    },
+    {
+      "circuit": "run-analysis-app-read",
+      "step": "read-14",
+      "role": "read",
+      "at": {
+        "line": 605,
+        "text": "xs.length"
+      }
+    },
+    {
+      "circuit": "run-analysis-app-read",
+      "step": "test-15",
+      "role": "condition",
+      "at": {
+        "line": 605,
+        "text": "xs.length"
+      }
+    },
+    {
+      "circuit": "run-analysis-app-read",
+      "step": "when-16",
+      "role": "guard",
+      "at": {
+        "line": 605,
+        "text": "xs[Math.min(pick ?? 0, xs.length - 1)]"
+      }
+    },
+    {
+      "circuit": "run-analysis-app-read",
+      "step": "test-17",
+      "role": "condition",
+      "at": {
+        "line": 605,
+        "text": "pick ?? 0"
+      }
+    },
+    {
+      "circuit": "run-analysis-app-read",
+      "step": "when-18",
+      "role": "guard",
+      "at": {
+        "line": 605,
+        "text": "0",
+        "in": "pick ?? 0"
+      }
+    },
+    {
+      "circuit": "run-analysis-app-read",
+      "step": "value-19",
+      "role": "value",
+      "at": {
+        "line": 605,
+        "text": "pick ?? 0"
+      }
+    },
+    {
+      "circuit": "run-analysis-app-read",
+      "step": "read-20",
+      "role": "read",
+      "at": {
+        "line": 605,
+        "text": "xs.length",
+        "in": "xs.length - 1"
+      }
+    },
+    {
+      "circuit": "run-analysis-app-read",
+      "step": "operate-21",
+      "role": "call",
+      "at": {
+        "line": 605,
+        "text": "xs.length - 1"
+      }
+    },
+    {
+      "circuit": "run-analysis-app-read",
+      "step": "static-22",
+      "role": "call",
+      "at": {
+        "line": 605,
+        "text": "Math.min(pick ?? 0, xs.length - 1)"
+      }
+    },
+    {
+      "circuit": "run-analysis-app-read",
+      "step": "read-23",
+      "role": "read",
+      "at": {
+        "line": 605,
+        "text": "xs[Math.min(pick ?? 0, xs.length - 1)]"
+      }
+    },
+    {
+      "circuit": "run-analysis-app-read",
+      "step": "when-24",
+      "role": "guard",
+      "at": {
+        "line": 605,
+        "text": "NaN"
+      }
+    },
+    {
+      "circuit": "run-analysis-app-read",
+      "step": "global-25",
+      "role": "operand",
+      "field": "/expression/fields/name",
+      "at": {
+        "line": 605,
+        "text": "NaN",
+        "cols": [
+          257,
+          259
+        ]
+      }
+    },
+    {
+      "circuit": "run-analysis-app-read",
+      "step": "value-26",
+      "role": "value",
+      "at": {
+        "line": 605,
+        "text": "xs.length ?",
+        "type": "ConditionalExpression"
+      },
+      "reviewed": true
+    },
+    {
+      "circuit": "run-analysis-app-read",
+      "step": "completion-27",
+      "role": "completion",
+      "at": {
+        "line": 605,
+        "text": "return xs.length",
+        "type": "ReturnStatement"
+      }
+    },
+    {
+      "circuit": "run-analysis-app-read",
+      "step": "answer",
+      "role": "answer",
+      "at": {
+        "line": 605,
+        "text": "(/** @type {string} */ s",
+        "type": "ArrowFunctionExpression"
+      }
+    },
+    {
+      "circuit": "run-analysis-app-time-of",
+      "step": "apply-57",
+      "role": "visit",
+      "at": {
+        "line": 606,
+        "text": "read(S.form[`from:${t.id}`] ?? '', c.pickFrom)"
+      }
+    },
+    {
+      "circuit": "run-analysis-app-time-of",
+      "step": "apply-68",
+      "role": "visit",
+      "at": {
+        "line": 606,
+        "text": "read(S.form[`to:${t.id}`] ?? '', c.pickTo)"
+      }
+    }
+  ],
+  "zones": {
+    "local": {
+      "label": "New York",
+      "standard": -300,
+      "daylight": -240,
+      "rule": {
+        "starts": {
+          "month": 3,
+          "sunday": 2,
+          "hour": 2
+        },
+        "ends": {
+          "month": 11,
+          "sunday": 1,
+          "hour": 2
+        },
+        "says": "Daylight time from 02:00 standard time on the second Sunday of March to 02:00 daylight time on the first Sunday of November, as the original's time rule keeps it (time.js offsetAt)."
+      }
+    }
+  },
+  "ticks": {
+    "epoch": "2025-12-08T00:00:00Z",
+    "perMs": 10000,
+    "says": "An instant is a count of 100 ns ticks since 8 December 2025, as the identity database keeps datetimeoffset(7) and the original's time.js counts them."
+  },
+  "inspect": {
+    "circuit": "run-analysis-app-read",
+    "visits": "run-analysis-app-time-of"
+  },
+  "cases": [
+    {
+      "id": "skipped-hour",
+      "word": "Skipped hour",
+      "says": "Half past two on 8 March 2026 never happens in New York: the clocks go from 01:59 to 03:00.",
+      "zone": "local",
+      "from": "2026-03-08 02:30:00",
+      "to": "",
+      "visits": [
+        {
+          "id": "from",
+          "call": "apply-57",
+          "given": {
+            "s": "2026-03-08 02:30:00",
+            "pick": {
+              "absent": true
+            },
+            "captures": {
+              "z": {
+                "ref": 1
+              }
+            }
+          },
+          "answers": {
+            "pattern-5": {
+              "value": {
+                "item": {
+                  "ref": 2
+                }
+              }
+            },
+            "method-6": {
+              "value": {
+                "item": "2026-03-08 02:30:00"
+              }
+            },
+            "method-7": {
+              "value": {
+                "item": false
+              }
+            },
+            "import-12": {
+              "value": {
+                "item": {
+                  "ref": 3
+                }
+              }
+            },
+            "read-14": {
+              "value": {
+                "item": 0
+              }
+            },
+            "global-25": {
+              "value": {
+                "item": null
+              }
+            }
+          }
+        },
+        {
+          "id": "to",
+          "call": "apply-68",
+          "given": {
+            "s": "",
+            "pick": {
+              "absent": true
+            },
+            "captures": {
+              "z": {
+                "ref": 1
+              }
+            }
+          },
+          "answers": {}
+        }
+      ],
+      "observations": [
+        {
+          "id": "length",
+          "kind": "call",
+          "says": "xs.length",
+          "visit": "from",
+          "step": "read-14",
+          "original": {
+            "type": "number",
+            "value": 0
+          }
+        },
+        {
+          "id": "global",
+          "kind": "provider",
+          "says": "NaN, the global",
+          "visit": "from",
+          "step": "global-25",
+          "original": {
+            "type": "NaN"
+          }
+        },
+        {
+          "id": "from-returns",
+          "kind": "return",
+          "says": "read returns",
+          "visit": "from",
+          "step": "answer",
+          "original": {
+            "type": "NaN"
+          }
+        },
+        {
+          "id": "to-returns",
+          "kind": "return",
+          "says": "read returns",
+          "visit": "to",
+          "step": "answer",
+          "original": {
+            "type": "null"
+          }
+        },
+        {
+          "id": "state-from",
+          "kind": "state",
+          "says": "tabs[0].q.time.from",
+          "original": {
+            "type": "NaN"
+          },
+          "sej": {
+            "type": "null"
+          }
+        },
+        {
+          "id": "state-to",
+          "kind": "state",
+          "says": "tabs[0].q.time.to",
+          "original": {
+            "type": "null"
+          },
+          "sej": {
+            "type": "null"
+          }
+        },
+        {
+          "id": "chip",
+          "kind": "rendered",
+          "says": "The time filter chip",
+          "source": "chip",
+          "original": {
+            "type": "string",
+            "value": "Admitted from NaN-NaN-NaNTNaN:NaN:NaN.0000NaNZ to …"
+          },
+          "sej": {
+            "type": "absent"
+          }
+        },
+        {
+          "id": "request",
+          "kind": "outbound",
+          "says": "The explorer's read",
+          "original": {
+            "type": "json",
+            "value": {
+              "time": {
+                "field": "admitted",
+                "from": null,
+                "to": null
+              }
+            }
+          },
+          "sej": {
+            "type": "json",
+            "value": {
+              "time": {
+                "field": "admitted",
+                "from": null,
+                "to": null
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "after-transition",
+      "word": "After the transition",
+      "says": "Half past three the same morning, the first hour after the clocks move forward.",
+      "zone": "local",
+      "from": "2026-03-08 03:30:00",
+      "to": "",
+      "visits": [
+        {
+          "id": "from",
+          "call": "apply-57",
+          "given": {
+            "s": "2026-03-08 03:30:00",
+            "pick": {
+              "absent": true
+            },
+            "captures": {
+              "z": {
+                "ref": 1
+              }
+            }
+          },
+          "answers": {
+            "pattern-5": {
+              "value": {
+                "item": {
+                  "ref": 2
+                }
+              }
+            },
+            "method-6": {
+              "value": {
+                "item": "2026-03-08 03:30:00"
+              }
+            },
+            "method-7": {
+              "value": {
+                "item": false
+              }
+            },
+            "import-12": {
+              "value": {
+                "item": {
+                  "ref": 3
+                }
+              }
+            },
+            "read-14": {
+              "value": {
+                "item": 1
+              }
+            },
+            "read-20": {
+              "value": {
+                "item": 1
+              }
+            },
+            "operate-21": {
+              "value": {
+                "item": 0
+              }
+            },
+            "static-22": {
+              "value": {
+                "item": 0
+              }
+            },
+            "read-23": {
+              "value": {
+                "item": 78030000000000
+              }
+            }
+          }
+        },
+        {
+          "id": "to",
+          "call": "apply-68",
+          "given": {
+            "s": "",
+            "pick": {
+              "absent": true
+            },
+            "captures": {
+              "z": {
+                "ref": 1
+              }
+            }
+          },
+          "answers": {}
+        }
+      ],
+      "observations": [
+        {
+          "id": "length",
+          "kind": "call",
+          "says": "xs.length",
+          "visit": "from",
+          "step": "read-14",
+          "original": {
+            "type": "number",
+            "value": 1
+          }
+        },
+        {
+          "id": "pick",
+          "kind": "value",
+          "says": "pick ?? 0",
+          "visit": "from",
+          "step": "value-19",
+          "original": {
+            "type": "number",
+            "value": 0
+          }
+        },
+        {
+          "id": "index",
+          "kind": "call",
+          "says": "Math.min(…)",
+          "visit": "from",
+          "step": "static-22",
+          "original": {
+            "type": "number",
+            "value": 0
+          }
+        },
+        {
+          "id": "item",
+          "kind": "call",
+          "says": "xs[0]",
+          "visit": "from",
+          "step": "read-23",
+          "original": {
+            "type": "number",
+            "value": 78030000000000
+          }
+        },
+        {
+          "id": "from-returns",
+          "kind": "return",
+          "says": "read returns",
+          "visit": "from",
+          "step": "answer",
+          "original": {
+            "type": "number",
+            "value": 78030000000000
+          }
+        },
+        {
+          "id": "to-returns",
+          "kind": "return",
+          "says": "read returns",
+          "visit": "to",
+          "step": "answer",
+          "original": {
+            "type": "null"
+          }
+        },
+        {
+          "id": "state-from",
+          "kind": "state",
+          "says": "tabs[0].q.time.from",
+          "original": {
+            "type": "number",
+            "value": 78030000000000
+          },
+          "sej": {
+            "type": "number",
+            "value": 78030000000000
+          }
+        },
+        {
+          "id": "state-to",
+          "kind": "state",
+          "says": "tabs[0].q.time.to",
+          "original": {
+            "type": "null"
+          },
+          "sej": {
+            "type": "null"
+          }
+        },
+        {
+          "id": "chip",
+          "kind": "rendered",
+          "says": "The time filter chip",
+          "source": "chip",
+          "original": {
+            "type": "string",
+            "value": "Admitted from 2026-03-08T07:30:00.0000000Z to …"
+          },
+          "sej": {
+            "type": "string",
+            "value": "Admitted from 2026-03-08T07:30:00.0000000Z to …"
+          }
+        },
+        {
+          "id": "request",
+          "kind": "outbound",
+          "says": "The explorer's read",
+          "original": {
+            "type": "json",
+            "value": {
+              "time": {
+                "field": "admitted",
+                "from": 78030000000000,
+                "to": null
+              }
+            }
+          },
+          "sej": {
+            "type": "json",
+            "value": {
+              "time": {
+                "field": "admitted",
+                "from": 78030000000000,
+                "to": null
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "malformed-to",
+      "word": "Malformed To",
+      "says": "A valid From after the transition, and a To nobody can read as a time.",
+      "zone": "local",
+      "from": "2026-03-08 03:30:00",
+      "to": "3/8 4pm",
+      "visits": [
+        {
+          "id": "from",
+          "call": "apply-57",
+          "given": {
+            "s": "2026-03-08 03:30:00",
+            "pick": {
+              "absent": true
+            },
+            "captures": {
+              "z": {
+                "ref": 1
+              }
+            }
+          },
+          "answers": {
+            "pattern-5": {
+              "value": {
+                "item": {
+                  "ref": 2
+                }
+              }
+            },
+            "method-6": {
+              "value": {
+                "item": "2026-03-08 03:30:00"
+              }
+            },
+            "method-7": {
+              "value": {
+                "item": false
+              }
+            },
+            "import-12": {
+              "value": {
+                "item": {
+                  "ref": 3
+                }
+              }
+            },
+            "read-14": {
+              "value": {
+                "item": 1
+              }
+            },
+            "read-20": {
+              "value": {
+                "item": 1
+              }
+            },
+            "operate-21": {
+              "value": {
+                "item": 0
+              }
+            },
+            "static-22": {
+              "value": {
+                "item": 0
+              }
+            },
+            "read-23": {
+              "value": {
+                "item": 78030000000000
+              }
+            }
+          }
+        },
+        {
+          "id": "to",
+          "call": "apply-68",
+          "given": {
+            "s": "3/8 4pm",
+            "pick": {
+              "absent": true
+            },
+            "captures": {
+              "z": {
+                "ref": 1
+              }
+            }
+          },
+          "answers": {
+            "pattern-5": {
+              "value": {
+                "item": {
+                  "ref": 4
+                }
+              }
+            },
+            "method-6": {
+              "value": {
+                "item": "3/8 4pm"
+              }
+            },
+            "method-7": {
+              "value": {
+                "item": false
+              }
+            },
+            "import-12": {
+              "value": {
+                "item": {
+                  "ref": 5
+                }
+              }
+            },
+            "read-14": {
+              "value": {
+                "item": 0
+              }
+            },
+            "global-25": {
+              "value": {
+                "item": null
+              }
+            }
+          }
+        }
+      ],
+      "observations": [
+        {
+          "id": "from-returns",
+          "kind": "return",
+          "says": "read returns",
+          "visit": "from",
+          "step": "answer",
+          "original": {
+            "type": "number",
+            "value": 78030000000000
+          }
+        },
+        {
+          "id": "length",
+          "kind": "call",
+          "says": "xs.length",
+          "visit": "to",
+          "step": "read-14",
+          "original": {
+            "type": "number",
+            "value": 0
+          }
+        },
+        {
+          "id": "global",
+          "kind": "provider",
+          "says": "NaN, the global",
+          "visit": "to",
+          "step": "global-25",
+          "original": {
+            "type": "NaN"
+          }
+        },
+        {
+          "id": "to-returns",
+          "kind": "return",
+          "says": "read returns",
+          "visit": "to",
+          "step": "answer",
+          "original": {
+            "type": "NaN"
+          }
+        },
+        {
+          "id": "state-from",
+          "kind": "state",
+          "says": "tabs[0].q.time.from",
+          "original": {
+            "type": "number",
+            "value": 78030000000000
+          },
+          "sej": {
+            "type": "number",
+            "value": 78030000000000
+          }
+        },
+        {
+          "id": "state-to",
+          "kind": "state",
+          "says": "tabs[0].q.time.to",
+          "original": {
+            "type": "NaN"
+          },
+          "sej": {
+            "type": "null"
+          }
+        },
+        {
+          "id": "chip",
+          "kind": "rendered",
+          "says": "The time filter chip",
+          "source": "chip",
+          "original": {
+            "type": "string",
+            "value": "Admitted from 2026-03-08T07:30:00.0000000Z to NaN-NaN-NaNTNaN:NaN:NaN.0000NaNZ"
+          },
+          "sej": {
+            "type": "string",
+            "value": "Admitted from 2026-03-08T07:30:00.0000000Z to …"
+          }
+        },
+        {
+          "id": "request",
+          "kind": "outbound",
+          "says": "The explorer's read",
+          "original": {
+            "type": "json",
+            "value": {
+              "time": {
+                "field": "admitted",
+                "from": 78030000000000,
+                "to": null
+              }
+            }
+          },
+          "sej": {
+            "type": "json",
+            "value": {
+              "time": {
+                "field": "admitted",
+                "from": 78030000000000,
+                "to": null
+              }
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "chip",
+      "path": "run-analysis/js/views/explorer.js",
+      "line": 263,
+      "kind": "inspection",
+      "lines": [
+        "  if (q.time) {",
+        "    const f = X.fields[q.time.field ?? D.grains.timeField];",
+        "    if (q.time.rolling) out.push(chip('chip:time', word(D, 'explorer.chipRolling', { field: f, span: dur(q.time.rolling * PER_MS) }), { time: null }, 'clock'));",
+        "    else if (q.time.from != null || q.time.to != null) out.push(chip('chip:time', word(D, 'explorer.chipRange', { field: f, from: q.time.from != null ? iso7(q.time.from) : '…', to: q.time.to != null ? iso7(q.time.to) : '…' }), { time: null }, 'clock'));"
+      ],
+      "from": 260
+    },
+    {
+      "id": "adapter",
+      "path": "kernel/js/controller.js",
+      "line": 30,
+      "kind": "inspection",
+      "lines": [
+        "  const encode = value => {",
+        "    if (value === undefined) return { absent: true };",
+        "    if (typeof value === 'bigint') return { bigint: String(value) };",
+        "    if (value === null || typeof value !== 'object' && typeof value !== 'function')",
+        "      return typeof value === 'number' && !Number.isFinite(value) ? null : value;"
+      ],
+      "from": 26
+    }
+  ],
+  "evidence": {
+    "retained": {
+      "scenarios": 7,
+      "checkpoints": 119,
+      "observations": 627,
+      "where": "a local browser comparison of the checked saved conversion"
+    },
+    "differs": [
+      {
+        "id": "skipped-hour",
+        "word": "Skipped hour",
+        "case": "skipped-hour"
+      },
+      {
+        "id": "malformed-to",
+        "word": "Malformed To",
+        "case": "malformed-to"
+      },
+      {
+        "id": "direct-call",
+        "word": "Direct call",
+        "says": "selectCmd('pageSize', 'bad') at line 640 also differs. It doesn't show that the menu offers that input.",
+        "line": 640
+      }
+    ],
+    "unobserved": [
+      {
+        "id": "repeated-hour",
+        "word": "Repeated hour",
+        "says": "01:30 on 1 November 2026 names two instants in New York, and the second is chosen by pickFrom. No comparison has visited it."
+      }
+    ]
+  }
+}

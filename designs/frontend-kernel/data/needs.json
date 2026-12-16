@@ -294,6 +294,90 @@
       "beats": [
         "stock#found"
       ]
+    },
+    {
+      "id": "trace-ranges",
+      "where": "sfx-platform",
+      "title": "A saved trace that keeps where each form was read from",
+      "what": "Each trace entry the reader saves keeps the range of the original it read (start and end as UTF-16 offsets into the file as pinned by its full digest, with line and column for people) and the pointer of the field it wrote inside its step. A selection is then tied to the exact steps and fields it went to. Today an entry credits a line only, so on a line that wrote thirty steps nothing says which part of the line each came from: the inspection draws that state as Line only and claims nothing exact.",
+      "beats": [
+        "inspect-difference#nan",
+        "inspect-difference#positions",
+        "inspect-difference#lineonly"
+      ]
+    },
+    {
+      "id": "source-reading",
+      "where": "sfx-platform",
+      "title": "The pinned original, read so a click selects",
+      "what": "The original a conversion read is kept beside its saved writing by its full digest, with the reading a selection needs: its tokens and its constructs (the node types a person selects, the name a click lifts to the node that owns it, the construct each is inside), parsed with the reader's own options. Go to line, a click, Enter on a caret and the breadcrumb all select from it, and a comment or white space selects nothing executable.",
+      "beats": [
+        "inspect-difference#line",
+        "inspect-difference#conditional"
+      ]
+    },
+    {
+      "id": "step-relations",
+      "where": "sfx-platform",
+      "title": "Every tie from code to step, with its role, field and readers",
+      "what": "For each step the reader writes, the code it came from and what that code is to it: a value, a condition, a guard, a completion, a call and its arguments (captured ones told apart), an operand, a binding, a read, the answer, the closure, a visit. Each tie names the field it fills by JSON pointer, and each step lists the steps that read it and where, so a reviewer goes from a fallback reference to the step that produced it, and asks why the rule wrote it (rule, revision, form, when, provider and kernel).",
+      "beats": [
+        "inspect-difference#fromwall",
+        "inspect-difference#why",
+        "inspect-difference#producer"
+      ]
+    },
+    {
+      "id": "visit-identity",
+      "where": "sfx-platform",
+      "title": "Each call of a function is a visit with its own identity",
+      "what": "A comparison observation names the visit it was made on: the calling step (apply-57 for From, apply-68 for To) and its place in the run. Evidence is held per visit, a value from one visit is never carried to another, and a selection reached by neither side on a visit says Skipped in this case.",
+      "beats": [
+        "inspect-difference#visits",
+        "inspect-skipped#to"
+      ]
+    },
+    {
+      "id": "typed-comparison",
+      "where": "sfx-platform",
+      "title": "A comparison of both sides on one input, typed and ordered",
+      "what": "Apply runs the original page and its SEJ through the frontend kernel on the same input, zone, clock and data, each in an isolated page, and returns each side's observations in its own order: calls, provider events, returns, values, state, what was drawn and the reads sent. Every value keeps its type (a number, a number that isn't finite, null, missing, undefined, a string, JSON), every observation its step and visit, and the first difference with the last match before it. The retained cases (Skipped hour, After the transition, Malformed To) and the ones never visited (Repeated hour) are kept with the pair they ran on, so a comparison of an older pair says Stale.",
+      "beats": [
+        "inspect-difference#apply",
+        "inspect-difference#first",
+        "inspect-skipped#apply",
+        "inspect-skipped#malformed"
+      ]
+    },
+    {
+      "id": "adapter-events",
+      "where": "kernels",
+      "title": "The kernel records when its adapter changes a value's type",
+      "what": "When the page adapter writes a number that isn't finite as null, the frontend kernel records it as an event of the call (the step, the visit, the value before and after). What changed can then show where the SEJ's null came from as an observation of the run, not only as a source inspection of the adapter.",
+      "beats": [
+        "inspect-difference#changed"
+      ]
+    },
+    {
+      "id": "review-link",
+      "where": "sfx-platform",
+      "title": "A review kept as a link, by reference",
+      "what": "An address names the file, the pair (the original's and the writing's full digests), the selection by range, the step, the case and the visit, and nothing else: no source text, payload or credential. Opening it restores the review and only reads; it starts no reader job, comparison or conversion. Back and Forward walk the review's own selections. Acknowledging a finding is recorded apart from its evidence and verdict, which stay as they are.",
+      "beats": [
+        "inspect-difference#copy",
+        "inspect-difference#reopen",
+        "inspect-skipped#reopened",
+        "inspect-skipped#ack"
+      ]
+    },
+    {
+      "id": "saved-writing",
+      "where": "sfx-platform",
+      "title": "The saved writing, read by reference with its full digest",
+      "what": "The SEJ the reader saved for a file (run-analysis/js/app.js at rules revision 39, run 1275ca8e) is readable by its full digest, with its trace, so an inspection opens the very steps that were saved. Today only global-25 is quoted from it; the steps around it are composed by the reader's rules for this design and marked Design data.",
+      "beats": [
+        "inspect-difference#field"
+      ]
     }
   ]
 }

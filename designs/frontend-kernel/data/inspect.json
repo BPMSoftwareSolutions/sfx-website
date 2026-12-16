@@ -1,0 +1,486 @@
+{
+  "$schema": "../contracts/inspect.draft.schema.json",
+  "about": "Every word the inspection of a conversion draws (js/inspect.js): Coding agent › Frontend kernel › Console files › a file, its original, its circuit and its saved SEJ as one selection, and a comparison of the two on the same input. The rules that pick a selection from a caret are here too: which syntax nodes are a construct a person can select, and which a click lifts to the node that owns it.",
+  "view": {
+    "id": "inspect",
+    "label": "Inspect",
+    "glyph": "inspect",
+    "about": "The original, its circuit and its saved SEJ as one selection, and what each did on the same input."
+  },
+  "files": {
+    "open": "Inspect the conversion",
+    "states": {
+      "converted": "Converted",
+      "partial": "Partial",
+      "failed": "Failed",
+      "unchecked": "Unchecked"
+    }
+  },
+  "questions": {
+    "saved": {
+      "word": "Saved conversion",
+      "glyph": "braces",
+      "says": "Is there a saved conversion? The writing and whether it can be opened. Installing it is a separate fact.",
+      "states": {
+        "converted": {
+          "word": "Converted",
+          "glyph": "check-circle",
+          "tone": "green",
+          "says": "The reader wrote every part of this file at rules revision {rules} (run {run}), and the writing is saved and opens."
+        },
+        "partial": {
+          "word": "Partial",
+          "glyph": "gap",
+          "tone": "amber",
+          "says": "Some of the file has no writing."
+        },
+        "failed": {
+          "word": "Failed",
+          "glyph": "alert",
+          "tone": "red",
+          "says": "The reader stopped without a writing."
+        },
+        "unchecked": {
+          "word": "Unchecked",
+          "glyph": "question",
+          "tone": "plain",
+          "says": "No saved conversion has been checked."
+        }
+      }
+    },
+    "where": {
+      "word": "Where it went",
+      "glyph": "route",
+      "says": "Where is the selected logic? How precisely and how completely the source is tied to the SEJ. An exact link can still lead to wrong behavior.",
+      "states": {
+        "exact": {
+          "word": "Exact",
+          "glyph": "target",
+          "tone": "green",
+          "says": "Every executable part of the selection is tied to a step and a field by its own columns."
+        },
+        "line": {
+          "word": "Line only",
+          "glyph": "rows",
+          "tone": "amber",
+          "says": "The saved trace credits steps to this line and records no columns, so no part of the line is tied to any one of them."
+        },
+        "partly": {
+          "word": "Partly mapped",
+          "glyph": "gap",
+          "tone": "amber",
+          "says": "Some executable parts of the selection are tied to steps, and some to nothing."
+        },
+        "unmapped": {
+          "word": "Unmapped",
+          "glyph": "unbind",
+          "tone": "red",
+          "says": "No step is tied to this executable code."
+        },
+        "none": {
+          "word": "No executable behavior",
+          "glyph": "minus",
+          "tone": "plain",
+          "says": "A comment or white space: nothing here runs."
+        }
+      }
+    },
+    "agree": {
+      "word": "Did it agree",
+      "glyph": "comparison",
+      "says": "Did this behavior agree? Evidence for this selection, in this case and on this visit only.",
+      "states": {
+        "matched": {
+          "word": "Matched in this case",
+          "glyph": "check-circle",
+          "tone": "green",
+          "says": "Both sides observed the same typed value here, in {case}, on visit {visit}."
+        },
+        "differs": {
+          "word": "Differs",
+          "glyph": "difference",
+          "tone": "red",
+          "says": "The two sides observed different typed values here, in {case}, on visit {visit}."
+        },
+        "unobserved": {
+          "word": "Unobserved",
+          "glyph": "eye-off",
+          "tone": "plain",
+          "says": "No comparison has observed this selection in {case}."
+        },
+        "skipped": {
+          "word": "Skipped in this case",
+          "glyph": "step-fwd",
+          "tone": "plain",
+          "says": "On visit {visit} of {case} neither side reached this code, so it has nothing to compare. A value from another visit is never carried over."
+        },
+        "unavailable": {
+          "word": "Unavailable",
+          "glyph": "lock",
+          "tone": "amber",
+          "says": "The evidence for this case can't be read."
+        },
+        "stale": {
+          "word": "Stale",
+          "glyph": "stale",
+          "tone": "amber",
+          "says": "This comparison belongs to an older pair."
+        }
+      }
+    }
+  },
+  "file": {
+    "differs": {
+      "word": "Behavior differs",
+      "glyph": "difference",
+      "tone": "red",
+      "says": "A current counterexample: {list}."
+    },
+    "incomplete": {
+      "word": "Coverage incomplete",
+      "glyph": "gap",
+      "tone": "amber",
+      "says": "{scenarios} retained scenarios matched over {checkpoints} checkpoints and {observations} ordered observations, in {where}. Never visited: {list}. These are one comparison's observations, never a verdict on the whole file."
+    },
+    "checked": {
+      "word": "Matched in the checked scope",
+      "glyph": "check-circle",
+      "tone": "green",
+      "says": "Every observation in {scope} matched."
+    }
+  },
+  "pair": {
+    "word": "Pair",
+    "glyph": "link",
+    "original": "Original",
+    "writing": "Saved SEJ",
+    "says": "The original {path} ({bytes}), its full digest {original}, and the writing the reader saved, {writing}, from run {run} at rules revision {rules}. Short forms are labels; every comparison is held to the full identities.",
+    "design": "Design data",
+    "designSays": "The steps around the saved global-25 are composed by the reader's rules at revision 39 for this design. The saved writing is retained in sfx-platform."
+  },
+  "bar": {
+    "back": "Back",
+    "forward": "Forward",
+    "copy": "Copy link",
+    "copied": "Link copied",
+    "linkSays": "The address names the file, the pair, the selection, the step, the case and the visit by reference. No source text, payload or credential is in it.",
+    "reload": "Open the link",
+    "reopened": "Reopened from the link. Opening, selecting and reloading only read: no reader job, comparison or conversion started.",
+    "precision": "Positions",
+    "exact": "Proposed ranges",
+    "exactSays": "Each step tied to the columns it was read from, as the design proposes the trace keeps them.",
+    "line": "Saved trace",
+    "lineSays": "The trace as it is saved today: each step credited to a line, with no columns."
+  },
+  "source": {
+    "head": "Original",
+    "about": "The original file, pinned by its digest. Click a token, or put the caret on it and press Enter, to select the smallest expression it belongs to. A line number selects the line.",
+    "goto": "Line",
+    "gotoSays": "Go to a line",
+    "go": "Go",
+    "crumbs": "Selection",
+    "file": "the file",
+    "return": "Return to selection",
+    "noExec": "No executable behavior here.",
+    "kinds": {
+      "file": "file",
+      "function": "function",
+      "call": "call",
+      "conditional": "conditional",
+      "logical": "logical",
+      "operation": "operation",
+      "read": "read",
+      "name": "name",
+      "literal": "literal",
+      "text": "text",
+      "record": "record",
+      "list": "list",
+      "return": "return",
+      "branch": "branch",
+      "binding": "binding",
+      "assignment": "assignment",
+      "statement": "statement"
+    },
+    "crumbSays": "Select {what}, the code this is inside.",
+    "lineWord": "line {line}",
+    "pinned": "{path}, pinned by its full digest {digest}. It only reads: nothing here changes it."
+  },
+  "constructs": {
+    "about": "The syntax nodes a person can select, by type, and the word each is called by. A click picks the smallest of them that holds the caret; a name that only says which call or field it is (a callee, a property, a declared name) selects the node that owns it.",
+    "kinds": {
+      "CallExpression": "call",
+      "NewExpression": "call",
+      "ConditionalExpression": "conditional",
+      "LogicalExpression": "logical",
+      "BinaryExpression": "operation",
+      "UnaryExpression": "operation",
+      "UpdateExpression": "operation",
+      "AssignmentExpression": "assignment",
+      "MemberExpression": "read",
+      "Identifier": "name",
+      "Literal": "literal",
+      "TemplateLiteral": "text",
+      "ObjectExpression": "record",
+      "ArrayExpression": "list",
+      "ArrowFunctionExpression": "function",
+      "FunctionExpression": "function",
+      "FunctionDeclaration": "function",
+      "ReturnStatement": "return",
+      "IfStatement": "branch",
+      "VariableDeclarator": "binding",
+      "ExpressionStatement": "statement",
+      "ThrowStatement": "return"
+    },
+    "lift": [
+      {
+        "node": "Identifier",
+        "as": "callee"
+      },
+      {
+        "node": "Identifier",
+        "as": "property",
+        "computed": false
+      },
+      {
+        "node": "Identifier",
+        "as": "id"
+      },
+      {
+        "node": "Identifier",
+        "as": "key"
+      }
+    ],
+    "crumbs": [
+      "function",
+      "branch",
+      "conditional",
+      "logical"
+    ],
+    "inert": [
+      ";",
+      ",",
+      "(",
+      ")",
+      "{",
+      "}",
+      "[",
+      "]",
+      "=>",
+      ":",
+      ".",
+      "`",
+      "${",
+      "kw:const",
+      "kw:let",
+      "kw:var",
+      "kw:function",
+      "comment"
+    ],
+    "reach": 4
+  },
+  "roles": {
+    "value": {
+      "word": "value",
+      "glyph": "calc",
+      "says": "Computes the value this code stands for."
+    },
+    "condition": {
+      "word": "condition",
+      "glyph": "funnel",
+      "says": "Decides which arm runs."
+    },
+    "guard": {
+      "word": "guard",
+      "glyph": "shield",
+      "says": "Holds while this arm is the one taken; the calls under it run only then."
+    },
+    "completion": {
+      "word": "completion",
+      "glyph": "stop",
+      "says": "Ends the function here, with what it returns."
+    },
+    "call": {
+      "word": "call",
+      "glyph": "plug",
+      "says": "Asks the page, through its binding, to do this."
+    },
+    "argument": {
+      "word": "argument",
+      "glyph": "input-mark",
+      "says": "Passed to the call."
+    },
+    "captured": {
+      "word": "captured",
+      "glyph": "nest",
+      "says": "Passed to the call from the closure that made this function."
+    },
+    "operand": {
+      "word": "operand",
+      "glyph": "target",
+      "says": "The value the operation asks for."
+    },
+    "binding": {
+      "word": "binding",
+      "glyph": "binding",
+      "says": "Names the value so later code can read it."
+    },
+    "read": {
+      "word": "read",
+      "glyph": "eye",
+      "says": "Reads a field of a value the page holds."
+    },
+    "answer": {
+      "word": "answer",
+      "glyph": "arrow-right",
+      "says": "Hands the caller what the function returned."
+    },
+    "closure": {
+      "word": "closure",
+      "glyph": "nest",
+      "says": "Makes the function, with what it captures."
+    },
+    "visit": {
+      "word": "visit",
+      "glyph": "replay",
+      "says": "Calls this function: each call is a visit of its own."
+    }
+  },
+  "circuit": {
+    "head": "Circuit",
+    "about": "The saved circuit the selection went to, drawn from its SEJ by the shared engine, the frontend kernel over the page's provider. A part pressed selects its step and goes back to the code it was read from.",
+    "zoom": {
+      "out": "Zoom out",
+      "in": "Zoom in",
+      "fit": "Fit"
+    },
+    "producer": "producer",
+    "consumer": "consumer",
+    "noCircuit": "Select code to see the circuit it went to.",
+    "kernelSays": "Every provider of this circuit runs on {kernel}: {runtime}."
+  },
+  "selection": {
+    "head": "Selection",
+    "about": "Where the selection went, as the saved SEJ holds it: every step in evaluation order, the field each one ties to and why the rule wrote it.",
+    "none": "Click a token in the original, or press a part of the circuit.",
+    "destinations": "Went to",
+    "contributing": "Read from",
+    "previous": "Previous",
+    "next": "Next",
+    "of": "{n} of {total}",
+    "step": "Step",
+    "field": "Field",
+    "pointer": "Pointer",
+    "resolved": "Resolved by its name in the pinned circuit: {pointer}",
+    "why": "Why this step?",
+    "rule": "Rule",
+    "revision": "revision {n}",
+    "form": "Form",
+    "when": "Runs when",
+    "provider": "Provider",
+    "kernel": "Kernel",
+    "consumers": "Read by",
+    "consumerSays": "{step} reads it at {pointer}",
+    "visits": "Visits",
+    "visitSays": "{call} on line {line}",
+    "lineOnly": "The saved trace credits {n} entries to line {line}: {list}. Nothing records which part of the line each came from, so none is tied to the selection.",
+    "lineCircuit": "{n} in {circuit}",
+    "uncovered": "Not tied to any step",
+    "covered": "{covered} of {total} executable parts tied",
+    "saved": "Saved",
+    "savedSays": "This step is the saved writing, as the brief quotes it.",
+    "design": "Design data",
+    "designSays": "Composed by the reader's rules at revision 39 for the design.",
+    "reached": "Reached by the producing step",
+    "noCaseYet": "No case applied yet",
+    "lineAgree": "With positions saved by line, no observation can be tied to this selection. The comparison below still holds for the line's steps.",
+    "refSays": "Go to {step}, the step this reads.",
+    "excerpt": "{step} is in a circuit this inspection names by its steps only: {form}, read from line {line}.",
+    "lineAt": "read from line {line}"
+  },
+  "compare": {
+    "head": "Compare",
+    "about": "The original and its SEJ run on the same input, each in its own isolated page, observed side by side in each side's own order.",
+    "case": "Case",
+    "zone": "Zone",
+    "from": "From",
+    "to": "To",
+    "empty": "empty",
+    "apply": "Apply",
+    "applySays": "Run both sides on this input: the original page and the SEJ through the frontend kernel, with the same zone, clock and data.",
+    "waits": "Choose a case, or type a From and a To, then Apply.",
+    "design": "Design case data",
+    "designSays": "The original's observations are design data, checked against the original's own time rules; the SEJ's are its run through the frontend kernel with the page's answers mocked.",
+    "sides": {
+      "original": "Original",
+      "sej": "SEJ"
+    },
+    "visit": "Visit {n} · {word}",
+    "visitWords": {
+      "from": "From",
+      "to": "To"
+    },
+    "kinds": {
+      "call": "call",
+      "provider": "provider event",
+      "return": "return",
+      "value": "value",
+      "state": "state",
+      "rendered": "rendered",
+      "outbound": "outbound read"
+    },
+    "first": "First difference",
+    "firstSays": "The earliest observed disagreement in this case, with the last observation that matched before it.",
+    "lastMatching": "last match",
+    "firstMark": "first difference",
+    "changed": "What changed?",
+    "changedAbout": "The typed values that differ, what each side drew, the reads each side sent, and where the SEJ's value came from.",
+    "typed": "Typed values at {at}",
+    "chip": "The time filter chip",
+    "present": "present",
+    "absent": "absent",
+    "reads": "Reads sent",
+    "readsSays": "One read from each side, kept as two observations, the same request once JSON is written.",
+    "inspection": "Source inspection of this conversion",
+    "inspectionSays": "Read from the pinned file, not observed in a run.",
+    "event": "Recorded provider event",
+    "eventSays": "{provider} answered {step} with {answer} on visit {visit}.",
+    "noObservation": "Not observed",
+    "skipped": "skipped",
+    "ran": "ran",
+    "taken": "Taken",
+    "skippedArm": "Skipped in this case",
+    "ack": "Acknowledge",
+    "acked": "Acknowledged",
+    "ackSays": "Acknowledging a finding records that you saw it. Its evidence and its verdict stay as they are.",
+    "open": "Still differs",
+    "fromLine": "line {line}",
+    "request": "Asked",
+    "answered": "Answered",
+    "allMatched": "Every observation in {case} matched."
+  },
+  "types": {
+    "number": "number",
+    "NaN": "number, not finite",
+    "null": "null",
+    "absent": "missing",
+    "undefined": "undefined",
+    "string": "string",
+    "boolean": "boolean",
+    "json": "JSON",
+    "array": "list"
+  },
+  "address": {
+    "base": "/circuit/agent",
+    "frontend": "file"
+  },
+  "wide": {
+    "open": "Give {what} the whole view",
+    "close": "Put {what} back beside the rest",
+    "what": {
+      "src": "the original",
+      "board": "the circuit",
+      "sel": "the selection",
+      "cmp": "the comparison"
+    }
+  }
+}

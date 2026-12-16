@@ -21,6 +21,7 @@ import { detect } from '../js/mechanics.js';
 import { OPERATORS as CODING } from '../../coding-agent/js/operators.js';
 import { OPERATORS as MINE } from '../js/operators.js';
 import { catalogueOf } from './catalogue.mjs';
+import { inspectionsOf } from './inspection.mjs';
 import { DESIGN, DESIGNS, read, mine, moduleOf, sejOf, writtenOf, revisionsOf, againOf, deckOf, timelineOf } from './compose.mjs';
 
 const ROOT = path.resolve(DESIGNS, '..');
@@ -195,7 +196,7 @@ function projectsOf(ajv, kernels) {
 
 export function bundle() {
   const ajv = validator();
-  const surface = mine('data/surface.json'), ties = mine('data/ties.json'), look = mine('data/look.json'), uses = mine('data/uses.json'), needs = mine('data/needs.json'), kernel = mine('data/kernel.json'), inventory = mine('data/inventory.json'), kernels = mine('data/kernels.json'), mechanics = mine('data/mechanics.json'), ide = mine('data/ide.json');
+  const surface = mine('data/surface.json'), ties = mine('data/ties.json'), look = mine('data/look.json'), uses = mine('data/uses.json'), needs = mine('data/needs.json'), kernel = mine('data/kernel.json'), inventory = mine('data/inventory.json'), kernels = mine('data/kernels.json'), mechanics = mine('data/mechanics.json'), ide = mine('data/ide.json'), inspect = mine('data/inspect.json');
   hold(ajv, 'ide', ide, 'data/ide.json');
   hold(ajv, 'surface', surface, 'data/surface.json');
   hold(ajv, 'look', look, 'data/look.json');
@@ -206,6 +207,7 @@ export function bundle() {
   hold(ajv, 'inventory', inventory, 'data/inventory.json');
   hold(ajv, 'kernels', kernels, 'data/kernels.json');
   hold(ajv, 'mechanics', mechanics, 'data/mechanics.json');
+  hold(ajv, 'inspect', inspect, 'data/inspect.json');
 
   // The listing's totals are its files': each folder's and the whole.
   for (const f of inventory.folders) {
@@ -231,7 +233,7 @@ export function bundle() {
     hold(ajv, 'scene', x, 'data/scenes/' + f);
     // Each beat's SEJ edits, computed from the writer, land in the scene the pages play. A scene that loads converted files writes none:
     // what it shows is the documents as they are kept.
-    const sej = (sejs[x.id] = x.loads || x.reviews || x.project ? {} : sejOf(x.id));
+    const sej = (sejs[x.id] = x.loads || x.reviews || x.project || x.inspects ? {} : sejOf(x.id));
     for (const c of x.chapters) for (const b of c.beats) if (sej[b.id]?.length) b.sej = sej[b.id];
     scenes[x.id] = x;
   }
@@ -300,11 +302,15 @@ export function bundle() {
   const catalogue = catalogueOf(ajv, { mechanics, readOf, cm });
   for (const x of Object.values(scenes)) if (x.reviews && x.reviews !== catalogue.need) throw new Error(`${x.id}: reviews ${x.reviews}, and the catalogue's review is for ${catalogue.need}`);
 
+  // The inspections of conversions (scripts/inspection.mjs): each original found in its own syntax tree, each case run through the kernel.
+  const inspections = inspectionsOf(ajv, { hold, schema: sejSchema(), cm, options: mechanics.parser.options, constructs: inspect.constructs });
+  for (const x of Object.values(scenes)) if (x.inspects && !inspections[x.inspects]) throw new Error(`${x.id}: inspects ${x.inspects}, which data/inspections doesn't hold`);
+
   const projects = projectsOf(ajv, kernels);
   for (const x of Object.values(scenes)) if (x.project && projects[x.project]?.scene !== x.id) throw new Error(`${x.id}: opens the project ${x.project}, which ${projects[x.project] ? `is ${projects[x.project].scene}'s` : 'data/projects doesn\'t hold'}`);
 
   return {
-    ide, projects,
+    ide, projects, inspect, inspections,
     surface, look, ties: ties.rules, uses: uses.uses, catalogue, needs: needs.needs, scenes, modules, sejFiles, sejTaken: mine('data/sej-files.json').from, code, shell, cm, languages, mechanics,
     // Each file the reading read: how many nodes, how many read plainly, how many left to the model, and how many of each mechanic and effect.
     read: Object.fromEntries(Object.entries(readOf).map(([f, r]) => [f, { nodes: r.nodes, plain: r.plain, model: r.model.length, found: r.found.reduce((/** @type {Record<string, number>} */ a, /** @type {any} */ x) => ({ ...a, [x.of]: (a[x.of] ?? 0) + 1 }), {}) }])),

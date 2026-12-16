@@ -1,0 +1,822 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/designs/frontend-kernel/inspection.draft.json",
+  "title": "A conversion's inspection",
+  "description": "data/inspections/<id>.json: what one converted console file's inspection reads. The pair (the original, taken once as text beside this file and held to the digest named, and the reader's saved writing by its digest, run and rules revision); the circuits the selections go to, each the SEJ source the shared engine draws, the steps the brief quotes as saved (held to be the same as the source's, at the pointer named), and the saved trace (each step credited to a line, as the trace keeps it today); the relationships, each a source range found by its text on its line (and, where a reviewer checked them, its one-based inclusive columns) tied to a step and a field of it; and the cases a comparison runs, each visit a fixture of the inspected circuit run through the frontend kernel with only the page's answers mocked, and each observation the original's typed value beside the SEJ's (read off the run, by step, or recorded). scripts/inspection.mjs resolves every range to the syntax node it names and runs every visit; a range that names no node, a step that isn't in its circuit or a visit that doesn't reach its outcome stops the bundle.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "id",
+    "file",
+    "listing",
+    "about",
+    "original",
+    "writing",
+    "composed",
+    "circuits",
+    "relations",
+    "zones",
+    "inspect",
+    "cases",
+    "sources",
+    "evidence",
+    "ticks"
+  ],
+  "properties": {
+    "$schema": {
+      "const": "../../contracts/inspection.draft.schema.json"
+    },
+    "id": {
+      "$ref": "#/$defs/id"
+    },
+    "file": {
+      "type": "string",
+      "description": "The file as Console files names it."
+    },
+    "listing": {
+      "type": "string",
+      "pattern": "^[a-z-]+/[a-z0-9.-]+\\.js$",
+      "description": "The file as the owner's listing (data/inventory.json) names it, folder/name."
+    },
+    "about": {
+      "$ref": "#/$defs/words"
+    },
+    "original": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "text",
+        "digest",
+        "taken"
+      ],
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+/[a-z0-9.-]+\\.js$",
+          "description": "The original as taken, under data/inspections."
+        },
+        "digest": {
+          "$ref": "#/$defs/short"
+        },
+        "taken": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "from",
+            "commit",
+            "on"
+          ],
+          "properties": {
+            "from": {
+              "type": "string"
+            },
+            "commit": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{7,40}$"
+            },
+            "on": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        }
+      }
+    },
+    "writing": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "digest",
+        "reader",
+        "state",
+        "rules"
+      ],
+      "properties": {
+        "digest": {
+          "$ref": "#/$defs/short"
+        },
+        "reader": {
+          "$ref": "#/$defs/reader"
+        },
+        "was": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/reader"
+            }
+          ],
+          "properties": {
+            "state": {
+              "type": "string"
+            },
+            "finding": {
+              "type": "string"
+            }
+          }
+        },
+        "state": {
+          "enum": [
+            "converted",
+            "partial",
+            "failed",
+            "unchecked"
+          ]
+        },
+        "rules": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "of",
+              "says"
+            ],
+            "properties": {
+              "of": {
+                "type": "string"
+              },
+              "says": {
+                "$ref": "#/$defs/words"
+              }
+            }
+          }
+        }
+      }
+    },
+    "composed": {
+      "$ref": "#/$defs/words"
+    },
+    "circuits": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "port",
+          "says"
+        ],
+        "oneOf": [
+          {
+            "required": [
+              "source",
+              "trace"
+            ]
+          },
+          {
+            "required": [
+              "excerpt"
+            ]
+          }
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "port": {
+            "$ref": "#/$defs/id"
+          },
+          "says": {
+            "type": "string"
+          },
+          "source": {
+            "type": "object",
+            "description": "The circuit's SEJ source, held to the schema sfx-platform holds its writing to (data/sej-files/.sej.schema.json#/$defs/source) and to circuit maintenance's source contract."
+          },
+          "saved": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "pointer",
+                "step"
+              ],
+              "properties": {
+                "pointer": {
+                  "type": "string",
+                  "pattern": "^/sources/[a-z0-9-]+/steps/[0-9]+$"
+                },
+                "step": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "trace": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "at",
+                "by",
+                "form",
+                "line"
+              ],
+              "properties": {
+                "at": {
+                  "type": "string"
+                },
+                "by": {
+                  "enum": [
+                    "rule",
+                    "plain",
+                    "model"
+                  ]
+                },
+                "form": {
+                  "type": "string"
+                },
+                "rule": {
+                  "type": "string"
+                },
+                "n": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "line": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            }
+          },
+          "excerpt": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "name",
+                "form",
+                "rule",
+                "line"
+              ],
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "form": {
+                  "type": "string"
+                },
+                "rule": {
+                  "type": "string"
+                },
+                "line": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "relations": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "circuit",
+          "step",
+          "role",
+          "at"
+        ],
+        "properties": {
+          "circuit": {
+            "$ref": "#/$defs/id"
+          },
+          "step": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          },
+          "field": {
+            "type": "string",
+            "pattern": "^(/[A-Za-z0-9_-]+)+$"
+          },
+          "reviewed": {
+            "const": true,
+            "description": "The brief's reviewer checked this range by hand."
+          },
+          "at": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "line",
+              "text"
+            ],
+            "properties": {
+              "line": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "text": {
+                "type": "string",
+                "minLength": 1
+              },
+              "in": {
+                "type": "string",
+                "description": "The text is found inside the first place this one is on the line."
+              },
+              "type": {
+                "type": "string",
+                "description": "The range is the node of this type that starts where the text does; else it is the node that spans exactly the text."
+              },
+              "cols": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 2,
+                "items": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "description": "One-based inclusive columns a reviewer checked by hand; the bundle holds the range found to them."
+              }
+            }
+          }
+        }
+      }
+    },
+    "zones": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "label"
+        ],
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "standard": {
+            "type": "integer"
+          },
+          "daylight": {
+            "type": "integer"
+          },
+          "fixed": {
+            "type": "integer"
+          },
+          "rule": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "starts",
+              "ends",
+              "says"
+            ],
+            "description": "When daylight time starts and ends, each by the nth Sunday of a month at an hour of the clock in force.",
+            "properties": {
+              "starts": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "month",
+                  "sunday",
+                  "hour"
+                ],
+                "properties": {
+                  "month": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 12
+                  },
+                  "sunday": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 5
+                  },
+                  "hour": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 23
+                  }
+                }
+              },
+              "ends": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "month",
+                  "sunday",
+                  "hour"
+                ],
+                "properties": {
+                  "month": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 12
+                  },
+                  "sunday": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 5
+                  },
+                  "hour": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 23
+                  }
+                }
+              },
+              "says": {
+                "$ref": "#/$defs/words"
+              }
+            }
+          }
+        }
+      }
+    },
+    "inspect": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "circuit",
+        "visits"
+      ],
+      "properties": {
+        "circuit": {
+          "$ref": "#/$defs/id"
+        },
+        "visits": {
+          "$ref": "#/$defs/id"
+        }
+      }
+    },
+    "cases": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "word",
+          "says",
+          "zone",
+          "from",
+          "to",
+          "visits",
+          "observations"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "word": {
+            "type": "string"
+          },
+          "says": {
+            "$ref": "#/$defs/words"
+          },
+          "zone": {
+            "type": "string"
+          },
+          "from": {
+            "type": "string"
+          },
+          "to": {
+            "type": "string"
+          },
+          "visits": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "call",
+                "given",
+                "answers"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "call": {
+                  "type": "string"
+                },
+                "given": {
+                  "type": "object"
+                },
+                "answers": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "observations": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "kind",
+                "says",
+                "original"
+              ],
+              "oneOf": [
+                {
+                  "required": [
+                    "visit",
+                    "step"
+                  ],
+                  "not": {
+                    "required": [
+                      "sej"
+                    ]
+                  }
+                },
+                {
+                  "required": [
+                    "sej"
+                  ],
+                  "not": {
+                    "required": [
+                      "step"
+                    ]
+                  }
+                }
+              ],
+              "properties": {
+                "id": {
+                  "$ref": "#/$defs/id"
+                },
+                "kind": {
+                  "enum": [
+                    "call",
+                    "provider",
+                    "return",
+                    "value",
+                    "state",
+                    "rendered",
+                    "outbound"
+                  ]
+                },
+                "says": {
+                  "type": "string"
+                },
+                "visit": {
+                  "type": "string"
+                },
+                "step": {
+                  "type": "string",
+                  "description": "The step of the inspected circuit whose answer (or value) on this visit is the SEJ's observation, read off its run."
+                },
+                "source": {
+                  "type": "string"
+                },
+                "original": {
+                  "$ref": "#/$defs/typed"
+                },
+                "sej": {
+                  "$ref": "#/$defs/typed"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "path",
+          "line",
+          "kind",
+          "lines",
+          "from"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "line": {
+            "type": "integer"
+          },
+          "from": {
+            "type": "integer"
+          },
+          "kind": {
+            "const": "inspection"
+          },
+          "lines": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "retained",
+        "differs",
+        "unobserved"
+      ],
+      "properties": {
+        "retained": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "scenarios",
+            "checkpoints",
+            "observations",
+            "where"
+          ],
+          "properties": {
+            "scenarios": {
+              "type": "integer"
+            },
+            "checkpoints": {
+              "type": "integer"
+            },
+            "observations": {
+              "type": "integer"
+            },
+            "where": {
+              "type": "string"
+            }
+          }
+        },
+        "differs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "word"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "word": {
+                "type": "string"
+              },
+              "case": {
+                "type": "string"
+              },
+              "says": {
+                "type": "string"
+              },
+              "line": {
+                "type": "integer"
+              }
+            }
+          }
+        },
+        "unobserved": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "word",
+              "says"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "word": {
+                "type": "string"
+              },
+              "says": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "ticks": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "epoch",
+        "perMs",
+        "says"
+      ],
+      "description": "How the original counts an instant, so the original's side of every case can be worked out again from its zone.",
+      "properties": {
+        "epoch": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "perMs": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "says": {
+          "$ref": "#/$defs/words"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
+    },
+    "words": {
+      "type": "string",
+      "minLength": 1
+    },
+    "short": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{12,64}$"
+    },
+    "reader": {
+      "type": "object",
+      "required": [
+        "run",
+        "rules"
+      ],
+      "properties": {
+        "run": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+        },
+        "rules": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "typed": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type"
+      ],
+      "description": "A value as a side observed it, typed before any JSON is written, so a missing value, undefined, null, NaN, zero and an empty string stay apart.",
+      "properties": {
+        "type": {
+          "enum": [
+            "number",
+            "NaN",
+            "null",
+            "absent",
+            "undefined",
+            "string",
+            "boolean",
+            "json"
+          ]
+        },
+        "value": {}
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "enum": [
+                  "number",
+                  "string",
+                  "boolean",
+                  "json"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "value"
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

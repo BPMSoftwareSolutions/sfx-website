@@ -11,6 +11,12 @@
  * fixture, fresh by digest, holds through both runners (the shared engine's fixture law and the frontend kernel's own), each ending where
  * it expects, every source's spec proved by the fixtures its scenarios name.
  *
+ * A scene that inspects a conversion (data/inspections) ends complete: what it ends on is selected with its three answers given, tied exactly,
+ * and every case it applied that differs had its first difference opened; a link it opens is one a scene copied. Each inspection's original
+ * side is worked out again from its zone's own rule and its tick unit, never read from the original's code: each visit's input is its
+ * case's, the page's mocked answers are the instants the rule finds, each return and state is what that rule makes of them, the chip is
+ * what the explorer draws from that state, and the read sent is that state as JSON writes it.
+ *
  * A scene of a project (data/projects) in the IDE ends complete: the draft is the revision last run, read whole, with nothing found, every
  * fixture ending where it should and saying what it should, every property holding on every path, and the receipt covering the draft where the
  * project runs live; what a press drew is credited to one line each time it is traced; every provider of every circuit it reads stands under its
@@ -35,6 +41,7 @@ import { createKernel, fixtureRun } from '../js/kernel.js';
 import { commandCircuit, commandRuns } from '../js/catalogue.js';
 import { boardOf, circuitFor, here } from '../js/ide.js';
 import { composed, readProject, runApp, uiOf, admissionOf } from '../js/project.js';
+import { addressOf, answersOf } from '../js/inspect.js';
 import { apply, begin, beatsOf, boardSource, docFixtures, fixtureRuns, givenOf, initial, runnable, shellHtml, sourceBoard, sourcesAt, targets, typeIn, viaOf } from '../js/view.js';
 
 const t0 = Date.now();
@@ -59,7 +66,10 @@ const Cw = D.surface.catalogue, Cd = D.catalogue;
 named.push(...Cd.consumers.map((/** @type {any} */ c) => c.glyph), ...Cw.questions.map((/** @type {any} */ q) => q.glyph), ...Object.values(Cw.inspection.groups).map((/** @type {any} */ c) => c.glyph), ...Cd.declarations.map((/** @type {any} */ d) => d.glyph), ...Cd.decision.map((/** @type {any} */ d) => d.glyph));
 // The IDE's: its panes, its groups, the steps of a press, its findings, what the agent looked at, and each project's.
 named.push(D.ide.view.glyph, ...D.ide.panes.map((/** @type {any} */ p) => p.glyph), ...[D.ide.board.groups, D.ide.path.kinds, D.ide.findings, D.ide.dock.evidence].flatMap((x) => Object.values(x).map((/** @type {any} */ y) => y.glyph)), ...Object.values(D.projects).flatMap((/** @type {any} */ p) => [p.glyph, ...p.operations, ...p.intent.properties].map((x) => (typeof x === 'string' ? x : x.glyph))));
-for (const f of ['js/view.js', 'js/review.js', 'js/catalogue.js', 'js/ide.js']) for (const x of fs.readFileSync(path.join(DESIGN, f), 'utf8').matchAll(/icon\('([a-z-]+)'\)/g)) named.push(x[1]);
+for (const f of ['js/view.js', 'js/review.js', 'js/catalogue.js', 'js/ide.js', 'js/inspect.js']) for (const x of fs.readFileSync(path.join(DESIGN, f), 'utf8').matchAll(/icon\('([a-z-]+)'\)/g)) named.push(x[1]);
+// The inspection's: its view, its three questions and their states, the file's verdicts, the pair and every role.
+const Wi = D.inspect;
+named.push(Wi.view.glyph, Wi.pair.glyph, ...Object.values(Wi.questions).flatMap((/** @type {any} */ q) => [q.glyph, ...Object.values(q.states).map((/** @type {any} */ x) => x.glyph)]), ...Object.values(Wi.file).map((/** @type {any} */ x) => x.glyph), ...Object.values(Wi.roles).map((/** @type {any} */ x) => x.glyph));
 for (const g of named) ok(glyphs.has(g), `the app has no glyph ${g}`);
 
 // The kernels every circuit draws, and the coverage map holds every provider to, are what scripts/kernels.mjs writes from where each part is kept.
@@ -93,6 +103,7 @@ const beatIds = new Set(Object.values(D.scenes).flatMap((/** @type {any} */ s) =
 for (const x of D.needs) for (const b of x.beats) ok(beatIds.has(b), `need ${x.id} names ${b}, which no scene has`);
 for (const o of D.kernel.operators) ok(D.needs.some((/** @type {any} */ x) => x.id === o.need), `operator ${o.op} names ${o.need}, not in needs.json`);
 
+/** @type {Set<string>} */ const copied = new Set(), applied = new Set();
 for (const [id, scene] of Object.entries(D.scenes)) {
   const beats = beatsOf(scene);
   assert.deepEqual(measure(beats, speech, (x) => said(x, { measured: true })), [], `${id}: narration`);
@@ -101,7 +112,7 @@ for (const [id, scene] of Object.entries(D.scenes)) {
   // Replayed as the player plays it: each beat begins (its SEJ lands), then each part it names is reached (through the place it is on) and
   // pressed, and every part it presses or rests on is one the screen draws.
   let S = initial(D, id);
-  const opened = new Set();
+  const opened = new Set(), firsts = new Set();
   for (let k = 0; k < beats.length; k++) {
     S = begin(D, S, k);
     for (const a of beats[k].do) {
@@ -110,8 +121,11 @@ for (const [id, scene] of Object.entries(D.scenes)) {
       const drawn = () => targets(D, S).has(t) && shellHtml(D, S).includes(`data-t="${t}"`);
       if (!drawn()) { const v = viaOf(D, S, t); if (v) S = apply(D, S, v); }
       ok(drawn(), `${id} beat ${k + 1} (${beats[k].id}) presses ${t}, which the screen doesn't draw`);
+      if (a.click === 'first' && S.insp?.applied) firsts.add(S.insp.applied);
+      if (a.click === 'link:copy') copied.add(addressOf(D, S));
       if (a.click) S = apply(D, S, a.click);
       else if (a.type) S = typeIn(D, S, a.type, a.text, a);
+      if (a.click === 'apply' && S.insp?.applied) applied.add(`${id}|${S.insp.applied}`);
       // A tie pressed on a verification board has both its ends drawn on that board, in view with it.
       if (a.click?.startsWith('tie:')) {
         const tie = S.ide ? boardOf(D, S).ties.find((/** @type {any} */ x) => x.id === t.slice(4)) : Object.values(D.catalogue.boards).flatMap((/** @type {any} */ b) => b.ties).find((/** @type {any} */ x) => x.id === t.slice(4)) ?? (boardSource(D, S) ? sourceBoard(D, S, boardSource(D, S)).ties.find((/** @type {any} */ x) => x.id === t.slice(4)) : null);
@@ -125,6 +139,7 @@ for (const [id, scene] of Object.entries(D.scenes)) {
       if (/^hop:(draw|shows)$/.test(a.click ?? '')) ok(!!S.ide?.hit, `${id} beat ${k + 1} (${beats[k].id}) traces what a press drew, and no one line of the files drew it`);
     }
   }
+  if (/** @type {any} */ (scene).inspects) { inspected(/** @type {any} */ (scene), S, firsts); continue; }
   if (/** @type {any} */ (scene).loads) { loaded(/** @type {any} */ (scene), opened); continue; }
   if (/** @type {any} */ (scene).reviews) { reviewed(/** @type {any} */ (scene), S); continue; }
   if (/** @type {any} */ (scene).project) { await projected(/** @type {any} */ (scene), S); continue; }
@@ -338,5 +353,71 @@ function reviewed(scene, S) {
   ok(A.pairs.length === C.cases.reduce((/** @type {number} */ a, /** @type {any} */ g) => a + g.count, 0) && A.pairs.every((/** @type {any} */ p) => p.same && p.observed?.generation === C.generations.candidate.n), 'catalogue: a case is unmatched or observed outside the candidate generation');
   ok(new Set(A.pairs.map((/** @type {any} */ p) => p.observed.run)).size === A.pairs.length && new Set(A.pairs.map((/** @type {any} */ p) => `${p.observed.command}#${p.observed.position}`)).size === A.pairs.length, 'catalogue: two cases share an observation');
   ok(A.receipt.generation === A.fresh.generation && A.receipt.digest === A.fresh.digest && A.fresh.digest === Gs.at(-1).digest && A.receipt.status === 'ACTIVATED' && !A.receipt.failures.length, 'catalogue: the receipt is not the candidate a fresh read finds');
+}
+// A link an inspection scene opens is one a scene copied.
+for (const sc of /** @type {any[]} */ (Object.values(D.scenes))) if (sc.opens) ok(copied.has(sc.opens), `${sc.id} opens a link no scene copied: ${sc.opens}`);
+for (const I of /** @type {any[]} */ (Object.values(D.inspections))) originalSide(I);
+
+/**
+ * An inspection scene ends complete: what it ends on is selected, all three questions answered, tied exactly, and every case it applied
+ * that differs had its first difference opened. @param {any} scene @param {any} S @param {Set<string>} firsts
+ */
+function inspected(scene, S, firsts) {
+  ok(S.screen === 'inspect' && !!S.insp.sel && !S.insp.sel.none, `${scene.id} ends with nothing selected`);
+  const A = answersOf(D, S);
+  ok(!!A.saved && !!A.where && !!A.agree, `${scene.id} ends without its three answers`);
+  ok(S.insp.precision === 'exact' && A.where?.id === 'exact', `${scene.id} ends on a selection that isn't tied exactly`);
+  const I = D.inspections[scene.inspects];
+  for (const k of [...applied].filter((x) => x.startsWith(`${scene.id}|`)).map((x) => x.split('|')[1])) {
+    const c = I.cases.find((/** @type {any} */ x) => x.id === k);
+    if (c.first >= 0) ok(firsts.has(k), `${scene.id} applies ${k}, which differs, and never opens its first difference`);
+  }
+}
+/**
+ * The original's side of every case, worked out again from the zone's own rule and the tick unit: never read from the original's code.
+ * @param {any} I
+ */
+function originalSide(I) {
+  const T = I.ticks, epoch = Date.parse(T.epoch);
+  const instants = (/** @type {string} */ s, /** @type {any} */ z) => {
+    const m = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2}):(\d{2})$/.exec(s.trim());
+    if (!m) return [];
+    const [y, mo, d, h, mi, se] = m.slice(1).map(Number), wall = Date.UTC(y, mo - 1, d, h, mi, se);
+    const nth = (/** @type {any} */ w) => { const first = new Date(Date.UTC(y, w.month - 1, 1)).getUTCDay(); return Date.UTC(y, w.month - 1, 1 + ((7 - first) % 7) + 7 * (w.sunday - 1), w.hour); };
+    const on = nth(z.rule.starts) - z.standard * 60000, off = nth(z.rule.ends) - z.daylight * 60000;
+    const at = (/** @type {number} */ t) => (t >= on && t < off ? z.daylight : z.standard);
+    return [...new Set([z.daylight, z.standard].map((o) => wall - o * 60000).filter((t) => at(t) === (wall - t) / 60000))].sort((a, b) => a - b).map((t) => (t - epoch) * T.perMs);
+  };
+  const pad = (/** @type {number} */ x, w = 2) => String(x).padStart(w, '0');
+  const iso7 = (/** @type {number} */ t) => { const ms = Math.floor(t / T.perMs), dt = new Date(epoch + ms), frac = dt.getUTCMilliseconds() * T.perMs + (t - ms * T.perMs); return `${dt.getUTCFullYear()}-${pad(dt.getUTCMonth() + 1)}-${pad(dt.getUTCDate())}T${pad(dt.getUTCHours())}:${pad(dt.getUTCMinutes())}:${pad(dt.getUTCSeconds())}.${pad(frac, 7)}Z`; };
+  const typedOf = (/** @type {any} */ v) => (v === null ? { type: 'null' } : Number.isNaN(v) ? { type: 'NaN' } : { type: 'number', value: v });
+  const same = (/** @type {any} */ a, /** @type {any} */ b) => a.type === b.type && JSON.stringify(a.value ?? null) === JSON.stringify(b.value ?? null);
+  const valueOf = (/** @type {any} */ t) => (t.type === 'null' ? null : t.type === 'NaN' ? NaN : t.value);
+  for (const c of I.cases) {
+    const z = I.zones[c.zone], given = { from: c.from, to: c.to }, ret = /** @type {Record<string, any>} */ ({});
+    for (const v of c.visits) {
+      ok(v.given.s === /** @type {any} */ (given)[v.id], `${I.id}: ${c.id}'s visit ${v.id} reads ${JSON.stringify(v.given.s)}, and the case's ${v.id} is ${JSON.stringify(/** @type {any} */ (given)[v.id])}`);
+      const xs = v.given.s ? instants(v.given.s, z) : null;
+      ret[v.id] = xs === null ? null : xs.length ? xs[0] : NaN;
+      // The page's mocked answers are the instants the rule finds.
+      const A = v.answers;
+      if (A['read-14']) ok(A['read-14'].value.item === xs?.length, `${I.id}: ${c.id}'s ${v.id} mocks xs.length as ${A['read-14'].value.item}, and the zone's rule finds ${xs?.length}`);
+      if (A['read-23']) ok(A['read-23'].value.item === xs?.[0], `${I.id}: ${c.id}'s ${v.id} mocks xs[0] as ${A['read-23'].value.item}, and the zone's rule finds ${xs?.[0]}`);
+      for (const o of c.observations.filter((/** @type {any} */ x) => x.visit === v.id)) {
+        if (o.kind === 'return') ok(same(o.original, typedOf(ret[v.id])), `${I.id}: ${c.id}'s ${o.id} says the original returned ${JSON.stringify(o.original)}, and the zone's rule makes ${ret[v.id]}`);
+        if (o.step === 'read-14') ok(same(o.original, typedOf(xs?.length ?? null)), `${I.id}: ${c.id}'s ${o.id} isn't the number of instants the rule finds`);
+        if (o.step === 'read-23') ok(same(o.original, typedOf(xs?.[0] ?? null)), `${I.id}: ${c.id}'s ${o.id} isn't the first instant the rule finds`);
+      }
+    }
+    const obs = (/** @type {string} */ id) => c.observations.find((/** @type {any} */ x) => x.id === id);
+    for (const side of ['original', 'sej']) {
+      const from = side === 'original' ? ret.from : valueOf(obs('state-from')[side]), to = side === 'original' ? ret.to : valueOf(obs('state-to')[side]);
+      if (side === 'original') { ok(same(obs('state-from').original, typedOf(from)) && same(obs('state-to').original, typedOf(to)), `${I.id}: ${c.id}'s original state isn't what read returned`); }
+      // The chip the explorer draws from that state, and the read it sends: the state as JSON writes it.
+      const chip = obs('chip')[side], drawn = from != null || to != null;
+      ok(drawn ? chip.type === 'string' && chip.value === `Admitted from ${from == null ? '…' : iso7(from)} to ${to == null ? '…' : iso7(to)}` : chip.type === 'absent', `${I.id}: ${c.id}'s ${side} chip isn't what the explorer draws from its state`);
+      ok(JSON.stringify(obs('request')[side].value.time) === JSON.stringify({ field: 'admitted', from, to }), `${I.id}: ${c.id}'s ${side} read isn't its state as JSON writes it`);
+    }
+  }
 }
 console.log(`${n} checks held in ${Date.now() - t0} ms.`);

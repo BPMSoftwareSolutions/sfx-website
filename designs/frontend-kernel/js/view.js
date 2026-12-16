@@ -27,6 +27,7 @@ import { catalogueApply, catalogueScreen, catalogueTargets, catalogueVia, catalo
 import { ruled, tiesOfRun, stillOf } from './ties.js';
 import { ideInitial, ideApply, ideBegin, ideType, ideTargets, ideVia, ideSteps, ideBar, ideScreen, ideDock } from './ide.js';
 import { sha256, canonical } from '../../circuit-maintenance/js/declaration.js';
+import { inspectInitial, inspectApply, inspectTargets, inspectVia, inspectScreen } from './inspect.js';
 
 /** @param {any} v */
 export const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -50,7 +51,7 @@ export const paint = (D, lang, text) => paintOf(D, lang, text);
 /** @param {any} D @param {string} id */
 export function initial(D, id) {
   const sc = D.scenes[id];
-  return { scene: id, at: 0, screen: sc.start.screen, folder: 'circuit', file: null, dock: false, asked: false, form: {}, member: null, source: null, sel: null, parity: null, diff: false, lives: [], fixture: null, approved: false, mech: null, doc: null, consumer: null, review: null, cmd: null, q: null, seen: [], line: null, det: null, followed: null, tie: null, selRead: false, checked: [], fx: {}, fxAt: null, play: null, fxRan: [], declared: [], ide: ideInitial(D, sc) };
+  return { scene: id, at: 0, screen: sc.start.screen, folder: 'circuit', file: null, dock: false, asked: false, form: {}, member: null, source: null, sel: null, parity: null, diff: false, lives: [], fixture: null, approved: false, mech: null, doc: null, consumer: null, review: null, cmd: null, q: null, seen: [], line: null, det: null, followed: null, tie: null, selRead: false, checked: [], fx: {}, fxAt: null, play: null, fxRan: [], declared: [], ide: ideInitial(D, sc), insp: inspectInitial(D, sc) };
 }
 /** A scene that loads SEJ documents, not one that moves a file. @param {any} D @param {any} S */
 const loading = (D, S) => !!D.scenes[S.scene].loads;
@@ -101,6 +102,8 @@ export function apply(D, s0, t) {
   // A run started on a board plays once, from the press that started it.
   const s = { ...s0, play: null };
   const [k, ...rest] = t.split(':'), id = rest.join(':');
+  // The inspection of a conversion (js/inspect.js), where a scene inspects one.
+  if (inspectApply(D, s, k, id, t)) return s;
   // A project in the IDE (js/ide.js), where one is open.
   if (ideApply(D, s, k, id, t)) return s;
   // The read-by-rule review, in the API catalogue's place (js/catalogue.js).
@@ -154,6 +157,8 @@ export function targets(D, S) {
   catalogueTargets(D, S, out);
   ideTargets(D, S, out);
   if (S.ide) return out;
+  inspectTargets(D, S, out);
+  if (S.screen === 'inspect') return out;
   if (S.screen === 'files') {
     for (const f of D.inventory.folders) out.add(`folder:${f.id}`);
     if (m) for (const x of Object.values(D.modules)) out.add(`file:${/** @type {any} */ (x).file}`);
@@ -192,6 +197,8 @@ export function targets(D, S) {
 export function viaOf(D, S, t) {
   const k = t.split(':')[0];
   if (S.ide) return ideVia(D, S, t);
+  const inspecting = inspectVia(D, S, t);
+  if (inspecting) return inspecting;
   const review = catalogueVia(D, S, t);
   if (review) return review;
   if (!S.dock && /^(input:ask|ask:go|need|approve)(:|$)/.test(t)) return 'agent';
@@ -319,7 +326,7 @@ function currentSource(D, S) {
 /** @type {Map<string, any>} */
 const drawn = new Map();
 /** A source's circuit as the shared engine draws it, its host providers named and run by the frontend kernel. @param {any} D @param {any} src */
-function circuitOf(D, src) {
+export function circuitOf(D, src) {
   const key = JSON.stringify(src);
   if (drawn.has(key)) return drawn.get(key);
   const doc = circuitDocOfSej(src, { derives: D.cm.sej.derives, namespace: 'sidefx:frontend' });
@@ -451,10 +458,10 @@ const placeOf = (D, id) => D.shell.places.find((/** @type {any} */ p) => p.id ==
 /** @param {any} D @param {any} S */
 function top(D, S) {
   const B = Object.fromEntries(D.shell.bar.map((/** @type {any} */ b) => [b.id, b])), p = placeOf(D, S.screen === 'catalogue' ? D.surface.catalogue.place : D.surface.shell.place), H = D.surface.shell.here;
-  const m = S.screen === 'file' ? moduleOf(D, S) : null, d = S.screen === 'doc' ? docOf(D, S) : null;
+  const m = S.screen === 'file' ? moduleOf(D, S) : null, d = S.screen === 'doc' ? docOf(D, S) : null, ins = S.screen === 'inspect' ? D.inspections[S.insp.id] : null;
   const v = [D.ide.view, ...D.surface.shell.views].find((/** @type {any} */ x) => x.id === S.screen), pj = S.ide ? D.projects[S.ide.project] : null;
   const Cw = D.surface.catalogue, cc = D.catalogue.consumers.find((/** @type {any} */ x) => x.id === S.consumer);
-  const crumbs = S.screen === 'catalogue' ? [`<span class="crumb">${icon(p.glyph)}<span>${esc(p.label)}</span></span>`, ...Cw.crumbs.map((/** @type {string} */ c) => `<span class="crumb${cc ? '' : ' here'}">${icon('catalog')}<span>${esc(c)}</span></span>`), ...(cc ? [`<span class="crumb${S.review ? '' : ' here'}">${icon(cc.glyph)}<span>${esc(cc.word)}</span></span>`] : []), ...(S.review ? [`<span class="crumb here">${icon('route')}<span>${esc(S.review)}</span></span>`] : [])] : [`<span class="crumb">${icon(p.glyph)}<span>${esc(p.label)}</span></span>`, `<span class="crumb">${icon(pj && S.screen === 'ide' ? pj.glyph : H.glyph)}<span>${esc(pj && S.screen === 'ide' ? pj.name : H.label)}</span></span>`, pj && S.screen === 'ide' ? `<span class="crumb here">${icon('file')}<span>${esc(S.ide.tab)}</span></span>` : m ? `<span class="crumb here">${icon('file')}<span>${esc(m.file)}</span></span>` : d ? `<span class="crumb here">${icon('braces')}<span>${esc(d.path)}</span></span>` : `<span class="crumb here">${icon(v.glyph)}<span>${esc(v.label)}</span></span>`];
+  const crumbs = S.screen === 'catalogue' ? [`<span class="crumb">${icon(p.glyph)}<span>${esc(p.label)}</span></span>`, ...Cw.crumbs.map((/** @type {string} */ c) => `<span class="crumb${cc ? '' : ' here'}">${icon('catalog')}<span>${esc(c)}</span></span>`), ...(cc ? [`<span class="crumb${S.review ? '' : ' here'}">${icon(cc.glyph)}<span>${esc(cc.word)}</span></span>`] : []), ...(S.review ? [`<span class="crumb here">${icon('route')}<span>${esc(S.review)}</span></span>`] : [])] : [`<span class="crumb">${icon(p.glyph)}<span>${esc(p.label)}</span></span>`, `<span class="crumb">${icon(pj && S.screen === 'ide' ? pj.glyph : H.glyph)}<span>${esc(pj && S.screen === 'ide' ? pj.name : H.label)}</span></span>`, pj && S.screen === 'ide' ? `<span class="crumb here">${icon('file')}<span>${esc(S.ide.tab)}</span></span>` : m ? `<span class="crumb here">${icon('file')}<span>${esc(m.file)}</span></span>` : ins ? `<span class="crumb here">${icon('file')}<span>${esc(ins.file)}</span></span>` : d ? `<span class="crumb here">${icon('braces')}<span>${esc(d.path)}</span></span>` : `<span class="crumb here">${icon(v.glyph)}<span>${esc(v.label)}</span></span>`];
   return `<header class="top"><span class="brand">${icon(B.brand.glyph)}<b>${esc(B.brand.label)}</b><span>${esc(D.surface.shell.client)}</span></span>`
     + `<nav class="crumbs" aria-label="${esc(p.label)}">${crumbs.join(`<i class="sep">${icon('chev-right')}</i>`)}</nav>`
     + `<div class="top-acts">${guide(B.environment.glyph, B.environment.label, B.environment.about)}`
@@ -469,6 +476,7 @@ function viewbar(D, S) {
   if (S.screen === 'catalogue') return `<div class="viewbar"><div class="seg" role="tablist" aria-label="${esc(D.shell.rail.label)}">${seg}</div><div class="seg"><span class="seg-b on">${icon('catalog')}<span>${esc(D.surface.catalogue.crumbs[0])}</span></span></div><p class="hint">${esc(D.surface.catalogue.consumers.about)}</p></div>`;
   const views = [...(S.ide ? [D.ide.view] : []), ...D.surface.shell.views].map((/** @type {any} */ v) => btn(`view:${v.id}`, `${icon(v.glyph)}<span>${esc(v.label)}</span>`, `seg-b${S.screen === v.id ? ' on' : ''}`, v.about)).join('');
   const m = moduleOf(D, S), d = docOf(D, S);
+  if (S.screen === 'inspect') return `<div class="viewbar"><div class="seg" role="tablist" aria-label="${esc(D.shell.rail.label)}">${seg}</div><div class="seg">${views}<span class="seg-b on">${icon(D.inspect.view.glyph)}<span>${esc(D.inspections[S.insp.id].file.split('/').at(-1))}</span></span></div><p class="hint">${esc(D.inspect.view.about)}</p></div>`;
   const file = S.screen === 'file' ? `<span class="seg-b on">${icon('file')}<span>${esc(m.file.split('/').at(-1))}</span></span>` : S.screen === 'doc' && d ? `<span class="seg-b on">${icon('braces')}<span>${esc(d.path.split('/').at(-1))}</span></span>` : '';
   return `<div class="viewbar"><div class="seg" role="tablist" aria-label="${esc(D.shell.rail.label)}">${seg}</div><div class="seg">${views}${file}</div>${S.ide && S.screen === 'ide' ? ideBar(D, S) : `<p class="hint">${esc(D.surface.shell.here.about)}</p>`}</div>`;
 }
@@ -489,9 +497,11 @@ function files(D, S) {
   const modFiles = new Set(moduleOf(D, S) ? Object.values(D.modules).map((/** @type {any} */ m) => m.file) : []);
   const rows = I.files.filter((/** @type {any} */ f) => f.folder === folder.id).map((/** @type {any} */ f) => {
     const st = W.states[stateOf(D, S, f.id)], read = D.read[f.id];
-    const doc = docOfFile(D, S, f.id);
-    const name = doc && !doc.summary ? btn(`doc:${doc.id}`, `${icon('braces')}<span>${esc(doc.path.split('/').at(-1))}</span>`, 'fk-link', W.openDoc) : doc ? `<span class="fk-name">${icon('braces')}<span>${esc(doc.path.split('/').at(-1))}</span></span>` : modFiles.has(f.id) ? btn(`file:${f.id}`, `${icon('file')}<span>${esc(f.name)}</span>`, 'fk-link') : `<span class="fk-name">${icon('file')}<span>${esc(f.name)}</span></span>`;
+    const doc = docOfFile(D, S, f.id), ins = S.insp && D.inspections[S.insp.id].listing === f.id ? D.inspections[S.insp.id] : null;
+    const name = ins ? btn(`insp:${ins.id}`, `${icon('inspect')}<span>${esc(f.name)}</span>`, 'fk-link', D.inspect.files.open) : doc && !doc.summary ? btn(`doc:${doc.id}`, `${icon('braces')}<span>${esc(doc.path.split('/').at(-1))}</span>`, 'fk-link', W.openDoc) : doc ? `<span class="fk-name">${icon('braces')}<span>${esc(doc.path.split('/').at(-1))}</span></span>` : modFiles.has(f.id) ? btn(`file:${f.id}`, `${icon('file')}<span>${esc(f.name)}</span>`, 'fk-link') : `<span class="fk-name">${icon('file')}<span>${esc(f.name)}</span></span>`;
     const marks = read ? markGuides(D, read.found) : `<span class="fk-quiet" title="${esc(W.unreadAbout)}">${esc(W.unread)}</span>`;
+    const sst = ins ? D.inspect.questions.saved.states[ins.writing.state] : null;
+    if (sst) return `<tr data-file="${esc(f.id)}"><td>${name}</td><td class="num">${esc(size(D, f.bytes))}</td><td class="fk-quiet">${esc(f.listed)}</td><td><span class="fk-marks">${marks}</span></td><td><span class="fk-st tone-${sst.tone}" title="${esc(fill(sst.says, { rules: ins.writing.reader.rules, run: ins.writing.reader.run.slice(0, 8) }))}">${icon(sst.glyph)}<span>${esc(D.inspect.files.states[ins.writing.state])}</span></span></td></tr>`;
     return `<tr data-file="${esc(f.id)}"><td>${name}</td><td class="num">${esc(size(D, f.bytes))}</td><td class="fk-quiet">${esc(f.listed)}</td><td><span class="fk-marks">${marks}</span></td><td><span class="fk-st tone-${st.tone}" title="${esc(st.about)}">${icon(st.glyph)}<span>${esc(st.label)}</span></span></td></tr>`;
   }).join('');
   const plan = D.uses.map((/** @type {any} */ u, /** @type {number} */ i) => `<li class="tile fk-use tone-${u.scene === S.scene ? 'ok' : u.scene ? 'blue' : 'plain'}" tabindex="0">${icon(u.glyph)}<span class="tile-l">${i + 1}. ${esc(u.title)}</span><span class="tile-v">${esc(u.files.length)}</span><span class="tile-s">${esc(u.hosts.join(' · ') || '—')}</span><span class="pop" role="tooltip"><b>${esc(u.title)}</b><span>${esc(u.teaches)}</span></span></li>`).join('');
@@ -694,7 +704,7 @@ function dock(D, S) {
 
 /** The whole page: circuit maintenance's app, its top bar, view bar and stage, the dock in the stage. @param {any} D @param {any} S */
 export function shellHtml(D, S) {
-  const page = S.screen === 'ide' ? ideScreen(D, S) : S.screen === 'catalogue' ? catalogueScreen(D, S) : S.screen === 'file' ? fileScreen(D, S) : S.screen === 'doc' ? docScreen(D, S) : S.screen === 'kernel' ? kernelScreen(D, S) : files(D, S);
+  const page = S.screen === 'inspect' ? inspectScreen(D, S) : S.screen === 'ide' ? ideScreen(D, S) : S.screen === 'catalogue' ? catalogueScreen(D, S) : S.screen === 'file' ? fileScreen(D, S) : S.screen === 'doc' ? docScreen(D, S) : S.screen === 'kernel' ? kernelScreen(D, S) : files(D, S);
   return `<div id="fk" class="app fk-app">${top(D, S)}${viewbar(D, S)}<main class="stage fk-stage${S.dock ? ' has-dock' : ''}">${page}${S.dock ? (S.ide ? ideDock(D, S) : dock(D, S)) : ''}</main></div>`;
 }
 

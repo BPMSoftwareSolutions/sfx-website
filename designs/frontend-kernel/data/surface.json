@@ -267,7 +267,7 @@
       "under": "preview and checks",
       "preview": "preview",
       "beside": "pane beside the circuit",
-      "player": "scene player"
+      "player": "scene player", "insource": "original", "inunder": "selection and comparison", "inselection": "selection"
     }
   },
   "review": {
@@ -369,6 +369,30 @@
       "Steps",
       "Outcomes",
       "Fixtures through the kernel"
+    ],
+    "inspectHead": "Inspect a conversion",
+    "inspectAbout": "Coding agent › Frontend kernel › Files › a converted file. One selection ties a place in the original to the step in its circuit and the exact SEJ that holds it, a case runs the original and the SEJ side by side with the first difference pinned, and the review is kept as a link. Two scenes first; the rest follow once you confirm them.",
+    "inspectNext": [
+      {
+        "title": "Several meanings on one line",
+        "says": "A line that reads a value, decides on it and calls with it. Each meaning has its own number, its own destination and its own observation, and pressing one never lights the others."
+      },
+      {
+        "title": "A gap counting would miss",
+        "says": "A file whose SEJ has as many steps as the code has statements, while one branch was written twice and another not at all. The places left unmapped show in the original, and the count alone stays green."
+      },
+      {
+        "title": "Repeated work across files",
+        "says": "The same reading written in several files. One selection opens every place it went, and a review kept in one file opens on the same step in the others."
+      },
+      {
+        "title": "Review after a repair",
+        "says": "The reader's rules revised for the skipped hour. The kept link opens the old pair beside the new one, the first difference is gone, and the acknowledged counterexample is checked again rather than carried over."
+      },
+      {
+        "title": "The whole review by keyboard",
+        "says": "Every question answered without a mouse, in the narrow layout and on a desktop: moving through the code, jumping to a destination and back, running a case, opening the first difference and copying the link."
+      }
     ],
     "declarationsHead": "The parser's declarations",
     "declarationsCols": [

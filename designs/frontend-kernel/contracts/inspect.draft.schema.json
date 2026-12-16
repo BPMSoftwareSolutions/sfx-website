@@ -1,0 +1,558 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/designs/frontend-kernel/inspect.draft.json",
+  "title": "The inspection's words and its selection rules",
+  "description": "data/inspect.json: every word the inspection of a conversion draws (js/inspect.js), the three questions a reviewer keeps apart (is there a saved conversion, where is the selected logic, did this behavior agree) with each answer's word, glyph and tone, and the rules that turn a caret into a selection: the syntax node types a person can select (constructs.kinds) and the names a click lifts to the node that owns them (constructs.lift). A new kind of construct is a row here, never code.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "about",
+    "view",
+    "files",
+    "questions",
+    "file",
+    "pair",
+    "bar",
+    "source",
+    "constructs",
+    "roles",
+    "circuit",
+    "selection",
+    "compare",
+    "types",
+    "address",
+    "wide"
+  ],
+  "properties": {
+    "$schema": {
+      "const": "../contracts/inspect.draft.schema.json"
+    },
+    "about": {
+      "$ref": "#/$defs/words"
+    },
+    "view": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "label",
+        "glyph",
+        "about"
+      ],
+      "properties": {
+        "id": {
+          "const": "inspect"
+        },
+        "label": {
+          "$ref": "#/$defs/words"
+        },
+        "glyph": {
+          "$ref": "#/$defs/glyph"
+        },
+        "about": {
+          "$ref": "#/$defs/words"
+        }
+      }
+    },
+    "files": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "open",
+        "states"
+      ],
+      "properties": {
+        "open": {
+          "$ref": "#/$defs/words"
+        },
+        "states": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/words"
+          }
+        }
+      }
+    },
+    "questions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "saved",
+        "where",
+        "agree"
+      ],
+      "properties": {
+        "saved": {
+          "$ref": "#/$defs/question"
+        },
+        "where": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/question"
+            },
+            {
+              "properties": {
+                "states": {
+                  "required": [
+                    "exact",
+                    "line",
+                    "partly",
+                    "unmapped",
+                    "none"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "agree": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/question"
+            },
+            {
+              "properties": {
+                "states": {
+                  "required": [
+                    "matched",
+                    "differs",
+                    "unobserved",
+                    "skipped",
+                    "unavailable",
+                    "stale"
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "file": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "differs",
+        "incomplete",
+        "checked"
+      ],
+      "properties": {
+        "differs": {
+          "$ref": "#/$defs/state"
+        },
+        "incomplete": {
+          "$ref": "#/$defs/state"
+        },
+        "checked": {
+          "$ref": "#/$defs/state"
+        }
+      }
+    },
+    "pair": {
+      "type": "object",
+      "required": [
+        "word",
+        "glyph",
+        "original",
+        "writing",
+        "says",
+        "design",
+        "designSays"
+      ],
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "bar": {
+      "type": "object",
+      "required": [
+        "back",
+        "forward",
+        "copy",
+        "copied",
+        "linkSays",
+        "reload",
+        "reopened",
+        "precision",
+        "exact",
+        "exactSays",
+        "line",
+        "lineSays"
+      ],
+      "additionalProperties": {
+        "$ref": "#/$defs/words"
+      }
+    },
+    "source": {
+      "type": "object",
+      "required": [
+        "head",
+        "about",
+        "goto",
+        "gotoSays",
+        "go",
+        "crumbs",
+        "file",
+        "return",
+        "noExec",
+        "kinds",
+        "crumbSays",
+        "lineWord",
+        "pinned"
+      ],
+      "properties": {
+        "kinds": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/words"
+          }
+        }
+      }
+    },
+    "constructs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "about",
+        "kinds",
+        "lift",
+        "crumbs",
+        "inert",
+        "reach"
+      ],
+      "properties": {
+        "about": {
+          "$ref": "#/$defs/words"
+        },
+        "kinds": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": {
+            "pattern": "^[A-Z][A-Za-z]+$"
+          },
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^[a-z]+$"
+          }
+        },
+        "lift": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "node",
+              "as"
+            ],
+            "properties": {
+              "node": {
+                "type": "string"
+              },
+              "as": {
+                "type": "string"
+              },
+              "computed": {
+                "type": "boolean"
+              }
+            }
+          }
+        },
+        "crumbs": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z]+$"
+          }
+        },
+        "inert": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "description": "The tokens that never run on their own (punctuation, a declaration's keyword, a comment), by acorn's token label (kw:<keyword> for a keyword): they are left out when a selection's executable parts are counted.",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20
+          }
+        },
+        "reach": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 40,
+          "description": "How many lines before and after the functions an inspection's relations are in are read token by token, so a click there selects."
+        }
+      }
+    },
+    "roles": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "word",
+          "glyph",
+          "says"
+        ],
+        "properties": {
+          "word": {
+            "$ref": "#/$defs/words"
+          },
+          "glyph": {
+            "$ref": "#/$defs/glyph"
+          },
+          "says": {
+            "$ref": "#/$defs/words"
+          }
+        }
+      }
+    },
+    "circuit": {
+      "type": "object",
+      "required": [
+        "head",
+        "about",
+        "zoom",
+        "producer",
+        "consumer",
+        "noCircuit",
+        "kernelSays"
+      ]
+    },
+    "selection": {
+      "type": "object",
+      "required": [
+        "head",
+        "about",
+        "none",
+        "destinations",
+        "previous",
+        "next",
+        "why",
+        "rule",
+        "form",
+        "when",
+        "provider",
+        "consumers",
+        "visits",
+        "lineOnly",
+        "saved",
+        "design"
+      ],
+      "additionalProperties": {
+        "$ref": "#/$defs/words"
+      }
+    },
+    "compare": {
+      "type": "object",
+      "required": [
+        "head",
+        "about",
+        "case",
+        "zone",
+        "from",
+        "to",
+        "apply",
+        "waits",
+        "design",
+        "sides",
+        "visit",
+        "visitWords",
+        "kinds",
+        "first",
+        "changed",
+        "inspection",
+        "event",
+        "ack",
+        "acked",
+        "ackSays"
+      ],
+      "properties": {
+        "sides": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "original",
+            "sej"
+          ],
+          "properties": {
+            "original": {
+              "$ref": "#/$defs/words"
+            },
+            "sej": {
+              "$ref": "#/$defs/words"
+            }
+          }
+        },
+        "visitWords": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/words"
+          }
+        },
+        "kinds": {
+          "type": "object",
+          "required": [
+            "call",
+            "provider",
+            "return",
+            "value",
+            "state",
+            "rendered",
+            "outbound"
+          ],
+          "additionalProperties": {
+            "$ref": "#/$defs/words"
+          }
+        }
+      }
+    },
+    "types": {
+      "type": "object",
+      "required": [
+        "number",
+        "NaN",
+        "null",
+        "absent",
+        "undefined",
+        "string",
+        "boolean",
+        "json"
+      ],
+      "additionalProperties": {
+        "$ref": "#/$defs/words"
+      }
+    },
+    "address": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "base",
+        "frontend"
+      ],
+      "properties": {
+        "base": {
+          "type": "string",
+          "pattern": "^/"
+        },
+        "frontend": {
+          "type": "string"
+        }
+      }
+    },
+    "wide": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "open",
+        "close",
+        "what"
+      ],
+      "description": "Every pane can be given the whole view, still live, and put back.",
+      "properties": {
+        "open": {
+          "$ref": "#/$defs/words"
+        },
+        "close": {
+          "$ref": "#/$defs/words"
+        },
+        "what": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "src",
+            "board",
+            "sel",
+            "cmp"
+          ],
+          "properties": {
+            "src": {
+              "$ref": "#/$defs/words"
+            },
+            "board": {
+              "$ref": "#/$defs/words"
+            },
+            "sel": {
+              "$ref": "#/$defs/words"
+            },
+            "cmp": {
+              "$ref": "#/$defs/words"
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "words": {
+      "type": "string",
+      "minLength": 1
+    },
+    "glyph": {
+      "type": "string",
+      "pattern": "^[a-z][a-z-]*$"
+    },
+    "state": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "word",
+        "glyph",
+        "tone",
+        "says"
+      ],
+      "properties": {
+        "word": {
+          "$ref": "#/$defs/words"
+        },
+        "glyph": {
+          "$ref": "#/$defs/glyph"
+        },
+        "tone": {
+          "enum": [
+            "green",
+            "amber",
+            "red",
+            "plain",
+            "blue",
+            "violet"
+          ]
+        },
+        "says": {
+          "$ref": "#/$defs/words"
+        }
+      }
+    },
+    "question": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "word",
+        "glyph",
+        "says",
+        "states"
+      ],
+      "properties": {
+        "word": {
+          "$ref": "#/$defs/words"
+        },
+        "glyph": {
+          "$ref": "#/$defs/glyph"
+        },
+        "says": {
+          "$ref": "#/$defs/words"
+        },
+        "states": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "$ref": "#/$defs/state"
+          }
+        }
+      }
+    }
+  }
+}

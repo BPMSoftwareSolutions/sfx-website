@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://www.sidefx.io/designs/frontend-kernel/scene.draft.json",
   "title": "A frontend kernel scene",
-  "description": "data/scenes/<id>.json: one file moved onto the frontend kernel, or the files it has converted loaded as circuits, played on the shell in circuit maintenance's scene grammar (its action, by reference): chapters of beats, each what is said and what is done, by the person or by the agent with a cursor of its own (by: agent). The scene holds no SEJ of its own. A scene that moves a file (file, rules, use): the file's SEJ is written by rule (js/writer.js over data/mechanics.json), and a beat that lands some of it names what (write), at the revision of the rules the scene writes at (rules); a mend lands what the next revision writes otherwise. scripts/compose.mjs computes each beat's SEJ edits (circuit maintenance's SEJ edit contract) from the writer, and every source, circuit, strip and parity revision from them. A scene that loads (loads) opens converted files' SEJ documents as they are kept (data/sej-files), each checked as it loads, and writes nothing. scripts/check.mjs replays every beat against the state before it. Every say is written to be heard. A scene that reviews (reviews) plays how the API catalogue meets one of the design's needs, on the review that need opens in API catalogue › Consumers (data/catalogue.json, js/catalogue.js), and writes no SEJ of its own. A scene that opens a project (project) works in the IDE on that project's files (data/projects): what the person types is an action, what the agent writes is a beat's edits, and everything else the IDE shows is read from the files as they then stand. A scene ends complete: parity held and the file replaced, every document it loads opened, checked and proven, or every question it opens answered with nothing left open in the review record, or a project whose draft is a revision that ran, every fixture and property holding.",
+  "description": "data/scenes/<id>.json: one file moved onto the frontend kernel, or the files it has converted loaded as circuits, played on the shell in circuit maintenance's scene grammar (its action, by reference): chapters of beats, each what is said and what is done, by the person or by the agent with a cursor of its own (by: agent). The scene holds no SEJ of its own. A scene that moves a file (file, rules, use): the file's SEJ is written by rule (js/writer.js over data/mechanics.json), and a beat that lands some of it names what (write), at the revision of the rules the scene writes at (rules); a mend lands what the next revision writes otherwise. scripts/compose.mjs computes each beat's SEJ edits (circuit maintenance's SEJ edit contract) from the writer, and every source, circuit, strip and parity revision from them. A scene that loads (loads) opens converted files' SEJ documents as they are kept (data/sej-files), each checked as it loads, and writes nothing. scripts/check.mjs replays every beat against the state before it. Every say is written to be heard. A scene that reviews (reviews) plays how the API catalogue meets one of the design's needs, on the review that need opens in API catalogue › Consumers (data/catalogue.json, js/catalogue.js), and writes no SEJ of its own. A scene that opens a project (project) works in the IDE on that project's files (data/projects): what the person types is an action, what the agent writes is a beat's edits, and everything else the IDE shows is read from the files as they then stand. A scene that inspects (inspects) plays the inspection of a converted file (data/inspections): its original, its circuit and its saved SEJ as one selection, and a comparison of the original and its SEJ on the same input, and writes no SEJ of its own. A scene ends complete: parity held and the file replaced, every document it loads opened, checked and proven, or every question it opens answered with nothing left open in the review record, or a project whose draft is a revision that ran, every fixture and property holding, or an inspection whose three questions are each answered for what it selects, its first difference opened and kept as evidence.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -66,7 +66,8 @@
             "file",
             "kernel",
             "catalogue",
-            "ide"
+            "ide",
+            "inspect"
           ]
         }
       }
@@ -271,6 +272,16 @@
     "project": {
       "$ref": "#/$defs/id",
       "description": "The project the scene opens in the IDE (data/projects)."
+    },
+    "inspects": {
+      "$ref": "#/$defs/id",
+      "description": "The inspection the scene plays (data/inspections/<id>.json): a converted file, its original, its circuit and its saved SEJ as one selection, and the comparison of the two on the same input, on the inspection screen (js/inspect.js). It writes no SEJ of its own."
+    },
+    "opens": {
+      "type": "string",
+      "pattern": "^/[A-Za-z0-9:%._~/?=&-]+$",
+      "maxLength": 400,
+      "description": "An inspection scene that starts from a link: the address a copied link names (the file, the pair, the selection, the step, the case and the visit by reference), opened as the scene begins."
     }
   },
   "$defs": {
@@ -311,6 +322,11 @@
             "required": [
               "project"
             ]
+          },
+          {
+            "required": [
+              "inspects"
+            ]
           }
         ]
       }
@@ -344,6 +360,11 @@
           {
             "required": [
               "project"
+            ]
+          },
+          {
+            "required": [
+              "inspects"
             ]
           }
         ]
@@ -379,6 +400,11 @@
             "required": [
               "project"
             ]
+          },
+          {
+            "required": [
+              "inspects"
+            ]
           }
         ]
       }
@@ -412,6 +438,50 @@
           {
             "required": [
               "reviews"
+            ]
+          },
+          {
+            "required": [
+              "inspects"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "required": [
+        "inspects"
+      ],
+      "not": {
+        "anyOf": [
+          {
+            "required": [
+              "use"
+            ]
+          },
+          {
+            "required": [
+              "file"
+            ]
+          },
+          {
+            "required": [
+              "rules"
+            ]
+          },
+          {
+            "required": [
+              "loads"
+            ]
+          },
+          {
+            "required": [
+              "reviews"
+            ]
+          },
+          {
+            "required": [
+              "project"
             ]
           }
         ]
