@@ -1,0 +1,545 @@
+{
+  "$schema": "../contracts/meaning.draft.schema.json",
+  "words": {
+    "title": "Meaning",
+    "inferred": "Inferred from code",
+    "basis": "How the model read this step",
+    "unresolved": "Check purpose",
+    "request": "Prepare request",
+    "inspect": "See the source, the next step and the model’s reasoning",
+    "return": "Back to SEJ",
+    "input": "Source and use",
+    "reads": "Reads",
+    "feeds": "Used by",
+    "first": "First suggestion",
+    "finding": "Check",
+    "revised": "Revised names",
+    "kept": "Simulated inference · Review labels only. The original and the SEJ still have to agree on each case.",
+    "technical": "SEJ step",
+    "why": "Why this name",
+    "glyph": "sparkle",
+    "raw": "Show SEJ identifiers",
+    "show": "Show inferred names",
+    "unknown": "No interpretation for this revision. Inspect the expression before assigning a purpose.",
+    "uses": "Follow this step in the circuit",
+    "tag": "Model interpretation",
+    "revision": "Reader revision {n}"
+  },
+  "captions": {
+    "footer-open": {
+      "purpose": "Keep the links the footer will display.",
+      "labels": {
+        "answer": "Keep footer links"
+      },
+      "versions": [
+        "sha256:f13d50c16b7459e7fef74bc5565cab4714748883a8f131ab520547430f10b035"
+      ]
+    },
+    "footer-mount-footer": {
+      "purpose": "Show the site wordmark and navigation links in the footer.",
+      "labels": {
+        "view": "Build footer",
+        "drawn": "Display footer",
+        "answer": "Return footer"
+      },
+      "versions": [
+        "sha256:39aadf3a7689e0e3bd6ee7b7fb2065aa2bca1a9f795a0e7a2d2118908f6f89a7"
+      ]
+    },
+    "workbench-graph-of-graph-of-reads": {
+      "purpose": "Reconstruct the capability’s scenario graph from declarations and bindings.",
+      "labels": {
+        "cap-1": "Find capability",
+        "scenarios-1": "Load scenarios",
+        "when-1": "Missing root data?",
+        "when-2": "Can build graph?",
+        "listed-1": "Index scenarios",
+        "bound-1": "Map call targets",
+        "classified-1": "Classify outcomes",
+        "root-1": "Find root",
+        "entry-1": "Find catalogue row",
+        "order-1": "Put root first",
+        "declared-1": "Index operations",
+        "answer": "Return graph"
+      },
+      "versions": [
+        "sha256:ce9b411d3887044465e331690aec24a7e1abea864d938e9347a23fcced9d24f9"
+      ]
+    },
+    "workbench-graph-of-scenarios-of": {
+      "purpose": "Choose which scenario to draw and mark the scenarios the run passed.",
+      "labels": {
+        "root-1": "Find default root",
+        "all-1": "Order scenarios",
+        "drawn-1": "Match event",
+        "answer": "Return selection"
+      },
+      "versions": [
+        "sha256:d35e1361526e5e7eb0a10ba5398da86ad95b3dc8629c0034be5084805f5e9769"
+      ]
+    },
+    "navigation-render-detail": {
+      "purpose": "Show the selected declaration, its links, warnings and expandable contents.",
+      "labels": {
+        "items-1": "Index declarations",
+        "each-1": "Link declarations",
+        "identity-1": "Find declaration",
+        "each-2": "Collect warnings",
+        "tree-1": "Build detail tree",
+        "view": "Compose detail",
+        "drawn": "Display detail",
+        "answer": "Return view state"
+      },
+      "versions": [
+        "sha256:2e4de2ac15efc24d29e666a0928d25460d71f415e688fdd19a2755edaab2b5c8",
+        "sha256:17ae1744b254d89c7204aa43b9452b66f717d75f7bea8324d64e933f790ad065",
+        "sha256:32a9714c88fa5559c947494ef3525178ee74b30a535f939e158ffc78a651fb00",
+        "sha256:90ed56c16b30a26428cb0691fce25ffe25eb16ea80c0f8c672ece7dd2dae9f98",
+        "sha256:39a09932112081ef576cf3f6b394bfc4579bee64f45a2626c34ea91a19c82b89",
+        "sha256:c3bb509291087e5df10ff4e66931a5339b0cdd952cafc17235fc7e0c7c17c3ea",
+        "sha256:c9abbe460f7309d78d3d8f1b8375dc7ea38637b58f893c426d3f2122103fe444",
+        "sha256:94994cb6de54021fbfa86d13eb1363064c31e735544d04f57e08786d2b69ab20",
+        "sha256:2b2d074badd6af2fbee5b0603b59945fd8c3b2d216c5d83b301a6d808df2ec12",
+        "sha256:4d78d5b734828d4e3a323c2e6a23fb47232fb4a7c8a4b83fa0a4bdcacbcd0299"
+      ]
+    },
+    "navigation-open": {
+      "purpose": "Open the selected declaration with its navigation links.",
+      "labels": {
+        "answer": "Set up detail view"
+      },
+      "versions": [
+        "sha256:83ec9719af85826ec4e6caec8a4611091ded1d529882d169ac1ab0a8463677b7",
+        "sha256:f4e553521cd10d618e29155ee59b1d79201fe7ce36e44914500728895e661bf7"
+      ]
+    },
+    "navigation-authority-tree-root-toggle": {
+      "purpose": "Remember when the reviewer expands or closes a declaration.",
+      "labels": {
+        "log": "Record expansion",
+        "answer": "Keep tree state"
+      },
+      "versions": [
+        "sha256:0d9f966f86a9ec36c1e5c5c8690914736a05f64eff23c776d02d6f092d06c465",
+        "sha256:8a6b772014f33596b8d3c4dc2ea366d9f362f2ee1ff7953bd4a01c4e8a7537f6"
+      ]
+    },
+    "navigation-authority-tree-more-click": {
+      "purpose": "Reveal the next group of entries in the declaration tree.",
+      "labels": {
+        "log": "Record more rows",
+        "answer": "Keep visible rows"
+      },
+      "versions": [
+        "sha256:19f2d6cab87a4ff62a56c3ec76a56686529cb60a826af11aad4227d4fc6376c8",
+        "sha256:397c5b392fcab409cce6c21baaa582812fba017c8f1f621490dca20289565438"
+      ]
+    },
+    "playback-clock-load": {
+      "purpose": "Start playback paused at the beginning of the captured timeline.",
+      "labels": {
+        "answer": "Set up clock"
+      },
+      "versions": [
+        "sha256:e385b587ecb62650923907ef267b6fe2a8dd51ac1532497dddf2a09043facf2e"
+      ]
+    },
+    "playback-clock-cancel": {
+      "purpose": "Cancel the pending wake-up and clear the timer reference.",
+      "labels": {
+        "stop-waiting-1": "Stop pending tick",
+        "answer": "Clear timer state"
+      },
+      "versions": [
+        "sha256:aa37dfb637a7c90df7177cfe1dc28589873714d330e4e3520b018a6c6a28423b"
+      ]
+    },
+    "playback-clock-arm": {
+      "purpose": "Replace the current timer with one timed to the next frame, unless playback has stopped.",
+      "labels": {
+        "stop-waiting-1": "Clear old timeout",
+        "cancel-1": "Finish cancel",
+        "when-1": "Can clock run?",
+        "next-1": "Find next frame",
+        "wait-1": "Schedule next tick",
+        "timer-1": "Save new timer",
+        "answer": "Return timer state"
+      },
+      "versions": [
+        "sha256:1c78aa4f93452aeb4e413a4dcab6a499b038312a39987d70c8ad477c5b75a2bc",
+        "sha256:365e2c4d98628bb24a42244f2e041fd1b4b8e8199ffb5eb0601e4aa70ae756f4"
+      ]
+    },
+    "playback-clock-tick": {
+      "purpose": "Advance the playhead using elapsed time and emit every frame now due.",
+      "labels": {
+        "when-1": "Check pause or end",
+        "now-1": "Read clock",
+        "elapsed-1": "Measure interval",
+        "wall-elapsed-1": "Total wall time",
+        "position-1": "Scale playhead",
+        "loop-1": "Apply due frames",
+        "done-1": "All frames sent?",
+        "position-2": "Snap to end",
+        "stop-waiting-1": "Clear old timeout",
+        "timer-1": "Forget timer",
+        "cancel-1": "Finish cancel",
+        "when-2": "More frames due?",
+        "when-3": "Check next wake",
+        "next-1": "Find next frame",
+        "when-4": "Schedule allowed?",
+        "wait-1": "Schedule next tick",
+        "timer-2": "Save timer",
+        "arm-1": "Finish scheduling",
+        "answer": "Report progress"
+      },
+      "versions": [
+        "sha256:d639b5898fb74c78acd20aff7dcbc3bfb0e06ad41e4140dd0c771b5c25bea3d9",
+        "sha256:6c704530e718ccd4ea5b422067165eafa063171ed93563123a5ccc574b798e91"
+      ]
+    },
+    "playback-clock-resume": {
+      "purpose": "Continue from the saved playhead and account for time already played.",
+      "labels": {
+        "base-1": "Keep playhead",
+        "now-1": "Read start clock",
+        "wall-base-1": "Set time origin",
+        "wall-accumulated-1": "Keep elapsed time",
+        "paused-1": "Resume clock",
+        "when-1": "Is clock active?",
+        "when-2": "Check first tick",
+        "when-3": "Can read clock?",
+        "now-2": "Read tick time",
+        "elapsed-1": "Measure interval",
+        "wall-elapsed-1": "Total wall time",
+        "position-1": "Scale playhead",
+        "loop-1": "Apply due frames",
+        "done-1": "All frames sent?",
+        "when-4": "Check final frame",
+        "position-2": "Snap to end",
+        "when-5": "Can replace timer?",
+        "stop-waiting-1": "Clear old timeout",
+        "timer-1": "Forget timer",
+        "cancel-1": "Finish cancel",
+        "when-6": "More frames due?",
+        "when-7": "Check next wake",
+        "next-1": "Find next frame",
+        "when-8": "Schedule allowed?",
+        "wait-1": "Schedule next tick",
+        "timer-2": "Save timer",
+        "arm-1": "Finish scheduling",
+        "tick-1": "Finish first tick",
+        "answer": "Report resumption"
+      },
+      "versions": [
+        "sha256:def2fcf7b72fb6c7855f5655e147dbf19f43d65709964fcdc69b969ac722fa6c",
+        "sha256:1b727f26bdad136f545f49158f19945d848335fecdc2523fb96efbebed2d5051"
+      ]
+    },
+    "playback-clock-pause": {
+      "purpose": "Apply frames already due before stopping the timer and pausing playback.",
+      "labels": {
+        "when-1": "Check pause or end",
+        "now-1": "Read clock",
+        "elapsed-1": "Measure interval",
+        "wall-elapsed-1": "Total wall time",
+        "position-1": "Scale playhead",
+        "loop-1": "Apply due frames",
+        "done-1": "All frames sent?",
+        "position-2": "Snap to end",
+        "stop-waiting-1": "Clear old timeout",
+        "timer-1": "Forget timer",
+        "cancel-1": "Finish cancel",
+        "when-2": "More frames due?",
+        "when-3": "Check next wake",
+        "next-1": "Find next frame",
+        "when-4": "Schedule allowed?",
+        "wait-1": "Schedule next tick",
+        "timer-2": "Save timer",
+        "arm-1": "Finish scheduling",
+        "tick-1": "Finish tick",
+        "stop-waiting-2": "Stop next tick",
+        "cancel-2": "Finish pause stop",
+        "answer": "Report pause"
+      },
+      "versions": [
+        "sha256:6d82b48d42970b320823785d67fe0b1b9f7961af33e04526fab7ccd4036195b2",
+        "sha256:7b7e67ef81f91ca9173fa532975968881a63aa924873bd35757bc4a2091a76e9"
+      ]
+    },
+    "playback-clock-speed": {
+      "purpose": "Account for elapsed time at the old rate, then resume at the new rate only if playback was running.",
+      "labels": {
+        "when-1": "Check new rate",
+        "when-2": "Was clock active?",
+        "when-3": "Can finish tick?",
+        "when-4": "Guard old clock",
+        "now-1": "Read old time",
+        "elapsed-1": "Old interval",
+        "wall-elapsed-1": "Total old time",
+        "position-1": "Old playhead",
+        "loop-1": "Apply due frames",
+        "done-1": "All frames sent?",
+        "when-5": "Check old end",
+        "position-2": "Snap to old end",
+        "when-6": "Can arm old timer?",
+        "when-7": "Check old cancel",
+        "when-8": "Guard old timeout",
+        "stop-waiting-1": "Stop old timeout",
+        "timer-1": "Forget old timer",
+        "cancel-1": "Finish old cancel",
+        "when-9": "Old frames left?",
+        "when-10": "Check old wake",
+        "next-1": "Next old frame",
+        "when-11": "Can set old timer?",
+        "wait-1": "Schedule old tick",
+        "timer-2": "Save old timer",
+        "arm-1": "Finish old arm",
+        "tick-1": "Finish old tick",
+        "paused-1": "Pause for change",
+        "stop-waiting-2": "Stop pending tick",
+        "timer-3": "Clear pause timer",
+        "cancel-2": "Cancel on pause",
+        "pause-1": "Save pause state",
+        "rate-1": "Set new speed",
+        "when-12": "Was it running?",
+        "when-13": "Can resume?",
+        "base-1": "Keep playhead",
+        "when-14": "Can set base time?",
+        "now-2": "Read new start",
+        "wall-base-1": "Set time origin",
+        "wall-accumulated-1": "Keep elapsed time",
+        "paused-2": "Unpause clock",
+        "when-15": "Allow new tick?",
+        "when-16": "Is clock active?",
+        "when-17": "Can advance?",
+        "when-18": "Guard new clock",
+        "now-3": "Read new time",
+        "elapsed-2": "New interval",
+        "wall-elapsed-2": "Total new time",
+        "position-3": "Scale playhead",
+        "loop-2": "Apply new frames",
+        "done-2": "Reached new end?",
+        "when-19": "Check final frame",
+        "position-4": "Snap to end",
+        "when-20": "Can replace timer?",
+        "when-21": "Check new cancel",
+        "when-22": "Guard new timeout",
+        "stop-waiting-3": "Stop new timeout",
+        "timer-4": "Forget new timer",
+        "cancel-3": "Finish new cancel",
+        "when-23": "More frames due?",
+        "when-24": "Check new wake",
+        "next-2": "Find next frame",
+        "when-25": "Schedule allowed?",
+        "wait-2": "Schedule new tick",
+        "timer-5": "Save new timer",
+        "arm-2": "Finish new arm",
+        "tick-2": "Finish new tick",
+        "resume-1": "Resume at new rate",
+        "answer": "Report speed"
+      },
+      "versions": [
+        "sha256:2f04c714d1b6633fbf2f288c6e9f1fd6b515b47414b7b26d4e0631faea779864",
+        "sha256:bf6f0ac63c8fefa2ef92ff7499be19bcaebe292279c6070bc65b75bbdce99006"
+      ]
+    },
+    "playback-clock-next": {
+      "purpose": "Pause playback and apply exactly one more frame if any remain.",
+      "labels": {
+        "when-1": "Check pause or end",
+        "now-1": "Read clock",
+        "elapsed-1": "Measure interval",
+        "wall-elapsed-1": "Total wall time",
+        "position-1": "Scale playhead",
+        "loop-1": "Apply due frames",
+        "done-1": "All frames sent?",
+        "position-2": "Snap to end",
+        "stop-waiting-1": "Clear old timeout",
+        "timer-1": "Forget timer",
+        "cancel-1": "Finish cancel",
+        "when-2": "More frames due?",
+        "when-3": "Check next wake",
+        "next-1": "Find next frame",
+        "when-4": "Schedule allowed?",
+        "wait-1": "Schedule next tick",
+        "timer-2": "Save timer",
+        "arm-1": "Finish scheduling",
+        "tick-1": "Finish tick",
+        "stop-waiting-2": "Stop next tick",
+        "cancel-2": "Finish pause stop",
+        "pause-1": "Pause for step",
+        "stepped-1": "Mark manual step",
+        "index-1": "Advance index",
+        "frame-1": "Get next frame",
+        "position-3": "Move to frame",
+        "done-2": "Check last frame",
+        "answer": "Report step"
+      },
+      "versions": [
+        "sha256:bf1d0c25fb74853f6b0c738dee143833f240144527cafc2f115ff923a1f7a5ae",
+        "sha256:621cc5788a6f85fc46acd086924be0bb86baf9b34149a190a679c800bb21873a"
+      ]
+    },
+    "playback-clock-seek": {
+      "purpose": "Rebuild the visible frames up to a requested position and leave the clock paused.",
+      "labels": {
+        "when-1": "Check seek time",
+        "stop-waiting-1": "Stop pending tick",
+        "timer-1": "Clear timer",
+        "cancel-1": "Finish cancel",
+        "paused-1": "Pause playback",
+        "index-1": "Rewind index",
+        "position-1": "Clamp playhead",
+        "loop-1": "Replay to position",
+        "done-1": "All frames sent?",
+        "stepped-1": "Mark manual seek",
+        "wall-elapsed-1": "Reset wall time",
+        "answer": "Report position"
+      },
+      "versions": [
+        "sha256:e456908fae83c5dc60089d78c5b965a512a4d5b3c0bcd521ad7f080483feeda8"
+      ]
+    },
+    "playback-clock-gap": {
+      "purpose": "Calculate the wait to the next frame at the current playback speed.",
+      "labels": {
+        "next-1": "Find next deadline",
+        "answer": "Return wait time"
+      },
+      "versions": [
+        "sha256:7a2f6622fc5425b403e22c85ac8a42a058a5fc22f85e24cf6354e9097ea2bf05",
+        "sha256:5f81f56b415a2db0f5e1def5271c90f4cfc2aea9d86ccd04aa7318ce03be4a70"
+      ]
+    },
+    "stock-load": {
+      "purpose": "Open the stock panel with the first store selected.",
+      "labels": {
+        "answer": "Set initial store"
+      },
+      "versions": [
+        "sha256:fa1d7bdcaef595a55caba798a79a4e528914e7fd2703bdfa49166a29afd14feb"
+      ]
+    },
+    "stock-choose": {
+      "purpose": "Select another store and clear the previous stock result.",
+      "labels": {
+        "answer": "Reset stock result"
+      },
+      "versions": [
+        "sha256:7e04109dc8116417f6d38cc1848d41a4586a09b53732c4196e0ce267409b3c3f"
+      ]
+    },
+    "stock-check": {
+      "purpose": "Check availability for the selected part and store.",
+      "labels": {
+        "answer": "Return stock state",
+        "inventory-read-1": "Read inventory",
+        "on-hand-1": "Count on hand",
+        "reserved-1": "Count reserved",
+        "units-1": "Compute available",
+        "when-1": "Last unit left?",
+        "inventory-reserve-1": "Reserve last unit"
+      },
+      "versions": [
+        "sha256:f747f49756545387912771a4738d7e0d83d8abe4299c219ce9e184f94a25772c",
+        "sha256:cef75d46cdbcbb904b82a26570a2fb70e9175b73756b431b370e3610c184088d",
+        "sha256:099fe9e64e58246239ca52fcf2143305b2f3210f6b2bc4a70ef313d23b553b25",
+        "sha256:19febeaf3d1adc7b715e2eac89d2400625f90334a2e1f850488c13094d42527b",
+        "sha256:39fa0456ae7396b8334d884889ec8e74e351247363cef4da98c6e5b072a8322d"
+      ]
+    },
+    "stock-draw": {
+      "purpose": "Show the store choices and the result of checking the selected store.",
+      "labels": {
+        "each-1": "List stores",
+        "view": "Build stock panel",
+        "drawn": "Show stock panel",
+        "answer": "Return panel state",
+        "when-1": "Check stock status",
+        "when-2": "Check last unit"
+      },
+      "versions": [
+        "sha256:eb2e017cb0e6d1969bb5473efba124e8c03b56df2e73fe94f1eb088546fb2f61",
+        "sha256:ba60b9a563ae4a578508b90856b145adbaf5e5b1210b7ecd8d8fd009e9139139",
+        "sha256:e111216a6c0cd5fca96027b9fa5a8ded6c685a80122e426df6c6844eff33c1f1"
+      ]
+    }
+  },
+  "inspections": {
+    "run-analysis-app": {
+      "basis": "sha256:cb976ddb1f480ff3ffd6d64cef5843d44bf5e3df0135ebb5d994e2ba785393ae",
+      "circuits": {
+        "run-analysis-app-read": {
+          "title": "Resolve a typed time",
+          "purpose": "Turn a From or To entry into an instant. An explicit offset settles it. Otherwise the selected zone can give zero, one or two matches.",
+          "requests": {
+            "pattern-5": "Set offset pattern",
+            "method-6": "Send entered time",
+            "method-7": "Pass trimmed text",
+            "import-10": "Send zoned time",
+            "import-12": "Pass time and zone",
+            "read-14": "Ask if any match",
+            "read-20": "Ask list size",
+            "operate-21": "Pass match count",
+            "static-22": "Pass index bounds",
+            "read-23": "Pass chosen index",
+            "global-25": "Request NaN"
+          },
+          "steps": {
+            "value-1": ["Check empty input", "The reader distinguishes a missing entry from a time it cannot resolve."],
+            "test-2": ["Test for a blank", "Decide whether the entry is empty before looking for a time zone."],
+            "when-3": ["Skip blank dates", "Only an empty entry takes the early return."],
+            "completion-4": ["Leave time unset", "A blank From or To means no boundary. Return null without parsing it."],
+            "pattern-5": ["Build offset test", "Recognize a Z or a signed hours-and-minutes suffix in the typed time."],
+            "method-6": ["Trim time text", "Remove surrounding spaces before testing the offset. The original text still goes to the parser."],
+            "method-7": ["Find zone marker", "Test the trimmed entry against the offset pattern."],
+            "test-8": ["Has own offset?", "Use the pattern result to decide whether the selected zone is needed."],
+            "when-9": ["Use offset path", "Only a timestamp with a matching zone marker takes the direct conversion."],
+            "import-10": ["Parse with offset", "Convert the timestamp directly to ticks because it supplies its own offset."],
+            "completion-11": ["Return offset time", "Keep the direct conversion and bypass the local clock lookup."],
+            "import-12": ["Find local times", "Find the instants that could show this clock time in the selected zone. A skipped hour has none."],
+            "let-13": ["Keep time matches", "Save the candidate instants so the count and the choice read the same list."],
+            "read-14": ["Count matches", "The next test uses this count to decide whether the local time exists at all."],
+            "test-15": ["Any time matches?", "A nonzero count allows a choice. Zero takes the invalid-time branch."],
+            "when-16": ["Allow time choice", "Only look up a position when there is at least one matching instant."],
+            "test-17": ["Choice missing?", "Check whether the caller omitted a choice between repeated times. A choice of zero is valid."],
+            "when-18": ["Default to first", "The default applies only when a match exists and no choice was supplied."],
+            "value-19": ["Pick a position", "Keep the supplied position or use zero for the first occurrence."],
+            "read-20": ["Count for limit", "The subtraction uses this count to find the last valid position. The earlier count decided whether any time matched."],
+            "operate-21": ["Find last position", "Subtract one from the number of instants because positions start at zero."],
+            "static-22": ["Cap time choice", "Limit the requested position to the last available match. This sets an upper bound only."],
+            "read-23": ["Select the instant", "Read the chosen instant. During a repeated hour the two positions can represent different instants."],
+            "when-24": ["No matching time?", "Take the invalid-time branch when the zone has no instant for the entered clock time."],
+            "global-25": ["Mark invalid time", "Read NaN to distinguish an impossible local time from a blank entry. The comparison shows whether that distinction survives."],
+            "value-26": ["Resolve local time", "Use the selected instant when a match exists and the invalid marker otherwise."],
+            "completion-27": ["Finish time lookup", "Return the local result unless the blank or explicit-offset path already returned."],
+            "answer": ["Hand back the time", "Send the result or failure back to the From or To field that called the reader."]
+          }
+        },
+        "run-analysis-app-time-of": {
+          "title": "Read the time range",
+          "purpose": "Resolve both ends of the range with the same zone and a separate choice for each end.",
+          "steps": {
+            "bind-46": ["Bind reader zone", "Make the selected zone available to the function that reads each field."],
+            "let-47": ["Keep field reader", "Reuse one reader for both ends of this time range."],
+            "apply-57": ["Read start time", "Pass the From text and its own choice of occurrence to the reader."],
+            "apply-68": ["Read end time", "Pass the To text and its separate choice of occurrence to the same reader."]
+          }
+        }
+      },
+      "revision": {
+        "finding": "Both reads count the same list. Follow each result to see what the next step decides.",
+        "circuit": "run-analysis-app-read",
+        "draft": {
+          "read-14": "Read list length",
+          "read-20": "Read list length"
+        },
+        "consumers": {
+          "read-14": "test-15",
+          "read-20": "operate-21"
+        }
+      }
+    }
+  }
+}

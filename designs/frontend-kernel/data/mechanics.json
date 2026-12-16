@@ -1350,7 +1350,8 @@
     }
   ],
   "model": [
-    "Names each outcome a source ends at, where the code gives no name to keep (a source and a step are named by the code's own names).",
+    "Names each outcome where the code gives no name to keep. The writer keeps stable step identifiers for references.",
+    "Infers the circuit’s purpose and each step’s role from the code, its guards and who uses its result. A proposed name changes only what a reviewer reads.",
     "Gives each input its type, which JavaScript doesn't state.",
     "Writes each source's feature spec in sentences: its purpose, its story and what each scenario does. The spec's structure is projected from the source.",
     "Declares a failure the code met only by crashing (a region not mounted, no timeline) and the check that reaches it.",

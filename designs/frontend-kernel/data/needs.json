@@ -378,6 +378,18 @@
       "beats": [
         "inspect-difference#field"
       ]
+    },
+    {
+      "id": "infer-meaning",
+      "where": "sfx-platform",
+      "title": "Explain converted steps by their use",
+      "what": "At conversion, infer the purpose and distinct step labels from the parsed source, feature spec, guards, inputs and consumers. Bind the answer to this writing and its trace. Return duplicate or unsupported claims to the same conversation with the offending edges. Keep unresolved intent visible. Save the checked interpretation separately, reuse it on open and refresh it after edits. It can never change execution or count as parity evidence.",
+      "beats": [
+        "inspect-difference#meaning",
+        "inspect-difference#count",
+        "inspect-difference#bound",
+        "inspect-difference#identity"
+      ]
     }
   ]
 }

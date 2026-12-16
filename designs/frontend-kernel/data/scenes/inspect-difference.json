@@ -40,6 +40,54 @@
           ]
         },
         {
+          "id": "meaning",
+          "say": "The circuit reads a time for either end of a range. Open Meaning to see why the model had to give two identical reads different names.",
+          "do": [
+            {
+              "click": "meaning"
+            }
+          ]
+        },
+        {
+          "id": "count",
+          "say": "The first count tells us whether that time exists in the selected zone. Follow the count into the test that makes that decision.",
+          "do": [
+            {
+              "click": "meaning:read-14"
+            },
+            {
+              "click": "meaning:test-15"
+            }
+          ]
+        },
+        {
+          "id": "bound",
+          "say": "Now the count sets a limit. Subtracting one gives the last position we can choose, because the first position is zero.",
+          "do": [
+            {
+              "click": "meaning:read-20"
+            },
+            {
+              "click": "meaning:operate-21"
+            }
+          ]
+        },
+        {
+          "id": "identity",
+          "say": "Switch to the saved names and back. The selection stays on the same expression. Only the words on the drawing change.",
+          "do": [
+            {
+              "click": "names"
+            },
+            {
+              "click": "names"
+            },
+            {
+              "click": "meaning"
+            }
+          ]
+        },
+        {
           "id": "line",
           "say": "You go to line six oh five. It's the read helper inside time of, written all on one line.",
           "do": [
@@ -54,7 +102,7 @@
         },
         {
           "id": "nan",
-          "say": "Clicking NaN near the end selects just that name. It went to two steps, when twenty four and global twenty five. The first is the guard that holds when no instant was found, and the second asks the page for NaN.",
+          "say": "Click NaN to see how the reader handles a time that never occurred. One step checks for an empty set of matches. The other reads the invalid time marker.",
           "do": [
             {
               "click": "at:605:257"
@@ -81,7 +129,7 @@
         },
         {
           "id": "why",
-          "say": "Why was this step written? The controller binding rule wrote it at revision thirty nine, as a call to the page's embody provider. The Node page kernel runs it only when its arm is taken and nothing has returned yet. Value twenty six reads its answer.",
+          "say": "The binding rule makes a call to the page for NaN. The next step uses the answer to resolve local time. We can check that interpretation against a run.",
           "do": [
             {
               "click": "why"
@@ -90,7 +138,7 @@
         },
         {
           "id": "fromwall",
-          "say": "Now from wall, earlier on the same line. Clicking that name selects the whole call, and it went to import twelve. Its fields hold the function's name and its argument s, and z comes captured from time of.",
+          "say": "Now click the call that finds the matching instants. It uses the text you entered and the time zone captured from the form.",
           "do": [
             {
               "click": "at:605:181"
@@ -99,7 +147,7 @@
         },
         {
           "id": "back",
-          "say": "Back takes you to NaN again, as you left it, with global twenty five still open.",
+          "say": "Back takes us to the invalid time marker. Its saved expression is still open.",
           "do": [
             {
               "click": "back"
@@ -108,7 +156,7 @@
         },
         {
           "id": "conditional",
-          "say": "The breadcrumb widens the selection to the whole conditional. Thirteen steps are numbered in evaluation order, from reading x s length to value twenty six. Value twenty six chooses between the two arms.",
+          "say": "The breadcrumb selects the whole decision. You can follow it from counting the matches to choosing an instant or marking the time invalid.",
           "do": [
             {
               "click": "crumb:118"
@@ -117,7 +165,7 @@
         },
         {
           "id": "producer",
-          "say": "You open value twenty six. Its else arm reads the answer of global twenty five. Following that reference goes to the step that produced it, and the original goes back to NaN.",
+          "say": "The local result reads the invalid marker when the list is empty. Follow that reference back to the original code.",
           "do": [
             {
               "click": "dest:13"
@@ -129,7 +177,7 @@
         },
         {
           "id": "visits",
-          "say": "Time of calls this function twice, on line six oh six. Apply fifty seven reads the From field, and apply sixty eight reads To. Each call is a visit of its own, and a comparison always belongs to one.",
+          "say": "Both ends of the range use the same reader. Each call is a separate visit, so we can check From and To independently.",
           "do": [
             {
               "hover": "visit:from"
@@ -174,7 +222,7 @@
         },
         {
           "id": "first",
-          "say": "First difference goes to the earliest disagreement, the global read at global twenty five. Both sides open over the circuit. The last match before it was x s length, zero on both sides.",
+          "say": "First difference takes us to the invalid time marker. Both sides agreed on the count of zero instants just before that.",
           "do": [
             {
               "click": "first"

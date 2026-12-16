@@ -287,7 +287,7 @@
       {
         "glyph": "derive",
         "title": "Mechanics by rule, the SEJ from them",
-        "text": "Each file is parsed into its syntax tree, and rules kept as data find its eleven mechanics and its effects. Each rule writes its SEJ form; the model only names the parts and writes the spec. The shared engine draws the circuit from the SEJ, and a click on any part shows it."
+        "text": "Each file is parsed into its syntax tree, and rules kept as data find its eleven mechanics and its effects. Each rule writes its SEJ form; the model explains the purpose of the circuit and how each step contributes. The shared engine draws the circuit from the SEJ, and a click on any part shows it."
       },
       {
         "glyph": "database",
@@ -371,7 +371,7 @@
       "Fixtures through the kernel"
     ],
     "inspectHead": "Inspect a conversion",
-    "inspectAbout": "Coding agent › Frontend kernel › Files › a converted file. One selection ties a place in the original to the step in its circuit and the exact SEJ that holds it, a case runs the original and the SEJ side by side with the first difference pinned, and the review is kept as a link. Two scenes first; the rest follow once you confirm them.",
+    "inspectAbout": "Coding agent › Frontend kernel › Files › a converted file. Meaning shows why two reads of the same list serve different decisions. Follow either name to its source and exact SEJ. Run a case to compare the two sides, then share the first difference by link.",
     "inspectNext": [
       {
         "title": "Several meanings on one line",

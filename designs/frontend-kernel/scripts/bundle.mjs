@@ -21,6 +21,7 @@ import { detect } from '../js/mechanics.js';
 import { OPERATORS as CODING } from '../../coding-agent/js/operators.js';
 import { OPERATORS as MINE } from '../js/operators.js';
 import { catalogueOf } from './catalogue.mjs';
+import { bindMeanings } from './meaning.mjs';
 import { inspectionsOf } from './inspection.mjs';
 import { DESIGN, DESIGNS, read, mine, moduleOf, sejOf, writtenOf, revisionsOf, againOf, deckOf, timelineOf } from './compose.mjs';
 
@@ -306,11 +307,14 @@ export function bundle() {
   const inspections = inspectionsOf(ajv, { hold, schema: sejSchema(), cm, options: mechanics.parser.options, constructs: inspect.constructs });
   for (const x of Object.values(scenes)) if (x.inspects && !inspections[x.inspects]) throw new Error(`${x.id}: inspects ${x.inspects}, which data/inspections doesn't hold`);
 
+  const meaning = mine('data/meaning.json');
+  hold(ajv, 'meaning', meaning, 'data/meaning.json');
+  bindMeanings(meaning, inspections);
   const projects = projectsOf(ajv, kernels);
   for (const x of Object.values(scenes)) if (x.project && projects[x.project]?.scene !== x.id) throw new Error(`${x.id}: opens the project ${x.project}, which ${projects[x.project] ? `is ${projects[x.project].scene}'s` : 'data/projects doesn\'t hold'}`);
 
   return {
-    ide, projects, inspect, inspections,
+    ide, projects, inspect, inspections, meaning,
     surface, look, ties: ties.rules, uses: uses.uses, catalogue, needs: needs.needs, scenes, modules, sejFiles, sejTaken: mine('data/sej-files.json').from, code, shell, cm, languages, mechanics,
     // Each file the reading read: how many nodes, how many read plainly, how many left to the model, and how many of each mechanic and effect.
     read: Object.fromEntries(Object.entries(readOf).map(([f, r]) => [f, { nodes: r.nodes, plain: r.plain, model: r.model.length, found: r.found.reduce((/** @type {Record<string, number>} */ a, /** @type {any} */ x) => ({ ...a, [x.of]: (a[x.of] ?? 0) + 1 }), {}) }])),

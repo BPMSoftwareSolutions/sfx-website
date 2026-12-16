@@ -17,6 +17,7 @@
  *   ideVia(D, S, t) · ideSteps(D, S) · ideBar(D, S) · ideScreen(D, S) · ideDock(D, S) · here(D, S) · boardOf(D, S) · circuitFor(D, P, src)
  */
 import { circuitDocOfSej } from '../../circuit-maintenance/js/from-sej.js';
+import { namedLayout, captionOf } from './meaning.js';
 import { layoutCircuit } from '../../circuit-maintenance/js/layout.js';
 import { stripOfSources, stripHtmlOf } from '../../circuit-maintenance/js/sej-strip.js';
 import { sha256, canonical } from '../../circuit-maintenance/js/declaration.js';
@@ -337,8 +338,9 @@ function boardHtml(D, S, M) {
   const tool = (/** @type {string} */ id, /** @type {string} */ g, /** @type {string} */ word) => btn(`zoom:${id}`, icon(g), 'tb icon-only', word);
   const lights = M.run ? runLights(M.src, M.doc, M.run, S.fxAt ?? M.src.steps.length - 1) : new Map();
   return `<section class="fk-idp fk-idboard" aria-label="${esc(W.circuit)}"><header class="fk-idh">${icon('route')}<b>${esc(W.circuit)}</b><span class="seg fk-srcs">${tabs}</span>${side}<span class="fk-tools">${tool('out', 'zoom-out', W.zoom.out)}${tool('in', 'zoom-in', W.zoom.in)}${tool('fit', 'fit', W.zoom.fit)}${wideBtn(D, S, 'board')}</span></header>`
+    + `<div class="fk-purpose" title="${esc(D.meaning.words.kept)}">${icon(D.meaning.words.glyph)}<div>${esc(captionOf(D, M.src)?.purpose ?? D.meaning.words.unknown)}</div></div>`
     + fixtureStrip(D, S, M)
-    + `<div class="fk-svg fk-csvg fk-cam" data-cam="${esc(`${c.side}|${M.id}`)}" data-frame="${esc(f.key)}" data-parts="${esc(f.parts.join(' '))}" data-band="${f.band ? '1' : ''}" role="figure" aria-label="${esc(M.id)}">${tiedCircuit(D, S, M, lights)}</div></section>`;
+    + `<div class="fk-svg fk-csvg fk-cam" data-cam="${esc(`${c.side}|${M.id}`)}" data-frame="${esc(f.key)}" data-parts="${esc(f.parts.join(' '))}" data-band="${f.band ? '1' : ''}" role="figure" aria-label="${esc(M.id)}">${tiedCircuit(D, S, { ...M, lay: namedLayout(D, M.src, M.lay) }, lights)}</div></section>`;
 }
 
 // ------------------------------------------------------------------ the files and the editor
@@ -443,7 +445,7 @@ function sejHtml(D, S) {
   if (!I.part && I.also?.length) {
     const came = src.steps.filter((/** @type {any} */ s) => I.also.includes(`operation:${s.name}`) || (s.provider && I.also.includes(`provider:${s.provider}`)));
     const imp = c.B.imports.find((/** @type {any} */ i) => I.hit && i.file === I.hit.file && i.line === I.hit.line);
-    if (came.length) return `<div class="fk-two fk-sejpane"><pre class="sej-out fk-json">${paint(D, 'json', fold(Object.fromEntries(came.map((/** @type {any} */ s) => [s.name, { ...(s.provider ? { provider: s.provider } : {}), expression: s.expression }])), 52).join('\n'))}</pre><div><h4>${icon('link')}<span>${esc(fill(W.came, { file: imp?.to ?? imp?.from ?? '' }))}</span></h4><ul class="fk-wrotes">${came.map((/** @type {any} */ s) => `<li>${btn(`part:${s.provider ? `provider:${s.provider}` : `operation:${s.name}`}`, esc(s.name), 'fk-link')}</li>`).join('')}</ul></div></div>`;
+    if (came.length) return `<div class="fk-two fk-sejpane"><pre class="sej-out fk-json">${paint(D, 'json', fold(Object.fromEntries(came.map((/** @type {any} */ s) => [s.name, { ...(s.provider ? { provider: s.provider } : {}), expression: s.expression }])), 52).join('\n'))}</pre><div><h4>${icon('link')}<span>${esc(fill(W.came, { file: imp?.to ?? imp?.from ?? '' }))}</span></h4><ul class="fk-wrotes">${came.map((/** @type {any} */ s) => `<li>${btn(`part:${s.provider ? `provider:${s.provider}` : `operation:${s.name}`}`, esc(captionOf(D, src)?.labels[s.name] ?? D.meaning.words.unresolved), 'fk-link', s.name)}</li>`).join('')}</ul></div></div>`;
   }
   if (!I.part) return `<p class="ed-note">${icon('info')}<span>${esc(W.none)}</span></p>`;
   const [kind, ...rest] = I.part.split(':'), key = rest.join(':'), steps = src.steps.filter((/** @type {any} */ s) => (kind === 'provider' ? s.provider === key : s.name === key || s.name === key.replace(/-request$/, '')));

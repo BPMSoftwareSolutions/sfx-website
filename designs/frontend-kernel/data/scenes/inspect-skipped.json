@@ -58,7 +58,7 @@
       "beats": [
         {
           "id": "item",
-          "say": "The arm that ran is the indexed read. Pressing read twenty three on the circuit moves the original to that read on line six oh five. It matched in this case.",
+          "say": "The arm that ran is the indexed read. Pressing Select the instant on the circuit moves the original to that read on line six oh five. It matched in this case.",
           "do": [
             {
               "click": "part:operation:read-23"

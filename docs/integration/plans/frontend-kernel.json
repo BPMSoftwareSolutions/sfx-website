@@ -4,7 +4,7 @@
   "title": "The frontend kernel",
   "doc": "frontend-kernel-integration.md",
   "dependsOn": ["sej-engine", "coding-agent"],
-  "about": "The console's files run as SEJ on node-page, the Node kernel's law in the page, with thirteen host providers for what only a browser can do. A file's mechanics are detected and its SEJ written by rule, every form credited; the model only names, types, writes the spec and reads what no rule writes. Each file is held by parity and fixtures, then replaced by digest, in use-case order. A project is authored in the IDE, its source, circuit and preview linked, and runs only as a revision.",
+  "about": "The console's files run as SEJ on node-page, the Node kernel's law in the page, with thirteen host providers for what only a browser can do. A file's mechanics are detected and its SEJ written by rule, every form credited; the model names, types, writes the spec, interprets the steps for review and reads what no rule writes. Each file is held by parity and fixtures, then replaced by digest, in use-case order. A project is authored in the IDE, its source, circuit and preview linked, and runs only as a revision.",
   "kernels": { "design": "frontend-kernel", "file": "data/kernels.json" },
   "surfaces": [
     {
@@ -24,14 +24,22 @@
   "designs": [
     {
       "id": "frontend-kernel",
-      "scenes": ["navigation", "playback-clock", "load", "stock", "click"],
+      "scenes": ["navigation", "playback-clock", "load", "stock", "click", "inspect-difference", "inspect-skipped"],
       "surface": "frontend-kernel",
       "replay": "live-circuit/circuit/agent/frontend/scenes.test.mjs",
-      "contracts": ["kernel", "mechanics", "module", "parity", "fixtures", "view", "inventory", "uses", "surface", "look", "scene", "ties", "ide", "project"],
+      "contracts": ["kernel", "mechanics", "module", "parity", "fixtures", "view", "inventory", "uses", "surface", "look", "scene", "ties", "ide", "project", "inspect", "inspection", "meaning"],
       "styles": ["styles/frontend.css"]
     }
   ],
   "screens": [
+    {
+      "id": "meaning",
+      "design": "frontend-kernel",
+      "title": "Review a converted step by purpose and trace its use",
+      "surface": "frontend-kernel",
+      "address": "/circuit/agent?file=run-analysis%2Fapp.js",
+      "reach": "Open the converted controller and press Meaning. Follow the two reads of xs.length into the existence test and the last index. Switch the drawing to SEJ identifiers and back while the same source, step and comparison remain selected."
+    },
     {
       "id": "files",
       "design": "frontend-kernel",

@@ -16,6 +16,7 @@
  */
 import { applySejEdits, circuitDocOfSej, fixtureRunOf } from '../../circuit-maintenance/js/from-sej.js';
 import { layoutCircuit } from '../../circuit-maintenance/js/layout.js';
+import { namedLayout, captionOf } from './meaning.js';
 import { drawCircuit } from '../../circuit-maintenance/js/draw.js';
 import { stripOfSources, stripHtmlOf, revealOfDoc, fixtureHtmlOf, linkedRevealHtmlOf } from '../../circuit-maintenance/js/sej-strip.js';
 import { specOfPart } from '../../circuit-maintenance/js/feature.js';
@@ -313,7 +314,7 @@ function verifyHtml(D, S, src) {
   const acts = m ? `${runBtn(D, S)}${rev && !rev.holds && !S.diff ? btn('parity:diff', `${icon('difference')}<span>${esc(D.surface.parity.showDiff)}</span>`, 'act') : ''}` : '';
   const beside = m && S.diff && rev && !rev.holds ? `<div class="fk-bp fk-diffpane" style="grid-area:diff">${diffHtml(D, S, m, rev)}</div>` : '';
   const idle = `<div class="rp-item fk-missing"><div class="tb-row">${icon('fixture')}<b>${esc(M.runs?.length ? fill(W.idle, { kernel: D.kernel.kernel.word }) : W.runsNone)}</b></div><small>${esc(M.runs?.length ? W.idleRun : W.idleNone)}</small></div>`;
-  return fixtureBoard(D, S, M, tone, 'verified', acts, idle, beside, beside ? 'srcdiff' : 'src');
+  return fixtureBoard(D, S, { ...M, lay: namedLayout(D, src, M.lay) }, tone, 'verified', acts, idle, beside, beside ? 'srcdiff' : 'src');
 }
 
 // ------------------------------------------------------------------ the circuit, from the SEJ
@@ -343,8 +344,9 @@ function circuitHtml(D, S, src) {
   const sel = S.sel && lay.parts.some((/** @type {any} */ x) => x.t === S.sel) ? S.sel : null;
   const related = sel ? new Set([sel, ...lay.wires.filter((/** @type {any} */ w) => w.from === sel || w.to === sel).flatMap((/** @type {any} */ w) => [w.from, w.to])]) : new Set();
   // Every part is a target that reveals its SEJ: its data-t is the part's, under part:.
-  const svg = drawCircuit(lay, { D: D.cm, c: doc, cap: src.id, sel, related, lights: new Map(), lit: false }).replace(/data-t="([^"]+)"/g, (_, t) => `data-t="part:${t}"`);
-  return `<div class="fk-svg" role="figure" aria-label="${esc(src.id)}">${svg}</div>`;
+  const svg = drawCircuit(namedLayout(D, src, lay), { D: D.cm, c: doc, cap: src.id, sel, related, lights: new Map(), lit: false }).replace(/data-t="([^"]+)"/g, (_, t) => `data-t="part:${t}"`);
+  const W = D.meaning.words, reading = captionOf(D, src);
+  return `<div class="fk-purpose" title="${esc(W.kept)}">${icon(W.glyph)}<div><b>${esc(reading ? W.inferred : W.unresolved)}</b> ${esc(reading?.purpose ?? W.unknown)}</div></div><div class="fk-svg" role="figure" aria-label="${esc(src.id)}">${svg}</div>`;
 }
 /** What a clicked part holds: its expression, the host it calls with its contract and the kernel over it, or the kernel itself. @param {any} D @param {any} S @param {any} src */
 function revealHtml(D, S, src) {
@@ -356,7 +358,7 @@ function revealHtml(D, S, src) {
   if (kind === 'provider' && host) {
     const steps = (src.steps ?? []).filter((/** @type {any} */ s) => s.provider === id);
     body = `<p class="ed-note">${icon(host.glyph)}<span><b>${esc(host.word)}</b> ${esc(host.says)}</span></p>`
-      + steps.map((/** @type {any} */ s) => `<h4>${icon('braces')}<span>${esc(s.name)}</span></h4>${s.when ? `<p class="fk-q">when</p>${json(s.when)}` : ''}${json(s.expression)}`).join('')
+      + steps.map((/** @type {any} */ s) => `<h4>${icon('braces')}<span>${esc(captionOf(D, src)?.labels[s.name] ?? D.meaning.words.unresolved)}</span><small>${esc(s.name)}</small></h4>${s.when ? `<p class="fk-q">when</p>${json(s.when)}` : ''}${json(s.expression)}`).join('')
       + `<h4>${icon('contract')}<span>${esc(D.surface.kernel.request)}</span></h4>${json(host.request)}<h4>${icon('contract')}<span>${esc(D.surface.kernel.answer)}</span></h4>${json(host.answer)}`
       + kernelNote(D, id);
   } else if (kind === 'kernel') {
@@ -369,6 +371,8 @@ function revealHtml(D, S, src) {
   }
   if (S.screen === 'doc') body += creditHtml(D, creditOf(docOf(D, S), src, S.sel)) + (src.feature ? '' : `<p class="ed-note">${icon('info')}<span>${esc(D.surface.sejFile.noSpec)}</span></p>`);
   const spec = kind === 'kernel' ? null : specOfPart(src.feature ?? null, S.sel);
+  const label = kind === 'operation' && captionOf(D, src)?.labels[id.replace(/-request$/, '')];
+  if (label) body = `<p class="fk-purpose">${icon(D.meaning.words.glyph)}<b>${esc(label)}</b></p>` + body;
   const linked = linkedRevealHtmlOf(spec, `<div class="fk-sejof">${body}</div>`, { D: D.cm, W: D.cm.panels.feature, paint: (/** @type {string} */ l, /** @type {string} */ t) => paint(D, l, t), icon });
   return `<aside class="fk-reveal">${lens('blue', 'inspect', W.reveal, `${src.id} · ${S.sel}`, `<span class="opts">${btn('close', `${icon('x')}<span>${esc(W.close)}</span>`, 'act')}</span>${linked}`)}</aside>`;
 }

@@ -7,13 +7,13 @@
       "sej-engine",
       "coding-agent"
     ],
-    "about": "The console's files run as SEJ on node-page, the Node kernel's law in the page, with thirteen host providers for what only a browser can do. A file's mechanics are detected and its SEJ written by rule, every form credited; the model only names, types, writes the spec and reads what no rule writes. Each file is held by parity and fixtures, then replaced by digest, in use-case order. A project is authored in the IDE, its source, circuit and preview linked, and runs only as a revision."
+    "about": "The console's files run as SEJ on node-page, the Node kernel's law in the page, with thirteen host providers for what only a browser can do. A file's mechanics are detected and its SEJ written by rule, every form credited; the model names, types, writes the spec, interprets the steps for review and reads what no rule writes. Each file is held by parity and fixtures, then replaced by digest, in use-case order. A project is authored in the IDE, its source, circuit and preview linked, and runs only as a revision."
   },
   "designs": [
     {
       "id": "frontend-kernel",
-      "scenes": 5,
-      "digest": "sha256:0293965d6e98678a7e1a857f0c71b301754739fc5410f167e7073c743dd4ac3e"
+      "scenes": 7,
+      "digest": "sha256:a429a16021205792a44aa87b6e812fff7485fba7c10a38bd080cfd075706d88a"
     }
   ],
   "surfaces": [
@@ -117,6 +117,33 @@
           "size": 440
         },
         {
+          "id": "inselection",
+          "selector": "#fk .fk-insel",
+          "edge": "right",
+          "variable": "--fk-insel",
+          "min": 260,
+          "max": 1100,
+          "size": 430
+        },
+        {
+          "id": "inunder",
+          "selector": "#fk .fk-inlow",
+          "edge": "top",
+          "variable": "--fk-inlow",
+          "min": 160,
+          "max": 1200,
+          "size": 320
+        },
+        {
+          "id": "insource",
+          "selector": "#fk .fk-inleft",
+          "edge": "right",
+          "variable": "--fk-inleft",
+          "min": 320,
+          "max": 1400,
+          "size": 540
+        },
+        {
           "id": "agent",
           "selector": ".pp-shell-dock:not(:empty)",
           "edge": "left",
@@ -126,7 +153,7 @@
           "size": 340
         }
       ],
-      "screens": 41
+      "screens": 49
     }
   ],
   "scenes": [
@@ -1149,6 +1176,396 @@
           ]
         }
       ]
+    },
+    {
+      "id": "frontend-kernel/inspect-difference",
+      "design": "frontend-kernel",
+      "title": "Inspect a converted file with a difference",
+      "surface": "frontend-kernel",
+      "replay": "live-circuit/circuit/agent/frontend/scenes.test.mjs",
+      "digest": "sha256:dcd1789f6b6be74e2cab8a8294baf7299e92f50ecc1bcedc88ef4ca72917ff38",
+      "chapters": [
+        {
+          "id": "where",
+          "title": "Where the code went",
+          "screen": "frontend-kernel/inspect-difference/where",
+          "beats": [
+            {
+              "id": "frontend-kernel/inspect-difference/where/open",
+              "hooks": [
+                "folder:run-analysis",
+                "insp:run-analysis-app"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "frontend-kernel/inspect-difference/where/file",
+              "hooks": [
+                "fv:saved",
+                "fv:differs",
+                "fv:incomplete"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "frontend-kernel/inspect-difference/where/meaning",
+              "hooks": [
+                "meaning"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "frontend-kernel/inspect-difference/where/count",
+              "hooks": [
+                "meaning:read-14",
+                "meaning:test-15"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "frontend-kernel/inspect-difference/where/bound",
+              "hooks": [
+                "meaning:read-20",
+                "meaning:operate-21"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "frontend-kernel/inspect-difference/where/identity",
+              "hooks": [
+                "names",
+                "meaning"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "frontend-kernel/inspect-difference/where/line",
+              "hooks": [
+                "input:insp-goto",
+                "goto"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "frontend-kernel/inspect-difference/where/nan",
+              "hooks": [
+                "at:605:257"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "frontend-kernel/inspect-difference/where/where",
+              "hooks": [
+                "qa:where"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "frontend-kernel/inspect-difference/where/field",
+              "hooks": [
+                "dest:2"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "frontend-kernel/inspect-difference/where/why",
+              "hooks": [
+                "why"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "frontend-kernel/inspect-difference/where/fromwall",
+              "hooks": [
+                "at:605:181"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "frontend-kernel/inspect-difference/where/back",
+              "hooks": [
+                "back"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "frontend-kernel/inspect-difference/where/conditional",
+              "hooks": [
+                "crumb:118"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "frontend-kernel/inspect-difference/where/producer",
+              "hooks": [
+                "dest:13",
+                "ref:global-25"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "frontend-kernel/inspect-difference/where/visits",
+              "hooks": [
+                "visit:from",
+                "visit:to"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "agree",
+          "title": "What it did",
+          "screen": "frontend-kernel/inspect-difference/agree",
+          "beats": [
+            {
+              "id": "frontend-kernel/inspect-difference/agree/case",
+              "hooks": [
+                "case:skipped-hour"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "frontend-kernel/inspect-difference/agree/apply",
+              "hooks": [
+                "apply"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "frontend-kernel/inspect-difference/agree/differs",
+              "hooks": [
+                "qa:agree"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "frontend-kernel/inspect-difference/agree/first",
+              "hooks": [
+                "first"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "frontend-kernel/inspect-difference/agree/changed",
+              "hooks": [
+                "changed"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "share",
+          "title": "Keep the review",
+          "screen": "frontend-kernel/inspect-difference/share",
+          "beats": [
+            {
+              "id": "frontend-kernel/inspect-difference/share/copy",
+              "hooks": [
+                "link:copy"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "frontend-kernel/inspect-difference/share/reopen",
+              "hooks": [
+                "link:open"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "frontend-kernel/inspect-difference/share/back",
+              "hooks": [
+                "back",
+                "forward"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "line",
+          "title": "Line only",
+          "screen": "frontend-kernel/inspect-difference/line",
+          "beats": [
+            {
+              "id": "frontend-kernel/inspect-difference/line/positions",
+              "hooks": [
+                "precision:line"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "frontend-kernel/inspect-difference/line/lineonly",
+              "hooks": [
+                "at:605:257",
+                "qa:where"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "frontend-kernel/inspect-difference/line/ringed",
+              "hooks": [
+                "qa:agree"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "frontend-kernel/inspect-difference/line/exact",
+              "hooks": [
+                "precision:exact",
+                "at:605:257"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "frontend-kernel/inspect-skipped",
+      "design": "frontend-kernel",
+      "title": "A matching case and a skipped branch",
+      "surface": "frontend-kernel",
+      "replay": "live-circuit/circuit/agent/frontend/scenes.test.mjs",
+      "digest": "sha256:2339effed256df805a0de36ef138ed66a9a141e180b070fde7d56a732b3e928f",
+      "chapters": [
+        {
+          "id": "reopen",
+          "title": "From the link",
+          "screen": "frontend-kernel/inspect-skipped/reopen",
+          "beats": [
+            {
+              "id": "frontend-kernel/inspect-skipped/reopen/reopened",
+              "hooks": [
+                "qa:agree"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "frontend-kernel/inspect-skipped/reopen/input",
+              "hooks": [
+                "input:insp-from"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "frontend-kernel/inspect-skipped/reopen/apply",
+              "hooks": [
+                "apply"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "frontend-kernel/inspect-skipped/reopen/skipped",
+              "hooks": [
+                "qa:agree"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "taken",
+          "title": "The arm that ran",
+          "screen": "frontend-kernel/inspect-skipped/taken",
+          "beats": [
+            {
+              "id": "frontend-kernel/inspect-skipped/taken/item",
+              "hooks": [
+                "part:operation:read-23",
+                "qa:agree"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "frontend-kernel/inspect-skipped/taken/observed",
+              "hooks": [
+                "obs:item"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "visit",
+          "title": "The other visit",
+          "screen": "frontend-kernel/inspect-skipped/visit",
+          "beats": [
+            {
+              "id": "frontend-kernel/inspect-skipped/visit/to",
+              "hooks": [
+                "visit:to",
+                "qa:agree"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "frontend-kernel/inspect-skipped/visit/malformed",
+              "hooks": [
+                "input:insp-to",
+                "apply",
+                "visit:to"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "frontend-kernel/inspect-skipped/visit/first",
+              "hooks": [
+                "first",
+                "fv:differs"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "frontend-kernel/inspect-skipped/visit/ack",
+              "hooks": [
+                "ack"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        }
+      ]
     }
   ],
   "screens": [
@@ -1482,6 +1899,122 @@
         "frontend-kernel/click/again@desktop-light-1600",
         "frontend-kernel/click/again@web-dark-390",
         "frontend-kernel/click/again@web-light-390"
+      ]
+    },
+    {
+      "id": "frontend-kernel/inspect-difference/where",
+      "design": "frontend-kernel",
+      "title": "Inspect a converted file with a difference: Where the code went",
+      "surface": "frontend-kernel",
+      "scene": "frontend-kernel/inspect-difference",
+      "beat": "frontend-kernel/inspect-difference/where/visits",
+      "captures": [
+        "frontend-kernel/inspect-difference/where@web-dark-1600",
+        "frontend-kernel/inspect-difference/where@web-light-1600",
+        "frontend-kernel/inspect-difference/where@desktop-dark-1600",
+        "frontend-kernel/inspect-difference/where@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "frontend-kernel/inspect-difference/agree",
+      "design": "frontend-kernel",
+      "title": "Inspect a converted file with a difference: What it did",
+      "surface": "frontend-kernel",
+      "scene": "frontend-kernel/inspect-difference",
+      "beat": "frontend-kernel/inspect-difference/agree/changed",
+      "captures": [
+        "frontend-kernel/inspect-difference/agree@web-dark-1600",
+        "frontend-kernel/inspect-difference/agree@web-light-1600",
+        "frontend-kernel/inspect-difference/agree@desktop-dark-1600",
+        "frontend-kernel/inspect-difference/agree@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "frontend-kernel/inspect-difference/share",
+      "design": "frontend-kernel",
+      "title": "Inspect a converted file with a difference: Keep the review",
+      "surface": "frontend-kernel",
+      "scene": "frontend-kernel/inspect-difference",
+      "beat": "frontend-kernel/inspect-difference/share/back",
+      "captures": [
+        "frontend-kernel/inspect-difference/share@web-dark-1600",
+        "frontend-kernel/inspect-difference/share@web-light-1600",
+        "frontend-kernel/inspect-difference/share@desktop-dark-1600",
+        "frontend-kernel/inspect-difference/share@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "frontend-kernel/inspect-difference/line",
+      "design": "frontend-kernel",
+      "title": "Inspect a converted file with a difference: Line only",
+      "surface": "frontend-kernel",
+      "scene": "frontend-kernel/inspect-difference",
+      "beat": "frontend-kernel/inspect-difference/line/exact",
+      "captures": [
+        "frontend-kernel/inspect-difference/line@web-dark-1600",
+        "frontend-kernel/inspect-difference/line@web-light-1600",
+        "frontend-kernel/inspect-difference/line@desktop-dark-1600",
+        "frontend-kernel/inspect-difference/line@desktop-light-1600",
+        "frontend-kernel/inspect-difference/line@web-dark-390",
+        "frontend-kernel/inspect-difference/line@web-light-390"
+      ]
+    },
+    {
+      "id": "frontend-kernel/inspect-skipped/reopen",
+      "design": "frontend-kernel",
+      "title": "A matching case and a skipped branch: From the link",
+      "surface": "frontend-kernel",
+      "scene": "frontend-kernel/inspect-skipped",
+      "beat": "frontend-kernel/inspect-skipped/reopen/skipped",
+      "captures": [
+        "frontend-kernel/inspect-skipped/reopen@web-dark-1600",
+        "frontend-kernel/inspect-skipped/reopen@web-light-1600",
+        "frontend-kernel/inspect-skipped/reopen@desktop-dark-1600",
+        "frontend-kernel/inspect-skipped/reopen@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "frontend-kernel/inspect-skipped/taken",
+      "design": "frontend-kernel",
+      "title": "A matching case and a skipped branch: The arm that ran",
+      "surface": "frontend-kernel",
+      "scene": "frontend-kernel/inspect-skipped",
+      "beat": "frontend-kernel/inspect-skipped/taken/observed",
+      "captures": [
+        "frontend-kernel/inspect-skipped/taken@web-dark-1600",
+        "frontend-kernel/inspect-skipped/taken@web-light-1600",
+        "frontend-kernel/inspect-skipped/taken@desktop-dark-1600",
+        "frontend-kernel/inspect-skipped/taken@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "frontend-kernel/inspect-skipped/visit",
+      "design": "frontend-kernel",
+      "title": "A matching case and a skipped branch: The other visit",
+      "surface": "frontend-kernel",
+      "scene": "frontend-kernel/inspect-skipped",
+      "beat": "frontend-kernel/inspect-skipped/visit/ack",
+      "captures": [
+        "frontend-kernel/inspect-skipped/visit@web-dark-1600",
+        "frontend-kernel/inspect-skipped/visit@web-light-1600",
+        "frontend-kernel/inspect-skipped/visit@desktop-dark-1600",
+        "frontend-kernel/inspect-skipped/visit@desktop-light-1600",
+        "frontend-kernel/inspect-skipped/visit@web-dark-390",
+        "frontend-kernel/inspect-skipped/visit@web-light-390"
+      ]
+    },
+    {
+      "id": "frontend-kernel/meaning",
+      "design": "frontend-kernel",
+      "title": "Review a converted step by purpose and trace its use",
+      "surface": "frontend-kernel",
+      "address": "/circuit/agent?file=run-analysis%2Fapp.js",
+      "reach": "Open the converted controller and press Meaning. Follow the two reads of xs.length into the existence test and the last index. Switch the drawing to SEJ identifiers and back while the same source, step and comparison remain selected.",
+      "captures": [
+        "frontend-kernel/meaning@web-dark-1600",
+        "frontend-kernel/meaning@web-light-1600",
+        "frontend-kernel/meaning@desktop-dark-1600",
+        "frontend-kernel/meaning@desktop-light-1600"
       ]
     },
     {
@@ -2475,6 +3008,262 @@
       "height": 1000
     },
     {
+      "id": "frontend-kernel/inspect-difference/where@web-dark-1600",
+      "screen": "frontend-kernel/inspect-difference/where",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/inspect-difference/where@web-light-1600",
+      "screen": "frontend-kernel/inspect-difference/where",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/inspect-difference/where@desktop-dark-1600",
+      "screen": "frontend-kernel/inspect-difference/where",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/inspect-difference/where@desktop-light-1600",
+      "screen": "frontend-kernel/inspect-difference/where",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/inspect-difference/agree@web-dark-1600",
+      "screen": "frontend-kernel/inspect-difference/agree",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/inspect-difference/agree@web-light-1600",
+      "screen": "frontend-kernel/inspect-difference/agree",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/inspect-difference/agree@desktop-dark-1600",
+      "screen": "frontend-kernel/inspect-difference/agree",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/inspect-difference/agree@desktop-light-1600",
+      "screen": "frontend-kernel/inspect-difference/agree",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/inspect-difference/share@web-dark-1600",
+      "screen": "frontend-kernel/inspect-difference/share",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/inspect-difference/share@web-light-1600",
+      "screen": "frontend-kernel/inspect-difference/share",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/inspect-difference/share@desktop-dark-1600",
+      "screen": "frontend-kernel/inspect-difference/share",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/inspect-difference/share@desktop-light-1600",
+      "screen": "frontend-kernel/inspect-difference/share",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/inspect-difference/line@web-dark-1600",
+      "screen": "frontend-kernel/inspect-difference/line",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/inspect-difference/line@web-light-1600",
+      "screen": "frontend-kernel/inspect-difference/line",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/inspect-difference/line@desktop-dark-1600",
+      "screen": "frontend-kernel/inspect-difference/line",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/inspect-difference/line@desktop-light-1600",
+      "screen": "frontend-kernel/inspect-difference/line",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/inspect-skipped/reopen@web-dark-1600",
+      "screen": "frontend-kernel/inspect-skipped/reopen",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/inspect-skipped/reopen@web-light-1600",
+      "screen": "frontend-kernel/inspect-skipped/reopen",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/inspect-skipped/reopen@desktop-dark-1600",
+      "screen": "frontend-kernel/inspect-skipped/reopen",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/inspect-skipped/reopen@desktop-light-1600",
+      "screen": "frontend-kernel/inspect-skipped/reopen",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/inspect-skipped/taken@web-dark-1600",
+      "screen": "frontend-kernel/inspect-skipped/taken",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/inspect-skipped/taken@web-light-1600",
+      "screen": "frontend-kernel/inspect-skipped/taken",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/inspect-skipped/taken@desktop-dark-1600",
+      "screen": "frontend-kernel/inspect-skipped/taken",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/inspect-skipped/taken@desktop-light-1600",
+      "screen": "frontend-kernel/inspect-skipped/taken",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/inspect-skipped/visit@web-dark-1600",
+      "screen": "frontend-kernel/inspect-skipped/visit",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/inspect-skipped/visit@web-light-1600",
+      "screen": "frontend-kernel/inspect-skipped/visit",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/inspect-skipped/visit@desktop-dark-1600",
+      "screen": "frontend-kernel/inspect-skipped/visit",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/inspect-skipped/visit@desktop-light-1600",
+      "screen": "frontend-kernel/inspect-skipped/visit",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/meaning@web-dark-1600",
+      "screen": "frontend-kernel/meaning",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/meaning@web-light-1600",
+      "screen": "frontend-kernel/meaning",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/meaning@desktop-dark-1600",
+      "screen": "frontend-kernel/meaning",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "frontend-kernel/meaning@desktop-light-1600",
+      "screen": "frontend-kernel/meaning",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
       "id": "frontend-kernel/files/circuit@web-dark-1600",
       "screen": "frontend-kernel/files/circuit",
       "client": "web",
@@ -3129,6 +3918,38 @@
       "theme": "light",
       "width": 390,
       "height": 844
+    },
+    {
+      "id": "frontend-kernel/inspect-difference/line@web-dark-390",
+      "screen": "frontend-kernel/inspect-difference/line",
+      "client": "web",
+      "theme": "dark",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "frontend-kernel/inspect-difference/line@web-light-390",
+      "screen": "frontend-kernel/inspect-difference/line",
+      "client": "web",
+      "theme": "light",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "frontend-kernel/inspect-skipped/visit@web-dark-390",
+      "screen": "frontend-kernel/inspect-skipped/visit",
+      "client": "web",
+      "theme": "dark",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "frontend-kernel/inspect-skipped/visit@web-light-390",
+      "screen": "frontend-kernel/inspect-skipped/visit",
+      "client": "web",
+      "theme": "light",
+      "width": 390,
+      "height": 844
     }
   ],
   "adopted": {
@@ -3181,12 +4002,12 @@
       {
         "design": "frontend-kernel",
         "name": "look",
-        "digest": "sha256:a0a551cb26deac0f997ed1011e209da7ab86e3dd1991811d92e73e4d46a31a46"
+        "digest": "sha256:66d0be9813408d2a07bce5c5f257e49c07082af2c0faeb20e35bbef640a8d2eb"
       },
       {
         "design": "frontend-kernel",
         "name": "scene",
-        "digest": "sha256:f9fcfadabd9db881d10b6707e66624c3fe45cd8bc1b830fdfdc9243aae95c9f8"
+        "digest": "sha256:bfb5997d5de3ea5e6ede79f7f61c3b24b55715f6134a3e6241ebfe2425c12218"
       },
       {
         "design": "frontend-kernel",
@@ -3202,13 +4023,28 @@
         "design": "frontend-kernel",
         "name": "project",
         "digest": "sha256:afd56f5c80505357b7a09d1a5a204596b565500d9fd140f1e377740431dcac64"
+      },
+      {
+        "design": "frontend-kernel",
+        "name": "inspect",
+        "digest": "sha256:15a0bcc25712dc61cc3a37695f53fc3b1b95f6248cc995a37551f8d6cb9dccdd"
+      },
+      {
+        "design": "frontend-kernel",
+        "name": "inspection",
+        "digest": "sha256:3d0a32513a6d0e703a0800f991b673d643c7404862f386ee3cfd958d6c5c9e39"
+      },
+      {
+        "design": "frontend-kernel",
+        "name": "meaning",
+        "digest": "sha256:8afd1198181eab61932d3341ec29471f76af77bd2b7709d197c89cca105d829e"
       }
     ],
     "styles": [
       {
         "design": "frontend-kernel",
         "name": "styles/frontend.css",
-        "digest": "sha256:525cc13923f823f1288d5efb8c5be5091e771383b8b31741d3be7ee8a377a155"
+        "digest": "sha256:efbfadd59212fecdadda6d986bce92e02acdea0b421630d0344bf2863cc9eaef"
       }
     ]
   },
@@ -3296,17 +4132,17 @@
     ]
   },
   "totals": {
-    "scenes": 5,
-    "chapters": 23,
-    "beats": 90,
+    "scenes": 7,
+    "chapters": 30,
+    "beats": 128,
     "sej": 14,
     "agent": 30,
-    "hooks": 92,
-    "screens": 41,
-    "captures": 174,
-    "panels": 11,
-    "contracts": 14,
+    "hooks": 131,
+    "screens": 49,
+    "captures": 210,
+    "panels": 14,
+    "contracts": 17,
     "styles": 1,
-    "kernels": 174
+    "kernels": 210
   }
 }

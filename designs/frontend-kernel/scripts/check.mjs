@@ -103,6 +103,23 @@ const beatIds = new Set(Object.values(D.scenes).flatMap((/** @type {any} */ s) =
 for (const x of D.needs) for (const b of x.beats) ok(beatIds.has(b), `need ${x.id} names ${b}, which no scene has`);
 for (const o of D.kernel.operators) ok(D.needs.some((/** @type {any} */ x) => x.id === o.need), `operator ${o.op} names ${o.need}, not in needs.json`);
 
+// Code in colour (AGENTS.md rule 6): the shared palette's values are set only inside the painter's own frames (.ca-code, .ca-json, .ca-paint,
+// .ca-edit-paint, circuit-maintenance/styles/circuit.css), so a token painted outside one falls back to the shell's colours. The tokens a screen
+// draws, each inside its frame: the count of those that aren't.
+const VOID = new Set(['br', 'wbr', 'input', 'img', 'hr', 'meta', 'link', 'col', 'source', 'area', 'base', 'embed', 'track', 'param']);
+const unpainted = (/** @type {string} */ html) => {
+  /** @type {{ tag: string, scoped: boolean }[]} */ const stack = [];
+  let miss = 0;
+  for (const m of html.matchAll(/<(\/?)([a-zA-Z][\w-]*)([^>]*)>/g)) {
+    const [, close, tag, attrs] = m, top = stack.at(-1);
+    if (close) { const at = stack.map((x) => x.tag).lastIndexOf(tag); if (at >= 0) stack.length = at; continue; }
+    const scoped = !!top?.scoped || /class="[^"]*\b(ca-code|ca-json|ca-paint|ca-edit-paint)\b/.test(attrs);
+    if (/class="[^"]*\bwb-ls-syn-/.test(attrs) && !scoped) miss++;
+    if (!VOID.has(tag.toLowerCase()) && !attrs.endsWith('/')) stack.push({ tag, scoped });
+  }
+  return miss;
+};
+
 /** @type {Set<string>} */ const copied = new Set(), applied = new Set();
 for (const [id, scene] of Object.entries(D.scenes)) {
   const beats = beatsOf(scene);
@@ -138,6 +155,8 @@ for (const [id, scene] of Object.entries(D.scenes)) {
       // What a press drew, traced, opens at the line that drew it.
       if (/^hop:(draw|shows)$/.test(a.click ?? '')) ok(!!S.ide?.hit, `${id} beat ${k + 1} (${beats[k].id}) traces what a press drew, and no one line of the files drew it`);
     }
+    const bare = unpainted(shellHtml(D, S));
+    ok(!bare, `${id} beat ${k + 1} (${beats[k].id}) draws ${bare} code tokens outside the shared palette's frame, so they lose their colour`);
   }
   if (/** @type {any} */ (scene).inspects) { inspected(/** @type {any} */ (scene), S, firsts); continue; }
   if (/** @type {any} */ (scene).loads) { loaded(/** @type {any} */ (scene), opened); continue; }

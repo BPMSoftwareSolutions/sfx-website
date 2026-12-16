@@ -1,6 +1,6 @@
 # How to convert a console file to SEJ and verify it in sfx-platform
 
-**Integration plan for the coding agent · December 12, revised December 13, 2026 (the project IDE)**
+**Integration plan for the coding agent · December 12, revised December 16, 2026 (reviewing converted circuits)**
 
 Start with a question someone using the console can answer. When I step through a replay, does the clock stop on the same frame? When I open a declaration, do I see the same tree in the same order? To answer, run the JavaScript and the generated SEJ on the same inputs and compare what happens at each step.
 
@@ -12,7 +12,7 @@ Start with a question someone using the console can answer. When I step through 
 
 ### How to use this plan
 
-The [frontend kernel design](../designs/frontend-kernel/README.md) supplies three scenes for this view. **A view becomes SEJ** (`navigation`) and **Time becomes SEJ** (`playback-clock`) follow the two conversions. **A converted file opens as a circuit** (`load`) opens saved documents. Two more play the project IDE on the view's **Project** screen (decision 15): **Ask for it, see it run** (`stock`), a new two-file project a person and the agent write together, run on fixtures and then live, and **Click it, trace the click** (`click`), the console's own declaration tree pressed in the preview and traced back to the line that drew what you see. The [catalogue plan](api-catalogue-maintenance-integration.md#how-to-verify-the-reader) covers the four scenes that check the reader. Each scene belongs to one coverage map.
+The [frontend kernel design](../designs/frontend-kernel/README.md) supplies seven scenes for this view. **A view becomes SEJ** (`navigation`) and **Time becomes SEJ** (`playback-clock`) follow the two conversions. **A converted file opens as a circuit** (`load`) opens saved documents. Two more play the project IDE on the view's **Project** screen (decision 15): **Ask for it, see it run** (`stock`), a new two-file project a person and the agent write together, run on fixtures and then live, and **Click it, trace the click** (`click`), the console's own declaration tree pressed in the preview and traced back to the line that drew what you see. Two inspection scenes (`inspect-difference` and `inspect-skipped`) trace an inferred name to the original and SEJ, then compare the behavior of visited and skipped branches. The [catalogue plan](api-catalogue-maintenance-integration.md#how-to-verify-the-reader) covers the four scenes that check the reader. Each scene belongs to one coverage map.
 
 The original listing in `data/uses.json` assigned 181 files to ten use cases. Those numbers describe the starting inventory. Follow [decision 13](#13-the-other-179-files-are-converted-in-use-case-order-without-waiting) for the other eight use cases. A file can proceed without a new scene.
 
@@ -30,6 +30,12 @@ The design read the two files from the coding agent design's copy of `live-circu
 Implement the change in sfx-platform. Read the plan and design together, including the exceptions below. Step 1 identifies the governing documents to update in sfx-platform. Use the design for details this plan leaves to it.
 
 Record the design revision in the adoption commit message. Check which design and plan revisions you read with `git log -1 --format=%H -- designs/frontend-kernel docs/frontend-kernel-integration.md`. Take the JSON and stylesheet as text once, applying the decisions below. Maintain them in sfx-platform from then on. The platform must have no importer, sync, path, URL, pin or tool that reads sfx-website. Implementation requires no change to the design repository.
+
+## Reading a conversion in code review
+
+Use [the design’s Meaning contract](../designs/frontend-kernel/contracts/meaning.draft.schema.json) and [its example](../designs/frontend-kernel/data/meaning.json). After the writer has produced SEJ, the coding agent’s existing model loop interprets the circuit for review. It can supply a purpose, short labels and a reason for each. The harness supplies the original ranges, step keys, guards, callers and consumers. Validate against the same writing and return indistinguishable labels or unsupported claims to that conversation. Store the interpretation separately, bound to the original, writing and trace. Invalidate it when the evidence changes. Opening a review never starts inference.
+
+Both clients draw the interpreted names by default in the IDE, converted files, fixture runs and inspector. Pressing one reveals its source and SEJ. Switching to identifiers preserves every link, light, visit, selection and comparison. A name is an interpretation and carries no proof. In the time reader the two reads of `xs.length` must explain the existence test and the upper bound separately. The invalid-time branch must still show the observed difference between NaN and null. A skipped branch carries no match. Adopt the worked inspection as a design simulation, with saved and reconstructed steps distinguished.
 
 ## What this revision changes
 
@@ -261,6 +267,7 @@ The plan's four steps, the needs as each is reached, and the replacement (`repla
 
 - `names`: a name for each outcome the writer left unnamed, by its source and its place (the source's success, or a thrown message);
 - `types`: a type for each input of each source, by its given field;
+- `meaning` supplies the interpretation described in [Reading a conversion in code review](#reading-a-conversion-in-code-review). It is kept apart from the writer’s forms and parity digest.
 - `feature`: the spec's sentences (purpose, story, each scenario's sentence), held to `feature-spec`; the spec's structure is projected from the source and is never the model's;
 - `failures`: each failure the code met only by crashing, with its outcome id, why, and the check that reaches it, made only of operators a rule or a plain kind writes;
 - `holes`: a reading of each node the writer listed as a hole, by its line and kind, made only of operators a rule or a plain kind writes.
@@ -382,7 +389,7 @@ Verify these operators with the browser vectors in sfx-platform. For a catalogue
 | `run-admission` | A live run admitted for one revision, by digest, binding and grant, and its receipt | sfx-platform, through `POST /runs` as runs are admitted today | The `receipt` line (decision 15) |
 | `pinned-finding` | The agent's finding with the board, the circuit, the properties and the fixture runs it looked at, each by digest, all of one revision | sfx-platform | The `finding` line (decision 15) |
 
-**Where to check the reader.** In **API catalogue → Consumers → Frontend kernel**, open `read-by-rule`. The [catalogue plan](api-catalogue-maintenance-integration.md#how-to-verify-the-reader) covers the inspection, parser binding, request and activation. Follow [the coding agent's decision 14](coding-agent-integration.md#14-the-needs-are-made-from-the-api-catalogues-consumers-view) for making a need. The consumer document `api-catalogue/data/consumers/frontend-kernel.json` follows the consumer contract and uses `data/needs.json`. Its two use cases are navigation and playback clock, and the nine needs of the IDE name the beats of `stock` and `click` that reach them.
+**Where to check the reader.** In **API catalogue → Consumers → Frontend kernel**, open `read-by-rule`. Two inspection scenes (`inspect-difference` and `inspect-skipped`) trace an inferred name to the original and SEJ, then compare the behavior of visited and skipped branches. The [catalogue plan](api-catalogue-maintenance-integration.md#how-to-verify-the-reader) covers the inspection, parser binding, request and activation. Follow [the coding agent's decision 14](coding-agent-integration.md#14-the-needs-are-made-from-the-api-catalogues-consumers-view) for making a need. The consumer document `api-catalogue/data/consumers/frontend-kernel.json` follows the consumer contract and uses `data/needs.json`. Its two use cases are navigation and playback clock, and the nine needs of the IDE name the beats of `stock` and `click` that reach them.
 
 The catalogue must supply the evidence the review needs. A missing read leaves the corresponding question unanswered. Confirm the selected library, program dependency, port, provider and binding. Check that the child command `parse-frontend-syntax` actually resolved the reviewed profile on Node before relying on the parent `read-code-into-circuit`. The frontend kernel runs the resulting SEJ in the page.
 
@@ -757,12 +764,12 @@ sfx-website's [`docs/integration/`](integration/README.md) holds its contracts, 
 
 <!-- coverage:begin: written by docs/integration/scripts/coverage.mjs from docs/integration/plans/frontend-kernel.json and the designs' data. Do not edit it by hand: run the tool. -->
 
-**The map:** [`docs/integration/coverage/frontend-kernel.json`](integration/coverage/frontend-kernel.json), held to [its contract](integration/contracts/coverage.draft.schema.json). Map digest `sha256:eb407f756dc2d5aa3ef9889aa0d75dd4d9d30f1a4a07422141acebfec09f0f3a`. Every count here is the map's, read from the designs' data; where other prose in this plan gives a different number, the map is right.
+**The map:** [`docs/integration/coverage/frontend-kernel.json`](integration/coverage/frontend-kernel.json), held to [its contract](integration/contracts/coverage.draft.schema.json). Map digest `sha256:77a5532d46b81d5bea1ee6659b35474100c3639204a0f741a87b290af07547b7`. Every count here is the map's, read from the designs' data; where other prose in this plan gives a different number, the map is right.
 
 | Design | Plays on | Replayed by | Scenes | Screens | Beats | With SEJ edits | The agent's | Hooks |
 |---|---|---|---|---|---|---|---|---|
-| `frontend-kernel` | Frontend kernel, a view of the coding agent's place (`/circuit/agent?frontend=files`) | `live-circuit/circuit/agent/frontend/scenes.test.mjs` | 5 | 41 | 90 | 14 | 30 | 92 |
-| **All** | | | 5 | 41 | 90 | 14 | 30 | 92 |
+| `frontend-kernel` | Frontend kernel, a view of the coding agent's place (`/circuit/agent?frontend=files`) | `live-circuit/circuit/agent/frontend/scenes.test.mjs` | 7 | 49 | 128 | 14 | 30 | 131 |
+| **All** | | | 7 | 49 | 128 | 14 | 30 | 131 |
 
 **Every scene, and the screens it ends its chapters on, in order.** A scene's screen is reached by replaying the scene through that chapter's last beat.
 
@@ -773,11 +780,14 @@ sfx-website's [`docs/integration/`](integration/README.md) holds its contracts, 
 | `frontend-kernel/load`: A converted file opens as a circuit | `open` · `load` · `circuit` · `proof` · `view` | 15 | 0 | 0 |
 | `frontend-kernel/stock`: Ask for it, see it run | `ask` · `links` · `fixtures` · `fix` · `wider` · `live` | 22 | 0 | 5 |
 | `frontend-kernel/click`: Click it, trace the click | `press` · `empty` · `draft` · `again` | 14 | 0 | 1 |
+| `frontend-kernel/inspect-difference`: Inspect a converted file with a difference | `where` · `agree` · `share` · `line` | 28 | 0 | 0 |
+| `frontend-kernel/inspect-skipped`: A matching case and a skipped branch | `reopen` · `taken` · `visit` | 10 | 0 | 0 |
 
 **Screens without a scene.** Each is reached at its address, then as it says.
 
 | Screens | On | Address | Reached by | How many |
 |---|---|---|---|---|
+| `frontend-kernel/meaning`: Review a converted step by purpose and trace its use | Frontend kernel, a view of the coding agent's place | `/circuit/agent?file=run-analysis%2Fapp.js` | Open the converted controller and press Meaning. Follow the two reads of xs.length into the existence test and the last index. Switch the drawing to SEJ identifiers and back while the same source, step and comparison remain selected. | 1 |
 | `frontend-kernel/files`: Files: the {folder.word} folder, each file's mechanics found by rule, its state and use case (folder: `circuit`, `agent`, `api-catalogue`, `assets`, `run-analysis`, `run-analysis-views`, `sej`, `sql`, `workbench`) | Frontend kernel, a view of the coding agent's place | `/circuit/agent?frontend=files&folder={folder.id}` | Frontend kernel opens on Files; the {folder.word} folder's tile is open, its files listed with the mechanics and effects the rules found in each, each file's state and the use case it moves in. | 9 |
 | `frontend-kernel/kernel`: Kernel: its loop, its host providers and their contracts, how mechanics are detected, what code becomes, its operators and its manifest | Frontend kernel, a view of the coding agent's place | `/circuit/agent?frontend=kernel` | Frontend kernel, then Kernel: the loop, the thirteen host providers each with its request and answer, every mechanic with its rules and what it becomes, the kinds read plainly and what the model does, what each effect becomes, the two operators, and every source the manifest pins. | 1 |
 | `frontend-kernel/wide`: The IDE at the end of {scene}, its {view} view given the whole screen (scene: `stock`, `click`; view: `src`, `board`, `prev`, `pane`) | Frontend kernel, a view of the coding agent's place | `/circuit/agent?frontend=project` | Replay {scene} through its last beat, then press Expand in the corner of the {view} view: it lies over the others, the bar above it and the dock beside it. Escape puts it back. | 8 |
@@ -786,13 +796,13 @@ sfx-website's [`docs/integration/`](integration/README.md) holds its contracts, 
 
 | Surface | Address | Drawn by | Look | Panels (variable) | Screens |
 |---|---|---|---|---|---|
-| Frontend kernel, a view of the coding agent's place | `/circuit/agent?frontend=files` | `live-circuit/circuit/agent/js/frontend.js` | `live-circuit/circuit/agent/frontend.css` | `circuit` (`--fk-circuit`) · `reveal` (`--fk-reveal`) · `panes` (`--fk-panes`) · `code` (`--fk-code`) · `parity` (`--fk-parity`) · `source` (`--fk-idleft`) · `tree` (`--fk-idtree`) · `under` (`--fk-idlow`) · `preview` (`--fk-idprev`) · `beside` (`--fk-idside`) · `agent` (`--dock-w`) | 41 |
+| Frontend kernel, a view of the coding agent's place | `/circuit/agent?frontend=files` | `live-circuit/circuit/agent/js/frontend.js` | `live-circuit/circuit/agent/frontend.css` | `circuit` (`--fk-circuit`) · `reveal` (`--fk-reveal`) · `panes` (`--fk-panes`) · `code` (`--fk-code`) · `parity` (`--fk-parity`) · `source` (`--fk-idleft`) · `tree` (`--fk-idtree`) · `under` (`--fk-idlow`) · `preview` (`--fk-idprev`) · `beside` (`--fk-idside`) · `inselection` (`--fk-insel`) · `inunder` (`--fk-inlow`) · `insource` (`--fk-inleft`) · `agent` (`--dock-w`) | 49 |
 
-**The captures.** every screen: the web app and the desktop app, Dark and Light, 1600 × 1000. each scene's last screen: the web app, Dark and Light, 390 × 844. 174 captures in all.
+**The captures.** every screen: the web app and the desktop app, Dark and Light, 1600 × 1000. each scene's last screen: the web app, Dark and Light, 390 × 844. 210 captures in all.
 
-**The runtime kernels in every circuit** ([the shared engine's decision 11](sej-engine-integration.md#11-every-circuit-stands-its-runtime-kernels-over-its-providers)). On *Frontend kernel, a view of the coding agent's place*, every provider a circuit draws stands under the runtime kernel that runs it, wired to it once. The kernels are Node (Node 20.19.0), .NET (.NET 10.0.6), Java (Java 21.0.12), Python (Python 3.12.10), Node · page (Node kernel law, in the page), from `frontend-kernel/data/kernels.json` at `sha256:aeaa7c9a74de120d0d6910d1dca9fd3060517d014248105119016c0a32564520`. 17 providers have a profile that names their kernel (`triage-ticket` on Node, `invoice-late-fee` on .NET, `stock-reorder` on Java, `earnings-quality` on Python, `embody` on Node · page, `measure` on Node · page, `clock` on Node · page, `timer` on Node · page, `chance` on Node · page, `keep` on Node · page, `address` on Node · page, `exchange` on Node · page, `stream` on Node · page, `clipboard` on Node · page, `download` on Node · page, `print` on Node · page, `file` on Node · page), and a provider whose port declares its entries' language is profiled by it. Every other provider stands under the run's own kernel through the generic capability invocation: Node when the run names none. Every capture of a screen on these surfaces (174 of them) records each provider it draws, the kernel it stands under, how, and its wires to a kernel. The verifier holds each provider to this rule, and each surface to at least one capture that draws one.
+**The runtime kernels in every circuit** ([the shared engine's decision 11](sej-engine-integration.md#11-every-circuit-stands-its-runtime-kernels-over-its-providers)). On *Frontend kernel, a view of the coding agent's place*, every provider a circuit draws stands under the runtime kernel that runs it, wired to it once. The kernels are Node (Node 20.19.0), .NET (.NET 10.0.6), Java (Java 21.0.12), Python (Python 3.12.10), Node · page (Node kernel law, in the page), from `frontend-kernel/data/kernels.json` at `sha256:aeaa7c9a74de120d0d6910d1dca9fd3060517d014248105119016c0a32564520`. 17 providers have a profile that names their kernel (`triage-ticket` on Node, `invoice-late-fee` on .NET, `stock-reorder` on Java, `earnings-quality` on Python, `embody` on Node · page, `measure` on Node · page, `clock` on Node · page, `timer` on Node · page, `chance` on Node · page, `keep` on Node · page, `address` on Node · page, `exchange` on Node · page, `stream` on Node · page, `clipboard` on Node · page, `download` on Node · page, `print` on Node · page, `file` on Node · page), and a provider whose port declares its entries' language is profiled by it. Every other provider stands under the run's own kernel through the generic capability invocation: Node when the run names none. Every capture of a screen on these surfaces (210 of them) records each provider it draws, the kernel it stands under, how, and its wires to a kernel. The verifier holds each provider to this rule, and each surface to at least one capture that draws one.
 
-**Taken from the designs.** Contracts: `frontend-kernel`: `kernel`, `mechanics`, `module`, `parity`, `fixtures`, `view`, `inventory`, `uses`, `surface`, `look`, `scene`, `ties`, `ide`, `project`. Stylesheets: `frontend-kernel`: `styles/frontend.css`. Each is in the map with the digest it was taken at.
+**Taken from the designs.** Contracts: `frontend-kernel`: `kernel`, `mechanics`, `module`, `parity`, `fixtures`, `view`, `inventory`, `uses`, `surface`, `look`, `scene`, `ties`, `ide`, `project`, `inspect`, `inspection`, `meaning`. Stylesheets: `frontend-kernel`: `styles/frontend.css`. Each is in the map with the digest it was taken at.
 
 <!-- coverage:end -->
 
