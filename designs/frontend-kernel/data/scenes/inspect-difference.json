@@ -159,7 +159,7 @@
           "say": "The breadcrumb selects the whole decision. You can follow it from counting the matches to choosing an instant or marking the time invalid.",
           "do": [
             {
-              "click": "crumb:118"
+              "click": "crumb:605:204-259"
             }
           ]
         },
@@ -168,7 +168,7 @@
           "say": "The local result reads the invalid marker when the list is empty. Follow that reference back to the original code.",
           "do": [
             {
-              "click": "dest:13"
+              "click": "dest:17"
             },
             {
               "click": "ref:global-25"

@@ -468,9 +468,9 @@
   },
   "inspections": {
     "run-analysis-app": {
-      "basis": "sha256:cb976ddb1f480ff3ffd6d64cef5843d44bf5e3df0135ebb5d994e2ba785393ae",
       "circuits": {
         "run-analysis-app-read": {
+          "basis": "sha256:2c585d4ff15e3d2be6324a3671d9d7df655ee4bcf52a1ce7dbc457a796d8ee00",
           "title": "Resolve a typed time",
           "purpose": "Turn a From or To entry into an instant. An explicit offset settles it. Otherwise the selected zone can give zero, one or two matches.",
           "requests": {
@@ -515,16 +515,239 @@
             "value-26": ["Resolve local time", "Use the selected instant when a match exists and the invalid marker otherwise."],
             "completion-27": ["Finish time lookup", "Return the local result unless the blank or explicit-offset path already returned."],
             "answer": ["Hand back the time", "Send the result or failure back to the From or To field that called the reader."]
-          }
+          },
+          "groups": [
+            {
+              "id": "empty",
+              "label": "Is the field empty?",
+              "says": "An empty field is no filter, so the time is left unset. This exit stays separate from an invalid time.",
+              "from": "value-1",
+              "to": "completion-4"
+            },
+            {
+              "id": "offset",
+              "label": "Does the time carry its own offset?",
+              "says": "A time typed with Z or an offset names one instant whatever the zone, so it is parsed as it is.",
+              "from": "pattern-5",
+              "to": "completion-11"
+            },
+            {
+              "id": "find",
+              "label": "Find matching instants in this zone",
+              "says": "Read the wall time on the selected zone's clock: no instant in a skipped hour, two in a repeated one.",
+              "from": "import-12",
+              "to": "read-14"
+            },
+            {
+              "id": "exists",
+              "label": "Does this local time exist?",
+              "says": "One or more matches chooses an instant. No matches marks the time invalid.",
+              "from": "test-15",
+              "to": "test-15"
+            },
+            {
+              "id": "choose",
+              "label": "One or more matches: choose an instant",
+              "says": "Take the occurrence the person picked, or the first, and never one past the last.",
+              "from": "when-16",
+              "to": "read-23"
+            },
+            {
+              "id": "invalid",
+              "label": "No matches: mark the time invalid",
+              "says": "Ask the page for the invalid time marker, so the caller can tell an impossible time from an empty field.",
+              "from": "when-24",
+              "to": "global-25"
+            },
+            {
+              "id": "result",
+              "label": "Hand back the time",
+              "says": "Return the chosen instant, or the invalid marker, to the range reader.",
+              "from": "value-26",
+              "to": "answer"
+            }
+          ]
         },
         "run-analysis-app-time-of": {
+          "basis": "sha256:32bb5a735dcaf6ce4c109170ac429c75e79082ffb562ec2d2b7708b2d1d63346",
           "title": "Read the time range",
           "purpose": "Resolve both ends of the range with the same zone and a separate choice for each end.",
           "steps": {
             "bind-46": ["Bind reader zone", "Make the selected zone available to the function that reads each field."],
             "let-47": ["Keep field reader", "Reuse one reader for both ends of this time range."],
-            "apply-57": ["Read start time", "Pass the From text and its own choice of occurrence to the reader."],
-            "apply-68": ["Read end time", "Pass the To text and its separate choice of occurrence to the same reader."]
+            "apply-56": ["Read start time", "Pass the From text and its own choice of occurrence to the reader."],
+            "apply-66": ["Read end time", "Pass the To text and its separate choice of occurrence to the same reader."]
+          }
+        },
+        "run-analysis-app-export-answered": {
+          "basis": "sha256:2d04f91bc2073ec97dcb07f7bf78162e1f340b86411a166842dc52791a118088",
+          "origin": "inferred",
+          "title": "Prepare a paged export",
+          "purpose": "When a page of an export answers, keep its rows and ask for the next page, or, after the last page, format every row as a JSON line and request one JSONL download.",
+          "groups": [
+            {
+              "id": "want",
+              "label": "Ask for the page this export expects",
+              "says": "Work out the read the pending export is waiting for: the same query, the largest page, from where the last page stopped.",
+              "from": "read-1",
+              "to": "let-13"
+            },
+            {
+              "id": "belongs",
+              "label": "Does this answer belong to the export?",
+              "says": "Ignore an unrelated answer so it cannot change the pending export.",
+              "from": "read-14",
+              "to": "completion-19"
+            },
+            {
+              "id": "ok",
+              "label": "Did the page request succeed?",
+              "says": "If the matching request failed, clear the pending export and show the failure.",
+              "from": "read-20",
+              "to": "completion-35"
+            },
+            {
+              "id": "page",
+              "label": "Read the page",
+              "says": "Read where this page sits in the whole result: its continuation and how many rows matched.",
+              "from": "read-36",
+              "to": "let-38"
+            },
+            {
+              "id": "append",
+              "label": "Append this page to the export rows",
+              "says": "Keep previously collected rows and append the rows from the current answer in order.",
+              "from": "read-39",
+              "to": "let-44"
+            },
+            {
+              "id": "more",
+              "label": "Are there more pages?",
+              "says": "More pages keeps the rows and the continuation for the next read. Last page continues to formatting.",
+              "from": "read-45",
+              "to": "completion-51"
+            },
+            {
+              "id": "columns",
+              "label": "Last page: choose visible columns",
+              "says": "Keep the IDs of columns marked for display for the selected grain.",
+              "from": "read-52",
+              "to": "let-62"
+            },
+            {
+              "id": "lines",
+              "label": "Format each row as a JSON line",
+              "says": "Use only the chosen columns. Write missing values as null.",
+              "from": "bind-63",
+              "to": "let-65"
+            },
+            {
+              "id": "count",
+              "label": "Count the matched rows",
+              "says": "Use the count the last page gave, or the one the export kept from an earlier page.",
+              "from": "read-66",
+              "to": "let-76"
+            },
+            {
+              "id": "download",
+              "label": "Request the JSONL download",
+              "says": "Join the lines, request a download and clear the pending export. This step alone cannot prove that a file reached disk.",
+              "from": "read-77",
+              "to": "answer"
+            }
+          ],
+          "steps": {
+            "read-1": ["Read the query", "The export repeats the query the tab ran."],
+            "read-2": ["Read the look", "Page sizes live in the look the page keeps."],
+            "read-3": ["Explorer settings", "The explorer's part of the look."],
+            "read-4": ["Page sizes", "Every page size the explorer offers."],
+            "static-5": ["Largest page size", "An export reads the largest page there is, so it needs the fewest reads."],
+            "read-6": ["Pending export", "What the tab keeps while an export is in progress."],
+            "read-7": ["Resume point", "Where the last page stopped, so the next read starts after it."],
+            "value-8": ["One-page request", "One page of the largest size, after the resume point."],
+            "value-9": ["Query for the page", "The tab's query with this page in place of its own."],
+            "read-10": ["Selected zone", "Times are read in the zone the person chose."],
+            "value-11": ["Zone for the read", "The zone the read is made in."],
+            "import-12": ["Build page read", "The read the explorer sends for this page, with its key."],
+            "let-13": ["Keep wanted read", "The read this export is waiting for."],
+            "read-14": ["Answer's key", "The key of the read that answered."],
+            "read-15": ["Wanted key", "The key of the read the export waits for."],
+            "value-16": ["Keys differ?", "Two different keys mean two different reads."],
+            "test-17": ["Same export read?", "Only the export's own read may change it."],
+            "when-18": ["Unrelated answer", "This arm runs for an answer to some other read."],
+            "completion-19": ["Leave unchanged", "An unrelated answer leaves the state as it was."],
+            "read-20": ["Answer state", "Whether the read succeeded."],
+            "value-21": ["Not ok?", "Anything but ok is a failure."],
+            "test-22": ["Page read failed?", "Decides between showing the failure and going on."],
+            "when-23": ["Failed read", "This arm runs when the page read failed."],
+            "read-24": ["Failed command", "The command the failure is reported for."],
+            "read-25": ["Failure code", "The code the read gave, if it gave one."],
+            "test-26": ["Code present?", "A missing code falls back to the state."],
+            "when-27": ["No code given", "This arm runs when the read gave no code."],
+            "read-28": ["State as code", "The state stands in for a missing code."],
+            "value-29": ["Code or state", "What the failure notice reports."],
+            "value-30": ["Failure notice", "The notice that tells the person the export failed."],
+            "value-31": ["State with notice", "The page state with the failure notice shown."],
+            "read-32": ["Tab to update", "The tab whose export is cleared."],
+            "bind-33": ["Clear export fn", "The change that drops the pending export."],
+            "call-34": ["Clear the export", "Apply that change to the tab."],
+            "completion-35": ["Show the failure", "Hand back the state with the failure shown."],
+            "read-36": ["Answer value", "What the read answered."],
+            "import-37": ["Read page info", "Where this page sits: its continuation and how many matched."],
+            "let-38": ["Keep page info", "The page's place in the whole result."],
+            "read-39": ["Export so far", "The pending export the earlier pages built."],
+            "read-40": ["Rows so far", "The rows the earlier pages gave."],
+            "read-41": ["Page value", "What this page answered."],
+            "read-42": ["Page rows", "The rows this page gave."],
+            "value-43": ["Rows plus page", "The rows so far with this page's rows after them, in order."],
+            "let-44": ["Keep all rows", "Every row collected so far."],
+            "read-45": ["Continuation", "Where the next page would start, if there is one."],
+            "test-46": ["More pages?", "A continuation means there are more pages."],
+            "when-47": ["More pages", "This arm keeps the rows and waits for the next page."],
+            "read-48": ["Tab for next read", "The tab whose export continues."],
+            "bind-49": ["Keep progress fn", "The change that keeps rows, resume point and count."],
+            "call-50": ["Save progress", "Apply that change to the tab."],
+            "completion-51": ["Wait for next page", "Hand back the state; the next page continues the export."],
+            "read-52": ["Grain catalogue", "The grains the explorer knows."],
+            "read-53": ["Grains", "Each grain's definition."],
+            "read-54": ["Query again", "The tab's query, for its grain."],
+            "read-55": ["Chosen grain", "The grain the person is exporting."],
+            "read-56": ["Grain definition", "What that grain declares."],
+            "read-57": ["Grain columns", "Every column the grain has."],
+            "bind-58": ["Shown? test", "A column marked for display passes."],
+            "method-59": ["Keep shown columns", "Only columns marked for display."],
+            "bind-60": ["Column id fn", "A column by its id."],
+            "method-61": ["Column ids", "The ids of the shown columns, in order."],
+            "let-62": ["Keep columns", "The columns every line is written with."],
+            "bind-63": ["Row to line fn", "One row written as one JSON line."],
+            "method-64": ["Format each row", "Every row, in order, as its JSON line."],
+            "let-65": ["Keep JSON lines", "The lines the file will hold."],
+            "read-66": ["Page's match count", "How many rows the last page says matched."],
+            "operate-67": ["Count's type", "Whether the page gave a count at all."],
+            "value-68": ["Count is a number?", "A number is a count; anything else isn't."],
+            "test-69": ["Page has a count?", "Decides which count the notice reports."],
+            "when-70": ["Use page count", "This arm takes the last page's count."],
+            "read-71": ["Page count", "The count the last page gave."],
+            "when-72": ["Use earlier count", "This arm keeps the count an earlier page gave."],
+            "read-73": ["Export state", "The pending export."],
+            "read-74": ["Earlier count", "The count an earlier page gave."],
+            "value-75": ["Matched rows", "The count the notice reports."],
+            "let-76": ["Keep match count", "How many rows matched in all."],
+            "read-77": ["Line count", "How many rows the file holds."],
+            "value-78": ["Export notice", "The notice that tells the person the export is ready."],
+            "read-79": ["Query for name", "The query, for the file's name."],
+            "read-80": ["Grain for name", "The grain names the file."],
+            "value-81": ["File name", "The file is named for its grain."],
+            "method-82": ["Join the lines", "One line per row, separated by newlines."],
+            "value-83": ["Download file", "The file: its name, its type and its text."],
+            "value-84": ["Download request", "A request to download that file."],
+            "value-85": ["Effects list", "The effects the page carries out after this change."],
+            "value-86": ["State with toast", "The page state with the export notice shown."],
+            "read-87": ["Tab to finish", "The tab whose export ends."],
+            "bind-88": ["Finish export fn", "The change that drops the pending export."],
+            "call-89": ["Request the JSONL download", "Join the lines, request a download and clear the pending export. This step alone cannot prove that a file reached disk."],
+            "completion-90": ["Return the request", "Hand back the state, the download among its effects."],
+            "answer": ["Hand back state", "The caller gets the new page state."]
           }
         }
       },

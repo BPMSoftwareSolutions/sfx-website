@@ -31,9 +31,9 @@ async function inputsOf(D) {
 
 import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
-import { namedLayout, sourceKey } from '../js/meaning.js';
+import { namedLayout, sourceKey, interpretationOf } from '../js/meaning.js';
 import { circuitOf } from '../js/view.js';
-import { cut } from '../../circuit-maintenance/js/draw.js';
+import { opFits } from '../../circuit-maintenance/js/draw.js';
 
 /** The drawing keeps the exact same targets and wires and every step has a legible name.
  * @param {any} D @param {any} src @param {any} [reading] */
@@ -44,10 +44,10 @@ function drawn(D, src, reading) {
   assert.deepEqual(view.parts.map((/** @type {any} */ p) => p.t), lay.parts.map((/** @type {any} */ p) => p.t));
   for (const p of view.parts) if (p.kind === 'operation') {
     assert.notEqual(p.item.name, D.meaning.words.unresolved, src.id + '/' + p.key);
-    assert.equal(cut(p.item.name, p.w - 14, 10.5), p.item.name);
+    assert.ok(opFits(p.item.name, p.w), `${src.id}/${p.key}: ${p.item.name} isn't drawn whole`);
     const original = lay.parts.find((/** @type {any} */ q) => q.t === p.t);
     assert.equal(original.item.name, original.key);
-    const expected = reading?.steps[p.key]?.[0] ?? D.meaning.captions[src.id]?.labels[p.key];
+    const expected = reading?.forms?.[p.key]?.find((/** @type {string} */ x) => opFits(x, p.w)) ?? reading?.steps[p.key]?.[0] ?? D.meaning.captions[src.id]?.labels[p.key];
     if (expected) assert.equal(p.item.name, expected);
   }
 }
@@ -68,8 +68,10 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     }
   }
   if (!process.argv.includes('--inputs')) {
-    for (const I of /** @type {any[]} */ (Object.values(D.inspections))) {
-      for (const c of I.circuits) if (c.source) drawn(D, c.source, D.meaning.inspections[I.id].circuits[c.id]);
+    const { inspectionOf } = await import('../js/inspect.js');
+    for (const I of /** @type {any[]} */ (Object.keys(D.inspections).map((id) => inspectionOf(D, id)))) {
+      // Every circuit the writer wrote draws legibly, under its interpretation or the description of what each step does.
+      for (const c of I.circuits) drawn(D, c.source, interpretationOf(D, I, c.id));
     }
     for (const id of Object.keys(D.meaning.captions)) if (!versions.has(id)) throw Error('Unknown source ' + id);
     console.log(versions.size + ' converted circuits, ' + [...versions.values()].reduce((n, seen) => n + seen.size, 0) + ' source revisions');

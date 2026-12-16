@@ -13,9 +13,7 @@
     "about",
     "original",
     "writing",
-    "composed",
-    "circuits",
-    "relations",
+    "written",
     "zones",
     "inspect",
     "cases",
@@ -24,6 +22,9 @@
     "ticks"
   ],
   "properties": {
+    "helpers": {"type":"array","description":"The files the original imports that a reviewer can follow a call into, each taken once as text beside the inspection and held to its digest, and written by the same rules. from is the import's specifier in the original.","items":{"type":"object","additionalProperties":false,"required":["id","from","path","text","digest","taken"],"properties":{"id":{"type":"string","pattern":"^[a-z][a-z0-9-]*$"},"from":{"type":"string","minLength":1},"path":{"type":"string"},"text":{"type":"string","pattern":"^[a-z0-9-]+/[a-z0-9.-]+\\.js$"},"digest":{"$ref":"#/$defs/short"},"taken":{"type":"object","additionalProperties":false,"required":["from","commit","on"],"properties":{"from":{"type":"string"},"commit":{"type":"string","pattern":"^[0-9a-f]{7,40}$"},"on":{"type":"string","format":"date"}}}}}},
+    "pairs": {"type":"array","minItems":1,"description":"The revision pairs a reviewer can open, oldest first: the checked pair is the inspection itself; a newer pair is the original (and its helpers) with the edits named, written again by the same rules in the page; an older pair whose original wasn't retained keeps only what is named. Each says what its comparison came to. A scene names the pairs it knows (scene pairs); without that, only the checked pair.","items":{"type":"object","additionalProperties":false,"required":["id","word","on","comparison"],"properties":{"id":{"type":"string","pattern":"^[a-z][a-z0-9-]*$"},"word":{"type":"string","minLength":1},"on":{"type":"string","format":"date"},"says":{"type":"string","minLength":1},"original":{"const":"unavailable","description":"The original of this pair was not retained: nothing it did can be shown or compared."},"writing":{"const":"was","description":"This pair's writing is the one the inspection's writing replaced (writing.was): only its run, rules revision and state are kept."},"edits":{"type":"array","minItems":1,"items":{"type":"object","additionalProperties":false,"required":["file","line","find","put"],"properties":{"file":{"type":"string","description":"original, or a helper by id"},"line":{"type":"integer","minimum":1},"find":{"type":"string","minLength":1},"put":{"type":"string"},"says":{"type":"string","minLength":1}}}},"comparison":{"type":"object","additionalProperties":false,"required":["state","says"],"properties":{"state":{"enum":["completed","interrupted","unavailable"]},"says":{"type":"string","minLength":1},"at":{"type":"integer","minimum":0},"of":{"type":"integer","minimum":1}}}}}},
+    "variants": {"type":"array","description":"Clearly labelled design cases: the writing with the statements named left out (found by their text on their line, as a writer that missed them), and steps whose origin the trace doesn't record (untraced, by their names in that writing). A scene opens one by naming it (scene variant).","items":{"type":"object","additionalProperties":false,"required":["id","word","says"],"properties":{"id":{"type":"string","pattern":"^[a-z][a-z0-9-]*$"},"word":{"type":"string","minLength":1},"says":{"type":"string","minLength":1},"omit":{"type":"array","minItems":1,"items":{"type":"object","additionalProperties":false,"required":["line","text"],"properties":{"line":{"type":"integer","minimum":1},"text":{"type":"string","minLength":1},"type":{"type":"string"}}}},"untraced":{"type":"array","minItems":1,"items":{"type":"object","additionalProperties":false,"required":["circuit","step"],"properties":{"circuit":{"type":"string"},"step":{"type":"string"}}}}}}},
     "$schema": {
       "const": "../../contracts/inspection.draft.schema.json"
     },
@@ -148,177 +149,71 @@
         }
       }
     },
-    "composed": {
-      "$ref": "#/$defs/words"
-    },
-    "circuits": {
-      "type": "array",
-      "minItems": 1,
-      "items": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": [
-          "id",
-          "port",
-          "says"
-        ],
-        "oneOf": [
-          {
-            "required": [
-              "source",
-              "trace"
-            ]
-          },
-          {
-            "required": [
-              "excerpt"
-            ]
-          }
-        ],
-        "properties": {
-          "id": {
-            "$ref": "#/$defs/id"
-          },
-          "port": {
-            "$ref": "#/$defs/id"
-          },
-          "says": {
-            "type": "string"
-          },
-          "source": {
-            "type": "object",
-            "description": "The circuit's SEJ source, held to the schema sfx-platform holds its writing to (data/sej-files/.sej.schema.json#/$defs/source) and to circuit maintenance's source contract."
-          },
-          "saved": {
-            "type": "object",
-            "additionalProperties": {
-              "type": "object",
-              "additionalProperties": false,
-              "required": [
-                "pointer",
-                "step"
-              ],
-              "properties": {
-                "pointer": {
-                  "type": "string",
-                  "pattern": "^/sources/[a-z0-9-]+/steps/[0-9]+$"
-                },
-                "step": {
-                  "type": "object"
-                }
-              }
-            }
-          },
-          "trace": {
-            "type": "array",
-            "minItems": 1,
-            "items": {
-              "type": "object",
-              "additionalProperties": false,
-              "required": [
-                "at",
-                "by",
-                "form",
-                "line"
-              ],
-              "properties": {
-                "at": {
-                  "type": "string"
-                },
-                "by": {
-                  "enum": [
-                    "rule",
-                    "plain",
-                    "model"
-                  ]
-                },
-                "form": {
-                  "type": "string"
-                },
-                "rule": {
-                  "type": "string"
-                },
-                "n": {
-                  "type": "integer",
-                  "minimum": 1
-                },
-                "line": {
-                  "type": "integer",
-                  "minimum": 1
-                }
-              }
-            }
-          },
-          "excerpt": {
-            "type": "array",
-            "minItems": 1,
-            "items": {
-              "type": "object",
-              "additionalProperties": false,
-              "required": [
-                "name",
-                "form",
-                "rule",
-                "line"
-              ],
-              "properties": {
-                "name": {
-                  "type": "string"
-                },
-                "form": {
-                  "type": "string"
-                },
-                "rule": {
-                  "type": "string"
-                },
-                "line": {
-                  "type": "integer",
-                  "minimum": 1
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "relations": {
-      "type": "array",
-      "minItems": 1,
-      "items": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": [
-          "circuit",
-          "step",
-          "role",
-          "at"
-        ],
-        "properties": {
-          "circuit": {
-            "$ref": "#/$defs/id"
-          },
-          "step": {
-            "type": "string"
-          },
-          "role": {
-            "type": "string"
-          },
-          "field": {
-            "type": "string",
-            "pattern": "^(/[A-Za-z0-9_-]+)+$"
-          },
-          "reviewed": {
-            "const": true,
-            "description": "The brief's reviewer checked this range by hand."
-          },
-          "at": {
+    "written": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "by",
+        "says",
+        "saved",
+        "reviewed"
+      ],
+      "description": "How the file's SEJ is had: written by the reader's controller rules (js/controller.js, data/reader.json) from the original's own syntax tree when the bundle is put together, every circuit of the file with each step credited to its rule and exact range. The relations between the original and the SEJ are worked out from those credits, never typed. What the brief pins is held against the writing: each saved step must be the step the writer writes at its pointer, and each reviewed range must be one the writer credits to that step.",
+      "properties": {
+        "by": {
+          "const": "data/reader.json"
+        },
+        "says": {
+          "$ref": "#/$defs/words"
+        },
+        "saved": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
             "type": "object",
             "additionalProperties": false,
             "required": [
-              "line",
-              "text"
+              "pointer",
+              "step"
             ],
             "properties": {
+              "pointer": {
+                "type": "string",
+                "pattern": "^/sources/[a-z0-9-]+/steps/[0-9]+$"
+              },
+              "step": {
+                "type": "object",
+                "required": [
+                  "name"
+                ]
+              }
+            }
+          }
+        },
+        "reviewed": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "circuit",
+              "step",
+              "line",
+              "text",
+              "says"
+            ],
+            "properties": {
+              "circuit": {
+                "$ref": "#/$defs/id"
+              },
+              "step": {
+                "type": "string"
+              },
+              "field": {
+                "type": "string",
+                "pattern": "^(/[A-Za-z0-9_-]+)+$"
+              },
               "line": {
                 "type": "integer",
                 "minimum": 1
@@ -327,14 +222,6 @@
                 "type": "string",
                 "minLength": 1
               },
-              "in": {
-                "type": "string",
-                "description": "The text is found inside the first place this one is on the line."
-              },
-              "type": {
-                "type": "string",
-                "description": "The range is the node of this type that starts where the text does; else it is the node that spans exactly the text."
-              },
               "cols": {
                 "type": "array",
                 "minItems": 2,
@@ -342,8 +229,14 @@
                 "items": {
                   "type": "integer",
                   "minimum": 1
-                },
-                "description": "One-based inclusive columns a reviewer checked by hand; the bundle holds the range found to them."
+                }
+              },
+              "type": {
+                "type": "string"
+              },
+              "says": {
+                "type": "string",
+                "minLength": 1
               }
             }
           }

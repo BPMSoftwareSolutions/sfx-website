@@ -508,6 +508,8 @@ export function fixtureRunOf(source, fixture, o = {}) {
       if (st.carrier) carrier = carry(carrier, st.carrier.result, answer);
       continue;
     }
+    // A scenario run under a condition (`when`) is entered only when it holds; when it doesn't, the step answers nothing, as a skipped call does.
+    if (st.runs && st.when && preview(st.when, { input }, named).value !== true) { steps.push({ name: st.name, kind: 'scenario', scenario: st.runs, skipped: true }); put(st.name, null); continue; }
     if (st.runs) {
       // A scenario of its own capability: executed through the same kernel, never mocked; only that scenario's own providers answer from the fixture.
       const r = st.expression ? preview(st.expression, { input }, named) : st.carrier ? { value: carried(carrier, st.carrier.request) } : { value: { ...input } };

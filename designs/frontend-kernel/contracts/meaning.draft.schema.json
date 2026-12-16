@@ -12,9 +12,8 @@
       "additionalProperties": { "$ref": "#/$defs/text" }
     },
     "inspections": { "type": "object", "minProperties": 1, "additionalProperties": {
-      "type": "object", "additionalProperties": false, "required": ["basis","circuits"],
+      "type": "object", "additionalProperties": false, "required": ["circuits"],
       "properties": {
-        "basis": { "$ref": "#/$defs/digest" },
         "circuits": { "type": "object", "minProperties": 1, "additionalProperties": { "$ref": "#/$defs/interpretation" } },
         "revision": {
           "type": "object", "additionalProperties": false, "required": ["circuit","draft","consumers","finding"],
@@ -39,11 +38,14 @@
   "$defs": {
     "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
     "text": { "type": "string", "pattern": "\\S" },
-    "label": { "type": "string", "minLength": 3, "maxLength": 18, "pattern": "^[A-Z][^\\r\\n]*$", "not": { "pattern": "^[A-Za-z]+[-_ ]?[0-9]+$" } },
+    "label": { "type": "string", "minLength": 3, "maxLength": 36, "description": "A step's name on its part: one line, or two broken between words (the part draws it whole, or the check refuses it).", "pattern": "^[A-Z][^\\r\\n]*$", "not": { "pattern": "^[A-Za-z]+[-_ ]?[0-9]+$" } },
     "interpretation": {
-      "type": "object", "additionalProperties": false, "required": ["title","purpose","steps"],
+      "type": "object", "additionalProperties": false, "required": ["basis","title","purpose","steps"],
       "properties": {
+        "basis": { "$ref": "#/$defs/digest", "description": "The digest of the circuit's own source as the reader wrote it when this was interpreted. A circuit written differently keeps this interpretation, which then says Needs review." },
         "title": { "$ref": "#/$defs/text" }, "purpose": { "$ref": "#/$defs/text" },
+        "origin": { "enum": ["inferred", "declared"], "description": "Where the wording came from: inference (marked Inferred until a reviewer accepts or edits it) or the declared feature spec." },
+        "groups": { "type": "array", "description": "Purpose groups: each a run of the circuit's steps in order, from one step to another, with the label and the sentence a reviewer reads for it at overview size. Groups don't overlap.", "items": { "type": "object", "additionalProperties": false, "required": ["id", "label", "says", "from", "to"], "properties": { "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" }, "label": { "type": "string", "minLength": 3, "maxLength": 60 }, "says": { "$ref": "#/$defs/text" }, "from": { "type": "string" }, "to": { "type": "string" } } } },
         "requests": { "type": "object", "additionalProperties": { "$ref": "#/$defs/label" } },
         "steps": { "type": "object", "minProperties": 1, "additionalProperties": {
           "type": "array", "minItems": 2, "maxItems": 2,

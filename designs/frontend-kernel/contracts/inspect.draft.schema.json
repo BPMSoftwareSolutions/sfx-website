@@ -22,7 +22,16 @@
     "compare",
     "types",
     "address",
-    "wide"
+    "wide",
+    "known",
+    "review",
+    "pairs",
+    "follow",
+    "groups",
+    "find",
+    "index",
+    "unmatched",
+    "variant"
   ],
   "properties": {
     "$schema": {
@@ -218,8 +227,7 @@
         "kinds",
         "lift",
         "crumbs",
-        "inert",
-        "reach"
+        "inert"
       ],
       "properties": {
         "about": {
@@ -271,18 +279,12 @@
           "type": "array",
           "minItems": 1,
           "uniqueItems": true,
-          "description": "The tokens that never run on their own (punctuation, a declaration's keyword, a comment), by acorn's token label (kw:<keyword> for a keyword): they are left out when a selection's executable parts are counted.",
+          "description": "The tokens that never run on their own (punctuation, a declaration's keyword, the keyword of a branch or a loop, whose test and arms are tied, a comment), by acorn's token label (kw:<keyword> for a keyword): they are left out when a selection's executable parts are counted.",
           "items": {
             "type": "string",
             "minLength": 1,
             "maxLength": 20
           }
-        },
-        "reach": {
-          "type": "integer",
-          "minimum": 0,
-          "maximum": 40,
-          "description": "How many lines before and after the functions an inspection's relations are in are read token by token, so a click there selects."
         }
       }
     },
@@ -340,7 +342,8 @@
         "visits",
         "lineOnly",
         "saved",
-        "design"
+        "written",
+        "inCircuit"
       ],
       "additionalProperties": {
         "$ref": "#/$defs/words"
@@ -484,6 +487,90 @@
           }
         }
       }
+    },
+    "known": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mark",
+        "says",
+        "stale",
+        "staleSays",
+        "item",
+        "steps",
+        "short"
+      ],
+      "description": "A step no interpretation names, described by what it does as its SEJ says (its kind, or the page action it calls, and the name it reads or calls), never by a purpose; and the words for an interpretation reviewed on another writing.",
+      "properties": {
+        "mark": {
+          "type": "string",
+          "minLength": 1
+        },
+        "says": {
+          "type": "string",
+          "minLength": 1
+        },
+        "stale": {
+          "type": "string",
+          "minLength": 1
+        },
+        "staleSays": {
+          "type": "string",
+          "minLength": 1
+        },
+        "item": {
+          "type": "string",
+          "minLength": 1
+        },
+        "steps": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "short": {
+          "type": "object",
+          "description": "The shorter form of a step's description, by kind, drawn where the long one doesn't fit its part whole; where neither does, the name alone.",
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "review": {
+      "type": "object",
+      "description": "Words and marks for the inspection's review."
+    },
+    "pairs": {
+      "type": "object",
+      "description": "Words and marks for the inspection's pairs."
+    },
+    "follow": {
+      "type": "object",
+      "description": "Words and marks for the inspection's follow."
+    },
+    "groups": {
+      "type": "object",
+      "description": "Words and marks for the inspection's groups."
+    },
+    "find": {
+      "type": "object",
+      "description": "Words and marks for the inspection's find."
+    },
+    "index": {
+      "type": "object",
+      "description": "Words and marks for the inspection's index."
+    },
+    "unmatched": {
+      "type": "object",
+      "description": "Words and marks for the inspection's unmatched."
+    },
+    "variant": {
+      "type": "object",
+      "description": "Words and marks for the inspection's variant."
     }
   },
   "$defs": {

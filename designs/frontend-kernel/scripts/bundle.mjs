@@ -209,6 +209,8 @@ export function bundle() {
   hold(ajv, 'kernels', kernels, 'data/kernels.json');
   hold(ajv, 'mechanics', mechanics, 'data/mechanics.json');
   hold(ajv, 'inspect', inspect, 'data/inspect.json');
+  const reader = mine('data/reader.json');
+  hold(ajv, 'reader', reader, 'data/reader.json');
 
   // The listing's totals are its files': each folder's and the whole.
   for (const f of inventory.folders) {
@@ -304,17 +306,17 @@ export function bundle() {
   for (const x of Object.values(scenes)) if (x.reviews && x.reviews !== catalogue.need) throw new Error(`${x.id}: reviews ${x.reviews}, and the catalogue's review is for ${catalogue.need}`);
 
   // The inspections of conversions (scripts/inspection.mjs): each original found in its own syntax tree, each case run through the kernel.
-  const inspections = inspectionsOf(ajv, { hold, schema: sejSchema(), cm, options: mechanics.parser.options, constructs: inspect.constructs });
+  const inspections = inspectionsOf(ajv, { hold, schema: sejSchema(), cm, options: mechanics.parser.options, constructs: inspect.constructs, reader });
   for (const x of Object.values(scenes)) if (x.inspects && !inspections[x.inspects]) throw new Error(`${x.id}: inspects ${x.inspects}, which data/inspections doesn't hold`);
 
   const meaning = mine('data/meaning.json');
   hold(ajv, 'meaning', meaning, 'data/meaning.json');
-  bindMeanings(meaning, inspections);
+  bindMeanings(meaning, inspections, reader);
   const projects = projectsOf(ajv, kernels);
   for (const x of Object.values(scenes)) if (x.project && projects[x.project]?.scene !== x.id) throw new Error(`${x.id}: opens the project ${x.project}, which ${projects[x.project] ? `is ${projects[x.project].scene}'s` : 'data/projects doesn\'t hold'}`);
 
   return {
-    ide, projects, inspect, inspections, meaning,
+    ide, projects, inspect, reader, inspections, meaning,
     surface, look, ties: ties.rules, uses: uses.uses, catalogue, needs: needs.needs, scenes, modules, sejFiles, sejTaken: mine('data/sej-files.json').from, code, shell, cm, languages, mechanics,
     // Each file the reading read: how many nodes, how many read plainly, how many left to the model, and how many of each mechanic and effect.
     read: Object.fromEntries(Object.entries(readOf).map(([f, r]) => [f, { nodes: r.nodes, plain: r.plain, model: r.model.length, found: r.found.reduce((/** @type {Record<string, number>} */ a, /** @type {any} */ x) => ({ ...a, [x.of]: (a[x.of] ?? 0) + 1 }), {}) }])),

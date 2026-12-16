@@ -1,43 +1,51 @@
 // @ts-check
-// Used by bundle.mjs. Hold each proposed interpretation to the original, the exact writing and its resolved source relations.
-// No inferred word supplies a relation, a provider, a decision or the result of a comparison.
+// Used by bundle.mjs. Hold each proposed interpretation to the original, the exact writing and the relations its credits make.
+// No inferred word supplies a relation, a provider, a decision or the result of a comparison. An interpretation is bound to its own
+// circuit by digest: where the circuit is now written differently it is kept as it was and marked stale (Needs review), never dropped.
 import { canonical, sha256 } from '../../circuit-maintenance/js/declaration.js';
+import { relationsOf, readersOf, writeController, writingOf } from '../js/controller.js';
 
-/** @param {any} meaning @param {any} inspections */
-export function bindMeanings(meaning, inspections) {
+/** @param {any} meaning @param {any} inspections @param {any} reader */
+export function bindMeanings(meaning, inspections, reader) {
   for (const id of Object.keys(meaning.inspections)) if (!inspections[id]) throw Error('Unknown inspection ' + id);
-  for (const I of /** @type {any[]} */ (Object.values(inspections))) {
-    const m = meaning.inspections[I.id];
-    const key = sha256(canonical([I.original.full, I.writing, I.circuits, I.relations]));
-    if (!m || key !== m.basis) throw Error(I.id + ': interpretation needs the current original and writing ' + key);
-    if (Object.keys(m.circuits).length !== I.circuits.length) throw Error(I.id + ': incomplete circuit coverage');
-    for (const c of I.circuits) {
-      const steps = m.circuits[c.id]?.steps, actual = c.source?.steps ?? c.excerpt;
-      if (!steps || Object.keys(steps).length !== actual.length) throw Error(c.id + ': incomplete interpretation');
-      const seen = new Set();
-      for (const [step, request] of Object.entries(m.circuits[c.id].requests ?? {})) {
+  for (const shipped of /** @type {any[]} */ (Object.values(inspections))) {
+    const m = meaning.inspections[shipped.id];
+    if (!m) continue;
+    // The writing as the page works it out from what is shipped, by the same rules.
+    const I = { ...shipped, ...writingOf(writeController(shipped.code, reader, { file: shipped.id, options: shipped.options })) };
+    const rels = relationsOf(reader, I.circuits);
+    for (const [id, x] of Object.entries(/** @type {Record<string, any>} */ (m.circuits))) {
+      const c = I.circuits.find((/** @type {any} */ y) => y.id === id);
+      if (!c) throw Error(I.id + ': interprets ' + id + ', which the writing has no circuit for');
+      x.current = x.basis === sha256(canonical(c.source));
+      if (!x.current) continue;
+      const actual = c.source.steps, seen = new Set();
+      for (const [step, request] of Object.entries(x.requests ?? {})) {
         if (!actual.some((/** @type {any} */ s) => s.name === step && s.provider)) throw Error('Request without a provider: ' + step);
         seen.add(String(request).trim().toLowerCase());
       }
-      for (const s of actual) {
-        const label = steps[s.name]?.[0];
-        if (!label || !I.relations.some((/** @type {any} */ r) => r.circuit === c.id && r.step === s.name))
-          throw Error(c.id + ': no evidence for ' + s.name);
-        const word = label.trim().toLowerCase();
-        if (seen.has(word) || word === s.name) throw Error(c.id + ': indistinguishable step ' + label);
+      for (const [step, pair] of Object.entries(x.steps)) {
+        if (!actual.some((/** @type {any} */ s) => s.name === step)) throw Error(id + ': names ' + step + ', which it has no step for');
+        if (!rels.some((/** @type {any} */ r) => r.circuit === id && r.step === step)) throw Error(id + ': no evidence for ' + step);
+        const word = String(/** @type {any} */ (pair)[0]).trim().toLowerCase();
+        if (seen.has(word) || word === step) throw Error(id + ': indistinguishable step ' + /** @type {any} */ (pair)[0]);
         seen.add(word);
+      }
+      // Purpose groups: each from a step to a later one of this circuit, none overlapping another.
+      const names = actual.map((/** @type {any} */ s) => s.name), taken = new Set();
+      for (const g of x.groups ?? []) {
+        const i = names.indexOf(g.from), j = names.indexOf(g.to);
+        if (i < 0 || j < i) throw Error(id + ': group ' + g.id + ' runs from ' + g.from + ' to ' + g.to + ', which is no run of its steps');
+        for (const n of names.slice(i, j + 1)) { if (taken.has(n)) throw Error(id + ': ' + n + ' is in two groups'); taken.add(n); }
       }
     }
     const rev = m.revision;
     if (!rev) continue;
-    const keys = Object.keys(rev.draft);
+    const keys = Object.keys(rev.draft), c = I.circuits.find((/** @type {any} */ y) => y.id === rev.circuit);
     if (rev.circuit !== I.inspect.circuit || keys.length !== Object.keys(rev.consumers).length ||
         new Set(Object.values(rev.draft)).size === keys.length || new Set(Object.values(rev.consumers)).size < 2)
       throw Error(I.id + ': the naming correction must distinguish different uses of the same suggestion');
-    for (const k of keys) {
-      const reader = rev.consumers[k];
-      if (!I.readers[rev.circuit][k]?.some((/** @type {any} */ r) => r.step === reader))
-        throw Error(rev.circuit + ': ' + reader + ' does not read ' + k);
-    }
+    const readers = readersOf(c.source);
+    for (const k of keys) if (!readers[k]?.some((/** @type {any} */ r) => r.step === rev.consumers[k])) throw Error(rev.circuit + ': ' + rev.consumers[k] + ' does not read ' + k);
   }
 }

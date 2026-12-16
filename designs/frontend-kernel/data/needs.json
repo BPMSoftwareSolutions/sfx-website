@@ -331,7 +331,7 @@
       "id": "visit-identity",
       "where": "sfx-platform",
       "title": "Each call of a function is a visit with its own identity",
-      "what": "A comparison observation names the visit it was made on: the calling step (apply-57 for From, apply-68 for To) and its place in the run. Evidence is held per visit, a value from one visit is never carried to another, and a selection reached by neither side on a visit says Skipped in this case.",
+      "what": "A comparison observation names the visit it was made on: the calling step (apply-56 for From, apply-66 for To) and its place in the run. Evidence is held per visit, a value from one visit is never carried to another, and a selection reached by neither side on a visit says Skipped in this case.",
       "beats": [
         "inspect-difference#visits",
         "inspect-skipped#to"

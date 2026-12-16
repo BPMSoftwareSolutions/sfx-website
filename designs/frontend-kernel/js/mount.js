@@ -157,6 +157,19 @@ function dispatch(t) {
   hooks.onDispatch?.(t);
   return run;
 }
+// A click on a line drawn painted is read where the caret falls: the token there, as a click on it would be.
+app.addEventListener('click', (ev) => {
+  const line = /** @type {HTMLElement | null} */ (/** @type {HTMLElement} */ (ev.target).closest('[data-caret]'));
+  if (!line || /** @type {HTMLElement} */ (ev.target).closest('[data-t]')) return;
+  const doc = /** @type {any} */ (document), at = doc.caretPositionFromPoint?.(ev.clientX, ev.clientY), r = at ? null : doc.caretRangeFromPoint?.(ev.clientX, ev.clientY);
+  const node = at?.offsetNode ?? r?.startContainer, off = at?.offset ?? r?.startOffset;
+  if (!node || !line.contains(node)) return;
+  const pre = document.createRange(); pre.setStart(line, 0); pre.setEnd(node, off);
+  const col = pre.toString().length + 1, starts = (line.dataset.toks ?? '').split(',').filter(Boolean).map(Number);
+  const c = starts.filter((x) => x <= col).at(-1);
+  const t = c ? `at:${line.dataset.caret}:${c}` : `line:${line.dataset.caret}`;
+  if (targets(D, S).has(t)) dispatch(t);
+});
 app.addEventListener('click', (ev) => {
   const el = /** @type {HTMLElement | null} */ (/** @type {HTMLElement} */ (ev.target).closest('[data-t]'));
   // In the preview a press does what the run draws, and nothing of the browser's own: a disclosure it opened stays open, a link goes nowhere.
