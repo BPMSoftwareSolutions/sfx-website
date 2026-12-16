@@ -160,7 +160,7 @@
       "variable": "--fk-inlow",
       "min": 160,
       "max": 1200,
-      "size": 320
+      "size": 230
     },
     {
       "id": "insource",
@@ -169,7 +169,7 @@
       "variable": "--fk-inleft",
       "min": 320,
       "max": 1400,
-      "size": 540
+      "size": 460
     },
     {
       "id": "player",
@@ -184,5 +184,28 @@
   "inspect": {
     "mark": 1.5,
     "reach": 50
+  },
+  "map": {
+    "pad": 24,
+    "width": 2400,
+    "head": 34,
+    "foot": 40,
+    "body": 150,
+    "small": 96,
+    "least": 200,
+    "most": 520,
+    "smallMost": 300,
+    "inset": 10,
+    "gap": 22,
+    "rpad": 14,
+    "rhead": 52,
+    "rgap": 26,
+    "lane": 16,
+    "lanes": 6,
+    "laneStep": 7,
+    "big": 230,
+    "bigMost": 560,
+    "tiny": 12,
+    "tinyWide": 150
   }
 }

@@ -627,7 +627,8 @@
     "consumers": "Used by",
     "verdict": "The comparison's verdict stands apart: a name changes no evidence, and no evidence is changed by a name.",
     "before": "Before",
-    "after": "After"
+    "after": "After",
+    "explain": "Explanation"
   },
   "pairs": {
     "head": "Pair",
@@ -730,5 +731,167 @@
   "variant": {
     "glyph": "flask",
     "tone": "violet"
+  },
+  "keys": {
+    "head": "Keys",
+    "side": "Side shown",
+    "sides": {
+      "code": "Code",
+      "circuit": "Circuit"
+    },
+    "layouts": {
+      "desktop": "Desktop",
+      "narrow": "Narrow"
+    },
+    "announce": "Selected line {line}: {code}. Where it went: {where}. Did it agree: {agree}.",
+    "map": {
+      "src": {
+        "ArrowRight": "caret:next",
+        "ArrowLeft": "caret:prev",
+        "Shift+ArrowRight": "caret:extend-next",
+        "Shift+ArrowLeft": "caret:extend-prev",
+        "Enter": "caret:select",
+        "Alt+ArrowUp": "caret:up",
+        "]": "jump:next",
+        "[": "jump:prev"
+      },
+      "input:insp-goto": {
+        "Enter": "goto"
+      },
+      "input:insp-find": {
+        "Enter": "find"
+      },
+      "input:insp-label": {
+        "Enter": "mean:save",
+        "Escape": "mean:cancel"
+      }
+    },
+    "says": {
+      "← →": "move the caret a token",
+      "Shift ← →": "grow the selection a token",
+      "Enter": "select the token at the caret",
+      "Alt ↑": "select what it is inside",
+      "] [": "next or previous difference or gap"
+    }
+  },
+  "decompose": {
+    "file": "The file",
+    "glyph": "hexagons",
+    "overview": "What can someone do here?",
+    "identity": {
+      "declared": {
+        "word": "Declared",
+        "glyph": "contract",
+        "tone": "blue"
+      },
+      "proposed": {
+        "word": "Proposed",
+        "glyph": "sparkle",
+        "tone": "violet"
+      },
+      "unassigned": {
+        "word": "Unassigned",
+        "glyph": "uncertain",
+        "tone": "plain"
+      }
+    },
+    "counts": {
+      "scenarios": "{n} scenarios",
+      "untested": "{n} untested outcomes",
+      "differs": "{n} differences",
+      "unresolved": "{n} unresolved links"
+    },
+    "shared": "Shared operations",
+    "sharedSays": "Used by several responsibilities. Each counts once in the file.",
+    "sites": "{n} call sites",
+    "external": "External dependencies",
+    "unassigned": "Unassigned logic",
+    "differences": "Differences",
+    "affects": "Affects {where}",
+    "openCode": "Open the code",
+    "code": "Code",
+    "structure": "Structure",
+    "useCase": "Use case",
+    "trigger": "When",
+    "outcomes": "Outcomes",
+    "input": "Input",
+    "event": "Event",
+    "reads": "Reads",
+    "writes": "Writes",
+    "effects": "Effects",
+    "callers": "Called by",
+    "callees": "Calls",
+    "kinds": {
+      "call": "calls",
+      "event": "on an event",
+      "loop": "returns to",
+      "effect": "handled by",
+      "exit": "ends"
+    },
+    "visits": "Visits, design case data",
+    "visitsSays": "Each visit is its own input and the outcome it reached. Choosing one lights its path and shows only what it observed.",
+    "cases": {
+      "two-pages": "Two pages",
+      "failure": "A failed page"
+    },
+    "handled": "Handled by {file} line {line}",
+    "back": "Back to {where}",
+    "proposal": "Proposal",
+    "proposals": "Proposals",
+    "sitesHead": "Sites",
+    "field": "Field",
+    "same": "Agrees",
+    "differs": "Differs",
+    "contract": "Proposed contract",
+    "verdict": "Evidence says",
+    "decide": {
+      "accept": "Accept",
+      "decline": "Decline"
+    },
+    "decided": {
+      "accept": "Accepted",
+      "decline": "Declined"
+    },
+    "decidedSays": "{word} by {by} on {at}, against writing {digest}. The saved writing is unchanged.",
+    "unchanged": "The saved writing is unchanged: a proposal has no executable authority.",
+    "measures": "Structure, current and proposed",
+    "current": "Current",
+    "proposed": "Proposed",
+    "definition": "How it is counted",
+    "rows": {
+      "largest": "Largest scenario",
+      "builders": "Request builders",
+      "state": "Scenarios writing the same state",
+      "cycles": "Dependency cycles",
+      "unresolved": "Unresolved source ranges",
+      "uncovered": "Uncovered outcomes",
+      "handoff": "Data handed between scenarios"
+    },
+    "defs": {
+      "largest": "Operations and decisions in the largest scenario of the use case: decisions are the tests that choose a branch.",
+      "builders": "Sites that build the export request and its key.",
+      "state": "State written by more than one scenario. Splitting must keep each such write with its owner.",
+      "cycles": "Loops between scenarios, each explicit: an event loop is not a call cycle.",
+      "unresolved": "Executable code in the use case with no step tied to it.",
+      "uncovered": "Outcomes no retained comparison case or design visit reaches.",
+      "handoff": "Values that cross a scenario boundary."
+    },
+    "ops": "{ops} operations, {decisions} decisions",
+    "flag": "Review",
+    "behavior": "Behavior, same ordered inputs",
+    "original": "Original",
+    "sej": "Current SEJ",
+    "composition": "Proposed composition",
+    "scope": {
+      "child": "Child",
+      "parent": "Parent"
+    },
+    "earlier": "Earlier difference",
+    "earlierSays": "The current writing already differed here before any split. The split neither adds nor clears it.",
+    "passes": "A passing child can't hide this parent's difference.",
+    "carried": "Page carries it out",
+    "carriedSays": "The page's own handler does what the step asks: here, writing the file.",
+    "untestedSays": "Outcomes no retained case or visit reaches.",
+    "composedSays": "Proposed: this composition is written by rule from the decomposition and drawn by the shared engine. It has no executable authority."
   }
 }

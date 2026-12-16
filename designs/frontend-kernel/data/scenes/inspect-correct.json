@@ -82,7 +82,7 @@
       "beats": [
         {
           "id": "edit",
-          "say": "Edit the name in place. The change is shown before it's saved, and it's marked unsaved until then.",
+          "say": "Edit the name and its explanation in place. The change is shown before it's saved, and it's marked unsaved until then.",
           "do": [
             {
               "click": "mean:edit"
@@ -90,6 +90,10 @@
             {
               "type": "input:insp-label",
               "text": "Request the JSONL download"
+            },
+            {
+              "type": "input:insp-why",
+              "text": "Join the lines, request a download and clear the pending export. This step alone can't prove that a file reached disk."
             }
           ]
         },
@@ -104,7 +108,7 @@
         },
         {
           "id": "reload",
-          "say": "Copy the link and open it again. The correction comes back on the circuit and in the step's expression.",
+          "say": "Copy the link and open it again. The correction comes back on the circuit and in the step's expression, and the link says a newer pair exists.",
           "do": [
             {
               "click": "link:copy"

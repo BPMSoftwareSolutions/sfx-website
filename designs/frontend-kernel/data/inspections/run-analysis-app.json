@@ -822,6 +822,22 @@
         "      return typeof value === 'number' && !Number.isFinite(value) ? null : value;"
       ],
       "from": 26
+    },
+    {
+      "id": "page-carry",
+      "path": "run-analysis/js/page.js",
+      "line": 361,
+      "kind": "inspection",
+      "lines": [
+        "}",
+        "/** What a step asks the page to carry out: a value copied whole, a file written. @param {any} fx */",
+        "function carry(fx) {",
+        "  if (fx.copy != null) void navigator.clipboard?.writeText(String(fx.copy)).catch(() => {});",
+        "  if (fx.download) {",
+        "    const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([fx.download.text], { type: fx.download.type })), download: fx.download.name });",
+        "    a.click();"
+      ],
+      "from": 359
     }
   ],
   "evidence": {

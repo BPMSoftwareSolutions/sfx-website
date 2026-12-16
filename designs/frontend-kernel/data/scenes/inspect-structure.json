@@ -1,0 +1,102 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "inspect-structure",
+  "inspects": "run-analysis-app",
+  "title": "Evaluate structural improvement",
+  "about": "The export use case before and after its proposed split, each measure defined and counted from the writing: the largest scenario, the request builders, state written by several scenarios, cycles, unresolved code and uncovered outcomes. The same ordered inputs run on the original, the current writing and the proposed composition, and the skipped hour stays an earlier difference a passing child can't hide.",
+  "start": {
+    "screen": "files"
+  },
+  "chapters": [
+    {
+      "id": "measures",
+      "title": "Measured, not drawn smaller",
+      "beats": [
+        {
+          "id": "open",
+          "say": "Open the app, accept the shared request builder, and open the structure.",
+          "do": [
+            {
+              "click": "folder:run-analysis"
+            },
+            {
+              "click": "insp:run-analysis-app"
+            },
+            {
+              "click": "uc:export"
+            },
+            {
+              "click": "prop:request-builder"
+            },
+            {
+              "click": "decide:request-builder:accept"
+            },
+            {
+              "click": "mode:structure"
+            }
+          ]
+        },
+        {
+          "id": "largest",
+          "say": "The largest scenario shrinks from the whole export handler to processing one page, with fewer decisions in it.",
+          "do": [
+            {
+              "hover": "mode:structure"
+            }
+          ]
+        },
+        {
+          "id": "state",
+          "say": "Three scenarios write the pending export. The split has to keep each write with its owner, so it's flagged for review.",
+          "do": [
+            {
+              "hover": "mode:structure"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "behavior",
+      "title": "The same inputs on every side",
+      "beats": [
+        {
+          "id": "same",
+          "say": "The same ordered inputs run on the original, the current writing and the proposed composition. Two pages and a failure agree on every side.",
+          "do": [
+            {
+              "hover": "mode:structure"
+            }
+          ]
+        },
+        {
+          "id": "earlier",
+          "say": "The skipped hour still differs. It differed before any split, and it's marked as an earlier difference.",
+          "do": [
+            {
+              "hover": "mode:structure"
+            }
+          ]
+        },
+        {
+          "id": "child",
+          "say": "Resolving a typed time passes on its own, and that can't hide the parent's difference. No comparison installs the proposal.",
+          "do": [
+            {
+              "click": "mode:file"
+            },
+            {
+              "click": "uc:find"
+            },
+            {
+              "click": "sc:resolve-time-range"
+            },
+            {
+              "click": "at:605:257"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

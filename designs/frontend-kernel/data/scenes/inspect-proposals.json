@@ -1,0 +1,144 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "inspect-proposals",
+  "inspects": "run-analysis-app",
+  "title": "Review a proposed split or merge",
+  "about": "Two sites build the export's page request and its key. Compared field by field they agree, so sharing one builder is accepted by contract, never by a similar name. A split that would request the download apart from clearing the export would reorder an effect on shared state, so it's declined and stays a visual group. Both decisions come back after a reload, each against the writing it was made on.",
+  "start": {
+    "screen": "files"
+  },
+  "chapters": [
+    {
+      "id": "merge",
+      "title": "Share one request builder",
+      "beats": [
+        {
+          "id": "open",
+          "say": "Open the export use case and its proposal to share one request builder. Both sites stand side by side.",
+          "do": [
+            {
+              "click": "folder:run-analysis"
+            },
+            {
+              "click": "insp:run-analysis-app"
+            },
+            {
+              "click": "uc:export"
+            },
+            {
+              "click": "prop:request-builder"
+            }
+          ]
+        },
+        {
+          "id": "first",
+          "say": "Open the first site in the code. The outstanding reads build the request here, on line 66.",
+          "do": [
+            {
+              "click": "site:0"
+            }
+          ]
+        },
+        {
+          "id": "second",
+          "say": "Go back and open the second. The answer is matched against the same request, on line 621.",
+          "do": [
+            {
+              "click": "uc:export"
+            },
+            {
+              "click": "prop:request-builder"
+            },
+            {
+              "click": "site:1"
+            }
+          ]
+        },
+        {
+          "id": "fields",
+          "say": "Every field agrees at both sites. Only a guard differs, and it changes no result.",
+          "do": [
+            {
+              "click": "uc:export"
+            },
+            {
+              "click": "prop:request-builder"
+            }
+          ]
+        },
+        {
+          "id": "accept",
+          "say": "Accept the shared builder. The decision is kept against this writing, and the saved writing doesn't change.",
+          "do": [
+            {
+              "click": "decide:request-builder:accept"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "split",
+      "title": "Decline an unsafe split",
+      "beats": [
+        {
+          "id": "split",
+          "say": "Now a split that would move the download into a scenario of its own.",
+          "do": [
+            {
+              "click": "uc:export"
+            },
+            {
+              "click": "prop:separate-download"
+            }
+          ]
+        },
+        {
+          "id": "state",
+          "say": "The two operations share the tab's state and have to happen together, so the evidence says decline.",
+          "do": [
+            {
+              "hover": "decide:separate-download:decline"
+            }
+          ]
+        },
+        {
+          "id": "decline",
+          "say": "Decline the unsafe split. The steps stay one scenario, grouped on the circuit, with no new boundary claimed.",
+          "do": [
+            {
+              "click": "decide:separate-download:decline"
+            }
+          ]
+        },
+        {
+          "id": "reload",
+          "say": "Copy the link and open it again. Both decisions come back, each against the writing it was made on.",
+          "do": [
+            {
+              "click": "link:copy"
+            },
+            {
+              "click": "link:open"
+            }
+          ]
+        },
+        {
+          "id": "site",
+          "say": "Open the request builder's second site once more. The code is exactly as it was saved.",
+          "do": [
+            {
+              "click": "uc:export"
+            },
+            {
+              "click": "prop:request-builder"
+            },
+            {
+              "click": "site:1"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

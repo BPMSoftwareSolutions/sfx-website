@@ -1,0 +1,111 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "inspect-overview",
+  "inspects": "run-analysis-app",
+  "title": "Understand a file at a glance",
+  "about": "Before any operation, the file answers what someone can do here: five responsibilities proposed from its code, each counting its scenarios, untested outcomes and differences, then its shared operations, its external dependencies and the logic no one owns. Shared work counts once and opens on every call site. From the time filter's difference, the use case it affects is one press away.",
+  "start": {
+    "screen": "files"
+  },
+  "chapters": [
+    {
+      "id": "glance",
+      "title": "What someone can do here",
+      "beats": [
+        {
+          "id": "open",
+          "say": "Open the run analysis app. Before any code, it answers what someone can do here.",
+          "do": [
+            {
+              "click": "folder:run-analysis"
+            },
+            {
+              "click": "insp:run-analysis-app"
+            }
+          ]
+        },
+        {
+          "id": "counts",
+          "say": "Each responsibility counts the scenarios, untested outcomes and differences in it. Find runs carries two differences.",
+          "do": [
+            {
+              "hover": "uc:find"
+            }
+          ]
+        },
+        {
+          "id": "proposed",
+          "say": "Every grouping is marked proposed. None is a declared identity yet, so none claims to be one.",
+          "do": [
+            {
+              "hover": "uc:export"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "shared",
+      "title": "Shared work and gaps",
+      "beats": [
+        {
+          "id": "withtab",
+          "say": "Shared work is listed once. Updating one tab is called from thirty two places in the file.",
+          "do": [
+            {
+              "click": "sh:with-tab"
+            }
+          ]
+        },
+        {
+          "id": "occurrence",
+          "say": "Pick the call the export makes, and the code lights that call site alone.",
+          "do": [
+            {
+              "click": "occ:run-analysis-app-export-answered/call-89"
+            }
+          ]
+        },
+        {
+          "id": "unassigned",
+          "say": "Back on the overview, the logic nobody owns is listed too, with the reason for each.",
+          "do": [
+            {
+              "click": "mode:file"
+            },
+            {
+              "hover": "sh:select-cmd"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "difference",
+      "title": "From a difference to its use case",
+      "beats": [
+        {
+          "id": "affects",
+          "say": "The time filter's difference names the use case it affects, so go straight there.",
+          "do": [
+            {
+              "click": "uc:find"
+            }
+          ]
+        },
+        {
+          "id": "scenario",
+          "say": "Open Resolve a typed time filter. The input, the event and three outcomes stand over its circuit, and NaN is where the difference starts.",
+          "do": [
+            {
+              "click": "sc:resolve-time-range"
+            },
+            {
+              "click": "at:605:257"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

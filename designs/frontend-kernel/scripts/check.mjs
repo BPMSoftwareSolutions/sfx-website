@@ -41,7 +41,7 @@ import { createKernel, fixtureRun } from '../js/kernel.js';
 import { commandCircuit, commandRuns } from '../js/catalogue.js';
 import { boardOf, circuitFor, here } from '../js/ide.js';
 import { composed, readProject, runApp, uiOf, admissionOf } from '../js/project.js';
-import { addressOf, answersOf } from '../js/inspect.js';
+import { addressOf, answersOf, inspectKey } from '../js/inspect.js';
 import { apply, begin, beatsOf, boardSource, docFixtures, fixtureRuns, givenOf, initial, runnable, shellHtml, sourceBoard, sourcesAt, targets, typeIn, viaOf } from '../js/view.js';
 
 const t0 = Date.now();
@@ -133,16 +133,20 @@ for (const [id, scene] of Object.entries(D.scenes)) {
   for (let k = 0; k < beats.length; k++) {
     S = begin(D, S, k);
     for (const a of beats[k].do) {
-      const t = a.click ?? a.hover ?? a.type;
+      const t = a.click ?? a.hover ?? a.type ?? a.on;
       if (!t) continue;
       const drawn = () => targets(D, S).has(t) && shellHtml(D, S).includes(`data-t="${t}"`);
       if (!drawn()) { const v = viaOf(D, S, t); if (v) S = apply(D, S, v); }
       ok(drawn(), `${id} beat ${k + 1} (${beats[k].id}) presses ${t}, which the screen doesn't draw`);
-      if (a.click === 'first' && S.insp?.applied) firsts.add(S.insp.applied);
+      // A key does what its keys say where the focus is: that press must be one the screen draws too.
+      const press = a.key ? inspectKey(D, S, a.key, a.on) : null;
+      if (a.key) ok(!!press && (press === a.on || targets(D, S).has(press)), `${id} beat ${k + 1} (${beats[k].id}) presses ${a.key} on ${a.on}, which does nothing there`);
+      if ((a.click ?? press) === 'first' && S.insp?.applied) firsts.add(S.insp.applied);
       if (a.click === 'link:copy') copied.add(addressOf(D, S));
       if (a.click) S = apply(D, S, a.click);
+      else if (press) S = apply(D, S, press);
       else if (a.type) S = typeIn(D, S, a.type, a.text, a);
-      if (a.click === 'apply' && S.insp?.applied) applied.add(`${id}|${S.insp.applied}`);
+      if ((a.click ?? press) === 'apply' && S.insp?.applied) applied.add(`${id}|${S.insp.applied}`);
       // A tie pressed on a verification board has both its ends drawn on that board, in view with it.
       if (a.click?.startsWith('tie:')) {
         const tie = S.ide ? boardOf(D, S).ties.find((/** @type {any} */ x) => x.id === t.slice(4)) : Object.values(D.catalogue.boards).flatMap((/** @type {any} */ b) => b.ties).find((/** @type {any} */ x) => x.id === t.slice(4)) ?? (boardSource(D, S) ? sourceBoard(D, S, boardSource(D, S)).ties.find((/** @type {any} */ x) => x.id === t.slice(4)) : null);

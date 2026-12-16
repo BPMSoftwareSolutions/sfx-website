@@ -1,0 +1,129 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "inspect-export-flow",
+  "inspects": "run-analysis-app",
+  "title": "Follow an export across events",
+  "about": "Export results as four proposed scenarios: start, the next page request, each page processed and the JSONL download prepared. Two pages walk through them with an unrelated answer between, the continuation looping back as an event rather than a call; a failure ends the export without a download; the download request leads to the page's own handler; and the way back keeps the visit chosen.",
+  "start": {
+    "screen": "files"
+  },
+  "chapters": [
+    {
+      "id": "usecase",
+      "title": "The use case",
+      "beats": [
+        {
+          "id": "open",
+          "say": "Open the app and choose Export results. Its four scenarios stand in order, joined by what passes between them.",
+          "do": [
+            {
+              "click": "folder:run-analysis"
+            },
+            {
+              "click": "insp:run-analysis-app"
+            },
+            {
+              "click": "uc:export"
+            }
+          ]
+        },
+        {
+          "id": "event",
+          "say": "The next read is an event, not a call. The page makes the read, and the answer arrives later.",
+          "do": [
+            {
+              "hover": "sc:next-page-request"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pages",
+      "title": "Two pages",
+      "beats": [
+        {
+          "id": "first",
+          "say": "Walk the first page. It keeps five hundred rows and the continuation, and asks for no download.",
+          "do": [
+            {
+              "click": "uv:page-1"
+            }
+          ]
+        },
+        {
+          "id": "other",
+          "say": "An unrelated answer arrives between the pages. This export stays as it was, and the dispatcher keeps the answer for the suggestions.",
+          "do": [
+            {
+              "click": "uv:other"
+            }
+          ]
+        },
+        {
+          "id": "last",
+          "say": "The second page is the last one. All twelve hundred and forty rows go on to formatting.",
+          "do": [
+            {
+              "click": "uv:page-2"
+            }
+          ]
+        },
+        {
+          "id": "download",
+          "say": "The download request leads to the page's own handler. A request alone can't prove the file was saved.",
+          "do": [
+            {
+              "click": "uv:download"
+            },
+            {
+              "click": "src:page-carry"
+            }
+          ]
+        },
+        {
+          "id": "failure",
+          "say": "In the failure case, the matching answer failed. The export is cleared with a notice, there's no download, and the first page stays as history.",
+          "do": [
+            {
+              "click": "uv:failed"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "scenario",
+      "title": "One scenario, one visit at a time",
+      "beats": [
+        {
+          "id": "process",
+          "say": "Open Process an export page. Its outcomes stand over its own steps in the circuit.",
+          "do": [
+            {
+              "click": "sc:process-page"
+            }
+          ]
+        },
+        {
+          "id": "more",
+          "say": "Press More pages, and the code lights the return that keeps the rows for the next read.",
+          "do": [
+            {
+              "click": "ref:completion-51"
+            }
+          ]
+        },
+        {
+          "id": "back",
+          "say": "Back in the use case, the visit you chose is still selected.",
+          "do": [
+            {
+              "click": "uc:export"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

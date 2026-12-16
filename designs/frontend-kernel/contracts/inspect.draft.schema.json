@@ -31,7 +31,9 @@
     "find",
     "index",
     "unmatched",
-    "variant"
+    "variant",
+    "keys",
+    "decompose"
   ],
   "properties": {
     "$schema": {
@@ -571,6 +573,35 @@
     "variant": {
       "type": "object",
       "description": "Words and marks for the inspection's variant."
+    },
+    "keys": {
+      "type": "object",
+      "required": [
+        "head",
+        "side",
+        "sides",
+        "layouts",
+        "announce",
+        "map",
+        "says"
+      ],
+      "description": "The inspection by keyboard: the press each key makes with the focus where it is (map: the source editor, src, or a field by its target), what each key does in words, the status announced for a selection, and the narrow layout's side switch.",
+      "properties": {
+        "map": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "pattern": "^[a-z][a-z-]*(:[^\\s\"<>]+)?$"
+            }
+          }
+        }
+      }
+    },
+    "decompose": {
+      "type": "object",
+      "description": "Words and marks for a file's decomposition: the overview of responsibilities, a use case's flow and visits, a scenario's Input, Event and Outcome, proposals and the structure compared."
     }
   },
   "$defs": {

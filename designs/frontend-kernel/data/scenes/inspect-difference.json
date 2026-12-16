@@ -14,13 +14,19 @@
       "beats": [
         {
           "id": "open",
-          "say": "The run analysis controller is converted. You open it from Console files to see where one line of it went.",
+          "say": "The run analysis controller is converted. You open it from Console files, choose Find runs, and open Resolve a typed time filter.",
           "do": [
             {
               "click": "folder:run-analysis"
             },
             {
               "click": "insp:run-analysis-app"
+            },
+            {
+              "click": "uc:find"
+            },
+            {
+              "click": "sc:resolve-time-range"
             }
           ]
         },

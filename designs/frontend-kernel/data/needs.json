@@ -374,7 +374,7 @@
       "id": "saved-writing",
       "where": "sfx-platform",
       "title": "The saved writing, read by reference with its full digest",
-      "what": "The SEJ the reader saved for a file (run-analysis/js/app.js at rules revision 39, run 1275ca8e) is readable by its full digest, with its trace, so an inspection opens the very steps that were saved. Today only global-25 is quoted from it; the steps around it are composed by the reader's rules for this design and marked Design data.",
+      "what": "The SEJ the reader saved for a file (run-analysis/js/app.js at rules revision 39, run 1275ca8e) is readable by its full digest, with its trace, so an inspection opens the very steps that were saved. Today only global-25 is quoted from it; this design writes the whole file by the reader's controller rules (data/reader.json) in the page, and holds the quoted step to be the one those rules write.",
       "beats": [
         "inspect-difference#field"
       ]
@@ -389,6 +389,125 @@
         "inspect-difference#count",
         "inspect-difference#bound",
         "inspect-difference#identity"
+      ]
+    },
+    {
+      "id": "runs-when",
+      "where": "sfx-platform",
+      "title": "A scenario run under a condition",
+      "what": "The SEJ schema lets a step that runs another scenario of its capability carry when, and the frontend kernel enters that scenario only when it holds, answering nothing when it doesn't, as a skipped call does. A local function called inside a branch is written this way; without it, the call would run whatever the branch decided.",
+      "beats": [
+        "inspect-helper#follow"
+      ]
+    },
+    {
+      "id": "source-index",
+      "where": "sfx-platform",
+      "title": "An index of the source, counted three ways",
+      "what": "For a pair, an inventory of the original's constructs (functions, branch arms, exits, comments), each with its range and whether a step was written for it; the writing's circuits and steps by kind, with which steps the trace explains and which it doesn't; and the behaviour's cases, visits, differences and unvisited paths. A branch left out contributes no step, so only the original's side finds it.",
+      "beats": [
+        "inspect-gap#arms",
+        "inspect-gap#omitted",
+        "inspect-gap#unknown"
+      ]
+    },
+    {
+      "id": "follow-helper",
+      "where": "sfx-platform",
+      "title": "Imported files pinned with the pair",
+      "what": "A pair names each file the original imports by its path and full digest, retained with it, so a call can be followed into the function it calls and back to its call site; and each visit's request and answer at that call is kept apart, so one visit's answer is never shown for another.",
+      "beats": [
+        "inspect-helper#follow",
+        "inspect-helper#second",
+        "inspect-helper#callsite"
+      ]
+    },
+    {
+      "id": "pair-history",
+      "where": "sfx-platform",
+      "title": "Revision pairs with their comparisons",
+      "what": "An inspection lists its pairs (original digest and retention, imported dependencies, writing digest, run and rules revision), each with its comparison's state (completed, interrupted with how far it got, unavailable and why). A comparison stays with the pair it ran on: shown as history beside a newer pair, never as evidence for it. A link names its pair, and opening it says when a newer one exists.",
+      "beats": [
+        "inspect-repair#repaired",
+        "inspect-repair#interrupted",
+        "inspect-repair#stale",
+        "inspect-repair#first",
+        "inspect-repair#stalelink"
+      ]
+    },
+    {
+      "id": "review-store",
+      "where": "sfx-platform",
+      "title": "Reviewed names, kept with the writing they were reviewed on",
+      "what": "An authorized reviewer's accept, edit or reject of a step's name is saved with the reviewer, the time, the wording before and after, and the digest of the circuit it was made on; reloading restores it on the circuit and in the SEJ reveal, and a later inference never replaces it silently. When the circuit is written differently, the wording says Needs review with its earlier evidence. No review changes a step, a link or a verdict.",
+      "beats": [
+        "inspect-correct#save",
+        "inspect-correct#reload",
+        "inspect-correct#repaired"
+      ]
+    },
+    {
+      "id": "search-steps",
+      "where": "sfx-platform",
+      "title": "Find a step by its name or its ID",
+      "what": "Search over a pair's circuits by a circuit's title or ID and a step's reviewed name or ID, each result opening the same selection a click on its code opens.",
+      "beats": [
+        "inspect-export#open",
+        "inspect-export#byid"
+      ]
+    },
+    {
+      "id": "compare-on-demand",
+      "where": "sfx-platform",
+      "title": "Compare an input no case holds",
+      "what": "Comparing a typed input that no retained case holds runs both sides in isolated pages as a deliberate action, its scope, identities and data shown before it starts, its progress and any interruption shown as it runs. Until then the screen says Not compared, never that nothing differs.",
+      "beats": [
+        "inspect-skipped#malformed"
+      ]
+    },
+    {
+      "id": "scenario-boundaries",
+      "where": "sfx-platform",
+      "title": "Responsibilities and scenario boundaries, proposed and kept by revision",
+      "what": "For a converted file, inference proposes its responsibilities, the use cases they serve and the scenarios each is made of, each scenario an Input, Event and Outcome named against the writing's circuits and step ranges, with its state read and written, its effects, its callers and its handoffs; every function of the file gets one disposition (a responsibility, shared or unassigned). The proposal is stored with the writing it was made on, marked Proposed until a declaration owns it, and opening the file starts no inference.",
+      "beats": [
+        "inspect-overview#open",
+        "inspect-overview#withtab",
+        "inspect-export-flow#open"
+      ]
+    },
+    {
+      "id": "use-case-visits",
+      "where": "sfx-platform",
+      "title": "Visits through a use case, each its own",
+      "what": "A comparison case records each visit through a use case's scenarios (the input, the outcome reached and what was observed), so two pages through one scenario point at one definition and never borrow each other's values, an unrelated answer and a failed page are kept apart, and an effect is followed to the page's handler that carries it out.",
+      "beats": [
+        "inspect-export-flow#first",
+        "inspect-export-flow#other",
+        "inspect-export-flow#download",
+        "inspect-export-flow#failure"
+      ]
+    },
+    {
+      "id": "structure-decisions",
+      "where": "sfx-platform",
+      "title": "Merge and split decisions, against a revision",
+      "what": "A proposal to merge or split names its sites, compares the fields that decide whether one contract can serve them, and says what state, callers and effect order a boundary would change; a reviewer's accept or decline is stored with the writing it was made on. No decision, label or navigation changes the executable writing; only the declared writer realizes a change under a qualified mapping revision.",
+      "beats": [
+        "inspect-proposals#accept",
+        "inspect-proposals#decline",
+        "inspect-proposals#reload"
+      ]
+    },
+    {
+      "id": "structure-measures",
+      "where": "sfx-platform",
+      "title": "Structure measured before and after, with behavior compared on the same inputs",
+      "what": "For a use case, its structure counted from the current writing and from the proposed composition (largest scenario by operations and decisions, duplicated builders, state written by several scenarios, cycles, unresolved code, uncovered outcomes, data handed between scenarios), and the same ordered inputs run on the original, the current writing and the proposed composition, an earlier difference kept apart from one a split would add. No comparison installs the proposal.",
+      "beats": [
+        "inspect-structure#open",
+        "inspect-structure#earlier",
+        "inspect-structure#child"
       ]
     }
   ]

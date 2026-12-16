@@ -13,6 +13,7 @@ import { resizable } from '../../circuit-maintenance/js/splitter.js';
 import { mount as mountPlayer } from './player.js';
 import { boardCamera } from './boardcam.js';
 import { apply, begin, beatsOf, runSteps, seek, shellHtml, targets, typeIn, viaOf } from './view.js';
+import { inspectKey } from './inspect.js';
 
 const q = new URLSearchParams(location.search);
 const root = document.documentElement;
@@ -236,6 +237,7 @@ function start(at, play) {
     covered: () => false,
     begin: (/** @type {number} */ k) => { S = begin(D, S, k); render(); },
     dispatch,
+    keyOf: (/** @type {string} */ key, /** @type {string} */ on) => inspectKey(D, S, key, on),
     type: (/** @type {string} */ t, /** @type {string} */ text, /** @type {any} */ a) => { S = typeIn(D, S, t, text, a); render(); },
     // A line of a project's source as the cursor types it: the editor shows each letter land, and the board reads it when it's whole.
     typist: (/** @type {any} */ a) => (a.type.startsWith('at:') ? (/** @type {string} */ s) => render(typeIn(D, S, a.type, s, { ...a, typing: true })) : null),
@@ -244,6 +246,18 @@ function start(at, play) {
   }, { at, play, guided: q.get('guided') === '1' });
 }
 const address = () => { const u = new URL(location.href); u.searchParams.set('scene', sceneId); u.searchParams.set('at', String(player?.at ?? S.at)); u.searchParams.set('play', '0'); return u.toString(); };
+// A key pressed with the focus in the inspection does what its keys say there (data/inspect.json keys), the focus kept where it was.
+document.addEventListener('keydown', (ev) => {
+  const on = /** @type {HTMLElement} */ (ev.target).closest?.('[data-t]');
+  if (!on || !on.closest('.fk-ins')) return;
+  const key = `${ev.ctrlKey ? 'Ctrl+' : ''}${ev.altKey ? 'Alt+' : ''}${ev.shiftKey && ev.key.length > 1 ? 'Shift+' : ''}${ev.key === ' ' ? 'Space' : ev.key}`;
+  const press = inspectKey(D, S, key, /** @type {string} */ (on.dataset.t));
+  if (!press || (press !== on.dataset.t && !targets(D, S).has(press))) return;
+  ev.preventDefault(); ev.stopImmediatePropagation();
+  const t = on.dataset.t;
+  dispatch(press);
+  requestAnimationFrame(() => /** @type {HTMLElement | null} */ (app.querySelector(`[data-t="${CSS.escape(t ?? '')}"]`))?.focus({ preventScroll: true }));
+}, true);
 document.addEventListener('keydown', (ev) => {
   const tag = /** @type {HTMLElement} */ (ev.target).tagName;
   if (tag === 'INPUT' || tag === 'TEXTAREA') return;

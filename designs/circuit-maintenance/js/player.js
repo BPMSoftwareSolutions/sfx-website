@@ -131,7 +131,7 @@ export function mount(cm, q) {
       live(t);
       if (a.wait) { await sleep(a.wait / speed(), t); continue; }
       if (a.turn) { await cm.dispatch({ agent: { turn: true } }, 'agent:turn'); continue; }
-      const target = a.click ?? a.type ?? a.hover;
+      const target = a.click ?? a.type ?? a.hover ?? a.on;
       const el = await find(target, t);
       if (a.hover) {
         await moveTo(el, t);
@@ -147,6 +147,16 @@ export function mount(cm, q) {
           await sleep(P.click / speed(), t);
           await cm.dispatch(JSON.parse(el.dataset.cmd ?? '{}'), target);
         }
+        live(t);
+      } else if (a.key) {
+        // A key pressed where the focus is: the cursor goes to it, the key shows as it is pressed, and the screen does what that key does there.
+        await moveTo(el, t);
+        /** @type {HTMLElement} */ (el).focus({ preventScroll: true });
+        const cap = document.createElement('kbd');
+        cap.className = 'pl-key'; cap.textContent = a.key.replace(/\+/g, ' + ').replace('Arrow', '');
+        const r = el.getBoundingClientRect(); cap.style.left = `${r.left}px`; cap.style.top = `${Math.max(4, r.top - 30)}px`;
+        document.body.append(cap);
+        try { await sleep(P.click / speed(), t); const press = cm.keyOf?.(a.key, target); if (press) await cm.dispatch({}, press); } finally { cap.remove(); }
         live(t);
       } else if (a.type) {
         await moveTo(el, t);

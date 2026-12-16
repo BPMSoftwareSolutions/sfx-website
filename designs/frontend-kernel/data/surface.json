@@ -267,7 +267,10 @@
       "under": "preview and checks",
       "preview": "preview",
       "beside": "pane beside the circuit",
-      "player": "scene player", "insource": "original", "inunder": "selection and comparison", "inselection": "selection"
+      "player": "scene player",
+      "insource": "original",
+      "inunder": "selection and comparison",
+      "inselection": "selection"
     }
   },
   "review": {
@@ -371,29 +374,7 @@
       "Fixtures through the kernel"
     ],
     "inspectHead": "Inspect a conversion",
-    "inspectAbout": "Coding agent › Frontend kernel › Files › a converted file. Meaning shows why two reads of the same list serve different decisions. Follow either name to its source and exact SEJ. Run a case to compare the two sides, then share the first difference by link.",
-    "inspectNext": [
-      {
-        "title": "Several meanings on one line",
-        "says": "A line that reads a value, decides on it and calls with it. Each meaning has its own number, its own destination and its own observation, and pressing one never lights the others."
-      },
-      {
-        "title": "A gap counting would miss",
-        "says": "A file whose SEJ has as many steps as the code has statements, while one branch was written twice and another not at all. The places left unmapped show in the original, and the count alone stays green."
-      },
-      {
-        "title": "Repeated work across files",
-        "says": "The same reading written in several files. One selection opens every place it went, and a review kept in one file opens on the same step in the others."
-      },
-      {
-        "title": "Review after a repair",
-        "says": "The reader's rules revised for the skipped hour. The kept link opens the old pair beside the new one, the first difference is gone, and the acknowledged counterexample is checked again rather than carried over."
-      },
-      {
-        "title": "The whole review by keyboard",
-        "says": "Every question answered without a mouse, in the narrow layout and on a desktop: moving through the code, jumping to a destination and back, running a case, opening the first difference and copying the link."
-      }
-    ],
+    "inspectAbout": "Coding agent › Frontend kernel › Files › a converted file. Every line of it selects its SEJ, written by the reader's rules. Read a circuit by purpose, review a step's name, follow a call into the file it comes from, find what a writing left out, compare pairs after a repair, and do it all by keyboard.",
     "declarationsHead": "The parser's declarations",
     "declarationsCols": [
       "Declaration",
@@ -553,17 +534,50 @@
       "outcome": "It ends where its fixture says"
     },
     "at": {
-      "pinned": ["Its pin", "Worked out again"],
-      "boundary": ["Pinned", "Worked out again"],
-      "written": ["The writing now", "Parity ran on"],
-      "original": ["Pinned", "The retired file"],
-      "approved": ["Approved", "What it holds"],
-      "contract": ["Findings expected", "What the schema finds"],
-      "retained": ["Named by its fixtures", "Retained"],
-      "parity": ["The file drew", "The kernel drew"],
-      "calls": ["Contract findings", "Found on its calls"],
-      "kernel": ["Its profile designates", "Resolved by"],
-      "outcome": ["Its fixture declares", "The run reached"]
+      "pinned": [
+        "Its pin",
+        "Worked out again"
+      ],
+      "boundary": [
+        "Pinned",
+        "Worked out again"
+      ],
+      "written": [
+        "The writing now",
+        "Parity ran on"
+      ],
+      "original": [
+        "Pinned",
+        "The retired file"
+      ],
+      "approved": [
+        "Approved",
+        "What it holds"
+      ],
+      "contract": [
+        "Findings expected",
+        "What the schema finds"
+      ],
+      "retained": [
+        "Named by its fixtures",
+        "Retained"
+      ],
+      "parity": [
+        "The file drew",
+        "The kernel drew"
+      ],
+      "calls": [
+        "Contract findings",
+        "Found on its calls"
+      ],
+      "kernel": [
+        "Its profile designates",
+        "Resolved by"
+      ],
+      "outcome": [
+        "Its fixture declares",
+        "The run reached"
+      ]
     }
   },
   "catalogue": {
@@ -776,7 +790,14 @@
       "none": "none",
       "check": "The step on examples",
       "checkAbout": "The line run as JavaScript, beside the step the kernels’ evaluator gives and beside a truthy test.",
-      "cols": ["Example", "Given", "The line", "The step", "Its left", "Truthy test"],
+      "cols": [
+        "Example",
+        "Given",
+        "The line",
+        "The step",
+        "Its left",
+        "Truthy test"
+      ],
       "given": "frame {index} {frame} · position {position}",
       "nothing": "nothing",
       "ties": {
@@ -832,15 +853,42 @@
         "rollback": "It rolls back to the child’s generation"
       },
       "at": {
-        "start": ["Reviewed against", "The active generation"],
-        "stored": ["The records reviewed", "Their receipts"],
-        "child-active": ["The next generation", "The child’s generation"],
-        "staged": ["Kept, every pair checked", "Staged"],
-        "published": ["The next, with the child’s active", "Published"],
-        "receipt": ["Published", "The receipt"],
-        "fresh": ["The receipt", "A fresh read"],
-        "cases": ["The cases, by group", "Matched by their own observation"],
-        "rollback": ["The child’s generation", "Rolled back to"]
+        "start": [
+          "Reviewed against",
+          "The active generation"
+        ],
+        "stored": [
+          "The records reviewed",
+          "Their receipts"
+        ],
+        "child-active": [
+          "The next generation",
+          "The child’s generation"
+        ],
+        "staged": [
+          "Kept, every pair checked",
+          "Staged"
+        ],
+        "published": [
+          "The next, with the child’s active",
+          "Published"
+        ],
+        "receipt": [
+          "Published",
+          "The receipt"
+        ],
+        "fresh": [
+          "The receipt",
+          "A fresh read"
+        ],
+        "cases": [
+          "The cases, by group",
+          "Matched by their own observation"
+        ],
+        "rollback": [
+          "The child’s generation",
+          "Rolled back to"
+        ]
       }
     },
     "inspection": {
@@ -1084,16 +1132,46 @@
         "alone": "Nothing stands in for what didn’t run"
       },
       "at": {
-        "sent": ["The file attached", "Sent to the measure step"],
-        "measured": ["The digest it claims", "The digest measured"],
-        "artifacts": ["As stored", "As verified"],
-        "rules": ["Selected for this generation", "What the lookup returned"],
-        "child": ["Measured, and your questions", "What the child was sent"],
-        "unchanged": ["The child’s answer", "The reader’s answer"],
-        "inside": ["The rules’ reading of the file", "Inside the answer"],
-        "writing": ["Written at the default revision", "The answer’s writing"],
-        "ends": ["Its fixture expects", "The run ended at"],
-        "alone": ["Nothing", "The answer carries"]
+        "sent": [
+          "The file attached",
+          "Sent to the measure step"
+        ],
+        "measured": [
+          "The digest it claims",
+          "The digest measured"
+        ],
+        "artifacts": [
+          "As stored",
+          "As verified"
+        ],
+        "rules": [
+          "Selected for this generation",
+          "What the lookup returned"
+        ],
+        "child": [
+          "Measured, and your questions",
+          "What the child was sent"
+        ],
+        "unchanged": [
+          "The child’s answer",
+          "The reader’s answer"
+        ],
+        "inside": [
+          "The rules’ reading of the file",
+          "Inside the answer"
+        ],
+        "writing": [
+          "Written at the default revision",
+          "The answer’s writing"
+        ],
+        "ends": [
+          "Its fixture expects",
+          "The run ended at"
+        ],
+        "alone": [
+          "Nothing",
+          "The answer carries"
+        ]
       }
     }
   }

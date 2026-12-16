@@ -1,0 +1,178 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "inspect-keyboard",
+  "inspects": "run-analysis-app",
+  "title": "A complete keyboard review",
+  "about": "The first review again, by keyboard alone: in the narrow layout and then on the desktop, with the agent dock opened and closed on the way. Each move is a key, the selection and its status are announced in words, and every state reads by its word and its mark as well as its colour.",
+  "start": {
+    "screen": "files"
+  },
+  "chapters": [
+    {
+      "id": "narrow",
+      "title": "On a narrow screen",
+      "beats": [
+        {
+          "id": "open",
+          "say": "Open the app, and switch to the narrow layout, the width of a small screen.",
+          "do": [
+            {
+              "click": "folder:run-analysis"
+            },
+            {
+              "click": "insp:run-analysis-app"
+            },
+            {
+              "click": "layout:narrow"
+            }
+          ]
+        },
+        {
+          "id": "goto",
+          "say": "Type the line number and press Enter. The caret is in the code now.",
+          "do": [
+            {
+              "type": "input:insp-goto",
+              "text": "605"
+            },
+            {
+              "key": "Enter",
+              "on": "input:insp-goto"
+            }
+          ]
+        },
+        {
+          "id": "case",
+          "say": "Choose the skipped hour and apply it, each with Enter on its button.",
+          "do": [
+            {
+              "key": "Enter",
+              "on": "case:skipped-hour"
+            },
+            {
+              "key": "Enter",
+              "on": "apply"
+            }
+          ]
+        },
+        {
+          "id": "next",
+          "say": "Press the closing bracket to jump to the next difference. It lands on NaN and opens its step.",
+          "do": [
+            {
+              "key": "]",
+              "on": "src:caret"
+            }
+          ]
+        },
+        {
+          "id": "words",
+          "say": "The status is read out in words. Where the code went says Exact, and the agreement says Differs with a cross beside the word.",
+          "do": [
+            {
+              "hover": "qa:agree"
+            }
+          ]
+        },
+        {
+          "id": "caret",
+          "say": "Move the caret two tokens left, and press Enter to select what it's on.",
+          "do": [
+            {
+              "key": "ArrowLeft",
+              "on": "src:caret"
+            },
+            {
+              "key": "ArrowLeft",
+              "on": "src:caret"
+            },
+            {
+              "key": "Enter",
+              "on": "src:caret"
+            }
+          ]
+        },
+        {
+          "id": "up",
+          "say": "Alt and the up arrow select what that sits inside, then the next difference brings you back.",
+          "do": [
+            {
+              "key": "Alt+ArrowUp",
+              "on": "src:caret"
+            },
+            {
+              "key": "]",
+              "on": "src:caret"
+            }
+          ]
+        },
+        {
+          "id": "side",
+          "say": "On a narrow screen the selected code stays above. Switch to the circuit side and back again.",
+          "do": [
+            {
+              "key": "Enter",
+              "on": "side:circuit"
+            },
+            {
+              "key": "Enter",
+              "on": "side:code"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dock",
+      "title": "The agent dock",
+      "beats": [
+        {
+          "id": "open",
+          "say": "Open the agent dock with Enter. The selection and the focus stay where they were.",
+          "do": [
+            {
+              "key": "Enter",
+              "on": "agent"
+            }
+          ]
+        },
+        {
+          "id": "close",
+          "say": "Close it again, and nothing about the selection has moved.",
+          "do": [
+            {
+              "key": "Enter",
+              "on": "agent"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "desktop",
+      "title": "On the desktop",
+      "beats": [
+        {
+          "id": "desktop",
+          "say": "Switch to the desktop layout. Both sides stand together again, on the same selection.",
+          "do": [
+            {
+              "key": "Enter",
+              "on": "layout:desktop"
+            }
+          ]
+        },
+        {
+          "id": "first",
+          "say": "Open the first difference with Enter. The two typed values stand side by side.",
+          "do": [
+            {
+              "key": "Enter",
+              "on": "first"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

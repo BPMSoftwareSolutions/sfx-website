@@ -1,0 +1,1005 @@
+{
+  "$schema": "../../contracts/decomposition.draft.schema.json",
+  "inspection": "run-analysis-app",
+  "title": "Run Analysis",
+  "says": "What a person can do in the run analysis app, as inference proposes it from the file: five responsibilities, the scenarios each is made of, and what they share. Every grouping is Proposed. It names circuits and steps the reader wrote and creates none.",
+  "responsibilities": [
+    {
+      "id": "workspace",
+      "label": "Manage the workspace",
+      "does": "Open or close a document and keep the other tabs as they were.",
+      "glyph": "layout",
+      "identity": "proposed",
+      "functions": [
+        "initial",
+        "tab-id",
+        "layout-of",
+        "open-tab",
+        "close-tab",
+        "title-of"
+      ],
+      "scenarios": [
+        "open-document",
+        "close-document"
+      ]
+    },
+    {
+      "id": "find",
+      "label": "Find runs",
+      "does": "Search, choose a suggestion or apply a time range.",
+      "glyph": "search",
+      "identity": "proposed",
+      "functions": [
+        "suggest-read",
+        "suggestions-of",
+        "days-read",
+        "days-of",
+        "explorer-read",
+        "parts-typed",
+        "edited-of",
+        "date-for",
+        "explorer-step",
+        "pick-step",
+        "suggest-step",
+        "time-of"
+      ],
+      "scenarios": [
+        "search-runs",
+        "provide-suggestions",
+        "resolve-time-range"
+      ]
+    },
+    {
+      "id": "follow",
+      "label": "Follow a run",
+      "does": "Receive later events, recover a lost connection and resume from the cursor.",
+      "glyph": "signal",
+      "identity": "proposed",
+      "functions": [
+        "run-reads-of",
+        "last-cursor-of",
+        "follow-read",
+        "arrived",
+        "run-step",
+        "follow-step"
+      ],
+      "scenarios": [
+        "follow-events",
+        "recover-connection"
+      ]
+    },
+    {
+      "id": "export",
+      "label": "Export results",
+      "does": "Collect successive pages and request one JSONL download.",
+      "glyph": "download",
+      "identity": "proposed",
+      "functions": [
+        "explorer-step",
+        "export-answered"
+      ],
+      "scenarios": [
+        "start-export",
+        "next-page-request",
+        "process-page",
+        "prepare-download"
+      ],
+      "useCase": "export"
+    },
+    {
+      "id": "evidence",
+      "label": "Investigate evidence",
+      "does": "Open the supporting query or inspect a claim.",
+      "glyph": "inspect",
+      "identity": "proposed",
+      "functions": [
+        "inventory-read",
+        "claim-read",
+        "as-sql"
+      ],
+      "scenarios": [
+        "open-query",
+        "inspect-claim"
+      ]
+    }
+  ],
+  "shared": [
+    {
+      "circuit": "with-tab",
+      "label": "Update one tab",
+      "says": "Replaces one tab by its id and keeps the others. Thirty-two call sites in ten circuits use it."
+    },
+    {
+      "circuit": "answered",
+      "label": "Dispatch an answer",
+      "says": "Keeps every read's answer, then lets following, packing, SQL and each pending export take it, in that order."
+    },
+    {
+      "circuit": "reads-of",
+      "label": "List the outstanding reads",
+      "says": "Names every read the state needs, the export's next page among them. The page makes those not yet answered."
+    },
+    {
+      "circuit": "step",
+      "label": "Handle a command",
+      "says": "Every click, key, answer and beat comes here and goes to its handler."
+    },
+    {
+      "circuit": "answer-of",
+      "label": "Read an answer",
+      "says": "The answer a read got, by its key."
+    },
+    {
+      "circuit": "grain-of",
+      "label": "Read a grain",
+      "says": "A grain's definition by its id."
+    },
+    {
+      "circuit": "active-of",
+      "label": "Find the active tab",
+      "says": "The tab the person is looking at."
+    }
+  ],
+  "external": [
+    {
+      "from": "./time.js",
+      "says": "Time as the identity database keeps it: ticks, wall times and the instants a wall time names."
+    },
+    {
+      "from": "./runs.js",
+      "says": "Queries and the reads that page through them."
+    },
+    {
+      "from": "./when.js",
+      "says": "The parts of a typed date and the calendar's steps."
+    },
+    {
+      "from": "./investigation.js",
+      "says": "Saving, packing and reopening an investigation."
+    },
+    {
+      "from": "./claims.js",
+      "says": "Claims and the evidence they cite."
+    },
+    {
+      "from": "./views/sql.js",
+      "says": "The SQL workspace an answer can open."
+    },
+    {
+      "from": "page.js",
+      "says": "The page carries out the effects a step asks for, the JSONL download among them.",
+      "source": "page-carry"
+    }
+  ],
+  "unassigned": [
+    {
+      "circuit": "kind-step",
+      "says": "Routes a command by the kind of tab. Its responsibility depends on the tab, so none is proposed."
+    },
+    {
+      "circuit": "view",
+      "says": "Draws the workspace from the state. It serves every responsibility and owns none."
+    },
+    {
+      "circuit": "select-cmd",
+      "says": "A direct call that sets a field from a menu. It is the one place a malformed page size still differs."
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "open-document",
+      "label": "Open a document",
+      "responsibility": "workspace",
+      "identity": "proposed",
+      "at": {
+        "circuit": "open-tab"
+      },
+      "input": [
+        {
+          "name": "state",
+          "says": "The workspace"
+        },
+        {
+          "name": "kind",
+          "says": "What the tab shows"
+        }
+      ],
+      "event": "A person opens a run, a comparison or a query.",
+      "outcomes": [
+        {
+          "id": "opened",
+          "label": "Tab opened",
+          "says": "The new tab is active and the others are kept."
+        }
+      ]
+    },
+    {
+      "id": "close-document",
+      "label": "Close a document",
+      "responsibility": "workspace",
+      "identity": "proposed",
+      "at": {
+        "circuit": "close-tab"
+      },
+      "input": [
+        {
+          "name": "state",
+          "says": "The workspace"
+        },
+        {
+          "name": "id",
+          "says": "The tab to close"
+        }
+      ],
+      "event": "A person closes a tab.",
+      "outcomes": [
+        {
+          "id": "closed",
+          "label": "Tab closed",
+          "says": "The tab is gone and a neighbour is active."
+        }
+      ]
+    },
+    {
+      "id": "search-runs",
+      "label": "Search for runs",
+      "responsibility": "find",
+      "identity": "proposed",
+      "at": {
+        "circuit": "explorer-step"
+      },
+      "input": [
+        {
+          "name": "state",
+          "says": "The workspace"
+        },
+        {
+          "name": "command",
+          "says": "What the explorer was asked"
+        }
+      ],
+      "event": "A person searches, filters or pages the explorer.",
+      "outcomes": [
+        {
+          "id": "searched",
+          "label": "Query changed",
+          "says": "The explorer's query and its reads change."
+        }
+      ]
+    },
+    {
+      "id": "provide-suggestions",
+      "label": "Provide suggestions",
+      "responsibility": "find",
+      "identity": "proposed",
+      "at": {
+        "circuit": "suggest-step"
+      },
+      "input": [
+        {
+          "name": "state",
+          "says": "The workspace"
+        },
+        {
+          "name": "text",
+          "says": "What the person typed"
+        }
+      ],
+      "event": "A person pauses while typing in the search box.",
+      "outcomes": [
+        {
+          "id": "suggested",
+          "label": "Suggestions shown",
+          "says": "Matching values are offered with their counts."
+        }
+      ]
+    },
+    {
+      "id": "resolve-time-range",
+      "label": "Resolve a typed time filter",
+      "responsibility": "find",
+      "identity": "proposed",
+      "at": {
+        "circuit": "time-of"
+      },
+      "input": [
+        {
+          "name": "from",
+          "says": "Time entered in From"
+        },
+        {
+          "name": "to",
+          "says": "Time entered in To"
+        },
+        {
+          "name": "zone",
+          "says": "Selected time zone"
+        }
+      ],
+      "event": "A person applies a range.",
+      "outcomes": [
+        {
+          "id": "empty",
+          "label": "Field is empty",
+          "says": "No filter: the time is left unset.",
+          "cases": [
+            "after-transition"
+          ]
+        },
+        {
+          "id": "resolved",
+          "label": "Time resolved",
+          "says": "The instant the wall time names in the zone.",
+          "cases": [
+            "after-transition",
+            "malformed-to"
+          ]
+        },
+        {
+          "id": "invalid",
+          "label": "Time invalid",
+          "says": "A time the zone never shows is marked invalid.",
+          "cases": [
+            "skipped-hour",
+            "malformed-to"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "follow-events",
+      "label": "Receive later events",
+      "responsibility": "follow",
+      "identity": "proposed",
+      "at": {
+        "circuit": "arrived"
+      },
+      "input": [
+        {
+          "name": "state",
+          "says": "The workspace"
+        },
+        {
+          "name": "answer",
+          "says": "An event stream's answer"
+        }
+      ],
+      "event": "A followed run sends more events.",
+      "outcomes": [
+        {
+          "id": "appended",
+          "label": "Events kept",
+          "says": "The events are added after the cursor."
+        }
+      ]
+    },
+    {
+      "id": "recover-connection",
+      "label": "Resume after a lost connection",
+      "responsibility": "follow",
+      "identity": "proposed",
+      "at": {
+        "circuit": "follow-step"
+      },
+      "input": [
+        {
+          "name": "state",
+          "says": "The workspace"
+        },
+        {
+          "name": "command",
+          "says": "Follow or stop"
+        }
+      ],
+      "event": "The connection drops, or the person follows again.",
+      "outcomes": [
+        {
+          "id": "resumed",
+          "label": "Resumed from the cursor",
+          "says": "The stream starts again after the last event kept."
+        }
+      ]
+    },
+    {
+      "id": "start-export",
+      "label": "Start an export",
+      "responsibility": "export",
+      "identity": "proposed",
+      "at": {
+        "circuit": "explorer-step",
+        "from": "read-304",
+        "to": "completion-310"
+      },
+      "input": [
+        {
+          "name": "state",
+          "says": "The workspace"
+        },
+        {
+          "name": "tab",
+          "says": "The active explorer tab"
+        }
+      ],
+      "event": "The active explorer tab receives the export command.",
+      "outcomes": [
+        {
+          "id": "pending",
+          "label": "Export pending",
+          "says": "The tab has a pending export with no rows and no continuation."
+        }
+      ],
+      "writes": [
+        "tab.exporting"
+      ]
+    },
+    {
+      "id": "next-page-request",
+      "label": "Prepare the next page request",
+      "responsibility": "export",
+      "identity": "proposed",
+      "at": {
+        "circuit": "reads-of",
+        "from": "read-112",
+        "to": "apply-133"
+      },
+      "input": [
+        {
+          "name": "tab",
+          "says": "The tab with a pending export"
+        },
+        {
+          "name": "zone",
+          "says": "Selected time zone"
+        }
+      ],
+      "event": "The workspace works out its outstanding reads while the export is pending.",
+      "outcomes": [
+        {
+          "id": "request",
+          "label": "Page request",
+          "says": "The read for the next page: the query, the largest page, the zone and the continuation."
+        }
+      ],
+      "reads": [
+        "tab.exporting.after",
+        "tab.q",
+        "S.zone"
+      ]
+    },
+    {
+      "id": "process-page",
+      "label": "Process an export page",
+      "responsibility": "export",
+      "identity": "proposed",
+      "at": {
+        "circuit": "export-answered",
+        "from": "read-1",
+        "to": "completion-51"
+      },
+      "input": [
+        {
+          "name": "tab",
+          "says": "The tab with a pending export"
+        },
+        {
+          "name": "answer",
+          "says": "The answer that arrived"
+        }
+      ],
+      "event": "An answer arrives, and the shared dispatcher hands it to every pending export.",
+      "outcomes": [
+        {
+          "id": "unrelated",
+          "label": "Unrelated answer",
+          "says": "This export is left as it was, waiting.",
+          "step": "completion-19"
+        },
+        {
+          "id": "failed",
+          "label": "Request failed",
+          "says": "The export is cleared and the failure is shown. No download.",
+          "step": "completion-35",
+          "failure": true
+        },
+        {
+          "id": "more",
+          "label": "More pages",
+          "says": "The rows and the continuation are kept for the next read.",
+          "step": "completion-51"
+        },
+        {
+          "id": "last",
+          "label": "Last page",
+          "says": "All the rows go on to formatting."
+        }
+      ],
+      "reads": [
+        "tab.exporting"
+      ],
+      "writes": [
+        "tab.exporting",
+        "S.toast"
+      ]
+    },
+    {
+      "id": "prepare-download",
+      "label": "Prepare the JSONL download",
+      "responsibility": "export",
+      "identity": "proposed",
+      "at": {
+        "circuit": "export-answered",
+        "from": "read-52",
+        "to": "answer"
+      },
+      "input": [
+        {
+          "name": "rows",
+          "says": "Every row, in order"
+        },
+        {
+          "name": "columns",
+          "says": "The grain's columns"
+        },
+        {
+          "name": "grain",
+          "says": "The grain"
+        },
+        {
+          "name": "matched",
+          "says": "The matched count"
+        }
+      ],
+      "event": "The last page is present with every row collected.",
+      "outcomes": [
+        {
+          "id": "requested",
+          "label": "Download requested",
+          "says": "One JSONL download is requested and the pending export is cleared. A request alone can't prove a file was saved.",
+          "step": "completion-90"
+        }
+      ],
+      "writes": [
+        "tab.exporting",
+        "S.toast",
+        "S.fx"
+      ],
+      "effects": [
+        "download"
+      ]
+    },
+    {
+      "id": "open-query",
+      "label": "Open the supporting query",
+      "responsibility": "evidence",
+      "identity": "proposed",
+      "at": {
+        "circuit": "as-sql"
+      },
+      "input": [
+        {
+          "name": "tab",
+          "says": "The tab whose query it is"
+        }
+      ],
+      "event": "A person asks for the query behind what they see.",
+      "outcomes": [
+        {
+          "id": "opened",
+          "label": "Query opened",
+          "says": "The SQL that reads the same rows opens in a tab."
+        }
+      ]
+    },
+    {
+      "id": "inspect-claim",
+      "label": "Inspect a claim",
+      "responsibility": "evidence",
+      "identity": "proposed",
+      "at": {
+        "circuit": "claim-read"
+      },
+      "input": [
+        {
+          "name": "id",
+          "says": "The claim"
+        }
+      ],
+      "event": "A person opens a claim.",
+      "outcomes": [
+        {
+          "id": "read",
+          "label": "Claim read",
+          "says": "The claim and the evidence it cites are read."
+        }
+      ]
+    }
+  ],
+  "useCases": [
+    {
+      "id": "export",
+      "label": "Export results",
+      "scenarios": [
+        "start-export",
+        "next-page-request",
+        "process-page",
+        "prepare-download"
+      ],
+      "flow": [
+        {
+          "from": "start-export",
+          "to": "next-page-request",
+          "kind": "call",
+          "label": "Ask for the first page",
+          "step": "completion-310"
+        },
+        {
+          "from": "next-page-request",
+          "to": "process-page",
+          "kind": "event",
+          "label": "When an answer arrives",
+          "step": "apply-133"
+        },
+        {
+          "from": "process-page",
+          "to": "process-page",
+          "kind": "exit",
+          "label": "Unrelated answer: leave this export waiting",
+          "outcome": "unrelated",
+          "step": "completion-19"
+        },
+        {
+          "from": "process-page",
+          "to": "process-page",
+          "kind": "exit",
+          "label": "Request failed: report it and stop",
+          "outcome": "failed",
+          "step": "completion-35"
+        },
+        {
+          "from": "process-page",
+          "to": "next-page-request",
+          "kind": "loop",
+          "label": "More pages: keep rows and continuation",
+          "outcome": "more",
+          "step": "completion-51"
+        },
+        {
+          "from": "process-page",
+          "to": "prepare-download",
+          "kind": "call",
+          "label": "Last page",
+          "outcome": "last"
+        },
+        {
+          "from": "prepare-download",
+          "to": "page.js",
+          "kind": "effect",
+          "label": "Download requested: the page handles it",
+          "outcome": "requested",
+          "step": "call-89"
+        }
+      ]
+    }
+  ],
+  "visits": [
+    {
+      "id": "page-1",
+      "case": "two-pages",
+      "scenario": "process-page",
+      "label": "First page",
+      "outcome": "more",
+      "observed": [
+        [
+          "answer",
+          "key export·1, ok, 500 rows"
+        ],
+        [
+          "continuation",
+          "after row 500",
+          "read-45"
+        ],
+        [
+          "rows kept",
+          "500",
+          "let-44"
+        ],
+        [
+          "download",
+          "none"
+        ]
+      ],
+      "then": "next-page-request"
+    },
+    {
+      "id": "other",
+      "case": "two-pages",
+      "scenario": "process-page",
+      "label": "Unrelated answer",
+      "outcome": "unrelated",
+      "observed": [
+        [
+          "answer",
+          "key suggest·runs, ok"
+        ],
+        [
+          "this export",
+          "unchanged, 500 rows",
+          "completion-19"
+        ],
+        [
+          "dispatcher",
+          "kept the answer for the suggestions"
+        ]
+      ]
+    },
+    {
+      "id": "page-2",
+      "case": "two-pages",
+      "scenario": "process-page",
+      "label": "Last page",
+      "outcome": "last",
+      "observed": [
+        [
+          "answer",
+          "key export·2, ok, 740 rows"
+        ],
+        [
+          "continuation",
+          "none",
+          "read-45"
+        ],
+        [
+          "rows",
+          "1,240 in order",
+          "let-44"
+        ]
+      ],
+      "then": "prepare-download"
+    },
+    {
+      "id": "download",
+      "case": "two-pages",
+      "scenario": "prepare-download",
+      "label": "Download",
+      "outcome": "requested",
+      "observed": [
+        [
+          "columns",
+          "6 shown of 9",
+          "let-62"
+        ],
+        [
+          "lines",
+          "1,240, missing values as null",
+          "let-65"
+        ],
+        [
+          "download",
+          "one request, runs.jsonl",
+          "call-89"
+        ],
+        [
+          "pending export",
+          "cleared"
+        ]
+      ]
+    },
+    {
+      "id": "failed",
+      "case": "failure",
+      "scenario": "process-page",
+      "label": "Failed page",
+      "outcome": "failed",
+      "observed": [
+        [
+          "answer",
+          "key export·2, failed, code timeout"
+        ],
+        [
+          "notice",
+          "export failed",
+          "value-30"
+        ],
+        [
+          "pending export",
+          "cleared",
+          "call-34"
+        ],
+        [
+          "download",
+          "none"
+        ],
+        [
+          "earlier page",
+          "kept as history, 500 rows"
+        ]
+      ]
+    }
+  ],
+  "proposals": [
+    {
+      "id": "request-builder",
+      "kind": "merge",
+      "label": "Share one export request builder",
+      "says": "Two sites build the export's page request and its key: the outstanding reads ask for it, and the answer is matched against it. One builder, used by both, would keep them from drifting apart.",
+      "sites": [
+        {
+          "at": {
+            "circuit": "reads-of",
+            "from": "read-112",
+            "to": "apply-133"
+          },
+          "line": 66,
+          "label": "Outstanding reads ask for the page",
+          "consumers": [
+            "page.js makes the read"
+          ]
+        },
+        {
+          "at": {
+            "circuit": "export-answered",
+            "from": "read-1",
+            "to": "let-13"
+          },
+          "line": 621,
+          "label": "The answer is matched against it",
+          "consumers": [
+            "Does this answer belong to the export?"
+          ]
+        }
+      ],
+      "compare": [
+        {
+          "field": "Query",
+          "sites": [
+            "{ ...t.q, page }",
+            "{ ...t.q, page }"
+          ],
+          "same": true
+        },
+        {
+          "field": "Page size",
+          "sites": [
+            "Math.max(...pageSizes)",
+            "Math.max(...pageSizes)"
+          ],
+          "same": true
+        },
+        {
+          "field": "Pages",
+          "sites": [
+            "1",
+            "1"
+          ],
+          "same": true
+        },
+        {
+          "field": "Continuation",
+          "sites": [
+            "t.exporting.after",
+            "t.exporting.after"
+          ],
+          "same": true
+        },
+        {
+          "field": "Zone",
+          "sites": [
+            "S.zone",
+            "S.zone"
+          ],
+          "same": true
+        },
+        {
+          "field": "Key",
+          "sites": [
+            "readOf(…).key",
+            "readOf(…).key"
+          ],
+          "same": true
+        },
+        {
+          "field": "Guard",
+          "sites": [
+            "a pending export not done",
+            "none"
+          ],
+          "same": false,
+          "says": "The outstanding reads also check that the export isn't done. Nothing sets done today, so it changes no result, and the builder keeps the guard with its caller."
+        }
+      ],
+      "verdict": {
+        "proposed": "accept",
+        "says": "Every field the request and its key are made of agrees at both sites, so one builder can serve both by contract. Similar names or shapes alone wouldn't be enough."
+      },
+      "contract": "Build the export page request: given the tab's query and pending export, the zone and the page sizes, answer the read and its key."
+    },
+    {
+      "id": "separate-download",
+      "kind": "split",
+      "label": "Request the download in a scenario of its own",
+      "says": "Split the download request out of the last page's update, so a separate scenario asks for it after the pending export is cleared.",
+      "sites": [
+        {
+          "at": {
+            "circuit": "export-answered",
+            "from": "value-78",
+            "to": "completion-90"
+          },
+          "line": 631,
+          "label": "One update clears the export, shows the notice and asks for the download",
+          "consumers": [
+            "answered, for each pending export",
+            "page.js carries the effect"
+          ]
+        }
+      ],
+      "compare": [
+        {
+          "field": "State written",
+          "sites": [
+            "tab.exporting, S.toast, S.fx in one update",
+            "tab.exporting first, S.fx later"
+          ],
+          "same": false,
+          "says": "The split would leave a state where the export is cleared and no download is asked for."
+        },
+        {
+          "field": "Effect order",
+          "sites": [
+            "clear and request together",
+            "clear, then request"
+          ],
+          "same": false,
+          "says": "A reload between the two would lose the download, or a replayed answer would ask twice."
+        }
+      ],
+      "verdict": {
+        "proposed": "decline",
+        "says": "The two operations share the tab's state and must happen together. Keep them as one scenario, grouped visually, and claim no new executable boundary."
+      }
+    }
+  ],
+  "behavior": [
+    {
+      "id": "two-pages",
+      "label": "Two pages, an unrelated answer between them",
+      "original": "one download, 1,240 lines",
+      "current": "one download, 1,240 lines",
+      "proposed": "one download, 1,240 lines",
+      "scope": "parent"
+    },
+    {
+      "id": "failure",
+      "label": "The second page fails",
+      "original": "failure notice, no download",
+      "current": "failure notice, no download",
+      "proposed": "failure notice, no download",
+      "scope": "parent"
+    },
+    {
+      "id": "request",
+      "label": "The page request and its key, at both sites",
+      "original": "same key",
+      "current": "same key",
+      "proposed": "same key, one builder",
+      "scope": "child"
+    },
+    {
+      "id": "skipped-hour",
+      "label": "A time the zone skips, in From",
+      "original": "invalid time (NaN), filter chip drawn",
+      "current": "none (null), no chip",
+      "proposed": "none (null), no chip",
+      "scope": "parent",
+      "earlier": true
+    },
+    {
+      "id": "time-child",
+      "label": "Resolve a typed time filter, on its own",
+      "original": "invalid",
+      "current": "invalid",
+      "proposed": "invalid",
+      "scope": "child"
+    }
+  ]
+}

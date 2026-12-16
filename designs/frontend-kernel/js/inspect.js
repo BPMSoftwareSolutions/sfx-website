@@ -20,6 +20,7 @@ import { namedLayout, interpretationOf } from './meaning.js';
 import { relationsOf, readersOf, writeController, writingOf, readingOf, editsOf, kebab } from './controller.js';
 import { canonical, sha256 } from '../../circuit-maintenance/js/declaration.js';
 import { knownOf } from './meaning.js';
+import { decOf, decomposeHtml, scenarioStrip, decomposeTargets, crumbsHtml, srcHtml } from './decompose.js';
 import { runLights } from './catalogue.js';
 
 // ------------------------------------------------------------------ reading the inspection
@@ -297,7 +298,7 @@ function fromAddress(D, X, addr) {
   const q = new URLSearchParams(addr.split('?')[1] ?? ''), at = q.get('at');
   const named = (X.pairs ?? []).find((/** @type {string} */ p) => pairKey(D, X, p) === q.get('pair')) ?? X.pair;
   const I = inspectionOf(D, X.id, { ...X, pair: named }), newest = (X.pairs ?? []).at(-1);
-  const out = { ...X, pair: named, link: named !== newest && (X.pairs ?? []).length > 1 ? 'stale' : null, sel: null, step: null, circuit: null, dest: 0, why: false, meaning: false, raw: false, applied: null, obs: null, changed: false, precision: q.get('positions') ?? 'exact', hist: [], fwd: [] };
+  const out = { ...X, mode: 'code', pair: named, link: named !== newest && (X.pairs ?? []).length > 1 ? 'stale' : null, sel: null, step: null, circuit: null, dest: 0, why: false, meaning: false, raw: false, applied: null, obs: null, changed: false, precision: q.get('positions') ?? 'exact', hist: [], fwd: [] };
   if (at) {
     const [L, cols] = at.split(':'), line = Number(L);
     if (!cols) out.sel = selectLine(D, I, line);
@@ -316,7 +317,7 @@ export function inspectInitial(D, sc) {
   if (!sc.inspects) return null;
   const B = D.inspections[sc.inspects], checked = basePair(B);
   const X = { id: sc.inspects, sel: null, step: null, circuit: null, dest: 0, why: false, meaning: false, raw: false, hist: [], fwd: [], pick: null, from: '', to: '', applied: null, visit: 'from', obs: null, changed: false, precision: 'exact', link: null, acked: [], wide: null, focus: null,
-    pairs: sc.pairs ?? (checked ? [checked] : []), pair: sc.pair ?? checked, variant: sc.variant ?? null, inferred: sc.inferred ?? null, store: [], draft: null, editing: false, mwhy: false, file: null, caller: null, found: null, index: false, ix: null, group: null, unmatched: null, orphan: null };
+    pairs: sc.pairs ?? (checked ? [checked] : []), pair: sc.pair ?? checked, mode: sc.mode ?? (!sc.opens && D.decompositions?.[sc.inspects] ? 'file' : 'code'), uc: null, scenario: null, uvisit: null, prop: null, decisions: {}, src: null, shared: null, variant: sc.variant ?? null, inferred: sc.inferred ?? null, store: [], draft: null, editing: false, mwhy: false, file: null, caller: null, found: null, index: false, ix: null, group: null, unmatched: null, orphan: null };
   return sc.opens ? { ...fromAddress(D, X, sc.opens), link: X.link ?? 'reopened' } : X;
 }
 /**
@@ -407,7 +408,7 @@ export function inspectApply(D, s, k, id, t) {
   else if (t === 'changed') X.changed = !X.changed;
   else if (t === 'ack') { const c = caseOf(D, s); if (c) X.acked = [...new Set([...X.acked, `${c.id}:${c.observations[c.first]?.id}`])]; }
   else if (t === 'link:copy') X.link = 'copied';
-  else if (t === 'link:open') { const kept = { hist: X.hist, fwd: X.fwd, acked: X.acked, store: X.store }; const R = fromAddress(D, X, addressOf(D, s)); Object.assign(X, R, kept, { link: R.link ?? 'reopened', draft: null, editing: false }); }
+  else if (t === 'link:open') { const kept = { hist: X.hist, fwd: X.fwd, acked: X.acked, store: X.store, decisions: X.decisions, mode: X.mode, uc: X.uc, scenario: X.scenario, uvisit: X.uvisit, prop: X.prop }; const R = fromAddress(D, X, addressOf(D, s)); Object.assign(X, R, kept, { link: R.link ?? 'reopened', draft: null, editing: false }); }
   else if (k === 'precision') { X.precision = id; if (X.sel && !X.sel.none && id === 'line') { X.hist = [...X.hist, { sel: X.sel, step: X.step, circuit: X.circuit, dest: X.dest }]; X.sel = selectLine(D, I, X.sel.line); X.step = null; X.dest = 0; } }
   else if (k === 'wide') X.wide = X.wide === id ? null : id;
   else if (k === 'pair') {
@@ -433,6 +434,25 @@ export function inspectApply(D, s, k, id, t) {
   else if (t === 'find:clear') { X.found = null; s.form = { ...s.form, 'insp-find': '' }; }
   else if (k === 'found') { const [c, step] = id.split('/'); X.found = null; if (step) goStep(D, I, X, step, c); else { const x = circuitIn(I, c); moveTo(D, I, X, { s: x.span[0], e: x.span[1], line: x.line }); X.circuit = c; } }
   else if (k === 'mean') reviewPress(D, s, I, X, id);
+  else if (k === 'mode') { X.mode = id; X.src = null; if (id === 'file') { X.uc = null; X.scenario = null; } }
+  else if (k === 'uc') { X.mode = 'usecase'; X.uc = id; X.scenario = null; X.src = null; }
+  else if (k === 'uv') X.uvisit = id;
+  else if (k === 'sc') { const sc = decOf(D, I).scenarios.find((/** @type {any} */ x) => x.id === id), r = codeOfAt(D, I, sc.at); X.mode = 'code'; X.scenario = id; X.uc = sc.responsibility; X.src = null; X.shared = null;
+    // A scenario cut from part of a function selects its code; a whole function's is framed on its circuit, nothing selected.
+    if (sc.at.from) moveTo(D, I, X, { s: r.s, e: r.e, line: r.line }); else { if (X.sel) X.hist = [...X.hist, { sel: X.sel, step: X.step, circuit: X.circuit, dest: X.dest }]; X.sel = null; X.step = null; X.dest = 0; }
+    X.circuit = `${I.id}-${sc.at.circuit}`; X.focus = r.line; }
+  else if (k === 'sh') { const c = circuitIn(I, `${I.id}-${id}`); X.mode = 'code'; X.scenario = null; X.shared = id; moveTo(D, I, X, { s: c.span[0], e: c.span[1], line: c.line }); X.circuit = c.id; X.focus = c.line; }
+  else if (k === 'occ') { const [c, step] = id.split('/'); X.mode = 'code'; goStep(D, I, X, step, c); }
+  else if (k === 'prop') { X.mode = 'proposal'; X.prop = id; }
+  else if (k === 'site') { const p = decOf(D, I).proposals.find((/** @type {any} */ x) => x.id === X.prop), at = p.sites[Number(id)].at, r = codeOfAt(D, I, at); X.mode = 'code'; X.scenario = null; moveTo(D, I, X, { s: r.s, e: r.e, line: r.line }); X.circuit = `${I.id}-${at.circuit}`; X.focus = r.line; }
+  else if (k === 'decide') { const [p, d] = id.split(':'), W = D.inspect.review; X.decisions = { ...X.decisions, [p]: { decision: d, by: W.by, at: W.at, basis: I.writing.digest } }; }
+  else if (k === 'src') X.src = X.src === id ? null : id;
+  else if (k === 'ext') X.src = null;
+  else if (k === 'caret') caretPress(D, I, X, id);
+  else if (k === 'jump') jumpPress(D, s, I, X, id);
+  else if (k === 'side') X.side = id;
+  else if (k === 'layout') X.narrow = id === 'narrow';
+  else if (k === 'src') X.focus = null;
   else if (t === 'index') X.index = !X.index;
   else if (k === 'ix') X.ix = id === 'back' ? null : id;
   else if (k === 'ixi') { const [key, n] = id.split(':'), it = indexOf(D, I, X)[key]?.items[Number(n)]; X.index = false; if (it?.step && !it.range) { X.orphan = { circuit: it.circuit, step: it.step }; } else if (it?.step) { X.orphan = null; goStep(D, I, X, it.step, it.circuit); } else if (it?.range) { X.orphan = null; moveTo(D, I, X, { s: it.range[0], e: it.range[1], line: lineAtOf(linesOf(D, I).starts, it.range[0]) }); } }
@@ -446,6 +466,9 @@ export function inspectTargets(D, S, out) {
   if (S.screen === 'files' && S.folder === folderOf(D, I)) out.add(`insp:${I.id}`);
   if (S.screen !== 'inspect') return;
   const X = S.insp, R = I.reading, [a, b] = R.lines;
+  decomposeTargets(D, S, I, helpersOf(D, I, X), out);
+  if (X.mode !== 'code' && decOf(D, I)) { for (const x of ['back', 'forward', 'link:copy', 'link:open', 'precision:exact', 'precision:line', 'layout:narrow', 'layout:desktop', 'fv:saved', 'fv:incomplete', ...(I.evidence.differs.length ? ['fv:differs'] : []), ...(I.variant ? ['fv:variant'] : [])]) out.add(x); for (const p of X.pairs ?? []) out.add(`pair:${p}`); if (X.src) out.add(`src:${X.src}`); return; }
+  if (X.shared) for (const o of occurrencesOf(I, `${I.id}-${X.shared}`)) out.add(`occ:${o.circuit}/${o.step}`);
   for (const t of R.tokens) out.add(`at:${t.l}:${t.c}`);
   for (let L = a; L <= b; L++) out.add(`line:${L}`);
   for (const x of ['input:insp-goto', 'goto', 'back', 'forward', 'link:copy', 'link:open', 'precision:exact', 'precision:line', 'apply', 'input:insp-from', 'input:insp-to', 'zoom:in', 'zoom:out', 'zoom:fit', 'wide:src', 'wide:board', 'wide:sel', 'wide:cmp']) out.add(x);
@@ -459,10 +482,11 @@ export function inspectTargets(D, S, out) {
   for (const x of ['input:insp-find', 'find', 'index', 'mean:why']) out.add(x);
   if (X.found) { out.add('find:clear'); for (const f of foundOf(D, I, X.found)) out.add(`found:${f.circuit}${f.step ? `/${f.step}` : ''}`); }
   if (X.caller) out.add('callsite');
+  for (const x of ['src:caret', 'layout:narrow', 'layout:desktop', 'side:code', 'side:circuit', ...Object.values(D.inspect.keys.map.src)]) out.add(x);
   for (const g of meaningOf(D, I, drawnOf(D, I, X)).groups) out.add(`group:${g.id}`);
   if (X.index) { const ix = indexOf(D, I, X); for (const key of Object.keys(ix)) out.add(`ix:${key}`); out.add('ix:back'); if (X.ix) ix[X.ix].items.forEach((/** @type {any} */ _, /** @type {number} */ n) => out.add(`ixi:${X.ix}:${n}`)); }
   const open = openStep(D, I, X);
-  if (open) { for (const m of ['accept', 'edit', 'reject']) out.add(`mean:${m}`); if (X.editing) { out.add('mean:save'); out.add('mean:cancel'); out.add('input:insp-label'); } const f = followOf(D, I, open); if (f) out.add(`follow:${f.helper}/${f.name}`); }
+  if (open) { for (const m of ['accept', 'edit', 'reject']) out.add(`mean:${m}`); if (X.editing) { out.add('mean:save'); out.add('mean:cancel'); out.add('input:insp-label'); out.add('input:insp-why'); } const f = followOf(D, I, open); if (f) out.add(`follow:${f.helper}/${f.name}`); }
   const A = answersOf(D, S);
   out.add('qa:saved');
   out.add('names');
@@ -481,6 +505,11 @@ export function inspectTargets(D, S, out) {
 }
 /** A press that needs the inspection open first: the file's row on Files opens it. @param {any} D @param {any} S @param {string} t */
 export function inspectVia(D, S, t) {
+  if (S.insp && S.screen === 'inspect') {
+    if (S.insp.mode === 'code' || /^(mode|uc|uv|sc|sh|prop|site|decide|src|ext|pair|link|back|forward|precision|layout|fv|qa|occ)(:|$)/.test(t)) return null;
+    const T = new Set(); inspectTargets(D, S, T);
+    return T.has(t) ? null : 'mode:code';
+  }
   if (!S.insp || S.screen === 'inspect') return null;
   const k = t.split(':')[0], I = insOf(D, S);
   if (k === 'insp') return S.screen !== 'files' ? 'view:files' : S.folder !== folderOf(D, I) ? `folder:${folderOf(D, I)}` : null;
@@ -512,7 +541,7 @@ function reviewHtml(D, I, X, d) {
   const st = W.states[X.editing && typed !== label ? 'unsaved' : M.status[d.step]];
   const status = `<span class="chips fk-g"><span class="chip tone-${st.tone}" tabindex="0" aria-label="${esc(st.word)}">${icon(st.glyph)}<span class="chip-w">${esc(st.word)}</span><span class="pop" role="tooltip"><b>${esc(st.word)}</b><span>${esc(st.says)}</span></span></span></span>`;
   const acts = X.editing
-    ? `<label class="fk-tf fk-label"><small>${esc(W.label)}</small><input data-t="input:insp-label" data-form="insp-label" value="${esc(String(I.form?.['insp-label'] ?? label))}" spellcheck="false"></label>${btn('mean:save', `${icon('check')}<span>${esc(W.save)}</span>`, 'act primary')}${btn('mean:cancel', `<span>${esc(W.cancel)}</span>`, 'act')}${typed !== label ? `<div class="fk-two fk-change"><span><small>${esc(W.before)}</small><b>${esc(label)}</b></span><span><small>${esc(W.after)}</small><b>${esc(typed)}</b></span></div>` : ''}`
+    ? `<label class="fk-tf fk-label"><small>${esc(W.label)}</small><input data-t="input:insp-label" data-form="insp-label" value="${esc(String(I.form?.['insp-label'] ?? label))}" spellcheck="false"></label><label class="fk-tf fk-label fk-labelwhy"><small>${esc(W.explain)}</small><textarea data-t="input:insp-why" data-form="insp-why" rows="2" spellcheck="false">${esc(String(I.form?.['insp-why'] ?? M.steps[d.step][1]))}</textarea></label>${btn('mean:save', `${icon('check')}<span>${esc(W.save)}</span>`, 'act primary')}${btn('mean:cancel', `<span>${esc(W.cancel)}</span>`, 'act')}${typed !== label ? `<div class="fk-two fk-change"><span><small>${esc(W.before)}</small><b>${esc(label)}</b></span><span><small>${esc(W.after)}</small><b>${esc(typed)}</b></span></div>` : ''}`
     : `${btn('mean:accept', `${icon('check')}<span>${esc(W.accept)}</span>`, 'act')}${btn('mean:edit', `${icon('pencil')}<span>${esc(W.edit)}</span>`, 'act')}${btn('mean:reject', `${icon('x')}<span>${esc(W.reject)}</span>`, 'act')}`;
   // Why this name: the code it was read from, the rule, the SEJ fields, the steps that use it, and that the verdict stands apart.
   const rs = relsOf(D, I).filter((/** @type {any} */ r) => r.circuit === d.circuit && r.step === d.step), tr = stepOf(I, d.circuit, d.step).trace;
@@ -540,16 +569,59 @@ function reviewPress(D, s, I, X, id) {
   if (!d) return;
   const M = meaningOf(D, I, d.circuit), [label, why] = M.steps[d.step], W = D.inspect.review;
   const entry = (/** @type {string} */ decision, /** @type {any} */ x) => ({ circuit: d.circuit, step: d.step, decision, by: W.by, at: W.at, basis: M.digest, was: label, why, ...x });
-  if (id === 'edit') { X.editing = true; s.form = { ...s.form, 'insp-label': label }; return; }
+  if (id === 'edit') { X.editing = true; s.form = { ...s.form, 'insp-label': label, 'insp-why': why }; return; }
   if (id === 'cancel') { X.editing = false; X.draft = null; return; }
   if (id === 'accept') X.store = [...X.store, entry('accept', { label })];
   else if (id === 'reject') X.store = [...X.store, entry('reject', { label })];
   else if (id === 'save') {
-    const next = String(s.form['insp-label'] ?? '').trim();
-    if (!next || next === label) { X.editing = false; return; }
-    X.store = [...X.store, entry('edit', { label: next })];
+    const next = String(s.form['insp-label'] ?? '').trim(), says = String(s.form['insp-why'] ?? why).trim() || why;
+    if (!next || (next === label && says === why)) { X.editing = false; return; }
+    X.store = [...X.store, entry('edit', { label: next, why: says })];
   }
   X.editing = false; X.draft = null;
+}
+/** The tokens that run, in the file's order: where a caret moves. @param {any} D @param {any} I */
+function execOf(D, I) { const key = `exec|${I.key}`; if (!memo.has(key)) memo.set(key, I.reading.tokens.filter((/** @type {any} */ t) => !D.inspect.constructs.inert.includes(t.k))); return memo.get(key); }
+/**
+ * A caret moved with the keys: token by token, a selection grown by a token either way, the token selected (as a click on it), or the
+ * construct around the selection. @param {any} D @param {any} I @param {any} X @param {string} id
+ */
+function caretPress(D, I, X, id) {
+  const ex = execOf(D, I), at = X.caret ?? Math.max(0, ex.findIndex((/** @type {any} */ t) => t.s >= (X.sel?.s ?? 0)));
+  const R = I.reading, Lx = linesOf(D, I).starts;
+  if (id === 'next' || id === 'prev') { X.caret = Math.min(ex.length - 1, Math.max(0, at + (id === 'next' ? 1 : -1))); return; }
+  if (id === 'select') { const t = ex[at]; X.caret = at; moveTo(D, I, X, selectAt(D, I, t.l, t.c)); return; }
+  if (id === 'extend-next' || id === 'extend-prev') {
+    const sel = X.sel && !X.sel.none ? X.sel : { s: ex[at].s, e: ex[at].e }, fwd = id === 'extend-next';
+    const n = fwd ? ex.findIndex((/** @type {any} */ t) => t.s >= sel.e) : ex.findLastIndex((/** @type {any} */ t) => t.e <= sel.s);
+    if (n < 0) return;
+    const s = Math.min(sel.s, ex[n].s), e = Math.max(sel.e, ex[n].e), node = R.nodes.findIndex((/** @type {any} */ x) => x.s === s && x.e === e);
+    X.caret = n; moveTo(D, I, X, { s, e, line: lineAtOf(Lx, s), ...(node >= 0 ? { node } : {}) });
+    return;
+  }
+  if (id === 'up' && X.sel && !X.sel.none) {
+    let best = -1;
+    R.nodes.forEach((/** @type {any} */ n, /** @type {number} */ i) => { if (n.s <= X.sel.s && X.sel.e <= n.e && (n.e - n.s) > (X.sel.e - X.sel.s) && (best < 0 || n.e - n.s < R.nodes[best].e - R.nodes[best].s)) best = i; });
+    if (best >= 0) moveTo(D, I, X, { s: R.nodes[best].s, e: R.nodes[best].e, line: lineAtOf(Lx, R.nodes[best].s), node: best });
+  }
+}
+/** The next or previous difference or gap, in the file's order: an observed difference opens its step, a gap selects its code. @param {any} D @param {any} s @param {any} I @param {any} X @param {string} id */
+function jumpPress(D, s, I, X, id) {
+  const k = caseOf(D, s), main = I.inspect.circuit, rels = relsOf(D, I);
+  const diffs = (k?.observations ?? []).filter((/** @type {any} */ o) => !o.same && o.step && o.visit === X.visit).map((/** @type {any} */ o) => { const r = rels.find((/** @type {any} */ x) => x.circuit === main && x.step === o.step); return r && { s: r.start, step: o.step }; }).filter(Boolean);
+  const ix = indexOf(D, I, X), gaps = ['arms', 'exits'].flatMap((key) => ix[key].items.filter((/** @type {any} */ x) => !x.ok && x.range).map((/** @type {any} */ x) => ({ s: x.range[0], e: x.range[1] })));
+  const all = [...diffs, ...gaps].sort((a, b) => a.s - b.s), from = X.sel?.s ?? -1;
+  const to = id === 'next' ? all.find((x) => x.s > from) ?? all[0] : [...all].reverse().find((x) => x.s < from) ?? all.at(-1);
+  if (!to) return;
+  if (to.step) goStep(D, I, X, to.step, main);
+  else moveTo(D, I, X, { s: to.s, e: to.e, line: lineAtOf(linesOf(D, I).starts, to.s) });
+  X.caret = execOf(D, I).findIndex((/** @type {any} */ t) => t.s >= X.sel.s);
+}
+/** The press a key makes with the focus on a target of the inspection: the map in data/inspect.json keys, and Enter or Space on a button presses it. @param {any} D @param {any} S @param {string} key @param {string} on */
+export function inspectKey(D, S, key, on) {
+  if (!S.insp || S.screen !== 'inspect') return null;
+  const M = D.inspect.keys.map, region = on.startsWith('src:') ? 'src' : on;
+  return M[region]?.[key] ?? (/^(Enter|Space)$/.test(key) && !on.startsWith('src:') && !on.startsWith('input:') ? on : null);
 }
 /** The step the selection has open, or the one the index opened without code. @param {any} D @param {any} I @param {any} X */
 function openStep(D, I, X) {
@@ -601,6 +673,108 @@ function indexOf(D, I, X) {
   return out;
 }
 
+// ------------------------------------------------------------------ the file's responsibilities
+
+/** The code a scenario or a site stands for: the range of the steps it runs from and to, or its whole circuit. @param {any} D @param {any} I @param {any} at */
+function codeOfAt(D, I, at) {
+  const id = `${I.id}-${at.circuit}`, c = circuitIn(I, id);
+  if (!at.from) return { s: c.span[0], e: c.span[1], line: c.line };
+  const names = namesOf(c), steps = new Set(names.slice(names.indexOf(at.from), names.indexOf(at.to) + 1)), rs = relsOf(D, I).filter((/** @type {any} */ r) => r.circuit === id && steps.has(r.step) && r.step !== D.reader.stems.answer);
+  const s = Math.min(...rs.map((/** @type {any} */ r) => r.start)), e = Math.max(...rs.map((/** @type {any} */ r) => r.end));
+  return { s, e, line: lineAtOf(linesOf(D, I).starts, s) };
+}
+/**
+ * A scenario as a circuit of its own: the steps it runs from and to, and as its inputs what they read from before the cut (the steps
+ * outside it and the circuit's own givens they read), found from the steps' references, never typed. A whole circuit is itself.
+ * @param {any} I @param {any} at
+ */
+function cutOf(I, at) {
+  const id = `${I.id}-${at.circuit}`, c = circuitIn(I, id);
+  if (!at.from) return c.source;
+  const names = namesOf(c), keep = new Set(names.slice(names.indexOf(at.from), names.indexOf(at.to) + 1)), all = new Set(names), roots = new Set();
+  const walk = (/** @type {any} */ x) => { if (Array.isArray(x)) x.forEach(walk); else if (x && typeof x === 'object') { if (x.op === 'path' && typeof x.path === 'string' && !x.from) roots.add(x.path.split('.')[0]); for (const v of Object.values(x)) walk(v); } };
+  const steps = c.source.steps.filter((/** @type {any} */ st) => keep.has(st.name));
+  for (const st of steps) walk({ ...st, name: null });
+  const given = [...c.source.given.filter((/** @type {any} */ g) => roots.has(g.name)), ...names.filter((n) => all.has(n) && !keep.has(n) && roots.has(n)).map((n) => ({ name: n }))];
+  return { ...c.source, given, steps };
+}
+/** The calls a scenario makes into other circuits, each with the step that makes it and how many times: from its own steps, and from the closures made inside its code. @param {any} D @param {any} I @param {any} at */
+function callsOf(D, I, at) {
+  const r = codeOfAt(D, I, at), id = `${I.id}-${at.circuit}`, src = cutOf(I, at), mine = new Set(src.steps.map((/** @type {any} */ st) => st.name));
+  const inside = I.circuits.filter((/** @type {any} */ c) => c.id === id || (c.id !== id && c.span[0] >= r.s && c.span[1] <= r.e && topOf(I, c.id) === topOf(I, id)));
+  /** @type {Map<string, any>} */ const out = new Map();
+  for (const c of inside) for (const st of c.source.steps) {
+    if (!st.runs || (c.id === id && !mine.has(st.name))) continue;
+    const k = st.runs, x = out.get(k) ?? { to: k.slice(I.id.length + 1), step: c.id === id ? st.name : null, n: 0 };
+    x.n += 1; out.set(k, x);
+  }
+  return [...out.values()];
+}
+/** Where a circuit is run from: every step of the file that runs it. @param {any} I @param {string} id */
+const occurrencesOf = (I, id) => I.circuits.flatMap((/** @type {any} */ c) => c.source.steps.filter((/** @type {any} */ s) => s.runs === id).map((/** @type {any} */ s) => ({ circuit: c.id, step: s.name, line: c.trace.find((/** @type {any} */ t) => t.at === s.name)?.line })));
+/** The function a circuit is made in: itself, or the one its closures and loops are made inside. @param {any} I @param {string} id */
+function topOf(I, id) { let c = circuitIn(I, id); while (c?.within && c.within !== I.id) c = circuitIn(I, c.within); return c?.id ?? id; }
+/** A scenario open on the circuit drawn: a band round its steps. @param {any} D @param {any} I @param {any} X @param {string} drawn */
+function scenarioGroupOf(D, I, X, drawn) {
+  const sc = X.scenario ? decOf(D, I)?.scenarios.find((/** @type {any} */ x) => x.id === X.scenario) : null;
+  if (!sc || `${I.id}-${sc.at.circuit}` !== drawn) return null;
+  const names = namesOf(circuitIn(I, drawn)), steps = sc.at.from ? names.slice(names.indexOf(sc.at.from), names.indexOf(sc.at.to) + 1) : names;
+  return { id: 'scenario', label: sc.label, says: sc.event, steps };
+}
+/** A shared operation open: every place it's run from, each a way to that call site. @param {any} D @param {any} I @param {any} X */
+function sharedStrip(D, I, X) {
+  const W = D.inspect.decompose, occ = occurrencesOf(I, `${I.id}-${X.shared}`);
+  return `<div class="fk-dstrip"><span class="fk-dio"><small>${esc(W.callers)}</small><b>${esc(fill(W.sites, { n: occ.length }))}</b></span>${occ.map((o) => btn(`occ:${o.circuit}/${o.step}`, `<span>${esc(meaningOf(D, I, o.circuit).title)}</span><small>${esc(fill(D.inspect.selection.lineAt, { line: o.line }))}</small>`, 'fk-dout')).join('')}</div>`;
+}
+/** What the decomposition's views read of the writing. @param {any} D @param {any} I @param {any} X */
+function helpersOf(D, I, X) {
+  const x = decOf(D, I);
+  return {
+    topOf: (/** @type {string} */ id) => topOf(I, id),
+    sitesOf: (/** @type {string} */ fn) => occurrencesOf(I, `${I.id}-${fn}`).length,
+    callersOf: (/** @type {string} */ fn) => [...new Set(occurrencesOf(I, `${I.id}-${fn}`).map((o) => meaningOf(D, I, topOf(I, o.circuit)).title))],
+    rangeOf: (/** @type {any} */ at) => codeOfAt(D, I, at),
+    viewOfSource: (/** @type {any} */ src, /** @type {any} */ reading) => { const { doc, lay } = circuitOf(D, src); return { doc, lay: namedLayout(D, src, lay, reading) }; },
+    viewOf: (/** @type {any} */ at) => { const src = cutOf(I, at), { doc, lay } = circuitOf(D, src); return { doc, lay: namedLayout(D, src, lay, meaningOf(D, I, `${I.id}-${at.circuit}`)) }; },
+    callsOf: (/** @type {any} */ at) => callsOf(D, I, at),
+    titleOf: (/** @type {string} */ fn) => meaningOf(D, I, `${I.id}-${fn}`).title,
+    overlaps: (/** @type {any} */ a, /** @type {any} */ b) => { if (a.circuit !== b.circuit) return false; const p = codeOfAt(D, I, a), q = codeOfAt(D, I, b); return p.s < q.e && q.s < p.e; },
+    unresolved: (/** @type {string[]} */ fns) => { const ix = indexOf(D, I, X), spans = fns.map((f) => circuitIn(I, `${I.id}-${f}`)?.span).filter(Boolean); return ['arms', 'exits'].flatMap((k) => ix[k].items).filter((/** @type {any} */ it) => !it.ok && it.range && spans.some((/** @type {number[]} */ sp) => sp[0] <= it.range[0] && it.range[1] <= sp[1])).length; },
+    affects: (/** @type {any} */ d) => {
+      const fn = d.case ? topOf(I, I.inspect.circuit) : I.circuits.filter((/** @type {any} */ c) => c.kind === 'function' && c.line <= d.line).sort((a, b) => b.line - a.line)[0]?.id;
+      const f = fn?.slice(I.id.length + 1), r = x.responsibilities.find((/** @type {any} */ y) => y.functions.includes(f));
+      const sc = r && x.scenarios.find((/** @type {any} */ s) => s.responsibility === r.id && s.at.circuit === f);
+      return r ? { press: `uc:${r.id}`, word: sc ? `${r.label} › ${sc.label}` : r.label } : f ? { press: `sh:${f}`, word: f } : null;
+    },
+    measures: (/** @type {any} */ u, /** @type {any} */ decisions) => measuresOf(D, I, X, u, decisions),
+  };
+}
+/**
+ * The use case's structure, counted from the writing: before, the circuits its scenarios are cut from; after, its scenarios. Decisions are
+ * the tests that choose a branch. @param {any} D @param {any} I @param {any} X @param {any} u @param {any} decisions
+ */
+function measuresOf(D, I, X, u, decisions) {
+  const x = decOf(D, I), W = D.inspect.decompose, T = D.reader.stems.test, scs = u.scenarios.map((/** @type {string} */ id) => x.scenarios.find((/** @type {any} */ s) => s.id === id));
+  const stepsOf = (/** @type {any} */ at) => { const c = circuitIn(I, `${I.id}-${at.circuit}`), names = namesOf(c); return at.from ? names.slice(names.indexOf(at.from), names.indexOf(at.to) + 1) : names; };
+  const size = (/** @type {string[]} */ names) => ({ ops: names.length, decisions: names.filter((n) => n.startsWith(`${T}-`)).length });
+  const before = [...new Set(scs.map((/** @type {any} */ s) => s.at.circuit))].map((c) => ({ c, ...size(stepsOf({ circuit: c })) })).sort((a, b) => b.ops - a.ops)[0];
+  const after = scs.map((/** @type {any} */ s) => ({ s, ...size(stepsOf(s.at)) })).sort((a, b) => b.ops - a.ops)[0];
+  const merge = x.proposals.find((/** @type {any} */ p) => p.kind === 'merge'), writers = new Map();
+  for (const s of scs) for (const w of s.writes ?? []) writers.set(w, [...(writers.get(w) ?? []), s.label]);
+  const shared = [...writers].filter(([, ss]) => ss.length > 1);
+  const reached = new Set(x.visits.map((/** @type {any} */ v) => `${v.scenario}|${v.outcome}`)), outs = scs.flatMap((/** @type {any} */ s) => s.outcomes.map((/** @type {any} */ o) => ({ s, o })));
+  const last = scs.find((/** @type {any} */ s) => (s.effects ?? []).length);
+  return {
+    largest: { current: `${meaningOf(D, I, `${I.id}-${before.c}`).title}: ${fill(W.ops, { ops: before.ops, decisions: before.decisions })}`, proposed: `${after.s.label}: ${fill(W.ops, { ops: after.ops, decisions: after.decisions })}` },
+    builders: { current: String(merge.sites.length), proposed: String(decisions[merge.id]?.decision === 'accept' ? 1 : merge.sites.length) },
+    state: { current: '—', proposed: shared.map(([w, ss]) => `${w}: ${ss.length}`).join(', ') || '0', flag: shared.length > 0 },
+    cycles: { current: '0', proposed: String(u.flow.filter((/** @type {any} */ e) => e.kind === 'loop').length) },
+    unresolved: { current: String(helpersOf(D, I, X).unresolved([...new Set(scs.map((/** @type {any} */ s) => s.at.circuit))])), proposed: String(helpersOf(D, I, X).unresolved([...new Set(scs.map((/** @type {any} */ s) => s.at.circuit))])) },
+    uncovered: { current: String(outs.filter(({ o }) => !o.cases?.length).length), proposed: String(outs.filter(({ s, o }) => !o.cases?.length && !reached.has(`${s.id}|${o.id}`)).length) },
+    handoff: { current: '—', proposed: last ? `${last.input.length}: ${last.input.map((/** @type {any} */ i) => i.name).join(', ')}` : '0' },
+  };
+}
+
 // ------------------------------------------------------------------ the original
 
 /** A construct named as the address names a selection: its first line, and its columns from that line's start (line:from-to). @param {any} D @param {any} I @param {any} n */
@@ -629,6 +803,7 @@ function tokenLine(D, I, L, X, dests) {
   for (const m of Lx.painted[L - 1].matchAll(/<span class="([^"]+)">([^<]*)<\/span>|([^<]+)/g)) { const t = unesc(m[2] ?? m[3]); for (let j = 0; j < t.length; j++) paint[at + j] = m[1] ?? ''; at += t.length; }
   const run = (/** @type {number} */ a, /** @type {number} */ b) => { let out = ''; for (let i = a; i < b;) { let j = i; while (j < b && paint[j] === paint[i]) j++; out += paint[i] ? `<span class="${paint[i]}">${esc(text.slice(i, j))}</span>` : esc(text.slice(i, j)); i = j; } return out; };
   const inSel = (/** @type {number} */ s, /** @type {number} */ e) => !!sel && !sel.none && s >= sel.s && e <= sel.e;
+  const caret = X.caret != null ? execOf(D, I)[X.caret]?.s : null;
   const ends = new Map();
   dests.forEach((r, i) => { if (r.line === L) ends.set(r.end, [...(ends.get(r.end) ?? []), i + 1]); });
   let out = '', pos = 0;
@@ -636,7 +811,7 @@ function tokenLine(D, I, L, X, dests) {
     const s = t.s - base, e = Math.min(t.e - base, text.length);
     if (s > pos) out += inSel(base + pos, base + s) ? `<span class="is-sel">${run(pos, s)}</span>` : run(pos, s);
     const tied = dests.some((r) => r.start <= t.s && t.e <= r.end), here = sel?.none && sel.s >= t.s && sel.s < t.e;
-    out += `<i class="fk-tok${inSel(t.s, t.e) ? ' is-sel' : ''}${tied ? ' is-tied' : ''}${here ? ' is-none' : ''}" data-t="at:${L}:${t.c}">${run(s, e)}</i>`;
+    out += `<i class="fk-tok${inSel(t.s, t.e) ? ' is-sel' : ''}${tied ? ' is-tied' : ''}${here ? ' is-none' : ''}${caret === t.s ? ' is-caret' : ''}" data-t="at:${L}:${t.c}">${run(s, e)}</i>`;
     const ns = ends.get(t.e);
     if (ns) out += `<span class="fk-rns" aria-hidden="true">${ns.map((/** @type {number} */ n) => `<b class="${n - 1 === X.dest ? 'on' : ''}">${n}</b>`).join('')}</span>`;
     pos = e;
@@ -662,10 +837,10 @@ function sourceHtml(D, S, A) {
   }).join('');
   const crumbs = crumbsOf(D, S), sep = `<i class="sep">${icon('chev-right')}</i>`;
   const trail = `<nav class="fk-incrumbs" aria-label="${esc(Ws.crumbs)}"><span class="crumb">${icon('file')}<span>${esc(I.file.split('/').at(-1))}</span></span>${crumbs.map((c) => `${sep}${c.i >= 0 ? btn(`crumb:${c.at}`, `${icon(c.kind === 'function' ? 'braces' : c.kind === 'branch' ? 'funnel' : 'route')}<span>${esc(c.word)}</span>`, 'crumb', fill(Ws.crumbSays, { what: c.word })) : `<span class="crumb here">${esc(c.word)}</span>`}`).join('')}${sel?.whole ? `${sep}<span class="crumb here">${esc(fill(Ws.lineWord, { line: sel.line }))}</span>` : ''}${sel?.none ? `${sep}<span class="crumb here is-none">${esc(Ws.noExec)}</span>` : ''}</nav>`;
-  const head = `<header class="fk-idh"><span class="fk-tab on">${icon('file')}<span>${esc(I.file.split('/').at(-1))}</span></span>${guide('pin', D.inspect.pair.original, fill(Ws.pinned, { path: I.original.path, digest: I.original.full }), 'icon-only')}<span class="fk-tools"><label class="fk-goto">${icon('rows')}<span class="sr">${esc(Ws.gotoSays)}</span><input data-t="input:insp-goto" data-form="insp-goto" inputmode="numeric" placeholder="${esc(Ws.goto)}" value="${esc(S.form['insp-goto'] ?? '')}" aria-label="${esc(Ws.gotoSays)}"></label>${btn('goto', `<span>${esc(Ws.go)}</span>`, 'act')}${X.focus && sel ? btn('return', `${icon('target')}<span>${esc(Ws.return)}</span>`, 'act') : ''}${wideBtn(D, S, 'src')}</span></header>`;
+  const head = `<header class="fk-idh"><span class="fk-tab on">${icon('file')}<span>${esc(I.file.split('/').at(-1))}</span></span>${guide('pin', D.inspect.pair.original, fill(Ws.pinned, { path: I.original.path, digest: I.original.full }), 'icon-only')}<span class="fk-tools"><label class="fk-goto">${icon('rows')}<span class="sr">${esc(Ws.gotoSays)}</span><input data-t="input:insp-goto" data-form="insp-goto" inputmode="numeric" placeholder="${esc(Ws.goto)}" value="${esc(S.form['insp-goto'] ?? '')}" aria-label="${esc(Ws.gotoSays)}"></label>${btn('goto', `<span>${esc(Ws.go)}</span>`, 'act')}${X.focus && sel ? btn('return', `${icon('target')}<span>${esc(Ws.return)}</span>`, 'act') : ''}${guide('keyboard', D.inspect.keys.head, Object.entries(D.inspect.keys.says).map(([k, w]) => `${k}: ${w}`).join(' · '), 'icon-only')}${wideBtn(D, S, 'src')}</span></header>`;
   const lost = lostPair(I, X), P = D.inspect.pairs;
   if (lost) return `<section class="fk-idp fk-insrc" aria-label="${esc(Ws.head)}">${head}<div class="fk-lost">${icon('signal-off')}<b>${esc(P.noOriginal)}</b><p>${esc(P.noOriginalSays)}</p><small>${esc(fill(P.noWriting, { run: I.writing.was.run.slice(0, 8), rules: I.writing.was.rules, state: I.writing.was.state }))}</small></div></section>`;
-  return `<section class="fk-idp fk-insrc" aria-label="${esc(Ws.head)}">${head}<div class="fk-ed fk-ined" data-hit="${focus}" tabindex="0" aria-label="${esc(Ws.about)}"><div class="fk-inlines">${rows}</div></div>${trail}</section>`;
+  return `<section class="fk-idp fk-insrc" aria-label="${esc(Ws.head)}">${head}<div class="fk-ed fk-ined" data-t="src:caret" data-hit="${focus}" tabindex="0" aria-label="${esc(Ws.about)}" aria-describedby="fk-said"><div class="fk-inlines">${rows}</div></div>${trail}</section>`;
 }
 
 // ------------------------------------------------------------------ the circuit
@@ -674,7 +849,10 @@ function sourceHtml(D, S, A) {
 const wideBtn = (D, S, id) => { const W = D.inspect.wide, on = S.insp.wide === id; return btn(`wide:${id}`, icon(on ? 'collapse' : 'expand'), 'tb icon-only fk-widen', fill(on ? W.close : W.open, { what: W.what[id] })); };
 /** @param {any} D @param {any} S @param {any} A */
 function boardHtml(D, S, A) {
-  const I = insOf(D, S), X = S.insp, Wc = D.inspect.circuit, Wk = D.inspect.compare, main = circuitIn(I, drawnOf(D, I, X)), src = main.source, { doc, lay } = circuitOf(D, src);
+  const I = insOf(D, S), X = S.insp, Wc = D.inspect.circuit, Wk = D.inspect.compare, main = circuitIn(I, drawnOf(D, I, X));
+  // A scenario cut from part of a function is drawn as its own circuit: its steps, what it reads from before the cut as its inputs.
+  const scx = X.scenario ? decOf(D, I)?.scenarios.find((/** @type {any} */ y) => y.id === X.scenario) : null, cutting = !!scx?.at.from && `${I.id}-${scx.at.circuit}` === main.id;
+  const src = cutting ? cutOf(I, scx.at) : main.source, { doc, lay } = circuitOf(D, src);
   const compared = main.id === I.inspect.circuit;
   // The camera frames what is open, so marks keep one size against the parts they sit on.
   const k = D.look.inspect.mark, box = Object.fromEntries(lay.parts.map((/** @type {any} */ p) => [p.t, p]));
@@ -709,12 +887,12 @@ function boardHtml(D, S, A) {
   const purpose = `<div class="fk-purpose">${icon(W.glyph)}<div><b>${esc(selected?.[0] ?? W.inferred)}</b> ${esc(selected?.[1] ?? reading.purpose)}</div>${note}</div>`;
   // Each purpose: a chip in the row (its steps, a difference open inside it, a step without a name) and a band round its steps in place.
   const G = D.inspect.groups, seen = c ? new Set(c.observations.filter((/** @type {any} */ o) => !o.same && o.step && o.visit === X.visit).map((/** @type {any} */ o) => o.step)) : new Set();
-  const groups = reading.groups.map((/** @type {any} */ g) => ({ ...g, red: g.steps.some((/** @type {string} */ n) => seen.has(n)), unknown: g.steps.some((/** @type {string} */ n) => reading.unknown.has(n)) }));
-  const chips = groups.length ? `<div class="fk-groups" role="list" aria-label="${esc(G.head)}">${groups.map((g) => btn(`group:${g.id}`, `${g.red ? icon('difference') : g.unknown ? icon('uncertain') : ''}<span>${esc(g.label)}</span><small>${esc(fill(G.steps, { n: g.steps.length }))}</small>`, `fk-group${X.group === g.id ? ' on' : ''}${g.red ? ' is-red' : ''}`, `${g.says}${g.red ? ` ${G.differs}.` : ''}${g.unknown ? ` ${G.unknown}.` : ''}`)).join('')}</div>` : '';
+  const scen = cutting ? null : scenarioGroupOf(D, I, X, main.id);
+  const groups = [...(scen ? [scen] : []), ...reading.groups].map((/** @type {any} */ g) => ({ ...g, red: g.steps.some((/** @type {string} */ n) => seen.has(n)), unknown: g.steps.some((/** @type {string} */ n) => reading.unknown.has(n)) }));
   const bands = groups.map((g) => {
     const rows = new Map();
     for (const n of g.steps) { const r = box[`operation:${n}`]; if (r) rows.set(r.y, [...(rows.get(r.y) ?? []), r]); }
-    return [...rows.values()].map((rs, i) => { const x0 = Math.min(...rs.map((r) => r.x)) - 6 * k, x1 = Math.max(...rs.map((r) => r.x + r.w)) + 6 * k, y0 = rs[0].y - 32 * k, h = rs[0].h + 38 * k; return `<g class="fk-band${X.group === g.id ? ' on' : ''}${g.red ? ' is-red' : ''}"><rect x="${x0}" y="${y0}" width="${x1 - x0}" height="${h}" rx="${10 * k}" style="stroke-width:${1.5 * k}"/>${i ? '' : `<text x="${x0 + 8 * k}" y="${y0 + 12 * k}" style="font-size:${10 * k}px">${esc(g.label)}</text>`}</g>`; }).join('');
+    return [...rows.values()].map((rs, i) => { const x0 = Math.min(...rs.map((r) => r.x)) - 6 * k, x1 = Math.max(...rs.map((r) => r.x + r.w)) + 6 * k, y0 = rs[0].y - 32 * k, h = rs[0].h + 38 * k; return `<g class="fk-band${X.group === g.id ? ' on' : ''}${g.red ? ' is-red' : ''}"${g.id === 'scenario' ? '' : ` data-t="group:${esc(g.id)}" role="button" tabindex="0" aria-label="${esc(g.label)}"`}><title>${esc(g.says)}</title><rect x="${x0}" y="${y0}" width="${x1 - x0}" height="${h}" rx="${10 * k}" style="stroke-width:${1.5 * k}"/>${i ? '' : `<text x="${x0 + 8 * k}" y="${y0 + 12 * k}" style="font-size:${10 * k}px">${esc(g.label)}</text>`}</g>`; }).join('');
   }).join('');
   const svg = drawCircuit(X.raw ? lay : namedLayout(D, src, lay, reading), { D: D.cm, c: doc, cap: main.id, sel, related, lights })
     .replace(/viewBox="[^"]*" width="[^"]*" height="[^"]*"/, `viewBox="0 ${-band} ${lay.w} ${lay.h + band}" data-whole="0 ${-band} ${lay.w} ${lay.h + band}" preserveAspectRatio="xMidYMid meet"`)
@@ -726,7 +904,8 @@ function boardHtml(D, S, A) {
   const frame = pin ? `obs:${pin.id}:${X.visit}` : parts.length ? `${X.precision}:${X.sel?.s}-${X.sel?.e}` : 'whole';
   const tool = (/** @type {string} */ id, /** @type {string} */ g, /** @type {string} */ word) => btn(`zoom:${id}`, icon(g), 'tb icon-only', word);
   const kernel = D.kernel.kernel, there = run ? `<small class="fk-on">${icon('replay')}<span>${esc(fill(Wk.visit, { n: c.visits.findIndex((/** @type {any} */ v) => v.id === X.visit) + 1, word: Wk.visitWords[X.visit] }))} · ${esc(c.word)}</span></small>` : '';
-  return `<section class="fk-idp fk-idboard fk-inboard" aria-label="${esc(Wc.head)}"><header class="fk-idh">${icon('route')}<b>${esc(reading.title)}</b>${btn('names', icon('braces'), 'tb icon-only' + (X.raw ? ' on' : ''), X.raw ? W.show : W.raw)}${guide(W.glyph, W.inferred, W.kept, 'icon-only tone-violet')}${guide(kernel.glyph, kernel.word, fill(Wc.kernelSays, { kernel: kernel.word, runtime: kernel.runtime }), 'icon-only')}${there}<span class="fk-tools">${findHtml(D, S)}${tool('out', 'zoom-out', Wc.zoom.out)}${tool('in', 'zoom-in', Wc.zoom.in)}${tool('fit', 'fit', Wc.zoom.fit)}${wideBtn(D, S, 'board')}</span></header>${purpose}${chips}`
+  const strip = X.scenario || X.shared ? `${scenarioStrip(D, S, I, helpersOf(D, I, X))}${X.shared ? sharedStrip(D, I, X) : ''}` : '';
+  return `<section class="fk-idp fk-idboard fk-inboard" aria-label="${esc(Wc.head)}"><header class="fk-idh">${icon('route')}<b>${esc(cutting ? scx.label : reading.title)}</b>${btn('names', icon('braces'), 'tb icon-only' + (X.raw ? ' on' : ''), X.raw ? W.show : W.raw)}${guide(W.glyph, W.inferred, W.kept, 'icon-only tone-violet')}${guide(kernel.glyph, kernel.word, fill(Wc.kernelSays, { kernel: kernel.word, runtime: kernel.runtime }), 'icon-only')}${there}<span class="fk-tools">${findHtml(D, S)}${tool('out', 'zoom-out', Wc.zoom.out)}${tool('in', 'zoom-in', Wc.zoom.in)}${tool('fit', 'fit', Wc.zoom.fit)}${wideBtn(D, S, 'board')}</span></header>${strip || purpose}`
     + `<div class="fk-svg fk-csvg fk-cam" data-cam="${esc(`insp|${I.id}|${main.id}`)}" data-frame="${esc(frame)}" data-parts="${esc([...new Set(parts)].join(' '))}" data-band="${pin ? '1' : ''}" role="figure" aria-label="${esc(main.id)}">${svg}</div></section>`;
 }
 
@@ -772,6 +951,7 @@ function selectionHtml(D, S, A) {
   const I = insOf(D, S), X = S.insp, W = D.inspect.selection, R = D.inspect.roles, main = mainOf(I);
   const chip = (/** @type {any} */ a) => { const st = a.q.states[a.id]; return `<span class="chips fk-g fk-q"><span class="chip tone-${st.tone}" tabindex="0" data-t="qa:${a.key}" aria-label="${esc(`${a.q.word}: ${st.word}`)}">${icon(st.glyph)}<span class="chip-w"><small>${esc(a.q.word)}</small>${esc(st.word)}</span><span class="pop" role="tooltip"><b>${esc(a.q.word)} · ${esc(st.word)}</b><span>${esc(a.says)}</span><span class="fk-qs">${esc(a.q.says)}</span></span></span></span>`; };
   const qs = `<div class="fk-qrow">${chip(A.saved)}${A.where ? chip(A.where) : ''}${A.agree ? chip(A.agree) : ''}</div>`;
+  const excerpt = X.sel && !X.sel.none ? `<p class="fk-excerpt">${icon('file')}<small>${esc(fill(W.lineAt, { line: X.sel.line }))}</small><code class="ca-paint" data-language="javascript">${lineOf(D, 'javascript', I.code.slice(X.sel.s, X.sel.e).replace(/\s+/g, ' ').slice(0, 90))}</code></p>` : '';
   let body = '';
   if (X.index) body = indexHtml(D, I, X);
   else if (X.orphan) body = orphanHtml(D, I, X);
@@ -808,7 +988,7 @@ function selectionHtml(D, S, A) {
   }
   const words = D.meaning.words;
   const explain = btn('meaning', icon(words.glyph) + '<span>' + esc(X.meaning ? words.return : words.title) + '</span>', 'act' + (X.meaning ? ' on' : ''), X.meaning ? words.return : words.inspect);
-  return `<section class="fk-idp fk-insel" aria-label="${esc(W.head)}"><header class="fk-idh">${icon('inspect')}<b>${esc(W.head)}</b>${guide('info', W.head, W.about, 'icon-only')}<span class="fk-tools">${btn('index', `${icon(X.index ? 'inspect' : 'list')}<span>${esc(X.index ? D.inspect.index.close : D.inspect.index.open)}</span>`, `act${X.index ? ' on' : ''}`)}${explain}${wideBtn(D, S, 'sel')}</span></header><div class="fk-idbody">${qs}${X.found ? foundHtml(D, I, X) : ''}${X.meaning && !X.index ? reasoningHtml(D, I, X, openStep(D, I, X)) : body}</div></section>`;
+  return `<section class="fk-idp fk-insel" aria-label="${esc(W.head)}"><header class="fk-idh">${icon('inspect')}<b>${esc(W.head)}</b>${guide('info', W.head, W.about, 'icon-only')}<span class="fk-tools">${btn('index', `${icon(X.index ? 'inspect' : 'list')}<span>${esc(X.index ? D.inspect.index.close : D.inspect.index.open)}</span>`, `act${X.index ? ' on' : ''}`)}${explain}${wideBtn(D, S, 'sel')}</span></header><div class="fk-idbody">${qs}${excerpt}${X.found ? foundHtml(D, I, X) : ''}${X.meaning && !X.index ? reasoningHtml(D, I, X, openStep(D, I, X)) : body}</div></section>`;
 }
 
 /** Follow a call into the file its function is imported from. @param {any} D @param {any} I @param {any} d */
@@ -922,13 +1102,20 @@ export function inspectBar(D, S) {
   const variant = V ? `<span class="chips fk-g"><span class="chip tone-${W.variant.tone} fk-variant" tabindex="0" data-t="fv:variant" aria-label="${esc(V.word)}">${icon(W.variant.glyph)}<span class="chip-w">${esc(V.word)}</span><span class="pop" role="tooltip"><b>${esc(V.word)}</b><span>${esc(V.says)}</span></span></span></span>` : '';
   const F = W.follow, caller = X.caller ? `<span class="fk-callsite">${icon('nest')}<span>${esc(fill(F.from, { file: D.inspections[X.id].file.split('/').at(-1), line: X.caller.sel?.line ?? '' }))}</span>${btn('callsite', `${icon('step-back')}<span>${esc(F.back)}</span>`, 'act primary')}</span>` : '';
   const stale = X.link === 'stale' ? `<span class="fk-link is-stale">${icon('stale')}<span>${esc(P.linkStale)}</span>${btn(`pair:${X.pairs.at(-1)}`, `<span>${esc(P.current)}</span>`, 'act', P.linkStaleSays)}</span>` : '';
-  return `<div class="fk-inbar">${caller}${verdicts}${pair}${variant}${pairs}<span class="fk-hist">${btn('back', icon('undo'), `tb icon-only${X.hist.length ? '' : ' is-off'}`, B.back)}${btn('forward', icon('redo'), `tb icon-only${X.fwd.length ? '' : ' is-off'}`, B.forward)}</span>${btn('link:copy', `${icon('link')}<span>${esc(B.copy)}</span>`, 'act', B.linkSays)}${link}${stale}${pos}</div>`;
+  const L = W.keys, layout = `<span class="seg fk-layout">${['desktop', 'narrow'].map((x) => btn(`layout:${x}`, `${icon(x === 'desktop' ? 'desktop' : 'phone')}<span>${esc(L.layouts[x])}</span>`, `seg-b${(X.narrow ? 'narrow' : 'desktop') === x ? ' on' : ''}`)).join('')}</span>`;
+  const up = decOf(D, I) && X.mode === 'code' ? crumbsHtml(D, S, I) : '';
+  return `${up}<div class="fk-inbar">${caller}${verdicts}${pair}${variant}${pairs}<span class="fk-hist">${btn('back', icon('undo'), `tb icon-only${X.hist.length ? '' : ' is-off'}`, B.back)}${btn('forward', icon('redo'), `tb icon-only${X.fwd.length ? '' : ' is-off'}`, B.forward)}</span>${btn('link:copy', `${icon('link')}<span>${esc(B.copy)}</span>`, 'act', B.linkSays)}${link}${stale}${pos}${layout}</div>`;
 }
 /** @param {any} D @param {any} S */
 export function inspectScreen(D, S) {
+  const I0 = insOf(D, S);
+  if (S.insp.mode !== 'code' && decOf(D, I0)) return `<div class="fk-page fk-idpage"><div class="fk-board fk-ins fk-decboard"><div class="fk-instrip">${inspectBar(D, S)}</div>${decomposeHtml(D, S, I0, helpersOf(D, I0, S.insp))}${S.insp.src && S.insp.mode !== 'usecase' ? '' : ''}</div></div>`;
   const A = answersOf(D, S), X = S.insp, on = X.wide;
   const lay = (/** @type {string} */ id, /** @type {string} */ html) => (on ? html.replace('<section class="', on === id ? '<section class="is-wide ' : '<section inert class="') : html);
-  return `<div class="fk-page fk-idpage"><div class="fk-board fk-ins${on ? ' has-wide' : ''}"><div class="fk-instrip">${inspectBar(D, S)}</div><div class="fk-inleft">${lay('src', sourceHtml(D, S, A))}</div><div class="fk-inright">${lay('board', boardHtml(D, S, A))}<div class="fk-inlow">${lay('sel', selectionHtml(D, S, A))}${lay('cmp', compareHtml(D, S))}</div></div></div></div>`;
+  const K = D.inspect.keys, side = X.side ?? 'code';
+  const said = X.sel && !X.sel.none && A.where ? fill(K.announce, { line: X.sel.line, code: insOf(D, S).code.slice(X.sel.s, X.sel.e).replace(/\s+/g, ' ').slice(0, 60), where: A.where.q.states[A.where.id].word, agree: A.agree ? A.agree.q.states[A.agree.id].word : '' }) : '';
+  const sides = `<span class="seg fk-sides" role="tablist" aria-label="${esc(K.side)}">${['code', 'circuit'].map((x) => btn(`side:${x}`, `${icon(x === 'code' ? 'file' : 'route')}<span>${esc(K.sides[x])}</span>`, `seg-b${side === x ? ' on' : ''}`)).join('')}</span>`;
+  return `<div class="fk-page fk-idpage"><div class="fk-board fk-ins${on ? ' has-wide' : ''}${X.narrow ? ' is-narrow' : ''} side-${side}"><div class="fk-instrip">${inspectBar(D, S)}${sides}</div><div class="fk-inleft">${lay('src', sourceHtml(D, S, A))}</div><div class="fk-inright">${lay('board', boardHtml(D, S, A))}<div class="fk-inlow">${lay('sel', selectionHtml(D, S, A))}${lay('cmp', compareHtml(D, S))}</div></div><p id="fk-said" class="sr" role="status" aria-live="polite">${esc(said)}</p></div></div>`;
 }
 /** The file's link on Files: its inspection, and the three answers the file holds. @param {any} D @param {any} S @param {string} file */
 export function inspectionOfFile(D, S, file) {
