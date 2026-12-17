@@ -92,8 +92,8 @@ export async function launch({ webgl = false, args = [], executable = chromePath
         /** Runs a script in every document this tab opens from now on, before the document's own scripts (a probe a look reads back). */
         async onNew(source) { await call('Page.addScriptToEvaluateOnNewDocument', { source }); },
         /** The mouse as a person moves and presses it (moved, pressed or released at x, y in the page): trusted input, hit-tested and captured as a real one is. */
-        /** A key as a person presses it (keyDown or keyUp, to whatever has the focus): trusted input. */
-        async key(kind, key) { await call('Input.dispatchKeyEvent', { type: kind, key, code: key, windowsVirtualKeyCode: { Enter: 13, ' ': 32 }[key] ?? 0 }); },
+        /** A key as a person presses it (keyDown or keyUp, to whatever has the focus), with the modifiers held (Alt 1, Ctrl 2, Meta 4, Shift 8): trusted input. */
+        async key(kind, key, modifiers = 0) { await call('Input.dispatchKeyEvent', { type: kind, key, code: key, modifiers, windowsVirtualKeyCode: { Enter: 13, ' ': 32 }[key] ?? 0 }); },
         /** The mouse as a person moves it: `held` moves with the left button down, so a drag is one press, held moves and a release. */
         async mouse(kind, x, y, held = false) { await call('Input.dispatchMouseEvent', { type: kind, x, y, button: kind === 'mouseMoved' && !held ? 'none' : 'left', buttons: kind === 'mousePressed' || (kind === 'mouseMoved' && held) ? 1 : 0, clickCount: kind === 'mouseMoved' ? 0 : 1 }); },
         async screenshot(file, { transparent = false } = {}) {

@@ -165,11 +165,6 @@
         "count",
         "listed",
         "none",
-        "source",
-        "inventoryOnly",
-        "retainedUnavailable",
-        "open",
-        "behavior",
         "marks"
       ],
       "properties": {
@@ -216,47 +211,6 @@
         "none": {
           "type": "string",
           "minLength": 1
-        },
-        "source": {
-          "type": "string",
-          "minLength": 1
-        },
-        "inventoryOnly": {
-          "type": "string",
-          "minLength": 1
-        },
-        "retainedUnavailable": {
-          "type": "string",
-          "minLength": 1
-        },
-        "open": {
-          "type": "string",
-          "minLength": 1
-        },
-        "behavior": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": ["folderActivation", "fileActivation", "selection", "order", "filter", "keys"],
-          "properties": {
-            "folderActivation": { "const": "toggle-and-inspect" },
-            "fileActivation": { "const": "select-source-record" },
-            "selection": { "const": "single" },
-            "order": { "const": "folders-first-case-insensitive" },
-            "filter": { "const": "case-insensitive-path-substring" },
-            "keys": {
-              "type": "object",
-              "additionalProperties": false,
-              "required": ["next", "previous", "collapse", "expand", "activate", "space"],
-              "properties": {
-                "next": { "const": "ArrowDown" },
-                "previous": { "const": "ArrowUp" },
-                "collapse": { "const": "ArrowLeft" },
-                "expand": { "const": "ArrowRight" },
-                "activate": { "const": "Enter" },
-                "space": { "const": " " }
-              }
-            }
-          }
         },
         "marks": {
           "type": "object",

@@ -70,7 +70,11 @@ export async function glyphCheck(design) {
   const roles = rolesOf(design), F = forms(design), read = (/** @type {string} */ p) => JSON.parse(fs.readFileSync(p, 'utf8'));
   const own = fs.existsSync(path.join(design, 'data/glyphs.json')) ? held('glyphs.draft.schema.json', roles, 'data/glyphs.json') : [];
   const ownForms = path.resolve(design, 'data/glyph-forms.json') !== SHARED && fs.existsSync(path.join(design, 'data/glyph-forms.json')) ? held('glyph-forms.draft.schema.json', read(path.join(design, 'data/glyph-forms.json')), 'data/glyph-forms.json') : [];
-  return [...held('glyph-forms.draft.schema.json', read(SHARED), 'circuit-maintenance/data/glyph-forms.json'), ...own, ...ownForms, ...glyphFindings({ files: codeOf(design), sprite: await sprite(), roles, forms: F })];
+  // Roles a data document names (the explorer's row and tools, say) are named as surely as the code's.
+  /** @param {any} v @param {string[]} keys @returns {string[]} */
+  const walk = (v, keys) => (v == null ? [] : Array.isArray(v) ? v.flatMap((x) => walk(x, keys)) : keys.length ? walk(v[keys[0]], keys.slice(1)) : typeof v === 'string' ? [v] : []);
+  const byData = Object.entries(F.named ?? {}).flatMap(([doc, fields]) => fs.existsSync(path.join(design, doc)) ? /** @type {string[]} */ (fields).flatMap((f) => walk(read(path.join(design, doc)), f.split('.'))) : []);
+  return [...held('glyph-forms.draft.schema.json', read(SHARED), 'circuit-maintenance/data/glyph-forms.json'), ...own, ...ownForms, ...glyphFindings({ files: codeOf(design), sprite: await sprite(), roles, forms: F, named: byData })];
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

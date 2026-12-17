@@ -10713,7 +10713,12 @@
       {
         "design": "circuit-maintenance",
         "name": "glyph-forms",
-        "digest": "sha256:5bd3f8f75d0dc5eae53730f8195871451daadfeb048a3d2b30e4830a3dc705bb"
+        "digest": "sha256:e87e40ebb11b8dbbe72b1e0ea20e63c40ce7623b3aed79b475289926c02414bf"
+      },
+      {
+        "design": "circuit-maintenance",
+        "name": "explorer",
+        "digest": "sha256:e6d14a8376124982effc732ae1c4ca945bbd0d20f40ea7b8cda7cf14a031b9f6"
       }
     ],
     "styles": [
@@ -10800,7 +10805,7 @@
     "screens": 108,
     "captures": 482,
     "panels": 8,
-    "contracts": 13,
+    "contracts": 14,
     "styles": 1,
     "kernels": 398
   }

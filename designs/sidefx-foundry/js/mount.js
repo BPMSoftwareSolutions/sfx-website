@@ -12,6 +12,7 @@ import { resizable } from '../../circuit-maintenance/js/splitter.js';
 import { mount as mountPlayer } from '../../language-foundry/js/player.js';
 import { camera } from './camera.js';
 import { apply, begin, beatsOf, seek, shellHtml, targets, typeIn, viaOf } from './view.js';
+import { chordOf, keyOf, viewOf } from '../../circuit-maintenance/js/explorer.js';
 
 const q = new URLSearchParams(location.search);
 const root = document.documentElement;
@@ -29,7 +30,10 @@ const cam = camera(app, D.look.camera);
 new ResizeObserver(() => cam.frame()).observe(app);
 
 const hooks = { speed: 1, guard: /** @type {any} */ (null), onDispatch: /** @type {any} */ (null) };
-let shownSel = /** @type {string | null} */ (null), shownSaid = 0, shownReplaced = false;
+let shownSel = /** @type {string | null} */ (null), shownSaid = 0, shownReplaced = false, shownRow = '', shownList = /** @type {Element | null} */ (null);
+// The explorer's selected row, or else its open file: its classes are the explorer's document's (row.states).
+const inSight = `.fy-tlist .fy-trow.${D.explorer.row.states.selected}, .fy-tlist .fy-trow.${D.explorer.row.states.editor}`;
+const listSize = new ResizeObserver(() => /** @type {HTMLElement | null} */ (app.querySelector(inSight))?.scrollIntoView({ block: 'nearest' }));
 function render() {
   app.querySelectorAll('.split-handle').forEach((h) => h.remove());
   morph(app, shellHtml(D, S));
@@ -38,6 +42,14 @@ function render() {
   // A line picked, in sight in the original; the agent's newest turn, in sight as it lands.
   if (S.sel !== shownSel) app.querySelector('.fy-line.on')?.scrollIntoView({ block: 'center' });
   shownSel = S.sel;
+  // The explorer's row pressed, or else the file the page is about, in sight as VS Code reveals it: only when it changes, so it never
+  // takes the scroll from the person (a list drawn anew, which starts at its top, reveals it again).
+  const list = app.querySelector('.fy-tlist'), row = /** @type {HTMLElement | null} */ (list ? app.querySelector(inSight) : null);
+  const rowKey = row?.querySelector('[data-t]')?.getAttribute('data-t') ?? '';
+  if (row && (rowKey !== shownRow || list !== shownList)) row.scrollIntoView({ block: 'nearest' });
+  // As VS Code does, the row stays in sight when the list changes size (a panel resized, the player's bar standing up).
+  if (list && list !== shownList) listSize.observe(list);
+  shownRow = rowKey; shownList = list;
   if (S.said.length !== shownSaid) { [...app.querySelectorAll('.fy-dock .rp-item')].at(-1)?.scrollIntoView({ block: 'end' }); shownSaid = S.said.length; }
   // The replacement, in sight as it is written.
   if (S.replaced && !shownReplaced) app.querySelector('.fy-replaced')?.scrollIntoView({ block: 'start' });
@@ -68,36 +80,24 @@ app.addEventListener('input', (ev) => {
   if (el.dataset.live) render();
 });
 document.addEventListener('keydown', (ev) => {
-  const target = /** @type {HTMLElement} */ (ev.target), tag = target.tagName;
+  const tag = /** @type {HTMLElement} */ (ev.target).tagName;
   if (ev.key === 'Escape' && document.body.classList.contains('fy-expanded')) { cam.command('expand'); return; }
-  if (tag === 'INPUT' || tag === 'TEXTAREA') return;
-  const row = /** @type {HTMLElement | null} */ (target.closest('.fy-tree [role="treeitem"][data-tree-path]'));
-  if (row) {
-    const keys = D.surface.explorer.behavior.keys, rows = [...app.querySelectorAll('.fy-tree [role="treeitem"][data-tree-path]')];
-    const focus = (/** @type {Element | null} */ node, /** @type {string} */ action) => {
-      if (!node) return;
+  // The explorer's keys, as its document names them (circuit maintenance's explorer engine): its chord shows or hides it from anywhere,
+  // and on a row with the keyboard's focus a key moves to another row or presses one, the focus kept on the row it lands on.
+  const X = D.explorer;
+  if (chordOf(X, ev) && targets(D, S).has(X.targets.toggle)) { ev.preventDefault(); dispatch(X.targets.toggle); return; }
+  const on = /** @type {HTMLElement} */ (ev.target).closest?.('.fy-tlist [data-t]');
+  if (on) {
+    const rows = viewOf(D, X, S, {}).rows, k = keyOf(X, rows, rows.findIndex((/** @type {any} */ r) => r.target === on.getAttribute('data-t')), ev.key);
+    if (k) {
       ev.preventDefault();
-      if (!action) return;
-      if (hooks.guard && !hooks.guard(action)) return;
-      dispatch(action);
-      [...app.querySelectorAll('.fy-tree [role="treeitem"][data-tree-path]')].find((x) => x.getAttribute('data-tree-path') === node.getAttribute('data-tree-path'))?.focus();
-    };
-    const i = rows.indexOf(row), path = row.getAttribute('data-tree-path') ?? '', parent = row.getAttribute('data-tree-parent') ?? '';
-    if (ev.key === keys.next) { focus(rows[i + 1] ?? null, rows[i + 1] ? `tree-focus:${rows[i + 1].getAttribute('data-t')}` : ''); return; }
-    if (ev.key === keys.previous) { focus(rows[i - 1] ?? null, rows[i - 1] ? `tree-focus:${rows[i - 1].getAttribute('data-t')}` : ''); return; }
-    if (ev.key === keys.expand && row.getAttribute('data-tree-kind') === 'dir') {
-      if (row.getAttribute('aria-expanded') !== 'true') focus(row, row.dataset.t ?? '');
-      else { const child = rows.find((x) => x.getAttribute('data-tree-parent') === path); focus(child ?? null, child ? `tree-focus:${child.getAttribute('data-t')}` : ''); }
+      const t = 'press' in k ? k.press : rows[k.move].target;
+      if ('press' in k) dispatch(k.press);
+      /** @type {HTMLElement | null} */ (app.querySelector(`.fy-tlist [data-t="${CSS.escape(t)}"]`))?.focus();
       return;
     }
-    if (ev.key === keys.collapse) {
-      if (row.getAttribute('data-tree-kind') === 'dir' && row.getAttribute('aria-expanded') === 'true') focus(row, row.dataset.t ?? '');
-      else if (parent) { const ancestor = rows.find((x) => x.getAttribute('data-tree-path') === parent); focus(ancestor ?? null, ancestor ? `tree-focus:${ancestor.getAttribute('data-t')}` : ''); }
-      else return;
-      return;
-    }
-    if (ev.key === keys.activate || ev.key === keys.space) { ev.preventDefault(); const action = row.getAttribute('data-t') ?? ''; if (!hooks.guard || hooks.guard(action)) dispatch(action); return; }
   }
+  if (tag === 'INPUT' || tag === 'TEXTAREA') return;
   if (player?.key(ev)) return;
   if (ev.key === 'Escape') player?.leave();
 });

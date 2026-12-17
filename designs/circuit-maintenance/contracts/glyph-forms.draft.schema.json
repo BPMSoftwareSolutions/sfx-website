@@ -78,6 +78,18 @@
       "items": {
         "type": "string"
       }
+    },
+    "named": {
+      "description": "The data documents a design's roles are named in besides its code, each with the fields that name a role (a dotted path, an array's items walked through): a role named there is named.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "type": "string",
+          "pattern": "^[A-Za-z_$][\\w$]*(\\.[A-Za-z_$][\\w$]*)*$"
+        }
+      }
     }
   }
 }

@@ -183,12 +183,12 @@ export function roleRefs(t) {
 }
 
 /**
- * @param {{ files: { name: string, text: string }[], sprite: Set<string>, roles: Record<string, string>, forms: any, glyphsFile?: string }} o
+ * @param {{ files: { name: string, text: string }[], sprite: Set<string>, roles: Record<string, string>, forms: any, glyphsFile?: string, named?: string[] }} o
  * @returns {string[]}
  */
-export function glyphFindings({ files, sprite, roles, forms, glyphsFile = 'data/glyphs.json' }) {
+export function glyphFindings({ files, sprite, roles, forms, glyphsFile = 'data/glyphs.json', named: byData = [] }) {
   const found = [];
-  const named = new Set(), only = new Set(forms.calls.filter((/** @type {any} */ c) => c.only).map((/** @type {any} */ c) => c.call));
+  const named = new Set(byData), only = new Set(forms.calls.filter((/** @type {any} */ c) => c.only).map((/** @type {any} */ c) => c.call));
   let dynamic = false;
   for (const f of files) {
     for (const s of glyphSites(f.text, forms)) {

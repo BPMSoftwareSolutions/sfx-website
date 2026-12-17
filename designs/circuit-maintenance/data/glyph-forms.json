@@ -122,5 +122,13 @@
     "ask",
     "surface",
     "shell"
-  ]
+  ],
+  "named": {
+    "data/explorer.json": [
+      "row.folder",
+      "row.open",
+      "row.closed",
+      "tools.glyph"
+    ]
+  }
 }

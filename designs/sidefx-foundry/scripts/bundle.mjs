@@ -25,7 +25,6 @@ import { canonical } from '../../circuit-maintenance/js/declaration.js';
 import { cmDrawing } from '../../coding-agent/scripts/programs.mjs';
 import { writeMethod, writeModules, kebab } from '../js/writer.js';
 import { methodOf, typeOf } from '../js/java.js';
-import { fileTreeOf } from '../js/file-tree.js';
 
 export const DESIGN = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const DESIGNS = path.resolve(DESIGN, '..');
@@ -41,7 +40,7 @@ export function validator() {
   const ajv = new Ajv2020({ allErrors: true, strict: false });
   ajv.addFormat('date', /^\d{4}-\d{2}-\d{2}$/);
   ajv.addFormat('uuid', /^[0-9a-f-]{36}$/);
-  for (const f of ['sej-source', 'feature-spec', 'panels'].map((n) => 'circuit-maintenance/contracts/' + n + '.draft.schema.json')) ajv.addSchema(read(f));
+  for (const f of ['sej-source', 'feature-spec', 'panels', 'explorer'].map((n) => 'circuit-maintenance/contracts/' + n + '.draft.schema.json')) ajv.addSchema(read(f));
   for (const f of dir('contracts')) ajv.addSchema(mine('contracts/' + f));
   return ajv;
 }
@@ -145,6 +144,9 @@ export function bundle() {
   const ajv = validator();
   const surface = mine('data/surface.json'), look = mine('data/look.json'), uses = mine('data/uses.json'), needs = mine('data/needs.json');
   const subject = mine('data/subject.json');
+  // The explorer's document: its UX and UI, held to circuit maintenance's contract, which its one engine (js/explorer.js) draws from.
+  const explorer = mine('data/explorer.json');
+  hold(ajv, 'https://www.sidefx.io/designs/circuit-maintenance/explorer.draft.json', explorer, 'data/explorer.json');
   hold(ajv, 'subject', subject, 'data/subject.json');
   const roles = rolesOf(subject.writings);
   const org = mine('data/org.json'), repo = mine(`data/repos/${subject.repo}.json`), accounting = mine('data/accounting.json');
@@ -282,11 +284,6 @@ export function bundle() {
     id: repo.id, commit: repo.commit, taken: repo.taken, by: repo.by, capability: repo.capability, files: repo.files.length,
     // The listing as git gave it, each path at its index (the explorer's tree), and the files whose content was read and kept by digest.
     paths: repo.files, kept: repo.copied,
-    tree: {
-      source: { record: `data/repos/${repo.id}.json`, pointer: '/files', commit: repo.commit, taken: repo.taken, by: repo.by },
-      files: repo.files.length,
-      nodes: fileTreeOf(repo.files, surface.explorer.behavior.order),
-    },
     areas: areas.map((/** @type {any} */ a, /** @type {number} */ at) => ({ id: a.id, at, word: a.word, glyph: a.glyph, match: a.match, becomes: a.becomes, count: a.files.length, files: a.files })),
     ways, entries,
     operations: repo.operations, depends: subject.depends,
@@ -294,7 +291,6 @@ export function bundle() {
     calls: repo.operations.map((/** @type {any} */ o) => o.op).filter((/** @type {string} */ op) => writings[/** @type {string} */ (roles.first)].sources[writings[/** @type {string} */ (roles.first)].root].steps.some((/** @type {any} */ st) => String(st.provider).endsWith(`.${op}`))),
     language: org.repositories.find((/** @type {any} */ r) => r.name === repo.id)?.language ?? null,
   };
-  hold(ajv, 'file-tree', repository.tree, `data/repos/${repo.id}.json /files`);
 
   // ---------------------------------------------------------------- the measures
 
@@ -385,7 +381,7 @@ export function bundle() {
   // is its data, never a change to the words. Other {placeholders} are the screens' to fill as they draw.
   const names = { method: M.name, repo: repo.id, depends: subject.depends.repository, org: org.id, type: T.name, testFile: path.basename(subject.code.tests, path.extname(subject.code.tests)), duplicated: subject.measures.duplicated, shared: subject.measures.shared, shared_by: measures.loadShared.join(', '), learned: facts.learned, operationCount: repo.operations.length, sitesBefore: measures.identitySites.before, modules: facts.modules };
   const named = (/** @type {any} */ x) => typeof x === 'string' ? x.replace(/\{(\w+)\}/g, (m, k) => (k in names ? String(/** @type {any} */ (names)[k]) : m)) : Array.isArray(x) ? x.map(named) : x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).map(([k, v]) => [k, named(v)])) : x;
-  return { subject, roles, facts, surface: named(surface), look, uses: uses.uses, needs: needs.needs, org: { id: org.id, taken: org.taken, by: org.by, provider: org.provider, capability: org.capability, lanes }, repository, code, rules, model: mm, cases, boundary, writings, circuits, runs, parity, measures, replacement, scenes, shell, cm, languages };
+  return { subject, roles, facts, surface: named(surface), look, uses: uses.uses, needs: needs.needs, org: { id: org.id, taken: org.taken, by: org.by, provider: org.provider, capability: org.capability, lanes }, repository, explorer, code, rules, model: mm, cases, boundary, writings, circuits, runs, parity, measures, replacement, scenes, shell, cm, languages };
 }
 
 const n = (/** @type {number} */ v) => v.toLocaleString('en-US');

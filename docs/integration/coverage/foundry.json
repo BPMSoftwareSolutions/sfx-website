@@ -1150,12 +1150,12 @@
       {
         "design": "sidefx-foundry",
         "name": "surface",
-        "digest": "sha256:bf6831aec01ea2489cbf437293bc34554383ea0a076f94a396c9520684081f65"
+        "digest": "sha256:0a351160434bf943c5f599668e69b997f162f20880b68fbbd049ad949fbb009f"
       },
       {
         "design": "sidefx-foundry",
         "name": "look",
-        "digest": "sha256:a2b6ca312f0f06244d127d6fa174ad038ce9d66c823a54b0871aa970f6dcdf60"
+        "digest": "sha256:7c777361f2e74558ff8b94ff20ca43648d596e12c28cb3aa2ed26e4444f62c5d"
       },
       {
         "design": "sidefx-foundry",

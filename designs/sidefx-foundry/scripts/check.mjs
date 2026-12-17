@@ -50,38 +50,6 @@ for (const [id, w] of Object.entries(D.writings)) {
 // ---------------------------------------------------------------- every file accounted for
 ok(D.measures.placed === D.measures.files, `placed ${D.measures.placed} of ${D.measures.files}`);
 ok(D.repository.areas.reduce((a, /** @type {any} */ x) => a + x.count, 0) === D.repository.files, 'every file in exactly one area');
-{
-  const tree = D.repository.tree, leaves = /** @type {any[]} */ ([]);
-  /** @param {any[]} nodes @param {string} parent */
-  const walk = (nodes, parent = '') => {
-    let filesStarted = false;
-    /** @type {Record<string, string>} */ const prior = {};
-    for (const x of nodes) {
-      ok(x.path === (parent ? `${parent}/${x.name}` : x.name), `${x.path}: its tree path agrees with its parent and name`);
-      if (x.kind === 'file') { filesStarted = true; leaves.push(x); }
-      else { ok(!filesStarted, `${x.path}: a folder follows files in folders-first order`); walk(x.children, x.path); }
-      if (prior[x.kind]) ok(prior[x.kind].localeCompare(x.name, 'en', { sensitivity: 'base' }) <= 0, `${x.path}: same-kind siblings follow the declared case-insensitive order`);
-      prior[x.kind] = x.name;
-    }
-  };
-  walk(tree.nodes);
-  leaves.sort((a, b) => a.at - b.at);
-  assert.deepEqual(leaves.map((x) => x.path), D.repository.paths, 'the tree holds every listed file once and in its indexed source order'); n++;
-  ok(tree.files === D.repository.files && tree.source.pointer === '/files' && tree.source.commit === D.repository.commit && tree.source.taken === D.repository.taken && tree.source.by === D.repository.by, 'the explorer tree cites the exact repository inventory and commit');
-  ok(leaves.every((x, i) => x.at === i && x.path.split('/').at(-1) === x.name), 'every tree leaf retains its exact inventory index and filename');
-  const folders = [...new Set(D.repository.paths.flatMap((/** @type {string} */ p) => p.split('/').slice(0, -1).map((/** @type {string[]} */ _, i, xs) => xs.slice(0, i + 1).join('/'))))];
-  const fullTree = { ...initial(D, 'connect'), read: true, view: 'repository', tree: true, dock: true, open: folders };
-  const fullHtml = shellHtml(D, fullTree), shown = [...fullHtml.matchAll(/data-t="file:([^"]+)"/g)].map((m) => m[1]);
-  assert.deepEqual(shown.slice().sort(), D.repository.paths.slice().sort(), 'the opened explorer draws every file path exactly once'); n++;
-  ok(fullHtml.includes('role="tree"') && /role="treeitem"[^>]*aria-level="1"/.test(fullHtml), 'the explorer exposes a hierarchical, keyboard-addressable tree');
-  const opened = apply(D, { ...initial(D, 'connect'), read: true, view: 'estate', tree: false }, `open:${D.repository.id}`);
-  ok(opened.tree && shellHtml(D, opened).includes('class="fy-tree"'), 'opening a repository shows its explorer even if it was hidden before');
-  const unretained = D.repository.paths.find((/** @type {string} */ p) => !D.repository.kept.some((/** @type {any} */ k) => k.path === p));
-  const unretainedAt = D.repository.paths.indexOf(unretained), unretainedHtml = shellHtml(D, apply(D, fullTree, `file:${unretained}`));
-  ok(unretainedHtml.includes(`data/repos/${D.repository.id}.json /files/${unretainedAt}`) && unretainedHtml.includes(D.surface.explorer.inventoryOnly), 'an inventory-only file shows its exact source pointer and says its content was not retained');
-  const retainedHtml = shellHtml(D, apply(D, fullTree, `file:${D.code.file}`));
-  ok(retainedHtml.includes(D.code.digest) && retainedHtml.includes(`data/repos/${D.repository.id}.json /files/${D.repository.paths.indexOf(D.code.file)}`), 'a retained file shows its digest beside its exact inventory pointer');
-}
 
 // ---------------------------------------------------------------- faithful modules, and the rule the differences taught
 for (const w of Object.values(D.writings)) for (const k of D.cases.cases) {
@@ -166,6 +134,44 @@ for (const u of D.uses) if (u.scene) ok(!!D.scenes[u.scene], `use ${u.id}: no sc
   const { glyphCheck } = await import(pathToFileURL(path.join(DESIGNS, 'circuit-maintenance/scripts/glyph-check.mjs')).href);
   found.push(...await glyphCheck(DESIGN));
   ok(found.length === 0, `nothing the data holds is written in the design's code:\n  ${found.join('\n  ')}`);
+}
+
+// ---------------------------------------------------------------- the explorer holds its contract (circuit maintenance's explorer.draft.json)
+// Its document (data/explorer.json) is its UX and UI: the engine's own findings hold the tree, the marks, the open file, the records, the
+// panel and the roles to it over the repository read; and the page draws what the document says, rows in its parts' order and states in
+// its classes, every light it names drawn lit, and every key it names doing something on a row drawn.
+{
+  const EX = await import(pathToFileURL(path.join(DESIGNS, 'circuit-maintenance/js/explorer.js')).href);
+  const X = D.explorer, roles = JSON.parse(fs.readFileSync(path.join(DESIGN, 'data/glyphs.json'), 'utf8')), C = X.row.states;
+  const found = EX.explorerFindings(D, X, { panels: D.look.panels.map((/** @type {any} */ p) => p.id), roles });
+  const read = Object.keys(D.scenes).map((/** @type {string} */ id) => initial(D, id)).find((/** @type {any} */ s) => s[X.panel.when]) ?? initial(D, Object.keys(D.scenes)[0]);
+  const opened = { ...read, [X.panel.when]: true, [X.panel.shown]: true };
+  // Every light: a key it has (the first its list gives, or a path), its files drawn lit when its folders open by themselves.
+  for (const L of X.lights) {
+    const on = L.on.focus ?? L.on.state, items = L.files.list ? EX.select(D, { list: L.files.list }) : [];
+    const key = L.files.key ? EX.select(D, X.source.paths)[0] : L.files.match ? items.map((/** @type {any} */ x) => x[L.files.match]).find((/** @type {any} */ k) => { const n = EX.select(D, L.files, k).length; return n > 0 && n <= X.reveal.most; }) : 'any';
+    if (key == null) { found.push(`light ${on}: no key lights at most ${X.reveal.most} files`); continue; }
+    const s = L.on.focus ? { ...opened, focus: `${L.on.focus}:${key}` } : { ...opened, [on]: key };
+    const html = shellHtml(D, s), want = EX.select(D, L.files, key);
+    for (const f of want) if (!new RegExp(`<li class="[^"]*\\b${C.lit}\\b[^"]*"[^>]*><button[^>]*data-t="${X.targets.file}:${f.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"`).test(html)) found.push(`light ${on} ${key}: ${f} is not drawn lit`);
+  }
+  // Rows draw their parts in the document's order.
+  const V = EX.viewOf(D, X, { ...opened, view: X.editor.at(-1).views[0] }, roles), editor = V.rows.find((/** @type {any} */ r) => r.states.editor);
+  if (!editor) found.push('the open file is drawn nowhere');
+  else {
+    const li = shellHtml(D, { ...opened, view: X.editor.at(-1).views[0] }).match(new RegExp(`<li class="[^"]*\\b${C.editor}\\b[^"]*"[^>]*>[\\s\\S]*?</li>`))?.[0] ?? '';
+    const marks = { twistie: '', glyph: '<svg', name: 'fy-tn', marks: 'fy-tmk', dot: '' }, at = X.row.parts.filter((/** @type {string} */ k) => /** @type {any} */ (marks)[k]).map((/** @type {string} */ k) => li.indexOf(/** @type {any} */ (marks)[k]));
+    if (at.some((/** @type {number} */ i) => i < 0) || at.some((/** @type {number} */ i, /** @type {number} */ j) => j && i < at[j - 1])) found.push(`the open file's row does not draw its parts in the order ${X.row.parts.join(', ')}`);
+  }
+  // Every key the document names does something on a row drawn: a move lands on a row, a press changes the state.
+  const folderAt = V.rows.findIndex((/** @type {any} */ r) => r.kind === 'folder' && r.states.open), fileAt = V.rows.findIndex((/** @type {any} */ r) => r.kind === 'file');
+  for (const key of Object.keys(X.keys)) {
+    const k = [folderAt, fileAt, 1].map((i) => EX.keyOf(X, V.rows, i, key)).find(Boolean);
+    if (!k) found.push(`the key ${JSON.stringify(key)} does nothing on any row`);
+    else if ('move' in k && !V.rows[k.move]) found.push(`the key ${JSON.stringify(key)} moves to no row`);
+    else if ('press' in k && JSON.stringify(apply(D, opened, k.press)) === JSON.stringify(opened)) found.push(`the key ${JSON.stringify(key)} presses ${k.press}, which changes nothing`);
+  }
+  ok(found.length === 0, `the explorer holds its contract:\n  ${found.join('\n  ')}`);
 }
 
 // ---------------------------------------------------------------- words stay inside what holds them, by contract

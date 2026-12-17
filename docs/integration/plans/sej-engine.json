@@ -75,7 +75,8 @@
         "sej-vectors",
         "fit",
         "glyphs",
-        "glyph-forms"
+        "glyph-forms",
+        "explorer"
       ],
       "styles": [
         "styles/circuit.css"

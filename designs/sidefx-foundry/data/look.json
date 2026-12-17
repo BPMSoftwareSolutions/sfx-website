@@ -109,9 +109,5 @@
       "max": 600,
       "size": 140
     }
-  ],
-  "explorer": {
-    "commit": 7,
-    "reveal": 12
-  }
+  ]
 }

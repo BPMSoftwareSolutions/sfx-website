@@ -9,8 +9,7 @@
     "camera",
     "board",
     "estate",
-    "panels",
-    "explorer"
+    "panels"
   ],
   "properties": {
     "$schema": {
@@ -135,26 +134,6 @@
           "size": {
             "type": "integer"
           }
-        }
-      }
-    },
-    "explorer": {
-      "type": "object",
-      "description": "How the explorer reads: a commit by its first characters, and how many files a selection may light before the explorer stops opening their folders.",
-      "additionalProperties": false,
-      "required": [
-        "commit",
-        "reveal"
-      ],
-      "properties": {
-        "commit": {
-          "type": "integer",
-          "minimum": 7,
-          "maximum": 40
-        },
-        "reveal": {
-          "type": "integer",
-          "minimum": 1
         }
       }
     }
