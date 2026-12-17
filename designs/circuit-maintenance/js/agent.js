@@ -16,6 +16,7 @@ import { deriveOf } from './experience.js';
 import { configurationOf, returnOf } from './declaration.js';
 import { preview } from './sej.js';
 import { featureOfGherkin } from './feature.js';
+import GL from '../data/glyphs.json' with { type: 'json' };
 
 /** @param {string} s @param {Record<string, unknown>} v */
 const fill = (s, v) => String(s).replace(/\{(\w+)\}/g, (m, k) => (k in v ? String(v[k]) : m));
@@ -181,7 +182,7 @@ export function layoutOf(S, D, spec) {
       const e = x.outcomes.find((/** @type {any} */ y) => y.variant === o.outcome);
       if (!e) throw new Error(`no outcome ${o.outcome}`);
       e.say = o.say;
-      if (o.shows.length) e.shows = o.shows.map((/** @type {any} */ s) => ({ label: s.label, value: `/${String(s.from).split('.').join('/')}`, as: s.as, glyph: V.shows.find((/** @type {any} */ v) => v.id === s.as)?.glyph ?? 'pilcrow', ...(s.unit ? { unit: s.unit } : {}) }));
+      if (o.shows.length) e.shows = o.shows.map((/** @type {any} */ s) => ({ label: s.label, value: `/${String(s.from).split('.').join('/')}`, as: s.as, glyph: V.shows.find((/** @type {any} */ v) => v.id === s.as)?.glyph ?? GL.pilcrow, ...(s.unit ? { unit: s.unit } : {}) }));
     }
     edit([{ verb: 'set', cap, kind: 'experience', value: { ...x, source: 'authored' } }]);
   });

@@ -16,6 +16,7 @@ import path from 'node:path';
 import { bundle, DESIGN } from './bundle.mjs';
 import { apply, beatsOf, checkedFrom, complete, initial, invOf, seek, statusOf, targets, typeIn } from '../js/view.js';
 import { holdIntegration, integrationHolds } from '../../../docs/integration/scripts/coverage.mjs';
+import { glyphCheck } from '../../circuit-maintenance/scripts/glyph-check.mjs';
 
 const D = bundle();
 const glyphs = new Set(iconNames);
@@ -94,6 +95,8 @@ for (const [id, scene] of Object.entries(D.scenes)) {
   ok(new Set(inv.angles.map((/** @type {any} */ a) => D.screens[a.screen].place)).size >= 3, `${id}: read from fewer than three places`);
   ok(invOf(D, s) === inv, `${id}`);
 }
+// The code names no glyph: each is a role of data/glyphs.json, held by circuit maintenance's glyph guard.
+{ const found = await glyphCheck(DESIGN); ok(found.length === 0, `every glyph is a role of data/glyphs.json:\n  ${found.join('\n  ')}`); }
 console.log(`troubleshooting: ${n} checks hold`);
 
 // The plans written for sfx-platform follow this design: their maps, sections, facts, needs tables and references (docs/integration/README.md).

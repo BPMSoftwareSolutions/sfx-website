@@ -11,6 +11,7 @@ import { layoutCircuit, kernelsOf } from './layout.js';
 import { fill, findingsOf, live, targetOf } from './model.js';
 import { btn, icon, partOf } from './lens.js';
 import { specFindingsOf } from './app.js';
+import GL from '../data/glyphs.json' with { type: 'json' };
 
 /** @param {any} v */
 const cmd = (v) => esc(JSON.stringify(v));
@@ -138,7 +139,7 @@ export function drawReview(S, D) {
     const lv = W.levels[row.level];
     out.push(`<g class="lvl"><rect class="lvl-band" x="${L.pad - 8}" y="${row.top - 8}" width="${Wd - L.pad * 2 + 16}" height="${row.h + 16}" rx="14"/>${glyph(lv.glyph, L.pad + 4, row.top + 10, 22, 'lvl-g')}<text class="lvl-w" x="${L.pad + 34}" y="${row.top + 27}">${esc(lv.word)}</text><text class="lvl-n" x="${L.pad + 4}" y="${row.top + 54}">${esc(row.chips.length ? fill(W.levelN, { n: row.chips.length }) : W.clean)}</text></g>`);
     // The spec and SEJ row leads to the repair agent across the estate (js/agentview.js repairsPanelOf).
-    if (row.level === 'spec') out.push(`<g class="chip rv rp-go" data-t="rv:repair-estate" data-cmd="${cmd({ repair: { estate: true } })}" tabindex="0" role="button"><rect x="${L.pad}" y="${row.top + 66}" width="${L.head - 16}" height="30" rx="9"/>${glyph('sparkle', L.pad + 8, row.top + 73, 16, 'rv-g')}<text class="chip-n" x="${L.pad + 30}" y="${row.top + 86}">${esc(cut(D.surface.agent.repair.estate, L.head - 50, 12))}</text></g>`);
+    if (row.level === 'spec') out.push(`<g class="chip rv rp-go" data-t="rv:repair-estate" data-cmd="${cmd({ repair: { estate: true } })}" tabindex="0" role="button"><rect x="${L.pad}" y="${row.top + 66}" width="${L.head - 16}" height="30" rx="9"/>${glyph(GL.pad, L.pad + 8, row.top + 73, 16, 'rv-g')}<text class="chip-n" x="${L.pad + 30}" y="${row.top + 86}">${esc(cut(D.surface.agent.repair.estate, L.head - 50, 12))}</text></g>`);
     for (const ch of row.chips) out.push(/** @type {any} */ (ch).spec ? specChipOf(S, D, ch, i++) : chipOf(S, D, ch, i++));
   }
   out.push('</svg>');
@@ -166,7 +167,7 @@ function chipOf(S, D, ch, i) {
   const tx = ch.x + C.inset * 2 + C.thumb, tw = ch.w - (tx - ch.x) - C.inset;
   if (cap) out.push(`<rect class="rv-thumb" x="${ch.x + C.inset}" y="${ch.y + C.inset}" width="${C.thumb}" height="${ch.h - C.inset * 2}" rx="7"/>${miniOf(S, D, cap, ch.x + C.inset, ch.y + C.inset, C.thumb, ch.h - C.inset * 2, new Map([[at ?? 'capability', cleared ? 'clear' : f.severity]]))}`);
   else out.push(`<rect class="rv-thumb" x="${ch.x + C.inset}" y="${ch.y + C.inset}" width="${C.thumb}" height="${ch.h - C.inset * 2}" rx="7"/>${glyph(f.repair.glyph, ch.x + C.inset + C.thumb / 2 - 16, ch.y + ch.h / 2 - 16, 32, 'rv-big')}`);
-  out.push(glyph(cleared ? 'check-circle' : D.checks.severity[f.severity].glyph, tx, ch.y + 9, 17, 'rv-g'));
+  out.push(glyph(cleared ? GL.checkCircle : D.checks.severity[f.severity].glyph, tx, ch.y + 9, 17, 'rv-g'));
   out.push(`<text class="chip-name rv-t" x="${tx + 23}" y="${ch.y + 23}">${esc(cut(rule.title, tw - 23, 15))}</text>`);
   out.push(`<text class="chip-n" x="${tx}" y="${ch.y + 45}">${esc(cut(f.line, tw, 12.5))}</text>`);
   out.push(`<text class="chip-end rv-e" x="${tx}" y="${ch.y + 66}">${esc(cut(cleared ? fill(W.cleared, { n: where.length }) : cap ? fill(W.repairs, { id: cap }) : fill(W.subject, { id: f.subject ?? '' }), tw, 13))}</text>`);
@@ -217,7 +218,7 @@ export function reviewLensOf(S, D) {
       rtile(D, 'rv-topology', { ...T.topology, value: fill(T.topology.value, R.read.topology), sub: fill(T.topology.sub, R.read.topology), tone: 'warn', go: { check: 'relationships-unpublished' } }),
       rtile(D, 'rv-trend', { ...T.trend, value: String(reviewFinding(D, D.review.history.measures[0].id)?.n ?? '—'), sub: fill(T.trend.sub, { label: D.review.history.measures[0].label, n: D.review.history.reviews.length }), tone: S.panel === 'trend' ? 'violet' : 'plain', go: { panel: S.panel === 'trend' ? null : 'trend' } }),
     ];
-    return `<section class="lens" aria-label="${esc(W.lensAria)}"><header class="lens-head tone-amber"><span class="medal">${icon('finding')}</span><div class="lens-title"><h2>${esc(fill(W.title, R.read))}</h2><p>${esc(fill(W.lensSub, { n: found, at: R.read.at.slice(0, 10) }))}</p></div></header><div class="tiles">${tiles.join('')}</div>${S.panel === 'trend' ? trendOf(D) : ''}</section>`;
+    return `<section class="lens" aria-label="${esc(W.lensAria)}"><header class="lens-head tone-amber"><span class="medal">${icon(GL.finding)}</span><div class="lens-title"><h2>${esc(fill(W.title, R.read))}</h2><p>${esc(fill(W.lensSub, { n: found, at: R.read.at.slice(0, 10) }))}</p></div></header><div class="tiles">${tiles.join('')}</div>${S.panel === 'trend' ? trendOf(D) : ''}</section>`;
   }
   const f = reviewFinding(D, S.check), rule = ruleOf(D, S.check);
   const where = whereOf(S, D, f);
@@ -232,13 +233,13 @@ export function reviewLensOf(S, D) {
     if (k >= D.look.review.where) return;
     const at = landingOf(S, D, f, cap), stands = standsOn(S, D, f, cap), kind = partOf(at ?? 'capability').kind ?? 'capability';
     const view = ['version-suffix', 'name-differs'].includes(S.check) ? 'versions' : S.check === 'relationships-unpublished' ? 'around' : 'circuit';
-    tiles.push(rtile(D, `where:${cap}`, { word: stands ? T.where.word : T.where.cleared, glyph: D.kinds.kinds[kind]?.glyph ?? 'cube', value: cap, sub: view !== 'circuit' ? T.where.views[view] : at ? `${D.kinds.kinds[kind]?.label ?? ''}${partOf(at).key ? ` · ${partOf(at).key}` : ''}` : f.repair.label, tone: stands ? (f.severity === 'danger' ? 'danger' : 'warn') : 'ok', go: { open: cap, sel: at, view, from: 'review' } }));
+    tiles.push(rtile(D, `where:${cap}`, { word: stands ? T.where.word : T.where.cleared, glyph: D.kinds.kinds[kind]?.glyph ?? GL.views, value: cap, sub: view !== 'circuit' ? T.where.views[view] : at ? `${D.kinds.kinds[kind]?.label ?? ''}${partOf(at).key ? ` · ${partOf(at).key}` : ''}` : f.repair.label, tone: stands ? (f.severity === 'danger' ? 'danger' : 'warn') : 'ok', go: { open: cap, sel: at, view, from: 'review' } }));
   });
   if (where.length > D.look.review.where) tiles.push(rtile(D, 'rc-where-more', { ...T.whereMore, value: fill(T.whereMore.value, { n: where.length - D.look.review.where }), pop: where.slice(D.look.review.where).join('\n') }));
   const first = where.find((/** @type {string} */ c) => standsOn(S, D, f, c)) ?? where[0];
   const acts = first ? btn('act:repair', { open: first, sel: landingOf(S, D, f, first), view: ['version-suffix', 'name-differs'].includes(S.check) ? 'versions' : S.check === 'relationships-unpublished' ? 'around' : 'circuit', from: 'review' }, `${icon(f.repair.glyph)}<span>${esc(f.repair.label)}</span>`, 'act primary') : '';
   const chips = [`<span class="chip sev-${f.severity}">${icon(D.checks.severity[f.severity].glyph)}<span>${esc(D.checks.severity[f.severity].word)}</span></span>`];
-  if (f.alert) chips.push(`<span class="chip sev-danger">${icon('alert')}<span>${esc(f.alert)}</span></span>`);
+  if (f.alert) chips.push(`<span class="chip sev-danger">${icon(GL.alert)}<span>${esc(f.alert)}</span></span>`);
   return `<section class="lens" aria-label="${esc(W.lensAria)}"><header class="lens-head tone-${f.severity === 'danger' ? 'red' : f.severity === 'warn' ? 'amber' : 'blue'}"><span class="medal">${icon(W.levels[f.level].glyph)}</span><div class="lens-title"><h2>${esc(rule.title)}</h2><p>${esc(`${W.levels[f.level].word} · ${rule.about}`)}</p></div><div class="chips">${chips.join('')}</div></header><div class="tiles">${tiles.join('')}</div>${acts ? `<div class="acts">${acts}</div>` : ''}</section>`;
 }
 
@@ -272,11 +273,11 @@ export function traceOf(S, D) {
       execution: fill(W.says.execution, { o: (c.operations ?? []).filter(live).length, s: (c.slots ?? []).filter(live).length }),
       physical: fill(W.says.physical, { p: (c.providers ?? []).filter(live).length }),
     }[level];
-    const chips = here.map((x) => btn(`trace-fix:${x.rule.id}:${x.key ?? ''}`, { fix: { rule: x.rule.id, key: x.key } }, `${icon(D.checks.severity[x.rule.severity].glyph)}<span>${esc(fill(x.rule.short, { n: (c.then?.named ?? []).length }))}</span>`, `chip sev-${x.rule.severity}`)).concat(review.map((/** @type {any} */ f) => btn(`trace-review:${f.id}`, { go: 'review', check: f.id }, `${icon('finding')}<span>${esc(fill(W.byReview, { day: D.review.review.read.day, title: ruleOf(D, f.id).short }))}</span>`, `chip sev-${f.severity}`)));
-    return `<li class="lv tone-${worst === 'danger' ? 'red' : worst === 'warn' ? 'amber' : worst === 'info' ? 'blue' : 'green'}${S.level === level ? ' on' : ''}">${btn(`level:${level}`, { level }, `${icon(V.levels[level].glyph)}<b>${esc(V.levels[level].word)}</b><span>${esc(cut(says, 200, 11))}</span><i>${icon(worst ? D.checks.severity[worst].glyph : 'check-circle')}</i>`, 'lv-b')}<div class="chips">${chips.join('')}</div></li>`;
+    const chips = here.map((x) => btn(`trace-fix:${x.rule.id}:${x.key ?? ''}`, { fix: { rule: x.rule.id, key: x.key } }, `${icon(D.checks.severity[x.rule.severity].glyph)}<span>${esc(fill(x.rule.short, { n: (c.then?.named ?? []).length }))}</span>`, `chip sev-${x.rule.severity}`)).concat(review.map((/** @type {any} */ f) => btn(`trace-review:${f.id}`, { go: 'review', check: f.id }, `${icon(GL.byReview)}<span>${esc(fill(W.byReview, { day: D.review.review.read.day, title: ruleOf(D, f.id).short }))}</span>`, `chip sev-${f.severity}`)));
+    return `<li class="lv tone-${worst === 'danger' ? 'red' : worst === 'warn' ? 'amber' : worst === 'info' ? 'blue' : 'green'}${S.level === level ? ' on' : ''}">${btn(`level:${level}`, { level }, `${icon(V.levels[level].glyph)}<b>${esc(V.levels[level].word)}</b><span>${esc(cut(says, 200, 11))}</span><i>${icon(worst ? D.checks.severity[worst].glyph : GL.checkCircle)}</i>`, 'lv-b')}<div class="chips">${chips.join('')}</div></li>`;
   });
   const n = found.length;
-  return `<section class="lens panel" aria-label="${esc(W.title)}"><header class="lens-head tone-cyan"><span class="medal">${icon('layers')}</span><div class="lens-title"><h2>${esc(W.title)}</h2><p>${esc(fill(n ? W.sub : W.clean, { n, id: c.id }))}</p></div></header><ol class="levels">${lv.join('')}</ol></section>`;
+  return `<section class="lens panel" aria-label="${esc(W.title)}"><header class="lens-head tone-cyan"><span class="medal">${icon(GL.layers)}</span><div class="lens-title"><h2>${esc(W.title)}</h2><p>${esc(fill(n ? W.sub : W.clean, { n, id: c.id }))}</p></div></header><ol class="levels">${lv.join('')}</ol></section>`;
 }
 
 // ------------------------------------------------------------------ versions
@@ -312,7 +313,7 @@ export function drawVersions(S, D) {
     out.push(chipBox(x, y, cw, chH));
     out.push(`<text class="ver-v" x="${x + 12}" y="${y + 25}">v${l.v}</text><text class="chip-name" x="${x + 52}" y="${y + 25}">${esc(cut(l.id, cw - 64, 12))}</text>`);
     if (held) out.push(miniOf(S, D, l.id, x + L.chip.inset, y + L.chip.head, cw - L.chip.inset * 2, L.version.body));
-    else out.push(`${glyph('cube', x + cw / 2 - 18, y + L.chip.head + L.version.body / 2 - 18, 36, 'rv-big')}`);
+    else out.push(`${glyph(GL.cube, x + cw / 2 - 18, y + L.chip.head + L.version.body / 2 - 18, 36, 'rv-big')}`);
     const flags = l.cells ? Object.values(l.cells).map((/** @type {any} */ c) => c.flag).filter(Boolean) : [];
     out.push(`<text class="chip-end" x="${x + 12}" y="${y + L.chip.head + L.version.body + 18}">${esc(cut(flags.length ? [...new Set(flags)].map((g) => W.flags[g] ?? g).join(' · ') : W.flags.none, cw - 24, 12))}</text>`);
     out.push(`<text class="chip-n" x="${x + 12}" y="${y + L.chip.head + L.version.body + 34}">${esc(cut(on ? W.comparing : here ? W.here : W.pick, cw - 24, 11.5))}</text>`);
@@ -351,17 +352,17 @@ export function versionsLensOf(S, D, editor) {
     const keys = [...new Set([...Object.keys(A), ...Object.keys(B)])];
     table = `<table class="cmp"><thead><tr><th></th><th>${esc(a)}</th><th>${esc(b)}</th></tr></thead><tbody>${keys.map((k) => { const p = A[k], q = B[k], same = String(p?.value ?? '') === String(q?.value ?? ''); return `<tr class="${same ? 'same' : 'diff'}"><th>${esc(W.fields[k] ?? k)}</th>${[p, q].map((v) => `<td class="st-${v?.state ?? 'none'}">${esc(cut(v?.value ?? '—', 520, 11))}${v?.flag ? `<small>${esc(W.flags[v.flag] ?? v.flag)}</small>` : ''}</td>`).join('')}</tr>`; }).join('')}</tbody></table>`;
   }
-  const acts = [btn('act:reconcile', { act: 'reconcile' }, `${icon('layers')}<span>${esc(D.surface.lens.actions.reconcile.word)}</span>`, 'act primary'), ...S.compare.filter((/** @type {string} */ id) => id !== S.cap && S.E.circuits[id]).map((/** @type {string} */ id) => btn(`ver-open:${id}`, { open: id, view: 'versions' }, `${icon('route')}<span>${esc(fill(W.openOne, { id }))}</span>`, 'act'))];
-  return `<section class="lens" aria-label="${esc(fill(W.aria, { id: fam.id }))}"><header class="lens-head tone-blue"><span class="medal">${icon('layers')}</span><div class="lens-title"><h2>${esc(fill(W.lens, { id: fam.id }))}</h2><p>${esc(b ? fill(W.comparingTwo, { a, b }) : W.pickTwo)}</p></div></header><div class="tiles">${tiles.join('')}</div>${table}<div class="acts">${acts.join('')}</div>${editor}</section>`;
+  const acts = [btn('act:reconcile', { act: 'reconcile' }, `${icon(GL.reconcile)}<span>${esc(D.surface.lens.actions.reconcile.word)}</span>`, 'act primary'), ...S.compare.filter((/** @type {string} */ id) => id !== S.cap && S.E.circuits[id]).map((/** @type {string} */ id) => btn(`ver-open:${id}`, { open: id, view: 'versions' }, `${icon(GL.openOne)}<span>${esc(fill(W.openOne, { id }))}</span>`, 'act'))];
+  return `<section class="lens" aria-label="${esc(fill(W.aria, { id: fam.id }))}"><header class="lens-head tone-blue"><span class="medal">${icon(GL.layers)}</span><div class="lens-title"><h2>${esc(fill(W.lens, { id: fam.id }))}</h2><p>${esc(b ? fill(W.comparingTwo, { a, b }) : W.pickTwo)}</p></div></header><div class="tiles">${tiles.join('')}</div>${table}<div class="acts">${acts.join('')}</div>${editor}</section>`;
 }
 
 /** The popup of a version's chip. @param {any} S @param {any} D @param {string} id */
 export function versionPopupOf(S, D, id) {
   const W = D.surface.versions, fam = familyOf(S, D, S.cap), l = fam.lineage.find((/** @type {any} */ x) => x.id === id || `v${x.v}` === id);
   if (!l) return '';
-  if (l.state === 'gap') return `<b>${icon('question')}v${l.v}</b><p>${esc(W.gapAbout)}</p>`;
+  if (l.state === 'gap') return `<b>${icon(GL.question)}v${l.v}</b><p>${esc(W.gapAbout)}</p>`;
   const rows = l.cells ? Object.entries(l.cells).map(([k, c]) => `<dt>${esc(W.fields[k] ?? k)}</dt><dd>${esc(cut(/** @type {any} */ (c).value ?? '—', 300, 10))}${/** @type {any} */ (c).flag ? ` · ${esc(W.flags[/** @type {any} */ (c).flag] ?? /** @type {any} */ (c).flag)}` : ''}</dd>`).join('') : '';
-  return `<b>${icon('cube')}v${l.v} · ${esc(l.id)}</b><dl>${rows}</dl><em>${esc(W.pick)}</em>`;
+  return `<b>${icon(GL.cube)}v${l.v} · ${esc(l.id)}</b><dl>${rows}</dl><em>${esc(W.pick)}</em>`;
 }
 
 // ------------------------------------------------------------------ around
@@ -395,7 +396,7 @@ export function drawAround(S, D) {
       out.push(`<path class="inv end-success" d="M${ax},${left ? ay : by} C${(ax + bx) / 2},${left ? ay : by} ${(ax + bx) / 2},${left ? by : ay} ${bx - 2},${left ? by : ay}" marker-end="url(#est-arrow)"/>`);
       out.push(`<g class="chip nb${held ? '' : ' not-held'}" style="--i:${k}" data-t="nb:${esc(id)}"${held ? ` data-cmd="${cmd({ open: id, view: 'around' })}" role="button"` : ' role="img"'} tabindex="0" aria-label="${esc(fill(held ? W.chipAria : W.notHeldAria, { id }))}">`);
       out.push(chipBox(x, y, sw, sh));
-      out.push(`${glyph('cube', x + 10, y + 9, 16, 'chip-g')}<text class="chip-name" x="${x + 32}" y="${y + 22}">${esc(cut(id, sw - 44, 12.5))}</text>`);
+      out.push(`${glyph(GL.cube, x + 10, y + 9, 16, 'chip-g')}<text class="chip-name" x="${x + 32}" y="${y + 22}">${esc(cut(id, sw - 44, 12.5))}</text>`);
       if (held) out.push(miniOf(S, D, id, x + 8, y + 32, sw - 16, sh - 40));
       else out.push(`<text class="chip-n" x="${x + 14}" y="${y + 44}">${esc(W.notHeld)}</text>`);
       out.push('</g>');
@@ -405,7 +406,7 @@ export function drawAround(S, D) {
   };
   side(callers, L.pad, true);
   side(calls, mx + mw + gap, false);
-  out.push(`<g class="chip nb here" data-t="nb:${esc(S.cap)}" data-cmd="${cmd({ go: 'circuit' })}" tabindex="0" role="button" aria-label="${esc(fill(W.hereAria, { id: S.cap }))}">${chipBox(mx, my, mw, mh)}${glyph('cube', mx + 12, my + 10, 20, 'chip-g')}<text class="chip-name" x="${mx + 40}" y="${my + 26}">${esc(cut(S.cap, mw - 120, 14))}</text><text class="chip-go" x="${mx + mw - 12}" y="${my + 25}" text-anchor="end">${esc(W.maintain)}</text>${miniOf(S, D, S.cap, mx + 10, my + 40, mw - 20, mh - 50, new Map(findingsOf(S.E, S.cap, D).map((x) => [x.kind === 'then' ? 'then' : x.t, x.rule.severity])))}</g>`);
+  out.push(`<g class="chip nb here" data-t="nb:${esc(S.cap)}" data-cmd="${cmd({ go: 'circuit' })}" tabindex="0" role="button" aria-label="${esc(fill(W.hereAria, { id: S.cap }))}">${chipBox(mx, my, mw, mh)}${glyph(GL.cube, mx + 12, my + 10, 20, 'chip-g')}<text class="chip-name" x="${mx + 40}" y="${my + 26}">${esc(cut(S.cap, mw - 120, 14))}</text><text class="chip-go" x="${mx + mw - 12}" y="${my + 25}" text-anchor="end">${esc(W.maintain)}</text>${miniOf(S, D, S.cap, mx + 10, my + 40, mw - 20, mh - 50, new Map(findingsOf(S.E, S.cap, D).map((x) => [x.kind === 'then' ? 'then' : x.t, x.rule.severity])))}</g>`);
   out.push(`<defs><marker id="est-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrow-head"/></marker></defs></svg>`);
   return { svg: out.join(''), w: Wd, h: Hd };
 }
@@ -413,8 +414,8 @@ export function drawAround(S, D) {
 /** The popup of a capability around the open one. @param {any} S @param {any} D @param {string} id */
 export function aroundPopupOf(S, D, id) {
   const W = D.surface.around, c = S.E.circuits[id];
-  if (!c) return `<b>${icon('cube')}${esc(id)}</b><p>${esc(W.notHeld)}</p>`;
-  return `<b>${icon('cube')}${esc(id)}</b><dl><dt>${esc(W.pop.promise)}</dt><dd>${esc(cut(c.words?.promise ?? c.words?.intent ?? '—', 300, 10))}</dd><dt>${esc(W.pop.shape)}</dt><dd>${esc(fill(D.surface.editor.step.shape, { i: (c.given?.fields ?? []).length, o: (c.operations ?? []).length, t: (c.then?.variants ?? []).length }))}</dd><dt>${esc(W.pop.callers)}</dt><dd>${(c.identity?.callers ?? []).length}</dd></dl><em>${esc(id === S.cap ? W.pop.here : W.pop.open)}</em>`;
+  if (!c) return `<b>${icon(GL.cube)}${esc(id)}</b><p>${esc(W.notHeld)}</p>`;
+  return `<b>${icon(GL.cube)}${esc(id)}</b><dl><dt>${esc(W.pop.promise)}</dt><dd>${esc(cut(c.words?.promise ?? c.words?.intent ?? '—', 300, 10))}</dd><dt>${esc(W.pop.shape)}</dt><dd>${esc(fill(D.surface.editor.step.shape, { i: (c.given?.fields ?? []).length, o: (c.operations ?? []).length, t: (c.then?.variants ?? []).length }))}</dd><dt>${esc(W.pop.callers)}</dt><dd>${(c.identity?.callers ?? []).length}</dd></dl><em>${esc(id === S.cap ? W.pop.here : W.pop.open)}</em>`;
 }
 
 /** The review checks a change set clears: each circuit rule that names a review check, found on a changed capability as read and not now. @param {any} S @param {any} D */

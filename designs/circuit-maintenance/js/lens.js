@@ -21,6 +21,7 @@ import { documentOf, featureOfGherkin, formatGherkin, gherkinOf, structureOfGher
 import { renderMarkdown } from '../../../src/lib/markdown.js';
 import { kernelsOf, sourceOfWritten } from './app.js';
 import { codeOf, editOf, inlineOf, paintOf } from '../../coding-agent/js/syntax.js';
+import GL from '../data/glyphs.json' with { type: 'json' };
 
 /** A status word as the review's vocabulary holds it: its set and how often the catalogue uses it. @param {any} D @param {string} id */
 const termOf = (D, id) => { for (const s of D.review.vocabulary.sets) { const t = s.terms.find((/** @type {any} */ x) => x.term === id); if (t) return { set: s, term: t }; } return null; };
@@ -68,7 +69,7 @@ function tilesOf(S, D, kind, key) {
       t.push(['cap-promise', { value: c.words?.promise ?? W.noPromise, sub: said.length ? said.map((f) => f.rule.short).join(' · ') : W.columns[c.words?.columns ?? 'filled'], tone: said.some((f) => f.rule.severity === 'warn') ? 'warn' : said.length ? 'info' : c.words?.promise ? 'ok' : 'plain', pop: [c.words?.promise, c.words?.intent, c.words?.outcome].filter(Boolean).join('\n\n') || W.noPromise, go: { act: 'words' } }]);
       t.push(['cap-ops', { value: String(ops.length), sub: fill(W.shape, { p: (c.providers ?? []).filter(live).length, s: (c.slots ?? []).filter(live).length, i: (c.given?.fields ?? []).filter(live).length, o: (c.then?.variants ?? []).filter(live).length }), tone: (c.then?.named ?? []).length ? 'warn' : 'plain', pop: (c.then?.named ?? []).length ? fill(W.named, { n: c.then.named.length }) : undefined }]);
       t.push(['cap-label', { value: W.label[c.label], tone: c.label === 'stale' ? 'warn' : 'ok', pop: c.label === 'stale' ? W.labelStale : W.labelCurrent }]);
-      { const r = retainedOf(D, cap), A = D.authoring.retained; const d = c._state === 'added' ? null : expectedOf(r); t.push(['cap-declaration', { value: c._state === 'added' ? W.composedHere : A[r?.form ?? 'rows'].word, sub: d ? `${d.slice(0, 19)}…` : c._state === 'added' ? W.wholeHere : A.rows.word, glyph: c._state === 'added' ? 'layers' : A[r?.form ?? 'rows'].glyph, tone: c._state === 'added' || r?.form !== 'rows' ? 'plain' : 'info', pop: c._state === 'added' ? W.composedAbout : A[r?.form ?? 'rows'].about, go: { act: 'declaration' } }]); }
+      { const r = retainedOf(D, cap), A = D.authoring.retained; const d = c._state === 'added' ? null : expectedOf(r); t.push(['cap-declaration', { value: c._state === 'added' ? W.composedHere : A[r?.form ?? 'rows'].word, sub: d ? `${d.slice(0, 19)}…` : c._state === 'added' ? W.wholeHere : A.rows.word, glyph: c._state === 'added' ? GL.composed : A[r?.form ?? 'rows'].glyph, tone: c._state === 'added' || r?.form !== 'rows' ? 'plain' : 'info', pop: c._state === 'added' ? W.composedAbout : A[r?.form ?? 'rows'].about, go: { act: 'declaration' } }]); }
       if (c._state === 'added' || (c.inquiries ?? []).length) t.push(['cap-inquiries', { value: fill(W.inquiries, { n: (c.inquiries ?? []).length }), sub: c.mcp == null ? W.mcpUndecided : c.mcp ? W.mcpYes : W.mcpNo, tone: (c.inquiries ?? []).length === 3 && c.mcp != null ? 'ok' : 'danger', pop: (c.inquiries ?? []).join('\n') || W.noInquiries, go: { act: 'words' } }]);
       t.push(['cap-experience', { value: c.experience && live(c.experience) ? c.experience.id : W.none, sub: c.experience ? W.source[c.experience.source] : undefined, go: { sel: 'experience' } }]);
       if (c.identity?.product) { const dm = domainOf(D, c.identity.domain), pr = domainOf(D, c.identity.proposed); t.push(['cap-domain', { value: dm?.label ?? (pr ? pr.label : W.unplaced), sub: dm ? W.placed : pr ? W.proposed : W.noProposal, tone: dm ? 'ok' : found.some((f) => f.rule.level === 'identity' && f.rule.repair.editor === 'domain') ? 'info' : 'plain', go: { act: 'domain' } }]); }
@@ -113,7 +114,7 @@ function tilesOf(S, D, kind, key) {
       const role = roleAt(E, cap, item.name) ?? roleOf(E, cap, item.name);
       if (role) { const m = modelsOf(S.E, D).find((/** @type {any} */ q) => q.id === role.selection); t.push(['op-model', { value: m ? m.model ?? m.name : role.selection, sub: `${m && m.model ? `${m.name} · ` : ''}${role.id}`, glyph: m?.glyph, tone: findingsOf(E, cap, D).some((f) => f.kind === 'model' && f.key === role.id) ? 'danger' : 'violet', go: { sel: `model:${role.id}` } }]); }
       t.push(['op-binding', { value: fill(W.binding, { language: item.language ?? 'plain' }), sub: item.digest ? `${item.digest.slice(0, 19)}…` : W.drafted, pop: bindingText(E, D, cap, item) ?? '' }]);
-      if (item.compose) t.push(['op-composes', { value: item.compose.target, sub: Object.keys(item.compose.fields ?? {}).join(', ') || W.none, pop: Object.entries(item.compose.fields ?? {}).map(([k, v]) => `${k} ← ${'input' in /** @type {any} */ (v) ? (/** @type {any} */ (v).input || W.wholeInput) : 'value' in /** @type {any} */ (v) ? JSON.stringify(/** @type {any} */ (v).value) : /** @type {any} */ (v).role}`).join('\n'), tone: findingsOf(E, cap, D).some((f) => f.kind === 'operation' && f.key === key && f.rule.profile === 'requests-composed') ? 'danger' : 'plain', go: { act: 'compose-request' }, glyph: 'connect' }]);
+      if (item.compose) t.push(['op-composes', { value: item.compose.target, sub: Object.keys(item.compose.fields ?? {}).join(', ') || W.none, pop: Object.entries(item.compose.fields ?? {}).map(([k, v]) => `${k} ← ${'input' in /** @type {any} */ (v) ? (/** @type {any} */ (v).input || W.wholeInput) : 'value' in /** @type {any} */ (v) ? JSON.stringify(/** @type {any} */ (v).value) : /** @type {any} */ (v).role}`).join('\n'), tone: findingsOf(E, cap, D).some((f) => f.kind === 'operation' && f.key === key && f.rule.profile === 'requests-composed') ? 'danger' : 'plain', go: { act: 'compose-request' }, glyph: GL.connect }]);
       else if (item.request || (item.kind === 'invocation' && item._state === 'added')) { const by = itemOf(E, cap, 'operation', item.request ?? '', D); t.push(['op-request', { value: by && live(by) ? by.name : W.noRequest, sub: by && live(by) ? by.compose?.target : undefined, tone: by && live(by) ? 'plain' : 'danger', go: by && live(by) ? { sel: `operation:${by.name}` } : { act: 'compose-request' } }]); }
       const ran = ranAt(S, item.name);
       if (ran) t.push(['op-run', { value: ran.result === 'ok' ? W.ran.ok : ran.result === 'fail' ? (ran.code ?? W.ran.fail) : W.ran.skip, sub: ran.ms != null ? fill(W.ms, { s: (ran.ms / 1000).toFixed(1) }) : W.simulated, tone: ran.result === 'ok' ? 'ok' : ran.result === 'fail' ? 'danger' : 'plain' }]);
@@ -259,7 +260,7 @@ export function scenarioChipOf(D, E, id) {
   const x = scenarioOf(D, E, id), W = D.surface.lens.scenarios, n = x.scenarios.length, run = D.run?.short ?? '', kept = !x.laid && x.passed.length > 0;
   const names = x.scenarios.map((/** @type {any} */ s) => `<li>${esc(s.id)}${esc(s.id === x.scenario ? W.here : '')}${esc(s.listed ? '' : W.run)}${esc(kept && x.passed.includes(s.id) ? fill(W.passed, { run }) : '')}</li>`).join('');
   const pop = `<span class="pop" role="tooltip"><b>${esc(fill(W.title, { cap: x.cap, n }))}</b>${n > 1 ? `<ol class="sg-names">${names}</ol><em>${esc(x.whole ? fill(kept ? W.kept : W.open, { run }) : W.unread)}</em>` : `<span>${esc(fill(W.only1, { cap: x.cap }))}</span>`}</span>`;
-  const inner = `${icon('stages')}<span>${esc(n > 1 ? fill(W.of, { n, scenario: x.scenario }) : W.only)}</span>${pop}`;
+  const inner = `${icon(GL.stages)}<span>${esc(n > 1 ? fill(W.of, { n, scenario: x.scenario }) : W.only)}</span>${pop}`;
   return n > 1 && x.whole ? btn(`scenarios:${x.cap}`, { whole: x.cap, ...(kept ? { kept: true } : {}) }, inner, 'chip') : `<span class="chip" tabindex="0" data-t="scenario:${esc(x.scenario)}">${inner}</span>`;
 }
 
@@ -335,7 +336,7 @@ export const input = (S, name, word, o = {}) => `<label class="fld"><span>${esc(
 /** A row of choices. @param {any} S @param {string} name @param {{ value: string, word: string, glyph?: string, off?: string }[]} opts */
 export const choices = (S, name, opts) => `<div class="opts" role="radiogroup">${opts.map((o) => btn(`opt:${name}:${o.value}`, { opt: { name, value: o.value } }, `${o.glyph ? icon(o.glyph) : ''}<span>${esc(o.word)}</span>${o.off ? `<small>${esc(o.off)}</small>` : ''}`, `opt${S.form[name] === o.value ? ' on' : ''}`, !!o.off)).join('')}</div>`;
 /** The editor's foot. @param {any} D @param {string} word @param {boolean} [off] @param {boolean} [danger] */
-export const foot = (D, word, off = false, danger = false) => `<div class="ed-foot">${btn('cancel', { cancel: true }, `<span>${esc(D.surface.editor.cancel)}</span>`, 'act ghost')}${btn('ok', { commit: true }, `${icon(danger ? 'trash' : 'check')}<span>${esc(word)}</span>`, `act primary${danger ? ' danger' : ''}`, off)}</div>`;
+export const foot = (D, word, off = false, danger = false) => `<div class="ed-foot">${btn('cancel', { cancel: true }, `<span>${esc(D.surface.editor.cancel)}</span>`, 'act ghost')}${btn('ok', { commit: true }, `${icon(danger ? GL.trash : GL.check)}<span>${esc(word)}</span>`, `act primary${danger ? ' danger' : ''}`, off)}</div>`;
 
 /** The editor an action opened. @param {any} S @param {any} D */
 export function editorOf(S, D) {
@@ -383,7 +384,7 @@ export function editorOf(S, D) {
         body.push(`<div class="picks">${picks.join('')}</div>${more ? `<p class="ed-note">${esc(fill(W.step.more, { n: more, of: (D['catalogue-index']?.capabilities ?? []).length }))}</p>` : ''}`);
       }
       if (st?.needs.includes('name') || st?.needs.includes('capability')) body.push(input(S, 'name', W.step.name, { mono: true, hint: st.needs.includes('name') ? undefined : fill(W.step.nameHint, { name: S.form.target ? String(S.form.target).split('-')[0] : W.step.nameNone }) }));
-      if (st?.needs.includes('source')) body.push(`<div class="fld"><span>${esc(W.step.source)}</span>${choices(S, 'source', (st.sources ?? []).map((/** @type {string} */ s) => ({ value: s, word: s, glyph: 'database' })))}</div>`);
+      if (st?.needs.includes('source')) body.push(`<div class="fld"><span>${esc(W.step.source)}</span>${choices(S, 'source', (st.sources ?? []).map((/** @type {string} */ s) => ({ value: s, word: s, glyph: GL.database })))}</div>`);
       if (st?.needs.includes('statement')) body.push(input(S, 'statement', W.step.statement, { area: true, mono: true, hint: W.step.statementHint }));
       if (st?.needs.includes('role')) {
         body.push(input(S, 'role', W.step.role, { mono: true, hint: W.step.roleHint }));
@@ -402,7 +403,7 @@ export function editorOf(S, D) {
     }
     case 'instructions': {
       const role = roleOfSel(S, D);
-      body.push(head(fill(W.instructions.title, { role: role.id }), 'file'));
+      body.push(head(fill(W.instructions.title, { role: role.id }), GL.instructions));
       body.push(input(S, 'instructions', W.instructions.text, { area: true }));
       body.push(input(S, 'schema', W.instructions.schema, { mono: true, hint: W.instructions.schemaHint }));
       body.push(foot(D, W.save, (S.form.instructions ?? '') === (role.instructions ?? '') && (S.form.schema || null) === (role.schema ?? null)));
@@ -426,56 +427,56 @@ export function editorOf(S, D) {
     case 'result': {
       body.push(head(fill(W.result.title, { contract: c.then.contract }), K.kinds.then.glyph));
       body.push(`<p class="ed-note">${esc(W.result.note)}</p><div class="rows">`);
-      for (const m of carriedOf(S, D)) body.push(`<div class="row">${btn(`carry:${m.name}`, { opt: { name: `carry-${m.name}`, value: S.form[`carry-${m.name}`] === 'no' ? 'yes' : 'no' } }, `${icon(S.form[`carry-${m.name}`] === 'no' ? 'dots' : 'check-circle')}<b>${esc(m.name)}</b><small>${esc(m.from === 'input' ? W.result.fromInput : m.from ? fill(W.result.fromStep, { step: m.from, path: m.path || W.result.whole }) : W.result.fromNone)}</small>`, `opt${S.form[`carry-${m.name}`] === 'no' ? '' : ' on'}`)}</div>`);
+      for (const m of carriedOf(S, D)) body.push(`<div class="row">${btn(`carry:${m.name}`, { opt: { name: `carry-${m.name}`, value: S.form[`carry-${m.name}`] === 'no' ? 'yes' : 'no' } }, `${icon(S.form[`carry-${m.name}`] === 'no' ? GL.dots : GL.checkCircle)}<b>${esc(m.name)}</b><small>${esc(m.from === 'input' ? W.result.fromInput : m.from ? fill(W.result.fromStep, { step: m.from, path: m.path || W.result.whole }) : W.result.fromNone)}</small>`, `opt${S.form[`carry-${m.name}`] === 'no' ? '' : ' on'}`)}</div>`);
       body.push('</div>');
       body.push(foot(D, W.result.ok, carriedOf(S, D).some((m) => !m.from && S.form[`carry-${m.name}`] !== 'no')));
       break;
     }
     case 'namespace': {
-      body.push(head(fill(W.namespace.title, { id: cap }), 'catalog'), `<p class="ed-note">${esc(W.namespace.note)}</p>`, ...namespaceFields(S, D));
+      body.push(head(fill(W.namespace.title, { id: cap }), GL.namespace), `<p class="ed-note">${esc(W.namespace.note)}</p>`, ...namespaceFields(S, D));
       body.push(foot(D, W.save, S.form.namespace === c.namespace || !/^[a-z][a-z0-9-]*(:[a-z0-9][a-z0-9.-]*)+$/.test(S.form.namespace || D.kinds.blank.namespace)));
       break;
     }
     case 'terminal': {
       body.push(head(W.terminal.title, K.kinds.then.glyph), `<p class="ed-note">${esc(W.terminal.note)}</p>`);
-      body.push(`<div class="fld">${choices(S, 'terminal', [{ value: 'yes', word: W.terminal.yes, glyph: 'check-circle' }, { value: 'no', word: W.terminal.no, glyph: 'connect' }])}</div>`);
+      body.push(`<div class="fld">${choices(S, 'terminal', [{ value: 'yes', word: W.terminal.yes, glyph: GL.no }, { value: 'no', word: W.terminal.no, glyph: GL.connect }])}</div>`);
       body.push(foot(D, W.save, (S.form.terminal === 'yes') === (c.terminal !== false)));
       break;
     }
     case 'contract-id': {
       const was = ed.kind === 'given' ? c.given?.contract : ed.kind === 'then' ? c.then?.contract : c.event?.contract ?? '';
-      body.push(head(fill(W.contractId.title, { was: was || W.contractId.none }), 'braces'), `<p class="ed-note">${esc(W.contractId.note)}</p>`);
+      body.push(head(fill(W.contractId.title, { was: was || W.contractId.none }), GL.contractId), `<p class="ed-note">${esc(W.contractId.note)}</p>`);
       body.push(input(S, 'contract', W.contractId.id, { mono: true, hint: W.contractId.hint }));
       body.push(foot(D, W.save, S.form.contract === was || !/^[a-z0-9][a-z0-9._:-]*$/.test(S.form.contract ?? '')));
       break;
     }
     case 'crossing': {
       const op = itemOf(E, cap, 'operation', ed.key, D);
-      body.push(head(fill(W.crossing.title, { target: op?.calls ?? '' }), 'connect'), `<p class="ed-note">${esc(W.crossing.note)}</p>`);
-      body.push(`<div class="fld">${choices(S, 'language', [...Object.keys(D.kernel.languages).map((l) => ({ value: l, word: D.surface.providers.languages[l] ?? l, glyph: 'braces' })), { value: '', word: W.crossing.same, glyph: 'dots' }])}</div>`);
+      body.push(head(fill(W.crossing.title, { target: op?.calls ?? '' }), GL.crossing), `<p class="ed-note">${esc(W.crossing.note)}</p>`);
+      body.push(`<div class="fld">${choices(S, 'language', [...Object.keys(D.kernel.languages).map((l) => ({ value: l, word: D.surface.providers.languages[l] ?? l, glyph: GL.same })), { value: '', word: W.crossing.same, glyph: GL.dots }])}</div>`);
       body.push(foot(D, W.save));
       break;
     }
     case 'rebind': {
       const users = (c.operations ?? []).filter(live).filter((/** @type {any} */ o) => o.slot === ed.key);
       const ids = [...new Set([...(c.providers ?? []).filter(live).map((/** @type {any} */ p) => p.id), ...(E.providers?.list ?? []).filter(live).map((/** @type {any} */ p) => p.id)])];
-      body.push(head(fill(W.rebind.title, { id: ed.key }), 'connect'), `<p class="ed-note">${esc(W.rebind.note)}</p>`);
+      body.push(head(fill(W.rebind.title, { id: ed.key }), GL.rebind), `<p class="ed-note">${esc(W.rebind.note)}</p>`);
       body.push(`<div class="fld">${choices(S, 'provider', ids.map((id) => ({ value: id, word: id, glyph: K.kinds.provider.glyph })))}</div>`);
       body.push(foot(D, W.rebind.ok, !S.form.provider || users.every((/** @type {any} */ o) => o.provider === S.form.provider)));
       break;
     }
     case 'configure': {
-      body.push(head(fill(W.configure.title, { op: ed.key }), 'braces'), `<p class="ed-note">${esc(W.configure.note)}</p>`);
+      body.push(head(fill(W.configure.title, { op: ed.key }), GL.braces), `<p class="ed-note">${esc(W.configure.note)}</p>`);
       body.push(input(S, 'config', W.configure.text, { area: true, lang: 'json', D }));
       const ok = (() => { try { const v = JSON.parse(S.form.config ?? ''); return !!v && typeof v === 'object' && !Array.isArray(v); } catch { return false; } })();
-      if (!ok) body.push(`<p class="ed-note warn">${icon('alert')}${esc(W.configure.bad)}</p>`);
+      if (!ok) body.push(`<p class="ed-note warn">${icon(GL.bad)}${esc(W.configure.bad)}</p>`);
       body.push(foot(D, W.configure.ok, !ok));
       break;
     }
     case 'reread': {
       const st = K.steps.find((/** @type {any} */ x) => x.needs.includes('source'));
-      body.push(head(fill(W.reread.title, { op: ed.key }), 'database'), `<p class="ed-note">${esc(W.reread.note)}</p>`);
-      body.push(`<div class="fld"><span>${esc(W.reread.source)}</span>${choices(S, 'source', (st?.sources ?? []).map((/** @type {string} */ x) => ({ value: x, word: x, glyph: 'database' })))}</div>`);
+      body.push(head(fill(W.reread.title, { op: ed.key }), GL.reread), `<p class="ed-note">${esc(W.reread.note)}</p>`);
+      body.push(`<div class="fld"><span>${esc(W.reread.source)}</span>${choices(S, 'source', (st?.sources ?? []).map((/** @type {string} */ x) => ({ value: x, word: x, glyph: GL.database })))}</div>`);
       body.push(foot(D, W.reread.ok, !S.form.source));
       break;
     }
@@ -484,10 +485,10 @@ export function editorOf(S, D) {
       const composer = op?.compose ? op : itemOf(E, cap, 'operation', op?.request ?? '', D);
       const target = composer?.compose?.target ?? op?.calls;
       const tf = (E.circuits[target ?? '']?.given?.fields ?? []).filter(live);
-      body.push(head(fill(W.compose.title, { target: target ?? '' }), 'connect'));
+      body.push(head(fill(W.compose.title, { target: target ?? '' }), GL.compose));
       body.push(`<p class="ed-note">${esc(W.compose.note)}</p><div class="rows">`);
       const ins = (c.given?.fields ?? []).filter(live);
-      for (const x of tf) body.push(`<div class="row"><code>${esc(x.name)}${x.required ? ' *' : ''}</code>${choices(S, `rq-${x.name}`, [...ins.map((/** @type {any} */ i) => ({ value: i.name, word: fill(W.compose.fromInput, { name: i.name }), glyph: K.kinds.field.glyph })), { value: '', word: W.compose.none, glyph: 'dots' }])}</div>`);
+      for (const x of tf) body.push(`<div class="row"><code>${esc(x.name)}${x.required ? ' *' : ''}</code>${choices(S, `rq-${x.name}`, [...ins.map((/** @type {any} */ i) => ({ value: i.name, word: fill(W.compose.fromInput, { name: i.name }), glyph: K.kinds.field.glyph })), { value: '', word: W.compose.none, glyph: GL.dots }])}</div>`);
       body.push('</div>');
       body.push(foot(D, W.compose.ok, tf.some((/** @type {any} */ x) => x.required && !S.form[`rq-${x.name}`])));
       break;
@@ -509,24 +510,24 @@ export function editorOf(S, D) {
     case 'remove': {
       const k = K.kinds[ed.kind];
       const hits = impactOf(E, cap, ed.kind, ed.key, D);
-      body.push(head(fill(W.remove.title, { kind: k.label.toLowerCase(), key: ed.key ?? '' }), 'trash'));
+      body.push(head(fill(W.remove.title, { kind: k.label.toLowerCase(), key: ed.key ?? '' }), GL.remove));
       body.push(`<p class="ed-note">${esc(hits.length ? W.remove.note : W.remove.clear)}</p>`);
-      if (hits.length) body.push(`<ul class="impact">${hits.map((h) => `<li class="imp-${h.how === 'left' ? 'left' : h.how === 'goes' ? 'goes' : 'ref'}">${icon(K.kinds[h.kind]?.glyph ?? 'dots')}<b>${esc(K.kinds[h.kind]?.label ?? h.kind)}${h.key ? ` · ${esc(h.key)}` : ''}</b><span>${esc(W.remove.how[h.how] ?? h.how)}</span></li>`).join('')}</ul>`);
+      if (hits.length) body.push(`<ul class="impact">${hits.map((h) => `<li class="imp-${h.how === 'left' ? 'left' : h.how === 'goes' ? 'goes' : 'ref'}">${icon(K.kinds[h.kind]?.glyph ?? GL.kinds)}<b>${esc(K.kinds[h.kind]?.label ?? h.kind)}${h.key ? ` · ${esc(h.key)}` : ''}</b><span>${esc(W.remove.how[h.how] ?? h.how)}</span></li>`).join('')}</ul>`);
       body.push(foot(D, W.remove.ok, false, true));
       break;
     }
     case 'words': {
-      body.push(head(W.words.title, 'pencil'));
+      body.push(head(W.words.title, GL.words));
       body.push(`<p class="ed-note">${esc(W.words.note)}</p>`);
       for (const k of ['promise', 'intent', 'outcome']) body.push(input(S, k, W.words[k], { area: true, hint: W.words.hints[k] }));
       for (const i of [1, 2, 3]) body.push(input(S, `inquiry-${i}`, fill(W.words.inquiry, { i }), { hint: W.words.inquiryHint }));
-      body.push(`<div class="fld"><span>${esc(W.words.mcp)}</span>${choices(S, 'mcp', [{ value: 'yes', word: W.words.mcpYes, glyph: 'protocol' }, { value: 'no', word: W.words.mcpNo, glyph: 'dots' }])}</div>`);
+      body.push(`<div class="fld"><span>${esc(W.words.mcp)}</span>${choices(S, 'mcp', [{ value: 'yes', word: W.words.mcpYes, glyph: GL.mcpNo }, { value: 'no', word: W.words.mcpNo, glyph: GL.dots }])}</div>`);
       const same = ['intent', 'outcome', 'promise'].every((k) => (S.form[k] ?? '') === (c.words?.[k] ?? '')) && [1, 2, 3].every((i) => (S.form[`inquiry-${i}`] ?? '') === ((c.inquiries ?? [])[i - 1] ?? '')) && (S.form.mcp ?? '') === (c.mcp == null ? '' : c.mcp ? 'yes' : 'no');
       body.push(foot(D, W.save, same || /database-defined message|configured message|â€/.test(`${S.form.promise}${S.form.intent}${S.form.outcome}`)));
       break;
     }
     case 'domain': {
-      body.push(head(W.domain.title, 'catalog'));
+      body.push(head(W.domain.title, GL.domain));
       body.push(`<p class="ed-note">${esc(fill(W.domain.note, { n: D.review.classification.unplaced, of: D.review.classification.product }))}</p>`);
       const size = (/** @type {string} */ id) => D.review.classification.domains.find((/** @type {any} */ d) => d.id === id)?.size;
       body.push(`<div class="opts domains" role="radiogroup">${D.review.checks.domains.map((/** @type {any} */ d) => btn(`opt:domain:${d.id}`, { opt: { name: 'domain', value: d.id } }, `<span>${esc(d.label)}</span><small>${esc([d.id === c.identity?.proposed ? W.domain.proposed : '', size(d.id) != null ? fill(W.domain.size, { n: size(d.id) }) : ''].filter(Boolean).join(' · '))}</small>`, `opt${S.form.domain === d.id ? ' on' : ''}`)).join('')}</div>`);
@@ -534,17 +535,17 @@ export function editorOf(S, D) {
       break;
     }
     case 'reconcile': {
-      body.push(head(fill(W.reconcile.title, { id: cap }), 'layers'));
+      body.push(head(fill(W.reconcile.title, { id: cap }), GL.reconcile));
       body.push(`<p class="ed-note">${esc(fill(W.reconcile.note, { family: c.identity?.family ?? cap, n: (c.identity?.siblings ?? []).length + 1, callers: (c.identity?.callers ?? []).length }))}</p>`);
       body.push(`<div class="fld">${choices(S, 'disposition', Object.entries(D.surface.versions.dispositions).map(([v, x]) => ({ value: v, word: fill(/** @type {any} */ (x).word, { family: c.identity?.family ?? cap }), glyph: /** @type {any} */ (x).glyph })))}</div>`);
-      if (S.form.disposition) body.push(`<p class="ed-note">${icon('info')}${esc(fill(D.surface.versions.dispositions[S.form.disposition].about, { family: c.identity?.family ?? cap, n: (c.identity?.callers ?? []).length }))}</p>`);
+      if (S.form.disposition) body.push(`<p class="ed-note">${icon(GL.dispositions)}${esc(fill(D.surface.versions.dispositions[S.form.disposition].about, { family: c.identity?.family ?? cap, n: (c.identity?.callers ?? []).length }))}</p>`);
       body.push(foot(D, W.reconcile.ok, !S.form.disposition || S.form.disposition === c.identity?.disposition));
       break;
     }
     case 'provider-role': {
       body.push(head(fill(W.providerRole.title, { id: ed.key }), K.kinds.provider.glyph));
       body.push(`<p class="ed-note">${esc(W.providerRole.note)}</p>`);
-      body.push(`<div class="fld">${choices(S, 'role', Object.entries(D.surface.lens.values.roles).map(([v, w]) => ({ value: v, word: /** @type {string} */ (w), glyph: v === 'capability' ? K.kinds.capability.glyph : v === 'fixture' ? 'flask' : 'layers' })))}</div>`);
+      body.push(`<div class="fld">${choices(S, 'role', Object.entries(D.surface.lens.values.roles).map(([v, w]) => ({ value: v, word: /** @type {string} */ (w), glyph: v === 'capability' ? K.kinds.capability.glyph : v === 'fixture' ? GL.flask : GL.layers })))}</div>`);
       body.push(foot(D, W.save, !S.form.role || S.form.role === itemOf(E, cap, 'provider', ed.key, D)?.role));
       break;
     }
@@ -552,7 +553,7 @@ export function editorOf(S, D) {
       const sub = D.review.providers[ed.key];
       body.push(head(fill(W.providerIdentity.title, { id: ed.key }), K.kinds.provider.glyph));
       body.push(`<p class="ed-note">${esc(sub ? fill(W.providerIdentity.note, { n: sub.refusals.length, code: sub.refusals[0]?.code ?? '' }) : W.providerIdentity.plain)}</p>`);
-      body.push(`<div class="fld">${choices(S, 'resolve', [...(sub?.similar ?? []).map((/** @type {string} */ id) => ({ value: id, word: fill(W.providerIdentity.bind, { id }), glyph: 'connect' })), { value: 'declare', word: W.providerIdentity.declare, glyph: 'plus' }])}</div>`);
+      body.push(`<div class="fld">${choices(S, 'resolve', [...(sub?.similar ?? []).map((/** @type {string} */ id) => ({ value: id, word: fill(W.providerIdentity.bind, { id }), glyph: GL.declare })), { value: 'declare', word: W.providerIdentity.declare, glyph: GL.add }])}</div>`);
       body.push(foot(D, W.providerIdentity.ok, !S.form.resolve));
       break;
     }
@@ -608,9 +609,9 @@ function whenFields(S, D) {
   const W = D.surface.editor.selected, c = S.E.circuits[S.cap];
   const steps = (c.operations ?? []).filter(live).filter((/** @type {any} */ o) => !o.for);
   return [
-    `<div class="fld"><span>${esc(W.step)}</span>${choices(S, 'wstep', steps.map((/** @type {any} */ o) => ({ value: o.name, word: o.name, glyph: D.kinds.opKinds[o.kind]?.glyph ?? 'stages' })))}</div>`,
+    `<div class="fld"><span>${esc(W.step)}</span>${choices(S, 'wstep', steps.map((/** @type {any} */ o) => ({ value: o.name, word: o.name, glyph: D.kinds.opKinds[o.kind]?.glyph ?? GL.stages })))}</div>`,
     input(S, 'wpath', W.path, { mono: true, hint: S.form.wstep ? answerPathOf(S, D, S.form.wstep) : W.pathHint }),
-    `<div class="fld"><span>${esc(W.op)}</span>${choices(S, 'wop', Object.entries(W.ops).map(([value, word]) => ({ value, word: /** @type {string} */ (word), glyph: 'target' })))}</div>`,
+    `<div class="fld"><span>${esc(W.op)}</span>${choices(S, 'wop', Object.entries(W.ops).map(([value, word]) => ({ value, word: /** @type {string} */ (word), glyph: GL.target })))}</div>`,
     S.form.wop === 'expression' ? input(S, 'wexpr', W.expression, { area: true, lang: 'json', D, hint: W.expressionHint }) : input(S, 'wis', W.is, { mono: true, hint: W.isHint }),
   ];
 }
@@ -619,7 +620,7 @@ function whenFields(S, D) {
 function namespaceFields(S, D) {
   const W = D.surface.editor.namespace;
   const known = [...new Set(Object.values(S.E.circuits).map((/** @type {any} */ c) => c.namespace).filter(Boolean))].sort().slice(0, D.look.pickers.capabilities);
-  return [`<div class="fld"><span>${esc(W.pick)}</span>${choices(S, 'namespace', known.map((n) => ({ value: n, word: n, glyph: 'catalog' })))}</div>`, input(S, 'namespace', W.typed, { mono: true, hint: W.hint })];
+  return [`<div class="fld"><span>${esc(W.pick)}</span>${choices(S, 'namespace', known.map((n) => ({ value: n, word: n, glyph: GL.typed })))}</div>`, input(S, 'namespace', W.typed, { mono: true, hint: W.hint })];
 }
 
 /** Where a step's answer decides an outcome when the editor names no member: as data/authoring.json `answers` says for what the step calls. @param {any} S @param {any} D @param {string} step */
@@ -685,8 +686,8 @@ export function cleanupOf(S, D) {
   const order = Object.keys(D.checks.severity);
   const found = findingsOf(S.E, S.cap, D).sort((a, b) => order.indexOf(a.rule.severity) - order.indexOf(b.rule.severity));
   const direct = found.filter((f) => f.rule.repair.edit);
-  const rows = found.map((f) => `<li class="find sev-${f.rule.severity}">${btn(`find:${f.t}`, { sel: f.t }, `${icon(D.checks.severity[f.rule.severity].glyph)}<span><b>${esc(f.rule.title)}</b><small>${esc(K[f.kind].label)}${f.key ? ` · ${esc(f.key)}` : ''}</small></span>`, 'find-at')}<p>${esc(f.rule.about)}</p>${btn(`fix:${f.rule.id}:${f.key ?? ''}`, { fix: { rule: f.rule.id, key: f.key } }, `${icon('wand')}<span>${esc(f.rule.repair.word)}</span>`, 'act')}</li>`);
-  return `<section class="lens panel" aria-label="${esc(W.title)}"><header class="lens-head tone-amber"><span class="medal">${icon('wand')}</span><div class="lens-title"><h2>${esc(W.title)}</h2><p>${esc(fill(found.length ? W.sub : W.none, { n: found.length, id: c.id }))}</p></div><div class="chips">${direct.length ? btn('fix:all', { fix: 'all' }, `${icon('wand')}<span>${esc(fill(W.all, { n: direct.length }))}</span>`, 'act primary') : ''}</div></header>${found.length ? `<ul class="finds">${rows.join('')}</ul>` : `<p class="empty">${icon('check-circle')}${esc(W.clean)}</p>`}</section>`;
+  const rows = found.map((f) => `<li class="find sev-${f.rule.severity}">${btn(`find:${f.t}`, { sel: f.t }, `${icon(D.checks.severity[f.rule.severity].glyph)}<span><b>${esc(f.rule.title)}</b><small>${esc(K[f.kind].label)}${f.key ? ` · ${esc(f.key)}` : ''}</small></span>`, 'find-at')}<p>${esc(f.rule.about)}</p>${btn(`fix:${f.rule.id}:${f.key ?? ''}`, { fix: { rule: f.rule.id, key: f.key } }, `${icon(GL.wand)}<span>${esc(f.rule.repair.word)}</span>`, 'act')}</li>`);
+  return `<section class="lens panel" aria-label="${esc(W.title)}"><header class="lens-head tone-amber"><span class="medal">${icon(GL.wand)}</span><div class="lens-title"><h2>${esc(W.title)}</h2><p>${esc(fill(found.length ? W.sub : W.none, { n: found.length, id: c.id }))}</p></div><div class="chips">${direct.length ? btn('fix:all', { fix: 'all' }, `${icon(GL.all)}<span>${esc(fill(W.all, { n: direct.length }))}</span>`, 'act primary') : ''}</div></header>${found.length ? `<ul class="finds">${rows.join('')}</ul>` : `<p class="empty">${icon(GL.clean)}${esc(W.clean)}</p>`}</section>`;
 }
 
 /** A digest as a tile shows it. @param {string | null} d */
@@ -702,8 +703,8 @@ function authorLineOf(S, D, cap) {
   const rq = requestOf(S.E, D, cap, S.changes);
   const r = retainedOf(D, cap);
   const what = rq.declaration ? fill(W.whole, { digest: shortDigest(rq.digest) }) : !c ? fill(W.against.unknown, { n: rq.changes.length }) : fill(W.against[r?.form ?? 'rows'], { digest: shortDigest(expectedOf(r)), n: rq.changes.length });
-  const prof = !c ? '' : profileOf(S.E, D, cap).map((p) => `<span class="cs-prof ${p.ok ? 'ok' : 'no'}" tabindex="0">${icon(p.ok ? p.glyph : 'alert')}<span class="pop" role="tooltip"><b>${esc(p.word)}</b><span>${esc(p.by === 'composed' ? W.composedBy : p.ok ? W.holds : p.against.map((/** @type {any} */ x) => `${x.rule.title}${x.key ? ` · ${x.key}` : ''}`).join('\n'))}</span></span></span>`).join('');
-  return `<p class="cs-author">${icon(A.catalogue['author-capability'].glyph)}<b>${esc(A.catalogue['author-capability'].word)}</b><span>${esc(what)}</span>${btn(`cs-declaration:${cap}`, { declaration: cap }, `${icon('file')}<span>${esc(W.show)}</span>`, 'act ghost')}</p><p class="cs-profile">${prof}</p>`;
+  const prof = !c ? '' : profileOf(S.E, D, cap).map((p) => `<span class="cs-prof ${p.ok ? 'ok' : 'no'}" tabindex="0">${icon(p.ok ? p.glyph : GL.alert)}<span class="pop" role="tooltip"><b>${esc(p.word)}</b><span>${esc(p.by === 'composed' ? W.composedBy : p.ok ? W.holds : p.against.map((/** @type {any} */ x) => `${x.rule.title}${x.key ? ` · ${x.key}` : ''}`).join('\n'))}</span></span></span>`).join('');
+  return `<p class="cs-author">${icon(A.catalogue['author-capability'].glyph)}<b>${esc(A.catalogue['author-capability'].word)}</b><span>${esc(what)}</span>${btn(`cs-declaration:${cap}`, { declaration: cap }, `${icon(GL.show)}<span>${esc(W.show)}</span>`, 'act ghost')}</p><p class="cs-profile">${prof}</p>`;
 }
 
 /**
@@ -718,7 +719,7 @@ function providerLineOf(S, D, id) {
   const rq = providerRequestOf(S.E, D, id, S.changes);
   const moved = rq.levels.filter((/** @type {any} */ l) => l.moved);
   const what = rq.isNew ? fill(W.new, { n: rq.levels.length }) : fill(W.repin, { m: moved.length, n: rq.levels.length });
-  const chips = rq.levels.map((/** @type {any} */ l) => `<span class="cs-prof ${l.missing.length ? 'no' : l.moved ? 'ok moved' : 'kept'}" tabindex="0" data-t="cs-level:${esc(id)}:${esc(l.id)}">${icon(l.missing.length ? 'alert' : l.glyph)}<span class="pop" role="tooltip"><b>${esc(`${l.n} · ${l.word}`)}</b><span>${esc(l.missing.length ? fill(W.missing, { what: l.missing.join(', ') }) : l.moved ? (l.expected ? fill(W.repinned, { expected: shortDigest(l.expected), digest: shortDigest(l.digest) }) : fill(W.pinned, { digest: shortDigest(l.digest) })) : fill(W.kept, { digest: shortDigest(l.digest) }))}</span><em>${esc(l.about)}</em></span></span>`).join('');
+  const chips = rq.levels.map((/** @type {any} */ l) => `<span class="cs-prof ${l.missing.length ? 'no' : l.moved ? 'ok moved' : 'kept'}" tabindex="0" data-t="cs-level:${esc(id)}:${esc(l.id)}">${icon(l.missing.length ? GL.alert : l.glyph)}<span class="pop" role="tooltip"><b>${esc(`${l.n} · ${l.word}`)}</b><span>${esc(l.missing.length ? fill(W.missing, { what: l.missing.join(', ') }) : l.moved ? (l.expected ? fill(W.repinned, { expected: shortDigest(l.expected), digest: shortDigest(l.digest) }) : fill(W.pinned, { digest: shortDigest(l.digest) })) : fill(W.kept, { digest: shortDigest(l.digest) }))}</span><em>${esc(l.about)}</em></span></span>`).join('');
   return `<p class="cs-author">${icon(A.catalogue['author-provider'].glyph)}<b>${esc(A.catalogue['author-provider'].word)}</b><span>${esc(what)}</span></p><p class="cs-profile">${chips}</p>`;
 }
 
@@ -726,7 +727,7 @@ function providerLineOf(S, D, id) {
 export function needsLineOf(S, D, list) {
   const W = D.surface.needs, N = D.needs;
   if (!list.length) return '';
-  return `<p class="cs-needs"><span class="cs-needs-l">${icon('catalog')}${esc(W.line)}</span>${list.map(({ need, details }) => `<span class="need k-${esc(need.kind)}" tabindex="0" data-t="need:${esc(need.id)}">${icon(N.kinds[need.kind].glyph)}<span>${esc(need.word)}</span><span class="pop" role="tooltip"><b>${esc(`${N.kinds[need.kind].word} · ${need.word}`)}</b><span>${esc(need.what)}</span>${details.length ? `<em>${esc(details.join(', '))}</em>` : ''}</span></span>`).join('')}</p>`;
+  return `<p class="cs-needs"><span class="cs-needs-l">${icon(GL.catalog)}${esc(W.line)}</span>${list.map(({ need, details }) => `<span class="need k-${esc(need.kind)}" tabindex="0" data-t="need:${esc(need.id)}">${icon(N.kinds[need.kind].glyph)}<span>${esc(need.word)}</span><span class="pop" role="tooltip"><b>${esc(`${N.kinds[need.kind].word} · ${need.word}`)}</b><span>${esc(need.what)}</span>${details.length ? `<em>${esc(details.join(', '))}</em>` : ''}</span></span>`).join('')}</p>`;
 }
 
 /** The change set: every staged change, by capability, what author-capability is admitted with for each, and what must hold before it is submitted. @param {any} S @param {any} D */
@@ -744,7 +745,7 @@ export function changesOf(S, D) {
   const go = (/** @type {any} */ ch, /** @type {string} */ cap) => (ch.kind === 'capability' ? { open: cap } : outside(K[ch.kind]) && !K[ch.kind].scope ? { [K[ch.kind].view]: targetOf(ch.kind, ch.key) } : { open: cap, sel: targetOf(ch.kind, ch.key) });
   // A capability's changes go to the surface each part lives on: its declaration through the catalogue's author-capability, its UI/UX contract to the catalogue.
   const surfaceOf = (/** @type {any} */ ch) => K[ch.kind]?.surface ?? 'estate';
-  const row = (/** @type {any} */ ch, /** @type {string} */ cap) => `<li class="cs-row v-${ch.verb}">${btn(`change:${ch.id}`, go(ch, cap), `${icon(D.surface.verbs[ch.verb].glyph)}<b>${esc(D.surface.verbs[ch.verb].word)} ${esc(K[ch.kind]?.label.toLowerCase() ?? ch.kind)}${ch.key ? ` · ${esc(ch.key)}` : ''}${ch.field ? ` · ${esc(ch.field)}` : ''}</b>`, 'cs-at')}<span class="cs-diff"><s>${esc(named(cut(short(ch.before), 160, 11)))}</s>${icon('arrow-right')}<ins>${esc(named(cut(short(ch.after), 160, 11)))}</ins></span></li>`;
+  const row = (/** @type {any} */ ch, /** @type {string} */ cap) => `<li class="cs-row v-${ch.verb}">${btn(`change:${ch.id}`, go(ch, cap), `${icon(D.surface.verbs[ch.verb].glyph)}<b>${esc(D.surface.verbs[ch.verb].word)} ${esc(K[ch.kind]?.label.toLowerCase() ?? ch.kind)}${ch.key ? ` · ${esc(ch.key)}` : ''}${ch.field ? ` · ${esc(ch.field)}` : ''}</b>`, 'cs-at')}<span class="cs-diff"><s>${esc(named(cut(short(ch.before), 160, 11)))}</s>${icon(GL.arrowRight)}<ins>${esc(named(cut(short(ch.after), 160, 11)))}</ins></span></li>`;
   const groups = caps.map((cap) => {
     const mine = S.changes.filter((/** @type {any} */ ch) => ch.cap === cap);
     const on = [...new Set(mine.map(surfaceOf))];
@@ -760,9 +761,9 @@ export function changesOf(S, D) {
     { ok: runOk, word: runOk ? fill(W.ran, { id: ran.outcome.id }) : W.notRan },
   ];
   const cleared = clearedOf(S, D);
-  const keep = cleared.length ? `<li class="cs-cap cs-keep"><h4>${icon('verified')}${esc(fill(W.cleared, { n: cleared.length, day: D.review.review.read.day }))}</h4><ul>${cleared.map((x) => `<li class="cs-row keep">${btn(`cleared:${x.rule.id}:${x.cap}`, { open: x.cap, sel: x.t === 'capability' ? null : x.t }, `${icon('check-circle')}<b>${esc(x.rule.title)}</b><small>${esc(x.cap)}</small>`, 'cs-at')}<span class="keep-on"><em>${esc(W.keep)}</em>${['warn', 'block'].map((on) => btn(`keep:${x.rule.id}:${on}`, { keep: { rule: x.rule.id, on } }, `${icon(on === 'block' ? 'alert' : 'finding')}<span>${esc(W.keepOn[on])}</span>`, `opt${S.keep[x.rule.id] === on ? ' on' : ''}`)).join('')}</span></li>`).join('')}</ul></li>` : '';
+  const keep = cleared.length ? `<li class="cs-cap cs-keep"><h4>${icon(GL.cleared)}${esc(fill(W.cleared, { n: cleared.length, day: D.review.review.read.day }))}</h4><ul>${cleared.map((x) => `<li class="cs-row keep">${btn(`cleared:${x.rule.id}:${x.cap}`, { open: x.cap, sel: x.t === 'capability' ? null : x.t }, `${icon(GL.checkCircle)}<b>${esc(x.rule.title)}</b><small>${esc(x.cap)}</small>`, 'cs-at')}<span class="keep-on"><em>${esc(W.keep)}</em>${['warn', 'block'].map((on) => btn(`keep:${x.rule.id}:${on}`, { keep: { rule: x.rule.id, on } }, `${icon(on === 'block' ? GL.alert : GL.finding)}<span>${esc(W.keepOn[on])}</span>`, `opt${S.keep[x.rule.id] === on ? ' on' : ''}`)).join('')}</span></li>`).join('')}</ul></li>` : '';
   for (const x of cleared) checks.push({ ok: true, word: fill(W.clears, { title: x.rule.short, id: x.cap }) });
-  return `<section class="lens panel" aria-label="${esc(W.title)}"><header class="lens-head tone-blue"><span class="medal">${icon('proposal')}</span><div class="lens-title"><h2>${esc(fill(W.title2, { id: String(S.serial).padStart(4, '0') }))}</h2><p>${esc(S.changes.length ? fill(W.sub, { n: S.changes.length, caps: caps.length }) : W.empty)}</p></div><div class="chips">${btn('changes:submit', { submit: true }, `${icon('publish')}<span>${esc(W.submit)}</span>`, 'act primary', !S.changes.length || blocking.length > 0)}</div></header><div class="cs"><ul class="cs-list">${groups.join('')}${keep}</ul><ul class="cs-checks">${checks.map((k) => `<li class="${k.ok ? 'ok' : 'no'}">${icon(k.ok ? 'check-circle' : 'alert')}<span>${esc(k.word)}</span></li>`).join('')}<li class="note">${icon('info')}<span>${esc(fill(W.how, { admit: D.authoring.admit }))}</span></li></ul></div></section>`;
+  return `<section class="lens panel" aria-label="${esc(W.title)}"><header class="lens-head tone-blue"><span class="medal">${icon(GL.proposal)}</span><div class="lens-title"><h2>${esc(fill(W.title2, { id: String(S.serial).padStart(4, '0') }))}</h2><p>${esc(S.changes.length ? fill(W.sub, { n: S.changes.length, caps: caps.length }) : W.empty)}</p></div><div class="chips">${btn('changes:submit', { submit: true }, `${icon(GL.publish)}<span>${esc(W.submit)}</span>`, 'act primary', !S.changes.length || blocking.length > 0)}</div></header><div class="cs"><ul class="cs-list">${groups.join('')}${keep}</ul><ul class="cs-checks">${checks.map((k) => `<li class="${k.ok ? 'ok' : 'no'}">${icon(k.ok ? GL.checkCircle : GL.alert)}<span>${esc(k.word)}</span></li>`).join('')}<li class="note">${icon(GL.how)}<span>${esc(fill(W.how, { admit: D.authoring.admit }))}</span></li></ul></div></section>`;
 }
 
 /** What Submit did: each authoring run admitted, its stages in order, and its digests. @param {any} S @param {any} D */
@@ -777,17 +778,17 @@ function receiptOf(S, D) {
     return `<li class="cs-cap rc"><h4>${icon(cat.glyph)}<b>${esc(cat.word)}</b><span>${esc(x.subject)}</span><small>${esc(fill(W.run, { admit: A.admit }))}</small></h4><ol class="rc-stages">${stages}</ol></li>`;
   });
   const api = R.api ? `<li class="cs-cap rc"><h4>${icon(D.experience.surfaces.api.glyph)}<b>${esc(D.surface.xp.surfaces.api.word)}</b><small>${esc(fill(W.count, { n: R.api }))}</small></h4><p class="cs-how">${esc(D.surface.xp.surfaces.api.how)}</p></li>` : '';
-  return `<section class="lens panel" aria-label="${esc(W.title)}"><header class="lens-head tone-green"><span class="medal">${icon('verified')}</span><div class="lens-title"><h2>${esc(fill(W.submittedTitle, { id: String(R.serial).padStart(4, '0') }))}</h2><p>${esc(fill(W.submittedSub, { n: R.items.length, store: A.store.contract }))}</p></div></header><div class="cs"><ul class="cs-list">${items.join('')}${api}</ul><ul class="cs-checks"><li class="note">${icon('info')}<span>${esc(A.store.about)}</span></li></ul></div></section>`;
+  return `<section class="lens panel" aria-label="${esc(W.title)}"><header class="lens-head tone-green"><span class="medal">${icon(GL.verified)}</span><div class="lens-title"><h2>${esc(fill(W.submittedTitle, { id: String(R.serial).padStart(4, '0') }))}</h2><p>${esc(fill(W.submittedSub, { n: R.items.length, store: A.store.contract }))}</p></div></header><div class="cs"><ul class="cs-list">${items.join('')}${api}</ul><ul class="cs-checks"><li class="note">${icon(GL.store)}<span>${esc(A.store.about)}</span></li></ul></div></section>`;
 }
 
 /** A capability's declaration: composed whole here, with its digest and its completeness; or how the estate keeps it, and the changes staged against it. @param {any} S @param {any} D */
 export function declarationPanelOf(S, D) {
   const W = D.surface.panels.declaration, A = D.authoring, cap = S.cap, c = S.E.circuits[cap];
-  const prof = profileOf(S.E, D, cap).map((p) => `<li class="${p.ok ? 'ok' : 'no'}">${icon(p.ok ? 'check-circle' : 'alert')}<span>${esc(p.word)}</span><small>${esc(p.by === 'composed' ? D.surface.panels.changes.composedBy : p.ok ? '' : p.against.map((/** @type {any} */ x) => x.rule.short).join(', '))}</small></li>`).join('');
+  const prof = profileOf(S.E, D, cap).map((p) => `<li class="${p.ok ? 'ok' : 'no'}">${icon(p.ok ? GL.checkCircle : GL.alert)}<span>${esc(p.word)}</span><small>${esc(p.by === 'composed' ? D.surface.panels.changes.composedBy : p.ok ? '' : p.against.map((/** @type {any} */ x) => x.rule.short).join(', '))}</small></li>`).join('');
   if (c._state === 'added') {
     const rq = requestOf(S.E, D, cap, S.changes);
     const text = JSON.stringify(rq.declaration, null, 2);
-    return `<section class="lens panel" aria-label="${esc(W.title)}"><header class="lens-head tone-blue"><span class="medal">${icon('file')}</span><div class="lens-title"><h2>${esc(fill(W.title2, { id: cap }))}</h2><p>${esc(fill(W.whole, { document: A.document, digest: rq.digest, bytes: new TextEncoder().encode(text).length }))}</p></div></header><div class="cs"><pre class="decl" tabindex="0" data-t="declaration:${esc(cap)}">${paintOf(D, 'json', text)}</pre><ul class="cs-checks">${prof}<li class="note">${icon('info')}<span>${esc(W.note)}</span></li></ul></div></section>`;
+    return `<section class="lens panel" aria-label="${esc(W.title)}"><header class="lens-head tone-blue"><span class="medal">${icon(GL.file)}</span><div class="lens-title"><h2>${esc(fill(W.title2, { id: cap }))}</h2><p>${esc(fill(W.whole, { document: A.document, digest: rq.digest, bytes: new TextEncoder().encode(text).length }))}</p></div></header><div class="cs"><pre class="decl" tabindex="0" data-t="declaration:${esc(cap)}">${paintOf(D, 'json', text)}</pre><ul class="cs-checks">${prof}<li class="note">${icon(GL.info)}<span>${esc(W.note)}</span></li></ul></div></section>`;
   }
   const r = retainedOf(D, cap), form = A.retained[r?.form ?? 'rows'];
   const mine = S.changes.filter((/** @type {any} */ ch) => ch.cap === cap);
@@ -795,7 +796,7 @@ export function declarationPanelOf(S, D) {
     r?.source ? fill(W.source, { digest: r.source.digest, bytes: r.source.bytes, kind: r.source.kind, at: r.source.at }) : null,
     r?.document ? fill(W.document, { digest: r.document.digest }) : null,
   ].filter(Boolean);
-  return `<section class="lens panel" aria-label="${esc(W.title)}"><header class="lens-head tone-blue"><span class="medal">${icon(form.glyph)}</span><div class="lens-title"><h2>${esc(fill(W.title2, { id: cap }))}</h2><p>${esc(form.word)}</p></div></header><div class="cs"><ul class="cs-list"><li class="cs-cap"><p class="cs-how">${esc(form.about)}</p><ul>${facts.map((x) => `<li class="cs-row"><code>${esc(x)}</code></li>`).join('')}</ul><p class="cs-how">${esc(mine.length ? fill(W.staged, { n: mine.length }) : W.none)}</p></li></ul><ul class="cs-checks">${prof}<li class="note">${icon('info')}<span>${esc(fill(W.read, { model: D.declarations.read.model }))}</span></li></ul></div></section>`;
+  return `<section class="lens panel" aria-label="${esc(W.title)}"><header class="lens-head tone-blue"><span class="medal">${icon(form.glyph)}</span><div class="lens-title"><h2>${esc(fill(W.title2, { id: cap }))}</h2><p>${esc(form.word)}</p></div></header><div class="cs"><ul class="cs-list"><li class="cs-cap"><p class="cs-how">${esc(form.about)}</p><ul>${facts.map((x) => `<li class="cs-row"><code>${esc(x)}</code></li>`).join('')}</ul><p class="cs-how">${esc(mine.length ? fill(W.staged, { n: mine.length }) : W.none)}</p></li></ul><ul class="cs-checks">${prof}<li class="note">${icon(GL.info)}<span>${esc(fill(W.read, { model: D.declarations.read.model }))}</span></li></ul></div></section>`;
 }
 
 /**
@@ -826,12 +827,12 @@ export function runPanelOf(S, D) {
   const r = S.run?.result?.cap === S.cap ? S.run.result : null;
   const ins = fields.map((/** @type {any} */ f) => input(S, `in-${f.name}`, `${f.name}${f.required ? ' *' : ''} · ${f.type}`, { mono: true })).join('') || `<p class="ed-note">${esc(W.noInput)}</p>`;
   // A capability with a composed UI/UX contract is run through its own microfrontend: its form takes the input, its card and outcome views show the run.
-  if (composed(c.experience)) return `<section class="lens panel" aria-label="${esc(W.title)}"><header class="lens-head tone-green"><span class="medal">${icon('play')}</span><div class="lens-title"><h2>${esc(W.title)}</h2><p>${esc(S.changes.length ? fill(W.trial, { n: S.changes.length }) : W.asIs)} · ${esc(W.through)}</p></div></header>${previewOf(S, D, S.cap, { mode: 'run' })}<p class="ed-note">${icon('info')}${esc(W.simulated)}</p>${fixturesOf(S, D)}</section>`;
+  if (composed(c.experience)) return `<section class="lens panel" aria-label="${esc(W.title)}"><header class="lens-head tone-green"><span class="medal">${icon(GL.play)}</span><div class="lens-title"><h2>${esc(W.title)}</h2><p>${esc(S.changes.length ? fill(W.trial, { n: S.changes.length }) : W.asIs)} · ${esc(W.through)}</p></div></header>${previewOf(S, D, S.cap, { mode: 'run' })}<p class="ed-note">${icon(GL.simulated)}${esc(W.simulated)}</p>${fixturesOf(S, D)}</section>`;
   const strip = r ? `<ol class="strip">${r.steps.map((/** @type {any} */ s, /** @type {number} */ i) => `<li class="rs-${s.result}">${btn(`ran:${s.op}`, { sel: `operation:${s.op}` }, `<i>${i + 1}</i><b>${esc(s.op)}</b><small>${esc(s.result === 'fail' ? s.code ?? '' : s.ms != null ? fill(D.surface.lens.values.ms, { s: (s.ms / 1000).toFixed(1) }) : s.result === 'skip' ? D.surface.lens.values.ran.skip : '')}</small>`, 'rs')}</li>`).join('')}<li class="rs-end ${r.outcome.classification}">${icon(r.outcome.classification === 'success' ? K.outcomes.success : r.outcome.classification === 'failure' ? K.outcomes.failure : K.outcomes.unmatched)}<b>${esc(r.outcome.id)}</b></li></ol>` : '';
   // A fixture's run names its kernel and each call's resolution in its own panel (fixtureHtmlOf), so the live run's resolutions stand here.
   const res = r && !S.run?.fixtures ? resolutionsOf(D, c, r) : '';
   const own = r && S.run?.own ? `<div class="fld"><span>${esc(W.worked)}</span><pre class="sej-out" data-t="run-worked">${paintOf(D, 'json', JSON.stringify(S.run.worked ?? {}, null, 2))}</pre></div><div class="fld"><span>${esc(W.returned)}</span><pre class="sej-out" data-t="run-result">${paintOf(D, 'json', JSON.stringify(S.run.own, null, 2))}</pre></div>` : '';
-  return `<section class="lens panel" aria-label="${esc(W.title)}"><header class="lens-head tone-green"><span class="medal">${icon('play')}</span><div class="lens-title"><h2>${esc(W.title)}</h2><p>${esc(S.changes.length ? fill(W.trial, { n: S.changes.length }) : W.asIs)}</p></div><div class="chips">${btn('run:go', { run: true }, `${icon('play')}<span>${esc(r ? W.again : W.go)}</span>`, 'act primary', missing.length > 0)}</div></header><div class="run-body"><div class="ins">${ins}<p class="ed-note">${icon('info')}${esc(W.simulated)}</p></div>${strip}${res}${own}${fixturesOf(S, D)}</div></section>`;
+  return `<section class="lens panel" aria-label="${esc(W.title)}"><header class="lens-head tone-green"><span class="medal">${icon(GL.play)}</span><div class="lens-title"><h2>${esc(W.title)}</h2><p>${esc(S.changes.length ? fill(W.trial, { n: S.changes.length }) : W.asIs)}</p></div><div class="chips">${btn('run:go', { run: true }, `${icon(GL.again)}<span>${esc(r ? W.again : W.go)}</span>`, 'act primary', missing.length > 0)}</div></header><div class="run-body"><div class="ins">${ins}<p class="ed-note">${icon(GL.simulated)}${esc(W.simulated)}</p></div>${strip}${res}${own}${fixturesOf(S, D)}</div></section>`;
 }
 
 /**
@@ -842,7 +843,7 @@ function fixturesOf(S, D) {
   const W = D.surface.panels.run, fx = S.E.circuits[S.cap].fixtures?.examples ?? [], runs = S.run?.cap === S.cap ? S.run.fixtures ?? [] : [];
   const chips = fx.map((/** @type {any} */ x) => btn(`fx:${String(x.label).toLowerCase().replace(/[^a-z0-9]+/g, '-')}`, { fixtures: x.label }, `${icon(D.sej.fixture.glyphs.fixture)}<span>${esc(x.label)}</span>`, `chip${S.run?.result?.fixture === x.label ? ' on' : ''}`, !runs.length)).join('');
   const drawn = runs.map((/** @type {any} */ r) => fixtureHtmlOf(r, { D, W: D.surface.panels.fixture, paint: (l, t) => paintOf(D, l, t), icon, kernels: D.kernels.kernels })).join('');
-  return `<div class="fx-panel" data-t="fixtures"><h3>${icon(D.sej.fixture.glyphs.fixture)}${esc(W.fixtures)}</h3><p class="ed-note">${esc(fx.length ? D.surface.panels.fixture.about : W.noFixtures)}</p><div class="chips">${chips}${btn('fx:add', { act: 'add-fixture' }, `${icon('plus')}<span>${esc(W.addFixture)}</span>`, 'act')}${btn('fx:run', { fixtures: true }, `${icon('play')}<span>${esc(W.runFixtures)}</span>`, 'act primary', !fx.length)}</div>${drawn}</div>`;
+  return `<div class="fx-panel" data-t="fixtures"><h3>${icon(D.sej.fixture.glyphs.fixture)}${esc(W.fixtures)}</h3><p class="ed-note">${esc(fx.length ? D.surface.panels.fixture.about : W.noFixtures)}</p><div class="chips">${chips}${btn('fx:add', { act: 'add-fixture' }, `${icon(GL.add)}<span>${esc(W.addFixture)}</span>`, 'act')}${btn('fx:run', { fixtures: true }, `${icon(GL.runFixtures)}<span>${esc(W.runFixtures)}</span>`, 'act primary', !fx.length)}</div>${drawn}</div>`;
 }
 
 /** A feature file's outline, as the editor draws it beside the Gherkin: each block by its depth and its line. @param {string} text */
@@ -857,7 +858,7 @@ export const gherkinFileOf = (D, text) => `<div class="lk-file">${outlineOf(text
  */
 export function featurePanelOf(S, D) {
   const W = D.surface.panels.feature, src = sourceOfWritten(S.E, D, S.cap), spec = src.feature;
-  const head = `<header class="lens-head tone-blue"><span class="medal">${icon('file')}</span><div class="lens-title"><h2>${esc(W.title)}</h2><p>${esc(spec?.title ?? fill(W.rules['no-spec'], { cap: S.cap }))}</p></div></header>`;
+  const head = `<header class="lens-head tone-blue"><span class="medal">${icon(GL.file)}</span><div class="lens-title"><h2>${esc(W.title)}</h2><p>${esc(spec?.title ?? fill(W.rules['no-spec'], { cap: S.cap }))}</p></div></header>`;
   if (!spec) return `<section class="lens panel" data-t="feature">${head}</section>`;
   const text = gherkinOf(spec), T = telemetryOf(spec, src), row = (/** @type {any[]} */ c) => `<tr>${c.map((x) => `<td>${esc(x ?? '')}</td>`).join('')}</tr>`;
   const tel = `<table class="lk-table"><thead>${row(W.signalHead)}</thead><tbody>${T.signals.map((x) => row([x.name, x.kind, x.of ?? '', x.provider ?? ''])).join('')}</tbody></table><table class="lk-table"><thead>${row(W.levelHead)}</thead><tbody>${T.levels.map((l) => row([l.id, l.sli, l.slo, l.reads ?? W.broken])).join('')}</tbody></table>`;
@@ -868,7 +869,7 @@ export function featurePanelOf(S, D) {
 export function catalogueOf(S, D) {
   const W = D.surface.panels.catalogue;
   const all = Object.values(S.E.circuits).filter(live);
-  return `<section class="lens panel" aria-label="${esc(W.title)}"><header class="lens-head tone-blue"><span class="medal">${icon('catalog')}</span><div class="lens-title"><h2>${esc(W.title)}</h2><p>${esc(fill(W.sub, { n: all.length }))}</p></div><div class="chips">${btn('top:new', { act: 'new' }, `${icon('plus')}<span>${esc(D.surface.top.new)}</span>`, 'act')}</div></header><div class="picks cat">${all.map((/** @type {any} */ x) => btn(`cat:${x.id}`, { open: x.id }, `${x.emblem ? `<img alt="" src="${esc(fill(D.look.art, { sha256: x.emblem.sha256 }))}">` : icon(D.kinds.kinds.capability.glyph)}<b>${esc(x.id)}</b><small>${esc(fill(D.surface.editor.step.shape, { i: (x.given?.fields ?? []).length, o: (x.operations ?? []).length, t: (x.then?.variants ?? []).length }))}</small>`, 'pick')).join('')}</div></section>`;
+  return `<section class="lens panel" aria-label="${esc(W.title)}"><header class="lens-head tone-blue"><span class="medal">${icon(GL.catalog)}</span><div class="lens-title"><h2>${esc(W.title)}</h2><p>${esc(fill(W.sub, { n: all.length }))}</p></div><div class="chips">${btn('top:new', { act: 'new' }, `${icon(GL.add)}<span>${esc(D.surface.top.new)}</span>`, 'act')}</div></header><div class="picks cat">${all.map((/** @type {any} */ x) => btn(`cat:${x.id}`, { open: x.id }, `${x.emblem ? `<img alt="" src="${esc(fill(D.look.art, { sha256: x.emblem.sha256 }))}">` : icon(D.kinds.kinds.capability.glyph)}<b>${esc(x.id)}</b><small>${esc(fill(D.surface.editor.step.shape, { i: (x.given?.fields ?? []).length, o: (x.operations ?? []).length, t: (x.then?.variants ?? []).length }))}</small>`, 'pick')).join('')}</div></section>`;
 }
 
 export { itemsOf };
@@ -884,7 +885,7 @@ const passedOf = (r, id, m = new Map()) => { m.set(id, r); for (const st of r.st
 function graphFixtureHtmlOf(D, r) {
   const W = D.surface.panels.graph, o = { D, W: D.surface.panels.fixture, paint: (/** @type {string} */ l, /** @type {string} */ t) => paintOf(D, l, t), icon, kernels: D.kernels.kernels };
   const flat = { ...r, steps: r.steps.map((/** @type {any} */ st) => (st.kind === 'scenario' ? { name: st.name, kind: 'value', value: st.run?.result ?? null } : st)) };
-  const nested = r.steps.filter((/** @type {any} */ st) => st.run).map((/** @type {any} */ st) => `<div class="fx-nested" data-t="nested:${esc(st.scenario)}"><p class="fx-kernel">${icon('stages')}${esc(fill(W.nested, { step: st.name, scenario: st.scenario, kernel: st.run.kernel ?? '' }))}</p>${graphFixtureHtmlOf(D, st.run)}</div>`).join('');
+  const nested = r.steps.filter((/** @type {any} */ st) => st.run).map((/** @type {any} */ st) => `<div class="fx-nested" data-t="nested:${esc(st.scenario)}"><p class="fx-kernel">${icon(GL.nested)}${esc(fill(W.nested, { step: st.name, scenario: st.scenario, kernel: st.run.kernel ?? '' }))}</p>${graphFixtureHtmlOf(D, st.run)}</div>`).join('');
   return fixtureHtmlOf(flat, o) + nested;
 }
 
@@ -918,7 +919,7 @@ export function graphPanelOf(S, D) {
     const mini = lay ? `<svg class="sg-bp" style="width:100%;flex:1;min-height:0" viewBox="0 0 ${lay.w} ${lay.h}" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${drawCircuit(lay, { D, c, cap: id, mini: true, lights: new Map() }).replace(/^<svg[^>]*>/, '<g>').replace(/<\/svg>$/, '</g>')}</svg>` : '';
     const inbound = edges.some((e) => e.to === id && e.from !== id);
     const pop = `<span class="pop" role="tooltip"><b>${esc(id)}</b><span>${esc(sc.says.join('\n'))}</span><em>${esc(fill(W.chipPop, { ops: sc.operations.length, outcomes: sc.outcomes.map((/** @type {any} */ x) => x.id).join(', ') || sc.ends, by: sc.declaredBy, listed: sc.listed ? W.listed : W.invoked, in: inbound || id === g.root ? '' : W.noInbound }))}</em></span>`;
-    const head = `<span class="sg-h" style="display:flex;gap:6px;align-items:center;font-size:12.5px">${icon(id === g.root ? 'cube' : 'stages')}<b>${esc(id === g.root ? id : id.replace(`${g.root}-`, ''))}</b>${r ? `<small class="sg-end">${esc(r.outcome ?? '')}</small>` : ''}</span>`;
+    const head = `<span class="sg-h" style="display:flex;gap:6px;align-items:center;font-size:12.5px">${icon(id === g.root ? GL.cube : GL.stages)}<b>${esc(id === g.root ? id : id.replace(`${g.root}-`, ''))}</b>${r ? `<small class="sg-end">${esc(r.outcome ?? '')}</small>` : ''}</span>`;
     return btn(`graph:${id}`, { open: id, panel: S.panel ?? 'graph' }, `${head}${mini}${pop}`, `chip sg-chip tone-${tone}${id === S.cap ? ' on' : ''}`).replace('<button ', `<button style="position:absolute;left:${p.x}px;top:${p.y}px;width:${L.w}px;height:${L.h}px;display:flex;flex-direction:column;gap:4px;padding:8px;text-align:left;border-radius:12px;background:var(--panel);border:${id === S.cap || r ? 2 : 1}px solid ${r ? 'var(--green)' : id === S.cap ? 'var(--blue)' : 'var(--line2)'}" `);
   }).join('');
   const lit = (/** @type {any} */ e) => passed.has(e.from) && passed.has(e.to);
@@ -931,14 +932,14 @@ export function graphPanelOf(S, D) {
   }).join('');
   const svg = `<svg class="sg-edges" width="${w}" height="${h + 40}" viewBox="0 -40 ${w} ${h + 40}" style="position:absolute;left:0;top:-40px;pointer-events:none" aria-hidden="true"><defs><marker id="sg-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--ink3)"/></marker></defs>${arrows}</svg>`;
   // The UI/UX contract, each step found in the scenario that declares its operation: lined up with no run, none marked as run.
-  const found = (g.aligns ?? []).map((/** @type {any} */ a, /** @type {number} */ i) => { const sc = g.scenarios.find((/** @type {any} */ x) => x.operations.some((/** @type {any} */ o) => o.id === a.operation)); return `<li class="${sc ? 'sg-found' : 'sg-lost'}" data-t="aligns:${esc(a.operation)}"><i>${i + 1}</i>${icon(sc ? 'check-circle' : 'alert')}<b>${esc(a.operation)}</b><small>${esc(sc ? fill(W.foundIn, { scenario: sc.id }) : W.notFound)}</small></li>`; }).join('');
-  const aligns = found ? `<div class="fld" data-t="graph-aligns"><span>${icon('page')}${esc(fill(W.aligns, { n: g.aligns.length, found: g.aligns.filter((/** @type {any} */ a) => g.scenarios.some((/** @type {any} */ x) => x.operations.some((/** @type {any} */ o) => o.id === a.operation))).length }))}</span><ol class="sg-aligns" style="columns:2">${found}</ol></div>` : '';
+  const found = (g.aligns ?? []).map((/** @type {any} */ a, /** @type {number} */ i) => { const sc = g.scenarios.find((/** @type {any} */ x) => x.operations.some((/** @type {any} */ o) => o.id === a.operation)); return `<li class="${sc ? 'sg-found' : 'sg-lost'}" data-t="aligns:${esc(a.operation)}"><i>${i + 1}</i>${icon(sc ? GL.checkCircle : GL.alert)}<b>${esc(a.operation)}</b><small>${esc(sc ? fill(W.foundIn, { scenario: sc.id }) : W.notFound)}</small></li>`; }).join('');
+  const aligns = found ? `<div class="fld" data-t="graph-aligns"><span>${icon(GL.aligns)}${esc(fill(W.aligns, { n: g.aligns.length, found: g.aligns.filter((/** @type {any} */ a) => g.scenarios.some((/** @type {any} */ x) => x.operations.some((/** @type {any} */ o) => o.id === a.operation))).length }))}</span><ol class="sg-aligns" style="columns:2">${found}</ol></div>` : '';
   const heldAll = runs.length && runs.every((/** @type {any} */ r) => r.holds);
-  const verdict = kept.length ? `<p class="ed-note" data-t="graph-kept">${icon('route')}${esc(fill(W.keptNote, { run: D.run.short, n: kept.length, list: kept.join(', ') }))}</p>` : runs.length ? `<p class="ed-note" data-t="graph-held">${icon(heldAll ? 'check-circle' : 'alert')}${esc(fill(heldAll ? W.allHold : W.someBreak, { n: runs.length }))}</p>` : '';
-  const table = S.panel === 'graph-all' ? `<ol class="sg-held">${runs.map((/** @type {any} */ r) => `<li data-t="held:${esc(r.of)}">${icon(r.holds ? 'check-circle' : 'alert')}<b>${esc(r.of)}</b> ${esc(r.label)} <small>${esc(fill(W.endsAt, { outcome: r.outcome ?? '', kernel: r.kernel ?? '' }))}</small></li>`).join('')}</ol>` : runs.map((/** @type {any} */ r) => graphFixtureHtmlOf(D, r)).join('');
-  const acts = [btn('graph:run', { panel: 'graph-run' }, `${icon('play')}<span>${esc(W.run)}</span>`, 'act primary', !(g.sej[S.cap]?.examples ?? []).length), btn('graph:all', { panel: 'graph-all' }, `${icon('fixture')}<span>${esc(W.all)}</span>`, 'act')].join('');
+  const verdict = kept.length ? `<p class="ed-note" data-t="graph-kept">${icon(GL.kept)}${esc(fill(W.keptNote, { run: D.run.short, n: kept.length, list: kept.join(', ') }))}</p>` : runs.length ? `<p class="ed-note" data-t="graph-held">${icon(heldAll ? GL.allHold : GL.someBreak)}${esc(fill(heldAll ? W.allHold : W.someBreak, { n: runs.length }))}</p>` : '';
+  const table = S.panel === 'graph-all' ? `<ol class="sg-held">${runs.map((/** @type {any} */ r) => `<li data-t="held:${esc(r.of)}">${icon(r.holds ? GL.checkCircle : GL.alert)}<b>${esc(r.of)}</b> ${esc(r.label)} <small>${esc(fill(W.endsAt, { outcome: r.outcome ?? '', kernel: r.kernel ?? '' }))}</small></li>`).join('')}</ol>` : runs.map((/** @type {any} */ r) => graphFixtureHtmlOf(D, r)).join('');
+  const acts = [btn('graph:run', { panel: 'graph-run' }, `${icon(GL.play)}<span>${esc(W.run)}</span>`, 'act primary', !(g.sej[S.cap]?.examples ?? []).length), btn('graph:all', { panel: 'graph-all' }, `${icon(GL.fixture)}<span>${esc(W.all)}</span>`, 'act')].join('');
   const sub = fill(W.sub, { n: g.scenarios.length, listed: g.scenarios.filter((/** @type {any} */ x) => x.listed).length, runs: edges.filter((e) => e.kind === 'runs').length, transitions: g.transitions.length });
-  return `<section class="lens panel" data-t="graph" aria-label="${esc(fill(W.title, { cap: g.capability.id }))}"><header class="lens-head tone-blue"><span class="medal">${icon('nest')}</span><div class="lens-title"><h2>${esc(fill(W.title, { cap: g.capability.id }))}</h2><p>${esc(sub)}</p></div></header><div class="sg-graph chips" style="position:relative;width:${w}px;height:${h}px;margin:48px 0 12px">${svg}${chips}</div>${aligns}<div class="acts">${acts}</div>${verdict}${table}</section>`;
+  return `<section class="lens panel" data-t="graph" aria-label="${esc(fill(W.title, { cap: g.capability.id }))}"><header class="lens-head tone-blue"><span class="medal">${icon(GL.nest)}</span><div class="lens-title"><h2>${esc(fill(W.title, { cap: g.capability.id }))}</h2><p>${esc(sub)}</p></div></header><div class="sg-graph chips" style="position:relative;width:${w}px;height:${h}px;margin:48px 0 12px">${svg}${chips}</div>${aligns}<div class="acts">${acts}</div>${verdict}${table}</section>`;
 }
 
 /**
@@ -953,11 +954,11 @@ function graphRevealOf(S, D, kind, key) {
   const sej = kind === 'operation' ? src.steps.find((/** @type {any} */ x) => x.name === key) : kind === 'variant' ? src.outcomes.find((/** @type {any} */ x) => x.id === key) : kind === 'capability' || kind === 'scenario' ? src : null;
   if (!sej) return '';
   /** @type {[string, string, string][]} */ const rows = [];
-  if (op?.targetScenarioId) rows.push(['stages', W.runsWord, fill(W.runs, { scenario: op.targetScenarioId })]);
-  if (op?.forEach) { const F = op.forEach; rows.push(['parallel', W.collection, F.collection], ['braces', W.element, Object.entries(F.element).filter(([, v]) => v).map(([k, v]) => `${k} ← ${v}`).join(' · ')], ['binding', W.body, fill(W.bodyIs, { body: F.body, provider: F.provider })], ['gauge', W.bound, String(F.bound)]); }
-  if (op) rows.push(['catalog', W.readWord, W.read[op.read]]);
+  if (op?.targetScenarioId) rows.push([GL.runs, W.runsWord, fill(W.runs, { scenario: op.targetScenarioId })]);
+  if (op?.forEach) { const F = op.forEach; rows.push([GL.collection, W.collection, F.collection], [GL.element, W.element, Object.entries(F.element).filter(([, v]) => v).map(([k, v]) => `${k} ← ${v}`).join(' · ')], [GL.body, W.body, fill(W.bodyIs, { body: F.body, provider: F.provider })], [GL.bound, W.bound, String(F.bound)]); }
+  if (op) rows.push([GL.catalog, W.readWord, W.read[op.read]]);
   const facts = rows.length ? `<dl class="sg-facts" data-t="graph-facts">${rows.map(([gl, a, b]) => `<dt>${icon(gl)}${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl>` : '';
-  const follow = op?.targetScenarioId ? btn(`follow:${op.targetScenarioId}`, { open: op.targetScenarioId, panel: 'graph' }, `${icon('stages')}<span>${esc(fill(W.follow, { scenario: op.targetScenarioId }))}</span>`, 'act') : '';
+  const follow = op?.targetScenarioId ? btn(`follow:${op.targetScenarioId}`, { open: op.targetScenarioId, panel: 'graph' }, `${icon(GL.follow)}<span>${esc(fill(W.follow, { scenario: op.targetScenarioId }))}</span>`, 'act') : '';
   const need = op?.read === 'declared-first' ? needsLineOf(S, D, D.needs.needs.filter((/** @type {any} */ n) => n.detect === 'graph').map((/** @type {any} */ n) => ({ need: n, details: [] }))) : '';
   const html = `${facts}${follow}${need}<div class="fld" data-t="graph-sej"><span>${esc(W.sejOf)}</span><pre class="sej-out">${paintOf(D, 'json', JSON.stringify(sej, null, 2))}</pre></div>`;
   const spec = { part: S.sel, at: `${at.g.capability.id} › ${S.cap}`, says: null, lines: at.sc.says, levels: [], scenarios: (src.examples ?? []).map((/** @type {any} */ x) => x.label), spec: null };

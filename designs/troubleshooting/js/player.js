@@ -15,6 +15,7 @@
 import { fill } from '../../circuit-maintenance/js/model.js';
 import { icon } from '../../circuit-maintenance/js/lens.js';
 import { morph } from '../../circuit-maintenance/js/morph.js';
+import GL from '../data/glyphs.json' with { type: 'json' };
 
 /** @param {string} s */
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -76,14 +77,14 @@ export function mount(lc, start) {
     grip?.remove();
     morph(bar, `<div class="pl-scrub">${scrub}</div>`
       + `<div class="pl-say"><div class="pl-badge"><b>${esc(ch ? ch.title : scene.title)}</b><small>${esc(shown ? fill(W.step, { n: (busy >= 0 ? busy : cur) + 1, of: beats.length }) : W.scenes)}</small></div><p class="${captions ? '' : 'is-off'}${ended ? ' pl-end' : ''}" aria-live="polite">${esc(ended && !playing ? `${say} ${W.ended}` : say)}</p></div>`
-      + `<div class="pl-bar"><span class="pl-title">${icon('walkthrough')} ${esc(scene.title)}</span>`
-      + btn('restart', 'restart', W.restart) + btn('prev', 'step-back', W.prev)
-      + btn('play', playing ? 'pause' : 'play', playing ? W.pause : W.play, 'big')
-      + btn('next', 'step-fwd', W.next)
-      + btn('speed', 'stopwatch', W.speed, '', `<span>${P.speeds[speedIx]}×</span>`)
-      + btn('captions', 'chat', W.captions, captions ? 'on' : '')
-      + btn('guided', 'pointer', W.guided, guided ? 'on' : '', `<span>${esc(W.guided)}</span>`)
-      + btn('close', 'x', W.close)
+      + `<div class="pl-bar"><span class="pl-title">${icon(GL.walkthrough)} ${esc(scene.title)}</span>`
+      + btn('restart', GL.restart, W.restart) + btn('prev', GL.prev, W.prev)
+      + btn('play', playing ? GL.pause : GL.play, playing ? W.pause : W.play, 'big')
+      + btn('next', GL.next, W.next)
+      + btn('speed', GL.speed, W.speed, '', `<span>${P.speeds[speedIx]}×</span>`)
+      + btn('captions', GL.captions, W.captions, captions ? 'on' : '')
+      + btn('guided', GL.guided, W.guided, guided ? 'on' : '', `<span>${esc(W.guided)}</span>`)
+      + btn('close', GL.close, W.close)
       + '</div>');
     if (grip) bar.append(grip);
   }

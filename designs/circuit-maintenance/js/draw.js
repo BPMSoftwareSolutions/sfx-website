@@ -6,6 +6,7 @@
  */
 import { shortPort } from './layout.js';
 import { fill, live, scenarioOf } from './model.js';
+import GL from '../data/glyphs.json' with { type: 'json' };
 
 /** @param {any} s */
 export const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -230,7 +231,7 @@ function partOf(p, x, o) {
     }
     case 'add': {
       box(p.key === 'operation' ? 8 : h / 2, ' dashed');
-      g.push(glyph('plus', X + (p.key === 'operation' ? (w - 16) / 2 : 7), Y + (h - (p.key === 'operation' ? 16 : 12)) / 2, p.key === 'operation' ? 16 : 12));
+      g.push(glyph(GL.add, X + (p.key === 'operation' ? (w - 16) / 2 : 7), Y + (h - (p.key === 'operation' ? 16 : 12)) / 2, p.key === 'operation' ? 16 : 12));
       if (p.key !== 'operation') text(esc(W.add[p.key]), X + 24, Y + h / 2 + 3.5, 9, 'name');
       label = W.add[p.key];
       act = { act: `add-${p.key}` };
@@ -247,7 +248,7 @@ function partOf(p, x, o) {
       box(6);
   }
   if (p.state === 'removed') g.push(`<line class="strike" x1="${X + 4}" y1="${Y + h / 2}" x2="${X + w - 4}" y2="${Y + h / 2}"/>`);
-  if (p.state === 'added' || p.state === 'edited') g.push(`<g class="mark"><circle cx="${X + 3}" cy="${Y + 3}" r="6"/>${glyph(p.state === 'added' ? 'plus' : 'pencil', X - 2, Y - 2, 10)}</g>`);
+  if (p.state === 'added' || p.state === 'edited') g.push(`<g class="mark"><circle cx="${X + 3}" cy="${Y + 3}" r="6"/>${glyph(p.state === 'added' ? GL.add : GL.pencil, X - 2, Y - 2, 10)}</g>`);
   if (sev) g.push(`<g class="badge sev-${sev}"><circle cx="${X + w - 3}" cy="${Y + 3}" r="7"/><text x="${X + w - 3}" y="${Y + 6.5}" text-anchor="middle" font-size="10">!</text></g>`);
   const live_ = x.mini ? '' : ` data-t="${esc(p.t)}" data-cmd="${cmd(act)}" tabindex="0" role="button" aria-label="${esc(label)}"`;
   return `<g class="${cls.join(' ')}"${live_}>${g.join('')}</g>${link}`;

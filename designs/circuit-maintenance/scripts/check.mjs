@@ -23,7 +23,8 @@
  *     finding of weight on a circuit it scaffolded, and its change set submitted;
  *   - every scene's narration reads as speech: each step's line holds the speech rules of the production policy (src/policy/video-production.json) (scripts/speech.mjs);
  *   - data/circuits and data/run.json are what scripts/seed.mjs reads from the estate's captured declarations now (seed.mjs --check);
- *   - every box the shell's sheet gives a fixed size holds its words as data/fit.json says (js/fit.js), so nothing bleeds by design.
+ *   - every box the shell's sheet gives a fixed size holds its words as data/fit.json says (js/fit.js), so nothing bleeds by design;
+ *   - the code names no glyph: where a glyph goes (data/glyph-forms.json) it names a role of data/glyphs.json (js/glyph-guard.js).
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -33,6 +34,7 @@ import Ajv2020 from 'ajv/dist/2020.js';
 import { DESIGN, ROOT, bundle } from './bundle.mjs';
 import { findingsOf as heardFindingsOf } from './speech.mjs';
 import { holdIntegration, integrationHolds } from '../../../docs/integration/scripts/coverage.mjs';
+import { glyphCheck } from './glyph-check.mjs';
 
 const { iconNames } = await import(pathToFileURL(path.join(ROOT, 'src/views/workbench/icons.js')).href);
 const { beatsOf, act } = await import(pathToFileURL(path.join(DESIGN, 'js/scene.js')).href);
@@ -101,11 +103,9 @@ if (!(await loadEngine(D))) report('the chart and document engines of the capabi
   };
   for (const n of ['kinds', 'checks', 'models', 'surface', 'story', 'providers', 'repairs']) walk(D[n], n);
   for (const [k, g] of Object.entries(K.outcomes)) if (!known.has(g)) found.push(`kinds.outcomes.${k}: ${g}`);
-  for (const f of fs.readdirSync(path.join(DESIGN, 'js'))) {
-    const s = fs.readFileSync(path.join(DESIGN, 'js', f), 'utf8');
-    for (const m of s.matchAll(/\b(?:icon|glyph)\('([a-z][a-z0-9-]*)'/g)) if (!known.has(m[1])) found.push(`js/${f}: ${m[1]}`);
-  }
-  report('every glyph named is one of the app\'s sprite', found);
+  // The code names roles, never glyphs: each role is data/glyphs.json's, drawn by a glyph of the sprite (js/glyph-guard.js).
+  found.push(...await glyphCheck(DESIGN));
+  report('every glyph named is one of the app\'s sprite, and the code names a role of data/glyphs.json, never a glyph', found);
 }
 {
   const found = [];

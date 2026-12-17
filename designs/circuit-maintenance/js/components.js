@@ -10,6 +10,7 @@
  */
 import { esc } from './draw.js';
 import { icon } from './lens.js';
+import GL from '../data/glyphs.json' with { type: 'json' };
 
 /** The value at a JSON pointer of the result. @param {any} doc @param {string} p */
 const at = (doc, p) => String(p ?? '').split('/').slice(1).reduce((/** @type {any} */ o, k) => (o == null ? undefined : o[k]), doc);
@@ -30,5 +31,5 @@ export function componentOf(D, recipe, result, read) {
     const marker = typeof v === 'number' ? `<span class="xc-marker" style="left:${pos(v).toFixed(2)}%"><b>${esc(shown ?? String(v))}</b></span>` : '';
     return `<div class="xc-scale"><span class="xc-l">${esc(p.label)}</span><div class="xc-bar">${bands}${marker}</div><div class="xc-ticks">${ticks}</div></div>`;
   }).join('');
-  return `<div class="cx-val xp-comp"><div class="cx-val-label">${icon(recipe.glyph)}<span>${esc(recipe.title)}</span><span class="xc-made">${icon('sparkle')}${esc(W.made[recipe.made])}</span></div>${parts}</div>`;
+  return `<div class="cx-val xp-comp"><div class="cx-val-label">${icon(recipe.glyph)}<span>${esc(recipe.title)}</span><span class="xc-made">${icon(GL.made)}${esc(W.made[recipe.made])}</span></div>${parts}</div>`;
 }

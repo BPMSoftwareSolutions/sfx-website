@@ -19,6 +19,7 @@ import { chipBox } from './ontology.js';
 import { providerRequestOf } from './declaration.js';
 import { scaffoldSej } from './from-sej.js';
 import { editOf } from '../../coding-agent/js/syntax.js';
+import GL from '../data/glyphs.json' with { type: 'json' };
 
 /** @param {any} v */
 const cmd = (v) => esc(JSON.stringify(v));
@@ -144,7 +145,7 @@ export function drawProviders(S, D) {
     }
     if (k.new !== false) {
       const A = L.add, at = place(A.w, A.h), t = `add-pv:${kid}`, word = fill(W.add, { one: k.one.toLowerCase() });
-      body.push(link(t, { providers: null, ed: 'pv-new', with: { kind: kid } }, `chip pv add tone-${k.tone}`, word, `<rect class="chip-box" x="${at.x}" y="${at.y}" width="${A.w}" height="${A.h}" rx="12"/>${glyph('plus', at.x + A.w / 2 - 13, at.y + 16, 26, 'chip-g')}<text class="chip-name" x="${at.x + A.w / 2}" y="${at.y + 66}" text-anchor="middle">${esc(cut(word, A.w - 20, 14))}</text><text class="chip-n" x="${at.x + A.w / 2}" y="${at.y + 86}" text-anchor="middle">${esc(cut(W.addSub, A.w - 20, 11.5))}</text>`));
+      body.push(link(t, { providers: null, ed: 'pv-new', with: { kind: kid } }, `chip pv add tone-${k.tone}`, word, `<rect class="chip-box" x="${at.x}" y="${at.y}" width="${A.w}" height="${A.h}" rx="12"/>${glyph(GL.add, at.x + A.w / 2 - 13, at.y + 16, 26, 'chip-g')}<text class="chip-name" x="${at.x + A.w / 2}" y="${at.y + 66}" text-anchor="middle">${esc(cut(word, A.w - 20, 14))}</text><text class="chip-n" x="${at.x + A.w / 2}" y="${at.y + 86}" text-anchor="middle">${esc(cut(W.addSub, A.w - 20, 11.5))}</text>`));
     }
     rows.push({ kid, top, h: y + rowH - top, n: fill(W.rowN, { n: deps.length }) });
     y += rowH + L.rowGap;
@@ -235,8 +236,8 @@ export function providersLensOf(S, D) {
     tiles.push(tile('pt-given', { ...T.given, value: p.given.map((/** @type {any} */ f) => f.name).join(', ') || T.given.none, sub: fieldsWord(p.given), pop: fieldsWord(p.given) || T.given.none }));
     tiles.push(tile('pt-answers', { ...T.answers, value: p.answers.map((/** @type {any} */ a) => a.name).join(', ') || '—', sub: p.contract ?? '', pop: p.answers.map((/** @type {any} */ a) => `${a.name} · ${a.type}`).join('\n') || '—' }));
     tiles.push(tile('pt-ends', { ...T.ends, value: p.ends.map((/** @type {any} */ e) => e.id).join(', '), sub: p.refusals.length ? fill(T.ends.refuses, { codes: p.refusals.join(', ') }) : '', tone: fs.some((f) => f.rule.repair.editor === 'pv-refusal') ? 'warn' : 'plain', pop: [...p.ends.map((/** @type {any} */ e) => `${e.id} · ${D.surface.lens.values.cls[e.classification]}`), ...p.refusals.map((/** @type {string} */ r) => `${r} · ${D.surface.lens.values.cls.failure}`)].join('\n') }));
-    for (const sc of p.scenarios ?? []) tiles.push(tile(`pt-sc:${sc.id}`, { ...T.scenario, glyph: p.verdict === 'PASS' ? 'verified' : 'flask', value: fill(T.scenario.value, { verdict: W.verdicts[st] }), sub: sc.title, tone: p.verdict === 'PASS' ? 'ok' : p.verdict === 'FAIL' ? 'danger' : 'plain', pop: `${sc.given}\n${sc.when}\n${sc.then}` }));
-    if (!(p.scenarios ?? []).length) tiles.push(tile('pt-sc-none', { ...T.scenario, glyph: 'flask', value: T.scenario.none, sub: T.scenario.noneSub, tone: 'warn' }));
+    for (const sc of p.scenarios ?? []) tiles.push(tile(`pt-sc:${sc.id}`, { ...T.scenario, glyph: p.verdict === 'PASS' ? GL.value : GL.flask, value: fill(T.scenario.value, { verdict: W.verdicts[st] }), sub: sc.title, tone: p.verdict === 'PASS' ? 'ok' : p.verdict === 'FAIL' ? 'danger' : 'plain', pop: `${sc.given}\n${sc.when}\n${sc.then}` }));
+    if (!(p.scenarios ?? []).length) tiles.push(tile('pt-sc-none', { ...T.scenario, glyph: GL.flask, value: T.scenario.none, sub: T.scenario.noneSub, tone: 'warn' }));
     if (k.languages.length) {
       const es = p.entries ?? [], bad = es.filter((/** @type {any} */ e) => entryFindingsOf(e, D).some((x) => x.severity === 'danger'));
       tiles.push(tile('pt-entries', { ...T.entries, value: es.length ? es.map((/** @type {any} */ e) => W.languages[e.language] ?? e.language).join(', ') : T.entries.none, sub: fill(T.entries.sub, { langs: k.languages.map((/** @type {string} */ l) => W.languages[l] ?? l).join(', ') }), tone: !es.length || bad.length ? 'danger' : 'ok', pop: es.length ? es.map((/** @type {any} */ e) => `${W.languages[e.language] ?? e.language} · ${e.module ?? e.type ?? ''}${e.export ? ` · ${e.export}` : e.method ? ` · ${e.method}` : ''} · ${fill(T.entries.steps, { n: e.operations?.[0]?.program?.length ?? 0 })}`).join('\n') : T.entries.noneAbout, go: { providers: S.sel, ed: 'pv-entry' } }));
@@ -254,7 +255,7 @@ export function providersLensOf(S, D) {
     else if (S.E.circuits[p.circuit]) acts.push(act(S, D, 'pv-open', { open: p.circuit, from: VIEW }));
   } else {
     const by = ORDER.map((s) => found.filter((f) => f.rule.severity === s).length);
-    head = headOf(S, D, { glyph: 'cluster', title: W.title, sub: fill(W.lensSub, { n: P.deps.length, f: found.length }), tone: 'violet' });
+    head = headOf(S, D, { glyph: GL.cluster, title: W.title, sub: fill(W.lensSub, { n: P.deps.length, f: found.length }), tone: 'violet' });
     for (const kid of PV.order) {
       const k = PV.kinds[kid], deps = P.deps.filter((/** @type {any} */ d) => d.kind === kid);
       const fs = found.filter((f) => deps.some((/** @type {any} */ d) => f.t === `dependency:${d.id}` || portsOfDep(P, d.id).some((/** @type {any} */ p) => f.t === `port:${p.id}`)));
@@ -329,30 +330,30 @@ export function pvEditorOf(S, D) {
   const body = [];
   if (ed.id === 'pv-new') {
     const V = W['pv-new'], taken = !!itemOf(S.E, null, 'dependency', f.id, D);
-    body.push(head(V.title, 'plus'), note(V.note));
+    body.push(head(V.title, GL.add), note(V.note));
     body.push(`<div class="fld"><span>${esc(V.kind)}</span>${choices(S, 'kind', PV.order.filter((/** @type {string} */ k) => PV.kinds[k].new !== false).map((/** @type {string} */ k) => ({ value: k, word: PV.kinds[k].one, glyph: PV.kinds[k].glyph })))}</div>`);
     if (f.kind) body.push(note(PV.kinds[f.kind].about));
     body.push(input(S, 'id', V.id, { mono: true, hint: V.idHint }), input(S, 'name', V.name, { hint: V.nameHint }));
-    if (taken) body.push(`<p class="ed-note warn">${icon('alert')}${esc(fill(V.taken, { id: f.id }))}</p>`);
+    if (taken) body.push(`<p class="ed-note warn">${icon(GL.taken)}${esc(fill(V.taken, { id: f.id }))}</p>`);
     body.push(foot(D, V.ok, !PV.kinds[f.kind] || !ID.test(String(f.id ?? '')) || taken || !String(f.name ?? '').trim()));
   } else if (ed.id === 'pv-source' && d) {
     const V = W['pv-source'], k = kindOf(D, d), pin = pinOf(d), src = readOf(D, d.kind, f);
     // Pinning a newer release asks only for the fields it changes; one the source resolves itself (a library's lock) is named by the editor's words.
     const fields = pin ? Object.keys(pin).map((n) => k.source.find((/** @type {any} */ x) => x.name === n) ?? { name: n, word: V.fields[n] ?? n, mono: true }) : k.source;
-    body.push(head(fill(pin ? V.pin : V.title, { name: d.name }), 'release'), note(pin ? fill(V.pinNote, { why: d.observed?.why ?? '' }) : V.note));
+    body.push(head(fill(pin ? V.pin : V.title, { name: d.name }), GL.pin), note(pin ? fill(V.pinNote, { why: d.observed?.why ?? '' }) : V.note));
     for (const x of fields) body.push(x.choices ? `<div class="fld"><span>${esc(x.word)}</span>${choices(S, x.name, Object.entries(PV[x.choices]).map(([value, c]) => ({ value, word: /** @type {any} */ (c).word })))}</div>` : input(S, x.name, x.word, { mono: x.mono, hint: x.hint }));
     /** @type {[string, string, string?][]} */
     const lines = [];
     const typed = k.key ? String(f[k.key] ?? '').trim() : '';
-    if (typed && !src) lines.push(['alert', fill(V.none, { key: typed }), 'warn']);
+    if (typed && !src) lines.push([GL.unknown, fill(V.none, { key: typed }), 'warn']);
     if (src) {
       lines.push([k.glyph, `${src.word} · ${src.registry}`]);
-      if (src.releases.length) lines.push(['release', fill(V.releases, { registry: src.registry, list: src.releases.join(', ') })]);
-      if (f.version && src.releases.length && !src.releases.includes(f.version)) lines.push(['alert', fill(V.noRelease, { registry: src.registry, version: f.version }), 'warn']);
-      if (src.models) lines.push(['sparkle', fill(V.models, { list: src.models.join(', ') })]);
-      if (src.answers) lines.push(['braces', fill(V.answersIn, { dialect: PV.dialects[src.answers]?.word ?? src.answers })]);
-      if (src.offers.length) lines.push(['plug', fill(V.offers, { n: src.offers.length })]);
-      if (src.lock) lines.push(['lock', fill(V.lock, { lock: f.lock ?? src.lock })]);
+      if (src.releases.length) lines.push([GL.releases, fill(V.releases, { registry: src.registry, list: src.releases.join(', ') })]);
+      if (f.version && src.releases.length && !src.releases.includes(f.version)) lines.push([GL.noRelease, fill(V.noRelease, { registry: src.registry, version: f.version }), 'warn']);
+      if (src.models) lines.push([GL.models, fill(V.models, { list: src.models.join(', ') })]);
+      if (src.answers) lines.push([GL.answersIn, fill(V.answersIn, { dialect: PV.dialects[src.answers]?.word ?? src.answers })]);
+      if (src.offers.length) lines.push([GL.offers, fill(V.offers, { n: src.offers.length })]);
+      if (src.lock) lines.push([GL.lockRead, fill(V.lock, { lock: f.lock ?? src.lock })]);
     }
     body.push(`<div class="fld"><span>${esc(V.reads)}</span>${reads(lines)}</div>`);
     const missing = fields.some((/** @type {any} */ x) => !String(f[x.name] ?? '').trim());
@@ -361,22 +362,22 @@ export function pvEditorOf(S, D) {
   } else if (ed.id === 'pv-port' && d) {
     const V = W['pv-port'], src = readOf(D, d.kind, d.source), taken = partsOf(S, D).ports.filter((/** @type {any} */ x) => x.dependency === d.id).map((/** @type {any} */ x) => x.offer);
     const offers = (src?.offers ?? []).filter((/** @type {any} */ o) => !taken.includes(o.id));
-    body.push(head(fill(V.title, { name: d.name }), 'plug'), note(fill(V.note, { registry: src?.registry ?? '' })));
+    body.push(head(fill(V.title, { name: d.name }), GL.plug), note(fill(V.note, { registry: src?.registry ?? '' })));
     if (!offers.length) body.push(note(V.none));
     else {
-      body.push(`<div class="fld"><span>${esc(V.pick)}</span>${choices(S, 'offer', offers.map((/** @type {any} */ o) => ({ value: o.id, word: o.word, glyph: 'plug' })))}</div>`);
+      body.push(`<div class="fld"><span>${esc(V.pick)}</span>${choices(S, 'offer', offers.map((/** @type {any} */ o) => ({ value: o.id, word: o.word, glyph: GL.plug })))}</div>`);
       const o = offers.find((/** @type {any} */ x) => x.id === f.offer);
-      if (o) body.push(reads([['route', `${o.port} · ${o.provider}`], ['input-mark', `${V.given} · ${fieldsWord(o.given)}`], ['braces', `${V.answers} · ${o.answers.map((/** @type {any} */ a) => a.name).join(', ')}`], ['target', `${V.ends} · ${o.ends.map((/** @type {any} */ e) => e.id).join(', ')}`], ['refused', `${V.refusals} · ${o.refusals.join(', ') || V.noRefusals}`]]));
+      if (o) body.push(reads([[GL.port, `${o.port} · ${o.provider}`], [GL.given, `${V.given} · ${fieldsWord(o.given)}`], [GL.answers, `${V.answers} · ${o.answers.map((/** @type {any} */ a) => a.name).join(', ')}`], ['target', `${V.ends} · ${o.ends.map((/** @type {any} */ e) => e.id).join(', ')}`], ['refused', `${V.refusals} · ${o.refusals.join(', ') || V.noRefusals}`]]));
     }
     body.push(foot(D, V.ok, !offers.some((/** @type {any} */ o) => o.id === f.offer)));
   } else if (ed.id === 'pv-credential' && d) {
     const V = W['pv-credential'], k = kindOf(D, d), refused = findingOn(S, D, `dependency:${d.id}`, 'pv-credential');
     if (refused && refused.rule.severity === 'danger' && d.credential) {
-      body.push(head(fill(V.rotate, { name: d.name }), 'key'), note(fill(V.rotateNote, { why: d.observed?.why ?? '' })));
+      body.push(head(fill(V.rotate, { name: d.name }), GL.rotate), note(fill(V.rotateNote, { why: d.observed?.why ?? '' })));
       body.push(reads([[PV.credentials[d.credential.store].glyph, `${V.ref} · ${d.credential.ref ?? d.credential.account ?? ''}`]]));
       body.push(foot(D, V.okRotate));
     } else {
-      body.push(head(fill(V.title, { name: d.name }), 'key'));
+      body.push(head(fill(V.title, { name: d.name }), GL.key));
       const stores = [...k.credentials, ...Object.keys(PV.credentials).filter((c) => !k.credentials.includes(c))];
       body.push(`<div class="fld"><span>${esc(V.store)}</span>${choices(S, 'store', stores.map((/** @type {string} */ c) => ({ value: c, word: PV.credentials[c].word, glyph: PV.credentials[c].glyph })))}</div>`);
       if (f.store) body.push(note(PV.credentials[f.store].about));
@@ -388,13 +389,13 @@ export function pvEditorOf(S, D) {
     }
   } else if (ed.id === 'pv-settings' && d) {
     const V = W['pv-settings'], sets = settingsOf(D, d), why = findingOn(S, D, `dependency:${d.id}`, 'pv-settings') ? d.observed?.why : null;
-    body.push(head(fill(V.title, { name: d.name }), 'sliders'), note(why ?? V.note));
+    body.push(head(fill(V.title, { name: d.name }), GL.sliders), note(why ?? V.note));
     for (const s of sets) body.push(input(S, s.name, s.word, { mono: true, hint: s.hint }));
     // A setting may wait for what it names (a bucket the cutover creates); a number must read as one.
     body.push(foot(D, V.ok, sets.every((s) => !String(f[s.name] ?? '').trim()) || sets.some((s) => s.number && !(Number(f[s.name]) > 0))));
   } else if (ed.id === 'pv-scenario' && p) {
     const V = W['pv-scenario'], need = p.given.filter((/** @type {any} */ x) => x.required).map((/** @type {any} */ x) => x.name), a = argsIn(f.args);
-    body.push(head(fill(V.title, { word: p.word }), 'flask'), note(fill(V.note, { fields: fieldsWord(p.given) || '—' })));
+    body.push(head(fill(V.title, { word: p.word }), GL.flask), note(fill(V.note, { fields: fieldsWord(p.given) || '—' })));
     body.push(input(S, 'title', V.name, { hint: V.nameHint }));
     body.push(input(S, 'args', V.args, { lang: 'json', D, hint: fill(V.argsHint, { example: JSON.stringify(Object.fromEntries(need.map((/** @type {string} */ n) => [n, '…']))) }) }));
     body.push(input(S, 'then', V.then, { hint: V.thenHint }));
@@ -402,57 +403,57 @@ export function pvEditorOf(S, D) {
   } else if (ed.id === 'pv-verify') {
     const V = W['pv-verify'], list = toVerify(S, D);
     const name = d?.name ?? p?.word ?? '';
-    body.push(head(fill(V.title, { name }), 'verified'), note(V.note));
+    body.push(head(fill(V.title, { name }), GL.verified), note(V.note));
     /** @type {[string, string, string?][]} */
     const lines = [];
-    for (const q of list) { const b = verdictNow(S, D, q); for (const sc of q.scenarios) lines.push(b ? ['refused', `${sc.title} · ${fill(V.fails, { why: b.rule.title.toLowerCase() })}`, 'warn'] : ['verified', `${sc.title} · ${V.passes}`, 'ok']); }
+    for (const q of list) { const b = verdictNow(S, D, q); for (const sc of q.scenarios) lines.push(b ? [GL.fails, `${sc.title} · ${fill(V.fails, { why: b.rule.title.toLowerCase() })}`, 'warn'] : [GL.passes, `${sc.title} · ${V.passes}`, 'ok']); }
     body.push(lines.length ? reads(lines) : note(V.none));
     body.push(foot(D, V.ok, !list.length));
   } else if (ed.id === 'pv-import') {
     const V = W['pv-import'];
     let v; try { v = JSON.parse(f.json ?? ''); } catch { v = undefined; }
     const errs = v === undefined ? [{ at: '', message: W['pv-entry'].unreadable }] : importErrorsOf(v, S, D);
-    body.push(head(V.title, 'download'), note(V.note));
+    body.push(head(V.title, GL.download), note(V.note));
     body.push(`<label class="fld"><span>${esc(V.json)}</span>${editOf(D, 'json', f.json ?? '', 'data-t="input:json" data-form="json" rows="12"')}</label>`);
-    body.push(errs.length ? `<ul class="raw-errors">${errs.map((x) => `<li>${icon('alert')}<code>${esc(x.at || '/')}</code><span>${esc(x.message)}</span></li>`).join('')}</ul>` : `<p class="ed-note ok">${icon('check-circle')}${esc(V.holds)}</p>`);
+    body.push(errs.length ? `<ul class="raw-errors">${errs.map((x) => `<li>${icon(GL.alert)}<code>${esc(x.at || '/')}</code><span>${esc(x.message)}</span></li>`).join('')}</ul>` : `<p class="ed-note ok">${icon(GL.holds)}${esc(V.holds)}</p>`);
     body.push(foot(D, V.ok, errs.length > 0));
   } else if ((ed.id === 'pv-host' || ed.id === 'pv-port-raw') && d) {
     const V = W[ed.id];
     let v; try { v = JSON.parse(f.json ?? ''); } catch { v = undefined; }
     const errs = v === undefined ? [{ at: '', message: W['pv-entry'].unreadable }] : ed.id === 'pv-host' ? hostErrorsOf(v, D) : portErrorsOf(v, S, D);
-    body.push(head(fill(V.title, { name: d.name }), ed.id === 'pv-host' ? 'catalog' : 'plug'), note(V.note));
+    body.push(head(fill(V.title, { name: d.name }), ed.id === 'pv-host' ? GL.catalog : GL.plug), note(V.note));
     body.push(`<label class="fld"><span>${esc(V.json)}</span>${editOf(D, 'json', f.json ?? '', 'data-t="input:json" data-form="json" rows="12"')}</label>`);
-    body.push(errs.length ? `<ul class="raw-errors">${errs.map((x) => `<li>${icon('alert')}<code>${esc(x.at || '/')}</code><span>${esc(x.message)}</span></li>`).join('')}</ul>` : `<p class="ed-note ok">${icon('check-circle')}${esc(V.holds)}</p>`);
+    body.push(errs.length ? `<ul class="raw-errors">${errs.map((x) => `<li>${icon(GL.alert)}<code>${esc(x.at || '/')}</code><span>${esc(x.message)}</span></li>`).join('')}</ul>` : `<p class="ed-note ok">${icon(GL.holds)}${esc(V.holds)}</p>`);
     body.push(foot(D, V.ok, errs.length > 0));
   } else if (ed.id === 'pv-entry' && p) {
     const V = W['pv-entry'], k = kindOf(D, itemOf(S.E, null, 'dependency', p.dependency, D)), text = entryTextOf(S, D, p);
     let v = null; try { v = JSON.parse(text); } catch { v = undefined; }
     const found = v === undefined ? [{ severity: 'danger', at: '', message: V.unreadable }] : entryFindingsOf(v, D);
     const staged = Object.keys(offerOf(D, itemOf(S.E, null, 'dependency', p.dependency, D), p)?.entries ?? {});
-    body.push(head(fill(V.title, { word: p.word }), 'braces'), note(V.note));
-    body.push(`<div class="fld"><span>${esc(V.language)}</span>${choices(S, 'language', k.languages.map((/** @type {string} */ l) => ({ value: l, word: D.surface.providers.languages[l] ?? l, glyph: 'braces', off: '' })))}</div>`);
+    body.push(head(fill(V.title, { word: p.word }), GL.braces), note(V.note));
+    body.push(`<div class="fld"><span>${esc(V.language)}</span>${choices(S, 'language', k.languages.map((/** @type {string} */ l) => ({ value: l, word: D.surface.providers.languages[l] ?? l, glyph: GL.braces, off: '' })))}</div>`);
     body.push(note(staged.includes(f.language) ? fill(V.staged, { lang: D.surface.providers.languages[f.language] ?? f.language }) : fill(V.blank, { lang: D.surface.providers.languages[f.language] ?? f.language })));
     body.push(`<label class="fld"><span>${esc(V.json)}</span>${editOf(D, 'json', text, 'data-t="input:json" data-form="json" rows="14"')}</label>`);
-    body.push(found.length ? `<ul class="raw-errors">${found.slice(0, 12).map((x) => `<li class="sev-${x.severity}">${icon(x.severity === 'danger' ? 'alert' : x.severity === 'need' ? 'catalog' : 'finding')}<code>${esc(x.at || '/')}</code><span>${esc(x.message)}</span></li>`).join('')}</ul>` : `<p class="ed-note ok">${icon('check-circle')}${esc(fill(V.holds, { lang: D.surface.providers.languages[f.language] ?? f.language }))}</p>`);
+    body.push(found.length ? `<ul class="raw-errors">${found.slice(0, 12).map((x) => `<li class="sev-${x.severity}">${icon(x.severity === 'danger' ? GL.alert : x.severity === 'need' ? GL.catalog : GL.finding)}<code>${esc(x.at || '/')}</code><span>${esc(x.message)}</span></li>`).join('')}</ul>` : `<p class="ed-note ok">${icon(GL.holds)}${esc(fill(V.holds, { lang: D.surface.providers.languages[f.language] ?? f.language }))}</p>`);
     body.push(foot(D, V.ok, found.some((x) => x.severity === 'danger')));
   } else if (ed.id === 'pv-scaffold' && p) {
     const V = W['pv-scaffold'], dep = itemOf(S.E, null, 'dependency', p.dependency, D), o = offerOf(D, dep, p), taken = !!S.E.circuits[f.id];
-    body.push(head(fill(V.title, { word: p.word }), 'assembly'), note(V.note));
+    body.push(head(fill(V.title, { word: p.word }), GL.assembly), note(V.note));
     body.push(input(S, 'id', V.id, { mono: true, hint: V.idHint }));
-    if (o) body.push(reads([['input-mark', `${V.given} · ${o.words.intent}`], ['stages', `${V.when} · ${p.op} · ${p.provider}`], ['target', `${V.then} · ${o.words.outcome}`]]));
+    if (o) body.push(reads([[GL.given, `${V.given} · ${o.words.intent}`], [GL.when, `${V.when} · ${p.op} · ${p.provider}`], [GL.then, `${V.then} · ${o.words.outcome}`]]));
     if (o && ID.test(String(f.id ?? ''))) body.push(`<div class="fld"><span>${esc(V.specHead)}</span>${gherkinFileOf(D, gherkinOf(specOfPort(D, p, dep, String(f.id))))}</div>`);
-    if (taken) body.push(`<p class="ed-note warn">${icon('alert')}${esc(fill(V.taken, { id: f.id }))}</p>`);
+    if (taken) body.push(`<p class="ed-note warn">${icon(GL.taken)}${esc(fill(V.taken, { id: f.id }))}</p>`);
     body.push(foot(D, V.ok, !ID.test(String(f.id ?? '')) || taken || !o));
   } else if (ed.id === 'pv-refusal' && p) {
     const V = W['pv-refusal'];
-    body.push(head(fill(V.title, { word: p.word }), 'refused'), note(fill(V.note, { why: p.observed?.why ?? '' })));
+    body.push(head(fill(V.title, { word: p.word }), GL.refused), note(fill(V.note, { why: p.observed?.why ?? '' })));
     body.push(input(S, 'code', V.code, { mono: true, hint: V.codeHint }));
     if (p.circuit) body.push(note(fill(V.circuit, { cap: p.circuit })));
     body.push(foot(D, V.ok, !CODE.test(String(f.code ?? '')) || p.refusals.includes(f.code)));
   } else if (ed.id === 'pv-api' && d) {
     const V = W['pv-api'], obs = d.observed ?? {}, ports = partsOf(S, D).ports;
-    body.push(head(fill(V.title, { name: d.name }), 'difference'), note(fill(V.note, { why: obs.why ?? '' })));
-    body.push(reads([['release', fill(V.from, { was: d.source?.version ?? '—', now: obs.api?.version ?? '—' })], ...(obs.adds ?? []).map((/** @type {any} */ x) => /** @type {[string, string]} */ (['plus', fill(V.adds, { word: ports.find((/** @type {any} */ q) => q.id === x.port)?.word ?? x.port, name: x.name, type: x.type })]))]));
+    body.push(head(fill(V.title, { name: d.name }), GL.difference), note(fill(V.note, { why: obs.why ?? '' })));
+    body.push(reads([[GL.from, fill(V.from, { was: d.source?.version ?? '—', now: obs.api?.version ?? '—' })], ...(obs.adds ?? []).map((/** @type {any} */ x) => /** @type {[string, string]} */ (['plus', fill(V.adds, { word: ports.find((/** @type {any} */ q) => q.id === x.port)?.word ?? x.port, name: x.name, type: x.type })]))]));
     body.push(foot(D, V.ok));
   }
   return `<div class="editor" data-editor="${esc(ed.id)}">${body.join('')}</div>`;
@@ -646,7 +647,7 @@ export function pvPopupOf(S, D, t) {
   const found = providerFindingsOf(S, D).filter((f) => f.t === t);
   /** @type {[string, string][]} */
   const rows = [];
-  let title = key ?? '', g = 'cluster', go = Pw.open;
+  let title = key ?? '', g = GL.cluster, go = Pw.open;
   if (kind === 'dependency') {
     const d = itemOf(S.E, null, 'dependency', key, D), k = kindOf(D, d);
     title = d.name; g = k.glyph;
@@ -666,7 +667,7 @@ export function pvPopupOf(S, D, t) {
     rows.push([Pw.verdict, W.verdicts.listed], [Pw.digest, l?.digest ?? '—'], [Pw.about, d?.name ?? dep]);
   } else if (kind === 'add-pv') {
     const k = PV.kinds[key ?? ''];
-    title = fill(W.add, { one: k.one.toLowerCase() }); g = 'plus'; go = Pw.add;
+    title = fill(W.add, { one: k.one.toLowerCase() }); g = GL.add; go = Pw.add;
     rows.push([Pw.about, k.about]);
   }
   return `<b>${icon(g)}${esc(title)}</b><dl>${rows.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl>${found.map((f) => `<p class="sev-${f.rule.severity}">${icon(D.checks.severity[f.rule.severity].glyph)}${esc(f.rule.title)}</p>`).join('')}<em>${esc(go)}</em>`;

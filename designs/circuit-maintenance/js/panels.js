@@ -14,6 +14,7 @@
 import { esc } from './draw.js';
 import { fill } from './model.js';
 import { icon } from './lens.js';
+import GL from '../data/glyphs.json' with { type: 'json' };
 
 /** The repository's root, from this file (designs/circuit-maintenance/js/): where data/experience.json engine names its paths from. */
 const ROOT_URL = new URL('../../../', import.meta.url);
@@ -144,7 +145,7 @@ export function panelOf(D, sh, o = {}) {
     read = !!blocks?.length;
     body = read ? `<div class="cx-doc">${blocksOf(/** @type {any[]} */ (blocks))}</div>` : `<p class="xp-panel-ptr">${esc(sh.value ?? '')}</p>`;
   }
-  const note = read ? '' : `<small class="xp-panel-note">${icon(waits ? 'clock' : 'info')}${esc(waits ? W.waits : D.evidence?.read ? W.unbound : W.unread)}</small>`;
+  const note = read ? '' : `<small class="xp-panel-note">${icon(waits ? GL.waits : GL.evidence)}${esc(waits ? W.waits : D.evidence?.read ? W.unbound : W.unread)}</small>`;
   const form = sh.chart ? D.vocab.charts.find((/** @type {any} */ c) => c.id === sh.chart.form) : null;
   return `<div class="cx-val cx-as-${esc(sh.as)} cx-wide-${sh.wide ? 'true' : 'false'} xp-panel${read ? ' is-read' : ' is-unread'}"><div class="cx-val-label">${icon(sh.glyph)}<span>${esc(sh.label)}</span>${sh.unit ? `<span class="cx-unit">${esc(sh.unit)}</span>` : ''}${form ? `<span class="xp-panel-form" title="${esc(form.meaning)}">${icon(form.glyph)}${esc(form.id)}</span>` : ''}</div>${o.from ? `<small class="xp-panel-from">${esc(o.from)}</small>` : ''}<div class="cx-val-v">${body}</div>${note}</div>`;
 }
@@ -152,8 +153,8 @@ export function panelOf(D, sh, o = {}) {
 /** What the preview reads, said once at the top of the page. @param {any} D */
 export function readOf(D) {
   const W = D.surface.xp.panel, ev = D.evidence;
-  if (ev?.read) return `<p class="xp-read is-read">${icon('flask')}<span>${esc(fill(W.read, { label: ev.read.label }))}</span><span class="pop" role="tooltip"><b>${esc(ev.read.label)}</b><span>${esc(fill(W.readPop, { through: ev.read.through, at: ev.read.at }))}</span></span></p>`;
-  return `<p class="xp-read">${icon('info')}<span>${esc(fill(W.notRead, { because: ev?.because ?? '' }))}</span></p>`;
+  if (ev?.read) return `<p class="xp-read is-read">${icon(GL.flask)}<span>${esc(fill(W.read, { label: ev.read.label }))}</span><span class="pop" role="tooltip"><b>${esc(ev.read.label)}</b><span>${esc(fill(W.readPop, { through: ev.read.through, at: ev.read.at }))}</span></span></p>`;
+  return `<p class="xp-read">${icon(GL.notRead)}<span>${esc(fill(W.notRead, { because: ev?.because ?? '' }))}</span></p>`;
 }
 
 // ------------------------------------------------------------------ reuse, and the sources beneath a step

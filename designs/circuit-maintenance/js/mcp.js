@@ -15,6 +15,7 @@ import { btn, choices, foot, gherkinFileOf, icon, input, partOf } from './lens.j
 import { gherkinOf, toolOfFeature } from './feature.js';
 import { paintOf } from '../../coding-agent/js/syntax.js';
 import { chipBox, miniOf } from './ontology.js';
+import GL from '../data/glyphs.json' with { type: 'json' };
 
 /** @param {any} v */
 const cmd = (v) => esc(JSON.stringify(v));
@@ -271,7 +272,7 @@ export function drawMcp(S, D) {
     const M = L.model, top = y;
     let x = x0;
     const first = P.roles[0];
-    body.push(link('net:objective', first ? { mcp: `model:${first.id}` } : { go: 'mcp' }, 'chip mc net', W.network.objective, `${chipBox(x, y, M.w, M.h)}${glyph('target', x + 12, y + 12, 20, 'chip-g')}<text class="chip-name" x="${x + 40}" y="${y + 28}">${esc(W.network.objective)}</text><text class="chip-n" x="${x + 14}" y="${y + 56}">${esc(cut(S.form?.objective || W.network.objectiveSub, M.w - 28, 11.5))}</text>`));
+    body.push(link('net:objective', first ? { mcp: `model:${first.id}` } : { go: 'mcp' }, 'chip mc net', W.network.objective, `${chipBox(x, y, M.w, M.h)}${glyph(GL.objective, x + 12, y + 12, 20, 'chip-g')}<text class="chip-name" x="${x + 40}" y="${y + 28}">${esc(W.network.objective)}</text><text class="chip-n" x="${x + 14}" y="${y + 56}">${esc(cut(S.form?.objective || W.network.objectiveSub, M.w - 28, 11.5))}</text>`));
     x += M.w;
     for (const r of P.roles) {
       const chain = (S.E.roles ?? []).filter((/** @type {any} */ o) => live(o) && o.capability === r.capability).sort((a, b) => (a.tools ? 0 : 1) - (b.tools ? 0 : 1));
@@ -280,14 +281,14 @@ export function drawMcp(S, D) {
         const t = `model:${o.id}`, sev = worst(t), T = o.tools;
         body.push(arrow(x + 3, y + M.h / 2, x + M.arrow - 3));
         x += M.arrow;
-        body.push(link(t, { mcp: t }, `chip mc mdl${o._state ? ` st-${o._state}` : ''}`, fill(W.roleAria, { id: o.id, model: m?.model ?? m?.name ?? o.selection }), `${chipBox(x, y, M.w, M.h)}${glyph(m?.glyph ?? 'sparkle', x + 12, y + 12, 20, 'chip-g')}<text class="chip-name" x="${x + 40}" y="${y + 28}">${esc(cut(T ? W.network.selects : W.network.fills, M.w - 80, 14))}</text><text class="chip-end" x="${x + M.w - 12}" y="${y + 28}" text-anchor="end">${esc(cut(m?.model ?? m?.name ?? o.selection, 120, 12.5))}</text><text class="chip-n" x="${x + 14}" y="${y + 52}">${esc(cut(o.id, M.w - 28, 11.5))}</text><text class="chip-n" x="${x + 14}" y="${y + 72}">${esc(cut(T ? fill(W.network.config, { from: W.from[T.from], rank: W.rank[T.rank], page: T.page, s: (T.servers ?? []).length }) : fill(W.network.via, { via: o.via }), M.w - 28, 11.5))}</text>${badge(sev, x + M.w - 16, y + M.h - 16)}`));
+        body.push(link(t, { mcp: t }, `chip mc mdl${o._state ? ` st-${o._state}` : ''}`, fill(W.roleAria, { id: o.id, model: m?.model ?? m?.name ?? o.selection }), `${chipBox(x, y, M.w, M.h)}${glyph(m?.glyph ?? GL.selects, x + 12, y + 12, 20, 'chip-g')}<text class="chip-name" x="${x + 40}" y="${y + 28}">${esc(cut(T ? W.network.selects : W.network.fills, M.w - 80, 14))}</text><text class="chip-end" x="${x + M.w - 12}" y="${y + 28}" text-anchor="end">${esc(cut(m?.model ?? m?.name ?? o.selection, 120, 12.5))}</text><text class="chip-n" x="${x + 14}" y="${y + 52}">${esc(cut(o.id, M.w - 28, 11.5))}</text><text class="chip-n" x="${x + 14}" y="${y + 72}">${esc(cut(T ? fill(W.network.config, { from: W.from[T.from], rank: W.rank[T.rank], page: T.page, s: (T.servers ?? []).length }) : fill(W.network.via, { via: o.via }), M.w - 28, 11.5))}</text>${badge(sev, x + M.w - 16, y + M.h - 16)}`));
         x += M.w;
       }
     }
     const call = D.mcp.circuits.call;
     body.push(arrow(x + 3, y + M.h / 2, x + M.arrow - 3));
     x += M.arrow;
-    body.push(link('net:call', { open: call, from: 'mcp' }, 'chip mc net', fill(W.circuitAria, { id: call }), `${chipBox(x, y, M.w, M.h)}${glyph('connect', x + 12, y + 12, 20, 'chip-g')}<text class="chip-name" x="${x + 40}" y="${y + 28}">${esc(W.network.calls)}</text><text class="chip-n" x="${x + 14}" y="${y + 52}">${esc(cut(call, M.w - 28, 11.5))}</text>`));
+    body.push(link('net:call', { open: call, from: 'mcp' }, 'chip mc net', fill(W.circuitAria, { id: call }), `${chipBox(x, y, M.w, M.h)}${glyph(GL.connect, x + 12, y + 12, 20, 'chip-g')}<text class="chip-name" x="${x + 40}" y="${y + 28}">${esc(W.network.calls)}</text><text class="chip-n" x="${x + 14}" y="${y + 52}">${esc(cut(call, M.w - 28, 11.5))}</text>`));
     x += M.w;
     body.push(arrow(x + 3, y + M.h / 2, x + M.arrow - 3));
     x += M.arrow;
@@ -367,10 +368,10 @@ export function mcpLensOf(S, D) {
     head = headOf(S, D, { glyph: D.kinds.kinds.tool.glyph, title: t.title ?? t.name, sub: `${t.name} · ${s?.server.title ?? s?.server.name ?? t.server}`, tone: vd === 'verified' ? 'green' : 'violet', item: t, found: fs });
     tiles.push(tile('tl-server', { ...T.server, value: s?.server.title ?? s?.server.name ?? t.server, sub: hostOf(s?.endpoint.url), go: { mcp: `server:${t.server}` } }));
     tiles.push(tile('tl-does', { ...T.does, value: t.description ?? '—', tone: fs.some((f) => f.rule.repair.editor === 'mcp-reread') ? 'warn' : 'plain', pop: t.description ?? '—' }));
-    tiles.push(tile('tl-reads', { ...T.reads, glyph: t.readOnly ? 'eye' : 'pencil', value: t.readOnly ? T.reads.only : T.reads.changes }));
+    tiles.push(tile('tl-reads', { ...T.reads, glyph: t.readOnly ? GL.only : GL.pencil, value: t.readOnly ? T.reads.only : T.reads.changes }));
     tiles.push(tile('tl-input', { ...T.input, value: fill(T.input.value, { n: t.fields.length, r: t.fields.filter((/** @type {any} */ f) => f.required).length }), sub: t.fields.map((/** @type {any} */ f) => f.name).join(', ') || T.input.none, pop: `${t.fields.map((/** @type {any} */ f) => `${f.name} · ${f.type}${f.required ? ` · ${T.input.required}` : ''}`).join('\n')}\n\n${t.input ?? ''}` }));
-    for (const sc of t.scenarios) tiles.push(tile(`tl-sc:${sc.id}`, { ...T.scenario, glyph: sc.verdict === 'PASS' ? 'verified' : 'flask', value: sc.verdict ? fill(T.scenario.value, { verdict: sc.verdict, held: sc.held, of: sc.expect }) : T.scenario.declared, sub: sc.title, tone: sc.verdict === 'PASS' ? 'ok' : sc.verdict ? 'danger' : 'plain', pop: `${sc.given}\n${sc.when}\n${sc.then}\n\n${JSON.stringify(sc.arguments)}` }));
-    if (!t.scenarios.length) tiles.push(tile('tl-sc-none', { ...T.scenario, glyph: 'flask', value: T.scenario.none, sub: T.scenario.noneSub, tone: 'warn' }));
+    for (const sc of t.scenarios) tiles.push(tile(`tl-sc:${sc.id}`, { ...T.scenario, glyph: sc.verdict === 'PASS' ? GL.value : GL.flask, value: sc.verdict ? fill(T.scenario.value, { verdict: sc.verdict, held: sc.held, of: sc.expect }) : T.scenario.declared, sub: sc.title, tone: sc.verdict === 'PASS' ? 'ok' : sc.verdict ? 'danger' : 'plain', pop: `${sc.given}\n${sc.when}\n${sc.then}\n\n${JSON.stringify(sc.arguments)}` }));
+    if (!t.scenarios.length) tiles.push(tile('tl-sc-none', { ...T.scenario, glyph: GL.flask, value: T.scenario.none, sub: T.scenario.noneSub, tone: 'warn' }));
     if (fs.some((f) => f.rule.repair.editor === 'mcp-reread')) acts.push(act(S, D, 'mcp-reread', { mcp: `server:${t.server}`, ed: 'mcp-reread' }));
     acts.push(act(S, D, 'mcp-scenario'));
     // The call fills the call circuit's input from the tool (catalogue callInput): its server, its name, and its passing scenario's arguments.
@@ -379,7 +380,7 @@ export function mcpLensOf(S, D) {
     acts.push(act(S, D, 'mcp-call', { open: s?.mechanism ?? D.mcp.circuits.call, from: 'mcp', run: true, with: Object.fromEntries(Object.entries(D.mcp.callInput).map(([field, k]) => [`in-${field}`, from[/** @type {string} */ (k)]])) }));
   } else if (kind === 'group') {
     const list = groupsOf(P.entries, D).find((g) => g.verb === key)?.list ?? [];
-    head = headOf(S, D, { glyph: 'catalog', title: groupWord(D, key ?? ''), sub: fill(key === FEW ? W.fewSub : W.groupSub, { n: list.length }), tone: 'blue' });
+    head = headOf(S, D, { glyph: GL.few, title: groupWord(D, key ?? ''), sub: fill(key === FEW ? W.fewSub : W.groupSub, { n: list.length }), tone: 'blue' });
     const most = D.look.mcp.where;
     for (const e of list.slice(0, most)) tiles.push(tile(`gp:${e.id}`, { ...T.entry, value: e.id, sub: e.intent ?? '', tone: of(`entry:${e.id}`).length ? 'warn' : 'plain', go: { mcp: `entry:${e.id}` } }));
     if (list.length > most) tiles.push(tile('gp-more', { ...T.more, value: fill(T.more.value, { n: list.length - most }), pop: list.slice(most).map((/** @type {any} */ e) => e.id).join('\n') }));
@@ -391,7 +392,7 @@ export function mcpLensOf(S, D) {
     e.inquiries.forEach((/** @type {string} */ q, /** @type {number} */ k) => tiles.push(tile(`en-q${k}`, { ...T.example, value: q, pop: q })));
     if (!e.inquiries.length) tiles.push(tile('en-q-none', { ...T.example, value: T.example.none, sub: T.example.noneSub, tone: 'warn' }));
     tiles.push(tile('en-words', { ...T.words, value: e.keywords.length ? e.keywords.join(', ') : T.words.none, sub: fill(T.words.sub, { id: [...matchOf({ ...e, keywords: [] }, R)].join(', ') }), tone: e.keywords.length ? 'ok' : 'plain' }));
-    tiles.push(tile('en-select', { ...T.select, glyph: e.excluded ? 'lock' : e.selectable ? 'check-circle' : 'alert', value: e.excluded ? T.select.held : e.selectable ? T.select.yes : T.select.no, sub: fill(T.select.sub, e), tone: e.excluded ? 'plain' : e.selectable ? 'ok' : 'danger' }));
+    tiles.push(tile('en-select', { ...T.select, glyph: e.excluded ? GL.held : e.selectable ? GL.checkCircle : GL.alert, value: e.excluded ? T.select.held : e.selectable ? T.select.yes : T.select.no, sub: fill(T.select.sub, e), tone: e.excluded ? 'plain' : e.selectable ? 'ok' : 'danger' }));
     for (const r of P.roles) {
       const o = offerOf(S, D, r, S.form?.objective ?? '');
       const at = o.order.findIndex((x) => x.e.id === e.id);
@@ -399,7 +400,7 @@ export function mcpLensOf(S, D) {
     }
     // A capability offered to models is its tool, projected from its feature spec (js/feature.js toolOfFeature): the tool beside the spec.
     const sp = S.E.circuits[e.id]?.feature;
-    if (sp) extra += `<section class="lk-reveal" data-t="mcp-tool-spec"><div class="lk-spec"><small>${icon('file')}${esc(W.toolFrom)}</small>${gherkinFileOf(D, gherkinOf(sp))}</div><div class="lk-arrow" aria-hidden="true">${icon('arrow-right')}<small>${esc(W.toolBecomes)}</small></div><div class="lk-sej"><pre class="sej-out">${paintOf(D, 'json', JSON.stringify(toolOfFeature(sp), null, 2))}</pre></div></section>`;
+    if (sp) extra += `<section class="lk-reveal" data-t="mcp-tool-spec"><div class="lk-spec"><small>${icon(GL.toolFrom)}${esc(W.toolFrom)}</small>${gherkinFileOf(D, gherkinOf(sp))}</div><div class="lk-arrow" aria-hidden="true">${icon(GL.toolBecomes)}<small>${esc(W.toolBecomes)}</small></div><div class="lk-sej"><pre class="sej-out">${paintOf(D, 'json', JSON.stringify(toolOfFeature(sp), null, 2))}</pre></div></section>`;
     acts.push(act(S, D, 'mcp-examples'));
     acts.push(act(S, D, 'mcp-keywords'));
     if (S.E.circuits[e.id]) acts.push(act(S, D, 'mcp-open', { open: e.id, from: 'mcp' }));
@@ -407,8 +408,8 @@ export function mcpLensOf(S, D) {
     const r = (S.E.roles ?? []).find((/** @type {any} */ x) => x.id === key && live(x));
     const m = modelsOf(S.E, D).find((/** @type {any} */ q) => q.id === r?.selection);
     const fs = of(S.sel ?? '');
-    head = headOf(S, D, { glyph: m?.glyph ?? 'sparkle', title: r.id, sub: fill(W.roleSub, { model: m?.model ?? m?.name ?? r.selection, cap: r.capability }), tone: 'magenta', item: r, found: fs });
-    tiles.push(tile('md-model', { ...T.model, glyph: m?.glyph ?? 'sparkle', value: m?.model ?? m?.name ?? r.selection, sub: `${m?.name ?? ''} · ${r.via}`, pop: r.instructions, go: { open: r.capability, sel: `model:${r.id}`, from: 'mcp' } }));
+    head = headOf(S, D, { glyph: m?.glyph ?? GL.role, title: r.id, sub: fill(W.roleSub, { model: m?.model ?? m?.name ?? r.selection, cap: r.capability }), tone: 'magenta', item: r, found: fs });
+    tiles.push(tile('md-model', { ...T.model, glyph: m?.glyph ?? GL.sparkle, value: m?.model ?? m?.name ?? r.selection, sub: `${m?.name ?? ''} · ${r.via}`, pop: r.instructions, go: { open: r.capability, sel: `model:${r.id}`, from: 'mcp' } }));
     if (r.tools) {
       const o = offerOf(S, D, r, S.form?.objective ?? ''), Tt = r.tools;
       tiles.push(tile('md-from', { ...T.from, value: W.from[Tt.from], sub: fill(T.from.sub, { n: o.pool.length, x: P.entries.filter((/** @type {any} */ e) => e.excluded).length }), pop: Tt.from === 'granted' ? (Tt.granted.join('\n') || T.from.none) : T.from.about }));
@@ -422,7 +423,7 @@ export function mcpLensOf(S, D) {
     const by = ORDER.map((s) => found.filter((f) => f.rule.severity === s).length);
     const surfaced = D.mcp.registry.stages.find((/** @type {any} */ x) => x.id === 'surfaces')?.n ?? 0;
     const firstOf = (/** @type {string} */ rule) => found.find((f) => f.rule.id === rule)?.t ?? null;
-    head = headOf(S, D, { glyph: 'catalog', title: W.title, sub: fill(W.lensSub, { n: found.length, model: D.mcp.source.model }), tone: 'blue' });
+    head = headOf(S, D, { glyph: GL.lens, title: W.title, sub: fill(W.lensSub, { n: found.length, model: D.mcp.source.model }), tone: 'blue' });
     tiles.push(tile('ov-offered', { ...T.offered, value: String(tools.length), sub: fill(T.offered.sub, { n: P.entries.length, x: P.entries.filter((/** @type {any} */ e) => e.excluded).length }), go: P.roles[0] ? { mcp: `model:${P.roles[0].id}` } : undefined }));
     tiles.push(tile('ov-servers', { ...T.servers, value: String(P.servers.length), sub: fill(T.servers.sub, { t: P.tools.length, v: P.tools.filter((/** @type {any} */ t) => verdictOf(t) === 'verified').length }), go: { mcp: 'stage:connections' } }));
     tiles.push(tile('ov-surfaced', { ...T.surfaced, value: String(surfaced - P.servers.length), sub: fill(T.surfaced.sub, { n: surfaced }), go: { mcp: 'stage:surfaces' } }));
@@ -439,17 +440,17 @@ export function mcpLensOf(S, D) {
 /** Try an objective on a selecting role: its words, the first page its model is offered, and the server tools reached through the call. @param {any} S @param {any} D @param {any} r @param {any} o */
 function tryOf(S, D, r, o) {
   const W = D.surface.mcp.try, R = D.mcp.ranking;
-  const box = `<label class="fld mc-try"><span>${icon('target')}${esc(W.label)}</span><input data-t="input:objective" data-form="objective" value="${esc(S.form?.objective ?? '')}" placeholder="${esc(W.hint)}" autocomplete="off" spellcheck="false"></label>`;
+  const box = `<label class="fld mc-try"><span>${icon(GL.target)}${esc(W.label)}</span><input data-t="input:objective" data-form="objective" value="${esc(S.form?.objective ?? '')}" placeholder="${esc(W.hint)}" autocomplete="off" spellcheck="false"></label>`;
   const words = o.words.length ? `<div class="mc-words">${o.words.map((/** @type {string} */ w) => `<span class="chip${o.first.some((/** @type {any} */ x) => x.hit.includes(w)) ? ' hit' : ''}">${esc(w)}</span>`).join('')}</div>` : '';
   /** @type {string[]} */
   const tiles = [];
-  o.first.slice(0, D.look.mcp.offer).forEach((/** @type {any} */ x, /** @type {number} */ k) => tiles.push(tile(`try:${x.e.id}`, { word: fill(W.at, { n: k + 1 }), glyph: x.e.id === o.call ? 'connect' : D.kinds.kinds.entry.glyph, value: x.e.id, sub: x.hit.length ? fill(W.matched, { words: x.hit.join(', ') }) : W.byId, tone: x.hit.length ? 'ok' : 'plain', pop: `${x.e.intent ?? ''}\n\n${x.e.inquiries.join('\n')}`, go: { mcp: `entry:${x.e.id}` } })));
+  o.first.slice(0, D.look.mcp.offer).forEach((/** @type {any} */ x, /** @type {number} */ k) => tiles.push(tile(`try:${x.e.id}`, { word: fill(W.at, { n: k + 1 }), glyph: x.e.id === o.call ? GL.entry : D.kinds.kinds.entry.glyph, value: x.e.id, sub: x.hit.length ? fill(W.matched, { words: x.hit.join(', ') }) : W.byId, tone: x.hit.length ? 'ok' : 'plain', pop: `${x.e.intent ?? ''}\n\n${x.e.inquiries.join('\n')}`, go: { mcp: `entry:${x.e.id}` } })));
   const rest = o.first.length - Math.min(o.first.length, D.look.mcp.offer);
-  if (rest) tiles.push(tile('try-rest', { word: W.rest, glyph: 'rows', value: fill(W.restValue, { n: rest }), sub: fill(W.restSub, { pages: o.pages, n: o.order.length }), pop: o.first.slice(D.look.mcp.offer).map((/** @type {any} */ x) => x.e.id).join('\n') }));
+  if (rest) tiles.push(tile('try-rest', { word: W.rest, glyph: GL.restValue, value: fill(W.restValue, { n: rest }), sub: fill(W.restSub, { pages: o.pages, n: o.order.length }), pop: o.first.slice(D.look.mcp.offer).map((/** @type {any} */ x) => x.e.id).join('\n') }));
   const callAt = o.at < 0 ? W.callOut : o.at < r.tools.page ? fill(W.callIn, { n: o.at + 1 }) : fill(W.callLater, { page: Math.floor(o.at / r.tools.page) + 1 });
-  tiles.push(tile('try-call', { word: W.call, glyph: 'connect', value: callAt, sub: o.fits.length ? fill(W.fits, { tools: o.fits.map((/** @type {any} */ x) => x.t.name).join(', ') }) : o.reach.length ? fill(W.reaches, { n: o.reach.length }) : W.reachesNone, tone: o.at >= 0 && o.at < r.tools.page && o.fits.length ? 'ok' : o.reach.length ? 'plain' : 'warn', pop: o.reach.map((/** @type {any} */ t) => `${t.name} · ${t.server}`).join('\n') || W.reachesNone, go: { mcp: `entry:${o.call}` } }));
+  tiles.push(tile('try-call', { word: W.call, glyph: GL.fits, value: callAt, sub: o.fits.length ? fill(W.fits, { tools: o.fits.map((/** @type {any} */ x) => x.t.name).join(', ') }) : o.reach.length ? fill(W.reaches, { n: o.reach.length }) : W.reachesNone, tone: o.at >= 0 && o.at < r.tools.page && o.fits.length ? 'ok' : o.reach.length ? 'plain' : 'warn', pop: o.reach.map((/** @type {any} */ t) => `${t.name} · ${t.server}`).join('\n') || W.reachesNone, go: { mcp: `entry:${o.call}` } }));
   const say = !S.form?.objective ? W.empty : o.ranked ? fill(W.ranked, { ids: o.order.slice(0, Math.min(o.ranked, 3)).map((/** @type {any} */ x) => x.e.id).join(', '), more: o.ranked > 3 ? fill(W.rankedMore, { n: o.ranked - 3 }) : '' }) : fill(W.none, { words: o.words.join(', ') || '—' });
-  return `<div class="mc-trybox"><div class="mc-tryhead">${box}${words}<p class="mc-say">${esc(say)}</p></div><div class="tiles">${tiles.join('')}</div><p class="mc-rule">${icon('info')}${esc(fill(W.rule, { page: r.tools.page, min: R.minWord }))}</p></div>`;
+  return `<div class="mc-trybox"><div class="mc-tryhead">${box}${words}<p class="mc-say">${esc(say)}</p></div><div class="tiles">${tiles.join('')}</div><p class="mc-rule">${icon(GL.rule)}${esc(fill(W.rule, { page: r.tools.page, min: R.minWord }))}</p></div>`;
 }
 
 // ------------------------------------------------------------------ editors
@@ -489,37 +490,37 @@ export function mcpEditorOf(S, D) {
   if (ed.id === 'mcp-reread') {
     const s = itemOf(S.E, null, 'server', ed.key, D), table = D.checks.decodings.cp1252;
     const pairs = [s.instructions, ...partsOf(S, D).tools.filter((/** @type {any} */ t) => t.server === ed.key).map((/** @type {any} */ t) => t.description)].filter((x) => x && redecode(x, table) && redecode(x, table) !== x);
-    body.push(head(W['mcp-reread'].title, 'reconcile'), `<p class="ed-note">${esc(fill(W['mcp-reread'].note, { n: pairs.length }))}</p>`);
+    body.push(head(W['mcp-reread'].title, GL.mcpReread), `<p class="ed-note">${esc(fill(W['mcp-reread'].note, { n: pairs.length }))}</p>`);
     for (const p of pairs.slice(0, 3)) { const m = /.{0,40}(?:â€|â†|Ã).{0,40}/.exec(p)?.[0] ?? p.slice(0, 80); body.push(`<div class="mc-diff"><del>${esc(m)}</del><ins>${esc(redecode(m, table) ?? m)}</ins></div>`); }
     body.push(foot(D, W['mcp-reread'].ok, !pairs.length));
   } else if (ed.id === 'mcp-scenario') {
     const t = itemOf(S.E, null, 'tool', ed.key, D);
     const need = t.fields.filter((/** @type {any} */ x) => x.required).map((/** @type {any} */ x) => x.name);
     const a = argsIn(f.args);
-    body.push(head(fill(W['mcp-scenario'].title, { name: t.name }), 'flask'), `<p class="ed-note">${esc(fill(W['mcp-scenario'].note, { fields: t.fields.map((/** @type {any} */ x) => `${x.name}${x.required ? '*' : ''} (${x.type})`).join(', ') || '—' }))}</p>`);
+    body.push(head(fill(W['mcp-scenario'].title, { name: t.name }), GL.mcpScenario), `<p class="ed-note">${esc(fill(W['mcp-scenario'].note, { fields: t.fields.map((/** @type {any} */ x) => `${x.name}${x.required ? '*' : ''} (${x.type})`).join(', ') || '—' }))}</p>`);
     body.push(input(S, 'title', W['mcp-scenario'].name, { hint: W['mcp-scenario'].nameHint }));
     body.push(input(S, 'args', W['mcp-scenario'].args, { lang: 'json', D, hint: fill(W['mcp-scenario'].argsHint, { example: JSON.stringify(Object.fromEntries(need.map((/** @type {string} */ n) => [n, '…']))) }) }));
     body.push(input(S, 'then', W['mcp-scenario'].then, { hint: W['mcp-scenario'].thenHint }));
     body.push(foot(D, W['mcp-scenario'].ok, !String(f.title ?? '').trim() || !a || need.some((/** @type {string} */ n) => a[n] === undefined || a[n] === '') || !String(f.then ?? '').trim()));
   } else if (ed.id === 'mcp-examples') {
-    body.push(head(fill(W['mcp-examples'].title, { id: ed.key }), 'question'), `<p class="ed-note">${esc(W['mcp-examples'].note)}</p>`);
+    body.push(head(fill(W['mcp-examples'].title, { id: ed.key }), GL.mcpExamples), `<p class="ed-note">${esc(W['mcp-examples'].note)}</p>`);
     for (const n of ['q1', 'q2', 'q3']) body.push(input(S, n, fill(W['mcp-examples'].q, { n: n.slice(1) }), { hint: W['mcp-examples'].hint }));
     body.push(foot(D, W['mcp-examples'].ok, !['q1', 'q2', 'q3'].some((n) => String(f[n] ?? '').trim())));
   } else if (ed.id === 'mcp-keywords') {
     const e = itemOf(S.E, null, 'entry', ed.key, D), R = D.mcp.ranking;
-    body.push(head(fill(W['mcp-keywords'].title, { id: ed.key }), 'key'), `<p class="ed-note">${esc(fill(W['mcp-keywords'].note, { id: [...matchOf({ ...e, keywords: [] }, R)].join(', ') }))}</p>`);
+    body.push(head(fill(W['mcp-keywords'].title, { id: ed.key }), GL.mcpKeywords), `<p class="ed-note">${esc(fill(W['mcp-keywords'].note, { id: [...matchOf({ ...e, keywords: [] }, R)].join(', ') }))}</p>`);
     body.push(input(S, 'keywords', W['mcp-keywords'].words, { hint: W['mcp-keywords'].hint }));
     const got = keywordsIn(f.keywords);
     if (got.length) body.push(`<div class="mc-words">${got.map((w) => `<span class="chip hit">${esc(w)}</span>`).join('')}</div>`);
     body.push(foot(D, W['mcp-keywords'].ok, got.join(',') === (e?.keywords ?? []).join(',')));
   } else if (ed.id === 'mcp-tools') {
     const r = (S.E.roles ?? []).find((/** @type {any} */ x) => x.id === ed.key && live(x)), V = W['mcp-tools'], P = partsOf(S, D);
-    body.push(head(fill(V.title, { id: r.id }), 'sliders'), `<p class="ed-note">${esc(V.note)}</p>`);
-    body.push(`<div class="fld"><span>${esc(V.from)}</span>${choices(S, 'from', Object.entries(D.surface.mcp.from).map(([value, word]) => ({ value, word: /** @type {string} */ (word), glyph: value === 'catalogue' ? 'catalog' : 'key' })))}</div>`);
+    body.push(head(fill(V.title, { id: r.id }), GL.sliders), `<p class="ed-note">${esc(V.note)}</p>`);
+    body.push(`<div class="fld"><span>${esc(V.from)}</span>${choices(S, 'from', Object.entries(D.surface.mcp.from).map(([value, word]) => ({ value, word: /** @type {string} */ (word), glyph: value === 'catalogue' ? GL.catalog : GL.key })))}</div>`);
     if (f.from === 'granted') body.push(input(S, 'granted', V.granted, { mono: true, hint: V.grantedHint }));
     for (const s of P.servers) body.push(`<div class="fld"><span>${esc(fill(V.server, { name: s.server.title ?? s.server.name ?? s.id, n: P.tools.filter((/** @type {any} */ t) => t.server === s.id).length }))}</span>${choices(S, `srv:${srvKey(s)}`, [{ value: 'yes', word: V.yes }, { value: 'no', word: V.no }])}</div>`);
     body.push(`<div class="fld"><span>${esc(V.verified)}</span>${choices(S, 'verified', [{ value: 'yes', word: V.verifiedOnly }, { value: 'no', word: V.everyTool }])}</div>`);
-    body.push(`<div class="fld"><span>${esc(V.rank)}</span>${choices(S, 'rank', Object.entries(D.surface.mcp.rank).map(([value, word]) => ({ value, word: /** @type {string} */ (word), glyph: value === 'relevance' ? 'trend' : 'list' })))}</div>`);
+    body.push(`<div class="fld"><span>${esc(V.rank)}</span>${choices(S, 'rank', Object.entries(D.surface.mcp.rank).map(([value, word]) => ({ value, word: /** @type {string} */ (word), glyph: value === 'relevance' ? GL.trend : GL.list })))}</div>`);
     body.push(`<div class="fld"><span>${esc(V.page)}</span>${choices(S, 'page', D.look.mcp.pages.map((/** @type {number} */ n) => ({ value: String(n), word: String(n) })))}</div>`);
     body.push(foot(D, V.ok, f.from === 'granted' && !String(f.granted ?? '').trim()));
   }
@@ -572,7 +573,7 @@ export function mcpPopupOf(S, D, t) {
   const found = mcpFindingsOf(S, D).filter((f) => f.t === t);
   /** @type {[string, string][]} */
   const rows = [];
-  let title = key ?? '', g = 'catalog';
+  let title = key ?? '', g = GL.catalog;
   if (kind === 'mc') { const c = S.E.circuits[key ?? '']; g = D.kinds.kinds.capability.glyph; rows.push([Pw.intent, cut(c?.words?.intent ?? '', 300, 10)], [Pw.steps, String((c?.operations ?? []).length)]); }
   else if (kind === 'stage') { const st = D.mcp.registry.stages.find((/** @type {any} */ x) => x.id === key), w = W.stages[key ?? '']; title = w.word; g = w.glyph; rows.push([Pw.kind, st.kind], [Pw.count, st.of != null ? fill(W.ofN, st) : String(st.n)]); if (st.by) rows.push([Pw.by, st.by.map((/** @type {any} */ b) => `${b.source} ${b.n}`).join(', ')]); rows.push([Pw.about, w.about]); }
   else if (kind === 'server') { const s = itemOf(S.E, null, 'server', key, D); title = s.server.title ?? s.server.name ?? s.id; g = D.kinds.kinds.server.glyph; rows.push([Pw.endpoint, s.endpoint.url], [Pw.transport, s.endpoint.transport], [Pw.exchange, s.exchange], [Pw.protocol, `${s.server.protocol ?? '—'} · ${s.server.version ?? '—'}`], [Pw.tools, String(P.tools.filter((/** @type {any} */ x) => x.server === key).length)]); }
@@ -584,7 +585,7 @@ export function mcpPopupOf(S, D, t) {
     const r = roleSel(S, P);
     if (r) { const o = offerOf(S, D, r, S.form?.objective ?? ''); const at = o.order.findIndex((x) => x.e.id === e.id); rows.push([Pw.offered, at < 0 ? W.tiles.offer.out : fill(W.tiles.offer.value, { n: at + 1, page: Math.floor(at / r.tools.page) + 1 })]); }
   }
-  else if (kind === 'model') { const r = (S.E.roles ?? []).find((/** @type {any} */ x) => x.id === key && live(x)); const m = modelsOf(S.E, D).find((/** @type {any} */ q) => q.id === r?.selection); g = m?.glyph ?? 'sparkle'; rows.push([Pw.model, `${m?.name ?? ''} · ${m?.model ?? r?.selection}`], [Pw.in, r?.capability ?? ''], [Pw.instructions, cut(r?.instructions ?? '', 300, 10)]); if (r?.tools) rows.push([Pw.tools, fill(W.network.config, { from: W.from[r.tools.from], rank: W.rank[r.tools.rank], page: r.tools.page, s: (r.tools.servers ?? []).length })]); }
-  else if (kind === 'net') { title = W.network[key === 'objective' ? 'objective' : key === 'call' ? 'calls' : 'servers']; g = key === 'objective' ? 'target' : key === 'call' ? 'connect' : D.kinds.kinds.server.glyph; rows.push([Pw.about, W.network.about[key ?? '']]); }
+  else if (kind === 'model') { const r = (S.E.roles ?? []).find((/** @type {any} */ x) => x.id === key && live(x)); const m = modelsOf(S.E, D).find((/** @type {any} */ q) => q.id === r?.selection); g = m?.glyph ?? GL.model; rows.push([Pw.model, `${m?.name ?? ''} · ${m?.model ?? r?.selection}`], [Pw.in, r?.capability ?? ''], [Pw.instructions, cut(r?.instructions ?? '', 300, 10)]); if (r?.tools) rows.push([Pw.tools, fill(W.network.config, { from: W.from[r.tools.from], rank: W.rank[r.tools.rank], page: r.tools.page, s: (r.tools.servers ?? []).length })]); }
+  else if (kind === 'net') { title = W.network[key === 'objective' ? 'objective' : key === 'call' ? 'calls' : 'servers']; g = key === 'objective' ? GL.server : key === 'call' ? GL.connect : D.kinds.kinds.server.glyph; rows.push([Pw.about, W.network.about[key ?? '']]); }
   return `<b>${icon(g)}${esc(title)}</b><dl>${rows.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl>${found.map((f) => `<p class="sev-${f.rule.severity}">${icon(D.checks.severity[f.rule.severity].glyph)}${esc(f.rule.title)}</p>`).join('')}<em>${esc(kind === 'mc' || (kind === 'net' && key === 'call') ? Pw.openCircuit : Pw.open)}</em>`;
 }

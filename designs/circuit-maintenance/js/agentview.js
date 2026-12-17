@@ -25,6 +25,7 @@ import { paintOf } from '../../coding-agent/js/syntax.js';
 import { sejFormOf } from './sejed.js';
 import { offerOf } from './mcp.js';
 import { previewOf, named } from './experience.js';
+import GL from '../data/glyphs.json' with { type: 'json' };
 
 const live = (/** @type {any} */ i) => !!i && i._state !== 'removed';
 /** The stages of a conversation, in order, and the stage each point of it stands on. */
@@ -105,12 +106,12 @@ function tile(t, v) {
 }
 
 /** One message of the conversation. @param {any} D @param {'agent' | 'you'} who @param {string} body the message's markup */
-const msg = (D, who, body) => `<div class="ag-msg ag-${who}"><span class="ag-who">${who === 'agent' ? icon('sparkle') : esc(D.surface.agent.youMark)}</span><div class="ag-text">${body}</div></div>`;
+const msg = (D, who, body) => `<div class="ag-msg ag-${who}"><span class="ag-who">${who === 'agent' ? icon(GL.you) : esc(D.surface.agent.youMark)}</span><div class="ag-text">${body}</div></div>`;
 
 /** The description, as the conversation holds it: a card naming it, where it came from and how long it is. @param {any} D @param {any} s */
 function pastedCard(D, s) {
   const W = D.surface.agent, title = (s.description.text.match(/^#\s+(.+)$/m)?.[1] ?? '').replace(/^Capability:\s*/, '');
-  return btn('agent:open-description', { agent: { doc: true } }, `${icon('file')}<span><b>${esc(title)}</b><small>${esc(fill(W.pasted, { from: s.description.from, n: s.description.text.length.toLocaleString('en-US') }))}</small></span>`, 'ag-card');
+  return btn('agent:open-description', { agent: { doc: true } }, `${icon(GL.file)}<span><b>${esc(title)}</b><small>${esc(fill(W.pasted, { from: s.description.from, n: s.description.text.length.toLocaleString('en-US') }))}</small></span>`, 'ag-card');
 }
 
 /** The conversation so far, in order, from the session's own words. @param {any} S @param {any} D @param {any} s */
@@ -129,15 +130,15 @@ function threadOf(S, D, s) {
 function composerOf(S, D, s) {
   const W = D.surface.agent, at = atOf(S), text = String(S.form?.['agent-say'] ?? '');
   const open = at === 'ready' || at === 'searched';
-  const paste = at === 'searched' ? btn('agent:paste', { agent: { paste: true } }, `${icon('file')}<span>${esc(fill(W.paste, { from: s.description.from }))}</span>`, 'chip') : '';
+  const paste = at === 'searched' ? btn('agent:paste', { agent: { paste: true } }, `${icon(GL.paste)}<span>${esc(fill(W.paste, { from: s.description.from }))}</span>`, 'chip') : '';
   const hint = at === 'searched' ? W.describeHint : open ? W.say : reached(S, 'blueprint') ? W.approveHint : W.working;
-  return `<div class="ag-compose${at === 'searched' ? ' is-long' : ''}"><textarea data-t="input:agent-say" data-form="agent-say" rows="${at === 'searched' ? 7 : 2}" placeholder="${esc(hint)}" spellcheck="false"${open ? '' : ' disabled'}>${esc(text)}</textarea><div class="ag-compose-foot">${paste}<small>${esc(W.simulated)}</small>${btn('agent:send', { agent: { send: true } }, `${icon('arrow-right')}<span>${esc(W.send)}</span>`, 'act primary', !open || !text.trim())}</div></div>`;
+  return `<div class="ag-compose${at === 'searched' ? ' is-long' : ''}"><textarea data-t="input:agent-say" data-form="agent-say" rows="${at === 'searched' ? 7 : 2}" placeholder="${esc(hint)}" spellcheck="false"${open ? '' : ' disabled'}>${esc(text)}</textarea><div class="ag-compose-foot">${paste}<small>${esc(W.simulated)}</small>${btn('agent:send', { agent: { send: true } }, `${icon(GL.send)}<span>${esc(W.send)}</span>`, 'act primary', !open || !text.trim())}</div></div>`;
 }
 
 /** The rail of stages, the reached ones ticked. @param {any} S @param {any} D */
 function railOf(S, D) {
   const W = D.surface.agent, here = STAGE_AT[atOf(S)] ?? 'ask', i = STAGES.indexOf(here);
-  return `<nav class="ag-rail">${STAGES.map((st, k) => { const w = W.stages[st]; const state = k < i ? 'done' : k === i ? 'here' : 'later'; return `<span class="ag-stage is-${state}">${icon(k < i ? 'check' : w.glyph)}<span>${esc(w.word)}</span></span>`; }).join(`<span class="ag-rail-line"></span>`)}</nav>`;
+  return `<nav class="ag-rail">${STAGES.map((st, k) => { const w = W.stages[st]; const state = k < i ? 'done' : k === i ? 'here' : 'later'; return `<span class="ag-stage is-${state}">${icon(k < i ? GL.check : w.glyph)}<span>${esc(w.word)}</span></span>`; }).join(`<span class="ag-rail-line"></span>`)}</nav>`;
 }
 
 /** The description, each passage the agent took something from marked, the open one lit. @param {any} S @param {any} D @param {any} s */
@@ -176,7 +177,7 @@ function settledOf(S, D, s) {
   const W = D.surface.agent;
   return `<div class="ag-settled">${s.reading.questions.map((/** @type {any} */ q) => {
     const chosen = S.agent?.q?.[q.id] ?? q.chosen;
-    return `<div class="ag-q" data-t="q:${esc(q.id)}" tabindex="0"><p>${icon('question')}<span>${esc(q.asks)}</span></p><div class="opts">${q.options.map((/** @type {any} */ o) => btn(`q:${q.id}:${o.id}`, { agent: { q: { [q.id]: o.id } } }, `${chosen === o.id ? icon('check') : ''}<span>${esc(o.word)}</span>`, `opt${chosen === o.id ? ' on' : ''}`)).join('')}</div><small>${esc(chosen === q.chosen ? q.because : W.changedAnswer)}</small></div>`;
+    return `<div class="ag-q" data-t="q:${esc(q.id)}" tabindex="0"><p>${icon(GL.question)}<span>${esc(q.asks)}</span></p><div class="opts">${q.options.map((/** @type {any} */ o) => btn(`q:${q.id}:${o.id}`, { agent: { q: { [q.id]: o.id } } }, `${chosen === o.id ? icon(GL.check) : ''}<span>${esc(o.word)}</span>`, `opt${chosen === o.id ? ' on' : ''}`)).join('')}</div><small>${esc(chosen === q.chosen ? q.because : W.changedAnswer)}</small></div>`;
   }).join('')}</div>`;
 }
 
@@ -199,12 +200,12 @@ function reuseOf(S, D, s) {
   const W = D.surface.agent, steps = stepsOf(approvedOf(S, s));
   return `<div class="ag-binds">${s.binding.map((/** @type {any} */ b) => {
     const st = steps.find((/** @type {any} */ x) => x.name === b.step), k = D.kinds.steps.find((/** @type {any} */ x) => x.id === st?.kind);
-    const how = !b.provider ? { word: W.worked, glyph: 'derive', tone: 'blue' } : st?.kind === 'invocation' || st?.kind === 'for-each' ? { word: W.reused, glyph: D.kinds.kinds.capability.glyph, tone: 'green' } : { word: W.modelled, glyph: 'sparkle', tone: 'violet' };
+    const how = !b.provider ? { word: W.worked, glyph: GL.reused, tone: 'blue' } : st?.kind === 'invocation' || st?.kind === 'for-each' ? { word: W.reused, glyph: D.kinds.kinds.capability.glyph, tone: 'green' } : { word: W.modelled, glyph: GL.sparkle, tone: 'violet' };
     const others = (b.others ?? []).map((/** @type {any} */ o) => `${o.capability}: ${o.why}`).join('\n');
     const part = st?.scenario === approvedOf(S, s).scenarios[0].id ? `operation:${opOf(st ?? { name: b.step })}` : null;
     const on = !!part && S.sel === part;
     const sej = on && st?.passes?.length ? requestSejOf(S, D, s, st) : '';
-    return `${btn(`bind:${b.step}`, { agent: { sel: on ? null : part } }, `<span class="ag-bind-step">${icon(k?.glyph ?? (st?.kind === 'for-each' ? 'rows' : 'stages'))}<b>${esc(b.step)}</b><small>${esc(k?.word ?? W.forEachWord)}</small></span><span class="ag-bind-arrow">${icon('arrow-right')}</span><span class="ag-bind-to tone-${how.tone}">${icon(how.glyph)}<b>${esc(b.provider ?? how.word)}</b><small>${esc(b.provider ? how.word : W.noProvider)}</small></span><span class="ag-bind-why">${esc(b.why)}</span>${others ? `<span class="ag-bind-others">${icon('cluster')}<span>${esc(fill(W.others, { n: b.others.length }))}</span></span>` : ''}<span class="pop" role="tooltip"><b>${esc(b.step)}</b><span>${esc(b.why)}${others ? `\n\n${W.othersHead}\n${others}` : ''}</span></span>`, `ag-bind${on ? ' on' : ''}`)}${sej}`;
+    return `${btn(`bind:${b.step}`, { agent: { sel: on ? null : part } }, `<span class="ag-bind-step">${icon(k?.glyph ?? (st?.kind === 'for-each' ? GL.rows : GL.stages))}<b>${esc(b.step)}</b><small>${esc(k?.word ?? W.forEachWord)}</small></span><span class="ag-bind-arrow">${icon(GL.arrowRight)}</span><span class="ag-bind-to tone-${how.tone}">${icon(how.glyph)}<b>${esc(b.provider ?? how.word)}</b><small>${esc(b.provider ? how.word : W.noProvider)}</small></span><span class="ag-bind-why">${esc(b.why)}</span>${others ? `<span class="ag-bind-others">${icon(GL.others)}<span>${esc(fill(W.others, { n: b.others.length }))}</span></span>` : ''}<span class="pop" role="tooltip"><b>${esc(b.step)}</b><span>${esc(b.why)}${others ? `\n\n${W.othersHead}\n${others}` : ''}</span></span>`, `ag-bind${on ? ' on' : ''}`)}${sej}`;
   }).join('')}</div>`;
 }
 
@@ -224,9 +225,9 @@ function bindingsOf(S, D, s, spec) {
 /** Where a part came from: the passages of the description it was taken from, else that the agent added it. @param {any} D @param {any} s @param {string | null} part */
 function traceOf(D, s, part) {
   const W = D.surface.agent;
-  if (!part) return `<p class="ag-trace is-none">${icon('info')}<span>${esc(W.traceHint)}</span></p>`;
+  if (!part) return `<p class="ag-trace is-none">${icon(GL.traceHint)}<span>${esc(W.traceHint)}</span></p>`;
   const ts = s.reading.takes.filter((/** @type {any} */ t) => t.part === part);
-  return `<div class="ag-trace">${icon(ts.length ? 'file' : 'sparkle')}<div><b>${esc(part)}</b>${ts.length ? ts.map((/** @type {any} */ t) => `<q>${esc(t.quote.replace(/\*\*|`/g, ''))}</q>`).join('') : `<span>${esc(W.added)}</span>`}</div></div>`;
+  return `<div class="ag-trace">${icon(ts.length ? GL.file : GL.sparkle)}<div><b>${esc(part)}</b>${ts.length ? ts.map((/** @type {any} */ t) => `<q>${esc(t.quote.replace(/\*\*|`/g, ''))}</q>`).join('') : `<span>${esc(W.added)}</span>`}</div></div>`;
 }
 
 /** The blueprint: what it holds as tiles, what the agent settled, the feature, the provider bindings, where a part came from, and approving. @param {any} S @param {any} D @param {any} s */
@@ -236,36 +237,36 @@ function blueprintOf(S, D, s) {
   const calls = root.event.steps.filter((/** @type {any} */ st) => st.provider).length;
   const tiles = [
     tile('spec:given', { word: T.given, glyph: D.kinds.kinds.field.glyph, value: root.given.fields.map((/** @type {any} */ f) => f.name).join(', '), sub: fill(T.fields, { n: root.given.fields.length, r: root.given.fields.filter((/** @type {any} */ f) => f.required).length }), pop: root.given.fields.map((/** @type {any} */ f) => `${f.name} · ${f.type}${f.required ? ` · ${W.required}` : ''}\n${f.description}`).join('\n\n'), go: { agent: { sel: 'given' } }, on: S.sel === 'given' }),
-    tile('spec:event', { word: T.event, glyph: 'stages', value: fill(T.steps, { n: steps.length }), sub: root.event.steps.map((/** @type {any} */ st) => st.name).join(' → '), pop: steps.map((/** @type {any} */ st) => `${st.name} · ${D.kinds.steps.find((/** @type {any} */ k) => k.id === st.kind)?.word ?? W.forEachWord}${st.provider ? ` · ${st.provider}` : ''}\n${st.does}`).join('\n\n'), go: { agent: { sel: 'event' } }, on: S.sel === 'event' }),
-    tile('spec:then', { word: T.then, glyph: 'check-circle', value: fill(T.outcomes, { n: outs.length }), sub: outs.map((/** @type {any} */ o) => o.id).join(', '), pop: outs.map((/** @type {any} */ o) => `${o.id} · ${o.classification}${o.continues ? ` → ${o.continues}` : ''}\n${o.when}`).join('\n\n'), go: { agent: { sel: 'then' } }, on: S.sel === 'then' }),
-    tile('spec:experience', { word: T.experience, glyph: 'eye', value: fill(T.beats, { n: spec.experience.steps.length, e: spec.experience.outcomes.length }), sub: W.previewIt, pop: spec.experience.outcomes.map((/** @type {any} */ o) => `${o.outcome}: ${named(o.say)}`).join('\n'), go: { agent: { look: open === 'experience' ? null : 'experience' } }, on: open === 'experience' }),
-    ...(later.length ? [tile('spec:source', { word: T.source, glyph: 'layers', value: later.map((/** @type {any} */ x) => x.id).join(', '), sub: later.flatMap((/** @type {any} */ x) => x.event.steps).map((/** @type {any} */ st) => st.kind === 'for-each' ? fill(T.forEach, { over: st.over, bound: st.bound }) : st.name).join(', '), pop: later.map((/** @type {any} */ x) => `${x.id}: ${x.event.steps.map((/** @type {any} */ st) => st.does).join(' ')}\n${fill(T.from, { list: spec.scenarios.flatMap((/** @type {any} */ sc) => sc.then.outcomes.filter((/** @type {any} */ o) => o.continues === x.id).map((/** @type {any} */ o) => o.id)).join(', ') })}`).join('\n\n'), tone: 'blue' })] : []),
-    tile('spec:cost', { word: T.cost, glyph: 'gauge', value: fill(T.calls, { n: calls }), sub: fill(T.reused, { n: spec.providers.filter((/** @type {any} */ p) => p.use === 'existing').length }), pop: spec.providers.map((/** @type {any} */ p) => `${p.id} · ${p.use === 'existing' ? T.existing : T.newOne}\n${p.for}`).join('\n\n') }),
+    tile('spec:event', { word: T.event, glyph: GL.steps, value: fill(T.steps, { n: steps.length }), sub: root.event.steps.map((/** @type {any} */ st) => st.name).join(' → '), pop: steps.map((/** @type {any} */ st) => `${st.name} · ${D.kinds.steps.find((/** @type {any} */ k) => k.id === st.kind)?.word ?? W.forEachWord}${st.provider ? ` · ${st.provider}` : ''}\n${st.does}`).join('\n\n'), go: { agent: { sel: 'event' } }, on: S.sel === 'event' }),
+    tile('spec:then', { word: T.then, glyph: GL.outcomes, value: fill(T.outcomes, { n: outs.length }), sub: outs.map((/** @type {any} */ o) => o.id).join(', '), pop: outs.map((/** @type {any} */ o) => `${o.id} · ${o.classification}${o.continues ? ` → ${o.continues}` : ''}\n${o.when}`).join('\n\n'), go: { agent: { sel: 'then' } }, on: S.sel === 'then' }),
+    tile('spec:experience', { word: T.experience, glyph: GL.beats, value: fill(T.beats, { n: spec.experience.steps.length, e: spec.experience.outcomes.length }), sub: W.previewIt, pop: spec.experience.outcomes.map((/** @type {any} */ o) => `${o.outcome}: ${named(o.say)}`).join('\n'), go: { agent: { look: open === 'experience' ? null : 'experience' } }, on: open === 'experience' }),
+    ...(later.length ? [tile('spec:source', { word: T.source, glyph: GL.layers, value: later.map((/** @type {any} */ x) => x.id).join(', '), sub: later.flatMap((/** @type {any} */ x) => x.event.steps).map((/** @type {any} */ st) => st.kind === 'for-each' ? fill(T.forEach, { over: st.over, bound: st.bound }) : st.name).join(', '), pop: later.map((/** @type {any} */ x) => `${x.id}: ${x.event.steps.map((/** @type {any} */ st) => st.does).join(' ')}\n${fill(T.from, { list: spec.scenarios.flatMap((/** @type {any} */ sc) => sc.then.outcomes.filter((/** @type {any} */ o) => o.continues === x.id).map((/** @type {any} */ o) => o.id)).join(', ') })}`).join('\n\n'), tone: 'blue' })] : []),
+    tile('spec:cost', { word: T.cost, glyph: GL.calls, value: fill(T.calls, { n: calls }), sub: fill(T.reused, { n: spec.providers.filter((/** @type {any} */ p) => p.use === 'existing').length }), pop: spec.providers.map((/** @type {any} */ p) => `${p.id} · ${p.use === 'existing' ? T.existing : T.newOne}\n${p.for}`).join('\n\n') }),
   ];
   // The rest of the blueprint is there to open, never in the way: the feature, the provider bindings, what was settled, the experience.
   const looks = ['feature', 'bindings', 'settled', 'experience'].map((k) => btn(`look:${k}`, { agent: { look: open === k ? null : k } }, `${icon(W.looks[k].glyph)}<span>${esc(W.looks[k].word)}</span>`, `chip${open === k ? ' on' : ''}`)).join('');
   const L = laidOf(S, D);
   const body = open === 'feature' ? featureOf(D, spec) : open === 'bindings' ? bindingsOf(S, D, s, spec) : open === 'settled' ? settledOf(S, D, s) : open === 'experience' && L ? `<div class="ag-xp">${previewOf(L.S, D, spec.capability.id, { mode: 'design' })}</div>` : '';
-  const acts = `<div class="acts">${btn('agent:approve', { agent: { approve: true } }, `${icon('check')}<span>${esc(W.approve)}</span>`, 'act primary', !!L?.findings.length || reached(S, 'building'))}<p class="ed-note">${esc(W.approveNote)}</p></div>`;
+  const acts = `<div class="acts">${btn('agent:approve', { agent: { approve: true } }, `${icon(GL.approve)}<span>${esc(W.approve)}</span>`, 'act primary', !!L?.findings.length || reached(S, 'building'))}<p class="ed-note">${esc(W.approveNote)}</p></div>`;
   return `<div class="ag-looks">${looks}</div>${body}<div class="tiles">${tiles.join('')}</div>${traceOf(D, s, S.sel)}${acts}`;
 }
 
 /** One card of the agent's work: its header always, its body when open. @param {any} S @param {any} D @param {string} id @param {string} summary @param {string} body @param {boolean} open */
 function workCard(S, D, id, summary, body, open) {
   const w = D.surface.agent.work[id];
-  return `<section class="ag-work-card${open ? ' is-open' : ''}">${btn(`work:${id}`, { agent: { open: open ? 'none' : id } }, `${icon(w.glyph)}<span><b>${esc(w.word)}</b><small>${esc(summary)}</small></span>${icon(open ? 'chev-down' : 'chev-right')}`, 'ag-work-h')}${open ? `<div class="ag-work-b">${body}</div>` : ''}</section>`;
+  return `<section class="ag-work-card${open ? ' is-open' : ''}">${btn(`work:${id}`, { agent: { open: open ? 'none' : id } }, `${icon(w.glyph)}<span><b>${esc(w.word)}</b><small>${esc(summary)}</small></span>${icon(open ? GL.opened : GL.onward)}`, 'ag-work-h')}${open ? `<div class="ag-work-b">${body}</div>` : ''}</section>`;
 }
 
 /** The screen of the point the conversation is at. @param {any} S @param {any} D @param {any} s */
 function workOf(S, D, s) {
   const W = D.surface.agent, at = atOf(S);
-  if (S.agent?.doc) return `<div class="ag-work-h0">${btn('agent:close-description', { agent: { doc: false } }, `${icon('undo')}<span>${esc(W.back)}</span>`, 'act ghost')}</div><pre class="agent-desc">${esc(s.description.text)}</pre>`;
+  if (S.agent?.doc) return `<div class="ag-work-h0">${btn('agent:close-description', { agent: { doc: false } }, `${icon(GL.back)}<span>${esc(W.back)}</span>`, 'act ghost')}</div><pre class="agent-desc">${esc(s.description.text)}</pre>`;
   if (at === 'ready') return `<div class="tiles">${STAGES.map((st) => tile(`how:${st}`, { word: W.stages[st].word, glyph: W.stages[st].glyph, value: W.how[st] })).join('')}</div>`;
   if (at === 'searched') {
     const near = S.agent?.near ?? s.search.nearest[0]?.capability;
-    const words = `<p class="ag-searched">${icon('search')}<span>${esc(fill(W.searchedFor, { n: s.search.looked }))}</span>${s.search.words.map((/** @type {string} */ w) => `<span class="chip">${esc(w)}</span>`).join('')}</p>`;
+    const words = `<p class="ag-searched">${icon(GL.searchedFor)}<span>${esc(fill(W.searchedFor, { n: s.search.looked }))}</span>${s.search.words.map((/** @type {string} */ w) => `<span class="chip">${esc(w)}</span>`).join('')}</p>`;
     const tiles = s.search.nearest.map((/** @type {any} */ n) => tile(`near:${n.capability}`, { word: fill(W.match, { n: n.match }), glyph: D.kinds.kinds.capability.glyph, value: n.capability, sub: n.lacks, pop: `${W.gives}: ${n.gives}\n${W.lacks}: ${n.lacks}`, tone: 'warn', go: { agent: { near: n.capability } }, on: near === n.capability, cls: 'ag-near' }));
-    return `${words}<div class="tiles">${tiles.join('')}</div><div class="ag-how">${icon('file')}<div><b>${esc(W.describeTitle)}</b><p>${esc(W.describeWhat)}</p></div></div>`;
+    return `${words}<div class="tiles">${tiles.join('')}</div><div class="ag-how">${icon(GL.describe)}<div><b>${esc(W.describeTitle)}</b><p>${esc(W.describeWhat)}</p></div></div>`;
   }
   // From the description on, the agent's work: a card for each turn it has taken, the newest open unless the person opened another.
   const spec = approvedOf(S, s), n = (/** @type {string} */ k) => s.reading.takes.filter((/** @type {any} */ t) => t.kind === k).length;
@@ -283,16 +284,16 @@ function workOf(S, D, s) {
   /** @type {Record<string, () => string>} */
   const bodies = { read: () => `<div class="ag-read">${markedOf(S, D, s)}${takesOf(S, D, s)}</div>`, settled: () => settledOf(S, D, s), reuse: () => reuseOf(S, D, s), spec: () => blueprintOf(S, D, s) };
   const working = WORK.find(([point]) => !reached(S, point));
-  const next = working && !reached(S, 'building') ? `<p class="ag-working">${icon('sparkle')}<span>${esc(W.work[working[1]].doing)}</span></p>` : '';
+  const next = working && !reached(S, 'building') ? `<p class="ag-working">${icon(GL.work)}<span>${esc(W.work[working[1]].doing)}</span></p>` : '';
   return `${done.map((id) => workCard(S, D, id, summary[/** @type {keyof typeof summary} */ (id)], openId === id ? bodies[id]() : '', openId === id)).join('')}${next}`;
 }
 
 /** The lens beneath: the conversation beside the screen of the point it is at. @param {any} S @param {any} D */
 export function agentLensOf(S, D) {
   const W = D.surface.agent, s = sessionOf(S, D);
-  if (!s) return `<section class="lens"><header class="lens-head tone-blue"><span class="medal">${icon('sparkle')}</span><div class="lens-title"><h2>${esc(W.view)}</h2><p>${esc(W.none)}</p></div></header></section>`;
+  if (!s) return `<section class="lens"><header class="lens-head tone-blue"><span class="medal">${icon(GL.sparkle)}</span><div class="lens-title"><h2>${esc(W.view)}</h2><p>${esc(W.none)}</p></div></header></section>`;
   const title = reached(S, 'searched') ? S.agent?.asked ?? s.request : W.view;
-  const head = `<header class="lens-head tone-violet"><span class="medal">${icon('sparkle')}</span><div class="lens-title"><h2>${esc(title)}</h2><p>${esc(W.stages[STAGE_AT[atOf(S)] ?? 'ask'].doing)}</p></div>${railOf(S, D)}</header>`;
+  const head = `<header class="lens-head tone-violet"><span class="medal">${icon(GL.sparkle)}</span><div class="lens-title"><h2>${esc(title)}</h2><p>${esc(W.stages[STAGE_AT[atOf(S)] ?? 'ask'].doing)}</p></div>${railOf(S, D)}</header>`;
   return `<section class="lens ag">${head}<div class="ag-body"><div class="ag-talk"><div class="ag-thread">${threadOf(S, D, s).reverse().join('')}</div>${composerOf(S, D, s)}</div><div class="ag-work">${workOf(S, D, s)}</div></div></section>`;
 }
 
@@ -333,20 +334,20 @@ export function tasksOf(S, D, s) {
   const ex = Object.entries(B.example).map(([k, v]) => `${k} ${v}`).join(', ');
   /** @type {[string, string, { k: number, n: number, list: string }, Record<string, unknown>][]} */
   const steps = [
-    ['capability', 'route', count([cap], () => !!c), { id: cap }],
+    ['capability', GL.capability, count([cap], () => !!c), { id: cap }],
     ['fields', D.kinds.kinds.field.glyph, count(fields, (f) => has('field', f)), {}],
-    ['operations', 'stages', count(ops, (o) => has('operation', o)), {}],
-    ['bindings', 'connect', count(bound.map((/** @type {any} */ st) => st.provider), (p) => bound.some((/** @type {any} */ st) => st.provider === p && has('operation', opOf(st)))), {}],
-    ['expressions', 'derive', count(tries, (t) => { const [step, i] = t.split(':'); return (A.tries?.[step] ?? 0) > Number(i); }), { steps: B.expressions.map((/** @type {any} */ e) => e.step).join(', ') }],
-    ['outcomes', 'check-circle', count(outs, (o) => has('variant', o)), {}],
+    ['operations', GL.operations, count(ops, (o) => has('operation', o)), {}],
+    ['bindings', GL.bindings, count(bound.map((/** @type {any} */ st) => st.provider), (p) => bound.some((/** @type {any} */ st) => st.provider === p && has('operation', opOf(st)))), {}],
+    ['expressions', GL.expressions, count(tries, (t) => { const [step, i] = t.split(':'); return (A.tries?.[step] ?? 0) > Number(i); }), { steps: B.expressions.map((/** @type {any} */ e) => e.step).join(', ') }],
+    ['outcomes', GL.outcomes, count(outs, (o) => has('variant', o)), {}],
     ['carries', D.kinds.kinds.then.glyph, count(carries, (m) => members.has(m)), {}],
-    ['words', 'pencil', count(['words'], () => !!c && !!c.words?.promise && !!c.identity?.domain && (c.inquiries ?? []).length > 0), {}],
-    ['experience', 'card', count(['experience'], () => !!x), { inputs: x ? (x.inputs ?? []).length : fields.length, views: x ? (x.outcomes ?? []).filter((/** @type {any} */ e) => (e.shows ?? []).length).length : 0 }],
-    ['tried', 'play', count(['run'], () => !!S.last?.[cap]), { example: ex, outcome: S.last?.[cap]?.outcome?.id ?? '' }],
-    ['approval', 'eye', count(['xp'], () => !!A.xpApproved), {}],
-    ['source', 'layers', count(B.source.map((/** @type {any} */ m, /** @type {number} */ i) => `${m.member}:${i}`), (m) => (A.source ?? 0) > Number(m.split(':')[1])), { id: spec.scenarios.slice(1).map((/** @type {any} */ sc) => sc.id).join(', ') }],
+    ['words', GL.words, count(['words'], () => !!c && !!c.words?.promise && !!c.identity?.domain && (c.inquiries ?? []).length > 0), {}],
+    ['experience', GL.experience, count(['experience'], () => !!x), { inputs: x ? (x.inputs ?? []).length : fields.length, views: x ? (x.outcomes ?? []).filter((/** @type {any} */ e) => (e.shows ?? []).length).length : 0 }],
+    ['tried', GL.tried, count(['run'], () => !!S.last?.[cap]), { example: ex, outcome: S.last?.[cap]?.outcome?.id ?? '' }],
+    ['approval', GL.approval, count(['xp'], () => !!A.xpApproved), {}],
+    ['source', GL.source, count(B.source.map((/** @type {any} */ m, /** @type {number} */ i) => `${m.member}:${i}`), (m) => (A.source ?? 0) > Number(m.split(':')[1])), { id: spec.scenarios.slice(1).map((/** @type {any} */ sc) => sc.id).join(', ') }],
     ['offered', D.kinds.kinds.entry.glyph, count(['offer'], () => !!c && c.mcp === true && A.offered != null), { at: A.offered != null ? A.offered + 1 : '' }],
-    ['authored', 'proposal', count(['authored'], () => !!c && !!S.receipt && !S.changes.some((/** @type {any} */ ch) => ch.cap === cap)), {}],
+    ['authored', GL.authored, count(['authored'], () => !!c && !!S.receipt && !S.changes.some((/** @type {any} */ ch) => ch.cap === cap)), {}],
   ];
   let before = true;
   return steps.map(([id, glyph, k, v]) => {
@@ -372,25 +373,25 @@ export function agentDockOf(S, D) {
   const A = S.agent, spec = approvedOf(S, s), cap = spec.capability.id, rows = tasksOf(S, D, s), done = rows.filter((r) => r.done).length, built = done === rows.length;
   const now = rows.find((r) => !r.done);
   const found = S.E.circuits[cap] ? findingsOf(S.E, cap, D) : [];
-  const tasks = `<ol class="ag-tasks">${rows.map((r) => `<li class="${r.done ? 'is-done' : r === now ? 'is-now' : 'is-later'}">${icon(r.done ? 'check' : r === now ? r.glyph : 'dots')}<span>${esc(r.text)}</span>${r.n > 1 && !r.done && r === now ? `<small>${r.k}/${r.n}</small>` : ''}</li>`).join('')}</ol>`;
-  const working = (A.calls ?? []).length || A.finds ? `<div class="ag-working-box">${A.finds ? `<p class="ag-finds">${icon('finding')}<span>${esc(A.finds)}</span></p>` : ''}<ul class="ag-calls">${(A.calls ?? []).slice(-D.look.agent.calls).map((/** @type {string} */ k) => `<li><code>${esc(k)}</code></li>`).join('')}</ul></div>` : '';
+  const tasks = `<ol class="ag-tasks">${rows.map((r) => `<li class="${r.done ? 'is-done' : r === now ? 'is-now' : 'is-later'}">${icon(r.done ? GL.check : r === now ? r.glyph : GL.dots)}<span>${esc(r.text)}</span>${r.n > 1 && !r.done && r === now ? `<small>${r.k}/${r.n}</small>` : ''}</li>`).join('')}</ol>`;
+  const working = (A.calls ?? []).length || A.finds ? `<div class="ag-working-box">${A.finds ? `<p class="ag-finds">${icon(GL.finds)}<span>${esc(A.finds)}</span></p>` : ''}<ul class="ag-calls">${(A.calls ?? []).slice(-D.look.agent.calls).map((/** @type {string} */ k) => `<li><code>${esc(k)}</code></li>`).join('')}</ul></div>` : '';
   // What it says: approved; the experience to approve; each request and its answer; approved; built, with Run it.
   const talk = [msg(D, 'agent', esc(s.says.approved))];
   if (rows.find((r) => r.id === 'tried')?.done) {
     const waiting = now?.id === 'approval';
-    talk.push(msg(D, 'agent', `${esc(s.says.xpReady)}${waiting ? `<span class="opts">${btn('agent:approve-xp', { agent: { xpApproved: true } }, `${icon('check')}<span>${esc(W.approveXp)}</span>`, 'act primary')}${btn('agent:configure', { open: cap, sel: 'experience' }, `${icon('pencil')}<span>${esc(W.configure)}</span>`, 'act ghost')}</span>` : ''}`));
+    talk.push(msg(D, 'agent', `${esc(s.says.xpReady)}${waiting ? `<span class="opts">${btn('agent:approve-xp', { agent: { xpApproved: true } }, `${icon(GL.approveXp)}<span>${esc(W.approveXp)}</span>`, 'act primary')}${btn('agent:configure', { open: cap, sel: 'experience' }, `${icon(GL.configure)}<span>${esc(W.configure)}</span>`, 'act ghost')}</span>` : ''}`));
     for (const q of doneRequests(S, s)) talk.push(msg(D, 'you', esc(q.asks)), msg(D, 'agent', esc(q.says)));
     const pending = (s.requests ?? []).find((/** @type {any} */ r) => r.id === A.pending);
-    if (pending) talk.push(msg(D, 'you', esc(A.pendingText ?? pending.asks)), msg(D, 'agent', `<span class="ag-thinking">${icon('sparkle')}${esc(W.thinking)}</span>`));
+    if (pending) talk.push(msg(D, 'you', esc(A.pendingText ?? pending.asks)), msg(D, 'agent', `<span class="ag-thinking">${icon(GL.thinking)}${esc(W.thinking)}</span>`));
     if (A.xpApproved) talk.push(msg(D, 'you', esc(W.approveXp)), msg(D, 'agent', esc(s.says.xpApproved)));
   }
-  if (built) talk.push(msg(D, 'agent', `${esc(s.says.built)}<span class="opts">${btn('agent:run-it', { agent: { runIt: true } }, `${icon('play')}<span>${esc(W.runIt)}</span>`, 'act primary')}</span>`));
+  if (built) talk.push(msg(D, 'agent', `${esc(s.says.built)}<span class="opts">${btn('agent:run-it', { agent: { runIt: true } }, `${icon(GL.runIt)}<span>${esc(W.runIt)}</span>`, 'act primary')}</span>`));
   const checks = found.length
-    ? `<ul class="ag-checks">${found.slice(0, D.look.agent.checks).map((f) => `<li class="sev-${esc(f.severity)}">${icon(f.severity === 'danger' ? 'alert' : 'finding')}<span>${esc(f.rule.title)}</span><small>${esc(f.key ?? '')}</small></li>`).join('')}${found.length > D.look.agent.checks ? `<li class="more">${esc(fill(W.moreChecks, { n: found.length - D.look.agent.checks }))}</li>` : ''}</ul>`
-    : `<p class="ag-clean">${icon('check-circle')}<span>${esc(S.E.circuits[cap] ? W.clean : W.nothingYet)}</span></p>`;
+    ? `<ul class="ag-checks">${found.slice(0, D.look.agent.checks).map((f) => `<li class="sev-${esc(f.severity)}">${icon(f.severity === 'danger' ? GL.alert : GL.finding)}<span>${esc(f.rule.title)}</span><small>${esc(f.key ?? '')}</small></li>`).join('')}${found.length > D.look.agent.checks ? `<li class="more">${esc(fill(W.moreChecks, { n: found.length - D.look.agent.checks }))}</li>` : ''}</ul>`
+    : `<p class="ag-clean">${icon(GL.clean)}<span>${esc(S.E.circuits[cap] ? W.clean : W.nothingYet)}</span></p>`;
   const text = String(S.form?.['agent-say'] ?? '');
-  const chat = `<div class="ag-compose"><textarea data-t="input:agent-say" data-form="agent-say" rows="2" placeholder="${esc(W.chat)}" spellcheck="false">${esc(text)}</textarea><div class="ag-compose-foot"><small>${esc(W.chatHint)}</small>${btn('agent:send', { agent: { send: true } }, `${icon('arrow-right')}<span>${esc(W.send)}</span>`, 'act primary', !text.trim())}</div></div>`;
-  return `<aside class="ag-dock" aria-label="${esc(W.view)}"><header>${icon('sparkle')}<div><b>${esc(fill(built ? W.built : W.building, { id: cap }))}</b><small>${esc(fill(W.progress, { done, n: rows.length, calls: A.made ?? 0, changes: S.changes.filter((/** @type {any} */ ch) => ch.cap === cap).length }))}</small></div></header><div class="ag-bar"><span style="width:${Math.round((100 * done) / rows.length)}%"></span></div><div class="ag-thread">${talk.reverse().join('')}</div><h4>${icon('stages')}${esc(W.tasksHead)}</h4>${tasks}${working ? `<h4>${icon('sparkle')}${esc(W.workingHead)}</h4>${working}` : ''}<h4>${icon('finding')}${esc(found.length ? fill(W.toFix, { n: found.length }) : W.checks)}</h4>${checks}${chat}</aside>`;
+  const chat = `<div class="ag-compose"><textarea data-t="input:agent-say" data-form="agent-say" rows="2" placeholder="${esc(W.chat)}" spellcheck="false">${esc(text)}</textarea><div class="ag-compose-foot"><small>${esc(W.chatHint)}</small>${btn('agent:send', { agent: { send: true } }, `${icon(GL.send)}<span>${esc(W.send)}</span>`, 'act primary', !text.trim())}</div></div>`;
+  return `<aside class="ag-dock" aria-label="${esc(W.view)}"><header>${icon(GL.built)}<div><b>${esc(fill(built ? W.built : W.building, { id: cap }))}</b><small>${esc(fill(W.progress, { done, n: rows.length, calls: A.made ?? 0, changes: S.changes.filter((/** @type {any} */ ch) => ch.cap === cap).length }))}</small></div></header><div class="ag-bar"><span style="width:${Math.round((100 * done) / rows.length)}%"></span></div><div class="ag-thread">${talk.reverse().join('')}</div><h4>${icon(GL.tasks)}${esc(W.tasksHead)}</h4>${tasks}${working ? `<h4>${icon(GL.working)}${esc(W.workingHead)}</h4>${working}` : ''}<h4>${icon(GL.toFix)}${esc(found.length ? fill(W.toFix, { n: found.length }) : W.checks)}</h4>${checks}${chat}</aside>`;
 }
 
 // ------------------------------------------------------------------ commands and runs
@@ -550,7 +551,7 @@ export const planOf = (S, D) => { if (!plans.has(S.E)) plans.set(S.E, repairPlan
 /** What the dock is given, from this design's data and state: the recipes, the specs, what was learned, the words, what a block holds back. @param {any} S @param {any} D */
 const dockOf = (S, D) => ({ recipes: recipesOf(S, D), specs: specsOf(D), learned: [...(D.repairs.learned ?? []), ...(S.repair?.learned ?? [])], stable: D.repairs.stable, drafts: D.surface.agent.repair.drafts, noStep: D.surface.agent.repair.noStep, state: S.repair ?? {}, plan: planOf(S, D), blocked: (/** @type {string} */ k) => findingsOf(S.E, k, D).some((f) => f.rule.severity === 'danger'), sweep: D.sweep, classes: D.repairs.classes, kernels: D.kernels, designation: (/** @type {string} */ k) => S.E.circuits[k]?.namespace ?? null });
 /** The helpers the dock draws with: this design's words, colour, icons and buttons. @param {any} S @param {any} D */
-const drawOf = (S, D) => ({ D, W: D.surface.agent.repair, paint: (/** @type {string} */ l, /** @type {string} */ t) => paintOf(D, l, t), icon, btn, form: S.form, rules: Object.fromEntries(D.checks.rules.filter((/** @type {any} */ r) => r.test.spec).map((/** @type {any} */ r) => [r.test.spec, { short: r.short, glyph: D.kinds.kinds[r.kind]?.glyph ?? 'wand' }])), entries: D.review.review.figures.entries, chips: D.look.agent.checks * 2 });
+const drawOf = (S, D) => ({ D, W: D.surface.agent.repair, paint: (/** @type {string} */ l, /** @type {string} */ t) => paintOf(D, l, t), icon, btn, form: S.form, rules: Object.fromEntries(D.checks.rules.filter((/** @type {any} */ r) => r.test.spec).map((/** @type {any} */ r) => [r.test.spec, { short: r.short, glyph: D.kinds.kinds[r.kind]?.glyph ?? GL.entries }])), entries: D.review.review.figures.entries, chips: D.look.agent.checks * 2 });
 
 /** @param {any} S @param {any} D @param {string} rule */
 export const patternOf = (S, D, rule) => dock.patternOf(keptWorldOf(S, D), planOf(S, D), rule, dockOf(S, D));

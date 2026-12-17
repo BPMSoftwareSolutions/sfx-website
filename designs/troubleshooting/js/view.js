@@ -13,6 +13,7 @@
 import { fill } from '../../circuit-maintenance/js/model.js';
 import { icon } from '../../circuit-maintenance/js/lens.js';
 import { paintOf } from '../../coding-agent/js/syntax.js';
+import GL from '../data/glyphs.json' with { type: 'json' };
 
 /** @param {any} v */
 export const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -210,7 +211,7 @@ function top(D, s) {
   const reads = D.surface.shell.sections.workspace.find((/** @type {any} */ x) => x.id === 'reads');
   const crumbs = [btn(`place:${p.id}`, `${icon(p.glyph)}<span>${esc(p.label)}</span>`, `crumb${v ? '' : ' here'}`), ...(v ? [`<span class="crumb here">${icon(v.glyph)}<span>${esc(v.label)}</span></span>`] : [])];
   return `<header class="top"><span class="brand">${icon(B.brand.glyph)}<b>${esc(B.brand.label)}</b><span>${esc(D.surface.shell.client)}</span></span>`
-    + `<nav class="crumbs" aria-label="${esc(D.shell.trail.label ?? p.label)}">${crumbs.join(`<i class="sep">${icon('chev-right')}</i>`)}</nav>`
+    + `<nav class="crumbs" aria-label="${esc(D.shell.trail.label ?? p.label)}">${crumbs.join(`<i class="sep">${icon(GL.onward)}</i>`)}</nav>`
     + `<div class="top-acts">${guide(B.environment.glyph, B.environment.label, B.environment.about)}`
     + btn('status:workspace', `${icon(reads.glyph)}<span>${esc(reads.label)}</span>`, `tb${sc.section === 'reads' ? ' on' : ''}`, reads.about)
     + btn('agent', `${icon(B.agent.glyph)}<span>${esc(B.agent.label)}</span>`, `tb${s.dock ? ' on' : ''}`, B.agent.about)
@@ -233,11 +234,11 @@ function strip(D, s, sc) {
   const W = D.shell.strip, X = D.surface.strip;
   const controls = Object.fromEntries(placeOf(D, 'explorer').strip.controls.map((/** @type {any} */ c) => [c.id, c]));
   const st = sc.strip.run ? D.shell.strips[sc.strip.run] : null;
-  const objective = st ? '' : `<label class="tb-obj">${icon(controls.objective.glyph)}<input data-t="input:objective" data-form="objective" value="${esc(s.form.objective ?? '')}" placeholder="${esc(W['objective-hint'])}" aria-label="${esc(X.objective)}" autocomplete="off"></label>${btn('objective:go', `${icon('play')}<span>${esc(W['objective-go'])}</span>`, 'act primary')}`;
+  const objective = st ? '' : `<label class="tb-obj">${icon(controls.objective.glyph)}<input data-t="input:objective" data-form="objective" value="${esc(s.form.objective ?? '')}" placeholder="${esc(W['objective-hint'])}" aria-label="${esc(X.objective)}" autocomplete="off"></label>${btn('objective:go', `${icon(GL.objectiveGo)}<span>${esc(W['objective-go'])}</span>`, 'act primary')}`;
   const ctl = (/** @type {string} */ id) => guide(controls[id].glyph, controls[id].label, controls[id].about, 'icon-only');
   const run = st
-    ? `<span class="tb-run tone-ok">${icon('check-circle')}<b>${esc(st.run.short)}</b><span>${esc(st.run.state)}</span></span>`
-    : `<span class="tb-run tone-plain" title="${esc(W['none-about'])}">${icon('hourglass')}<b>${esc(W.none)}</b><span>${esc(W['none-about'])}</span></span>`;
+    ? `<span class="tb-run tone-ok">${icon(GL.checkCircle)}<b>${esc(st.run.short)}</b><span>${esc(st.run.state)}</span></span>`
+    : `<span class="tb-run tone-plain" title="${esc(W['none-about'])}">${icon(GL.none)}<b>${esc(W.none)}</b><span>${esc(W['none-about'])}</span></span>`;
   const most = st ? Math.max(st.x, ...st.marks.map((/** @type {any} */ m) => m.x)) : 1;
   const track = st ? `<span class="tb-track">${st.marks.map((/** @type {any} */ m) => `<i class="tb-mark ${esc(m.state)}" style="left:${(100 * m.x) / most}%" title="${esc(m.label)}"></i>`).join('')}<i class="tb-head" style="left:${(100 * st.x) / most}%"></i></span><span class="tb-at">${esc(st.at)}</span>` : '<span class="tb-track empty"></span>';
   return `<div class="tb-strip">${btn('strip:run', `${icon(controls.run.glyph)}<span>${esc(controls.run.label)}</span>`, 'tb', controls.run.about)}${objective}${run}${ctl('replay')}${ctl('pause')}${ctl('step')}${track}${ctl('speed')}${ctl('live')}</div>`;
@@ -249,21 +250,21 @@ const lens = (tone, g, title, line, body) => `<section class="lens"><header clas
 /** The page in the stage, where this design draws it: the shell's own states and places, as lenses. A held page is put in its frame by the browser. @param {any} D @param {any} s */
 function page(D, s) {
   const sc = screenOf(D, s.screen), W = D.surface.screen, p = placeOf(D, sc.place), v = viewOf(D, sc);
-  if (sc.kind === 'observed') return `<div class="tb-page">${lens('red', v?.glyph ?? p.glyph, v?.label ?? p.label, fill(W.observed, sc.observed), `<p class="tb-said" data-t="screen:words">${icon('alert')}<span>${esc(sc.observed.words)}</span></p>`)}</div>`;
+  if (sc.kind === 'observed') return `<div class="tb-page">${lens('red', v?.glyph ?? p.glyph, v?.label ?? p.label, fill(W.observed, sc.observed), `<p class="tb-said" data-t="screen:words">${icon(GL.alert)}<span>${esc(sc.observed.words)}</span></p>`)}</div>`;
   if (sc.kind === 'empty') return `<div class="tb-page">${strip(D, s, { strip: { run: null } })}${lens('blue', v?.glyph ?? p.glyph, fill(D.shell.states.empty, { place: v?.label ?? p.title }), W.rule, '')}</div>`;
   if (sc.kind === 'strip') return `<div class="tb-page">${strip(D, s, sc)}${sc.held ? `<div class="tb-held" data-t="screen:frame" data-frame="${esc(sc.held.key)}"></div>` : lens('blue', p.glyph, fill(D.shell.states.empty, { place: p.title }), '', '')}</div>`;
   if (sc.kind === 'reads') {
     const from = placeOf(D, sc.reads.page);
     const rows = sc.reads.rows.map((/** @type {any} */ r) => `<tr class="${r.mark ? 'tb-mark-row' : ''}"><td>${esc(r.method)} ${esc(r.route)}</td><td class="tb-ok">${esc(r.status)}</td><td>${esc(r.ms)} ms</td><td>${esc(r.answered)}</td></tr>`).join('');
-    return `<div class="tb-page">${lens('cyan', 'rows', fill(W.readsHead, { page: from.views?.items?.find((/** @type {any} */ x) => x.id === 'estate')?.label ?? from.label }), W.readsAbout, `<table class="lk-table" data-t="screen:frame"><thead><tr>${W.readsCols.map((/** @type {string} */ c) => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>`)}</div>`;
+    return `<div class="tb-page">${lens('cyan', GL.reads, fill(W.readsHead, { page: from.views?.items?.find((/** @type {any} */ x) => x.id === 'estate')?.label ?? from.label }), W.readsAbout, `<table class="lk-table" data-t="screen:frame"><thead><tr>${W.readsCols.map((/** @type {string} */ c) => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>`)}</div>`;
   }
   if (sc.kind === 'workspace') {
     const inv = invOf(D, s), who = inv.person, st = D.shell.session.states.find((/** @type {any} */ x) => x.id === sc.session.state);
     const tile = (/** @type {string} */ tone, /** @type {string} */ g, /** @type {string} */ l, /** @type {string} */ val, /** @type {string} */ sub) => `<div class="tile tone-${tone}" tabindex="0">${icon(g)}<span class="tile-l">${esc(l)}</span><span class="tile-v">${esc(val)}</span><span class="tile-s">${esc(sub)}</span><span class="pop" role="tooltip"><b>${esc(l)}</b><span>${esc(`${val}\n${sub}`)}</span></span></div>`;
-    return `<div class="tb-page">${lens('green', 'key', W.sessionHead, '', `<div class="tiles" data-t="screen:frame">`
+    return `<div class="tb-page">${lens('green', GL.session, W.sessionHead, '', `<div class="tiles" data-t="screen:frame">`
       + tile('ok', st.glyph, D.shell.status.find((/** @type {any} */ x) => x.id === 'session').label, st.label, `${fill(D.shell.session.who, { who: who?.identifier ?? '' })} · ${who?.id ?? ''}`)
-      + tile('blue', 'cloud', D.shell.session.sheet.workspace, sc.session.workspace, D.shell.status.find((/** @type {any} */ x) => x.id === 'workspace').about)
-      + tile('plain', 'clock', fill(D.shell.session.expires, { at: sc.session.expires.slice(11, 16) }), sc.session.expires.slice(11, 16), sc.session.expires)
+      + tile('blue', GL.workspace, D.shell.session.sheet.workspace, sc.session.workspace, D.shell.status.find((/** @type {any} */ x) => x.id === 'workspace').about)
+      + tile('plain', GL.expires, fill(D.shell.session.expires, { at: sc.session.expires.slice(11, 16) }), sc.session.expires.slice(11, 16), sc.session.expires)
       + `</div>`)}</div>`;
   }
   return `<div class="tb-page"><div class="tb-held" data-t="screen:frame" data-frame="${esc(sc.held.key)}"></div></div>`;
@@ -277,10 +278,10 @@ function evidence(D, e) {
   if (e.kind === 'words') return `<div class="tb-ev">${head}<blockquote>${esc(e.text)}</blockquote></div>`;
   if (e.kind === 'code') return `<div class="tb-ev">${head}<pre class="sej-out">${paintOf(D, e.lang, e.text)}</pre></div>`;
   if (e.kind === 'rows') return `<div class="tb-ev">${head}${e.sets.map((/** @type {any} */ x) => `<table class="lk-table"><thead><tr>${x.columns.map((/** @type {string} */ c) => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${x.rows.map((/** @type {string[]} */ r) => `<tr>${r.map((v) => `<td>${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table>`).join('')}</div>`;
-  if (e.kind === 'source') return `<div class="tb-ev">${head}<p class="ed-note">${icon(e.read.held ? 'verified' : 'alert')}<span>${esc(e.read.database)} · ${esc(e.read.object)} · sha256:${esc(e.read.digest.slice(0, 12))}…</span></p>${e.read.parts.map((/** @type {any} */ p) => `<div class="tb-lines"><span>${esc(p.from)}${p.to > p.from ? `–${esc(p.to)}` : ''}</span><pre class="sej-out">${paintOf(D, e.lang, p.text)}</pre></div>`).join('')}</div>`;
-  if (e.kind === 'strip') return `<div class="tb-ev">${head}<p class="rp-proof">${icon('replay')}<span><b>${esc(e.read.run)}</b> ${esc(e.read.state)} · ${esc(e.read.at)} · ${esc(e.read.marks)} steps</span></p></div>`;
-  if (e.kind === 'run') return `<div class="tb-ev">${head}<p class="rp-proof">${icon('route')}<span><b>${esc(e.read.short)}</b> ${esc(e.read.state)} · ${esc(e.read.seconds)} s · ${esc(e.read.executions)} executions</span></p><span class="chips tb-chips">${e.read.capabilities.map((/** @type {string} */ c) => `<span class="chip">${icon('network')}<span>${esc(c)}</span></span>`).join('')}</span></div>`;
-  if (e.kind === 'circuit') return `<div class="tb-ev">${head}<p class="ed-note">${icon('route')}<span>${esc(e.read.name)} · ${esc(e.read.digest.slice(0, 19))}…</span></p><ol class="tb-steps">${e.read.steps.map((/** @type {any} */ x) => `<li>${esc(x.slot)}</li>`).join('')}</ol><span class="chips tb-chips">${e.read.outcomes.map((/** @type {string} */ o) => `<span class="chip">${icon('target')}<span>${esc(o)}</span></span>`).join('')}</span></div>`;
+  if (e.kind === 'source') return `<div class="tb-ev">${head}<p class="ed-note">${icon(e.read.held ? GL.verified : GL.alert)}<span>${esc(e.read.database)} · ${esc(e.read.object)} · sha256:${esc(e.read.digest.slice(0, 12))}…</span></p>${e.read.parts.map((/** @type {any} */ p) => `<div class="tb-lines"><span>${esc(p.from)}${p.to > p.from ? `–${esc(p.to)}` : ''}</span><pre class="sej-out">${paintOf(D, e.lang, p.text)}</pre></div>`).join('')}</div>`;
+  if (e.kind === 'strip') return `<div class="tb-ev">${head}<p class="rp-proof">${icon(GL.replay)}<span><b>${esc(e.read.run)}</b> ${esc(e.read.state)} · ${esc(e.read.at)} · ${esc(e.read.marks)} steps</span></p></div>`;
+  if (e.kind === 'run') return `<div class="tb-ev">${head}<p class="rp-proof">${icon(GL.route)}<span><b>${esc(e.read.short)}</b> ${esc(e.read.state)} · ${esc(e.read.seconds)} s · ${esc(e.read.executions)} executions</span></p><span class="chips tb-chips">${e.read.capabilities.map((/** @type {string} */ c) => `<span class="chip">${icon(GL.network)}<span>${esc(c)}</span></span>`).join('')}</span></div>`;
+  if (e.kind === 'circuit') return `<div class="tb-ev">${head}<p class="ed-note">${icon(GL.route)}<span>${esc(e.read.name)} · ${esc(e.read.digest.slice(0, 19))}…</span></p><ol class="tb-steps">${e.read.steps.map((/** @type {any} */ x) => `<li>${esc(x.slot)}</li>`).join('')}</ol><span class="chips tb-chips">${e.read.outcomes.map((/** @type {string} */ o) => `<span class="chip">${icon(GL.target)}<span>${esc(o)}</span></span>`).join('')}</span></div>`;
   return '';
 }
 
@@ -291,8 +292,8 @@ const agree = (W, n) => fill(n === 1 ? W.placeOne : W.places, { n });
 
 function dock(/** @type {any} */ D, /** @type {any} */ s) {
   const W = D.surface.dock, inv = invOf(D, s), sym = screenOf(D, inv.symptom.screen), symPlace = placeOf(D, sym.place);
-  const head = `<header>${icon('sparkle')}<div><b>${esc(W.title)}</b><small>${esc(W.ask)}</small></div>${btn('agent', icon('x'), 'tb icon-only', D.shell.dock.label)}</header>`;
-  if (!s.asked) return `<aside class="ag-dock tb-dock" aria-label="${esc(D.shell.dock.label)}">${head}<p class="ed-note">${icon('info')}<span>${esc(W.about)}</span></p><textarea class="tb-ask" data-t="input:ask" data-form="ask" rows="3" placeholder="${esc(W.ask)}">${esc(s.form.ask ?? '')}</textarea><span class="opts">${btn('ask:go', `${icon('arrow-up')}<span>${esc(W.send)}</span>`, 'act primary')}</span></aside>`;
+  const head = `<header>${icon(GL.sparkle)}<div><b>${esc(W.title)}</b><small>${esc(W.ask)}</small></div>${btn('agent', icon(GL.close), 'tb icon-only', D.shell.dock.label)}</header>`;
+  if (!s.asked) return `<aside class="ag-dock tb-dock" aria-label="${esc(D.shell.dock.label)}">${head}<p class="ed-note">${icon(GL.info)}<span>${esc(W.about)}</span></p><textarea class="tb-ask" data-t="input:ask" data-form="ask" rows="3" placeholder="${esc(W.ask)}">${esc(s.form.ask ?? '')}</textarea><span class="opts">${btn('ask:go', `${icon(GL.send)}<span>${esc(W.send)}</span>`, 'act primary')}</span></aside>`;
 
   const hyps = shownHyps(inv, s);
   const sec = (/** @type {string} */ g, /** @type {string} */ title, /** @type {string} */ body) => body ? `<h4>${icon(g)}<span>${esc(title)}</span></h4>${body}` : '';
@@ -305,8 +306,8 @@ function dock(/** @type {any} */ D, /** @type {any} */ s) {
     const st = statusOf(D, inv, s, h.id), open = s.open?.kind === 'hyp' && s.open.id === h.id;
     let more = '';
     if (open) {
-      const rows = inv.angles.filter((/** @type {any} */ a) => s.read.includes(a.id) && a.bears[h.id]).map((/** @type {any} */ a) => `<li class="tb-row">${placeChip(a.screen)}<span>${esc(a.read)}</span>${stChip(tone(D, 'bears', a.bears[h.id]))}${a.kind === 'testimony' ? guide('explanation', W.testimony, W.testimonyAbout, 'icon-only') : ''}</li>`).join('');
-      more = `<div class="tb-open" data-t="close">${st.places.length ? `<p class="rp-proof">${icon('comparison')}<span>${esc(agree(W, st.places.length))}: ${st.places.map((/** @type {string} */ p) => esc(placeOf(D, p).label)).join(', ')}</span></p>` : ''}<ul class="tb-bears">${rows}</ul></div>`;
+      const rows = inv.angles.filter((/** @type {any} */ a) => s.read.includes(a.id) && a.bears[h.id]).map((/** @type {any} */ a) => `<li class="tb-row">${placeChip(a.screen)}<span>${esc(a.read)}</span>${stChip(tone(D, 'bears', a.bears[h.id]))}${a.kind === 'testimony' ? guide(GL.testimony, W.testimony, W.testimonyAbout, 'icon-only') : ''}</li>`).join('');
+      more = `<div class="tb-open" data-t="close">${st.places.length ? `<p class="rp-proof">${icon(GL.comparison)}<span>${esc(agree(W, st.places.length))}: ${st.places.map((/** @type {string} */ p) => esc(placeOf(D, p).label)).join(', ')}</span></p>` : ''}<ul class="tb-bears">${rows}</ul></div>`;
     }
     return `<li class="rp-item tb-hyp st-${st.status}${open ? ' is-open' : ''}">${btn(`hyp:${h.id}`, `${icon(h.glyph)}<span class="tb-says">${esc(h.says)}</span>${stChip(tone(D, 'statuses', st.status))}`, 'tb-rowb')}${more}</li>`;
   }).join('');
@@ -315,51 +316,51 @@ function dock(/** @type {any} */ D, /** @type {any} */ s) {
   const t = targets(D, s);
   const now = inv.angles.filter((/** @type {any} */ a) => !s.read.includes(a.id) && here(D, s, a.screen)).map((/** @type {any} */ a) => {
     const draft = a.run && s.drafted.includes(a.id);
-    return `<li class="rp-item tb-now"><div class="tb-row">${placeChip(a.screen)}<b>${esc(a.read)}</b></div>${draft ? `${a.evidence.filter((/** @type {any} */ e) => e.kind === 'code').map((/** @type {any} */ e) => evidence(D, e)).join('')}<p class="ed-note">${icon('person-required')}<span>${esc(fill(W.runAbout, { how: a.run.how }))}</span></p>` : ''}`
-      + `<span class="opts">${a.run ? (draft ? btn(`run:${a.id}`, `${icon('play')}<span>${esc(W.run)}</span>`, 'act primary') : btn(`angle:${a.id}`, `${icon('pencil')}<span>${esc(W.evidence)}</span>`, 'act')) : btn(`read:${a.id}`, `${icon('check')}<span>${esc(W.record)}</span>`, 'act primary')}</span></li>`;
+    return `<li class="rp-item tb-now"><div class="tb-row">${placeChip(a.screen)}<b>${esc(a.read)}</b></div>${draft ? `${a.evidence.filter((/** @type {any} */ e) => e.kind === 'code').map((/** @type {any} */ e) => evidence(D, e)).join('')}<p class="ed-note">${icon(GL.personRequired)}<span>${esc(fill(W.runAbout, { how: a.run.how }))}</span></p>` : ''}`
+      + `<span class="opts">${a.run ? (draft ? btn(`run:${a.id}`, `${icon(GL.run)}<span>${esc(W.run)}</span>`, 'act primary') : btn(`angle:${a.id}`, `${icon(GL.evidence)}<span>${esc(W.evidence)}</span>`, 'act')) : btn(`read:${a.id}`, `${icon(GL.record)}<span>${esc(W.record)}</span>`, 'act primary')}</span></li>`;
   }).join('');
 
   const ledger = inv.angles.filter((/** @type {any} */ a) => s.read.includes(a.id)).map((/** @type {any} */ a) => {
     const marks = Object.entries(a.bears).filter(([h]) => hyps.some((/** @type {any} */ x) => x.id === h)).map(([h, b]) => { const B = tone(D, 'bears', b), H = inv.hypotheses.find((/** @type {any} */ x) => x.id === h); return guide(B.glyph, B.label, H.says, `icon-only tone-${B.tone}`); }).join('');
     const open = s.open?.kind === 'angle' && s.open.id === a.id;
-    return `<li class="rp-item${a.kind === 'testimony' ? ' tb-testimony' : ''}${open ? ' is-open' : ''}">${btn(`angle:${a.id}`, `${placeChip(a.screen)}<span class="tb-a"><b>${esc(screenOf(D, a.screen).title)}</b><small>${esc(a.shows)}</small></span><span class="tb-marks">${a.kind === 'testimony' ? guide('explanation', W.testimony, W.testimonyAbout, 'icon-only') : ''}${marks}</span>`, 'tb-rowb')}${open ? a.evidence.map((/** @type {any} */ e) => evidence(D, e)).join('') : ''}</li>`;
+    return `<li class="rp-item${a.kind === 'testimony' ? ' tb-testimony' : ''}${open ? ' is-open' : ''}">${btn(`angle:${a.id}`, `${placeChip(a.screen)}<span class="tb-a"><b>${esc(screenOf(D, a.screen).title)}</b><small>${esc(a.shows)}</small></span><span class="tb-marks">${a.kind === 'testimony' ? guide(GL.testimony, W.testimony, W.testimonyAbout, 'icon-only') : ''}${marks}</span>`, 'tb-rowb')}${open ? a.evidence.map((/** @type {any} */ e) => evidence(D, e)).join('') : ''}</li>`;
   }).join('');
 
   const plan = inv.angles.filter((/** @type {any} */ a) => !s.read.includes(a.id) && !here(D, s, a.screen) && (Object.keys(a.bears).length === 0 || Object.keys(a.bears).some((h) => hyps.some((/** @type {any} */ x) => x.id === h)))).map((/** @type {any} */ a) => `<li class="tb-row">${placeChip(a.screen)}<span>${esc(a.read)}</span></li>`).join('');
 
-  const needChip = (/** @type {any} */ need) => `<span class="chips tb-g"><span class="chip tone-violet" tabindex="0" data-t="need:${esc(need.id)}">${icon('proposal')}<span class="chip-w">${esc(W.need)}: ${esc(need.title)}</span><span class="pop" role="tooltip"><b>${esc(need.title)}</b><span>${esc(need.what)}</span></span></span></span>`;
+  const needChip = (/** @type {any} */ need) => `<span class="chips tb-g"><span class="chip tone-violet" tabindex="0" data-t="need:${esc(need.id)}">${icon(GL.need)}<span class="chip-w">${esc(W.need)}: ${esc(need.title)}</span><span class="pop" role="tooltip"><b>${esc(need.title)}</b><span>${esc(need.what)}</span></span></span></span>`;
   const findings = shownFindings(inv, s).map((/** @type {any} */ f) => {
     const open = s.open?.kind === 'finding' && s.open.id === f.id, need = D.needs.find((/** @type {any} */ n) => n.id === f.need);
-    return `<li class="rp-item tb-f lv-${f.level}">${btn(`finding:${f.id}`, `${icon(f.glyph)}<span class="tb-says">${esc(f.says)}</span><small>${esc(W.levels[f.level])}</small>`, 'tb-rowb')}${open && f.rule ? `<p class="ed-note">${icon('contract')}<span><b>${esc(W.rule)}</b> ${esc(f.rule)} <small>${esc(f.ruleFrom ?? '')}</small></span></p>` : ''}${need ? needChip(need) : ''}</li>`;
+    return `<li class="rp-item tb-f lv-${f.level}">${btn(`finding:${f.id}`, `${icon(f.glyph)}<span class="tb-says">${esc(f.says)}</span><small>${esc(W.levels[f.level])}</small>`, 'tb-rowb')}${open && f.rule ? `<p class="ed-note">${icon(GL.rule)}<span><b>${esc(W.rule)}</b> ${esc(f.rule)} <small>${esc(f.ruleFrom ?? '')}</small></span></p>` : ''}${need ? needChip(need) : ''}</li>`;
   }).join('');
 
   const cause = statusOf(D, inv, s, inv.cause), causeH = inv.hypotheses.find((/** @type {any} */ h) => h.id === inv.cause);
-  const causeHtml = cause.status === 'established' ? `<p class="ag-clean">${icon('verified')}<span><b>${esc(causeH.says)}</b> · ${esc(agree(W, cause.places.length))}: ${cause.places.map((/** @type {string} */ p) => esc(placeOf(D, p).label)).join(', ')}</span></p>` : '';
+  const causeHtml = cause.status === 'established' ? `<p class="ag-clean">${icon(GL.verified)}<span><b>${esc(causeH.says)}</b> · ${esc(agree(W, cause.places.length))}: ${cause.places.map((/** @type {string} */ p) => esc(placeOf(D, p).label)).join(', ')}</span></p>` : '';
 
   const remedies = cause.status === 'established' ? inv.remedies.map((/** @type {any} */ r) => {
     const who = W.who[r.who], made = s.made.includes(r.id), need = r.need ? D.needs.find((/** @type {any} */ n) => n.id === r.need) : null;
-    return `<li class="rp-item${made ? ' is-done' : ''}">${btn(`remedy:${r.id}`, `${guide(who.glyph, who.label, '', 'icon-only')}<span class="tb-says">${esc(r.says)}</span>${made ? `<span class="rp-done">${icon('check')}${esc(r.who === 'platform' ? W.filed : W.made)}</span>` : ''}`, 'tb-rowb')}${need ? needChip(need) : ''}${t.has(`approve:${r.id}`) ? `<span class="opts">${btn(`approve:${r.id}`, `${icon('check')}<span>${esc(W.approve)}</span>`, 'act primary')}</span>` : ''}</li>`;
+    return `<li class="rp-item${made ? ' is-done' : ''}">${btn(`remedy:${r.id}`, `${guide(who.glyph, who.label, '', 'icon-only')}<span class="tb-says">${esc(r.says)}</span>${made ? `<span class="rp-done">${icon(GL.filed)}${esc(r.who === 'platform' ? W.filed : W.made)}</span>` : ''}`, 'tb-rowb')}${need ? needChip(need) : ''}${t.has(`approve:${r.id}`) ? `<span class="opts">${btn(`approve:${r.id}`, `${icon(GL.approve)}<span>${esc(W.approve)}</span>`, 'act primary')}</span>` : ''}</li>`;
   }).join('') : '';
 
   const checks = cause.status === 'established' && inv.remedies.every((/** @type {any} */ r) => s.made.includes(r.id)) ? inv.verify.map((/** @type {any} */ v) => {
     const ok = s.verified.includes(v.id);
-    return `<li class="rp-item tb-row${ok ? ' is-done' : ''}">${placeChip(v.screen)}<span class="tb-says">${esc(v.shows)}</span>${ok ? `<span class="rp-done">${icon('check-circle')}</span>` : t.has(`verify:${v.id}`) ? btn(`verify:${v.id}`, `${icon('check')}<span>${esc(W.check)}</span>`, 'act primary') : ''}</li>`;
+    return `<li class="rp-item tb-row${ok ? ' is-done' : ''}">${placeChip(v.screen)}<span class="tb-says">${esc(v.shows)}</span>${ok ? `<span class="rp-done">${icon(GL.checkCircle)}</span>` : t.has(`verify:${v.id}`) ? btn(`verify:${v.id}`, `${icon(GL.check)}<span>${esc(W.check)}</span>`, 'act primary') : ''}</li>`;
   }).join('') : '';
 
   const closing = s.done
-    ? `<p class="ag-clean tb-done">${icon('check-circle')}<span><b>${esc(W.closed)}</b> ${esc(fill(W.summary, { places: cause.places.map((/** @type {string} */ p) => placeOf(D, p).label).join(', '), angles: s.read.length, findings: shownFindings(inv, s).length, needs: filedNeeds(inv, s).length, verified: checkedFrom(D, inv, s).map((p) => placeOf(D, p).label).join(' and ') }))}</span></p>`
-    : t.has('done') ? `<span class="opts">${btn('done', `${icon('check-circle')}<span>${esc(W.done)}</span>`, 'act primary')}</span>` : '';
+    ? `<p class="ag-clean tb-done">${icon(GL.closed)}<span><b>${esc(W.closed)}</b> ${esc(fill(W.summary, { places: cause.places.map((/** @type {string} */ p) => placeOf(D, p).label).join(', '), angles: s.read.length, findings: shownFindings(inv, s).length, needs: filedNeeds(inv, s).length, verified: checkedFrom(D, inv, s).map((p) => placeOf(D, p).label).join(' and ') }))}</span></p>`
+    : t.has('done') ? `<span class="opts">${btn('done', `${icon(GL.done)}<span>${esc(W.done)}</span>`, 'act primary')}</span>` : '';
 
   return `<aside class="ag-dock tb-dock" aria-label="${esc(D.shell.dock.label)}">${head}`
-    + sec('eye', W.symptom, symptom)
-    + sec('hypothesis', W.hypotheses, `<ol class="rp-list">${chips}</ol>`)
-    + sec('viewpoint', W.onScreen, now ? `<ol class="rp-list">${now}</ol>` : '')
-    + sec('ledger', W.angles, ledger ? `<ol class="rp-list">${ledger}</ol>` : '')
-    + sec('route', W.plan, plan ? `<ul class="rp-list tb-plan">${plan}</ul>` : '')
-    + sec('finding', W.findings, findings ? `<ol class="rp-list">${findings}</ol>` : '')
-    + sec('verified', W.cause, causeHtml)
-    + sec('remedy', W.remedies, remedies ? `<ol class="rp-list">${remedies}</ol>` : '')
-    + sec('comparison', W.verify, checks ? `<ol class="rp-list">${checks}</ol>` : '')
+    + sec(GL.symptom, W.symptom, symptom)
+    + sec(GL.hypotheses, W.hypotheses, `<ol class="rp-list">${chips}</ol>`)
+    + sec(GL.onScreen, W.onScreen, now ? `<ol class="rp-list">${now}</ol>` : '')
+    + sec(GL.angles, W.angles, ledger ? `<ol class="rp-list">${ledger}</ol>` : '')
+    + sec(GL.plan, W.plan, plan ? `<ul class="rp-list tb-plan">${plan}</ul>` : '')
+    + sec(GL.findings, W.findings, findings ? `<ol class="rp-list">${findings}</ol>` : '')
+    + sec(GL.cause, W.cause, causeHtml)
+    + sec(GL.remedies, W.remedies, remedies ? `<ol class="rp-list">${remedies}</ol>` : '')
+    + sec(GL.verify, W.verify, checks ? `<ol class="rp-list">${checks}</ol>` : '')
     + closing
     + `</aside>`;
 }
