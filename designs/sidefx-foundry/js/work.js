@@ -14,7 +14,7 @@ import { fill } from '../../circuit-maintenance/js/model.js';
 import { artifactOf, copyOf, diffOf, doneOf, fieldOf, modesOf, outputOf, problemsOf, projectOf, recordOf, stateOf, statusOf, terminalOf, testsOf, textOf } from '../../circuit-maintenance/js/workspace.js';
 import GL from '../data/glyphs.json' with { type: 'json' };
 
-/** @typedef {{ esc: (v: any) => string, btn: (t: string, inner: string, cls?: string, label?: string) => string, icon: (g: string) => string, guide: (g: string, title: string, about?: string, cls?: string, t?: string, extra?: string) => string, json: (D: any, v: any) => string, paint: (D: any, language: string, text: string) => string, line: (D: any, language: string, text: string) => string, edit: (D: any, language: string, text: string, attrs?: string) => string, languageOf: (D: any, path: string) => string }} Parts */
+/** @typedef {{ esc: (v: any) => string, btn: (t: string, inner: string, cls?: string, label?: string) => string, icon: (g: string) => string, guide: (g: string, title: string, about?: string, cls?: string, t?: string, extra?: string) => string, json: (D: any, v: any) => string, paint: (D: any, language: string, text: string) => string, line: (D: any, language: string, text: string) => string, lines: (D: any, language: string, text: string) => string[], edit: (D: any, language: string, text: string, attrs?: string) => string, languageOf: (D: any, path: string) => string }} Parts */
 
 /** A word of the work page's, filled. @param {any} D @param {string} k @param {Record<string, any>} [v] */
 const w = (D, k, v = {}) => fill(String(k.split('.').reduce((x, p) => x?.[p], D.surface.work) ?? k), v);
@@ -39,9 +39,11 @@ export function workPage(D, s, h) {
 /** The editor: its tabs, the views of the open file, and the view on. @param {any} D @param {any} s @param {Parts} h */
 function editor(D, s, h) {
   const X = D.workspace.doc, W = stateOf(X, s), C = copyOf(D, X, s), T = X.targets;
-  const tabs = W.tabs.map((/** @type {string} */ p) => `<span class="fy-wtab${p === W.file ? ' on' : ''}">${h.btn(`${T.tab}:${p}`, `${h.icon(GL[areaGlyph(D, p)])}<span>${h.esc(base(p))}</span>${C.unsaved.includes(p) ? `<i class="fy-dirty" title="${h.esc(w(D, 'editor.unsaved'))}"></i>` : C.changed.includes(p) ? `<i class="fy-wm">${h.esc(D.surface.explorer.marks.changed.letter)}</i>` : ''}`, `seg-b${p === W.file ? ' on' : ''}`, p)}${h.btn(`${T.close}:${p}`, h.icon(GL.close), 'tb icon-only', w(D, 'editor.close', { file: base(p) }))}</span>`).join('');
+  const tabs = W.tabs.map((/** @type {string} */ p) => `<span class="fy-wtab${p === W.file ? ' on' : ''}">${h.btn(`${T.tab}:${p}`, `${h.icon(areaGlyph(D, p))}<span>${h.esc(base(p))}</span>${C.unsaved.includes(p) ? `<i class="fy-dirty" title="${h.esc(w(D, 'editor.unsaved'))}"></i>` : C.changed.includes(p) ? `<i class="fy-wm">${h.esc(D.surface.explorer.marks.changed.letter)}</i>` : ''}`, `seg-b${p === W.file ? ' on' : ''}`, p)}${h.btn(`${T.close}:${p}`, h.icon(GL.close), 'tb icon-only', w(D, 'editor.close', { file: base(p) }))}</span>`).join('');
   const modes = `<div class="seg fy-wmodes" role="tablist">${modesOf(D, X, s).map((m) => h.btn(m.target, `${h.icon(GL[m.glyph])}<span>${h.esc(w(D, `modes.${m.id}.label`))}</span>`, `seg-b${m.on ? ' on' : ''}${m.ready ? '' : ' is-wait'}`, w(D, `modes.${m.id}.about`))).join('')}</div>`;
-  const head = `<div class="fy-wtabs">${tabs ? `<div class="seg fy-wtabset" role="tablist" aria-label="${h.esc(w(D, 'editor.tabs'))}">${tabs}</div>` : ''}${modes}</div>`;
+  // A file the working copy changed offers its changes against the commit, the way git shows them.
+  const diff = W.file && C.changed.includes(W.file) ? h.btn(`${T.change}:${W.file}`, `${h.icon(GL.diff)}<span>${h.esc(w(D, 'editor.changes'))}</span>`, `tb${W.diff === W.file ? ' on' : ''}`, w(D, 'editor.changesAbout', { commit: C.short })) : '';
+  const head = `<div class="fy-wtabs">${tabs ? `<div class="seg fy-wtabset" role="tablist" aria-label="${h.esc(w(D, 'editor.tabs'))}">${tabs}</div>` : ''}${diff}${modes}</div>`;
   return `<section class="fy-ed" aria-label="${h.esc(w(D, 'editor.label'))}">${head}<div class="fy-edbody">${editorBody(D, s, h)}</div></section>`;
 }
 /** The view of the open file that is on. @param {any} D @param {any} s @param {Parts} h */
@@ -53,13 +55,14 @@ function editorBody(D, s, h) {
   const lang = h.languageOf(D, W.file);
   // A changed file pressed in the status line or the changes: its diff against the commit, the way git shows it.
   if (W.diff === W.file) {
-    const kept = P.repository.kept.find((/** @type {any} */ k) => k.path === W.file).text, rows = diffOf(kept, textOf(D, X, s, W.file));
-    return `<div class="fy-diffv" aria-label="${h.esc(w(D, 'editor.diff', { commit: copyOf(D, X, s).short }))}"><p class="fy-q">${h.icon(GL.diff)} ${h.esc(w(D, 'editor.diff', { commit: copyOf(D, X, s).short }))} <code>${h.esc(W.file)}</code></p><ol class="fy-drows">${rows.map((r) => `<li class="fy-d ${r.kind}"><i>${r.a ?? ''}</i><i>${r.b ?? ''}</i><b>${r.kind === 'add' ? '+' : r.kind === 'del' ? '−' : ''}</b><code>${h.line(D, lang, r.text)}</code></li>`).join('')}</ol></div>`;
+    // Each side painted whole, so a line inside a comment keeps the comment's colour, then laid out line by line.
+    const kept = P.repository.kept.find((/** @type {any} */ k) => k.path === W.file).text, now = textOf(D, X, s, W.file), rows = diffOf(kept, now), was = h.lines(D, lang, kept), is = h.lines(D, lang, now);
+    return `<div class="fy-diffv" aria-label="${h.esc(w(D, 'editor.diff', { commit: copyOf(D, X, s).short }))}"><p class="fy-q">${h.icon(GL.diff)} ${h.esc(w(D, 'editor.diff', { commit: copyOf(D, X, s).short }))} <code>${h.esc(W.file)}</code></p><ol class="fy-drows">${rows.map((r) => `<li class="fy-d ${r.kind}"><i>${r.a ?? ''}</i><i>${r.b ?? ''}</i><b>${r.kind === 'add' ? '+' : r.kind === 'del' ? '−' : ''}</b><code>${r.kind === 'del' ? was[/** @type {number} */ (r.a) - 1] : is[/** @type {number} */ (r.b) - 1]}</code></li>`).join('')}</ol></div>`;
   }
   const text = textOf(D, X, s, W.file), n = text.split('\n').length, field = fieldOf(X, W.file);
   const gutter = Array.from({ length: n }, (_, i) => `<i${W.line === i + 1 ? ' class="on"' : ''}>${i + 1}</i>`).join('');
   const hl = W.line ? `<span class="fy-hl" style="--line: ${W.line}"></span>` : '';
-  return `<div class="fy-src" data-line="${W.line ?? ''}"><div class="fy-gut" aria-hidden="true">${gutter}</div><div class="fy-code">${hl}${h.edit(D, lang, text, `data-t="input:${h.esc(field)}" data-form="${h.esc(field)}" aria-label="${h.esc(W.file)}"`)}</div></div>`;
+  return `<div class="fy-src" data-line="${W.line ?? ''}"><div class="fy-gut" aria-hidden="true">${gutter}</div><div class="fy-code">${hl}${h.edit(D, lang, text, `data-t="input:${h.esc(field)}" data-form="${h.esc(field)}" data-live="1" aria-label="${h.esc(W.file)}"`)}</div></div>`;
 }
 /** A view whose need isn't met: what would meet it, and the press that does. @param {any} D @param {any} s @param {Parts} h @param {any} M */
 function need(D, s, h, M) {
@@ -128,8 +131,8 @@ function status(D, s, h) {
   return `<footer class="fy-wstatus">${statusOf(D, X, s).map((x) => h.btn(x.target, `${h.icon(GL[x.glyph])}<span>${h.esc(word(x))}</span>`, `fy-sitem${x.tone ? ` tone-${x.tone}` : ''}${s.focus === x.target ? ' on' : ''}`, w(D, `status.about.${x.id}`))).join('')}</footer>`;
 }
 
-/** The glyph of the area a file is placed in. @param {any} D @param {string} p */
-const areaGlyph = (D, p) => projectOf(D, D.workspace.doc).areas.find((/** @type {any} */ a) => new RegExp(a.match).test(p))?.glyph ?? 'folder';
+/** The glyph of the area a file is placed in, as the explorer draws it. @param {any} D @param {string} p */
+const areaGlyph = (D, p) => projectOf(D, D.workspace.doc).areas.find((/** @type {any} */ a) => new RegExp(a.match).test(p))?.glyph ?? GL.folder;
 
 /**
  * What a workspace press shows in the sidebar: the record it is drawn from, at its pointer, whole → { glyph, label, title, pointer,
@@ -139,7 +142,7 @@ export function workRecord(D, s, t) {
   const X = D.workspace.doc, r = recordOf(D, X, s, t);
   if (!r) return null;
   const K = D.surface.work.records[r.kind];
-  return { glyph: GL[K.glyph], label: K.label, title: r.title, pointer: r.pointer, members: r.members };
+  return { glyph: K.glyph, label: K.label, title: r.title, pointer: r.pointer, members: r.members };
 }
 
 /**
@@ -152,8 +155,8 @@ export function workEvidence(D, e, h) {
   const P = projectOf(D, X), K = D.surface.evidence.kinds[e.kind], doc = fill(X.record.project, { id: P.id });
   const head = (/** @type {Record<string, any>} */ v, /** @type {string} */ at) => `<p class="fy-q">${h.icon(K.glyph)} ${h.esc(fill(K.label, v))} <code>${h.esc(`${doc} ${at}`)}</code></p>`;
   if (e.kind === 'work-lines') {
-    const k = P.repository.kept.find((/** @type {any} */ x) => x.path === e.file), lines = k.text.split('\n').slice(e.from - 1, e.to);
-    return `<div class="fy-ev">${head(e, `/repository/kept/${P.repository.kept.indexOf(k)}`)}<pre class="sej-out fy-evlines">${lines.map((/** @type {string} */ l, /** @type {number} */ i) => `<i>${e.from + i}</i>${h.line(D, h.languageOf(D, e.file), l)}`).join('\n')}</pre></div>`;
+    const k = P.repository.kept.find((/** @type {any} */ x) => x.path === e.file), lines = k.text.split('\n').slice(e.first - 1, e.last);
+    return `<div class="fy-ev">${head(e, `/repository/kept/${P.repository.kept.indexOf(k)}`)}<pre class="sej-out fy-evlines">${lines.map((/** @type {string} */ l, /** @type {number} */ i) => `<i>${e.first + i}</i>${h.line(D, h.languageOf(D, e.file), l)}`).join('\n')}</pre></div>`;
   }
   if (e.kind === 'work-commit') return `<div class="fy-ev">${head(e, '/repository')}${h.json(D, { commit: P.repository.commit, message: P.repository.message, author: P.repository.author, committed: P.repository.committed })}</div>`;
   if (e.kind === 'work-emitted') {

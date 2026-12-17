@@ -10718,7 +10718,12 @@
       {
         "design": "circuit-maintenance",
         "name": "explorer",
-        "digest": "sha256:e6d14a8376124982effc732ae1c4ca945bbd0d20f40ea7b8cda7cf14a031b9f6"
+        "digest": "sha256:0fa826040a44565169c95c2dbe121db981bbb7c8ce5e2723f5ea4f491549d31b"
+      },
+      {
+        "design": "circuit-maintenance",
+        "name": "workspace",
+        "digest": "sha256:108369d79eb409d33c8514020d2a8f60dc951963106dda86bfdacc0c3857919c"
       }
     ],
     "styles": [
@@ -10805,7 +10810,7 @@
     "screens": 108,
     "captures": 482,
     "panels": 8,
-    "contracts": 14,
+    "contracts": 15,
     "styles": 1,
     "kernels": 398
   }

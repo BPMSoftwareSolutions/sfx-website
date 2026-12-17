@@ -19,7 +19,7 @@ import { lightsOf } from '../../circuit-maintenance/js/lights.js';
 import { preview as sejPreview } from '../../circuit-maintenance/js/sej.js';
 import { revealOfDoc, linkedRevealHtmlOf, stripOfSources, stripHtmlOf } from '../../circuit-maintenance/js/sej-strip.js';
 import { specOfPart } from '../../circuit-maintenance/js/feature.js';
-import { paintOf, lineOf, inlineOf, editOf } from '../../coding-agent/js/syntax.js';
+import { paintOf, lineOf, linesOf, inlineOf, editOf } from '../../coding-agent/js/syntax.js';
 import { namedLayout } from '../../frontend-kernel/js/meaning.js';
 import { pressOf, recordOf, shownOf, targetsOf, viewOf } from '../../circuit-maintenance/js/explorer.js';
 import { copyOf as workCopy, fieldOf as workField, opened as workOpened, pressOf as workPress, problemsOf as workProblems, projectOf as workProject, stateOf as workState, targetsOf as workTargets } from '../../circuit-maintenance/js/workspace.js';
@@ -509,7 +509,7 @@ function focusEvidence(D, s) {
   let title = key, sub = '', g = GL.code;
   // A part of the workspace pressed: the record the engine reads it from, whole, at its pointer.
   const wr = workRecord(D, s, String(s.focus));
-  if (wr) return `<section class="fy-evidence" aria-label="${esc(E.aria)}">${head(wr.glyph, wr.label, wr.title)}${block(D, E.record, wr.members, wr.pointer)}</section>`;
+  if (wr) return `<section class="fy-evidence" aria-label="${esc(E.aria)}">${head(wr.glyph, wr.title, wr.label)}${block(D, E.record, wr.members, wr.pointer)}</section>`;
   if (kind === 'repo') {
     const r = repos.find((/** @type {any} */ x) => (x.name ?? `@${x.at}`) === key);
     const { at, ...record } = r;
@@ -817,7 +817,7 @@ function turnEvidence(D, e) {
 // ------------------------------------------------------------------ the explorer: the repository's files, on the right, as VS Code draws its tree
 
 /** The view's small parts, for the work page (js/work.js), which draws with them. */
-const parts = { esc, btn, icon, guide: (/** @type {any[]} */ ...a) => guide(...a), json: (/** @type {any} */ D, /** @type {any} */ v) => json(D, v), paint: paintOf, line: lineOf, edit: editOf, languageOf: (/** @type {any} */ D, /** @type {string} */ p) => languageOf(D, p) };
+const parts = { esc, btn, icon, guide: (/** @type {any[]} */ ...a) => guide(...a), json: (/** @type {any} */ D, /** @type {any} */ v) => json(D, v), paint: paintOf, line: lineOf, lines: linesOf, edit: editOf, languageOf: (/** @type {any} */ D, /** @type {string} */ p) => languageOf(D, p) };
 /** The language a file reads in, by its extension, as the app's language profiles give it. @param {any} D @param {string} p */
 const languageOf = (D, p) => Object.entries(D.languages).find(([, L]) => (/** @type {any} */ (L).extensions ?? []).some((/** @type {string} */ x) => p.endsWith(x)))?.[0] ?? D.subject.language;
 

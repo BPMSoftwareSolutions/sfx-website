@@ -28,11 +28,11 @@
     ]
   },
   "areas": [
-    { "id": "source", "word": "Source", "glyph": "code", "match": "^src/" },
-    { "id": "tests", "word": "Tests", "glyph": "test", "match": "^test/" },
-    { "id": "automation", "word": "Automation", "glyph": "automation", "match": "^\\.github/" },
-    { "id": "docs", "word": "Documentation", "glyph": "docs", "match": "\\.md$" },
-    { "id": "build", "word": "Build and configuration", "glyph": "config", "match": "^[^/]+\\.(json|ts)$" }
+    { "id": "source", "word": "Source", "glyph": "braces", "match": "^src/" },
+    { "id": "tests", "word": "Tests", "glyph": "flask", "match": "^test/" },
+    { "id": "automation", "word": "Automation", "glyph": "loop", "match": "^\\.github/" },
+    { "id": "docs", "word": "Documentation", "glyph": "page", "match": "\\.md$" },
+    { "id": "build", "word": "Build and configuration", "glyph": "sliders", "match": "^[^/]+\\.(json|ts)$" }
   ],
   "manifest": "package.json",
   "worktree": {

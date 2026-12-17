@@ -21,7 +21,8 @@
     "kernel",
     "player",
     "panels",
-    "explorer"
+    "explorer",
+    "work"
   ],
   "properties": {
     "$schema": {
@@ -60,6 +61,7 @@
           "id": {
             "enum": [
               "estate",
+              "work",
               "repository",
               "inspect",
               "modules",
@@ -392,10 +394,172 @@
                   ]
                 }
               }
+            },
+            "changed": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "letter",
+                "word",
+                "about",
+                "tone"
+              ],
+              "properties": {
+                "letter": {
+                  "type": "string",
+                  "pattern": "^[A-Z]$"
+                },
+                "word": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "about": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "tone": {
+                  "enum": [
+                    "violet",
+                    "green",
+                    "blue",
+                    "gold",
+                    "info",
+                    "amber",
+                    "red",
+                    "plain"
+                  ]
+                }
+              }
+            },
+            "problems": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "word",
+                "about",
+                "tone"
+              ],
+              "properties": {
+                "word": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "about": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "tone": {
+                  "enum": [
+                    "violet",
+                    "green",
+                    "blue",
+                    "gold",
+                    "info",
+                    "amber",
+                    "red",
+                    "plain"
+                  ]
+                }
+              }
             }
           }
         }
       }
+    },
+    "work": {
+      "type": "object",
+      "description": "Working in a repository: every word the work page (js/work.js, from circuit maintenance's workspace engine) and the estate's Work in it say. Each group holds the words of one part: the empty page, the two working copies, the tasks, what Run runs, the editor and its four views, what a view needs before it can show, the panel and its four tabs, the terminal, the problems, the output, the tests, the status line, and the records a press shows.",
+      "additionalProperties": false,
+      "required": [
+        "open",
+        "openAbout",
+        "empty",
+        "copies",
+        "tasks",
+        "run",
+        "targets",
+        "editor",
+        "modes",
+        "needs",
+        "panel",
+        "terminal",
+        "problems",
+        "output",
+        "tests",
+        "status",
+        "records"
+      ],
+      "properties": {
+        "open": {
+          "$ref": "#/$defs/words"
+        },
+        "openAbout": {
+          "$ref": "#/$defs/words"
+        },
+        "empty": {
+          "$ref": "#/$defs/words"
+        },
+        "copies": {
+          "$ref": "#/$defs/words"
+        },
+        "tasks": {
+          "$ref": "#/$defs/words"
+        },
+        "run": {
+          "$ref": "#/$defs/words"
+        },
+        "targets": {
+          "$ref": "#/$defs/words"
+        },
+        "editor": {
+          "$ref": "#/$defs/words"
+        },
+        "modes": {
+          "$ref": "#/$defs/words"
+        },
+        "needs": {
+          "$ref": "#/$defs/words"
+        },
+        "panel": {
+          "$ref": "#/$defs/words"
+        },
+        "terminal": {
+          "$ref": "#/$defs/words"
+        },
+        "problems": {
+          "$ref": "#/$defs/words"
+        },
+        "output": {
+          "$ref": "#/$defs/words"
+        },
+        "tests": {
+          "$ref": "#/$defs/words"
+        },
+        "status": {
+          "$ref": "#/$defs/words"
+        },
+        "records": {
+          "$ref": "#/$defs/words"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "words": {
+      "description": "Words, or a group of words by name, each said on the screen.",
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "$ref": "#/$defs/words"
+          }
+        }
+      ]
     }
   }
 }

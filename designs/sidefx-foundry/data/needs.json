@@ -4,10 +4,11 @@
   "needs": [
     {
       "id": "foundry-place",
-      "title": "The SideFX Foundry place in the one shell, with its five views",
+      "title": "The SideFX Foundry place in the one shell, with its six views",
       "for": "sfx-platform",
       "beats": [
-        "connect#empty/open"
+        "connect#empty/open",
+        "open#snapshot/open"
       ]
     },
     {
@@ -18,6 +19,52 @@
         "connect#empty/connect",
         "connect#empty/grant",
         "connect#accounted/list"
+      ]
+    },
+    {
+      "id": "working-copy",
+      "title": "A workspace provider that owns the working tree: a repository's resolved commit made into a working tree once, the first time an edit, a save, a task or an attached file needs one, and reused after; never moved by its branch upstream; an existing checkout attached only once its HEAD and local edits are reconciled; the provider's snapshot still readable when a checkout fails",
+      "for": "API capability catalogue",
+      "beats": [
+        "open#edit/type",
+        "build#fails/build"
+      ]
+    },
+    {
+      "id": "dependency-lock",
+      "title": "Dependencies resolved before a project's first task, with install scripts off, to a lock recorded by digest when the repository keeps none of its own, so every later task runs on the same resolution",
+      "for": "API capability catalogue",
+      "beats": [
+        "build#fails/build"
+      ]
+    },
+    {
+      "id": "task-run",
+      "title": "A process provider that owns a task's lifecycle: the project's own task run in the working tree with its exact command, folder, environment identity and lock, its output bounded and kept, its diagnostics placed by file and line, its exit and every file it emitted kept by digest, and only a run that held on the working revision supplying what runs; the repository's scripts kept apart from the engineer's credentials and production data, the source grant never a grant to execute",
+      "for": "API capability catalogue",
+      "beats": [
+        "build#fails/build",
+        "build#fails/exit",
+        "build#fails/tests",
+        "build#repaired/rebuild",
+        "build#repaired/retest"
+      ]
+    },
+    {
+      "id": "environment-file",
+      "title": "A file a project names but doesn't hold (a parent configuration a build extends), supplied by the workspace outside the tracked source with its text and digest, attached as part of the effective configuration and of every later run's identity, the tracked source unchanged",
+      "for": "API capability catalogue",
+      "beats": [
+        "build#diagnose/attach"
+      ]
+    },
+    {
+      "id": "run-identity",
+      "title": "A run's identity, kept with what it observed: repository, pinned commit, working-tree revision, effective configuration, dependency lock, tool versions, the artifact and its entry; earlier evidence reused only while those inputs still agree, a save or an attached file making it history",
+      "for": "API capability catalogue",
+      "beats": [
+        "build#repaired/artifact",
+        "open#edit/save"
       ]
     },
     {

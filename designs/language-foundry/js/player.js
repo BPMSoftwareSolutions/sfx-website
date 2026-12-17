@@ -187,7 +187,8 @@ export function mount(lc, start) {
         const head = a.after != null || a.append ? was.slice(0, cut) : '', tail = a.after != null ? was.slice(cut) : '';
         const n = Math.max(1, Math.ceil(a.text.length / 4));
         for (let i = 1; i <= n; i++) { const typed = a.text.slice(0, Math.ceil((a.text.length * i) / n)); el.value = head + typed + tail; el.setSelectionRange?.(head.length + typed.length, head.length + typed.length); el.dispatchEvent(new Event('input', { bubbles: true })); await sleep(P.click / 4 / speed(), t); }
-        await lc.type(a.type, a.text, a);
+        // The page takes what the field holds once it is typed: the text, or what it was with the text put in.
+        await lc.type(a.type, head + a.text + tail);
         await sleep(P.gap / speed(), t);
         continue;
       }

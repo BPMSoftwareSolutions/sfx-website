@@ -42,6 +42,16 @@
       "box": ".fy-tdot",
       "holds": "none",
       "about": "The dot on a folder of the explorer that holds a marked file, as VS Code dots a folder: no words."
+    },
+    {
+      "box": ".fy-dirty",
+      "holds": "none",
+      "about": "The dot on an editor tab whose file has changes not saved yet: no words."
+    },
+    {
+      "box": ".fy-hl",
+      "holds": "none",
+      "about": "The band behind the line a problem or a press opened the editor at: no words."
     }
   ]
 }

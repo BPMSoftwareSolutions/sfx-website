@@ -1,0 +1,79 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "open",
+  "use": "work-open",
+  "title": "Open a repository, and work in it",
+  "about": "From the estate, tiny-svg-editor (seven files, two exported functions) is opened to work in: read at once from the provider's snapshot with nothing installed, built or checked out, its source open in colour, the editor's other views saying what they wait for. The first key typed makes the working copy, once, at the commit main resolved to; the change is saved, the explorer marks it, and after the file is closed and opened again git shows exactly that one line. Every file is the repository's own, kept by digest; nothing is run.",
+  "start": {
+    "view": "estate",
+    "connected": true,
+    "discovered": true
+  },
+  "chapters": [
+    {
+      "id": "snapshot",
+      "title": "Open it, and read it",
+      "beats": [
+        {
+          "id": "find",
+          "say": "The estate lists a small TypeScript library, seven files that move and style shapes on a page. You press it, and its record shows what the provider holds for it.",
+          "do": [
+            { "click": "repo:tiny-svg-editor" }
+          ]
+        },
+        {
+          "id": "open",
+          "say": "You open it to work in. Its files read straight from the provider, at the commit its main branch resolved to, and nothing's installed or built yet.",
+          "do": [
+            { "click": "work:tiny-svg-editor" },
+            { "hover": "status:copy" }
+          ]
+        },
+        {
+          "id": "read",
+          "say": "From the explorer, you open its source. It reads in colour, and the editor's other views say what they're waiting for.",
+          "do": [
+            { "click": "dir:src" },
+            { "click": "file:src/index.ts" },
+            { "hover": "mode:circuit" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "edit",
+      "title": "Change it, and keep the change",
+      "beats": [
+        {
+          "id": "type",
+          "say": "In the comment on translate, you add a line saying it adds to any transform the element already has. The first key you type makes the working copy, once, at that commit.",
+          "do": [
+            { "type": "input:edit:src/index.ts", "after": " * Apply a translate transform to an SVG element", "text": "\n * It adds to any transform the element already has." },
+            { "hover": "status:copy" }
+          ]
+        },
+        {
+          "id": "save",
+          "say": "Once it's saved, the explorer marks the file changed, and the status line counts one change.",
+          "do": [
+            { "click": "save" },
+            { "hover": "status:changes" }
+          ]
+        },
+        {
+          "id": "reopen",
+          "say": "Closed and opened again, the file still holds your change. Its diff against the commit shows exactly that one line.",
+          "do": [
+            { "click": "untab:src/index.ts" },
+            { "click": "file:src/index.ts" },
+            { "click": "change:src/index.ts" }
+          ]
+        }
+      ]
+    }
+  ],
+  "ends": {
+    "view": "work",
+    "work": { "file": "src/index.ts", "diff": "src/index.ts", "made": true }
+  }
+}

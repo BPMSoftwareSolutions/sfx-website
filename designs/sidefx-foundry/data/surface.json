@@ -71,6 +71,12 @@
       "about": "The organization: a chip for every repository, in lanes by language, each lane with the reading profiles it has, and what the reconstructed ones depend on."
     },
     {
+      "id": "work",
+      "label": "Work",
+      "glyph": "pencil",
+      "about": "A repository opened to work in, as an engineer works in an IDE: its files, an editor, its own build and tests in a terminal, its problems, and a status line that says what will run and where."
+    },
+    {
       "id": "repository",
       "label": "Repository",
       "glyph": "folder",
@@ -437,7 +443,8 @@
       "circuit": "circuit",
       "player": "scene player",
       "evidence": "sidebar's evidence",
-      "explorer": "explorer"
+      "explorer": "explorer",
+      "bottom": "panel under the editor"
     }
   },
   "evidence": {
@@ -499,6 +506,26 @@
         "glyph": "difference",
         "label": "{member} · {case}",
         "from": "{writing}"
+      },
+      "work-lines": {
+        "glyph": "braces",
+        "label": "{file}, lines {first}–{last}",
+        "from": ""
+      },
+      "work-commit": {
+        "glyph": "digest",
+        "label": "The commit the working copy is pinned to",
+        "from": ""
+      },
+      "work-emitted": {
+        "glyph": "layers",
+        "label": "{path} as the build that exited {exit} wrote it",
+        "from": ""
+      },
+      "work-environment": {
+        "glyph": "link",
+        "label": "The workspace configuration: {path}",
+        "from": ""
       }
     },
     "record": "The record it is drawn from",
@@ -521,7 +548,8 @@
     "open": "Open the repository",
     "file": "The file, as the listing holds it",
     "content": "Its content, as it was read and kept",
-    "folder": "The folder, as the listing holds it"
+    "folder": "The folder, as the listing holds it",
+    "work": "What working in it holds"
   },
   "explorer": {
     "title": "Explorer",
@@ -563,6 +591,173 @@
         "word": "{n} ways in",
         "about": "It reaches the method the scenes convert",
         "tone": "info"
+      },
+      "changed": {
+        "letter": "M",
+        "word": "Changed",
+        "about": "The working copy changed it since the commit",
+        "tone": "gold"
+      },
+      "problems": {
+        "word": "{n} problems",
+        "about": "The last build found problems in it",
+        "tone": "red"
+      }
+    }
+  },
+  "work": {
+    "open": "Work in it",
+    "openAbout": "Open the repository here: read its files from the provider's snapshot, and make a working copy the first time you change, build or run something",
+    "empty": {
+      "title": "No repository open to work in",
+      "line": "Open a repository from the estate, and work in it here.",
+      "about": "Pick a repository in the estate and open it to work in. You read its files straight away, and a working copy is made the first time you change, build or run something.",
+      "go": "Go to the estate"
+    },
+    "copies": {
+      "remote": "Snapshot",
+      "worktree": "Working copy"
+    },
+    "tasks": {
+      "build": "Build",
+      "buildAbout": "Run the project's build: {command}, which runs {runs}",
+      "test": "Test",
+      "testAbout": "Run the project's tests: {command}, which runs {runs}"
+    },
+    "run": {
+      "label": "What Run runs"
+    },
+    "targets": {
+      "original": "Original",
+      "originalAbout": "Run the code as it's written",
+      "circuit": "Circuit",
+      "circuitAbout": "Run the SEJ it was transformed into, through its kernel",
+      "compare": "Compare",
+      "compareAbout": "Run both on the same inputs, and show the first place they differ"
+    },
+    "editor": {
+      "label": "The editor",
+      "tabs": "Open files",
+      "none": "Pick a file in the explorer, and it opens here.",
+      "save": "Save",
+      "saveAbout": "Save the file to the working copy (Ctrl+S)",
+      "unsaved": "Not saved yet",
+      "close": "Close {file}",
+      "diff": "Changes against {commit}",
+      "changes": "Changes",
+      "changesAbout": "Show this file against the commit {commit}, the lines you took out and put in"
+    },
+    "modes": {
+      "source": {
+        "label": "Source",
+        "about": "The file as you edit it, in colour"
+      },
+      "circuit": {
+        "label": "Circuit",
+        "about": "The scenario circuit this selection was transformed into"
+      },
+      "sej": {
+        "label": "SEJ",
+        "about": "The SEJ the circuit is drawn from, written by rule from this code"
+      },
+      "preview": {
+        "label": "Preview",
+        "about": "What the build that holds supplies to run"
+      }
+    },
+    "needs": {
+      "transformed": {
+        "title": "Not transformed yet.",
+        "line": "Transform this selection to SEJ, and its circuit stands here beside its source. You don't need to, to keep working."
+      },
+      "none": {
+        "title": "Nothing's built yet.",
+        "line": "Build the working copy. Only a build that holds on this revision supplies what runs."
+      },
+      "failed": {
+        "title": "The last build failed.",
+        "line": "It still wrote files, but a failed build never supplies what runs."
+      },
+      "stale": {
+        "title": "Built before your change.",
+        "line": "Build again to run what you see in the editor."
+      },
+      "held": {
+        "title": "Built, and ready to run:",
+        "line": "These are the files the build wrote on this revision, by digest."
+      }
+    },
+    "panel": {
+      "label": "The panel under the editor",
+      "terminal": "Terminal",
+      "problems": "Problems",
+      "output": "Output",
+      "tests": "Tests",
+      "hide": "Hide the panel",
+      "show": "Show the panel",
+      "empty": {
+        "terminal": "Nothing's run yet. Build or test, and its command runs here in the working copy.",
+        "problems": "No problems on this revision. A build's diagnostics land here, each linked to its line.",
+        "output": "The working copy isn't made yet. It's made the first time you change, build or run something.",
+        "tests": "No tests have run yet."
+      }
+    },
+    "terminal": {
+      "exit": "exit {code}",
+      "record": "Show this run's record: the command, folder, environment, lock and what it wrote"
+    },
+    "problems": {
+      "placed": "placed where {file} names it, since the compiler printed no position",
+      "open": "Open {file} at line {line}",
+      "fix": "Attach the workspace configuration",
+      "fixAbout": "Supply {path} outside the repository, the file {file} names on line {line} ({as}). The tracked source doesn't change."
+    },
+    "output": {
+      "attached": "Attached {path}, outside the tracked source"
+    },
+    "tests": {
+      "summary": "{passed} of {n} passed"
+    },
+    "status": {
+      "changes": "{unsaved} unsaved · {changed} changed",
+      "clean": "No changes",
+      "location": {
+        "local": "This machine",
+        "cloud": "Cloud workspace",
+        "none": "Nothing runs yet"
+      },
+      "artifact": {
+        "none": "Not built",
+        "failed": "Build failed",
+        "stale": "Built before your change",
+        "held": "Built"
+      },
+      "about": {
+        "copy": "What you're working in: the provider's snapshot, or a working copy made from it",
+        "branch": "The branch the commit was resolved from. The working copy stays on that commit, whatever the branch does upstream",
+        "commit": "The commit everything here reads and runs",
+        "changes": "Files you haven't saved, and files the working copy changed since the commit",
+        "location": "Where the tasks run",
+        "artifact": "What Run would run: only a build that held on this revision",
+        "target": "What Run runs: the original, the circuit, or both compared"
+      }
+    },
+    "records": {
+      "ran": {
+        "glyph": "keyboard",
+        "label": "A task as it ran"
+      },
+      "problem": {
+        "glyph": "alert",
+        "label": "A problem the build found"
+      },
+      "attach": {
+        "glyph": "link",
+        "label": "An environment file, outside the tracked source"
+      },
+      "status": {
+        "glyph": "desktop",
+        "label": "What the status line says"
       }
     }
   }

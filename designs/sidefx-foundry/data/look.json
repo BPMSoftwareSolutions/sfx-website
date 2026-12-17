@@ -97,6 +97,15 @@
       "size": 300
     },
     {
+      "id": "bottom",
+      "selector": "#fy .fy-bottom",
+      "edge": "top",
+      "variable": "--fy-bottom",
+      "min": 120,
+      "max": 640,
+      "size": 240
+    },
+    {
       "id": "evidence",
       "selector": "#fy .fy-evidence",
       "edge": "bottom",

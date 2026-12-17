@@ -56,6 +56,39 @@
         ]
       }
     },
+    "typescript": {
+      "kind": "code",
+      "extensions": [".ts", ".mts", ".cts", ".tsx"],
+      "fences": ["typescript", "ts", "tsx"],
+      "tabWidth": 2,
+      "grammar": {
+        "rules": [
+          { "role": "plain", "pattern": "\\s+" },
+          { "role": "comment", "pattern": "/\\*[\\s\\S]*?(?:\\*/|$)|//.*" },
+          { "role": "punctuation", "pattern": "(?<=\\$\\{[^{}`\\n]*)\\}" },
+          { "role": "string", "pattern": "(?<=\\$\\{[^{}`\\n]*\\})(?:\\\\[\\s\\S]|\\$(?!\\{)|[^`\\\\$])*(?:`|(?=\\$\\{))" },
+          { "role": "string", "pattern": "`(?:\\\\[\\s\\S]|\\$(?!\\{)|[^`\\\\$])*(?:`|(?=\\$\\{))" },
+          { "role": "punctuation", "pattern": "\\$\\{" },
+          { "role": "string", "pattern": "'(?:\\\\.|[^'\\\\\\n])*'|\"(?:\\\\.|[^\"\\\\\\n])*\"" },
+          { "role": "property", "pattern": "(?<=[{,]\\s*)[A-Za-z_$][\\w$]*(?=\\s*:)" },
+          { "role": "literal", "pattern": "\\b(?:0[xX][\\da-fA-F_]+|0[bB][01_]+|0[oO][0-7_]+|\\d[\\d_]*(?:\\.\\d[\\d_]*)?(?:[eE][+-]?\\d+)?)n?\\b|\\B\\.\\d[\\d_]*(?:[eE][+-]?\\d+)?\\b" },
+          { "role": "word", "pattern": "[A-Za-z_$][\\w$]*" },
+          { "role": "operator", "pattern": "=>|\\?\\?=?|\\?\\.(?!\\d)|\\.\\.\\.|[=!]==?|<=|>=|&&=?|\\|\\|=?|\\*\\*=?|\\+\\+|--|<<=?|>>>?=?|[-+*/%&|^!~?:<>=]=?" },
+          { "role": "punctuation", "pattern": "[{}[\\];(),.]" }
+        ],
+        "words": {
+          "branch": "if else switch case default for while do break continue return throw try catch finally yield",
+          "type": "JSON Math Object Array Promise Number String Boolean Error TypeError RangeError SyntaxError Date Map Set WeakMap RegExp Symbol BigInt URL Response Request Headers AbortController Record Partial Readonly Pick Omit string number boolean bigint symbol object unknown never any void",
+          "literal": "true false null undefined NaN Infinity",
+          "keyword": "as async await class const debugger delete export extends from function import in instanceof let new of static super this typeof var void with type interface enum namespace declare implements readonly keyof infer is asserts satisfies abstract private protected public override"
+        },
+        "names": [
+          { "role": "type", "pattern": "^[A-Z](?:[\\d_A-Z]*[a-z][\\w$]*)?$" },
+          { "role": "function", "follows": "\\s*\\(" },
+          { "role": "literal", "pattern": "^[A-Z][A-Z\\d_]+$" }
+        ]
+      }
+    },
     "python": {
       "kind": "code",
       "extensions": [".py"],

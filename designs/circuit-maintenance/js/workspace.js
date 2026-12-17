@@ -176,7 +176,7 @@ export function pressOf(D, X, s, t) {
     const w = making(W, true), held = run.exit === 0;
     return set({ ...w, ran: [...w.ran, { run: run.id, rev: w.rev }], panel: X.panel.shows?.[held ? 'held' : 'failed'] ?? w.panel, shown: true });
   }
-  if (kind === T.problem) { const d = problemsOf(D, X, s)[Number(key)]; return d ? { ...set({ ...opening(W, d.file, d.line), mode: X.editor.first }), select: t } : null; }
+  if (kind === T.problem) { const d = problemsOf(D, X, s)[Number(key)]; return d ? { ...set({ ...opening(W, d.file, d.line), mode: X.editor.first }), select: s.focus === t ? null : t } : null; }
   if (kind === T.save) {
     const path = W.file, draft = path ? s.form?.[fieldOf(X, path)] : null;
     if (!path) return null;
@@ -185,7 +185,7 @@ export function pressOf(D, X, s, t) {
     const moved = draft !== savedText(P, W, path);
     return set({ ...making(W, false), saved: { ...W.saved, [path]: draft }, rev: W.rev + (moved ? 1 : 0) }, { form });
   }
-  if (kind === T.attach) { const e = P.environment.find((/** @type {any} */ x) => x.id === key); return e && !W.attached.includes(key) ? { ...set({ ...making(W, false), attached: [...W.attached, key], rev: W.rev + 1 }), select: t } : null; }
+  if (kind === T.attach) { const e = P.environment.find((/** @type {any} */ x) => x.id === key); return e && !W.attached.includes(key) ? { ...set({ ...making(W, false), attached: [...W.attached, key], rev: W.rev + 1 }), select: t } : e ? { state: {}, select: s.focus === t ? null : t } : null; }
   if (kind === T.target) return X.run.targets.some((/** @type {any} */ x) => x.id === key) ? set({ ...W, target: key }) : null;
   if (kind === T.change) return P.repository.files.includes(key) ? set({ ...opening(W, key), diff: W.diff === key && W.file === key ? null : key, mode: X.editor.first }) : null;
   if (kind === T.status || kind === T.ran) return { state: {}, select: s.focus === t ? null : t };
@@ -201,6 +201,7 @@ export function targetsOf(D, X, s) {
   for (const p of W.tabs) out.add(`${T.close}:${p}`);
   for (const m of X.editor.modes) out.add(`${T.mode}:${m.id}`);
   for (const p of X.panel.tabs) out.add(`${T.panel}:${p.id}`);
+  out.add(`${T.panel}:`);
   for (const k of P.tasks) out.add(`${T.task}:${k.id}`);
   problemsOf(D, X, s).forEach((d, i) => { out.add(`${T.problem}:${i}`); if (d.fix) out.add(`${T.attach}:${d.fix.id}`); });
   if (W.file) out.add(T.save);

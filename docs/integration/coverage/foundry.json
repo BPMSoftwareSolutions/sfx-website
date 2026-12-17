@@ -13,8 +13,8 @@
   "designs": [
     {
       "id": "sidefx-foundry",
-      "scenes": 3,
-      "digest": "sha256:a3391685b41962587fb58399c850fa1839bc8db00d334c5fc3e5612c0c9d594c"
+      "scenes": 5,
+      "digest": "sha256:85bcd2a647a0faedd69c8ca262dc184003606b2b6c51caad2d7649c10d4b19d6"
     }
   ],
   "surfaces": [
@@ -24,7 +24,7 @@
       "address": "/circuit/estate-foundry",
       "page": "live-circuit/circuit/estate-foundry.html",
       "stylesheet": "live-circuit/circuit/estate-foundry/foundry.css",
-      "reach": "The rail's SideFX Foundry, after the coding agent; its five views (Estate, Repository, Inspect, Modules, Verify) in the view bar. Each scene opens on the view its start names.",
+      "reach": "The rail's SideFX Foundry, after the coding agent; its six views (Estate, Work, Repository, Inspect, Modules, Verify) in the view bar. Each scene opens on the view its start names.",
       "circuits": true,
       "panels": [
         {
@@ -46,6 +46,15 @@
           "size": 300
         },
         {
+          "id": "bottom",
+          "selector": "#fy .fy-bottom",
+          "edge": "top",
+          "variable": "--fy-bottom",
+          "min": 120,
+          "max": 640,
+          "size": 240
+        },
+        {
           "id": "evidence",
           "selector": "#fy .fy-evidence",
           "edge": "bottom",
@@ -64,10 +73,129 @@
           "size": 380
         }
       ],
-      "screens": 11
+      "screens": 16
     }
   ],
   "scenes": [
+    {
+      "id": "sidefx-foundry/build",
+      "design": "sidefx-foundry",
+      "title": "Build it as it comes, and repair its environment",
+      "surface": "estate-foundry",
+      "replay": "live-circuit/circuit/estate-foundry/scenes.test.mjs",
+      "digest": "sha256:b7e2cdaaed93dc1c5048edd7c2569ca5a3616b468dc59e91a8d6905d02f37880",
+      "chapters": [
+        {
+          "id": "fails",
+          "title": "Build it as it comes",
+          "screen": "sidefx-foundry/build/fails",
+          "beats": [
+            {
+              "id": "sidefx-foundry/build/fails/build",
+              "hooks": [
+                "task:build"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "sidefx-foundry/build/fails/exit",
+              "hooks": [
+                "panel:terminal",
+                "ran:0"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "sidefx-foundry/build/fails/unrunnable",
+              "hooks": [
+                "mode:preview",
+                "status:artifact"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "sidefx-foundry/build/fails/tests",
+              "hooks": [
+                "task:test",
+                "panel:tests",
+                "status:artifact"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "diagnose",
+          "title": "Find out why",
+          "screen": "sidefx-foundry/build/diagnose",
+          "beats": [
+            {
+              "id": "sidefx-foundry/build/diagnose/problem",
+              "hooks": [
+                "panel:problems",
+                "problem:0"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "sidefx-foundry/build/diagnose/why",
+              "by": "agent",
+              "hooks": [],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "sidefx-foundry/build/diagnose/attach",
+              "hooks": [
+                "attach:workspace-tsconfig"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "repaired",
+          "title": "Build it again",
+          "screen": "sidefx-foundry/build/repaired",
+          "beats": [
+            {
+              "id": "sidefx-foundry/build/repaired/rebuild",
+              "hooks": [
+                "task:build",
+                "ran:2"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "sidefx-foundry/build/repaired/artifact",
+              "hooks": [
+                "mode:preview",
+                "status:artifact"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "sidefx-foundry/build/repaired/retest",
+              "hooks": [
+                "task:test",
+                "panel:tests",
+                "status:changes"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        }
+      ]
+    },
     {
       "id": "sidefx-foundry/connect",
       "design": "sidefx-foundry",
@@ -204,6 +332,85 @@
               "id": "sidefx-foundry/connect/start/end",
               "hooks": [
                 "measure:source"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sidefx-foundry/open",
+      "design": "sidefx-foundry",
+      "title": "Open a repository, and work in it",
+      "surface": "estate-foundry",
+      "replay": "live-circuit/circuit/estate-foundry/scenes.test.mjs",
+      "digest": "sha256:721a7bf382c10d03642a1715fd08e8158c7900cd0db96f62cc72463af50a43bd",
+      "chapters": [
+        {
+          "id": "snapshot",
+          "title": "Open it, and read it",
+          "screen": "sidefx-foundry/open/snapshot",
+          "beats": [
+            {
+              "id": "sidefx-foundry/open/snapshot/find",
+              "hooks": [
+                "repo:tiny-svg-editor"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "sidefx-foundry/open/snapshot/open",
+              "hooks": [
+                "work:tiny-svg-editor",
+                "status:copy"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "sidefx-foundry/open/snapshot/read",
+              "hooks": [
+                "dir:src",
+                "file:src/index.ts",
+                "mode:circuit"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "edit",
+          "title": "Change it, and keep the change",
+          "screen": "sidefx-foundry/open/edit",
+          "beats": [
+            {
+              "id": "sidefx-foundry/open/edit/type",
+              "hooks": [
+                "input:edit:src/index.ts",
+                "status:copy"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "sidefx-foundry/open/edit/save",
+              "hooks": [
+                "save",
+                "status:changes"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "sidefx-foundry/open/edit/reopen",
+              "hooks": [
+                "untab:src/index.ts",
+                "file:src/index.ts",
+                "change:src/index.ts"
               ],
               "keys": [],
               "sej": 0
@@ -543,6 +750,50 @@
   ],
   "screens": [
     {
+      "id": "sidefx-foundry/build/fails",
+      "design": "sidefx-foundry",
+      "title": "Build it as it comes, and repair its environment: Build it as it comes",
+      "surface": "estate-foundry",
+      "scene": "sidefx-foundry/build",
+      "beat": "sidefx-foundry/build/fails/tests",
+      "captures": [
+        "sidefx-foundry/build/fails@web-dark-1600",
+        "sidefx-foundry/build/fails@web-light-1600",
+        "sidefx-foundry/build/fails@desktop-dark-1600",
+        "sidefx-foundry/build/fails@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "sidefx-foundry/build/diagnose",
+      "design": "sidefx-foundry",
+      "title": "Build it as it comes, and repair its environment: Find out why",
+      "surface": "estate-foundry",
+      "scene": "sidefx-foundry/build",
+      "beat": "sidefx-foundry/build/diagnose/attach",
+      "captures": [
+        "sidefx-foundry/build/diagnose@web-dark-1600",
+        "sidefx-foundry/build/diagnose@web-light-1600",
+        "sidefx-foundry/build/diagnose@desktop-dark-1600",
+        "sidefx-foundry/build/diagnose@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "sidefx-foundry/build/repaired",
+      "design": "sidefx-foundry",
+      "title": "Build it as it comes, and repair its environment: Build it again",
+      "surface": "estate-foundry",
+      "scene": "sidefx-foundry/build",
+      "beat": "sidefx-foundry/build/repaired/retest",
+      "captures": [
+        "sidefx-foundry/build/repaired@web-dark-1600",
+        "sidefx-foundry/build/repaired@web-light-1600",
+        "sidefx-foundry/build/repaired@desktop-dark-1600",
+        "sidefx-foundry/build/repaired@desktop-light-1600",
+        "sidefx-foundry/build/repaired@web-dark-390",
+        "sidefx-foundry/build/repaired@web-light-390"
+      ]
+    },
+    {
       "id": "sidefx-foundry/connect/empty",
       "design": "sidefx-foundry",
       "title": "Connect the organization, and account for every repository: An empty foundry",
@@ -584,6 +835,36 @@
         "sidefx-foundry/connect/start@desktop-light-1600",
         "sidefx-foundry/connect/start@web-dark-390",
         "sidefx-foundry/connect/start@web-light-390"
+      ]
+    },
+    {
+      "id": "sidefx-foundry/open/snapshot",
+      "design": "sidefx-foundry",
+      "title": "Open a repository, and work in it: Open it, and read it",
+      "surface": "estate-foundry",
+      "scene": "sidefx-foundry/open",
+      "beat": "sidefx-foundry/open/snapshot/read",
+      "captures": [
+        "sidefx-foundry/open/snapshot@web-dark-1600",
+        "sidefx-foundry/open/snapshot@web-light-1600",
+        "sidefx-foundry/open/snapshot@desktop-dark-1600",
+        "sidefx-foundry/open/snapshot@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "sidefx-foundry/open/edit",
+      "design": "sidefx-foundry",
+      "title": "Open a repository, and work in it: Change it, and keep the change",
+      "surface": "estate-foundry",
+      "scene": "sidefx-foundry/open",
+      "beat": "sidefx-foundry/open/edit/reopen",
+      "captures": [
+        "sidefx-foundry/open/edit@web-dark-1600",
+        "sidefx-foundry/open/edit@web-light-1600",
+        "sidefx-foundry/open/edit@desktop-dark-1600",
+        "sidefx-foundry/open/edit@desktop-light-1600",
+        "sidefx-foundry/open/edit@web-dark-390",
+        "sidefx-foundry/open/edit@web-light-390"
       ]
     },
     {
@@ -705,6 +986,102 @@
   ],
   "captures": [
     {
+      "id": "sidefx-foundry/build/fails@web-dark-1600",
+      "screen": "sidefx-foundry/build/fails",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-foundry/build/fails@web-light-1600",
+      "screen": "sidefx-foundry/build/fails",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-foundry/build/fails@desktop-dark-1600",
+      "screen": "sidefx-foundry/build/fails",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-foundry/build/fails@desktop-light-1600",
+      "screen": "sidefx-foundry/build/fails",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-foundry/build/diagnose@web-dark-1600",
+      "screen": "sidefx-foundry/build/diagnose",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-foundry/build/diagnose@web-light-1600",
+      "screen": "sidefx-foundry/build/diagnose",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-foundry/build/diagnose@desktop-dark-1600",
+      "screen": "sidefx-foundry/build/diagnose",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-foundry/build/diagnose@desktop-light-1600",
+      "screen": "sidefx-foundry/build/diagnose",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-foundry/build/repaired@web-dark-1600",
+      "screen": "sidefx-foundry/build/repaired",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-foundry/build/repaired@web-light-1600",
+      "screen": "sidefx-foundry/build/repaired",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-foundry/build/repaired@desktop-dark-1600",
+      "screen": "sidefx-foundry/build/repaired",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-foundry/build/repaired@desktop-light-1600",
+      "screen": "sidefx-foundry/build/repaired",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
       "id": "sidefx-foundry/connect/empty@web-dark-1600",
       "screen": "sidefx-foundry/connect/empty",
       "client": "web",
@@ -795,6 +1172,70 @@
     {
       "id": "sidefx-foundry/connect/start@desktop-light-1600",
       "screen": "sidefx-foundry/connect/start",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-foundry/open/snapshot@web-dark-1600",
+      "screen": "sidefx-foundry/open/snapshot",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-foundry/open/snapshot@web-light-1600",
+      "screen": "sidefx-foundry/open/snapshot",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-foundry/open/snapshot@desktop-dark-1600",
+      "screen": "sidefx-foundry/open/snapshot",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-foundry/open/snapshot@desktop-light-1600",
+      "screen": "sidefx-foundry/open/snapshot",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-foundry/open/edit@web-dark-1600",
+      "screen": "sidefx-foundry/open/edit",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-foundry/open/edit@web-light-1600",
+      "screen": "sidefx-foundry/open/edit",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-foundry/open/edit@desktop-dark-1600",
+      "screen": "sidefx-foundry/open/edit",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-foundry/open/edit@desktop-light-1600",
+      "screen": "sidefx-foundry/open/edit",
       "client": "desktop",
       "theme": "light",
       "width": 1600,
@@ -1057,6 +1498,22 @@
       "height": 1000
     },
     {
+      "id": "sidefx-foundry/build/repaired@web-dark-390",
+      "screen": "sidefx-foundry/build/repaired",
+      "client": "web",
+      "theme": "dark",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "sidefx-foundry/build/repaired@web-light-390",
+      "screen": "sidefx-foundry/build/repaired",
+      "client": "web",
+      "theme": "light",
+      "width": 390,
+      "height": 844
+    },
+    {
       "id": "sidefx-foundry/connect/start@web-dark-390",
       "screen": "sidefx-foundry/connect/start",
       "client": "web",
@@ -1067,6 +1524,22 @@
     {
       "id": "sidefx-foundry/connect/start@web-light-390",
       "screen": "sidefx-foundry/connect/start",
+      "client": "web",
+      "theme": "light",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "sidefx-foundry/open/edit@web-dark-390",
+      "screen": "sidefx-foundry/open/edit",
+      "client": "web",
+      "theme": "dark",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "sidefx-foundry/open/edit@web-light-390",
+      "screen": "sidefx-foundry/open/edit",
       "client": "web",
       "theme": "light",
       "width": 390,
@@ -1145,12 +1618,12 @@
       {
         "design": "sidefx-foundry",
         "name": "scene",
-        "digest": "sha256:9b6988967826e2d0afd341cc53751a6321c5625bc51fd5c2c6b566533f709b31"
+        "digest": "sha256:02e7c0663bcfbe717cccd58a89457d0a70dd1f38fe2f0a723e004e0406712a49"
       },
       {
         "design": "sidefx-foundry",
         "name": "surface",
-        "digest": "sha256:0a351160434bf943c5f599668e69b997f162f20880b68fbbd049ad949fbb009f"
+        "digest": "sha256:416dfa2abd4d69222606ffb5d9d72f3326290c622d6e0d7349b05f094e850a3c"
       },
       {
         "design": "sidefx-foundry",
@@ -1182,7 +1655,7 @@
       {
         "design": "sidefx-foundry",
         "name": "styles/foundry.css",
-        "digest": "sha256:b7330c192853346f4b01b7fc4c3b1cf30d3341edd6b88dbd3cea86c6070b59d8"
+        "digest": "sha256:1a11d66d07a6be26f2811735de7a161a0fe1f7b4a5c5b674b680d13cd43d316c"
       }
     ]
   },
@@ -1252,17 +1725,17 @@
     ]
   },
   "totals": {
-    "scenes": 3,
-    "chapters": 11,
-    "beats": 43,
+    "scenes": 5,
+    "chapters": 16,
+    "beats": 59,
     "sej": 4,
-    "agent": 5,
-    "hooks": 49,
-    "screens": 11,
-    "captures": 50,
-    "panels": 4,
+    "agent": 6,
+    "hooks": 70,
+    "screens": 16,
+    "captures": 74,
+    "panels": 5,
     "contracts": 14,
     "styles": 1,
-    "kernels": 50
+    "kernels": 74
   }
 }

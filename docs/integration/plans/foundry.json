@@ -21,7 +21,7 @@
       "circuits": true,
       "page": "live-circuit/circuit/estate-foundry.html",
       "stylesheet": "live-circuit/circuit/estate-foundry/foundry.css",
-      "reach": "The rail's SideFX Foundry, after the coding agent; its five views (Estate, Repository, Inspect, Modules, Verify) in the view bar. Each scene opens on the view its start names.",
+      "reach": "The rail's SideFX Foundry, after the coding agent; its six views (Estate, Work, Repository, Inspect, Modules, Verify) in the view bar. Each scene opens on the view its start names.",
       "panels": [
         {
           "design": "sidefx-foundry",

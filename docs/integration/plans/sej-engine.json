@@ -76,7 +76,8 @@
         "fit",
         "glyphs",
         "glyph-forms",
-        "explorer"
+        "explorer",
+        "workspace"
       ],
       "styles": [
         "styles/circuit.css"

@@ -40,6 +40,7 @@
         "view": {
           "enum": [
             "estate",
+            "work",
             "repository",
             "inspect",
             "modules",
@@ -80,6 +81,10 @@
             "type": "string",
             "minLength": 1
           }
+        },
+        "work": {
+          "type": "object",
+          "description": "The workspace's state the scene starts from, over the state it opens with (circuit maintenance's workspace engine, opened): the repository already opened to work in."
         }
       }
     },
@@ -160,6 +165,15 @@
                       "key": {
                         "type": "string",
                         "minLength": 1
+                      },
+                      "append": {
+                        "type": "boolean",
+                        "description": "Typed onto the end of what the field holds."
+                      },
+                      "after": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "Typed after the first place the field holds this, as a person puts the caret there and types: a change in the middle of a file."
                       }
                     }
                   }
@@ -202,7 +216,11 @@
                               "sej-change",
                               "catch",
                               "rule",
-                              "tie"
+                              "tie",
+                              "work-lines",
+                              "work-commit",
+                              "work-emitted",
+                              "work-environment"
                             ]
                           },
                           "writing": {
@@ -232,6 +250,27 @@
                               "admissions",
                               "rows"
                             ]
+                          },
+                          "file": {
+                            "type": "string"
+                          },
+                          "run": {
+                            "type": "string"
+                          },
+                          "path": {
+                            "type": "string"
+                          },
+                          "lines": {
+                            "type": "integer",
+                            "minimum": 1
+                          },
+                          "first": {
+                            "type": "integer",
+                            "minimum": 1
+                          },
+                          "last": {
+                            "type": "integer",
+                            "minimum": 1
                           }
                         }
                       }

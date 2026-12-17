@@ -129,6 +129,22 @@
       "row.open",
       "row.closed",
       "tools.glyph"
+    ],
+    "data/explorer-work.json": [
+      "row.folder",
+      "row.open",
+      "row.closed",
+      "tools.glyph"
+    ],
+    "data/workspace.json": [
+      "copies.remote.glyph",
+      "copies.worktree.glyph",
+      "status.glyph",
+      "editor.modes.glyph",
+      "editor.diff.glyph",
+      "panel.tabs.glyph",
+      "tasks.kinds.glyph",
+      "run.targets.glyph"
     ]
   }
 }

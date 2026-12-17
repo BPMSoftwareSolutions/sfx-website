@@ -11,7 +11,7 @@ import { morph } from '../../circuit-maintenance/js/morph.js';
 import { resizable } from '../../circuit-maintenance/js/splitter.js';
 import { mount as mountPlayer } from '../../language-foundry/js/player.js';
 import { camera } from './camera.js';
-import { apply, begin, beatsOf, exDoc, exState, seek, shellHtml, targets, typeIn, typedOf, viaOf } from './view.js';
+import { apply, begin, beatsOf, exDoc, exState, seek, shellHtml, targets, typeIn, viaOf } from './view.js';
 import { chordOf, keyOf, viewOf } from '../../circuit-maintenance/js/explorer.js';
 import { keyOf as workKey } from '../../circuit-maintenance/js/workspace.js';
 
@@ -31,7 +31,7 @@ const cam = camera(app, D.look.camera);
 new ResizeObserver(() => cam.frame()).observe(app);
 
 const hooks = { speed: 1, guard: /** @type {any} */ (null), onDispatch: /** @type {any} */ (null) };
-let shownSel = /** @type {string | null} */ (null), shownSaid = 0, shownReplaced = false, shownRow = '', shownList = /** @type {Element | null} */ (null);
+let shownSel = /** @type {string | null} */ (null), shownSaid = 0, shownReplaced = false, shownRow = '', shownList = /** @type {Element | null} */ (null), shownTerm = 0, shownMark = '';
 // The explorer's selected row, or else its open file: its classes are the explorer's document's (row.states).
 const inSight = `.fy-tlist .fy-trow.${D.explorer.row.states.selected}, .fy-tlist .fy-trow.${D.explorer.row.states.editor}`;
 const listSize = new ResizeObserver(() => /** @type {HTMLElement | null} */ (app.querySelector(inSight))?.scrollIntoView({ block: 'nearest' }));
@@ -55,6 +55,14 @@ function render() {
   // The replacement, in sight as it is written.
   if (S.replaced && !shownReplaced) app.querySelector('.fy-replaced')?.scrollIntoView({ block: 'start' });
   shownReplaced = S.replaced;
+  // The terminal follows its newest line, as a terminal does; the editor keeps the line a problem opened it at, or a diff's first change, in
+  // sight. Each only when it changes, so neither takes the scroll from the person.
+  const term = app.querySelector('.fy-bottom .fy-term'), lines = term ? term.children.length : 0;
+  if (term && lines !== shownTerm) { const b = term.closest('.fy-pbody'); if (b) b.scrollTop = b.scrollHeight; }
+  shownTerm = lines;
+  const mark = app.querySelector('.fy-edbody .fy-hl, .fy-edbody .fy-d.add, .fy-edbody .fy-d.del'), markKey = mark ? `${S[D.workspace.doc.state]?.file}|${mark.className}|${mark.getAttribute('style') ?? ''}` : '';
+  if (mark && markKey !== shownMark) mark.scrollIntoView({ block: 'center' });
+  shownMark = markKey;
   requestAnimationFrame(() => cam.frame());
 }
 /** @param {string} t */
@@ -77,8 +85,14 @@ app.addEventListener('click', (ev) => {
 app.addEventListener('input', (ev) => {
   const el = /** @type {HTMLInputElement} */ (ev.target);
   if (el.dataset.form) S = typeIn(S, `input:${el.dataset.form}`, el.value);
-  // A field that draws as it is typed (the explorer's filter) redraws the page; the others keep what is typed until it is sent.
+  // A field that draws as it is typed (the explorer's filter, a file in the editor) redraws the page; the others keep what is typed until it is sent.
   if (el.dataset.live) render();
+  // In the editor, the line the caret is on stays in sight as it is typed.
+  const body = el.closest('.fy-edbody');
+  if (body && el.tagName === 'TEXTAREA') {
+    const lh = parseFloat(getComputedStyle(el).lineHeight) || 20, y = (el.value.slice(0, el.selectionStart ?? 0).split('\n').length - 1) * lh;
+    if (y < body.scrollTop || y > body.scrollTop + body.clientHeight - 2 * lh) body.scrollTop = Math.max(0, y - body.clientHeight / 2);
+  }
 });
 document.addEventListener('keydown', (ev) => {
   const tag = /** @type {HTMLElement} */ (ev.target).tagName;
@@ -122,7 +136,7 @@ player = mountPlayer({
   covered: () => false,
   begin: (/** @type {number} */ k) => { S = begin(D, S, k); render(); },
   dispatch,
-  type: (/** @type {string} */ t, /** @type {string} */ text, /** @type {any} */ a) => { S = typeIn(S, t, a ? typedOf(D, S, a) : text); render(); },
+  type: (/** @type {string} */ t, /** @type {string} */ text) => { S = typeIn(S, t, text); render(); },
   setState: (/** @type {number} */ k) => { S = seek(D, sceneId, k); render(); history.replaceState(null, '', address()); },
   left: () => { player = null; history.replaceState(null, '', address()); },
 }, { at: S.at, play: q.get('play') !== '0', guided: q.get('guided') === '1' });

@@ -136,8 +136,8 @@
         "areas": {
           "type": "array",
           "minItems": 1,
-          "description": "Where every tracked file is placed, as the explorer draws it: the first area whose pattern its path matches, with that area's glyph and word.",
-          "items": { "type": "object", "additionalProperties": false, "required": ["id", "word", "glyph", "match"], "properties": { "id": { "$ref": "#/$defs/word" }, "word": { "type": "string", "minLength": 1 }, "glyph": { "$ref": "#/$defs/role" }, "match": { "type": "string", "minLength": 1 } } }
+          "description": "Where every tracked file is placed, as the explorer draws it: the first area whose pattern its path matches, with that area's glyph (one of the app's sprite, as the explorer draws a file's area) and word.",
+          "items": { "type": "object", "additionalProperties": false, "required": ["id", "word", "glyph", "match"], "properties": { "id": { "$ref": "#/$defs/word" }, "word": { "type": "string", "minLength": 1 }, "glyph": { "$ref": "#/$defs/word" }, "match": { "type": "string", "minLength": 1 } } }
         },
         "manifest": { "type": "string", "minLength": 1, "description": "The file that declares the project's tasks and toolchain." },
         "worktree": {

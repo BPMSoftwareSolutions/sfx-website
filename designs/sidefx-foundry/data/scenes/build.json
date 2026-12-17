@@ -1,0 +1,129 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "build",
+  "use": "work-build",
+  "title": "Build it as it comes, and repair its environment",
+  "about": "tiny-svg-editor's own build, on a working copy of the pinned commit. It fails with TS5083, exit 2: tsconfig.build.json extends ../../tsconfig.json, a file of the monorepo the repository was imported from, so the compiler falls back to its defaults and still writes dist, CommonJS for a package that declares itself an ES module. Four passing tests don't turn it green. The agent reads why from the configuration, the commit and what was written; the workspace configuration is attached outside the tracked source with its digest; the build holds, its dist/index.js the digest the pilot pinned, and only that build is what runs. Every run is recorded evidence (data/projects), measured on the pinned commit; nothing is run.",
+  "start": {
+    "view": "work",
+    "connected": true,
+    "discovered": true,
+    "work": { "tabs": ["src/index.ts"], "file": "src/index.ts" }
+  },
+  "chapters": [
+    {
+      "id": "fails",
+      "title": "Build it as it comes",
+      "beats": [
+        {
+          "id": "build",
+          "say": "You press Build, and the working copy's made at the commit. Its dependencies resolve to a lock it records, and the project's own build runs.",
+          "do": [
+            { "click": "task:build" }
+          ]
+        },
+        {
+          "id": "exit",
+          "say": "It fails with exit two. The compiler can't read a configuration the build extends, and it still writes its output.",
+          "do": [
+            { "click": "panel:terminal" },
+            { "hover": "ran:0" }
+          ]
+        },
+        {
+          "id": "unrunnable",
+          "say": "A failed build never supplies what runs. The preview says so, even with the files it wrote sitting right there.",
+          "do": [
+            { "click": "mode:preview" },
+            { "hover": "status:artifact" }
+          ]
+        },
+        {
+          "id": "tests",
+          "say": "The tests still pass, four of four, because they never read that configuration. Passing tests don't turn a failed build green.",
+          "do": [
+            { "click": "task:test" },
+            { "click": "panel:tests" },
+            { "hover": "status:artifact" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "diagnose",
+      "title": "Find out why",
+      "beats": [
+        {
+          "id": "problem",
+          "say": "You open the problem. It's placed on the line of the build configuration that names the file the compiler couldn't read.",
+          "do": [
+            { "click": "panel:problems" },
+            { "click": "problem:0" }
+          ]
+        },
+        {
+          "id": "why",
+          "by": "agent",
+          "say": "The agent reads the configuration, the commit the library came from, and what the failed build wrote. It wrote old style modules for a package that declares itself a modern one.",
+          "agent": {
+            "glyph": "sparkle",
+            "set": { "focus": null },
+            "says": "This repository was imported from a larger one, and its build configuration extends {wsNamed}, a file only that larger one has. Without it the compiler falls back to its defaults, and wrote CommonJS for a package that says it's an ES module. The workspace can supply that file outside the tracked source.",
+            "evidence": [
+              { "kind": "work-lines", "file": "tsconfig.build.json", "first": 1, "last": 3 },
+              { "kind": "work-commit" },
+              { "kind": "work-emitted", "run": "build-clean", "path": "dist/index.js", "lines": 8 },
+              { "kind": "work-lines", "file": "package.json", "first": 10, "last": 16 },
+              { "kind": "work-environment", "id": "workspace-tsconfig" }
+            ]
+          },
+          "do": [
+            { "turn": "agent" }
+          ]
+        },
+        {
+          "id": "attach",
+          "say": "The fix belongs outside the repository. You attach the workspace configuration the problem offers, its digest's recorded, and the tracked source doesn't change.",
+          "do": [
+            { "click": "attach:workspace-tsconfig" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "repaired",
+      "title": "Build it again",
+      "beats": [
+        {
+          "id": "rebuild",
+          "say": "You build again, and this time it exits clean. The JavaScript it writes is the file the pilot pinned, to the digest.",
+          "do": [
+            { "click": "task:build" },
+            { "hover": "ran:2" }
+          ]
+        },
+        {
+          "id": "artifact",
+          "say": "Now there's something to run, the build that held on this revision. The preview lists every file it wrote, by digest.",
+          "do": [
+            { "click": "mode:preview" },
+            { "hover": "status:artifact" }
+          ]
+        },
+        {
+          "id": "retest",
+          "say": "The tests pass again, four of four, and the status line shows the tracked source unchanged.",
+          "do": [
+            { "click": "task:test" },
+            { "click": "panel:tests" },
+            { "hover": "status:changes" }
+          ]
+        }
+      ]
+    }
+  ],
+  "ends": {
+    "view": "work",
+    "work": { "attached": ["workspace-tsconfig"], "made": true, "installed": true }
+  }
+}

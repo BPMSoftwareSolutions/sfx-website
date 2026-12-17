@@ -39,6 +39,7 @@ export const sha = (/** @type {string | Buffer} */ b) => 'sha256:' + crypto.crea
 export function validator() {
   const ajv = new Ajv2020({ allErrors: true, strict: false });
   ajv.addFormat('date', /^\d{4}-\d{2}-\d{2}$/);
+  ajv.addFormat('date-time', /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$/);
   ajv.addFormat('uuid', /^[0-9a-f-]{36}$/);
   for (const f of ['sej-source', 'feature-spec', 'panels', 'explorer', 'workspace'].map((n) => 'circuit-maintenance/contracts/' + n + '.draft.schema.json')) ajv.addSchema(read(f));
   for (const f of dir('contracts')) ajv.addSchema(mine('contracts/' + f));
@@ -363,7 +364,8 @@ export function bundle() {
 
   // Code in colour, the app's language profiles (rule 6).
   const L = read('coding-agent/data/languages.json'), app = JSON.parse(fs.readFileSync(path.join(ROOT, L.app.path), 'utf8')).languages;
-  const languages = { json: L.languages.json, gherkin: app.gherkin, sql: app.sql, [subject.language]: app[subject.language] };
+  // The workspace's project reads in its own languages too: every file it keeps in its language's colours, never as plain text.
+  const languages = { json: L.languages.json, gherkin: app.gherkin, sql: app.sql, [subject.language]: app[subject.language], typescript: L.languages.typescript, javascript: L.languages.javascript, yaml: app.yaml, markdown: app.markdown };
 
   // The one shell, as the parity design keeps it, with the places sfx-platform added, in the rail's order.
   const nav = read(surface.shell.from);
