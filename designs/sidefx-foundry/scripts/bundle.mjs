@@ -137,8 +137,8 @@ export function bundle() {
   const ajv = validator();
   const surface = mine('data/surface.json'), look = mine('data/look.json'), uses = mine('data/uses.json'), needs = mine('data/needs.json');
   const org = mine('data/org.json'), repo = mine('data/repos/sfx-springboot.json'), accounting = mine('data/accounting.json');
-  const rules = mine('data/rules.json'), model = mine('data/model.json'), cases = mine('data/cases.json'), boundary = mine('data/boundary.json');
-  for (const [name, doc] of /** @type {[string, any][]} */ ([['surface', surface], ['look', look], ['uses', uses], ['needs', needs], ['org', org], ['repo', repo], ['accounting', accounting], ['rules', rules], ['model', model], ['cases', cases], ['boundary', boundary]])) hold(ajv, name, doc, `data/${name}`);
+  const rules = mine('data/rules.json'), model = mine('data/model.json'), cases = mine('data/cases.json'), boundary = mine('data/boundary.json'), fit = mine('data/fit.json');
+  for (const [name, doc] of /** @type {[string, any][]} */ ([['surface', surface], ['look', look], ['uses', uses], ['needs', needs], ['org', org], ['repo', repo], ['accounting', accounting], ['rules', rules], ['model', model], ['cases', cases], ['boundary', boundary], ['fit', fit]])) hold(ajv, name, doc, `data/${name}`);
   /** @type {Record<string, any>} */ const scenes = {};
   for (const f of dir('data/scenes')) { const x = mine('data/scenes/' + f); hold(ajv, 'scene', x, 'data/scenes/' + f); scenes[x.id] = x; }
 

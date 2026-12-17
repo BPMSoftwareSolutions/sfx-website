@@ -10699,13 +10699,18 @@
         "design": "circuit-maintenance",
         "name": "sej-vectors",
         "digest": "sha256:bb4aec19d48913468074e6216e23e1ef1caa086de16b109dc6ce1384e2988822"
+      },
+      {
+        "design": "circuit-maintenance",
+        "name": "fit",
+        "digest": "sha256:2c9910c34033f2f7b8a9e9a294f0cbc297fd8e95f512f044a7c8d4811ccd5829"
       }
     ],
     "styles": [
       {
         "design": "circuit-maintenance",
         "name": "styles/circuit.css",
-        "digest": "sha256:4ff9087b7a8b62dafc5461dfb0a62ec4a5fbbd3230bceaba8660a50faf415fe4"
+        "digest": "sha256:c804fc09490c1f8686e66c40fbea488a55cd2b1a65c54c8cfe0c53dc181cc846"
       }
     ]
   },
@@ -10785,7 +10790,7 @@
     "screens": 108,
     "captures": 482,
     "panels": 8,
-    "contracts": 10,
+    "contracts": 11,
     "styles": 1,
     "kernels": 398
   }

@@ -359,7 +359,7 @@ This plan is adopted first, so it lays down what every later plan's coverage use
 
 <!-- coverage:begin: written by docs/integration/scripts/coverage.mjs from docs/integration/plans/sej-engine.json and the designs' data. Do not edit it by hand: run the tool. -->
 
-**The map:** [`docs/integration/coverage/sej-engine.json`](integration/coverage/sej-engine.json), held to [its contract](integration/contracts/coverage.draft.schema.json). Map digest `sha256:32a76e09424022500aacb27ae2f4b34cd0823f04da33db459b631e3cef308c73`. Every count here is the map's, read from the designs' data; where other prose in this plan gives a different number, the map is right.
+**The map:** [`docs/integration/coverage/sej-engine.json`](integration/coverage/sej-engine.json), held to [its contract](integration/contracts/coverage.draft.schema.json). Map digest `sha256:7af2baf69823ecfa9a1093a7a514cecc04f46707a9581192817129a2bb0515ee`. Every count here is the map's, read from the designs' data; where other prose in this plan gives a different number, the map is right.
 
 | Design | Plays on | Replayed by | Scenes | Screens | Beats | With SEJ edits | The agent's | Hooks |
 |---|---|---|---|---|---|---|---|---|
@@ -411,7 +411,7 @@ This plan is adopted first, so it lays down what every later plan's coverage use
 
 **The runtime kernels in every circuit** ([the shared engine's decision 11](sej-engine-integration.md#11-every-circuit-stands-its-runtime-kernels-over-its-providers)). On *Maintenance, drawn with the shared engine* and *The console: a capability's page*, every provider a circuit draws stands under the runtime kernel that runs it, wired to it once. The kernels are Node (Node 20.19.0), .NET (.NET 10.0.6), Java (Java 21.0.12), Python (Python 3.12.10), from `circuit-maintenance/data/kernels.json` at `sha256:df6db8e4a400989bc9e96c5a9d0f1deab929acabbd92fa7d47ca6ee31173a7d7`. 4 providers have a profile that names their kernel (`triage-ticket` on Node, `invoice-late-fee` on .NET, `stock-reorder` on Java, `earnings-quality` on Python), and a provider whose port declares its entries' language is profiled by it. Every other provider stands under the run's own kernel through the generic capability invocation: Node when the run names none. Every capture of a screen on these surfaces (398 of them) records each provider it draws, the kernel it stands under, how, and its wires to a kernel. The verifier holds each provider to this rule, and each surface to at least one capture that draws one.
 
-**Taken from the designs.** Contracts: `circuit-maintenance`: `sej-source`, `sej-edit`, `sej`, `feature-spec`, `repairs`, `kernels`, `panels`, `graph`, `sweep`, `sej-vectors`. Stylesheets: `circuit-maintenance`: `styles/circuit.css`. Each is in the map with the digest it was taken at.
+**Taken from the designs.** Contracts: `circuit-maintenance`: `sej-source`, `sej-edit`, `sej`, `feature-spec`, `repairs`, `kernels`, `panels`, `graph`, `sweep`, `sej-vectors`, `fit`. Stylesheets: `circuit-maintenance`: `styles/circuit.css`. Each is in the map with the digest it was taken at.
 
 <!-- coverage:end -->
 
@@ -434,7 +434,8 @@ All of these are driven by the contracts and the data; none types an expected wo
    - `dockViewOf` and `estateViewOf` over every kept world: each repair drawn is `repairOf`'s, each proof `proveRepair`'s, each rule's counts `repairPlanOf`'s, every draft cites the examples it came from, and a rule whose findings are all repaired keeps its `rp-done` row;
    - for every kept source with a `pii` or `phi` input read by a model step outside `sha256` or `redact`, `classified-to-model` is raised at its level, and its `redact` repair clears it under `proveRepair`;
    - no kept source, spec, fixture or dock state holds a secret's value, only its reference;
-   - every page's declared panels, the dock included, are drawn by that page.
+   - every page's declared panels, the dock included, are drawn by that page;
+   - words stay inside what holds them, by contract: every box a stylesheet drawn in the shell gives a fixed size is declared in `fit.json` (circuit maintenance's `data/fit.json`, contract `fit`, taken with the sheet) with how it holds its words (none, line, clip, grow or frame), and every rule any page's stylesheet writes for it holds to that, read from the sheets with no browser by `fit.js` (circuit maintenance's `js/fit.js`, taken as sfx-platform's own). A page that adds a fixed-size box adds its declaration with it.
 2. **Each page's scene replays** (in the four plans) hold their own uses of the engine. The console's and the shell's dock is held by `sej.test.mjs`'s dock line over their worlds and by the parity check's dock row.
 
 ## Order of work

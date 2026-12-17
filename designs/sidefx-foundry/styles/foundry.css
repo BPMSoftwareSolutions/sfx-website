@@ -168,14 +168,10 @@ body.fy-expanded .fy-over .fy-canvas { flex: 1 1 auto; aspect-ratio: auto; max-h
 .fy-measure-row .chip { font-size: 12px; }
 /* A lens in the page's column keeps its own height; the page scrolls, never the lenses into one another. */
 .fy-page > .lens, .fy-page > .tiles, .fy-page > .fy-measure-row { flex: none; }
-/* A button is as wide as its words: the shared .act is a fixed height, so its label never wraps; the row it stands in wraps instead. */
-#fy .act { white-space: nowrap; flex: none; }
-#fy .opts { flex: none; }
 /* A lens's column may shrink, so a long line ends in its ellipsis (the whole line a hover away) instead of pushing the page sideways. */
 #fy .lens { grid-template-columns: minmax(0, 1fr); }
-/* A guide's chip grows with its words: the shared chip's fixed height would let a wrapped name spill. */
-.fy-g { max-width: 100%; }
-.fy-g .chip { height: auto; min-height: 30px; padding-top: 4px; padding-bottom: 4px; max-width: 100%; }
+/* A guide's chip and the guide may be no wider than what holds them; a long identifier breaks where it must. */
+.fy-g, .fy-g .chip { max-width: 100%; }
 .fy-g .chip-w { min-width: 0; overflow-wrap: anywhere; }
 /* The shell's column may shrink to the window: its bars never make the app wider than the window, so nothing at their right is cut off.
    A crumb ends in its ellipsis; the hint takes what is left; below 1280 px the open place's label leaves the rail's switch (its icon stays

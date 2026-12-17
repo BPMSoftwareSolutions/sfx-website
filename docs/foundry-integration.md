@@ -265,7 +265,7 @@ This plan's coverage map names every scene of the foundry design, with every cha
 
 <!-- coverage:begin: written by docs/integration/scripts/coverage.mjs from docs/integration/plans/foundry.json and the designs' data. Do not edit it by hand: run the tool. -->
 
-**The map:** [`docs/integration/coverage/foundry.json`](integration/coverage/foundry.json), held to [its contract](integration/contracts/coverage.draft.schema.json). Map digest `sha256:5af1a6178c220fe9803ce287c520238a14ee4fc174df8b6e8b0048b36e3dfdf5`. Every count here is the map's, read from the designs' data; where other prose in this plan gives a different number, the map is right.
+**The map:** [`docs/integration/coverage/foundry.json`](integration/coverage/foundry.json), held to [its contract](integration/contracts/coverage.draft.schema.json). Map digest `sha256:a3aa6c695cf26ba1b4d7cd4875c388bfabca5b73544ff6e98c48e1629a2ef68a`. Every count here is the map's, read from the designs' data; where other prose in this plan gives a different number, the map is right.
 
 | Design | Plays on | Replayed by | Scenes | Screens | Beats | With SEJ edits | The agent's | Hooks |
 |---|---|---|---|---|---|---|---|---|
@@ -290,7 +290,7 @@ This plan's coverage map names every scene of the foundry design, with every cha
 
 **The runtime kernels in every circuit** ([the shared engine's decision 11](sej-engine-integration.md#11-every-circuit-stands-its-runtime-kernels-over-its-providers)). On *SideFX Foundry, a place of the one shell*, every provider a circuit draws stands under the runtime kernel that runs it, wired to it once. The kernels are Node (Node 20.19.0), .NET (.NET 10.0.6), Java (Java 21.0.12), Python (Python 3.12.10), from `circuit-maintenance/data/kernels.json` at `sha256:df6db8e4a400989bc9e96c5a9d0f1deab929acabbd92fa7d47ca6ee31173a7d7`. 4 providers have a profile that names their kernel (`triage-ticket` on Node, `invoice-late-fee` on .NET, `stock-reorder` on Java, `earnings-quality` on Python), and a provider whose port declares its entries' language is profiled by it. Every other provider stands under the run's own kernel through the generic capability invocation: Node when the run names none. Every capture of a screen on these surfaces (50 of them) records each provider it draws, the kernel it stands under, how, and its wires to a kernel. The verifier holds each provider to this rule, and each surface to at least one capture that draws one.
 
-**Taken from the designs.** Contracts: `sidefx-foundry`: `org`, `repo`, `accounting`, `rules`, `model`, `cases`, `boundary`, `scene`, `surface`, `look`, `uses`, `needs`. Stylesheets: `sidefx-foundry`: `styles/foundry.css`. Each is in the map with the digest it was taken at.
+**Taken from the designs.** Contracts: `sidefx-foundry`: `org`, `repo`, `accounting`, `rules`, `model`, `cases`, `boundary`, `scene`, `surface`, `look`, `uses`, `needs`, `fit`. Stylesheets: `sidefx-foundry`: `styles/foundry.css`. Each is in the map with the digest it was taken at.
 
 <!-- coverage:end -->
 
@@ -303,7 +303,7 @@ All of these are driven by the contracts, the data and the kept evidence. None t
 3. **`estate-foundry/writer.test.mjs`**, over the copied code and the rules: no hole at any revision of the rules; the model's forms exactly those `data/model.json` names; every step and outcome credited with the lines it was read from; every file of the repository placed in exactly one area.
 4. **`estate-foundry/parity.test.mjs`**: every case on every writing through the Java kernel, no run caught; every writing at a revision of the rules ending every case where the method written whole does; at the rules' first revision exactly the cases that taught the learned rule differ, and at the learned revision every case holds and every outcome is reached; the merge writing the session check once; the replacement keeping the method's annotations and head and pinning the composition by digest.
 5. **`estate-foundry/guard.test.mjs`** fails when a module holds as a string literal a word of two or more words from the data, a rule id, a provider id or a repository name, or when a glyph the data names is not in the console's sprite.
-6. **The shared plan's tests** still hold every page's panels, and `foundry.css` fixes no size along a panel's edge.
+6. **The shared plan's tests** still hold every page's panels, and `foundry.css` fixes no size along a panel's edge. Every box `foundry.css` gives a fixed size is declared in the foundry's `data/fit.json` (contract `fit`) and held with the shell's by the shared `fit.js`, so no word bleeds out of a button, chip or lens by design.
 
 ## Order of work
 

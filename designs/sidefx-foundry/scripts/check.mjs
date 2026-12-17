@@ -14,6 +14,8 @@
  *   - every scene: replayed as the player plays it, each part a beat names is on the screen at that beat (reached the way a person reaches
  *     it); the agent's words name only the bundle's facts; its narration is written to be heard (src/policy/video-production.json speech);
  *     it ends complete, at the state it declares (`ends`); every need names beats that exist;
+ *   - every box the shell's sheet and this design's sheet give a fixed size holds its words as circuit maintenance's data/fit.json and this
+ *     design's say (circuit maintenance's js/fit.js), read from the sheets with no browser;
  *   - the integration plans written for sfx-platform still hold (docs/integration).
  *
  *   node designs/sidefx-foundry/scripts/check.mjs
@@ -100,6 +102,15 @@ for (const [id, scene] of Object.entries(D.scenes)) {
 }
 for (const x of D.needs) for (const b of x.beats) ok(beatIds.has(b), `need ${x.id}: no beat ${b}`);
 for (const u of D.uses) if (u.scene) ok(!!D.scenes[u.scene], `use ${u.id}: no scene ${u.scene}`);
+
+// ---------------------------------------------------------------- words stay inside what holds them, by contract
+{
+  const { fitFindings } = await import(pathToFileURL(path.join(DESIGNS, 'circuit-maintenance/js/fit.js')).href);
+  const shared = JSON.parse(fs.readFileSync(path.join(DESIGNS, 'circuit-maintenance/data/fit.json'), 'utf8')), own = JSON.parse(fs.readFileSync(path.join(DESIGN, 'data/fit.json'), 'utf8'));
+  const sheets = [['circuit-maintenance/styles/circuit.css'], ['sidefx-foundry/styles/foundry.css']].map(([p]) => ({ name: p, text: fs.readFileSync(path.join(DESIGNS, p), 'utf8') }));
+  const found = fitFindings(sheets, { modes: shared.modes, boxes: [...shared.boxes, ...own.boxes] });
+  ok(found.length === 0, `every box holds its words as data/fit.json says:\n  ${found.join('\n  ')}`);
+}
 
 // ---------------------------------------------------------------- the integration plans hold
 const coverage = path.join(ROOT, 'docs/integration/scripts/coverage.mjs');

@@ -1136,13 +1136,18 @@
         "design": "sidefx-foundry",
         "name": "needs",
         "digest": "sha256:e6588749abfaeb16fa38330c2bfea2b6f14e0add3e9be69a6c23318ca5654bb6"
+      },
+      {
+        "design": "sidefx-foundry",
+        "name": "fit",
+        "digest": "sha256:0e2317ae9c6345f5de26560e61f0be27599009e454d34c7a7cb1f3f39766a77c"
       }
     ],
     "styles": [
       {
         "design": "sidefx-foundry",
         "name": "styles/foundry.css",
-        "digest": "sha256:fd6fe4fe69f5ce9d7d1f57a91808be45413273bec9e5a39b58d4a04816df7f5a"
+        "digest": "sha256:7f5c61802c9dda56a1e6acc41be47c84d859f4ca49d87408ebb128fbfb99d1d4"
       }
     ]
   },
@@ -1221,7 +1226,7 @@
     "screens": 11,
     "captures": 50,
     "panels": 3,
-    "contracts": 12,
+    "contracts": 13,
     "styles": 1,
     "kernels": 50
   }

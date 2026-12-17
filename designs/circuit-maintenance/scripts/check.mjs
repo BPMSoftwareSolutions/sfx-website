@@ -22,7 +22,8 @@
  *   - each provider scene ends with the provider it made clean: every port it declared verified, no finding left on it or its ports, no
  *     finding of weight on a circuit it scaffolded, and its change set submitted;
  *   - every scene's narration reads as speech: each step's line holds the speech rules of the production policy (src/policy/video-production.json) (scripts/speech.mjs);
- *   - data/circuits and data/run.json are what scripts/seed.mjs reads from the estate's captured declarations now (seed.mjs --check).
+ *   - data/circuits and data/run.json are what scripts/seed.mjs reads from the estate's captured declarations now (seed.mjs --check);
+ *   - every box the shell's sheet gives a fixed size holds its words as data/fit.json says (js/fit.js), so nothing bleeds by design.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -839,6 +840,14 @@ for (const id of D.story.scenes) report(`scene ${id}: its narration reads as spe
     }
   }
   report(`a circuit that played a run lights its parts at full strength, whatever is selected (${lit} lit parts and wires seen, none faded)`, [...new Set(found)]);
+}
+
+// Words stay inside what holds them, by contract: every box the shell's sheet gives a fixed size declares how it holds its words
+// (data/fit.json), and every rule that writes it holds to that (js/fit.js), read from the sheet with no browser.
+{
+  const { fitFindings } = await import(pathToFileURL(path.join(DESIGN, 'js/fit.js')).href);
+  const fit = JSON.parse(fs.readFileSync(path.join(DESIGN, 'data/fit.json'), 'utf8'));
+  report(`every box of the shell holds its words as data/fit.json says (${fit.boxes.length} boxes declared)`, fitFindings([{ name: 'styles/circuit.css', text: fs.readFileSync(path.join(DESIGN, 'styles/circuit.css'), 'utf8') }], fit));
 }
 
 // The plans written for sfx-platform follow this design: their maps, sections, facts, needs tables and references (docs/integration/README.md).

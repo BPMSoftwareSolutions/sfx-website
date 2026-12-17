@@ -1,0 +1,22 @@
+{
+  "$schema": "../contracts/fit.draft.schema.json",
+  "about": "The boxes the foundry's own sheet (styles/foundry.css) gives a fixed size, added to the shell's (circuit maintenance's data/fit.json, whose ways of holding words they take). The design's check holds both sheets to both lists with js/fit.js.",
+  "from": "circuit-maintenance/data/fit.json",
+  "boxes": [
+    {
+      "box": ".fy-canvas",
+      "holds": "frame",
+      "about": "A drawing's canvas: the camera fits the drawing inside it, and it never scrolls."
+    },
+    {
+      "box": ".fy-mk",
+      "holds": "none",
+      "about": "A line's mark: who wrote what it became."
+    },
+    {
+      "box": ".lens.fy-fill",
+      "holds": "frame",
+      "about": "A lens that fills the stage: its board takes what is left of it."
+    }
+  ]
+}

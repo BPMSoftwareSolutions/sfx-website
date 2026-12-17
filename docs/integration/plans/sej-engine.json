@@ -4,7 +4,10 @@
   "title": "The shared SEJ engine",
   "doc": "sej-engine-integration.md",
   "about": "The one engine every page draws circuits, strips, reveals, fixture runs, findings and repairs with, proved on Maintenance by every scene of the circuit maintenance design; the console's two pages and the parity shell's bar, each with the repair agent's dock, are this plan's screens too, since they have no plan of their own.",
-  "kernels": { "design": "circuit-maintenance", "file": "data/kernels.json" },
+  "kernels": {
+    "design": "circuit-maintenance",
+    "file": "data/kernels.json"
+  },
   "surfaces": [
     {
       "id": "maintenance",
@@ -12,7 +15,13 @@
       "address": "/circuit/maintenance",
       "circuits": true,
       "stylesheet": "live-circuit/circuit/sej/sej.css",
-      "panels": [{ "design": "circuit-maintenance", "file": "data/look.json", "pointer": "/panels/workbench" }]
+      "panels": [
+        {
+          "design": "circuit-maintenance",
+          "file": "data/look.json",
+          "pointer": "/panels/workbench"
+        }
+      ]
     },
     {
       "id": "console-capability",
@@ -33,7 +42,18 @@
       "address": "/circuit/explorer",
       "page": "live-circuit/circuit/shell",
       "reach": "Agent between Dark or light and the account, Ctrl J, on every place; the dock kept open as the person moves between places.",
-      "panels": [{ "design": "sfx-platform-web-desktop-application-parity", "file": "data/workspaces/shell.json", "pointer": "/blocks/2/panels", "only": ["rail", "sections", "agent"] }]
+      "panels": [
+        {
+          "design": "sfx-platform-web-desktop-application-parity",
+          "file": "data/workspaces/shell.json",
+          "pointer": "/blocks/2/panels",
+          "only": [
+            "rail",
+            "sections",
+            "agent"
+          ]
+        }
+      ]
     }
   ],
   "designs": [
@@ -42,8 +62,22 @@
       "scenes": "all",
       "surface": "maintenance",
       "replay": "Maintenance's scene replay: the test that replays the circuit maintenance design's scenes against Maintenance's own step (the parity guide's step 13), extended to every scene this map lists",
-      "contracts": ["sej-source", "sej-edit", "sej", "feature-spec", "repairs", "kernels", "panels", "graph", "sweep", "sej-vectors"],
-      "styles": ["styles/circuit.css"]
+      "contracts": [
+        "sej-source",
+        "sej-edit",
+        "sej",
+        "feature-spec",
+        "repairs",
+        "kernels",
+        "panels",
+        "graph",
+        "sweep",
+        "sej-vectors",
+        "fit"
+      ],
+      "styles": [
+        "styles/circuit.css"
+      ]
     },
     {
       "id": "capability-maintenance",
@@ -69,8 +103,17 @@
       "address": "{place.address}",
       "reach": "Opened at the place's address, the dock {dock}: Agent in the bar (Ctrl J) opens it and closes it.",
       "axes": {
-        "place": { "file": "data/navigation/navigation.json", "pointer": "/places", "key": "/id" },
-        "dock": { "values": ["closed", "open"] }
+        "place": {
+          "file": "data/navigation/navigation.json",
+          "pointer": "/places",
+          "key": "/id"
+        },
+        "dock": {
+          "values": [
+            "closed",
+            "open"
+          ]
+        }
       }
     },
     {
@@ -91,8 +134,44 @@
     }
   ],
   "captures": [
-    { "screens": "all", "clients": ["web", "desktop"], "themes": ["dark", "light"], "width": 1600, "height": 1000 },
-    { "screens": "last", "clients": ["web"], "themes": ["dark", "light"], "width": 390, "height": 844 },
-    { "screens": ["sfx-platform-web-desktop-application-parity/shell/*/open"], "clients": ["web"], "themes": ["dark", "light"], "width": 390, "height": 844 }
+    {
+      "screens": "all",
+      "clients": [
+        "web",
+        "desktop"
+      ],
+      "themes": [
+        "dark",
+        "light"
+      ],
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "screens": "last",
+      "clients": [
+        "web"
+      ],
+      "themes": [
+        "dark",
+        "light"
+      ],
+      "width": 390,
+      "height": 844
+    },
+    {
+      "screens": [
+        "sfx-platform-web-desktop-application-parity/shell/*/open"
+      ],
+      "clients": [
+        "web"
+      ],
+      "themes": [
+        "dark",
+        "light"
+      ],
+      "width": 390,
+      "height": 844
+    }
   ]
 }
