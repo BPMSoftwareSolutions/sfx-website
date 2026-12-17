@@ -10703,14 +10703,14 @@
       {
         "design": "circuit-maintenance",
         "name": "fit",
-        "digest": "sha256:2c9910c34033f2f7b8a9e9a294f0cbc297fd8e95f512f044a7c8d4811ccd5829"
+        "digest": "sha256:0b964c44cbc536a5a0fe34d2be973c6b89829a96155265cb6a347e5be15029e4"
       }
     ],
     "styles": [
       {
         "design": "circuit-maintenance",
         "name": "styles/circuit.css",
-        "digest": "sha256:c804fc09490c1f8686e66c40fbea488a55cd2b1a65c54c8cfe0c53dc181cc846"
+        "digest": "sha256:4c78d2c9ee6197cf5d4b6c16378f2d3e871f5a6d0ee31aa4dc3b9412dab9b501"
       }
     ]
   },

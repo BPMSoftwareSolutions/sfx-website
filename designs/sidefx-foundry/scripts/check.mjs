@@ -94,6 +94,13 @@ for (const [id, scene] of Object.entries(D.scenes)) {
       ok(shellHtml(D, s).includes(`data-t="${t}"`), `${id} beat ${k + 1} (${b.id}): ${t} is not drawn`);
       if (a.click) s = apply(D, s, a.click); else if (a.type) s = typeIn(s, a.type, a.text);
     }
+    // Every button the screen draws does something when pressed: a control that changes nothing is a defect, never a style.
+    // (A button drawn as what is selected now, its class on, is the one tab pressing changes nothing on.)
+    for (const m of shellHtml(D, s).matchAll(/<button type="button" class="([^"]*)" data-t="([^"]+)"/g)) {
+      const t = m[2];
+      if (t === 'theme' || t.startsWith('cam:') || /(^| )on( |$)/.test(m[1]) || !targets(D, s).has(t)) continue;
+      ok(JSON.stringify({ ...apply(D, s, t), at: 0 }) !== JSON.stringify({ ...s, at: 0 }), `${id} beat ${k + 1} (${b.id}): the button ${t} changes nothing when pressed`);
+    }
     // A beat that lands a writing draws exactly that writing, the writer's: the scene holds no SEJ of its own.
     if (b.write) { for (const w of b.write) ok(!!D.writings[w], `${id} ${b.id}: no writing ${w}`); ok(s.writing === b.write.at(-1), `${id} ${b.id}: draws ${s.writing}, not the writing it lands (${b.write.at(-1)})`); }
   }
@@ -103,12 +110,39 @@ for (const [id, scene] of Object.entries(D.scenes)) {
 for (const x of D.needs) for (const b of x.beats) ok(beatIds.has(b), `need ${x.id}: no beat ${b}`);
 for (const u of D.uses) if (u.scene) ok(!!D.scenes[u.scene], `use ${u.id}: no scene ${u.scene}`);
 
+// ---------------------------------------------------------------- nothing the data holds is written in code
+// The design's code is what sfx-platform takes as its pattern: it names no subject, writing, provider, module, proposal, case, outcome or
+// repository, and no glyph (each glyph is a role in surface.json glyphs), as a literal. Each is read from the data.
+{
+  const ids = new Set([D.subject.repo, D.subject.method, D.subject.kernel, D.subject.language, D.subject.depends.repository, D.subject.entry.outcome,
+    ...D.subject.writings.map((/** @type {any} */ w) => w.id), ...D.subject.measures.effects, ...D.subject.measures.identity, D.subject.measures.duplicated, D.subject.measures.shared,
+    ...Object.values(D.writings).flatMap((/** @type {any} */ w) => Object.values(w.sources).flatMap((/** @type {any} */ x) => [x.id, ...x.steps.filter((/** @type {any} */ y) => y.provider).map((/** @type {any} */ y) => y.provider), ...x.outcomes.map((/** @type {any} */ o) => o.id)])),
+    ...D.boundary.proposals.map((/** @type {any} */ p) => p.id), D.boundary.handsBack, ...D.cases.cases.map((/** @type {any} */ k) => k.id), ...D.repository.operations.map((/** @type {any} */ o) => o.op)]);
+  const glyphNames = new Set(Object.values(D.surface.glyphs));
+  const found = [];
+  for (const f of ['js/view.js', 'js/mount.js', 'js/camera.js', 'js/review.js', 'js/writer.js', 'js/java.js', 'scripts/bundle.mjs', 'scripts/take.mjs']) {
+    const lines = fs.readFileSync(path.join(DESIGN, f), 'utf8').split('\n');
+    lines.forEach((l, i) => {
+      if (/^\s*(\/\/|\*)/.test(l)) return;
+      for (const m of l.matchAll(/'([^'\\]{2,80})'|"([^"\\]{2,80})"/g)) {
+        const v = m[1] ?? m[2];
+        if (ids.has(v)) found.push(`${f}:${i + 1} names ${v}, which the data holds`);
+      }
+      // A glyph written where a glyph goes: icon(…), guide(…, head(…, glyph: …, the glyph of lens(tone, …) and tile(tone, …), a ternary's branches there.
+      for (const re of [/\b(?:icon|guide|head)\(\s*'([a-z0-9-]+)'/g, /\bglyph:\s*'([a-z0-9-]+)'/g, /\b(?:lens|tile)\([^,()]+,\s*'([a-z0-9-]+)'/g, /\b(?:icon|guide|head)\([^()]*?\?\s*'([a-z0-9-]+)'\s*:\s*'([a-z0-9-]+)'/g, /\bglyph:[^,]*?\?\s*'([a-z0-9-]+)'\s*:\s*'([a-z0-9-]+)'/g])
+        for (const m of l.matchAll(re)) for (const v of m.slice(1).filter(Boolean)) if (glyphNames.has(v)) found.push(`${f}:${i + 1} names the glyph ${v}: name its role in surface.json glyphs`);
+    });
+  }
+  ok(found.length === 0, `nothing the data holds is written in the design's code:\n  ${found.join('\n  ')}`);
+}
+
 // ---------------------------------------------------------------- words stay inside what holds them, by contract
 {
   const { fitFindings } = await import(pathToFileURL(path.join(DESIGNS, 'circuit-maintenance/js/fit.js')).href);
   const shared = JSON.parse(fs.readFileSync(path.join(DESIGNS, 'circuit-maintenance/data/fit.json'), 'utf8')), own = JSON.parse(fs.readFileSync(path.join(DESIGN, 'data/fit.json'), 'utf8'));
   const sheets = [['circuit-maintenance/styles/circuit.css'], ['sidefx-foundry/styles/foundry.css']].map(([p]) => ({ name: p, text: fs.readFileSync(path.join(DESIGNS, p), 'utf8') }));
-  const found = fitFindings(sheets, { modes: shared.modes, boxes: [...shared.boxes, ...own.boxes] });
+  const variables = [...Object.values(JSON.parse(fs.readFileSync(path.join(DESIGNS, 'circuit-maintenance/data/look.json'), 'utf8')).panels).flat(), ...D.look.panels].map((/** @type {any} */ p) => p.variable);
+  const found = fitFindings(sheets, { modes: shared.modes, boxes: [...shared.boxes, ...own.boxes] }, { variables });
   ok(found.length === 0, `every box holds its words as data/fit.json says:\n  ${found.join('\n  ')}`);
 }
 

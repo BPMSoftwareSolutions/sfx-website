@@ -39,7 +39,7 @@
     },
     {
       "n": 2,
-      "note": "catch-unchecked, as approve() taught it: a catch of RuntimeException takes the failure of every call in its try, not only the one the model thought of.",
+      "note": "catch-unchecked: a catch of RuntimeException takes the failure of every call in its try, not only the call a reading thought of.",
       "learned": "catch-unchecked",
       "case": "answer-breaks-contract"
     }
@@ -340,7 +340,11 @@
       "says": "A JDBC update: the statement's SET and WHERE read by column, each ? bound to its parameter in order. Its answer is the count of rows it changed.",
       "provider": "jdbc.update",
       "request": "sql",
-      "answers": "count"
+      "answers": "count",
+      "runs": {
+        "module": "org.springframework.jdbc.core.simple.JdbcClient",
+        "export": "update"
+      }
     },
     {
       "id": "jdbc-query",
@@ -354,7 +358,11 @@
       "says": "A JDBC query: the statement's WHERE read by column, each ? bound to its parameter.",
       "provider": "jdbc.query",
       "request": "sql",
-      "answers": "rows"
+      "answers": "rows",
+      "runs": {
+        "module": "org.springframework.jdbc.core.simple.JdbcClient",
+        "export": "query"
+      }
     },
     {
       "id": "host-operation",
@@ -372,7 +380,11 @@
           "args.0.value"
         ]
       },
-      "request": "named"
+      "request": "named",
+      "runs": {
+        "module": "{collaborator}",
+        "export": "call(\"{method}\", …)"
+      }
     },
     {
       "id": "collaborator-call",
@@ -388,7 +400,11 @@
           "method"
         ]
       },
-      "request": "named"
+      "request": "named",
+      "runs": {
+        "module": "{collaborator}",
+        "export": "{method}"
+      }
     },
     {
       "id": "member-call",
@@ -404,7 +420,11 @@
           "method"
         ]
       },
-      "request": "named"
+      "request": "named",
+      "runs": {
+        "module": "{subject}",
+        "export": "{method}"
+      }
     },
     {
       "id": "clock-now",
@@ -417,7 +437,12 @@
       },
       "says": "Reading the clock: the clock host's provider, never a value the circuit makes up.",
       "provider": "clock.now",
-      "request": "none"
+      "request": "none",
+      "runs": {
+        "module": "java.time.Instant",
+        "export": "now"
+      },
+      "answers": "text"
     }
   ],
   "statements": [

@@ -54,7 +54,6 @@
         "required": [
           "id",
           "from",
-          "says",
           "original"
         ],
         "properties": {
@@ -68,24 +67,8 @@
             "required": [
               "lines"
             ],
-            "oneOf": [
-              {
-                "required": [
-                  "test"
-                ]
-              },
-              {
-                "required": [
-                  "branch"
-                ]
-              }
-            ],
             "properties": {
               "test": {
-                "type": "string",
-                "minLength": 1
-              },
-              "branch": {
                 "type": "string",
                 "minLength": 1
               },
@@ -97,11 +80,8 @@
                 "minItems": 2,
                 "maxItems": 2
               }
-            }
-          },
-          "says": {
-            "type": "string",
-            "minLength": 1
+            },
+            "description": "Where the case comes from: a test of the repository, by its name and the lines that assert it; or, with no test, the lines of the branch it exercises."
           },
           "given": {
             "type": "object"

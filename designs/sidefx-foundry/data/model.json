@@ -135,6 +135,11 @@
         "120": "Read the clock",
         "123": "Confirm still signed in",
         "124": "Read the recorded request back"
+      },
+      "story": {
+        "as": "an approver",
+        "want": "to approve a request I reviewed, exactly once",
+        "soThat": "the run admitted is the one I reviewed, and nothing is ever sent twice"
       }
     }
   }

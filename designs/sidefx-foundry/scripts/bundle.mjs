@@ -53,14 +53,17 @@ export function hold(ajv, id, doc, where) {
 const SEJ = 'https://www.sidefx.io/designs/circuit-maintenance/sej-source.draft.json';
 const SPEC = 'https://www.sidefx.io/designs/circuit-maintenance/feature-spec.draft.json';
 
-/** The writings of approve(): each revision of the rules crossed with each revision of the boundary the scenes reach. */
-export const WRITINGS = [
-  { id: 'r1-b1', rules: 1, boundary: 1 },
-  { id: 'r1-b2', rules: 1, boundary: 2 },
-  { id: 'r1-b3', rules: 1, boundary: 3 },
-  { id: 'r2-b1', rules: 2, boundary: 1 },
-  { id: 'r2-b3', rules: 2, boundary: 3 },
-];
+/**
+ * The roles of the writings the subject names (data/subject.json writings), worked out from their revisions, never named: the method as
+ * first read (the first rules, written whole), the composition before the rule is learned (the first rules, the last boundary), the
+ * method whole once it is (the last rules, written whole) and the composition proposed for replacement (the last of both).
+ * @param {{ id: string, rules: number, boundary: number }[]} list
+ */
+export function rolesOf(list) {
+  const at = (/** @type {number} */ r, /** @type {number} */ b) => list.find((w) => w.rules === r && w.boundary === b)?.id ?? null;
+  const r0 = Math.min(...list.map((w) => w.rules)), r1 = Math.max(...list.map((w) => w.rules)), b1 = Math.max(...list.map((w) => w.boundary));
+  return { first: at(r0, 1), before: at(r0, b1), whole: at(r1, 1), final: at(r1, b1) };
+}
 
 /** A case's answer for a line: the base's, with the case's own over it. @param {any} C @param {any} k @param {string} line */
 function answerAt(C, k, line) {
@@ -84,17 +87,21 @@ function answersOf(w, id, at) {
   return out;
 }
 
-/** What a run observably did: where it ended, the admissions it sent, the rows it wrote (the status each update that changed a row set). @param {any} run */
-function observedOf(run) {
+/**
+ * What a run observably did, as the subject says to observe it (data/subject.json observe): where it ended, how many calls of one provider
+ * it made, and the value each call of another wrote where it changed a row.
+ * @param {any} run @param {any} O
+ */
+function observedOf(run, O) {
   let admissions = 0;
   /** @type {string[]} */ const rows = [];
   (function walk(/** @type {any} */ r) {
     for (const s of r.steps) {
       if (s.kind === 'scenario' && s.run) walk(s.run);
       if (s.kind !== 'call' || s.skipped) continue;
-      if (s.provider === 'host.admitRun') admissions += 1;
+      if (s.provider === O.admissions.provider) admissions += 1;
       const call = s.calls?.[0];
-      if (s.provider === 'jdbc.update' && call?.answer === 1) rows.push(String(call.request?.set?.status ?? ''));
+      if (s.provider === O.rows.provider && call?.answer === O.rows.changed) rows.push(String(O.rows.value.split('.').reduce((/** @type {any} */ x, /** @type {string} */ k) => x?.[k], call.request) ?? ''));
     }
   })(run);
   return { ends: run.outcome, admissions, rows };
@@ -127,7 +134,7 @@ function providersOf(w) {
     if (!st.provider) continue;
     const c = w.credits[id][`operation:${st.name}`] ?? {};
     const fields = Object.keys(st.expression?.fields ?? {});
-    const answer = c.ok ? { type: 'object', required: ['ok'], properties: { ok: { type: 'boolean' }, failure: { type: 'string' } } } : c.answers === 'count' ? { type: 'integer', minimum: 0 } : c.rule === 'clock-now' ? { type: 'string' } : { type: 'object' };
+    const answer = c.ok ? { type: 'object', required: ['ok'], properties: { ok: { type: 'boolean' }, failure: { type: 'string' } } } : c.answers === 'count' ? { type: 'integer', minimum: 0 } : c.answers === 'text' ? { type: 'string' } : { type: 'object' };
     if (!out.has(st.provider)) out.set(st.provider, { id: st.provider, request: { type: 'object', required: fields }, answer });
   }
   return out;
@@ -136,7 +143,10 @@ function providersOf(w) {
 export function bundle() {
   const ajv = validator();
   const surface = mine('data/surface.json'), look = mine('data/look.json'), uses = mine('data/uses.json'), needs = mine('data/needs.json');
-  const org = mine('data/org.json'), repo = mine('data/repos/sfx-springboot.json'), accounting = mine('data/accounting.json');
+  const subject = mine('data/subject.json');
+  hold(ajv, 'subject', subject, 'data/subject.json');
+  const roles = rolesOf(subject.writings);
+  const org = mine('data/org.json'), repo = mine(`data/repos/${subject.repo}.json`), accounting = mine('data/accounting.json');
   const rules = mine('data/rules.json'), model = mine('data/model.json'), cases = mine('data/cases.json'), boundary = mine('data/boundary.json'), fit = mine('data/fit.json');
   for (const [name, doc] of /** @type {[string, any][]} */ ([['surface', surface], ['look', look], ['uses', uses], ['needs', needs], ['org', org], ['repo', repo], ['accounting', accounting], ['rules', rules], ['model', model], ['cases', cases], ['boundary', boundary], ['fit', fit]])) hold(ajv, name, doc, `data/${name}`);
   /** @type {Record<string, any>} */ const scenes = {};
@@ -144,12 +154,12 @@ export function bundle() {
 
   // ---------------------------------------------------------------- the code, as copied
 
-  const kept = repo.copied.find((/** @type {any} */ c) => c.path.endsWith('WorkbenchService.java'));
+  const kept = repo.copied.find((/** @type {any} */ c) => c.path === subject.code.subject);
   const bytes = fs.readFileSync(path.join(DESIGN, kept.kept));
   if (sha(bytes) !== kept.digest) throw new Error(`${kept.kept} is not the file taken (${kept.digest})`);
   const text = bytes.toString('utf8');
-  const M = methodOf(text, cases.method), T = typeOf(text);
-  const test = repo.copied.find((/** @type {any} */ c) => c.path.endsWith('Test.java'));
+  const M = methodOf(text, subject.method), T = typeOf(text);
+  const test = repo.copied.find((/** @type {any} */ c) => c.path === subject.code.tests);
   const testText = fs.readFileSync(path.join(DESIGN, test.kept), 'utf8');
   if (sha(testText) !== test.digest) throw new Error(`${test.kept} is not the file taken`);
   const code = {
@@ -161,15 +171,16 @@ export function bundle() {
   // ---------------------------------------------------------------- the writings
 
   const cm = cmDrawing();
-  const revOf = (/** @type {number} */ n) => boundary.revisions.find((/** @type {any} */ r) => r.n === n);
   /** @type {Record<string, any>} */ const writings = {};
-  for (const W of WRITINGS) {
+  // A boundary at revision n: the modules of the last revision at or before it that names modules, and every merge named up to it.
+  const boundaryAt = (/** @type {number} */ n) => { const upTo = boundary.revisions.filter((/** @type {any} */ r) => r.n <= n); return { n, modules: upTo.filter((/** @type {any} */ r) => r.modules).at(-1)?.modules ?? [], merges: upTo.flatMap((/** @type {any} */ r) => r.merges ?? []), handsBack: boundary.handsBack }; };
+  for (const W of subject.writings) {
     const o = { rules, revision: W.rules, model, types: repo.types };
     /** @type {any} */ let w;
-    if (W.boundary === 1) { const x = writeMethod(text, cases.method, o); w = { sources: { [x.source.id]: x.source }, credits: { [x.source.id]: x.credits }, root: x.source.id, whole: x }; }
+    const B = boundaryAt(W.boundary);
+    if (!B.modules.length) { const x = writeMethod(text, subject.method, o); w = { sources: { [x.source.id]: x.source }, credits: { [x.source.id]: x.credits }, root: x.source.id, whole: x }; }
     else {
-      const b = { n: W.boundary, modules: revOf(2).modules, merges: W.boundary >= 3 ? revOf(3).merges : [] };
-      const x = writeModules(text, cases.method, { ...o, boundary: b });
+      const x = writeModules(text, subject.method, { ...o, boundary: B });
       w = { sources: { [x.source.id]: x.source }, credits: { [x.source.id]: x.credits }, root: x.source.id, whole: x.whole };
       for (const [id, m] of Object.entries(x.modules)) { w.sources[id] = m.source; w.credits[id] = m.credits; }
       w.modules = Object.fromEntries(Object.entries(x.modules).map(([id, m]) => [id, { ...m.module, given: m.given, exports: m.exports }]));
@@ -194,15 +205,16 @@ export function bundle() {
     if (!st.provider || profiles[st.provider]) continue;
     const [head, method] = st.provider.split('.');
     const c = w.credits[id][`operation:${st.name}`] ?? {};
-    const file = head === T.name ? kept.path : c.rule === 'clock-now' ? 'java.time.Instant' : c.rule === 'jdbc-update' || c.rule === 'jdbc-query' ? 'org.springframework.jdbc.core.simple.JdbcClient' : typeFile(head) ?? head;
-    const via = c.rule === 'host-operation' ? `call("${method}", …)` : method;
-    profiles[st.provider] = { kernel: 'java', runtime: surface.kernel.runtime, entry: { module: file, export: via }, says: surface.kernel.says[c.rule] ?? surface.kernel.says.default };
+    // Where the provider stands on its kernel is the call rule's data (data/rules.json calls[].runs), filled from what the reading found.
+    const runsOn = rules.calls.find((/** @type {any} */ r) => r.id === c.rule)?.runs ?? { module: '{collaborator}', export: '{method}' };
+    const filled = (/** @type {string} */ t) => fill(t, { collaborator: typeFile(head) ?? head, subject: kept.path, method });
+    profiles[st.provider] = { kernel: subject.kernel, runtime: surface.kernel.runtime, entry: { module: filled(runsOn.module), export: filled(runsOn.export) }, says: surface.kernel.says[c.rule] ?? surface.kernel.says.default };
   }
   cm.kernels = { ...cm.kernels, profiles: { ...cm.kernels.profiles, ...profiles } };
 
   // ---------------------------------------------------------------- each source as the engine draws it, with its feature spec
 
-  const mm = model.methods[cases.method];
+  const mm = model.methods[subject.method];
   const saysOf = (/** @type {string} */ id) => Object.values(mm.throws).concat(Object.values(mm.fails)).find((/** @type {any} */ x) => x.outcome === id)?.says ?? mm.returns.outcomes[id]?.says ?? boundary.revisions.flatMap((/** @type {any} */ r) => [...(r.modules ?? []), ...(r.merges ?? [])]).find((/** @type {any} */ m) => m.continues?.id === id)?.purpose ?? id;
   /** @type {Record<string, any>} */ const circuits = {};
   for (const w of Object.values(writings)) {
@@ -210,10 +222,10 @@ export function bundle() {
     for (const [id, src] of Object.entries(w.sources)) {
       const mod = w.modules?.[id];
       const credit = (/** @type {string} */ step) => w.credits[id][`operation:${step}`] ?? {};
-      const nameOf = (/** @type {string} */ step) => step === 'hands-back' ? surface.inspect.handsBack : credit(step).module ? w.modules[credit(step).module].name : mm.names[String(credit(step).site ?? credit(step).lines?.[0])] ?? (w.modules?.[step]?.name) ?? step;
+      const nameOf = (/** @type {string} */ step) => step === boundary.handsBack ? surface.inspect.handsBack : credit(step).module ? w.modules[credit(step).module].name : mm.names[String(credit(step).site ?? credit(step).lines?.[0])] ?? (w.modules?.[step]?.name) ?? step;
       const feature = {
         id, title: mod?.name ?? surface.inspect.title, status: 'proposed-for-review',
-        story: { as: surface.inspect.story.as, want: mod ? mod.purpose : surface.inspect.story.want, soThat: surface.inspect.story.soThat },
+        story: { as: mm.story.as, want: mod ? mod.purpose : mm.story.want, soThat: mm.story.soThat },
         purpose: mod?.purpose ?? mm.purpose,
         input: { contract: `${id}-request.v1`, fields: src.given.map((/** @type {any} */ g) => ({ name: g.name, type: g.type })) },
         event: { id: `${id}-requested`, responsibility: mod?.purpose ?? mm.purpose },
@@ -236,9 +248,9 @@ export function bundle() {
     for (const k of cases.cases) {
       const given = { ...cases.base.given, ...(k.given ?? {}) };
       const fx = { label: k.id, given, answers: answersOf(w, w.root, (line) => answerAt(cases, k, line)), expect: null };
-      const run = fixtureRunOf(w.sources[w.root], fx, { world: w.sources, kernels: cm.kernels, kernel: 'java' });
+      const run = fixtureRunOf(w.sources[w.root], fx, { world: w.sources, kernels: cm.kernels, kernel: subject.kernel });
       if (run.caught) throw new Error(`${w.id}: case ${k.id} was caught at ${run.caught.step} (${run.caught.side}): ${JSON.stringify(run.caught.errors).slice(0, 200)}`);
-      const observed = observedOf(run), d = differencesOf(k.original, observed);
+      const observed = observedOf(run, subject.observe), d = differencesOf(k.original, observed);
       runs[w.id][k.id] = { lit: litOf(w, w.root, run), observed, differences: d, given };
       if (d.length) differ.push(k.id);
     }
@@ -255,45 +267,50 @@ export function bundle() {
     .sort((a, b) => b.repositories.length - a.repositories.length || String(a.language).localeCompare(String(b.language)));
   const areas = accounting.areas.map((/** @type {any} */ a) => ({ ...a, files: /** @type {string[]} */ ([]) }));
   for (const f of repo.files) { const a = areas.find((/** @type {any} */ x) => new RegExp(x.match).test(f)); if (!a) throw new Error(`${f} is placed nowhere`); a.files.push(f); }
-  const ways = repo.sites.filter((/** @type {any} */ s) => s.member === cases.method).map((/** @type {any} */ s) => ({ ...s, id: kebab(path.basename(s.file, '.java')), area: areas.find((/** @type {any} */ a) => new RegExp(a.match).test(s.file)).id }));
-  // Each way in is a circuit of its own: what it is given and the one call it makes, bound to approve() by reference.
+  const ways = repo.sites.filter((/** @type {any} */ s) => s.member === subject.method).map((/** @type {any} */ s) => ({ ...s, id: kebab(path.basename(s.file, '.java')), area: areas.find((/** @type {any} */ a) => new RegExp(a.match).test(s.file)).id }));
+  // Each way in is a circuit of its own: what it is given and the one call it makes, bound to the method by reference.
   /** @type {Record<string, any>} */ const entries = {};
   for (const wy of ways) {
-    const src = { id: wy.id, revision: 1, intent: fill(surface.repository.entry, { file: path.basename(wy.file) }), given: writings['r1-b1'].sources[writings['r1-b1'].root].given, steps: [{ name: 'approve', runs: 'approve', expression: { op: 'object', fields: Object.fromEntries(M.params.map((p) => [p.name, { op: 'path', path: p.name }])) } }], outcomes: [{ id: 'HANDED_ON', classification: 'success', when: { op: 'literal', value: true } }] };
+    const root = writings[/** @type {string} */ (roles.first)].root, step = kebab(subject.method);
+    const src = { id: wy.id, revision: 1, intent: fill(surface.repository.entry, { file: path.basename(wy.file), member: M.name }), given: writings[/** @type {string} */ (roles.first)].sources[root].given, steps: [{ name: step, runs: root, expression: { op: 'object', fields: Object.fromEntries(M.params.map((p) => [p.name, { op: 'path', path: p.name }])) } }], outcomes: [{ id: subject.entry.outcome, classification: 'success', when: { op: 'literal', value: true } }] };
     hold(ajv, SEJ, src, `entry ${wy.id}`);
-    entries[wy.id] = { doc: circuitDocOfSej(src, { derives: cm.sej.derives, namespace: 'sidefx:foundry' }), source: src, names: { approve: fill(surface.repository.handsTo, { member: M.name }) } };
+    entries[wy.id] = { doc: circuitDocOfSej(src, { derives: cm.sej.derives, namespace: 'sidefx:foundry' }), source: src, names: { [step]: fill(surface.repository.handsTo, { member: M.name }) } };
   }
   const repository = {
     id: repo.id, commit: repo.commit, taken: repo.taken, files: repo.files.length,
     areas: areas.map((/** @type {any} */ a) => ({ id: a.id, word: a.word, glyph: a.glyph, becomes: a.becomes, count: a.files.length, sample: a.files.slice(0, 6) })),
     ways, entries,
-    operations: repo.operations, depends: surface.repository.depends,
+    operations: repo.operations, depends: subject.depends,
+    // The operations the method itself calls on what it depends on: its providers named for one.
+    calls: repo.operations.map((/** @type {any} */ o) => o.op).filter((/** @type {string} */ op) => writings[/** @type {string} */ (roles.first)].sources[writings[/** @type {string} */ (roles.first)].root].steps.some((/** @type {any} */ st) => String(st.provider).endsWith(`.${op}`))),
     language: org.repositories.find((/** @type {any} */ r) => r.name === repo.id)?.language ?? null,
   };
 
   // ---------------------------------------------------------------- the measures
 
-  const read1 = writings['r1-b1'], read2 = writings['r2-b1'], merged = writings['r2-b3'];
-  const effects = read2.sources[read2.root].steps.filter((/** @type {any} */ s) => ['jdbc.update', 'host.admitRun'].includes(s.provider));
-  const idSteps = read2.sources[read2.root].steps.filter((/** @type {any} */ s) => String(s.provider).startsWith('identity.')).map((/** @type {any} */ s) => s.name);
+  // What each measure counts is the subject's (data/subject.json measures); which writing it is counted on is the writings' roles.
+  const SM = subject.measures, F = /** @type {string} */ (roles.final);
+  const read1 = writings[/** @type {string} */ (roles.first)], read2 = writings[/** @type {string} */ (roles.whole)], merged = writings[F];
+  const effects = read2.sources[read2.root].steps.filter((/** @type {any} */ s) => SM.effects.includes(s.provider));
+  const idSteps = read2.sources[read2.root].steps.filter((/** @type {any} */ s) => SM.identity.includes(s.provider)).map((/** @type {any} */ s) => s.name);
   const authorized = effects.filter((/** @type {any} */ s) => idSteps.some((n) => JSON.stringify(s.when ?? null).includes(`"${n}.ok"`)));
   const testCases = cases.cases.filter((/** @type {any} */ k) => k.from.test);
   const byTests = new Set(testCases.map((/** @type {any} */ k) => k.original.ends));
-  const decisions = Object.keys(mm.throws).length + Object.keys(rules.statements).length * 0 + read2.sources[read2.root].steps.filter((/** @type {any} */ s) => !s.provider && !s.runs).length;
+  const decisions = Object.keys(mm.throws).length + read2.sources[read2.root].steps.filter((/** @type {any} */ s) => !s.provider && !s.runs).length;
   const sitesOf = (/** @type {any} */ w, /** @type {string} */ p) => Object.values(w.sources).flatMap((/** @type {any} */ s) => s.steps).filter((/** @type {any} */ s) => s.provider === p).length;
   const modelForms = (/** @type {any} */ w) => w.forms.model ?? 0;
   const measures = {
     repositories: org.repositories.length, named: org.repositories.filter((/** @type {any} */ r) => r.name).length,
     withProfile: org.repositories.filter((/** @type {any} */ r) => readsOf(r.language ?? null)).length,
     files: repo.files.length, placed: areas.reduce((n, a) => n + a.files.length, 0),
-    outcomes: parity['r2-b3'].outcomes.length, byTests: parity['r2-b3'].outcomes.filter((/** @type {string} */ x) => byTests.has(x)).length,
+    outcomes: parity[F].outcomes.length, byTests: parity[F].outcomes.filter((/** @type {string} */ x) => byTests.has(x)).length,
     tests: new Set(testCases.map((/** @type {any} */ k) => k.from.test)).size, testCases: testCases.length, generated: cases.cases.length - testCases.length,
     decisions, effects: effects.length, authorized: authorized.length,
-    identitySites: { before: sitesOf(read2, 'identity.current'), after: sitesOf(merged, 'identity.current') },
-    loadShared: T.methods.filter((m) => m.name !== 'load' && methodOf(text, m.name).body && JSON.stringify(methodOf(text, m.name).body).includes('"name":"load"')).map((m) => m.name),
+    identitySites: { before: sitesOf(read2, SM.duplicated), after: sitesOf(merged, SM.duplicated) },
+    loadShared: T.methods.filter((m) => m.name !== SM.shared && JSON.stringify(methodOf(text, m.name).body).includes(`"name":"${SM.shared}"`)).map((m) => m.name),
     operations: repo.operations.length,
     modelForms: { before: modelForms(read1), after: modelForms(read2) }, holes: read1.holes.length + read2.holes.length,
-    ready: { held: parity['r2-b3'].held, cases: parity['r2-b3'].cases },
+    ready: { held: parity[F].held, cases: parity[F].cases },
     forms: Object.fromEntries(Object.entries(read1.forms).filter(([k]) => k !== 'plain' && k !== 'model')),
     plain: read1.forms.plain ?? 0,
     structure: Object.fromEntries(Object.values(writings).map((w) => [w.id, {
@@ -301,7 +318,7 @@ export function bundle() {
       most: Math.max(...Object.values(w.sources).map((/** @type {any} */ s) => s.steps.length)),
       // The most ways one piece ends: the method itself where it is whole, else the module with the most (the composition ends where they do).
       outcomes: Math.max(...Object.entries(w.sources).filter(([k]) => w.boundary === 1 || k !== w.root).map(([, s]) => /** @type {any} */ (s).outcomes.length)),
-      sites: sitesOf(w, 'identity.current'),
+      sites: sitesOf(w, SM.duplicated),
     }])),
   };
 
@@ -311,7 +328,7 @@ export function bundle() {
   const notes = /** @type {string[]} */ ([]);
   for (let i = M.line - 2; i >= 0 && code.lines[i].trim().startsWith('@'); i--) notes.unshift(code.lines[i]);
   const ret = T.methods.find((m) => m.name === M.name)?.returns ?? 'Object';
-  const final = writings['r2-b3'];
+  const final = writings[F];
   const pin = { revision: final.rules, boundary: final.boundary, digest: sha(canonical(final.sources)) };
   const replacement = {
     file: kept.path, lines: [M.line - notes.length, M.end],
@@ -322,21 +339,21 @@ export function bundle() {
   };
 
   // What each measure counts, item by item: its popup shows these, never only words about them.
-  const effectSteps = (/** @type {any} */ w) => w.sources[w.root].steps.filter((/** @type {any} */ s) => ['jdbc.update', 'host.admitRun'].includes(s.provider));
+  const effectSteps = (/** @type {any} */ w) => w.sources[w.root].steps.filter((/** @type {any} */ s) => SM.effects.includes(s.provider));
   measures.evidence = {
     source: areas.map((/** @type {any} */ a) => `${a.id} ${a.files.length}`),
-    behavior: parity['r2-b3'].outcomes.map((/** @type {string} */ o) => `${o} ← ${cases.cases.filter((/** @type {any} */ k) => k.original.ends === o).map((/** @type {any} */ k) => k.id).join(', ')}`),
+    behavior: parity[F].outcomes.map((/** @type {string} */ o) => `${o} ← ${cases.cases.filter((/** @type {any} */ k) => k.original.ends === o).map((/** @type {any} */ k) => k.id).join(', ')}`),
     decisions: [...Object.entries(mm.throws).map(([l, x]) => `line ${l} → ${/** @type {any} */ (x).outcome}`), ...read2.sources[read2.root].steps.filter((/** @type {any} */ s) => !s.provider && !s.runs).map((/** @type {any} */ s) => `${s.name} (value)`)],
     authority: effectSteps(read2).map((/** @type {any} */ s) => `${s.name} ${s.provider} ← when ${idSteps.filter((n) => JSON.stringify(s.when ?? null).includes(`"${n}.ok"`)).join(', ')}`),
-    duplication: [...read2.sources[read2.root].steps.filter((/** @type {any} */ s) => s.provider === 'identity.current').map((/** @type {any} */ s) => `${s.name} line ${read2.credits[read2.root][`operation:${s.name}`].lines[0]}`), `load() ← ${measures.loadShared.join(', ')}`],
+    duplication: [...read2.sources[read2.root].steps.filter((/** @type {any} */ s) => s.provider === SM.duplicated).map((/** @type {any} */ s) => `${s.name} line ${read2.credits[read2.root][`operation:${s.name}`].lines[0]}`), `${SM.shared}() ← ${measures.loadShared.join(', ')}`],
     dependency: repo.operations.map((/** @type {any} */ o) => `${o.op} ← ${o.files.length} file${o.files.length === 1 ? '' : 's'}`),
     semantics: Object.entries(read1.credits[read1.root]).flatMap(([k, c]) => [c, ...(c.catches ?? [])].filter((x) => x?.by === 'model' && x.what === 'read').map((x) => `${k} ← line ${x.line}`)),
-    retirement: [`r2-b3 holds ${parity['r2-b3'].held} of ${parity['r2-b3'].cases}`, `pinned ${pin.digest.slice(0, 19)}…`],
+    retirement: [`${F} holds ${parity[F].held} of ${parity[F].cases}`, `pinned ${pin.digest.slice(0, 19)}…`],
   };
 
   // Code in colour, the app's language profiles (rule 6).
   const L = read('coding-agent/data/languages.json'), app = JSON.parse(fs.readFileSync(path.join(ROOT, L.app.path), 'utf8')).languages;
-  const languages = { json: L.languages.json, java: app.java, gherkin: app.gherkin, sql: app.sql };
+  const languages = { json: L.languages.json, gherkin: app.gherkin, sql: app.sql, [subject.language]: app[subject.language] };
 
   // The one shell, as the parity design keeps it, with the places sfx-platform added, in the rail's order.
   const nav = read(surface.shell.from);
@@ -348,13 +365,17 @@ export function bundle() {
   const facts = {
     org: org.id, repositories: measures.repositories, named: measures.named, unnamed: measures.repositories - measures.named, repo: repo.id, commit: repo.commit,
     files: n(measures.files), ways: ways.length, operations: measures.operations, cases: cases.cases.length, testCases: measures.testCases, tests: measures.tests, generated: measures.generated,
-    differ: parity['r1-b3'].differ.length, held1: parity['r1-b3'].held, held: parity['r2-b3'].held, outcomes: measures.outcomes, byTests: measures.byTests, modules: revOf(2).modules.length,
+    differ: parity[/** @type {string} */ (roles.before)].differ.length, held1: parity[/** @type {string} */ (roles.before)].held, held: parity[F].held, outcomes: measures.outcomes, byTests: measures.byTests, modules: boundaryAt(Math.max(...subject.writings.map((/** @type {any} */ w) => w.boundary))).modules.length,
     rules: Object.values(read1.forms).reduce((a, v) => a + Number(v), 0) - (read1.forms.plain ?? 0) - (read1.forms.model ?? 0), plain: read1.forms.plain ?? 0, model: read1.forms.model ?? 0,
     decisions: measures.decisions, effects: measures.effects, authorized: measures.authorized, sitesBefore: measures.identitySites.before, sitesAfter: measures.identitySites.after,
-    firstDiffer: parity['r1-b3'].differ[0] ?? '', learned: rules.revisions.find((/** @type {any} */ r) => r.learned)?.learned ?? '', steps: read1.sources[read1.root].steps.length,
+    firstDiffer: parity[/** @type {string} */ (roles.before)].differ[0] ?? '', learned: rules.revisions.find((/** @type {any} */ r) => r.learned)?.learned ?? '', steps: read1.sources[read1.root].steps.length,
   };
 
-  return { facts, surface, look, uses: uses.uses, needs: needs.needs, org: { id: org.id, taken: org.taken, lanes }, repository, code, rules, model: mm, cases, boundary, writings, circuits, runs, parity, measures, replacement, scenes, shell, cm, languages };
+  // The words name the subject only through these: each {name} a word holds is filled here from the subject's data, so another subject
+  // is its data, never a change to the words. Other {placeholders} are the screens' to fill as they draw.
+  const names = { method: M.name, repo: repo.id, depends: subject.depends.repository, org: org.id, type: T.name, testFile: path.basename(subject.code.tests, path.extname(subject.code.tests)), duplicated: subject.measures.duplicated, shared: subject.measures.shared, shared_by: measures.loadShared.join(', '), learned: facts.learned, operationCount: repo.operations.length, sitesBefore: measures.identitySites.before, modules: facts.modules };
+  const named = (/** @type {any} */ x) => typeof x === 'string' ? x.replace(/\{(\w+)\}/g, (m, k) => (k in names ? String(/** @type {any} */ (names)[k]) : m)) : Array.isArray(x) ? x.map(named) : x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).map(([k, v]) => [k, named(v)])) : x;
+  return { subject, roles, facts, surface: named(surface), look, uses: uses.uses, needs: needs.needs, org: { id: org.id, taken: org.taken, lanes }, repository, code, rules, model: mm, cases, boundary, writings, circuits, runs, parity, measures, replacement, scenes, shell, cm, languages };
 }
 
 const n = (/** @type {number} */ v) => v.toLocaleString('en-US');

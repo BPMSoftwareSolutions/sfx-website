@@ -359,7 +359,7 @@ This plan is adopted first, so it lays down what every later plan's coverage use
 
 <!-- coverage:begin: written by docs/integration/scripts/coverage.mjs from docs/integration/plans/sej-engine.json and the designs' data. Do not edit it by hand: run the tool. -->
 
-**The map:** [`docs/integration/coverage/sej-engine.json`](integration/coverage/sej-engine.json), held to [its contract](integration/contracts/coverage.draft.schema.json). Map digest `sha256:7af2baf69823ecfa9a1093a7a514cecc04f46707a9581192817129a2bb0515ee`. Every count here is the map's, read from the designs' data; where other prose in this plan gives a different number, the map is right.
+**The map:** [`docs/integration/coverage/sej-engine.json`](integration/coverage/sej-engine.json), held to [its contract](integration/contracts/coverage.draft.schema.json). Map digest `sha256:b692efa6c44ada65df44e8b3eedb4e48c88fca7493505b7e8eaefe1ffc9c0ab5`. Every count here is the map's, read from the designs' data; where other prose in this plan gives a different number, the map is right.
 
 | Design | Plays on | Replayed by | Scenes | Screens | Beats | With SEJ edits | The agent's | Hooks |
 |---|---|---|---|---|---|---|---|---|
@@ -435,7 +435,7 @@ All of these are driven by the contracts and the data; none types an expected wo
    - for every kept source with a `pii` or `phi` input read by a model step outside `sha256` or `redact`, `classified-to-model` is raised at its level, and its `redact` repair clears it under `proveRepair`;
    - no kept source, spec, fixture or dock state holds a secret's value, only its reference;
    - every page's declared panels, the dock included, are drawn by that page;
-   - words stay inside what holds them, by contract: every box a stylesheet drawn in the shell gives a fixed size is declared in `fit.json` (circuit maintenance's `data/fit.json`, contract `fit`, taken with the sheet) with how it holds its words (none, line, clip, grow or frame), and every rule any page's stylesheet writes for it holds to that, read from the sheets with no browser by `fit.js` (circuit maintenance's `js/fit.js`, taken as sfx-platform's own). A page that adds a fixed-size box adds its declaration with it.
+   - words stay inside what holds them, by contract: every box a stylesheet drawn in the shell gives a fixed size is declared in `fit.json` (circuit maintenance's `data/fit.json`, contract `fit`, taken with the sheet) with how it holds its words (none, line, clip, grow or frame), and every rule any page's stylesheet writes for it holds to that, read from the sheets with no browser by `fit.js` (circuit maintenance's `js/fit.js`, taken as sfx-platform's own). A frame declares whether it is a panel (its size read from a panel's variable the page's look declares, so the splitter resizes it) or a block; a region with a share written as a number is a frozen panel and fails. The scene player is a panel like any other (circuit maintenance's `panels.player`). A page that adds a fixed-size box adds its declaration with it.
 2. **Each page's scene replays** (in the four plans) hold their own uses of the engine. The console's and the shell's dock is held by `sej.test.mjs`'s dock line over their worlds and by the parity check's dock row.
 
 ## Order of work

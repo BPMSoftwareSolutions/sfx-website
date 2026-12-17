@@ -307,82 +307,102 @@
     {
       "box": ".player",
       "holds": "frame",
-      "about": "The scene player: its size is its splitter's, and what it holds scrolls inside it."
+      "about": "The scene player: its size is its splitter's, and what it holds scrolls inside it.",
+      "as": "panel",
+      "variable": "--player-h"
     },
     {
       "box": ".below",
       "holds": "frame",
-      "about": "The pane below the stage: it scrolls inside its height."
+      "about": "The pane below the stage: it scrolls inside its height.",
+      "as": "panel",
+      "variable": "--below-h"
     },
     {
       "box": ".ca-code",
       "holds": "frame",
-      "about": "Code in colour: it scrolls inside its height."
+      "about": "Code in colour: it scrolls inside its height.",
+      "as": "block"
     },
     {
       "box": ".ca-edit",
       "holds": "frame",
-      "about": "A code editor: it scrolls inside its height."
+      "about": "A code editor: it scrolls inside its height.",
+      "as": "block"
     },
     {
       "box": ".cx-doc",
       "holds": "frame",
-      "about": "A contract document: it scrolls inside its height."
+      "about": "A contract document: it scrolls inside its height.",
+      "as": "block"
     },
     {
       "box": ".decl",
       "holds": "frame",
-      "about": "A declaration, whole: it scrolls inside its height."
+      "about": "A declaration, whole: it scrolls inside its height.",
+      "as": "block"
     },
     {
       "box": ".sej-out",
       "holds": "frame",
-      "about": "SEJ in colour: it scrolls inside its height."
+      "about": "SEJ in colour: it scrolls inside its height.",
+      "as": "block"
     },
     {
       "box": ".agent-desc",
       "holds": "frame",
-      "about": "The agent's description: it scrolls inside its height."
+      "about": "The agent's description: it scrolls inside its height.",
+      "as": "block"
     },
     {
       "box": ".ag-thread",
       "holds": "frame",
-      "about": "The agent's thread: it scrolls inside its height."
+      "about": "The agent's thread: it scrolls inside its height.",
+      "as": "block"
     },
     {
       "box": ".ag-doc",
       "holds": "frame",
-      "about": "A document in the agent's work: it scrolls inside its height."
+      "about": "A document in the agent's work: it scrolls inside its height.",
+      "as": "block"
     },
     {
       "box": ".ag-thoughts",
       "holds": "frame",
-      "about": "The agent's thoughts: it scrolls inside its height."
+      "about": "The agent's thoughts: it scrolls inside its height.",
+      "as": "block"
     },
     {
       "box": ".fx-json",
       "holds": "frame",
-      "about": "A fixture's JSON: it scrolls inside its height."
+      "about": "A fixture's JSON: it scrolls inside its height.",
+      "as": "block"
     },
     {
       "box": ".rp-caps",
       "holds": "frame",
-      "about": "The repair agent's capabilities: it scrolls inside its height."
+      "about": "The repair agent's capabilities: it scrolls inside its height.",
+      "as": "block"
     },
     {
       "box": ".rp-sample",
       "holds": "frame",
-      "about": "The repair agent's sample: it scrolls inside its height."
+      "about": "The repair agent's sample: it scrolls inside its height.",
+      "as": "block"
     },
     {
       "box": ".xp-board",
       "holds": "frame",
-      "about": "The experience's board: it scrolls inside its height."
+      "about": "The experience's board: it scrolls inside its height.",
+      "as": "panel",
+      "variable": "--xp-h"
     },
     {
       "box": ".sej-strip",
       "holds": "frame",
-      "about": "The SEJ strip: it scrolls inside its height."
+      "about": "The SEJ strip: it scrolls inside its height.",
+      "as": "panel",
+      "variable": "--strip-h"
     }
   ]
 }

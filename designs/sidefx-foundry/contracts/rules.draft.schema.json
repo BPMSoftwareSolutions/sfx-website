@@ -152,7 +152,8 @@
             "enum": [
               "count",
               "rows",
-              "value"
+              "value",
+              "text"
             ]
           }
         }
@@ -169,7 +170,8 @@
           "match",
           "says",
           "provider",
-          "request"
+          "request",
+          "runs"
         ],
         "properties": {
           "id": {
@@ -221,8 +223,28 @@
             "enum": [
               "count",
               "rows",
-              "value"
+              "value",
+              "text"
             ]
+          },
+          "runs": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "module",
+              "export"
+            ],
+            "description": "How the provider stands on its kernel: its module and export, {collaborator} the file that declares the field's type, {subject} the subject's file, {method} the provider's method.",
+            "properties": {
+              "module": {
+                "type": "string",
+                "minLength": 1
+              },
+              "export": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
           }
         }
       }
@@ -289,7 +311,8 @@
             "enum": [
               "count",
               "rows",
-              "value"
+              "value",
+              "text"
             ]
           }
         }

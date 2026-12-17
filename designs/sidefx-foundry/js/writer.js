@@ -33,7 +33,7 @@ const fits = (re, v) => re === undefined || (v !== undefined && new RegExp(re).t
 
 /**
  * @param {string} text @param {string} name
- * @param {{ rules: any, revision: number, model: any, types?: Record<string, any>, id?: string, range?: [number, number], given?: string[], exports?: string[], continues?: any, merges?: any[] }} o
+ * @param {{ rules: any, revision: number, model: any, types?: Record<string, any>, id?: string, range?: [number, number], given?: string[], exports?: string[], continues?: any, merges?: any[], handsBack?: string }} o
  */
 export function writeMethod(text, name, o) {
   const T = typeOf(text), M = methodOf(text, name), mm = o.model.methods[name] ?? {};
@@ -320,8 +320,9 @@ export function writeMethod(text, name, o) {
     const ids = [...outcomes.keys()];
     const ended = ids.reduceRight((/** @type {any} */ acc, id) => ({ op: 'if', when: /** @type {any} */ (outcomes.get(id)).when, then: lit(id), else: acc }), lit(o.continues?.id ?? null));
     const fieldsOut = Object.fromEntries([['outcome', ended], ['ok', live ?? true], ...o.exports.filter((k) => env.has(k)).map((k) => [k, env.get(k)])]);
-    steps.push({ name: 'hands-back', expression: { op: 'object', fields: fieldsOut } });
-    credits['operation:hands-back'] = { by: 'boundary', what: 'exports', names: o.exports };
+    const back = /** @type {string} */ (o.handsBack);
+    steps.push({ name: back, expression: { op: 'object', fields: fieldsOut } });
+    credits[`operation:${back}`] = { by: 'boundary', what: 'exports', names: o.exports };
     if (o.continues) addOutcome(o.continues.id, live, 'success', [], { by: 'model', what: 'named' });
   }
 
@@ -368,7 +369,7 @@ export function writeModules(text, name, o) {
   /** @type {Record<string, any>} */ const modules = {};
   // Each merge written once, from its first site's lines, as a module of its own every site runs.
   for (const m of B.merges ?? []) {
-    const w = writeMethod(text, name, { ...o, id: m.id, range: [m.lines[0], m.lines[0]], given: [], exports: [], continues: m.continues, merges: [] });
+    const w = writeMethod(text, name, { ...o, id: m.id, range: [m.lines[0], m.lines[0]], given: [], exports: [], continues: m.continues, merges: [], handsBack: B.handsBack });
     modules[m.id] = { ...w, module: { ...m, merge: true }, given: [], exports: [] };
   }
   const comp = /** @type {any[]} */ ([]), compCredits = /** @type {Record<string, any>} */ ({});
@@ -380,7 +381,7 @@ export function writeModules(text, name, o) {
     const given = [...defs].filter(([k, l]) => l < a && (uses.get(k) ?? []).some((u) => u >= a && u <= b)).map(([k]) => k);
     // What it hands back: the names it defines, read after it. The method's own parameters stay the composition's, given to each module.
     const exports = [...defs].filter(([k, l]) => l >= a && l <= b && (uses.get(k) ?? []).some((u) => u > b)).map(([k]) => k);
-    const w = writeMethod(text, name, { ...o, id: mod.id, range: [a, b], given, exports: exports.length || mod.continues ? exports : [], continues: mod.continues, merges: B.merges ?? [] });
+    const w = writeMethod(text, name, { ...o, id: mod.id, range: [a, b], given, exports: exports.length || mod.continues ? exports : [], continues: mod.continues, merges: B.merges ?? [], handsBack: B.handsBack });
     // A merged module's sites run it as a scenario of its own (the merge's code written once).
     modules[mod.id] = { ...w, module: mod, given, exports };
     const step = /** @type {any} */ ({ name: mod.id, runs: mod.id, expression: { op: 'object', fields: Object.fromEntries(given.map((g) => [g, exported.get(g) ?? path(g)])) } });

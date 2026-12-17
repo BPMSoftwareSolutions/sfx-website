@@ -53,7 +53,8 @@
         "look",
         "uses",
         "needs",
-        "fit"
+        "fit",
+        "subject"
       ],
       "styles": [
         "styles/foundry.css"

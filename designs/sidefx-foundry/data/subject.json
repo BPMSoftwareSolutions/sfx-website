@@ -1,0 +1,77 @@
+{
+  "$schema": "../contracts/subject.draft.schema.json",
+  "about": "What the scenes are about, in one place: the repository and the method reconstructed, the files the scenes read, the repository it depends on, what a run is observed on, what the measures count, and the writings the scenes reach. Nothing of it is named in code: the take tool, the writer, the bundle and the view read it here, so another subject is this file and its data, never a code change.",
+  "repo": "sfx-springboot",
+  "method": "approve",
+  "kernel": "java",
+  "language": "java",
+  "code": {
+    "subject": "src/main/java/com/sidefx/consumer/workbench/WorkbenchService.java",
+    "tests": "src/test/java/com/sidefx/consumer/workbench/ConsumerPersistenceTest.java"
+  },
+  "sites": {
+    "field": "workbench",
+    "members": [
+      "approve",
+      "stage",
+      "observe",
+      "get",
+      "list"
+    ]
+  },
+  "depends": {
+    "repository": "sfx-api"
+  },
+  "entry": {
+    "outcome": "HANDED_ON"
+  },
+  "observe": {
+    "admissions": {
+      "provider": "host.admitRun"
+    },
+    "rows": {
+      "provider": "jdbc.update",
+      "changed": 1,
+      "value": "set.status"
+    }
+  },
+  "measures": {
+    "effects": [
+      "jdbc.update",
+      "host.admitRun"
+    ],
+    "identity": [
+      "identity.recheck",
+      "identity.current"
+    ],
+    "duplicated": "identity.current",
+    "shared": "load"
+  },
+  "writings": [
+    {
+      "id": "r1-b1",
+      "rules": 1,
+      "boundary": 1
+    },
+    {
+      "id": "r1-b2",
+      "rules": 1,
+      "boundary": 2
+    },
+    {
+      "id": "r1-b3",
+      "rules": 1,
+      "boundary": 3
+    },
+    {
+      "id": "r2-b1",
+      "rules": 2,
+      "boundary": 1
+    },
+    {
+      "id": "r2-b3",
+      "rules": 2,
+      "boundary": 3
+    }
+  ]
+}

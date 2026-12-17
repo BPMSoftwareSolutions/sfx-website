@@ -6,7 +6,8 @@
     {
       "box": ".fy-canvas",
       "holds": "frame",
-      "about": "A drawing's canvas: the camera fits the drawing inside it, and it never scrolls."
+      "about": "A drawing's canvas: the camera fits the drawing inside it, and it never scrolls.",
+      "as": "block"
     },
     {
       "box": ".fy-mk",
@@ -16,12 +17,15 @@
     {
       "box": ".lens.fy-fill",
       "holds": "frame",
-      "about": "A lens that fills the stage: its board takes what is left of it."
+      "about": "A lens that fills the stage: its board takes what is left of it.",
+      "as": "block"
     },
     {
       "box": ".fy-evidence",
       "holds": "frame",
-      "about": "The sidebar's evidence: the SEJ behind what is pressed, scrolling inside its share of the sidebar."
+      "about": "The sidebar's evidence: the SEJ behind what is pressed, its height its splitter's, the agent's turns below it.",
+      "as": "panel",
+      "variable": "--fy-ev"
     }
   ]
 }

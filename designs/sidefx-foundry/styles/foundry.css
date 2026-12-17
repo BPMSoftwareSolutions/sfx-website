@@ -128,7 +128,7 @@ body.fy-expanded .fy-over .fy-canvas { flex: 1 1 auto; aspect-ratio: auto; max-h
 .fy-replaced .sej-out { max-height: 320px; }
 
 /* The dock: your words and the agent's turns. */
-.fy-dock .rp-list { overflow: auto; }
+.fy-dock .rp-list { overflow: visible; }
 .fy-you { display: grid; gap: 2px; background: var(--raise); }
 .fy-you small { color: var(--ink3); }
 .fy-turn { display: grid; gap: 6px; }
@@ -190,7 +190,7 @@ body.fy-expanded .fy-over .fy-canvas { flex: 1 1 auto; aspect-ratio: auto; max-h
 
 /* The sidebar: the SEJ behind what is pressed, and its evidence, above the agent's turns; each scrolls in its own part. */
 .fy-dock.has-evidence { display: flex; flex-direction: column; }
-.fy-evidence { flex: 0 1 auto; max-height: 62%; overflow: auto; display: grid; gap: 8px; padding: 4px 2px 10px; border-bottom: 1px solid var(--line); }
+.fy-evidence { flex: 0 0 var(--fy-ev); min-height: 0; overflow: auto; display: grid; gap: 8px; padding: 4px 2px 10px; border-bottom: 1px solid var(--line); }
 .fy-talk { flex: 1 1 auto; min-height: 0; overflow: auto; display: grid; align-content: start; gap: 8px; }
 .fy-ev-h { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; }
 .fy-ev-h .ic { width: 16px; height: 16px; color: var(--violet); }

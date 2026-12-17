@@ -31,7 +31,8 @@
           "throws",
           "fails",
           "returns",
-          "names"
+          "names",
+          "story"
         ],
         "properties": {
           "purpose": {
@@ -200,6 +201,30 @@
               "type": "string",
               "minLength": 1
             }
+          },
+          "story": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "as",
+              "want",
+              "soThat"
+            ],
+            "properties": {
+              "as": {
+                "type": "string",
+                "minLength": 1
+              },
+              "want": {
+                "type": "string",
+                "minLength": 1
+              },
+              "soThat": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "description": "The spec's story, as the model writes it."
           }
         }
       }

@@ -37,6 +37,15 @@
           "size": 360
         },
         {
+          "id": "evidence",
+          "selector": "#fy .fy-evidence",
+          "edge": "bottom",
+          "variable": "--fy-ev",
+          "min": 120,
+          "max": 1400,
+          "size": 440
+        },
+        {
           "id": "circuit",
           "selector": "#fy .fy-circuit",
           "edge": "bottom",
@@ -1094,22 +1103,22 @@
       {
         "design": "sidefx-foundry",
         "name": "rules",
-        "digest": "sha256:1409ad3f3844315250e6adb2d9c2c44e922fc7476c46c95538cb2a153899cab8"
+        "digest": "sha256:08532f77f802ecfd7bd385f16a12e90da6c8f7a8ceb25be5c30a33e646da6fdb"
       },
       {
         "design": "sidefx-foundry",
         "name": "model",
-        "digest": "sha256:79adeca11de999dc46ab0f09c3d9a3737e6272de9332dd785ee831571dc6e9ae"
+        "digest": "sha256:3fb058abdd472b21e3ae60bf3ec7478af028259df53e49d8455a290ee34ef91f"
       },
       {
         "design": "sidefx-foundry",
         "name": "cases",
-        "digest": "sha256:15844521ee0240148c778fd67da7d1c71fe41483daa56f1887c32fce20ca70dc"
+        "digest": "sha256:9b829527c741d72845c2d22145112bf6f4f99f0707ecbc34f93a7f4d4ae80c7b"
       },
       {
         "design": "sidefx-foundry",
         "name": "boundary",
-        "digest": "sha256:2eae31afd2e036cca894bb71fa72e306a96c0ad46f98f6a29bba189dbe8063ff"
+        "digest": "sha256:efb2e01ab6f6e1d4433ab3342d9ce49097cef08ec3c3c977e9c08665659ded91"
       },
       {
         "design": "sidefx-foundry",
@@ -1119,7 +1128,7 @@
       {
         "design": "sidefx-foundry",
         "name": "surface",
-        "digest": "sha256:243f671026aa48509efc922e77127daf3fc6be714a8f4f5ccc53868f07959154"
+        "digest": "sha256:92ea687222d461b122ba2b59bfdab8dd514bd1ddc42cf17b733c3d4af868d6d4"
       },
       {
         "design": "sidefx-foundry",
@@ -1139,14 +1148,19 @@
       {
         "design": "sidefx-foundry",
         "name": "fit",
-        "digest": "sha256:0e2317ae9c6345f5de26560e61f0be27599009e454d34c7a7cb1f3f39766a77c"
+        "digest": "sha256:d2d12f274369e1dafcc784ce2d6d532bb7915415189e958a7d2b09a24018713a"
+      },
+      {
+        "design": "sidefx-foundry",
+        "name": "subject",
+        "digest": "sha256:c8df837953c1c8e70892d5e5e43bbfd7d1cb3df7a5860f5fee3b551d916f67fd"
       }
     ],
     "styles": [
       {
         "design": "sidefx-foundry",
         "name": "styles/foundry.css",
-        "digest": "sha256:70ed108e2b4094a8d11b7df8c2dd487ff68562caeb42cc4d1b8aacfe1fb9dfa9"
+        "digest": "sha256:64c11e58fb3349dd55b037d006bf4af06a569232c948d385089f5c87a14bba4b"
       }
     ]
   },
@@ -1224,8 +1238,8 @@
     "hooks": 43,
     "screens": 11,
     "captures": 50,
-    "panels": 2,
-    "contracts": 13,
+    "panels": 3,
+    "contracts": 14,
     "styles": 1,
     "kernels": 50
   }

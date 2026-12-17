@@ -130,13 +130,13 @@
       "id": "duplication",
       "label": "Capability duplication",
       "glyph": "copy",
-      "about": "How many places write the same responsibility: identity.current() stands at three sites until the merge writes it once. The member load() is already shared by the methods named."
+      "about": "How many places write the same responsibility: {duplicated} stands at {sitesBefore} sites until the merge writes it once. The member {shared}() is already shared by the methods its popup lists."
     },
     {
       "id": "dependency",
       "label": "Dependency exposure",
       "glyph": "plug",
-      "about": "The Host operations the repository calls on sfx-api, each a provider the reconstructed circuits depend on, with the files that call it."
+      "about": "The Host operations the repository calls on {depends}, each a provider the reconstructed circuits depend on, with the files that call it."
     },
     {
       "id": "semantics",
@@ -158,12 +158,12 @@
     "cases": "{tests} from its tests and {generated} from its branches",
     "decisions": "explicit SEJ decisions",
     "authority": "effects after identity is confirmed",
-    "duplication": "sites of the session check · load() shared by {shared}",
-    "dependency": "Host operations on sfx-api",
+    "duplication": "sites of the session check · {shared}() shared by {shared_by}",
+    "dependency": "Host operations on {depends}",
     "semantics": "forms read by the model · {holes} holes",
     "ready": "cases the composition holds",
     "replaced": "Replaced",
-    "retired": "approve()'s body runs the composition"
+    "retired": "{method}()'s body runs the composition"
   },
   "estate": {
     "title": "{org}",
@@ -181,7 +181,8 @@
       "title": "No organization connected",
       "line": "Connect a GitHub organization, and every repository it lists becomes a source for the estate.",
       "about": "The foundry reads every repository the organization lists, places every file, and reconstructs each repository's behavior as circuits it proves against the code. Nothing is changed in a repository until you authorize a replacement.",
-      "connect": "Connect GitHub"
+      "connect": "Connect GitHub",
+      "cancel": "Cancel"
     },
     "vault": {
       "ref": "vault://github/bpmsoftwaresolutions",
@@ -191,15 +192,15 @@
     },
     "privacy": {
       "title": "Private repositories",
-      "about": "This design is published with the website, so a private repository is drawn by its language and size, never its name. sfx-springboot is named because the foundry's intent names it. In the app, every repository your grant can read is named."
+      "about": "This design is published with the website, so a private repository is drawn by its language and size, never its name. {repo} is named because the foundry's intent names it. In the app, every repository your grant can read is named."
     },
     "profiles": {
       "title": "Reading profiles",
       "about": "A lane is read by rule where the foundry has a profile for its language: Java and Spring Boot (and Jackson), and JavaScript. A lane with no profile yet is listed and placed, and waits for one: the community contributes profiles as data, each proved on examples."
     },
     "dep": {
-      "title": "Depends on sfx-api",
-      "about": "sfx-springboot calls twelve Host operations, each served by sfx-api. The arrow is drawn once the repository is read."
+      "title": "Depends on {depends}",
+      "about": "{repo} calls {operationCount} Host operations, each served by {depends}. The arrow is drawn once the repository is read."
     }
   },
   "repository": {
@@ -217,19 +218,11 @@
     "open": "Inspect",
     "ops": "{n} Host operations",
     "opAbout": "Called from {n} files ({files}), served by {repo}. Each is a provider the reconstructed circuits bind, on the Java kernel through the generic capability invocation.",
-    "entry": "A way in from {file}: it hands its request to approve().",
-    "handsTo": "Approve the request: {member}()",
-    "depends": {
-      "repository": "sfx-api"
-    }
+    "entry": "A way in from {file}: it hands its request to {member}().",
+    "handsTo": "Approve the request: {member}()"
   },
   "inspect": {
     "title": "Approve a staged request",
-    "story": {
-      "as": "an approver",
-      "want": "to approve a request I reviewed, exactly once",
-      "soThat": "the run admitted is the one I reviewed, and nothing is ever sent twice"
-    },
     "none": "Nothing to inspect yet",
     "noneLine": "Read a repository first: its circuits open here.",
     "codeLine": "lines {from} to {to} · {digest}… · {repo}",
@@ -244,7 +237,7 @@
     "plain": "{n} read plainly",
     "plainAbout": "A name, a literal or a local given a value: SEJ says it directly.",
     "model": "{n} by the model",
-    "modelAbout": "A catch of RuntimeException has no rule at revision 1, so the model read it. Parity decides whether its reading holds.",
+    "modelAbout": "What no rule writes at the rules' first revision is read by the model, and credited to it. Parity decides whether its reading holds.",
     "noModel": "Nothing was left to the model.",
     "holes": "{n} holes",
     "holesAbout": "A node no rule and no model wrote. There are none.",
@@ -277,15 +270,15 @@
     "ruleData": "The rule that wrote it"
   },
   "writings": {
-    "r1-b1": "approve() as written, read with the rules at revision 1: the model read the unchecked catch.",
-    "r1-b2": "The six modules, written from their lines at rules revision 1.",
-    "r1-b3": "The six modules and the merge, at rules revision 1.",
-    "r2-b1": "approve() as written, read with the rules at revision 2: every form by rule.",
-    "r2-b3": "The six modules and the merge, at rules revision 2: the composition proposed for replacement."
+    "template": "{method}() at rules revision {rules} and boundary revision {boundary}",
+    "first": "as first read: the model read what no rule wrote",
+    "before": "as modules, before the rule was learned",
+    "whole": "read again with the learned rule: every form by rule",
+    "final": "the composition proposed for replacement"
   },
   "modules": {
     "title": "From one method to its modules",
-    "before": "approve() does six things in one method. Ask the agent for its responsibilities.",
+    "before": "{method}() does {modules} things in one method. Ask the agent for its responsibilities.",
     "ask": "The reading has found the method's responsibilities. The agent proposes them as modules, each written from its lines by the same rules.",
     "propose": "Propose modules",
     "line": "{n} modules composed in order, the way {member}() runs them · {writing}",
@@ -294,7 +287,7 @@
     "sites": "{n} sites run it",
     "circuits": "Circuits",
     "circuitsSub": "one method to a composition",
-    "circuitsAbout": "Each module is a scenario circuit of its own, and approve() becomes the composition that runs them in order.",
+    "circuitsAbout": "Each module is a scenario circuit of its own, and {method}() becomes the composition that runs them in order.",
     "most": "Most steps in one circuit",
     "mostSub": "the largest circuit",
     "mostAbout": "The steps of the largest circuit. Each module reads whole.",
@@ -302,7 +295,7 @@
     "outcomesSub": "the method, or its largest module",
     "outcomesAbout": "Whole, the method ends ten ways in one circuit. As modules, each ends only where its own lines can, and the composition ends where they do.",
     "sitesL": "Session checks written",
-    "sitesSub": "identity.current(), written",
+    "sitesSub": "{duplicated}(), written",
     "sitesAbout": "How many times the session check is written. The merge writes it once.",
     "kinds": {
       "merge": "Merge",
@@ -326,7 +319,7 @@
     "title": "Original against circuit",
     "line": "{n} cases, each run on the original in isolation and on the circuit through the Java kernel, compared on where {member}() ends, the admissions it sends and the rows it writes",
     "fromTest": "From {test}, lines {from}–{to}.",
-    "fromBranch": "From the branch {branch}, lines {from}–{to}: no test reaches it.",
+    "fromBranch": "A branch no test reaches, lines {from}–{to}.",
     "runAll": "Run all {n} cases",
     "held": "Cases that hold",
     "heldSub": "{writing}",
@@ -336,7 +329,7 @@
     "reachedAbout": "Each outcome is reached by at least one case, a declared failure included.",
     "fromTests": "From its tests",
     "fromTestsSub": "assertions of {tests} tests",
-    "fromTestsAbout": "Every assertion ConsumerPersistenceTest makes about approve(), each a case.",
+    "fromTestsAbout": "Every assertion {testFile} makes about {method}(), each a case.",
     "generated": "From its branches",
     "generatedSub": "branches no test reaches",
     "generatedAbout": "A case for every branch the reading found that no test reaches, so every outcome is proved.",
@@ -353,19 +346,20 @@
     "same": "Holds",
     "differs": "Differs",
     "learnTitle": "Learn the rule.",
-    "learn": "Learn catch-unchecked",
+    "learn": "Learn {learned}",
     "readyTitle": "Every case holds.",
     "readyLine": "The composition holds on all {n} cases, and every outcome is reached.",
     "authorize": "Authorize the replacement",
-    "replacedTitle": "approve() replaced",
+    "replacedTitle": "{method}() replaced",
     "replacedLine": "{file}, lines {from}–{to}: the head kept, so the web route and the desktop screens call it as before; the body runs the composition, pinned by digest",
     "before": "As it was",
     "after": "As replaced",
     "testAbout": "Run again on the code as replaced: passes.",
     "testsHeld": "{n} tests pass on the replaced code",
-    "testsAbout": "Every test that asserts something about approve() passes on the code as it was and as replaced.",
+    "testsAbout": "Every test that asserts something about {method}() passes on the code as it was and as replaced.",
     "pinAbout": "The composition's revision and digest, pinned beside the code as data. A new revision changes the pin, never the code.",
-    "strip": "The SEJ catch-unchecked wrote: every call in the try now goes to the catch that takes it"
+    "strip": "The SEJ {learned} wrote: every call in the try now goes to the catch that takes it",
+    "learnLine": "{learned}, rules revision {n}, taught by {kase}."
   },
   "dock": {
     "title": "Foundry agent",
@@ -378,9 +372,9 @@
   "kernel": {
     "runtime": "Java 21 · Spring Boot 3",
     "says": {
-      "collaborator-call": "A collaborator sfx-springboot holds, run in the application's own Spring context.",
-      "member-call": "A member of WorkbenchService, shared by the methods that call it.",
-      "host-operation": "A Host operation, called through HostGateway.call by its operation name; sfx-api serves it.",
+      "collaborator-call": "A collaborator {repo} holds, run in the application's own context.",
+      "member-call": "A member of {type}, shared by the methods that call it.",
+      "host-operation": "A Host operation, called through its collaborator by its operation name; {depends} serves it.",
       "jdbc-update": "Spring's JdbcClient, the statement read by column.",
       "clock-now": "The clock host: the time the run is handed, never made up.",
       "default": "Run by the Java kernel through its profile."
@@ -408,7 +402,8 @@
     "names": {
       "dock": "agent's dock",
       "circuit": "circuit",
-      "player": "scene player"
+      "player": "scene player",
+      "evidence": "sidebar's evidence"
     }
   },
   "evidence": {
@@ -433,13 +428,13 @@
       },
       "ways": {
         "glyph": "connect",
-        "label": "The ways in to approve()",
-        "from": "data/repos/sfx-springboot.json /sites"
+        "label": "The ways in to {method}()",
+        "from": "data/repos/{repo}.json /sites"
       },
       "operations": {
         "glyph": "plug",
         "label": "The Host operations it calls, by the files that call them",
-        "from": "data/repos/sfx-springboot.json /operations"
+        "from": "data/repos/{repo}.json /operations"
       },
       "boundary": {
         "glyph": "blocks",
@@ -472,5 +467,46 @@
         "from": "{writing}"
       }
     }
+  },
+  "glyphs": {
+    "agent": "sparkle",
+    "close": "x",
+    "rule": "contract",
+    "connect": "connect",
+    "done": "check-circle",
+    "accept": "check",
+    "code": "braces",
+    "verified": "verified",
+    "classified": "shield",
+    "circuit": "route",
+    "propose": "proposal",
+    "run": "play",
+    "split": "parallel",
+    "merged": "nest",
+    "learn": "learning",
+    "note": "info",
+    "waiting": "hourglass",
+    "estate": "globe",
+    "repository": "folder",
+    "same": "equal",
+    "differs": "difference",
+    "merge": "converge",
+    "trail": "chev-right",
+    "send": "arrow-up",
+    "outcomes": "target",
+    "dependency": "plug",
+    "private": "lock",
+    "secret": "key",
+    "noProfile": "gap",
+    "test": "flask",
+    "pin": "digest",
+    "kernel": "cube",
+    "group": "cluster",
+    "unread": "folder-x",
+    "desktop": "desktop",
+    "modules": "blocks",
+    "replaced": "release",
+    "inspect": "inspect",
+    "steps": "rows"
   }
 }

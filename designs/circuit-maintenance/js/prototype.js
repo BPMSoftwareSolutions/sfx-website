@@ -410,4 +410,6 @@ const cm = {
 if (q.get('scene')) {
   const { mount } = await import('./player.js');
   mount(cm, q);
+  // The scene player is a panel like any other: resized by its edge, hidden and brought back, its size kept (look.json panels.player).
+  resizable(document.body, D.look.panels.player, { key: 'cm-player', words: D.surface.split });
 }

@@ -847,7 +847,9 @@ for (const id of D.story.scenes) report(`scene ${id}: its narration reads as spe
 {
   const { fitFindings } = await import(pathToFileURL(path.join(DESIGN, 'js/fit.js')).href);
   const fit = JSON.parse(fs.readFileSync(path.join(DESIGN, 'data/fit.json'), 'utf8'));
-  report(`every box of the shell holds its words as data/fit.json says (${fit.boxes.length} boxes declared)`, fitFindings([{ name: 'styles/circuit.css', text: fs.readFileSync(path.join(DESIGN, 'styles/circuit.css'), 'utf8') }], fit));
+  const look = JSON.parse(fs.readFileSync(path.join(DESIGN, 'data/look.json'), 'utf8'));
+  const variables = Object.values(look.panels).flat().map((/** @type {any} */ p) => p.variable);
+  report(`every box of the shell holds its words as data/fit.json says, and every panel is its splitter's (${fit.boxes.length} boxes declared)`, fitFindings([{ name: 'styles/circuit.css', text: fs.readFileSync(path.join(DESIGN, 'styles/circuit.css'), 'utf8') }], fit, { variables }));
 }
 
 // The plans written for sfx-platform follow this design: their maps, sections, facts, needs tables and references (docs/integration/README.md).

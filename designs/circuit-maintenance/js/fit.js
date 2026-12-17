@@ -8,7 +8,10 @@
  * Pure: a design's check calls it over the shared sheet and its own.
  *
  *   rulesOf(css)                 every style rule: its selectors and declarations (@media blocks read through, @keyframes skipped)
- *   fitFindings(sheets, fit)     sheets: [{ name, text }]; fit: data/fit.json, with a design's own boxes added → findings, each a line
+ *   fitFindings(sheets, fit, o)  sheets: [{ name, text }]; fit: data/fit.json, with a design's own boxes added; o.variables: every panel
+ *                                variable the design's look declares (look.json panels) → findings, each a line. A frame that is a
+ *                                panel must take its size from its variable, and its variable must be one a panel declares: a region
+ *                                with a fixed share and no splitter is a frozen panel.
  */
 
 const FREE = new Set(['auto', 'none', 'initial', 'inherit', 'unset', 'fit-content', 'max-content', 'min-content', 'normal']);
@@ -56,9 +59,10 @@ function subjectOf(sel) {
 /**
  * @param {{ name: string, text: string }[]} sheets
  * @param {{ modes: Record<string, any>, boxes: any[] }} fit
+ * @param {{ variables?: string[] }} [o]
  * @returns {string[]}
  */
-export function fitFindings(sheets, fit) {
+export function fitFindings(sheets, fit, o = {}) {
   const boxes = fit.boxes.map((b) => ({ ...b, classes: b.box.split('.').filter(Boolean), weight: b.box.split('.').length + (b.within ? 1 : 0) }));
   /** The declared box a subject is, the most particular that fits. @param {any} s */
   const boxOf = (s) => boxes.filter((b) => b.classes.every((/** @type {string} */ c) => s.classes.includes(c)) && (!b.within || s.within.has(b.within.slice(1)))).sort((a, b) => b.weight - a.weight)[0] ?? null;
@@ -91,6 +95,13 @@ export function fitFindings(sheets, fit) {
     const said = (/** @type {any} */ w, /** @type {any} */ r) => w.property.map((/** @type {string} */ p) => r.decls.get(p)).find((/** @type {any} */ v) => v !== undefined);
     const fits = (/** @type {any} */ w, /** @type {string} */ v) => (w.fixed ? isFixed(v) : w.values.some((/** @type {string} */ x) => v.split(/\s+/).includes(x)));
     const name = `${b.box}${b.within ? ` within ${b.within}` : ''}`;
+    // A panel's size is its splitter's: read from its declared variable, never written as a number.
+    if (b.as === 'panel') {
+      const sized = [...own, ...base].some((r) => ['height', 'width', 'flex', 'flex-basis', 'max-height', 'max-width'].some((p) => String(r.decls.get(p) ?? '').includes(`var(${b.variable}`)));
+      if (!sized) found.push(`${name} is a panel, and no rule takes its size from ${b.variable}: its size is written as a number, so no splitter can resize it`);
+      if (o.variables && !o.variables.includes(b.variable)) found.push(`${name} is a panel sized by ${b.variable}, which no panel of the look declares: nothing resizes it`);
+      for (const r of own) for (const p of ['height', 'max-height', 'flex', 'flex-basis']) { const v = r.decls.get(p); if (v !== undefined && !v.includes(`var(${b.variable}`) && /\d/.test(v) && !/^(0|1|auto|none)( |$)/.test(v)) found.push(`${r.sheet}:${r.at} ${r.sel}: writes the panel's ${p} as ${v}, a share no splitter can change`); }
+    }
     for (const w of mode.requires ?? []) {
       const mine = on(w, own).map((r) => ({ r, v: said(w, r) })).filter((x) => x.v !== undefined);
       const theirs = on(w, base).map((r) => ({ r, v: said(w, r) })).filter((x) => x.v !== undefined);

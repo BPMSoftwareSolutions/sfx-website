@@ -72,7 +72,8 @@ button.crumb:hover { background: var(--raise); color: var(--ink); }
 .canvas { position: relative; min-height: 0; overflow: hidden; background-color: var(--bg); background-image: radial-gradient(var(--grid) 1.2px, transparent 1.2px); background-size: 22px 22px; cursor: grab; touch-action: none; }
 .canvas.is-dragging { cursor: grabbing; }
 .canvas > svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.below { border-top: 1px solid var(--line); background: var(--bg2); overflow: auto; max-height: 44vh; }
+/* The pane below the stage is the panel lens: its height is its splitter's (--below-h), its bounds the panel's min and max (look.json). */
+.below { border-top: 1px solid var(--line); background: var(--bg2); overflow: auto; }
 body.is-expanded .stage.has-below { grid-template-rows: minmax(0, 1fr) 0; }
 body.is-expanded .below { display: none; }
 
@@ -885,7 +886,6 @@ pre.agent-desc { margin: 10px 0 0; max-height: 320px; overflow: auto; padding: 1
 
 /* ---------------------------------------------------------------- the authoring agent: its conversation, its screens, its panel */
 .v-agent.has-below { grid-template-rows: minmax(200px, 1fr) minmax(0, auto); }
-.v-agent .below { max-height: 56vh; }
 .lens.ag { gap: 12px; }
 .lens.ag .lens-head { flex-wrap: wrap; }
 .ag-rail { display: flex; align-items: center; gap: 6px; flex: 0 1 auto; }

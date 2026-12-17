@@ -59,8 +59,56 @@
           "about": {
             "type": "string",
             "minLength": 1
+          },
+          "as": {
+            "enum": [
+              "panel",
+              "block"
+            ],
+            "description": "For frame: a panel (a region of the page or a sidebar sharing space with others: its size is its splitter's, read from its declared panel's variable) or a block (content in the flow, bounded, scrolling in its own box: code, a thread, a document)."
+          },
+          "variable": {
+            "type": "string",
+            "pattern": "^--[a-z][a-z0-9-]*$",
+            "description": "For a panel: the variable its size is read from, declared by a panel of the design's look (look.json panels), so the splitter resizes it, hides it and keeps its size."
           }
-        }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "holds": {
+                  "const": "frame"
+                }
+              },
+              "required": [
+                "holds"
+              ]
+            },
+            "then": {
+              "required": [
+                "as"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "as": {
+                  "const": "panel"
+                }
+              },
+              "required": [
+                "as"
+              ]
+            },
+            "then": {
+              "required": [
+                "variable"
+              ]
+            }
+          }
+        ]
       }
     }
   }

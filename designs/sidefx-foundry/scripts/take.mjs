@@ -64,12 +64,14 @@ if (what === 'org') {
     const text = fs.readFileSync(path.join(checkout, f), 'utf8');
     for (const m of text.matchAll(/host\.call(?:Response)?\("([A-Za-z]+)"/g)) { if (!ops.has(m[1])) ops.set(m[1], new Set()); /** @type {Set<string>} */ (ops.get(m[1])).add(f); }
   }
-  // Every call site of a member of the files named, by the collaborator's own field name (workbench.approve(...)), outside the tests.
+  // Every call site of the subject's members, by the field that holds it (data/subject.json sites), outside the tests.
+  const S = JSON.parse(fs.readFileSync(path.join(DESIGN, 'data/subject.json'), 'utf8')).sites;
+  const call = new RegExp(`\\b${S.field}\\.(${S.members.join('|')})\\(`);
   /** @type {any[]} */
   const sites = [];
   for (const f of listed.filter((f) => f.endsWith('.java') && !f.startsWith('src/test/') && !f.startsWith('src/desktop-test/'))) {
     fs.readFileSync(path.join(checkout, f), 'utf8').split('\n').forEach((line, i) => {
-      const m = /\bworkbench\.(approve|stage|observe|get|list)\(/.exec(line);
+      const m = call.exec(line);
       if (m) sites.push({ file: f, line: i + 1, member: m[1], text: line.trim().slice(0, 160) });
     });
   }

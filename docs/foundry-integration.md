@@ -148,7 +148,7 @@ The page's state is the design's `js/view.js`: `initial`, `begin` (the agent's t
 
 ### 12. No frozen panels
 
-The page declares its panels in `data/look.json` `panels`: the dock, which is the sidebar (`--fy-dock`, edge `left`), and the circuit (`--fy-circ`, edge `bottom`); the original code takes the rest beneath the circuit. Each is resized by the one splitter, hidden and brought back, and keeps its size. The player's panel is the design's own and is not taken. Every drawing stands on a canvas the camera fits; none scrolls.
+The page declares its panels in `data/look.json` `panels`: the dock, which is the sidebar (`--fy-dock`, edge `left`), the sidebar's evidence above the agent's turns (`--fy-ev`, edge `bottom`) and the circuit (`--fy-circ`, edge `bottom`); the original code takes the rest beneath the circuit. No region's share is written as a number: every frame of `foundry.css` is declared in the foundry's `data/fit.json` as a panel, sized by its variable, or a block. Each is resized by the one splitter, hidden and brought back, and keeps its size. The player's panel is the design's own and is not taken. Every drawing stands on a canvas the camera fits; none scrolls.
 
 **Reason:** the owner, 2026-12-11: “the UI should never have frozen panels or frozen sidebars that the user can't resize.”
 
@@ -261,7 +261,7 @@ Build every item, in both apps and both themes. Each is in the design's data and
 
 The owner, 2026-12-12: “There needs to be a clear mapping in the documentation that captures all design scenes and screens, and how they need to be integrated in sfx-platform with complete traceability and validation in a data-driven approach (JSON schema and contracts) so that when the sfx-platform agent is done with a specific integration plan, it can validate that all scenes and screens are covered (leveraging screenshots, logs, contracts, css, etc.).”
 
-This plan's coverage map names every scene of the foundry design, with every chapter, beat and hook, the screens they end on, the captures each screen needs (both apps and both themes at 1600 × 1000, and each scene's last screen at a phone's width), the page's <!--fact:panels-->two<!--/fact--> panels, the contracts and the stylesheet taken from the design, each by id and digest, and the kernel every provider must stand under. It is generated from the design's data, so its counts are the design's: <!--fact:beats-->42<!--/fact--> beats and <!--fact:captures-->50<!--/fact--> captures. sfx-website's [`docs/integration/`](integration/README.md) holds its contracts, the verifier and a worked example of the ledger.
+This plan's coverage map names every scene of the foundry design, with every chapter, beat and hook, the screens they end on, the captures each screen needs (both apps and both themes at 1600 × 1000, and each scene's last screen at a phone's width), the page's <!--fact:panels-->three<!--/fact--> panels, the contracts and the stylesheet taken from the design, each by id and digest, and the kernel every provider must stand under. It is generated from the design's data, so its counts are the design's: <!--fact:beats-->42<!--/fact--> beats and <!--fact:captures-->50<!--/fact--> captures. sfx-website's [`docs/integration/`](integration/README.md) holds its contracts, the verifier and a worked example of the ledger.
 
 1. **Adopt the map** with the design, as `docs/coverage/foundry.json`.
 2. **Write the evidence as each step lands,** with `SFX_COVERAGE=foundry`:
@@ -273,7 +273,7 @@ This plan's coverage map names every scene of the foundry design, with every cha
 
 <!-- coverage:begin: written by docs/integration/scripts/coverage.mjs from docs/integration/plans/foundry.json and the designs' data. Do not edit it by hand: run the tool. -->
 
-**The map:** [`docs/integration/coverage/foundry.json`](integration/coverage/foundry.json), held to [its contract](integration/contracts/coverage.draft.schema.json). Map digest `sha256:6500316c2c6cffac857de881de97f286df4291c746817db992805dac5df50517`. Every count here is the map's, read from the designs' data; where other prose in this plan gives a different number, the map is right.
+**The map:** [`docs/integration/coverage/foundry.json`](integration/coverage/foundry.json), held to [its contract](integration/contracts/coverage.draft.schema.json). Map digest `sha256:a4b209f8af3ac6a3236835ec2937f13cc6dacbd3445c03d2499c6eab35c73509`. Every count here is the map's, read from the designs' data; where other prose in this plan gives a different number, the map is right.
 
 | Design | Plays on | Replayed by | Scenes | Screens | Beats | With SEJ edits | The agent's | Hooks |
 |---|---|---|---|---|---|---|---|---|
@@ -292,13 +292,13 @@ This plan's coverage map names every scene of the foundry design, with every cha
 
 | Surface | Address | Drawn by | Look | Panels (variable) | Screens |
 |---|---|---|---|---|---|
-| SideFX Foundry, a place of the one shell | `/circuit/estate-foundry` | `live-circuit/circuit/estate-foundry.html` | `live-circuit/circuit/estate-foundry/foundry.css` | `dock` (`--fy-dock`) · `circuit` (`--fy-circ`) | 11 |
+| SideFX Foundry, a place of the one shell | `/circuit/estate-foundry` | `live-circuit/circuit/estate-foundry.html` | `live-circuit/circuit/estate-foundry/foundry.css` | `dock` (`--fy-dock`) · `evidence` (`--fy-ev`) · `circuit` (`--fy-circ`) | 11 |
 
 **The captures.** every screen: the web app and the desktop app, Dark and Light, 1600 × 1000. each scene's last screen: the web app, Dark and Light, 390 × 844. 50 captures in all.
 
 **The runtime kernels in every circuit** ([the shared engine's decision 11](sej-engine-integration.md#11-every-circuit-stands-its-runtime-kernels-over-its-providers)). On *SideFX Foundry, a place of the one shell*, every provider a circuit draws stands under the runtime kernel that runs it, wired to it once. The kernels are Node (Node 20.19.0), .NET (.NET 10.0.6), Java (Java 21.0.12), Python (Python 3.12.10), from `circuit-maintenance/data/kernels.json` at `sha256:df6db8e4a400989bc9e96c5a9d0f1deab929acabbd92fa7d47ca6ee31173a7d7`. 4 providers have a profile that names their kernel (`triage-ticket` on Node, `invoice-late-fee` on .NET, `stock-reorder` on Java, `earnings-quality` on Python), and a provider whose port declares its entries' language is profiled by it. Every other provider stands under the run's own kernel through the generic capability invocation: Node when the run names none. Every capture of a screen on these surfaces (50 of them) records each provider it draws, the kernel it stands under, how, and its wires to a kernel. The verifier holds each provider to this rule, and each surface to at least one capture that draws one.
 
-**Taken from the designs.** Contracts: `sidefx-foundry`: `org`, `repo`, `accounting`, `rules`, `model`, `cases`, `boundary`, `scene`, `surface`, `look`, `uses`, `needs`, `fit`. Stylesheets: `sidefx-foundry`: `styles/foundry.css`. Each is in the map with the digest it was taken at.
+**Taken from the designs.** Contracts: `sidefx-foundry`: `org`, `repo`, `accounting`, `rules`, `model`, `cases`, `boundary`, `scene`, `surface`, `look`, `uses`, `needs`, `fit`, `subject`. Stylesheets: `sidefx-foundry`: `styles/foundry.css`. Each is in the map with the digest it was taken at.
 
 <!-- coverage:end -->
 
@@ -310,7 +310,7 @@ All of these are driven by the contracts, the data and the kept evidence. None t
 2. **`estate-foundry/scenes.test.mjs`** replays every scene, every beat (decision 11; the coverage map's count): each target a beat names drawn on the screen the state before it; the agent's words naming only facts the data gives; each scene ending at its `ends`.
 3. **`estate-foundry/writer.test.mjs`**, over the copied code and the rules: no hole at any revision of the rules; the model's forms exactly those `data/model.json` names; every step and outcome credited with the lines it was read from; every file of the repository placed in exactly one area.
 4. **`estate-foundry/parity.test.mjs`**: every case on every writing through the Java kernel, no run caught; every writing at a revision of the rules ending every case where the method written whole does; at the rules' first revision exactly the cases that taught the learned rule differ, and at the learned revision every case holds and every outcome is reached; the merge writing the session check once; the replacement keeping the method's annotations and head and pinning the composition by digest.
-5. **`estate-foundry/guard.test.mjs`** fails when a module holds as a string literal a word of two or more words from the data, a rule id, a provider id or a repository name, or when a glyph the data names is not in the console's sprite.
+5. **`estate-foundry/guard.test.mjs`** fails when a module names anything the data holds as a literal: the subject's repository, method, kernel and language, a writing, a provider, a module, a proposal, a case, an outcome, a Host operation, or a glyph where a glyph goes (each glyph is a role in `surface.json` `glyphs`); and when a glyph the data names is not in the console's sprite. The subject is `data/subject.json` (contract `subject`): what the scenes are about, what a run is observed on, what the measures count and the writings, whose roles are worked out from their revisions.
 6. **The shared plan's tests** still hold every page's panels, and `foundry.css` fixes no size along a panel's edge. Every box `foundry.css` gives a fixed size is declared in the foundry's `data/fit.json` (contract `fit`) and held with the shell's by the shared `fit.js`, so no word bleeds out of a button, chip or lens by design.
 
 ## Order of work

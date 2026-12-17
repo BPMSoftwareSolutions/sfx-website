@@ -472,6 +472,9 @@
         },
         "review": {
           "$ref": "https://www.sidefx.io/designs/circuit-maintenance/panels.draft.json"
+        },
+        "player": {
+          "$ref": "https://www.sidefx.io/designs/circuit-maintenance/panels.draft.json"
         }
       }
     }

@@ -8,7 +8,8 @@
     "method",
     "revisions",
     "proposals",
-    "responsibilities"
+    "responsibilities",
+    "handsBack"
   ],
   "properties": {
     "$schema": {
@@ -204,6 +205,11 @@
           }
         }
       }
+    },
+    "handsBack": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "description": "The name of the step each module ends with: it hands back the outcome it reached and what is read after it."
     }
   }
 }

@@ -74,6 +74,15 @@
       "size": 360
     },
     {
+      "id": "evidence",
+      "selector": "#fy .fy-evidence",
+      "edge": "bottom",
+      "variable": "--fy-ev",
+      "min": 120,
+      "max": 1400,
+      "size": 440
+    },
+    {
       "id": "circuit",
       "selector": "#fy .fy-circuit",
       "edge": "bottom",
