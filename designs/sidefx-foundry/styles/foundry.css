@@ -91,11 +91,12 @@ body.fy-expanded .fy-over .fy-canvas { flex: 1 1 auto; aspect-ratio: auto; max-h
 .fy-circuit { flex: 0 0 var(--fy-circ, 380px); padding: 0 12px 10px; border-bottom: 1px solid var(--line); overflow: hidden; }
 .fy-circuit .fy-canvas { max-height: none; flex: 1 1 auto; aspect-ratio: auto; min-height: 120px; }
 .fy-below { display: flex; flex: 1 1 auto; min-height: 0; }
-.fy-code { flex: 0 0 var(--fy-code, 620px); border-right: 1px solid var(--line); background: var(--bg2); }
-.fy-sej { flex: 1 1 auto; padding: 0 12px 12px; gap: 8px; }
+.fy-code { flex: 0 1 var(--fy-code, 620px); min-width: 240px; border-right: 1px solid var(--line); background: var(--bg2); }
+.fy-sej { flex: 1 1 260px; min-width: 240px; padding: 0 12px 12px; gap: 8px; }
 .fy-sej .lk-reveal { grid-template-columns: minmax(0, 1fr); }
 .fy-sej .lk-arrow { padding-top: 0; justify-items: start; }
-.fy-sej .lk-spec { overflow-x: auto; }
+.fy-sej .lk-spec { min-width: 0; }
+.fy-sej .lk-table { display: block; max-width: 100%; overflow-x: auto; }
 .fy-writings, .fy-sources { display: flex; flex-wrap: wrap; height: auto; margin: 0 0 8px; }
 .fy-writings .seg-b, .fy-sources .seg-b { font-size: 12px; height: auto; min-height: 28px; white-space: normal; text-align: left; }
 .fy-lines { list-style: none; margin: 0; padding: 0 0 10px; font: 12px/1.55 var(--mono, ui-monospace, monospace); }
@@ -149,9 +150,9 @@ body.fy-expanded .fy-over .fy-canvas { flex: 1 1 auto; aspect-ratio: auto; max-h
 .fy-cases .chip { font-size: 11.5px; padding-top: 2px; padding-bottom: 2px; }
 .fy-props .fy-prop { display: flex; align-items: center; gap: 6px; }
 .fy-props .fy-prop .act { height: 30px; }
-.fy-learn { padding: 6px 10px; flex-wrap: nowrap; }
+.fy-learn { padding: 6px 10px; flex-wrap: wrap; }
 .fy-learn > .ic { width: 18px; height: 18px; flex: none; }
-.fy-grow { flex: 1 1 auto; min-width: 0; }
+.fy-grow { flex: 1 1 320px; min-width: 0; }
 .fy-band { padding: 8px 12px; gap: 4px 10px; }
 .fy-band .fy-ends { gap: 8px; }
 .fy-one { display: block; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--line2); background: var(--bg2); font: 12px/1.5 var(--mono, ui-monospace, monospace); overflow-wrap: anywhere; }
@@ -167,3 +168,26 @@ body.fy-expanded .fy-over .fy-canvas { flex: 1 1 auto; aspect-ratio: auto; max-h
 .fy-measure-row .chip { font-size: 12px; }
 /* A lens in the page's column keeps its own height; the page scrolls, never the lenses into one another. */
 .fy-page > .lens, .fy-page > .tiles, .fy-page > .fy-measure-row { flex: none; }
+/* A button is as wide as its words: the shared .act is a fixed height, so its label never wraps; the row it stands in wraps instead. */
+#fy .act { white-space: nowrap; flex: none; }
+#fy .opts { flex: none; }
+/* A lens's column may shrink, so a long line ends in its ellipsis (the whole line a hover away) instead of pushing the page sideways. */
+#fy .lens { grid-template-columns: minmax(0, 1fr); }
+/* A guide's chip grows with its words: the shared chip's fixed height would let a wrapped name spill. */
+.fy-g { max-width: 100%; }
+.fy-g .chip { height: auto; min-height: 30px; padding-top: 4px; padding-bottom: 4px; max-width: 100%; }
+.fy-g .chip-w { min-width: 0; overflow-wrap: anywhere; }
+/* The shell's column may shrink to the window: its bars never make the app wider than the window, so nothing at their right is cut off.
+   A crumb ends in its ellipsis; the hint takes what is left; below 1280 px the open place's label leaves the rail's switch (its icon stays
+   lit, its name on hover and in the trail). */
+.app.fy-app { grid-template-columns: minmax(0, 1fr); }
+.fy-app > * { min-width: 0; }
+.fy-app .crumb { min-width: 0; flex: 0 1 auto; }
+.fy-app .top-acts { flex: none; }
+.fy-app .viewbar .seg { flex: none; }
+.fy-app .viewbar .hint { flex: 1 1 0; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 1280px) { .fy-app .viewbar span.seg-b.on > span:not(.sr) { display: none; } }
+@media (max-width: 1100px) { .fy-app .viewbar .seg-b[data-t^="view:"] > span { display: none; } }
+/* In the SEJ pane, a long identifier (a module path, a profile) breaks where it must, so the pane never goes sideways. */
+.fy-sej .lk-reveal > * { min-width: 0; }
+.fy-sej .rp-proof, .fy-sej .rp-proof span { min-width: 0; overflow-wrap: anywhere; }
