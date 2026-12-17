@@ -62,6 +62,7 @@ const { secretsOf } = await import(pathToFileURL(path.join(DESIGN, 'js/vault.js'
 const { tabOf, scriptOf, spanOf, uiOf } = await import(pathToFileURL(path.join(DESIGN, 'js/sql.js')).href);
 const { findingsAll, stageMet } = await import(pathToFileURL(path.join(DESIGN, 'js/gcp.js')).href);
 const { estimateOf } = await import(pathToFileURL(path.join(DESIGN, 'js/bill.js')).href);
+const PB = await import(pathToFileURL(path.join(DESIGN, 'js/publishing.js')).href);
 
 let failed = 0;
 /** @param {string} what @param {string[]} findings */
@@ -492,6 +493,99 @@ const createdBy = (source) => {
 // and its attributes, :not() aside), and the stylesheet sizes it by its variable, never by a fixed width or height of its own.
 /** @type {Map<string, boolean>} */
 const panelSeen = new Map(D.look.panels.map((/** @type {any} */ p) => [p.id, false]));
+/** The publishing contracts, by their name. @param {string} n */
+const contractOf = (n) => validators.get(path.join(CONTRACTS, `${n}.draft.schema.json`));
+/** A value against a publishing contract: its findings. @param {string} n @param {any} v @param {string} where */
+const holds = (n, v, where) => { const c = contractOf(n); return c(v) ? [] : (c.errors ?? []).slice(0, 3).map((/** @type {any} */ e) => `${where}${e.instancePath}: ${e.message}`); };
+
+/**
+ * A publishing scene: every request a screen shows, every plan it opens and every receipt it leaves holds its contract (the change request,
+ * the activation plan, the receipt); every receipt keeps its budget and the kernel's limit (a publication in 20 s, an activation of 10 fixtures
+ * or fewer in 60 s, no delivery near the limit), its request carries only what it changes, and each scene ends where it says.
+ * @param {string} id @param {any} scene @param {any[]} beats @param {Record<string, any>} after @param {any} S
+ */
+function publishingHolds(id, scene, beats, after, S) {
+  const bad = [], B = D.publishing.budgets, L = D.publishing.limits;
+  // Replayed again, each screen's request, open plan and new receipts held to their contracts.
+  let T = startOf(D, scene);
+  /** @type {Set<string>} */ const seen = new Set();
+  const check = (/** @type {any} */ s, /** @type {string} */ where) => {
+    const P = s.P;
+    if (!P) return;
+    if (P.open === 'request' && PB.pickedOf(P).length) {
+      const req = PB.requestOf(P, D);
+      bad.push(...holds('change-request', req, `${where} request`));
+      const index = PB.activeIndex(P, D), named = new Set(req.changes.map((/** @type {any} */ c) => c.capability));
+      // Only what changes is sent: a document for each add or revise, nothing of a command it does not name.
+      if (req.changes.some((/** @type {any} */ c) => !named.has(c.capability) || (c.action === 'retire' && c.document))) bad.push(`${where}: the request carries more than its changes`);
+      if (PB.sentOf(P, req).bytes >= PB.wholeOf(D).bytes && index.length > req.changes.length) bad.push(`${where}: the request is the whole catalogue's size`);
+    }
+    const g = String(P.open ?? '').startsWith('gen:') ? PB.genAt(P, Number(String(P.open).slice(4))) : null;
+    if (g?.made === 'design' && !seen.has(`plan:${g.generation}:${P.person}`)) {
+      seen.add(`plan:${g.generation}:${P.person}`);
+      const plan = PB.planOf(P, D, g.generation);
+      bad.push(...holds('plan', plan, `${where} plan ${g.generation}`));
+      // A reused fixture names the run and revision its evidence came from; an empty or failed answer is never reused.
+      for (const r of plan.reused) for (const f of r.fixtures) if (!f.observed?.run || !f.observed?.revision || !f.observed.passed || f.observed.outcome == null) bad.push(`${where} plan ${g.generation}: ${r.capability}'s reused fixture has no passed evidence named by run and revision`);
+    }
+    for (const r of P.runs) {
+      if (seen.has(r.run)) continue;
+      seen.add(r.run);
+      const x = r.receipt;
+      if (!x) continue;
+      bad.push(...holds('receipt', x, `${where} receipt ${x.operation}`));
+      if (x.cost && x.cost.kernelMs >= L.delivery.ms) bad.push(`${where}: a delivery took ${x.cost.kernelMs} ms, past the kernel's limit`);
+      if (x.status === 'PUBLISHED' && x.cost.ms > B.publish.ms) bad.push(`${where}: publishing took ${x.cost.ms} ms, over its budget`);
+      if (x.status === 'ACTIVATED' && x.fixtures.fresh <= B.activate.fixtures && x.cost.ms > B.activate.ms) bad.push(`${where}: activating ${x.fixtures.fresh} fixtures took ${x.cost.ms} ms, over its budget`);
+      if (x.status === 'ACTIVATED' && x.findings.some((/** @type {any} */ f) => PB.genAt(P, x.generation)?.changes.some((/** @type {any} */ c) => c.capability === f.capability))) bad.push(`${where}: a command it changed did not end as it expects`);
+    }
+  };
+  check(T, 'start');
+  for (const [i, b] of beats.entries()) { for (const a of b.do) { T = act(T, a, D); check(T, `beat ${i + 1} (${b.id})`); } }
+  const P = S.P, rs = P.runs.map((/** @type {any} */ r) => r.receipt).filter(Boolean), st = (/** @type {string} */ s) => rs.filter((/** @type {any} */ r) => r.status === s);
+  const end = [];
+  // Every scene ends complete: nothing staged, no candidate waiting, no run open.
+  if (P.staged.length) end.push(`it ends with ${P.staged.length} changes staged`);
+  if (P.gens.some((/** @type {any} */ g) => g.state === 'candidate')) end.push('it ends with a candidate not activated');
+  if (PB.openRunsOf(P, D).some((/** @type {any} */ r) => !r.store)) end.push('it ends with a run of its own left open');
+  const E = /** @type {Record<string, () => string[]>} */ ({
+    'publish-open': () => [...(PB.readsOf(P, D).documents === 2 ? [] : [`${PB.readsOf(P, D).documents} documents read, not the 2 opened`]), ...(P.reads.filter((/** @type {any} */ r) => r.what === 'index').length === 2 ? [] : ['the index was not read on opening and on Read again alone'])],
+    'publish-one': () => (P.pointer.generation === 84 && PB.genAt(P, 84).changes.length === 1 ? [] : ['generation 84 is not active with one change']),
+    'publish-several': () => (PB.genAt(P, 84)?.changes.length === 2 && PB.genAt(P, 85)?.changes.length === 4 && P.pointer.generation === 85 ? [] : ['the six did not go as two of six, then four']),
+    'publish-verify': () => {
+      const plan = PB.planOf({ ...after.apart.P }, D, 85), why = new Set(plan.fresh.map((/** @type {any} */ f) => f.why));
+      const moved = new Set(PB.planOf({ ...after.moved.P }, D, 86).fresh.map((/** @type {any} */ f) => f.why));
+      const refused = (/** @type {string} */ code) => st('REFUSED').some((/** @type {any} */ r) => r.refusals.some((/** @type {any} */ f) => f.code === code));
+      return [...['changed', 'caller', 'shared', 'unknown', 'authority', 'incomplete'].filter((w) => !why.has(w)).map((w) => `generation 85's plan verifies nothing fresh for ${w}`), ...(moved.has('route') ? [] : ["generation 86's plan verifies no moved route fresh"]), ...(PB.genAt(P, 85).state === 'refused' && refused('CALLER_BROKEN') && refused('SHARED_BROKEN') ? [] : ['the retirements that break a caller and a reader were not both refused']), ...(P.pointer.generation === 86 ? [] : ['generation 86 is not active'])];
+    },
+    'publish-revise': () => {
+      const w = (/** @type {number} */ n) => rs.find((/** @type {any} */ r) => r.operation === 'publish' && r.generation === n);
+      return [...(PB.genAt(P, 86)?.changes[0]?.action === 'fixtures' ? [] : ['86 is not a fixture-only change']), ...(PB.genAt(P, 87)?.changes[0]?.action === 'retire' && !w(87).writes.some((/** @type {any} */ x) => x.object === 'document') ? [] : ['87 is not a retirement that writes no document']), ...(PB.genAt(P, 88)?.changes[0]?.action === 'revise' && w(88).writes.filter((/** @type {any} */ x) => x.object !== 'manifest').every((/** @type {any} */ x) => x.status === 'found') ? [] : ['88 is not a revision found by digest'])];
+    },
+    'publish-two-people': () => [...(st('REFUSED').filter((/** @type {any} */ r) => r.refusals.some((/** @type {any} */ f) => f.code === 'POINTER_MOVED')).length === 2 ? [] : ['the pointer did not move under each person once']), ...(after.which?.P.moved?.conflicts.length === 1 ? [] : ['the conflict was not named']), ...(P.pointer.generation === 86 && !P.staged.length ? [] : ['it does not end on 86 with nothing staged'])],
+    'publish-failed': () => {
+      const lost = P.runs.find((/** @type {any} */ r) => r.lost), again = lost && PB.answeredBy(P, D, lost);
+      return [...(D.runs.runs.filter((/** @type {any} */ r) => !r.receipt).every((/** @type {any} */ r) => P.closed.includes(r.run)) ? [] : ['a store run with no receipt is still open']), ...(again?.receipt.status === 'ALREADY_PUBLISHED' && again.receipt.candidate === PB.genAt(P, lost.lost.generation)?.digest ? [] : ['the retry did not answer the lost run with its candidate']), ...(st('REFUSED').some((/** @type {any} */ r) => r.refusals.some((/** @type {any} */ f) => f.code === 'NO_SUCCESS_PROOF')) ? [] : ['the unproven document was not refused'])];
+    },
+    'publish-rollback': () => [...(st('ROLLED_BACK').length === 2 && st('ROLLED_BACK').every((/** @type {any} */ r) => r.checks.every((/** @type {any} */ c) => c.ok) && r.fixtures.fresh === 0) ? [] : ['the roll backs did not check first and verify nothing again']), ...(P.pointer.generation === 84 ? [] : ['it does not end on 84'])],
+    'publish-cost': () => {
+      const same = PB.sameChangeOf(P, D, 83), pub = rs.find((/** @type {any} */ r) => r.operation === 'publish' && r.generation === 83), act = rs.find((/** @type {any} */ r) => r.operation === 'activate' && r.generation === 83);
+      return [...(same && pub && act && pub.cost.ms < same.publish.ms && act.cost.ms < same.activate.ms ? [] : ['the revision did not cost less than the same change did whole']), ...(P.pointer.generation === 84 ? [] : ['it does not end on 84'])];
+    },
+  });
+  report(`scene ${id}: every request, plan and receipt holds its contract, each run keeps its budget and the kernel's limit, and it ends complete where it says`, [...bad.slice(0, 12), ...end, ...(E[id]?.() ?? [])]);
+}
+
+{
+  // The publishing data names only what the store holds: each authority outcome is a fixture's expected outcome, each revision a change the
+  // store recorded at its generation.
+  const outcomes = new Set(D.active.commands.flatMap((/** @type {any} */ c) => c.fixtures.map((/** @type {any} */ f) => f.outcome)));
+  report('publishing: each authority outcome is a fixture\'s, and each revision is a change the store recorded', [
+    ...D.publishing.authority.outcomes.filter((/** @type {string} */ o) => !outcomes.has(o)).map((/** @type {string} */ o) => `${o} is no fixture's expected outcome`),
+    ...D.publishing.revisions.filter((/** @type {any} */ r) => !D.active.generations.find((/** @type {any} */ g) => g.generation === r.generation)?.changed?.detail?.some((/** @type {any} */ d) => d.id === r.capability)).map((/** @type {any} */ r) => `${r.capability} at ${r.generation} is no change the store recorded`),
+  ]);
+}
+
 const panelTokens = (/** @type {string} */ sel) => sel.replace(/:not\([^)]*\)/g, '').split(/\s*[>+~ ]\s*/).filter(Boolean).map((c) => ({ classes: [...c.matchAll(/\.([\w-]+)/g)].map((m) => m[1]), attrs: [...c.matchAll(/\[([^\]]+)\]/g)].map((m) => m[1]) }));
 const seePanels = (/** @type {string} */ html) => { for (const p of D.look.panels) if (!panelSeen.get(p.id) && panelTokens(p.selector).every((c) => c.attrs.every((a) => html.includes(a)) && (!c.classes.length || [...html.matchAll(/class="([^"]*)"/g)].some((m) => c.classes.every((k) => m[1].split(/\s+/).includes(k)))))) panelSeen.set(p.id, true); };
 {
@@ -721,6 +815,7 @@ const seePanels = (/** @type {string} */ html) => { for (const p of D.look.panel
         ...(S.X.active === S0.X.active ? [] : [`it ends serving revision ${S.X.active}, not ${S0.X.active}`]),
       ]);
     }
+    if (S.P) publishingHolds(id, scene, beats, after, S);
     // A scene of the estimate says only amounts its screens show: each, cents and all, on the screen its beat leaves.
     const saidOff = !scene.covers.includes('estimate') ? [] : beats.flatMap((/** @type {any} */ b) => [...String(b.say).matchAll(/\$\d+(?:,\d{3})*(?:\.\d+)?/g)].map((m) => [b.id, m[0]]).filter(([bid, amt]) => !view(after[bid], D).includes(amt)).map(([bid, amt]) => `beat ${bid} says ${amt}, which its screen does not show`));
     if (scene.covers.includes('estimate')) report(`scene ${id}: every amount it says is on the screen its beat leaves`, saidOff);

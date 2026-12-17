@@ -1,0 +1,37 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "publish-one",
+  "short": "Publish one",
+  "title": "Publish one capability: its document, its fixture and its route, nothing else",
+  "about": "read-source-file, one of the Foundry's source commands, staged with its own fixture (its twin's recorded answers mocked at its own ports), published as one candidate on generation 83 and activated. The request carries that one document, its fixture and its route; the plan runs its fixture and the few whose evidence or dependencies call for it, and reuses the rest from generation 83's activation; the receipt names every write and what it cost, against the whole-catalogue form.",
+  "covers": ["stage", "request", "publish", "plan", "evidence", "activate", "cost", "fixture", "route"],
+  "start": { "basis": 83 },
+  "chapters": [
+    {
+      "id": "stage",
+      "title": "Stage it",
+      "beats": [
+        { "id": "draft", "say": "The catalogue opens on its pointer and its index: generation 83, seventy-seven commands. read-source-file is a draft the Foundry wrote: four steps and a GET route. Its twin proves it with GitHub's answer recorded.", "do": [{ "click": "draft:read-source-file" }] },
+        { "id": "own", "say": "Stage it with its own fixture. The twin's recorded answers move onto the command, mocked at its own ports, so a real kernel runs it with only its data mocked. That's one document, not two.", "do": [{ "click": "pub:stageOwn" }] }
+      ]
+    },
+    {
+      "id": "send",
+      "title": "What is sent",
+      "beats": [
+        { "id": "request", "say": "This is the whole request: the basis it was made against, the one document, its one fixture and its route. Nothing of the other seventy-seven commands goes with it.", "do": [{ "hover": "tile:r-request" }] },
+        { "id": "publish", "say": "Publish. The document, the fixture and the new index are written by digest, and the receipt says what that cost against the whole-catalogue form.", "do": [{ "click": "pub:publish" }] }
+      ]
+    },
+    {
+      "id": "verify",
+      "title": "What is verified",
+      "beats": [
+        { "id": "plan", "say": "Its plan, on one board. read-source-file's fixture runs fresh. So do two whose last answer was empty, and two that invoke a target named only at run time. Everything else is reused from generation 83's activation.", "do": [{ "click": "tie:5" }] },
+        { "id": "reused", "say": "A reused fixture shows where its evidence came from: the run, and the revision it ran under.", "do": [{ "click": "tie:6" }] },
+        { "id": "activate", "say": "Activate. Five fixtures run, the pointer moves by a conditional write, and generation 84 is active.", "do": [{ "click": "pub:activate" }] },
+        { "id": "receipt", "say": "The receipt: a few seconds, against the nine minutes the last whole activation took. The two empty answers still answer nothing; that's theirs to fix, and it never blocks this change.", "do": [{ "click": "pub:receipt" }] }
+      ]
+    }
+  ]
+}

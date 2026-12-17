@@ -1,0 +1,47 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "publish-several",
+  "short": "Several at once",
+  "title": "Several at once: the Foundry's six, two of them sent first and four kept staged",
+  "about": "The Foundry's three source commands and their three twins, staged as written. The person picks what goes together: the list pair first (list-source-repositories and its twin, the twin's fixture proving the command), published as one candidate while the other four stay staged, then the four as the next. Each request carries only its own documents, and each plan verifies only what its change touches.",
+  "covers": ["stage", "pick", "request", "publish", "plan", "activate", "cost"],
+  "start": { "basis": 83 },
+  "chapters": [
+    {
+      "id": "stage",
+      "title": "Stage all six",
+      "beats": [
+        { "id": "drafts", "say": "The Foundry wrote six documents: three source commands, each with a twin that proves it with GitHub's answer recorded. Here's the first, list-source-repositories, and its twin is one tile over.", "do": [{ "click": "draft:list-source-repositories" }] },
+        { "id": "all", "say": "Stage all six as written. Nothing is sent yet: staging only lines them up against generation 83.", "do": [{ "click": "pub:stageAll" }] },
+        { "id": "request", "say": "If all six went now, the request would carry six documents and three fixtures, and nothing of the other seventy-seven commands.", "do": [{ "hover": "tile:r-request" }] }
+      ]
+    },
+    {
+      "id": "pick",
+      "title": "Pick what goes together",
+      "beats": [
+        { "id": "unpick", "say": "Send the list pair first. Untick the other four: they stay staged, in this list, for the next request.", "do": [{ "click": "pick:you:add:read-source-repository" }, { "click": "pick:you:add:read-source-file" }, { "click": "pick:you:add:read-source-repository-fixture" }, { "click": "pick:you:add:read-source-file-fixture" }] },
+        { "id": "two", "say": "Now the request carries two documents and the twin's one fixture. Its key names exactly those, so sending it again would make the same candidate.", "do": [{ "hover": "tile:r-key" }] }
+      ]
+    },
+    {
+      "id": "send",
+      "title": "Two of six",
+      "beats": [
+        { "id": "publish", "say": "Publish two of six. Generation 84 is a candidate, and the four you kept back are still staged below it.", "do": [{ "click": "pub:publish" }] },
+        { "id": "plan", "say": "Its plan runs the twin's fixture, which proves list-source-repositories, plus the few whose evidence or dependencies call for it. Everything else is reused from generation 83's activation.", "do": [{ "click": "tie:5" }] },
+        { "id": "activate", "say": "Activate. Generation 84 is active, and your basis moves with it.", "do": [{ "click": "pub:activate" }] }
+      ]
+    },
+    {
+      "id": "rest",
+      "title": "The other four",
+      "beats": [
+        { "id": "pick", "say": "Tick the other four. They were staged against 83, and you made 84 active yourself, so they go on top of it as they are.", "do": [{ "click": "pick:you:add:read-source-repository" }, { "click": "pick:you:add:read-source-file" }, { "click": "pick:you:add:read-source-repository-fixture" }, { "click": "pick:you:add:read-source-file-fixture" }] },
+        { "id": "again", "say": "Publish four of four. The request carries those four documents and their two fixtures, nothing more.", "do": [{ "click": "pub:publish" }] },
+        { "id": "live", "say": "Activate generation 85. Both twins' fixtures run fresh, and the list pair's evidence from 84 is reused.", "do": [{ "click": "pub:activate" }] },
+        { "id": "receipt", "say": "All six are in the catalogue, sent in two requests of the size of their own change. End of the scene: the catalogue is yours.", "do": [{ "click": "pub:receipt" }] }
+      ]
+    }
+  ]
+}

@@ -32,7 +32,7 @@
       "scenes": "all",
       "surface": "api-catalogue",
       "replay": "live-circuit/circuit/api-catalogue/scenes.test.mjs",
-      "contracts": ["consumer", "flow", "security", "spec-audit", "kinds", "look", "surface", "scale", "scene", "engineering"],
+      "contracts": ["consumer", "flow", "security", "spec-audit", "kinds", "look", "surface", "scale", "scene", "engineering", "publishing", "change-request", "receipt", "plan"],
       "styles": ["styles/catalogue.css"]
     },
     {

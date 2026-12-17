@@ -77,6 +77,20 @@ const fixtureDigest = (f) => sha(JSON.stringify(f));
 /** Each command's entry by id, with its routes. @param {any} m */
 const entriesOf = (m) => new Map(m.capabilities.map((/** @type {any} */ c) => [c.capabilityId, { doc: c.documentDigest, fixtures: (c.fixtures ?? []).map(fixtureDigest).join(), routes: m.operations.filter((/** @type {any} */ o) => o.resolves?.capabilityId === c.capabilityId).map((/** @type {any} */ o) => `${o.method} ${o.path}`).join() }]));
 
+/** A fixture by its digest and size, with the outcome it expects and what that proves (a success, a refusal, held, or nothing), as the
+ * command's own outcome variants classify it. @param {any} f @param {Map<string, string>} variants */
+function fixtureRefOf(f, variants) {
+  const x = f.expected, bytes = Buffer.byteLength(JSON.stringify(f), 'utf8');
+  const outcome = x && typeof x === 'object' ? (typeof x.status === 'number' ? `HTTP ${x.status}` : x.status ?? x.contractId ?? x.code ?? null) : null;
+  const cls = !x || typeof x !== 'object' ? 'none'
+    : typeof x.status === 'number' ? (x.status < 400 ? 'success' : 'refusal')
+      : typeof x.status === 'string' ? (variants.get(x.status) ?? (x.status === 'HELD' ? 'held' : /REFUS|NOT_FOUND|INVALID/.test(x.status) ? 'refusal' : 'success'))
+        : x.code && x.message ? 'refusal' : 'success';
+  return { digest: fixtureDigest(f), bytes, outcome, proves: cls };
+}
+/** A document's outcome variants, by id. @param {string} d */
+const variantsOf = (d) => { const doc = JSON.parse(textOf(d)); return new Map((doc.graphSource?.scenarioOutcomes ?? []).flatMap((/** @type {any} */ o) => o.variants ?? []).map((/** @type {any} */ v) => [v.variantId, v.classification])); };
+
 const generations = chain.map(({ digest, bytes, m }, i) => {
   const now = entriesOf(m), was = i ? entriesOf(chain[i - 1].m) : null;
   const ids = [...now.keys()];
@@ -92,6 +106,20 @@ const generations = chain.map(({ digest, bytes, m }, i) => {
       fixtures: ids.filter((id) => was.has(id) && was.get(id).doc === now.get(id).doc && was.get(id).fixtures !== now.get(id).fixtures),
       routes: ids.filter((id) => was.has(id) && was.get(id).routes !== now.get(id).routes),
       retired: [...was.keys()].filter((id) => !now.has(id)),
+      // Each command the generation added or changed, as the change would be sent alone: its document before and after, and the fixtures it
+      // added and dropped, each by digest and size, so a revision can be weighed against what publishing it whole cost.
+      detail: ids.filter((id) => !was.has(id) || was.get(id).doc !== now.get(id).doc || was.get(id).fixtures !== now.get(id).fixtures).map((id) => {
+        const fx = (/** @type {any} */ mm, /** @type {string} */ d) => { const vs = variantsOf(d); return new Map((mm.capabilities.find((/** @type {any} */ c) => c.capabilityId === id)?.fixtures ?? []).map((/** @type {any} */ f) => { const r = fixtureRefOf(f, vs); return [r.digest, r]; })); };
+        const a = fx(m, now.get(id).doc), b = was.has(id) ? fx(chain[i - 1].m, was.get(id).doc) : new Map();
+        const docOf = (/** @type {string | undefined} */ d) => (d ? { digest: d, bytes: Buffer.byteLength(textOf(d), 'utf8') } : null);
+        return {
+          id,
+          before: docOf(was.get(id)?.doc),
+          after: docOf(now.get(id).doc),
+          added: [...a].filter(([d]) => !b.has(d)).map(([, r]) => r),
+          dropped: [...b].filter(([d]) => !a.has(d)).map(([, r]) => r),
+        };
+      }),
     } : null,
   };
 });
@@ -116,15 +144,7 @@ const commands = active.capabilities.map((/** @type {any} */ e) => {
     route: op ? { method: op.method, path: op.path } : null,
     callers: op?.callers ?? [],
     document: { digest: e.documentDigest, bytes: Buffer.byteLength(raw, 'utf8') },
-    fixtures: (e.fixtures ?? []).map((/** @type {any} */ f) => {
-      const x = f.expected, bytes = Buffer.byteLength(JSON.stringify(f), 'utf8');
-      const outcome = x && typeof x === 'object' ? (typeof x.status === 'number' ? `HTTP ${x.status}` : x.status ?? x.contractId ?? x.code ?? null) : null;
-      const cls = !x || typeof x !== 'object' ? 'none'
-        : typeof x.status === 'number' ? (x.status < 400 ? 'success' : 'refusal')
-          : typeof x.status === 'string' ? (variants.get(x.status) ?? (x.status === 'HELD' ? 'held' : /REFUS|NOT_FOUND|INVALID/.test(x.status) ? 'refusal' : 'success'))
-            : x.code && x.message ? 'refusal' : 'success';
-      return { digest: fixtureDigest(f), bytes, outcome, proves: cls };
-    }),
+    fixtures: (e.fixtures ?? []).map((/** @type {any} */ f) => fixtureRefOf(f, variants)),
     calls: [...new Set(c.operations.map((/** @type {any} */ o) => o.calls).filter(Boolean))],
     since: since(e.capabilityId),
     outline,

@@ -1,0 +1,47 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "publish-cost",
+  "short": "What it costs",
+  "title": "What it costs, always in view: the same change as the store made it, and as one capability",
+  "about": "Generation 83 revised one command, parse-frontend-syntax: its publication (01969a2a) took 269 seconds and its activation (bf867706) ran all ninety-six fixtures in 535. From generation 82, the same revision is sent the new way: the request carries that one document and its seventeen fixtures, the plan runs its seventeen and the few whose evidence calls for it, and each receipt shows its size, time, memory and kernel time against those two runs and the budgets. Then a small change, for the scale: cost grows with the change, never with the catalogue.",
+  "covers": ["cost", "revise", "request", "publish", "plan", "activate"],
+  "start": { "basis": 82 },
+  "chapters": [
+    {
+      "id": "today",
+      "title": "The same change, today",
+      "beats": [
+        { "id": "whole-publish", "say": "Generation 83 changed one command, parse-frontend-syntax. Publishing it the whole-catalogue way took four and a half minutes.", "do": [{ "click": "run:01969a2a-7e4b-1f0b-a649-f55487f4f398" }] },
+        { "id": "whole-activate", "say": "And activating it ran all ninety-six fixtures in the catalogue. That's almost nine minutes, for one command.", "do": [{ "click": "run:bf867706-1a6b-ed92-76e0-e8269a52e014" }] }
+      ]
+    },
+    {
+      "id": "send",
+      "title": "Sent as one capability",
+      "beats": [
+        { "id": "draft", "say": "Here's that same revision, as a draft against generation 82: the document generation 83 holds, and its seventeen fixtures.", "do": [{ "click": "draft:parse-frontend-syntax" }] },
+        { "id": "stage", "say": "Stage it. This change is big: its fixtures are most of the catalogue's bytes. The request carries exactly that, and nothing of the other seventy-six commands.", "do": [{ "click": "pub:stage" }] },
+        { "id": "publish", "say": "Publish. It's delivered to the kernel once, and it's written by digest.", "do": [{ "click": "pub:publish" }] },
+        { "id": "cost", "say": "Here's what it cost: seconds, inside the twenty-second budget, against four and a half minutes for the same change. Its one delivery is nowhere near the kernel's limit.", "do": [{ "click": "tile:g-publish" }, { "hover": "tile:cost-time" }] }
+      ]
+    },
+    {
+      "id": "verify",
+      "title": "Verified as one capability",
+      "beats": [
+        { "id": "plan", "say": "Its plan: the seventeen fixtures of the command that changed, and the few whose evidence or dependencies call for it. The rest is reused from generation 82's activation.", "do": [{ "click": "pub:plan" }, { "click": "tie:4" }] },
+        { "id": "activate", "say": "Activate.", "do": [{ "click": "pub:activate" }] },
+        { "id": "receipt", "say": "Seconds again, against almost nine minutes. The sixty-second budget is for ten fixtures or fewer, and this one ran more, so the receipt says so beside the time.", "do": [{ "click": "pub:receipt" }, { "hover": "tile:cost-scope" }] },
+        { "id": "memory", "say": "It held a few megabytes at once. The whole catalogue's activation held nine gigabytes, more than the API asks for.", "do": [{ "hover": "tile:cost-memory" }] }
+      ]
+    },
+    {
+      "id": "small",
+      "title": "A small change, for the scale",
+      "beats": [
+        { "id": "small", "say": "Now a small one: read-source-file with its own fixture. Its request is about fourteen kilobytes.", "do": [{ "click": "draft:read-source-file" }, { "click": "pub:stageOwn" }, { "click": "pub:publish" }] },
+        { "id": "small-activate", "say": "Activate it. Every run is on the runs row with its time, so the whole-catalogue runs and these sit side by side. Cost grows with the change, never with the catalogue. End of the scene.", "do": [{ "click": "pub:activate" }, { "click": "pub:receipt" }] }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "publish-failed",
+  "short": "A failed publication",
+  "title": "A failed publication: a kernel limit, a lost connection and a refused document, none of them blocking anyone",
+  "about": "Today's two whole-catalogue publications passed the kernel's 195-second delivery limit and ended with no receipt, as two earlier runs did; Read again closes all four by their evidence. Then a publication loses its connection after writing its document, its fixture and its index: its change stays staged, nothing waits on it, and the retry sends the same request, which answers the candidate the lost run made. Last, a document sent without anything that proves it succeeds is refused at activation, kept by its digest, and sent again with its twin.",
+  "covers": ["lost", "reads", "retry", "publish", "refusal", "activate"],
+  "start": { "basis": 83, "faults": [{ "on": "publish", "kind": "connection", "after": 3 }] },
+  "chapters": [
+    {
+      "id": "limit",
+      "title": "Past the kernel's limit",
+      "beats": [
+        { "id": "lost", "say": "Two whole-catalogue publications today ran past the kernel's delivery limit. Six million characters went in one delivery, and the runs ended with no receipt.", "do": [{ "click": "run:799cb6b9-131b-e4ef-19c0-4a8d338c2f15" }] },
+        { "id": "evidence", "say": "Its evidence says it's over: it was admitted longer ago than the limit, it answered nothing, every generation was published by a run that did answer, and the pointer is where the last receipt left it.", "do": [{ "hover": "tile:lost-no-generation" }] },
+        { "id": "read", "say": "Read again. It reads the pointer and the index, nothing else, and closes all four runs with no receipt by that evidence.", "do": [{ "click": "pub:read" }] }
+      ]
+    },
+    {
+      "id": "connection",
+      "title": "A lost connection",
+      "beats": [
+        { "id": "stage", "say": "Stage read-source-file with its own fixture.", "do": [{ "click": "draft:read-source-file" }, { "click": "pub:stageOwn" }] },
+        { "id": "publish", "say": "Publish, and the connection is lost. The run wrote its document, its fixture and its index, then its answer never came back. The page waits out the delivery limit, and no longer.", "do": [{ "click": "pub:publish" }] },
+        { "id": "nothing", "say": "Nothing waits on it. Your change is still staged, and anyone else can stage, publish and activate as before.", "do": [{ "hover": "tile:lost-blocks" }] },
+        { "id": "retry", "say": "Publish again. It's the same request with the same key, so it answers with the candidate the lost run made: generation 84, the same digest, and nothing written twice.", "do": [{ "click": "pub:publish" }] },
+        { "id": "activate", "say": "Activate generation 84. The lost run is answered by the retry, so nothing is left open.", "do": [{ "click": "pub:activate" }] }
+      ]
+    },
+    {
+      "id": "refused",
+      "title": "A refused document",
+      "beats": [
+        { "id": "alone", "say": "Now stage list-source-repositories on its own, as written. It has no fixture, and its twin isn't with it.", "do": [{ "click": "draft:list-source-repositories" }, { "click": "pub:stage" }, { "click": "pub:publish" }] },
+        { "id": "plan", "say": "Its plan refuses it: it changed, and nothing in this candidate proves it succeeds.", "do": [{ "hover": "tile:g-ref-list-source-repositories" }] },
+        { "id": "refused", "say": "Activate is refused, and nothing moved. The candidate is kept by its digest, refused, and it blocks no one.", "do": [{ "click": "pub:activate" }] },
+        { "id": "pair", "say": "Send it again with its twin, whose fixture proves it.", "do": [{ "click": "draft:list-source-repositories" }, { "click": "pub:stage" }, { "click": "draft:list-source-repositories-fixture" }, { "click": "pub:stage" }, { "click": "pub:publish" }] },
+        { "id": "done", "say": "Activate generation 86. Three failures, none of them blocking anyone, each closed by evidence or by a retry. End of the scene.", "do": [{ "click": "pub:activate" }, { "click": "pub:receipt" }] }
+      ]
+    }
+  ]
+}

@@ -170,6 +170,7 @@
     },
     "player": { "$ref": "#/$defs/words" },
     "security": { "$ref": "#/$defs/words", "description": "The Security place: the vault and the classes of data (js/vault.js)." },
+    "publishing": { "$ref": "#/$defs/words", "description": "The publishing view's words (js/publishing-draw.js): every state, cost and refusal it draws." },
     "engineering": {
       "allOf": [
         { "$ref": "#/$defs/words" },

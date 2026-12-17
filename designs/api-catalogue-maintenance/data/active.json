@@ -5,7 +5,7 @@
   "file": "designs/api-catalogue-maintenance/scripts/active-read.mjs",
   "store": "gs://sidefx-514513-sfx-api-staging-catalog",
   "pointer": "active.json",
-  "read": "2026-12-17T19:08:38.874Z"
+  "read": "2026-12-17T19:39:50.629Z"
  },
  "pointer": {
   "digest": "sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
@@ -42,7 +42,26 @@
     "revised": [],
     "fixtures": [],
     "routes": [],
-    "retired": []
+    "retired": [],
+    "detail": [
+     {
+      "id": "verify-host-catalog-pair",
+      "before": null,
+      "after": {
+       "digest": "sha256:6b56349c5a0255a916ef5d3596e5eabab1a18cf313e995a10479edfe3bb81ed6",
+       "bytes": 39619
+      },
+      "added": [
+       {
+        "digest": "sha256:99270766cd0a11a21ed627919dd188f37e97acf18dab5311f60f145a6c1310a1",
+        "bytes": 614,
+        "outcome": "host-catalog-pair-result.v1",
+        "proves": "success"
+       }
+      ],
+      "dropped": []
+     }
+    ]
    }
   },
   {
@@ -60,7 +79,120 @@
     ],
     "fixtures": [],
     "routes": [],
-    "retired": []
+    "retired": [],
+    "detail": [
+     {
+      "id": "parse-frontend-syntax",
+      "before": {
+       "digest": "sha256:ebc5b7f90eeaafd90bd13742fa8e59da49f99df5d520dbbde7287f2a653aa569",
+       "bytes": 871538
+      },
+      "after": {
+       "digest": "sha256:748c6589983223eb70613c94134860c00ed8c1857710723e4121b71062063e26",
+       "bytes": 891537
+      },
+      "added": [
+       {
+        "digest": "sha256:7d2db1e3a49ec463562bbb3eaa2db71f698b2c24b16306caf6a3581ec716255e",
+        "bytes": 59345,
+        "outcome": "WRITTEN",
+        "proves": "success"
+       },
+       {
+        "digest": "sha256:47ebd5266e527621bd330e802687c26917a56ab486438743653a0ccada214836",
+        "bytes": 93488,
+        "outcome": "WRITTEN",
+        "proves": "success"
+       },
+       {
+        "digest": "sha256:0c53a3007deefc1d5b9238bee3abd2316753bf1930bb13c0224229e1d79b914d",
+        "bytes": 1356323,
+        "outcome": "WRITTEN",
+        "proves": "success"
+       },
+       {
+        "digest": "sha256:f4fc9c8c94ee23498c4d3bba02ce4b2a787fccec498111b1e930cb3e24346105",
+        "bytes": 308260,
+        "outcome": "WRITTEN",
+        "proves": "success"
+       },
+       {
+        "digest": "sha256:50738ad20b472aa517729393482ee9ebe81fa0d2177ddbdc8bc46280475910f0",
+        "bytes": 380988,
+        "outcome": "WRITTEN",
+        "proves": "success"
+       },
+       {
+        "digest": "sha256:bdadfb3b443106bef6cd6472d701cad5a6f9f437a4b9b25d15324a52b9a5126c",
+        "bytes": 400045,
+        "outcome": "WRITTEN",
+        "proves": "success"
+       },
+       {
+        "digest": "sha256:e27a7d5debdf3749605f294bf4b65ad5ee25f729d4fb09286a9084293c16f2d9",
+        "bytes": 741503,
+        "outcome": "WRITTEN",
+        "proves": "success"
+       },
+       {
+        "digest": "sha256:c63a19a8d42bdd0abc406b6498c9439f2574484ab583e620439b6189d8c0a8d7",
+        "bytes": 133736,
+        "outcome": "WRITTEN",
+        "proves": "success"
+       },
+       {
+        "digest": "sha256:9114103c0dc72e90c217c806ca2a271b903a9d5445b10fe0d3a857c56eb08d97",
+        "bytes": 564395,
+        "outcome": "WRITTEN",
+        "proves": "success"
+       }
+      ],
+      "dropped": [
+       {
+        "digest": "sha256:99d978b8cf970e4bd28cb090a11c30909e0ad31d0652f70fa7c18fb4c296f764",
+        "bytes": 59345,
+        "outcome": "WRITTEN",
+        "proves": "success"
+       },
+       {
+        "digest": "sha256:f8b5e2b901c44710ddf6bdce20659199ae3a8de6e571c9957fff94334c800d7e",
+        "bytes": 93488,
+        "outcome": "WRITTEN",
+        "proves": "success"
+       },
+       {
+        "digest": "sha256:142934b06371aa3c33f792ca81b8ac560a9548b2e914e4e2c8b19a2d6dff10c1",
+        "bytes": 1356323,
+        "outcome": "WRITTEN",
+        "proves": "success"
+       },
+       {
+        "digest": "sha256:ef76510466b5c3225bf7a3e0ccb43874da71d9f4966d5832135441b447bcdb61",
+        "bytes": 308260,
+        "outcome": "WRITTEN",
+        "proves": "success"
+       },
+       {
+        "digest": "sha256:580f8ab211fa7d04be2153ad5ed0534ac41e712f866f15d90a2facd4d49ca3aa",
+        "bytes": 380988,
+        "outcome": "WRITTEN",
+        "proves": "success"
+       },
+       {
+        "digest": "sha256:4a40f428ff984ae9f44269dd984133f61fe12074e959c6ccee54c71aa9f34ccf",
+        "bytes": 400045,
+        "outcome": "WRITTEN",
+        "proves": "success"
+       },
+       {
+        "digest": "sha256:fba7dbc852c48f71a558ad4cf5a6427803b72b8b9a53574c3cc6fa9eb478f87d",
+        "bytes": 741503,
+        "outcome": "WRITTEN",
+        "proves": "success"
+       }
+      ]
+     }
+    ]
    }
   },
   {
@@ -78,7 +210,138 @@
     ],
     "fixtures": [],
     "routes": [],
-    "retired": []
+    "retired": [],
+    "detail": [
+     {
+      "id": "parse-frontend-syntax",
+      "before": {
+       "digest": "sha256:748c6589983223eb70613c94134860c00ed8c1857710723e4121b71062063e26",
+       "bytes": 891537
+      },
+      "after": {
+       "digest": "sha256:11d4f9fc1cb8fe61c0e57224a56ced27c26bb218cc1776380192b9c52f5c151d",
+       "bytes": 913085
+      },
+      "added": [
+       {
+        "digest": "sha256:e72a4b8ebbe1b56477c817a2cf9222b704636f697d8bda59462783132c43907e",
+        "bytes": 59345,
+        "outcome": "WRITTEN",
+        "proves": "success"
+       },
+       {
+        "digest": "sha256:b40f01d31edd5f30ec702406e7bd4844c98def1b60f9474fc5a5197aaa389ba1",
+        "bytes": 93488,
+        "outcome": "WRITTEN",
+        "proves": "success"
+       },
+       {
+        "digest": "sha256:9e05f3e53df6dc45fed17d891161a038f15ab12c7a3466337a37f50fb93fb0be",
+        "bytes": 1356323,
+        "outcome": "WRITTEN",
+        "proves": "success"
+       },
+       {
+        "digest": "sha256:0052927a9cf04c0c52464c81465ad5362a0b1b20391d6dba43cb7969df291229",
+        "bytes": 308260,
+        "outcome": "WRITTEN",
+        "proves": "success"
+       },
+       {
+        "digest": "sha256:a6e321eea7a109cba2c40b3c40893c9ddff55e244e383c15191d2d931a584e37",
+        "bytes": 380988,
+        "outcome": "WRITTEN",
+        "proves": "success"
+       },
+       {
+        "digest": "sha256:7c7b91656aae4bf269703f89704826c0f15af6192c42edb081bcbd84bd95d9ec",
+        "bytes": 400045,
+        "outcome": "WRITTEN",
+        "proves": "success"
+       },
+       {
+        "digest": "sha256:25aad8c54b60d2a1eadafad88a1ec999d8d4ecd300be89cb522ee1d35f5d61f2",
+        "bytes": 741503,
+        "outcome": "WRITTEN",
+        "proves": "success"
+       },
+       {
+        "digest": "sha256:583deeeb8d28be56ddcd7285304b99eea74bacbf98af40915c61599769feca2c",
+        "bytes": 133736,
+        "outcome": "WRITTEN",
+        "proves": "success"
+       },
+       {
+        "digest": "sha256:c9e8502a871d4a8737f55bf3acac5513932f6156c1af26d0428dd59624e2d406",
+        "bytes": 564395,
+        "outcome": "WRITTEN",
+        "proves": "success"
+       },
+       {
+        "digest": "sha256:22b1224899e5ebe0b81c6263ae8f5c71494c16fea6984ba0d52e9b44b58d5f83",
+        "bytes": 10441,
+        "outcome": "WRITTEN",
+        "proves": "success"
+       }
+      ],
+      "dropped": [
+       {
+        "digest": "sha256:7d2db1e3a49ec463562bbb3eaa2db71f698b2c24b16306caf6a3581ec716255e",
+        "bytes": 59345,
+        "outcome": "WRITTEN",
+        "proves": "success"
+       },
+       {
+        "digest": "sha256:47ebd5266e527621bd330e802687c26917a56ab486438743653a0ccada214836",
+        "bytes": 93488,
+        "outcome": "WRITTEN",
+        "proves": "success"
+       },
+       {
+        "digest": "sha256:0c53a3007deefc1d5b9238bee3abd2316753bf1930bb13c0224229e1d79b914d",
+        "bytes": 1356323,
+        "outcome": "WRITTEN",
+        "proves": "success"
+       },
+       {
+        "digest": "sha256:f4fc9c8c94ee23498c4d3bba02ce4b2a787fccec498111b1e930cb3e24346105",
+        "bytes": 308260,
+        "outcome": "WRITTEN",
+        "proves": "success"
+       },
+       {
+        "digest": "sha256:50738ad20b472aa517729393482ee9ebe81fa0d2177ddbdc8bc46280475910f0",
+        "bytes": 380988,
+        "outcome": "WRITTEN",
+        "proves": "success"
+       },
+       {
+        "digest": "sha256:bdadfb3b443106bef6cd6472d701cad5a6f9f437a4b9b25d15324a52b9a5126c",
+        "bytes": 400045,
+        "outcome": "WRITTEN",
+        "proves": "success"
+       },
+       {
+        "digest": "sha256:e27a7d5debdf3749605f294bf4b65ad5ee25f729d4fb09286a9084293c16f2d9",
+        "bytes": 741503,
+        "outcome": "WRITTEN",
+        "proves": "success"
+       },
+       {
+        "digest": "sha256:c63a19a8d42bdd0abc406b6498c9439f2574484ab583e620439b6189d8c0a8d7",
+        "bytes": 133736,
+        "outcome": "WRITTEN",
+        "proves": "success"
+       },
+       {
+        "digest": "sha256:9114103c0dc72e90c217c806ca2a271b903a9d5445b10fe0d3a857c56eb08d97",
+        "bytes": 564395,
+        "outcome": "WRITTEN",
+        "proves": "success"
+       }
+      ]
+     }
+    ]
    }
   },
   {
@@ -96,7 +359,150 @@
     ],
     "fixtures": [],
     "routes": [],
-    "retired": []
+    "retired": [],
+    "detail": [
+     {
+      "id": "parse-frontend-syntax",
+      "before": {
+       "digest": "sha256:11d4f9fc1cb8fe61c0e57224a56ced27c26bb218cc1776380192b9c52f5c151d",
+       "bytes": 913085
+      },
+      "after": {
+       "digest": "sha256:66870465a0da87b413f699130c58ba5d2f41c23ca61d111588315862382a5a3a",
+       "bytes": 930954
+      },
+      "added": [
+       {
+        "digest": "sha256:21b4c186855b235e0303e62493d0b0036fc9b801f5cb7a8a6062b79730b7830c",
+        "bytes": 59470,
+        "outcome": "WRITTEN",
+        "proves": "success"
+       },
+       {
+        "digest": "sha256:9584c6b3fa3095ce114c64f9809b51e35e365d9360685d40d9e7d00c08f4c350",
+        "bytes": 93613,
+        "outcome": "WRITTEN",
+        "proves": "success"
+       },
+       {
+        "digest": "sha256:b247ebdfc5892b7dc0d10c000897ceb4da0eee9afe3b89829fc7d2b58cc38a9d",
+        "bytes": 1356448,
+        "outcome": "WRITTEN",
+        "proves": "success"
+       },
+       {
+        "digest": "sha256:ae1c4a453e30bf2b6e35a6794d93cc4785fc2b67dc4fafd7ce9bd9e881cdcc31",
+        "bytes": 308385,
+        "outcome": "WRITTEN",
+        "proves": "success"
+       },
+       {
+        "digest": "sha256:ba0f71e8ebee579b80a1cde080ec8d11f9d5358a64b19d8c0ead0e16cce131ad",
+        "bytes": 381113,
+        "outcome": "WRITTEN",
+        "proves": "success"
+       },
+       {
+        "digest": "sha256:ed3dba6d9691a4fb3942501f9a185a24467c498bfe821bfa1e40ed6ba977a3d9",
+        "bytes": 400170,
+        "outcome": "WRITTEN",
+        "proves": "success"
+       },
+       {
+        "digest": "sha256:3e2f271854403507683702d6a2cd78e63a7522e16716ac28e35fc3c45634c5bd",
+        "bytes": 741628,
+        "outcome": "WRITTEN",
+        "proves": "success"
+       },
+       {
+        "digest": "sha256:26968b41c94cfe4bf8386de20d7951099b9fedaf499927e294c1112f5a484b34",
+        "bytes": 133861,
+        "outcome": "WRITTEN",
+        "proves": "success"
+       },
+       {
+        "digest": "sha256:2ed5317ed5cbec918db1b65dce2faeb03f03a0e3d506b8a90d951f129f374315",
+        "bytes": 564520,
+        "outcome": "WRITTEN",
+        "proves": "success"
+       },
+       {
+        "digest": "sha256:0530d25179aecc05daa4108b43b3da142cdf96cc9511770fe00a8c17220eea10",
+        "bytes": 19104,
+        "outcome": "WRITTEN",
+        "proves": "success"
+       },
+       {
+        "digest": "sha256:f6707b155143fa008ec3bd10040dfb7bc61f2b128f8fda61c7a10143e3b95144",
+        "bytes": 8583,
+        "outcome": "WRITTEN",
+        "proves": "success"
+       }
+      ],
+      "dropped": [
+       {
+        "digest": "sha256:e72a4b8ebbe1b56477c817a2cf9222b704636f697d8bda59462783132c43907e",
+        "bytes": 59345,
+        "outcome": "WRITTEN",
+        "proves": "success"
+       },
+       {
+        "digest": "sha256:b40f01d31edd5f30ec702406e7bd4844c98def1b60f9474fc5a5197aaa389ba1",
+        "bytes": 93488,
+        "outcome": "WRITTEN",
+        "proves": "success"
+       },
+       {
+        "digest": "sha256:9e05f3e53df6dc45fed17d891161a038f15ab12c7a3466337a37f50fb93fb0be",
+        "bytes": 1356323,
+        "outcome": "WRITTEN",
+        "proves": "success"
+       },
+       {
+        "digest": "sha256:0052927a9cf04c0c52464c81465ad5362a0b1b20391d6dba43cb7969df291229",
+        "bytes": 308260,
+        "outcome": "WRITTEN",
+        "proves": "success"
+       },
+       {
+        "digest": "sha256:a6e321eea7a109cba2c40b3c40893c9ddff55e244e383c15191d2d931a584e37",
+        "bytes": 380988,
+        "outcome": "WRITTEN",
+        "proves": "success"
+       },
+       {
+        "digest": "sha256:7c7b91656aae4bf269703f89704826c0f15af6192c42edb081bcbd84bd95d9ec",
+        "bytes": 400045,
+        "outcome": "WRITTEN",
+        "proves": "success"
+       },
+       {
+        "digest": "sha256:25aad8c54b60d2a1eadafad88a1ec999d8d4ecd300be89cb522ee1d35f5d61f2",
+        "bytes": 741503,
+        "outcome": "WRITTEN",
+        "proves": "success"
+       },
+       {
+        "digest": "sha256:583deeeb8d28be56ddcd7285304b99eea74bacbf98af40915c61599769feca2c",
+        "bytes": 133736,
+        "outcome": "WRITTEN",
+        "proves": "success"
+       },
+       {
+        "digest": "sha256:c9e8502a871d4a8737f55bf3acac5513932f6156c1af26d0428dd59624e2d406",
+        "bytes": 564395,
+        "outcome": "WRITTEN",
+        "proves": "success"
+       },
+       {
+        "digest": "sha256:22b1224899e5ebe0b81c6263ae8f5c71494c16fea6984ba0d52e9b44b58d5f83",
+        "bytes": 10441,
+        "outcome": "WRITTEN",
+        "proves": "success"
+       }
+      ]
+     }
+    ]
    }
   },
   {
@@ -114,7 +520,192 @@
     ],
     "fixtures": [],
     "routes": [],
-    "retired": []
+    "retired": [],
+    "detail": [
+     {
+      "id": "parse-frontend-syntax",
+      "before": {
+       "digest": "sha256:66870465a0da87b413f699130c58ba5d2f41c23ca61d111588315862382a5a3a",
+       "bytes": 930954
+      },
+      "after": {
+       "digest": "sha256:7def2cae7c963a4fc67db02649d5c5e2998db30a9d1051f359054e6c1317a152",
+       "bytes": 962690
+      },
+      "added": [
+       {
+        "digest": "sha256:5e608379701630b7cc8bd9a09833c26b0af4e16ff5ff2f13ce66e14dc3597e01",
+        "bytes": 59470,
+        "outcome": "WRITTEN",
+        "proves": "success"
+       },
+       {
+        "digest": "sha256:8d0ebc8ecb5f6686799d9f71b99f96f94baedb76ab1ec0cb526e45dca189bed3",
+        "bytes": 93613,
+        "outcome": "WRITTEN",
+        "proves": "success"
+       },
+       {
+        "digest": "sha256:585c129738181594d71e8d08a66fec6cee84b9a338b0fbd8afd27e72333394e2",
+        "bytes": 1356448,
+        "outcome": "WRITTEN",
+        "proves": "success"
+       },
+       {
+        "digest": "sha256:dd8c2028697bed013ff4042c6890e59480a870a718b2ed2328333aa07913794c",
+        "bytes": 308451,
+        "outcome": "WRITTEN",
+        "proves": "success"
+       },
+       {
+        "digest": "sha256:cc106598e8ca5622a919e79c85170f0f4e35042d5b8ff606d71c77ca432a779d",
+        "bytes": 381179,
+        "outcome": "WRITTEN",
+        "proves": "success"
+       },
+       {
+        "digest": "sha256:8c98412d4f454820f623357a2b4cbd267e1d80b801377db8282fb2476be4078e",
+        "bytes": 400236,
+        "outcome": "WRITTEN",
+        "proves": "success"
+       },
+       {
+        "digest": "sha256:37defebdb836e3bfc93bd2e7435f1217b5eb85088cc8cd4ad5b52f57f71f01db",
+        "bytes": 741694,
+        "outcome": "WRITTEN",
+        "proves": "success"
+       },
+       {
+        "digest": "sha256:2f7b428797aad759fbeed38a72e000c8ba91ba517ce0a5670c9100696e42ce7c",
+        "bytes": 133927,
+        "outcome": "WRITTEN",
+        "proves": "success"
+       },
+       {
+        "digest": "sha256:56d469d63ec355f15757f76eaf3c38090de2870d23e5ecd39b62078d2e45879e",
+        "bytes": 564586,
+        "outcome": "WRITTEN",
+        "proves": "success"
+       },
+       {
+        "digest": "sha256:587f15c13734d00167956c33b39f9df873929ca8635db502499b97ca9fc33f81",
+        "bytes": 19170,
+        "outcome": "WRITTEN",
+        "proves": "success"
+       },
+       {
+        "digest": "sha256:bbcfe767aa8a3b6ccddfbed1462300b2b8169bd504a007fc1ec374778da2d801",
+        "bytes": 8649,
+        "outcome": "WRITTEN",
+        "proves": "success"
+       },
+       {
+        "digest": "sha256:5e8414f97247bf3c29eb943433b797c287933417251d922ecde231403ae037b9",
+        "bytes": 16889,
+        "outcome": "WRITTEN",
+        "proves": "success"
+       },
+       {
+        "digest": "sha256:54fbd4905b47c8958373a5afca8d72bf60c869a5b3806c69c39fea81da39c314",
+        "bytes": 13540,
+        "outcome": "WRITTEN",
+        "proves": "success"
+       },
+       {
+        "digest": "sha256:c5744368958c00b3b144db43e869c36fcfa48b6b4b82606a66fc685133c65567",
+        "bytes": 5966,
+        "outcome": "WRITTEN",
+        "proves": "success"
+       },
+       {
+        "digest": "sha256:e7e07212d9ae36aff4c703fddeec7b93f6c72f08931e4a1a6e43d60fef1929e2",
+        "bytes": 9712,
+        "outcome": "WRITTEN",
+        "proves": "success"
+       },
+       {
+        "digest": "sha256:6182816d1105e4fbe91a05641aefe99b8e8c3c99dd5148f417f8eb49119d5050",
+        "bytes": 7163,
+        "outcome": "WRITTEN",
+        "proves": "success"
+       },
+       {
+        "digest": "sha256:8003bf22a06ddcc80eb0a32d06901eb58627b9e7e2812c632e4d530a8e54c1b6",
+        "bytes": 4192,
+        "outcome": "WRITTEN",
+        "proves": "success"
+       }
+      ],
+      "dropped": [
+       {
+        "digest": "sha256:21b4c186855b235e0303e62493d0b0036fc9b801f5cb7a8a6062b79730b7830c",
+        "bytes": 59470,
+        "outcome": "WRITTEN",
+        "proves": "success"
+       },
+       {
+        "digest": "sha256:9584c6b3fa3095ce114c64f9809b51e35e365d9360685d40d9e7d00c08f4c350",
+        "bytes": 93613,
+        "outcome": "WRITTEN",
+        "proves": "success"
+       },
+       {
+        "digest": "sha256:b247ebdfc5892b7dc0d10c000897ceb4da0eee9afe3b89829fc7d2b58cc38a9d",
+        "bytes": 1356448,
+        "outcome": "WRITTEN",
+        "proves": "success"
+       },
+       {
+        "digest": "sha256:ae1c4a453e30bf2b6e35a6794d93cc4785fc2b67dc4fafd7ce9bd9e881cdcc31",
+        "bytes": 308385,
+        "outcome": "WRITTEN",
+        "proves": "success"
+       },
+       {
+        "digest": "sha256:ba0f71e8ebee579b80a1cde080ec8d11f9d5358a64b19d8c0ead0e16cce131ad",
+        "bytes": 381113,
+        "outcome": "WRITTEN",
+        "proves": "success"
+       },
+       {
+        "digest": "sha256:ed3dba6d9691a4fb3942501f9a185a24467c498bfe821bfa1e40ed6ba977a3d9",
+        "bytes": 400170,
+        "outcome": "WRITTEN",
+        "proves": "success"
+       },
+       {
+        "digest": "sha256:3e2f271854403507683702d6a2cd78e63a7522e16716ac28e35fc3c45634c5bd",
+        "bytes": 741628,
+        "outcome": "WRITTEN",
+        "proves": "success"
+       },
+       {
+        "digest": "sha256:26968b41c94cfe4bf8386de20d7951099b9fedaf499927e294c1112f5a484b34",
+        "bytes": 133861,
+        "outcome": "WRITTEN",
+        "proves": "success"
+       },
+       {
+        "digest": "sha256:2ed5317ed5cbec918db1b65dce2faeb03f03a0e3d506b8a90d951f129f374315",
+        "bytes": 564520,
+        "outcome": "WRITTEN",
+        "proves": "success"
+       },
+       {
+        "digest": "sha256:0530d25179aecc05daa4108b43b3da142cdf96cc9511770fe00a8c17220eea10",
+        "bytes": 19104,
+        "outcome": "WRITTEN",
+        "proves": "success"
+       },
+       {
+        "digest": "sha256:f6707b155143fa008ec3bd10040dfb7bc61f2b128f8fda61c7a10143e3b95144",
+        "bytes": 8583,
+        "outcome": "WRITTEN",
+        "proves": "success"
+       }
+      ]
+     }
+    ]
    }
   }
  ],
@@ -154,7 +745,7 @@
     "namespace": "sidefx:capabilities",
     "source": {
      "file": "designs/api-catalogue-maintenance/scripts/active-read.mjs",
-     "read": "2026-12-17T19:08:38.874Z",
+     "read": "2026-12-17T19:39:50.629Z",
      "model": 0,
      "definition": "sha256:e6a956fafb34038af32e6fef67b8b323faf0bb15d19b64c338e5a4b08c322aee",
      "authority": {
@@ -467,7 +1058,7 @@
     "namespace": "sidefx:capabilities",
     "source": {
      "file": "designs/api-catalogue-maintenance/scripts/active-read.mjs",
-     "read": "2026-12-17T19:08:38.874Z",
+     "read": "2026-12-17T19:39:50.629Z",
      "model": 0,
      "definition": "sha256:142b2a1020f748c620705c4f6800e0fc7f08dfdf78c748e23bcf4d87ea47b8a7",
      "authority": {
@@ -732,7 +1323,7 @@
     "namespace": "sidefx:capabilities",
     "source": {
      "file": "designs/api-catalogue-maintenance/scripts/active-read.mjs",
-     "read": "2026-12-17T19:08:38.874Z",
+     "read": "2026-12-17T19:39:50.629Z",
      "model": 0,
      "definition": "sha256:6ead98026fb7d151ea92b3e73112572c05f3ac590c3305f3bbb72c664979e181",
      "authority": {
@@ -997,7 +1588,7 @@
     "namespace": "sidefx:capabilities",
     "source": {
      "file": "designs/api-catalogue-maintenance/scripts/active-read.mjs",
-     "read": "2026-12-17T19:08:38.874Z",
+     "read": "2026-12-17T19:39:50.629Z",
      "model": 0,
      "definition": "sha256:470071bc3ee8e7b4382643b6170fd9e1bafa43e887c6a29509603fcb5c5ebade",
      "authority": {
@@ -1260,7 +1851,7 @@
     "namespace": "sidefx:capabilities",
     "source": {
      "file": "designs/api-catalogue-maintenance/scripts/active-read.mjs",
-     "read": "2026-12-17T19:08:38.874Z",
+     "read": "2026-12-17T19:39:50.629Z",
      "model": 0,
      "definition": "sha256:7bf9b8b3224dd43014c6675c22d1147fdaeee29accd0761165d82b9c5ef5f33d",
      "authority": {
@@ -1427,7 +2018,7 @@
     "namespace": "sidefx:capabilities",
     "source": {
      "file": "designs/api-catalogue-maintenance/scripts/active-read.mjs",
-     "read": "2026-12-17T19:08:38.874Z",
+     "read": "2026-12-17T19:39:50.629Z",
      "model": 0,
      "definition": "sha256:667fb3429c6884b023b58c34c898fa0f9acc70fb3504a36264424b90c018e5ff",
      "authority": {
@@ -1594,7 +2185,7 @@
     "namespace": "sidefx:capabilities",
     "source": {
      "file": "designs/api-catalogue-maintenance/scripts/active-read.mjs",
-     "read": "2026-12-17T19:08:38.874Z",
+     "read": "2026-12-17T19:39:50.629Z",
      "model": 0,
      "definition": "sha256:98fb600c2bb34eacfa583b16dfe80316e265382973224be7b0cb70d0135b7eb6",
      "authority": {
@@ -1761,7 +2352,7 @@
     "namespace": "sidefx:capabilities",
     "source": {
      "file": "designs/api-catalogue-maintenance/scripts/active-read.mjs",
-     "read": "2026-12-17T19:08:38.874Z",
+     "read": "2026-12-17T19:39:50.629Z",
      "model": 0,
      "definition": "sha256:cf6e563c34fca328e9c897a5fbdbd495066d240222caa00ebcb7f74dfa2a1e3c",
      "authority": {
@@ -1930,7 +2521,7 @@
     "namespace": "sidefx:capabilities",
     "source": {
      "file": "designs/api-catalogue-maintenance/scripts/active-read.mjs",
-     "read": "2026-12-17T19:08:38.874Z",
+     "read": "2026-12-17T19:39:50.629Z",
      "model": 0,
      "definition": "sha256:d6cecb9fff831aefa25c5dd7afc327a0b1eef5686f2f3fe58a835a51dd5033d5",
      "authority": {
@@ -2193,7 +2784,7 @@
     "namespace": "sidefx:capabilities",
     "source": {
      "file": "designs/api-catalogue-maintenance/scripts/active-read.mjs",
-     "read": "2026-12-17T19:08:38.874Z",
+     "read": "2026-12-17T19:39:50.629Z",
      "model": 0,
      "definition": "sha256:c6ae03ba743b11d6440fe8278614b5b02f2272204d018eb0552e59317c4ae398",
      "authority": {
@@ -2359,7 +2950,7 @@
     "namespace": "sidefx:capabilities",
     "source": {
      "file": "designs/api-catalogue-maintenance/scripts/active-read.mjs",
-     "read": "2026-12-17T19:08:38.874Z",
+     "read": "2026-12-17T19:39:50.629Z",
      "model": 0,
      "definition": "sha256:f6caf1e45d25fdf3366c19955c6ec9fdef6332dafcd38c5f6436bfe4ec2c52e5",
      "authority": {
@@ -2476,7 +3067,7 @@
     "namespace": "sidefx:capabilities",
     "source": {
      "file": "designs/api-catalogue-maintenance/scripts/active-read.mjs",
-     "read": "2026-12-17T19:08:38.874Z",
+     "read": "2026-12-17T19:39:50.629Z",
      "model": 0,
      "definition": "sha256:28764b63d12aa8de27a1da52e7ab1f732131a32541e50af5fa7f54b7c2e238fe",
      "authority": {
@@ -2645,7 +3236,7 @@
     "namespace": "sidefx:capabilities",
     "source": {
      "file": "designs/api-catalogue-maintenance/scripts/active-read.mjs",
-     "read": "2026-12-17T19:08:38.874Z",
+     "read": "2026-12-17T19:39:50.629Z",
      "model": 0,
      "definition": "sha256:aed22d3863ca3b9c977cdb805a9c9c22b4a1a388cc4ad02ce96e2e94821775a9",
      "authority": {
@@ -2910,7 +3501,7 @@
     "namespace": "sidefx:capabilities",
     "source": {
      "file": "designs/api-catalogue-maintenance/scripts/active-read.mjs",
-     "read": "2026-12-17T19:08:38.874Z",
+     "read": "2026-12-17T19:39:50.629Z",
      "model": 0,
      "definition": "sha256:9fb09dfa25d8eab1fdb2192492882b3b24433b21cb477374cf6cb1f9676d2f88",
      "authority": {
@@ -3175,7 +3766,7 @@
     "namespace": "sidefx:capabilities",
     "source": {
      "file": "designs/api-catalogue-maintenance/scripts/active-read.mjs",
-     "read": "2026-12-17T19:08:38.874Z",
+     "read": "2026-12-17T19:39:50.629Z",
      "model": 0,
      "definition": "sha256:80d2dbd539f7ef864beb135a9357b210ab3e55446d5a47c5aeaf70a07b283370",
      "authority": {
@@ -3439,7 +4030,7 @@
     "namespace": "sidefx:capabilities",
     "source": {
      "file": "designs/api-catalogue-maintenance/scripts/active-read.mjs",
-     "read": "2026-12-17T19:08:38.874Z",
+     "read": "2026-12-17T19:39:50.629Z",
      "model": 0,
      "definition": "sha256:9c051e99916a6c253f51d46ba7020fc9e0c8585980354732462841d0634029d9",
      "authority": {
@@ -3609,7 +4200,7 @@
     "namespace": "sidefx:capabilities",
     "source": {
      "file": "designs/api-catalogue-maintenance/scripts/active-read.mjs",
-     "read": "2026-12-17T19:08:38.874Z",
+     "read": "2026-12-17T19:39:50.629Z",
      "model": 0,
      "definition": "sha256:c6ebee0b0828ef7b3b55edb7ed942926a3e2b28569c77d79b9bd581b2ab1f751",
      "authority": {
@@ -3920,7 +4511,7 @@
     "namespace": "sidefx:capabilities",
     "source": {
      "file": "designs/api-catalogue-maintenance/scripts/active-read.mjs",
-     "read": "2026-12-17T19:08:38.874Z",
+     "read": "2026-12-17T19:39:50.629Z",
      "model": 0,
      "definition": "sha256:e6be58249016ae4858dd2892d42ce54156f99f7e1bdddb97fc558e1870c759c6",
      "authority": {
@@ -4088,7 +4679,7 @@
     "namespace": "sidefx:capabilities",
     "source": {
      "file": "designs/api-catalogue-maintenance/scripts/active-read.mjs",
-     "read": "2026-12-17T19:08:38.874Z",
+     "read": "2026-12-17T19:39:50.629Z",
      "model": 0,
      "definition": "sha256:9663925afcf2748fa163a24a2394e80cbe94e1dc8ccb7b04e8876945d991690f",
      "authority": {
@@ -4244,7 +4835,7 @@
     "namespace": "sidefx:capabilities",
     "source": {
      "file": "designs/api-catalogue-maintenance/scripts/active-read.mjs",
-     "read": "2026-12-17T19:08:38.874Z",
+     "read": "2026-12-17T19:39:50.629Z",
      "model": 0,
      "definition": "sha256:d6e472273398426a158c4ac4c63d88f49f1113d9a902790ad7ba5200da0d6be3",
      "authority": {
@@ -4406,7 +4997,7 @@
     "namespace": "sidefx:capabilities",
     "source": {
      "file": "designs/api-catalogue-maintenance/scripts/active-read.mjs",
-     "read": "2026-12-17T19:08:38.874Z",
+     "read": "2026-12-17T19:39:50.629Z",
      "model": 0,
      "definition": "sha256:3b1064765c52ef4e217673970606be69bd1625ee6b6e77454ebd3837e77b39e1",
      "authority": {
@@ -4556,7 +5147,7 @@
     "namespace": "sidefx:capabilities",
     "source": {
      "file": "designs/api-catalogue-maintenance/scripts/active-read.mjs",
-     "read": "2026-12-17T19:08:38.874Z",
+     "read": "2026-12-17T19:39:50.629Z",
      "model": 0,
      "definition": "sha256:0021f28d99f3a46471a28245cf4d2104c8227e47fccebff2c2f85099d323bf1f",
      "authority": {
@@ -4710,7 +5301,7 @@
     "namespace": "sidefx:capabilities",
     "source": {
      "file": "designs/api-catalogue-maintenance/scripts/active-read.mjs",
-     "read": "2026-12-17T19:08:38.874Z",
+     "read": "2026-12-17T19:39:50.629Z",
      "model": 0,
      "definition": "sha256:477e0eb896bfdbe536418622195ff481591d175259f1fb12f2917555f1c3b6d7",
      "authority": {
@@ -4817,7 +5408,7 @@
     "namespace": "sidefx:capabilities",
     "source": {
      "file": "designs/api-catalogue-maintenance/scripts/active-read.mjs",
-     "read": "2026-12-17T19:08:38.874Z",
+     "read": "2026-12-17T19:39:50.629Z",
      "model": 0,
      "definition": "sha256:c3ac4ffb764e7751b6474b5931e6a645d254e440f7760b87edde69a9ce5e75b8",
      "authority": {
@@ -5000,7 +5591,7 @@
     "namespace": "sidefx:capabilities",
     "source": {
      "file": "designs/api-catalogue-maintenance/scripts/active-read.mjs",
-     "read": "2026-12-17T19:08:38.874Z",
+     "read": "2026-12-17T19:39:50.629Z",
      "model": 0,
      "definition": "sha256:488d738f85f331e4318d51d9045fb9009ce3d5b70ffbd868d6cdf36dffdba697",
      "authority": {
@@ -5106,7 +5697,7 @@
     "namespace": "sidefx:capabilities",
     "source": {
      "file": "designs/api-catalogue-maintenance/scripts/active-read.mjs",
-     "read": "2026-12-17T19:08:38.874Z",
+     "read": "2026-12-17T19:39:50.629Z",
      "model": 0,
      "definition": "sha256:6ad57b17cb20b2c3850eae7afd39ca18584a53363f8e7f2f75588680e4c58a31",
      "authority": {
@@ -5267,7 +5858,7 @@
     "namespace": "sidefx:capabilities",
     "source": {
      "file": "designs/api-catalogue-maintenance/scripts/active-read.mjs",
-     "read": "2026-12-17T19:08:38.874Z",
+     "read": "2026-12-17T19:39:50.629Z",
      "model": 0,
      "definition": "sha256:0b9496c9541b209c322f8e45fa90d28afdcbfa21ac0a5106d850de6bd0c0ede9",
      "authority": {
@@ -5458,7 +6049,7 @@
     "namespace": "sidefx:capabilities",
     "source": {
      "file": "designs/api-catalogue-maintenance/scripts/active-read.mjs",
-     "read": "2026-12-17T19:08:38.874Z",
+     "read": "2026-12-17T19:39:50.629Z",
      "model": 0,
      "definition": "sha256:8a831e7ca2db64aa6b90e3f1c8024660c5c159f997aa611138b9f9a15556e310",
      "authority": {
@@ -5626,7 +6217,7 @@
     "namespace": "sidefx:capabilities",
     "source": {
      "file": "designs/api-catalogue-maintenance/scripts/active-read.mjs",
-     "read": "2026-12-17T19:08:38.874Z",
+     "read": "2026-12-17T19:39:50.629Z",
      "model": 0,
      "definition": "sha256:edfaabb6e646173196a5e926c33877112364d3b590a29855fb75ddb698b8c63b",
      "authority": {
@@ -5727,7 +6318,7 @@
     "namespace": "sidefx:capabilities",
     "source": {
      "file": "designs/api-catalogue-maintenance/scripts/active-read.mjs",
-     "read": "2026-12-17T19:08:38.874Z",
+     "read": "2026-12-17T19:39:50.629Z",
      "model": 0,
      "definition": "sha256:cf8105e92138c4d18b5b6ebd8dded2aea6f87ecf49f00bf0657765edc0dc3c7a",
      "authority": {
@@ -5872,7 +6463,7 @@
     "namespace": "sidefx:capabilities",
     "source": {
      "file": "designs/api-catalogue-maintenance/scripts/active-read.mjs",
-     "read": "2026-12-17T19:08:38.874Z",
+     "read": "2026-12-17T19:39:50.629Z",
      "model": 0,
      "definition": "sha256:80243ef1eb67bbc59fd46fbf2a96bd973adc342e942c84cc423218c67743739d",
      "authority": {
@@ -6021,7 +6612,7 @@
     "namespace": "sidefx:capabilities",
     "source": {
      "file": "designs/api-catalogue-maintenance/scripts/active-read.mjs",
-     "read": "2026-12-17T19:08:38.874Z",
+     "read": "2026-12-17T19:39:50.629Z",
      "model": 0,
      "definition": "sha256:bf5ad29302cccea01a1792c17f73b7011d5595dbf0ede40c850d90a81b71dee9",
      "authority": {
@@ -6169,7 +6760,7 @@
     "namespace": "sidefx:capabilities",
     "source": {
      "file": "designs/api-catalogue-maintenance/scripts/active-read.mjs",
-     "read": "2026-12-17T19:08:38.874Z",
+     "read": "2026-12-17T19:39:50.629Z",
      "model": 0,
      "definition": "sha256:e4db2a527d6c7df14f6ef9a61dcc025170a9f3a3a4ce0fe8f6b89ceb84a26d66",
      "authority": {
@@ -6277,7 +6868,7 @@
     "namespace": "sidefx:capabilities",
     "source": {
      "file": "designs/api-catalogue-maintenance/scripts/active-read.mjs",
-     "read": "2026-12-17T19:08:38.874Z",
+     "read": "2026-12-17T19:39:50.629Z",
      "model": 0,
      "definition": "sha256:db18f30757fe120b79e67d4bfdae5dfdb3dcf22bdcc86f517b2295b139eecf5a",
      "authority": {
@@ -6460,7 +7051,7 @@
     "namespace": "sidefx:capabilities",
     "source": {
      "file": "designs/api-catalogue-maintenance/scripts/active-read.mjs",
-     "read": "2026-12-17T19:08:38.874Z",
+     "read": "2026-12-17T19:39:50.629Z",
      "model": 0,
      "definition": "sha256:04ca792664520bafc372868ebd3ed7f8c4cc608de4528c0729030096b104bda9",
      "authority": {
@@ -6559,7 +7150,7 @@
     "namespace": "sidefx:capabilities",
     "source": {
      "file": "designs/api-catalogue-maintenance/scripts/active-read.mjs",
-     "read": "2026-12-17T19:08:38.874Z",
+     "read": "2026-12-17T19:39:50.629Z",
      "model": 0,
      "definition": "sha256:ebc70531aff9c926c50cd7e0ad884ab535d6ee4f415d6cf1ce6a602c9fc41d72",
      "authority": {
@@ -6659,7 +7250,7 @@
     "namespace": "sidefx:capabilities",
     "source": {
      "file": "designs/api-catalogue-maintenance/scripts/active-read.mjs",
-     "read": "2026-12-17T19:08:38.874Z",
+     "read": "2026-12-17T19:39:50.629Z",
      "model": 0,
      "definition": "sha256:cd9d95066d2df84b1eb8c2d35525805b9b7cdd5a538454c08d146e511fd01b08",
      "authority": {
@@ -6808,7 +7399,7 @@
     "namespace": "sidefx:capabilities",
     "source": {
      "file": "designs/api-catalogue-maintenance/scripts/active-read.mjs",
-     "read": "2026-12-17T19:08:38.874Z",
+     "read": "2026-12-17T19:39:50.629Z",
      "model": 0,
      "definition": "sha256:05abd08f0244f152ccb9740e9485eaba178daa4113d17488073a5efa07ae761e",
      "authority": {
@@ -6957,7 +7548,7 @@
     "namespace": "sidefx:capabilities",
     "source": {
      "file": "designs/api-catalogue-maintenance/scripts/active-read.mjs",
-     "read": "2026-12-17T19:08:38.874Z",
+     "read": "2026-12-17T19:39:50.629Z",
      "model": 0,
      "definition": "sha256:fd30f03325c3479bbd8112110701acf13c5305354cd5a535d26cc6e9c01065be",
      "authority": {
@@ -7106,7 +7697,7 @@
     "namespace": "sidefx:capabilities",
     "source": {
      "file": "designs/api-catalogue-maintenance/scripts/active-read.mjs",
-     "read": "2026-12-17T19:08:38.874Z",
+     "read": "2026-12-17T19:39:50.629Z",
      "model": 0,
      "definition": "sha256:df4a889e183a1fb8438243404eb8b1c2515b39110d2704c3c19c32d70b6637f2",
      "authority": {
@@ -7255,7 +7846,7 @@
     "namespace": "sidefx:capabilities",
     "source": {
      "file": "designs/api-catalogue-maintenance/scripts/active-read.mjs",
-     "read": "2026-12-17T19:08:38.874Z",
+     "read": "2026-12-17T19:39:50.629Z",
      "model": 0,
      "definition": "sha256:4c82e4b8bd74128cd2732f11cb68bd028a127660fe634b4dbe2a2e4a28f5d44d",
      "authority": {
@@ -7522,7 +8113,7 @@
     "namespace": "sidefx:capabilities",
     "source": {
      "file": "designs/api-catalogue-maintenance/scripts/active-read.mjs",
-     "read": "2026-12-17T19:08:38.874Z",
+     "read": "2026-12-17T19:39:50.629Z",
      "model": 0,
      "definition": "sha256:ec84aeaa72fa394f2d19aa29f7c2aeaae96cb518224426a2e594866d60be69cb",
      "authority": {
@@ -7671,7 +8262,7 @@
     "namespace": "sidefx:capabilities",
     "source": {
      "file": "designs/api-catalogue-maintenance/scripts/active-read.mjs",
-     "read": "2026-12-17T19:08:38.874Z",
+     "read": "2026-12-17T19:39:50.629Z",
      "model": 0,
      "definition": "sha256:32affbf2c40bc01c7ef99ef25ee155b815a24e36b41d339795c1db14ddbd2daf",
      "authority": {
@@ -7815,7 +8406,7 @@
     "namespace": "sidefx:capabilities",
     "source": {
      "file": "designs/api-catalogue-maintenance/scripts/active-read.mjs",
-     "read": "2026-12-17T19:08:38.874Z",
+     "read": "2026-12-17T19:39:50.629Z",
      "model": 0,
      "definition": "sha256:7e080951bee768ead9c43c8bb3c8ecc1562c46caf332f6d059b7ad57ab320a00",
      "authority": {
@@ -8047,7 +8638,7 @@
     "namespace": "sidefx:capabilities",
     "source": {
      "file": "designs/api-catalogue-maintenance/scripts/active-read.mjs",
-     "read": "2026-12-17T19:08:38.874Z",
+     "read": "2026-12-17T19:39:50.629Z",
      "model": 0,
      "definition": "sha256:56095dfacb331355e32442af4202dc9a8d56f748021eef3772f36818af07863a",
      "authority": {
@@ -8182,7 +8773,7 @@
     "namespace": "sidefx:capabilities",
     "source": {
      "file": "designs/api-catalogue-maintenance/scripts/active-read.mjs",
-     "read": "2026-12-17T19:08:38.874Z",
+     "read": "2026-12-17T19:39:50.629Z",
      "model": 0,
      "definition": "sha256:1a4ba8a7cafa49831ff291ba7ba51cc954f042490aa1ec4246d10e9f62c2f3d4",
      "authority": {
@@ -8365,7 +8956,7 @@
     "namespace": "sidefx:capabilities",
     "source": {
      "file": "designs/api-catalogue-maintenance/scripts/active-read.mjs",
-     "read": "2026-12-17T19:08:38.874Z",
+     "read": "2026-12-17T19:39:50.629Z",
      "model": 0,
      "definition": "sha256:66596915a2767d8c329de8a4f5653c7e174908ff4ca28c11999bf67e325c4cd2",
      "authority": {
@@ -8483,7 +9074,7 @@
     "namespace": "sidefx:capabilities",
     "source": {
      "file": "designs/api-catalogue-maintenance/scripts/active-read.mjs",
-     "read": "2026-12-17T19:08:38.874Z",
+     "read": "2026-12-17T19:39:50.629Z",
      "model": 0,
      "definition": "sha256:08a9d142eefb14a75dc942a673144ae52a01711117a8997142bbec8ce43bdfca",
      "authority": {
@@ -8603,7 +9194,7 @@
     "namespace": "sidefx:capabilities",
     "source": {
      "file": "designs/api-catalogue-maintenance/scripts/active-read.mjs",
-     "read": "2026-12-17T19:08:38.874Z",
+     "read": "2026-12-17T19:39:50.629Z",
      "model": 0,
      "definition": "sha256:900d0ad2aa85fa4bd891d4b250a9cadefe39f29cf245cca46a0d8195978eda18",
      "authority": {
@@ -8753,7 +9344,7 @@
     "namespace": "sidefx:capabilities",
     "source": {
      "file": "designs/api-catalogue-maintenance/scripts/active-read.mjs",
-     "read": "2026-12-17T19:08:38.874Z",
+     "read": "2026-12-17T19:39:50.629Z",
      "model": 0,
      "definition": "sha256:35ea676f5aad2af03908d735bbf93d3227a9411464e5dd36e7129e626d4a052c",
      "authority": {
@@ -8895,7 +9486,7 @@
     "namespace": "sidefx:capabilities",
     "source": {
      "file": "designs/api-catalogue-maintenance/scripts/active-read.mjs",
-     "read": "2026-12-17T19:08:38.874Z",
+     "read": "2026-12-17T19:39:50.629Z",
      "model": 0,
      "definition": "sha256:13e5c54233b47c70134b9b8254c140f7ef2f69fb9e044c3b6f9070abf2b05ffd",
      "authority": {
@@ -9045,7 +9636,7 @@
     "namespace": "sidefx:capabilities",
     "source": {
      "file": "designs/api-catalogue-maintenance/scripts/active-read.mjs",
-     "read": "2026-12-17T19:08:38.874Z",
+     "read": "2026-12-17T19:39:50.629Z",
      "model": 0,
      "definition": "sha256:c0177a895fe9fc5b0bfe7a751d3b8a44aaba05ed5a5bceb274f9b56f04a41fa2",
      "authority": {
@@ -9187,7 +9778,7 @@
     "namespace": "sidefx:capabilities",
     "source": {
      "file": "designs/api-catalogue-maintenance/scripts/active-read.mjs",
-     "read": "2026-12-17T19:08:38.874Z",
+     "read": "2026-12-17T19:39:50.629Z",
      "model": 0,
      "definition": "sha256:1163ea7f736725cd83a964cf9fda0d4069e15a26b2cefbc30ae7788f57577d0d",
      "authority": {
@@ -9280,7 +9871,7 @@
     "namespace": "sidefx:capabilities",
     "source": {
      "file": "designs/api-catalogue-maintenance/scripts/active-read.mjs",
-     "read": "2026-12-17T19:08:38.874Z",
+     "read": "2026-12-17T19:39:50.629Z",
      "model": 0,
      "definition": "sha256:7fa0eb0ce8263d5626926cc9bda9e7f209768761a16e8c32eb3b613e98302f78",
      "authority": {
@@ -9380,7 +9971,7 @@
     "namespace": "sidefx:capabilities",
     "source": {
      "file": "designs/api-catalogue-maintenance/scripts/active-read.mjs",
-     "read": "2026-12-17T19:08:38.874Z",
+     "read": "2026-12-17T19:39:50.629Z",
      "model": 0,
      "definition": "sha256:a9c39d45a5c81a32a00aced63ebe702bfebb42eb28523bddda077ec471199c03",
      "authority": {
@@ -9523,7 +10114,7 @@
     "namespace": "sidefx:capabilities",
     "source": {
      "file": "designs/api-catalogue-maintenance/scripts/active-read.mjs",
-     "read": "2026-12-17T19:08:38.874Z",
+     "read": "2026-12-17T19:39:50.629Z",
      "model": 0,
      "definition": "sha256:7f6e1b993bc34a378bc15130656a689f74622b8fc9972173e9e12825512f7807",
      "authority": {
@@ -9690,7 +10281,7 @@
     "namespace": "sidefx:capabilities",
     "source": {
      "file": "designs/api-catalogue-maintenance/scripts/active-read.mjs",
-     "read": "2026-12-17T19:08:38.874Z",
+     "read": "2026-12-17T19:39:50.629Z",
      "model": 0,
      "definition": "sha256:4c8af8ebd915abd86df9a9be0bd3902cdcf29a532557921d1e92fb70a73bae4f",
      "authority": {
@@ -9857,7 +10448,7 @@
     "namespace": "sidefx:capabilities",
     "source": {
      "file": "designs/api-catalogue-maintenance/scripts/active-read.mjs",
-     "read": "2026-12-17T19:08:38.874Z",
+     "read": "2026-12-17T19:39:50.629Z",
      "model": 0,
      "definition": "sha256:6e6732f89da54ed6926fd00f34bae626293ec026cde0637f8bebede9249753ba",
      "authority": {
@@ -10031,7 +10622,7 @@
     "namespace": "sidefx:capabilities",
     "source": {
      "file": "designs/api-catalogue-maintenance/scripts/active-read.mjs",
-     "read": "2026-12-17T19:08:38.874Z",
+     "read": "2026-12-17T19:39:50.629Z",
      "model": 0,
      "definition": "sha256:5ec7718cc2361fd59fadd17f53c6cc4fdd9d66ef94120b2f62b89d8ab3ba6ede",
      "authority": {
@@ -10211,7 +10802,7 @@
     "namespace": "sidefx:capabilities",
     "source": {
      "file": "designs/api-catalogue-maintenance/scripts/active-read.mjs",
-     "read": "2026-12-17T19:08:38.874Z",
+     "read": "2026-12-17T19:39:50.629Z",
      "model": 0,
      "definition": "sha256:d78133592eaebcc172daed3c027571b860fd95edb8b8bbbd4fa2bc6dde4a89b5",
      "authority": {
@@ -10368,7 +10959,7 @@
     "namespace": "sidefx:capabilities",
     "source": {
      "file": "designs/api-catalogue-maintenance/scripts/active-read.mjs",
-     "read": "2026-12-17T19:08:38.874Z",
+     "read": "2026-12-17T19:39:50.629Z",
      "model": 0,
      "definition": "sha256:eedc3d1f353e1a9b79e27d52757d8d794747aff2b90f76d07c04c44ef3f592ff",
      "authority": {
@@ -10501,7 +11092,7 @@
     "namespace": "sidefx:capabilities",
     "source": {
      "file": "designs/api-catalogue-maintenance/scripts/active-read.mjs",
-     "read": "2026-12-17T19:08:38.874Z",
+     "read": "2026-12-17T19:39:50.629Z",
      "model": 0,
      "definition": "sha256:4b24cee98107770f5bdab674e3947690806ff9bbed6fc470d73fe00ad6350d66",
      "authority": {
@@ -10643,7 +11234,7 @@
     "namespace": "sidefx:capabilities",
     "source": {
      "file": "designs/api-catalogue-maintenance/scripts/active-read.mjs",
-     "read": "2026-12-17T19:08:38.874Z",
+     "read": "2026-12-17T19:39:50.629Z",
      "model": 0,
      "definition": "sha256:58a5f82d40e2adb935d0a1d8dcbe5bda360804450c0b69375e3b6462123465bf",
      "authority": {
@@ -10776,7 +11367,7 @@
     "namespace": "sidefx:capabilities",
     "source": {
      "file": "designs/api-catalogue-maintenance/scripts/active-read.mjs",
-     "read": "2026-12-17T19:08:38.874Z",
+     "read": "2026-12-17T19:39:50.629Z",
      "model": 0,
      "definition": "sha256:4917916baed8a0bc84dcf5be814c389b36c519fbbf27c5dea68a8306b9ac0836",
      "authority": {
@@ -10918,7 +11509,7 @@
     "namespace": "sidefx:capabilities",
     "source": {
      "file": "designs/api-catalogue-maintenance/scripts/active-read.mjs",
-     "read": "2026-12-17T19:08:38.874Z",
+     "read": "2026-12-17T19:39:50.629Z",
      "model": 0,
      "definition": "sha256:704e807bb12c09b5bacbe7f44744be187823ed74a69f3e035c1589ae73c46b5a",
      "authority": {
@@ -11051,7 +11642,7 @@
     "namespace": "sidefx:capabilities",
     "source": {
      "file": "designs/api-catalogue-maintenance/scripts/active-read.mjs",
-     "read": "2026-12-17T19:08:38.874Z",
+     "read": "2026-12-17T19:39:50.629Z",
      "model": 0,
      "definition": "sha256:e8e90981ea37f3b692bd09d42deef31f43c7e400d4262c6fc2c74de3352887c7",
      "authority": {
@@ -11193,7 +11784,7 @@
     "namespace": "sidefx:capabilities",
     "source": {
      "file": "designs/api-catalogue-maintenance/scripts/active-read.mjs",
-     "read": "2026-12-17T19:08:38.874Z",
+     "read": "2026-12-17T19:39:50.629Z",
      "model": 0,
      "definition": "sha256:1392962118976110e7191e2d6e80b9fe8a8e1b4aacfdf8dfec40003cbb2bc5f3",
      "authority": {
@@ -11326,7 +11917,7 @@
     "namespace": "sidefx:capabilities",
     "source": {
      "file": "designs/api-catalogue-maintenance/scripts/active-read.mjs",
-     "read": "2026-12-17T19:08:38.874Z",
+     "read": "2026-12-17T19:39:50.629Z",
      "model": 0,
      "definition": "sha256:d691cfa9a8ac7ee4c829dc39ec66282b942c806b6a28d2d39cb0303cbd32bb44",
      "authority": {
@@ -11600,7 +12191,7 @@
     "namespace": "sidefx:capabilities",
     "source": {
      "file": "designs/api-catalogue-maintenance/scripts/active-read.mjs",
-     "read": "2026-12-17T19:08:38.874Z",
+     "read": "2026-12-17T19:39:50.629Z",
      "model": 0,
      "definition": "sha256:0a93fa7632c020703e18a5b49d5818b85a1f84eedcb0b331e1a2bdc952b5f6b5",
      "authority": {
@@ -11733,7 +12324,7 @@
     "namespace": "sidefx:capabilities",
     "source": {
      "file": "designs/api-catalogue-maintenance/scripts/active-read.mjs",
-     "read": "2026-12-17T19:08:38.874Z",
+     "read": "2026-12-17T19:39:50.629Z",
      "model": 0,
      "definition": "sha256:e54b8051daec78a9d1ebee4c3ee09852aec71efb2470543967c7493c48e93099",
      "authority": {
@@ -11880,7 +12471,7 @@
     "namespace": "sidefx:capabilities",
     "source": {
      "file": "designs/api-catalogue-maintenance/scripts/active-read.mjs",
-     "read": "2026-12-17T19:08:38.874Z",
+     "read": "2026-12-17T19:39:50.629Z",
      "model": 0,
      "definition": "sha256:a6fd5f181a57e3ad3ff4c8a93c2a975715295bed4547714f86761a2bfb5cd030",
      "authority": {
@@ -12018,7 +12609,7 @@
     "namespace": "sidefx:capabilities",
     "source": {
      "file": "designs/api-catalogue-maintenance/scripts/active-read.mjs",
-     "read": "2026-12-17T19:08:38.874Z",
+     "read": "2026-12-17T19:39:50.629Z",
      "model": 0,
      "definition": "sha256:a9d36f2c3f1640271e4a5d7c4196b33adcd81d93654fab31fc4c9b1f19008a98",
      "authority": {
@@ -12149,7 +12740,7 @@
     "namespace": "sidefx:capabilities",
     "source": {
      "file": "designs/api-catalogue-maintenance/scripts/active-read.mjs",
-     "read": "2026-12-17T19:08:38.874Z",
+     "read": "2026-12-17T19:39:50.629Z",
      "model": 0,
      "definition": "sha256:2b29cd9528f809f0c47c7fe6ed995c07359f66267345a7d96fafe47f26ec0d75",
      "authority": {
@@ -12280,7 +12871,7 @@
     "namespace": "sidefx:capabilities",
     "source": {
      "file": "designs/api-catalogue-maintenance/scripts/active-read.mjs",
-     "read": "2026-12-17T19:08:38.874Z",
+     "read": "2026-12-17T19:39:50.629Z",
      "model": 0,
      "definition": "sha256:7e86e96f03fa6f9ba6200ad03671c2e4d04d889dbfd62dcd5787dd583842eb9c",
      "authority": {
@@ -12413,7 +13004,7 @@
     "namespace": "sidefx:capabilities",
     "source": {
      "file": "designs/api-catalogue-maintenance/scripts/active-read.mjs",
-     "read": "2026-12-17T19:08:38.874Z",
+     "read": "2026-12-17T19:39:50.629Z",
      "model": 0,
      "definition": "sha256:3fa146081a4305edcb137c0def746601d5b093c519d6eadbceaee43dd8d7daf0",
      "authority": {
@@ -12555,7 +13146,7 @@
     "namespace": "sidefx:capabilities",
     "source": {
      "file": "designs/api-catalogue-maintenance/scripts/active-read.mjs",
-     "read": "2026-12-17T19:08:38.874Z",
+     "read": "2026-12-17T19:39:50.629Z",
      "model": 0,
      "definition": "sha256:23900414d6ac2ee801f77b2dabfd87b65ccb6d7a5734173bafd43e38e0dc5de4",
      "authority": {
@@ -12648,7 +13239,7 @@
     "namespace": "sidefx:capabilities",
     "source": {
      "file": "designs/api-catalogue-maintenance/scripts/active-read.mjs",
-     "read": "2026-12-17T19:08:38.874Z",
+     "read": "2026-12-17T19:39:50.629Z",
      "model": 0,
      "definition": "sha256:e73905e43f6435c98ae5d2bd7595736a9889a115d6c02de80e0836244aa1fc19",
      "authority": {

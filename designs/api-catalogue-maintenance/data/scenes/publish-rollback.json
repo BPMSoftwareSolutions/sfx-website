@@ -1,0 +1,29 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "publish-rollback",
+  "short": "Roll back",
+  "title": "Roll back to a verified generation, without verifying the catalogue again",
+  "about": "After generation 84 (publish one), the pointer goes back to generation 83, which bf867706 verified. Before the pointer moves, the page shows what is checked: 83 reads back by its digest, every document and fixture it names is kept, its activation's evidence is kept, and its authority is the same. Nothing runs again, so the roll back reads one index and writes one pointer. Then forward again to 84 the same way.",
+  "covers": ["rollback", "evidence", "cost"],
+  "start": { "after": "publish-one" },
+  "chapters": [
+    {
+      "id": "back",
+      "title": "Back to 83",
+      "beats": [
+        { "id": "open", "say": "Generation 84 is active. Open 83, the generation before it: its own activation verified it.", "do": [{ "click": "pg:83" }] },
+        { "id": "checks", "say": "Before the pointer moves, these are checked: it reads back by its digest, every document and fixture it names is still kept, its activation's evidence is kept, and its authority is the same.", "do": [{ "hover": "tile:gb-documents-kept" }] },
+        { "id": "rollback", "say": "Roll back to 83. All four hold, so the pointer moves by a conditional write. No fixture runs.", "do": [{ "click": "pub:rollback" }] },
+        { "id": "receipt", "say": "The receipt: one index read, one pointer written, a few seconds. Against the nine minutes 83's own activation took, because nothing is verified again.", "do": [{ "click": "pub:receipt" }] }
+      ]
+    },
+    {
+      "id": "forward",
+      "title": "Forward to 84",
+      "beats": [
+        { "id": "eighty-four", "say": "84 is kept, and it was verified when you activated it, so you can go back to it the same way.", "do": [{ "click": "pg:84" }] },
+        { "id": "forward", "say": "Roll back to 84. Its checks hold, and the pointer moves again. End of the scene: the catalogue is yours.", "do": [{ "click": "pub:rollback" }, { "click": "pub:receipt" }] }
+      ]
+    }
+  ]
+}

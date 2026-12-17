@@ -1,0 +1,36 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "publish-open",
+  "short": "Opening it",
+  "title": "Opening the catalogue: the pointer and the index, and a document only when it is opened",
+  "about": "The publishing view opens on two reads: the pointer and generation 83's index, each command's entry and outline and nothing of its document. Hovering a command shows what the index holds. A document is read when it is opened, once: parse-frontend-syntax's, then read-api-content-library's, and opening the first again reads nothing. Read again re-reads the pointer and the index, no more.",
+  "covers": ["index", "reads", "cost"],
+  "start": { "basis": 83 },
+  "chapters": [
+    {
+      "id": "open",
+      "title": "Two reads",
+      "beats": [
+        { "id": "reads", "say": "The page opened on two reads: the pointer, and generation 83's index. That's every command with its route, its fixtures and its outline, and none of their documents.", "do": [{ "hover": "tile:o-reads" }] },
+        { "id": "hover", "say": "Hover a command: everything in its popup comes from the index. Nothing more was read.", "do": [{ "hover": "pc:read-api-content-library" }] }
+      ]
+    },
+    {
+      "id": "documents",
+      "title": "A document when it's opened",
+      "beats": [
+        { "id": "first", "say": "Open parse-frontend-syntax. Now its document is read: almost a megabyte, the biggest in the catalogue, and only because you opened it.", "do": [{ "click": "pc:parse-frontend-syntax" }] },
+        { "id": "second", "say": "Open read-api-content-library. Its document is read: one more read, the size of that one document.", "do": [{ "click": "pc:read-api-content-library" }] },
+        { "id": "again", "say": "Open parse-frontend-syntax again. It was read already, so nothing is read twice.", "do": [{ "click": "pc:parse-frontend-syntax" }, { "hover": "tile:c-reads" }] }
+      ]
+    },
+    {
+      "id": "again",
+      "title": "Read again",
+      "beats": [
+        { "id": "read", "say": "Read again re-reads the pointer and the index, and closes any run with no receipt by its evidence. Nothing else is read.", "do": [{ "click": "pub:close" }, { "click": "pub:read" }] },
+        { "id": "total", "say": "Everything the page has read, against almost six megabytes for the whole-catalogue form. End of the scene.", "do": [{ "click": "pub:close" }, { "hover": "tile:o-reads" }] }
+      ]
+    }
+  ]
+}

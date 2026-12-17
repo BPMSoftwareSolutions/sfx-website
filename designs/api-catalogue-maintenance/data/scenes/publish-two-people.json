@@ -1,0 +1,221 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "publish-two-people",
+  "short": "Two people",
+  "title": "Two people on one active generation: the second sees what moved, then rebases or is refused with what conflicts",
+  "about": "You and your teammate both stage against generation 83. Your teammate stages the list pair and read-source-file, keeps read-source-file back, and publishes and activates the pair first; your Publish is refused before anything is written, because the pointer moved, and shows what moved; nothing of yours touches it, so you rebase and your read-source-file goes on top. Then your teammate, still on 84, sends their read-source-file with read-source-repository: Publish shows the conflict on read-source-file, which yours changed; they drop theirs, keep the other, rebase and activate. Nothing staged is lost, and each activation verifies the operator check fresh, because its evidence ran under the other person.",
+  "covers": [
+    "stage",
+    "publish",
+    "rebase",
+    "conflict",
+    "plan",
+    "activate"
+  ],
+  "start": {
+    "basis": 83
+  },
+  "chapters": [
+    {
+      "id": "both",
+      "title": "Both on 83",
+      "beats": [
+        {
+          "id": "yours",
+          "say": "You stage read-source-file with its own fixture, against generation 83.",
+          "do": [
+            {
+              "click": "draft:read-source-file"
+            },
+            {
+              "click": "pub:stageOwn"
+            }
+          ]
+        },
+        {
+          "id": "teammate",
+          "say": "Your teammate, on the same generation, stages the list pair, and read-source-file as the Foundry wrote it.",
+          "do": [
+            {
+              "click": "top:person"
+            },
+            {
+              "click": "draft:list-source-repositories"
+            },
+            {
+              "click": "pub:stage"
+            },
+            {
+              "click": "draft:list-source-repositories-fixture"
+            },
+            {
+              "click": "pub:stage"
+            },
+            {
+              "click": "draft:read-source-file"
+            },
+            {
+              "click": "pub:stage"
+            }
+          ]
+        },
+        {
+          "id": "keep",
+          "say": "They keep read-source-file back for now: untick it, and it stays staged.",
+          "do": [
+            {
+              "click": "pick:teammate:add:read-source-file"
+            }
+          ]
+        },
+        {
+          "id": "first",
+          "say": "They publish the pair and activate it first. Generation 84 is active.",
+          "do": [
+            {
+              "click": "pub:publish"
+            },
+            {
+              "click": "pub:activate"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "moved",
+      "title": "The pointer moved",
+      "beats": [
+        {
+          "id": "back",
+          "say": "Back to you. Your change is still staged, as you left it.",
+          "do": [
+            {
+              "click": "top:person"
+            },
+            {
+              "click": "tile:o-staged"
+            }
+          ]
+        },
+        {
+          "id": "refused",
+          "say": "Publish. It's refused before anything is written: you staged against 83, and 84 is active now. The page shows what moved, and who moved it.",
+          "do": [
+            {
+              "click": "pub:publish"
+            }
+          ]
+        },
+        {
+          "id": "since",
+          "say": "Generation 84 added the list pair. Nothing you staged touches it, so there's no conflict.",
+          "do": [
+            {
+              "hover": "tile:m-since"
+            }
+          ]
+        },
+        {
+          "id": "rebase",
+          "say": "Rebase onto 84. Your change goes on top as it is, and generation 85 is your candidate.",
+          "do": [
+            {
+              "click": "pub:rebase"
+            }
+          ]
+        },
+        {
+          "id": "authority",
+          "say": "Its plan runs the operator check fresh. That fixture answers by who runs it, and its last evidence ran under your teammate.",
+          "do": [
+            {
+              "click": "tie:2"
+            }
+          ]
+        },
+        {
+          "id": "activate",
+          "say": "Activate generation 85.",
+          "do": [
+            {
+              "click": "pub:activate"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "conflict",
+      "title": "A conflict",
+      "beats": [
+        {
+          "id": "stage",
+          "say": "Your teammate is still on 84. They tick their read-source-file again, and add read-source-repository with its own fixture.",
+          "do": [
+            {
+              "click": "top:person"
+            },
+            {
+              "click": "draft:read-source-repository"
+            },
+            {
+              "click": "pub:stageOwn"
+            },
+            {
+              "click": "pick:teammate:add:read-source-file"
+            }
+          ]
+        },
+        {
+          "id": "conflicted",
+          "say": "Publish. Refused: the pointer moved to 85, and 85 added read-source-file, which they change too. That's the conflict, named on the command.",
+          "do": [
+            {
+              "click": "pub:publish"
+            }
+          ]
+        },
+        {
+          "id": "which",
+          "say": "Rebase waits while anything conflicts, and nothing staged is lost: both changes are still in their list.",
+          "do": [
+            {
+              "hover": "tile:m-c-read-source-file"
+            }
+          ]
+        },
+        {
+          "id": "drop",
+          "say": "Yours is already active with its own fixture, so they drop theirs. The conflict clears.",
+          "do": [
+            {
+              "click": "unstage:teammate:add:read-source-file"
+            }
+          ]
+        },
+        {
+          "id": "again",
+          "say": "Rebase onto 85. read-source-repository goes on top as generation 86.",
+          "do": [
+            {
+              "click": "pub:rebase"
+            }
+          ]
+        },
+        {
+          "id": "done",
+          "say": "Activate it. Two people, three generations, and nothing either of them staged was lost. End of the scene.",
+          "do": [
+            {
+              "click": "pub:activate"
+            },
+            {
+              "click": "pub:receipt"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

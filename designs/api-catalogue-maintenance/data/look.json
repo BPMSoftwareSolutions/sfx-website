@@ -166,6 +166,7 @@
   "panels": [
     { "id": "agent", "selector": ".stage > .ag-dock", "edge": "left", "variable": "--dock-w", "min": 240, "max": 900, "size": 340 },
     { "id": "lens-catalogue", "selector": ".stage.v-catalogue > .below", "edge": "top", "variable": "--ac-lens-catalogue", "min": 96, "max": 760, "size": 340 },
+    { "id": "lens-publish", "selector": ".stage.v-publish > .below", "edge": "top", "variable": "--ac-lens-publish", "min": 96, "max": 760, "size": 340 },
     { "id": "lens-circuit", "selector": ".stage.v-circuit > .below", "edge": "top", "variable": "--ac-lens-circuit", "min": 96, "max": 760, "size": 340 },
     { "id": "lens-consumer", "selector": ".stage.v-consumer > .below", "edge": "top", "variable": "--ac-lens-consumer", "min": 96, "max": 760, "size": 380 },
     { "id": "lens-engineering", "selector": ".stage.v-area > .canvas:not([data-canvas=\"area:gcp\"]):not([data-canvas=\"area:estimate\"]) + .below", "edge": "top", "variable": "--ac-lens-engineering", "min": 96, "max": 760, "size": 400 },
@@ -179,5 +180,24 @@
     { "id": "source", "selector": ".eg-src", "edge": "bottom", "variable": "--ac-source-h", "min": 120, "max": 1400, "size": 520 },
     { "id": "diff", "selector": ".eg-diff", "edge": "bottom", "variable": "--ac-diff-h", "min": 90, "max": 1200, "size": 260 }
   ],
-  "consumer": { "caseH": 112, "caseCols": 7, "needH": 74, "needCols": 10, "gap": 12, "bar": 6, "pic": 18, "row": 40 }
+  "consumer": { "caseH": 112, "caseCols": 7, "needH": 74, "needCols": 10, "gap": 12, "bar": 6, "pic": 18, "row": 40 },
+  "publishing": {
+    "width": 3040,
+    "pad": 28,
+    "title": 64,
+    "head": 170,
+    "rowGap": 26,
+    "gap": 12,
+    "genW": 120,
+    "genH": 96,
+    "cmdH": 132,
+    "cols": 9,
+    "chipHead": 46,
+    "inset": 8,
+    "stagedW": 330,
+    "stagedH": 168,
+    "runW": 196,
+    "runH": 64,
+    "stagger": 24
+  }
 }

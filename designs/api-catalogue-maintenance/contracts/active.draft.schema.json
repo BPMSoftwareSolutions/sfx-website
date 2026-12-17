@@ -1,0 +1,483 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/designs/api-catalogue-maintenance/active.draft.json",
+ "title": "The active catalogue, as its store keeps it",
+ "description": "What scripts/active-read.mjs reads from the catalogue store on staging, read only: the pointer and its object version, the generations back from the active one, each with what changed (and each changed command as it would be sent alone), and every command of the active generation as an index: its document and fixtures by digest and size, its route, callers, the catalogue commands it calls and its outline (its circuit, every binding left to the document). The publishing scenes open on this: the page reads the pointer and the index, and a document only when it is opened.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "$schema",
+  "about",
+  "source",
+  "pointer",
+  "whole",
+  "generations",
+  "commands"
+ ],
+ "properties": {
+  "$schema": {
+   "const": "../contracts/active.draft.schema.json"
+  },
+  "about": {
+   "type": "string",
+   "minLength": 1
+  },
+  "source": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "file",
+    "store",
+    "pointer",
+    "read"
+   ],
+   "properties": {
+    "file": {
+     "type": "string"
+    },
+    "store": {
+     "type": "string",
+     "pattern": "^gs://"
+    },
+    "pointer": {
+     "type": "string"
+    },
+    "read": {
+     "type": "string",
+     "format": "date-time"
+    }
+   }
+  },
+  "pointer": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "digest",
+    "version",
+    "bytes"
+   ],
+   "properties": {
+    "digest": {
+     "type": "string",
+     "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "version": {
+     "type": "string",
+     "pattern": "^[0-9]+$"
+    },
+    "bytes": {
+     "type": "integer",
+     "minimum": 0
+    }
+   }
+  },
+  "whole": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "manifest",
+    "documents"
+   ],
+   "description": "What the whole-catalogue form carries: the active manifest and every document it names, in bytes.",
+   "properties": {
+    "manifest": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "documents": {
+     "type": "integer",
+     "minimum": 0
+    }
+   }
+  },
+  "generations": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "generation",
+     "digest",
+     "follows",
+     "bytes",
+     "commands",
+     "fixtures",
+     "routes",
+     "changed"
+    ],
+    "properties": {
+     "generation": {
+      "type": "integer",
+      "minimum": 1
+     },
+     "digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+     },
+     "follows": {
+      "anyOf": [
+       {
+        "type": "string",
+        "pattern": "^sha256:[0-9a-f]{64}$"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "bytes": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "commands": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "fixtures": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "routes": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "changed": {
+      "anyOf": [
+       {
+        "type": "null"
+       },
+       {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "added",
+         "revised",
+         "fixtures",
+         "routes",
+         "retired",
+         "detail"
+        ],
+        "properties": {
+         "added": {
+          "type": "array",
+          "items": {
+           "type": "string",
+           "pattern": "^[a-z][a-z0-9-]*$",
+           "maxLength": 120
+          }
+         },
+         "revised": {
+          "type": "array",
+          "items": {
+           "type": "string",
+           "pattern": "^[a-z][a-z0-9-]*$",
+           "maxLength": 120
+          }
+         },
+         "fixtures": {
+          "type": "array",
+          "items": {
+           "type": "string",
+           "pattern": "^[a-z][a-z0-9-]*$",
+           "maxLength": 120
+          }
+         },
+         "routes": {
+          "type": "array",
+          "items": {
+           "type": "string",
+           "pattern": "^[a-z][a-z0-9-]*$",
+           "maxLength": 120
+          }
+         },
+         "retired": {
+          "type": "array",
+          "items": {
+           "type": "string",
+           "pattern": "^[a-z][a-z0-9-]*$",
+           "maxLength": 120
+          }
+         },
+         "detail": {
+          "type": "array",
+          "items": {
+           "type": "object",
+           "additionalProperties": false,
+           "required": [
+            "id",
+            "before",
+            "after",
+            "added",
+            "dropped"
+           ],
+           "properties": {
+            "id": {
+             "type": "string",
+             "pattern": "^[a-z][a-z0-9-]*$",
+             "maxLength": 120
+            },
+            "before": {
+             "anyOf": [
+              {
+               "type": "null"
+              },
+              {
+               "type": "object",
+               "additionalProperties": false,
+               "required": [
+                "digest",
+                "bytes"
+               ],
+               "properties": {
+                "digest": {
+                 "type": "string",
+                 "pattern": "^sha256:[0-9a-f]{64}$"
+                },
+                "bytes": {
+                 "type": "integer",
+                 "minimum": 0
+                }
+               }
+              }
+             ]
+            },
+            "after": {
+             "type": "object",
+             "additionalProperties": false,
+             "required": [
+              "digest",
+              "bytes"
+             ],
+             "properties": {
+              "digest": {
+               "type": "string",
+               "pattern": "^sha256:[0-9a-f]{64}$"
+              },
+              "bytes": {
+               "type": "integer",
+               "minimum": 0
+              }
+             }
+            },
+            "added": {
+             "type": "array",
+             "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+               "digest",
+               "bytes",
+               "outcome",
+               "proves"
+              ],
+              "properties": {
+               "digest": {
+                "type": "string",
+                "pattern": "^sha256:[0-9a-f]{64}$"
+               },
+               "bytes": {
+                "type": "integer",
+                "minimum": 0
+               },
+               "outcome": {
+                "type": [
+                 "string",
+                 "null"
+                ],
+                "maxLength": 120
+               },
+               "proves": {
+                "enum": [
+                 "success",
+                 "refusal",
+                 "held",
+                 "none"
+                ]
+               }
+              }
+             }
+            },
+            "dropped": {
+             "type": "array",
+             "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+               "digest",
+               "bytes",
+               "outcome",
+               "proves"
+              ],
+              "properties": {
+               "digest": {
+                "type": "string",
+                "pattern": "^sha256:[0-9a-f]{64}$"
+               },
+               "bytes": {
+                "type": "integer",
+                "minimum": 0
+               },
+               "outcome": {
+                "type": [
+                 "string",
+                 "null"
+                ],
+                "maxLength": 120
+               },
+               "proves": {
+                "enum": [
+                 "success",
+                 "refusal",
+                 "held",
+                 "none"
+                ]
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      ]
+     }
+    }
+   }
+  },
+  "commands": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "id",
+     "route",
+     "callers",
+     "document",
+     "fixtures",
+     "calls",
+     "since",
+     "outline"
+    ],
+    "properties": {
+     "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "maxLength": 120
+     },
+     "route": {
+      "anyOf": [
+       {
+        "type": "null"
+       },
+       {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "method",
+         "path"
+        ],
+        "properties": {
+         "method": {
+          "enum": [
+           "GET",
+           "POST",
+           "PUT",
+           "PATCH",
+           "DELETE"
+          ]
+         },
+         "path": {
+          "type": "string",
+          "pattern": "^/",
+          "maxLength": 200
+         }
+        }
+       }
+      ]
+     },
+     "callers": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "document": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "digest",
+       "bytes"
+      ],
+      "properties": {
+       "digest": {
+        "type": "string",
+        "pattern": "^sha256:[0-9a-f]{64}$"
+       },
+       "bytes": {
+        "type": "integer",
+        "minimum": 0
+       }
+      }
+     },
+     "fixtures": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "digest",
+        "bytes",
+        "outcome",
+        "proves"
+       ],
+       "properties": {
+        "digest": {
+         "type": "string",
+         "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "bytes": {
+         "type": "integer",
+         "minimum": 0
+        },
+        "outcome": {
+         "type": [
+          "string",
+          "null"
+         ],
+         "maxLength": 120
+        },
+        "proves": {
+         "enum": [
+          "success",
+          "refusal",
+          "held",
+          "none"
+         ]
+        }
+       }
+      }
+     },
+     "calls": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "since": {
+      "type": [
+       "integer",
+       "null"
+      ]
+     },
+     "outline": {
+      "$ref": "https://www.sidefx.io/designs/circuit-maintenance/circuit.draft.json"
+     }
+    }
+   }
+  }
+ }
+}

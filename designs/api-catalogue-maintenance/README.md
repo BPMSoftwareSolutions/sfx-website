@@ -8,7 +8,7 @@
 
 Below the catalogue sits every other engineering change the platform takes, so nothing has to be changed outside these screens: the estate's SQL and the identity database's, Google Cloud (where sfx-api runs, its scale and its OpenTofu), the credentials, the declarations (in the circuit maintenance workbench, framed here) and sfx-api's releases. Each change has its lifecycle on the screen, and each step names the capability it calls and whether the backend has it.
 
-Fourteen scenes play the flow on the screens themselves, step by step. Four of them make everything the coding agent needs, so all thirteen of its use cases can run ([A consumer's needs](#a-consumers-needs-the-coding-agents-thirteen-use-cases)).
+Thirty-three scenes play the flow on the screens themselves, step by step. Nine of them publish any number of capabilities, one at a time or several together ([Publishing](#publishing-any-number-of-capabilities)). Four of them make everything the coding agent needs, so all thirteen of its use cases can run ([A consumer's needs](#a-consumers-needs-the-coding-agents-thirteen-use-cases)).
 
 The owner, 2026-12-09, on Google Cloud: “We will need a GCP tab so that we can manage our GCP cloud infrastructure … We will build up the capability catalogue with the capabilities that can build this out and help automate it directly from our platform. Hence, GCP integration will be narrow and deep architecture within the API catalogue maintenance.”
 
@@ -19,11 +19,15 @@ The owner, 2026-12-07: “we also need to design the API capability catalogue ma
 ## Run it
 
 ```
-node designs/api-catalogue-maintenance/scripts/check.mjs [--api <sfx-api folder>]    every check, in about two seconds, no browser, no network
+node designs/api-catalogue-maintenance/scripts/check.mjs [--api <sfx-api folder>]    every check, in about six minutes, no browser, no network
 node designs/api-catalogue-maintenance/scripts/serve.mjs                              http://127.0.0.1:4193/designs/api-catalogue-maintenance/   (Ctrl+C stops it)
 node designs/api-catalogue-maintenance/scripts/read.mjs [--api <sfx-api folder>] [--check]   read the catalogue and its circuits again from the sfx-api repository (read only)
 node designs/api-catalogue-maintenance/scripts/engineering-read.mjs [--api <sfx-api folder>] [--check]   read the engineering areas again: the databases' objects and the record (SELECT only, as your Azure CLI sign-in), the credential references and the releases
 node designs/api-catalogue-maintenance/scripts/platform-read.mjs [--api <sfx-api folder>] [--check]   read the platform sfx-api runs on again, from sfx-api's own files (read only, nothing is called)
+node scripts/proof/cli-session.mjs | node designs/api-catalogue-maintenance/scripts/runs-read.mjs   read the publisher's runs and receipts again from the staging API (published GETs only)
+node designs/api-catalogue-maintenance/scripts/active-read.mjs [--check]          read the active catalogue's pointer, generations and index again from its store, as your gcloud sign-in (read only)
+node designs/api-catalogue-maintenance/scripts/staged-read.mjs <forms.json> [--check]   write the staged drafts from a copy of the Foundry's change forms
+node designs/api-catalogue-maintenance/scripts/walk.mjs <scene> [--ties]          walk a publishing scene with no browser: each beat's state, its runs' receipts and costs, and its plan's ties
 node designs/api-catalogue-maintenance/scripts/look.mjs <out-dir> [--only review,screens,gcp,host,sql,estimate,beats-<scene>,play-<scene>] [--theme dark|light|both]
 ```
 
@@ -259,6 +263,82 @@ Commands are written as SEJ too. The template a new command starts from is its s
 
 The beats that carry SEJ edits, per scene: declare-compose 11 of 26, declare-sandbox 7 of 21, declare-kernel-evidence 6 of 20, declare-groups 7 of 21, declare-application 9 of 23, declare-parity 9 of 24, declare-selection 16 of 37 (the name, each expression, and the bind of the capability its command calls); agent-code 2 of 10, agent-conversations 11 of 27, agent-authoring 3 of 14, agent-repository 3 of 20, catalogue 1 of 19, real-prices 2 of 20, retire 1 of 9 (each command added, the capability authored, the command retired). The authoring template (`author-declaration`) is SEJ too, in the `author` shape (each call's request composed by a step named for it). A circuit read from sfx-api stays as read, since the scenes only show it, except the one retire takes out. That one's source is its operations as read, each naming the port it calls with no expression, and the retire beat drops it. Clicking any part of a circuit reveals what it holds, read from the circuit itself by circuit maintenance's `revealOfDoc`.
 
+## Publishing any number of capabilities
+
+**2026-12-17, asked by sfx-platform** (its `docs/request-catalogue-publishing-design-2026-12-17.md`, quoting the owner): “We need to be able to publish one capability at a time. We also need the ability to publish two at a time, three at a time, and so forth. The publishing process should not force the entire catalogue to be published. We need full flexibility of publishing capabilities to the catalogue, without running into memory issues and other friction. Capability publishing needs to be cheap, fast, and inexpensive as it relates to time and resources.”
+
+The **Publishing** tab (`?view=publish`) draws the catalogue as its store keeps it, on one canvas with three rows:
+
+1. **Generations.** Every generation the store keeps, each by its digest, the pointer on the active one. A candidate, a refused one and a rolled-back one each look like what they are.
+2. **Staged.** The drafts a person can stage (the Foundry's three source commands and their three twins, read whole from their forms), and what each person has staged, ticked to go together or left to wait.
+3. **Commands.** The active generation's index: each command by its document's digest, its route, its fixtures and its own scenario circuit. Nothing else of a document is read until it is opened.
+
+The lens beneath shows one thing: what a request sends, a generation and its activation plan, a run and its receipt with its cost, or a command with its route, fixtures and the documents the store keeps for it. Only Publish, Activate, Roll back and Read again admit a run (`data/publishing.json` `admits`).
+
+### The nine scenes
+
+| Scene | What it shows | It ends |
+|---|---|---|
+| `publish-open` | Opening the catalogue reads the pointer and the index, and a document only when it is opened | every read counted against the whole form |
+| `publish-one` | One command with its own fixture: staged, sent, activated | its generation active, its cost against the whole form |
+| `publish-several` | The Foundry's six: two of six published while four stay staged, then the other four | both generations active, nothing staged |
+| `publish-verify` | What activation verifies and why: the change, a caller, a reader of shared state, an unknown dependency, another authority, empty answers, a moved route; the rest reused by run and revision, the refusal-only counted apart | the refused candidate kept, the add and the route sent alone and active |
+| `publish-revise` | A fixture-only change, a retirement that sends only a name, and a revision back to a document the store keeps, sent by digest | the revision active, its cost tied to its own change |
+| `publish-two-people` | Two people at once: the second is refused with what moved, rebases, and is refused again with what conflicts; nothing is lost | the conflict dropped, the rest active |
+| `publish-failed` | A lost connection, the kernel limit the whole-catalogue form passed, and a document nothing proves: Read again closes each open run by its evidence, a retry answers by its key | every run closed, nothing blocked, the next change active |
+| `publish-rollback` | Back to a verified generation, checked first and verified again by nothing | the earlier generation active |
+| `publish-cost` | The largest revision there is, then the smallest change, each beside what the store's own publication of it took | both active, every cost in view |
+
+Each ends with nothing staged, no candidate waiting and no run open, and the check holds it there (`scripts/check.mjs`, `publishingHolds`). Every request, plan and receipt a scene makes is held to its contract at every beat, and every run to the budgets and the kernel's delivery limit.
+
+### What activation verifies
+
+The plan (`contracts/plan.draft.schema.json`) is made against the generation the candidate follows and the evidence it left. A command's fixtures run fresh for the first reason that holds:
+
+- **Changed:** its document changed, so every fixture runs.
+- **New fixtures:** only its fixtures changed, so only the new ones run.
+- **Route moved:** its success fixture runs addressed by the new route.
+- **Calls a changed one:** a call it makes reaches a command that changed or is retired.
+- **Shares state:** it reads what a changed or retired command keeps (`data/publishing.json` `shared`).
+- **Unknown dependency:** an invocation in it names its target only at run time.
+- **Another authority:** its expected answer depends on who runs it, and its last evidence ran under someone else (`authority`).
+- **Incomplete evidence:** its last answer was missing, empty, not a pass, or other than it expects. An empty answer is never a pass.
+
+Every other fixture is reused, naming the run and revision it came from. A command proven only by refusals, or by nothing, is counted apart, never as a pass. A candidate is refused before anything runs when a retired command still has a caller (`CALLER_BROKEN`) or a reader (`SHARED_BROKEN`), or when a changed command has no success to prove it (`NO_SUCCESS_PROOF`). Publish refuses before anything is written when the pointer moved (`POINTER_MOVED`, then `CONFLICT` on rebase) or a route is taken (`ROUTE_TAKEN`). The board draws every tie on one screen: numbered, its expected end lit on the command's circuit, last time's or the activation's observation beside it.
+
+### Contracts, words and data
+
+- **Contracts:** `change-request` (`host-catalog-change.v2`: any number of changes against a basis, named by an idempotency key), `receipt` (`host-catalog-receipt.v2`: writes by digest, the plan, fixtures fresh, reused and apart, refusals and cost), `plan` (`host-catalog-activation-plan.v1`), `publishing`, `active`, `runs` and `staged`.
+- **Words:** `data/surface.json` `publishing`: every state, cost and refusal the page says.
+- **Read from the store** (read only, run on 2026-12-17):
+  - `scripts/active-read.mjs` writes `data/active.json`, as your gcloud sign-in. It holds the pointer, every generation's manifest back to 78, and the active index: an index, never a copy.
+  - `scripts/runs-read.mjs` writes `data/runs.json`, as the owner's CLI session. It holds every run of publish-host-capabilities and each receipt.
+  - `scripts/staged-read.mjs` writes `data/staged.json` from the Foundry's forms, a copy passed as an argument.
+- **Simulated:** the design admits no run. Each publication and activation is worked out from the store's own sizes. Kernel time is fitted to the one measurement there is: generation 79's activation (`measured`; `js/publishing.js` `ratesOf`).
+
+### What publish-host-capabilities' exception must cover
+
+The publisher stays in the image. Its exception must cover what `data/publishing.json` `exception` lists, each with why:
+
+- the v2 change;
+- idempotency by key;
+- an index by digest;
+- the activation plan;
+- one delivery per request and per fixture;
+- the conditional pointer;
+- roll back by its checks;
+- Read again by evidence;
+- the receipt and its cost;
+- authority named on every observation.
+
+### What the store showed on 2026-12-17
+
+- Generation 83 holds 77 commands, not the 83 the request counts.
+- Four runs have no receipt: `cb106d23`, `eb4050ef`, `799cb6b9` and `9fda3e5c`. The last two are the whole-catalogue form past the kernel's 195 s delivery limit. `publish-failed` closes all four by their evidence.
+- Two empty answers were recorded as passed: `read-estate-sql-inventory` and `read-active-host-catalog`. The plan verifies them fresh, and never as a pass.
+- 46 commands are proven by no success: 34 only by refusals, 12 by nothing.
+- Generation 83's own publication (`01969a2a`) was already a single-command change, and it still took 269 s. Its activation ran all 96 fixtures in 535 s. `publish-cost` shows the same change in the shapes above.
+
 ## Icons are the guides
 
 The owner, 2026-12-09: “Now, we got all those icons in the app, cloud storage, and workspace. Are we using all the SVG assets in our UI components to achieve that optimal UX?” They weren't: the design drew only the app's generic glyphs. And: “yes, make the tiles and roll it out”.
@@ -319,7 +399,8 @@ How sfx-platform builds all of this from where it stands today is [the integrati
 - **Google Cloud.** `data/platform.json` is 8 KB and `data/scale.json` 71 KB, neither growing with the number of Pods: a Pod is drawn from its tier's count. In the build the view is one read (`read-gcp-platform`), a tier's change its plan run and its apply run, and the load test one run, its cost one read.
 - **Pictures.** 24 named, 395 KB in all, each a file the infographic layer keeps by its digest, loaded once by the browser and cached. Only the pictures a screen draws are loaded, and their number grows with the products and providers named, never with the number of Pods, commands or objects.
 - **A consumer.** `data/consumers/coding-agent.json` is 37 KB: its needs, how each is made and its fixtures. The use cases and shared needs are read from the designs that keep them. The canvas has a chip for each use case and each need (51 for the coding agent), and the lens reads what the state already holds: no read and no run per view. In the build each need is made by the runs any change takes. A command or foundation is published and activated with its generation. A SQL batch is one run of `execute-estate-sql`. An authoring is one run of author-capability, and the estate's store is one more. None of this grows with anything but the consumer's own needs.
-- **Checks.** `check.mjs` takes about five seconds, with no browser.
+- **Publishing.** `data/active.json` is 384 KB: the pointer, every generation from 78 with what it changed, and the active index (each command by its document's digest and size, its route, callers, fixtures by digest and its outline), never a document. `data/runs.json` is 173 KB, `data/staged.json` 240 KB (the six drafts whole, since they are what is sent) and `data/publishing.json` 7 KB. Opening Publishing reads the pointer and the index; a document is read once, when it is opened. In the build, Publish, Activate, Roll back and Read again are one run each: Publish sends its changes and only the bodies the store lacks, and Activate delivers each fresh fixture once and reuses the rest. Each grows with the change, never with the catalogue.
+- **Checks.** `check.mjs` takes about six minutes, with no browser.
 
 ## Files
 
@@ -334,7 +415,8 @@ How sfx-platform builds all of this from where it stands today is [the integrati
   - `story.json` and `scenes/`;
   - `consumers/`: each consumer of the catalogue, its needs and how each is made;
   - `sej/`: each declared capability's SEJ, kept once, as its source (circuit maintenance's sej-source contract);
-  - `flow.json`: the authoring flow, and the actions that write SEJ (`builds`).
+  - `flow.json`: the authoring flow, and the actions that write SEJ (`builds`);
+  - `publishing.json`, `active.json`, `runs.json` and `staged.json`: publishing's limits, budgets, measurement and exception, and the store, runs and drafts it starts from.
 - `contracts/`: a draft contract for each data file. A circuit's contract is the circuit maintenance design's, by `$ref`.
 - `js/`:
   - `model.js`: the catalogue, its checks and the publisher's lifecycle;
@@ -353,6 +435,7 @@ How sfx-platform builds all of this from where it stands today is [the integrati
   - `app.js`: state and view;
   - `scene.js` and `player.js`: the scene grammar and player of the circuit maintenance design, and the SEJ on the screen at each beat (`worldAt`) with what the beat did to it (`stripAt`, circuit maintenance's shared strip), drawn under its work;
   - `declare.js` and `declare-draw.js`: authoring a capability behind a command, from its source;
+  - `publishing.js`: publishing any number of capabilities (staging per person against a basis, the request and its key, publish, the activation plan, activate, roll back, Read again, every run's cost), and `publishing-draw.js`: its canvas, lens, board of ties, cost strip, popups and step;
   - `prototype.js` and `review.js`: the pages;
   - `sha256.js`.
-- `scripts/`: `read.mjs`, `engineering-read.mjs`, `platform-read.mjs`, `bundle.mjs`, `serve.mjs`, `check.mjs`, `sej-migrate.mjs` (writes each declare scene's start world and beat edits, and each declaration's source, from this design's own data), `look.mjs`, `hands.mjs` (SQL worked by the browser's own keys, mouse and wheel: F5 and Alt+Break, splitters and column edges dragged, rows dragged over and Shift- and Ctrl-clicked, Ctrl+C, a right-click menu, Ctrl+wheel, F8, full screen and the layout kept over a reload) and `layout.mjs` (lays out `kinds.json` and `surface.json`).
+- `scripts/`: `read.mjs`, `engineering-read.mjs`, `platform-read.mjs`, `active-read.mjs`, `runs-read.mjs` and `staged-read.mjs` (the publishing scenes' store, runs and drafts), `walk.mjs`, `bundle.mjs`, `serve.mjs`, `check.mjs`, `sej-migrate.mjs` (writes each declare scene's start world and beat edits, and each declaration's source, from this design's own data), `look.mjs`, `hands.mjs` (SQL worked by the browser's own keys, mouse and wheel: F5 and Alt+Break, splitters and column edges dragged, rows dragged over and Shift- and Ctrl-clicked, Ctrl+C, a right-click menu, Ctrl+wheel, F8, full screen and the layout kept over a reload) and `layout.mjs` (lays out `kinds.json` and `surface.json`).

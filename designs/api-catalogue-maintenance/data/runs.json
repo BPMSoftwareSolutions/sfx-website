@@ -1,12 +1,12 @@
 {
  "$schema": "../contracts/runs.draft.schema.json",
- "about": "The publisher runs the run store retains for the owner, read by scripts/runs-read.mjs with published GETs: each run by its ID, when it was admitted and completed, its state, and what its receipt says it did; a run with no receipt as the store keeps it. And the observations of the last activation read, each fixture by its command, ordinal and authority revision, its outcome named and digested.",
+ "about": "The publisher runs the run store retains for the owner, read by scripts/runs-read.mjs with published GETs: each run by its ID, when it was admitted and completed, its state, and what its receipt says it did; a run with no receipt as the store keeps it. And the observations of the last two activations read, each fixture by its command, ordinal and authority revision, its outcome named and digested.",
  "source": {
   "file": "designs/api-catalogue-maintenance/scripts/runs-read.mjs",
   "origin": "https://api-staging.sidefx.io/sfx/v1",
   "capability": "publish-host-capabilities",
   "since": "2026-12-15T00:00:00Z",
-  "read": "2026-12-17T19:16:39.041Z"
+  "read": "2026-12-17T19:33:15.265Z"
  },
  "runs": [
   {
@@ -3509,778 +3509,1506 @@
    "receipt": null
   }
  ],
- "evidence": {
-  "run": "bf867706-1a6b-ed92-76e0-e8269a52e014",
-  "generation": 83,
-  "observations": [
-   {
-    "capability": "publish-api-content",
-    "ordinal": 1,
-    "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
-    "passed": true,
-    "outcome": "HTTP 400",
-    "digest": "sha256:d02f9fcbad3b0d2e051ce38202e1b7ba5c31918cc5ceb68defb9bc3c5c82bd20"
-   },
-   {
-    "capability": "read-api-content-asset",
-    "ordinal": 2,
-    "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
-    "passed": true,
-    "outcome": "HTTP 404",
-    "digest": "sha256:c0e8e7a07124332496ed99c30ab84e3011409223aa403ab7c0e0177790216139"
-   },
-   {
-    "capability": "read-api-content-body",
-    "ordinal": 3,
-    "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
-    "passed": true,
-    "outcome": "HTTP 404",
-    "digest": "sha256:c0e8e7a07124332496ed99c30ab84e3011409223aa403ab7c0e0177790216139"
-   },
-   {
-    "capability": "read-api-content-library",
-    "ordinal": 4,
-    "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
-    "passed": true,
-    "outcome": "HTTP 200",
-    "digest": "sha256:b6b10f674439d7ffbc83881d00cb73d5bb45fdb28497890734c0729839191e4a"
-   },
-   {
-    "capability": "read-api-content-publication",
-    "ordinal": 5,
-    "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
-    "passed": true,
-    "outcome": "HTTP 404",
-    "digest": "sha256:6d5ab52130239509a194a7801bc31b559fecc173cc9ffd86f9218f3ccc6d8314"
-   },
-   {
-    "capability": "read-api-content-publication-history",
-    "ordinal": 6,
-    "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
-    "passed": true,
-    "outcome": "HTTP 404",
-    "digest": "sha256:6d5ab52130239509a194a7801bc31b559fecc173cc9ffd86f9218f3ccc6d8314"
-   },
-   {
-    "capability": "read-api-content-publication-request",
-    "ordinal": 7,
-    "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
-    "passed": true,
-    "outcome": "HTTP 404",
-    "digest": "sha256:b450f94b2f9948b5bd06d59ef5da15a79f90c60743faed84b15f67282bb4fc20"
-   },
-   {
-    "capability": "read-api-content-publications",
-    "ordinal": 8,
-    "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
-    "passed": true,
-    "outcome": "HTTP 200",
-    "digest": "sha256:a008dc99a48ac3cb10ca20d6425c1f1512ff13aac0babadd2dc92c8a72fa1866"
-   },
-   {
-    "capability": "read-api-content-revision",
-    "ordinal": 9,
-    "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
-    "passed": true,
-    "outcome": "HTTP 404",
-    "digest": "sha256:c0e8e7a07124332496ed99c30ab84e3011409223aa403ab7c0e0177790216139"
-   },
-   {
-    "capability": "read-api-content-sites",
-    "ordinal": 10,
-    "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
-    "passed": true,
-    "outcome": "HTTP 200",
-    "digest": "sha256:3508ae117480c901c6bb87d82f0e9c8be0993621d3989192994f14f7c534e076"
-   },
-   {
-    "capability": "read-api-estate-scopes",
-    "ordinal": 11,
-    "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
-    "passed": true,
-    "outcome": "READ",
-    "digest": "sha256:85e3528d69207b60ffa4cac306ea5fb530b0afcf81b3ddaf51dae23db26eef3f"
-   },
-   {
-    "capability": "read-api-published-content",
-    "ordinal": 12,
-    "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
-    "passed": true,
-    "outcome": "HTTP 404",
-    "digest": "sha256:6d5ab52130239509a194a7801bc31b559fecc173cc9ffd86f9218f3ccc6d8314"
-   },
-   {
-    "capability": "read-api-retained-content-asset",
-    "ordinal": 13,
-    "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
-    "passed": true,
-    "outcome": "HTTP 404",
-    "digest": "sha256:c0e8e7a07124332496ed99c30ab84e3011409223aa403ab7c0e0177790216139"
-   },
-   {
-    "capability": "read-api-retained-content-body",
-    "ordinal": 14,
-    "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
-    "passed": true,
-    "outcome": "HTTP 404",
-    "digest": "sha256:c0e8e7a07124332496ed99c30ab84e3011409223aa403ab7c0e0177790216139"
-   },
-   {
-    "capability": "resolve-api-content-digest",
-    "ordinal": 15,
-    "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
-    "passed": true,
-    "outcome": "HTTP 404",
-    "digest": "sha256:c0e8e7a07124332496ed99c30ab84e3011409223aa403ab7c0e0177790216139"
-   },
-   {
-    "capability": "resolve-api-published-content-path",
-    "ordinal": 16,
-    "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
-    "passed": true,
-    "outcome": "HTTP 404",
-    "digest": "sha256:6d5ab52130239509a194a7801bc31b559fecc173cc9ffd86f9218f3ccc6d8314"
-   },
-   {
-    "capability": "update-api-content-publication",
-    "ordinal": 17,
-    "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
-    "passed": true,
-    "outcome": "HTTP 400",
-    "digest": "sha256:d02f9fcbad3b0d2e051ce38202e1b7ba5c31918cc5ceb68defb9bc3c5c82bd20"
-   },
-   {
-    "capability": "withdraw-api-content-publication",
-    "ordinal": 18,
-    "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
-    "passed": true,
-    "outcome": "HTTP 400",
-    "digest": "sha256:ef7bfe4a2d8c374d5d3dd741513311c23d9e0b2c052aaafa09d8e6bf8d538f7b"
-   },
-   {
-    "capability": "list-ontology-declarations",
-    "ordinal": 19,
-    "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
-    "passed": true,
-    "outcome": "REFUSED",
-    "digest": "sha256:219f42891103030aaba2dd9908a1c937c4768313f465c2c3a190c536eb3c79b5"
-   },
-   {
-    "capability": "read-ontology-declaration",
-    "ordinal": 20,
-    "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
-    "passed": true,
-    "outcome": "REFUSED",
-    "digest": "sha256:208775c4518fdab76b0c24149086309795c8fb9daeda3595832c970f32d42459"
-   },
-   {
-    "capability": "read-ontology-declaration",
-    "ordinal": 21,
-    "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
-    "passed": true,
-    "outcome": "REFUSED",
-    "digest": "sha256:208775c4518fdab76b0c24149086309795c8fb9daeda3595832c970f32d42459"
-   },
-   {
-    "capability": "read-ontology-topology",
-    "ordinal": 22,
-    "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
-    "passed": true,
-    "outcome": "REFUSED",
-    "digest": "sha256:44624c72713a04c3060acf6dc05535505a142888c44a473649a49974d1a05959"
-   },
-   {
-    "capability": "read-ontology-topology",
-    "ordinal": 23,
-    "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
-    "passed": true,
-    "outcome": "REFUSED",
-    "digest": "sha256:44624c72713a04c3060acf6dc05535505a142888c44a473649a49974d1a05959"
-   },
-   {
-    "capability": "read-ontology-declaration-set",
-    "ordinal": 24,
-    "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
-    "passed": true,
-    "outcome": "REFUSED",
-    "digest": "sha256:78fae3ebd8dc2b6cdd903bb58ac967859fe4b08ddd3efd58204d25ed25a0d27c"
-   },
-   {
-    "capability": "read-ontology-declaration-set",
-    "ordinal": 25,
-    "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
-    "passed": true,
-    "outcome": "READ",
-    "digest": "sha256:dd2f98d79071eac787e7a41b6e807238f108a55e8a74e80dd7eb8e168030974e"
-   },
-   {
-    "capability": "keep-ontology-review",
-    "ordinal": 26,
-    "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
-    "passed": true,
-    "outcome": "REFUSED",
-    "digest": "sha256:9c5126a0248088f304732b5b0cdeab3fac57d1074296b91fa77cd5fa49c18320"
-   },
-   {
-    "capability": "list-ontology-reviews",
-    "ordinal": 27,
-    "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
-    "passed": true,
-    "outcome": "READ",
-    "digest": "sha256:65a195dc654adb32ffe35c41d41bd050b765a7307ff9feeb3b4401382b5466e9"
-   },
-   {
-    "capability": "keep-ontology-change-set",
-    "ordinal": 28,
-    "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
-    "passed": true,
-    "outcome": "REFUSED",
-    "digest": "sha256:0996494e616a1a66702e48cc5565e79c6e067eb766169a9595afaba46692baae"
-   },
-   {
-    "capability": "read-ontology-change-set",
-    "ordinal": 29,
-    "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
-    "passed": true,
-    "outcome": "NOT_FOUND",
-    "digest": "sha256:6186917723d19146bc735397aba77a3304458fa67f8ad0d35bd46d98a91458e6"
-   },
-   {
-    "capability": "list-ontology-change-sets",
-    "ordinal": 30,
-    "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
-    "passed": true,
-    "outcome": "READ",
-    "digest": "sha256:161fb0512d0503134d931c7227cd5995d82fd5973ddacdf2c97777d09124c201"
-   },
-   {
-    "capability": "submit-ontology-change-set",
-    "ordinal": 31,
-    "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
-    "passed": true,
-    "outcome": "REFUSED",
-    "digest": "sha256:c6a34e8536fdbb8b375bc8aafdc43269952f2e21d5949f38a4062df08b1e1a50"
-   },
-   {
-    "capability": "submit-ontology-change-set",
-    "ordinal": 32,
-    "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
-    "passed": true,
-    "outcome": "HELD",
-    "digest": "sha256:a1ae2ce77c76ca69b392eb2374bdd1efdaf0e15951d4947bc4f7b2e1fc2682d6"
-   },
-   {
-    "capability": "arrange-agent-conversation",
-    "ordinal": 33,
-    "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
-    "passed": true,
-    "outcome": "KEPT",
-    "digest": "sha256:bc71e3b859e178265b5ee15aa281e265a52a959bd4430841088972c00d04f2f6"
-   },
-   {
-    "capability": "arrange-agent-conversation",
-    "ordinal": 34,
-    "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
-    "passed": true,
-    "outcome": "KEPT",
-    "digest": "sha256:eab95ea8c2f7ab276189a635d865fae7195cfcb8e06b1364fd99c2a4c38b9679"
-   },
-   {
-    "capability": "arrange-agent-conversation",
-    "ordinal": 35,
-    "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
-    "passed": true,
-    "outcome": "REFUSED",
-    "digest": "sha256:541407456f652867ba5eab68683af45136e65c30b2070f99662ee3c8e89e9f19"
-   },
-   {
-    "capability": "arrange-agent-conversation",
-    "ordinal": 36,
-    "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
-    "passed": true,
-    "outcome": "REFUSED",
-    "digest": "sha256:b487420694d27e97342965d29462933e5884304a8fe7649ced1062b138208670"
-   },
-   {
-    "capability": "arrange-agent-conversation",
-    "ordinal": 37,
-    "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
-    "passed": true,
-    "outcome": "KEPT",
-    "digest": "sha256:f160e681a70781611142eab87e21d432572cd11fc94834ff6b51d38539c40e76"
-   },
-   {
-    "capability": "keep-agent-attachment",
-    "ordinal": 38,
-    "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
-    "passed": true,
-    "outcome": "KEPT",
-    "digest": "sha256:e26c913fcd9f82145393c8720620e1e616c8d3688764f5eead9158be88bc2961"
-   },
-   {
-    "capability": "keep-agent-attachment",
-    "ordinal": 39,
-    "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
-    "passed": true,
-    "outcome": "REFUSED",
-    "digest": "sha256:568384a1750e460d438af1e3f9a7c1ba13be79a73035735f7b2236a2452de9b2"
-   },
-   {
-    "capability": "list-agent-conversations",
-    "ordinal": 40,
-    "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
-    "passed": true,
-    "outcome": "agent-conversation-list.v1",
-    "digest": "sha256:06a75abe2b7c2e1480b3e0e24ce39258132a89d1edf2e9477321a131b9277122"
-   },
-   {
-    "capability": "read-agent-conversation",
-    "ordinal": 41,
-    "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
-    "passed": true,
-    "outcome": "NOT_FOUND",
-    "digest": "sha256:698d2242ae8720acd9cf2065743519518e8fbe04b5915c04ccef89a078d42c46"
-   },
-   {
-    "capability": "resume-agent-turn",
-    "ordinal": 42,
-    "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
-    "passed": true,
-    "outcome": "KEPT",
-    "digest": "sha256:8874131bef120f73352b0d35125a5197a2fc2be87f4759efd6ce6fd756de521d"
-   },
-   {
-    "capability": "resume-agent-turn",
-    "ordinal": 43,
-    "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
-    "passed": true,
-    "outcome": "REFUSED",
-    "digest": "sha256:247c50731109e26a388eb07abb65dcbb142944e3851fd8005a64c5b1ab8f4846"
-   },
-   {
-    "capability": "send-agent-message",
-    "ordinal": 44,
-    "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
-    "passed": true,
-    "outcome": "REFUSED",
-    "digest": "sha256:8a695934a2cd78164475ae818481ab912808e5f668c13e31d67a4a932ad29600"
-   },
-   {
-    "capability": "send-agent-message",
-    "ordinal": 45,
-    "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
-    "passed": true,
-    "outcome": "REFUSED",
-    "digest": "sha256:d8e33e04f9939e008c3e177d523346deca6faf33fa06dda5fcf3c35dfe66a0a1"
-   },
-   {
-    "capability": "send-agent-message",
-    "ordinal": 46,
-    "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
-    "passed": true,
-    "outcome": "KEPT",
-    "digest": "sha256:9b5479cef24cc7f7247fc0266c7acb07279203dc8e14c8e302caefa57ea1fc23"
-   },
-   {
-    "capability": "stop-agent-turn",
-    "ordinal": 47,
-    "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
-    "passed": true,
-    "outcome": "KEPT",
-    "digest": "sha256:db5e0df8e937cac5690f65835678056443bbd78318bc081de980a40d02f1a9ee"
-   },
-   {
-    "capability": "stop-agent-turn",
-    "ordinal": 48,
-    "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
-    "passed": true,
-    "outcome": "REFUSED",
-    "digest": "sha256:3e932a2ee8f8105afcfa51eb6d33d198742c60970d81fc3cc48d75a9b3ec9727"
-   },
-   {
-    "capability": "withdraw-agent-message",
-    "ordinal": 49,
-    "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
-    "passed": true,
-    "outcome": "KEPT",
-    "digest": "sha256:05d79d340de37d318cf4da729a0b8e283252bd4556e993313ec8b6e2b9759414"
-   },
-   {
-    "capability": "withdraw-agent-message",
-    "ordinal": 50,
-    "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
-    "passed": true,
-    "outcome": "REFUSED",
-    "digest": "sha256:a9c431f1afe576a866c89bdacf3bb15b6b4b37730201184302da1d97669ebc3c"
-   },
-   {
-    "capability": "read-engineering-change-record",
-    "ordinal": 51,
-    "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
-    "passed": true,
-    "outcome": "engineering-change-record.v1",
-    "digest": "sha256:1a3341b8127015e365fb721c2d16bc2b6e5a2da2d5b2711dbfee5ee4e5966661"
-   },
-   {
-    "capability": "read-estate-sql-inventory",
-    "ordinal": 52,
-    "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
-    "passed": true,
-    "outcome": null,
-    "digest": "sha256:d3da5778b783a0c54238ceda1691da8d813810692ad0691e396f4b147473a4ff"
-   },
-   {
-    "capability": "read-estate-sql-object",
-    "ordinal": 53,
-    "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
-    "passed": true,
-    "outcome": "NOT_FOUND",
-    "digest": "sha256:1fcc35932b597dcb2be40867a857748daaf29ada92470cd845d43a9c3a54985b"
-   },
-   {
-    "capability": "read-retained-sql-source",
-    "ordinal": 54,
-    "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
-    "passed": true,
-    "outcome": "NOT_FOUND",
-    "digest": "sha256:fd5f6ff44502cfb8e8fe48998d8a8f96814bd0db9094bfe6bfe7905656fc10a5"
-   },
-   {
-    "capability": "read-active-host-catalog",
-    "ordinal": 55,
-    "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
-    "passed": true,
-    "outcome": null,
-    "digest": "sha256:8fa850d0a9879bd4ba49830d2650137286fc30ab0b4facaac52281374643625a"
-   },
-   {
-    "capability": "execute-estate-sql",
-    "ordinal": 56,
-    "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
-    "passed": true,
-    "outcome": "REFUSED",
-    "digest": "sha256:0f436191f3b5a55e6271e8eebb0d96e9a2d815ce2f4c34ad1fe7cdf4903f62fa"
-   },
-   {
-    "capability": "follow-agent-conversations",
-    "ordinal": 57,
-    "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
-    "passed": true,
-    "outcome": "HTTP 400",
-    "digest": "sha256:e50b07fb569289a4d8757726081c4bbbbb5fafa9adfc11ec0614ea53acbac146"
-   },
-   {
-    "capability": "read-code-into-circuit",
-    "ordinal": 58,
-    "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
-    "passed": true,
-    "outcome": "REFUSED",
-    "digest": "sha256:d160a0b2b6fca3dfc0f2a74c395e3bc1d6bd9992b0ee305f1cdf32b0177fb67e"
-   },
-   {
-    "capability": "describe-numbers",
-    "ordinal": 59,
-    "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
-    "passed": true,
-    "outcome": "number-description.v1",
-    "digest": "sha256:7399b73291910509f074cd2f8e99b6b294c829e624d4187feffac6893b014f2e"
-   },
-   {
-    "capability": "describe-numbers-numpy",
-    "ordinal": 60,
-    "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
-    "passed": true,
-    "outcome": "number-description.v1",
-    "digest": "sha256:e4a9dbba37a1023b2a8ca6b4e5b0667dff569b16ee3b82e8b87a7d9603be8aa8"
-   },
-   {
-    "capability": "parse-node-syntax",
-    "ordinal": 61,
-    "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
-    "passed": true,
-    "outcome": "source-syntax.v1",
-    "digest": "sha256:5f0ca9589272c7dc9e46d6b976b752b8db584c4731c2c60cd8614a4654fdadd4"
-   },
-   {
-    "capability": "parse-python-syntax",
-    "ordinal": 62,
-    "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
-    "passed": true,
-    "outcome": "source-syntax.v1",
-    "digest": "sha256:5a80e5d9f79f66672a13d54137cb45faa9a75b41544b37d2c02da211a1d2d692"
-   },
-   {
-    "capability": "name-source-reading",
-    "ordinal": 63,
-    "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
-    "passed": true,
-    "outcome": "NAMED",
-    "digest": "sha256:ff9af7e834a4d703b7d01307f43f6df6971026a37860cbad5832b50e9e28171b"
-   },
-   {
-    "capability": "read-declaration",
-    "ordinal": 64,
-    "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
-    "passed": true,
-    "outcome": "HTTP 404",
-    "digest": "sha256:bfd4d45f10991f7390d3a4ce384678e88c078ad7eb5773f14720d922f3452cc0"
-   },
-   {
-    "capability": "search-catalogue",
-    "ordinal": 65,
-    "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
-    "passed": true,
-    "outcome": "HTTP 400",
-    "digest": "sha256:c1a18d04fbade3dfb31cddbfa5a3a0e49043722f660f4fef2395c893133a0d0e"
-   },
-   {
-    "capability": "keep-run-claim",
-    "ordinal": 66,
-    "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
-    "passed": true,
-    "outcome": "REFUSED",
-    "digest": "sha256:cf7de89fe1ef85418dbd1c0feb6f04335177dc49ad506fca7d44b0df9c3d8cf6"
-   },
-   {
-    "capability": "keep-run-claim-finding",
-    "ordinal": 67,
-    "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
-    "passed": true,
-    "outcome": "REFUSED",
-    "digest": "sha256:e3ef1ce675e4c3ae60ce43b7cf650befd10b52e27036dd34aad92db6d09333cc"
-   },
-   {
-    "capability": "read-run-claim",
-    "ordinal": 68,
-    "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
-    "passed": true,
-    "outcome": "HTTP 400",
-    "digest": "sha256:3d634be81d6118d77b43b74246fccbb900daf1d747f4d2595a2be05beff88221"
-   },
-   {
-    "capability": "author-capability",
-    "ordinal": 69,
-    "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
-    "passed": true,
-    "outcome": "INCOMPLETE",
-    "digest": "sha256:0eb0a7e5ced19169e2e43dd8effe5ac832fead67c0fa70670541cc9cf76d4b57"
-   },
-   {
-    "capability": "author-capability",
-    "ordinal": 70,
-    "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
-    "passed": true,
-    "outcome": "INCOMPLETE",
-    "digest": "sha256:aa927532a9ef6a181b21301150dfc46601be65070ef0546a70071e9d084cc3ba"
-   },
-   {
-    "capability": "read-estate-sql-object-fixture",
-    "ordinal": 71,
-    "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
-    "passed": true,
-    "outcome": "estate-sql-object.v1",
-    "digest": "sha256:506338b80bb187b2e6af499043a92bded8f71e92a12bc05aff9085c200dcd767"
-   },
-   {
-    "capability": "read-capability-feature-fixture",
-    "ordinal": 72,
-    "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
-    "passed": true,
-    "outcome": "HTTP 200",
-    "digest": "sha256:b506b4e01cfb82ce3dcfa475504b25c5885a2596cb22ce2565bac11f86257cfb"
-   },
-   {
-    "capability": "read-capability-operations-fixture",
-    "ordinal": 73,
-    "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
-    "passed": true,
-    "outcome": "HTTP 200",
-    "digest": "sha256:c7f8d93e054425f6985cc8ffdbc4d79f37abaf78450738804bd7be1a37aee144"
-   },
-   {
-    "capability": "read-capability-fixtures-fixture",
-    "ordinal": 74,
-    "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
-    "passed": true,
-    "outcome": "HTTP 200",
-    "digest": "sha256:c88fd4bf1d79ff9bb195c071cad32832fe857ca37d7887fd870d8f694e59e068"
-   },
-   {
-    "capability": "author-capability-fixture",
-    "ordinal": 75,
-    "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
-    "passed": true,
-    "outcome": "AUTHORED",
-    "digest": "sha256:80e951cbe92aa6bc7800f466dbd7a05b12a4e9c74d05601648c75ac9cafb42a7"
-   },
-   {
-    "capability": "parse-frontend-syntax",
-    "ordinal": 76,
-    "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
-    "passed": true,
-    "outcome": "WRITTEN",
-    "digest": "sha256:57c82c7f715faa75379c60a520aa739d496b6e618d6d6b32519351a1699afab9"
-   },
-   {
-    "capability": "parse-frontend-syntax",
-    "ordinal": 77,
-    "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
-    "passed": true,
-    "outcome": "WRITTEN",
-    "digest": "sha256:bc399d0c3e319cd6530a755b150b61bf2de5acfe0b7258105e45e21495df8ba6"
-   },
-   {
-    "capability": "parse-frontend-syntax",
-    "ordinal": 78,
-    "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
-    "passed": true,
-    "outcome": "WRITTEN",
-    "digest": "sha256:e42cd99cc132de881d5f10e2b665d2d4d341791591dd2c646de1d21634a53066"
-   },
-   {
-    "capability": "parse-frontend-syntax",
-    "ordinal": 79,
-    "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
-    "passed": true,
-    "outcome": "WRITTEN",
-    "digest": "sha256:a93dbf77d75a690e60da6cccfc3b64bb4de28f758b084f333ee832a66d13ee8f"
-   },
-   {
-    "capability": "parse-frontend-syntax",
-    "ordinal": 80,
-    "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
-    "passed": true,
-    "outcome": "WRITTEN",
-    "digest": "sha256:d5b8714e4b7efe19fe65ff4fe18db0dd54419202d380698840585b6f82a4c891"
-   },
-   {
-    "capability": "parse-frontend-syntax",
-    "ordinal": 81,
-    "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
-    "passed": true,
-    "outcome": "WRITTEN",
-    "digest": "sha256:64c95b83a3407d732bd1d7394b204bdb038ece7f34365ac9bf91b0919ec1098a"
-   },
-   {
-    "capability": "parse-frontend-syntax",
-    "ordinal": 82,
-    "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
-    "passed": true,
-    "outcome": "WRITTEN",
-    "digest": "sha256:13ad34f847030045d9551a5b4cb2a9a788c5e005d80bb47f1d1f7e5fe9fc0d29"
-   },
-   {
-    "capability": "parse-frontend-syntax",
-    "ordinal": 83,
-    "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
-    "passed": true,
-    "outcome": "WRITTEN",
-    "digest": "sha256:ab0c1055c8fc8e61772a791aca62c41a118163bcc004969fd9e534cf28cb8b49"
-   },
-   {
-    "capability": "parse-frontend-syntax",
-    "ordinal": 84,
-    "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
-    "passed": true,
-    "outcome": "WRITTEN",
-    "digest": "sha256:703fb3a48fe1224688ec1df1e323114fdccd067bb9b389a9643ac0fbcb18e748"
-   },
-   {
-    "capability": "parse-frontend-syntax",
-    "ordinal": 85,
-    "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
-    "passed": true,
-    "outcome": "WRITTEN",
-    "digest": "sha256:b35805aca91cdec31db192af2e303088a59037e113629de45851ac33f4625bfb"
-   },
-   {
-    "capability": "parse-frontend-syntax",
-    "ordinal": 86,
-    "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
-    "passed": true,
-    "outcome": "WRITTEN",
-    "digest": "sha256:d7adbe6e3a205ee9e1d23aed55c46ae99bc664307105ed2512d4d0068d617ff9"
-   },
-   {
-    "capability": "parse-frontend-syntax",
-    "ordinal": 87,
-    "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
-    "passed": true,
-    "outcome": "WRITTEN",
-    "digest": "sha256:dec989e9d0d7722b9e32b59d6876c6d0bb9e1df75d3edcfe58ffa776ff1b02be"
-   },
-   {
-    "capability": "parse-frontend-syntax",
-    "ordinal": 88,
-    "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
-    "passed": true,
-    "outcome": "WRITTEN",
-    "digest": "sha256:ab89d746e8324e87a63d21b13b2291231256622b40b93e7be8e44f700bacd6b1"
-   },
-   {
-    "capability": "parse-frontend-syntax",
-    "ordinal": 89,
-    "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
-    "passed": true,
-    "outcome": "WRITTEN",
-    "digest": "sha256:2010c69fa37034d144cadd263a08e4c93561641ab7ed9bed4a1ae62eb7a29c9f"
-   },
-   {
-    "capability": "parse-frontend-syntax",
-    "ordinal": 90,
-    "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
-    "passed": true,
-    "outcome": "WRITTEN",
-    "digest": "sha256:4e739184ad153fedbe9168cb9d87bf85885e74dc9ccd65e267ffd5192ce84ac0"
-   },
-   {
-    "capability": "parse-frontend-syntax",
-    "ordinal": 91,
-    "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
-    "passed": true,
-    "outcome": "WRITTEN",
-    "digest": "sha256:cb1f36e602867d0a7dedc502b8a7c0e4aaee019cf0c4364500f1898c6ed94bbc"
-   },
-   {
-    "capability": "parse-frontend-syntax",
-    "ordinal": 92,
-    "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
-    "passed": true,
-    "outcome": "WRITTEN",
-    "digest": "sha256:abd198636cc21e8fbb1e2174edaeab6132a786ead2e5e2c49e2a223133fe3748"
-   },
-   {
-    "capability": "keep-sej-conversion",
-    "ordinal": 93,
-    "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
-    "passed": true,
-    "outcome": "sej-conversion-kept.v1",
-    "digest": "sha256:b6cbf0b37bf34d342dd301f4afcc1321fdae98b435c4b4e1767680d1836a4b00"
-   },
-   {
-    "capability": "read-sej-conversion",
-    "ordinal": 94,
-    "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
-    "passed": true,
-    "outcome": "sej-conversion.v1",
-    "digest": "sha256:87d862072f4fc509f9490bd4340bb67d294ea11acd46351ebee299b18a6c8b3f"
-   },
-   {
-    "capability": "read-host-fixture-dependencies",
-    "ordinal": 95,
-    "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
-    "passed": true,
-    "outcome": "host-fixture-dependencies.v1",
-    "digest": "sha256:a45adfba07e3ff1c83a9a0f708330f46a555f045a0ed04f71a974986411e788d"
-   },
-   {
-    "capability": "verify-host-catalog-pair",
-    "ordinal": 96,
-    "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
-    "passed": true,
-    "outcome": "host-catalog-pair-result.v1",
-    "digest": "sha256:36747b8293bafd2778d121781e517122cc847561f7bd46ebb29d9cce996b1b16"
-   }
-  ]
- }
+ "evidence": [
+  {
+   "run": "277273eb-3d60-9f33-4530-6b5f8214ee8b",
+   "generation": 82,
+   "observations": [
+    {
+     "capability": "publish-api-content",
+     "ordinal": 1,
+     "revision": "82@sha256:b0b522767556f6692286f3b3cb64590180cff4d3407508889b7a5499489c55a6",
+     "passed": true,
+     "outcome": "HTTP 400",
+     "digest": "sha256:d02f9fcbad3b0d2e051ce38202e1b7ba5c31918cc5ceb68defb9bc3c5c82bd20"
+    },
+    {
+     "capability": "read-api-content-asset",
+     "ordinal": 2,
+     "revision": "82@sha256:b0b522767556f6692286f3b3cb64590180cff4d3407508889b7a5499489c55a6",
+     "passed": true,
+     "outcome": "HTTP 404",
+     "digest": "sha256:c0e8e7a07124332496ed99c30ab84e3011409223aa403ab7c0e0177790216139"
+    },
+    {
+     "capability": "read-api-content-body",
+     "ordinal": 3,
+     "revision": "82@sha256:b0b522767556f6692286f3b3cb64590180cff4d3407508889b7a5499489c55a6",
+     "passed": true,
+     "outcome": "HTTP 404",
+     "digest": "sha256:c0e8e7a07124332496ed99c30ab84e3011409223aa403ab7c0e0177790216139"
+    },
+    {
+     "capability": "read-api-content-library",
+     "ordinal": 4,
+     "revision": "82@sha256:b0b522767556f6692286f3b3cb64590180cff4d3407508889b7a5499489c55a6",
+     "passed": true,
+     "outcome": "HTTP 200",
+     "digest": "sha256:b6b10f674439d7ffbc83881d00cb73d5bb45fdb28497890734c0729839191e4a"
+    },
+    {
+     "capability": "read-api-content-publication",
+     "ordinal": 5,
+     "revision": "82@sha256:b0b522767556f6692286f3b3cb64590180cff4d3407508889b7a5499489c55a6",
+     "passed": true,
+     "outcome": "HTTP 404",
+     "digest": "sha256:6d5ab52130239509a194a7801bc31b559fecc173cc9ffd86f9218f3ccc6d8314"
+    },
+    {
+     "capability": "read-api-content-publication-history",
+     "ordinal": 6,
+     "revision": "82@sha256:b0b522767556f6692286f3b3cb64590180cff4d3407508889b7a5499489c55a6",
+     "passed": true,
+     "outcome": "HTTP 404",
+     "digest": "sha256:6d5ab52130239509a194a7801bc31b559fecc173cc9ffd86f9218f3ccc6d8314"
+    },
+    {
+     "capability": "read-api-content-publication-request",
+     "ordinal": 7,
+     "revision": "82@sha256:b0b522767556f6692286f3b3cb64590180cff4d3407508889b7a5499489c55a6",
+     "passed": true,
+     "outcome": "HTTP 404",
+     "digest": "sha256:b450f94b2f9948b5bd06d59ef5da15a79f90c60743faed84b15f67282bb4fc20"
+    },
+    {
+     "capability": "read-api-content-publications",
+     "ordinal": 8,
+     "revision": "82@sha256:b0b522767556f6692286f3b3cb64590180cff4d3407508889b7a5499489c55a6",
+     "passed": true,
+     "outcome": "HTTP 200",
+     "digest": "sha256:a008dc99a48ac3cb10ca20d6425c1f1512ff13aac0babadd2dc92c8a72fa1866"
+    },
+    {
+     "capability": "read-api-content-revision",
+     "ordinal": 9,
+     "revision": "82@sha256:b0b522767556f6692286f3b3cb64590180cff4d3407508889b7a5499489c55a6",
+     "passed": true,
+     "outcome": "HTTP 404",
+     "digest": "sha256:c0e8e7a07124332496ed99c30ab84e3011409223aa403ab7c0e0177790216139"
+    },
+    {
+     "capability": "read-api-content-sites",
+     "ordinal": 10,
+     "revision": "82@sha256:b0b522767556f6692286f3b3cb64590180cff4d3407508889b7a5499489c55a6",
+     "passed": true,
+     "outcome": "HTTP 200",
+     "digest": "sha256:3508ae117480c901c6bb87d82f0e9c8be0993621d3989192994f14f7c534e076"
+    },
+    {
+     "capability": "read-api-estate-scopes",
+     "ordinal": 11,
+     "revision": "82@sha256:b0b522767556f6692286f3b3cb64590180cff4d3407508889b7a5499489c55a6",
+     "passed": true,
+     "outcome": "READ",
+     "digest": "sha256:85e3528d69207b60ffa4cac306ea5fb530b0afcf81b3ddaf51dae23db26eef3f"
+    },
+    {
+     "capability": "read-api-published-content",
+     "ordinal": 12,
+     "revision": "82@sha256:b0b522767556f6692286f3b3cb64590180cff4d3407508889b7a5499489c55a6",
+     "passed": true,
+     "outcome": "HTTP 404",
+     "digest": "sha256:6d5ab52130239509a194a7801bc31b559fecc173cc9ffd86f9218f3ccc6d8314"
+    },
+    {
+     "capability": "read-api-retained-content-asset",
+     "ordinal": 13,
+     "revision": "82@sha256:b0b522767556f6692286f3b3cb64590180cff4d3407508889b7a5499489c55a6",
+     "passed": true,
+     "outcome": "HTTP 404",
+     "digest": "sha256:c0e8e7a07124332496ed99c30ab84e3011409223aa403ab7c0e0177790216139"
+    },
+    {
+     "capability": "read-api-retained-content-body",
+     "ordinal": 14,
+     "revision": "82@sha256:b0b522767556f6692286f3b3cb64590180cff4d3407508889b7a5499489c55a6",
+     "passed": true,
+     "outcome": "HTTP 404",
+     "digest": "sha256:c0e8e7a07124332496ed99c30ab84e3011409223aa403ab7c0e0177790216139"
+    },
+    {
+     "capability": "resolve-api-content-digest",
+     "ordinal": 15,
+     "revision": "82@sha256:b0b522767556f6692286f3b3cb64590180cff4d3407508889b7a5499489c55a6",
+     "passed": true,
+     "outcome": "HTTP 404",
+     "digest": "sha256:c0e8e7a07124332496ed99c30ab84e3011409223aa403ab7c0e0177790216139"
+    },
+    {
+     "capability": "resolve-api-published-content-path",
+     "ordinal": 16,
+     "revision": "82@sha256:b0b522767556f6692286f3b3cb64590180cff4d3407508889b7a5499489c55a6",
+     "passed": true,
+     "outcome": "HTTP 404",
+     "digest": "sha256:6d5ab52130239509a194a7801bc31b559fecc173cc9ffd86f9218f3ccc6d8314"
+    },
+    {
+     "capability": "update-api-content-publication",
+     "ordinal": 17,
+     "revision": "82@sha256:b0b522767556f6692286f3b3cb64590180cff4d3407508889b7a5499489c55a6",
+     "passed": true,
+     "outcome": "HTTP 400",
+     "digest": "sha256:d02f9fcbad3b0d2e051ce38202e1b7ba5c31918cc5ceb68defb9bc3c5c82bd20"
+    },
+    {
+     "capability": "withdraw-api-content-publication",
+     "ordinal": 18,
+     "revision": "82@sha256:b0b522767556f6692286f3b3cb64590180cff4d3407508889b7a5499489c55a6",
+     "passed": true,
+     "outcome": "HTTP 400",
+     "digest": "sha256:ef7bfe4a2d8c374d5d3dd741513311c23d9e0b2c052aaafa09d8e6bf8d538f7b"
+    },
+    {
+     "capability": "list-ontology-declarations",
+     "ordinal": 19,
+     "revision": "82@sha256:b0b522767556f6692286f3b3cb64590180cff4d3407508889b7a5499489c55a6",
+     "passed": true,
+     "outcome": "REFUSED",
+     "digest": "sha256:219f42891103030aaba2dd9908a1c937c4768313f465c2c3a190c536eb3c79b5"
+    },
+    {
+     "capability": "read-ontology-declaration",
+     "ordinal": 20,
+     "revision": "82@sha256:b0b522767556f6692286f3b3cb64590180cff4d3407508889b7a5499489c55a6",
+     "passed": true,
+     "outcome": "REFUSED",
+     "digest": "sha256:208775c4518fdab76b0c24149086309795c8fb9daeda3595832c970f32d42459"
+    },
+    {
+     "capability": "read-ontology-declaration",
+     "ordinal": 21,
+     "revision": "82@sha256:b0b522767556f6692286f3b3cb64590180cff4d3407508889b7a5499489c55a6",
+     "passed": true,
+     "outcome": "REFUSED",
+     "digest": "sha256:208775c4518fdab76b0c24149086309795c8fb9daeda3595832c970f32d42459"
+    },
+    {
+     "capability": "read-ontology-topology",
+     "ordinal": 22,
+     "revision": "82@sha256:b0b522767556f6692286f3b3cb64590180cff4d3407508889b7a5499489c55a6",
+     "passed": true,
+     "outcome": "REFUSED",
+     "digest": "sha256:44624c72713a04c3060acf6dc05535505a142888c44a473649a49974d1a05959"
+    },
+    {
+     "capability": "read-ontology-topology",
+     "ordinal": 23,
+     "revision": "82@sha256:b0b522767556f6692286f3b3cb64590180cff4d3407508889b7a5499489c55a6",
+     "passed": true,
+     "outcome": "REFUSED",
+     "digest": "sha256:44624c72713a04c3060acf6dc05535505a142888c44a473649a49974d1a05959"
+    },
+    {
+     "capability": "read-ontology-declaration-set",
+     "ordinal": 24,
+     "revision": "82@sha256:b0b522767556f6692286f3b3cb64590180cff4d3407508889b7a5499489c55a6",
+     "passed": true,
+     "outcome": "REFUSED",
+     "digest": "sha256:78fae3ebd8dc2b6cdd903bb58ac967859fe4b08ddd3efd58204d25ed25a0d27c"
+    },
+    {
+     "capability": "read-ontology-declaration-set",
+     "ordinal": 25,
+     "revision": "82@sha256:b0b522767556f6692286f3b3cb64590180cff4d3407508889b7a5499489c55a6",
+     "passed": true,
+     "outcome": "READ",
+     "digest": "sha256:dd2f98d79071eac787e7a41b6e807238f108a55e8a74e80dd7eb8e168030974e"
+    },
+    {
+     "capability": "keep-ontology-review",
+     "ordinal": 26,
+     "revision": "82@sha256:b0b522767556f6692286f3b3cb64590180cff4d3407508889b7a5499489c55a6",
+     "passed": true,
+     "outcome": "REFUSED",
+     "digest": "sha256:9c5126a0248088f304732b5b0cdeab3fac57d1074296b91fa77cd5fa49c18320"
+    },
+    {
+     "capability": "list-ontology-reviews",
+     "ordinal": 27,
+     "revision": "82@sha256:b0b522767556f6692286f3b3cb64590180cff4d3407508889b7a5499489c55a6",
+     "passed": true,
+     "outcome": "READ",
+     "digest": "sha256:65a195dc654adb32ffe35c41d41bd050b765a7307ff9feeb3b4401382b5466e9"
+    },
+    {
+     "capability": "keep-ontology-change-set",
+     "ordinal": 28,
+     "revision": "82@sha256:b0b522767556f6692286f3b3cb64590180cff4d3407508889b7a5499489c55a6",
+     "passed": true,
+     "outcome": "REFUSED",
+     "digest": "sha256:0996494e616a1a66702e48cc5565e79c6e067eb766169a9595afaba46692baae"
+    },
+    {
+     "capability": "read-ontology-change-set",
+     "ordinal": 29,
+     "revision": "82@sha256:b0b522767556f6692286f3b3cb64590180cff4d3407508889b7a5499489c55a6",
+     "passed": true,
+     "outcome": "NOT_FOUND",
+     "digest": "sha256:6186917723d19146bc735397aba77a3304458fa67f8ad0d35bd46d98a91458e6"
+    },
+    {
+     "capability": "list-ontology-change-sets",
+     "ordinal": 30,
+     "revision": "82@sha256:b0b522767556f6692286f3b3cb64590180cff4d3407508889b7a5499489c55a6",
+     "passed": true,
+     "outcome": "READ",
+     "digest": "sha256:161fb0512d0503134d931c7227cd5995d82fd5973ddacdf2c97777d09124c201"
+    },
+    {
+     "capability": "submit-ontology-change-set",
+     "ordinal": 31,
+     "revision": "82@sha256:b0b522767556f6692286f3b3cb64590180cff4d3407508889b7a5499489c55a6",
+     "passed": true,
+     "outcome": "REFUSED",
+     "digest": "sha256:c6a34e8536fdbb8b375bc8aafdc43269952f2e21d5949f38a4062df08b1e1a50"
+    },
+    {
+     "capability": "submit-ontology-change-set",
+     "ordinal": 32,
+     "revision": "82@sha256:b0b522767556f6692286f3b3cb64590180cff4d3407508889b7a5499489c55a6",
+     "passed": true,
+     "outcome": "HELD",
+     "digest": "sha256:a1ae2ce77c76ca69b392eb2374bdd1efdaf0e15951d4947bc4f7b2e1fc2682d6"
+    },
+    {
+     "capability": "arrange-agent-conversation",
+     "ordinal": 33,
+     "revision": "82@sha256:b0b522767556f6692286f3b3cb64590180cff4d3407508889b7a5499489c55a6",
+     "passed": true,
+     "outcome": "KEPT",
+     "digest": "sha256:bc71e3b859e178265b5ee15aa281e265a52a959bd4430841088972c00d04f2f6"
+    },
+    {
+     "capability": "arrange-agent-conversation",
+     "ordinal": 34,
+     "revision": "82@sha256:b0b522767556f6692286f3b3cb64590180cff4d3407508889b7a5499489c55a6",
+     "passed": true,
+     "outcome": "KEPT",
+     "digest": "sha256:eab95ea8c2f7ab276189a635d865fae7195cfcb8e06b1364fd99c2a4c38b9679"
+    },
+    {
+     "capability": "arrange-agent-conversation",
+     "ordinal": 35,
+     "revision": "82@sha256:b0b522767556f6692286f3b3cb64590180cff4d3407508889b7a5499489c55a6",
+     "passed": true,
+     "outcome": "REFUSED",
+     "digest": "sha256:541407456f652867ba5eab68683af45136e65c30b2070f99662ee3c8e89e9f19"
+    },
+    {
+     "capability": "arrange-agent-conversation",
+     "ordinal": 36,
+     "revision": "82@sha256:b0b522767556f6692286f3b3cb64590180cff4d3407508889b7a5499489c55a6",
+     "passed": true,
+     "outcome": "REFUSED",
+     "digest": "sha256:b487420694d27e97342965d29462933e5884304a8fe7649ced1062b138208670"
+    },
+    {
+     "capability": "arrange-agent-conversation",
+     "ordinal": 37,
+     "revision": "82@sha256:b0b522767556f6692286f3b3cb64590180cff4d3407508889b7a5499489c55a6",
+     "passed": true,
+     "outcome": "KEPT",
+     "digest": "sha256:f160e681a70781611142eab87e21d432572cd11fc94834ff6b51d38539c40e76"
+    },
+    {
+     "capability": "keep-agent-attachment",
+     "ordinal": 38,
+     "revision": "82@sha256:b0b522767556f6692286f3b3cb64590180cff4d3407508889b7a5499489c55a6",
+     "passed": true,
+     "outcome": "KEPT",
+     "digest": "sha256:e26c913fcd9f82145393c8720620e1e616c8d3688764f5eead9158be88bc2961"
+    },
+    {
+     "capability": "keep-agent-attachment",
+     "ordinal": 39,
+     "revision": "82@sha256:b0b522767556f6692286f3b3cb64590180cff4d3407508889b7a5499489c55a6",
+     "passed": true,
+     "outcome": "REFUSED",
+     "digest": "sha256:568384a1750e460d438af1e3f9a7c1ba13be79a73035735f7b2236a2452de9b2"
+    },
+    {
+     "capability": "list-agent-conversations",
+     "ordinal": 40,
+     "revision": "82@sha256:b0b522767556f6692286f3b3cb64590180cff4d3407508889b7a5499489c55a6",
+     "passed": true,
+     "outcome": "agent-conversation-list.v1",
+     "digest": "sha256:06a75abe2b7c2e1480b3e0e24ce39258132a89d1edf2e9477321a131b9277122"
+    },
+    {
+     "capability": "read-agent-conversation",
+     "ordinal": 41,
+     "revision": "82@sha256:b0b522767556f6692286f3b3cb64590180cff4d3407508889b7a5499489c55a6",
+     "passed": true,
+     "outcome": "NOT_FOUND",
+     "digest": "sha256:698d2242ae8720acd9cf2065743519518e8fbe04b5915c04ccef89a078d42c46"
+    },
+    {
+     "capability": "resume-agent-turn",
+     "ordinal": 42,
+     "revision": "82@sha256:b0b522767556f6692286f3b3cb64590180cff4d3407508889b7a5499489c55a6",
+     "passed": true,
+     "outcome": "KEPT",
+     "digest": "sha256:8874131bef120f73352b0d35125a5197a2fc2be87f4759efd6ce6fd756de521d"
+    },
+    {
+     "capability": "resume-agent-turn",
+     "ordinal": 43,
+     "revision": "82@sha256:b0b522767556f6692286f3b3cb64590180cff4d3407508889b7a5499489c55a6",
+     "passed": true,
+     "outcome": "REFUSED",
+     "digest": "sha256:247c50731109e26a388eb07abb65dcbb142944e3851fd8005a64c5b1ab8f4846"
+    },
+    {
+     "capability": "send-agent-message",
+     "ordinal": 44,
+     "revision": "82@sha256:b0b522767556f6692286f3b3cb64590180cff4d3407508889b7a5499489c55a6",
+     "passed": true,
+     "outcome": "REFUSED",
+     "digest": "sha256:8a695934a2cd78164475ae818481ab912808e5f668c13e31d67a4a932ad29600"
+    },
+    {
+     "capability": "send-agent-message",
+     "ordinal": 45,
+     "revision": "82@sha256:b0b522767556f6692286f3b3cb64590180cff4d3407508889b7a5499489c55a6",
+     "passed": true,
+     "outcome": "REFUSED",
+     "digest": "sha256:d8e33e04f9939e008c3e177d523346deca6faf33fa06dda5fcf3c35dfe66a0a1"
+    },
+    {
+     "capability": "send-agent-message",
+     "ordinal": 46,
+     "revision": "82@sha256:b0b522767556f6692286f3b3cb64590180cff4d3407508889b7a5499489c55a6",
+     "passed": true,
+     "outcome": "KEPT",
+     "digest": "sha256:9b5479cef24cc7f7247fc0266c7acb07279203dc8e14c8e302caefa57ea1fc23"
+    },
+    {
+     "capability": "stop-agent-turn",
+     "ordinal": 47,
+     "revision": "82@sha256:b0b522767556f6692286f3b3cb64590180cff4d3407508889b7a5499489c55a6",
+     "passed": true,
+     "outcome": "KEPT",
+     "digest": "sha256:db5e0df8e937cac5690f65835678056443bbd78318bc081de980a40d02f1a9ee"
+    },
+    {
+     "capability": "stop-agent-turn",
+     "ordinal": 48,
+     "revision": "82@sha256:b0b522767556f6692286f3b3cb64590180cff4d3407508889b7a5499489c55a6",
+     "passed": true,
+     "outcome": "REFUSED",
+     "digest": "sha256:3e932a2ee8f8105afcfa51eb6d33d198742c60970d81fc3cc48d75a9b3ec9727"
+    },
+    {
+     "capability": "withdraw-agent-message",
+     "ordinal": 49,
+     "revision": "82@sha256:b0b522767556f6692286f3b3cb64590180cff4d3407508889b7a5499489c55a6",
+     "passed": true,
+     "outcome": "KEPT",
+     "digest": "sha256:05d79d340de37d318cf4da729a0b8e283252bd4556e993313ec8b6e2b9759414"
+    },
+    {
+     "capability": "withdraw-agent-message",
+     "ordinal": 50,
+     "revision": "82@sha256:b0b522767556f6692286f3b3cb64590180cff4d3407508889b7a5499489c55a6",
+     "passed": true,
+     "outcome": "REFUSED",
+     "digest": "sha256:a9c431f1afe576a866c89bdacf3bb15b6b4b37730201184302da1d97669ebc3c"
+    },
+    {
+     "capability": "read-engineering-change-record",
+     "ordinal": 51,
+     "revision": "82@sha256:b0b522767556f6692286f3b3cb64590180cff4d3407508889b7a5499489c55a6",
+     "passed": true,
+     "outcome": "engineering-change-record.v1",
+     "digest": "sha256:1a3341b8127015e365fb721c2d16bc2b6e5a2da2d5b2711dbfee5ee4e5966661"
+    },
+    {
+     "capability": "read-estate-sql-inventory",
+     "ordinal": 52,
+     "revision": "82@sha256:b0b522767556f6692286f3b3cb64590180cff4d3407508889b7a5499489c55a6",
+     "passed": true,
+     "outcome": null,
+     "digest": "sha256:d3da5778b783a0c54238ceda1691da8d813810692ad0691e396f4b147473a4ff"
+    },
+    {
+     "capability": "read-estate-sql-object",
+     "ordinal": 53,
+     "revision": "82@sha256:b0b522767556f6692286f3b3cb64590180cff4d3407508889b7a5499489c55a6",
+     "passed": true,
+     "outcome": "NOT_FOUND",
+     "digest": "sha256:1fcc35932b597dcb2be40867a857748daaf29ada92470cd845d43a9c3a54985b"
+    },
+    {
+     "capability": "read-retained-sql-source",
+     "ordinal": 54,
+     "revision": "82@sha256:b0b522767556f6692286f3b3cb64590180cff4d3407508889b7a5499489c55a6",
+     "passed": true,
+     "outcome": "NOT_FOUND",
+     "digest": "sha256:fd5f6ff44502cfb8e8fe48998d8a8f96814bd0db9094bfe6bfe7905656fc10a5"
+    },
+    {
+     "capability": "read-active-host-catalog",
+     "ordinal": 55,
+     "revision": "82@sha256:b0b522767556f6692286f3b3cb64590180cff4d3407508889b7a5499489c55a6",
+     "passed": true,
+     "outcome": null,
+     "digest": "sha256:8fa850d0a9879bd4ba49830d2650137286fc30ab0b4facaac52281374643625a"
+    },
+    {
+     "capability": "execute-estate-sql",
+     "ordinal": 56,
+     "revision": "82@sha256:b0b522767556f6692286f3b3cb64590180cff4d3407508889b7a5499489c55a6",
+     "passed": true,
+     "outcome": "REFUSED",
+     "digest": "sha256:0f436191f3b5a55e6271e8eebb0d96e9a2d815ce2f4c34ad1fe7cdf4903f62fa"
+    },
+    {
+     "capability": "follow-agent-conversations",
+     "ordinal": 57,
+     "revision": "82@sha256:b0b522767556f6692286f3b3cb64590180cff4d3407508889b7a5499489c55a6",
+     "passed": true,
+     "outcome": "HTTP 400",
+     "digest": "sha256:e50b07fb569289a4d8757726081c4bbbbb5fafa9adfc11ec0614ea53acbac146"
+    },
+    {
+     "capability": "read-code-into-circuit",
+     "ordinal": 58,
+     "revision": "82@sha256:b0b522767556f6692286f3b3cb64590180cff4d3407508889b7a5499489c55a6",
+     "passed": true,
+     "outcome": "REFUSED",
+     "digest": "sha256:d160a0b2b6fca3dfc0f2a74c395e3bc1d6bd9992b0ee305f1cdf32b0177fb67e"
+    },
+    {
+     "capability": "describe-numbers",
+     "ordinal": 59,
+     "revision": "82@sha256:b0b522767556f6692286f3b3cb64590180cff4d3407508889b7a5499489c55a6",
+     "passed": true,
+     "outcome": "number-description.v1",
+     "digest": "sha256:7399b73291910509f074cd2f8e99b6b294c829e624d4187feffac6893b014f2e"
+    },
+    {
+     "capability": "describe-numbers-numpy",
+     "ordinal": 60,
+     "revision": "82@sha256:b0b522767556f6692286f3b3cb64590180cff4d3407508889b7a5499489c55a6",
+     "passed": true,
+     "outcome": "number-description.v1",
+     "digest": "sha256:e4a9dbba37a1023b2a8ca6b4e5b0667dff569b16ee3b82e8b87a7d9603be8aa8"
+    },
+    {
+     "capability": "parse-node-syntax",
+     "ordinal": 61,
+     "revision": "82@sha256:b0b522767556f6692286f3b3cb64590180cff4d3407508889b7a5499489c55a6",
+     "passed": true,
+     "outcome": "source-syntax.v1",
+     "digest": "sha256:5f0ca9589272c7dc9e46d6b976b752b8db584c4731c2c60cd8614a4654fdadd4"
+    },
+    {
+     "capability": "parse-python-syntax",
+     "ordinal": 62,
+     "revision": "82@sha256:b0b522767556f6692286f3b3cb64590180cff4d3407508889b7a5499489c55a6",
+     "passed": true,
+     "outcome": "source-syntax.v1",
+     "digest": "sha256:5a80e5d9f79f66672a13d54137cb45faa9a75b41544b37d2c02da211a1d2d692"
+    },
+    {
+     "capability": "name-source-reading",
+     "ordinal": 63,
+     "revision": "82@sha256:b0b522767556f6692286f3b3cb64590180cff4d3407508889b7a5499489c55a6",
+     "passed": true,
+     "outcome": "NAMED",
+     "digest": "sha256:ff9af7e834a4d703b7d01307f43f6df6971026a37860cbad5832b50e9e28171b"
+    },
+    {
+     "capability": "read-declaration",
+     "ordinal": 64,
+     "revision": "82@sha256:b0b522767556f6692286f3b3cb64590180cff4d3407508889b7a5499489c55a6",
+     "passed": true,
+     "outcome": "HTTP 404",
+     "digest": "sha256:bfd4d45f10991f7390d3a4ce384678e88c078ad7eb5773f14720d922f3452cc0"
+    },
+    {
+     "capability": "search-catalogue",
+     "ordinal": 65,
+     "revision": "82@sha256:b0b522767556f6692286f3b3cb64590180cff4d3407508889b7a5499489c55a6",
+     "passed": true,
+     "outcome": "HTTP 400",
+     "digest": "sha256:c1a18d04fbade3dfb31cddbfa5a3a0e49043722f660f4fef2395c893133a0d0e"
+    },
+    {
+     "capability": "keep-run-claim",
+     "ordinal": 66,
+     "revision": "82@sha256:b0b522767556f6692286f3b3cb64590180cff4d3407508889b7a5499489c55a6",
+     "passed": true,
+     "outcome": "REFUSED",
+     "digest": "sha256:cf7de89fe1ef85418dbd1c0feb6f04335177dc49ad506fca7d44b0df9c3d8cf6"
+    },
+    {
+     "capability": "keep-run-claim-finding",
+     "ordinal": 67,
+     "revision": "82@sha256:b0b522767556f6692286f3b3cb64590180cff4d3407508889b7a5499489c55a6",
+     "passed": true,
+     "outcome": "REFUSED",
+     "digest": "sha256:e3ef1ce675e4c3ae60ce43b7cf650befd10b52e27036dd34aad92db6d09333cc"
+    },
+    {
+     "capability": "read-run-claim",
+     "ordinal": 68,
+     "revision": "82@sha256:b0b522767556f6692286f3b3cb64590180cff4d3407508889b7a5499489c55a6",
+     "passed": true,
+     "outcome": "HTTP 400",
+     "digest": "sha256:3d634be81d6118d77b43b74246fccbb900daf1d747f4d2595a2be05beff88221"
+    },
+    {
+     "capability": "author-capability",
+     "ordinal": 69,
+     "revision": "82@sha256:b0b522767556f6692286f3b3cb64590180cff4d3407508889b7a5499489c55a6",
+     "passed": true,
+     "outcome": "INCOMPLETE",
+     "digest": "sha256:0eb0a7e5ced19169e2e43dd8effe5ac832fead67c0fa70670541cc9cf76d4b57"
+    },
+    {
+     "capability": "author-capability",
+     "ordinal": 70,
+     "revision": "82@sha256:b0b522767556f6692286f3b3cb64590180cff4d3407508889b7a5499489c55a6",
+     "passed": true,
+     "outcome": "INCOMPLETE",
+     "digest": "sha256:aa927532a9ef6a181b21301150dfc46601be65070ef0546a70071e9d084cc3ba"
+    },
+    {
+     "capability": "read-estate-sql-object-fixture",
+     "ordinal": 71,
+     "revision": "82@sha256:b0b522767556f6692286f3b3cb64590180cff4d3407508889b7a5499489c55a6",
+     "passed": true,
+     "outcome": "estate-sql-object.v1",
+     "digest": "sha256:506338b80bb187b2e6af499043a92bded8f71e92a12bc05aff9085c200dcd767"
+    },
+    {
+     "capability": "read-capability-feature-fixture",
+     "ordinal": 72,
+     "revision": "82@sha256:b0b522767556f6692286f3b3cb64590180cff4d3407508889b7a5499489c55a6",
+     "passed": true,
+     "outcome": "HTTP 200",
+     "digest": "sha256:b506b4e01cfb82ce3dcfa475504b25c5885a2596cb22ce2565bac11f86257cfb"
+    },
+    {
+     "capability": "read-capability-operations-fixture",
+     "ordinal": 73,
+     "revision": "82@sha256:b0b522767556f6692286f3b3cb64590180cff4d3407508889b7a5499489c55a6",
+     "passed": true,
+     "outcome": "HTTP 200",
+     "digest": "sha256:c7f8d93e054425f6985cc8ffdbc4d79f37abaf78450738804bd7be1a37aee144"
+    },
+    {
+     "capability": "read-capability-fixtures-fixture",
+     "ordinal": 74,
+     "revision": "82@sha256:b0b522767556f6692286f3b3cb64590180cff4d3407508889b7a5499489c55a6",
+     "passed": true,
+     "outcome": "HTTP 200",
+     "digest": "sha256:c88fd4bf1d79ff9bb195c071cad32832fe857ca37d7887fd870d8f694e59e068"
+    },
+    {
+     "capability": "author-capability-fixture",
+     "ordinal": 75,
+     "revision": "82@sha256:b0b522767556f6692286f3b3cb64590180cff4d3407508889b7a5499489c55a6",
+     "passed": true,
+     "outcome": "AUTHORED",
+     "digest": "sha256:80e951cbe92aa6bc7800f466dbd7a05b12a4e9c74d05601648c75ac9cafb42a7"
+    },
+    {
+     "capability": "parse-frontend-syntax",
+     "ordinal": 76,
+     "revision": "82@sha256:b0b522767556f6692286f3b3cb64590180cff4d3407508889b7a5499489c55a6",
+     "passed": true,
+     "outcome": "WRITTEN",
+     "digest": "sha256:3986e9d0125d57b1624e5960247b7887d74fa92c2a53dd0c6f56686c91cd4479"
+    },
+    {
+     "capability": "parse-frontend-syntax",
+     "ordinal": 77,
+     "revision": "82@sha256:b0b522767556f6692286f3b3cb64590180cff4d3407508889b7a5499489c55a6",
+     "passed": true,
+     "outcome": "WRITTEN",
+     "digest": "sha256:9d3431479a8aa26f6a0fd3db9c50a4e91cc2b42631f7c36cf8222fe7c33998d8"
+    },
+    {
+     "capability": "parse-frontend-syntax",
+     "ordinal": 78,
+     "revision": "82@sha256:b0b522767556f6692286f3b3cb64590180cff4d3407508889b7a5499489c55a6",
+     "passed": true,
+     "outcome": "WRITTEN",
+     "digest": "sha256:18e32339b090cc063fb20650dfb32e05f7c330978ad2a4b6ea7a5fee561631ad"
+    },
+    {
+     "capability": "parse-frontend-syntax",
+     "ordinal": 79,
+     "revision": "82@sha256:b0b522767556f6692286f3b3cb64590180cff4d3407508889b7a5499489c55a6",
+     "passed": true,
+     "outcome": "WRITTEN",
+     "digest": "sha256:49428772f531fbab057e021c3eaeeb9958c2f1dfe12bc7dc08dc42d863789bb8"
+    },
+    {
+     "capability": "parse-frontend-syntax",
+     "ordinal": 80,
+     "revision": "82@sha256:b0b522767556f6692286f3b3cb64590180cff4d3407508889b7a5499489c55a6",
+     "passed": true,
+     "outcome": "WRITTEN",
+     "digest": "sha256:81ab4882744de5d72884af2dd90db57c6fb14cd6cf612b562697be0b0fb1f35f"
+    },
+    {
+     "capability": "parse-frontend-syntax",
+     "ordinal": 81,
+     "revision": "82@sha256:b0b522767556f6692286f3b3cb64590180cff4d3407508889b7a5499489c55a6",
+     "passed": true,
+     "outcome": "WRITTEN",
+     "digest": "sha256:d5108c80a4c68cb2732b744b3daabc2f7f5a9607df78ee1b760e0f54fbc4279e"
+    },
+    {
+     "capability": "parse-frontend-syntax",
+     "ordinal": 82,
+     "revision": "82@sha256:b0b522767556f6692286f3b3cb64590180cff4d3407508889b7a5499489c55a6",
+     "passed": true,
+     "outcome": "WRITTEN",
+     "digest": "sha256:9bab0819e615103c584c9e30bc8981046f6fb586f80d36f807818fa58769fec8"
+    },
+    {
+     "capability": "parse-frontend-syntax",
+     "ordinal": 83,
+     "revision": "82@sha256:b0b522767556f6692286f3b3cb64590180cff4d3407508889b7a5499489c55a6",
+     "passed": true,
+     "outcome": "WRITTEN",
+     "digest": "sha256:ffe07550910ccdc840b2c5e0b56c47a090c670a6f18def9cd013ec3bb3869d41"
+    },
+    {
+     "capability": "parse-frontend-syntax",
+     "ordinal": 84,
+     "revision": "82@sha256:b0b522767556f6692286f3b3cb64590180cff4d3407508889b7a5499489c55a6",
+     "passed": true,
+     "outcome": "WRITTEN",
+     "digest": "sha256:547a6920cc5db1365e3109b3f0bb95932eca5ffbc0c29ce5b894bae75ecc53d8"
+    },
+    {
+     "capability": "parse-frontend-syntax",
+     "ordinal": 85,
+     "revision": "82@sha256:b0b522767556f6692286f3b3cb64590180cff4d3407508889b7a5499489c55a6",
+     "passed": true,
+     "outcome": "WRITTEN",
+     "digest": "sha256:cb824b1da477d517aa9f29cab5724189bc62df3185a12a956f4815e7f5fc7a69"
+    },
+    {
+     "capability": "parse-frontend-syntax",
+     "ordinal": 86,
+     "revision": "82@sha256:b0b522767556f6692286f3b3cb64590180cff4d3407508889b7a5499489c55a6",
+     "passed": true,
+     "outcome": "WRITTEN",
+     "digest": "sha256:bd056b0e1044e78a1b42d9dfb4d2b6ce58123a4328b0e37ee939bcd8e495753c"
+    },
+    {
+     "capability": "keep-sej-conversion",
+     "ordinal": 87,
+     "revision": "82@sha256:b0b522767556f6692286f3b3cb64590180cff4d3407508889b7a5499489c55a6",
+     "passed": true,
+     "outcome": "sej-conversion-kept.v1",
+     "digest": "sha256:b6cbf0b37bf34d342dd301f4afcc1321fdae98b435c4b4e1767680d1836a4b00"
+    },
+    {
+     "capability": "read-sej-conversion",
+     "ordinal": 88,
+     "revision": "82@sha256:b0b522767556f6692286f3b3cb64590180cff4d3407508889b7a5499489c55a6",
+     "passed": true,
+     "outcome": "sej-conversion.v1",
+     "digest": "sha256:87d862072f4fc509f9490bd4340bb67d294ea11acd46351ebee299b18a6c8b3f"
+    },
+    {
+     "capability": "read-host-fixture-dependencies",
+     "ordinal": 89,
+     "revision": "82@sha256:b0b522767556f6692286f3b3cb64590180cff4d3407508889b7a5499489c55a6",
+     "passed": true,
+     "outcome": "host-fixture-dependencies.v1",
+     "digest": "sha256:a45adfba07e3ff1c83a9a0f708330f46a555f045a0ed04f71a974986411e788d"
+    },
+    {
+     "capability": "verify-host-catalog-pair",
+     "ordinal": 90,
+     "revision": "82@sha256:b0b522767556f6692286f3b3cb64590180cff4d3407508889b7a5499489c55a6",
+     "passed": true,
+     "outcome": "host-catalog-pair-result.v1",
+     "digest": "sha256:36747b8293bafd2778d121781e517122cc847561f7bd46ebb29d9cce996b1b16"
+    }
+   ]
+  },
+  {
+   "run": "bf867706-1a6b-ed92-76e0-e8269a52e014",
+   "generation": 83,
+   "observations": [
+    {
+     "capability": "publish-api-content",
+     "ordinal": 1,
+     "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
+     "passed": true,
+     "outcome": "HTTP 400",
+     "digest": "sha256:d02f9fcbad3b0d2e051ce38202e1b7ba5c31918cc5ceb68defb9bc3c5c82bd20"
+    },
+    {
+     "capability": "read-api-content-asset",
+     "ordinal": 2,
+     "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
+     "passed": true,
+     "outcome": "HTTP 404",
+     "digest": "sha256:c0e8e7a07124332496ed99c30ab84e3011409223aa403ab7c0e0177790216139"
+    },
+    {
+     "capability": "read-api-content-body",
+     "ordinal": 3,
+     "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
+     "passed": true,
+     "outcome": "HTTP 404",
+     "digest": "sha256:c0e8e7a07124332496ed99c30ab84e3011409223aa403ab7c0e0177790216139"
+    },
+    {
+     "capability": "read-api-content-library",
+     "ordinal": 4,
+     "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
+     "passed": true,
+     "outcome": "HTTP 200",
+     "digest": "sha256:b6b10f674439d7ffbc83881d00cb73d5bb45fdb28497890734c0729839191e4a"
+    },
+    {
+     "capability": "read-api-content-publication",
+     "ordinal": 5,
+     "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
+     "passed": true,
+     "outcome": "HTTP 404",
+     "digest": "sha256:6d5ab52130239509a194a7801bc31b559fecc173cc9ffd86f9218f3ccc6d8314"
+    },
+    {
+     "capability": "read-api-content-publication-history",
+     "ordinal": 6,
+     "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
+     "passed": true,
+     "outcome": "HTTP 404",
+     "digest": "sha256:6d5ab52130239509a194a7801bc31b559fecc173cc9ffd86f9218f3ccc6d8314"
+    },
+    {
+     "capability": "read-api-content-publication-request",
+     "ordinal": 7,
+     "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
+     "passed": true,
+     "outcome": "HTTP 404",
+     "digest": "sha256:b450f94b2f9948b5bd06d59ef5da15a79f90c60743faed84b15f67282bb4fc20"
+    },
+    {
+     "capability": "read-api-content-publications",
+     "ordinal": 8,
+     "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
+     "passed": true,
+     "outcome": "HTTP 200",
+     "digest": "sha256:a008dc99a48ac3cb10ca20d6425c1f1512ff13aac0babadd2dc92c8a72fa1866"
+    },
+    {
+     "capability": "read-api-content-revision",
+     "ordinal": 9,
+     "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
+     "passed": true,
+     "outcome": "HTTP 404",
+     "digest": "sha256:c0e8e7a07124332496ed99c30ab84e3011409223aa403ab7c0e0177790216139"
+    },
+    {
+     "capability": "read-api-content-sites",
+     "ordinal": 10,
+     "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
+     "passed": true,
+     "outcome": "HTTP 200",
+     "digest": "sha256:3508ae117480c901c6bb87d82f0e9c8be0993621d3989192994f14f7c534e076"
+    },
+    {
+     "capability": "read-api-estate-scopes",
+     "ordinal": 11,
+     "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
+     "passed": true,
+     "outcome": "READ",
+     "digest": "sha256:85e3528d69207b60ffa4cac306ea5fb530b0afcf81b3ddaf51dae23db26eef3f"
+    },
+    {
+     "capability": "read-api-published-content",
+     "ordinal": 12,
+     "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
+     "passed": true,
+     "outcome": "HTTP 404",
+     "digest": "sha256:6d5ab52130239509a194a7801bc31b559fecc173cc9ffd86f9218f3ccc6d8314"
+    },
+    {
+     "capability": "read-api-retained-content-asset",
+     "ordinal": 13,
+     "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
+     "passed": true,
+     "outcome": "HTTP 404",
+     "digest": "sha256:c0e8e7a07124332496ed99c30ab84e3011409223aa403ab7c0e0177790216139"
+    },
+    {
+     "capability": "read-api-retained-content-body",
+     "ordinal": 14,
+     "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
+     "passed": true,
+     "outcome": "HTTP 404",
+     "digest": "sha256:c0e8e7a07124332496ed99c30ab84e3011409223aa403ab7c0e0177790216139"
+    },
+    {
+     "capability": "resolve-api-content-digest",
+     "ordinal": 15,
+     "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
+     "passed": true,
+     "outcome": "HTTP 404",
+     "digest": "sha256:c0e8e7a07124332496ed99c30ab84e3011409223aa403ab7c0e0177790216139"
+    },
+    {
+     "capability": "resolve-api-published-content-path",
+     "ordinal": 16,
+     "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
+     "passed": true,
+     "outcome": "HTTP 404",
+     "digest": "sha256:6d5ab52130239509a194a7801bc31b559fecc173cc9ffd86f9218f3ccc6d8314"
+    },
+    {
+     "capability": "update-api-content-publication",
+     "ordinal": 17,
+     "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
+     "passed": true,
+     "outcome": "HTTP 400",
+     "digest": "sha256:d02f9fcbad3b0d2e051ce38202e1b7ba5c31918cc5ceb68defb9bc3c5c82bd20"
+    },
+    {
+     "capability": "withdraw-api-content-publication",
+     "ordinal": 18,
+     "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
+     "passed": true,
+     "outcome": "HTTP 400",
+     "digest": "sha256:ef7bfe4a2d8c374d5d3dd741513311c23d9e0b2c052aaafa09d8e6bf8d538f7b"
+    },
+    {
+     "capability": "list-ontology-declarations",
+     "ordinal": 19,
+     "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
+     "passed": true,
+     "outcome": "REFUSED",
+     "digest": "sha256:219f42891103030aaba2dd9908a1c937c4768313f465c2c3a190c536eb3c79b5"
+    },
+    {
+     "capability": "read-ontology-declaration",
+     "ordinal": 20,
+     "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
+     "passed": true,
+     "outcome": "REFUSED",
+     "digest": "sha256:208775c4518fdab76b0c24149086309795c8fb9daeda3595832c970f32d42459"
+    },
+    {
+     "capability": "read-ontology-declaration",
+     "ordinal": 21,
+     "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
+     "passed": true,
+     "outcome": "REFUSED",
+     "digest": "sha256:208775c4518fdab76b0c24149086309795c8fb9daeda3595832c970f32d42459"
+    },
+    {
+     "capability": "read-ontology-topology",
+     "ordinal": 22,
+     "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
+     "passed": true,
+     "outcome": "REFUSED",
+     "digest": "sha256:44624c72713a04c3060acf6dc05535505a142888c44a473649a49974d1a05959"
+    },
+    {
+     "capability": "read-ontology-topology",
+     "ordinal": 23,
+     "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
+     "passed": true,
+     "outcome": "REFUSED",
+     "digest": "sha256:44624c72713a04c3060acf6dc05535505a142888c44a473649a49974d1a05959"
+    },
+    {
+     "capability": "read-ontology-declaration-set",
+     "ordinal": 24,
+     "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
+     "passed": true,
+     "outcome": "REFUSED",
+     "digest": "sha256:78fae3ebd8dc2b6cdd903bb58ac967859fe4b08ddd3efd58204d25ed25a0d27c"
+    },
+    {
+     "capability": "read-ontology-declaration-set",
+     "ordinal": 25,
+     "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
+     "passed": true,
+     "outcome": "READ",
+     "digest": "sha256:dd2f98d79071eac787e7a41b6e807238f108a55e8a74e80dd7eb8e168030974e"
+    },
+    {
+     "capability": "keep-ontology-review",
+     "ordinal": 26,
+     "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
+     "passed": true,
+     "outcome": "REFUSED",
+     "digest": "sha256:9c5126a0248088f304732b5b0cdeab3fac57d1074296b91fa77cd5fa49c18320"
+    },
+    {
+     "capability": "list-ontology-reviews",
+     "ordinal": 27,
+     "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
+     "passed": true,
+     "outcome": "READ",
+     "digest": "sha256:65a195dc654adb32ffe35c41d41bd050b765a7307ff9feeb3b4401382b5466e9"
+    },
+    {
+     "capability": "keep-ontology-change-set",
+     "ordinal": 28,
+     "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
+     "passed": true,
+     "outcome": "REFUSED",
+     "digest": "sha256:0996494e616a1a66702e48cc5565e79c6e067eb766169a9595afaba46692baae"
+    },
+    {
+     "capability": "read-ontology-change-set",
+     "ordinal": 29,
+     "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
+     "passed": true,
+     "outcome": "NOT_FOUND",
+     "digest": "sha256:6186917723d19146bc735397aba77a3304458fa67f8ad0d35bd46d98a91458e6"
+    },
+    {
+     "capability": "list-ontology-change-sets",
+     "ordinal": 30,
+     "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
+     "passed": true,
+     "outcome": "READ",
+     "digest": "sha256:161fb0512d0503134d931c7227cd5995d82fd5973ddacdf2c97777d09124c201"
+    },
+    {
+     "capability": "submit-ontology-change-set",
+     "ordinal": 31,
+     "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
+     "passed": true,
+     "outcome": "REFUSED",
+     "digest": "sha256:c6a34e8536fdbb8b375bc8aafdc43269952f2e21d5949f38a4062df08b1e1a50"
+    },
+    {
+     "capability": "submit-ontology-change-set",
+     "ordinal": 32,
+     "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
+     "passed": true,
+     "outcome": "HELD",
+     "digest": "sha256:a1ae2ce77c76ca69b392eb2374bdd1efdaf0e15951d4947bc4f7b2e1fc2682d6"
+    },
+    {
+     "capability": "arrange-agent-conversation",
+     "ordinal": 33,
+     "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
+     "passed": true,
+     "outcome": "KEPT",
+     "digest": "sha256:bc71e3b859e178265b5ee15aa281e265a52a959bd4430841088972c00d04f2f6"
+    },
+    {
+     "capability": "arrange-agent-conversation",
+     "ordinal": 34,
+     "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
+     "passed": true,
+     "outcome": "KEPT",
+     "digest": "sha256:eab95ea8c2f7ab276189a635d865fae7195cfcb8e06b1364fd99c2a4c38b9679"
+    },
+    {
+     "capability": "arrange-agent-conversation",
+     "ordinal": 35,
+     "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
+     "passed": true,
+     "outcome": "REFUSED",
+     "digest": "sha256:541407456f652867ba5eab68683af45136e65c30b2070f99662ee3c8e89e9f19"
+    },
+    {
+     "capability": "arrange-agent-conversation",
+     "ordinal": 36,
+     "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
+     "passed": true,
+     "outcome": "REFUSED",
+     "digest": "sha256:b487420694d27e97342965d29462933e5884304a8fe7649ced1062b138208670"
+    },
+    {
+     "capability": "arrange-agent-conversation",
+     "ordinal": 37,
+     "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
+     "passed": true,
+     "outcome": "KEPT",
+     "digest": "sha256:f160e681a70781611142eab87e21d432572cd11fc94834ff6b51d38539c40e76"
+    },
+    {
+     "capability": "keep-agent-attachment",
+     "ordinal": 38,
+     "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
+     "passed": true,
+     "outcome": "KEPT",
+     "digest": "sha256:e26c913fcd9f82145393c8720620e1e616c8d3688764f5eead9158be88bc2961"
+    },
+    {
+     "capability": "keep-agent-attachment",
+     "ordinal": 39,
+     "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
+     "passed": true,
+     "outcome": "REFUSED",
+     "digest": "sha256:568384a1750e460d438af1e3f9a7c1ba13be79a73035735f7b2236a2452de9b2"
+    },
+    {
+     "capability": "list-agent-conversations",
+     "ordinal": 40,
+     "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
+     "passed": true,
+     "outcome": "agent-conversation-list.v1",
+     "digest": "sha256:06a75abe2b7c2e1480b3e0e24ce39258132a89d1edf2e9477321a131b9277122"
+    },
+    {
+     "capability": "read-agent-conversation",
+     "ordinal": 41,
+     "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
+     "passed": true,
+     "outcome": "NOT_FOUND",
+     "digest": "sha256:698d2242ae8720acd9cf2065743519518e8fbe04b5915c04ccef89a078d42c46"
+    },
+    {
+     "capability": "resume-agent-turn",
+     "ordinal": 42,
+     "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
+     "passed": true,
+     "outcome": "KEPT",
+     "digest": "sha256:8874131bef120f73352b0d35125a5197a2fc2be87f4759efd6ce6fd756de521d"
+    },
+    {
+     "capability": "resume-agent-turn",
+     "ordinal": 43,
+     "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
+     "passed": true,
+     "outcome": "REFUSED",
+     "digest": "sha256:247c50731109e26a388eb07abb65dcbb142944e3851fd8005a64c5b1ab8f4846"
+    },
+    {
+     "capability": "send-agent-message",
+     "ordinal": 44,
+     "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
+     "passed": true,
+     "outcome": "REFUSED",
+     "digest": "sha256:8a695934a2cd78164475ae818481ab912808e5f668c13e31d67a4a932ad29600"
+    },
+    {
+     "capability": "send-agent-message",
+     "ordinal": 45,
+     "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
+     "passed": true,
+     "outcome": "REFUSED",
+     "digest": "sha256:d8e33e04f9939e008c3e177d523346deca6faf33fa06dda5fcf3c35dfe66a0a1"
+    },
+    {
+     "capability": "send-agent-message",
+     "ordinal": 46,
+     "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
+     "passed": true,
+     "outcome": "KEPT",
+     "digest": "sha256:9b5479cef24cc7f7247fc0266c7acb07279203dc8e14c8e302caefa57ea1fc23"
+    },
+    {
+     "capability": "stop-agent-turn",
+     "ordinal": 47,
+     "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
+     "passed": true,
+     "outcome": "KEPT",
+     "digest": "sha256:db5e0df8e937cac5690f65835678056443bbd78318bc081de980a40d02f1a9ee"
+    },
+    {
+     "capability": "stop-agent-turn",
+     "ordinal": 48,
+     "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
+     "passed": true,
+     "outcome": "REFUSED",
+     "digest": "sha256:3e932a2ee8f8105afcfa51eb6d33d198742c60970d81fc3cc48d75a9b3ec9727"
+    },
+    {
+     "capability": "withdraw-agent-message",
+     "ordinal": 49,
+     "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
+     "passed": true,
+     "outcome": "KEPT",
+     "digest": "sha256:05d79d340de37d318cf4da729a0b8e283252bd4556e993313ec8b6e2b9759414"
+    },
+    {
+     "capability": "withdraw-agent-message",
+     "ordinal": 50,
+     "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
+     "passed": true,
+     "outcome": "REFUSED",
+     "digest": "sha256:a9c431f1afe576a866c89bdacf3bb15b6b4b37730201184302da1d97669ebc3c"
+    },
+    {
+     "capability": "read-engineering-change-record",
+     "ordinal": 51,
+     "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
+     "passed": true,
+     "outcome": "engineering-change-record.v1",
+     "digest": "sha256:1a3341b8127015e365fb721c2d16bc2b6e5a2da2d5b2711dbfee5ee4e5966661"
+    },
+    {
+     "capability": "read-estate-sql-inventory",
+     "ordinal": 52,
+     "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
+     "passed": true,
+     "outcome": null,
+     "digest": "sha256:d3da5778b783a0c54238ceda1691da8d813810692ad0691e396f4b147473a4ff"
+    },
+    {
+     "capability": "read-estate-sql-object",
+     "ordinal": 53,
+     "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
+     "passed": true,
+     "outcome": "NOT_FOUND",
+     "digest": "sha256:1fcc35932b597dcb2be40867a857748daaf29ada92470cd845d43a9c3a54985b"
+    },
+    {
+     "capability": "read-retained-sql-source",
+     "ordinal": 54,
+     "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
+     "passed": true,
+     "outcome": "NOT_FOUND",
+     "digest": "sha256:fd5f6ff44502cfb8e8fe48998d8a8f96814bd0db9094bfe6bfe7905656fc10a5"
+    },
+    {
+     "capability": "read-active-host-catalog",
+     "ordinal": 55,
+     "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
+     "passed": true,
+     "outcome": null,
+     "digest": "sha256:8fa850d0a9879bd4ba49830d2650137286fc30ab0b4facaac52281374643625a"
+    },
+    {
+     "capability": "execute-estate-sql",
+     "ordinal": 56,
+     "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
+     "passed": true,
+     "outcome": "REFUSED",
+     "digest": "sha256:0f436191f3b5a55e6271e8eebb0d96e9a2d815ce2f4c34ad1fe7cdf4903f62fa"
+    },
+    {
+     "capability": "follow-agent-conversations",
+     "ordinal": 57,
+     "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
+     "passed": true,
+     "outcome": "HTTP 400",
+     "digest": "sha256:e50b07fb569289a4d8757726081c4bbbbb5fafa9adfc11ec0614ea53acbac146"
+    },
+    {
+     "capability": "read-code-into-circuit",
+     "ordinal": 58,
+     "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
+     "passed": true,
+     "outcome": "REFUSED",
+     "digest": "sha256:d160a0b2b6fca3dfc0f2a74c395e3bc1d6bd9992b0ee305f1cdf32b0177fb67e"
+    },
+    {
+     "capability": "describe-numbers",
+     "ordinal": 59,
+     "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
+     "passed": true,
+     "outcome": "number-description.v1",
+     "digest": "sha256:7399b73291910509f074cd2f8e99b6b294c829e624d4187feffac6893b014f2e"
+    },
+    {
+     "capability": "describe-numbers-numpy",
+     "ordinal": 60,
+     "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
+     "passed": true,
+     "outcome": "number-description.v1",
+     "digest": "sha256:e4a9dbba37a1023b2a8ca6b4e5b0667dff569b16ee3b82e8b87a7d9603be8aa8"
+    },
+    {
+     "capability": "parse-node-syntax",
+     "ordinal": 61,
+     "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
+     "passed": true,
+     "outcome": "source-syntax.v1",
+     "digest": "sha256:5f0ca9589272c7dc9e46d6b976b752b8db584c4731c2c60cd8614a4654fdadd4"
+    },
+    {
+     "capability": "parse-python-syntax",
+     "ordinal": 62,
+     "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
+     "passed": true,
+     "outcome": "source-syntax.v1",
+     "digest": "sha256:5a80e5d9f79f66672a13d54137cb45faa9a75b41544b37d2c02da211a1d2d692"
+    },
+    {
+     "capability": "name-source-reading",
+     "ordinal": 63,
+     "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
+     "passed": true,
+     "outcome": "NAMED",
+     "digest": "sha256:ff9af7e834a4d703b7d01307f43f6df6971026a37860cbad5832b50e9e28171b"
+    },
+    {
+     "capability": "read-declaration",
+     "ordinal": 64,
+     "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
+     "passed": true,
+     "outcome": "HTTP 404",
+     "digest": "sha256:bfd4d45f10991f7390d3a4ce384678e88c078ad7eb5773f14720d922f3452cc0"
+    },
+    {
+     "capability": "search-catalogue",
+     "ordinal": 65,
+     "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
+     "passed": true,
+     "outcome": "HTTP 400",
+     "digest": "sha256:c1a18d04fbade3dfb31cddbfa5a3a0e49043722f660f4fef2395c893133a0d0e"
+    },
+    {
+     "capability": "keep-run-claim",
+     "ordinal": 66,
+     "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
+     "passed": true,
+     "outcome": "REFUSED",
+     "digest": "sha256:cf7de89fe1ef85418dbd1c0feb6f04335177dc49ad506fca7d44b0df9c3d8cf6"
+    },
+    {
+     "capability": "keep-run-claim-finding",
+     "ordinal": 67,
+     "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
+     "passed": true,
+     "outcome": "REFUSED",
+     "digest": "sha256:e3ef1ce675e4c3ae60ce43b7cf650befd10b52e27036dd34aad92db6d09333cc"
+    },
+    {
+     "capability": "read-run-claim",
+     "ordinal": 68,
+     "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
+     "passed": true,
+     "outcome": "HTTP 400",
+     "digest": "sha256:3d634be81d6118d77b43b74246fccbb900daf1d747f4d2595a2be05beff88221"
+    },
+    {
+     "capability": "author-capability",
+     "ordinal": 69,
+     "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
+     "passed": true,
+     "outcome": "INCOMPLETE",
+     "digest": "sha256:0eb0a7e5ced19169e2e43dd8effe5ac832fead67c0fa70670541cc9cf76d4b57"
+    },
+    {
+     "capability": "author-capability",
+     "ordinal": 70,
+     "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
+     "passed": true,
+     "outcome": "INCOMPLETE",
+     "digest": "sha256:aa927532a9ef6a181b21301150dfc46601be65070ef0546a70071e9d084cc3ba"
+    },
+    {
+     "capability": "read-estate-sql-object-fixture",
+     "ordinal": 71,
+     "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
+     "passed": true,
+     "outcome": "estate-sql-object.v1",
+     "digest": "sha256:506338b80bb187b2e6af499043a92bded8f71e92a12bc05aff9085c200dcd767"
+    },
+    {
+     "capability": "read-capability-feature-fixture",
+     "ordinal": 72,
+     "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
+     "passed": true,
+     "outcome": "HTTP 200",
+     "digest": "sha256:b506b4e01cfb82ce3dcfa475504b25c5885a2596cb22ce2565bac11f86257cfb"
+    },
+    {
+     "capability": "read-capability-operations-fixture",
+     "ordinal": 73,
+     "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
+     "passed": true,
+     "outcome": "HTTP 200",
+     "digest": "sha256:c7f8d93e054425f6985cc8ffdbc4d79f37abaf78450738804bd7be1a37aee144"
+    },
+    {
+     "capability": "read-capability-fixtures-fixture",
+     "ordinal": 74,
+     "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
+     "passed": true,
+     "outcome": "HTTP 200",
+     "digest": "sha256:c88fd4bf1d79ff9bb195c071cad32832fe857ca37d7887fd870d8f694e59e068"
+    },
+    {
+     "capability": "author-capability-fixture",
+     "ordinal": 75,
+     "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
+     "passed": true,
+     "outcome": "AUTHORED",
+     "digest": "sha256:80e951cbe92aa6bc7800f466dbd7a05b12a4e9c74d05601648c75ac9cafb42a7"
+    },
+    {
+     "capability": "parse-frontend-syntax",
+     "ordinal": 76,
+     "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
+     "passed": true,
+     "outcome": "WRITTEN",
+     "digest": "sha256:57c82c7f715faa75379c60a520aa739d496b6e618d6d6b32519351a1699afab9"
+    },
+    {
+     "capability": "parse-frontend-syntax",
+     "ordinal": 77,
+     "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
+     "passed": true,
+     "outcome": "WRITTEN",
+     "digest": "sha256:bc399d0c3e319cd6530a755b150b61bf2de5acfe0b7258105e45e21495df8ba6"
+    },
+    {
+     "capability": "parse-frontend-syntax",
+     "ordinal": 78,
+     "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
+     "passed": true,
+     "outcome": "WRITTEN",
+     "digest": "sha256:e42cd99cc132de881d5f10e2b665d2d4d341791591dd2c646de1d21634a53066"
+    },
+    {
+     "capability": "parse-frontend-syntax",
+     "ordinal": 79,
+     "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
+     "passed": true,
+     "outcome": "WRITTEN",
+     "digest": "sha256:a93dbf77d75a690e60da6cccfc3b64bb4de28f758b084f333ee832a66d13ee8f"
+    },
+    {
+     "capability": "parse-frontend-syntax",
+     "ordinal": 80,
+     "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
+     "passed": true,
+     "outcome": "WRITTEN",
+     "digest": "sha256:d5b8714e4b7efe19fe65ff4fe18db0dd54419202d380698840585b6f82a4c891"
+    },
+    {
+     "capability": "parse-frontend-syntax",
+     "ordinal": 81,
+     "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
+     "passed": true,
+     "outcome": "WRITTEN",
+     "digest": "sha256:64c95b83a3407d732bd1d7394b204bdb038ece7f34365ac9bf91b0919ec1098a"
+    },
+    {
+     "capability": "parse-frontend-syntax",
+     "ordinal": 82,
+     "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
+     "passed": true,
+     "outcome": "WRITTEN",
+     "digest": "sha256:13ad34f847030045d9551a5b4cb2a9a788c5e005d80bb47f1d1f7e5fe9fc0d29"
+    },
+    {
+     "capability": "parse-frontend-syntax",
+     "ordinal": 83,
+     "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
+     "passed": true,
+     "outcome": "WRITTEN",
+     "digest": "sha256:ab0c1055c8fc8e61772a791aca62c41a118163bcc004969fd9e534cf28cb8b49"
+    },
+    {
+     "capability": "parse-frontend-syntax",
+     "ordinal": 84,
+     "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
+     "passed": true,
+     "outcome": "WRITTEN",
+     "digest": "sha256:703fb3a48fe1224688ec1df1e323114fdccd067bb9b389a9643ac0fbcb18e748"
+    },
+    {
+     "capability": "parse-frontend-syntax",
+     "ordinal": 85,
+     "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
+     "passed": true,
+     "outcome": "WRITTEN",
+     "digest": "sha256:b35805aca91cdec31db192af2e303088a59037e113629de45851ac33f4625bfb"
+    },
+    {
+     "capability": "parse-frontend-syntax",
+     "ordinal": 86,
+     "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
+     "passed": true,
+     "outcome": "WRITTEN",
+     "digest": "sha256:d7adbe6e3a205ee9e1d23aed55c46ae99bc664307105ed2512d4d0068d617ff9"
+    },
+    {
+     "capability": "parse-frontend-syntax",
+     "ordinal": 87,
+     "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
+     "passed": true,
+     "outcome": "WRITTEN",
+     "digest": "sha256:dec989e9d0d7722b9e32b59d6876c6d0bb9e1df75d3edcfe58ffa776ff1b02be"
+    },
+    {
+     "capability": "parse-frontend-syntax",
+     "ordinal": 88,
+     "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
+     "passed": true,
+     "outcome": "WRITTEN",
+     "digest": "sha256:ab89d746e8324e87a63d21b13b2291231256622b40b93e7be8e44f700bacd6b1"
+    },
+    {
+     "capability": "parse-frontend-syntax",
+     "ordinal": 89,
+     "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
+     "passed": true,
+     "outcome": "WRITTEN",
+     "digest": "sha256:2010c69fa37034d144cadd263a08e4c93561641ab7ed9bed4a1ae62eb7a29c9f"
+    },
+    {
+     "capability": "parse-frontend-syntax",
+     "ordinal": 90,
+     "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
+     "passed": true,
+     "outcome": "WRITTEN",
+     "digest": "sha256:4e739184ad153fedbe9168cb9d87bf85885e74dc9ccd65e267ffd5192ce84ac0"
+    },
+    {
+     "capability": "parse-frontend-syntax",
+     "ordinal": 91,
+     "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
+     "passed": true,
+     "outcome": "WRITTEN",
+     "digest": "sha256:cb1f36e602867d0a7dedc502b8a7c0e4aaee019cf0c4364500f1898c6ed94bbc"
+    },
+    {
+     "capability": "parse-frontend-syntax",
+     "ordinal": 92,
+     "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
+     "passed": true,
+     "outcome": "WRITTEN",
+     "digest": "sha256:abd198636cc21e8fbb1e2174edaeab6132a786ead2e5e2c49e2a223133fe3748"
+    },
+    {
+     "capability": "keep-sej-conversion",
+     "ordinal": 93,
+     "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
+     "passed": true,
+     "outcome": "sej-conversion-kept.v1",
+     "digest": "sha256:b6cbf0b37bf34d342dd301f4afcc1321fdae98b435c4b4e1767680d1836a4b00"
+    },
+    {
+     "capability": "read-sej-conversion",
+     "ordinal": 94,
+     "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
+     "passed": true,
+     "outcome": "sej-conversion.v1",
+     "digest": "sha256:87d862072f4fc509f9490bd4340bb67d294ea11acd46351ebee299b18a6c8b3f"
+    },
+    {
+     "capability": "read-host-fixture-dependencies",
+     "ordinal": 95,
+     "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
+     "passed": true,
+     "outcome": "host-fixture-dependencies.v1",
+     "digest": "sha256:a45adfba07e3ff1c83a9a0f708330f46a555f045a0ed04f71a974986411e788d"
+    },
+    {
+     "capability": "verify-host-catalog-pair",
+     "ordinal": 96,
+     "revision": "83@sha256:bd96eb5d429dce24de83fcaa9120904f6f7de0464d7c87fb43a636207016b9b8",
+     "passed": true,
+     "outcome": "host-catalog-pair-result.v1",
+     "digest": "sha256:36747b8293bafd2778d121781e517122cc847561f7bd46ebb29d9cce996b1b16"
+    }
+   ]
+  }
+ ]
 }

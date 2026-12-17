@@ -67,8 +67,10 @@ const digestOf = (v) => `sha256:${crypto.createHash('sha256').update(JSON.string
 const since = listed.filter((x) => x.admittedAt >= SINCE).reverse();
 /** @type {any[]} */
 const runs = [];
-/** @type {any} */
-let evidence = null;
+/** @type {any[]} */
+const evidence = [];
+// How many activations' observations are kept: the last ones read, newest last, so a generation and the one it follows each have theirs.
+const KEEP = 2;
 for (const x of since) {
   const base = { run: x.runId, admitted: x.admittedAt, completed: x.completedAt ?? null, state: x.state ?? null, capture: x.captureStatus ?? null };
   if (!x.completedAt) { runs.push({ ...base, receipt: null }); continue; }
@@ -88,15 +90,16 @@ for (const x of since) {
       failures: (o.failures ?? []).length,
     },
   });
-  // The observations of the last activation read: each fixture's, by its command, ordinal and the authority revision it ran under.
-  if (o.operation === 'activate' && fx.length) evidence = { run: x.runId, generation: o.generation, observations: fx.map((/** @type {any} */ y) => ({ capability: y.capabilityId, ordinal: y.fixtureOrdinal, revision: y.authorityRevision, passed: !!y.passed, outcome: y.outcome && typeof y.outcome === 'object' ? (typeof y.outcome.status === 'number' ? `HTTP ${y.outcome.status}` : y.outcome.status ?? y.outcome.contractId ?? null) : null, digest: digestOf(y.outcome ?? null) })) };
+  // The observations of the last activations read: each fixture's, by its command, ordinal and the authority revision it ran under.
+  if (o.operation === 'activate' && fx.length) evidence.push({ run: x.runId, generation: o.generation, observations: fx.map((/** @type {any} */ y) => ({ capability: y.capabilityId, ordinal: y.fixtureOrdinal, revision: y.authorityRevision, passed: !!y.passed, outcome: y.outcome && typeof y.outcome === 'object' ? (typeof y.outcome.status === 'number' ? `HTTP ${y.outcome.status}` : y.outcome.status ?? y.outcome.contractId ?? null) : null, digest: digestOf(y.outcome ?? null) })) });
 }
+evidence.splice(0, Math.max(0, evidence.length - KEEP));
 const out = {
   $schema: '../contracts/runs.draft.schema.json',
-  about: 'The publisher runs the run store retains for the owner, read by scripts/runs-read.mjs with published GETs: each run by its ID, when it was admitted and completed, its state, and what its receipt says it did; a run with no receipt as the store keeps it. And the observations of the last activation read, each fixture by its command, ordinal and authority revision, its outcome named and digested.',
+  about: 'The publisher runs the run store retains for the owner, read by scripts/runs-read.mjs with published GETs: each run by its ID, when it was admitted and completed, its state, and what its receipt says it did; a run with no receipt as the store keeps it. And the observations of the last two activations read, each fixture by its command, ordinal and authority revision, its outcome named and digested.',
   source: { file: SELF, origin: ORIGIN, capability: PUBLISHER, since: SINCE, read: new Date().toISOString() },
   runs,
   evidence,
 };
 fs.writeFileSync(OUT, `${JSON.stringify(out, null, 1)}\n`);
-console.log(`data/runs.json: ${runs.length} publisher runs since ${SINCE} (${runs.filter((r) => !r.receipt).length} with no receipt), the observations of ${evidence ? evidence.run.slice(0, 8) + ' (' + evidence.observations.length + ')' : 'no activation'}`);
+console.log(`data/runs.json: ${runs.length} publisher runs since ${SINCE} (${runs.filter((r) => !r.receipt).length} with no receipt), the observations of ${evidence.map((e) => `${e.run.slice(0, 8)} (${e.observations.length})`).join(' and ') || 'no activation'}`);

@@ -59,7 +59,16 @@
     "declare-selection",
     "vault",
     "vault-agent",
-    "pii"
+    "pii",
+    "publish-open",
+    "publish-one",
+    "publish-several",
+    "publish-verify",
+    "publish-revise",
+    "publish-two-people",
+    "publish-failed",
+    "publish-rollback",
+    "publish-cost"
   ],
   "screens": [
     {
@@ -436,6 +445,108 @@
       "after": "served",
       "title": "The turn run again",
       "note": "send-agent-message on the lease question, ending returned with the passages picked, the answer cited and fulfillment closing the turn."
+    },
+    {
+      "scene": "publish-one",
+      "after": "own",
+      "title": "One capability, staged",
+      "note": "read-source-file staged with its own fixture: the catalogue as its store keeps it, generation 83 active, the drafts beside it."
+    },
+    {
+      "scene": "publish-one",
+      "after": "plan",
+      "title": "Its plan, on one board",
+      "note": "Generation 84: what runs fresh and why, what is reused and from which run, each tie numbered and drawn on its command's circuit."
+    },
+    {
+      "scene": "publish-one",
+      "after": "receipt",
+      "title": "What it cost",
+      "note": "The activation's receipt: its time, what it read, held and delivered, against the whole-catalogue form and the budgets."
+    },
+    {
+      "scene": "publish-open",
+      "after": "second",
+      "title": "A document when it's opened",
+      "note": "Two documents read, each once, beside the pointer and the index the page opened on: what the page has read so far, against the whole-catalogue form."
+    },
+    {
+      "scene": "publish-several",
+      "after": "unpick",
+      "title": "Two of six picked",
+      "note": "The Foundry's six staged as written, the list pair picked to go together and four kept staged: the request carries the two documents and the twin's fixture."
+    },
+    {
+      "scene": "publish-several",
+      "after": "receipt",
+      "title": "The other four, on top",
+      "note": "Generation 85 activated: the four sent in a second request of their own size, the list pair's evidence from 84 reused."
+    },
+    {
+      "scene": "publish-verify",
+      "after": "caller",
+      "title": "A caller of what is retired",
+      "note": "Generation 85's board: the caller of the retired command verified fresh, and the candidate refused before anything moves."
+    },
+    {
+      "scene": "publish-verify",
+      "after": "authority",
+      "title": "Evidence under another person",
+      "note": "The operator check verified fresh: its answer depends on who runs it, and its last evidence ran under the other person."
+    },
+    {
+      "scene": "publish-revise",
+      "after": "plan",
+      "title": "Only a fixture",
+      "note": "A fixture-only change: the one new fixture runs, the document is named by digest and nothing that calls it is touched."
+    },
+    {
+      "scene": "publish-revise",
+      "after": "request",
+      "title": "A revision the store keeps",
+      "note": "parse-frontend-syntax revised back to generation 82's document: named by digest, nothing of it sent again."
+    },
+    {
+      "scene": "publish-two-people",
+      "after": "refused",
+      "title": "The pointer moved",
+      "note": "Your Publish refused before anything is written: what moved since your basis, who moved it, and nothing of yours touching it."
+    },
+    {
+      "scene": "publish-two-people",
+      "after": "which",
+      "title": "A conflict, named",
+      "note": "Your teammate's change to a command generation 85 changed: Rebase waits, both changes still staged, the conflict named on the command."
+    },
+    {
+      "scene": "publish-failed",
+      "after": "publish",
+      "title": "No receipt",
+      "note": "A lost connection after its writes: what it wrote, the candidate it made, its change still staged, and nothing waiting on it."
+    },
+    {
+      "scene": "publish-failed",
+      "after": "retry",
+      "title": "The same candidate",
+      "note": "The retry sends the same request with the same key and answers the candidate the lost run made: nothing written twice."
+    },
+    {
+      "scene": "publish-rollback",
+      "after": "checks",
+      "title": "Checked before the pointer moves",
+      "note": "Generation 83: it reads back by its digest, its documents, fixtures and evidence are kept, its authority is the same."
+    },
+    {
+      "scene": "publish-cost",
+      "after": "cost",
+      "title": "The same change, as one capability",
+      "note": "parse-frontend-syntax's revision published from generation 82: its size, time, memory and kernel time against the 269 seconds the store took for the same change."
+    },
+    {
+      "scene": "publish-cost",
+      "after": "memory",
+      "title": "Verified as one capability",
+      "note": "Its activation against the 535 seconds and ninety-six fixtures the store's took: the budget's scope beside the time, the memory held against the whole catalogue's nine gigabytes."
     }
   ],
   "parts": [
@@ -774,6 +885,64 @@
         ["declare-selection", "bind"],
         ["declare-selection", "again"]
       ]
+    },
+    {
+      "glyph": "stages",
+      "word": "What you stage",
+      "does": "Stage any number of changes against the active generation (an add, a revision, a fixture, a route, a retirement) and pick which go together; the rest stay staged.",
+      "beats": [
+        ["publish-one", "own"],
+        ["publish-several", "all"],
+        ["publish-several", "unpick"],
+        ["publish-revise", "kept"]
+      ],
+      "tone": "blue"
+    },
+    {
+      "glyph": "checklist",
+      "word": "What activation verifies",
+      "does": "Read each fixture's reason to run fresh, or the run and revision its evidence is reused from, on one board; a refusal or an empty answer never passes.",
+      "beats": [
+        ["publish-one", "plan"],
+        ["publish-verify", "caller"],
+        ["publish-verify", "authority"],
+        ["publish-verify", "incomplete"],
+        ["publish-verify", "reused"]
+      ],
+      "tone": "green"
+    },
+    {
+      "glyph": "stopwatch",
+      "word": "What it costs",
+      "does": "See every publication's and activation's size, time, memory and kernel time against the budgets and the whole-catalogue form.",
+      "beats": [
+        ["publish-one", "receipt"],
+        ["publish-cost", "cost"],
+        ["publish-cost", "memory"]
+      ],
+      "tone": "amber"
+    },
+    {
+      "glyph": "signal-off",
+      "word": "A run with no receipt",
+      "does": "Close it by its evidence with Read again, or answer it by sending the same request again.",
+      "beats": [
+        ["publish-failed", "evidence"],
+        ["publish-failed", "read"],
+        ["publish-failed", "retry"]
+      ],
+      "tone": "red"
+    },
+    {
+      "glyph": "undo",
+      "word": "The pointer",
+      "does": "Roll it back to any verified generation after its checks hold, or rebase onto it when someone else moved it.",
+      "beats": [
+        ["publish-rollback", "checks"],
+        ["publish-rollback", "rollback"],
+        ["publish-two-people", "rebase"]
+      ],
+      "tone": "amber"
     }
   ],
   "real": [

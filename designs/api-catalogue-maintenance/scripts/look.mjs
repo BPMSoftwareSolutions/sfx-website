@@ -5,7 +5,7 @@
  * the design's). Clicks and hovers use the browser's own mouse, never events fired at an element. Prints each file with what the page shows
  * then, and anything the page threw. A walk, not a check: the owner's eye judges it. Exit 1 when a page threw.
  *
- *   node designs/api-catalogue-maintenance/scripts/look.mjs <out-dir> [--only review,screens,beats-<scene>,play-<scene>] [--theme dark|light|both] [--width 1440] [--height 900]
+ *   node designs/api-catalogue-maintenance/scripts/look.mjs <out-dir> [--only review,screens,beats-<scene>,play-<scene>] [--theme dark|light|both] [--width 1440] [--height 900] [--settle 900]
  *
  *   review              the review page, top and each section
  *   screens             the free screens: the catalogue, a circuit chip hovered, a generation, a command, its circuit opened and tried, a tile hovered
@@ -21,6 +21,7 @@
  *   beats-<scene>       every beat of a scene, paused at it (the state the scene leaves there)
  *   play-<scene>        the scene played by its player at speed, a shot every few seconds
  *
+ *   --settle  how long a beat is left to settle before its shot, in ms (default 900; the chips' reveal restarts when a beat clicks)
  *   CHROME    the Chrome executable (default: the pipe driver's own search)
  */
 import fs from 'node:fs';
@@ -33,7 +34,7 @@ const { launch } = await import(pathToFileURL(path.join(ROOT, 'designs/sidefx-le
 
 const args = process.argv.slice(2);
 const option = (/** @type {string} */ flag) => { const i = args.indexOf(flag); return i >= 0 ? args.splice(i, 2)[1] : undefined; };
-const only = option('--only')?.split(','), themeArg = option('--theme') ?? 'dark', width = Number(option('--width') ?? 1440), height = Number(option('--height') ?? 900);
+const only = option('--only')?.split(','), themeArg = option('--theme') ?? 'dark', width = Number(option('--width') ?? 1440), height = Number(option('--height') ?? 900), settle = Number(option('--settle') ?? 900);
 const out = args[0];
 if (!out) { console.error('usage: node designs/api-catalogue-maintenance/scripts/look.mjs <out-dir> [--only review,screens,beats-<scene>,play-<scene>] [--theme dark|light|both]'); process.exit(2); }
 fs.mkdirSync(out, { recursive: true });
@@ -110,7 +111,7 @@ const LOOKS = [
     const n = beatsOf(id).length;
     for (let k = 1; k <= n; k += 1) {
       await page.goto(`${page.base}prototype.html?scene=${id}&play=0&at=${k}&theme=${page.theme}`);
-      await page.until(ready, 20000); await page.sleep(900);
+      await page.until(ready, 20000); await page.sleep(settle);
       await shot(String(k).padStart(2, '0'));
     }
   } })),

@@ -1,0 +1,237 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "publish-verify",
+  "short": "What is verified",
+  "title": "What activation verifies, and why: the change, callers, shared state, a moved route, unknowns, authority, empty answers",
+  "about": "After generation 84 (publish one), your teammate retires describe-numbers-numpy-in-memory and keep-sej-conversion, and adds read-source-repository with its own fixture. The plan verifies fresh what the change touches and nothing else: the added command's fixture, the caller of a retired one, the reader of the state the other kept (each refuses the candidate), the commands whose invocation names its target only at run time, the operator check whose evidence ran under you, and the two whose last answer was empty, which never pass. Every other fixture is reused, naming the run and revision it came from. The refused candidate is kept, nothing else is blocked, and the teammate sends the add with a moved route, whose success fixture runs addressed by the new route.",
+  "covers": [
+    "plan",
+    "evidence",
+    "refusal",
+    "stage",
+    "publish",
+    "activate"
+  ],
+  "start": {
+    "after": "publish-one"
+  },
+  "chapters": [
+    {
+      "id": "stage",
+      "title": "Your teammate's change",
+      "beats": [
+        {
+          "id": "person",
+          "say": "Switch to your teammate. Generation 84 is active, the one you just made, and they stage against it.",
+          "do": [
+            {
+              "click": "top:person"
+            }
+          ]
+        },
+        {
+          "id": "open",
+          "say": "They open describe-numbers-numpy-in-memory. Its document is read now, once, because it's opened. The page never reads documents nobody opens.",
+          "do": [
+            {
+              "click": "pc:describe-numbers-numpy-in-memory"
+            }
+          ]
+        },
+        {
+          "id": "retire",
+          "say": "They retire it, and stage the retirement.",
+          "do": [
+            {
+              "click": "pub:retire"
+            }
+          ]
+        },
+        {
+          "id": "writer",
+          "say": "Then keep-sej-conversion, which keeps the conversions that read-sej-conversion reads back. They retire that one too.",
+          "do": [
+            {
+              "click": "pc:keep-sej-conversion"
+            },
+            {
+              "click": "pub:retire"
+            }
+          ]
+        },
+        {
+          "id": "draft",
+          "say": "And they add read-source-repository with its own fixture, the twin's recorded answers mocked at its ports.",
+          "do": [
+            {
+              "click": "draft:read-source-repository"
+            },
+            {
+              "click": "pub:stageOwn"
+            }
+          ]
+        },
+        {
+          "id": "publish",
+          "say": "Publish three of three. Generation 85 is a candidate: one new document, one fixture, and two retirements that send nothing but their names.",
+          "do": [
+            {
+              "click": "pub:publish"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "plan",
+      "title": "Why each one runs",
+      "beats": [
+        {
+          "id": "changed",
+          "say": "The plan, on one board. read-source-repository is new, so its fixture runs.",
+          "do": [
+            {
+              "click": "tie:6"
+            }
+          ]
+        },
+        {
+          "id": "caller",
+          "say": "describe-numbers-numpy calls the one being retired, so it's planned fresh. And the candidate is refused before anything runs: a caller would be left calling nothing.",
+          "do": [
+            {
+              "click": "tie:3"
+            }
+          ]
+        },
+        {
+          "id": "shared",
+          "say": "read-sej-conversion reads what keep-sej-conversion keeps. It calls nothing that changed, but the state it reads would have no writer, so it's planned fresh, and it refuses the candidate too.",
+          "do": [
+            {
+              "click": "tie:4"
+            }
+          ]
+        },
+        {
+          "id": "unknown",
+          "say": "verify-host-catalog-pair invokes a target it only names at run time. It might reach what changed, so it runs fresh too.",
+          "do": [
+            {
+              "click": "tie:5"
+            }
+          ]
+        },
+        {
+          "id": "authority",
+          "say": "read-active-host-catalog answers by who runs it: it expects the operator check to refuse. Its last evidence ran under you, and your teammate activates this one, so it runs fresh under them.",
+          "do": [
+            {
+              "click": "tie:2"
+            }
+          ]
+        },
+        {
+          "id": "incomplete",
+          "say": "read-estate-sql-inventory's last answer was empty. An empty answer is never a pass, so it runs again.",
+          "do": [
+            {
+              "click": "tie:1"
+            }
+          ]
+        },
+        {
+          "id": "reused",
+          "say": "Everything else is reused, and each one says where its evidence came from: the run, and the revision it ran under.",
+          "do": [
+            {
+              "click": "tie:7"
+            }
+          ]
+        },
+        {
+          "id": "apart",
+          "say": "Forty-four commands are proven only by refusals, or by nothing at all. They're counted apart: a refusal is never a pass.",
+          "do": [
+            {
+              "hover": "tile:g-apart"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "settle",
+      "title": "Refused, then sent without them",
+      "beats": [
+        {
+          "id": "refused",
+          "say": "Activate. It's refused twice over: a caller would call nothing, and a reader would read what nobody keeps. Nothing moved: 84 is still active, and the candidate is kept, refused, by its digest.",
+          "do": [
+            {
+              "click": "pub:activate"
+            }
+          ]
+        },
+        {
+          "id": "again",
+          "say": "Your teammate keeps the add and drops both retirements: they stage read-source-repository with its own fixture again.",
+          "do": [
+            {
+              "click": "draft:read-source-repository"
+            },
+            {
+              "click": "pub:stageOwn"
+            }
+          ]
+        },
+        {
+          "id": "route",
+          "say": "While they're at it, read-source-file moves under its repository. They type its new route, and only the route is staged: no document, no fixture.",
+          "do": [
+            {
+              "click": "pc:read-source-file"
+            },
+            {
+              "type": "input:pub-route",
+              "text": "GET /source-repositories/{repository}/files/{path}"
+            },
+            {
+              "click": "pub:route"
+            }
+          ]
+        },
+        {
+          "id": "send",
+          "say": "Publish two of two. Generation 86 is a candidate: one new document, one fixture, and a route.",
+          "do": [
+            {
+              "click": "pub:publish"
+            }
+          ]
+        },
+        {
+          "id": "moved",
+          "say": "The route moved, so read-source-file's success fixture runs addressed by its new route: the route table reaches it, and it answers. Its old route is free.",
+          "do": [
+            {
+              "click": "tie:5"
+            }
+          ]
+        },
+        {
+          "id": "activate",
+          "say": "Activate generation 86. The new fixture passes, and so does the moved route's. The two empty answers are findings on their own commands, and they never block this change. End of the scene.",
+          "do": [
+            {
+              "click": "pub:activate"
+            },
+            {
+              "click": "pub:receipt"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

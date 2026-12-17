@@ -1,0 +1,367 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/designs/api-catalogue-maintenance/runs.draft.json",
+ "title": "The publisher's runs, as the run store keeps them",
+ "description": "What scripts/runs-read.mjs reads with published GETs, under the owner's session: every run of publish-host-capabilities since a day, each with what its receipt says it did (null when it has none), and the observations of the last two activations, each fixture by command, ordinal and the authority revision it ran under, its outcome named and digested.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "$schema",
+  "about",
+  "source",
+  "runs",
+  "evidence"
+ ],
+ "properties": {
+  "$schema": {
+   "const": "../contracts/runs.draft.schema.json"
+  },
+  "about": {
+   "type": "string",
+   "minLength": 1
+  },
+  "source": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "file",
+    "origin",
+    "capability",
+    "since",
+    "read"
+   ],
+   "properties": {
+    "file": {
+     "type": "string"
+    },
+    "origin": {
+     "type": "string",
+     "pattern": "^https://"
+    },
+    "capability": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9-]*$",
+     "maxLength": 120
+    },
+    "since": {
+     "type": "string",
+     "format": "date-time"
+    },
+    "read": {
+     "type": "string",
+     "format": "date-time"
+    }
+   }
+  },
+  "runs": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "run",
+     "admitted",
+     "completed",
+     "state",
+     "capture",
+     "receipt"
+    ],
+    "properties": {
+     "run": {
+      "type": "string",
+      "pattern": "^[0-9a-f-]{36}$"
+     },
+     "admitted": {
+      "type": "string",
+      "format": "date-time"
+     },
+     "completed": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "state": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "capture": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "receipt": {
+      "anyOf": [
+       {
+        "type": "null"
+       },
+       {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "contract",
+         "operation",
+         "status",
+         "generation",
+         "candidate",
+         "follows",
+         "pointer",
+         "change",
+         "writes",
+         "fixtures",
+         "failures"
+        ],
+        "properties": {
+         "contract": {
+          "type": "string"
+         },
+         "operation": {
+          "enum": [
+           "publish",
+           "activate",
+           "rollback",
+           "read"
+          ]
+         },
+         "status": {
+          "type": [
+           "string",
+           "null"
+          ]
+         },
+         "generation": {
+          "type": [
+           "integer",
+           "null"
+          ]
+         },
+         "candidate": {
+          "anyOf": [
+           {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+           },
+           {
+            "type": "null"
+           }
+          ]
+         },
+         "follows": {
+          "anyOf": [
+           {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+           },
+           {
+            "type": "null"
+           }
+          ]
+         },
+         "pointer": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+           "before",
+           "after"
+          ],
+          "properties": {
+           "before": {
+            "type": [
+             "string",
+             "null"
+            ]
+           },
+           "after": {
+            "type": [
+             "string",
+             "null"
+            ]
+           }
+          }
+         },
+         "change": {
+          "anyOf": [
+           {
+            "type": "null"
+           },
+           {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+             "contract",
+             "capability",
+             "action",
+             "document",
+             "fixtures",
+             "edits",
+             "routes",
+             "input"
+            ],
+            "properties": {
+             "contract": {
+              "type": "string"
+             },
+             "capability": {
+              "type": [
+               "string",
+               "null"
+              ]
+             },
+             "action": {
+              "type": [
+               "string",
+               "null"
+              ]
+             },
+             "document": {
+              "type": "boolean"
+             },
+             "fixtures": {
+              "type": "boolean"
+             },
+             "edits": {
+              "type": "integer",
+              "minimum": 0
+             },
+             "routes": {
+              "type": "integer",
+              "minimum": 0
+             },
+             "input": {
+              "type": [
+               "string",
+               "null"
+              ]
+             }
+            }
+           }
+          ]
+         },
+         "writes": {
+          "type": "array",
+          "items": {
+           "type": "object",
+           "additionalProperties": false,
+           "required": [
+            "operation",
+            "digest",
+            "status"
+           ],
+           "properties": {
+            "operation": {
+             "type": "string"
+            },
+            "digest": {
+             "type": [
+              "string",
+              "null"
+             ]
+            },
+            "status": {
+             "type": [
+              "string",
+              "null"
+             ]
+            }
+           }
+          }
+         },
+         "fixtures": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+           "ran",
+           "passed"
+          ],
+          "properties": {
+           "ran": {
+            "type": "integer",
+            "minimum": 0
+           },
+           "passed": {
+            "type": "integer",
+            "minimum": 0
+           }
+          }
+         },
+         "failures": {
+          "type": "integer",
+          "minimum": 0
+         }
+        }
+       }
+      ]
+     }
+    }
+   }
+  },
+  "evidence": {
+   "type": "array",
+   "maxItems": 2,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "run",
+     "generation",
+     "observations"
+    ],
+    "properties": {
+     "run": {
+      "type": "string",
+      "pattern": "^[0-9a-f-]{36}$"
+     },
+     "generation": {
+      "type": "integer"
+     },
+     "observations": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "capability",
+        "ordinal",
+        "revision",
+        "passed",
+        "outcome",
+        "digest"
+       ],
+       "properties": {
+        "capability": {
+         "type": "string",
+         "pattern": "^[a-z][a-z0-9-]*$",
+         "maxLength": 120
+        },
+        "ordinal": {
+         "type": "integer",
+         "minimum": 1
+        },
+        "revision": {
+         "type": "string",
+         "pattern": "^[0-9]+@sha256:[0-9a-f]{64}$"
+        },
+        "passed": {
+         "type": "boolean"
+        },
+        "outcome": {
+         "type": [
+          "string",
+          "null"
+         ]
+        },
+        "digest": {
+         "type": "string",
+         "pattern": "^sha256:[0-9a-f]{64}$"
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ }
+}

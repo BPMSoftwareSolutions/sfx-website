@@ -23,7 +23,7 @@ export const DESIGN = path.resolve(path.dirname(fileURLToPath(import.meta.url)),
 export const ROOT = path.resolve(DESIGN, '../..');
 const { featureOfGherkin } = await import(pathToFileURL(path.join(ROOT, 'designs/circuit-maintenance/js/feature.js')).href);
 /** The documents, each by the name the pages read it under. */
-export const DOCUMENTS = ['catalogue', 'kinds', 'checks', 'surface', 'look', 'story', 'platform', 'scale', 'flow'];
+export const DOCUMENTS = ['catalogue', 'kinds', 'checks', 'surface', 'look', 'story', 'platform', 'scale', 'flow', 'active', 'runs', 'staged', 'publishing'];
 /** @param {string} p */
 export const readJson = (p) => JSON.parse(fs.readFileSync(path.join(DESIGN, p), 'utf8'));
 /** @param {string} dir */

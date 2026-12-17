@@ -1,0 +1,45 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "publish-revise",
+  "short": "Revise, fixtures, retire",
+  "title": "A fixture-only edit, a retirement and a revision, each sent as itself",
+  "about": "After the Foundry's six (several at once), read-source-file gains its own fixture with its document unchanged, so only that fixture is sent and only it runs; its twin is retired, which sends nothing but its name and verifies only what could reach it; and parse-frontend-syntax is revised back to the document generation 82 held, which the store keeps by digest, so the request names it and sends none of it again.",
+  "covers": ["fixture", "retire", "revise", "request", "publish", "plan", "activate", "cost"],
+  "start": { "after": "publish-several" },
+  "chapters": [
+    {
+      "id": "fixtures",
+      "title": "Only a fixture",
+      "beats": [
+        { "id": "draft", "say": "read-source-file is active, proven by its twin. Its draft can carry a fixture of its own: the twin's recorded answers, mocked at its own ports.", "do": [{ "click": "draft:read-source-file" }] },
+        { "id": "own", "say": "Stage it with its own fixture. The document hasn't changed, so this is a fixture-only change: the request carries the one fixture and names the document by digest.", "do": [{ "click": "pub:stageOwn" }] },
+        { "id": "publish", "say": "Publish. Generation 86 writes the fixture and the index, nothing else.", "do": [{ "click": "pub:publish" }] },
+        { "id": "plan", "say": "Only the new fixture runs for read-source-file. Its document didn't change, so nothing that calls it is touched.", "do": [{ "click": "tie:3" }] },
+        { "id": "activate", "say": "Activate generation 86.", "do": [{ "click": "pub:activate" }] }
+      ]
+    },
+    {
+      "id": "retire",
+      "title": "A retirement",
+      "beats": [
+        { "id": "twin", "say": "The twin, read-source-file-fixture, is now redundant: the command proves itself. Open it.", "do": [{ "click": "pc:read-source-file-fixture" }] },
+        { "id": "retire", "say": "Retire it. A retirement sends its name and nothing else.", "do": [{ "click": "pub:retire" }] },
+        { "id": "published", "say": "Publish. Generation 87 is the catalogue without it: the index is written again, and no document.", "do": [{ "click": "pub:publish" }] },
+        { "id": "verified", "say": "Nothing calls the twin and nothing reads what it keeps. So only the usual few run fresh, and the rest of the catalogue is reused. A retirement never forces the whole catalogue.", "do": [{ "hover": "tile:g-fresh" }] },
+        { "id": "activated", "say": "Activate generation 87.", "do": [{ "click": "pub:activate" }] }
+      ]
+    },
+    {
+      "id": "revise",
+      "title": "A revision",
+      "beats": [
+        { "id": "document", "say": "parse-frontend-syntax was revised in each of generations 80 to 83. Open it: its document is read now, almost a megabyte, and only because it's opened.", "do": [{ "click": "pc:parse-frontend-syntax" }] },
+        { "id": "kept", "say": "The store keeps every document it ever held, by digest. Revise it back to the one generation 82 held.", "do": [{ "click": "tile:kept-82" }] },
+        { "id": "request", "say": "The request names that document and its eleven fixtures by digest. The store keeps them already, so none of it is sent again.", "do": [{ "hover": "tile:r-request" }] },
+        { "id": "revised", "say": "Publish. Everything it names is found by digest: only the new index is written.", "do": [{ "click": "pub:publish" }] },
+        { "id": "eleven", "say": "Its document changed, so every one of its fixtures runs fresh. That's eleven, and the rest of the catalogue is reused.", "do": [{ "click": "tie:4" }] },
+        { "id": "done", "say": "Activate generation 88. Three changes, each sent and verified as itself. End of the scene.", "do": [{ "click": "pub:activate" }, { "click": "pub:receipt" }] }
+      ]
+    }
+  ]
+}
