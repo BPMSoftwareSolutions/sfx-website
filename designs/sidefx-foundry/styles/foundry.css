@@ -2,7 +2,7 @@
  * SideFX Foundry. The shell, the lenses, the tiles, the chips with their popups, the buttons, the circuit and the agent's dock are circuit
  * maintenance's (styles/circuit.css: .app, .top, .viewbar, .stage, .lens, .tile, .chips .chip .pop, .act, .tb, .ag-dock, .rp-list, .estate
  * .chip-box …), read where that design keeps them. This sheet lays out only what the foundry adds: the boards on their canvases, the three
- * panes of the inspection (the original, the circuit, the SEJ), the ties and their band, the cases, the replacement and the dock's turns.
+ * panes of the inspection (the original, the circuit, the SEJ), the ties and what a pressed one opens over its ends, the cases, the replacement and the dock's turns.
  * Every panel is resized by the shared splitter (look.json panels), and every drawing is fitted by the camera (js/camera.js).
  */
 body { overflow: hidden; }
@@ -73,13 +73,27 @@ body.fy-expanded .fy-over .fy-canvas { flex: 1 1 auto; aspect-ratio: auto; max-h
 .fy-tie.on circle { stroke-width: 4; }
 .fy-tie { cursor: pointer; }
 
-/* A tie pressed: its two ends, expected beside observed, in a band over the drawing. */
-.fy-band { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; gap: 8px 10px; margin: 0 0 10px; padding: 10px 12px; border: 1px solid color-mix(in srgb, var(--green) 45%, var(--line2)); border-radius: 10px; background: var(--panel); }
-.fy-band.bad { border-color: color-mix(in srgb, var(--red) 60%, var(--line2)); }
-.fy-band > .ic { width: 18px; height: 18px; margin-top: 2px; }
-.fy-band .fy-ends { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-.fy-band .fy-ends small, .fy-diff small { display: block; color: var(--ink3); margin-bottom: 4px; }
-.fy-band .sej-out, .fy-diff .sej-out { margin: 0; max-height: 220px; overflow: auto; }
+/* A tie pressed, opened on the drawing over its ends (view.js tieOver): each end outlined, its values in a callout in the drawing's units
+   (its font the look's tie, as --fy-call), a line between two ends, the verdict at the foot of the last. */
+.fy-call-end { fill: none; stroke-width: 3; stroke: var(--green); }
+.fy-tieon.tone-red .fy-call-end { stroke: var(--red); }
+.fy-call-tie { stroke: var(--amber); stroke-width: 4; stroke-dasharray: 10 6; }
+.fy-call { box-sizing: border-box; height: 100%; overflow: auto; display: flex; flex-direction: column; gap: .45em; padding: .6em .75em; border: 2px solid var(--green); border-radius: 12px; background: var(--panel); color: var(--ink); font: var(--fy-call)/1.35 var(--sans, system-ui); box-shadow: 0 0 0 4px color-mix(in srgb, var(--green) 16%, transparent); }
+.fy-call.tone-red { border-color: var(--red); box-shadow: 0 0 0 4px color-mix(in srgb, var(--red) 16%, transparent); }
+.fy-call-h { display: flex; align-items: center; gap: .5em; font-weight: 700; overflow-wrap: anywhere; }
+.fy-calln { flex: none; display: inline-grid; place-items: center; min-width: 1.5em; height: 1.5em; padding: 0 .3em; white-space: nowrap; border-radius: .75em; background: var(--amber); color: #1d1500; font: 800 .8em var(--sans, system-ui); }
+.fy-call-rows { display: grid; gap: .2em .7em; margin: 0; }
+.fy-call-rows.beside { grid-template-columns: max-content minmax(0, 1fr); }
+.fy-call-rows .wide { grid-column: 1 / -1; }
+.fy-call-rows dt { color: var(--ink3); font-size: .85em; overflow-wrap: anywhere; }
+.fy-call-rows dd { margin: 0; min-width: 0; font: .95em/1.35 var(--mono, ui-monospace, monospace); overflow-wrap: anywhere; }
+.fy-call-rows.under dd { margin-bottom: .25em; }
+.fy-call-rows dd .ca-json { font: inherit; }
+.fy-call-v { display: flex; align-items: center; gap: .45em; margin: auto 0 0; font-weight: 700; color: var(--green); }
+.fy-call.tone-red .fy-call-v { color: var(--red); }
+.fy-call-v .ic { width: 1.1em; height: 1.1em; flex: none; }
+.fy-diff small { display: block; color: var(--ink3); margin-bottom: 4px; }
+.fy-diff .sej-out { margin: 0; max-height: 220px; overflow: auto; }
 
 /* Inspect: the circuit whole across the top (its height its splitter's), the original and the SEJ under it, side by side. */
 .fy-inspect { gap: 0; padding: 0; overflow: hidden; }
@@ -153,13 +167,7 @@ body.fy-expanded .fy-over .fy-canvas { flex: 1 1 auto; aspect-ratio: auto; max-h
 .fy-learn { padding: 6px 10px; flex-wrap: wrap; }
 .fy-learn > .ic { width: 18px; height: 18px; flex: none; }
 .fy-grow { flex: 1 1 320px; min-width: 0; }
-.fy-band { padding: 8px 12px; gap: 4px 10px; }
-.fy-band .fy-ends { gap: 8px; }
 .fy-one { display: block; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--line2); background: var(--bg2); font: 12px/1.5 var(--mono, ui-monospace, monospace); overflow-wrap: anywhere; }
-.fy-band small code { font: 11.5px var(--mono, ui-monospace, monospace); }
-.fy-band.fy-line1 { grid-template-columns: auto minmax(160px, 220px) minmax(0, 1fr) minmax(0, 1fr) auto; align-items: center; }
-.fy-band.fy-line1 > b { font-size: 13px; }
-.fy-band.fy-line1 small { display: block; color: var(--ink3); font-size: 11px; margin-bottom: 2px; }
 .fy-runh .fy-g .chip { font-size: 12px; }
 .sej-strip.fy-strip { margin: 4px 0 0; flex: none; }
 .fy-strip-h { display: flex; align-items: center; gap: 8px; margin: 4px 0 8px; font-size: 14px; }

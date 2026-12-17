@@ -13,7 +13,8 @@
  *   - every glyph the data names is one of the app's sprite;
  *   - every scene: replayed as the player plays it, each part a beat names is on the screen at that beat (reached the way a person reaches
  *     it); the agent's words name only the bundle's facts; its narration is written to be heard (src/policy/video-production.json speech);
- *     it ends complete, at the state it declares (`ends`); every need names beats that exist;
+ *     it ends complete, at the state it declares (`ends`); every need names beats that exist; a tie pressed opens on its drawing, over
+ *     its ends, never in a band between panels;
  *   - every box the shell's sheet and this design's sheet give a fixed size holds its words as circuit maintenance's data/fit.json and this
  *     design's say (circuit maintenance's js/fit.js), read from the sheets with no browser;
  *   - the integration plans written for sfx-platform still hold (docs/integration).
@@ -101,6 +102,12 @@ for (const [id, scene] of Object.entries(D.scenes)) {
       const t = m[2];
       if (t === 'theme' || t.startsWith('cam:') || t.startsWith('input:') || /class="[^"]*\bseg-b on\b/.test(m[0]) || !targets(D, s).has(t)) continue;
       ok(JSON.stringify({ ...apply(D, s, t), at: 0 }) !== JSON.stringify({ ...s, at: 0 }), `${id} beat ${k + 1} (${b.id}): ${t} changes nothing when pressed`);
+    }
+    // A tie pressed opens on its drawing, over its ends, each end its callout: a verification stands on the circuit, never in a band between panels.
+    if (s.tie) {
+      const h = shellHtml(D, s), at = h.indexOf('class="fy-canvas"'), drawing = at < 0 ? '' : h.slice(at, h.indexOf('</svg></div>', at));
+      const open = drawing.slice(drawing.indexOf('<g class="fy-tieon'));
+      ok(drawing.includes('<g class="fy-tieon') && open.split('<rect class="fy-call-end"').length - 1 === open.split('<foreignObject').length - 1 && open.includes('<foreignObject'), `${id} beat ${k + 1} (${b.id}): the tie pressed (${s.tie}) doesn't open on its drawing over its ends`);
     }
     // A beat that lands a writing draws exactly that writing, the writer's: the scene holds no SEJ of its own.
     if (b.write) { for (const w of b.write) ok(!!D.writings[w], `${id} ${b.id}: no writing ${w}`); ok(s.writing === b.write.at(-1), `${id} ${b.id}: draws ${s.writing}, not the writing it lands (${b.write.at(-1)})`); }

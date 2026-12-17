@@ -1,7 +1,8 @@
 // @ts-check
 /**
  * The camera over the drawing a view stands on (the estate, the repository's group, a circuit, the modules board, the verification board),
- * with circuit maintenance's framing (its js/camera.js framing): what is open and the parts it touches, else the whole drawing, fitted
+ * with circuit maintenance's framing (its js/camera.js framing): a tie pressed with what opened over its ends, else what is open and the
+ * parts it touches, else the whole drawing, fitted
  * again whenever the canvas changes size (a panel resized, the window, Expand); a circuit too wide to read whole opens on the page of steps
  * the run stopped on, the rest a drag away, and Fit always gives the whole back. Until the person moves it: the wheel zooms
  * about the pointer, a drag moves it, Zoom in and Zoom out step it; then it is theirs, and Fit gives the whole drawing back. Expand lays the
@@ -10,7 +11,7 @@
  *   const cam = camera(app, D.look.camera)
  *   cam.frame() · cam.command('zoom-out' | 'zoom-in' | 'fit' | 'expand') · cam.dragged()
  */
-import { frameOf, framing, setBox, wholeOf } from '../../circuit-maintenance/js/camera.js';
+import { boxesOf, frameOf, framing, setBox, unionOf, wholeOf } from '../../circuit-maintenance/js/camera.js';
 
 /** @typedef {{ x: number, y: number, w: number, h: number }} Box */
 
@@ -50,8 +51,15 @@ export function camera(app, C) {
     if (focus !== cam.focus) { cam.focus = focus; cam.whole = false; }
     // Following, circuit maintenance's framing: what is open and the parts it touches, else the whole drawing, else (too small to read
     // whole) the page of steps the run stopped on. Else the person's view, at the canvas's shape.
-    cam.box = cam.follow || !cam.box ? (cam.whole ? frameOf(whole, whole, cw, ch, Math.min(cw / whole.w, ch / whole.h)) : framing(svg, cw, ch, C)) : shaped(cam.box, cw, ch);
+    cam.box = cam.follow || !cam.box ? (cam.whole ? frameOf(whole, whole, cw, ch, Math.min(cw / whole.w, ch / whole.h)) : tied(svg, whole, cw, ch) ?? framing(svg, cw, ch, C)) : shaped(cam.box, cw, ch);
     setBox(svg, cam.box);
+  }
+  /** A tie pressed: its ends with what opened over them, and the part open with what it touches. @param {SVGSVGElement} svg @param {Box} whole @param {number} cw @param {number} ch */
+  function tied(svg, whole, cw, ch) {
+    const open = /** @type {SVGGraphicsElement | null} */ (svg.querySelector(':scope > .fy-tieon'));
+    if (!open) return null;
+    const b = open.getBBox(), lit = [...svg.querySelectorAll(':scope > .is-sel, :scope > .is-rel')].map((e) => /** @type {HTMLElement} */ (/** @type {unknown} */ (e)).dataset.t).filter(Boolean);
+    return frameOf(/** @type {Box} */ (unionOf([{ x: b.x, y: b.y, w: b.width, h: b.height }, ...boxesOf(svg, /** @type {string[]} */ (lit))], C.margin)), whole, cw, ch, C.most);
   }
   const takeOver = () => { cam.follow = false; cam.whole = false; for (const b of app.querySelectorAll('[data-t="cam:fit"]')) b.classList.remove('on'); };
   /** @param {number} f @param {number} [px] @param {number} [py] */

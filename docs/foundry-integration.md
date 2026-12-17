@@ -265,14 +265,14 @@ Build every item, in both apps and both themes. Each is in the design's data and
 - The structure before and after: circuits, the most steps in one circuit, the most ways one piece ends, and how many times the session check is written.
 - Each proposal as a guide with its decision (Accept and Decline, or the decision made).
 - The board: each module a chip holding its circuit, with its responsibility's glyph and lines, an arrow for the order, the merged module with an arrow from each site, and each tie numbered on the chips it ends on.
-- A tie pressed: its band, its two ends expected beside observed on one line, its verdict.
+- A tie pressed, opened on the board over the chips it ends on, never in a band between panels: each end outlined, its values in a callout numbered as the tie is (the merge's call at its first site beside the site pressed; the split's order as written, with the line that says why, beside its order as split), a line between the two ends, the verdict at the foot of the last. The callout is drawn in the board's own units (the look's `tie`), so it zooms and moves with the board, and the camera frames the ends with what opened over them.
 - Once the merge is accepted, the shared SEJ strip: each source the merge changed, before against after.
 
 **Verify:**
 
 - The cases as guides, each from its test or its branch, tinted by whether it holds once run.
 - Run all, the Java kernel, and what the run found (cases that hold, outcomes reached, from tests, from branches) as guides.
-- The circuit lit by the case pressed, its three ties numbered on their parts, and the band for the tie pressed.
+- The circuit lit by the case pressed, its three ties numbered on their parts; the tie pressed opens over its part, the original beside the circuit and the verdict, framed by the camera.
 - While cases differ: the rule proposed with Learn. Once learned: the shared SEJ strip of what the rule changed.
 - Once every case holds: Authorize the replacement; then the replacement, before beside after, the pins, the tests that pass and each pin as a guide.
 
@@ -298,7 +298,7 @@ This plan's coverage map names every scene of the foundry design, with every cha
 
 <!-- coverage:begin: written by docs/integration/scripts/coverage.mjs from docs/integration/plans/foundry.json and the designs' data. Do not edit it by hand: run the tool. -->
 
-**The map:** [`docs/integration/coverage/foundry.json`](integration/coverage/foundry.json), held to [its contract](integration/contracts/coverage.draft.schema.json). Map digest `sha256:7db302295235c48c2b66bad3a28bb78bf41509ffd2d06c005701fe3ff8802d58`. Every count here is the map's, read from the designs' data; where other prose in this plan gives a different number, the map is right.
+**The map:** [`docs/integration/coverage/foundry.json`](integration/coverage/foundry.json), held to [its contract](integration/contracts/coverage.draft.schema.json). Map digest `sha256:823ed5dc82fcb563b393a44e5985511b24f2b5bd4f895fe031dfce27c4307376`. Every count here is the map's, read from the designs' data; where other prose in this plan gives a different number, the map is right.
 
 | Design | Plays on | Replayed by | Scenes | Screens | Beats | With SEJ edits | The agent's | Hooks |
 |---|---|---|---|---|---|---|---|---|

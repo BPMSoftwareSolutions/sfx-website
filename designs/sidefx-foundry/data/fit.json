@@ -28,6 +28,17 @@
       "variable": "--fy-ev"
     },
     {
+      "box": ".fy-call",
+      "holds": "frame",
+      "about": "A pressed tie's callout, opened on the drawing over an end: its values laid out inside it, scrolling in its own box should they outgrow it.",
+      "as": "block"
+    },
+    {
+      "box": ".fy-calln",
+      "holds": "line",
+      "about": "A pressed tie's number on its callout, as on the ends it ties: one line."
+    },
+    {
       "box": ".fy-tdot",
       "holds": "none",
       "about": "The dot on a folder of the explorer that holds a marked file, as VS Code dots a folder: no words."

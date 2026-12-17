@@ -205,6 +205,37 @@ const camBar = (D) => `<div class="cam fy-cam">${D.look.camera.controls.map((/**
 /** A canvas the camera fits a drawing to. @param {string} id @param {number} w @param {number} h @param {string} svg @param {string} label */
 const canvas = (id, w, h, svg, label, focus = '') => `<div class="fy-canvas" data-drawing="${esc(id)}" data-focus="${esc(focus)}" style="--fy-aspect: ${Math.round(w)} / ${Math.round(h)}" role="figure" aria-label="${esc(label)}">${svg}</div>`;
 
+/**
+ * A tie pressed, opened on the drawing over its ends, so the verification stands on the circuit and never between panels: each end outlined,
+ * its values in a callout numbered as the tie is, a line between two ends, the verdict at the foot of the last. Drawn in the drawing's own
+ * units, sized by the look's tie for where it opens (over a chip's circuit, or beside a part of a circuit), so it zooms and moves with the
+ * drawing; the camera frames the ends with what opened over them (.fy-tieon).
+ *   ends: [{ box: { x, y, w, h }, head: html, rows: [[word, html, wide?]] }]   a wide row's value takes the callout's whole width
+ * @param {any} D @param {'chip' | 'part'} kind
+ * @param {{ title: string, tone: string, n: string | number, verdict: { glyph: string, word: string }, ends: any[] }} T
+ * @param {{ w: number, h: number, chip?: any }} whole the drawing's size (and a board's chip, where it opens over chips)
+ */
+function tieOver(D, kind, T, whole) {
+  const L = D.look.tie[kind], C = whole.chip ?? D.look.board.chip;
+  const over = (/** @type {any} */ b) => {
+    if (kind === 'chip') return { x: b.x + C.inset, y: b.y + C.head, w: b.w - C.inset * 2, h: b.h - C.head - C.foot };
+    const up = b.y - L.gap - L.h;
+    return { x: Math.max(0, Math.min(b.x + b.w / 2 - L.w / 2, whole.w - L.w)), y: up >= 0 ? up : Math.max(0, Math.min(b.y + b.h + L.gap, whole.h - L.h)), w: L.w, h: L.h };
+  };
+  const at = T.ends.map((/** @type {any} */ e) => ({ ...e, call: over(e.box) }));
+  const mid = (/** @type {any} */ b) => [b.x + b.w / 2, b.y + b.h / 2];
+  const out = [`<g class="fy-tieon tone-${T.tone}" role="group" aria-label="${esc(T.title)}"><title>${esc(T.title)}</title>`];
+  for (const e of at) out.push(`<rect class="fy-call-end" x="${e.box.x - 4}" y="${e.box.y - 4}" width="${e.box.w + 8}" height="${e.box.h + 8}" rx="12"/>`);
+  if (at.length > 1) { const [[x1, y1], [x2, y2]] = [mid(at[0].call), mid(at[1].call)]; out.push(`<line class="fy-call-tie" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`); }
+  at.forEach((/** @type {any} */ e, /** @type {number} */ i) => {
+    const rows = e.rows.map((/** @type {any[]} */ [k, v, wide]) => `<dt${wide ? ' class="wide"' : ''}>${esc(k)}</dt><dd${wide ? ' class="wide"' : ''}>${v}</dd>`).join('');
+    const foot = i === at.length - 1 ? `<p class="fy-call-v">${icon(T.verdict.glyph)}<span>${esc(T.verdict.word)}</span></p>` : '';
+    out.push(`<foreignObject x="${e.call.x}" y="${e.call.y}" width="${e.call.w}" height="${e.call.h}"><div xmlns="http://www.w3.org/1999/xhtml" class="fy-call tone-${T.tone}" style="--fy-call: ${L.font}px"><b class="fy-call-h"><i class="fy-calln">${esc(T.n)}</i><span>${e.head}</span></b><dl class="fy-call-rows ${L.rows}">${rows}</dl>${foot}</div></foreignObject>`);
+  });
+  out.push('</g>');
+  return out.join('');
+}
+
 /** A circuit laid out once per writing and source. @type {Map<string, any>} */
 const cache = new Map();
 /** @param {any} D @param {string} wid @param {string} id */
@@ -233,7 +264,7 @@ function circuitSvg(D, wid, id, o = {}) {
  * A board: chips, each holding a circuit's own drawing (circuit maintenance's, at the chip's scale), in a grid of columns and rows, with an
  * arrow for each call from the chip that makes it to the one it reaches, and ties drawn as numbered marks on the chips they end on.
  * @param {any} D @param {any[]} items { id, t, col, row, title, sub, glyph, circuit?: [writing, source], lit?, tone, w?, h? }
- * @param {any[]} arrows { from, to, tone?, label? } @param {any} [o] { title }
+ * @param {any[]} arrows { from, to, tone?, label? } @param {any} [o] { title, tie?: a tie pressed, its ends by chip id (tieOver) }
  */
 function board(D, items, arrows, o = {}) {
   const L = { ...D.look.board, ...(o.look ?? {}) }, C = { ...D.look.board.chip, ...(o.look?.chip ?? {}) };
@@ -274,6 +305,8 @@ function board(D, items, arrows, o = {}) {
     (c.ties ?? []).forEach((/** @type {any} */ tie, /** @type {number} */ i) => out.push(`<g class="fy-tie tone-${tie.tone}${tie.on ? ' on' : ''}" data-t="${esc(tie.t)}"><circle cx="${c.x + c.w - 16 - i * 24}" cy="${c.y + c.h - 16}" r="10"/><text x="${c.x + c.w - 16 - i * 24}" y="${c.y + c.h - 12}" text-anchor="middle">${esc(tie.n)}</text></g>`));
     out.push('</g>');
   }
+  // A tie pressed opens over the chips it ends on.
+  if (o.tie) out.push(tieOver(D, 'chip', { ...o.tie, ends: o.tie.ends.map((/** @type {any} */ e) => ({ ...e, box: at.get(e.id) })).filter((/** @type {any} */ e) => e.box) }, { w: W, h: H, chip: C }));
   out.push('</svg>');
   return { svg: out.join(''), w: W, h: H };
 }
@@ -599,7 +632,7 @@ function modulesPage(D, s) {
   if (merged) items.push({ id: merge.id, t: `module:${merge.id}`, on: s.pick === merge.id, col: 6, row: 0, w: 1, h: 2, title: D.boundary.revisions.find((/** @type {any} */ r) => r.n === 3).merges[0].name, sub: fill(W.sites, { n: merge.sites.length }), glyph: GL.merged, circuit: [s.writing, merge.id], tone: 'green' });
   const arrows = mods.slice(1).map((/** @type {any} */ m, /** @type {number} */ i) => ({ from: mods[i].id, to: m.id }));
   if (merged) for (const l of merge.sites) arrows.push({ from: siteOf(l), to: merge.id, tone: 'success' });
-  const b = board(D, items, arrows, { title: fill(W.boardTitle, { member: D.code.method.name, n: mods.length }) });
+  const b = board(D, items, arrows, { title: fill(W.boardTitle, { member: D.code.method.name, n: mods.length }), tie: s.tie ? tieOfProposal(D, s, merge, split, siteOf) : null });
   const st = D.measures.structure, before = st[D.roles.first], after = st[s.writing];
   const marks = `<div class="tiles fy-structure fy-compact">${[
     tile('info', GL.modules, W.circuits, `${before.circuits} → ${after.circuits}`, W.circuitsSub, W.circuitsAbout),
@@ -607,24 +640,32 @@ function modulesPage(D, s) {
     tile(after.outcomes < before.outcomes ? 'green' : 'info', GL.outcomes, W.outcomes, `${before.outcomes} → ${after.outcomes}`, W.outcomesSub, W.outcomesAbout),
     tile(after.sites < before.sites ? 'green' : 'gold', GL.merged, W.sitesL, `${before.sites} → ${after.sites}`, W.sitesSub, W.sitesAbout),
   ].join('')}</div>`;
-  const tieBand = s.tie ? tieOfProposal(D, s, merge, split) : '';
   const decide = (/** @type {any} */ p) => s.decisions[p.id] ? `<span class="chip tone-${s.decisions[p.id] === 'accepted' ? 'green' : 'info'}">${icon(s.decisions[p.id] === 'accepted' ? GL.done : GL.close)}<span class="chip-w">${esc(W[s.decisions[p.id]])}</span></span>` : `${btn(`accept:${p.id}`, `${icon(GL.accept)}<span>${esc(W.accept)}</span>`, 'act primary')}${btn(`decline:${p.id}`, `${icon(GL.close)}<span>${esc(W.decline)}</span>`, 'act')}`;
   // Each proposal an icon that guides (its name on the chip, its reasoning in its popup), and its decision beside it.
   const props = `<div class="fy-props">${[merge, split].map((p) => `<div class="fy-prop">${guide(p.kind === 'merge' ? GL.merge : GL.split, `${W.kinds[p.kind]} · ${p.title}`, p.says, s.decisions[p.id] === 'accepted' ? 'tone-green' : '')}<span class="opts">${decide(p)}</span></div>`).join('')}</div>`;
-  return `<div class="fy-page">${measuresOf(D, s)}${lens('green', GL.modules, W.title, fill(W.line, { n: mods.length, member: D.code.method.name, writing: fill(D.surface.inspect.writing, { rules: w.rules, boundary: w.boundary }) }), `${marks}<div class="fy-runh">${props}${camBar(D)}</div>${tieBand}${canvas(`modules-${s.writing}`, b.w, b.h, b.svg, W.title, s.tie ?? '')}`, 'fy-run fy-fill')}${merged ? stripOf(D, /** @type {string} */ (writingAt(D, w.rules, Math.min(...D.boundary.revisions.filter((/** @type {any} */ r) => r.modules).map((/** @type {any} */ r) => r.n)))), s.writing, W.strip) : ''}</div>`;
+  return `<div class="fy-page">${measuresOf(D, s)}${lens('green', GL.modules, W.title, fill(W.line, { n: mods.length, member: D.code.method.name, writing: fill(D.surface.inspect.writing, { rules: w.rules, boundary: w.boundary }) }), `${marks}<div class="fy-runh">${props}${camBar(D)}</div>${canvas(`modules-${s.writing}`, b.w, b.h, b.svg, W.title, s.tie ?? '')}`, 'fy-run fy-fill')}${merged ? stripOf(D, /** @type {string} */ (writingAt(D, w.rules, Math.min(...D.boundary.revisions.filter((/** @type {any} */ r) => r.modules).map((/** @type {any} */ r) => r.n)))), s.writing, W.strip) : ''}</div>`;
 }
-/** A proposal's tie pressed: its two ends, expected beside observed, over the board. */
-function tieOfProposal(/** @type {any} */ D, /** @type {any} */ s, /** @type {any} */ merge, /** @type {any} */ split) {
+/**
+ * A proposal's tie pressed, for the board to open over the chips it ends on: the merge's site against its first site, the call's provider,
+ * request and failure at each; the split's order as written and as split, with the line that says why. @param {any} D @param {any} s
+ * @param {any} merge @param {any} split @param {(line: number) => string} siteOf the module a line stands in
+ */
+function tieOfProposal(D, s, merge, split, siteOf) {
   const W = D.surface.modules, [pid, k] = [s.tie.slice(0, s.tie.lastIndexOf('-')), Number(s.tie.slice(s.tie.lastIndexOf('-') + 1))];
   const whole = D.writings[D.roles.first];
+  /** A value's own fields, each in colour. @param {Record<string, any>} o */
+  const fields = (o) => Object.entries(o).map(([key, x]) => [key, inlineOf(D, x)]);
   if (pid === merge.id) {
     const line = merge.sites[k - 1], ref = merge.sites[0];
-    const at = (/** @type {number} */ l) => { const nm = Object.entries(whole.credits.approve).find(([, c]) => c.lines?.[0] === l && String(/** @type {any} */ (c).rule).includes('call'))?.[0]?.slice('operation:'.length); const st = whole.sources.approve.steps.find((/** @type {any} */ x) => x.name === nm); return { step: nm, provider: st?.provider, request: st?.expression, failure: D.model.fails[String(l)]?.outcome }; };
-    const a = at(ref), b = at(line);
-    return `<div class="fy-band fy-line1">${icon(GL.merge)}<b>${esc(fill(W.tieMerge, { n: k, line, ref }))}</b><div><small>${esc(fill(W.expected, { line: ref }))}</small>${one(D, { provider: a.provider, request: a.request?.fields ?? {}, failure: a.failure })}</div><div><small>${esc(fill(W.observed, { line }))}</small>${one(D, { provider: b.provider, request: b.request?.fields ?? {}, failure: b.failure })}</div><span class="chip tone-green">${icon(GL.same)}<span class="chip-w">${esc(W.same)}</span></span></div>`;
+    const at = (/** @type {number} */ l) => { const nm = Object.entries(whole.credits.approve).find(([, c]) => c.lines?.[0] === l && String(/** @type {any} */ (c).rule).includes('call'))?.[0]?.slice('operation:'.length); const st = whole.sources.approve.steps.find((/** @type {any} */ x) => x.name === nm); return { provider: st?.provider, request: st?.expression?.fields ?? {}, failure: D.model.fails[String(l)]?.outcome }; };
+    const end = (/** @type {number} */ l, /** @type {string} */ word) => ({ id: siteOf(l), head: esc(fill(word, { line: l })), rows: fields(at(l)) });
+    return { title: fill(W.tieMerge, { n: k, line, ref }), tone: 'green', n: k, verdict: { glyph: GL.same, word: W.same }, ends: line === ref ? [end(ref, W.expected)] : [end(ref, W.expected), end(line, W.observed)] };
   }
   const r = split.reorders;
-  return `<div class="fy-band fy-line1 bad">${icon(GL.split)}<b>${esc(fill(W.tieSplit, { line: r.line }))}</b><div><small>${esc(W.asWritten)} · <code>${lineOf(D, D.subject.language, D.code.lines[r.line - 1].trim())}</code></small>${one(D, { first: r.before, then: r.effect })}</div><div><small>${esc(W.asSplit)}</small>${one(D, { first: r.effect, then: r.before })}</div><span class="chip tone-red">${icon(GL.differs)}<span class="chip-w">${esc(W.reorders)}</span></span></div>`;
+  return { title: fill(W.tieSplit, { line: r.line }), tone: 'red', n: 'S', verdict: { glyph: GL.differs, word: W.reorders }, ends: [
+    { id: siteOf(split.moves.lines[0]), head: esc(W.asWritten), rows: [...fields({ first: r.before, then: r.effect }), [fill(W.expected, { line: r.line }), lineOf(D, D.subject.language, D.code.lines[r.line - 1].trim()), true]] },
+    { id: siteOf(split.moves.after[0]), head: esc(W.asSplit), rows: fields({ first: r.effect, then: r.before }) },
+  ] };
 }
 
 // ------------------------------------------------------------------ Verify: the cases over the circuit, original against circuit
@@ -649,19 +690,23 @@ function verifyPage(D, s) {
   let svg = circuitSvg(D, wid, root, { lights, sel: s.sel, related }).svg;
   const k = s.kase ? D.cases.cases.find((/** @type {any} */ x) => x.id === s.kase) : null;
   const tieParts = tiePartsOf(D, wid);
-  let band = '';
   if (lit && k) {
-    svg = svg.replace('</svg>', ['ends', 'admissions', 'rows'].map((m, i) => { const p = c.lay.parts.find((/** @type {any} */ x) => x.t === tieParts[m]); if (!p) return ''; const bad = lit.differences.some((/** @type {any} */ d) => d.member === m); return `<g class="fy-tie tone-${bad ? 'red' : 'green'}${s.tie === m ? ' on' : ''}" data-t="tie:${m}"><circle cx="${p.x + p.w - 6}" cy="${p.y + 6}" r="11"/><text x="${p.x + p.w - 6}" y="${p.y + 10}" text-anchor="middle">${i + 1}</text></g>`; }).join('') + '</svg>');
-    const m = s.tie ?? lit.differences[0]?.member ?? 'ends';
-    const o = k.original[m], v = lit.observed[m], same = JSON.stringify(o) === JSON.stringify(v);
-    band = `<div class="fy-band fy-line1${same ? '' : ' bad'}">${icon(same ? GL.same : GL.differs)}<b>${esc(fill(W.tie, { n: ['ends', 'admissions', 'rows'].indexOf(m) + 1, member: W.members[m], kase: k.id }))}</b><div><small>${esc(fill(W.original, { lines: k.original.lines.join(', ') }))}</small>${one(D, o)}</div><div><small>${esc(fill(W.circuit, { writing: fill(D.surface.inspect.writing, { rules: w.rules, boundary: w.boundary }) }))}</small>${one(D, v)}</div><span class="chip tone-${same ? 'green' : 'red'}">${icon(same ? GL.done : GL.differs)}<span class="chip-w">${esc(same ? W.same : W.differs)}</span></span></div>`;
+    // The three ties numbered on the parts they end on; the one pressed opens over its part, the original beside the circuit.
+    const badges = ['ends', 'admissions', 'rows'].map((m, i) => { const p = c.lay.parts.find((/** @type {any} */ x) => x.t === tieParts[m]); if (!p) return ''; const bad = lit.differences.some((/** @type {any} */ d) => d.member === m); return `<g class="fy-tie tone-${bad ? 'red' : 'green'}${s.tie === m ? ' on' : ''}" data-t="tie:${m}"><circle cx="${p.x + p.w - 6}" cy="${p.y + 6}" r="11"/><text x="${p.x + p.w - 6}" y="${p.y + 10}" text-anchor="middle">${i + 1}</text></g>`; }).join('');
+    const m = s.tie, p = m ? c.lay.parts.find((/** @type {any} */ x) => x.t === tieParts[m]) : null;
+    let open = '';
+    if (m && p) {
+      const o = k.original[m], v = lit.observed[m], same = JSON.stringify(o) === JSON.stringify(v), title = fill(W.tie, { n: ['ends', 'admissions', 'rows'].indexOf(m) + 1, member: W.members[m], kase: k.id });
+      open = tieOver(D, 'part', { title, tone: same ? 'green' : 'red', n: ['ends', 'admissions', 'rows'].indexOf(m) + 1, verdict: { glyph: same ? GL.done : GL.differs, word: same ? W.same : W.differs }, ends: [{ box: p, head: esc(title), rows: [[fill(W.original, { lines: k.original.lines.join(', ') }), inlineOf(D, o)], [fill(W.circuit, { writing: fill(D.surface.inspect.writing, { rules: w.rules, boundary: w.boundary }) }), inlineOf(D, v)]] }] }, { w: c.lay.w, h: c.lay.h });
+    }
+    svg = svg.replace(/<\/svg>\s*$/, `${badges}${open}</svg>`);
   }
   const learn = ran && P.differ.length && !s.learned ? `<div class="rp-item fy-learn">${icon(GL.learn)}<span class="fy-grow"><b>${esc(W.learnTitle)}</b> ${esc(fill(W.learnLine, (({ n, learned, case: kase }) => ({ n, learned, kase }))(D.rules.revisions.find((/** @type {any} */ r) => r.learned))))}</span><span class="opts">${btn('learn', `${icon(GL.accept)}<span>${esc(W.learn)}</span>`, 'act primary')}</span></div>` : '';
   const ready = ran && !P.differ.length && w.boundary === D.writings[D.roles.final].boundary;
   const authorize = ready && !s.replaced ? `<div class="rp-item fy-learn">${icon(GL.verified)}<span class="fy-grow"><b>${esc(W.readyTitle)}</b> ${esc(fill(W.readyLine, { n: P.cases }))}</span><span class="opts">${btn('authorize', `${icon(GL.done)}<span>${esc(W.authorize)}</span>`, 'act primary')}</span></div>` : '';
   const replaced = s.replaced ? replacedHtml(D) : '';
   const head = `<div class="fy-runh">${acts}${guide(GL.kernel, W.kernel, W.kernelAbout)}${sum}${camBar(D)}</div>`;
-  return `<div class="fy-page">${measuresOf(D, s)}${lens(P.differ.length && ran ? 'red' : 'green', GL.verified, W.title, fill(W.line, { n: D.cases.cases.length, member: D.code.method.name }), `${cases}${learn}${authorize}${head}${band}${canvas(`verify-${wid}`, c.lay.w, c.lay.h, svg, W.title, `${s.kase ?? ''}/${s.tie ?? ''}/${s.sel ?? ''}`)}`, `fy-run${s.replaced ? '' : ' fy-fill'}`)}${s.learned && !s.replaced ? stripOf(D, /** @type {string} */ (writingAt(D, Math.min(...D.subject.writings.map((/** @type {any} */ x) => x.rules)), w.boundary)), wid, W.strip) : ''}${replaced}</div>`;
+  return `<div class="fy-page">${measuresOf(D, s)}${lens(P.differ.length && ran ? 'red' : 'green', GL.verified, W.title, fill(W.line, { n: D.cases.cases.length, member: D.code.method.name }), `${cases}${learn}${authorize}${head}${canvas(`verify-${wid}`, c.lay.w, c.lay.h, svg, W.title, `${s.kase ?? ''}/${s.tie ?? ''}/${s.sel ?? ''}`)}`, `fy-run${s.replaced ? '' : ' fy-fill'}`)}${s.learned && !s.replaced ? stripOf(D, /** @type {string} */ (writingAt(D, Math.min(...D.subject.writings.map((/** @type {any} */ x) => x.rules)), w.boundary)), wid, W.strip) : ''}${replaced}</div>`;
 }
 /** The parts each tie ends on, in the writing's root: the outcome, the step that asks the Host, the step that writes the outcome. @param {any} D @param {string} wid */
 function tiePartsOf(D, wid) {

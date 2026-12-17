@@ -63,6 +63,20 @@
       }
     }
   },
+  "tie": {
+    "about": "A tie pressed, opened on the drawing over its ends, in the drawing's own units: over a board's chip, the callout takes the chip's circuit area (the chip's inset, head and foot); beside a part of a circuit, it stands above the part (below it where the drawing has no room), its own size.",
+    "chip": {
+      "font": 22,
+      "rows": "beside"
+    },
+    "part": {
+      "w": 460,
+      "h": 196,
+      "gap": 14,
+      "font": 16,
+      "rows": "under"
+    }
+  },
   "panels": [
     {
       "id": "dock",

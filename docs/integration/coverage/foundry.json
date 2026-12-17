@@ -1155,7 +1155,7 @@
       {
         "design": "sidefx-foundry",
         "name": "look",
-        "digest": "sha256:7c777361f2e74558ff8b94ff20ca43648d596e12c28cb3aa2ed26e4444f62c5d"
+        "digest": "sha256:c44fd0cc5b102b563bb90cde23d802e6eed9e5fd3fa7a6291ae8ad40d1acafcf"
       },
       {
         "design": "sidefx-foundry",
@@ -1182,7 +1182,7 @@
       {
         "design": "sidefx-foundry",
         "name": "styles/foundry.css",
-        "digest": "sha256:8f18aeb048bfeae565681420d9853a37a07dcb7de9cf1d8f4f61fbc1d3c251b2"
+        "digest": "sha256:b7330c192853346f4b01b7fc4c3b1cf30d3341edd6b88dbd3cea86c6070b59d8"
       }
     ]
   },
