@@ -68,6 +68,17 @@
       ]
     },
     {
+      "id": "consumer-launch",
+      "title": "A library launched in its consumer page: the build that holds supplying the artifact by digest, a fresh page for every launch in an isolated browser host with Stop and Restart, the operation called with the arguments as typed, and what the page observes (what the call returned, each attribute changed in order, the element's attributes after, its console) kept with the launch's identity",
+      "for": "sfx-platform",
+      "beats": [
+        "run#launch/move",
+        "run#launch/observe",
+        "run#change/offset",
+        "run#change/restart"
+      ]
+    },
+    {
       "id": "file-accounting",
       "title": "Every file of a repository placed in one area by accounting rules kept as data, the counts on the repository's page",
       "for": "API capability catalogue",

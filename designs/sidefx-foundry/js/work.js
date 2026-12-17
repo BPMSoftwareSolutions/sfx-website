@@ -11,7 +11,7 @@
  *   h: the view's small parts { esc, btn, icon, guide, json, paint, line, edit, languageOf }
  */
 import { fill } from '../../circuit-maintenance/js/model.js';
-import { artifactOf, copyOf, diffOf, doneOf, fieldOf, modesOf, outputOf, problemsOf, projectOf, recordOf, stateOf, statusOf, terminalOf, testsOf, textOf } from '../../circuit-maintenance/js/workspace.js';
+import { argsOf, artifactOf, copyOf, diffOf, doneOf, fieldOf, launchesOf, modesOf, outputOf, pageOf, problemsOf, projectOf, recordOf, stateOf, statusOf, terminalOf, testsOf, textOf } from '../../circuit-maintenance/js/workspace.js';
 import GL from '../data/glyphs.json' with { type: 'json' };
 
 /** @typedef {{ esc: (v: any) => string, btn: (t: string, inner: string, cls?: string, label?: string) => string, icon: (g: string) => string, guide: (g: string, title: string, about?: string, cls?: string, t?: string, extra?: string) => string, json: (D: any, v: any) => string, paint: (D: any, language: string, text: string) => string, line: (D: any, language: string, text: string) => string, lines: (D: any, language: string, text: string) => string[], edit: (D: any, language: string, text: string, attrs?: string) => string, languageOf: (D: any, path: string) => string }} Parts */
@@ -20,6 +20,8 @@ import GL from '../data/glyphs.json' with { type: 'json' };
 const w = (D, k, v = {}) => fill(String(k.split('.').reduce((x, p) => x?.[p], D.surface.work) ?? k), v);
 /** @param {string} p */
 const base = (p) => p.slice(p.lastIndexOf('/') + 1);
+/** An argument's field, as the document names it. @param {any} X @param {string} input */
+const fieldOfRun = (X, input) => fill(X.run.form, { input });
 
 /**
  * @param {any} D @param {any} s @param {Parts} h
@@ -30,7 +32,9 @@ export function workPage(D, s, h) {
   const C = copyOf(D, X, s), T = X.targets;
   // The task bar: the project's own tasks, what Run runs, and Save while the open file has unsaved changes.
   const tasks = P.tasks.map((/** @type {any} */ k) => h.btn(`${T.task}:${k.id}`, `${h.icon(GL[X.tasks.kinds.find((/** @type {any} */ x) => x.id === k.kind).glyph])}<span>${h.esc(w(D, `tasks.${k.kind}`))}</span>`, 'act', w(D, `tasks.${k.kind}About`, { command: k.command, runs: k.runs }))).join('');
-  const targets = `<div class="seg fy-wtargets" role="tablist" aria-label="${h.esc(w(D, 'run.label'))}">${X.run.targets.map((/** @type {any} */ x) => h.btn(`${T.target}:${x.id}`, `${h.icon(GL[x.glyph])}<span>${h.esc(w(D, `targets.${x.id}`))}</span>`, `seg-b${W.target === x.id ? ' on' : ''}`, w(D, `targets.${x.id}About`))).join('')}</div>`;
+  // Run, beside what it runs: the build that holds launched in its consumer (building first when none holds).
+  const run = projectOf(D, X).consumer ? h.btn(T.launch, `${h.icon(GL.run)}<span>${h.esc(w(D, 'run.run'))}</span>`, 'act', w(D, 'run.runAbout')) : '';
+  const targets = `${run}<div class="seg fy-wtargets" role="tablist" aria-label="${h.esc(w(D, 'run.label'))}">${X.run.targets.map((/** @type {any} */ x) => h.btn(`${T.target}:${x.id}`, `${h.icon(GL[x.glyph])}<span>${h.esc(w(D, `targets.${x.id}`))}</span>`, `seg-b${W.target === x.id ? ' on' : ''}`, w(D, `targets.${x.id}About`))).join('')}</div>`;
   const save = W.file && C.unsaved.includes(W.file) ? h.btn(T.save, `${h.icon(GL.save)}<span>${h.esc(w(D, 'editor.save'))}</span>`, 'act primary', w(D, 'editor.saveAbout')) : '';
   const bar = `<div class="fy-wbar">${tasks}${targets}${save}</div>`;
   return `<div class="fy-page fy-work">${bar}<div class="fy-wmain">${editor(D, s, h)}${panel(D, s, h)}</div>${status(D, s, h)}</div>`;
@@ -72,9 +76,28 @@ function need(D, s, h, M) {
   const act = M.needs === 'artifact' ? h.btn(`${X.targets.task}:${build.id}`, `${h.icon(GL.build)}<span>${h.esc(w(D, 'tasks.build'))}</span>`, 'act primary', w(D, 'tasks.buildAbout', { command: build.command, runs: build.runs })) : '';
   return `<div class="empty fy-empty">${h.icon(GL[M.glyph])}<p><b>${h.esc(w(D, `needs.${why}.title`))}</b> ${h.esc(w(D, `needs.${why}.line`))}</p>${act ? `<span class="opts">${act}</span>` : ''}</div>`;
 }
-/** What the build that holds supplies to run: its files, by digest. @param {any} D @param {any} s @param {Parts} h */
+/**
+ * What the build that holds supplies to run, running: for a library, its consumer's page with its host (Stop, Restart), the call Run makes
+ * with its arguments, the page as it renders now, and what the last launch observed; else the files the build wrote, by digest.
+ * @param {any} D @param {any} s @param {Parts} h
+ */
 function preview(D, s, h) {
-  const X = D.workspace.doc, A = artifactOf(D, X, s), d = /** @type {any} */ (A.done);
+  const X = D.workspace.doc, A = artifactOf(D, X, s), d = /** @type {any} */ (A.done), C = projectOf(D, X).consumer, T = X.targets;
+  if (C) {
+    const a = /** @type {any} */ (argsOf(D, X, s)), pg = /** @type {any} */ (pageOf(D, X, s)), entry = d.run.emitted.find((/** @type {any} */ e) => e.path === C.entry);
+    const host = `<div class="fy-host"><span class="chip tone-${pg.host === 'running' ? 'green' : 'info'}">${h.icon(GL.preview)}<span class="chip-w">${h.esc(w(D, `run.host.${pg.host}`))}</span></span>${h.btn(`${T.ran}:${d.i}`, `<code>${h.esc(C.entry)}</code><small>${h.esc(entry.digest.slice(0, 19))}…</small>`, 'fy-link', w(D, 'terminal.record'))}<small>${h.esc(w(D, 'run.page', { page: C.id, isolation: C.host.isolation }))}</small><span class="opts">${pg.host === 'running' ? h.btn(`${T.host}:stop`, `${h.icon(GL.exit)}<span>${h.esc(w(D, 'run.stop'))}</span>`, 'act', w(D, 'run.stopAbout')) : ''}${pg.restartable ? h.btn(`${T.host}:restart`, `${h.icon(GL.restart)}<span>${h.esc(w(D, 'run.restart'))}</span>`, 'act', w(D, 'run.restartAbout')) : ''}</span></div>`;
+    const input = (/** @type {any} */ i) => i.kind === 'number'
+      ? `<label class="fy-arg"><span>${h.esc(i.name)}</span><input class="fy-num" type="number" data-t="input:${h.esc(`${fieldOfRun(X, i.name)}`)}" data-form="${h.esc(fieldOfRun(X, i.name))}" value="${h.esc(a.args[i.name] ?? '')}" aria-label="${h.esc(i.name)}"></label>`
+      : i.kind === 'target' ? `<span class="fy-arg"><span>${h.esc(i.name)}</span><span class="seg">${C.targets.map((/** @type {any} */ x) => h.btn(`${T.arg}:${i.name}:${x.id}`, `<code>${h.esc(x.id)}</code>`, `seg-b${a.args[i.name] === x.id ? ' on' : ''}`, w(D, x.finds ? 'run.finds' : 'run.findsNone', { target: x.id }))).join('')}</span></span>`
+      : `<span class="fy-arg"><span>${h.esc(i.name)}</span><code>${h.esc(JSON.stringify(a.args[i.name]))}</code></span>`;
+    const call = `<div class="fy-callbar"><code class="fy-op">${h.esc(a.op.export)}(</code>${a.op.inputs.map(input).join('<code>,</code>')}<code>)</code></div>`;
+    const svg = `<svg class="fy-pagev" viewBox="${h.esc(pg.viewBox)}" role="img" aria-label="${h.esc(w(D, 'run.pageLabel', { page: C.id }))}">${[...pg.marks, pg.element].map((/** @type {any} */ m) => `<${m.tag} ${m.attributes.map((/** @type {string[]} */ [k, v]) => `${h.esc(k)}="${h.esc(v)}"`).join(' ')}/>`).join('')}</svg>`;
+    const L = pg.last;
+    const seen = !L ? `<p class="ed-note">${h.icon(GL.note)}<span>${h.esc(w(D, 'run.none'))}</span></p>`
+      : !L.launch ? `<p class="ed-note">${h.icon(GL.note)}<span>${h.esc(w(D, 'run.notRecorded'))}</span></p>`
+      : `<div class="fy-seen">${h.btn(`${T.launched}:${L.i}`, `${h.icon(GL.done)}<span>${h.esc(w(D, 'run.returned'))}</span><code>${h.esc(JSON.stringify(L.launch.observed.result))}</code>`, 'fy-link', w(D, 'run.record'))}<span class="fy-sk">${h.esc(w(D, 'run.changed'))}</span><code>${h.esc(L.launch.observed.changes.join(', ') || '—')}</code><span class="fy-sk">${h.esc(w(D, 'run.after'))}</span><code>${L.launch.observed.attributes.map((/** @type {string[]} */ [k, v]) => `${h.esc(k)}="${h.esc(v)}"`).join(' ')}</code><span class="fy-sk">${h.esc(w(D, 'run.logs'))}</span><span>${h.esc(L.launch.observed.logs.join(' ') || w(D, 'run.noLogs'))}</span></div>`;
+    return `<div class="fy-wrun">${host}${call}<div class="fy-pageframe" style="--fy-page: ${h.esc(C.page.background)}">${svg}</div>${seen}</div>`;
+  }
   return `<div class="fy-wart"><p class="fy-q">${h.icon(GL.artifact)} ${h.esc(w(D, 'needs.held.title'))} ${h.btn(`${X.targets.ran}:${d.i}`, `<code>${h.esc(d.task.command)}</code>`, 'fy-link', w(D, 'terminal.record'))}</p><p>${h.esc(w(D, 'needs.held.line'))}</p><ul class="fy-emit">${d.run.emitted.map((/** @type {any} */ e) => `<li>${h.icon(GL.emitted)}<code>${h.esc(e.path)}</code><small>${h.esc(e.digest.slice(0, 19))}… · ${e.bytes} B</small></li>`).join('')}</ul></div>`;
 }
 
@@ -94,7 +117,7 @@ function terminal(D, s, h) {
   const X = D.workspace.doc, P = projectOf(D, X), lines = terminalOf(D, X, s);
   if (!lines.length) return none(D, 'terminal', h);
   const id = `<p class="fy-tid">${h.icon(GL.toolchain)}${P.toolchain.map((/** @type {any} */ t) => `<code>${h.esc(t.id)} ${h.esc(t.version)}</code>`).join('')}</p>`;
-  const rows = lines.map((l) => l.kind === 'command' ? `<li class="fy-tcmd"><span class="fy-prompt">${h.esc(l.folder)}&gt;</span> <b>${h.esc(l.text)}</b></li>` : l.kind === 'exit' ? `<li class="fy-texit ${l.exit === 0 ? 'ok' : 'bad'}">${h.btn(`${X.targets.ran}:${l.ran}`, `${h.icon(l.exit === 0 ? GL.done : GL.failed)}<span>${h.esc(w(D, 'terminal.exit', { code: l.exit }))}</span>`, 'fy-link', w(D, 'terminal.record'))}</li>` : `<li><code>${h.esc(l.text)}</code></li>`).join('');
+  const rows = lines.map((l) => l.kind === 'command' ? `<li class="fy-tcmd"><span class="fy-prompt">${h.esc(l.folder)}&gt;</span> <b>${h.esc(l.text)}</b> <small class="fy-trev">${h.esc(w(D, 'terminal.rev', { rev: l.rev }))}</small></li>` : l.kind === 'unrecorded' ? `<li class="fy-texit">${h.btn(`${X.targets.ran}:${l.ran}`, `${h.icon(GL.note)}<span>${h.esc(w(D, 'terminal.unrecorded'))}</span>`, 'fy-link', w(D, 'terminal.record'))}</li>` : l.kind === 'exit' ? `<li class="fy-texit ${l.exit === 0 ? 'ok' : 'bad'}">${h.btn(`${X.targets.ran}:${l.ran}`, `${h.icon(l.exit === 0 ? GL.done : GL.failed)}<span>${h.esc(w(D, 'terminal.exit', { code: l.exit }))}</span>`, 'fy-link', w(D, 'terminal.record'))}</li>` : `<li><code>${h.esc(l.text)}</code></li>`).join('');
   return `${id}<ol class="fy-term">${rows}</ol>`;
 }
 /** The problems of the last build on this revision, each a link to its line, with the fix the project holds for it. @param {any} D @param {any} s @param {Parts} h */

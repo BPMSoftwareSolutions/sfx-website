@@ -625,7 +625,29 @@
       "testAbout": "Run the project's tests: {command}, which runs {runs}"
     },
     "run": {
-      "label": "What Run runs"
+      "label": "What Run runs",
+      "run": "Run",
+      "runAbout": "Run what the run target names: the build that holds, launched in its consumer page, a fresh page every time; with no build that holds, it builds first",
+      "host": {
+        "running": "Running",
+        "stopped": "Not running"
+      },
+      "stop": "Stop",
+      "stopAbout": "Stop the consumer's page",
+      "restart": "Restart",
+      "restartAbout": "Start the consumer's page again, fresh, as it stands before any launch",
+      "page": "{page} · {isolation}",
+      "pageLabel": "The consumer page {page}, as it renders now",
+      "finds": "Call it on {target}, which the page holds",
+      "findsNone": "Call it on {target}, which the page doesn't hold",
+      "none": "Not run yet. Press Run, and the call above runs in a fresh page.",
+      "notRecorded": "The design keeps the launches it measured, and these arguments aren't one of them. In the app, Run launches them for real.",
+      "returned": "Returned",
+      "record": "Show this launch's record: what it called, the artifact that ran, and what the page observed",
+      "changed": "Changed",
+      "after": "Its attributes after",
+      "logs": "Console",
+      "noLogs": "Nothing written to the console"
     },
     "targets": {
       "original": "Original",
@@ -685,6 +707,10 @@
       "held": {
         "title": "Built, and ready to run:",
         "line": "These are the files the build wrote on this revision, by digest."
+      },
+      "unrecorded": {
+        "title": "Not recorded in the design.",
+        "line": "The design keeps the runs it measured, and this source isn't one of them. In the app, the build runs for real."
       }
     },
     "panel": {
@@ -704,7 +730,9 @@
     },
     "terminal": {
       "exit": "exit {code}",
-      "record": "Show this run's record: the command, folder, environment, lock and what it wrote"
+      "record": "Show this run's record: the command, folder, environment, lock and what it wrote",
+      "unrecorded": "The design keeps the runs it measured, and this source isn't one of them. In the app, it runs for real.",
+      "rev": "revision {rev}"
     },
     "problems": {
       "placed": "placed where {file} names it, since the compiler printed no position",
@@ -730,7 +758,8 @@
         "none": "Not built",
         "failed": "Build failed",
         "stale": "Built before your change",
-        "held": "Built"
+        "held": "Built",
+        "unrecorded": "Not recorded"
       },
       "about": {
         "copy": "What you're working in: the provider's snapshot, or a working copy made from it",
@@ -758,6 +787,10 @@
       "status": {
         "glyph": "desktop",
         "label": "What the status line says"
+      },
+      "launched": {
+        "glyph": "play",
+        "label": "A launch of the original, as the page observed it"
       }
     }
   }

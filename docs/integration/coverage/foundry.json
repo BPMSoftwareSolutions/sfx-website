@@ -13,8 +13,8 @@
   "designs": [
     {
       "id": "sidefx-foundry",
-      "scenes": 5,
-      "digest": "sha256:85bcd2a647a0faedd69c8ca262dc184003606b2b6c51caad2d7649c10d4b19d6"
+      "scenes": 7,
+      "digest": "sha256:5dcf0a2a0fbdbbb7731cf7dc4bbcac99400f7381aa0df1e790905ec06eda434b"
     }
   ],
   "surfaces": [
@@ -73,7 +73,7 @@
           "size": 380
         }
       ],
-      "screens": 16
+      "screens": 20
     }
   ],
   "scenes": [
@@ -746,6 +746,150 @@
           ]
         }
       ]
+    },
+    {
+      "id": "sidefx-foundry/resume",
+      "design": "sidefx-foundry",
+      "title": "Change it, rebuild it, and come back to it",
+      "surface": "estate-foundry",
+      "replay": "live-circuit/circuit/estate-foundry/scenes.test.mjs",
+      "digest": "sha256:344bab3d339d6fcfc35340a044f04bc9c78a1dc88ca0e68b29fe8cbb8fa0e31f",
+      "chapters": [
+        {
+          "id": "change",
+          "title": "Change it, and build it again",
+          "screen": "sidefx-foundry/resume/change",
+          "beats": [
+            {
+              "id": "sidefx-foundry/resume/change/edit",
+              "hooks": [
+                "mode:source",
+                "input:edit:src/index.ts",
+                "save",
+                "status:artifact"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "sidefx-foundry/resume/change/history",
+              "hooks": [
+                "ran:0"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "sidefx-foundry/resume/change/rebuild",
+              "hooks": [
+                "task:build",
+                "ran:1"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "sidefx-foundry/resume/change/rerun",
+              "hooks": [
+                "mode:preview",
+                "input:run:x",
+                "input:run:y",
+                "launch",
+                "launched:2"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "reopen",
+          "title": "Leave, and come back",
+          "screen": "sidefx-foundry/resume/reopen",
+          "beats": [
+            {
+              "id": "sidefx-foundry/resume/reopen/leave",
+              "hooks": [
+                "view:estate",
+                "repo:tiny-svg-editor",
+                "work:tiny-svg-editor",
+                "status:changes"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sidefx-foundry/run",
+      "design": "sidefx-foundry",
+      "title": "Run the original, and see it change what renders",
+      "surface": "estate-foundry",
+      "replay": "live-circuit/circuit/estate-foundry/scenes.test.mjs",
+      "digest": "sha256:4a0c1a6715043f1e069d3f510132a666c2abc7dc03e40a2ba47ff8abd34289bb",
+      "chapters": [
+        {
+          "id": "launch",
+          "title": "Run what holds",
+          "screen": "sidefx-foundry/run/launch",
+          "beats": [
+            {
+              "id": "sidefx-foundry/run/launch/page",
+              "hooks": [
+                "mode:preview",
+                "status:artifact"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "sidefx-foundry/run/launch/move",
+              "hooks": [
+                "input:run:x",
+                "input:run:y",
+                "launch"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "sidefx-foundry/run/launch/observe",
+              "hooks": [
+                "launched:0"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "change",
+          "title": "Change it, and run it again",
+          "screen": "sidefx-foundry/run/change",
+          "beats": [
+            {
+              "id": "sidefx-foundry/run/change/offset",
+              "hooks": [
+                "input:run:y",
+                "launch"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "sidefx-foundry/run/change/restart",
+              "hooks": [
+                "host:restart",
+                "status:target"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        }
+      ]
     }
   ],
   "screens": [
@@ -981,6 +1125,66 @@
         "sidefx-foundry/replace/replace@desktop-light-1600",
         "sidefx-foundry/replace/replace@web-dark-390",
         "sidefx-foundry/replace/replace@web-light-390"
+      ]
+    },
+    {
+      "id": "sidefx-foundry/resume/change",
+      "design": "sidefx-foundry",
+      "title": "Change it, rebuild it, and come back to it: Change it, and build it again",
+      "surface": "estate-foundry",
+      "scene": "sidefx-foundry/resume",
+      "beat": "sidefx-foundry/resume/change/rerun",
+      "captures": [
+        "sidefx-foundry/resume/change@web-dark-1600",
+        "sidefx-foundry/resume/change@web-light-1600",
+        "sidefx-foundry/resume/change@desktop-dark-1600",
+        "sidefx-foundry/resume/change@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "sidefx-foundry/resume/reopen",
+      "design": "sidefx-foundry",
+      "title": "Change it, rebuild it, and come back to it: Leave, and come back",
+      "surface": "estate-foundry",
+      "scene": "sidefx-foundry/resume",
+      "beat": "sidefx-foundry/resume/reopen/leave",
+      "captures": [
+        "sidefx-foundry/resume/reopen@web-dark-1600",
+        "sidefx-foundry/resume/reopen@web-light-1600",
+        "sidefx-foundry/resume/reopen@desktop-dark-1600",
+        "sidefx-foundry/resume/reopen@desktop-light-1600",
+        "sidefx-foundry/resume/reopen@web-dark-390",
+        "sidefx-foundry/resume/reopen@web-light-390"
+      ]
+    },
+    {
+      "id": "sidefx-foundry/run/launch",
+      "design": "sidefx-foundry",
+      "title": "Run the original, and see it change what renders: Run what holds",
+      "surface": "estate-foundry",
+      "scene": "sidefx-foundry/run",
+      "beat": "sidefx-foundry/run/launch/observe",
+      "captures": [
+        "sidefx-foundry/run/launch@web-dark-1600",
+        "sidefx-foundry/run/launch@web-light-1600",
+        "sidefx-foundry/run/launch@desktop-dark-1600",
+        "sidefx-foundry/run/launch@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "sidefx-foundry/run/change",
+      "design": "sidefx-foundry",
+      "title": "Run the original, and see it change what renders: Change it, and run it again",
+      "surface": "estate-foundry",
+      "scene": "sidefx-foundry/run",
+      "beat": "sidefx-foundry/run/change/restart",
+      "captures": [
+        "sidefx-foundry/run/change@web-dark-1600",
+        "sidefx-foundry/run/change@web-light-1600",
+        "sidefx-foundry/run/change@desktop-dark-1600",
+        "sidefx-foundry/run/change@desktop-light-1600",
+        "sidefx-foundry/run/change@web-dark-390",
+        "sidefx-foundry/run/change@web-light-390"
       ]
     }
   ],
@@ -1498,6 +1702,134 @@
       "height": 1000
     },
     {
+      "id": "sidefx-foundry/resume/change@web-dark-1600",
+      "screen": "sidefx-foundry/resume/change",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-foundry/resume/change@web-light-1600",
+      "screen": "sidefx-foundry/resume/change",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-foundry/resume/change@desktop-dark-1600",
+      "screen": "sidefx-foundry/resume/change",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-foundry/resume/change@desktop-light-1600",
+      "screen": "sidefx-foundry/resume/change",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-foundry/resume/reopen@web-dark-1600",
+      "screen": "sidefx-foundry/resume/reopen",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-foundry/resume/reopen@web-light-1600",
+      "screen": "sidefx-foundry/resume/reopen",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-foundry/resume/reopen@desktop-dark-1600",
+      "screen": "sidefx-foundry/resume/reopen",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-foundry/resume/reopen@desktop-light-1600",
+      "screen": "sidefx-foundry/resume/reopen",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-foundry/run/launch@web-dark-1600",
+      "screen": "sidefx-foundry/run/launch",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-foundry/run/launch@web-light-1600",
+      "screen": "sidefx-foundry/run/launch",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-foundry/run/launch@desktop-dark-1600",
+      "screen": "sidefx-foundry/run/launch",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-foundry/run/launch@desktop-light-1600",
+      "screen": "sidefx-foundry/run/launch",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-foundry/run/change@web-dark-1600",
+      "screen": "sidefx-foundry/run/change",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-foundry/run/change@web-light-1600",
+      "screen": "sidefx-foundry/run/change",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-foundry/run/change@desktop-dark-1600",
+      "screen": "sidefx-foundry/run/change",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-foundry/run/change@desktop-light-1600",
+      "screen": "sidefx-foundry/run/change",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
       "id": "sidefx-foundry/build/repaired@web-dark-390",
       "screen": "sidefx-foundry/build/repaired",
       "client": "web",
@@ -1572,6 +1904,38 @@
     {
       "id": "sidefx-foundry/replace/replace@web-light-390",
       "screen": "sidefx-foundry/replace/replace",
+      "client": "web",
+      "theme": "light",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "sidefx-foundry/resume/reopen@web-dark-390",
+      "screen": "sidefx-foundry/resume/reopen",
+      "client": "web",
+      "theme": "dark",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "sidefx-foundry/resume/reopen@web-light-390",
+      "screen": "sidefx-foundry/resume/reopen",
+      "client": "web",
+      "theme": "light",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "sidefx-foundry/run/change@web-dark-390",
+      "screen": "sidefx-foundry/run/change",
+      "client": "web",
+      "theme": "dark",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "sidefx-foundry/run/change@web-light-390",
+      "screen": "sidefx-foundry/run/change",
       "client": "web",
       "theme": "light",
       "width": 390,
@@ -1655,7 +2019,7 @@
       {
         "design": "sidefx-foundry",
         "name": "styles/foundry.css",
-        "digest": "sha256:1a11d66d07a6be26f2811735de7a161a0fe1f7b4a5c5b674b680d13cd43d316c"
+        "digest": "sha256:da7de1f63815deb579ae425f169a2e7611ebb72120ca0882857823f3a28f8ab8"
       }
     ]
   },
@@ -1725,17 +2089,17 @@
     ]
   },
   "totals": {
-    "scenes": 5,
-    "chapters": 16,
-    "beats": 59,
+    "scenes": 7,
+    "chapters": 20,
+    "beats": 69,
     "sej": 4,
     "agent": 6,
-    "hooks": 70,
-    "screens": 16,
-    "captures": 74,
+    "hooks": 79,
+    "screens": 20,
+    "captures": 94,
     "panels": 5,
     "contracts": 14,
     "styles": 1,
-    "kernels": 74
+    "kernels": 94
   }
 }

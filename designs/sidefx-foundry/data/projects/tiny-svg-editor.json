@@ -80,6 +80,32 @@
       "from": "the pilot's source/base.json"
     }
   ],
+  "consumer": {
+    "id": "svg-page",
+    "about": "A library has no page of its own, so it runs in a consumer page: the pilot's, one rectangle on a grid for the library's functions to move and style, a fresh page for every launch. Its marks are the page's own markup, and the element is what the library is called on.",
+    "entry": "dist/index.js",
+    "operations": [
+      { "id": "translate", "export": "translate", "inputs": [ { "name": "target", "kind": "target" }, { "name": "x", "kind": "number" }, { "name": "y", "kind": "number" } ] },
+      { "id": "setAttrs", "export": "setAttrs", "inputs": [ { "name": "target", "kind": "target" }, { "name": "attrs", "kind": "record" } ] }
+    ],
+    "targets": [ { "id": "#r", "finds": true }, { "id": "#missing", "finds": false } ],
+    "page": {
+      "viewBox": "-158 -81 316 162",
+      "background": "#f5f7fa",
+      "marks": [
+        { "tag": "path", "attributes": [["d", "M-160 0H160M0-90V90"], ["stroke", "#d2dce6"], ["stroke-dasharray", "3 3"]] },
+        { "tag": "rect", "attributes": [["x", "-28"], ["y", "-20"], ["width", "56"], ["height", "40"], ["rx", "7"], ["fill", "none"], ["stroke", "#9baabc"], ["stroke-dasharray", "4 3"]] }
+      ],
+      "element": { "tag": "rect", "attributes": [["id", "r"], ["x", "-28"], ["y", "-20"], ["width", "56"], ["height", "40"], ["rx", "7"], ["fill", "#008676"]] }
+    },
+    "host": { "kind": "browser", "isolation": "a fresh page for every launch", "ports": [] },
+    "from": "the pilot's consumer page (its app.mjs fixture)"
+  },
+  "launches": [
+    { "id": "move-48-22", "op": "translate", "args": { "target": "#r", "x": 48, "y": 22 }, "build": "build-configured", "observed": { "result": true, "changes": ["transform"], "attributes": [["id", "r"], ["x", "-28"], ["y", "-20"], ["width", "56"], ["height", "40"], ["rx", "7"], ["fill", "#008676"], ["transform", "translate(48, 22)"]], "logs": [] }, "from": "measured 2026-12-17 in Chromium (scripts/launch.mjs); the pilot's receipt offline.json records the same for its first case" },
+    { "id": "move-48-60", "op": "translate", "args": { "target": "#r", "x": 48, "y": 60 }, "build": "build-configured", "observed": { "result": true, "changes": ["transform"], "attributes": [["id", "r"], ["x", "-28"], ["y", "-20"], ["width", "56"], ["height", "40"], ["rx", "7"], ["fill", "#008676"], ["transform", "translate(48, 60)"]], "logs": [] }, "from": "measured 2026-12-17 in Chromium (scripts/launch.mjs)" },
+    { "id": "move-48-60-edited", "op": "translate", "args": { "target": "#r", "x": 48, "y": 60 }, "build": "build-edited", "observed": { "result": true, "changes": ["transform"], "attributes": [["id", "r"], ["x", "-28"], ["y", "-20"], ["width", "56"], ["height", "40"], ["rx", "7"], ["fill", "#008676"], ["transform", "translate(48, 60)"]], "logs": [] }, "from": "measured 2026-12-17 in Chromium (scripts/launch.mjs)" }
+  ],
   "runs": [
     {
       "id": "build-clean",
@@ -123,6 +149,29 @@
         { "path": "dist/index.js.map", "digest": "sha256:48c1ec37780dfe1b29685065ecc5940643467eceb6a376b5e087463444621e07", "bytes": 1003 }
       ],
       "from": "measured 2026-12-17; dist/index.js is the digest the pilot pinned (pins.json)"
+    },
+    {
+      "id": "build-edited",
+      "task": "build",
+      "with": ["workspace-tsconfig"],
+      "on": [
+        { "path": "src/index.ts", "kept": "data/builds/tiny-svg-editor/build-edited/src/index.ts", "digest": "sha256:b1c18daa71c44f20a6901dc37baea320537a9d4cea2c01fc1c77906a396b8e59" }
+      ],
+      "exit": 0,
+      "output": [
+        "",
+        "> tiny-svg-editor@0.1.0 build",
+        "> tsc -p tsconfig.build.json",
+        ""
+      ],
+      "diagnostics": [],
+      "emitted": [
+        { "path": "dist/index.d.ts", "digest": "sha256:2ecf99318219bf05aacecd770894bdfb2d89d687dcfd5c91678fed6a9e103739", "bytes": 834 },
+        { "path": "dist/index.d.ts.map", "digest": "sha256:900a5dcd4ac57fcffdcc0472fc2f303ae5c5ece126538f1645a53e987a975ae5", "bytes": 384 },
+        { "path": "dist/index.js", "digest": "sha256:9bfcb29688a3fef4e02aa724292625aebf62ea307263c8d695dc5fa7af2e8fab", "bytes": 1168, "kept": "data/builds/tiny-svg-editor/build-edited/dist/index.js" },
+        { "path": "dist/index.js.map", "digest": "sha256:de2392561fad093882f160ddb14192c701aa39d004237e1301b5c8902c5de9f3", "bytes": 1004 }
+      ],
+      "from": "measured 2026-12-17, on src/index.ts with the line the scenes add to translate's comment"
     },
     {
       "id": "test",

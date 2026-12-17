@@ -1,0 +1,84 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "resume",
+  "use": "work-resume",
+  "title": "Change it, rebuild it, and come back to it",
+  "about": "After running the original, the source changes: a line added to translate's comment and saved, which moves the working revision, so the build that ran (and the launches on it) become history, each kept with the revision and the artifact it ran on. The build runs again on the new revision (its dist/index.js carries the comment, a new digest), and Run moves the shape just as before, its record naming the new artifact. Leaving for the estate and opening the library to work in again finds the working copy, the change and every run where they were left. Every build and launch is recorded evidence, measured on the edited source.",
+  "start": {
+    "view": "work",
+    "connected": true,
+    "discovered": true,
+    "work": {
+      "tabs": ["src/index.ts"], "file": "src/index.ts", "made": true, "installed": true, "attached": ["workspace-tsconfig"],
+      "ran": [{ "run": "build-configured", "rev": 1 }], "rev": 1, "panel": "terminal", "mode": "preview", "host": "running", "fresh": 0,
+      "launched": [
+        { "launch": "move-48-22", "op": "translate", "args": { "target": "#r", "x": 48, "y": 22 }, "build": "build-configured", "rev": 1 },
+        { "launch": "move-48-60", "op": "translate", "args": { "target": "#r", "x": 48, "y": 60 }, "build": "build-configured", "rev": 1 }
+      ]
+    }
+  },
+  "chapters": [
+    {
+      "id": "change",
+      "title": "Change it, and build it again",
+      "beats": [
+        {
+          "id": "edit",
+          "say": "Back at the source, you add the line to translate's comment and save. The build that ran is from before your change now, so it's no longer what runs.",
+          "do": [
+            { "click": "mode:source" },
+            { "type": "input:edit:src/index.ts", "after": " * Apply a translate transform to an SVG element", "text": "\n * It adds to any transform the element already has." },
+            { "click": "save" },
+            { "hover": "status:artifact" }
+          ]
+        },
+        {
+          "id": "history",
+          "say": "The terminal keeps every run with the revision it ran on. Each launch keeps the artifact it ran, so earlier evidence reads as history.",
+          "do": [
+            { "hover": "ran:0" }
+          ]
+        },
+        {
+          "id": "rebuild",
+          "say": "You build again, and it holds on this revision. Its JavaScript carries your comment, so the artifact's digest is new.",
+          "do": [
+            { "click": "task:build" },
+            { "hover": "ran:1" }
+          ]
+        },
+        {
+          "id": "rerun",
+          "say": "Run moves the shape just as before, since only a comment changed, and its record names the new artifact.",
+          "do": [
+            { "click": "mode:preview" },
+            { "type": "input:run:x", "text": "48" },
+            { "type": "input:run:y", "text": "60" },
+            { "click": "launch" },
+            { "click": "launched:2" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "reopen",
+      "title": "Leave, and come back",
+      "beats": [
+        {
+          "id": "leave",
+          "say": "You leave for the estate, and open the library to work in again. The working copy, your change and every run are where you left them.",
+          "do": [
+            { "click": "view:estate" },
+            { "click": "repo:tiny-svg-editor" },
+            { "click": "work:tiny-svg-editor" },
+            { "hover": "status:changes" }
+          ]
+        }
+      ]
+    }
+  ],
+  "ends": {
+    "view": "work",
+    "work": { "rev": 2, "attached": ["workspace-tsconfig"], "file": "src/index.ts" }
+  }
+}

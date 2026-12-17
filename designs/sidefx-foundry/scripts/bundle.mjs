@@ -411,6 +411,8 @@ function workspaceOf(ajv) {
   for (const k of project.repository.kept) { k.text = text(k.kept, k.digest); k.lines = k.text.split('\n'); }
   /** @type {Record<string, string>} */ const emitted = {};
   for (const r of project.runs) for (const e of r.emitted) if (e.kept) emitted[e.kept] = text(e.kept, e.digest);
+  // A run recorded on an edited source names each file as it was saved, kept by digest: the engine plays it when the working copy holds that text.
+  for (const r of project.runs) for (const o of r.on ?? []) o.text = text(o.kept, o.digest);
   const build = project.runs.filter((/** @type {any} */ r) => project.tasks.find((/** @type {any} */ t) => t.id === r.task)?.kind === doc.tasks.artifact.task);
   const failed = build.find((/** @type {any} */ r) => r.exit !== doc.tasks.artifact.exit), held = build.find((/** @type {any} */ r) => r.exit === doc.tasks.artifact.exit);
   const tests = project.runs.find((/** @type {any} */ r) => r.tests)?.tests ?? [];

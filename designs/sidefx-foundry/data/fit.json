@@ -52,6 +52,17 @@
       "box": ".fy-hl",
       "holds": "none",
       "about": "The band behind the line a problem or a press opened the editor at: no words."
+    },
+    {
+      "box": ".fy-pagev",
+      "holds": "none",
+      "about": "The consumer's page as it renders in the preview: its own drawing, scaled to the editor's width, holding no words of the foundry's."
+    },
+    {
+      "box": ".fy-wrun",
+      "holds": "frame",
+      "about": "Run's preview, filling the editor: the host and the call above, the page beside what the launch observed; it scrolls in its own box when the editor is shorter than it.",
+      "as": "block"
     }
   ]
 }

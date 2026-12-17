@@ -51,6 +51,7 @@
   "remote": "cloud",
   "replaced": "release",
   "repository": "folder",
+  "restart": "restart",
   "reveal": "target",
   "rule": "contract",
   "run": "play",

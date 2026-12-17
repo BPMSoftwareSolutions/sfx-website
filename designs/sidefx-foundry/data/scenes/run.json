@@ -1,0 +1,71 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "run",
+  "use": "work-run",
+  "title": "Run the original, and see it change what renders",
+  "about": "The build that held on the repaired working copy is what runs. tiny-svg-editor is a library, so Run launches its dist/index.js (by digest) in its consumer page, a fresh page every launch: translate('#r', 48, 22) writes translate(48, 22) into the rectangle and it moves; changed to 60, a fresh page moves it further. Each launch's record names the artifact that ran and what the page observed (the call's result, each attribute changed in order, the element's attributes after, the console). Every launch is measured with the artifact really running in Chromium (scripts/launch.mjs); the scene runs nothing.",
+  "start": {
+    "view": "work",
+    "connected": true,
+    "discovered": true,
+    "work": { "tabs": ["src/index.ts"], "file": "src/index.ts", "made": true, "installed": true, "attached": ["workspace-tsconfig"], "ran": [{ "run": "build-configured", "rev": 1 }], "rev": 1, "panel": "terminal" }
+  },
+  "chapters": [
+    {
+      "id": "launch",
+      "title": "Run what holds",
+      "beats": [
+        {
+          "id": "page",
+          "say": "The build that held is what runs. A library has no page of its own, so it runs in a consumer page, fresh for every launch.",
+          "do": [
+            { "click": "mode:preview" },
+            { "hover": "status:artifact" }
+          ]
+        },
+        {
+          "id": "move",
+          "say": "You ask it to move the rectangle by 48 and 22, and press Run. The library writes that translate into the shape, and the shape moves.",
+          "do": [
+            { "type": "input:run:x", "text": "48" },
+            { "type": "input:run:y", "text": "22" },
+            { "click": "launch" }
+          ]
+        },
+        {
+          "id": "observe",
+          "say": "It returned true and changed one attribute, the transform. Pressed, the result opens the launch, with the artifact that ran by its digest and what the page observed.",
+          "do": [
+            { "click": "launched:0" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "change",
+      "title": "Change it, and run it again",
+      "beats": [
+        {
+          "id": "offset",
+          "say": "You change the second offset to 60 and run it again. A fresh page moves the shape further down, because that's what the code does with it.",
+          "do": [
+            { "type": "input:run:y", "text": "60" },
+            { "click": "launch" }
+          ]
+        },
+        {
+          "id": "restart",
+          "say": "Restart gives a fresh page with the shape back where it started, and both launches stay in the record.",
+          "do": [
+            { "click": "host:restart" },
+            { "hover": "status:target" }
+          ]
+        }
+      ]
+    }
+  ],
+  "ends": {
+    "view": "work",
+    "work": { "host": "running", "fresh": 2, "mode": "preview" }
+  }
+}

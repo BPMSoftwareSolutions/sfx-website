@@ -4,7 +4,7 @@
   "project": "workspace.project",
   "state": "work",
   "form": "edit:{path}",
-  "targets": { "open": "work", "tab": "tab", "close": "untab", "mode": "mode", "panel": "panel", "task": "task", "problem": "problem", "save": "save", "attach": "attach", "status": "status", "target": "target", "ran": "ran", "change": "change" },
+  "targets": { "open": "work", "tab": "tab", "close": "untab", "mode": "mode", "panel": "panel", "task": "task", "problem": "problem", "save": "save", "attach": "attach", "status": "status", "target": "target", "ran": "ran", "change": "change", "launch": "launch", "host": "host", "arg": "arg", "launched": "launched" },
   "copies": { "remote": { "glyph": "remote" }, "worktree": { "glyph": "worktree" }, "needs": ["edit", "save", "task", "attach"] },
   "status": [
     { "id": "copy", "glyph": "worktree" },
@@ -42,7 +42,8 @@
   },
   "run": {
     "targets": [ { "id": "original", "glyph": "original" }, { "id": "circuit", "glyph": "circuit" }, { "id": "compare", "glyph": "compare" } ],
-    "first": "original"
+    "first": "original",
+    "form": "run:{input}"
   },
   "keys": [
     { "chord": { "key": "s", "ctrl": true }, "press": "save" },

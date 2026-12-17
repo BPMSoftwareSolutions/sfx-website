@@ -10,13 +10,17 @@
  *   textOf(D, X, s, path)                                    a file as the editor holds it: its draft, else as saved, else as the commit has it
  *   copyOf(D, X, s)                                          the working copy: remote or the working tree, its branch, commit and revision, and
  *                                                            the files unsaved, changed against the commit and untracked
- *   runFor(P, task, attached) · doneOf(D, X, s)              the recorded run a task plays with what is attached; every run done, in order
+ *   runFor(P, task, attached, saved) · doneOf(D, X, s)       the recorded run a task plays with what is attached on the source as saved (none
+ *                                                            when the project records none: the run is then the unrecorded one); every run done
  *   artifactOf(D, X, s)                                      what Run would run: the last build, if it held on the working revision as it stands
  *   problemsOf(D, X, s) · testsOf(D, X, s)                   the last build's diagnostics on this revision, each with the fix the project
  *                                                            holds for it; the last test run's cases
  *   terminalOf(D, X, s) · outputOf(D, X, s)                  each task's command, folder, environment and output; the working copy's own log
  *   statusOf(D, X, s) · modesOf(D, X, s)                     the status line; the editor's views of the selection, each with whether its need is met
  *   diffOf(a, b)                                             two texts, line by line: { kind: same | add | del, a?, b?, text }
+ *   argsOf(D, X, s) · launchesOf(D, X, s) · pageOf(D, X, s) Run: the operation and its arguments as they stand, every launch done (each the
+ *                                                            recorded launch its arguments play, or none recorded), the consumer's page as it
+ *                                                            renders now (its element as the last launch since the host started left it)
  *   pressOf(D, X, s, t)                                      a press → { state, select? } (select: the target whose record shows), else null
  *   targetsOf(D, X, s) · keyOf(D, X, ev)                     every target the workspace draws; the target a key event presses
  *   recordOf(D, X, s, t)                                     what a press shows: its title, pointer and members
@@ -49,15 +53,21 @@ export function textOf(D, X, s, path) {
   return f ?? savedText(P, W, path);
 }
 
-/** The recorded run a task plays: the one whose environment is what is attached, else the most of it that holds. @param {any} P @param {string} task @param {string[]} attached */
-export function runFor(P, task, attached) {
-  const has = new Set(attached), of = P.runs.filter((/** @type {any} */ r) => r.task === task && r.with.every((/** @type {string} */ e) => has.has(e)));
+/**
+ * The recorded run a task plays: one recorded on the source as saved (every changed file among the files it was recorded on, each as saved,
+ * and nothing else changed), with what is attached, else the most of it that holds; null when the project records none.
+ * @param {any} P @param {string} task @param {string[]} attached @param {Record<string, string>} [saved] the working copy's saved files
+ */
+export function runFor(P, task, attached, saved = {}) {
+  const has = new Set(attached), changed = Object.entries(saved).filter(([p, t]) => t !== committed(P, p));
+  const onSource = (/** @type {any} */ r) => { const on = r.on ?? []; return changed.every(([p, t]) => on.some((/** @type {any} */ o) => o.path === p && o.text === t)) && on.every((/** @type {any} */ o) => (saved[o.path] ?? committed(P, o.path)) === o.text); };
+  const of = P.runs.filter((/** @type {any} */ r) => r.task === task && r.with.every((/** @type {string} */ e) => has.has(e)) && onSource(r));
   return of.sort((/** @type {any} */ a, /** @type {any} */ b) => b.with.length - a.with.length)[0] ?? null;
 }
 /** Every run done, in order, each with its task and the revision it ran on. @param {any} D @param {any} X @param {any} s */
 export function doneOf(D, X, s) {
   const P = projectOf(D, X), W = stateOf(X, s);
-  return (W?.ran ?? []).map((/** @type {any} */ r, /** @type {number} */ i) => { const run = P.runs.find((/** @type {any} */ x) => x.id === r.run); return { i, run, rev: r.rev, task: P.tasks.find((/** @type {any} */ t) => t.id === run.task) }; });
+  return (W?.ran ?? []).map((/** @type {any} */ r, /** @type {number} */ i) => { const run = P.runs.find((/** @type {any} */ x) => x.id === r.run) ?? null; return { i, run, rev: r.rev, task: P.tasks.find((/** @type {any} */ t) => t.id === (run?.task ?? r.task)) }; });
 }
 /** The last run done of a task kind. @param {any} D @param {any} X @param {any} s @param {string} kind */
 const lastOf = (D, X, s, kind) => doneOf(D, X, s).filter((d) => d.task.kind === kind).at(-1) ?? null;
@@ -69,7 +79,7 @@ export function copyOf(D, X, s) {
   const unsaved = files.filter((/** @type {string} */ p) => { const f = s.form?.[fieldOf(X, p)]; return f != null && f !== savedText(P, W, p); });
   const changed = files.filter((/** @type {string} */ p) => W?.saved?.[p] != null && W.saved[p] !== committed(P, p));
   const made = !!W && (W.made || unsaved.length > 0);
-  const emitted = [...new Set(doneOf(D, X, s).flatMap((d) => d.run.emitted.map((/** @type {any} */ e) => e.path)))];
+  const emitted = [...new Set(doneOf(D, X, s).flatMap((d) => (d.run?.emitted ?? []).map((/** @type {any} */ e) => e.path)))];
   const untracked = made && W.installed ? [...P.dependencies.untracked, ...emitted] : [];
   return { kind: made ? 'worktree' : 'remote', made, installed: !!W?.installed, branch: P.repository.ref, commit: P.repository.commit, short: P.repository.commit.slice(0, X.look.commit), unsaved, changed, untracked, rev: W?.rev ?? 0, attached: W?.attached ?? [] };
 }
@@ -78,6 +88,7 @@ export function copyOf(D, X, s) {
 export function artifactOf(D, X, s) {
   const A = X.tasks.artifact, last = lastOf(D, X, s, A.task), W = stateOf(X, s);
   if (!last) return { done: null, why: 'none' };
+  if (!last.run) return { done: last, why: 'unrecorded' };
   if (last.run.exit !== A.exit) return { done: last, why: 'failed' };
   if (last.rev !== W.rev) return { done: last, why: 'stale' };
   return { done: last, why: 'held' };
@@ -86,13 +97,13 @@ export function artifactOf(D, X, s) {
 /** The diagnostics of the last build on this revision, each with what the project holds that would fix it. @param {any} D @param {any} X @param {any} s */
 export function problemsOf(D, X, s) {
   const P = projectOf(D, X), last = lastOf(D, X, s, X.tasks.artifact.task), W = stateOf(X, s);
-  if (!last || last.rev !== W.rev) return [];
+  if (!last?.run || last.rev !== W.rev) return [];
   return last.run.diagnostics.map((/** @type {any} */ d, /** @type {number} */ i) => ({ ...d, i, ran: last.i, fix: P.environment.find((/** @type {any} */ e) => e.named.file === d.file && e.named.line === d.line && !W.attached.includes(e.id)) ?? null }));
 }
 /** The last test run's cases. @param {any} D @param {any} X @param {any} s */
 export function testsOf(D, X, s) {
   const last = lastOf(D, X, s, 'test');
-  return last ? { done: last, cases: last.run.tests ?? [] } : null;
+  return last ? { done: last, cases: last.run?.tests ?? [] } : null;
 }
 
 /** The terminal: before the first task, the dependencies resolved; then each task as run, its command in its folder, and what it printed. @param {any} D @param {any} X @param {any} s */
@@ -100,7 +111,11 @@ export function terminalOf(D, X, s) {
   const P = projectOf(D, X), W = stateOf(X, s), out = [];
   if (!W?.installed) return [];
   out.push({ kind: 'command', folder: P.worktree.folder, text: P.dependencies.command }, ...P.dependencies.output.map((/** @type {string} */ t) => ({ kind: 'out', text: t })));
-  for (const d of doneOf(D, X, s)) out.push({ kind: 'command', folder: P.worktree.folder, text: d.task.command, ran: d.i, exit: d.run.exit }, ...d.run.output.map((/** @type {string} */ t) => ({ kind: 'out', text: t, ran: d.i })), { kind: 'exit', exit: d.run.exit, ran: d.i });
+  // Each run stays in the terminal with the revision it ran on, so earlier evidence reads as history once the revision moves.
+  for (const d of doneOf(D, X, s)) {
+    if (!d.run) { out.push({ kind: 'command', folder: P.worktree.folder, text: d.task.command, ran: d.i, rev: d.rev }, { kind: 'unrecorded', ran: d.i }); continue; }
+    out.push({ kind: 'command', folder: P.worktree.folder, text: d.task.command, ran: d.i, exit: d.run.exit, rev: d.rev }, ...d.run.output.map((/** @type {string} */ t) => ({ kind: 'out', text: t, ran: d.i })), { kind: 'exit', exit: d.run.exit, ran: d.i });
+  }
   return out;
 }
 /** The working copy's own log: the working tree made, and each environment file attached. @param {any} D @param {any} X @param {any} s */
@@ -150,6 +165,40 @@ export function diffOf(a, b) {
   return out;
 }
 
+/**
+ * Run's operation and its arguments as they stand: a typed argument from its field (X.run.form), empty until typed; a chosen one from the
+ * state, else the first recorded launch's. Null for a project with no consumer. @param {any} D @param {any} X @param {any} s
+ */
+export function argsOf(D, X, s) {
+  const P = projectOf(D, X), C = P.consumer, W = stateOf(X, s);
+  if (!C) return null;
+  const op = C.operations.find((/** @type {any} */ o) => o.id === (W?.op ?? C.operations[0].id)), first = (P.launches ?? []).find((/** @type {any} */ l) => l.op === op.id);
+  /** @type {Record<string, any>} */ const args = {};
+  for (const i of op.inputs) {
+    const typed = s.form?.[fill(X.run.form, { input: i.name })];
+    if (i.kind === 'number') { const v = typed; args[i.name] = v === '' || v == null || Number.isNaN(Number(v)) ? null : Number(v); }
+    else args[i.name] = W?.args?.[i.name] ?? first?.args[i.name] ?? (i.kind === 'target' ? C.targets[0].id : {});
+  }
+  return { op, args };
+}
+/** Whether the consumer's page has something to restart: it isn't running, or a launch changed it since it started. @param {any} W */
+const restartable = (W) => W?.host !== 'running' || (W?.launched ?? []).length > (W?.fresh ?? 0);
+/** The recorded launch an operation's arguments play on a build's artifact, or null. @param {any} P @param {string} op @param {any} args @param {string} build */
+const launchFor = (P, op, args, build) => (P.launches ?? []).find((/** @type {any} */ l) => l.op === op && l.build === build && JSON.stringify(Object.entries(l.args).sort()) === JSON.stringify(Object.entries(args).sort())) ?? null;
+/** Every launch done, in order: what it called, the build that ran, and the recorded launch it played (null when the design keeps none for those arguments). @param {any} D @param {any} X @param {any} s */
+export function launchesOf(D, X, s) {
+  const P = projectOf(D, X), W = stateOf(X, s);
+  return (W?.launched ?? []).map((/** @type {any} */ x, /** @type {number} */ i) => ({ ...x, i, launch: (P.launches ?? []).find((/** @type {any} */ l) => l.id === x.launch) ?? null }));
+}
+/** The consumer's page as it renders now: its marks, and its element as the last launch since the host started left it, else as the page stands it. @param {any} D @param {any} X @param {any} s */
+export function pageOf(D, X, s) {
+  const P = projectOf(D, X), C = P.consumer, W = stateOf(X, s);
+  if (!C) return null;
+  const last = W?.host === 'running' ? launchesOf(D, X, s).slice(W.fresh ?? 0).at(-1) ?? null : null;
+  const finds = C.targets.find((/** @type {any} */ t) => t.id === last?.args.target)?.finds;
+  return { viewBox: C.page.viewBox, marks: C.page.marks, element: { tag: C.page.element.tag, attributes: last?.launch && finds !== false ? last.launch.observed.attributes : C.page.element.attributes }, last, host: W?.host ?? 'stopped', restartable: restartable(W) };
+}
+
 /** The state with a file open in the editor. @param {any} W @param {string} path @param {number | null} [line] */
 const opening = (W, path, line = null) => ({ ...W, tabs: W.tabs.includes(path) ? W.tabs : [...W.tabs, path], file: path, line, diff: W.diff === path ? path : null });
 /** The working tree made, once, and the dependencies resolved before a task first runs. @param {any} W @param {boolean} task */
@@ -171,10 +220,12 @@ export function pressOf(D, X, s, t) {
   if (kind === T.mode) return X.editor.modes.some((/** @type {any} */ m) => m.id === key) ? set({ ...W, mode: key }) : null;
   if (kind === T.panel) return X.panel.tabs.some((/** @type {any} */ p) => p.id === key) ? set({ ...W, panel: key, shown: true }) : key === '' ? set({ ...W, shown: !W.shown }) : null;
   if (kind === T.task) {
-    const task = P.tasks.find((/** @type {any} */ x) => x.id === key), run = task ? runFor(P, task.id, W.attached) : null;
-    if (!run) return null;
-    const w = making(W, true), held = run.exit === 0;
-    return set({ ...w, ran: [...w.ran, { run: run.id, rev: w.rev }], panel: X.panel.shows?.[held ? 'held' : 'failed'] ?? w.panel, shown: true });
+    // The run the project recorded for this source and what is attached; a source it records none for runs as the unrecorded run, which
+    // the app runs for real.
+    const task = P.tasks.find((/** @type {any} */ x) => x.id === key);
+    if (!task) return null;
+    const run = runFor(P, task.id, W.attached, W.saved), w = making(W, true), held = !run || run.exit === X.tasks.artifact.exit;
+    return set({ ...w, ran: [...w.ran, { run: run?.id ?? null, task: task.id, rev: w.rev }], panel: X.panel.shows?.[held ? 'held' : 'failed'] ?? w.panel, shown: true });
   }
   if (kind === T.problem) { const d = problemsOf(D, X, s)[Number(key)]; return d ? { ...set({ ...opening(W, d.file, d.line), mode: X.editor.first }), select: s.focus === t ? null : t } : null; }
   if (kind === T.save) {
@@ -188,7 +239,28 @@ export function pressOf(D, X, s, t) {
   if (kind === T.attach) { const e = P.environment.find((/** @type {any} */ x) => x.id === key); return e && !W.attached.includes(key) ? { ...set({ ...making(W, false), attached: [...W.attached, key], rev: W.rev + 1 }), select: t } : e ? { state: {}, select: s.focus === t ? null : t } : null; }
   if (kind === T.target) return X.run.targets.some((/** @type {any} */ x) => x.id === key) ? set({ ...W, target: key }) : null;
   if (kind === T.change) return P.repository.files.includes(key) ? set({ ...opening(W, key), diff: W.diff === key && W.file === key ? null : key, mode: X.editor.first }) : null;
-  if (kind === T.status || kind === T.ran) return { state: {}, select: s.focus === t ? null : t };
+  if (kind === T.launch) {
+    // Run runs what the build that holds supplies; on a working revision with none, it builds first, as an IDE's Run does.
+    if (artifactOf(D, X, s).why !== 'held') {
+      const build = P.tasks.find((/** @type {any} */ k) => k.kind === X.tasks.artifact.task), b = build ? pressOf(D, X, s, `${T.task}:${build.id}`) : null;
+      if (!b) return null;
+      const x = { ...s, ...b.state }, again = artifactOf(D, X, x).why === 'held' ? pressOf(D, X, x, t) : null;
+      return again ? { state: { ...b.state, ...again.state } } : { state: { ...b.state, [X.state]: { ...b.state[X.state], mode: 'preview' } } };
+    }
+    const a = argsOf(D, X, s), A = /** @type {any} */ (artifactOf(D, X, s).done);
+    if (!a) return null;
+    const L = launchFor(P, a.op.id, a.args, A.run.id);
+    // A launch's record open in the sidebar follows the newest launch.
+    const next = { ...set({ ...W, mode: 'preview', host: 'running', launched: [...(W.launched ?? []), { launch: L?.id ?? null, op: a.op.id, args: a.args, build: A.run.id, rev: W.rev }] }) };
+    return String(s.focus ?? '').startsWith(`${T.launched}:`) ? { ...next, select: `${T.launched}:${(W.launched ?? []).length}` } : next;
+  }
+  if (kind === T.host) {
+    if (key === 'stop') return W.host === 'running' ? set({ ...W, host: 'stopped' }) : null;
+    if (key === 'restart') return restartable(W) ? set({ ...W, host: 'running', fresh: (W.launched ?? []).length }) : null;
+    return null;
+  }
+  if (kind === T.arg) { const i = key.indexOf(':'), name = key.slice(0, i), value = key.slice(i + 1); return P.consumer && W.args?.[name] !== value ? set({ ...W, args: { ...(W.args ?? {}), [name]: value } }) : null; }
+  if (kind === T.status || kind === T.ran || kind === T.launched) return { state: {}, select: s.focus === t ? null : t };
   return null;
 }
 
@@ -209,6 +281,14 @@ export function targetsOf(D, X, s) {
   for (const x of X.run.targets) out.add(`${T.target}:${x.id}`);
   for (const d of doneOf(D, X, s)) out.add(`${T.ran}:${d.i}`);
   for (const p of C.changed) out.add(`${T.change}:${p}`);
+  const P2 = projectOf(D, X), a = argsOf(D, X, s);
+  if (P2.consumer && a) {
+    out.add(T.launch);
+    if (restartable(W)) out.add(`${T.host}:restart`);
+    if (W.host === 'running') out.add(`${T.host}:stop`);
+    for (const i of a.op.inputs) { if (i.kind === 'number') out.add(`input:${fill(X.run.form, { input: i.name })}`); if (i.kind === 'target') for (const x of P2.consumer.targets) if (a.args[i.name] !== x.id) out.add(`${T.arg}:${i.name}:${x.id}`); }
+    for (const l of launchesOf(D, X, s)) out.add(`${T.launched}:${l.i}`);
+  }
   return out;
 }
 
@@ -228,8 +308,9 @@ export function recordOf(D, X, s, t) {
   if (kind === T.ran) {
     const d = doneOf(D, X, s)[Number(key)];
     if (!d) return null;
-    const ri = P.runs.indexOf(d.run);
-    return { kind: 'ran', title: d.task.command, pointer: `${doc} /runs/${ri}`, members: { command: d.task.command, runs: d.task.runs, folder: P.worktree.folder, environment: Object.fromEntries(P.toolchain.map((/** @type {any} */ x) => [x.id, x.version])), attached: d.run.with, lock: P.dependencies.lock.digest, exit: d.run.exit, diagnostics: d.run.diagnostics, emitted: d.run.emitted, revision: d.rev, from: d.run.from } };
+    const env = { command: d.task.command, runs: d.task.runs, folder: P.worktree.folder, environment: Object.fromEntries(P.toolchain.map((/** @type {any} */ x) => [x.id, x.version])), lock: P.dependencies.lock.digest, revision: d.rev };
+    if (!d.run) return { kind: 'ran', title: d.task.command, pointer: `${doc} /tasks/${P.tasks.indexOf(d.task)}`, members: { ...env, recorded: false } };
+    return { kind: 'ran', title: d.task.command, pointer: `${doc} /runs/${P.runs.indexOf(d.run)}`, members: { ...env, attached: d.run.with, on: (d.run.on ?? []).map((/** @type {any} */ o) => ({ path: o.path, digest: o.digest })), exit: d.run.exit, diagnostics: d.run.diagnostics, emitted: d.run.emitted, from: d.run.from } };
   }
   if (kind === T.problem) {
     const d = problemsOf(D, X, s)[Number(key)];
@@ -240,6 +321,12 @@ export function recordOf(D, X, s, t) {
   if (kind === T.attach) {
     const e = P.environment.find((/** @type {any} */ x) => x.id === key);
     return e ? { kind: 'attach', title: e.path, pointer: `${doc} /environment/${P.environment.indexOf(e)}`, members: { path: e.path, named: e.named, digest: e.digest, text: JSON.parse(e.text), from: e.from } } : null;
+  }
+  if (kind === T.launched) {
+    const l = launchesOf(D, X, s)[Number(key)], Cn = P.consumer;
+    if (!l) return null;
+    const build = P.runs.find((/** @type {any} */ r) => r.id === l.build), entry = build?.emitted.find((/** @type {any} */ e) => e.path === Cn.entry);
+    return { kind: 'launched', title: `${l.op}(${Object.values(l.args).map((v) => JSON.stringify(v)).join(', ')})`, pointer: l.launch ? `${doc} /launches/${P.launches.indexOf(l.launch)}` : `${doc} /consumer`, members: { op: l.op, args: l.args, artifact: { path: Cn.entry, digest: entry?.digest, build: l.build }, page: Cn.id, host: Cn.host, ...(l.launch ? { observed: l.launch.observed, from: l.launch.from } : { observed: null }) } };
   }
   if (kind === T.status) {
     const by = /** @type {Record<string, () => any>} */ ({
@@ -276,8 +363,18 @@ export function workspaceFindings(D, X, o) {
     for (const d of r.diagnostics) if (!files.has(d.file) || d.line > lines(d.file)) found.push(`run ${r.id}: ${d.code} names ${d.file}:${d.line}, which the repository doesn't have`);
     if (P.tasks.find((/** @type {any} */ t) => t.id === r.task)?.kind === X.tasks.artifact.task && r.exit === X.tasks.artifact.exit && !r.emitted.length) found.push(`run ${r.id}: holds and emits nothing`);
   }
+  for (const r of P.runs) for (const o of r.on ?? []) if (!files.has(o.path) || typeof o.text !== 'string') found.push(`run ${r.id}: recorded on ${o.path}, which isn't a tracked file read whole`);
   for (const t of P.tasks) { if (!runFor(P, t.id, [])) found.push(`task ${t.id}: no run with nothing attached`); if (!X.tasks.kinds.some((/** @type {any} */ k) => k.id === t.kind)) found.push(`task ${t.id}: its kind ${t.kind} is none the document draws`); }
   for (const e of P.environment) if (!files.has(e.named.file) || e.named.line > lines(e.named.file) || !String(committed(P, e.named.file)).split('\n')[e.named.line - 1].includes(e.named.as)) found.push(`environment ${e.id}: ${e.named.file}:${e.named.line} doesn't name ${e.named.as}`);
+  // A library's launches: each calls an operation its consumer has, with every input it takes, on a build that holds and emitted the
+  // consumer's entry; each target it names is the consumer's.
+  if (P.consumer) for (const l of P.launches ?? []) {
+    const op = P.consumer.operations.find((/** @type {any} */ x) => x.id === l.op), b = P.runs.find((/** @type {any} */ r) => r.id === l.build);
+    if (!op) { found.push(`launch ${l.id}: no operation ${l.op}`); continue; }
+    for (const i of op.inputs) if (!(i.name in l.args)) found.push(`launch ${l.id}: no ${i.name}`);
+    if (!b || b.exit !== X.tasks.artifact.exit || !b.emitted.some((/** @type {any} */ e) => e.path === P.consumer.entry && e.kept)) found.push(`launch ${l.id}: ${l.build} isn't a build that held and kept ${P.consumer.entry}`);
+    if (l.args.target && !P.consumer.targets.some((/** @type {any} */ x) => x.id === l.args.target)) found.push(`launch ${l.id}: ${l.args.target} is no target of the page`);
+  }
   if (!o.panels.includes(X.panel.id)) found.push(`the panel ${X.panel.id} is none the look declares`);
   if (!X.panel.tabs.some((/** @type {any} */ p) => p.id === X.panel.first)) found.push(`the panel opens on ${X.panel.first}, none of its tabs`);
   if (!X.editor.modes.some((/** @type {any} */ m) => m.id === X.editor.first)) found.push(`the editor opens on ${X.editor.first}, none of its modes`);

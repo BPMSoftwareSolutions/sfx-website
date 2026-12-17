@@ -15,12 +15,12 @@
     "targets": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["open", "tab", "close", "mode", "panel", "task", "problem", "save", "attach", "status", "target", "ran", "change"],
-      "description": "The press targets the workspace draws, each <name>:<key>: open:<repository>, tab:<path>, close:<path>, mode:<mode>, panel:<tab>, task:<task>, problem:<index>, save (the open file), attach:<environment>, status:<item>, target:<run target>, ran:<index of a run done>, change:<path> (its diff against the commit).",
+      "required": ["open", "tab", "close", "mode", "panel", "task", "problem", "save", "attach", "status", "target", "ran", "change", "launch", "host", "arg", "launched"],
+      "description": "The press targets the workspace draws, each <name>:<key>: open:<repository>, tab:<path>, close:<path>, mode:<mode>, panel:<tab>, task:<task>, problem:<index>, save (the open file), attach:<environment>, status:<item>, target:<run target>, ran:<index of a run done>, change:<path> (its diff against the commit), launch (Run: the original launched in its consumer with the arguments as they stand), host:<stop | restart> (the consumer's page), arg:<input>:<value> (an argument chosen from its choices), launched:<index of a launch done> (its record).",
       "properties": {
         "open": { "$ref": "#/$defs/word" }, "tab": { "$ref": "#/$defs/word" }, "close": { "$ref": "#/$defs/word" }, "mode": { "$ref": "#/$defs/word" },
         "panel": { "$ref": "#/$defs/word" }, "task": { "$ref": "#/$defs/word" }, "problem": { "$ref": "#/$defs/word" }, "save": { "$ref": "#/$defs/word" },
-        "attach": { "$ref": "#/$defs/word" }, "status": { "$ref": "#/$defs/word" }, "target": { "$ref": "#/$defs/word" }, "ran": { "$ref": "#/$defs/word" }, "change": { "$ref": "#/$defs/word" }
+        "attach": { "$ref": "#/$defs/word" }, "status": { "$ref": "#/$defs/word" }, "target": { "$ref": "#/$defs/word" }, "ran": { "$ref": "#/$defs/word" }, "change": { "$ref": "#/$defs/word" }, "launch": { "$ref": "#/$defs/word" }, "host": { "$ref": "#/$defs/word" }, "arg": { "$ref": "#/$defs/word" }, "launched": { "$ref": "#/$defs/word" }
       }
     },
     "copies": {
@@ -78,10 +78,11 @@
     "run": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["targets", "first"],
+      "required": ["targets", "first", "form"],
       "properties": {
         "targets": { "type": "array", "minItems": 1, "items": { "type": "object", "additionalProperties": false, "required": ["id", "glyph"], "properties": { "id": { "enum": ["original", "circuit", "compare"] }, "glyph": { "$ref": "#/$defs/role" } } } },
-        "first": { "enum": ["original", "circuit", "compare"] }
+        "first": { "enum": ["original", "circuit", "compare"] },
+        "form": { "type": "string", "pattern": "\\{input\\}", "description": "The name of a typed argument's field in the page's form, {input} the operation's input: what Run calls the operation with." }
       }
     },
     "keys": {
@@ -110,6 +111,7 @@
     "chord": { "type": "object", "additionalProperties": false, "required": ["key"], "properties": { "key": { "type": "string", "minLength": 1 }, "ctrl": { "type": "boolean" }, "shift": { "type": "boolean" } } },
     "line": { "type": "string" },
     "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "mark": { "type": "object", "additionalProperties": false, "required": ["tag", "attributes"], "description": "A mark of a page, as its markup has it: its tag and its attributes in order.", "properties": { "tag": { "type": "string", "pattern": "^[a-z]+$" }, "attributes": { "type": "array", "items": { "type": "array", "prefixItems": [{ "type": "string" }, { "type": "string" }], "minItems": 2, "maxItems": 2 } } } },
     "project": {
       "type": "object",
       "additionalProperties": false,
@@ -176,10 +178,44 @@
             }
           }
         },
+        "consumer": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "about", "entry", "operations", "targets", "page", "host", "from"],
+          "description": "For a library, the page it runs in (a library has no page of its own): the artifact's file it loads, the operations it calls with their inputs, the targets an operation can be called on, the page as its own markup (each mark, and the element the library is called on), and the host it runs in, a fresh page for every launch.",
+          "properties": {
+            "id": { "$ref": "#/$defs/word" }, "about": { "type": "string", "minLength": 1 }, "entry": { "type": "string", "minLength": 1 },
+            "operations": { "type": "array", "minItems": 1, "items": { "type": "object", "additionalProperties": false, "required": ["id", "export", "inputs"], "properties": { "id": { "type": "string", "minLength": 1 }, "export": { "type": "string", "minLength": 1 }, "inputs": { "type": "array", "minItems": 1, "items": { "type": "object", "additionalProperties": false, "required": ["name", "kind"], "properties": { "name": { "type": "string", "minLength": 1 }, "kind": { "enum": ["target", "number", "record"] } } } } } } },
+            "targets": { "type": "array", "minItems": 1, "items": { "type": "object", "additionalProperties": false, "required": ["id", "finds"], "properties": { "id": { "type": "string", "minLength": 1 }, "finds": { "type": "boolean", "description": "Whether the page holds an element it finds." } } } },
+            "page": {
+              "type": "object", "additionalProperties": false, "required": ["viewBox", "background", "marks", "element"],
+              "properties": {
+                "viewBox": { "type": "string", "minLength": 1 },
+                "background": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$", "description": "The page's own background, as its markup sets it." },
+                "marks": { "type": "array", "items": { "$ref": "#/$defs/mark" } },
+                "element": { "$ref": "#/$defs/mark" }
+              }
+            },
+            "host": { "type": "object", "additionalProperties": false, "required": ["kind", "isolation", "ports"], "properties": { "kind": { "enum": ["browser", "process", "service"] }, "isolation": { "type": "string", "minLength": 1 }, "ports": { "type": "array", "items": { "type": "integer", "minimum": 1 } } } },
+            "from": { "type": "string", "minLength": 1 }
+          }
+        },
+        "launches": {
+          "type": "array",
+          "description": "Every launch of the original Run can play: the operation, its arguments, the build whose artifact ran, and what the page observed (what the call returned, each attribute the element changed in order, its attributes after, and the page's console), each measured with the artifact really running (the design's scripts/launch.mjs holds them).",
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["id", "op", "args", "build", "observed", "from"],
+            "properties": {
+              "id": { "$ref": "#/$defs/word" }, "op": { "type": "string" }, "args": { "type": "object" }, "build": { "$ref": "#/$defs/word" },
+              "observed": { "type": "object", "additionalProperties": false, "required": ["result", "changes", "attributes", "logs"], "properties": { "result": {}, "changes": { "type": "array", "items": { "type": "string" } }, "attributes": { "type": "array", "items": { "type": "array", "prefixItems": [{ "type": "string" }, { "type": "string" }], "minItems": 2, "maxItems": 2 } }, "logs": { "type": "array", "items": { "type": "string" } } } },
+              "from": { "type": "string", "minLength": 1 }
+            }
+          }
+        },
         "runs": {
           "type": "array",
           "minItems": 1,
-          "description": "Every run a press of a task can play: the run of that task whose environment is what is attached.",
+          "description": "Every run a press of a task can play: the run of that task recorded on the source as saved, with what is attached. A source the project records no run for runs as the unrecorded run (in the app, a real run).",
           "items": {
             "type": "object",
             "additionalProperties": false,
@@ -187,6 +223,7 @@
             "properties": {
               "id": { "$ref": "#/$defs/word" }, "task": { "$ref": "#/$defs/word" },
               "with": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/word" } },
+              "on": { "type": "array", "description": "The source the run was recorded on, where it isn't the commit's: each changed file as it was saved, kept by digest. A run with none was recorded on the commit's source.", "items": { "type": "object", "additionalProperties": false, "required": ["path", "kept", "digest"], "properties": { "path": { "type": "string" }, "kept": { "type": "string" }, "digest": { "$ref": "#/$defs/digest" } } } },
               "exit": { "type": "integer" },
               "output": { "type": "array", "items": { "$ref": "#/$defs/line" } },
               "diagnostics": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["code", "severity", "says", "file", "line", "reported"], "properties": { "code": { "type": "string" }, "severity": { "enum": ["error", "warning"] }, "says": { "type": "string" }, "file": { "type": "string" }, "line": { "type": "integer", "minimum": 1 }, "column": { "type": "integer", "minimum": 1 }, "reported": { "type": "boolean", "description": "Whether the tool printed the position; else the workspace placed it where the file names what the diagnostic is about." } } } },
