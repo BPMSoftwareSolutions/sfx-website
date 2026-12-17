@@ -48,6 +48,10 @@
             "description": "For moving a literal: the argument holding the words the glyph stands beside, whose key names the role.",
             "type": "integer",
             "minimum": 0
+          },
+          "only": {
+            "description": "The argument takes nothing but a glyph, so any literal there must be one of the sprite's: a word the sprite lacks draws nothing, and is a finding too. Members always take only a glyph.",
+            "type": "boolean"
           }
         }
       }

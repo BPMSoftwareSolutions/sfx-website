@@ -8,7 +8,8 @@
  *   classify(text)                 each character's kind: code, comment, string, template text or regex
  *   glyphSites(text, forms)        every literal written where a glyph goes: { at, end, line, value, form, call?, arg?, args? }
  *   roleRefs(text)                 every role the code names (GL.role, GL['role']), and whether it looks one up by a value
- *   glyphFindings(o)               o: { files: [{ name, text }], sprite: Set, roles, forms } → findings, each a line
+ *   glyphFindings(o)               o: { files: [{ name, text }], sprite: Set, roles, forms } → findings, each a line: a glyph written where
+ *                                  a glyph goes, and where only a glyph goes (a member, a call the forms mark only) any word the sprite lacks
  */
 
 const CODE = 0, COMMENT = 1, STRING = 2, TEMPLATE = 3, REGEX = 4;
@@ -187,10 +188,14 @@ export function roleRefs(t) {
  */
 export function glyphFindings({ files, sprite, roles, forms, glyphsFile = 'data/glyphs.json' }) {
   const found = [];
-  const named = new Set();
+  const named = new Set(), only = new Set(forms.calls.filter((/** @type {any} */ c) => c.only).map((/** @type {any} */ c) => c.call));
   let dynamic = false;
   for (const f of files) {
-    for (const s of glyphSites(f.text, forms)) if (sprite.has(s.value)) found.push(`${f.name}:${s.line} names the glyph ${s.value} in ${s.form}: name its role, from ${glyphsFile}`);
+    for (const s of glyphSites(f.text, forms)) {
+      if (sprite.has(s.value)) found.push(`${f.name}:${s.line} names the glyph ${s.value} in ${s.form}: name its role, from ${glyphsFile}`);
+      // Where nothing but a glyph goes, a word the sprite lacks draws nothing.
+      else if (s.value && (!s.call || only.has(s.call))) found.push(`${f.name}:${s.line} draws ${s.value} in ${s.form}, which the app's sprite doesn't hold`);
+    }
     const r = roleRefs(f.text);
     dynamic ||= r.dynamic;
     for (const x of r.refs) { named.add(x.role); if (!(x.role in roles)) found.push(`${f.name}:${x.line} names the role ${x.role}, which ${glyphsFile} doesn't declare`); }

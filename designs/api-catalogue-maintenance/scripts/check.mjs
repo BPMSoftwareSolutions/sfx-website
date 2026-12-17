@@ -75,7 +75,7 @@ const rel = (/** @type {string} */ p) => path.relative(ROOT, p).replace(/\\/g, '
 const ajv = new Ajv2020({ allErrors: true, strict: false });
 ajv.addFormat('date-time', /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$/);
 const ENGINE = path.join(ROOT, 'designs/circuit-maintenance');
-for (const c of ['circuit', 'feature-spec', 'sej-source', 'sej-edit', 'panels']) ajv.addSchema(JSON.parse(fs.readFileSync(path.join(ENGINE, `contracts/${c}.draft.schema.json`), 'utf8')));
+for (const c of ['circuit', 'feature-spec', 'sej-source', 'sej-edit', 'panels', 'glyphs', 'glyph-forms']) ajv.addSchema(JSON.parse(fs.readFileSync(path.join(ENGINE, `contracts/${c}.draft.schema.json`), 'utf8')));
 const CONTRACTS = path.join(DESIGN, 'contracts');
 /** @type {Map<string, any>} */
 const validators = new Map();

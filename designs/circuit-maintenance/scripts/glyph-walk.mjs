@@ -33,12 +33,15 @@ try {
     for (const p of pages.length ? pages : ['index.html', 'prototype.html']) {
       const page = await browser.page({ width: 1440, height: 900, scripts: true });
       await page.goto(`${base}${p}`);
-      await page.sleep(4000);
+      // Wait for the page to draw (its bundle is put together on the first request), then a moment more.
+      for (let i = 0; i < 40 && !(await page.evaluate(`document.querySelectorAll('use').length`)); i++) await page.sleep(500);
+      await page.sleep(1500);
       const seen = JSON.parse(await page.evaluate(`JSON.stringify([...document.querySelectorAll('use')].map((u) => (u.getAttribute('href') ?? u.getAttribute('xlink:href') ?? '')).filter((h) => h.startsWith('#i-')).map((h) => h.slice(3)))`));
       const missing = [...new Set(seen.filter((/** @type {string} */ g) => !sprite.has(g)))];
       const errors = page.errors.map((/** @type {any} */ e) => String(e.text ?? e.message ?? e).slice(0, 200));
       bad += missing.length + errors.length;
-      console.log(`${name}/${p}: ${seen.length} glyphs drawn${missing.length ? `, not in the sprite: ${missing.join(' ')}` : ''}${errors.length ? `\n  errors:\n  ${errors.join('\n  ')}` : ''}`);
+      if (!seen.length) bad += 1;
+      console.log(`${name}/${p}: ${seen.length} glyphs drawn${seen.length ? '' : ' (nothing drawn: ' + String(await page.evaluate(`document.body.innerText.slice(0, 160).replace(/\\s+/g, ' ')`)) + ')'}${missing.length ? `, not in the sprite: ${missing.join(' ')}` : ''}${errors.length ? `\n  errors:\n  ${errors.join('\n  ')}` : ''}`);
       await page.close();
     }
   } finally { await browser.close(); }

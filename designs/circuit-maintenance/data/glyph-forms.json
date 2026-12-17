@@ -4,19 +4,23 @@
   "calls": [
     {
       "call": "icon",
-      "glyph": 0
+      "glyph": 0,
+      "only": true
     },
     {
       "call": "ic",
-      "glyph": 0
+      "glyph": 0,
+      "only": true
     },
     {
       "call": "wbIcon",
-      "glyph": 0
+      "glyph": 0,
+      "only": true
     },
     {
       "call": "glyph",
-      "glyph": 0
+      "glyph": 0,
+      "only": true
     },
     {
       "call": "guide",
