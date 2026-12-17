@@ -51,6 +51,7 @@ import { pathToFileURL } from 'node:url';
 import Ajv2020 from 'ajv/dist/2020.js';
 import { DESIGN, ROOT, bundle } from './bundle.mjs';
 import { holdIntegration, integrationHolds } from '../../../docs/integration/scripts/coverage.mjs';
+import { glyphCheck } from '../../circuit-maintenance/scripts/glyph-check.mjs';
 
 const write = process.argv.includes('--write');
 const { iconNames } = await import(pathToFileURL(path.join(ROOT, 'src/views/workbench/icons.js')).href);
@@ -114,12 +115,9 @@ const C = D.conversations;
   const walk = (v, at) => { if (Array.isArray(v)) v.forEach((x, i) => walk(x, `${at}/${i}`)); else if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) { if (k === 'glyph' && typeof x === 'string' && !names.has(x)) found.push(`${at}/glyph: ${x}`); walk(x, `${at}/${k}`); } };
   walk(D.surface, 'surface'); walk(D.story, 'story'); walk(D.subjects, 'subjects'); walk(D.transform, 'transform');
   for (const g of Object.values(D.surface.player.glyphs)) if (!names.has(g)) found.push(`surface/player/glyphs: ${g}`);
-  for (const f of fs.readdirSync(path.join(DESIGN, 'js')).filter((x) => x.endsWith('.js'))) {
-    const src = fs.readFileSync(path.join(DESIGN, 'js', f), 'utf8');
-    for (const m of src.matchAll(/\bicon\('([a-z0-9-]+)'/g)) if (!names.has(m[1])) found.push(`js/${f}: icon('${m[1]}')`);
-    for (const m of src.matchAll(/\['(?:changed|checked|open)', '([a-z0-9-]+)'\]/g)) if (!names.has(m[1])) found.push(`js/${f}: ${m[1]}`);
-  }
-  report('every glyph is one of the app\'s sprite', found);
+  // The code names roles of data/glyphs.json, never glyphs (circuit maintenance's glyph guard).
+  found.push(...await glyphCheck(DESIGN));
+  report('every glyph is one of the app\'s sprite, and the code names a role of data/glyphs.json, never a glyph', found);
 }
 
 // ------------------------------------------------------------------ references

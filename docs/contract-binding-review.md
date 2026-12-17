@@ -75,7 +75,7 @@ A glyph name (any `id="i-…"` of the app's sprite, `src/views/workbench/icons.j
 - an `icon('…')` or `guide('…', …)` call, or the glyph argument of `lens()` or `tile()`;
 - a `glyph:` member, or a ternary in any of those positions.
 
-A glyph is a role in the design's words (`surface.json` `glyphs`), so the code names the role.
+A glyph is a role in the design's `data/glyphs.json` (contract `glyphs`), so the code names the role. Circuit maintenance's glyph guard (`scripts/glyph-check.mjs`) now holds this in every design's check, over the positions `data/glyph-forms.json` and a design's own forms declare: look for glyphs in positions no form declares (a table of tuples, a lookup object), and for a helper that takes a glyph and is missing from the forms.
 
 ### 3. Words the screen shows that no data gives
 
@@ -160,7 +160,7 @@ Write it to `docs/reviews/contract-binding-2026-12-<day>.md`, creating the folde
    | # | File:line | What is hardcoded (quote it) | Section | Where it belongs | Reaches the screen? |
    |---|---|---|---|---|---|
 
-   - *Where it belongs* names the data file and member, or the contract to add or tighten. For example: `look.json board.chip.text.x`, `surface.json glyphs.splitMark`, a placeholder filled from `subject.json`, or a theme variable.
+   - *Where it belongs* names the data file and member, or the contract to add or tighten. For example: `look.json board.chip.text.x`, `glyphs.json splitMark`, a placeholder filled from `subject.json`, or a theme variable.
    - *Reaches the screen?* is yes when a person sees it, behavior when it changes what happens, or style.
 3. **Guards to add.** For each kind of finding no check catches today, the check that would catch it, and which design's check it belongs in, so the class of mistake can't come back. The foundry's guards (`scripts/check.mjs`) and the fit checker (`designs/circuit-maintenance/js/fit.js`) are the models.
 

@@ -394,5 +394,8 @@ console.log(
     ' bytes in the lifecycle bundle',
 );
 
+// The code names roles of data/glyphs.json, never glyphs (circuit maintenance's glyph guard).
+{ const { glyphCheck } = await import('../../circuit-maintenance/scripts/glyph-check.mjs'); const found = await glyphCheck(fileURLToPath(new URL('..', import.meta.url))); assert(found.length === 0, `every glyph is a role of data/glyphs.json:\n  ${found.join('\n  ')}`); }
+
 // The plans written for sfx-platform follow this design: their maps, sections, facts, needs tables and references (docs/integration/README.md).
 holdIntegration();

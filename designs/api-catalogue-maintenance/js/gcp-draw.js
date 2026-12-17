@@ -23,6 +23,7 @@ import {
   allKernels, applyScale, classNow, costOf, findingsAll, findingsOn, gcpFactsOf, holds, inForce, loadTest, planRun, platformOf, podHour, podsOf,
   rpsOf, scaleChange, stageMet, tierOf, tierPlanOf, tiersOf, valuesOf, wordOf,
 } from './gcp.js';
+import GL from '../data/glyphs.json' with { type: 'json' };
 
 /** The surface's words filled, a counted word in its form for the count. @param {any} s @param {any} v */
 const fill = (s, v) => fillWords(String(s).replace(/\{(\w+)\|([^|}]*)\|([^}]*)\}/g, (m, k, one, many) => (v?.[k] == null ? m : Number(v[k]) === 1 ? one : many)), v);
@@ -221,7 +222,7 @@ export function drawGcp(S, D) {
     fs.forEach((f, k) => {
       const x = x0 + (k % per) * (w + L.capGap), fy = top + Math.floor(k / per) * (L.fileH + L.capGap);
       const n = blocksOf(D, f.text).filter((/** @type {any} */ b) => b.kind === 'resource').length;
-      body.push(link(`tf:${f.path}`, `chip gp-file${f.changed ? ' changed' : ''}${f.staged ? ' staged' : ''}`, f.path, `${chipBox(x, fy, w, L.fileH)}${glyph('file', x + 10, fy + 10, 16, 'chip-g')}<text class="chip-name mono" x="${x + 32}" y="${fy + 23}">${esc(cut(f.path, w - 44, 12))}</text><text class="chip-n" x="${x + 12}" y="${fy + 46}">${esc(fill(W.blocks, { n }))}</text>`, { area: within, sel: `file:${f.path}` }));
+      body.push(link(`tf:${f.path}`, `chip gp-file${f.changed ? ' changed' : ''}${f.staged ? ' staged' : ''}`, f.path, `${chipBox(x, fy, w, L.fileH)}${glyph(GL.file, x + 10, fy + 10, 16, 'chip-g')}<text class="chip-name mono" x="${x + 32}" y="${fy + 23}">${esc(cut(f.path, w - 44, 12))}</text><text class="chip-n" x="${x + 12}" y="${fy + 46}">${esc(fill(W.blocks, { n }))}</text>`, { area: within, sel: `file:${f.path}` }));
     });
     const h = Math.ceil(fs.length / per) * (L.fileH + L.capGap) - L.capGap;
     rows.push({ id: 'files', top, h, n: fill(W.rows.files.n, { files: fs.length, root: D.infra.root }), t: within ? `area:${within}` : undefined });
@@ -254,20 +255,20 @@ function findingChip(D, r) {
 function receiptTile(D, r) {
   const W = D.surface.gcp.receipt;
   if (!r) return '';
-  if (!r.ok) return tile('g-receipt', { word: W.word, glyph: 'refused', value: r.code, sub: fill(W.refusedSub, { run: r.run.slice(0, 8) }), tone: 'danger', pop: fill(W.refusedPop, { code: r.code, at: r.at }) });
-  return tile('g-receipt', { word: W.word, glyph: 'verified', value: fill(W.value, { n: r.plan.length }), sub: fill(W.sub, { run: r.run.slice(0, 8), at: String(r.at).replace('T', ' ').slice(0, 16) }), tone: 'ok', pop: r.plan.map((/** @type {any} */ p) => `${D.surface.engineering.plan[p.op].mark} ${p.addr}\n${p.settings.map((/** @type {string[]} */ s) => `  ${s[0]}: ${s[1]} → ${s[2]}`).join('\n')}`).join('\n') });
+  if (!r.ok) return tile('g-receipt', { word: W.word, glyph: GL.refused, value: r.code, sub: fill(W.refusedSub, { run: r.run.slice(0, 8) }), tone: 'danger', pop: fill(W.refusedPop, { code: r.code, at: r.at }) });
+  return tile('g-receipt', { word: W.word, glyph: GL.value, value: fill(W.value, { n: r.plan.length }), sub: fill(W.sub, { run: r.run.slice(0, 8), at: String(r.at).replace('T', ' ').slice(0, 16) }), tone: 'ok', pop: r.plan.map((/** @type {any} */ p) => `${D.surface.engineering.plan[p.op].mark} ${p.addr}\n${p.settings.map((/** @type {string[]} */ s) => `  ${s[0]}: ${s[1]} → ${s[2]}`).join('\n')}`).join('\n') });
 }
 
 /** The load test's result: each load a button that shows the platform at it, with what it held. @param {any} S @param {any} D */
 function loadView(S, D) {
   const W = D.surface.gcp.load, R = S.G.load;
   if (!R) return '';
-  const rest = btn('phase:rest', { phase: null }, `${icon('pause')}<b>${esc(W.rest)}</b><small>${esc(W.restSub)}</small>`, `gp-phase${S.G.at == null ? ' on' : ''}`);
+  const rest = btn('phase:rest', { phase: null }, `${icon(GL.rest)}<b>${esc(W.rest)}</b><small>${esc(W.restSub)}</small>`, `gp-phase${S.G.at == null ? ' on' : ''}`);
   const items = R.phases.map((/** @type {any} */ p, /** @type {number} */ j) => {
     const verdicts = Object.entries(p.classes).map(([k, v]) => { const V = D.surface.gcp.verdict[/** @type {any} */ (v).verdict]; return `<i class="tone-${V.tone}" title="${esc(`${k} ${V.word}`)}">${icon(V.glyph)}${esc(k)}</i>`; }).join('');
     return btn(`phase:${p.id}`, { phase: p.id }, `${icon(p.glyph)}<b>${esc(p.word)}</b><small>${esc(fill(W.rps, { n: p.rps < 10 ? p.rps.toFixed(2) : num(p.rps) }))} · ${esc(fill(W.pods, { n: p.pods }))} · ${esc(fill(W.hour, { n: usd2(p.hour) }))}</small><small>${esc(fill(W.p95, { v: secs(p.p95) }))}${p.refused > 0.05 ? ` · ${esc(fill(W.refused, { n: p.refused < 10 ? p.refused.toFixed(1) : num(p.refused) }))}` : ''}${p.secs ? ` · ${esc(fill(W.secs, { n: p.secs }))}` : ''}</small><span class="gp-verdicts">${verdicts}</span>`, `gp-phase${S.G.at === j ? ' on' : ''}`);
   }).join('');
-  return `<div class="ac-run gp-load" data-t="load"><p class="ac-run-h">${icon('measure')}<b>${esc(fill(W.title, { cost: R.cost.word }))}</b><span>${esc(fill(W.sub, { run: R.run.slice(0, 8), s: secs(R.cost.seconds), cpu: secs(R.cost.cpuSeconds), kind: D.surface.gcp.kinds[R.cost.kind] }))}</span></p><div class="gp-phases">${rest}${items}</div><p class="ed-note">${icon('info')}${esc(W.simulated)}</p></div>`;
+  return `<div class="ac-run gp-load" data-t="load"><p class="ac-run-h">${icon(GL.measure)}<b>${esc(fill(W.title, { cost: R.cost.word }))}</b><span>${esc(fill(W.sub, { run: R.run.slice(0, 8), s: secs(R.cost.seconds), cpu: secs(R.cost.cpuSeconds), kind: D.surface.gcp.kinds[R.cost.kind] }))}</span></p><div class="gp-phases">${rest}${items}</div><p class="ed-note">${icon(GL.simulated)}${esc(W.simulated)}</p></div>`;
 }
 
 /** A condition of a stage's exit, as a tile: what it asks, what holds now, a link to where it is changed. @param {any} S @param {any} D @param {any} c @param {number} k */
@@ -277,10 +278,10 @@ function conditionTiles(S, D, c, k) {
   if (c.fact === 'elsewhere') return [];
   if (c.fact) {
     const ok = !!F[c.fact];
-    return [tile(`c-${k}`, { word: W.factWord, glyph: ok ? 'check-circle' : 'stages', value: W.facts[c.fact], tone: ok ? 'ok' : 'plain', go: c.fact === 'load-run' || c.fact === 'load-met' ? { gedit: 'gcp-load' } : undefined })];
+    return [tile(`c-${k}`, { word: W.factWord, glyph: ok ? GL.facts : GL.stages, value: W.facts[c.fact], tone: ok ? 'ok' : 'plain', go: c.fact === 'load-run' || c.fact === 'load-met' ? { gedit: 'gcp-load' } : undefined })];
   }
   const t = tierOf(D, c.tier), s = t.settings.find((/** @type {any} */ x) => x.id === c.setting), ok = holds(c, P, F);
-  return [tile(`c-${k}`, { word: `${t.word} · ${s.word}`, glyph: ok ? 'check-circle' : 'stages', value: `${W.ops[c.op]} ${wordOf(s, c.value)}`, sub: fill(W.now, { v: wordOf(s, P[c.tier][c.setting]) }), tone: ok ? 'ok' : 'plain', go: { sel: `tier:${c.tier}` } })];
+  return [tile(`c-${k}`, { word: `${t.word} · ${s.word}`, glyph: ok ? GL.ops : GL.stages, value: `${W.ops[c.op]} ${wordOf(s, c.value)}`, sub: fill(W.now, { v: wordOf(s, P[c.tier][c.setting]) }), tone: ok ? 'ok' : 'plain', go: { sel: `tier:${c.tier}` } })];
 }
 
 /**
@@ -290,9 +291,9 @@ function conditionTiles(S, D, c, k) {
 function todayTile(D, key, T) {
   const W = D.surface.gcp.today, F = D.platform[T.facts], gib = (/** @type {number} */ b) => (b / 2 ** 30).toFixed(1);
   const dbs = ['estate', 'identity'].filter((k) => F[k]).map((k) => fill(W.db, { db: k, sku: F[k].sku, capacity: F[k].capacity, serverless: F[k].serverless ? W.serverless : '', used: gib(F[k].usedBytes), max: gib(F[k].maxBytes) }));
-  return rowTile('t-today', { word: T.word, glyph: 'history', sub: F.server, items: [
-    { id: 'on', pic: picHtml(D, T.art, 'database'), word: artWord(D, T.art), pop: [F.server, ...dbs].join('\n'), em: fill(W.saturated, { n: F.saturated }), go: { sel: `tier:${key}` } },
-    { id: 'via', pic: picHtml(D, T.via, 'route'), word: artWord(D, T.via), pop: fill(W.via, { via: artWord(D, T.via), on: artWord(D, T.art) }), go: { sel: `tier:${key}` } },
+  return rowTile('t-today', { word: T.word, glyph: GL.server, sub: F.server, items: [
+    { id: 'on', pic: picHtml(D, T.art, GL.database), word: artWord(D, T.art), pop: [F.server, ...dbs].join('\n'), em: fill(W.saturated, { n: F.saturated }), go: { sel: `tier:${key}` } },
+    { id: 'via', pic: picHtml(D, T.via, GL.route), word: artWord(D, T.via), pop: fill(W.via, { via: artWord(D, T.via), on: artWord(D, T.art) }), go: { sel: `tier:${key}` } },
   ] });
 }
 
@@ -313,15 +314,15 @@ function listTiles(S, D, classes, stages, caps) {
   if (classes.length) {
     const ks = classes.map((id) => D.scale.classes.find((/** @type {any} */ x) => x.id === id)), now = ks.map((k) => classNow(S, D, k));
     const met = now.filter((n) => n.verdict === 'met' || n.verdict === 'derived').length, miss = ks.some((k, j) => now[j].verdict === 'missed');
-    out.push(rowTile('l-classes', { word: T.serves, glyph: 'gauge', sub: fill(T.classesValue, { met, n: classes.length }), tone: miss ? 'danger' : 'ok', items: ks.map((k, j) => { const V = W.verdict[now[j].verdict]; return { id: k.id, pic: `${icon(k.glyph)}<b>${esc(k.id)}</b>`, word: `${k.id} · ${k.word}`, pop: `${V.word}${now[j].value == null ? '' : ` · ${valueOf(k, now[j].value)}`}`, em: k.objective, tone: V.tone, go: { sel: `class:${k.id}` } }; }) }));
+    out.push(rowTile('l-classes', { word: T.serves, glyph: GL.classesValue, sub: fill(T.classesValue, { met, n: classes.length }), tone: miss ? 'danger' : 'ok', items: ks.map((k, j) => { const V = W.verdict[now[j].verdict]; return { id: k.id, pic: `${icon(k.glyph)}<b>${esc(k.id)}</b>`, word: `${k.id} · ${k.word}`, pop: `${V.word}${now[j].value == null ? '' : ` · ${valueOf(k, now[j].value)}`}`, em: k.objective, tone: V.tone, go: { sel: `class:${k.id}` } }; }) }));
   }
   if (stages.length) {
     const sts = stages.map((n) => D.scale.stages[n]), state = sts.map((st) => stageState(S, D, st));
-    out.push(rowTile('l-stages', { word: T.roadmap, glyph: 'timeline', sub: fill(T.stagesValue, { met: state.filter((x) => x === 'met').length, n: stages.length }), items: sts.map((st, j) => { const V = W.stage[state[j]]; return { id: String(st.n), pic: `${icon(st.glyph)}<b>${st.n}</b>`, word: `${fill(W.stageN, st)} · ${st.word}`, pop: V.word, em: st.exit, tone: V.tone, go: { sel: `stage:${st.n}` } }; }) }));
+    out.push(rowTile('l-stages', { word: T.roadmap, glyph: GL.stagesValue, sub: fill(T.stagesValue, { met: state.filter((x) => x === 'met').length, n: stages.length }), items: sts.map((st, j) => { const V = W.stage[state[j]]; return { id: String(st.n), pic: `${icon(st.glyph)}<b>${st.n}</b>`, word: `${fill(W.stageN, st)} · ${st.word}`, pop: V.word, em: st.exit, tone: V.tone, go: { sel: `stage:${st.n}` } }; }) }));
   }
   if (caps.length) {
     const by = (/** @type {string} */ s) => caps.filter((id) => capOf(S, D, id).status === s).length;
-    out.push(rowTile('l-caps', { word: T.caps, glyph: 'catalog', sub: fill(T.capsValue, { exists: by('exists'), approved: by('approved'), need: by('need') }), items: caps.map((id) => { const C = capOf(S, D, id), X = St[C.status]; return { id, pic: picHtml(D, C.art, C.glyph ?? X.glyph), word: id, pop: `${X.word} · ${D.surface.engineering.where[C.where]}\n${C.does}`, em: C.art ? fill(W.providerToday, { d: artWord(D, C.art) }) : undefined, tone: X.tone, go: { sel: `gcap:${id}` } }; }) }));
+    out.push(rowTile('l-caps', { word: T.caps, glyph: GL.capsValue, sub: fill(T.capsValue, { exists: by('exists'), approved: by('approved'), need: by('need') }), items: caps.map((id) => { const C = capOf(S, D, id), X = St[C.status]; return { id, pic: picHtml(D, C.art, C.glyph ?? X.glyph), word: id, pop: `${X.word} · ${D.surface.engineering.where[C.where]}\n${C.does}`, em: C.art ? fill(W.providerToday, { d: artWord(D, C.art) }) : undefined, tone: X.tone, go: { sel: `gcap:${id}` } }; }) }));
   }
   return out;
 }
@@ -340,10 +341,10 @@ export function gcpLensOf(S, D) {
     head = headOf({ glyph: t.glyph, pic: picHtml(D, t.art, t.glyph, 'medal-img'), title: t.word, sub: t.holds, tone: worst(fs) === 'danger' ? 'red' : worst(fs) === 'warn' ? 'amber' : 'blue', chips: fs.map((/** @type {any} */ r) => findingChip(D, r)) });
     for (const s of t.settings.filter((/** @type {any} */ x) => inForce(x, v))) {
       const art = s.choices.find((/** @type {any} */ c) => c.value === v[s.id])?.art ?? s.art;
-      tiles.push(tile(`s-${s.id}`, { word: s.word, glyph: 'sliders', ...(art ? { pic: picHtml(D, art, 'sliders') } : {}), value: wordOf(s, v[s.id]), sub: s.object, pop: `${s.object}\n${s.field}\n\n${S.G.set[key]?.[s.id] !== undefined ? W.applied : s.read ? fill(W.read, { read: s.read, repo: P.source.repository, commit: P.source.commit }) : W.stated}`, go: { gedit: 'gcp-scale', tier: key } }));
+      tiles.push(tile(`s-${s.id}`, { word: s.word, glyph: GL.sliders, ...(art ? { pic: picHtml(D, art, GL.sliders) } : {}), value: wordOf(s, v[s.id]), sub: s.object, pop: `${s.object}\n${s.field}\n\n${S.G.set[key]?.[s.id] !== undefined ? W.applied : s.read ? fill(W.read, { read: s.read, repo: P.source.repository, commit: P.source.commit }) : W.stated}`, go: { gedit: 'gcp-scale', tier: key } }));
     }
-    if (t.pods) tiles.push(tile('t-pods', { word: T.pods, glyph: 'cube', value: pods.length ? fill(W.pods, { n: pods.length, cpu: pods[0].cpu, memory: pods[0].memory }) : W.podsNone, sub: pods.length ? fill(W.kernelsIn, { n: pods[0].kernels.length, roles: [...new Set(pods[0].kernels.map((k) => k.role))].join(', ') }) : W.podsNoneSub, go: pods.length ? { sel: `pod:${pods[0].id}` } : { gedit: 'gcp-scale', tier: key } }));
-    if (m != null) tiles.push(tile('t-month', { word: T.month, glyph: 'calc', value: usd(m), go: costsArea(D) ? { area: costsArea(D), sel: `tier:${key}` } : undefined, sub: m == null ? undefined : t.pods ? fill(T.monthPods, { hour: usd2(pods.reduce((a, p) => a + podHour(D, p.cpu, p.memory, key === 'request'), 0)) }) : T.monthFixed, pop: fill(T.monthPop, { vcpu: D.scale.bill.prices.vcpuHour.value, gib: D.scale.bill.prices.gibHour.value, from: D.scale.bill.prices.vcpuHour.from }) }));
+    if (t.pods) tiles.push(tile('t-pods', { word: T.pods, glyph: GL.pods, value: pods.length ? fill(W.pods, { n: pods.length, cpu: pods[0].cpu, memory: pods[0].memory }) : W.podsNone, sub: pods.length ? fill(W.kernelsIn, { n: pods[0].kernels.length, roles: [...new Set(pods[0].kernels.map((k) => k.role))].join(', ') }) : W.podsNoneSub, go: pods.length ? { sel: `pod:${pods[0].id}` } : { gedit: 'gcp-scale', tier: key } }));
+    if (m != null) tiles.push(tile('t-month', { word: T.month, glyph: GL.monthPods, value: usd(m), go: costsArea(D) ? { area: costsArea(D), sel: `tier:${key}` } : undefined, sub: m == null ? undefined : t.pods ? fill(T.monthPods, { hour: usd2(pods.reduce((a, p) => a + podHour(D, p.cpu, p.memory, key === 'request'), 0)) }) : T.monthFixed, pop: fill(T.monthPop, { vcpu: D.scale.bill.prices.vcpuHour.value, gib: D.scale.bill.prices.gibHour.value, from: D.scale.bill.prices.vcpuHour.from }) }));
     if (S.G.receipts[key]) tiles.push(receiptTile(D, S.G.receipts[key]));
     if (t.today) tiles.push(todayTile(D, key, t.today));
     tiles.push(...listTiles(S, D, t.classes, t.stages, t.capabilities));
@@ -352,31 +353,31 @@ export function gcpLensOf(S, D) {
     if (st) acts.push(btn('act:apply', { apply: st.id }, `${icon(D.surface.engineering.actions.apply.glyph)}<span>${esc(D.surface.engineering.actions.apply.word)}</span>`, 'act primary', !(st.pre && st.pre.digest === st.digest && st.pre.ok)));
   } else if (kind === 'pod' && key) {
     const t = tiersOf(D).find((x) => podsOf(S, D, x.id).some((p) => p.id === key)), p = podsOf(S, D, t.id).find((x) => x.id === key);
-    head = headOf({ glyph: 'cube', pic: picHtml(D, t.art, 'cube', 'medal-img'), title: p.id, sub: fill(W.podSub, { tier: t.word, zone: p.zone + 1, cpu: p.cpu, memory: p.memory }), tone: 'blue' });
+    head = headOf({ glyph: GL.pod, pic: picHtml(D, t.art, GL.cube, 'medal-img'), title: p.id, sub: fill(W.podSub, { tier: t.word, zone: p.zone + 1, cpu: p.cpu, memory: p.memory }), tone: 'blue' });
     for (const r of [...new Set(p.kernels.map((k) => k.role))]) {
       const ks = p.kernels.filter((k) => k.role === r), R = P.roles.find((/** @type {any} */ x) => x.role === r);
-      tiles.push(rowTile(`p-${r}`, { word: r, glyph: 'blocks', sub: `${fill(W.kernels, { n: ks.length })} · ${fill(W.rolePop, { role: r, ms: R?.answerTimeoutMs ?? '—' })}`, items: [...new Set(ks.map((k) => k.lang))].map((l) => { const Lg = D.scale.languages[l] ?? { word: l, glyph: 'braces' }, n = ks.filter((k) => k.lang === l).length; return { id: l, pic: picHtml(D, Lg.art, Lg.glyph ?? 'braces'), n, word: Lg.word, pop: fill(W.langPop, { n, lang: Lg.word, role: r }), go: { sel: `pod:${p.id}` } }; }) }));
+      tiles.push(rowTile(`p-${r}`, { word: r, glyph: GL.blocks, sub: `${fill(W.kernels, { n: ks.length })} · ${fill(W.rolePop, { role: r, ms: R?.answerTimeoutMs ?? '—' })}`, items: [...new Set(ks.map((k) => k.lang))].map((l) => { const Lg = D.scale.languages[l] ?? { word: l, glyph: GL.art }, n = ks.filter((k) => k.lang === l).length; return { id: l, pic: picHtml(D, Lg.art, Lg.glyph ?? GL.braces), n, word: Lg.word, pop: fill(W.langPop, { n, lang: Lg.word, role: r }), go: { sel: `pod:${p.id}` } }; }) }));
     }
-    tiles.push(tile('p-hour', { word: T.hour, glyph: 'calc', value: usd2(podHour(D, p.cpu, p.memory, t.id === 'request')), sub: T.hourSub }));
+    tiles.push(tile('p-hour', { word: T.hour, glyph: GL.hour, value: usd2(podHour(D, p.cpu, p.memory, t.id === 'request')), sub: T.hourSub }));
     tiles.push(tile('p-tier', { word: T.tier, glyph: t.glyph, pic: t.art ? picHtml(D, t.art, t.glyph, `tone-plain`) : undefined, value: t.word, go: { sel: `tier:${t.id}` } }));
   } else if (kind === 'class' && key) {
     const k = D.scale.classes.find((/** @type {any} */ x) => x.id === key), now = classNow(S, D, k), V = W.verdict[now.verdict];
     head = headOf({ glyph: k.glyph, title: `${k.id} · ${k.word}`, sub: k.sli, tone: V.tone === 'danger' ? 'red' : V.tone === 'ok' ? 'green' : 'blue' });
-    tiles.push(tile('k-objective', { word: T.objective, glyph: 'target', value: k.objective, sub: k.window }));
+    tiles.push(tile('k-objective', { word: T.objective, glyph: GL.target, value: k.objective, sub: k.window }));
     tiles.push(tile('k-now', { word: now.by === 'load' ? fill(W.by.load, { phase: phaseOf(S).word }) : W.by[now.by], glyph: V.glyph, value: `${V.word}${now.value == null ? '' : ` · ${valueOf(k, now.value)}`}`, sub: now.by === 'load' ? W.loadNote[k.id] ?? undefined : k.today?.note, tone: V.tone, pop: now.by === 'load' ? W.loadNote[k.id] ?? V.word : k.today?.note ?? k.observed }));
-    tiles.push(tile('k-observed', { word: T.observed, glyph: 'measure', value: cut(k.observed, 300, 10), pop: k.observed }));
+    tiles.push(tile('k-observed', { word: T.observed, glyph: GL.measure, value: cut(k.observed, 300, 10), pop: k.observed }));
     if (S.G.load) for (const p of S.G.load.phases) { const c = p.classes[k.id]; if (c) { const Vp = W.verdict[c.verdict]; tiles.push(tile(`k-load:${p.id}`, { word: p.word, glyph: p.glyph, value: `${Vp.word} · ${k.id === 'R' ? fill(W.load.inFlight, { n: c.value.toFixed(1) }) : valueOf(k, c.value)}`, tone: Vp.tone, go: { phase: p.id } })); } }
-    tiles.push(rowTile('k-tiers', { word: T.tiers, glyph: 'cluster', items: k.tiers.map((/** @type {string} */ id) => tierIcon(S, D, id)) }));
+    tiles.push(rowTile('k-tiers', { word: T.tiers, glyph: GL.cluster, items: k.tiers.map((/** @type {string} */ id) => tierIcon(S, D, id)) }));
     tiles.push(...listTiles(S, D, [], k.stages, []));
     acts.push(act(D, 'gcp-load', { gedit: 'gcp-load' }, { primary: !S.G.load }));
     extra = loadView(S, D);
   } else if (kind === 'stage' && key) {
     const st = D.scale.stages[Number(key)], ok = stageMet(S, D, st), V = W.stage[stageState(S, D, st)];
     head = headOf({ glyph: st.glyph, title: `${fill(W.stageN, st)} · ${st.word}`, sub: st.work, tone: ok ? 'green' : 'blue', chips: [chipOf(`state:${V.word}`, V.glyph, V.word, ok ? 'st-active' : 'sev-info', st.exit)] });
-    tiles.push(tile('st-exit', { word: T.exit, glyph: 'target', value: cut(st.exit, 300, 10), pop: st.exit, tone: ok ? 'ok' : 'plain' }));
+    tiles.push(tile('st-exit', { word: T.exit, glyph: GL.target, value: cut(st.exit, 300, 10), pop: st.exit, tone: ok ? 'ok' : 'plain' }));
     tiles.push(...conditionTiles(S, D, st.met, 0));
-    if (conditionsOf(st.met).some((c) => c.fact === 'elsewhere')) tiles.push(tile('st-elsewhere', { word: W.factWord, glyph: 'external', value: fill(W.facts.elsewhere, { repos: st.repos.join(', ') }), sub: W.elsewhereSub, tone: 'info' }));
-    tiles.push(tile('st-features', { word: T.features, glyph: 'contract', value: String(st.features.length), sub: cut(st.features[0] ?? '', 200, 10), pop: st.features.join('\n') }));
+    if (conditionsOf(st.met).some((c) => c.fact === 'elsewhere')) tiles.push(tile('st-elsewhere', { word: W.factWord, glyph: GL.elsewhere, value: fill(W.facts.elsewhere, { repos: st.repos.join(', ') }), sub: W.elsewhereSub, tone: 'info' }));
+    tiles.push(tile('st-features', { word: T.features, glyph: GL.contract, value: String(st.features.length), sub: cut(st.features[0] ?? '', 200, 10), pop: st.features.join('\n') }));
     tiles.push(...listTiles(S, D, st.classes, [], st.capabilities));
     if (st.met.fact === 'load-run' || st.capabilities.includes('run-declared-load-test')) acts.push(act(D, 'gcp-load', { gedit: 'gcp-load' }, { primary: !ok }));
     if (st.met.fact === 'service-active') acts.push(act(D, 'service', { go: 'catalogue' }, { primary: !ok }));
@@ -385,28 +386,28 @@ export function gcpLensOf(S, D) {
     const C = capOf(S, D, key), St = D.surface.engineering.status[C.status];
     head = headOf({ glyph: St.glyph, pic: C.art ? picHtml(D, C.art, St.glyph, 'medal-img') : undefined, title: key, sub: C.does, tone: C.status === 'exists' ? 'green' : 'blue' });
     tiles.push(capTile(D, key));
-    if (C.today) tiles.push(tile('gc-today', { word: D.surface.engineering.today, glyph: 'history', value: cut(C.today, 300, 10), pop: C.today }));
-    if (C.feature) tiles.push(tile('gc-feature', { word: T.feature, glyph: 'contract', value: C.feature }));
+    if (C.today) tiles.push(tile('gc-today', { word: D.surface.engineering.today, glyph: GL.today, value: cut(C.today, 300, 10), pop: C.today }));
+    if (C.feature) tiles.push(tile('gc-feature', { word: T.feature, glyph: GL.feature, value: C.feature }));
     extra += specLinkOf(S, D, specOf(S, D, key));
     const ts = tiersOf(D).filter((x) => x.capabilities.includes(key)), sts = D.scale.stages.filter((/** @type {any} */ x) => x.capabilities.includes(key));
-    if (C.art) tiles.push(tile('gc-provider', { word: T.provider, glyph: 'plug', pic: picHtml(D, C.art, 'plug'), value: C.art, sub: artWord(D, C.art), pop: fill(W.providerToday, { d: artWord(D, C.art) }) }));
-    if (ts.length) tiles.push(rowTile('gc-tiers', { word: T.tiers, glyph: 'cluster', items: ts.map((t) => tierIcon(S, D, t.id)) }));
+    if (C.art) tiles.push(tile('gc-provider', { word: T.provider, glyph: GL.plug, pic: picHtml(D, C.art, GL.plug), value: C.art, sub: artWord(D, C.art), pop: fill(W.providerToday, { d: artWord(D, C.art) }) }));
+    if (ts.length) tiles.push(rowTile('gc-tiers', { word: T.tiers, glyph: GL.cluster, items: ts.map((t) => tierIcon(S, D, t.id)) }));
     tiles.push(...listTiles(S, D, [], sts.map((/** @type {any} */ st) => st.n), []));
   } else {
     // Google Cloud itself: the cluster, its Pods, what it costs, what it finds, how its classes and stages stand.
     const fs = findingsAll(S, D), next = nextStage(S, D);
     const pods = tiersOf(D).reduce((a, t) => a + podsOf({ ...S, G: { ...S.G, at: null } }, D, t.id).length, 0);
     const met = D.scale.classes.filter((/** @type {any} */ k) => ['met', 'derived'].includes(classNow({ ...S, G: { ...S.G, at: null } }, D, k).verdict)).length;
-    head = headOf({ glyph: 'cloud', pic: picHtml(D, D.kinds.areas.gcp.art, 'cloud', 'medal-img'), title: W.title, sub: D.kinds.areas.gcp.about, tone: 'blue' });
-    tiles.push(tile('o-cluster', { word: T.cluster, glyph: 'cluster', value: P.cluster.cluster, sub: fill(T.clusterSub, { region: P.cluster.region, mode: P.cluster.mode, version: valuesOf(S, D, 'cluster').version }), go: { sel: 'tier:cluster' }, pop: `${P.cluster.project} · ${P.cluster.region}\n${P.cluster.origin}\n${fill(T.revision, { n: P.cluster.revision })}` }));
-    tiles.push(tile('o-pods', { word: T.pods, glyph: 'cube', value: String(pods), sub: fill(T.podsSub, { kernels: allKernels(D).length }), go: { sel: 'tier:request' } }));
-    tiles.push(tile('o-month', { word: T.month, glyph: 'calc', value: usd(platformMonth(S, D)), go: costsArea(D) ? { area: costsArea(D) } : undefined, sub: fill(T.monthSub, { floor: D.scale.bill.floor }), pop: tiersOf(D).filter((t) => monthOf(S, D, t.id) != null).map((t) => `${t.word}: ${usd(/** @type {number} */ (monthOf(S, D, t.id)))}`).join('\n') }));
-    tiles.push(tile('o-found', { word: T.found, glyph: 'finding', value: String(fs.length), sub: fill(T.foundSub, { danger: fs.filter((/** @type {any} */ f) => f.severity === 'danger').length, warn: fs.filter((/** @type {any} */ f) => f.severity === 'warn').length }), tone: fs.some((/** @type {any} */ f) => f.severity === 'danger') ? 'danger' : fs.length ? 'warn' : 'ok', go: fs[0] ? { sel: `tier:${fs[0].on[0]}` } : undefined, pop: fs.map((/** @type {any} */ f) => `${f.short}: ${f.title}`).join('\n') || T.foundNone }));
-    tiles.push(tile('o-classes', { word: T.classes, glyph: 'gauge', value: fill(T.classesValue, { met, n: D.scale.classes.length }), sub: W.by.staging, tone: met === D.scale.classes.length ? 'ok' : 'warn', go: { sel: `class:${D.scale.classes[0].id}` } }));
-    tiles.push(tile('o-next', { word: T.next, glyph: 'stages', value: next ? `${fill(W.stageN, next)} · ${next.word}` : T.allMet, sub: next ? cut(next.exit, 300, 10) : undefined, go: next ? { sel: `stage:${next.n}` } : undefined }));
-    tiles.push(tile('o-load', { word: T.load, glyph: 'measure', value: S.G.load ? fill(T.loadRan, { cost: S.G.load.cost.word }) : T.loadNone, sub: T.loadSub, go: { gedit: 'gcp-load' } }));
+    head = headOf({ glyph: GL.cloud, pic: picHtml(D, D.kinds.areas.gcp.art, GL.cloud, 'medal-img'), title: W.title, sub: D.kinds.areas.gcp.about, tone: 'blue' });
+    tiles.push(tile('o-cluster', { word: T.cluster, glyph: GL.cluster, value: P.cluster.cluster, sub: fill(T.clusterSub, { region: P.cluster.region, mode: P.cluster.mode, version: valuesOf(S, D, 'cluster').version }), go: { sel: 'tier:cluster' }, pop: `${P.cluster.project} · ${P.cluster.region}\n${P.cluster.origin}\n${fill(T.revision, { n: P.cluster.revision })}` }));
+    tiles.push(tile('o-pods', { word: T.pods, glyph: GL.pods, value: String(pods), sub: fill(T.podsSub, { kernels: allKernels(D).length }), go: { sel: 'tier:request' } }));
+    tiles.push(tile('o-month', { word: T.month, glyph: GL.calc, value: usd(platformMonth(S, D)), go: costsArea(D) ? { area: costsArea(D) } : undefined, sub: fill(T.monthSub, { floor: D.scale.bill.floor }), pop: tiersOf(D).filter((t) => monthOf(S, D, t.id) != null).map((t) => `${t.word}: ${usd(/** @type {number} */ (monthOf(S, D, t.id)))}`).join('\n') }));
+    tiles.push(tile('o-found', { word: T.found, glyph: GL.found, value: String(fs.length), sub: fill(T.foundSub, { danger: fs.filter((/** @type {any} */ f) => f.severity === 'danger').length, warn: fs.filter((/** @type {any} */ f) => f.severity === 'warn').length }), tone: fs.some((/** @type {any} */ f) => f.severity === 'danger') ? 'danger' : fs.length ? 'warn' : 'ok', go: fs[0] ? { sel: `tier:${fs[0].on[0]}` } : undefined, pop: fs.map((/** @type {any} */ f) => `${f.short}: ${f.title}`).join('\n') || T.foundNone }));
+    tiles.push(tile('o-classes', { word: T.classes, glyph: GL.classesValue, value: fill(T.classesValue, { met, n: D.scale.classes.length }), sub: W.by.staging, tone: met === D.scale.classes.length ? 'ok' : 'warn', go: { sel: `class:${D.scale.classes[0].id}` } }));
+    tiles.push(tile('o-next', { word: T.next, glyph: GL.stageN, value: next ? `${fill(W.stageN, next)} · ${next.word}` : T.allMet, sub: next ? cut(next.exit, 300, 10) : undefined, go: next ? { sel: `stage:${next.n}` } : undefined }));
+    tiles.push(tile('o-load', { word: T.load, glyph: GL.loadRan, value: S.G.load ? fill(T.loadRan, { cost: S.G.load.cost.word }) : T.loadNone, sub: T.loadSub, go: { gedit: 'gcp-load' } }));
     const st = S.X.staged.filter((/** @type {any} */ c) => c.area === 'gcp');
-    tiles.push(tile('o-staged', { word: D.surface.engineering.legend.staged, glyph: 'proposal', value: String(st.length), sub: st.map((/** @type {any} */ c) => c.full).join(', ') || D.surface.engineering.tiles.stagedNone, go: { panel: 'changes' } }));
+    tiles.push(tile('o-staged', { word: D.surface.engineering.legend.staged, glyph: GL.stagedNone, value: String(st.length), sub: st.map((/** @type {any} */ c) => c.full).join(', ') || D.surface.engineering.tiles.stagedNone, go: { panel: 'changes' } }));
     acts.push(act(D, 'gcp-load', { gedit: 'gcp-load' }, { primary: !S.G.load }));
     const within = Object.keys(D.kinds.areas).find((k) => D.kinds.areas[k]?.within === S.area && D.kinds.areas[k].kind === 'files');
     if (within) acts.push(act(D, 'opentofu', { area: within }));
@@ -431,7 +432,7 @@ export function gcpEditorOf(S, D) {
   if (ed.id === 'gcp-load') {
     const cost = costOf(D, f.cost ?? S.G.cost);
     const loads = D.scale.load.loads.map((/** @type {any} */ l) => `<li>${icon(l.glyph)}<b>${esc(l.word)}</b><span>${esc(fill(W.load.rps, { n: rpsOf(D, l) < 10 ? rpsOf(D, l).toFixed(2) : num(rpsOf(D, l)) }))}</span></li>`).join('');
-    return `<div class="editor eg-editor gp-editor" data-editor="gcp-load">${h(E.load.title, 'measure')}<p class="ed-note">${icon('info')}${esc(fill(E.load.note, D.scale.load.users))}</p><div class="eg-cols"><div class="eg-col"><div class="fld"><span>${esc(E.load.cost)}</span>${choices(S, 'cost', D.scale.load.costs.map((/** @type {any} */ c) => ({ value: c.id, word: c.word })))}</div><p class="ed-note">${icon(cost.kind === 'measured' ? 'measure' : 'target')}${esc(fill(E.load.costIs, { s: secs(cost.seconds), cpu: secs(cost.cpuSeconds), kind: W.kinds[cost.kind] }))}</p><ul class="gp-loads">${loads}</ul></div><div class="eg-col">${stepsOf(S, D, { area: 'gcp', verb: 'load' }, { checked: true, pre: false })}${foot(btn('run', { gload: true }, `${icon('play')}<span>${esc(E.load.run)}</span>`, 'act primary'))}</div></div></div>`;
+    return `<div class="editor eg-editor gp-editor" data-editor="gcp-load">${h(E.load.title, GL.measure)}<p class="ed-note">${icon(GL.load)}${esc(fill(E.load.note, D.scale.load.users))}</p><div class="eg-cols"><div class="eg-col"><div class="fld"><span>${esc(E.load.cost)}</span>${choices(S, 'cost', D.scale.load.costs.map((/** @type {any} */ c) => ({ value: c.id, word: c.word })))}</div><p class="ed-note">${icon(cost.kind === 'measured' ? GL.measure : GL.target)}${esc(fill(E.load.costIs, { s: secs(cost.seconds), cpu: secs(cost.cpuSeconds), kind: W.kinds[cost.kind] }))}</p><ul class="gp-loads">${loads}</ul></div><div class="eg-col">${stepsOf(S, D, { area: 'gcp', verb: 'load' }, { checked: true, pre: false })}${foot(btn('run', { gload: true }, `${icon(GL.run)}<span>${esc(E.load.run)}</span>`, 'act primary'))}</div></div></div>`;
   }
   // A tier's settings, each a row of choices; beside them what the change would do: its plan, the findings it would stand on, its cost.
   const tier = ed.key, t = tierOf(D, tier), was = valuesOf(S, D, tier);
@@ -443,14 +444,14 @@ export function gcpEditorOf(S, D) {
   const found = findingsOn(S, D, tier, now);
   const wasM = monthOf(S, D, tier), nowM = monthOf({ ...S, G: { ...S.G, set: { ...S.G.set, [tier]: now } } }, D, tier);
   const PW = D.surface.engineering.plan;
-  const planList = plan.length ? `<ul class="eg-pre-rows gp-plan">${plan.map((r) => `<li class="op-${r.op}">${icon(PW[r.op].glyph)}<b>${esc(`${PW[r.op].mark} ${r.addr}`)}</b><span>${esc(r.settings.map((s) => `${s[0]}: ${s[1]} → ${s[2]}`).join(' · '))}</span></li>`).join('')}</ul>` : `<p class="ed-note">${icon('equal')}${esc(E.scale.same)}</p>`;
-  const foundList = found.length ? `<ul class="ac-would">${found.map((/** @type {any} */ r) => `<li class="sev-${r.severity}">${icon(D.checks.severity[r.severity].glyph)}<b>${esc(r.short)}</b><span>${esc(r.title)}</span></li>`).join('')}</ul>` : `<p class="ed-note eg-ok">${icon('check-circle')}${esc(E.scale.none)}</p>`;
-  const cost = wasM != null || nowM != null ? `<p class="ed-note gp-cost">${icon('calc')}${esc(fill(E.scale.cost, { was: wasM == null ? '—' : usd(wasM), now: nowM == null ? '—' : usd(nowM) }))}</p>` : '';
-  const pre = ed.pre ? (stale ? `<p class="ed-note eg-stale">${icon('stale')}${esc(D.surface.engineering.editors.stale)}</p>` : `<div class="ac-run eg-pre" data-t="preflight"><p class="ac-run-h">${icon('rehearsal')}<b>${esc(E.scale.planned)}</b><span>${esc(fill(D.surface.engineering.pre.sub, { run: ed.pre.run.slice(0, 8), ms: ed.pre.ms }))}</span></p><p class="ed-note ${ed.pre.ok ? 'eg-ok' : 'eg-stale'}">${icon(ed.pre.ok ? 'check-circle' : 'refused')}${esc(ed.pre.ok ? E.scale.planOk : fill(E.scale.planNo, { list: found.filter((/** @type {any} */ r) => r.severity === 'danger').map((/** @type {any} */ r) => r.short).join(', ') }))}</p><p class="ed-note">${icon('info')}${esc(D.surface.engineering.pre.simulated)}</p></div>`) : '';
+  const planList = plan.length ? `<ul class="eg-pre-rows gp-plan">${plan.map((r) => `<li class="op-${r.op}">${icon(PW[r.op].glyph)}<b>${esc(`${PW[r.op].mark} ${r.addr}`)}</b><span>${esc(r.settings.map((s) => `${s[0]}: ${s[1]} → ${s[2]}`).join(' · '))}</span></li>`).join('')}</ul>` : `<p class="ed-note">${icon(GL.same)}${esc(E.scale.same)}</p>`;
+  const foundList = found.length ? `<ul class="ac-would">${found.map((/** @type {any} */ r) => `<li class="sev-${r.severity}">${icon(D.checks.severity[r.severity].glyph)}<b>${esc(r.short)}</b><span>${esc(r.title)}</span></li>`).join('')}</ul>` : `<p class="ed-note eg-ok">${icon(GL.none)}${esc(E.scale.none)}</p>`;
+  const cost = wasM != null || nowM != null ? `<p class="ed-note gp-cost">${icon(GL.cost)}${esc(fill(E.scale.cost, { was: wasM == null ? '—' : usd(wasM), now: nowM == null ? '—' : usd(nowM) }))}</p>` : '';
+  const pre = ed.pre ? (stale ? `<p class="ed-note eg-stale">${icon(GL.stale)}${esc(D.surface.engineering.editors.stale)}</p>` : `<div class="ac-run eg-pre" data-t="preflight"><p class="ac-run-h">${icon(GL.rehearsal)}<b>${esc(E.scale.planned)}</b><span>${esc(fill(D.surface.engineering.pre.sub, { run: ed.pre.run.slice(0, 8), ms: ed.pre.ms }))}</span></p><p class="ed-note ${ed.pre.ok ? 'eg-ok' : 'eg-stale'}">${icon(ed.pre.ok ? GL.planOk : GL.planNo)}${esc(ed.pre.ok ? E.scale.planOk : fill(E.scale.planNo, { list: found.filter((/** @type {any} */ r) => r.severity === 'danger').map((/** @type {any} */ r) => r.short).join(', ') }))}</p><p class="ed-note">${icon(GL.simulated)}${esc(D.surface.engineering.pre.simulated)}</p></div>`) : '';
   const steps = stepsOf(S, D, { area: 'gcp', verb: t.verb }, { checked: !found.some((/** @type {any} */ r) => r.severity === 'danger'), pre: held });
   const pass = held && ed.pre.ok;
-  const last = foot(`${btn('plan', { gplan: true }, `${icon('rehearsal')}<span>${esc(E.scale.plan)}</span>`, `act${pass ? '' : ' primary'}`, !plan.length)}${btn('stage', { gstage: true }, `${icon('proposal')}<span>${esc(D.surface.engineering.editors.stage)}</span>`, `act${pass ? ' primary' : ''}`, !pass)}`);
-  return `<div class="editor eg-editor gp-editor" data-editor="gcp-scale">${h(fill(E.scale.title, { tier: t.word }), 'sliders')}<p class="ed-note">${icon('info')}${esc(E.scale.note)}</p><div class="eg-cols"><div class="eg-col">${fields}</div><div class="eg-col"><h4 class="gp-h">${esc(E.scale.changes)}</h4>${planList}${foundList}${cost}${pre}${steps}${last}</div></div></div>`;
+  const last = foot(`${btn('plan', { gplan: true }, `${icon(GL.plan)}<span>${esc(E.scale.plan)}</span>`, `act${pass ? '' : ' primary'}`, !plan.length)}${btn('stage', { gstage: true }, `${icon(GL.stage)}<span>${esc(D.surface.engineering.editors.stage)}</span>`, `act${pass ? ' primary' : ''}`, !pass)}`);
+  return `<div class="editor eg-editor gp-editor" data-editor="gcp-scale">${h(fill(E.scale.title, { tier: t.word }), GL.sliders)}<p class="ed-note">${icon(GL.scale)}${esc(E.scale.note)}</p><div class="eg-cols"><div class="eg-col">${fields}</div><div class="eg-col"><h4 class="gp-h">${esc(E.scale.changes)}</h4>${planList}${foundList}${cost}${pre}${steps}${last}</div></div></div>`;
 }
 
 // ------------------------------------------------------------------ the one step for Google Cloud's commands
@@ -515,7 +516,7 @@ export function gcpPopupOf(S, D, t) {
   const { kind, key } = partOf(t);
   /** @type {[string, string][]} */
   const rows = [];
-  let title = key ?? '', g = 'info';
+  let title = key ?? '', g = GL.info;
   /** @type {string | undefined} */
   let art;
   /** @type {string[]} */
@@ -532,7 +533,7 @@ export function gcpPopupOf(S, D, t) {
     const tr = tiersOf(D).find((x) => podsOf(S, D, x.id).some((p) => p.id === key));
     const p = tr ? podsOf(S, D, tr.id).find((x) => x.id === key) : null;
     if (!p || !tr) return '';
-    title = p.id; g = 'cube';
+    title = p.id; g = GL.cube;
     rows.push([W.tiles.tier, tr.word], [W.zoneWord, String(p.zone + 1)], [W.tiles.size, `${p.cpu} vCPU · ${p.memory} GiB`], [W.tiles.kernels, [...new Set(p.kernels.map((k) => k.role))].map((r) => `${r} ${p.kernels.filter((k) => k.role === r).length}`).join('\n')]);
   } else if (kind === 'class' && key) {
     const k = D.scale.classes.find((/** @type {any} */ x) => x.id === key), now = classNow(S, D, k);

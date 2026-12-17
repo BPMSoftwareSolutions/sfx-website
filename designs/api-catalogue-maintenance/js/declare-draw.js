@@ -21,6 +21,7 @@ import { sejOf } from './sej-view.js';
 import { fixtureHtmlOf, linkedRevealHtmlOf, revealOfDoc } from '../../circuit-maintenance/js/sej-strip.js';
 import { fill } from './sql.js';
 import { runOf, sourceOfCommand, bindingsOf, docOf, providedTo, writtenOf, canonical, writingsOf, bindEdits, checksOf, commandRun, declOf, declStatus, digestOf, findingsOf, providersOf, worldOf, writingOf } from './declare.js';
+import GL from '../data/glyphs.json' with { type: 'json' };
 
 /** The tabs of the editor, in the order the person goes through them (data/flow.json). @param {any} D @returns {string[]} */
 export const tabsOf = (D) => D.flow.tabs.map((/** @type {any} */ t) => t.id);
@@ -81,7 +82,7 @@ export function declareCommit(T, D, S, need) {
 
 /** A line of chips naming the provider each step binds. @param {any} D @param {any} W @param {any} dec */
 function providersTile(D, W, dec) {
-  const rows = providersOf(D, dec).map((p) => `<li class="${p.known ? 'ok' : 'no'}">${icon(p.known ? 'check-circle' : 'alert')}<b>${esc(p.step)}</b><span>${esc(W.provider[p.kind])}</span><code>${esc(p.id)}</code>${p.digest ? `<small>${esc(short(p.digest))}</small>` : ''}</li>`).join('');
+  const rows = providersOf(D, dec).map((p) => `<li class="${p.known ? 'ok' : 'no'}">${icon(p.known ? GL.checkCircle : GL.alert)}<b>${esc(p.step)}</b><span>${esc(W.provider[p.kind])}</span><code>${esc(p.id)}</code>${p.digest ? `<small>${esc(short(p.digest))}</small>` : ''}</li>`).join('');
   return `<div class="fld"><span>${esc(W.providers)}</span><ul class="cn-proves">${rows}</ul></div>`;
 }
 
@@ -101,9 +102,9 @@ const PANELS = {
   spec: ({ D, w }) => specHtmlOf(D, w?.feature),
   reveal: ({ D, ed, w }) => (ed.part && w ? revealHtmlOf(D, circuitDocOfSej(w), ed.part, w.feature, w.id) : ''),
   findings: ({ D, dec }) => findingsHtmlOf(D, dec),
-  resolve: ({ W, open }) => (open ? `<div class="fld">${btn('decl:resolve', { declResolve: true }, `${icon('braces')}<span>${esc(W.write.resolve)}</span>`, 'act primary')}</div>` : ''),
-  said: ({ W, ed, open }) => (open && ed.said ? `<p class="ed-note">${icon('alert')}${esc(W.write.said[ed.said])}</p>` : ''),
-  resolved: ({ W, last, k }) => (last ? `<p class="ed-note" data-resolved="${k}">${icon('check-circle')}${esc(last.step ? fill(last.step.provider ? W.write.request : W.write.value, { name: last.step.name, provider: last.step.provider ?? '' }) : last.outcome ? fill(W.write.selection, { id: last.outcome.id }) : fill(W.write[Object.keys(last)[0]], Object.values(last)[0]))}</p>` : ''),
+  resolve: ({ W, open }) => (open ? `<div class="fld">${btn('decl:resolve', { declResolve: true }, `${icon(GL.resolve)}<span>${esc(W.write.resolve)}</span>`, 'act primary')}</div>` : ''),
+  said: ({ W, ed, open }) => (open && ed.said ? `<p class="ed-note">${icon(GL.said)}${esc(W.write.said[ed.said])}</p>` : ''),
+  resolved: ({ W, last, k }) => (last ? `<p class="ed-note" data-resolved="${k}">${icon(GL.request)}${esc(last.step ? fill(last.step.provider ? W.write.request : W.write.value, { name: last.step.name, provider: last.step.provider ?? '' }) : last.outcome ? fill(W.write.selection, { id: last.outcome.id }) : fill(W.write[Object.keys(last)[0]], Object.values(last)[0]))}</p>` : ''),
   languages: ({ D, W, k, f }) => (k ? languageRow(D, W, [f.given, f.answers]) : ''),
   'fixture-pick': ({ W, ed, w, k }) => (k ? `<div class="fld"><span>${esc(W.write.previewOn)}</span><div class="opts">${w.examples.map((/** @type {any} */ x, /** @type {number} */ n) => btn(`decl:fx:${n}`, { declFx: n }, `<span>${esc(fill(W.write.fixture, { n: n + 1, outcome: x.expect.outcome }))}</span>`, `opt${ed.fx === n ? ' on' : ''}`)).join('')}</div></div>` : ''),
   // The circuit lit along the picked fixture's run: each call's port and provider as its request and mocked answer held, a break lit where it was caught.
@@ -124,12 +125,12 @@ const PANELS = {
     return `<div class="fld ac-circuit" data-fixture-circuit="${esc(ex.label)}"><span>${esc(fill(W.fixtures.circuit, { label: ex.label }))}</span>${engineSvg(D, doc, lit, false, kernels)}</div>`;
   },
   fixtures: ({ D, W, w }) => `<p class="ed-note">${esc(W.fixtures.note)}</p>${(w?.examples ?? []).map((/** @type {any} */ ex) => fixtureView(D, runOf(D, w, ex))).join('')}`,
-  checks: ({ W, checks }) => `<p class="ed-note">${esc(W.checks.note)}</p><ul class="cn-proves">${checks.map((c) => `<li class="${c.ok ? 'ok' : 'no'}">${icon(c.ok ? 'check-circle' : 'alert', c.ok ? 'tone-ok' : 'tone-warn')}<span>${esc(fill(W.checks[c.id][c.ok ? 'ok' : 'no'], c.found))}</span></li>`).join('')}</ul>`,
+  checks: ({ W, checks }) => `<p class="ed-note">${esc(W.checks.note)}</p><ul class="cn-proves">${checks.map((c) => `<li class="${c.ok ? 'ok' : 'no'}">${icon(c.ok ? GL.checkCircle : GL.alert, c.ok ? 'tone-ok' : 'tone-warn')}<span>${esc(fill(W.checks[c.id][c.ok ? 'ok' : 'no'], c.found))}</span></li>`).join('')}</ul>`,
   'note-bind': ({ W, dec }) => `<p class="ed-note">${esc(dec.bind ? fill(W.bind.note, { command: dec.command, id: dec.id }) : fill(W.bind.noteProvider, { id: dec.id, by: dec.providerOf.declaration, step: dec.providerOf.step }))}</p>`,
   digest: ({ D, W, dec }) => `<div class="fld"><span>${esc(W.bind.digest)}</span>${inlineOf(D, digestOf(dec))}</div>`,
   fractal: ({ S, D, W, dec }) => {
     const fr = bindingsOf(S, D, dec);
-    return [...(fr.length ? [] : [`<div class="fld ac-fractal" data-fractal="ready"><span>${icon('connect')}${esc(fill(W.bind.fractal.ready, { id: dec.id, by: dec.providerOf?.declaration ?? '', step: dec.providerOf?.step ?? '' }))}</span><div class="ac-pair"><figure>${engineSvg(D, docOf(D.flow, dec))}</figure></div></div>`]), ...fr.map((x) => fractalOf(D, W, x))];
+    return [...(fr.length ? [] : [`<div class="fld ac-fractal" data-fractal="ready"><span>${icon(GL.ready)}${esc(fill(W.bind.fractal.ready, { id: dec.id, by: dec.providerOf?.declaration ?? '', step: dec.providerOf?.step ?? '' }))}</span><div class="ac-pair"><figure>${engineSvg(D, docOf(D.flow, dec))}</figure></div></div>`]), ...fr.map((x) => fractalOf(D, W, x))];
   },
 };
 
@@ -142,8 +143,8 @@ export function declareEditorOf(S, D) {
   const tabs = `<div class="opts" role="tablist">${tabsOf(D).map((t) => btn(`decl:tab:${t}`, { declTab: t }, `${icon(W.tabs[t].glyph)}<span>${esc(W.tabs[t].word)}</span>`, `opt${ed.tab === t ? ' on' : ''}`)).join('')}</div>`;
   const body = F.tabs.find((/** @type {any} */ t) => t.id === ed.tab).panels.flatMap((/** @type {string} */ p) => PANELS[p](x));
   const off = !stageable(S, D);
-  const foot = `<div class="ed-foot">${btn('cancel', { cancel: true }, `<span>${esc(D.surface.editors.cancel)}</span>`, 'act ghost')}${btn('ok', { commit: true }, `${icon('check')}<span>${esc(W.ok)}</span>`, 'act primary', off)}</div>`;
-  return `<div class="editor" data-editor="declare"><h3>${icon('compose')}${esc(fill(W.title, { id: dec.id, command: dec.command }))}</h3>${tabs}${specLinkOf(S, D, w?.feature)}${body.join('')}${off ? `<p class="ed-note">${icon('info')}${esc(W.wait)}</p>` : ''}${foot}</div>`;
+  const foot = `<div class="ed-foot">${btn('cancel', { cancel: true }, `<span>${esc(D.surface.editors.cancel)}</span>`, 'act ghost')}${btn('ok', { commit: true }, `${icon(GL.ok)}<span>${esc(W.ok)}</span>`, 'act primary', off)}</div>`;
+  return `<div class="editor" data-editor="declare"><h3>${icon(GL.compose)}${esc(fill(W.title, { id: dec.id, command: dec.command }))}</h3>${tabs}${specLinkOf(S, D, w?.feature)}${body.join('')}${off ? `<p class="ed-note">${icon(GL.wait)}${esc(W.wait)}</p>` : ''}${foot}</div>`;
 }
 
 // ------------------------------------------------------------------ the run
@@ -153,7 +154,7 @@ export function runBlockOf(S, D, dec) {
   const W = D.surface.consumer.declare.run, served = declStatus(S, dec.id) === 'served';
   const R = commandRun(D, S.E.circuits[dec.command], dec, served);
   const say = R.holds ? fill(W.holds, { step: R.at, id: dec.id, code: R.code }) : fill(W.ends, { outcome: R.selected ?? '', command: dec.command });
-  return `<div class="ac-run" data-run="${esc(dec.command)}" data-held="${R.holds}"><p class="ac-run-h">${icon(R.holds ? 'alert' : 'check-circle')}<b>${esc(fill(W.title, { command: dec.command }))}</b><span>${esc(say)}</span></p>${sejOf(D, { program: R.program, input: dec.run.input, answers: R.answers, handed: 'run', title: fill(W.sej, { command: dec.command }) })}<p class="ed-note">${icon('info')}${esc(cut(W.simulated, 300, 10))}</p></div>`;
+  return `<div class="ac-run" data-run="${esc(dec.command)}" data-held="${R.holds}"><p class="ac-run-h">${icon(R.holds ? GL.alert : GL.checkCircle)}<b>${esc(fill(W.title, { command: dec.command }))}</b><span>${esc(say)}</span></p>${sejOf(D, { program: R.program, input: dec.run.input, answers: R.answers, handed: 'run', title: fill(W.sej, { command: dec.command }) })}<p class="ed-note">${icon(GL.simulated)}${esc(cut(W.simulated, 300, 10))}</p></div>`;
 }
 
 
@@ -172,7 +173,7 @@ export const fixtureView = (D, run) => fixtureHtmlOf(run, { D: D.engine, W: D.su
 /** A part of a circuit revealed: its SEJ (revealOfDoc) beside the piece of its feature spec it comes from, linked (linkedRevealHtmlOf). @param {any} D @param {any} doc @param {string} part @param {any} spec @param {string} cap */
 export function revealHtmlOf(D, doc, part, spec, cap) {
   const W = D.surface.consumer.declare.component, r = revealOfDoc(doc, part);
-  const body = r.expression ? codeOf(D, r.expression) : `${r.binding ? codeOf(D, r.binding) : ''}<p class="ed-note">${icon('info')}${esc(W.none)}</p>`;
+  const body = r.expression ? codeOf(D, r.expression) : `${r.binding ? codeOf(D, r.binding) : ''}<p class="ed-note">${icon(GL.info)}${esc(W.none)}</p>`;
   const sej = `<div class="fld sej" data-sej data-part="${esc(part)}"><span>${esc(fill(W.title, { part: part.split(':').slice(1).join(':'), command: cap }))}</span>${body}</div>`;
   return linkedRevealHtmlOf(specOfPart(spec, part, { requestSuffix: D.engine.sej.derives.requestSuffix }), sej, { D: D.engine, W: D.surface.feature, paint: (l, t) => paintOf(D, l, t), icon });
 }
@@ -201,12 +202,12 @@ export const specsNaming = (S, D, id) => [...new Set([...Object.keys(D.features)
 export function specLinkOf(S, D, spec) {
   if (!spec) return '';
   const t = toolOfFeature(spec), W = D.surface.consumer.declare.feature, ins = Object.entries(t.inputSchema.properties).map(([k, v]) => `${k}${/** @type {any} */ (v).description ? ` · ${/** @type {any} */ (v).description}` : ''}`).join('\n');
-  const body = `${icon('outline')}<b>${esc(t.name)}</b><span>${esc(cut(t.description, 600, 10))}</span>`;
+  const body = `${icon(GL.outline)}<b>${esc(t.name)}</b><span>${esc(cut(t.description, 600, 10))}</span>`;
   return `<div class="fld ac-speclink" data-spec-of="${esc(t.name)}" title="${esc(ins || W.noInput)}"><span>${esc(W.link)}</span>${S.E.circuits[t.name] && S.cap !== t.name ? btn(`spec:${t.name}`, { open: t.name }, body, 'opt') : `<p class="ed-note">${body}</p>`}</div>`;
 }
 
 /** A popup's line for a capability with a spec: the tool it is offered as. @param {any} spec */
-export const specPopOf = (spec) => (spec ? `<p class="ac-pop-spec" data-spec-of="${esc(spec.id)}">${icon('outline')}${esc(cut(toolOfFeature(spec).description, 300, 10))}</p>` : '');
+export const specPopOf = (spec) => (spec ? `<p class="ac-pop-spec" data-spec-of="${esc(spec.id)}">${icon(GL.outline)}${esc(cut(toolOfFeature(spec).description, 300, 10))}</p>` : '');
 
 /** Where a capability's feature spec and its SEJ disagree, each finding at its level in its words (data/sej.json feature.rules, surface.json feature.rules). @param {any} D @param {any} dec @param {any} [src] */
 export function findingsHtmlOf(D, dec, src = dec.source) {
@@ -235,13 +236,13 @@ export function engineSvg(D, doc, lit = [], open = false, kernels = undefined) {
 /** The circuit the first k expressions resolve into, drawn, the parts the last one created lit. @param {any} D @param {any} W @param {any} dec @param {number} k */
 export function circuitPanel(D, W, dec, k) {
   const F = D.flow, now = docOf(F, dec, k), before = docOf(F, dec, Math.max(0, k - 1)), was = new Set(before ? partsOf(D, before) : []), lit = k && now ? partsOf(D, now).filter((t) => !was.has(t)) : [];
-  return `<div class="fld ac-circuit" data-circuit-of="${esc(dec.id)}" data-written="${k}"><span>${esc(W.write.circuit)}</span>${k ? '' : `<p class="ed-note">${icon('info')}${esc(W.write.empty)}</p>`}${now ? engineSvg(D, now, lit, true) : ''}</div>`;
+  return `<div class="fld ac-circuit" data-circuit-of="${esc(dec.id)}" data-written="${k}"><span>${esc(W.write.circuit)}</span>${k ? '' : `<p class="ed-note">${icon(GL.empty)}${esc(W.write.empty)}</p>`}${now ? engineSvg(D, now, lit, true) : ''}</div>`;
 }
 
 /** What a binding looks like drawn: the circuit before and after, the capability arrived in the slot of the call step through its port. @param {any} D @param {any} W any binding of bindingsOf */
 function fractalOf(D, W, b) {
   const lit = [`operation:${b.step}`, `slot:${b.binding.slot}`, `provider:${b.binding.provider}`];
-  return `<div class="fld ac-fractal" data-fractal="${esc(b.kind)}" data-step="${esc(b.step)}" data-provider="${esc(b.binding.provider)}" data-slot="${esc(b.binding.slot)}" data-platform="${esc(b.binding.platform)}" data-port="${esc(b.binding.port)}"><span>${icon('connect')}${esc(fill(W.bind.fractal[b.kind], { provider: b.provider, of: b.of, step: b.step }))}</span><p class="ed-note">${esc(fill(W.bind.arrives, b.binding))}</p><div class="ac-pair"><figure data-before>${engineSvg(D, b.before)}<figcaption>${esc(D.surface.editors.sej.before)}</figcaption></figure><figure data-after>${engineSvg(D, b.after, lit)}<figcaption>${esc(D.surface.editors.sej.after)}</figcaption></figure></div></div>`;
+  return `<div class="fld ac-fractal" data-fractal="${esc(b.kind)}" data-step="${esc(b.step)}" data-provider="${esc(b.binding.provider)}" data-slot="${esc(b.binding.slot)}" data-platform="${esc(b.binding.platform)}" data-port="${esc(b.binding.port)}"><span>${icon(GL.fractal)}${esc(fill(W.bind.fractal[b.kind], { provider: b.provider, of: b.of, step: b.step }))}</span><p class="ed-note">${esc(fill(W.bind.arrives, b.binding))}</p><div class="ac-pair"><figure data-before>${engineSvg(D, b.before)}<figcaption>${esc(D.surface.editors.sej.before)}</figcaption></figure><figure data-after>${engineSvg(D, b.after, lit)}<figcaption>${esc(D.surface.editors.sej.after)}</figcaption></figure></div></div>`;
 }
 
 /** The languages a value names, each with its mark. @param {any} D @param {any} v @returns {string[]} */
@@ -256,5 +257,5 @@ export function languagesIn(D, v) {
 /** A row of language marks, each drawn with the language's own mark. @param {any} D @param {any} W @param {any} v */
 export function languageRow(D, W, v) {
   const ks = languagesIn(D, v);
-  return ks.length ? `<div class="fld"><span>${esc(W.languages)}</span><span class="cn-ks">${ks.map((k) => { const Lg = D.scale.languages[k]; return `<span class="cn-k" data-language="${esc(k)}" title="${esc(Lg.word)}">${picHtml(D, Lg.art, 'braces')}<b>${esc(Lg.word)}</b></span>`; }).join('')}</span></div>` : '';
+  return ks.length ? `<div class="fld"><span>${esc(W.languages)}</span><span class="cn-ks">${ks.map((k) => { const Lg = D.scale.languages[k]; return `<span class="cn-k" data-language="${esc(k)}" title="${esc(Lg.word)}">${picHtml(D, Lg.art, GL.braces)}<b>${esc(Lg.word)}</b></span>`; }).join('')}</span></div>` : '';
 }

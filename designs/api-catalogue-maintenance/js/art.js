@@ -13,6 +13,7 @@
  */
 import { esc, glyph } from '../../circuit-maintenance/js/draw.js';
 import { btn, icon } from '../../circuit-maintenance/js/lens.js';
+import GL from '../data/glyphs.json' with { type: 'json' };
 
 /** @param {any} D @param {string | undefined | null} id @returns {{ kind: string, description: string, url: string, name?: string, plate?: string } | null} */
 const artOf = (D, id) => (id ? D.art?.[id] ?? null : null);
@@ -48,4 +49,4 @@ export function rowTile(t, v) {
  * A row of choices, as the circuit maintenance design's own, each choice with the picture it names (a product's logo) before its words.
  * @param {any} S @param {any} D @param {string} name @param {{ value: any, word: string, art?: string }[]} opts
  */
-export const picChoices = (S, D, name, opts) => `<div class="opts" role="radiogroup">${opts.map((o) => btn(`opt:${name}:${o.value}`, { opt: { name, value: o.value } }, `${o.art ? picHtml(D, o.art, 'sliders') : ''}<span>${esc(o.word)}</span>`, `opt${S.form[name] === o.value ? ' on' : ''}`)).join('')}</div>`;
+export const picChoices = (S, D, name, opts) => `<div class="opts" role="radiogroup">${opts.map((o) => btn(`opt:${name}:${o.value}`, { opt: { name, value: o.value } }, `${o.art ? picHtml(D, o.art, GL.sliders) : ''}<span>${esc(o.word)}</span>`, `opt${S.form[name] === o.value ? ' on' : ''}`)).join('')}</div>`;

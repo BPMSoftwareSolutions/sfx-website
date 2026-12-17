@@ -45,6 +45,7 @@ import { addressOf, answersOf, inspectKey, boardCoherence } from '../js/inspect.
 import { opFits } from '../../circuit-maintenance/js/draw.js';
 import { apply, begin, beatsOf, boardSource, docFixtures, fixtureRuns, givenOf, initial, runnable, shellHtml, sourceBoard, sourcesAt, targets, typeIn, viaOf } from '../js/view.js';
 import { holdIntegration, integrationHolds } from '../../../docs/integration/scripts/coverage.mjs';
+import { glyphCheck } from '../../circuit-maintenance/scripts/glyph-check.mjs';
 
 const t0 = Date.now();
 const D = JSON.parse(JSON.stringify(bundle()));
@@ -68,7 +69,8 @@ const Cw = D.surface.catalogue, Cd = D.catalogue;
 named.push(...Cd.consumers.map((/** @type {any} */ c) => c.glyph), ...Cw.questions.map((/** @type {any} */ q) => q.glyph), ...Object.values(Cw.inspection.groups).map((/** @type {any} */ c) => c.glyph), ...Cd.declarations.map((/** @type {any} */ d) => d.glyph), ...Cd.decision.map((/** @type {any} */ d) => d.glyph));
 // The IDE's: its panes, its groups, the steps of a press, its findings, what the agent looked at, and each project's.
 named.push(D.ide.view.glyph, ...D.ide.panes.map((/** @type {any} */ p) => p.glyph), ...[D.ide.board.groups, D.ide.path.kinds, D.ide.findings, D.ide.dock.evidence].flatMap((x) => Object.values(x).map((/** @type {any} */ y) => y.glyph)), ...Object.values(D.projects).flatMap((/** @type {any} */ p) => [p.glyph, ...p.operations, ...p.intent.properties].map((x) => (typeof x === 'string' ? x : x.glyph))));
-for (const f of ['js/view.js', 'js/review.js', 'js/catalogue.js', 'js/ide.js', 'js/inspect.js']) for (const x of fs.readFileSync(path.join(DESIGN, f), 'utf8').matchAll(/icon\('([a-z-]+)'\)/g)) named.push(x[1]);
+// The code names roles of data/glyphs.json, never glyphs (circuit maintenance's glyph guard), and every role's glyph is the sprite's.
+{ const found = await glyphCheck(DESIGN); ok(found.length === 0, `every glyph is a role of data/glyphs.json:\n  ${found.join('\n  ')}`); }
 // The inspection's: its view, its three questions and their states, the file's verdicts, the pair and every role.
 const Wi = D.inspect;
 named.push(Wi.view.glyph, Wi.pair.glyph, ...Object.values(Wi.questions).flatMap((/** @type {any} */ q) => [q.glyph, ...Object.values(q.states).map((/** @type {any} */ x) => x.glyph)]), ...Object.values(Wi.file).map((/** @type {any} */ x) => x.glyph), ...Object.values(Wi.roles).map((/** @type {any} */ x) => x.glyph));

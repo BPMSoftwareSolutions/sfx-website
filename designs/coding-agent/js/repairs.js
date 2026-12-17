@@ -21,6 +21,7 @@ import { esc, icon, stripHtml } from './inspect.js';
 import { paintOf } from './syntax.js';
 import { entriesOf, conversationOf } from './stream.js';
 import { programOf } from './program.js';
+import GL from '../data/glyphs.json' with { type: 'json' };
 
 /** @type {WeakMap<any, any>} */
 const bases = new WeakMap();
@@ -176,7 +177,7 @@ export function agentHtml(S, D) {
   const v = agentViewOf(S, D);
   if (!v) return '';
   const h = drawOf(S, D), W = D.repair.words;
-  if (v.estate) return `<div class="ca-agent ca-bp" data-t="agent"><header class="ca-agent-bar">${btn('rp-back', { repair: { estate: false } }, `${icon('sparkle', 'wb-i-sm')}<span>${esc(W.panel)}</span>`, 'act')}${btn('rp-close', { repair: { open: false } }, icon('x', 'wb-i-sm'), 'tb icon-only')}</header>${dock.estateHtmlOf(v.estate, h)}</div>`;
+  if (v.estate) return `<div class="ca-agent ca-bp" data-t="agent"><header class="ca-agent-bar">${btn('rp-back', { repair: { estate: false } }, `${icon(GL.panel, 'wb-i-sm')}<span>${esc(W.panel)}</span>`, 'act')}${btn('rp-close', { repair: { open: false } }, icon(GL.close, 'wb-i-sm'), 'tb icon-only')}</header>${dock.estateHtmlOf(v.estate, h)}</div>`;
   const w = worldOf(S, D), opened = (v.panel?.items ?? []).filter((/** @type {any} */ x) => x.state === 'proved' && x.repair.edits.length);
   const strips = opened.map((/** @type {any} */ it) => stripOfSources(w[it.key], proveRepair(w, it.key, it.repair.edits, { specs: specsOf(w, D) }).world[it.key], { D: D.cm }));
   return `<div class="ca-agent ca-bp" data-t="agent">${dock.dockHtmlOf(v.panel, h)}${strips.length ? `<div class="ca-agent-strip" data-t="rp-strip">${stripHtml(D, strips)}</div>` : ''}</div>`;

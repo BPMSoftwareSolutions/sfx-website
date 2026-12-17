@@ -8,6 +8,7 @@
 import { view } from './app.js';
 import { replay } from './scene.js';
 import { esc, icon } from './ui.js';
+import GL from '../data/glyphs.json' with { type: 'json' };
 
 const q = new URLSearchParams(location.search);
 const D = await fetch('bundle.json').then((r) => r.json());
@@ -33,10 +34,10 @@ const scenes = T.scenes.map((/** @type {string} */ id) => {
   let k = 0;
   const chapters = s.chapters.map((/** @type {any} */ c) => { const from = k; k += c.beats.length; return `<li><a href="${at(id, from)}">${esc(c.title)}</a></li>`; }).join('');
   const relies = N.needs.filter((/** @type {any} */ n) => n.scene === id);
-  return `<article class="card" id="scene-${esc(id)}"><h3>${esc(s.title)}</h3><p class="q">${icon('question')}<span>${esc(s.question)}</span></p><p>${esc(s.about)}</p>
+  return `<article class="card" id="scene-${esc(id)}"><h3>${esc(s.title)}</h3><p class="q">${icon(GL.question)}<span>${esc(s.question)}</span></p><p>${esc(s.about)}</p>
     <p class="meta">${esc(fill(W.held, { n: beats.length }))} · ${esc(fill(W.chapters, { n: s.chapters.length }))}</p><ol>${chapters}</ol>
     <p class="relies"><b>${esc(W.relies)}</b> ${relies.length ? relies.map((/** @type {any} */ n) => `<a href="#${esc(n.id)}" title="${esc(n.word)}">${esc(n.id)}</a>`).join('') : `<span>${esc(W.none)}</span>`}</p>
-    <div class="do"><a class="act primary" href="${at(id, 0)}">${icon('play')}<span>${esc(W.play)}</span></a><a class="act" href="${at(id, 0)}&guided=1">${icon('pointer')}<span>${esc(W.guided)}</span></a></div></article>`;
+    <div class="do"><a class="act primary" href="${at(id, 0)}">${icon(GL.play)}<span>${esc(W.play)}</span></a><a class="act" href="${at(id, 0)}&guided=1">${icon(GL.guided)}<span>${esc(W.guided)}</span></a></div></article>`;
 }).join('');
 
 const shots = T.screens.map((/** @type {any} */ x, /** @type {number} */ i) => {
@@ -53,7 +54,7 @@ const needs = N.needs.map((/** @type {any} */ n) => `<article class="need" id="$
 
 const tones = D.look.tones;
 const page = /** @type {HTMLElement} */ (document.getElementById('review'));
-page.innerHTML = `<header class="rv-top"><span class="brand">${icon('brand')}<b>SideFX</b><span>${esc(T.title)}</span></span><a class="act primary" href="prototype.html">${icon('route')}<span>${esc(W.open)}</span></a><button type="button" class="tb icon-only" id="theme" aria-label="${esc(W.theme)}" title="${esc(W.theme)}">${icon('eye')}</button></header>`
+page.innerHTML = `<header class="rv-top"><span class="brand">${icon(GL.brand)}<b>SideFX</b><span>${esc(T.title)}</span></span><a class="act primary" href="prototype.html">${icon(GL.open)}<span>${esc(W.open)}</span></a><button type="button" class="tb icon-only" id="theme" aria-label="${esc(W.theme)}" title="${esc(W.theme)}">${icon(GL.eye)}</button></header>`
   + `<h1>${esc(T.title)}</h1><p class="lede">${esc(T.lede)}</p>`
   + `<ul class="how">${T.how.map((/** @type {any} */ h) => `<li>${icon(h.glyph)}<span>${esc(h.text)}</span></li>`).join('')}</ul>`
   + `<h2>${esc(W.scenes)}</h2><p class="sub">${esc(W.scenesSub)}</p><div class="cards">${scenes}</div>`

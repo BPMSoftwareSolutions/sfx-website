@@ -113,13 +113,12 @@ for (const u of D.uses) if (u.scene) ok(!!D.scenes[u.scene], `use ${u.id}: no sc
 
 // ---------------------------------------------------------------- nothing the data holds is written in code
 // The design's code is what sfx-platform takes as its pattern: it names no subject, writing, provider, module, proposal, case, outcome or
-// repository, and no glyph (each glyph is a role in surface.json glyphs), as a literal. Each is read from the data.
+// repository, and no glyph (each glyph is a role in data/glyphs.json), as a literal. Each is read from the data.
 {
   const ids = new Set([D.subject.repo, D.subject.method, D.subject.kernel, D.subject.language, D.subject.depends.repository, D.subject.entry.outcome,
     ...D.subject.writings.map((/** @type {any} */ w) => w.id), ...D.subject.measures.effects, ...D.subject.measures.identity, D.subject.measures.duplicated, D.subject.measures.shared,
     ...Object.values(D.writings).flatMap((/** @type {any} */ w) => Object.values(w.sources).flatMap((/** @type {any} */ x) => [x.id, ...x.steps.filter((/** @type {any} */ y) => y.provider).map((/** @type {any} */ y) => y.provider), ...x.outcomes.map((/** @type {any} */ o) => o.id)])),
     ...D.boundary.proposals.map((/** @type {any} */ p) => p.id), D.boundary.handsBack, ...D.cases.cases.map((/** @type {any} */ k) => k.id), ...D.repository.operations.map((/** @type {any} */ o) => o.op)]);
-  const glyphNames = new Set(Object.values(D.surface.glyphs));
   const found = [];
   for (const f of ['js/view.js', 'js/mount.js', 'js/camera.js', 'js/review.js', 'js/writer.js', 'js/java.js', 'scripts/bundle.mjs', 'scripts/take.mjs']) {
     const lines = fs.readFileSync(path.join(DESIGN, f), 'utf8').split('\n');
@@ -129,11 +128,11 @@ for (const u of D.uses) if (u.scene) ok(!!D.scenes[u.scene], `use ${u.id}: no sc
         const v = m[1] ?? m[2];
         if (ids.has(v)) found.push(`${f}:${i + 1} names ${v}, which the data holds`);
       }
-      // A glyph written where a glyph goes: icon(…), guide(…, head(…, glyph: …, the glyph of lens(tone, …) and tile(tone, …), a ternary's branches there.
-      for (const re of [/\b(?:icon|guide|head)\(\s*'([a-z0-9-]+)'/g, /\bglyph:\s*'([a-z0-9-]+)'/g, /\b(?:lens|tile)\([^,()]+,\s*'([a-z0-9-]+)'/g, /\b(?:icon|guide|head)\([^()]*?\?\s*'([a-z0-9-]+)'\s*:\s*'([a-z0-9-]+)'/g, /\bglyph:[^,]*?\?\s*'([a-z0-9-]+)'\s*:\s*'([a-z0-9-]+)'/g])
-        for (const m of l.matchAll(re)) for (const v of m.slice(1).filter(Boolean)) if (glyphNames.has(v)) found.push(`${f}:${i + 1} names the glyph ${v}: name its role in surface.json glyphs`);
     });
   }
+  // Nor a glyph: the code names roles of data/glyphs.json (circuit maintenance's glyph guard, its forms with the design's own).
+  const { glyphCheck } = await import(pathToFileURL(path.join(DESIGNS, 'circuit-maintenance/scripts/glyph-check.mjs')).href);
+  found.push(...await glyphCheck(DESIGN));
   ok(found.length === 0, `nothing the data holds is written in the design's code:\n  ${found.join('\n  ')}`);
 }
 

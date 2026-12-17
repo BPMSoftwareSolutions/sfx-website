@@ -21,6 +21,7 @@ import { advance, reconnect, entriesOf, shownOf, busyOf, statusOf, startTurn, st
 import { miniEmblem } from '../../../src/views/workbench/art.js';
 import { groupSvg } from './group.js';
 import { repairStep, agentHtml } from './repairs.js';
+import GL from '../data/glyphs.json' with { type: 'json' };
 
 /** @param {any} th */
 const lastOf = (th) => th.turns[th.turns.length - 1] ?? null;
@@ -195,7 +196,7 @@ function wordsOfEntry(e, ctx) {
 }
 
 /** What a finish says, in order, each with its glyph: what changed and what was checked. A scene ends complete, so nothing is left open in it; what the backend has yet to add is a need (data/needs.json), never a finish's line. @type {[string, string][]} */
-const DONE = [['changed', 'check-circle'], ['checked', 'checklist']];
+const DONE = [['changed', GL.changed], ['checked', GL.checked]];
 
 /** The turn's shown occurrences, each with its words and whether the person has it open. @param {any} S @param {any} D @param {any} th @param {any} t */
 function entriesView(S, D, th, t) {
@@ -331,7 +332,7 @@ const btn = (t, cmd, inner, cls, label = '', disabled = false) => `<button type=
 /** A disclosure the person opens, its inside drawn only when open. @param {string} key @param {string} summary @param {string} inner @param {boolean} on @param {string} [cls] */
 const disclose = (key, summary, inner, on, cls = '') => `<details class="ca-d${cls ? ` ${cls}` : ''}" data-t="d:${esc(key)}"${on ? ' open' : ''}><summary class="ca-sum" data-t="open:${esc(key)}" data-cmd="${esc(JSON.stringify({ open: key }))}">${summary}</summary>${on ? `<div class="ca-inside">${inner}</div>` : ''}</details>`;
 /** A relation's summary. @param {string} key @param {string} word @param {string} inner @param {boolean} on */
-const relation = (key, word, inner, on) => disclose(key, `${icon('chev-right', 'wb-i-xs ca-chev')}<span>${esc(word)}</span>`, inner, on, 'ca-rel');
+const relation = (key, word, inner, on) => disclose(key, `${icon(GL.onward, 'wb-i-xs ca-chev')}<span>${esc(word)}</span>`, inner, on, 'ca-rel');
 
 /** One shown occurrence of a turn. @param {any} S @param {any} D @param {any} th @param {any} t @param {any} v the occurrence's view @param {boolean} answered */
 function entryHtml(S, D, th, t, v, answered) {
@@ -346,25 +347,25 @@ function entryHtml(S, D, th, t, v, answered) {
   switch (v.kind) {
     case 'say':
       if (!e.object) return `<p class="ca-say" ${tag}${before}>${esc(v.words)}</p>`;
-      return `<div class="ca-entry" ${tag}${before}>${disclose(v.key, `<span class="ca-prose">${esc(v.words)}</span>${icon('chev-right', 'wb-i-xs ca-chev')}`, v.open ? inner() : '', v.open, 'ca-say-d')}</div>`;
+      return `<div class="ca-entry" ${tag}${before}>${disclose(v.key, `<span class="ca-prose">${esc(v.words)}</span>${icon(GL.onward, 'wb-i-xs ca-chev')}`, v.open ? inner() : '', v.open, 'ca-say-d')}</div>`;
     case 'did':
-      return `<div class="ca-entry" ${tag}${before}>${disclose(v.key, `${icon('chev-right', 'wb-i-xs ca-chev')}<span class="ca-line">${esc(v.words)}</span>${rev}`, v.open ? inner() : '', v.open, 'ca-did')}</div>`;
+      return `<div class="ca-entry" ${tag}${before}>${disclose(v.key, `${icon(GL.onward, 'wb-i-xs ca-chev')}<span class="ca-line">${esc(v.words)}</span>${rev}`, v.open ? inner() : '', v.open, 'ca-did')}</div>`;
     case 'group': {
       const list = sourceAt(D, e.members.from);
       const members = v.open ? list.map((/** @type {any} */ m, /** @type {number} */ i) => {
         const o = { kind: e.members.kind, from: `${e.members.from}/${i}` }, k = `${v.key}/m${i}`;
         const words = fill(e.members.line, { ...factsOf(o, ctx), index: i + 1 });
-        return disclose(k, `${icon('chev-right', 'wb-i-xs ca-chev')}<span class="ca-line">${esc(words)}</span>`, open.has(k) ? drawNode(nodeOf(o, { ...ctx, key: k }), k, open, relation) : '', open.has(k), 'ca-did');
+        return disclose(k, `${icon(GL.onward, 'wb-i-xs ca-chev')}<span class="ca-line">${esc(words)}</span>`, open.has(k) ? drawNode(nodeOf(o, { ...ctx, key: k }), k, open, relation) : '', open.has(k), 'ca-did');
       }).join('') : '';
-      return `<div class="ca-entry" ${tag}${before}>${disclose(v.key, `${icon('chev-right', 'wb-i-xs ca-chev')}<span class="ca-line">${esc(v.words)}</span><span class="ca-count">${list.length}</span>`, members, v.open, 'ca-did ca-group')}</div>`;
+      return `<div class="ca-entry" ${tag}${before}>${disclose(v.key, `${icon(GL.onward, 'wb-i-xs ca-chev')}<span class="ca-line">${esc(v.words)}</span><span class="ca-count">${list.length}</span>`, members, v.open, 'ca-did ca-group')}</div>`;
     }
     case 'difficulty':
-      return `<div class="ca-difficulty" ${tag}${before}><p class="ca-say">${icon('finding', 'wb-i-xs')}<span>${esc(v.words)}</span></p>${e.object ? disclose(v.key, `${icon('chev-right', 'wb-i-xs ca-chev')}<span class="ca-line">${esc(W.attempts)}</span>`, v.open ? inner() : '', v.open, 'ca-did') : ''}</div>`;
+      return `<div class="ca-difficulty" ${tag}${before}><p class="ca-say">${icon(GL.finding, 'wb-i-xs')}<span>${esc(v.words)}</span></p>${e.object ? disclose(v.key, `${icon(GL.onward, 'wb-i-xs ca-chev')}<span class="ca-line">${esc(W.attempts)}</span>`, v.open ? inner() : '', v.open, 'ca-did') : ''}</div>`;
     case 'pending':
       return `<div class="ca-pending" ${tag}><span class="wb-pulse wb-busy" aria-hidden="true"></span><span>${esc(v.words)}</span><small>${esc(fill(W.pendingLast, { last: e.last }))}</small></div>`;
     case 'decision': {
       const cmd = { reply: { text: e.approve.send.text, reply: `${conv.id}#${e.approve.send.reply}` } };
-      return `<div class="ca-decision" ${tag}><p class="ca-say">${esc(v.words)}</p><p class="ca-consequence">${icon('info', 'wb-i-xs')}<span>${esc(e.consequence)}</span></p><div class="ca-decide">${btn(`approve:${v.key}`, cmd, `${icon('check', 'wb-i-xs')}<span>${esc(e.approve.word)}</span><span class="ca-rev">${esc(e.approve.revision)}</span>`, 'wb-btn wb-btn-accent wb-btn-sm', '', answered)}<span class="ca-quiet">${esc(answered ? W.answered : W.approveOr)}</span></div></div>`;
+      return `<div class="ca-decision" ${tag}><p class="ca-say">${esc(v.words)}</p><p class="ca-consequence">${icon(GL.info, 'wb-i-xs')}<span>${esc(e.consequence)}</span></p><div class="ca-decide">${btn(`approve:${v.key}`, cmd, `${icon(GL.check, 'wb-i-xs')}<span>${esc(e.approve.word)}</span><span class="ca-rev">${esc(e.approve.revision)}</span>`, 'wb-btn wb-btn-accent wb-btn-sm', '', answered)}<span class="ca-quiet">${esc(answered ? W.answered : W.approveOr)}</span></div></div>`;
     }
     case 'done':
       return `<div class="ca-done" ${tag}>${v.words ? `<p class="ca-say">${esc(v.words)}</p>` : ''}${(v.rows ?? []).map((/** @type {any} */ r) => `<p class="ca-done-row">${icon(/** @type {string} */ (DONE.find(([k]) => k === r.k)?.[1]), 'wb-i-xs')}<b>${esc(W.done[r.k])}</b><span>${esc(r.text)}</span></p>`).join('')}</div>`;
@@ -373,7 +374,7 @@ function entryHtml(S, D, th, t, v, answered) {
     case 'ack':
       return `<div class="ca-ack" ${tag}><p class="ca-say">${esc(v.words)}</p></div>`;
     case 'steer':
-      return `<div class="ca-steer" ${tag}><span class="wb-bubble">${esc(v.words)}</span><small>${icon(e.acked != null ? 'check' : 'clock', 'wb-i-xs')}${esc(e.acked != null ? fill(W.steerTaken, { s: Math.floor(e.acked) }) : W.steerWaiting)}</small></div>`;
+      return `<div class="ca-steer" ${tag}><span class="wb-bubble">${esc(v.words)}</span><small>${icon(e.acked != null ? GL.check : GL.clock, 'wb-i-xs')}${esc(e.acked != null ? fill(W.steerTaken, { s: Math.floor(e.acked) }) : W.steerWaiting)}</small></div>`;
     default:
       return '';
   }
@@ -382,12 +383,12 @@ function entryHtml(S, D, th, t, v, answered) {
 /** The live line under the turn. @param {any} D @param {any} t @param {any} tv */
 function liveHtml(D, t, tv) {
   const W = D.surface.thread, L = tv.live;
-  const rec = tv.recovered ? `<span class="ca-recovered">${icon('refresh', 'wb-i-xs')}${esc(fill(W.recovered, { n: tv.recovered }))}</span>` : '';
-  if (L.state === 'lost') return `<div class="ca-live is-lost"><span class="ca-status" role="status">${icon('signal-off', 'wb-i-xs')}${esc(W.lost)}</span><span class="ca-secs" aria-hidden="true">${esc(fill(W.lostFor, { s: L.seconds }))}</span></div>`;
+  const rec = tv.recovered ? `<span class="ca-recovered">${icon(GL.recovered, 'wb-i-xs')}${esc(fill(W.recovered, { n: tv.recovered }))}</span>` : '';
+  if (L.state === 'lost') return `<div class="ca-live is-lost"><span class="ca-status" role="status">${icon(GL.lost, 'wb-i-xs')}${esc(W.lost)}</span><span class="ca-secs" aria-hidden="true">${esc(fill(W.lostFor, { s: L.seconds }))}</span></div>`;
   if (L.state === 'working') return `<div class="ca-live"><span class="wb-pulse wb-busy" aria-hidden="true"></span><span class="ca-status" role="status">${esc(L.text ?? W.working)}</span><span class="ca-secs" aria-hidden="true">${esc(fill(W.elapsed, { s: L.seconds }))}</span>${rec}</div>`;
   if (L.state === 'stopping') return `<div class="ca-live"><span class="wb-pulse" aria-hidden="true"></span><span class="ca-status" role="status">${esc(W.stopping)}</span><span class="ca-secs" aria-hidden="true">${esc(fill(W.elapsed, { s: L.seconds }))}</span></div>`;
-  if (L.state === 'stopped') return `<div class="ca-live is-stopped"><span class="ca-status" role="status">${icon('stop', 'wb-i-xs')}${esc(fill(W.stopped, { s: L.seconds }))}</span>${btn('act:resume', { resume: true }, `${icon('resume', 'wb-i-xs')}<span>${esc(W.resume)}</span>`, 'wb-btn wb-btn-ghost wb-btn-sm')}</div>`;
-  if (L.state === 'ended') return `<div class="ca-live is-stopped"><span class="ca-status">${icon('stop', 'wb-i-xs')}${esc(fill(W.stopped, { s: L.seconds }))}</span></div>`;
+  if (L.state === 'stopped') return `<div class="ca-live is-stopped"><span class="ca-status" role="status">${icon(GL.stopped, 'wb-i-xs')}${esc(fill(W.stopped, { s: L.seconds }))}</span>${btn('act:resume', { resume: true }, `${icon(GL.resume, 'wb-i-xs')}<span>${esc(W.resume)}</span>`, 'wb-btn wb-btn-ghost wb-btn-sm')}</div>`;
+  if (L.state === 'ended') return `<div class="ca-live is-stopped"><span class="ca-status">${icon(GL.stopped, 'wb-i-xs')}${esc(fill(W.stopped, { s: L.seconds }))}</span></div>`;
   return `<div class="ca-live is-done"><span class="ca-status">${esc(fill(W.worked, { s: L.seconds }))}</span>${rec}</div>`;
 }
 
@@ -395,18 +396,18 @@ function liveHtml(D, t, tv) {
 function rail(D) {
   const R = D.surface.rail;
   const link = (/** @type {string} */ g, /** @type {string} */ w, current = false) => `<a class="wb-rail-btn" href="#" aria-label="${esc(w)}" data-tip="${esc(w)}"${current ? ' aria-current="page"' : ''}>${icon(g, '')}</a>`;
-  return `<nav class="wb-rail" aria-label="${esc(R.label)}"><a class="wb-rail-brand" href="#" aria-label="${esc(R.brand)}">${icon('brand', '')}</a><span class="wb-rail-div" aria-hidden="true"></span>${R.items.map((/** @type {any} */ x) => link(x.glyph, x.word, !!x.current)).join('')}<span class="wb-rail-sep"></span></nav>`;
+  return `<nav class="wb-rail" aria-label="${esc(R.label)}"><a class="wb-rail-brand" href="#" aria-label="${esc(R.brand)}">${icon(GL.brand, '')}</a><span class="wb-rail-div" aria-hidden="true"></span>${R.items.map((/** @type {any} */ x) => link(x.glyph, x.word, !!x.current)).join('')}<span class="wb-rail-sep"></span></nav>`;
 }
 
 /** A conversation's menu: moving it into a project or out of one, or making a new project for it. @param {any} D @param {any} V @param {any} x the row @param {string | null} project the project it is in */
 function convMenu(D, V, x, project) {
   const W = D.surface.side, key = `conv:${x.id}`, on = V.menu === key;
   const items = V.projects.map((/** @type {any} */ p) => (p.id === project
-    ? `<span class="wb-mi wb-mi-current wb-pc-${esc(p.color)}">${icon('folder', 'wb-i-sm wb-proj-sw')}<span class="wb-mi-text">${esc(p.name)}<small>${esc(W.current)}</small></span><span class="wb-mi-end">${icon('check', 'wb-i-sm wb-mi-check')}</span></span>`
-    : btn(`move:${x.id}:${p.id}`, { move: { thread: x.id, project: p.id } }, `${icon('folder', 'wb-i-sm wb-proj-sw')}<span class="wb-mi-text">${esc(p.name)}</span>`, `wb-mi wb-pc-${p.color}`)));
+    ? `<span class="wb-mi wb-mi-current wb-pc-${esc(p.color)}">${icon(GL.current, 'wb-i-sm wb-proj-sw')}<span class="wb-mi-text">${esc(p.name)}<small>${esc(W.current)}</small></span><span class="wb-mi-end">${icon(GL.check, 'wb-i-sm wb-mi-check')}</span></span>`
+    : btn(`move:${x.id}:${p.id}`, { move: { thread: x.id, project: p.id } }, `${icon(GL.folder, 'wb-i-sm wb-proj-sw')}<span class="wb-mi-text">${esc(p.name)}</span>`, `wb-mi wb-pc-${p.color}`)));
   const name = project ? V.projects.find((/** @type {any} */ p) => p.id === project)?.name ?? '' : '';
-  const pop = on ? `<div class="wb-pop ca-conv-pop" role="menu"><p class="wb-mlabel">${icon('folder-move', 'wb-i-xs')} ${esc(W.move)}</p>${items.join('')}${project ? btn(`move:${x.id}:none`, { move: { thread: x.id, project: 'none' } }, `${icon('folder-x', 'wb-i-sm')}<span class="wb-mi-text">${esc(fill(W.remove, { project: name }))}</span>`, 'wb-mi') : ''}<div class="wb-msep" role="separator"></div>${btn('act:new-project-menu', { newProject: true }, `${icon('folder-plus', 'wb-i-sm')}<span class="wb-mi-text">${esc(W.newProject)}</span>`, 'wb-mi')}</div>` : '';
-  return `<div class="wb-menu wb-conv-menu ca-menu${on ? ' is-open' : ''}">${btn(`menu:${key}`, { menu: key }, icon('dots', 'wb-i-sm'), 'wb-more', fill(W.options, { title: x.title }))}${pop}</div>`;
+  const pop = on ? `<div class="wb-pop ca-conv-pop" role="menu"><p class="wb-mlabel">${icon(GL.move, 'wb-i-xs')} ${esc(W.move)}</p>${items.join('')}${project ? btn(`move:${x.id}:none`, { move: { thread: x.id, project: 'none' } }, `${icon(GL.remove, 'wb-i-sm')}<span class="wb-mi-text">${esc(fill(W.remove, { project: name }))}</span>`, 'wb-mi') : ''}<div class="wb-msep" role="separator"></div>${btn('act:new-project-menu', { newProject: true }, `${icon(GL.newProject, 'wb-i-sm')}<span class="wb-mi-text">${esc(W.newProject)}</span>`, 'wb-mi')}</div>` : '';
+  return `<div class="wb-menu wb-conv-menu ca-menu${on ? ' is-open' : ''}">${btn(`menu:${key}`, { menu: key }, icon(GL.dots, 'wb-i-sm'), 'wb-more', fill(W.options, { title: x.title }))}${pop}</div>`;
 }
 
 /** One conversation in the sidebar: its link, whether it's still working, and its menu. @param {any} D @param {any} V @param {any} x @param {string | null} project */
@@ -415,17 +416,17 @@ const convRow = (D, V, x, project) => `<div class="wb-conv${x.current ? ' wb-cur
 /** The form that names a new project. @param {any} D @param {string} name */
 function namingForm(D, name) {
   const W = D.surface.side;
-  return `<form class="ca-proj-new" data-t="form:project" onsubmit="return false"><label class="wb-mlabel" for="ca-proj-name">${icon('folder-plus', 'wb-i-xs')} ${esc(W.newProject)}</label><input class="wb-minput" id="ca-proj-name" data-t="input:project" data-form="project" value="${esc(name)}" placeholder="${esc(W.namePlaceholder)}" maxlength="60" autocomplete="off"><div class="ca-proj-new-bar">${btn('act:cancel-project', { menu: 'project-new' }, esc(W.cancel), 'wb-btn wb-btn-quiet wb-btn-sm')}${btn('act:create-project', { create: 'project' }, `${icon('check', 'wb-i-xs')}<span>${esc(W.create)}</span>`, 'wb-btn wb-btn-accent wb-btn-sm', '', !name.trim())}</div></form>`;
+  return `<form class="ca-proj-new" data-t="form:project" onsubmit="return false"><label class="wb-mlabel" for="ca-proj-name">${icon(GL.newProject, 'wb-i-xs')} ${esc(W.newProject)}</label><input class="wb-minput" id="ca-proj-name" data-t="input:project" data-form="project" value="${esc(name)}" placeholder="${esc(W.namePlaceholder)}" maxlength="60" autocomplete="off"><div class="ca-proj-new-bar">${btn('act:cancel-project', { menu: 'project-new' }, esc(W.cancel), 'wb-btn wb-btn-quiet wb-btn-sm')}${btn('act:create-project', { create: 'project' }, `${icon(GL.create, 'wb-i-xs')}<span>${esc(W.create)}</span>`, 'wb-btn wb-btn-accent wb-btn-sm', '', !name.trim())}</div></form>`;
 }
 
 /** The sidebar: a new conversation, the projects with their conversations, and every other conversation, the ones still working marked. @param {any} D @param {any} V */
 function sidebar(D, V) {
   const W = D.surface.side;
-  const projects = V.projects.map((/** @type {any} */ p) => `<div class="wb-proj wb-pc-${esc(p.color)}${p.current ? ' wb-current' : ''}"><details class="wb-proj-fold"${p.current || p.holds ? ' open' : ''}><summary class="wb-proj-toggle" aria-label="${esc(fill(W.showProject, { project: p.name }))}">${icon('folder', 'wb-i-sm wb-fold')}${icon('chev-right', 'wb-i-sm wb-chev')}</summary><div class="wb-proj-list">${p.threads.length ? p.threads.map((/** @type {any} */ x) => convRow(D, V, x, p.id)).join('') : `<p class="wb-proj-empty">${esc(W.emptyProject)}</p>`}</div></details>${btn(`project:${p.id}`, { project: p.id }, `<span>${esc(p.name)}</span>`, 'wb-proj-link ca-proj-link', '', false).replace('<button ', p.current ? '<button aria-current="page" ' : '<button ')}<span class="wb-proj-count"><span aria-hidden="true">${p.count}</span><span class="visually-hidden">${esc(fill(W.count, { n: p.count }))}</span></span></div>`).join('');
+  const projects = V.projects.map((/** @type {any} */ p) => `<div class="wb-proj wb-pc-${esc(p.color)}${p.current ? ' wb-current' : ''}"><details class="wb-proj-fold"${p.current || p.holds ? ' open' : ''}><summary class="wb-proj-toggle" aria-label="${esc(fill(W.showProject, { project: p.name }))}">${icon(GL.folder, 'wb-i-sm wb-fold')}${icon(GL.onward, 'wb-i-sm wb-chev')}</summary><div class="wb-proj-list">${p.threads.length ? p.threads.map((/** @type {any} */ x) => convRow(D, V, x, p.id)).join('') : `<p class="wb-proj-empty">${esc(W.emptyProject)}</p>`}</div></details>${btn(`project:${p.id}`, { project: p.id }, `<span>${esc(p.name)}</span>`, 'wb-proj-link ca-proj-link', '', false).replace('<button ', p.current ? '<button aria-current="page" ' : '<button ')}<span class="wb-proj-count"><span aria-hidden="true">${p.count}</span><span class="visually-hidden">${esc(fill(W.count, { n: p.count }))}</span></span></div>`).join('');
   const projectsBody = `${projects || (V.naming == null ? `<p class="wb-proj-empty">${esc(W.noProjects)}</p>` : '')}${V.naming != null ? namingForm(D, V.naming) : ''}`;
   const rows = V.threads.map((/** @type {any} */ x) => convRow(D, V, x, null)).join('');
   const sec = (/** @type {string} */ key, /** @type {string} */ label, /** @type {string} */ body, extra = '') => `<div class="wb-sec ca-sec" data-sec="${key}"><div class="wb-sec-head"><span class="wb-sec-toggle">${esc(label)}</span></div>${extra}<div class="wb-sec-body">${body}</div></div>`;
-  return `<aside class="wb-side" id="wb-side" aria-label="${esc(W.label)}"><div class="wb-side-inner"><div class="wb-side-head"><span class="wb-side-brand">${icon('brand', '')}<span>${esc(D.surface.brand)}</span></span><span class="wb-side-tag">${esc(D.surface.tag)}</span><span class="wb-grow"></span>${btn('side:close', { menu: 'side' }, icon('x', 'wb-i-sm'), 'wb-icon-btn wb-sm wb-only-phone', W.close)}</div><div class="wb-side-actions">${btn('act:fresh', { fresh: true }, `${icon('compose', 'wb-i-sm')}<span>${esc(W.fresh)}</span>`, 'wb-side-row wb-new')}</div><nav class="wb-side-scroll" aria-label="${esc(W.conversations)}">${sec('projects', W.projects, projectsBody, btn('act:new-project', { newProject: true }, icon('plus', 'wb-i-sm'), 'wb-sec-add', W.newProject))}${sec('conversations', W.conversations, rows || `<p class="wb-proj-empty">${esc(W.none)}</p>`)}</nav></div></aside>`;
+  return `<aside class="wb-side" id="wb-side" aria-label="${esc(W.label)}"><div class="wb-side-inner"><div class="wb-side-head"><span class="wb-side-brand">${icon(GL.brand, '')}<span>${esc(D.surface.brand)}</span></span><span class="wb-side-tag">${esc(D.surface.tag)}</span><span class="wb-grow"></span>${btn('side:close', { menu: 'side' }, icon(GL.close, 'wb-i-sm'), 'wb-icon-btn wb-sm wb-only-phone', W.close)}</div><div class="wb-side-actions">${btn('act:fresh', { fresh: true }, `${icon(GL.fresh, 'wb-i-sm')}<span>${esc(W.fresh)}</span>`, 'wb-side-row wb-new')}</div><nav class="wb-side-scroll" aria-label="${esc(W.conversations)}">${sec('projects', W.projects, projectsBody, btn('act:new-project', { newProject: true }, icon(GL.add, 'wb-i-sm'), 'wb-sec-add', W.newProject))}${sec('conversations', W.conversations, rows || `<p class="wb-proj-empty">${esc(W.none)}</p>`)}</nav></div></aside>`;
 }
 
 /**
@@ -437,16 +438,16 @@ function projectPage(D, V) {
   const reading = R && P.revision != null ? R.readings[P.revision] : null;
   const stack = R ? R.stack.map((/** @type {any} */ x) => `<span class="wb-mchip">${esc(x.word)}</span>`).join('') : '';
   const source = R
-    ? `<div class="ca-proj-src">${icon('archive', 'wb-i-sm')}<div><b>${esc(R.zip.split('/').pop())}</b><small>${esc(fill(W.sourceSub, { files: Object.keys(R.files).length, kb: Math.round(R.bytes / 102.4) / 10, programs: R.programs.length }))}</small></div><span class="wb-grow"></span><span class="ca-proj-stack">${stack}</span></div>`
-    : `<div class="wb-empty ca-proj-none">${icon('archive', 'wb-i-sm')}<p><b>${esc(W.noSource)}</b><span>${esc(W.noSourceText)}</span></p></div>`;
+    ? `<div class="ca-proj-src">${icon(GL.zip, 'wb-i-sm')}<div><b>${esc(R.zip.split('/').pop())}</b><small>${esc(fill(W.sourceSub, { files: Object.keys(R.files).length, kb: Math.round(R.bytes / 102.4) / 10, programs: R.programs.length }))}</small></div><span class="wb-grow"></span><span class="ca-proj-stack">${stack}</span></div>`
+    : `<div class="wb-empty ca-proj-none">${icon(GL.noSource, 'wb-i-sm')}<p><b>${esc(W.noSource)}</b><span>${esc(W.noSourceText)}</span></p></div>`;
   const profiles = reading ? reading.profiles.map((/** @type {any} */ x) => `<span class="ca-guide" tabindex="0">${icon(x.glyph, 'wb-i-sm')}<span class="ca-guide-pop" role="tooltip"><b>${esc(fill(W.profile, x))}</b>${esc(fill(W.profileSub, x))}</span></span>`).join('') : '';
   const group = reading
     ? `<div class="wb-section-h"><h2>${esc(W.group)}</h2><span class="ca-guides">${profiles}</span><span class="wb-muted">${esc(fill(W.groupSub, { n: P.revision, rule: reading.byRule, total: reading.total, percent: reading.percent }))}</span></div><div class="ca-bp ca-group-wrap ca-proj-group">${groupSvg({ D }, R, P.revision)}</div>`
     : R ? `<div class="wb-section-h"><h2>${esc(W.group)}</h2></div><p class="ca-quiet">${esc(W.reading)}</p>` : '';
   const convs = P.conversations.length
-    ? `<div class="wb-conv-list">${P.conversations.map((/** @type {any} */ x) => btn(`page-thread:${x.id}`, { thread: x.id }, `${icon('chat', 'wb-i-sm')}<span class="ca-conv-item-t">${esc(x.title)}</span>${x.working ? `<span class="wb-conv-state wb-st-running" role="img" aria-label="${esc(D.surface.side.working)}"></span>` : ''}${icon('arrow-right', 'wb-i-xs')}`, 'wb-conv-item ca-conv-item')).join('')}</div>`
-    : `<div class="wb-empty ca-proj-none">${icon('folder-move', 'wb-i-sm')}<p><b>${esc(W.empty)}</b><span>${esc(W.emptyText)}</span></p></div>`;
-  return `<div class="wb-page ca-proj-page"><div class="wb-page-head"><div class="wb-proj-hero wb-pc-${esc(P.color)}"><span class="wb-pc-ico">${icon('folder', '')}</span><div><h1>${esc(P.name)}</h1><p class="wb-sub">${esc(fill(P.conversations.length === 1 ? W.one : W.many, { n: P.conversations.length }))}${R ? ` · ${esc(R.title)}` : ''}</p></div></div></div><div class="wb-section-h"><h2>${esc(W.source)}</h2></div>${source}${group}<div class="wb-section-h"><h2>${esc(W.conversations)}</h2></div>${convs}</div>`;
+    ? `<div class="wb-conv-list">${P.conversations.map((/** @type {any} */ x) => btn(`page-thread:${x.id}`, { thread: x.id }, `${icon(GL.chat, 'wb-i-sm')}<span class="ca-conv-item-t">${esc(x.title)}</span>${x.working ? `<span class="wb-conv-state wb-st-running" role="img" aria-label="${esc(D.surface.side.working)}"></span>` : ''}${icon(GL.arrowRight, 'wb-i-xs')}`, 'wb-conv-item ca-conv-item')).join('')}</div>`
+    : `<div class="wb-empty ca-proj-none">${icon(GL.empty, 'wb-i-sm')}<p><b>${esc(W.empty)}</b><span>${esc(W.emptyText)}</span></p></div>`;
+  return `<div class="wb-page ca-proj-page"><div class="wb-page-head"><div class="wb-proj-hero wb-pc-${esc(P.color)}"><span class="wb-pc-ico">${icon(GL.folder, '')}</span><div><h1>${esc(P.name)}</h1><p class="wb-sub">${esc(fill(P.conversations.length === 1 ? W.one : W.many, { n: P.conversations.length }))}${R ? ` · ${esc(R.title)}` : ''}</p></div></div></div><div class="wb-section-h"><h2>${esc(W.source)}</h2></div>${source}${group}<div class="wb-section-h"><h2>${esc(W.conversations)}</h2></div>${convs}</div>`;
 }
 
 /** The composer's + menu: a file to attach, an example, and the settings it already holds. @param {any} D */
@@ -454,29 +455,29 @@ function plusMenu(D) {
   const W = D.surface.composer;
   const files = Object.values(D.conversations).flatMap((/** @type {any} */ c) => c.files ?? []);
   const examples = D.story.examples.map((/** @type {any} */ x) => { const [c, r] = x.reply.split('#'); return { ...x, text: exampleOf(D, D.conversations[c].replies.find((/** @type {any} */ y) => y.id === r)) }; });
-  return `<div class="wb-pop wb-pop-wide ca-pop" role="menu"><p class="wb-mlabel">${esc(W.attach)}</p>${files.map((/** @type {any} */ f) => btn(`attach:${f.id}`, { attach: f.id }, `${icon('clip', 'wb-i-sm')}<span class="wb-mi-text">${esc(f.name)}<small>${esc(f.about)}</small></span>`, 'wb-mi')).join('')}<label class="wb-mi ca-local">${icon('file', 'wb-i-sm')}<span class="wb-mi-text">${esc(W.local)}<small>${esc(W.localSub)}</small></span><input type="file" data-t="input:file" accept="${esc(W.accept)}" hidden></label><div class="wb-msep" role="separator"></div><p class="wb-mlabel">${esc(W.examples)}</p>${examples.map((/** @type {any} */ x) => btn(`example:${x.reply}`, { example: x.reply }, `${icon(x.glyph, 'wb-i-sm')}<span class="wb-mi-text">${esc(x.word)}<small>${esc(x.text)}</small></span>`, 'wb-mi')).join('')}<div class="wb-msep" role="separator"></div><p class="wb-mlabel">${esc(W.settings)}</p>${W.settingsRows.map((/** @type {any} */ r) => `<div class="wb-mi ca-setting">${icon(r.glyph, 'wb-i-sm')}<span class="wb-mi-text">${esc(r.word)}<small>${esc(r.value)}</small></span></div>`).join('')}</div>`;
+  return `<div class="wb-pop wb-pop-wide ca-pop" role="menu"><p class="wb-mlabel">${esc(W.attach)}</p>${files.map((/** @type {any} */ f) => btn(`attach:${f.id}`, { attach: f.id }, `${icon(GL.clip, 'wb-i-sm')}<span class="wb-mi-text">${esc(f.name)}<small>${esc(f.about)}</small></span>`, 'wb-mi')).join('')}<label class="wb-mi ca-local">${icon(GL.local, 'wb-i-sm')}<span class="wb-mi-text">${esc(W.local)}<small>${esc(W.localSub)}</small></span><input type="file" data-t="input:file" accept="${esc(W.accept)}" hidden></label><div class="wb-msep" role="separator"></div><p class="wb-mlabel">${esc(W.examples)}</p>${examples.map((/** @type {any} */ x) => btn(`example:${x.reply}`, { example: x.reply }, `${icon(x.glyph, 'wb-i-sm')}<span class="wb-mi-text">${esc(x.word)}<small>${esc(x.text)}</small></span>`, 'wb-mi')).join('')}<div class="wb-msep" role="separator"></div><p class="wb-mlabel">${esc(W.settings)}</p>${W.settingsRows.map((/** @type {any} */ r) => `<div class="wb-mi ca-setting">${icon(r.glyph, 'wb-i-sm')}<span class="wb-mi-text">${esc(r.word)}<small>${esc(r.value)}</small></span></div>`).join('')}</div>`;
 }
 
 /** The dock: the way back to the latest, what's queued, and the composer. @param {any} D @param {any} V */
 function dock(D, V) {
   const W = D.surface.composer, T = D.surface.thread, C = V.composer;
-  const latest = V.latest ? btn('act:latest', { latest: true }, `${icon('chev-down', 'wb-i-xs')}<span>${esc(T.latest)}</span>`, 'wb-btn wb-btn-ghost wb-btn-sm ca-latest') : '';
-  const queue = V.queue.length ? `<div class="ca-queue" aria-label="${esc(T.queued)}">${V.queue.map((/** @type {any} */ q, /** @type {number} */ i) => `<div class="ca-queued">${icon('clock', 'wb-i-xs')}<span><b>${esc(q.unfolded ? T.unfolded : T.queued)}</b> ${esc(q.text)}</span>${btn(`unqueue:${i}`, { unqueue: i }, icon('x', 'wb-i-xs'), 'wb-icon-btn wb-sm', T.unqueue)}</div>`).join('')}</div>` : '';
-  const attach = C.attach ? `<div class="ca-attached"><span class="wb-mchip">${icon('clip', 'wb-i-xs')}${esc(C.attach)}</span>${btn('act:detach', { detach: true }, icon('x', 'wb-i-xs'), 'wb-icon-btn wb-sm', W.detach)}</div>` : '';
-  const menu = `<div class="wb-menu ca-menu${V.menu === 'plus' ? ' is-open' : ''}">${btn('act:plus', { menu: 'plus' }, icon('plus', 'wb-i-sm'), 'wb-round', W.add)}${V.menu === 'plus' ? plusMenu(D) : ''}</div>`;
+  const latest = V.latest ? btn('act:latest', { latest: true }, `${icon(GL.opened, 'wb-i-xs')}<span>${esc(T.latest)}</span>`, 'wb-btn wb-btn-ghost wb-btn-sm ca-latest') : '';
+  const queue = V.queue.length ? `<div class="ca-queue" aria-label="${esc(T.queued)}">${V.queue.map((/** @type {any} */ q, /** @type {number} */ i) => `<div class="ca-queued">${icon(GL.unfolded, 'wb-i-xs')}<span><b>${esc(q.unfolded ? T.unfolded : T.queued)}</b> ${esc(q.text)}</span>${btn(`unqueue:${i}`, { unqueue: i }, icon(GL.close, 'wb-i-xs'), 'wb-icon-btn wb-sm', T.unqueue)}</div>`).join('')}</div>` : '';
+  const attach = C.attach ? `<div class="ca-attached"><span class="wb-mchip">${icon(GL.attach, 'wb-i-xs')}${esc(C.attach)}</span>${btn('act:detach', { detach: true }, icon(GL.close, 'wb-i-xs'), 'wb-icon-btn wb-sm', W.detach)}</div>` : '';
+  const menu = `<div class="wb-menu ca-menu${V.menu === 'plus' ? ' is-open' : ''}">${btn('act:plus', { menu: 'plus' }, icon(GL.add, 'wb-i-sm'), 'wb-round', W.add)}${V.menu === 'plus' ? plusMenu(D) : ''}</div>`;
   const chip = `<span class="wb-chip-btn wb-net-chip wb-state-${V.link === 'live' ? 'ok' : 'unavailable'}" title="${esc(W.chipTitle)}"><span class="wb-dot" aria-hidden="true"></span><b>${esc(D.surface.tag)}</b><span class="wb-chip-lbl">${esc(V.link === 'live' ? W.chipState : W.chipLost)}</span></span>`;
-  const stop = C.stoppable ? btn('act:stop', { stop: true }, `${icon('stop', 'wb-i-xs')}<span>${esc(W.stop)}</span>`, 'wb-btn wb-btn-quiet wb-btn-sm') : '';
-  const queueBtn = C.busy && C.canSend ? btn('act:queue', { send: 'queue' }, `${icon('clock', 'wb-i-xs')}<span>${esc(W.queue)}</span>`, 'wb-btn wb-btn-quiet wb-btn-sm', W.queueTitle) : '';
+  const stop = C.stoppable ? btn('act:stop', { stop: true }, `${icon(GL.stop, 'wb-i-xs')}<span>${esc(W.stop)}</span>`, 'wb-btn wb-btn-quiet wb-btn-sm') : '';
+  const queueBtn = C.busy && C.canSend ? btn('act:queue', { send: 'queue' }, `${icon(GL.queue, 'wb-i-xs')}<span>${esc(W.queue)}</span>`, 'wb-btn wb-btn-quiet wb-btn-sm', W.queueTitle) : '';
   const sendLabel = C.busy ? W.steer : W.send;
   const hello = V.empty ? `<div class="ca-hello"><h2>${esc(T.hello)}</h2></div>` : '';
   const hint = V.empty ? `<div class="ca-hint">${btn(`example:${D.story.examples[0].reply}`, { example: D.story.examples[0].reply }, esc(T.example), 'wb-btn wb-btn-quiet wb-btn-sm')}</div>` : '';
-  return `<div class="wb-dock">${hello}${latest}${queue}<form class="wb-composer ca-composer" data-t="form:prompt" onsubmit="return false">${attach}<label class="visually-hidden" for="ca-prompt">${esc(W.label)}</label><textarea class="wb-cmp-input" id="ca-prompt" data-t="input:prompt" data-form="prompt" rows="1" placeholder="${esc(C.busy ? W.placeholderBusy : V.page ? fill(W.placeholderProject, { project: V.page.name }) : W.placeholder)}">${esc(C.draft)}</textarea><div class="wb-cmp-bar">${menu}${chip}<span class="wb-grow"></span>${stop}${queueBtn}${btn('act:send', { send: 'steer' }, icon('arrow-up', 'wb-i-sm'), 'wb-send', sendLabel, !C.canSend)}</div></form>${hint}<p class="wb-dock-note">${icon('shield', 'wb-i-xs')}<span>${esc(W.note)}</span></p></div>`;
+  return `<div class="wb-dock">${hello}${latest}${queue}<form class="wb-composer ca-composer" data-t="form:prompt" onsubmit="return false">${attach}<label class="visually-hidden" for="ca-prompt">${esc(W.label)}</label><textarea class="wb-cmp-input" id="ca-prompt" data-t="input:prompt" data-form="prompt" rows="1" placeholder="${esc(C.busy ? W.placeholderBusy : V.page ? fill(W.placeholderProject, { project: V.page.name }) : W.placeholder)}">${esc(C.draft)}</textarea><div class="wb-cmp-bar">${menu}${chip}<span class="wb-grow"></span>${stop}${queueBtn}${btn('act:send', { send: 'steer' }, icon(GL.arrowUp, 'wb-i-sm'), 'wb-send', sendLabel, !C.canSend)}</div></form>${hint}<p class="wb-dock-note">${icon(GL.shield, 'wb-i-xs')}<span>${esc(W.note)}</span></p></div>`;
 }
 
 /** The project the open conversation is in, as a crumb before its title (none on the project's own page). @param {any} D @param {any} S @param {any} V */
 function projectCrumb(D, S, V) {
   const th = threadOf(S), p = !V.page && th.project ? S.projects.find((/** @type {any} */ x) => x.id === th.project) : null;
-  return p ? `${btn(`crumb:${p.id}`, { project: p.id }, `${icon('folder', 'wb-i-sm')}<span>${esc(p.name)}</span>`, `wb-crumb ca-crumb wb-pc-${p.color}`)}<span class="wb-crumb-sep" aria-hidden="true">/</span>` : '';
+  return p ? `${btn(`crumb:${p.id}`, { project: p.id }, `${icon(GL.folder, 'wb-i-sm')}<span>${esc(p.name)}</span>`, `wb-crumb ca-crumb wb-pc-${p.color}`)}<span class="wb-crumb-sep" aria-hidden="true">/</span>` : '';
 }
 
 /** The screen. @param {any} S @param {any} D */
@@ -485,10 +486,10 @@ export function view(S, D) {
   const turns = V.turns.map((/** @type {any} */ tv, /** @type {number} */ i) => {
     const t = th.turns[i], busy = tv.live.state === 'working' || tv.live.state === 'stopping' || tv.live.state === 'lost';
     const entries = tv.entries.map((/** @type {any} */ v) => entryHtml(S, D, th, t, v, tv.answered)).join('');
-    return `<article class="wb-turn" id="turn-${esc(tv.id)}" data-t="turn:${esc(tv.id)}" data-wb-turn="${esc(tv.id)}"><div class="wb-msg-user"><div class="wb-bubble">${esc(tv.text)}</div>${tv.attach ? `<div class="wb-meta-chips"><span class="wb-mchip">${icon('clip', 'wb-i-xs')}${esc(tv.attach)}</span></div>` : ''}</div><div class="wb-msg-net"><div class="wb-net-ava" aria-hidden="true">${String(miniEmblem(busy))}</div><div class="wb-net-body"><div class="wb-msg-head"><b>${esc(W.agent)}</b></div><div class="ca-entries">${entries}</div>${liveHtml(D, t, tv)}</div></div></article>`;
+    return `<article class="wb-turn" id="turn-${esc(tv.id)}" data-t="turn:${esc(tv.id)}" data-wb-turn="${esc(tv.id)}"><div class="wb-msg-user"><div class="wb-bubble">${esc(tv.text)}</div>${tv.attach ? `<div class="wb-meta-chips"><span class="wb-mchip">${icon(GL.clip, 'wb-i-xs')}${esc(tv.attach)}</span></div>` : ''}</div><div class="wb-msg-net"><div class="wb-net-ava" aria-hidden="true">${String(miniEmblem(busy))}</div><div class="wb-net-body"><div class="wb-msg-head"><b>${esc(W.agent)}</b></div><div class="ca-entries">${entries}</div>${liveHtml(D, t, tv)}</div></div></article>`;
   }).join('');
-  const top = `<header class="wb-top"><div class="wb-tb-left">${btn('side:open', { menu: 'side' }, icon('menu', ''), 'wb-icon-btn wb-only-phone', W.top.openNav)}<span class="wb-page-title">${icon('sparkle', 'wb-i-sm')}<span>${esc(W.product)}</span></span><span class="wb-crumb-sep" aria-hidden="true">/</span>${projectCrumb(D, S, V)}<h1 class="wb-tb-title"><span class="wb-t">${esc(V.title)}</span></h1>${V.empty ? '' : btn('act:export', { export: true }, icon('download', 'wb-i-xs'), 'wb-icon-btn wb-sm', W.top.export)}</div><div class="wb-tb-right"><span class="wb-pill wb-pill-quiet">${esc(W.simulation)}</span>${btn('top:agent', { repair: { open: 'toggle' } }, `${icon('sparkle', 'wb-i-sm')}<span>${esc(D.repair.words.open)}</span>`, `wb-btn wb-btn-sm ${S.repair?.open ? 'wb-btn-accent' : 'wb-btn-quiet'}`, D.repair.words.panel)}${btn('act:fresh-top', { fresh: true }, icon('compose', ''), 'wb-icon-btn', W.side.fresh)}</div></header>`;
-  const away = V.away ? `<section class="ca-away" aria-label="${esc(V.away.title)}"><div class="ca-away-bar">${btn('act:back', { back: true }, `${icon('chev-right', 'wb-i-xs ca-back')}<span>${esc(W.away.back)}</span>`, 'wb-btn wb-btn-ghost wb-btn-sm')}<b>${esc(V.away.title)}</b></div><iframe class="ca-frame" title="${esc(V.away.title)}" src="${esc(S.away.href)}"></iframe></section>` : '';
+  const top = `<header class="wb-top"><div class="wb-tb-left">${btn('side:open', { menu: 'side' }, icon(GL.menu, ''), 'wb-icon-btn wb-only-phone', W.top.openNav)}<span class="wb-page-title">${icon(GL.product, 'wb-i-sm')}<span>${esc(W.product)}</span></span><span class="wb-crumb-sep" aria-hidden="true">/</span>${projectCrumb(D, S, V)}<h1 class="wb-tb-title"><span class="wb-t">${esc(V.title)}</span></h1>${V.empty ? '' : btn('act:export', { export: true }, icon(GL.download, 'wb-i-xs'), 'wb-icon-btn wb-sm', W.top.export)}</div><div class="wb-tb-right"><span class="wb-pill wb-pill-quiet">${esc(W.simulation)}</span>${btn('top:agent', { repair: { open: 'toggle' } }, `${icon(GL.open, 'wb-i-sm')}<span>${esc(D.repair.words.open)}</span>`, `wb-btn wb-btn-sm ${S.repair?.open ? 'wb-btn-accent' : 'wb-btn-quiet'}`, D.repair.words.panel)}${btn('act:fresh-top', { fresh: true }, icon(GL.compose, ''), 'wb-icon-btn', W.side.fresh)}</div></header>`;
+  const away = V.away ? `<section class="ca-away" aria-label="${esc(V.away.title)}"><div class="ca-away-bar">${btn('act:back', { back: true }, `${icon(GL.onward, 'wb-i-xs ca-back')}<span>${esc(W.away.back)}</span>`, 'wb-btn wb-btn-ghost wb-btn-sm')}<b>${esc(V.away.title)}</b></div><iframe class="ca-frame" title="${esc(V.away.title)}" src="${esc(S.away.href)}"></iframe></section>` : '';
   const agent = agentHtml(S, D);
   return `<div class="wb-app ca-app${S.menu === 'side' ? ' wb-drawer-open' : ''}${agent ? ' ca-has-agent' : ''}" id="wb-app">${rail(D)}${sidebar(D, V)}${S.menu === 'side' ? btn('side:scrim', { menu: 'side' }, '', 'wb-scrim ca-scrim', W.side.close) : ''}<div class="wb-main${V.empty ? ' ca-empty' : ''}" data-wb-route="conversation" data-link="${V.link}"><div class="wb-ambient" aria-hidden="true"><div class="wb-orb"></div></div>${top}<div class="wb-view" id="wb-view" tabindex="-1"${V.away ? ' inert' : ''}>${V.page ? projectPage(D, V) : `<div class="wb-thread" data-t="thread">${turns}</div>`}</div>${V.away ? '' : dock(D, V)}${away}</div>${agent}</div>`;
 }

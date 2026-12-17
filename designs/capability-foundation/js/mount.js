@@ -13,6 +13,7 @@ import { endedRun, initial, main, seek, select, visible, viewOf, beatsOf, useSce
 import { dockHtmlOf, estateHtmlOf } from '../../circuit-maintenance/js/dock.js';
 import { mount as mountPlayer } from './player.js';
 import { resizable } from '../../circuit-maintenance/js/splitter.js';
+import GL from '../data/glyphs.json' with { type: 'json' };
 const d = await fetch(new URL('../lifecycle.json', import.meta.url)).then((r) => r.json()),
   W = d.surface,
   L = d.lifecycle,
@@ -224,12 +225,12 @@ function sync() {
   if (crumbs && !crumbs.querySelector('.lc-crumb'))
     crumbs.insertAdjacentHTML(
       'beforeend',
-      '<span class="crumb here lc-crumb">' + icon('stages') + e(W.top.trail.at(-1)) + '</span>',
+      '<span class="crumb here lc-crumb">' + icon(GL.trail) + e(W.top.trail.at(-1)) + '</span>',
     );
   if (!$('#lc-tab'))
     anchor.insertAdjacentHTML(
       'afterend',
-      '<button id="lc-tab" class="seg-b">' + icon('stages') + '<span>' + e(W.top.trail.at(-1)) + '</span></button>',
+      '<button id="lc-tab" class="seg-b">' + icon(GL.trail) + '<span>' + e(W.top.trail.at(-1)) + '</span></button>',
     );
   $('#lc-tab').classList.toggle('on', active);
   document.body.classList.toggle('lc-active', active);
@@ -386,7 +387,7 @@ function dock() {
       chips: 6,
     };
   if (!x.estate) return dockHtmlOf(x.view, h);
-  return '<aside class="ag-dock rp-dock" aria-label="' + e(RW.estate) + '"><header>' + icon('sparkle') + '<div><b>' + e(RW.panel) + '</b><small>' + e(RW.ask) + '</small></div>' + h.btn('rp-close', null, icon('x'), 'tb icon-only') + '</header>' + estateHtmlOf(x.view, h) + '</aside>';
+  return '<aside class="ag-dock rp-dock" aria-label="' + e(RW.estate) + '"><header>' + icon(GL.panel) + '<div><b>' + e(RW.panel) + '</b><small>' + e(RW.ask) + '</small></div>' + h.btn('rp-close', null, icon(GL.close), 'tb icon-only') + '</header>' + estateHtmlOf(x.view, h) + '</aside>';
 }
 const stripOf = (view) => stripHtmlOf(view, { D: d.engine, W: d.engine.surface.panels.strip, paint: (l, t) => paintOf(d, l, t) });
 // A part's piece of its capability's feature spec, revealed beside its SEJ and linked to it (circuit maintenance's linkedRevealHtmlOf).
@@ -394,7 +395,7 @@ const linked = (cap, part, html) =>
   linkedRevealHtmlOf(d.specs[cap] ? specOfPart(d.specs[cap], part) : null, html, { D: d.engine, W: d.engine.surface.panels.feature, paint: (l, x) => paintOf(d, l, x), icon });
 function strip() {
   const z = v.strip;
-  return z ? '<section class="lc-strip">' + stripOf(z.view) + btn('sej:' + z.work, 'expand', F.stripAll) + '</section>' : '';
+  return z ? '<section class="lc-strip">' + stripOf(z.view) + btn('sej:' + z.work, GL.sej, F.stripAll) + '</section>' : '';
 }
 function workDetail(x, current) {
   const w = x.work,
@@ -405,14 +406,14 @@ function workDetail(x, current) {
   if (cp)
     return (
       '<small class="turn">' +
-      icon('pin') +
+      icon(GL.pin) +
       e(cp.conversation + ' · ' + F.turn + ' ' + cp.turn + ' · ' + cp.id + ' · ' + cp.operation) +
       '</small>'
     );
   if (w?.resolution)
     return (
       '<small class="turn">' +
-      icon('key') +
+      icon(GL.key) +
       e(w.resolution.actor + ' · ' + w.resolution.command + ' → ' + w.resolution.target) +
       '</small>'
     );
@@ -425,7 +426,7 @@ function workDetail(x, current) {
           '<span>' +
           e(p.text) +
           '</span>' +
-          p.citations.map((c) => '<small>' + icon('link') + e(c.word) + '</small>').join(''),
+          p.citations.map((c) => '<small>' + icon(GL.link) + e(c.word) + '</small>').join(''),
       )
       .join('') +
     '</span>'
@@ -492,7 +493,7 @@ function boundary() {
     .map((x) =>
       btn(
         'part:variant:' + x.id,
-        x.classification === 'failure' ? 'alert' : 'check-circle',
+        x.classification === 'failure' ? GL.alert : GL.checkCircle,
         x.id,
         x.id === outcome ? 'reached ' + (x.classification === 'failure' ? 'held' : 'done') : 'off',
       ),
@@ -500,16 +501,16 @@ function boundary() {
     .join('');
   return (
     '<div class="boundary">' +
-    btn('part:given', 'input-mark', F.retained) +
-    btn('part:event', 'bolt', d.circuits[root].event.id) +
+    btn('part:given', GL.given, F.retained) +
+    btn('part:event', GL.event, d.circuits[root].event.id) +
     '<div>' +
     result +
     '</div></div><div class="observation">' +
-    icon('eye') +
+    icon(GL.eye) +
     '<span>' +
     e(last?.observed || W.empty.ready) +
     '</span>' +
-    (point ? btn('checkpoint', 'pin', point.id || point.checkpoint) : '') +
+    (point ? btn('checkpoint', GL.checkpoint, point.id || point.checkpoint) : '') +
     '</div>' +
     strip()
   );
@@ -524,7 +525,7 @@ function render(move = false) {
   const status = endedRun(d, s) ? d.runs[s.run].end.outcome : W.top.simulation;
   const frame = s.frame
     ? '<div class="frame">' +
-      btn('closeFrame', 'x', A.close) +
+      btn('closeFrame', GL.close, A.close) +
       '<iframe title="' +
       e(openWord(W, s.frame)) +
       '" src="' +
@@ -533,7 +534,7 @@ function render(move = false) {
     : '';
   host.innerHTML =
     '<div class="bar">' +
-    icon('stages') +
+    icon(GL.stages) +
     '<strong>' +
     e(W.rows.circuit.word) +
     '</strong><small>' +
@@ -541,25 +542,25 @@ function render(move = false) {
     ' · ' +
     e(numbered(W, u.subject)) +
     '</small>' +
-    tool('find', 'search', W.top.find) +
-    tool('address', 'link', W.top.address) +
-    tool('keys', 'keyboard', A.keys) +
-    tool('save', 'download', A.save) +
-    tool('theme', 'eye', W.top.theme) +
-    btn('top:agent', 'sparkle', d.engine.surface.agent.repair.open, s.repair?.open ? 'selected' : '') +
+    tool('find', GL.find, W.top.find) +
+    tool('address', GL.address, W.top.address) +
+    tool('keys', GL.keys, A.keys) +
+    tool('save', GL.save, A.save) +
+    tool('theme', GL.theme, W.top.theme) +
+    btn('top:agent', GL.agent, d.engine.surface.agent.repair.open, s.repair?.open ? 'selected' : '') +
     '</div><div class="scroll"><header><b>' +
     e(s.cap) +
     '</b><em>' +
     e(status) +
     '</em>' +
-    btn('home', 'stages', A.back) +
-    btn('estate', 'network', A.estate, s.estate ? 'selected' : '') +
-    tool('trial:' + s.cap, 'flask', A.trial) +
-    tool('minus', 'zoom-out', A.zoomOut) +
-    tool('plus', 'zoom-in', A.zoomIn) +
-    tool('fit', 'fit', A.fit) +
-    tool('expand', 'expand', A.expand) +
-    (s.cap === root && !s.estate ? btn('full', 'expand', full ? A.overview : A.full) : '') +
+    btn('home', GL.home, A.back) +
+    btn('estate', GL.estate, A.estate, s.estate ? 'selected' : '') +
+    tool('trial:' + s.cap, GL.trial, A.trial) +
+    tool('minus', GL.minus, A.zoomOut) +
+    tool('plus', GL.plus, A.zoomIn) +
+    tool('fit', GL.fit, A.fit) +
+    tool('expand', GL.expand, A.expand) +
+    (s.cap === root && !s.estate ? btn('full', GL.full, full ? A.overview : A.full) : '') +
     '</header>' +
     (s.cap === root ? boundary() : '') +
     '<div class="drawing ' +
@@ -675,7 +676,7 @@ function go(at) {
   render(true);
 }
 function modal(title, body) {
-  dialog.innerHTML = '<header><strong>' + e(title) + '</strong>' + tool('dismiss', 'x', A.close) + '</header>' + body;
+  dialog.innerHTML = '<header><strong>' + e(title) + '</strong>' + tool('dismiss', GL.close, A.close) + '</header>' + body;
   // Beside the scene player a dialog opens without making the rest inert, so the player's bar stays in reach.
   if (!dialog.open) player ? dialog.show() : dialog.showModal();
 }
@@ -687,7 +688,7 @@ function showModal() {
     return;
   }
   if (z?.is === 'sej') {
-    modal(F.sej + ' · ' + z.word, z.sources.map((x) => btn('frame:' + x, 'external', openWord(W, x))).join('') + linked(z.reveal.cap, z.reveal.part, stripOf(z.view)));
+    modal(F.sej + ' · ' + z.word, z.sources.map((x) => btn('frame:' + x, GL.frame, openWord(W, x))).join('') + linked(z.reveal.cap, z.reveal.part, stripOf(z.view)));
     return;
   }
   // The spec authoring begins from: its Gherkin in colour beside its outline, then the SEJ scaffolded from it and the circuit that SEJ draws.
@@ -710,15 +711,15 @@ function showModal() {
   if (z?.is === 'decision') {
     modal(
       z.question,
-      btn('act:wrong', 'revision', z.wrong) +
-        btn('act:right', 'resume', z.right) +
+      btn('act:wrong', GL.wrong, z.wrong) +
+        btn('act:right', GL.right, z.right) +
         (z.reason
           ? '<p>' +
             e(s.choice === 'right' ? W.toasts.right : W.toasts.refused) +
             ' ' +
             e(z.reason) +
             '</p>' +
-            (s.choice === 'right' ? btn('act:resume', 'resume', A.resume, 'primary') : '')
+            (s.choice === 'right' ? btn('act:resume', GL.resume, A.resume, 'primary') : '')
           : ''),
     );
     return;
@@ -738,8 +739,8 @@ function showModal() {
             )?.resolution || {},
           ),
           ['digest', z.digest],
-        ].map(([k, value]) => ({ word: F[k], value, glyph: 'receipt' })),
-      ) + (z.previous ? btn('receipt:' + z.previous, 'history', F.previous + ' · ' + z.previous) : e(W.empty.previous)),
+        ].map(([k, value]) => ({ word: F[k], value, glyph: GL.receipt })),
+      ) + (z.previous ? btn('receipt:' + z.previous, GL.history, F.previous + ' · ' + z.previous) : e(W.empty.previous)),
     );
     return;
   }
@@ -783,8 +784,8 @@ function showModal() {
         '<p role="status">' +
         e(notice) +
         '</p>' +
-        btn('store', 'check', A.store, 'primary') +
-        btn('reset', 'undo', A.reset),
+        btn('store', GL.store, A.store, 'primary') +
+        btn('reset', GL.reset, A.reset),
     );
     return;
   }

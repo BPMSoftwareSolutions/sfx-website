@@ -16,6 +16,7 @@ import { circuitDocOfSej } from '../../circuit-maintenance/js/from-sej.js';
 import { stripHtmlOf, stripOfWorld } from '../../circuit-maintenance/js/sej-strip.js';
 import { codeOf, inlineOf, paintOf } from '../../coding-agent/js/syntax.js';
 import { fill } from './sql.js';
+import GL from '../data/glyphs.json' with { type: 'json' };
 
 /** @typedef {{ name: string, kind: string, expr: any, calls: string | null, raw: string | null }} Step */
 /** @typedef {{ id: string, classification: string | null, expr: any }} Outcome */
@@ -110,15 +111,15 @@ const shown = (D, v) => (v === undefined ? '' : inlineOf(D, v));
 export function sejOf(D, o) {
   const W = D.surface.editors.sej, R = worked(o.program, o.input, o.answers);
   const steps = R.steps.map((/** @type {any} */ s) => {
-    const head = `<h5>${icon(s.kind === 'invocation' ? 'connect' : 'braces')}<b>${esc(s.name)}</b><i>${esc(s.kind === 'invocation' ? fill(W.invocation, { calls: s.calls ?? '' }) : W.transformation)}</i></h5>`;
-    const sent = s.kind === 'invocation' && s.expr ? `<p class="sej-k">${esc(W.sends)}</p>${codeOf(D, s.expr)}<p class="sej-ans">${icon('arrow-right')}<span>${esc(W.request)}</span>${shown(D, s.request)}</p>` : '';
+    const head = `<h5>${icon(s.kind === 'invocation' ? GL.connect : GL.braces)}<b>${esc(s.name)}</b><i>${esc(s.kind === 'invocation' ? fill(W.invocation, { calls: s.calls ?? '' }) : W.transformation)}</i></h5>`;
+    const sent = s.kind === 'invocation' && s.expr ? `<p class="sej-k">${esc(W.sends)}</p>${codeOf(D, s.expr)}<p class="sej-ans">${icon(GL.arrowRight)}<span>${esc(W.request)}</span>${shown(D, s.request)}</p>` : '';
     const src = s.kind === 'invocation' ? sent + (s.answerExpr ? `<p class="sej-k">${esc(W.simulated)}</p>${codeOf(D, s.answerExpr)}` : '') : s.expr ? codeOf(D, s.expr) : `<p>${paintOf(D, 'json', cut(s.raw ?? '', 600, 1))}</p>`;
-    const ans = s.skipped ? `<p class="sej-ans">${esc(W.notRun)}</p>` : s.refused ? `<p class="sej-ans sej-refused">${icon('alert')}<span>${esc(fill(W.refused, { code: s.refused }))}</span></p>` : s.expr || s.answerExpr ? `<p class="sej-ans">${icon('arrow-right')}<span>${esc(W.answers)}</span>${shown(D, s.value)}</p>` : '';
+    const ans = s.skipped ? `<p class="sej-ans">${esc(W.notRun)}</p>` : s.refused ? `<p class="sej-ans sej-refused">${icon(GL.alert)}<span>${esc(fill(W.refused, { code: s.refused }))}</span></p>` : s.expr || s.answerExpr ? `<p class="sej-ans">${icon(GL.answers)}<span>${esc(W.answers)}</span>${shown(D, s.value)}</p>` : '';
     return `<li class="sej-step" data-step="${esc(s.name)}">${head}${src}${ans}</li>`;
   }).join('');
-  const outs = R.outcomes.length ? `<div class="sej-outs"><p class="sej-k">${esc(W.selects)}</p><ol>${R.outcomes.map((/** @type {any} */ x) => `<li class="sej-out${x.id === R.selected ? ' is-selected' : ''}${x.holds ? ' holds' : ''}" data-outcome="${esc(x.id)}">${icon(x.id === R.selected ? 'check-circle' : x.holds ? 'check' : 'minus', x.id === R.selected ? 'tone-ok' : '')}<b>${esc(x.id)}</b>${x.expr ? `<span class="sej-x">${shown(D, x.expr)}</span><em>${esc(x.refused ? fill(W.refused, { code: x.refused }) : x.holds ? W.holds : W.fails)}${x.id === R.selected ? ` · ${esc(W.selected)}` : ''}</em>` : `<em>${esc(W.unselected)}</em>`}</li>`).join('')}</ol></div>` : '';
+  const outs = R.outcomes.length ? `<div class="sej-outs"><p class="sej-k">${esc(W.selects)}</p><ol>${R.outcomes.map((/** @type {any} */ x) => `<li class="sej-out${x.id === R.selected ? ' is-selected' : ''}${x.holds ? ' holds' : ''}" data-outcome="${esc(x.id)}">${icon(x.id === R.selected ? GL.checkCircle : x.holds ? GL.check : GL.remove, x.id === R.selected ? 'tone-ok' : '')}<b>${esc(x.id)}</b>${x.expr ? `<span class="sej-x">${shown(D, x.expr)}</span><em>${esc(x.refused ? fill(W.refused, { code: x.refused }) : x.holds ? W.holds : W.fails)}${x.id === R.selected ? ` · ${esc(W.selected)}` : ''}</em>` : `<em>${esc(W.unselected)}</em>`}</li>`).join('')}</ol></div>` : '';
   const input = `<p class="sej-k">${esc(W.on)}</p><div class="sej-in">${shown(D, o.input ?? null)}</div>`;
-  return `<div class="fld sej" data-sej><span>${esc(o.title ?? W.title)}</span><p class="ed-note">${icon('braces')}${esc(W.note)}</p>${input}<ol class="sej-steps">${steps}</ol>${outs}<p class="ed-note sej-handed">${icon('arrow-right')}${esc(W.handed[o.handed] ?? o.handed)}</p></div>`;
+  return `<div class="fld sej" data-sej><span>${esc(o.title ?? W.title)}</span><p class="ed-note">${icon(GL.braces)}${esc(W.note)}</p>${input}<ol class="sej-steps">${steps}</ol>${outs}<p class="ed-note sej-handed">${icon(GL.handed)}${esc(W.handed[o.handed] ?? o.handed)}</p></div>`;
 }
 
 // ------------------------------------------------------------------ what a step did to the SEJ

@@ -12,6 +12,7 @@
 import { esc, icon, btn, field, word, when, pill, toneOf } from '../ui.js';
 import { dbOf } from '../app.js';
 import { agentPane } from './sqlagent.js';
+import GL from '../../data/glyphs.json' with { type: 'json' };
 
 /** @param {any} S @param {any} D @param {any} t */
 export function sqlView(S, D, t) {
@@ -25,24 +26,24 @@ export function sqlView(S, D, t) {
   const shared = S.tabs.filter((/** @type {any} */ x) => x.kind === 'sql' && x.session === t.session).length > 1;
   const out = [`<section class="sq${t.resultsOpen ? '' : ' no-results'}${t.agent?.open ? ' with-agent' : ''} split-${S.layout.split}">`];
   out.push(`<div class="sq-bar">
-    <span class="sq-target">${icon('database')}<b>${esc(D.objects.read.database)}</b></span>
-    <span class="sq-sess" title="${esc(Q.sessionTitle)}">${icon('link')}<code>${esc(word(D, 'sql.spid', { spid: t.session }))}</code><span>${esc(sess.login)}</span>${shared ? pill(Q.shared, 'violet') : ''}</span>
-    <span class="sq-tran">${icon('lock')}${sess.tran ? pill(word(D, 'sql.tranOpen', { n: sess.tran.count }), 'amber') : pill(Q.noTran, 'plain')}<span class="muted">${esc(sess.isolation)}</span></span>
+    <span class="sq-target">${icon(GL.database)}<b>${esc(D.objects.read.database)}</b></span>
+    <span class="sq-sess" title="${esc(Q.sessionTitle)}">${icon(GL.link)}<code>${esc(word(D, 'sql.spid', { spid: t.session }))}</code><span>${esc(sess.login)}</span>${shared ? pill(Q.shared, 'violet') : ''}</span>
+    <span class="sq-tran">${icon(GL.lock)}${sess.tran ? pill(word(D, 'sql.tranOpen', { n: sess.tran.count }), 'amber') : pill(Q.noTran, 'plain')}<span class="muted">${esc(sess.isolation)}</span></span>
     ${waiting ? `<span class="sq-wait">${pill(Q.waiting, 'amber')}${esc(word(D, 'sql.waitingOn', { spid: last.answers[last.answers.length - 1]?.waiting?.blockedBy ?? '?', wait: last.answers[last.answers.length - 1]?.waiting?.waitType ?? '' }))}</span>` : ''}
     <span class="grow"></span>
-    <span class="sq-opt">${icon('hourglass')}${esc(Q.timeoutNone)}</span><span class="sq-opt">${icon('signal')}${esc(Q.streaming)}</span>
-    ${t.from ? btn('sql:from', { tab: t.from.tab }, `${icon('undo')}<span>${esc(word(D, 'sql.backTo', { view: t.from.title }))}</span>`, 'link') : ''}
+    <span class="sq-opt">${icon(GL.timeoutNone)}${esc(Q.timeoutNone)}</span><span class="sq-opt">${icon(GL.streaming)}${esc(Q.streaming)}</span>
+    ${t.from ? btn('sql:from', { tab: t.from.tab }, `${icon(GL.undo)}<span>${esc(word(D, 'sql.backTo', { view: t.from.title }))}</span>`, 'link') : ''}
   </div>`);
   out.push(`<div class="sq-split" style="--res:${S.layout.results}">`);
   // Editor or diagram: one document.
   const mode = t.editor ?? 'text';
-  out.push(`<div class="sq-ed"><div class="sq-edbar"><div class="seg sm">${['text', 'diagram'].map((m) => btn(`ed:${m}`, { set: { editor: m } }, `${icon(m === 'text' ? 'braces' : 'relations')}<span>${esc(Q.editors[m])}</span>`, `seg-b${mode === m ? ' on' : ''}`, { pressed: mode === m })).join('')}</div>
-    ${t.sel ? `<span class="sq-selinfo">${icon('pointer')}${esc(word(D, 'sql.selected', { n: t.sel[1] - t.sel[0] }))}${btn('sel:clear', { selectText: null }, icon('x'), 'tb icon-only sm', { title: Q.clearSel })}</span>` : ''}
-    ${edited ? `<span class="sq-dirty" title="${esc(Q.editedTitle)}">${icon('pencil')}${esc(Q.edited)}</span>` : ''}
+  out.push(`<div class="sq-ed"><div class="sq-edbar"><div class="seg sm">${['text', 'diagram'].map((m) => btn(`ed:${m}`, { set: { editor: m } }, `${icon(m === 'text' ? GL.braces : GL.relations)}<span>${esc(Q.editors[m])}</span>`, `seg-b${mode === m ? ' on' : ''}`, { pressed: mode === m })).join('')}</div>
+    ${t.sel ? `<span class="sq-selinfo">${icon(GL.pointer)}${esc(word(D, 'sql.selected', { n: t.sel[1] - t.sel[0] }))}${btn('sel:clear', { selectText: null }, icon(GL.close), 'tb icon-only sm', { title: Q.clearSel })}</span>` : ''}
+    ${edited ? `<span class="sq-dirty" title="${esc(Q.editedTitle)}">${icon(GL.edited)}${esc(Q.edited)}</span>` : ''}
     <span class="grow"></span>
     <label class="sel-l">${esc(Q.snippet)} <select data-t="snippet" data-cmd-select="snippet"><option value="">${esc(Q.snippetPick)}</option>${Object.keys(D.surface.sql.snippets).map((k) => `<option value="${esc(k)}">${esc(Q.snippetWords[k] ?? k)}</option>`).join('')}</select></label>
-    ${btn('format', { format: true }, icon('outline'), 'tb icon-only sm', { title: Q.format, key: 'Ctrl+K Ctrl+D' })}
-    ${btn('sq:agent', { agentPane: 'toggle' }, `${icon('ask')}<span>${esc(D.surface.sqlAgent.title)}</span>`, `tb sm${t.agent?.open ? ' on' : ''}`, { title: D.surface.sqlAgent.toggle, key: 'Ctrl+I', pressed: !!t.agent?.open })}
+    ${btn('format', { format: true }, icon(GL.outline), 'tb icon-only sm', { title: Q.format, key: 'Ctrl+K Ctrl+D' })}
+    ${btn('sq:agent', { agentPane: 'toggle' }, `${icon(GL.sqlAgent)}<span>${esc(D.surface.sqlAgent.title)}</span>`, `tb sm${t.agent?.open ? ' on' : ''}`, { title: D.surface.sqlAgent.toggle, key: 'Ctrl+I', pressed: !!t.agent?.open })}
   </div>`);
   if (mode === 'diagram') out.push(diagramOf(S, D, t, text));
   else {
@@ -69,11 +70,11 @@ function resultsOf(S, D, t, db) {
   const msgs = last ? last.answers.flatMap((/** @type {any} */ a) => (a.messages ?? []).map((/** @type {any} */ m) => ({ ...m, line: m.line != null ? m.line + (a.line - 1) : null }))) : [];
   const errs = msgs.filter((/** @type {any} */ m) => m.kind === 'error').length;
   const plans = last ? last.answers.flatMap((/** @type {any} */ a) => a.plans ?? []) : [];
-  const tabs = [['results', 'rows', word(D, 'sql.resultsN', { n: sets.length })], ['messages', errs ? 'alert' : 'list', word(D, 'sql.messagesN', { n: msgs.length })], ['plan', 'route', Q.plan], ['sessions', 'link', Q.sessions], ['history', 'history', word(D, 'sql.historyN', { n: t.runs.length })]];
+  const tabs = [['results', GL.results, word(D, 'sql.resultsN', { n: sets.length })], ['messages', errs ? GL.messagesFailed : GL.messages, word(D, 'sql.messagesN', { n: msgs.length })], ['plan', GL.plan, Q.plan], ['sessions', GL.sessions, Q.sessions], ['history', GL.history, word(D, 'sql.historyN', { n: t.runs.length })]];
   const head = `<div class="sq-rtabs" role="tablist">${tabs.map(([k, g, w]) => btn(`res:${k}`, { resultsView: k }, `${icon(g)}<span>${esc(w)}</span>`, `seg-b${t.view === k ? ' on' : ''}${k === 'messages' && errs ? ' bad' : ''}`, { role: 'tab', pressed: t.view === k })).join('')}<span class="grow"></span>${last ? `<span class="sq-exec">${esc(word(D, 'sql.executed', { n: last.n, spid: last.session }))} ${when(D, S, last.at, { short: true })} ${pill(D.surface.words[last.state] ?? last.state, toneOf(last.state === 'done' ? (errs ? 'failed' : 'ok') : last.state === 'waiting' ? 'active' : 'failed'))}${last.whole ? '' : pill(Q.selection, 'cyan')}</span>` : ''}</div>`;
   let body = '';
   if (t.view === 'results') body = !last ? `<p class="muted pad">${esc(Q.noRun)}</p>` : sets.length ? sets.map((r, i) => gridOf(S, D, t, r, i)).join('') : `<p class="muted pad">${esc(Q.noResults)}</p>`;
-  if (t.view === 'messages') body = `<pre class="msgs mono">${msgs.map((/** @type {any} */ m) => (m.kind === 'error' ? `<span class="m-err">${esc(m.header?.replace(/Line \d+/, `Line ${m.line}`) ?? '')}\n${esc(m.text)}</span>` : `<span class="m-${esc(m.kind)}">${esc(m.text)}</span>`)).join('\n') || esc(Q.noMessages)}${last ? `\n\n<span class="m-info">${esc(word(D, 'sql.completionAt'))} ${when(D, S, last.at)}</span>` : ''}${last?.state === 'canceled' ? `\n<span class="m-err">${esc(Q.canceledMsg)}</span>` : ''}</pre>${errs ? `<div class="msg-acts">${btn('msg:repair', { agentRepair: true }, `${icon('ask')}<span>${esc(D.surface.sqlAgent.repairAsk)}</span>`, 'tb sm', { title: D.surface.sqlAgent.repairTitle })}</div>` : ''}`;
+  if (t.view === 'messages') body = `<pre class="msgs mono">${msgs.map((/** @type {any} */ m) => (m.kind === 'error' ? `<span class="m-err">${esc(m.header?.replace(/Line \d+/, `Line ${m.line}`) ?? '')}\n${esc(m.text)}</span>` : `<span class="m-${esc(m.kind)}">${esc(m.text)}</span>`)).join('\n') || esc(Q.noMessages)}${last ? `\n\n<span class="m-info">${esc(word(D, 'sql.completionAt'))} ${when(D, S, last.at)}</span>` : ''}${last?.state === 'canceled' ? `\n<span class="m-err">${esc(Q.canceledMsg)}</span>` : ''}</pre>${errs ? `<div class="msg-acts">${btn('msg:repair', { agentRepair: true }, `${icon(GL.repairAsk)}<span>${esc(D.surface.sqlAgent.repairAsk)}</span>`, 'tb sm', { title: D.surface.sqlAgent.repairTitle })}</div>` : ''}`;
   if (t.view === 'plan') body = plans.length ? `<div class="plans">${plans.map((/** @type {any} */ p, /** @type {number} */ i) => `<div class="plan"><h5>${esc(word(D, 'sql.planOf', { n: p.statement ?? i + 1, kind: last.plan === 'estimated' ? Q.estimated : Q.actual }))}</h5>${planNode(D, p, last.plan !== 'estimated')}</div>`).join('')}</div>` : `<p class="muted pad">${esc(Q.noPlan)}</p>`;
   if (t.view === 'sessions') body = sessionsOf(S, D, t, db);
   if (t.view === 'history') body = `<ol class="hist">${t.runs.map((/** @type {any} */ r) => `<li>${when(D, S, r.at, { short: true })} <code>${esc(word(D, 'sql.spid', { spid: r.session }))}</code> ${pill(D.surface.words[r.state] ?? r.state, toneOf(r.state === 'done' ? 'ok' : r.state === 'waiting' ? 'active' : 'failed'))} ${r.whole ? '' : pill(Q.selection, 'cyan')}<pre class="mono">${esc(r.text)}</pre>${Object.keys(r.bindings ?? {}).length ? `<p class="muted">${esc(Q.bindings)} ${Object.entries(r.bindings).map(([k, v]) => `<code>${esc(k)}=${esc(v)}</code>`).join(' ')}</p>` : ''}</li>`).reverse().join('')}</ol>`;
@@ -90,11 +91,11 @@ function gridOf(S, D, t, r, i) {
   const shown = r.rows.slice(0, D.look.results.rowsShown);
   const map = runCol >= 0 ? (attCol >= 0 ? Q.mapAttempt : curCol >= 0 ? Q.mapEvent : Q.mapRun) : null;
   const sel = S.sel?.kind === 'cell' && S.sel.tab === t.id && S.sel.set === i ? S.sel : null;
-  return `<div class="rset"><div class="rset-h"><b>${esc(word(D, 'sql.resultN', { n: i + 1 }))}</b><span>${esc(word(D, 'sql.rowsN', { n: r.rows.length.toLocaleString('en-US') }))}</span>${map ? `<span class="map">${icon('link')}${esc(map)}</span>` : `<span class="muted">${esc(Q.noMap)}</span>`}<span class="grow"></span>${btn(`pin:${i}`, { pin: { result: i } }, `${icon('pin')}<span>${esc(Q.pin)}</span>`, 'tb sm')}${btn(`copy:${i}`, { copy: `result ${i + 1}` }, `${icon('copy')}<span>${esc(Q.copyHeaders)}</span>`, 'tb sm')}${btn(`export:${i}`, { export: true }, `${icon('download')}<span>${esc(Q.exportStream)}</span>`, 'tb sm')}</div>
+  return `<div class="rset"><div class="rset-h"><b>${esc(word(D, 'sql.resultN', { n: i + 1 }))}</b><span>${esc(word(D, 'sql.rowsN', { n: r.rows.length.toLocaleString('en-US') }))}</span>${map ? `<span class="map">${icon(GL.link)}${esc(map)}</span>` : `<span class="muted">${esc(Q.noMap)}</span>`}<span class="grow"></span>${btn(`pin:${i}`, { pin: { result: i } }, `${icon(GL.pin)}<span>${esc(Q.pin)}</span>`, 'tb sm')}${btn(`copy:${i}`, { copy: `result ${i + 1}` }, `${icon(GL.copyHeaders)}<span>${esc(Q.copyHeaders)}</span>`, 'tb sm')}${btn(`export:${i}`, { export: true }, `${icon(GL.exportStream)}<span>${esc(Q.exportStream)}</span>`, 'tb sm')}</div>
   <div class="grid-wrap"><table class="grid sqlg"><thead><tr><th class="rn">#</th>${r.columns.map((/** @type {any} */ c) => `<th><span>${esc(c.name || Q.noName)}</span><em>${esc(c.type)}</em></th>`).join('')}</tr></thead><tbody>${shown.map((/** @type {any[]} */ row, /** @type {number} */ ri) => `<tr>${`<td class="rn">${ri + 1}</td>`}${row.map((v, ci) => {
     const s = v == null ? 'NULL' : String(v);
     const on = sel && sel.row === ri && sel.col === ci;
-    const open = ci === runCol && v != null ? btn(`open:${i}:${ri}`, { open: { kind: 'run', run: String(v), ...(curCol >= 0 && row[curCol] != null ? { cursor: Number(row[curCol]) } : {}), ...(attCol >= 0 ? { attempt: Number(row[attCol]) } : {}) } }, icon('route'), 'cf show', { title: Q.openRun }) : '';
+    const open = ci === runCol && v != null ? btn(`open:${i}:${ri}`, { open: { kind: 'run', run: String(v), ...(curCol >= 0 && row[curCol] != null ? { cursor: Number(row[curCol]) } : {}), ...(attCol >= 0 ? { attempt: Number(row[attCol]) } : {}) } }, icon(GL.route), 'cf show', { title: Q.openRun }) : '';
     return `<td class="${v == null ? 'null' : typeof v === 'number' ? 'num' : ''}${on ? ' on' : ''}">${btn(`cell:${i}:${ri}:${ci}`, { select: { kind: 'cell', tab: t.id, run: t.runs.length - 1, set: i, row: ri, col: ci } }, esc(s.length > D.look.results.cellMax ? `${s.slice(0, D.look.results.cellMax)}…` : s), 'cell-b mono')}${open}</td>`;
   }).join('')}</tr>`).join('')}</tbody></table></div>${r.rows.length > shown.length ? `<p class="muted">${esc(word(D, 'sql.moreRows', { shown: shown.length, n: r.rows.length.toLocaleString('en-US') }))}</p>` : ''}</div>`;
 }
@@ -112,7 +113,7 @@ function sessionsOf(S, D, t, db) {
   const Q = D.surface.sql;
   const ss = db.sessions();
   const locks = db.locks();
-  return `<div class="sess"><table class="grid"><thead><tr><th>${esc(Q.cols.spid)}</th><th>${esc(Q.cols.login)}</th><th>${esc(Q.cols.program)}</th><th>${esc(Q.cols.status)}</th><th>${esc(Q.cols.tran)}</th><th>${esc(Q.cols.isolation)}</th><th>${esc(Q.cols.blockedBy)}</th><th>${esc(Q.cols.wait)}</th><th></th></tr></thead><tbody>${ss.map((/** @type {any} */ s) => `<tr class="${s.spid === t.session ? 'on' : ''}"><td><code>${s.spid}</code></td><td>${esc(s.login)}</td><td>${esc(s.program)}</td><td>${pill(s.status, s.waitingOn ? 'amber' : 'plain')}</td><td>${s.openTran}</td><td>${esc(s.isolation)}</td><td>${s.waitingOn ? `<code>${s.waitingOn.spid}</code>` : ''}</td><td>${s.waitingOn ? `<code>${esc(s.waitingOn.waitType)}</code> <code class="res">${esc(s.waitingOn.resource)}</code>` : ''}</td><td>${s.spid !== t.session ? btn(`kill:${s.spid}`, { insert: `\nKILL ${s.spid};` }, `${icon('stop')}<span>${esc(Q.kill)}</span>`, 'link') : ''}</td></tr>`).join('')}</tbody></table>
+  return `<div class="sess"><table class="grid"><thead><tr><th>${esc(Q.cols.spid)}</th><th>${esc(Q.cols.login)}</th><th>${esc(Q.cols.program)}</th><th>${esc(Q.cols.status)}</th><th>${esc(Q.cols.tran)}</th><th>${esc(Q.cols.isolation)}</th><th>${esc(Q.cols.blockedBy)}</th><th>${esc(Q.cols.wait)}</th><th></th></tr></thead><tbody>${ss.map((/** @type {any} */ s) => `<tr class="${s.spid === t.session ? 'on' : ''}"><td><code>${s.spid}</code></td><td>${esc(s.login)}</td><td>${esc(s.program)}</td><td>${pill(s.status, s.waitingOn ? 'amber' : 'plain')}</td><td>${s.openTran}</td><td>${esc(s.isolation)}</td><td>${s.waitingOn ? `<code>${s.waitingOn.spid}</code>` : ''}</td><td>${s.waitingOn ? `<code>${esc(s.waitingOn.waitType)}</code> <code class="res">${esc(s.waitingOn.resource)}</code>` : ''}</td><td>${s.spid !== t.session ? btn(`kill:${s.spid}`, { insert: `\nKILL ${s.spid};` }, `${icon(GL.kill)}<span>${esc(Q.kill)}</span>`, 'link') : ''}</td></tr>`).join('')}</tbody></table>
   <h5>${esc(word(D, 'sql.locksN', { n: locks.length }))}</h5><table class="grid"><thead><tr><th>${esc(Q.cols.spid)}</th><th>${esc(Q.cols.resource)}</th><th>${esc(Q.cols.mode)}</th><th>${esc(Q.cols.lockStatus)}</th></tr></thead><tbody>${locks.map((/** @type {any} */ l) => `<tr><td><code>${l.spid}</code></td><td><code class="res">${esc(l.resource)}</code></td><td><code>${esc(l.mode)}</code></td><td>${pill(l.status, l.status === 'WAIT' ? 'amber' : 'green')}</td></tr>`).join('') || `<tr><td colspan="4" class="none">${esc(Q.noLocks)}</td></tr>`}</tbody></table></div>`;
 }
 
@@ -143,23 +144,23 @@ function diagramOf(S, D, t, text) {
   const J = joinsOf(text);
   const objs = [...D.objects.objects, ...D.proposed.objects];
   const find = (/** @type {string} */ n) => objs.find((/** @type {any} */ o) => `${o.schema}.${o.name}`.toLowerCase() === n.replace(/[[\]]/g, '').toLowerCase());
-  if (!J.length) return `<div class="jd empty-lens">${icon('relations')}<span>${esc(Q.none)}</span></div>`;
+  if (!J.length) return `<div class="jd empty-lens">${icon(GL.none)}<span>${esc(Q.none)}</span></div>`;
   const boxes = J.map((j, i) => {
     const o = find(j.table);
     const cols = o?.columns?.slice(0, 9) ?? [];
     const card = i === 0 ? '' : cardinalityOf(D, J[0], j, objs);
     const kinds = ['inner', 'left', 'right', 'full', 'cross'].map((k) => btn(`jk:${i}:${k}`, { joinKind: { index: i, kind: k } }, esc(Q.kinds[k]), `seg-b${j.kind === k ? ' on' : ''}`, { pressed: j.kind === k })).join('');
     return `<div class="jb${o?.need ? ' proposed' : ''}" data-t="table:${esc(j.alias)}">
-      <div class="jb-h">${icon(o ? 'rows' : 'calc')}<b>${esc(j.table)}</b><em>${esc(j.alias)}</em>${o?.need ? `<i class="tag tone-violet">${esc(o.need)}</i>` : ''}</div>
+      <div class="jb-h">${icon(o ? GL.rows : GL.calc)}<b>${esc(j.table)}</b><em>${esc(j.alias)}</em>${o?.need ? `<i class="tag tone-violet">${esc(o.need)}</i>` : ''}</div>
       ${i ? `<div class="jb-j"><div class="seg sm">${j.kind.includes('apply') ? `<span class="seg-b on">${esc(Q.kinds[j.kind] ?? j.kind)}</span>` : kinds}</div>${j.on ? `<code>${esc(j.on)}</code>` : ''}${card ? `<span class="card">${esc(card)}</span>` : ''}</div>` : `<div class="jb-j muted">${esc(Q.root)}</div>`}
       <ul>${cols.map((/** @type {any} */ c) => `<li><code>${esc(c.name)}</code><em>${esc(c.type)}</em></li>`).join('')}${(o?.columns?.length ?? 0) > 9 ? `<li class="muted">${esc(word(D, 'sql.diagram.more', { n: o.columns.length - 9 }))}</li>` : ''}</ul>
     </div>`;
   });
   const keep = verbatimOf(text);
   const suggest = suggestOf(D, J, objs);
-  return `<div class="jd"><div class="jd-row">${boxes.join(`<span class="jd-arrow">${icon('arrow-right')}</span>`)}</div>
-    ${keep.length ? `<p class="note tone-cyan">${icon('braces')}${esc(word(D, 'sql.diagram.verbatim', { parts: keep.map((k) => Q.parts[/** @type {string} */ (k)]).join(', ') }))}</p>` : ''}
-    ${suggest.length ? `<div class="jd-add"><span>${esc(Q.add)}</span>${suggest.map((s, i) => btn(`addjoin:${i}`, { addJoin: s }, `${icon('plus')}<code>${esc(s.table)}</code><span>${esc(s.on)}</span>`, 'tb sm')).join('')}</div>` : ''}</div>`;
+  return `<div class="jd"><div class="jd-row">${boxes.join(`<span class="jd-arrow">${icon(GL.arrowRight)}</span>`)}</div>
+    ${keep.length ? `<p class="note tone-cyan">${icon(GL.braces)}${esc(word(D, 'sql.diagram.verbatim', { parts: keep.map((k) => Q.parts[/** @type {string} */ (k)]).join(', ') }))}</p>` : ''}
+    ${suggest.length ? `<div class="jd-add"><span>${esc(Q.add)}</span>${suggest.map((s, i) => btn(`addjoin:${i}`, { addJoin: s }, `${icon(GL.add)}<code>${esc(s.table)}</code><span>${esc(s.on)}</span>`, 'tb sm')).join('')}</div>` : ''}</div>`;
 }
 /** A join's cardinality from the catalog's keys: one-to-one, one-to-many, many-to-one. @param {any} D @param {any} a @param {any} b @param {any[]} objs */
 function cardinalityOf(D, a, b, objs) {

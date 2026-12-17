@@ -1,0 +1,22 @@
+{
+  "$schema": "../../circuit-maintenance/contracts/glyph-forms.draft.schema.json",
+  "about": "This design's own helpers that take a glyph, beside the shared ones (circuit maintenance's data/glyph-forms.json): a glyph written there as a literal is a red check, and the code names a role of data/glyphs.json.",
+  "calls": [
+    {
+      "call": "action",
+      "glyph": 2,
+      "role": 0
+    },
+    {
+      "call": "tile",
+      "glyph": 2,
+      "role": 0
+    },
+    {
+      "call": "fact",
+      "glyph": 2,
+      "words": 0
+    }
+  ],
+  "members": []
+}

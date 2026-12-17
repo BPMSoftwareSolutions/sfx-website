@@ -17,7 +17,7 @@ import { DESIGNS, codeOf, forms as formsOf, rolesOf, sprite as spriteOf } from '
 const name = process.argv[2], write = process.argv.includes('--write');
 if (!name) { console.error('usage: node designs/circuit-maintenance/scripts/glyph-roles.mjs <design> [--write]'); process.exit(2); }
 const design = path.join(DESIGNS, name);
-const forms = formsOf(), sprite = await spriteOf();
+const forms = formsOf(design), sprite = await spriteOf();
 const calls = new Map(forms.calls.map((/** @type {any} */ c) => [c.call, c]));
 const generic = new Set(forms.generic);
 const roles = rolesOf(design);

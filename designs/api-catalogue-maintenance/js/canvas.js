@@ -16,6 +16,7 @@ import { activeOf, findingsOf, genOf, routeKey, short, stateOf, worstOf } from '
 import { areaFactsOf, areasOf } from './areas.js';
 import { consumerFacts } from './consumer.js';
 import { fill as words } from './sql.js';
+import GL from '../data/glyphs.json' with { type: 'json' };
 
 /** @param {any} v */
 const cmd = (v) => esc(JSON.stringify(v));
@@ -99,7 +100,7 @@ export function drawCatalogue(S, D) {
     for (const b of backs) { const a = at.get(b.from), z = at.get(b.to); if (!a || !z) continue; const ax = a.x + G.w / 2, zx = z.x + G.w / 2; body.push(`<path class="ac-arc ${b.cls}" d="M${ax} ${a.y - 2} C${ax} ${a.y - G.arc}, ${zx} ${z.y - G.arc}, ${zx} ${z.y - 6}"/><path class="ac-arc-head ${b.cls}" d="M${zx - 5} ${z.y - 12} L${zx} ${z.y - 4} L${zx + 5} ${z.y - 12}"/>`); }
     body.push(...chips);
     const p = at.get(S.pointer);
-    if (p) body.push(`<g class="ac-pointer" data-t="host:store" data-cmd="${cmd({ sel: 'host:store' })}" tabindex="0" role="button" aria-label="${esc(D.catalogue.host.store.pointer)}">${glyph('pin', p.x + G.w / 2 - 8, p.y - G.pin - 2, 16, 'chip-g')}<text class="ac-ptr" x="${p.x + G.w / 2 + 10}" y="${p.y - G.pin + 11}">${esc(D.catalogue.host.store.pointer)}</text></g>`);
+    if (p) body.push(`<g class="ac-pointer" data-t="host:store" data-cmd="${cmd({ sel: 'host:store' })}" tabindex="0" role="button" aria-label="${esc(D.catalogue.host.store.pointer)}">${glyph(GL.w, p.x + G.w / 2 - 8, p.y - G.pin - 2, 16, 'chip-g')}<text class="ac-ptr" x="${p.x + G.w / 2 + 10}" y="${p.y - G.pin + 11}">${esc(D.catalogue.host.store.pointer)}</text></g>`);
     rows.push({ id: 'generations', top, h: gy + G.h - top, n: fill(W.rows.generations.n, { n: S.gens.length, id: S.pointer }) });
     y = gy + G.h + L.rowGap;
   }
@@ -112,14 +113,14 @@ export function drawCatalogue(S, D) {
       const list = S.E.commands.filter((/** @type {any} */ c) => c.domain === dom);
       const w = (width - Dm.inset * 2 - (C.cols - 1) * C.gap) / C.cols;
       const h = Dm.head + Math.ceil(list.length / C.cols) * (C.h + C.gap) - C.gap + Dm.inset;
-      const dw = K.domains[dom] ?? { word: dom, glyph: 'route' };
+      const dw = K.domains[dom] ?? { word: dom, glyph: GL.route };
       body.push(link(`domain:${dom}`, { sel: `domain:${dom}` }, 'chip ac dom', fill(W.domain, { word: dw.word, n: list.length }), `<rect class="ac-dom-box" x="${x0}" y="${y}" width="${width}" height="${h}" rx="14"/>${glyph(dw.glyph, x0 + 12, y + 9, 18, 'chip-g')}<text class="chip-name" x="${x0 + 38}" y="${y + 23}">${esc(fill(W.domain, { word: dw.word, n: list.length }))}</text>`));
       list.forEach((/** @type {any} */ c, /** @type {number} */ k) => {
         const cx = x0 + Dm.inset + (k % C.cols) * (w + C.gap), cy = y + Dm.head + Math.floor(k / C.cols) * (C.h + C.gap);
         const t = `command:${c.id}`, sev = worstOf(found, c.id, D);
         const route = c.route ? routeKey(c.route) : fill(W.runs, K.admission);
-        const callers = c.callers.map((/** @type {string} */ who, /** @type {number} */ n) => glyph(K.callers[who]?.glyph ?? 'user', cx + w - 22 - n * 18, cy + 9, 14, 'chip-g ac-who')).join('');
-        const fx = c.fixtures.length ? `${glyph('fixture', cx + w - 40, cy + 29, 13, 'chip-g ac-fx')}<text class="chip-n" x="${cx + w - 10}" y="${cy + 40}" text-anchor="end">${c.fixtures.length}</text>` : '';
+        const callers = c.callers.map((/** @type {string} */ who, /** @type {number} */ n) => glyph(K.callers[who]?.glyph ?? GL.user, cx + w - 22 - n * 18, cy + 9, 14, 'chip-g ac-who')).join('');
+        const fx = c.fixtures.length ? `${glyph(GL.fixture, cx + w - 40, cy + 29, 13, 'chip-g ac-fx')}<text class="chip-n" x="${cx + w - 10}" y="${cy + 40}" text-anchor="end">${c.fixtures.length}</text>` : '';
         const flag = sev ? `<circle class="ac-flag sev-${sev}" cx="${cx + w - 12}" cy="${cy + 35}" r="5"/>` : '';
         body.push(link(t, { sel: t }, `chip ac cmd${c._state ? ` st-${c._state}` : ''}${sev ? ` sev-${sev}` : ''}`, fill(W.cmdAria, { id: c.id, route }), `${chipBox(cx, cy, w, C.h)}<text class="chip-name" x="${cx + 10}" y="${cy + 20}">${esc(cut(c.id, w - 20 - c.callers.length * 18, 12.5))}</text>${callers}${c.route ? `<text class="ac-meth m-${esc(c.route.method)}" x="${cx + 10}" y="${cy + 39}">${esc(c.route.method)}</text>` : ''}<text class="chip-n mono" x="${cx + (c.route ? 46 : 10)}" y="${cy + 39}">${esc(cut(c.route ? c.route.path : route, w - 70, 10.5))}</text>${fx}${flag}${miniOf(mini, D.engine, c.id, cx + C.inset, cy + C.head, w - C.inset * 2, C.h - C.head - C.inset)}${c._state === 'removed' ? `<line class="strike" x1="${cx + 6}" y1="${cy + C.h / 2}" x2="${cx + w - 6}" y2="${cy + C.h / 2}"/>` : ''}`));
       });
@@ -145,7 +146,7 @@ export function drawCatalogue(S, D) {
     for (const [id, v] of parts) {
       const w = D.surface.catalogue.host[id], t = `host:${id}`;
       // sfx-api's kernels stand under its name, each its language's logo.
-      const kernels = id === 'host' ? H.kernels.map((/** @type {string} */ k, /** @type {number} */ n) => { const Lg = D.scale.languages[k] ?? { glyph: 'braces' }; return picSvg(D, Lg.art, Lg.glyph ?? 'braces', x + 16 + n * (Hh.pic + Hh.picGap), y + 62, Hh.pic); }).join('') : '';
+      const kernels = id === 'host' ? H.kernels.map((/** @type {string} */ k, /** @type {number} */ n) => { const Lg = D.scale.languages[k] ?? { glyph: GL.art }; return picSvg(D, Lg.art, Lg.glyph ?? GL.braces, x + 16 + n * (Hh.pic + Hh.picGap), y + 62, Hh.pic); }).join('') : '';
       body.push(link(t, { sel: t }, 'chip ac host', w.word, `${chipBox(x, y, Hh.w, Hh.h)}${picSvg(D, w.art, w.glyph, x + 12, y + 12, 20)}<text class="chip-name" x="${x + 40}" y="${y + 28}">${esc(w.word)}</text><text class="chip-n" x="${x + 14}" y="${y + 50}">${esc(cut(fill(w.sub, v), Hh.w - 28, 11.5))}</text>${kernels}`));
       if (id === 'bootstrap') D.catalogue.bootstrap.forEach((/** @type {any} */ b, /** @type {number} */ k) => {
         const dx = x + 14 + (k % Hh.cols) * (Hh.dot + Hh.dotGap), dy = y + 60 + Math.floor(k / Hh.cols) * (Hh.dot + Hh.dotGap);

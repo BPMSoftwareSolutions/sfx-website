@@ -15,6 +15,7 @@ import { lineOf } from '../../coding-agent/js/syntax.js';
 import { esc, btn, guide } from './view.js';
 import { mapHtml, stackHtml } from './map.js';
 import { drawCircuit } from '../../circuit-maintenance/js/draw.js';
+import GL from '../data/glyphs.json' with { type: 'json' };
 
 /** @param {any} D @param {any} I */
 export const decOf = (D, I) => D.decompositions?.[I.id] ?? null;
@@ -41,8 +42,8 @@ export function crumbsHtml(D, S, I) {
   const x = decOf(D, I), X = S.insp, W = D.inspect.decompose;
   if (!x) return '';
   const r = X.uc ? x.responsibilities.find((/** @type {any} */ y) => y.id === X.uc) : null, s = X.scenario ? scOf(x, X.scenario) : null;
-  const sep = `<i class="sep">${icon('chev-right')}</i>`;
-  return `<nav class="fk-deccrumbs" aria-label="${esc(W.file)}">${btn('mode:file', `${icon(W.glyph)}<span>${esc(x.title)}</span>`, `crumb${X.mode === 'file' ? ' here' : ''}`)}${r ? `${sep}${btn(`uc:${r.id}`, `${icon(r.glyph)}<span>${esc(r.label)}</span>`, `crumb${X.mode === 'usecase' ? ' here' : ''}`)}` : ''}${s ? `${sep}${btn(`sc:${s.id}`, `<span>${esc(s.label)}</span>`, `crumb${X.mode === 'code' ? ' here' : ''}`)}` : ''}<span class="fk-decmodes">${X.mode === 'file' || X.mode === 'usecase' ? ['out', 'in', 'fit'].map((z) => btn(`zoom:${z}`, icon(z === 'fit' ? 'fit' : `zoom-${z}`), 'tb icon-only', D.inspect.circuit.zoom[z])).join('') : ''}${btn('mode:code', `${icon('file')}<span>${esc(W.code)}</span>`, `seg-b${X.mode === 'code' ? ' on' : ''}`)}${btn('mode:structure', `${icon('measure')}<span>${esc(W.structure)}</span>`, `seg-b${X.mode === 'structure' ? ' on' : ''}`)}</span></nav>`;
+  const sep = `<i class="sep">${icon(GL.onward)}</i>`;
+  return `<nav class="fk-deccrumbs" aria-label="${esc(W.file)}">${btn('mode:file', `${icon(W.glyph)}<span>${esc(x.title)}</span>`, `crumb${X.mode === 'file' ? ' here' : ''}`)}${r ? `${sep}${btn(`uc:${r.id}`, `${icon(r.glyph)}<span>${esc(r.label)}</span>`, `crumb${X.mode === 'usecase' ? ' here' : ''}`)}` : ''}${s ? `${sep}${btn(`sc:${s.id}`, `<span>${esc(s.label)}</span>`, `crumb${X.mode === 'code' ? ' here' : ''}`)}` : ''}<span class="fk-decmodes">${X.mode === 'file' || X.mode === 'usecase' ? ['out', 'in', 'fit'].map((z) => btn(`zoom:${z}`, icon(z === 'fit' ? GL.fit : `zoom-${z}`), 'tb icon-only', D.inspect.circuit.zoom[z])).join('') : ''}${btn('mode:code', `${icon(GL.code)}<span>${esc(W.code)}</span>`, `seg-b${X.mode === 'code' ? ' on' : ''}`)}${btn('mode:structure', `${icon(GL.structure)}<span>${esc(W.structure)}</span>`, `seg-b${X.mode === 'structure' ? ' on' : ''}`)}</span></nav>`;
 }
 
 /** The screen for the decomposition's modes: the file, a use case, a proposal, the structure. @param {any} D @param {any} S @param {any} I @param {any} H */
@@ -62,10 +63,10 @@ function scenarioChip(D, S, I, H, s, more = {}) {
   const differs = s.at.circuit === H.topOf(I.inspect.circuit).slice(I.id.length + 1) ? I.cases.filter((/** @type {any} */ c) => c.first >= 0).length : 0;
   const props = x.proposals.filter((/** @type {any} */ p) => p.sites.some((/** @type {any} */ y) => y.at.circuit === s.at.circuit && (!s.at.from || (y.at.from && H.overlaps(y.at, s.at)))) || (p.kind === 'split' && p.sites.some((/** @type {any} */ y) => H.overlaps(y.at, s.at))));
   const marks = [{ glyph: id.glyph, tone: id.tone, word: id.word, says: `${id.word}: ${r.label}` },
-    ...(differs ? [{ glyph: 'difference', tone: 'red', word: fill(W.counts.differs, { n: differs }), says: I.cases.filter((/** @type {any} */ c) => c.first >= 0).map((/** @type {any} */ c) => c.word).join(', ') }] : []),
-    ...(untested.length ? [{ glyph: 'gap', tone: 'amber', word: fill(W.counts.untested, { n: untested.length }), says: untested.map((/** @type {any} */ o) => o.label).join(', ') }] : []),
-    ...props.map((/** @type {any} */ p) => ({ glyph: p.kind === 'merge' ? 'converge' : 'parallel', tone: 'blue', word: S.insp.decisions?.[p.id] ? W.decided[S.insp.decisions[p.id].decision] : W.proposal, says: p.label, press: `prop:${p.id}` }))];
-  return { id: s.id, press: `sc:${s.id}`, title: s.label, says: s.event, glyph: 'route', view: H.viewOf(s.at), marks, ...more };
+    ...(differs ? [{ glyph: GL.differs, tone: 'red', word: fill(W.counts.differs, { n: differs }), says: I.cases.filter((/** @type {any} */ c) => c.first >= 0).map((/** @type {any} */ c) => c.word).join(', ') }] : []),
+    ...(untested.length ? [{ glyph: GL.untested, tone: 'amber', word: fill(W.counts.untested, { n: untested.length }), says: untested.map((/** @type {any} */ o) => o.label).join(', ') }] : []),
+    ...props.map((/** @type {any} */ p) => ({ glyph: p.kind === 'merge' ? GL.decided : GL.parallel, tone: 'blue', word: S.insp.decisions?.[p.id] ? W.decided[S.insp.decisions[p.id].decision] : W.proposal, says: p.label, press: `prop:${p.id}` }))];
+  return { id: s.id, press: `sc:${s.id}`, title: s.label, says: s.event, glyph: GL.route, view: H.viewOf(s.at), marks, ...more };
 }
 
 /**
@@ -101,16 +102,16 @@ function fileHtml(D, S, I, H) {
   const x = decOf(D, I), W = D.inspect.decompose;
   const chips = x.responsibilities.map((/** @type {any} */ r) => {
     const src = compositionOf(x, r, D.reader.provider), n = countsOf(D, I, H, r), id = W.identity[r.identity];
-    const marks = [{ glyph: id.glyph, tone: id.tone, word: id.word, says: r.does }, { glyph: 'route', tone: 'plain', word: fill(W.counts.scenarios, { n: n.scenarios }), says: r.scenarios.map((/** @type {string} */ k) => scOf(x, k).label).join(', ') },
-      ...(n.differs ? [{ glyph: 'difference', tone: 'red', word: fill(W.counts.differs, { n: n.differs }), says: I.cases.filter((/** @type {any} */ c) => c.first >= 0).map((/** @type {any} */ c) => c.word).join(', '), press: `uc:${r.id}` }] : []),
-      ...(n.untested ? [{ glyph: 'gap', tone: 'amber', word: fill(W.counts.untested, { n: n.untested }), says: W.untestedSays }] : [])];
+    const marks = [{ glyph: id.glyph, tone: id.tone, word: id.word, says: r.does }, { glyph: GL.scenarios, tone: 'plain', word: fill(W.counts.scenarios, { n: n.scenarios }), says: r.scenarios.map((/** @type {string} */ k) => scOf(x, k).label).join(', ') },
+      ...(n.differs ? [{ glyph: GL.differs, tone: 'red', word: fill(W.counts.differs, { n: n.differs }), says: I.cases.filter((/** @type {any} */ c) => c.first >= 0).map((/** @type {any} */ c) => c.word).join(', '), press: `uc:${r.id}` }] : []),
+      ...(n.untested ? [{ glyph: GL.untested, tone: 'amber', word: fill(W.counts.untested, { n: n.untested }), says: W.untestedSays }] : [])];
     return { id: r.id, press: `uc:${r.id}`, title: r.label, says: r.does, glyph: r.glyph, view: H.viewOfSource(src, readingOfComposition(D, x, src)), marks, big: true };
   });
-  const ref = (/** @type {string} */ fn, /** @type {any} */ more) => { const view = H.coherentViewOf(fn); return view ? { ...more, view } : { ...more, press: `pending:${fn}`, tiny: true, small: false, marks: [...more.marks, { glyph: 'sparkle', tone: 'violet', word: W.pending, says: W.pendingSays }] }; };
-  const shared = x.shared.map((/** @type {any} */ y) => ref(y.circuit, { id: `sh-${y.circuit}`, press: `sh:${y.circuit}`, title: y.label, says: y.says, glyph: 'relations', small: true, marks: [{ glyph: 'relations', tone: 'blue', word: fill(W.sites, { n: H.sitesOf(y.circuit) }), says: y.says }] }));
-  const loose = x.unassigned.map((/** @type {any} */ u) => ref(u.circuit, { id: `un-${u.circuit}`, press: `sh:${u.circuit}`, title: u.circuit, says: u.says, glyph: 'uncertain', small: true, marks: [{ glyph: 'uncertain', tone: 'plain', word: W.identity.unassigned.word, says: u.says }] }));
-  const ext = x.external.map((/** @type {any} */ e) => ({ id: `ext-${e.from}`, press: e.source ? `src:${e.source}` : `ext:${e.from}`, title: e.from, says: e.says, glyph: 'external', tiny: true, marks: [] }));
-  return mapHtml(D, { key: `file|${I.key}`, regions: [{ id: 'resp', label: x.title, glyph: W.glyph, says: x.says, chips }, { id: 'shared', label: W.shared, glyph: 'relations', says: W.sharedSays, chips: shared }, { id: 'unassigned', label: W.unassigned, glyph: 'uncertain', says: '', chips: loose }, { id: 'external', label: W.external, glyph: 'external', says: '', chips: ext }], arrows: [] });
+  const ref = (/** @type {string} */ fn, /** @type {any} */ more) => { const view = H.coherentViewOf(fn); return view ? { ...more, view } : { ...more, press: `pending:${fn}`, tiny: true, small: false, marks: [...more.marks, { glyph: GL.pending, tone: 'violet', word: W.pending, says: W.pendingSays }] }; };
+  const shared = x.shared.map((/** @type {any} */ y) => ref(y.circuit, { id: `sh-${y.circuit}`, press: `sh:${y.circuit}`, title: y.label, says: y.says, glyph: GL.sites, small: true, marks: [{ glyph: GL.sites, tone: 'blue', word: fill(W.sites, { n: H.sitesOf(y.circuit) }), says: y.says }] }));
+  const loose = x.unassigned.map((/** @type {any} */ u) => ref(u.circuit, { id: `un-${u.circuit}`, press: `sh:${u.circuit}`, title: u.circuit, says: u.says, glyph: GL.unassigned, small: true, marks: [{ glyph: GL.unassigned, tone: 'plain', word: W.identity.unassigned.word, says: u.says }] }));
+  const ext = x.external.map((/** @type {any} */ e) => ({ id: `ext-${e.from}`, press: e.source ? `src:${e.source}` : `ext:${e.from}`, title: e.from, says: e.says, glyph: GL.external, tiny: true, marks: [] }));
+  return mapHtml(D, { key: `file|${I.key}`, regions: [{ id: 'resp', label: x.title, glyph: W.glyph, says: x.says, chips }, { id: 'shared', label: W.shared, glyph: GL.shared, says: W.sharedSays, chips: shared }, { id: 'unassigned', label: W.unassigned, glyph: GL.unassigned, says: '', chips: loose }, { id: 'external', label: W.external, glyph: GL.external, says: '', chips: ext }], arrows: [] });
 }
 
 /**
@@ -135,15 +136,15 @@ function useCaseHtml(D, S, I, H) {
   // Each proposal marked on the scenarios it would change, a press to review it there.
   const marks = r.useCase ? x.proposals.flatMap((/** @type {any} */ pr) => r.scenarios.filter((/** @type {string} */ id) => pr.sites.some((/** @type {any} */ y) => H.overlaps(y.at, scOf(x, id).at))).map((/** @type {string} */ id) => ({ pr, part: box[`operation:${id}`] }))).filter((/** @type {any} */ m) => m.part) : [];
   const seen = new Map();
-  call += marks.map((/** @type {any} */ m) => { const n = seen.get(m.part.t) ?? 0; seen.set(m.part.t, n + 1); const dec = Xs.decisions?.[m.pr.id], w = 120; return `<foreignObject x="${m.part.x}" y="${m.part.y + m.part.h + 4 + n * 22}" width="${w}" height="20"><div xmlns="http://www.w3.org/1999/xhtml" class="fk-dpropbox">${btn(`prop:${m.pr.id}`, `${icon(m.pr.kind === 'merge' ? 'converge' : 'parallel')}<span>${esc(dec ? W.decided[dec.decision] : W.proposal)}</span>`, `fk-dprop${dec ? ` is-${dec.decision}` : ''}`, m.pr.label)}</div></foreignObject>`; }).join('');
+  call += marks.map((/** @type {any} */ m) => { const n = seen.get(m.part.t) ?? 0; seen.set(m.part.t, n + 1); const dec = Xs.decisions?.[m.pr.id], w = 120; return `<foreignObject x="${m.part.x}" y="${m.part.y + m.part.h + 4 + n * 22}" width="${w}" height="20"><div xmlns="http://www.w3.org/1999/xhtml" class="fk-dpropbox">${btn(`prop:${m.pr.id}`, `${icon(m.pr.kind === 'merge' ? GL.decided : GL.parallel)}<span>${esc(dec ? W.decided[dec.decision] : W.proposal)}</span>`, `fk-dprop${dec ? ` is-${dec.decision}` : ''}`, m.pr.label)}</div></foreignObject>`; }).join('');
   const effect = x.external.find((/** @type {any} */ e) => e.source)?.source;
   const svg = drawCircuit(lay, { D: D.cm, c: doc, cap: src.id, sel, related })
     .replace(/viewBox="[^"]*" width="[^"]*" height="[^"]*"/, `viewBox="0 0 ${lay.w} ${lay.h}" data-whole="0 0 ${lay.w} ${lay.h}" preserveAspectRatio="xMidYMid meet"`)
     .replace(/data-t="operation:([a-z0-9-]+)"/g, (/** @type {string} */ m, /** @type {string} */ n) => `data-t="${scOf(x, n) ? `sc:${n}` : `src:${effect}`}" data-part="operation:${n}"`)
     .replace(/<\/svg>\s*$/, `<g class="fk-tlayer">${call}</g></svg>`);
-  const cases = [...new Set(x.visits.map((/** @type {any} */ y) => y.case))].map((c) => `<span class="fk-dcase">${icon('fixture')}<b>${esc(W.cases[c] ?? c)}</b>${x.visits.filter((/** @type {any} */ y) => y.case === c).map((/** @type {any} */ y, /** @type {number} */ i) => btn(`uv:${y.id}`, `<i class="fk-tn">${i + 1}</i><span>${esc(y.label)}</span>`, `fk-dest${Xs.uvisit === y.id ? ' on' : ''}`, scOf(x, y.scenario).outcomes.find((/** @type {any} */ o) => o.id === y.outcome).says)).join('')}</span>`).join('');
+  const cases = [...new Set(x.visits.map((/** @type {any} */ y) => y.case))].map((c) => `<span class="fk-dcase">${icon(GL.cases)}<b>${esc(W.cases[c] ?? c)}</b>${x.visits.filter((/** @type {any} */ y) => y.case === c).map((/** @type {any} */ y, /** @type {number} */ i) => btn(`uv:${y.id}`, `<i class="fk-tn">${i + 1}</i><span>${esc(y.label)}</span>`, `fk-dest${Xs.uvisit === y.id ? ' on' : ''}`, scOf(x, y.scenario).outcomes.find((/** @type {any} */ o) => o.id === y.outcome).says)).join('')}</span>`).join('');
   const parts = v ? r.scenarios.map((/** @type {string} */ id) => `operation:${id}`) : [], idn = W.identity[r.identity];
-  return `${r.useCase ? `<div class="fk-dfix">${icon('replay')}<small>${esc(W.visits)}</small>${cases}</div>` : ''}<div class="fk-purpose">${icon(r.glyph)}<div><b>${esc(r.label)}</b> ${esc(r.does)}</div>${guide(idn.glyph, idn.word, W.composedSays, `tone-${idn.tone}`)}</div><div class="fk-svg fk-csvg fk-cam fk-mapcv" data-cam="${esc(`uc|${I.key}|${r.id}`)}" data-frame="${esc(parts.join(' ') || 'whole')}" data-parts="${esc(parts.join(' '))}" data-band="${call ? '1' : ''}" role="figure" aria-label="${esc(r.label)}">${svg}</div>`;
+  return `${r.useCase ? `<div class="fk-dfix">${icon(GL.visits)}<small>${esc(W.visits)}</small>${cases}</div>` : ''}<div class="fk-purpose">${icon(r.glyph)}<div><b>${esc(r.label)}</b> ${esc(r.does)}</div>${guide(idn.glyph, idn.word, W.composedSays, `tone-${idn.tone}`)}</div><div class="fk-svg fk-csvg fk-cam fk-mapcv" data-cam="${esc(`uc|${I.key}|${r.id}`)}" data-frame="${esc(parts.join(' ') || 'whole')}" data-parts="${esc(parts.join(' '))}" data-band="${call ? '1' : ''}" role="figure" aria-label="${esc(r.label)}">${svg}</div>`;
 }
 
 /** A scenario's contract over the circuit it is cut from: Input, Event, each Outcome, what it reads, writes and does, who calls it and what it calls. @param {any} D @param {any} S @param {any} I @param {any} H */
@@ -152,13 +153,13 @@ export function scenarioStrip(D, S, I, H) {
   if (!s) return '';
   const list = (/** @type {string} */ head, /** @type {string[]} */ xs) => (xs?.length ? `<span class="fk-dio"><small>${esc(head)}</small>${xs.map((y) => `<code>${esc(y)}</code>`).join('')}</span>` : '');
   const outs = s.outcomes.map((/** @type {any} */ o) => (o.step ? btn(`ref:${o.step}`, `<span>${esc(o.label)}</span>`, `fk-dout${o.failure ? ' is-red' : ''}`, o.says) : `<span class="fk-dout" title="${esc(o.says)}">${esc(o.label)}</span>`)).join('');
-  const ext = (s.effects ?? []).length ? (x.external.filter((/** @type {any} */ e) => e.source).map((/** @type {any} */ e) => btn(`src:${e.source}`, `${icon('external')}<span>${esc(e.from)}</span>`, 'act')).join('')) : '';
-  return `<div class="fk-dstrip"><span class="fk-dio"><small>${esc(W.input)}</small>${s.input.map((/** @type {any} */ i) => `<code title="${esc(i.says)}">${esc(i.name)}</code>`).join('')}</span><i>${icon('arrow-right')}</i><span class="fk-dio"><small>${esc(W.event)}</small><span>${esc(s.event)}</span></span><i>${icon('arrow-right')}</i><span class="fk-dio"><small>${esc(W.outcomes)}</small>${outs}</span>${list(W.reads, s.reads)}${list(W.writes, s.writes)}${list(W.effects, s.effects)}${ext}${list(W.callers, H.callersOf(s.at.circuit))}</div>${Xs.src ? srcHtml(D, I, Xs.src) : ''}`;
+  const ext = (s.effects ?? []).length ? (x.external.filter((/** @type {any} */ e) => e.source).map((/** @type {any} */ e) => btn(`src:${e.source}`, `${icon(GL.external)}<span>${esc(e.from)}</span>`, 'act')).join('')) : '';
+  return `<div class="fk-dstrip"><span class="fk-dio"><small>${esc(W.input)}</small>${s.input.map((/** @type {any} */ i) => `<code title="${esc(i.says)}">${esc(i.name)}</code>`).join('')}</span><i>${icon(GL.arrowRight)}</i><span class="fk-dio"><small>${esc(W.event)}</small><span>${esc(s.event)}</span></span><i>${icon(GL.arrowRight)}</i><span class="fk-dio"><small>${esc(W.outcomes)}</small>${outs}</span>${list(W.reads, s.reads)}${list(W.writes, s.writes)}${list(W.effects, s.effects)}${ext}${list(W.callers, H.callersOf(s.at.circuit))}</div>${Xs.src ? srcHtml(D, I, Xs.src) : ''}`;
 }
 /** An excerpt the inspection keeps of another file, its line lit. @param {any} D @param {any} I @param {string} id */
 export function srcHtml(D, I, id) {
   const x = I.sources.find((/** @type {any} */ s) => s.id === id), W = D.inspect.decompose;
-  return x ? `<div class="fk-srcx fk-dsrc"><small>${icon('file')}${esc(fill(W.handled, { file: x.path, line: x.line }))}</small><pre class="ca-paint" data-language="javascript">${x.lines.map((/** @type {string} */ l, /** @type {number} */ i) => `<span class="${x.from + i === x.line ? 'is-hit' : ''}"><i>${x.from + i}</i>${lineOf(D, 'javascript', l)}</span>`).join('\n')}</pre></div>` : '';
+  return x ? `<div class="fk-srcx fk-dsrc"><small>${icon(GL.handled)}${esc(fill(W.handled, { file: x.path, line: x.line }))}</small><pre class="ca-paint" data-language="javascript">${x.lines.map((/** @type {string} */ l, /** @type {number} */ i) => `<span class="${x.from + i === x.line ? 'is-hit' : ''}"><i>${x.from + i}</i>${lineOf(D, 'javascript', l)}</span>`).join('\n')}</pre></div>` : '';
 }
 
 /** A proposal on one board: its sites (or the current update and the proposed split, in its order) as circuits, each compared field a numbered tie between the parts it is built at, the tie pressed opening both values; the evidence's verdict and the reviewer's decision above. @param {any} D @param {any} S @param {any} I @param {any} H */
@@ -168,16 +169,16 @@ function proposalHtml(D, S, I, H) {
   if (real) return writtenHtml(D, S, I, H, p, P, real);
   const site = p.sites[0], circ = site.at.circuit;
   const rows = merge
-    ? p.sites.map((/** @type {any} */ s, /** @type {number} */ i) => ({ id: `site-${i}`, label: `${i + 1} · ${s.label}`, says: [fill(D.inspect.selection.lineAt, { line: s.line }), ...(s.consumers ?? [])].join(' · '), glyph: 'route', view: H.viewOf(s.at) }))
-    : [{ id: 'current', label: `${W.current} · ${site.label}`, says: fill(D.inspect.selection.lineAt, { line: site.line }), glyph: 'route', view: H.viewOf(site.at) },
-      ...p.split.map((/** @type {any} */ q, /** @type {number} */ i) => ({ id: `split-${i}`, label: `${W.proposed} ${i + 1} · ${q.label}`, says: q.says, glyph: 'parallel', view: H.viewOf({ circuit: circ, from: q.from, to: q.to }) }))];
+    ? p.sites.map((/** @type {any} */ s, /** @type {number} */ i) => ({ id: `site-${i}`, label: `${i + 1} · ${s.label}`, says: [fill(D.inspect.selection.lineAt, { line: s.line }), ...(s.consumers ?? [])].join(' · '), glyph: GL.route, view: H.viewOf(s.at) }))
+    : [{ id: 'current', label: `${W.current} · ${site.label}`, says: fill(D.inspect.selection.lineAt, { line: site.line }), glyph: GL.current, view: H.viewOf(site.at) },
+      ...p.split.map((/** @type {any} */ q, /** @type {number} */ i) => ({ id: `split-${i}`, label: `${W.proposed} ${i + 1} · ${q.label}`, says: q.says, glyph: GL.parallel, view: H.viewOf({ circuit: circ, from: q.from, to: q.to }) }))];
   const holds = (/** @type {any} */ r, /** @type {string} */ step) => r.view.lay.parts.some((/** @type {any} */ z) => z.t === `operation:${step}`);
   const ties = p.compare.map((/** @type {any} */ c, /** @type {number} */ i) => {
     const [ea, eb] = c.ends ?? [], ra = rows[0], rb = merge ? rows[1] : rows.slice(1).find((/** @type {any} */ r) => eb && holds(r, eb));
     return { n: i + 1, label: c.field, a: { row: ra.id, part: `operation:${ea}` }, ...(eb && rb ? { b: { row: rb.id, part: `operation:${eb}` } } : {}), values: c.sites, same: c.same, on: Xs.ptie === i + 1 };
   });
-  const decided = dec ? `<span class="fk-ddecided tone-${dec.decision === 'accept' ? 'green' : 'amber'}">${icon(dec.decision === 'accept' ? 'check-circle' : 'x')}<span>${esc(fill(W.decidedSays, { word: W.decided[dec.decision], by: dec.by, at: dec.at, digest: dec.basis.slice(7, 19) }))}</span></span>` : '';
-  const head = `<div class="fk-purpose fk-dprophead">${icon(merge ? 'converge' : 'parallel')}<div><b>${esc(p.label)}</b> ${esc(p.says)}${p.contract ? ` <small>${esc(W.contract)}: ${esc(p.contract)}</small>` : ''}</div>${guide('verified', W.verdict, p.verdict.says, `tone-${p.verdict.proposed === 'accept' ? 'green' : 'amber'}`)}${p.sites.map((/** @type {any} */ _, /** @type {number} */ i) => btn(`site:${i}`, `${icon('file')}<span>${esc(fill(D.inspect.selection.lineAt, { line: p.sites[i].line }))}</span>`, 'act')).join('')}${btn(`decide:${p.id}:accept`, `${icon('check')}<span>${esc(W.decide.accept)}</span>`, `act${dec?.decision === 'accept' ? ' on' : ''}`)}${btn(`decide:${p.id}:decline`, `${icon('x')}<span>${esc(W.decide.decline)}</span>`, `act${dec?.decision === 'decline' ? ' on' : ''}`)}${P && dec?.decision === 'accept' ? btn(`write:${p.id}`, `${icon('pencil')}<span>${esc(W.write)}</span>`, 'act primary', fill(W.writeSays, { n: P.boundary.revision })) : ''}${guide('lock', W.identity.proposed.word, W.unchanged, 'icon-only tone-violet')}</div>${decided}`;
+  const decided = dec ? `<span class="fk-ddecided tone-${dec.decision === 'accept' ? 'green' : 'amber'}">${icon(dec.decision === 'accept' ? GL.checkCircle : GL.close)}<span>${esc(fill(W.decidedSays, { word: W.decided[dec.decision], by: dec.by, at: dec.at, digest: dec.basis.slice(7, 19) }))}</span></span>` : '';
+  const head = `<div class="fk-purpose fk-dprophead">${icon(merge ? GL.converge : GL.parallel)}<div><b>${esc(p.label)}</b> ${esc(p.says)}${p.contract ? ` <small>${esc(W.contract)}: ${esc(p.contract)}</small>` : ''}</div>${guide(GL.verdict, W.verdict, p.verdict.says, `tone-${p.verdict.proposed === 'accept' ? 'green' : 'amber'}`)}${p.sites.map((/** @type {any} */ _, /** @type {number} */ i) => btn(`site:${i}`, `${icon(GL.lineAt)}<span>${esc(fill(D.inspect.selection.lineAt, { line: p.sites[i].line }))}</span>`, 'act')).join('')}${btn(`decide:${p.id}:accept`, `${icon(GL.accept)}<span>${esc(W.decide.accept)}</span>`, `act${dec?.decision === 'accept' ? ' on' : ''}`)}${btn(`decide:${p.id}:decline`, `${icon(GL.close)}<span>${esc(W.decide.decline)}</span>`, `act${dec?.decision === 'decline' ? ' on' : ''}`)}${P && dec?.decision === 'accept' ? btn(`write:${p.id}`, `${icon(GL.write)}<span>${esc(W.write)}</span>`, 'act primary', fill(W.writeSays, { n: P.boundary.revision })) : ''}${guide(GL.proposed, W.identity.proposed.word, W.unchanged, 'icon-only tone-violet')}</div>${decided}`;
   const on = ties.find((/** @type {any} */ t) => t.on);
   return `${head}${stackHtml(D, { key: `prop|${I.key}|${p.id}|${on?.n ?? ''}`, rows, ties, frame: on ? [`tie-${on.n}-a`, ...(on.b ? [`tie-${on.n}-b`] : [])] : rows.map((/** @type {any} */ r) => `row-${r.id}`) })}`;
 }
@@ -197,13 +198,13 @@ function writtenHtml(D, S, I, H, p, P, real) {
     return { s, call, to: reads?.name ?? call, guarded: !!step.when, given, site: p.sites.find((/** @type {any} */ y) => y.at.circuit === s.circuit) };
   });
   const rows = [
-    ...calls.map((/** @type {any} */ k, /** @type {number} */ i) => ({ id: `site-${i}`, beside: i > 0, label: `${i + 1} · ${k.site.label}`, says: [fill(D.inspect.selection.lineAt, { line: k.site.line }), ...(k.guarded ? [W.guarded] : [])].join(' · '), glyph: 'route', view: H.viewOf({ circuit: k.s.circuit, from: k.call, to: k.to }) })),
-    { id: 'builder', label: `${W.builtOnce} · ${H.titleOf(real.as)}`, says: fill(W.builtSays, { n: calls.length }), glyph: 'converge', view: H.coherentViewOf(real.as) } ];
+    ...calls.map((/** @type {any} */ k, /** @type {number} */ i) => ({ id: `site-${i}`, beside: i > 0, label: `${i + 1} · ${k.site.label}`, says: [fill(D.inspect.selection.lineAt, { line: k.site.line }), ...(k.guarded ? [W.guarded] : [])].join(' · '), glyph: GL.route, view: H.viewOf({ circuit: k.s.circuit, from: k.call, to: k.to }) })),
+    { id: 'builder', label: `${W.builtOnce} · ${H.titleOf(real.as)}`, says: fill(W.builtSays, { n: calls.length }), glyph: GL.builder, view: H.coherentViewOf(real.as) } ];
   const ties = calls.map((/** @type {any} */ k, /** @type {number} */ i) => ({ n: i + 1, label: W.runs, a: { row: `site-${i}`, part: `operation:${k.call}` }, b: { row: 'builder', part: `operation:${last}` }, values: [fill(W.runsWith, { given: k.given.join(', ') }), p.contract], same: true, on: Xs.ptie === i + 1 }));
   const on = ties.find((/** @type {any} */ t) => t.on);
-  const head = `<div class="fk-purpose fk-dprophead">${icon('converge')}<div><b>${esc(fill(W.written, { n: P.boundary.revision }))}</b> ${esc(fill(W.writtenSays, { title: H.titleOf(real.as), n: calls.length }))}</div>${guide('verified', P.word, P.comparison.says, 'tone-green')}${p.sites.map((/** @type {any} */ _, /** @type {number} */ i) => btn(`site:${i}`, `${icon('file')}<span>${esc(fill(D.inspect.selection.lineAt, { line: p.sites[i].line }))}</span>`, 'act')).join('')}${guide('lock', W.sameCode, W.sameCodeSays, 'icon-only tone-violet')}</div>`;
+  const head = `<div class="fk-purpose fk-dprophead">${icon(GL.written)}<div><b>${esc(fill(W.written, { n: P.boundary.revision }))}</b> ${esc(fill(W.writtenSays, { title: H.titleOf(real.as), n: calls.length }))}</div>${guide(GL.verified, P.word, P.comparison.says, 'tone-green')}${p.sites.map((/** @type {any} */ _, /** @type {number} */ i) => btn(`site:${i}`, `${icon(GL.lineAt)}<span>${esc(fill(D.inspect.selection.lineAt, { line: p.sites[i].line }))}</span>`, 'act')).join('')}${guide(GL.sameCode, W.sameCode, W.sameCodeSays, 'icon-only tone-violet')}</div>`;
   // The expressions before and after, a press away under the board, so the board keeps its height until they're asked for.
-  const open = !!Xs.sejw, strip = `<section class="fk-wsej${open ? ' on' : ''}">${btn('written-sej', `${icon('difference')}<b>${esc(W.sejChange)}</b><small>${esc(fill(W.sejChangeSays, { n: P.boundary.revision }))}</small>${icon(open ? 'chev-down' : 'chev-updown')}`, `fk-wsejh${open ? ' on' : ''}`, W.sejChange)}${open ? `<div class="sej-strip fk-strip">${H.stripOf([...real.sites.map((/** @type {any} */ s) => s.circuit), real.as])}</div>` : ''}</section>`;
+  const open = !!Xs.sejw, strip = `<section class="fk-wsej${open ? ' on' : ''}">${btn('written-sej', `${icon(GL.sejChange)}<b>${esc(W.sejChange)}</b><small>${esc(fill(W.sejChangeSays, { n: P.boundary.revision }))}</small>${icon(open ? GL.opened : GL.chevUpdown)}`, `fk-wsejh${open ? ' on' : ''}`, W.sejChange)}${open ? `<div class="sej-strip fk-strip">${H.stripOf([...real.sites.map((/** @type {any} */ s) => s.circuit), real.as])}</div>` : ''}</section>`;
   return `${head}${stackHtml(D, { key: `written|${I.key}|${p.id}|${on?.n ?? ''}`, rows, ties, frame: on ? [`tie-${on.n}-a`, `tie-${on.n}-b`] : rows.map((/** @type {any} */ r) => `row-${r.id}`) })}${strip}`;
 }
 
@@ -220,14 +221,14 @@ function structureHtml(D, S, I, H) {
   const mark = (/** @type {string} */ k, /** @type {'current' | 'proposed'} */ side) => { const m = M[k], v = m[side]; return v === '—' ? null : { glyph: W.markGlyphs[k], tone: side === 'proposed' && m.flag ? 'amber' : 'plain', word: `${W.marks[k]} ${short(v)}`, says: `${W.rows[k]}: ${v}. ${W.defs[k]}` }; };
   const keys = Object.keys(M);
   const rows = [
-    { id: 'current', label: `${W.asWritten} · ${Hw.titleOf(scOf(x, 'process-page').at.circuit)}`, glyph: 'route', view: Hw.coherentViewOf(scOf(x, 'process-page').at.circuit), marks: keys.map((k) => mark(k, 'current')).filter(Boolean) },
+    { id: 'current', label: `${W.asWritten} · ${Hw.titleOf(scOf(x, 'process-page').at.circuit)}`, glyph: GL.current, view: Hw.coherentViewOf(scOf(x, 'process-page').at.circuit), marks: keys.map((k) => mark(k, 'current')).filter(Boolean) },
     { id: 'proposed', label: `${W.asModules} · ${u.label}`, glyph: r.glyph, view: H.viewOfSource(src, readingOfComposition(D, x, src)), marks: keys.map((k) => mark(k, 'proposed')).filter(Boolean) },
-    { id: 'time', label: H.titleOf('time-of'), glyph: 'clock', view: H.coherentViewOf('time-of'), marks: [] } ];
+    { id: 'time', label: H.titleOf('time-of'), glyph: GL.time, view: H.coherentViewOf('time-of'), marks: [] } ];
   const b = Xs.bh ? x.behavior.find((/** @type {any} */ y) => y.id === Xs.bh) : null;
   const shown = b ? [b, ...(b.scope === 'child' ? x.behavior.filter((/** @type {any} */ y) => y.scope === 'parent' && y.on.row === b.on.row && y.id !== b.id) : [])] : [];
   const callouts = shown.map((/** @type {any} */ y) => { const differs = y.original !== y.current || y.current !== y.proposed; return { row: y.on.row, part: y.on.part, title: `${y.label} · ${W.scope[y.scope]}${y.earlier ? ` · ${W.earlier}` : ''}`, lines: [[W.original, y.original], [W.sej, y.current], [W.composition, y.proposed]], tone: differs ? 'red' : 'ok' }; });
-  const cases = x.behavior.map((/** @type {any} */ y) => btn(`bh:${y.id}`, `${icon(y.scope === 'child' ? 'nest' : 'fixture')}<span>${esc(y.label)}</span>`, `fk-dest${Xs.bh === y.id ? ' on' : ''}`, `${W.scope[y.scope]}${y.earlier ? ` · ${W.earlierSays}` : ''}`)).join('');
-  return `<div class="fk-dfix">${icon('comparison')}<small>${esc(W.behavior)}</small>${cases}${guide('shield', W.passes, W.passes, 'icon-only')}${guide('lock', W.identity.proposed.word, W.unchanged, 'icon-only tone-violet')}</div>${stackHtml(D, { key: `structure|${I.key}|${b?.id ?? ''}`, rows, ties: [], callouts, frame: b ? [`row-${b.on.row}`] : ['row-current', 'row-proposed'] })}`;
+  const cases = x.behavior.map((/** @type {any} */ y) => btn(`bh:${y.id}`, `${icon(y.scope === 'child' ? GL.nest : GL.fixture)}<span>${esc(y.label)}</span>`, `fk-dest${Xs.bh === y.id ? ' on' : ''}`, `${W.scope[y.scope]}${y.earlier ? ` · ${W.earlierSays}` : ''}`)).join('');
+  return `<div class="fk-dfix">${icon(GL.behavior)}<small>${esc(W.behavior)}</small>${cases}${guide(GL.passes, W.passes, W.passes, 'icon-only')}${guide(GL.proposed, W.identity.proposed.word, W.unchanged, 'icon-only tone-violet')}</div>${stackHtml(D, { key: `structure|${I.key}|${b?.id ?? ''}`, rows, ties: [], callouts, frame: b ? [`row-${b.on.row}`] : ['row-current', 'row-proposed'] })}`;
 }
 
 /** Every press the decomposition draws now. @param {any} D @param {any} S @param {any} I @param {any} H @param {Set<string>} out */

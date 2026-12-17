@@ -6,6 +6,7 @@
  */
 import { iso7, span, wall } from './time.js';
 import { editOf, paintOf } from '../../coding-agent/js/syntax.js';
+import GL from '../data/glyphs.json' with { type: 'json' };
 
 /** @param {any} s */
 export const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -67,7 +68,7 @@ export function toneOf(v) {
 /** A small labelled tone pill. @param {string} text @param {string} [tone] @param {string} [title] */
 export const pill = (text, tone = 'plain', title = '') => `<span class="pill tone-${tone}"${title ? ` title="${esc(title)}"` : ''}><i></i>${esc(text)}</span>`;
 /** A removable filter chip. @param {string} t @param {string} text @param {any} remove the command that removes it @param {string} [glyph] */
-export const chip = (t, text, remove, glyph = 'funnel') => `<span class="fchip">${icon(glyph)}<span>${esc(text)}</span>${btn(t, remove, icon('x'), 'fchip-x', { title: 'Remove' })}</span>`;
+export const chip = (t, text, remove, glyph = GL.funnel) => `<span class="fchip">${icon(glyph)}<span>${esc(text)}</span>${btn(t, remove, icon(GL.close), 'fchip-x', { title: 'Remove' })}</span>`;
 /**
  * JSON in colour, inside the frame its view draws (a <pre class="jv">, with the height and wrapping the view gives it), as the app's one editor
  * renderer draws it (designs/coding-agent/js/syntax.js paintOf). A text is drawn as it is; a value as pretty JSON.

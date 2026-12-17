@@ -20,6 +20,7 @@ import { programsOf, cmDrawing } from './programs.mjs';
 import { readRepo } from '../js/reading.js';
 import { zipOf } from './repo-zip.mjs';
 import { sourcesOf } from './sej-sources.mjs';
+import GL from '../data/glyphs.json' with { type: 'json' };
 
 export const DESIGN = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const ROOT = path.resolve(DESIGN, '../..');
@@ -83,7 +84,7 @@ export function bundle() {
     D.repair = {
       recipes: R.recipes, held: R.held, learned: R.learned ?? [], stable: R.stable,
       words: JSON.parse(fs.readFileSync(cm('data/surface.json'), 'utf8')).agent.repair,
-      rules: Object.fromEntries(checks.filter((/** @type {any} */ r) => r.test?.spec).map((/** @type {any} */ r) => [r.test.spec, { short: r.short, glyph: D.cm.kinds.kinds[r.kind]?.glyph ?? 'wand' }])),
+      rules: Object.fromEntries(checks.filter((/** @type {any} */ r) => r.test?.spec).map((/** @type {any} */ r) => [r.test.spec, { short: r.short, glyph: D.cm.kinds.kinds[r.kind]?.glyph ?? GL.wand }])),
       entries: JSON.parse(fs.readFileSync(cm('data/review/review.json'), 'utf8')).figures.entries,
       features: Object.fromEntries([...named].sort().filter((id) => fs.existsSync(cm(`data/features/${id}.feature`))).map((id) => [id, fs.readFileSync(cm(`data/features/${id}.feature`), 'utf8')])),
     };

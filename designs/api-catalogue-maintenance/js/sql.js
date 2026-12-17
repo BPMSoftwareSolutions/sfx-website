@@ -18,6 +18,7 @@ import { sha256 } from './sha256.js';
 import { applyChange, changeOf, objectOf, objectsOf, preflightOf, recordOf, schemasOf, sourceOf, stageChange, statementsOf, clockOf, runIdOf } from './engineering.js';
 import { batchesOf, editOf, identAt, lineAt, lineStart, matchesOf, msOf, parseOf } from './sql-text.js';
 import { copyOf, pickOf, saveOf, spanOf, textOf, widthsOf } from './sql-grid.js';
+import GL from '../data/glyphs.json' with { type: 'json' };
 
 /** The surface's words filled, a counted word in its form for the count. @param {any} s @param {any} v */
 export const fill = (s, v) => fillWords(String(s).replace(/\{(\w+)\|([^|}]*)\|([^}]*)\}/g, (m, k, one, many) => (v?.[k] == null ? m : Number(v[k]) === 1 ? one : many)), v);
@@ -47,7 +48,7 @@ export function uiOf(D, was = {}) {
 export const sqlOf = (D, ui) => ({ tabs: [], at: null, open: D.engineering.databases.map((/** @type {any} */ d) => `db:${d.id}`), shut: [], pane: 'messages', n: 0, was: {}, ui: uiOf(D, ui), menu: null, dialog: null, find: null, suggest: null, props: null });
 
 /** The databases, each with its word and glyph. @param {any} D */
-export const dbsOf = (D) => D.engineering.databases.map((/** @type {any} */ d) => { const a = Object.values(D.kinds.areas).find((/** @type {any} */ x) => x?.kind === 'sql' && x.database === d.id); return { id: d.id, name: d.name, word: /** @type {any} */ (a)?.word ?? d.name, glyph: /** @type {any} */ (a)?.glyph ?? 'database', art: /** @type {any} */ (a)?.art ?? null }; });
+export const dbsOf = (D) => D.engineering.databases.map((/** @type {any} */ d) => { const a = Object.values(D.kinds.areas).find((/** @type {any} */ x) => x?.kind === 'sql' && x.database === d.id); return { id: d.id, name: d.name, word: /** @type {any} */ (a)?.word ?? d.name, glyph: /** @type {any} */ (a)?.glyph ?? GL.database, art: /** @type {any} */ (a)?.art ?? null }; });
 
 /** The active tab, or null. @param {any} S */
 export const tabOf = (S) => S.Q.tabs.find((/** @type {any} */ t) => t.id === S.Q.at) ?? null;
@@ -365,12 +366,12 @@ export function suggestOf(S, D, tab, explicit) {
   if (!sch && !part && !explicit) return null;
   const low = part.toLowerCase(), starts = (/** @type {string} */ s) => s.toLowerCase().startsWith(low);
   const objs = objectsOf(S, D, tab.db).filter((o) => o.state !== 'retired').sort((a, b) => a.full.localeCompare(b.full));
-  const item = (/** @type {any} */ o, /** @type {string} */ label) => ({ label, insert: label, glyph: T[o.type]?.glyph ?? 'cube', kind: T[o.type]?.word ?? o.type });
+  const item = (/** @type {any} */ o, /** @type {string} */ label) => ({ label, insert: label, glyph: T[o.type]?.glyph ?? GL.cube, kind: T[o.type]?.word ?? o.type });
   const items = sch
     ? objs.filter((o) => o.sch.toLowerCase() === sch.toLowerCase() && starts(o.name)).map((o) => item(o, o.name))
-    : [...schemasOf(S, D, tab.db).filter((s) => starts(s.sch)).map((s) => ({ label: s.sch, insert: s.sch, glyph: 'folder', kind: W.suggestKinds.schema })),
+    : [...schemasOf(S, D, tab.db).filter((s) => starts(s.sch)).map((s) => ({ label: s.sch, insert: s.sch, glyph: GL.schema, kind: W.suggestKinds.schema })),
       ...objs.filter((o) => starts(o.name) || starts(o.full)).map((o) => item(o, o.full)),
-      ...D.kinds.sql.keywords.filter(starts).map((/** @type {string} */ k) => ({ label: k, insert: k, glyph: 'statement', kind: W.suggestKinds.keyword }))];
+      ...D.kinds.sql.keywords.filter(starts).map((/** @type {string} */ k) => ({ label: k, insert: k, glyph: GL.keyword, kind: W.suggestKinds.keyword }))];
   if (!items.length || (items.length === 1 && items[0].insert.toLowerCase() === low && !explicit)) return null;
   return { tab: tab.id, from: c - typed.length, to: c, items, i: 0 };
 }

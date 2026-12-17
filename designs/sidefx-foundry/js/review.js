@@ -7,6 +7,7 @@
 import { icon } from '../../circuit-maintenance/js/lens.js';
 import { fill } from '../../circuit-maintenance/js/model.js';
 import { esc } from './view.js';
+import GL from '../data/glyphs.json' with { type: 'json' };
 
 const D = await fetch('bundle.json').then((r) => r.json());
 document.documentElement.dataset.theme = new URLSearchParams(location.search).get('theme') ?? localStorage.getItem('fy-theme') ?? 'dark';
@@ -18,7 +19,7 @@ const beats = (/** @type {any} */ s) => s.chapters.reduce((n, /** @type {any} */
 const W = D.writings;
 
 const html = [
-  `<h1>${icon('hexagons')} SideFX Foundry</h1>`,
+  `<h1>${icon(GL.hexagons)} SideFX Foundry</h1>`,
   `<p class="lede">An organization's repositories become a capability estate. The foundry connects ${esc(F.org)} (${F.repositories} repositories), accounts for every file of a repository, writes its behavior as SEJ by rule from the code's syntax tree, draws each circuit with circuit maintenance's engine, proves it on cases against the original run in isolation, and replaces the original only when every case holds. The circuit is the inspection surface: the original, the circuit and the SEJ are one selection, and code quality and modularity are measured on the circuits themselves.</p>`,
   `<h2>The scenes</h2>`,
   table(['Scene', 'What it shows', 'Steps'], Object.values(D.scenes).map((/** @type {any} */ s) => row([`<a href="prototype.html?scene=${esc(s.id)}">${esc(s.title)}</a>`, esc(s.about), String(beats(s))]))),

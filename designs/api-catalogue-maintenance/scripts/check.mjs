@@ -50,6 +50,7 @@ import { pathToFileURL } from 'node:url';
 import Ajv2020 from 'ajv/dist/2020.js';
 import { DESIGN, ROOT, artNamed, bundle } from './bundle.mjs';
 import { holdIntegration, integrationHolds } from '../../../docs/integration/scripts/coverage.mjs';
+import { glyphCheck } from '../../circuit-maintenance/scripts/glyph-check.mjs';
 
 const { iconNames } = await import(pathToFileURL(path.join(ROOT, 'src/views/workbench/icons.js')).href);
 const { beatsOf, act, targetIn, startOf, worldAt, stripAt } = await import(pathToFileURL(path.join(DESIGN, 'js/scene.js')).href);
@@ -148,11 +149,9 @@ const K = D.kinds;
     else if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) { if (k === 'glyph' && typeof x === 'string' && !known.has(x)) found.push(`${at}.glyph: ${x}`); walk(x, `${at}.${k}`); }
   };
   for (const n of ['kinds', 'checks', 'surface', 'story', 'scale', 'consumers']) walk(D[n], n);
-  for (const f of fs.readdirSync(path.join(DESIGN, 'js'))) {
-    const s = fs.readFileSync(path.join(DESIGN, 'js', f), 'utf8');
-    for (const m of s.matchAll(/\b(?:icon|glyph)\('([a-z][a-z0-9-]*)'/g)) if (!known.has(m[1])) found.push(`js/${f}: ${m[1]}`);
-  }
-  report('every glyph named is one of the app\'s sprite', found);
+  // The code names roles of data/glyphs.json, never glyphs (circuit maintenance's glyph guard).
+  found.push(...await glyphCheck(DESIGN));
+  report('every glyph named is one of the app\'s sprite, and the code names a role of data/glyphs.json, never a glyph', found);
 }
 
 // ------------------------------------------------------------------ pictures

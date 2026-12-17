@@ -8,6 +8,7 @@ import fs from 'node:fs';
 import length from 'ajv/dist/runtime/ucs2length.js';
 import Ajv from 'ajv/dist/2020.js';
 import standalone from 'ajv/dist/standalone/index.js';
+import GL from '../data/glyphs.json' with { type: 'json' };
 const root = new URL('../', import.meta.url);
 export const read = (p) => JSON.parse(fs.readFileSync(new URL(p, root)));
 export function validator() {
@@ -117,7 +118,7 @@ export function data() {
   // The repair agent's dock reads circuit maintenance's recipes (repairs.json); each spec rule's short name and glyph from its checks, and
   // how many entries the catalogue index read, for the estate's counts.
   d.engine.repairRules = Object.fromEntries(
-    read('../circuit-maintenance/data/checks.json').rules.filter((r) => r.test.spec).map((r) => [r.test.spec, { short: r.short, glyph: d.engine.kinds.kinds[r.kind]?.glyph ?? 'wand' }]),
+    read('../circuit-maintenance/data/checks.json').rules.filter((r) => r.test.spec).map((r) => [r.test.spec, { short: r.short, glyph: d.engine.kinds.kinds[r.kind]?.glyph ?? GL.wand }]),
   );
   d.engine.entries = read('../../' + d.lifecycle.read.index.path).capabilities.length;
   d.languages = { json: read('../coding-agent/data/languages.json').languages.json, gherkin: read('../../src/policy/learning-source.json').languages.gherkin };

@@ -10704,6 +10704,16 @@
         "design": "circuit-maintenance",
         "name": "fit",
         "digest": "sha256:0b964c44cbc536a5a0fe34d2be973c6b89829a96155265cb6a347e5be15029e4"
+      },
+      {
+        "design": "circuit-maintenance",
+        "name": "glyphs",
+        "digest": "sha256:4c29e217955ad4f9be3e54dabc6295de7c3eaf9800f1d583e315c0d9d0671c66"
+      },
+      {
+        "design": "circuit-maintenance",
+        "name": "glyph-forms",
+        "digest": "sha256:bb2555a6dbf8d9d4d75f557f39d52dddd9ad532a830faf6ed33c21447f317646"
       }
     ],
     "styles": [
@@ -10790,7 +10800,7 @@
     "screens": 108,
     "captures": 482,
     "panels": 8,
-    "contracts": 11,
+    "contracts": 13,
     "styles": 1,
     "kernels": 398
   }

@@ -21,6 +21,7 @@ import { findingsAll, podsOf, tiersOf } from './gcp.js';
 import { monthOf } from './bill.js';
 import { capOf } from './model.js';
 import { secretsOf } from './vault.js';
+import GL from '../data/glyphs.json' with { type: 'json' };
 
 /** The surface's words filled, a counted word in its form for the count: `{n|change|changes}` says "change" when n is 1. @param {any} s @param {any} v */
 const fill = (s, v) => fillWords(String(s).replace(/\{(\w+)\|([^|}]*)\|([^}]*)\}/g, (m, k, one, many) => (v?.[k] == null ? m : Number(v[k]) === 1 ? one : many)), v);
@@ -104,16 +105,16 @@ export function drawArea(S, D) {
       for (const f of fs.filter((g) => g.path.startsWith(`${rev}/`))) {
         const bl = blocksOf(D, f.text);
         const h = L.fileHead + bl.length * L.fileRow + 10, t = `file:${f.path}`;
-        const inner = `${chipBox(x, top, L.fileW, h)}${glyph('file', x + 10, top + 10, 18, 'chip-g')}<text class="chip-name" x="${x + 36}" y="${top + 24}">${esc(f.path.split('/').slice(1).join('/'))}</text><text class="chip-n mono" x="${x + L.fileW - 12}" y="${top + 24}" text-anchor="end">${esc(dig(f.digest).slice(0, 8))}</text>`;
+        const inner = `${chipBox(x, top, L.fileW, h)}${glyph(GL.file, x + 10, top + 10, 18, 'chip-g')}<text class="chip-name" x="${x + 36}" y="${top + 24}">${esc(f.path.split('/').slice(1).join('/'))}</text><text class="chip-n mono" x="${x + L.fileW - 12}" y="${top + 24}" text-anchor="end">${esc(dig(f.digest).slice(0, 8))}</text>`;
         body.push(link(t, `chip eg-file${f.changed ? ' changed' : ''}${f.staged ? ' staged' : ''}`, f.path, inner));
         bl.forEach((b, k) => {
           const by = top + L.fileHead + k * L.fileRow, rt = `res:${f.path}#${b.addr}`;
-          body.push(link(rt, `eg-res k-${b.kind}`, b.addr, `<rect class="eg-res-box" x="${x + 8}" y="${by - 2}" width="${L.fileW - 16}" height="${L.fileRow - 3}" rx="6"/>${glyph(W.blockGlyphs[b.kind] ?? 'cube', x + 14, by + 1, 14, 'chip-g')}<text class="eg-res-t" x="${x + 34}" y="${by + 13}">${esc(cut(b.addr, L.fileW - 60, 11))}</text>`));
+          body.push(link(rt, `eg-res k-${b.kind}`, b.addr, `<rect class="eg-res-box" x="${x + 8}" y="${by - 2}" width="${L.fileW - 16}" height="${L.fileRow - 3}" rx="6"/>${glyph(W.blockGlyphs[b.kind] ?? GL.cube, x + 14, by + 1, 14, 'chip-g')}<text class="eg-res-t" x="${x + 34}" y="${by + 13}">${esc(cut(b.addr, L.fileW - 60, 11))}</text>`));
         });
         hMax = Math.max(hMax, h);
         x += L.fileW + L.fileGap;
       }
-      rows.push({ id: `rev:${rev}`, top, h: hMax, word: rev, glyph: 'folder', n: fill(W.canvas.revisionN, { n: fs.filter((g) => g.path.startsWith(`${rev}/`)).length }) });
+      rows.push({ id: `rev:${rev}`, top, h: hMax, word: rev, glyph: GL.revisionN, n: fill(W.canvas.revisionN, { n: fs.filter((g) => g.path.startsWith(`${rev}/`)).length }) });
       y = top + hMax + L.rowGap;
     }
   } else {
@@ -124,18 +125,18 @@ export function drawArea(S, D) {
       rs.forEach((r, k) => {
         const x = x0 + k * (L.revW + L.revGap), t = `rev:${r.n}`;
         if (k) body.push(`<path class="ac-next" d="M${x - L.revGap + 1} ${top + L.revH / 2} H${x - 1}"/>`);
-        body.push(link(t, `chip eg-rev${r.active ? ' active' : ''}${r.mine ? ' mine' : ''}`, fill(W.rev.aria, r), `${chipBox(x, top, L.revW, L.revH)}<text class="ac-big" x="${x + 12}" y="${top + 32}">${esc(fill(W.rev.n, r))}</text>${glyph(r.active ? 'check-circle' : 'history', x + L.revW - 26, top + 12, 16, 'chip-g')}<text class="chip-n mono" x="${x + 12}" y="${top + 54}">${esc(dig(r.image).slice(0, 12))}</text><text class="chip-n" x="${x + 12}" y="${top + 76}">${esc(fill(W.rev.built, r))}</text><text class="chip-n" x="${x + 12}" y="${top + 96}">${esc(r.active ? W.rev.serving : W.rev.served)}</text>`));
+        body.push(link(t, `chip eg-rev${r.active ? ' active' : ''}${r.mine ? ' mine' : ''}`, fill(W.rev.aria, r), `${chipBox(x, top, L.revW, L.revH)}<text class="ac-big" x="${x + 12}" y="${top + 32}">${esc(fill(W.rev.n, r))}</text>${glyph(r.active ? GL.checkCircle : GL.history, x + L.revW - 26, top + 12, 16, 'chip-g')}<text class="chip-n mono" x="${x + 12}" y="${top + 54}">${esc(dig(r.image).slice(0, 12))}</text><text class="chip-n" x="${x + 12}" y="${top + 76}">${esc(fill(W.rev.built, r))}</text><text class="chip-n" x="${x + 12}" y="${top + 96}">${esc(r.active ? W.rev.serving : W.rev.served)}</text>`));
       });
-      rows.push({ id: 'revisions', top, h: L.revH, word: W.canvas.revisions, glyph: 'release', n: fill(W.canvas.revisionsN, { n: rs.length, rev: S.X.active }) });
+      rows.push({ id: 'revisions', top, h: L.revH, word: W.canvas.revisions, glyph: GL.revisions, n: fill(W.canvas.revisionsN, { n: rs.length, rev: S.X.active }) });
       y = top + L.revH + L.rowGap;
     }
     {
       const top = y;
       cs.forEach((c, k) => {
         const x = x0 + k * (L.commitW + L.revGap), t = `commit:${c.hash}`;
-        body.push(link(t, `chip eg-commit${c.released ? ' released' : ''}`, `${c.hash} ${c.subject}`, `${chipBox(x, top, L.commitW, L.commitH)}${glyph('revision', x + 10, top + 10, 16, 'chip-g')}<text class="chip-name mono" x="${x + 32}" y="${top + 23}">${esc(c.hash)}</text><text class="chip-n" x="${x + L.commitW - 12}" y="${top + 23}" text-anchor="end">${esc(when(c.at))}</text><text class="chip-n" x="${x + 12}" y="${top + 48}">${esc(cut(c.subject, L.commitW - 24, 11.5))}</text><text class="chip-n" x="${x + 12}" y="${top + 72}">${esc(c.released ? fill(W.commit.released, { n: c.released }) : W.commit.not)}</text>`));
+        body.push(link(t, `chip eg-commit${c.released ? ' released' : ''}`, `${c.hash} ${c.subject}`, `${chipBox(x, top, L.commitW, L.commitH)}${glyph(GL.revision, x + 10, top + 10, 16, 'chip-g')}<text class="chip-name mono" x="${x + 32}" y="${top + 23}">${esc(c.hash)}</text><text class="chip-n" x="${x + L.commitW - 12}" y="${top + 23}" text-anchor="end">${esc(when(c.at))}</text><text class="chip-n" x="${x + 12}" y="${top + 48}">${esc(cut(c.subject, L.commitW - 24, 11.5))}</text><text class="chip-n" x="${x + 12}" y="${top + 72}">${esc(c.released ? fill(W.commit.released, { n: c.released }) : W.commit.not)}</text>`));
       });
-      rows.push({ id: 'commits', top, h: L.commitH, word: W.canvas.commits, glyph: 'revision', n: fill(W.canvas.commitsN, { n: cs.length, built: D.engineering.releases.built[0] }) });
+      rows.push({ id: 'commits', top, h: L.commitH, word: W.canvas.commits, glyph: GL.commits, n: fill(W.canvas.commitsN, { n: cs.length, built: D.engineering.releases.built[0] }) });
       y = top + L.commitH + L.rowGap;
     }
   }
@@ -170,15 +171,15 @@ function sourceView(D, text, t) {
   const L = D.look.area, lines = text.split('\n');
   const shown = lines.slice(0, L.srcMost);
   const more = lines.length - shown.length;
-  return `<div class="eg-src" data-t="${esc(t)}"><pre><code>${shown.map((l, k) => `<span class="ln"><i>${k + 1}</i>${esc(l)}</span>`).join('')}</code></pre>${more > 0 ? `<p class="ed-note">${icon('info')}${esc(fill(D.surface.engineering.more, { n: num(more) }))}</p>` : ''}</div>`;
+  return `<div class="eg-src" data-t="${esc(t)}"><pre><code>${shown.map((l, k) => `<span class="ln"><i>${k + 1}</i>${esc(l)}</span>`).join('')}</code></pre>${more > 0 ? `<p class="ed-note">${icon(GL.more)}${esc(fill(D.surface.engineering.more, { n: num(more) }))}</p>` : ''}</div>`;
 }
 
 /** What a change did, the receipt of its run. @param {any} D @param {any} r */
 function receiptTile(D, r) {
   const W = D.surface.engineering.receipt;
   if (!r) return '';
-  if (!r.ok) return tile('receipt', { word: W.word, glyph: 'refused', value: r.code, sub: fill(W.refusedSub, r), tone: 'danger', pop: fill(W.refusedPop, r) });
-  return tile('receipt', { word: W.word, glyph: 'verified', value: fill(W.value[r.verb] ?? W.value.revise, { read: dig(r.read), rev: r.rev, from: r.from }), sub: fill(W.sub, { run: r.run.slice(0, 8), at: when(r.at) }), tone: 'ok', pop: fill(W.pop, { run: r.run, at: when(r.at), read: r.read ?? '—', before: r.before ?? '—' }) });
+  if (!r.ok) return tile('receipt', { word: W.word, glyph: GL.refused, value: r.code, sub: fill(W.refusedSub, r), tone: 'danger', pop: fill(W.refusedPop, r) });
+  return tile('receipt', { word: W.word, glyph: GL.value, value: fill(W.value[r.verb] ?? W.value.revise, { read: dig(r.read), rev: r.rev, from: r.from }), sub: fill(W.sub, { run: r.run.slice(0, 8), at: when(r.at) }), tone: 'ok', pop: fill(W.pop, { run: r.run, at: when(r.at), read: r.read ?? '—', before: r.before ?? '—' }) });
 }
 
 /** The lens for an area and what is open in it. @param {any} S @param {any} D */
@@ -192,10 +193,10 @@ export function areaLensOf(S, D) {
   let head = '', extra = '';
   if (kind === 'file' && key) {
     const f = fileOf(S, D, key), bl = blocksOf(D, f.text);
-    head = headOf({ glyph: 'file', title: f.path, sub: `${A.word} · ${D.infra.root}`, tone: f.changed ? 'green' : 'blue', chips: f.staged ? [chipOf('state:staged', 'proposal', W.legend.staged, 'sev-info')] : [] });
-    tiles.push(tile('f-blocks', { word: W.tiles.blocks, glyph: 'blocks', value: String(bl.length), sub: Object.entries(bl.reduce((/** @type {Record<string, number>} */ a, b) => ({ ...a, [b.kind]: (a[b.kind] ?? 0) + 1 }), {})).map(([k, n]) => `${n} ${k}`).join(' · '), pop: bl.map((b) => b.addr).join('\n') }));
-    tiles.push(tile('f-digest', { word: W.tiles.digest, glyph: 'digest', value: dig(f.digest), pop: f.digest }));
-    tiles.push(tile('f-size', { word: W.tiles.size, glyph: 'page', value: fill(W.tiles.chars, { n: num(f.text.length) }), sub: fill(W.tiles.lines, { n: num(f.text.split('\n').length) }) }));
+    head = headOf({ glyph: GL.root, title: f.path, sub: `${A.word} · ${D.infra.root}`, tone: f.changed ? 'green' : 'blue', chips: f.staged ? [chipOf('state:staged', GL.staged, W.legend.staged, 'sev-info')] : [] });
+    tiles.push(tile('f-blocks', { word: W.tiles.blocks, glyph: GL.blocks, value: String(bl.length), sub: Object.entries(bl.reduce((/** @type {Record<string, number>} */ a, b) => ({ ...a, [b.kind]: (a[b.kind] ?? 0) + 1 }), {})).map(([k, n]) => `${n} ${k}`).join(' · '), pop: bl.map((b) => b.addr).join('\n') }));
+    tiles.push(tile('f-digest', { word: W.tiles.digest, glyph: GL.digest, value: dig(f.digest), pop: f.digest }));
+    tiles.push(tile('f-size', { word: W.tiles.size, glyph: GL.chars, value: fill(W.tiles.chars, { n: num(f.text.length) }), sub: fill(W.tiles.lines, { n: num(f.text.split('\n').length) }) }));
     const r = S.X.receipts[key];
     if (r) tiles.push(receiptTile(D, r));
     if (r?.plan) for (const [k, p] of r.plan.entries()) tiles.push(tile(`f-plan:${k}`, { word: W.plan[p.op].done, glyph: W.plan[p.op].glyph, value: p.addr, sub: p.settings.map((/** @type {any[]} */ s) => s[0]).join(', '), tone: p.op === 'destroy' ? 'danger' : 'ok' }));
@@ -205,18 +206,18 @@ export function areaLensOf(S, D) {
   } else if (kind === 'res' && key) {
     const [p, addr] = key.split('#');
     const f = fileOf(S, D, p), b = blocksOf(D, f.text).find((x) => x.addr === addr);
-    head = headOf({ glyph: W.blockGlyphs[b?.kind ?? 'resource'] ?? 'cube', title: addr, sub: `${b?.kind ?? ''} · ${p}`, tone: 'blue' });
-    for (const [k, v] of (b?.attrs ?? []).slice(0, D.look.lens.most)) tiles.push(tile(`r-${k}`, { word: k, glyph: 'sliders', value: v }));
+    head = headOf({ glyph: W.blockGlyphs[b?.kind ?? 'resource'] ?? GL.cube, title: addr, sub: `${b?.kind ?? ''} · ${p}`, tone: 'blue' });
+    for (const [k, v] of (b?.attrs ?? []).slice(0, D.look.lens.most)) tiles.push(tile(`r-${k}`, { word: k, glyph: GL.sliders, value: v }));
     acts.push(act(D, 'infra-edit', { primary: true, c: { edit: 'infra-edit', file: p } }));
     if (!S.editor && b) extra = sourceView(D, b.text, `src:${key}`);
   } else if (kind === 'rev' && key) {
     const r = revisionsOf(S, D).find((x) => String(x.n) === key);
-    head = headOf({ glyph: 'release', title: fill(W.rev.n, r), sub: `${D.catalogue.host.cluster} · ${D.catalogue.host.namespace}`, tone: r.active ? 'green' : 'blue' });
-    tiles.push(tile('v-state', { word: W.tiles.state, glyph: r.active ? 'check-circle' : 'history', value: r.active ? W.rev.serving : W.rev.served, tone: r.active ? 'ok' : 'plain' }));
-    tiles.push(tile('v-image', { word: W.tiles.image, glyph: 'cube', value: dig(r.image), pop: r.image }));
-    tiles.push(tile('v-built', { word: W.tiles.built, glyph: 'revision', value: r.built, sub: cut(r.subject, 200, 10), go: commitsOf(S, D).some((/** @type {any} */ c) => c.hash === r.built) ? { sel: `commit:${r.built}` } : undefined, pop: `${r.built} · ${when(r.at)}\n${r.subject}` }));
-    tiles.push(tile('v-files', { word: W.tiles.files, glyph: 'digest', value: dig(r.files), pop: r.files }));
-    tiles.push(tile('v-accepted', { word: W.tiles.accepted, glyph: 'verified', value: r.mine ? dig(r.accepted).slice(0, 8) : String(D.catalogue.host.acceptance ?? '—').slice(0, 8), sub: D.catalogue.host.kernels.join(', '), tone: 'ok' }));
+    head = headOf({ glyph: GL.n, title: fill(W.rev.n, r), sub: `${D.catalogue.host.cluster} · ${D.catalogue.host.namespace}`, tone: r.active ? 'green' : 'blue' });
+    tiles.push(tile('v-state', { word: W.tiles.state, glyph: r.active ? GL.serving : GL.history, value: r.active ? W.rev.serving : W.rev.served, tone: r.active ? 'ok' : 'plain' }));
+    tiles.push(tile('v-image', { word: W.tiles.image, glyph: GL.cube, value: dig(r.image), pop: r.image }));
+    tiles.push(tile('v-built', { word: W.tiles.built, glyph: GL.revision, value: r.built, sub: cut(r.subject, 200, 10), go: commitsOf(S, D).some((/** @type {any} */ c) => c.hash === r.built) ? { sel: `commit:${r.built}` } : undefined, pop: `${r.built} · ${when(r.at)}\n${r.subject}` }));
+    tiles.push(tile('v-files', { word: W.tiles.files, glyph: GL.digest, value: dig(r.files), pop: r.files }));
+    tiles.push(tile('v-accepted', { word: W.tiles.accepted, glyph: GL.acceptance, value: r.mine ? dig(r.accepted).slice(0, 8) : String(D.catalogue.host.acceptance ?? '—').slice(0, 8), sub: D.catalogue.host.kernels.join(', '), tone: 'ok' }));
     const before = revisionsOf(S, D).filter((x) => x.n < r.n).at(-1);
     if (r.active && before) acts.push(act(D, 'roll-back-revision', { primary: true, c: { stageNow: 'roll-back-revision', to: before.n } }));
     if (!r.active) acts.push(act(D, 'serve-revision', { primary: true, c: { stageNow: 'roll-back-revision', to: r.n } }));
@@ -224,10 +225,10 @@ export function areaLensOf(S, D) {
     if (st) acts.push(act(D, 'apply', { c: { apply: st.id }, primary: true }));
   } else if (kind === 'commit' && key) {
     const c = commitsOf(S, D).find((/** @type {any} */ x) => x.hash === key);
-    head = headOf({ glyph: 'revision', title: c.hash, sub: c.subject, tone: 'blue' });
-    tiles.push(tile('m-at', { word: W.tiles.at, glyph: 'clock', value: when(c.at) }));
-    tiles.push(tile('m-subject', { word: W.tiles.subject, glyph: 'info', value: cut(c.subject, 300, 10), pop: c.subject }));
-    tiles.push(tile('m-released', { word: W.tiles.released, glyph: c.released ? 'check-circle' : 'release', value: c.released ? fill(W.commit.released, { n: c.released }) : W.commit.not, tone: c.released ? 'ok' : 'plain', go: c.released ? { sel: `rev:${c.released}` } : undefined }));
+    head = headOf({ glyph: GL.revision, title: c.hash, sub: c.subject, tone: 'blue' });
+    tiles.push(tile('m-at', { word: W.tiles.at, glyph: GL.clock, value: when(c.at) }));
+    tiles.push(tile('m-subject', { word: W.tiles.subject, glyph: GL.info, value: cut(c.subject, 300, 10), pop: c.subject }));
+    tiles.push(tile('m-released', { word: W.tiles.released, glyph: c.released ? GL.released : GL.release, value: c.released ? fill(W.commit.released, { n: c.released }) : W.commit.not, tone: c.released ? 'ok' : 'plain', go: c.released ? { sel: `rev:${c.released}` } : undefined }));
     if (!c.released) acts.push(act(D, 'release', { primary: true }));
     const st = S.X.staged.find((/** @type {any} */ x) => x.area === 'releases');
     if (st) acts.push(act(D, 'apply', { c: { apply: st.id }, primary: !c.released }));
@@ -236,18 +237,18 @@ export function areaLensOf(S, D) {
     const f = areaFactsOf(S, D, A.id);
     head = headOf({ glyph: A.glyph, pic: picHtml(D, A.art, A.glyph, 'medal-img'), title: A.word, sub: A.about, tone: A.tone === 'plain' ? 'blue' : A.tone });
     if (A.kind === 'files') {
-      tiles.push(tile('a-files', { word: W.tiles.files, glyph: 'file', value: String(filesOf(S, D).length), sub: f.line }));
+      tiles.push(tile('a-files', { word: W.tiles.files, glyph: GL.file, value: String(filesOf(S, D).length), sub: f.line }));
     } else if (A.kind === 'workbench') {
       const R = D.engineering.declarations;
-      tiles.push(tile('a-decl', { word: W.tiles.declared, glyph: 'contract', value: num(D.declarations), sub: W.tiles.declaredSub }));
-      tiles.push(tile('a-dsl', { word: W.tiles.dsl, glyph: 'history', value: num(R.changes), sub: fill(W.tiles.dslSub, { first: when(R.first).slice(0, 10), last: when(R.last).slice(0, 10), n: num(R.objects) }), tone: 'warn', pop: W.tiles.dslPop }));
+      tiles.push(tile('a-decl', { word: W.tiles.declared, glyph: GL.declarations, value: num(D.declarations), sub: W.tiles.declaredSub }));
+      tiles.push(tile('a-dsl', { word: W.tiles.dsl, glyph: GL.history, value: num(R.changes), sub: fill(W.tiles.dslSub, { first: when(R.first).slice(0, 10), last: when(R.last).slice(0, 10), n: num(R.objects) }), tone: 'warn', pop: W.tiles.dslPop }));
       acts.push(`<a class="act" data-t="act:workbench" href="${esc(D.workbench)}" target="_blank" rel="noopener">${icon(W.actions.workbench.glyph)}<span>${esc(W.actions.workbench.word)}</span></a>`);
     } else {
-      tiles.push(tile('a-active', { word: W.tiles.state, glyph: 'check-circle', value: fill(W.rev.n, { n: S.X.active }), sub: D.catalogue.host.origin.replace(/^https?:\/\//, ''), tone: 'ok', go: { sel: `rev:${S.X.active}` } }));
-      tiles.push(tile('a-ahead', { word: W.canvas.commits, glyph: 'revision', value: String(commitsOf(S, D).filter((/** @type {any} */ c) => !c.released).length), sub: fill(W.canvas.commitsN, { n: commitsOf(S, D).length, built: D.engineering.releases.built[0] }) }));
+      tiles.push(tile('a-active', { word: W.tiles.state, glyph: GL.checkCircle, value: fill(W.rev.n, { n: S.X.active }), sub: D.catalogue.host.origin.replace(/^https?:\/\//, ''), tone: 'ok', go: { sel: `rev:${S.X.active}` } }));
+      tiles.push(tile('a-ahead', { word: W.canvas.commits, glyph: GL.commitsN, value: String(commitsOf(S, D).filter((/** @type {any} */ c) => !c.released).length), sub: fill(W.canvas.commitsN, { n: commitsOf(S, D).length, built: D.engineering.releases.built[0] }) }));
     }
     const st = S.X.staged.filter((/** @type {any} */ c) => c.area === A.id);
-    tiles.push(tile('a-staged', { word: W.legend.staged, glyph: 'proposal', value: String(st.length), sub: st.map((c) => c.full).join(', ') || W.tiles.stagedNone, go: { panel: 'changes' } }));
+    tiles.push(tile('a-staged', { word: W.legend.staged, glyph: GL.stagedNone, value: String(st.length), sub: st.map((c) => c.full).join(', ') || W.tiles.stagedNone, go: { panel: 'changes' } }));
     for (const id of A.capabilities) tiles.push(capTile(D, id));
   }
   const ed = S.editor ? engEditorOf(S, D) : '';
@@ -287,17 +288,17 @@ function findingsOfDraft(S, D, c) {
 /** Findings drawn as a list. @param {any} D @param {any[]} found */
 function foundList(D, found) {
   const W = D.surface.engineering.findings;
-  return found.length ? `<ul class="ac-would">${found.map((f) => `<li class="sev-${f.sev}">${icon(D.checks.severity[f.sev].glyph)}<b>${esc(f.code ?? W[f.id.split(':')[0]]?.short ?? f.id)}</b><span>${esc(fill(W[f.id.split(':')[0]]?.word ?? f.id, { a: f.what[0] ?? '', b: f.what[1] ?? '' }))}</span></li>`).join('')}</ul>` : `<p class="ed-note eg-ok">${icon('check-circle')}${esc(W.none)}</p>`;
+  return found.length ? `<ul class="ac-would">${found.map((f) => `<li class="sev-${f.sev}">${icon(D.checks.severity[f.sev].glyph)}<b>${esc(f.code ?? W[f.id.split(':')[0]]?.short ?? f.id)}</b><span>${esc(fill(W[f.id.split(':')[0]]?.word ?? f.id, { a: f.what[0] ?? '', b: f.what[1] ?? '' }))}</span></li>`).join('')}</ul>` : `<p class="ed-note eg-ok">${icon(GL.none)}${esc(W.none)}</p>`;
 }
 
 /** What changed, line by line. @param {any} D @param {any} d */
 function diffView(D, d) {
   if (!d) return '';
-  if (d.same) return `<p class="ed-note">${icon('equal')}${esc(D.surface.engineering.diff.same)}</p>`;
+  if (d.same) return `<p class="ed-note">${icon(GL.same)}${esc(D.surface.engineering.diff.same)}</p>`;
   const W = D.surface.engineering.diff;
   const row = (/** @type {string} */ cls, /** @type {string} */ mark, /** @type {string} */ l) => `<span class="dl ${cls}"><i>${mark}</i>${esc(l)}</span>`;
   const lines = [...d.before.map((/** @type {string} */ l) => row('k', ' ', l)), ...d.out.map((/** @type {string} */ l) => row('o', '−', l)), ...d.in.map((/** @type {string} */ l) => row('n', '+', l)), ...d.after.map((/** @type {string} */ l) => row('k', ' ', l))];
-  return `<div class="eg-diff" data-t="diff"><p class="eg-diff-h">${icon('difference')}<b>${esc(fill(W.head, { at: d.at, out: d.out.length, in: d.in.length }))}</b></p><pre>${lines.slice(0, 80).join('')}</pre></div>`;
+  return `<div class="eg-diff" data-t="diff"><p class="eg-diff-h">${icon(GL.difference)}<b>${esc(fill(W.head, { at: d.at, out: d.out.length, in: d.in.length }))}</b></p><pre>${lines.slice(0, 80).join('')}</pre></div>`;
 }
 
 /**
@@ -314,7 +315,7 @@ export function stepsOf(S, D, c, at) {
     const C = cap ? capOf(S, D, cap) ?? Cs[cap] : null, St = C ? W.status[C.status] : null;
     const done = s.when === 'checked' ? at.checked : s.when === 'pre' ? at.pre : false;
     const mine = needs.filter((n) => cap && n.capability === cap);
-    return `<li class="eg-step${done ? ' done' : ''}" data-t="${esc(`step:${s.id}`)}" tabindex="0"><i>${done ? icon('check') : k + 1}</i><b>${esc(s.word)}</b><small>${esc(cap ?? W.here)}</small>${St ? `<em class="tone-${St.tone}">${icon(St.glyph)}${esc(St.word)}</em>` : ''}${mine.map((n) => `<em class="tone-need">${icon(D.checks.severity.need.glyph)}${esc(n.word)}</em>`).join('')}<span class="pop" role="tooltip"><b>${esc(s.word)}</b><span>${esc(`${s.about}${C ? `\n\n${cap}: ${C.does}` : ''}${mine.map((n) => `\n\n${D.checks.severity.need.word}: ${n.what}`).join('')}`)}</span></span></li>`;
+    return `<li class="eg-step${done ? ' done' : ''}" data-t="${esc(`step:${s.id}`)}" tabindex="0"><i>${done ? icon(GL.check) : k + 1}</i><b>${esc(s.word)}</b><small>${esc(cap ?? W.here)}</small>${St ? `<em class="tone-${St.tone}">${icon(St.glyph)}${esc(St.word)}</em>` : ''}${mine.map((n) => `<em class="tone-need">${icon(D.checks.severity.need.glyph)}${esc(n.word)}</em>`).join('')}<span class="pop" role="tooltip"><b>${esc(s.word)}</b><span>${esc(`${s.about}${C ? `\n\n${cap}: ${C.does}` : ''}${mine.map((n) => `\n\n${D.checks.severity.need.word}: ${n.what}`).join('')}`)}</span></span></li>`;
   });
   return `<ol class="eg-steps">${lis.join('')}</ol>`;
 }
@@ -325,15 +326,15 @@ function preView(D, p) {
   if (!p) return '';
   const rows = [];
   if (p.plan) {
-    if (!p.plan.length) rows.push(`<li>${icon('equal')}<span>${esc(W.noPlan)}</span></li>`);
+    if (!p.plan.length) rows.push(`<li>${icon(GL.noPlan)}<span>${esc(W.noPlan)}</span></li>`);
     for (const r of p.plan) rows.push(`<li class="op-${r.op}">${icon(D.surface.engineering.plan[r.op].glyph)}<b>${esc(`${D.surface.engineering.plan[r.op].mark} ${r.addr}`)}</b><span>${esc(r.settings.map((/** @type {any[]} */ s) => `${s[0]}: ${s[1] ?? '∅'} → ${s[2] ?? '∅'}`).join(' · '))}</span></li>`);
   } else {
-    rows.push(`<li>${icon('statement')}<b>${esc(p.would)}</b><span>${esc(p.lines ? fill(W.lines, { out: p.lines.out.length, in: p.lines.in.length }) : '')}</span></li>`);
+    rows.push(`<li>${icon(GL.statement)}<b>${esc(p.would)}</b><span>${esc(p.lines ? fill(W.lines, { out: p.lines.out.length, in: p.lines.in.length }) : '')}</span></li>`);
     const miss = p.uses.filter((/** @type {any} */ u) => !u.held);
-    if (p.uses.length) rows.push(`<li class="${miss.length ? 'warn' : ''}">${icon(miss.length ? 'alert' : 'relations')}<b>${esc(fill(W.uses, { n: p.uses.length, held: p.uses.length - miss.length }))}</b><span>${esc(miss.length ? fill(W.missing, { list: miss.map((/** @type {any} */ u) => u.name).join(', ') }) : p.uses.map((/** @type {any} */ u) => u.name).join(', '))}</span></li>`);
-    if (p.still) rows.push(`<li class="${p.ok ? '' : 'warn'}">${icon('link')}<b>${esc(fill(W.still, { n: p.still.usedBy, m: p.still.runBy.length }))}</b></li>`);
+    if (p.uses.length) rows.push(`<li class="${miss.length ? 'warn' : ''}">${icon(miss.length ? GL.alert : GL.relations)}<b>${esc(fill(W.uses, { n: p.uses.length, held: p.uses.length - miss.length }))}</b><span>${esc(miss.length ? fill(W.missing, { list: miss.map((/** @type {any} */ u) => u.name).join(', ') }) : p.uses.map((/** @type {any} */ u) => u.name).join(', '))}</span></li>`);
+    if (p.still) rows.push(`<li class="${p.ok ? '' : 'warn'}">${icon(GL.still)}<b>${esc(fill(W.still, { n: p.still.usedBy, m: p.still.runBy.length }))}</b></li>`);
   }
-  return `<div class="ac-run eg-pre" data-t="preflight"><p class="ac-run-h">${icon('rehearsal')}<b>${esc(p.plan ? W.planTitle : W.title)}</b><span>${esc(fill(W.sub, { run: p.run.slice(0, 8), ms: p.ms }))}</span></p><ul class="eg-pre-rows">${rows.join('')}</ul><p class="ed-note">${icon('info')}${esc(W.simulated)}</p></div>`;
+  return `<div class="ac-run eg-pre" data-t="preflight"><p class="ac-run-h">${icon(GL.plan)}<b>${esc(p.plan ? W.planTitle : W.title)}</b><span>${esc(fill(W.sub, { run: p.run.slice(0, 8), ms: p.ms }))}</span></p><ul class="eg-pre-rows">${rows.join('')}</ul><p class="ed-note">${icon(GL.simulated)}${esc(W.simulated)}</p></div>`;
 }
 
 /** The editor open on an area. @param {any} S @param {any} D */
@@ -350,25 +351,25 @@ export function engEditorOf(S, D) {
   const refused = found.some((x) => x.sev === 'danger');
   const held = !!ed.pre && !!c && ed.pre.digest === c.digest;
   const stale = !!ed.pre && !held;
-  const findReplace = () => `<div class="eg-fr">${input(S, 'find', E.find, { mono: true, hint: E.findHint })}${input(S, 'with', E.with, { mono: true, hint: E.withHint })}${btn('replace', { replace: true }, `${icon('redo')}<span>${esc(E.replace)}</span>`, 'act', !String(f.find ?? ''))}</div>`;
+  const findReplace = () => `<div class="eg-fr">${input(S, 'find', E.find, { mono: true, hint: E.findHint })}${input(S, 'with', E.with, { mono: true, hint: E.withHint })}${btn('replace', { replace: true }, `${icon(GL.replace)}<span>${esc(E.replace)}</span>`, 'act', !String(f.find ?? ''))}</div>`;
   const area = (/** @type {string} */ word) => `<label class="fld eg-area-src"><span>${esc(word)}</span><textarea data-t="input:source" data-form="source" rows="${D.look.area.editorRows}" class="mono" spellcheck="false">${esc(f.source ?? '')}</textarea></label>`;
   if (ed.id === 'infra-edit') {
     const file = fileOf(S, D, ed.key);
-    body.push(h(fill(E.infra.title, { path: file.path }), 'pencil'), `<p class="ed-note">${icon('info')}${esc(fill(E.infra.note, { digest: dig(file.digest) }))}</p>`);
+    body.push(h(fill(E.infra.title, { path: file.path }), GL.pencil), `<p class="ed-note">${icon(GL.infra)}${esc(fill(E.infra.note, { digest: dig(file.digest) }))}</p>`);
     left.push(findReplace(), area(fill(E.source, { full: file.path })));
     body.push(diffView(D, diffOf(file.text, f.source ?? '')));
   } else if (ed.id === 'release') {
     const cm = commitsOf(S, D).find((/** @type {any} */ x) => x.hash === ed.key);
     const next = Math.max(...revisionsOf(S, D).map((r) => r.n)) + 1;
-    body.push(h(fill(E.release.title, { hash: ed.key, n: next }), 'release'), `<p class="ed-note">${icon('info')}${esc(fill(E.release.note, { subject: cm?.subject ?? '', rev: S.X.active, n: next }))}</p>`);
+    body.push(h(fill(E.release.title, { hash: ed.key, n: next }), GL.release), `<p class="ed-note">${icon(GL.info)}${esc(fill(E.release.note, { subject: cm?.subject ?? '', rev: S.X.active, n: next }))}</p>`);
   }
   body.push(foundList(D, found));
-  if (ed.pre) body.push(stale ? `<p class="ed-note eg-stale">${icon('stale')}${esc(E.stale)}</p>` : preView(D, ed.pre));
+  if (ed.pre) body.push(stale ? `<p class="ed-note eg-stale">${icon(GL.stale)}${esc(E.stale)}</p>` : preView(D, ed.pre));
   if (c) body.push(stepsOf(S, D, c, { checked: !refused, pre: held }));
   const gate = c?.area === 'infrastructure' ? E.plan : c?.area === 'releases' ? null : E.preflight;
   const changed = c && (c.verb === 'create' || c.verb === 'drop' || c.verb === 'add-column' || c.area === 'releases' || c.digest !== sha256(c.was ?? ''));
   const pass = held && ed.pre.ok;
-  const last = foot(`${gate ? btn('preflight', { preflight: true }, `${icon('rehearsal')}<span>${esc(gate)}</span>`, `act${pass ? '' : ' primary'}`, !c || refused || !changed || (c.verb === 'add-column' && found.length > 0)) : ''}${btn('stage', { stage: true }, `${icon('proposal')}<span>${esc(E.stage)}</span>`, `act${pass || !gate ? ' primary' : ''}`, gate ? !pass || refused : false)}`);
+  const last = foot(`${gate ? btn('preflight', { preflight: true }, `${icon(GL.rehearsal)}<span>${esc(gate)}</span>`, `act${pass ? '' : ' primary'}`, !c || refused || !changed || (c.verb === 'add-column' && found.length > 0)) : ''}${btn('stage', { stage: true }, `${icon(GL.stage)}<span>${esc(E.stage)}</span>`, `act${pass || !gate ? ' primary' : ''}`, gate ? !pass || refused : false)}`);
   if (!left.length) return `<div class="editor eg-editor" data-editor="${esc(ed.id)}">${body.join('')}${last}</div>`;
   const [head, note, ...right] = body;
   return `<div class="editor eg-editor" data-editor="${esc(ed.id)}">${head}${note}<div class="eg-cols"><div class="eg-col">${left.join('')}</div><div class="eg-col">${right.join('')}${last}</div></div></div>`;
@@ -435,13 +436,13 @@ export function engChangesOf(S, D) {
     const rows = S.X.staged.filter((/** @type {any} */ c) => c.area === a.id).map((/** @type {any} */ c) => {
       const g = gateOf(S, D, c), code = g.findings.find((x) => x.code)?.code;
       const sum = c.area === 'infrastructure' || c.area === 'gcp' ? fill(W.changes.plan, { n: c.pre?.plan?.length ?? 0, list: (c.pre?.plan ?? []).map((/** @type {any} */ p) => `${W.plan[p.op].mark}${p.addr}`).join(', ') }) : c.area === 'releases' ? (c.verb === 'release' ? fill(W.changes.release, { hash: c.commit, rev: S.X.active }) : fill(W.changes.back, { rev: S.X.active, to: c.to })) : c.pre?.lines ? fill(W.changes.lines, { out: c.pre.lines.out.length, in: c.pre.lines.in.length }) : statementOf(D, c).split('\n')[0];
-      const gate = code ? `<em class="sev-danger">${icon('refused')}${esc(code)}</em>` : g.held ? `<em class="ok">${icon('check-circle')}${esc(c.area === 'infrastructure' || c.area === 'gcp' ? W.changes.planned : c.area === 'releases' || c.verb === 'record' ? W.changes.ready : fill(W.changes.held, { run: c.pre.run.slice(0, 8) }))}</em>` : `<em class="sev-warn">${icon('stale')}${esc(W.changes.notHeld)}</em>`;
+      const gate = code ? `<em class="sev-danger">${icon(GL.refused)}${esc(code)}</em>` : g.held ? `<em class="ok">${icon(GL.planned)}${esc(c.area === 'infrastructure' || c.area === 'gcp' ? W.changes.planned : c.area === 'releases' || c.verb === 'record' ? W.changes.ready : fill(W.changes.held, { run: c.pre.run.slice(0, 8) }))}</em>` : `<em class="sev-warn">${icon(GL.notHeld)}${esc(W.changes.notHeld)}</em>`;
       const sel = c.area === 'releases' ? (c.commit ? `commit:${c.commit}` : `rev:${S.X.active}`) : c.area === 'infrastructure' ? `file:${c.key}` : c.area === 'gcp' ? `tier:${c.key}` : `obj:${c.key}`;
-      return `<li class="cs-row eg-row v-${esc(c.verb)}">${btn(`change:${c.id}`, { area: c.area === 'identity' ? 'identity' : c.area, sel }, `${icon(V[c.verb].glyph)}<b>${esc(V[c.verb].word)} · ${esc(c.full)}</b>`, 'cs-at')}<span class="cs-diff"><span>${esc(cut(sum, 300, 11))}</span>${gate}</span><span class="eg-row-acts">${btn(`unstage:${c.id}`, { unstage: c.id }, `${icon('x')}<span class="sr">${esc(W.changes.unstage)}</span>`, 'tb icon-only')}${btn(`apply:${c.id}`, { apply: c.id }, `${icon(W.actions.apply.glyph)}<span>${esc(W.actions.apply.word)}</span>`, 'act primary', !g.held || !!code)}</span></li>`;
+      return `<li class="cs-row eg-row v-${esc(c.verb)}">${btn(`change:${c.id}`, { area: c.area === 'identity' ? 'identity' : c.area, sel }, `${icon(V[c.verb].glyph)}<b>${esc(V[c.verb].word)} · ${esc(c.full)}</b>`, 'cs-at')}<span class="cs-diff"><span>${esc(cut(sum, 300, 11))}</span>${gate}</span><span class="eg-row-acts">${btn(`unstage:${c.id}`, { unstage: c.id }, `${icon(GL.close)}<span class="sr">${esc(W.changes.unstage)}</span>`, 'tb icon-only')}${btn(`apply:${c.id}`, { apply: c.id }, `${icon(W.actions.apply.glyph)}<span>${esc(W.actions.apply.word)}</span>`, 'act primary', !g.held || !!code)}</span></li>`;
     }).join('');
     return `<li class="cs-cap"><h4>${icon(a.glyph)}${esc(a.word)}</h4><ul>${rows}</ul></li>`;
   });
-  return `<div class="eg-cs"><h3>${icon('assembly')}${esc(fill(W.changes.title, { n: S.X.staged.length }))}</h3><p class="ed-note">${icon('info')}${esc(W.changes.how)}</p><ul class="cs-list">${groups.join('')}</ul></div>`;
+  return `<div class="eg-cs"><h3>${icon(GL.assembly)}${esc(fill(W.changes.title, { n: S.X.staged.length }))}</h3><p class="ed-note">${icon(GL.how)}${esc(W.changes.how)}</p><ul class="cs-list">${groups.join('')}</ul></div>`;
 }
 
 // ------------------------------------------------------------------ popups
@@ -452,11 +453,11 @@ export function areaPopupOf(S, D, t) {
   const { kind, key } = partOf(t);
   /** @type {[string, string][]} */
   const rows = [];
-  let title = key ?? '', g = 'info';
+  let title = key ?? '', g = GL.info;
   if (kind === 'obj' && key) {
     const o = objectOf(S, D, key);
     if (!o) return '';
-    title = o.full; g = T[o.type]?.glyph ?? 'cube';
+    title = o.full; g = T[o.type]?.glyph ?? GL.cube;
     rows.push([W.tiles.type, T[o.type]?.word ?? o.type], [W.tiles.size, o.type === 'U' ? fill(W.tiles.cols, { n: o.cols ?? 0 }) : fill(W.tiles.chars, { n: num(o.len) })], [W.tiles.digest, dig(o.digest)], [W.tiles.uses, String(o.uses ?? 0)], [W.tiles.usedBy, String(o.usedBy ?? 0)]);
     if (o.db === 'estate') rows.push([W.tiles.recorded, o.last ? `${when(o.last.change[1])} · ${o.last.change[2]}` : W.tiles.never]);
     const rb = runByOf(D, o.full);
@@ -464,20 +465,20 @@ export function areaPopupOf(S, D, t) {
     if (o.drift) rows.push([W.drift.word, fill(W.drift.value, { installed: dig(o.digest).slice(0, 8), recorded: String(o.last?.after ?? '').slice(0, 8) })]);
   } else if (kind === 'file' && key) {
     const f = fileOf(S, D, key);
-    title = f.path; g = 'file';
+    title = f.path; g = GL.file;
     rows.push([W.tiles.blocks, blocksOf(D, f.text).map((b) => b.addr).join('\n')], [W.tiles.digest, dig(f.digest)]);
   } else if (kind === 'res' && key) {
     const [p, addr] = key.split('#');
     const b = blocksOf(D, fileOf(S, D, p)?.text ?? '').find((x) => x.addr === addr);
-    title = addr; g = W.blockGlyphs[b?.kind ?? 'resource'] ?? 'cube';
+    title = addr; g = W.blockGlyphs[b?.kind ?? 'resource'] ?? GL.cube;
     for (const [k, v] of (b?.attrs ?? []).slice(0, D.look.lens.most)) rows.push([k, v]);
   } else if (kind === 'rev' && key) {
     const r = revisionsOf(S, D).find((x) => String(x.n) === key);
-    title = fill(W.rev.n, r); g = 'release';
+    title = fill(W.rev.n, r); g = GL.release;
     rows.push([W.tiles.image, dig(r.image)], [W.tiles.built, `${r.built} · ${cut(r.subject, 200, 10)}`], [W.tiles.state, r.active ? W.rev.serving : W.rev.served]);
   } else if (kind === 'commit' && key) {
     const c = commitsOf(S, D).find((/** @type {any} */ x) => x.hash === key);
-    title = c.hash; g = 'revision';
+    title = c.hash; g = GL.revision;
     rows.push([W.tiles.at, when(c.at)], [W.tiles.subject, c.subject], [W.tiles.released, c.released ? fill(W.commit.released, { n: c.released }) : W.commit.not]);
   } else return '';
   return `<b>${icon(g)}${esc(title)}</b><dl>${rows.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl><em>${esc(P.open)}</em>`;

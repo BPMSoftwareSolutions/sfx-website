@@ -5,6 +5,7 @@ import { fixtureRunOf, scaffoldSej, applySejEdits } from '../../circuit-maintena
 import { dockViewOf, estateViewOf, patternOf, stableOf, draftOf, wordsOf, rid, varsOf as dockVarsOf } from '../../circuit-maintenance/js/dock.js';
 import { repairPlanOf } from '../../circuit-maintenance/js/repair.js';
 import { kernelOfProvider } from '../../circuit-maintenance/js/layout.js';
+import GL from '../data/glyphs.json' with { type: 'json' };
 // A part of a circuit, from a pointer into its source or its document: the spec piece js/feature.js specOfPart reveals beside it.
 export const partOf = (at) => {
   const m = /^\/(operations|steps|then\/variants|outcomes)\/([^/]+)/.exec(at);
@@ -225,7 +226,7 @@ function repairStep(d, s, t) {
 export const findingsOf = (d, id, src = d.sources[id]) =>
   featureFindingsOf(d.specs[id], src, { runs: Object.fromEntries((src.examples ?? []).map((x) => [x.label, fixtureOf(d, src, x)])), specs: d.specs });
 export const endedRun = (d, s) => s.through === d.runs[s.run].executions.at(-1).key;
-const fact = (word, value, glyph = 'info') => ({ word, value: String(value), glyph });
+const fact = (word, value, glyph = GL.info) => ({ word, value: String(value), glyph });
 export function viewOf(d, s) {
   const L = d.lifecycle,
     W = d.surface,
@@ -287,7 +288,7 @@ export function viewOf(d, s) {
         chip('state', x, proved(x)?.light || 'off', [
           fact(F.accept, x.establishes),
           fact(F.status, K.lights[proved(x)?.light || 'off'].word),
-          fact(F.receipt, proved(x)?.receipt.id || W.empty.receipt, 'receipt'),
+          fact(F.receipt, proved(x)?.receipt.id || W.empty.receipt, GL.receipt),
         ]),
       ),
     ),
@@ -310,7 +311,7 @@ export function viewOf(d, s) {
           'use',
           x,
           x.id === U.id || (lane && lane.providers.some((p) => usedBy(x).has(p.capability))) ? 'current' : 'off',
-          [fact(F.promise, x.request.promise), fact(F.criterion, x.closes, 'target')],
+          [fact(F.promise, x.request.promise), fact(F.criterion, x.closes, GL.criterion)],
         ),
       ),
     ),
@@ -334,14 +335,14 @@ export function viewOf(d, s) {
   const action = (id, word, glyph, target, primary = false) => lens.actions.push({ id, word, glyph, target, primary });
   const request = () => {
     for (const [k, v] of Object.entries(U.request))
-      tile(k, F[k], { promise: 'chat', audience: 'user', criterion: 'target' }[k], v);
-    tile('subject', F.subject, 'revision', U.subject.id + ' · ' + numbered(W, U.subject), [
+      tile(k, F[k], { promise: GL.promise, audience: GL.audience, criterion: GL.criterion }[k], v);
+    tile('subject', F.subject, GL.subject, U.subject.id + ' · ' + numbered(W, U.subject), [
       fact(F.source, U.subject.source),
     ]);
   };
   if (kind === 'use') {
     request();
-    action('play', W.verbs.play, 'play', 'play', true);
+    action('play', W.verbs.play, GL.play, 'play', true);
   }
   if (kind === 'component')
     for (const f of L.foundations.filter(relevant))
@@ -350,9 +351,9 @@ export function viewOf(d, s) {
     if (provider) {
       const m = K.standings[provider.standing];
       tile('standing', F.standing, m.glyph, m.word, undefined, undefined, m.tone);
-      tile('owner', F.owner, 'database', provider.where);
-      if (provider.digest) tile('digest', F.digest, 'digest', provider.digest);
-      if (provider.need) tile('need', F.need, 'gap', provider.need);
+      tile('owner', F.owner, GL.owner, provider.where);
+      if (provider.digest) tile('digest', F.digest, GL.digest, provider.digest);
+      if (provider.need) tile('need', F.need, GL.need, provider.need);
     } else
       for (const key of K.kinds.foundation.lens) {
         const v =
@@ -365,39 +366,39 @@ export function viewOf(d, s) {
           key,
           F[key],
           {
-            input: 'input-mark',
-            result: 'receipt',
-            effect: 'bolt',
-            accept: 'verified',
-            failure: 'alert',
-            callers: 'route',
+            input: GL.input,
+            result: GL.receipt,
+            effect: GL.effect,
+            accept: GL.accept,
+            failure: GL.failure,
+            callers: GL.callers,
           }[key],
           v,
         );
       }
     const candidate = provider || lane.providers.find((p) => p.circuit);
     if (candidate?.circuit) {
-      action('circuit', W.verbs.circuit, 'route', 'capability:' + candidate.capability);
-      action('trial', W.verbs.trial, 'flask', 'trial:' + candidate.capability);
+      action('circuit', W.verbs.circuit, GL.circuit, 'capability:' + candidate.capability);
+      action('trial', W.verbs.trial, GL.trial, 'trial:' + candidate.capability);
     }
-    if (lane?.providers.some((p) => used.has(p.capability))) action('play', W.verbs.play, 'play', 'play');
+    if (lane?.providers.some((p) => used.has(p.capability))) action('play', W.verbs.play, GL.play, 'play');
   }
   if (kind === 'stage' || kind === 'state') {
     if (kind === 'state')
       lens.about = proved(L.states.find((x) => x.id === id))
         ? active.observed
         : W.empty.receipt + ' · ' + L.states.find((x) => x.id === id).receipt;
-    if (active?.expected) tile('expected', F.expected, 'target', active.expected);
-    if (active) tile('observed', F.observed, 'eye', active.observed);
+    if (active?.expected) tile('expected', F.expected, GL.expected, active.expected);
+    if (active) tile('observed', F.observed, GL.observed, active.observed);
     const receipt = kind === 'state' ? proved(L.states.find((x) => x.id === id))?.receipt : active?.receipt;
-    if (receipt) tile('receipt', F.receipt, 'receipt', receipt.kind, undefined, 'receipt:' + receipt.id, 'green');
-    else if (kind === 'state') tile('receipt', F.receipt, 'gap', W.empty.receipt);
+    if (receipt) tile('receipt', F.receipt, GL.receipt, receipt.kind, undefined, 'receipt:' + receipt.id, 'green');
+    else if (kind === 'state') tile('receipt', F.receipt, GL.gap, W.empty.receipt);
     if (held) {
-      tile('promise', F.promise, 'chat', U.request.promise);
-      tile('obligation', F.obligation, 'alert', missing.word, undefined, undefined, 'amber');
-      action('decision', W.verbs.decision, 'proposal', 'act:decision', true);
+      tile('promise', F.promise, GL.promise, U.request.promise);
+      tile('obligation', F.obligation, GL.obligation, missing.word, undefined, undefined, 'amber');
+      action('decision', W.verbs.decision, GL.decision, 'act:decision', true);
     }
-    if (active?.beat) action('open', openWord(W, active.beat), 'external', 'frame:' + active.beat);
+    if (active?.beat) action('open', openWord(W, active.beat), GL.external, 'frame:' + active.beat);
     if (stage) {
       const inv = L.invariants.filter(
         (x) => x.stages.includes(stage.id) || x.foundations.some((k) => stage.foundations.includes(k)),
@@ -406,7 +407,7 @@ export function viewOf(d, s) {
         tile(
           'invariants',
           F.invariants,
-          'shield',
+          GL.invariants,
           String(inv.length),
           inv.map((x) => fact(x.word, x.requirement, x.glyph)),
         );
@@ -448,8 +449,8 @@ export function viewOf(d, s) {
   if (kind === 'execution' && focused) {
     lens.word = work?.word || focused.capability;
     lens.about = work?.observed || U.request.promise;
-    action('circuit', W.verbs.circuit, 'route', 'capability:' + focused.capability);
-    if (work?.source) action('open', openWord(W, work.source), 'external', 'frame:' + work.source);
+    action('circuit', W.verbs.circuit, GL.circuit, 'capability:' + focused.capability);
+    if (work?.source) action('open', openWord(W, work.source), GL.external, 'frame:' + work.source);
   }
   // The SEJ a work wrote or changed: on its own lens, and on its stage's, opened whole in colour with its before, after and preview.
   const sejOf = (key) => R.work.find((w) => w.key === key && w.sej);
@@ -463,38 +464,38 @@ export function viewOf(d, s) {
     tile(
       'sej',
       F.sej,
-      'braces',
+      GL.braces,
       written.sej[0].word,
-      written.sej.map((x) => fact(x.word, x.at, 'braces')),
+      written.sej.map((x) => fact(x.word, x.at, GL.braces)),
       'sej:' + written.key,
       'blue',
     );
   // The stage's own expression on the lifecycle circuit: what it hands its provider, revealed on click.
   if (kind === 'stage' && stage)
-    tile('expression', F.expression, 'braces', stage.operation, [fact(F.request, stage.provider, 'braces')], 'opsej:' + stage.id, 'blue');
+    tile('expression', F.expression, GL.expression, stage.operation, [fact(F.request, stage.provider, GL.request)], 'opsej:' + stage.id, 'blue');
   // The specify stage shows the capability's feature spec; a stage whose work ran fixtures shows them run, every provider mocked; a
   // capability with a spec shows where its spec and its SEJ disagree (circuit maintenance's js/feature.js featureFindingsOf).
   if (kind === 'stage' && stage?.id === 'specify' && d.specs[U.subject.id])
-    tile('spec', F.spec, 'contract', d.specs[U.subject.id].title, [fact(F.subject, U.subject.id, 'contract')], 'spec:' + U.subject.id, 'blue');
+    tile('spec', F.spec, GL.spec, d.specs[U.subject.id].title, [fact(F.subject, U.subject.id, GL.contract)], 'spec:' + U.subject.id, 'blue');
   const fx = (kind === 'stage' || kind === 'state') && active ? active.invoked.map((k) => R.work.find((w) => w.key === k && w.fixtures)).find(Boolean) : null;
   if (fx)
-    tile('fixtures', F.fixtures, 'fixture', String(fx.fixtures.reduce((n, x) => n + d.sources[x.source].examples.length, 0)), fx.fixtures.map(({ source }) => d.sources[source]).map((x) => fact(x.id, x.examples.map((y) => y.label).join(' · '), 'fixture')), 'fixtures:' + fx.key, 'green');
+    tile('fixtures', F.fixtures, GL.fixtures, String(fx.fixtures.reduce((n, x) => n + d.sources[x.source].examples.length, 0)), fx.fixtures.map(({ source }) => d.sources[source]).map((x) => fact(x.id, x.examples.map((y) => y.label).join(' · '), GL.fixture)), 'fixtures:' + fx.key, 'green');
   const inspected = kind === 'capability' ? id : kind === 'use' ? U.subject.id : null;
   if (d.specs[inspected] && d.sources[inspected]) {
     const found = findingsOf(d, inspected),
       words = d.engine.surface.panels.feature.rules;
-    tile('findings', F.findings, found.length ? 'finding' : 'verified', String(found.length), found.length ? found.map((x) => fact(d.engine.sej.feature.rules[x.rule].level, words[x.rule].replace(/\{(\w+)\}/g, (_, k) => x.vars[k] ?? ''), 'finding')) : [fact(F.findings, W.empty.findings, 'verified')], undefined, found.some((x) => d.engine.sej.feature.rules[x.rule].level === 'block') ? 'amber' : 'green');
+    tile('findings', F.findings, found.length ? GL.finding : GL.verified, String(found.length), found.length ? found.map((x) => fact(d.engine.sej.feature.rules[x.rule].level, words[x.rule].replace(/\{(\w+)\}/g, (_, k) => x.vars[k] ?? ''), GL.finding)) : [fact(F.findings, W.empty.findings, GL.findings)], undefined, found.some((x) => d.engine.sej.feature.rules[x.rule].level === 'block') ? 'amber' : 'green');
   }
   if (['execution', 'stage', 'state'].includes(kind) && checkpoint) {
     const fields = [
-      fact(F.conversation, checkpoint.conversation, 'chat'),
-      fact(F.turn, checkpoint.turn, 'timeline'),
-      fact(F.checkpoint, checkpoint.id, 'pin'),
-      fact(F.saved, checkpoint.retained, 'ledger'),
-      fact(F.next, checkpoint.next, 'resume'),
-      fact(F.digest, checkpoint.digest, 'digest'),
+      fact(F.conversation, checkpoint.conversation, GL.conversation),
+      fact(F.turn, checkpoint.turn, GL.turn),
+      fact(F.checkpoint, checkpoint.id, GL.checkpoint),
+      fact(F.saved, checkpoint.retained, GL.saved),
+      fact(F.next, checkpoint.next, GL.resume),
+      fact(F.digest, checkpoint.digest, GL.digest),
     ];
-    tile('checkpoint', F.checkpoint, 'pin', checkpoint.id, fields, undefined, 'violet');
+    tile('checkpoint', F.checkpoint, GL.checkpoint, checkpoint.id, fields, undefined, 'violet');
   }
   if (kind === 'stage' && active) lens.about = active.observed;
   if (kind === 'state' && held && !proved(L.states.find((x) => x.id === id))) lens.about = missing.word;
@@ -506,12 +507,12 @@ export function viewOf(d, s) {
     ['execution', 'stage', 'state'].includes(kind)
   ) {
     const answer = d.answers[R.id];
-    tile('answer', F.answer, 'chat', R.answer.digest, [
+    tile('answer', F.answer, GL.answer, R.answer.digest, [
       ...answer.paragraphs.flatMap((p) => [
-        fact(F.result, p.text, 'chat'),
-        ...p.citations.map((c) => fact(c.word, c.passage, 'link')),
+        fact(F.result, p.text, GL.result),
+        ...p.citations.map((c) => fact(c.word, c.passage, GL.link)),
       ]),
-      fact(F.digest, answer.digest, 'digest'),
+      fact(F.digest, answer.digest, GL.digest),
     ]);
   }
   const lit = [],
@@ -652,7 +653,7 @@ export function viewOf(d, s) {
   return {
     trail: W.top.trail.map((word, i) => ({
       word,
-      glyph: i ? 'stages' : 'catalog',
+      glyph: i ? GL.stages : GL.catalog,
       target: i ? null : 'view:catalogue',
     })),
     viewbar: W.viewbar.map(({ id, word, glyph, here }) => ({ id, word, glyph, chosen: !!here })),

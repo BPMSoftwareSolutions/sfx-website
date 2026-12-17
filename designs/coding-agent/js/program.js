@@ -23,6 +23,7 @@ import { codeOf, inlineOf, sourceOf, languageOf, paintOf } from './syntax.js';
 import { specOfPart, featureFindingsOf, gherkinOf, structureOfGherkin } from '../../circuit-maintenance/js/feature.js';
 import { fixtureRunOf } from '../../circuit-maintenance/js/from-sej.js';
 import { fixtureHtmlOf, linkedRevealHtmlOf } from '../../circuit-maintenance/js/sej-strip.js';
+import GL from '../data/glyphs.json' with { type: 'json' };
 
 /** The kinds this module answers for. */
 export const PROGRAM_KINDS = new Set(['code', 'construct', 'call', 'sej', 'built', 'parity', 'live']);
@@ -359,7 +360,7 @@ function cell(ctx, par, side, run) {
 /** The examples' table: what the code returned beside what the circuit returned. @param {any} ctx @param {any} P @param {number} n */
 function parityTable(ctx, P, n) {
   const W = ctx.D.surface.program.parity, runs = P.built.revisions[n].runs;
-  return `<table class="ca-table"><thead><tr><th>${esc(W.example)}</th><th>${esc(W.code)}</th><th>${esc(W.circuit)}</th><th></th></tr></thead><tbody>${P.examples.map((/** @type {any} */ x) => { const r = runs[x.id]; return `<tr class="${r.parity.same ? '' : 'is-bad'}"><td>${esc(x.label)}</td><td>${esc(cell(ctx, r.parity, 'codeValue', r))}</td><td>${esc(cell(ctx, r.parity, 'circuitValue', r))}</td><td>${icon(r.parity.same ? 'check' : 'x')}</td></tr>`; }).join('')}</tbody></table>`;
+  return `<table class="ca-table"><thead><tr><th>${esc(W.example)}</th><th>${esc(W.code)}</th><th>${esc(W.circuit)}</th><th></th></tr></thead><tbody>${P.examples.map((/** @type {any} */ x) => { const r = runs[x.id]; return `<tr class="${r.parity.same ? '' : 'is-bad'}"><td>${esc(x.label)}</td><td>${esc(cell(ctx, r.parity, 'codeValue', r))}</td><td>${esc(cell(ctx, r.parity, 'circuitValue', r))}</td><td>${icon(r.parity.same ? GL.check : GL.close)}</td></tr>`; }).join('')}</tbody></table>`;
 }
 
 /** The steps a member of the result is worked out by. @param {any} c @param {string} member */
@@ -371,7 +372,7 @@ function exampleNode(ctx, P, n, ex) {
   const rows = par.raised ? [[par.raised, W.raises, par.rows[0].circuitValue === 'admission' ? W.admission : shown(par.rows[0].circuitValue), par.same]] : par.rows.map((/** @type {any} */ r) => [`${r.code} ${shown(r.codeValue)}`, r.circuit, shown(r.circuitValue), r.same]);
   const steps = [...new Set(par.rows.filter((/** @type {any} */ r) => !r.same && !par.raised).flatMap((/** @type {any} */ r) => stepsFor(R.circuit, r.circuit)))].filter((s) => revOf(P, n).sej[s]);
   return {
-    body: `${kv([[W.args, { html: inlineOf(ctx.D, ex.args) }], [W.input, { html: inlineOf(ctx.D, ex.given) }]])}<table class="ca-table"><thead><tr><th>${esc(W.code)}</th><th>${esc(W.member)}</th><th>${esc(W.circuit)}</th><th></th></tr></thead><tbody>${rows.map(([a, m, b, ok]) => `<tr class="${ok ? '' : 'is-bad'}"><td>${esc(a)}</td><td><code>${esc(m)}</code></td><td>${esc(b)}</td><td>${icon(ok ? 'check' : 'x')}</td></tr>`).join('')}</tbody></table>`,
+    body: `${kv([[W.args, { html: inlineOf(ctx.D, ex.args) }], [W.input, { html: inlineOf(ctx.D, ex.given) }]])}<table class="ca-table"><thead><tr><th>${esc(W.code)}</th><th>${esc(W.member)}</th><th>${esc(W.circuit)}</th><th></th></tr></thead><tbody>${rows.map(([a, m, b, ok]) => `<tr class="${ok ? '' : 'is-bad'}"><td>${esc(a)}</td><td><code>${esc(m)}</code></td><td>${esc(b)}</td><td>${icon(ok ? GL.check : GL.close)}</td></tr>`).join('')}</tbody></table>`,
     more: [
       ...steps.map((s) => rel(`sej-${s}`, fill(W.where, { step: s, n }), () => ({ body: besideView(ctx, P, s, n), more: [] }))),
       rel('steps', W.steps, () => ({ body: run.admitted ? ul(run.steps.map((/** @type {any} */ s) => `<b>${esc(s.op)}</b> <span class="ca-quiet">${esc(s.state)}</span>${s.op in run.values ? ` ${inlineOf(ctx.D, run.values[s.op])}` : s.op in run.answers ? ` <span class="ca-quiet">${esc(fill(W.answered, {}))}</span>` : ''}`), 'ca-trace') + codeOf(ctx.D, run.result) : p(run.refused.join(' · '), 'ca-warn'), more: [] })),
@@ -387,7 +388,7 @@ function resultCard(ctx, P, run, ex) {
   // A unit that is a word stands a space from its number (216 units); a sign sits against it (87%, 1545¢).
   const unit = (/** @type {string} */ u) => (/^\p{L}/u.test(u) ? ` ${u}` : u);
   const shows = (o?.shows ?? []).map((/** @type {any} */ s) => `<span class="ca-show-v"><small>${esc(s.label)}</small><b>${esc(shown(run.result?.[s.from]))}${esc(unit(s.unit ?? ''))}</b></span>`).join('');
-  return `<div class="wb-result ca-message${ok ? '' : ' is-warn'}"><div class="wb-result-ico">${icon(ok ? 'check-circle' : 'alert', 'wb-i-sm')}</div><div><div class="wb-result-t">${esc(fill(o?.say ?? run.outcome?.id ?? '', ex.given))}</div><div class="wb-result-m"><code>${esc(run.outcome?.id ?? '')}</code>${shows}</div></div></div>`;
+  return `<div class="wb-result ca-message${ok ? '' : ' is-warn'}"><div class="wb-result-ico">${icon(ok ? GL.checkCircle : GL.alert, 'wb-i-sm')}</div><div><div class="wb-result-t">${esc(fill(o?.say ?? run.outcome?.id ?? '', ex.given))}</div><div class="wb-result-m"><code>${esc(run.outcome?.id ?? '')}</code>${shows}</div></div></div>`;
 }
 
 /**
@@ -431,7 +432,7 @@ function programNodeOf(o, ctx) {
       const c = P.calls.find((/** @type {any} */ x) => x.step === f.step), ex = exampleOf(P, P.run), last = P.revisions[P.revisions.length - 1].n;
       const run = P.built.revisions[last].runs[ex.id];
       return {
-        body: `${codeOf(ctx.D, c.code, languageOf(ctx.D, P.file))}${p(fill(W.call.searched, { words: c.words.join(', ') }))}${ul(c.candidates.map((/** @type {any} */ x) => `<b>${esc(x.capability)}</b> <span class="ca-quiet">${esc(fill(W.call.match, { n: x.match }))}</span>${x.capability === c.capability ? ` ${icon('check')}` : ''}<br><span>${esc(x.gives)}</span>${x.capability === c.capability ? '' : `<br><span class="ca-quiet">${esc(x.lacks)}</span>`}`), 'ca-cands')}`,
+        body: `${codeOf(ctx.D, c.code, languageOf(ctx.D, P.file))}${p(fill(W.call.searched, { words: c.words.join(', ') }))}${ul(c.candidates.map((/** @type {any} */ x) => `<b>${esc(x.capability)}</b> <span class="ca-quiet">${esc(fill(W.call.match, { n: x.match }))}</span>${x.capability === c.capability ? ` ${icon(GL.check)}` : ''}<br><span>${esc(x.gives)}</span>${x.capability === c.capability ? '' : `<br><span class="ca-quiet">${esc(x.lacks)}</span>`}`), 'ca-cands')}`,
         more: [
           rel('reads', W.call.reads, () => ({ body: kv([[W.call.gives, c.gives ?? W.call.whole], [W.call.raisesWord, c.raises ? fill(W.call.raises, { path: c.raises.path, unless: c.raises.unless.join(', ') }) : W.call.never]]), more: [] })),
           rel('part', W.call.part, () => ({ body: circuitSvg(ctx, P, last, { sel: `operation:${c.step}` }), more: [] })),

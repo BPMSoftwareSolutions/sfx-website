@@ -73,7 +73,9 @@
         "graph",
         "sweep",
         "sej-vectors",
-        "fit"
+        "fit",
+        "glyphs",
+        "glyph-forms"
       ],
       "styles": [
         "styles/circuit.css"

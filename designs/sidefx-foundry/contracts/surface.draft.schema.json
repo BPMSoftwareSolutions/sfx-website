@@ -20,8 +20,7 @@
     "dock",
     "kernel",
     "player",
-    "panels",
-    "glyphs"
+    "panels"
   ],
   "properties": {
     "$schema": {
@@ -148,14 +147,6 @@
     },
     "panels": {
       "type": "object"
-    },
-    "glyphs": {
-      "type": "object",
-      "description": "Each role a glyph plays on the screens, and the glyph of the app's sprite that plays it: the view names roles, never glyphs.",
-      "additionalProperties": {
-        "type": "string",
-        "pattern": "^[a-z][a-z0-9-]*$"
-      }
     }
   }
 }

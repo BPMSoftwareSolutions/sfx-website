@@ -7,6 +7,7 @@
  */
 import { icon } from '../../circuit-maintenance/js/lens.js';
 import { fill } from '../../circuit-maintenance/js/model.js';
+import GL from '../data/glyphs.json' with { type: 'json' };
 
 const q = new URLSearchParams(location.search);
 const json = (/** @type {string} */ p) => fetch(new URL(p, import.meta.url)).then((r) => r.json());
@@ -31,7 +32,7 @@ const cards = T.scenes.map((/** @type {string} */ id) => {
   const s = scenes[id];
   let k = 0;
   const chapters = s.chapters.map((/** @type {any} */ c) => { const from = k; k += c.beats.length; return `<li><a href="${at(id, from, { still: false })}">${esc(c.title)}</a></li>`; }).join('');
-  return `<article class="card" id="scene-${esc(id)}"><h3>${esc(s.title)}</h3><p>${esc(s.about)}</p><p class="meta">${esc(fill(W.steps, { n: beatsOf(id).length }))} · ${esc(fill(W.chapters, { n: s.chapters.length }))}</p><ol>${chapters}</ol><div class="do"><a class="act primary" href="${at(id, 0, { still: false })}">${icon('play')}<span>${esc(W.play)}</span></a></div></article>`;
+  return `<article class="card" id="scene-${esc(id)}"><h3>${esc(s.title)}</h3><p>${esc(s.about)}</p><p class="meta">${esc(fill(W.steps, { n: beatsOf(id).length }))} · ${esc(fill(W.chapters, { n: s.chapters.length }))}</p><ol>${chapters}</ol><div class="do"><a class="act primary" href="${at(id, 0, { still: false })}">${icon(GL.play)}<span>${esc(W.play)}</span></a></div></article>`;
 }).join('');
 
 const shots = T.screens.map((/** @type {any} */ x, /** @type {number} */ i) => {
@@ -64,7 +65,7 @@ const owed = [
 ].join('');
 
 const page = /** @type {HTMLElement} */ (document.getElementById('review'));
-page.innerHTML = `<header class="rv-top"><span class="brand">${icon('brand')}<b>${esc(surface.top.brand)}</b><span>${esc(T.title)}</span></span><a class="act primary" href="${at(T.scenes[0], 0)}">${icon('stages')}<span>${esc(W.open)}</span></a><button type="button" class="tb icon-only" id="theme" aria-label="${esc(W.theme)}">${icon('eye')}</button></header>`
+page.innerHTML = `<header class="rv-top"><span class="brand">${icon(GL.brand)}<b>${esc(surface.top.brand)}</b><span>${esc(T.title)}</span></span><a class="act primary" href="${at(T.scenes[0], 0)}">${icon(GL.open)}<span>${esc(W.open)}</span></a><button type="button" class="tb icon-only" id="theme" aria-label="${esc(W.theme)}">${icon(GL.eye)}</button></header>`
   + `<h1>${esc(T.title)}</h1><p class="lede">${esc(T.lede)}</p>`
   + `<ul class="how">${T.how.map((/** @type {any} */ h) => `<li>${icon(h.glyph)}<span>${esc(h.text)}</span></li>`).join('')}</ul>`
   + `<h2>${esc(W.scenes)}</h2><p class="sub">${esc(W.scenesSub)}</p><div class="cards">${cards}</div>`

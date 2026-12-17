@@ -15,6 +15,7 @@ import { historyOf, linksOf, objectOf, objectsOf, runByOf } from './engineering.
 import { clock, cmdOf, dbsOf, dig, dirtyOf, enabledOf, fill, findsOf, nodeOpen, num, onOf, tabOf, when } from './sql.js';
 import { isOn, spanOf, textOf, widthsOf } from './sql-grid.js';
 import { posOf } from './sql-text.js';
+import GL from '../data/glyphs.json' with { type: 'json' };
 
 /** @param {any} v */
 const cmd = (v) => esc(JSON.stringify(v));
@@ -86,10 +87,10 @@ function menuOf(S, D, items, prefix, ctx) {
   const o = ctx.key ? objectOf(S, D, ctx.key) : null;
   const list = items.filter((it) => typeof it === 'string' || ((!it.types || (o && it.types.includes(o.type))) && (!it.drift || o?.drift))).map((it) => {
     if (it === '-') return '<hr>';
-    if (it === '@tabs') return S.Q.tabs.length ? S.Q.tabs.map((/** @type {any} */ t) => bt(`${prefix}:tab:${t.id}`, { tab: t.id }, `<i class="sx-mck">${t.id === S.Q.at ? icon('check') : ''}</i>${icon(t.run ? 'hourglass' : 'statement')}<span>${esc(t.title)}${dirtyOf(t) ? ' *' : ''}</span>`, `sx-mi${t.id === S.Q.at ? ' on' : ''}`, false, ' role="menuitemradio"')).join('') : `<p class="sx-mnone">${esc(W.tabsNone)}</p>`;
+    if (it === '@tabs') return S.Q.tabs.length ? S.Q.tabs.map((/** @type {any} */ t) => bt(`${prefix}:tab:${t.id}`, { tab: t.id }, `<i class="sx-mck">${t.id === S.Q.at ? icon(GL.check) : ''}</i>${icon(t.run ? GL.hourglass : GL.statement)}<span>${esc(t.title)}${dirtyOf(t) ? ' *' : ''}</span>`, `sx-mi${t.id === S.Q.at ? ' on' : ''}`, false, ' role="menuitemradio"')).join('') : `<p class="sx-mnone">${esc(W.tabsNone)}</p>`;
     const id = typeof it === 'string' ? it : it.id;
     const on = onOf(S, D, id), k = keyOf(D, id);
-    return bt(`${prefix}:${id}`, cmdOf(S, D, id, ctx), `<i class="sx-mck">${on ? icon('check') : ''}</i>${icon(C[id].glyph)}<span>${esc(W.commands[id])}</span>${k ? `<kbd>${esc(k)}</kbd>` : ''}`, `sx-mi${on ? ' on' : ''}`, !enabledOf(S, D, id, ctx), on == null ? ' role="menuitem"' : ` role="menuitemcheckbox" aria-checked="${on}"`);
+    return bt(`${prefix}:${id}`, cmdOf(S, D, id, ctx), `<i class="sx-mck">${on ? icon(GL.check) : ''}</i>${icon(C[id].glyph)}<span>${esc(W.commands[id])}</span>${k ? `<kbd>${esc(k)}</kbd>` : ''}`, `sx-mi${on ? ' on' : ''}`, !enabledOf(S, D, id, ctx), on == null ? ' role="menuitem"' : ` role="menuitemcheckbox" aria-checked="${on}"`);
   });
   // Separators only between items: none first, last or twice.
   const kept = list.filter((x, i) => x !== '<hr>' || (i > 0 && i < list.length - 1 && list[i - 1] !== '<hr>'));
@@ -103,7 +104,7 @@ function menubarOf(S, D) {
     const open = S.Q.menu?.bar === m.id;
     return `<span class="sx-mb">${bt(`menu:${m.id}`, { menu: { bar: m.id } }, `<span>${esc(W.menus[m.id])}</span>`, `sx-mbb${open ? ' on' : ''}`, false, ` aria-haspopup="menu" aria-expanded="${open}" data-bar="${esc(m.id)}"`)}${open ? `<div class="sx-menu" role="menu" aria-label="${esc(W.menus[m.id])}">${menuOf(S, D, m.items, 'mi', {})}</div>` : ''}</span>`;
   }).join('');
-  return `<nav class="sx-menubar" role="menubar" aria-label="${esc(W.menubar)}">${bar}${S.Q.ui.full ? bt('sql:exitFull', { ui: { full: false } }, `${icon('collapse')}<span>${esc(W.exitFull)}</span><kbd>${esc(keyOf(D, 'full'))}</kbd>`, 'sx-exitfull') : ''}</nav>`;
+  return `<nav class="sx-menubar" role="menubar" aria-label="${esc(W.menubar)}">${bar}${S.Q.ui.full ? bt('sql:exitFull', { ui: { full: false } }, `${icon(GL.exitFull)}<span>${esc(W.exitFull)}</span><kbd>${esc(keyOf(D, 'full'))}</kbd>`, 'sx-exitfull') : ''}</nav>`;
 }
 
 /** The right-click menu open, where it was opened. @param {any} S @param {any} D */
@@ -125,8 +126,8 @@ function toolbarOf(S, D) {
     if (it === '|') return '<i class="sx-sep" aria-hidden="true"></i>';
     if (it === '@db') return `<span class="sx-dbs" role="radiogroup" aria-label="${esc(W.dbs)}">${dbs.map((d) => btn(`usedb:${d.id}`, { usedb: d.id }, `${picHtml(D, d.art, d.glyph)}<span>${esc(d.name)}</span>`, `sx-db-b${d.id === db ? ' on' : ''}`, !!tab?.key && d.id !== db)).join('')}</span>`;
     if (it === '@exec') return tab?.run
-      ? bt('sql:cancel', cmdOf(S, D, 'cancel'), `${icon('stop')}<span>${esc(W.cancel)}</span><kbd>${esc(W.cancelKey)}</kbd>`, 'tb sx-tb sx-exec is-running', false, ` title="${esc(titleOf(D, 'cancel'))}"`)
-      : bt('sql:exec', cmdOf(S, D, 'exec'), `${icon('play')}<span>${esc(W.exec)}</span><kbd>${esc(W.execKey)}</kbd>`, 'tb primary sx-tb sx-exec', !enabledOf(S, D, 'exec'), ` title="${esc(titleOf(D, 'exec'))}"`);
+      ? bt('sql:cancel', cmdOf(S, D, 'cancel'), `${icon(GL.cancel)}<span>${esc(W.cancel)}</span><kbd>${esc(W.cancelKey)}</kbd>`, 'tb sx-tb sx-exec is-running', false, ` title="${esc(titleOf(D, 'cancel'))}"`)
+      : bt('sql:exec', cmdOf(S, D, 'exec'), `${icon(GL.exec)}<span>${esc(W.exec)}</span><kbd>${esc(W.execKey)}</kbd>`, 'tb primary sx-tb sx-exec', !enabledOf(S, D, 'exec'), ` title="${esc(titleOf(D, 'exec'))}"`);
     const on = onOf(S, D, it), worded = K.worded.includes(it);
     return bt(`sql:${it}`, cmdOf(S, D, it), `${icon(K.commands[it].glyph)}${worded ? `<span>${esc(it === 'new' ? W.query : W.commands[it])}</span>${keyOf(D, it) ? `<kbd>${esc(keyOf(D, it))}</kbd>` : ''}` : `<span class="sr">${esc(W.commands[it])}</span>`}`, `tb sx-tb${worded ? '' : ' icon-only'}${on ? ' on' : ''}`, !enabledOf(S, D, it), ` title="${esc(titleOf(D, it))}"${on == null ? '' : ` aria-pressed="${on}"`}`);
   }).join('');
@@ -150,18 +151,18 @@ function explorerOf(S, D) {
       if (q && !list.length) return '';
       const id = `folder:${d.id}:${f.id}`, isOpen = q ? true : nodeOpen(S, D, id);
       const type = f.types.find((/** @type {string} */ t) => D.kinds.areas.newSql[t]);
-      const head = `<div class="sx-row sx-folder">${btn(`node:${d.id}:${f.id}`, { node: id }, `${icon(isOpen ? 'chev-down' : 'chev-right', 'sx-tw')}${icon('folder')}<span>${esc(f.word)}</span><small>${num(q ? list.length : all.length)}</small>`, 'sx-node')}${type ? btn(`new:${d.id}:${f.id}`, { newq: d.id, folder: f.id }, `${icon('plus')}<span class="sr">${esc(fill(W.newIn, { word: T[type].word, db: d.name }))}</span>`, 'sx-add', false) : ''}</div>`;
+      const head = `<div class="sx-row sx-folder">${btn(`node:${d.id}:${f.id}`, { node: id }, `${icon(isOpen ? GL.opened : GL.onward, 'sx-tw')}${icon(GL.folder)}<span>${esc(f.word)}</span><small>${num(q ? list.length : all.length)}</small>`, 'sx-node')}${type ? btn(`new:${d.id}:${f.id}`, { newq: d.id, folder: f.id }, `${icon(GL.add)}<span class="sr">${esc(fill(W.newIn, { word: T[type].word, db: d.name }))}</span>`, 'sx-add', false) : ''}</div>`;
       const rows = isOpen ? list.map((o) => {
         const t = `obj:${o.key}`, mark = q && !marked ? ' data-first="1"' : '';
         if (q) marked = true;
-        return `<button type="button" class="sx-row sx-obj${o.key === open ? ' on' : ''}${o.drift ? ' drift' : ''}${o.state ? ` st-${o.state}` : ''}" data-t="${esc(t)}" data-cmd="${cmd({ obj: o.key })}" data-menu="${cmd({ menu: { ctx: 'obj', key: o.key } })}" draggable="true" data-drag="${esc(`[${o.sch}].[${o.name}]`)}"${mark}>${icon(T[o.type]?.glyph ?? 'cube', `tone-${T[o.type]?.tone ?? 'plain'}`)}<span>${esc(o.full)}</span>${o.drift ? `<i class="sx-flag">${icon('stale')}</i>` : ''}${o.state === 'created' || o.state === 'revised' ? `<i class="sx-flag ok">${icon('check')}</i>` : ''}</button>`;
+        return `<button type="button" class="sx-row sx-obj${o.key === open ? ' on' : ''}${o.drift ? ' drift' : ''}${o.state ? ` st-${o.state}` : ''}" data-t="${esc(t)}" data-cmd="${cmd({ obj: o.key })}" data-menu="${cmd({ menu: { ctx: 'obj', key: o.key } })}" draggable="true" data-drag="${esc(`[${o.sch}].[${o.name}]`)}"${mark}>${icon(T[o.type]?.glyph ?? GL.cube, `tone-${T[o.type]?.tone ?? 'plain'}`)}<span>${esc(o.full)}</span>${o.drift ? `<i class="sx-flag">${icon(GL.stale)}</i>` : ''}${o.state === 'created' || o.state === 'revised' ? `<i class="sx-flag ok">${icon(GL.check)}</i>` : ''}</button>`;
       }).join('') : '';
       return `${head}${rows ? `<div class="sx-kids">${rows}</div>` : ''}`;
     }).join('');
-    return `<div class="sx-row sx-db">${btn(`node:${d.id}`, { node: `db:${d.id}` }, `${icon(dbOpen ? 'chev-down' : 'chev-right', 'sx-tw')}${picHtml(D, d.art, d.glyph)}<span>${esc(d.name)}</span><small>${esc(d.word)}</small>`, 'sx-node')}</div>${dbOpen ? `<div class="sx-kids">${folders || `<p class="sx-none">${esc(W.none)}</p>`}</div>` : ''}`;
+    return `<div class="sx-row sx-db">${btn(`node:${d.id}`, { node: `db:${d.id}` }, `${icon(dbOpen ? GL.opened : GL.onward, 'sx-tw')}${picHtml(D, d.art, d.glyph)}<span>${esc(d.name)}</span><small>${esc(d.word)}</small>`, 'sx-node')}</div>${dbOpen ? `<div class="sx-kids">${folders || `<p class="sx-none">${esc(W.none)}</p>`}</div>` : ''}`;
   }).join('');
-  const acts = K.explorerBar.map((/** @type {string} */ id) => bt(`oe:${id}`, cmdOf(S, D, id), `${icon(id === 'explorer' ? 'x' : K.commands[id].glyph)}<span class="sr">${esc(id === 'explorer' ? W.hideExplorer : W.commands[id])}</span>`, 'sx-x', false, ` title="${esc(id === 'explorer' ? `${W.hideExplorer} (${keyOf(D, id)})` : titleOf(D, id))}"`)).join('');
-  return `<aside class="sx-explorer" aria-label="${esc(W.explorer)}"><header class="sx-h">${icon('layers')}<b>${esc(W.explorer)}</b><span class="sx-hacts">${acts}</span></header><label class="sx-filter">${icon('search')}<input data-t="input:filter" data-form="filter" value="${esc(S.form.filter ?? '')}" placeholder="${esc(W.filterHint)}" aria-label="${esc(W.filter)}" autocomplete="off" spellcheck="false"></label><div class="sx-tree" role="tree">${dbs}</div></aside>`;
+  const acts = K.explorerBar.map((/** @type {string} */ id) => bt(`oe:${id}`, cmdOf(S, D, id), `${icon(id === 'explorer' ? GL.close : K.commands[id].glyph)}<span class="sr">${esc(id === 'explorer' ? W.hideExplorer : W.commands[id])}</span>`, 'sx-x', false, ` title="${esc(id === 'explorer' ? `${W.hideExplorer} (${keyOf(D, id)})` : titleOf(D, id))}"`)).join('');
+  return `<aside class="sx-explorer" aria-label="${esc(W.explorer)}"><header class="sx-h">${icon(GL.explorer)}<b>${esc(W.explorer)}</b><span class="sx-hacts">${acts}</span></header><label class="sx-filter">${icon(GL.filterHint)}<input data-t="input:filter" data-form="filter" value="${esc(S.form.filter ?? '')}" placeholder="${esc(W.filterHint)}" aria-label="${esc(W.filter)}" autocomplete="off" spellcheck="false"></label><div class="sx-tree" role="tree">${dbs}</div></aside>`;
 }
 
 /** Properties, as SSMS's window lists them: the object open (or picked in Object Explorer), then the query's connection, its last execution and the editor. @param {any} S @param {any} D */
@@ -184,7 +185,7 @@ function propsOf(S, D) {
     groups.push([P.groups.editor, [[P.keys.title, tab.title], [P.keys.lines, num(text.split('\n').length)], [P.keys.chars, num(text.length)], [P.keys.file, tab.file ?? '—']]]);
   }
   const body = groups.length ? groups.map(([h, rows]) => `<h4>${esc(h)}</h4><dl>${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`).join('') : `<p class="sx-none">${esc(P.none)}</p>`;
-  return `<aside class="sx-props" aria-label="${esc(P.title)}"><header class="sx-h">${icon('panel-right')}<b>${esc(o ? `${P.title} · ${o.full}` : P.title)}</b><span class="sx-hacts">${bt('props:hide', cmdOf(S, D, 'props'), `${icon('x')}<span class="sr">${esc(P.hide)}</span>`, 'sx-x', false, ` title="${esc(`${P.hide} (${keyOf(D, 'props')})`)}"`)}</span></header><div class="sx-pg">${body}</div></aside>`;
+  return `<aside class="sx-props" aria-label="${esc(P.title)}"><header class="sx-h">${icon(GL.panelRight)}<b>${esc(o ? `${P.title} · ${o.full}` : P.title)}</b><span class="sx-hacts">${bt('props:hide', cmdOf(S, D, 'props'), `${icon(GL.close)}<span class="sr">${esc(P.hide)}</span>`, 'sx-x', false, ` title="${esc(`${P.hide} (${keyOf(D, 'props')})`)}"`)}</span></header><div class="sx-pg">${body}</div></aside>`;
 }
 
 /** A splitter: dragged, moved with the arrow keys, or double-clicked back to where it starts. @param {any} S @param {any} D @param {'explorer' | 'props' | 'pane'} id */
@@ -209,26 +210,26 @@ function infoOf(S, D, o) {
     return x.go ? `<button type="button" class="sx-g${x.tone ? ` tone-${x.tone}` : ''}" data-t="info:${id}" data-cmd="${cmd(x.go)}">${inner}</button>` : `<span class="sx-g${x.tone ? ` tone-${x.tone}` : ''}" tabindex="0" data-t="info:${id}">${inner}</span>`;
   };
   const g = [
-    guide('type', T[o.type]?.glyph ?? 'cube', W.tiles.type, T[o.type]?.word ?? o.type, `${T[o.type]?.word ?? o.type} · ${o.type === 'U' ? fill(W.tiles.cols, { n: o.cols ?? 0 }) : fill(W.tiles.chars, { n: num(o.len) })}`),
-    guide('digest', 'digest', W.tiles.digest, dig(o.digest).slice(0, 8), o.digest ?? '—'),
-    guide('uses', 'relations', W.tiles.uses, String(l?.uses?.length ?? o.uses ?? 0), (l?.uses ?? []).join('\n') || W.tiles.usesNone),
-    guide('usedby', 'link', W.tiles.usedBy, String(l?.usedBy?.length ?? o.usedBy ?? 0), (l?.usedBy ?? []).join('\n') || W.tiles.usedNone),
-    guide('runby', 'route', W.tiles.runBy, rb.length ? [...new Set(rb.map(([c]) => c))].join(', ') : W.tiles.runByNone, rb.map(([c, op]) => `${c} · ${op}`).join('\n') || W.tiles.runByNone, rb.length ? { tone: 'ok', go: { area: 'declarations', wb: rb[0][0] } } : {}),
+    guide('type', T[o.type]?.glyph ?? GL.type, W.tiles.type, T[o.type]?.word ?? o.type, `${T[o.type]?.word ?? o.type} · ${o.type === 'U' ? fill(W.tiles.cols, { n: o.cols ?? 0 }) : fill(W.tiles.chars, { n: num(o.len) })}`),
+    guide(GL.digest, GL.digest, W.tiles.digest, dig(o.digest).slice(0, 8), o.digest ?? '—'),
+    guide('uses', GL.uses, W.tiles.uses, String(l?.uses?.length ?? o.uses ?? 0), (l?.uses ?? []).join('\n') || W.tiles.usesNone),
+    guide('usedby', GL.usedby, W.tiles.usedBy, String(l?.usedBy?.length ?? o.usedBy ?? 0), (l?.usedBy ?? []).join('\n') || W.tiles.usedNone),
+    guide('runby', GL.runby, W.tiles.runBy, rb.length ? [...new Set(rb.map(([c]) => c))].join(', ') : W.tiles.runByNone, rb.map(([c, op]) => `${c} · ${op}`).join('\n') || W.tiles.runByNone, rb.length ? { tone: 'ok', go: { area: 'declarations', wb: rb[0][0] } } : {}),
   ];
-  if (o.db === 'estate') g.push(guide('recorded', 'ledger', W.tiles.recorded, o.last ? when(o.last.change[1]) : W.tiles.never, hist.slice(0, 8).map((c) => `${when(c[1])} · ${c[2]}`).join('\n') || W.tiles.neverSub, { go: { pane: 'history' } }));
-  if (o.drift) g.push(guide('drift', 'stale', W.drift.word, fill(W.drift.value, { installed: dig(o.digest).slice(0, 8), recorded: String(o.last?.after ?? '').slice(0, 8) }), fill(W.drift.pop, { installed: dig(o.digest), recorded: o.last?.after ?? '—' }), { tone: 'warn' }));
-  return `<div class="sx-info">${g.join('')}${o.drift ? btn('sql:record', { recordNow: o.key }, `${icon('ledger')}<span>${esc(Ws.record)}</span>`, 'tb sx-tb warn') : ''}</div>`;
+  if (o.db === 'estate') g.push(guide('recorded', GL.recorded, W.tiles.recorded, o.last ? when(o.last.change[1]) : W.tiles.never, hist.slice(0, 8).map((c) => `${when(c[1])} · ${c[2]}`).join('\n') || W.tiles.neverSub, { go: { pane: 'history' } }));
+  if (o.drift) g.push(guide('drift', GL.drift, W.drift.word, fill(W.drift.value, { installed: dig(o.digest).slice(0, 8), recorded: String(o.last?.after ?? '').slice(0, 8) }), fill(W.drift.pop, { installed: dig(o.digest), recorded: o.last?.after ?? '—' }), { tone: 'warn' }));
+  return `<div class="sx-info">${g.join('')}${o.drift ? btn('sql:record', { recordNow: o.key }, `${icon(GL.record)}<span>${esc(Ws.record)}</span>`, 'tb sx-tb warn') : ''}</div>`;
 }
 
 /** The tabs: each its glyph, its title and a mark when changed, dragged to reorder, closed by its × or a middle click, right-clicked for its menu. @param {any} S @param {any} D */
 function tabsOf(S, D) {
   const W = D.surface.sql;
   const tabs = S.Q.tabs.map((/** @type {any} */ t) => {
-    const g = t.run ? 'hourglass' : t.key ? D.kinds.areas.objectTypes[objectOf(S, D, t.key)?.type ?? '']?.glyph ?? 'cube' : 'statement';
-    return `<span class="sx-tab${t.id === S.Q.at ? ' on' : ''}${t.run ? ' is-running' : ''}" draggable="true" data-tab="${esc(t.id)}">${bt(`tab:${t.id}`, { tab: t.id }, `${icon(g, t.run ? 'sx-spin' : '')}<span>${esc(t.title)}${t.run ? ` <em>${esc(W.executing)}</em>` : ''}</span>${dirtyOf(t) ? `<i class="sx-dirty" title="${esc(W.dirty)}">●</i>` : ''}`, 'sx-tb-t', false, ` data-menu="${cmd({ menu: { ctx: 'tab', tab: t.id } })}" title="${esc(t.title)}"`)}${btn(`close:${t.id}`, { close: t.id }, `${icon('x')}<span class="sr">${esc(fill(W.close, { title: t.title }))}</span>`, 'sx-x')}</span>`;
+    const g = t.run ? GL.objectTypes : t.key ? D.kinds.areas.objectTypes[objectOf(S, D, t.key)?.type ?? '']?.glyph ?? GL.cube : GL.statement;
+    return `<span class="sx-tab${t.id === S.Q.at ? ' on' : ''}${t.run ? ' is-running' : ''}" draggable="true" data-tab="${esc(t.id)}">${bt(`tab:${t.id}`, { tab: t.id }, `${icon(g, t.run ? 'sx-spin' : '')}<span>${esc(t.title)}${t.run ? ` <em>${esc(W.executing)}</em>` : ''}</span>${dirtyOf(t) ? `<i class="sx-dirty" title="${esc(W.dirty)}">●</i>` : ''}`, 'sx-tb-t', false, ` data-menu="${cmd({ menu: { ctx: 'tab', tab: t.id } })}" title="${esc(t.title)}"`)}${btn(`close:${t.id}`, { close: t.id }, `${icon(GL.close)}<span class="sr">${esc(fill(W.close, { title: t.title }))}</span>`, 'sx-x')}</span>`;
   }).join('');
   const db = tabOf(S)?.db ?? dbsOf(D)[0].id;
-  return `<nav class="sx-tabs">${tabs}${btn('tab:new', { newq: db }, `${icon('plus')}<span class="sr">${esc(W.query)}</span>`, 'sx-x sx-new')}</nav>`;
+  return `<nav class="sx-tabs">${tabs}${btn('tab:new', { newq: db }, `${icon(GL.add)}<span class="sr">${esc(W.query)}</span>`, 'sx-x sx-new')}</nav>`;
 }
 
 /** The find box: what to find and its options, where the selection stands among the matches, and Replace when it is open. @param {any} S @param {any} D @param {any} tab */
@@ -239,7 +240,7 @@ function findOf(S, D, tab) {
   const i = all.findIndex(([a, b]) => a === sel[0] && b === sel[1]);
   const count = !String(S.form.find ?? '') ? '' : all.length ? fill(Fw.count, { i: i >= 0 ? i + 1 : '?', n: all.length }) : Fw.none;
   const opt = (/** @type {string} */ id, /** @type {string} */ label) => bt(`find:${id}`, { findOpt: id }, `<b>${esc(label)}</b>`, `sx-fo${F[id] ? ' on' : ''}`, false, ` title="${esc(Fw[id])}" aria-pressed="${!!F[id]}"`);
-  return `<div class="sx-find" role="search" aria-label="${esc(Fw.aria)}">${bt('find:toggle', { find: F.replace ? 'find' : 'replace' }, icon(F.replace ? 'chev-down' : 'chev-right'), 'sx-x', false, ` title="${esc(Fw.toggle)}"`)}<div class="sx-frows"><div class="sx-frow"><input data-t="input:find" data-form="find" value="${esc(S.form.find ?? '')}" placeholder="${esc(W.find)}" aria-label="${esc(W.find)}" class="mono" autocomplete="off" spellcheck="false">${opt('case', 'Aa')}${opt('word', 'ab')}${opt('regex', '.*')}<span class="sx-fcount${String(S.form.find ?? '') && !all.length ? ' none' : ''}">${esc(count)}</span>${bt('find:prev', { findNext: -1 }, icon('arrow-up'), 'sx-x', !all.length, ` title="${esc(Fw.prev)}"`)}${bt('find:next', { findNext: 1 }, `<span class="sx-down">${icon('arrow-up')}</span>`, 'sx-x', !all.length, ` title="${esc(Fw.next)}"`)}${bt('find:close', { find: null }, icon('x'), 'sx-x', false, ` title="${esc(Fw.close)}"`)}</div>${F.replace ? `<div class="sx-frow"><input data-t="input:with" data-form="with" value="${esc(S.form.with ?? '')}" placeholder="${esc(W.with)}" aria-label="${esc(W.with)}" class="mono" autocomplete="off" spellcheck="false">${bt('replace-one', { replaceOne: true }, `${icon('redo')}<span class="sr">${esc(Fw.one)}</span>`, 'sx-x', !all.length, ` title="${esc(Fw.one)}"`)}${bt('replace', { replace: true }, `${icon('reconcile')}<span>${esc(W.replace)}</span>`, 'sx-fall', !all.length)}</div>` : ''}</div></div>`;
+  return `<div class="sx-find" role="search" aria-label="${esc(Fw.aria)}">${bt('find:toggle', { find: F.replace ? 'find' : 'replace' }, icon(F.replace ? GL.opened : GL.onward), 'sx-x', false, ` title="${esc(Fw.toggle)}"`)}<div class="sx-frows"><div class="sx-frow"><input data-t="input:find" data-form="find" value="${esc(S.form.find ?? '')}" placeholder="${esc(W.find)}" aria-label="${esc(W.find)}" class="mono" autocomplete="off" spellcheck="false">${opt('case', 'Aa')}${opt('word', 'ab')}${opt('regex', '.*')}<span class="sx-fcount${String(S.form.find ?? '') && !all.length ? ' none' : ''}">${esc(count)}</span>${bt('find:prev', { findNext: -1 }, icon(GL.arrowUp), 'sx-x', !all.length, ` title="${esc(Fw.prev)}"`)}${bt('find:next', { findNext: 1 }, `<span class="sx-down">${icon(GL.arrowUp)}</span>`, 'sx-x', !all.length, ` title="${esc(Fw.next)}"`)}${bt('find:close', { find: null }, icon(GL.close), 'sx-x', false, ` title="${esc(Fw.close)}"`)}</div>${F.replace ? `<div class="sx-frow"><input data-t="input:with" data-form="with" value="${esc(S.form.with ?? '')}" placeholder="${esc(W.with)}" aria-label="${esc(W.with)}" class="mono" autocomplete="off" spellcheck="false">${bt('replace-one', { replaceOne: true }, `${icon(GL.one)}<span class="sr">${esc(Fw.one)}</span>`, 'sx-x', !all.length, ` title="${esc(Fw.one)}"`)}${bt('replace', { replace: true }, `${icon(GL.reconcile)}<span>${esc(W.replace)}</span>`, 'sx-fall', !all.length)}</div>` : ''}</div></div>`;
 }
 
 /** IntelliSense's list, under the word being typed. @param {any} S @param {any} D @param {any} tab */
@@ -253,8 +254,8 @@ function suggestListOf(S, D, tab) {
 /** The editor: the source, lit, its line numbers, the caret's line and the find's matches, under the text box that holds it. @param {any} S @param {any} D @param {any} tab */
 function editorOf(S, D, tab) {
   const W = D.surface.sql, u = S.Q.ui;
-  if (!tab) return `<div class="sx-blank">${icon('database')}<p>${esc(W.empty)}</p></div>`;
-  if (tab.text == null) return `<div class="sx-blank" data-t="src:${esc(tab.key)}">${icon('hourglass')}<p>${esc(S.X.src[tab.key]?.error ? fill(D.surface.engineering.unread, S.X.src[tab.key]) : W.reading)}</p></div>`;
+  if (!tab) return `<div class="sx-blank">${icon(GL.database)}<p>${esc(W.empty)}</p></div>`;
+  if (tab.text == null) return `<div class="sx-blank" data-t="src:${esc(tab.key)}">${icon(GL.unread)}<p>${esc(S.X.src[tab.key]?.error ? fill(D.surface.engineering.unread, S.X.src[tab.key]) : W.reading)}</p></div>`;
   const sel = tab.sel ?? [0, 0], marks = S.Q.find ? findsOf(S, tab) : [];
   const hit = marks.find(([a, b]) => a === sel[0] && b === sel[1]) ?? null;
   const code = highlight(D, tab.text, { cur: posOf(tab.text, sel[1]).ln, marks, hit });
@@ -274,7 +275,7 @@ function gridOf(S, D, tab, g, i) {
   const head = `<tr><th class="sx-corner" data-t="corner:${i}" data-cmd="${cmd({ pick: { g: i, all: true } })}" title="${esc(W.grid.corner)}"></th>${g.cols.map((/** @type {string} */ c, /** @type {number} */ k) => `<th class="sx-ch${colOn(k) ? ' on' : ''}" data-t="col:${i}:${k}" data-cmd="${cmd({ pick: { g: i, c: k, col: true } })}" data-colh="${i}:${k}" title="${esc(fill(W.grid.col, { col: c }))}"><span>${esc(c)}</span><i class="sx-cr" data-colw="${i}:${k}" title="${esc(fill(W.split.col, { col: c }))}"></i></th>`).join('')}</tr>`;
   const body = g.rows.map((/** @type {any[]} */ r, /** @type {number} */ ri) => `<tr><th class="sx-rh${rowOn(ri) ? ' on' : ''}" data-t="row:${i}:${ri + 1}" data-cmd="${cmd({ pick: { g: i, r: ri, row: true } })}" data-rowh="${i}:${ri}">${ri + 1}</th>${r.map((v, ci) => `<td data-cell="${i}:${ri}:${ci}"${isOn(pick, ri, ci) || v == null || (pick && pick.at[0] === ri && pick.at[1] === ci) ? ` class="${[isOn(pick, ri, ci) ? 'on' : '', pick && pick.at[0] === ri && pick.at[1] === ci ? 'at' : '', v == null ? 'null' : ''].filter(Boolean).join(' ')}"` : ''}>${esc(v == null ? W.grid.null : v)}</td>`).join('')}</tr>`).join('');
   const width = L.rowHead + w.reduce((/** @type {number} */ a, /** @type {number} */ x) => a + x, 0);
-  return `<div class="sx-gw" data-x="grid" data-g="${i}" tabindex="0" role="grid" aria-label="${esc(fill(W.grid.aria, { n: i + 1 }))}" data-menu="${cmd({ menu: { ctx: 'grid', g: i } })}"><div class="sx-gh">${icon('rows')}<b>${esc(fill(W.grid.rows, { n: g.rows.length }))}</b>${sp ? `<span>${esc(fill(W.grid.selected, { n: sp.n }))}</span>` : ''}<span class="sx-gbar">${bar}</span></div><div class="sx-gs"><table class="sx-grid" style="width:calc(${width}px * var(--sx-gz))"><colgroup><col style="width:calc(${L.rowHead}px * var(--sx-gz))">${w.map((/** @type {number} */ x) => `<col style="width:calc(${x}px * var(--sx-gz))">`).join('')}</colgroup><thead>${head}</thead><tbody>${body}</tbody></table></div></div>`;
+  return `<div class="sx-gw" data-x="grid" data-g="${i}" tabindex="0" role="grid" aria-label="${esc(fill(W.grid.aria, { n: i + 1 }))}" data-menu="${cmd({ menu: { ctx: 'grid', g: i } })}"><div class="sx-gh">${icon(GL.rows)}<b>${esc(fill(W.grid.rows, { n: g.rows.length }))}</b>${sp ? `<span>${esc(fill(W.grid.selected, { n: sp.n }))}</span>` : ''}<span class="sx-gbar">${bar}</span></div><div class="sx-gs"><table class="sx-grid" style="width:calc(${width}px * var(--sx-gz))"><colgroup><col style="width:calc(${L.rowHead}px * var(--sx-gz))">${w.map((/** @type {number} */ x) => `<col style="width:calc(${x}px * var(--sx-gz))">`).join('')}</colgroup><thead>${head}</thead><tbody>${body}</tbody></table></div></div>`;
 }
 
 /** The pane under the editor: Results (grids, or text), Messages and the open object's History, with its own maximize and hide. @param {any} S @param {any} D @param {any} tab */
@@ -285,7 +286,7 @@ function paneOf(S, D, tab) {
   const hist = o ? historyOf(S, D, o.full) : [];
   const counts = { results: out?.grids.length ?? 0, messages: out?.msgs.length ?? 0, history: hist.length };
   const tabs = ['results', 'messages', 'history'].map((p) => btn(`pane:${p}`, { pane: p }, `${icon(W.paneGlyphs[p])}<span>${esc(W.panes[p])}</span>${counts[/** @type {'results'} */ (p)] ? `<i class="count">${counts[/** @type {'results'} */ (p)]}</i>` : ''}`, `sx-pt${S.Q.pane === p ? ' on' : ''}`)).join('');
-  const acts = `<span class="sx-pacts">${bt('pane:max', cmdOf(S, D, 'paneMax'), icon(u.paneMax ? 'collapse' : 'expand') + `<span class="sr">${esc(u.paneMax ? W.paneRestore : W.paneMax)}</span>`, `sx-x${u.paneMax ? ' on' : ''}`, false, ` title="${esc(u.paneMax ? W.paneRestore : W.paneMax)}" aria-pressed="${u.paneMax}"`)}${bt('pane:hide', cmdOf(S, D, 'pane'), `${icon('x')}<span class="sr">${esc(W.paneHide)}</span>`, 'sx-x', false, ` title="${esc(W.paneHide)}"`)}</span>`;
+  const acts = `<span class="sx-pacts">${bt('pane:max', cmdOf(S, D, 'paneMax'), icon(u.paneMax ? GL.paneRestore : GL.paneMax) + `<span class="sr">${esc(u.paneMax ? W.paneRestore : W.paneMax)}</span>`, `sx-x${u.paneMax ? ' on' : ''}`, false, ` title="${esc(u.paneMax ? W.paneRestore : W.paneMax)}" aria-pressed="${u.paneMax}"`)}${bt('pane:hide', cmdOf(S, D, 'pane'), `${icon(GL.close)}<span class="sr">${esc(W.paneHide)}</span>`, 'sx-x', false, ` title="${esc(W.paneHide)}"`)}</span>`;
   let body = '';
   if (S.Q.pane === 'results') {
     if (out?.grids.length && out.to === 'text') body = `<pre class="sx-text" tabindex="0" aria-label="${esc(W.textAria)}">${esc(textOf(D, out.grids, (n) => fill(W.msg.rows, { n })))}</pre>`;
@@ -293,7 +294,7 @@ function paneOf(S, D, tab) {
     else body = `<p class="sx-empty">${esc(tab?.run ? W.status.running : out?.file ? fill(W.msg.toFile, { name: out.file }) : W.noResults)}</p>`;
   } else if (S.Q.pane === 'messages') {
     body = out?.msgs.length ? `<ol class="sx-msgs">${out.msgs.map((/** @type {any} */ m, /** @type {number} */ i) => {
-      const g = m.sev === 'error' ? 'refused' : m.sev === 'need' ? sev.need.glyph : m.sev === 'time' ? 'clock' : m.sev === 'cancel' ? 'stop' : m.sev === 'info' ? 'info' : 'check-circle';
+      const g = m.sev === 'error' ? GL.refused : m.sev === 'need' ? sev.need.glyph : m.sev === 'time' ? GL.clock : m.sev === 'cancel' ? GL.stop : m.sev === 'info' ? GL.info : GL.checkCircle;
       const n = m.need ? Nd[m.need] : null;
       const go = m.at ? ` data-cmd="${cmd({ line: m.at })}" role="button"` : '';
       return `<li class="sx-m m-${esc(m.sev)}${m.at ? ' go' : ''}" data-t="msg:${i + 1}"${go} tabindex="0" data-menu="${cmd({ menu: { ctx: 'msg', i } })}">${icon(g)}<span>${esc(m.text)}</span>${n ? `<em>${esc(`${sev.need.word} · ${n.capability}`)}</em><span class="pop" role="tooltip"><b>${esc(n.word)}</b><span>${esc(`${n.capability}: ${D.kinds.areas.capabilities[n.capability]?.does ?? ''}\n\n${n.what}`)}</span></span>` : ''}</li>`;
@@ -302,7 +303,7 @@ function paneOf(S, D, tab) {
     body = !o ? `<p class="sx-empty">${esc(W.historyNone)}</p>` : !hist.length ? `<p class="sx-empty">${esc(fill(W.noHistory, { full: o.full }))}</p>` : `<ol class="sx-hist">${hist.map((c, i) => {
       const was = S.Q.was[c[0]];
       const mine = c[7].find((/** @type {any[]} */ x) => x[0] === o.full);
-      return `<li data-t="hist:${i + 1}">${icon('ledger')}<b>${esc(when(c[1]))}</b><span>${esc(c[2])}</span><code>${esc(`${mine?.[2] ? String(mine[2]).slice(0, 8) : '∅'} → ${mine?.[3] ? String(mine[3]).slice(0, 8) : '∅'}`)}</code><small>${esc(String(c[6] ?? '').slice(0, 160))}</small>${was ? btn(`was:${i + 1}`, { asWas: c[0] }, `${icon('undo')}<span>${esc(W.asWas)}</span>`, 'tb sx-tb') : ''}</li>`;
+      return `<li data-t="hist:${i + 1}">${icon(GL.ledger)}<b>${esc(when(c[1]))}</b><span>${esc(c[2])}</span><code>${esc(`${mine?.[2] ? String(mine[2]).slice(0, 8) : '∅'} → ${mine?.[3] ? String(mine[3]).slice(0, 8) : '∅'}`)}</code><small>${esc(String(c[6] ?? '').slice(0, 160))}</small>${was ? btn(`was:${i + 1}`, { asWas: c[0] }, `${icon(GL.asWas)}<span>${esc(W.asWas)}</span>`, 'tb sx-tb') : ''}</li>`;
     }).join('')}</ol>`;
   }
   return `<section class="sx-pane" aria-label="${esc(W.panes[S.Q.pane])}"><nav class="sx-pts">${tabs}${acts}</nav><div class="sx-pb">${body}</div></section>`;
@@ -314,16 +315,16 @@ function paneOf(S, D, tab) {
 function statusOf(S, D) {
   const W = D.surface.sql, St = W.status, L = D.look.sql, u = S.Q.ui, tab = tabOf(S);
   const out = tab?.out, state = tab?.run ? 'running' : out?.state ?? (tab ? 'idle' : 'none');
-  const g = { running: 'hourglass', ok: 'check-circle', error: 'refused', canceled: 'stop', parsed: 'check', idle: 'connect', none: 'database' }[/** @type {string} */ (state)] ?? 'info';
+  const g = { running: GL.running, ok: GL.checkCircle, error: GL.error, canceled: GL.canceled, parsed: GL.parsed, idle: GL.idle, none: GL.database }[/** @type {string} */ (state)] ?? GL.info;
   const via = D.kinds.areas.needs['sql-any'].capability;
   const db = tab ? dbsOf(D).find((/** @type {any} */ d) => d.id === tab.db) : null;
   const p = tab?.text != null ? posOf(tab.text, tab.sel?.[1] ?? 0) : null;
   const seg = (/** @type {string} */ id, /** @type {string} */ glyph, /** @type {string} */ text, /** @type {string} */ title) => `<span class="sx-ss" data-s="${id}" title="${esc(title)}">${icon(glyph)}<span>${esc(text)}</span></span>`;
-  const zoom = (/** @type {'zoom' | 'gridZoom'} */ k) => `<label class="sx-zoom" title="${esc(St[k])}">${icon(k === 'zoom' ? 'zoom-in' : 'rows')}<input type="range" data-ui="${k}" min="${L.zoomMin}" max="${L.zoomMax}" step="${L.zoomStep}" value="${u[k]}" aria-label="${esc(St[k])}"><span>${u[k]}%</span></label>`;
+  const zoom = (/** @type {'zoom' | 'gridZoom'} */ k) => `<label class="sx-zoom" title="${esc(St[k])}">${icon(k === 'zoom' ? GL.zoomMin : GL.zoomMax)}<input type="range" data-ui="${k}" min="${L.zoomMin}" max="${L.zoomMax}" step="${L.zoomStep}" value="${u[k]}" aria-label="${esc(St[k])}"><span>${u[k]}%</span></label>`;
   return `<footer class="sx-status st-${state}" aria-label="${esc(St.aria)}"><span class="sx-st" role="status">${icon(g, state === 'running' ? 'sx-spin' : '')}<span>${esc(St[state] ?? state)}</span></span>`
     + (db ? seg('db', db.glyph, db.name, W.dbs) : '')
-    + (tab ? seg('as', 'user', St.as, fill(St.asPop, { via })) + seg('via', 'route', fill(St.via, { via }), via) : '')
-    + (out ? seg('time', 'clock', clock(out.ms), St.elapsed) + seg('rows', 'rows', fill(St.rows, { n: out.rows }), fill(St.rows, { n: out.rows })) : '')
+    + (tab ? seg('as', GL.as, St.as, fill(St.asPop, { via })) + seg('via', GL.via, fill(St.via, { via }), via) : '')
+    + (out ? seg('time', GL.time, clock(out.ms), St.elapsed) + seg('rows', GL.rows, fill(St.rows, { n: out.rows }), fill(St.rows, { n: out.rows })) : '')
     + '<span class="sx-sgap"></span>'
     + (p ? `<span class="sx-ss sx-pos">${esc(fill(St.pos, { ln: p.ln }))}</span><span class="sx-ss sx-pos">${esc(fill(St.col, { col: p.col }))}</span><span class="sx-ss sx-pos">${esc(fill(St.ch, { ch: p.col }))}</span><span class="sx-ss sx-pos">${esc(St.ins)}</span>` : '')
     + zoom('zoom') + zoom('gridZoom') + '</footer>';
@@ -337,14 +338,14 @@ function dialogOf(S, D) {
   if (d === 'keys') {
     const Kw = W.keysW;
     const rows = K.menus.map((/** @type {any} */ m) => `<tr class="sx-kh"><th colspan="2">${esc(W.menus[m.id])}</th></tr>${m.items.filter((/** @type {string} */ x) => x !== '-' && x !== '@tabs' && K.commands[x]?.keys.length).map((/** @type {string} */ x) => `<tr><td>${icon(K.commands[x].glyph)}<span>${esc(W.commands[x])}</span></td><td>${K.commands[x].keys.map((/** @type {string} */ k) => `<kbd>${esc(keyName(D, k))}</kbd>`).join(' ')}${K.commands[x].native ? ` <small>${esc(Kw.native)}</small>` : ''}</td></tr>`).join('')}`).join('');
-    inner = `<header>${icon('keyboard')}<b>${esc(Kw.title)}</b></header><p>${esc(Kw.sub)}</p><div class="sx-keys"><table><thead><tr><th>${esc(Kw.command)}</th><th>${esc(Kw.keys)}</th></tr></thead><tbody>${rows}</tbody></table></div><footer>${bt('dlg:close', { dialog: null }, `<span>${esc(Kw.close)}</span>`, 'act primary')}</footer>`;
+    inner = `<header>${icon(GL.keyboard)}<b>${esc(Kw.title)}</b></header><p>${esc(Kw.sub)}</p><div class="sx-keys"><table><thead><tr><th>${esc(Kw.command)}</th><th>${esc(Kw.keys)}</th></tr></thead><tbody>${rows}</tbody></table></div><footer>${bt('dlg:close', { dialog: null }, `<span>${esc(Kw.close)}</span>`, 'act primary')}</footer>`;
   } else if (d === 'goto') {
     const G = W.gotoW, n = String(tabOf(S)?.text ?? '').split('\n').length;
-    inner = `<header>${icon('route')}<b>${esc(G.title)}</b></header><label class="sx-dl"><span>${esc(fill(G.label, { n }))}</span><input data-t="input:line" data-form="line" value="${esc(S.form.line ?? '')}" inputmode="numeric" class="mono" autocomplete="off"></label><footer>${bt('goto:ok', { gotoLine: true }, `<span>${esc(G.ok)}</span>`, 'act primary')}${bt('dlg:close', { dialog: null }, `<span>${esc(G.cancel)}</span>`, 'act')}</footer>`;
+    inner = `<header>${icon(GL.route)}<b>${esc(G.title)}</b></header><label class="sx-dl"><span>${esc(fill(G.label, { n }))}</span><input data-t="input:line" data-form="line" value="${esc(S.form.line ?? '')}" inputmode="numeric" class="mono" autocomplete="off"></label><footer>${bt('goto:ok', { gotoLine: true }, `<span>${esc(G.ok)}</span>`, 'act primary')}${bt('dlg:close', { dialog: null }, `<span>${esc(G.cancel)}</span>`, 'act')}</footer>`;
   } else if (d.confirm) {
     const C = W.confirm, t = S.Q.tabs.find((/** @type {any} */ x) => x.id === d.confirm);
     if (!t) return '';
-    inner = `<header>${icon(d.running ? 'hourglass' : 'alert')}<b>${esc(C.title)}</b></header><p>${esc(fill(d.running ? C.running : C.dirty, { title: t.title }))}</p><footer>${d.running ? bt('dlg:stop', { close: t.id, force: true }, `<span>${esc(C.stop)}</span>`, 'act primary danger') : `${bt('dlg:save', { close: t.id, save: true }, `<span>${esc(C.save)}</span>`, 'act primary')}${bt('dlg:discard', { close: t.id, force: true }, `<span>${esc(C.discard)}</span>`, 'act')}`}${bt('dlg:close', { dialog: null }, `<span>${esc(C.keep)}</span>`, 'act')}</footer>`;
+    inner = `<header>${icon(d.running ? GL.hourglass : GL.alert)}<b>${esc(C.title)}</b></header><p>${esc(fill(d.running ? C.running : C.dirty, { title: t.title }))}</p><footer>${d.running ? bt('dlg:stop', { close: t.id, force: true }, `<span>${esc(C.stop)}</span>`, 'act primary danger') : `${bt('dlg:save', { close: t.id, save: true }, `<span>${esc(C.save)}</span>`, 'act primary')}${bt('dlg:discard', { close: t.id, force: true }, `<span>${esc(C.discard)}</span>`, 'act')}`}${bt('dlg:close', { dialog: null }, `<span>${esc(C.keep)}</span>`, 'act')}</footer>`;
   }
   return `<div class="sx-dlg-back">${''}<div class="sx-dlg${d === 'keys' ? ' wide' : ''}" role="dialog" aria-modal="true">${inner}</div></div>`;
 }

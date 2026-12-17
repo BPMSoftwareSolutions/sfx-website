@@ -35,6 +35,7 @@ import { spawnSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 import { bundle, DESIGN, ROOT } from './bundle.mjs';
 import { holdIntegration, integrationHolds } from '../../../docs/integration/scripts/coverage.mjs';
+import { glyphCheck } from '../../circuit-maintenance/scripts/glyph-check.mjs';
 
 const { default: Ajv2020 } = await import(pathToFileURL(path.join(ROOT, 'node_modules/ajv/dist/2020.js')).href);
 const { iconNames } = await import(pathToFileURL(path.join(ROOT, 'src/views/workbench/icons.js')).href);
@@ -146,11 +147,9 @@ if (on('glyphs')) {
     }
   };
   for (const n of ['surface', 'story', 'needs', 'commands', 'grains', 'claims', 'look']) walk(D[n], n);
-  for (const dir of ['js', 'js/views']) for (const f of fs.readdirSync(path.join(DESIGN, dir)).filter((x) => x.endsWith('.js'))) {
-    const s = fs.readFileSync(path.join(DESIGN, dir, f), 'utf8');
-    for (const m of s.matchAll(/\bicon\('([a-z][a-z0-9-]*)'/g)) if (!known.has(m[1])) found.push(`${dir}/${f}: ${m[1]}`);
-  }
-  report(`every glyph named is one of the app's ${known.size}`, found);
+  // The code names roles of data/glyphs.json, never glyphs (circuit maintenance's glyph guard).
+  found.push(...await glyphCheck(DESIGN));
+  report(`every glyph named is one of the app's ${known.size}, and the code names a role of data/glyphs.json, never a glyph`, found);
 }
 
 // ------------------------------------------------------------------ words, scenes, narration, Open as SQL

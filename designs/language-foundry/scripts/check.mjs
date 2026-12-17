@@ -41,7 +41,6 @@ for (const inv of Object.values(D.inventories)) for (const x of [inv, ...inv.fac
 for (const w of Object.values(D.work)) for (const t of w.turns) g(t.glyph, `${w.id} turn ${t.id}`);
 // The camera's controls wear their own glyphs, and each has its words.
 for (const k of D.look.camera.controls) { g(k, `camera control ${k}`); ok(!!D.surface.run.cam[k], `camera control ${k} has no words`); }
-for (const f of ['js/view.js', 'js/review.js']) for (const m of fs.readFileSync(path.join(DESIGN, f), 'utf8').matchAll(/icon\('([a-z0-9-]+)'\)/g)) g(m[1], f);
 
 const checks = new Set(D.rules.checks.map((/** @type {any} */ c) => c.id)), routes = new Set(D.rules.routes.map((/** @type {any} */ r) => r.id));
 for (const r of D.rules.routes) if (r.model) ok(D.cm.models.providers.some((/** @type {any} */ m) => m.id === r.model), `route ${r.id} asks ${r.model}, a model circuit maintenance doesn't keep`);
@@ -172,4 +171,6 @@ for (const [id, scene] of Object.entries(D.scenes)) {
   }
 }
 ok(read('language-foundry/data/surface.json').shell.rail.includes('foundry'), 'Language foundry is not on the rail');
+// The code names roles of data/glyphs.json, never glyphs (circuit maintenance's glyph guard).
+{ const { glyphCheck } = await import('../../circuit-maintenance/scripts/glyph-check.mjs'); const found = await glyphCheck(DESIGN); ok(found.length === 0, `every glyph is a role of data/glyphs.json:\n  ${found.join('\n  ')}`); }
 console.log(`language foundry: ${n} checks hold`);

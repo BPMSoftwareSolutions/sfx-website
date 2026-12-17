@@ -24,6 +24,7 @@ import { revealOfDoc, linkedRevealHtmlOf } from '../../circuit-maintenance/js/se
 import { specOfPart } from '../../circuit-maintenance/js/feature.js';
 import { paintOf } from '../../coding-agent/js/syntax.js';
 import { heldBy, applies } from './rules.js';
+import GL from '../data/glyphs.json' with { type: 'json' };
 
 /** @param {any} v */
 export const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -236,7 +237,7 @@ function top(D, s) {
   const crumbs = [`<span class="crumb">${icon(p.glyph)}<span>${esc(p.label)}</span></span>`, btn(`view:${v.id}`, `${icon(v.glyph)}<span>${esc(v.label)}</span>`, `crumb${s.view === 'files' ? '' : ' here'}`)];
   if (s.view === 'files') { const inv = invOf(D, s); crumbs.push(`<span class="crumb here">${icon(inv.glyph)}<span>${esc(inv.title)}</span></span>`); }
   return `<header class="top"><span class="brand">${icon(B.brand.glyph)}<b>${esc(B.brand.label)}</b><span>${esc(D.surface.shell.client)}</span></span>`
-    + `<nav class="crumbs" aria-label="${esc(D.shell.trail.label ?? p.label)}">${crumbs.join(`<i class="sep">${icon('chev-right')}</i>`)}</nav>`
+    + `<nav class="crumbs" aria-label="${esc(D.shell.trail.label ?? p.label)}">${crumbs.join(`<i class="sep">${icon(GL.onward)}</i>`)}</nav>`
     + `<div class="top-acts">${guide(B.environment.glyph, B.environment.label, B.environment.about)}`
     + btn('agent', `${icon(B.agent.glyph)}<span>${esc(B.agent.label)}</span>`, `tb${s.dock ? ' on' : ''}`, B.agent.about)
     + btn('theme', `${icon(B.theme.glyph)}<span class="sr">${esc(B.theme.label)}</span>`, 'tb icon-only', B.theme.label)
@@ -260,19 +261,19 @@ function screensPage(D, s) {
     const live = s.selected ? fill(W.selected, { n: s.selected }) : W.none;
     return `<button type="button" class="tile tone-${s.selected ? 'ok' : 'blue'} lf-screen" data-t="tile:${esc(inv.id)}">${icon(inv.glyph)}<span class="tile-l">${esc(inv.title)}</span><span class="tile-v">${esc(inv.passages.length)}</span><span class="tile-s">${esc(fill(W.tile, { passages: inv.passages.length, units: inv.units.length }))} · ${esc(live)}</span><span class="tile-s">${esc(fill(W.from, { design: inv.design }))}</span><span class="pop" role="tooltip"><b>${esc(inv.title)}</b><span>${esc(inv.about)} ${esc(inv.reader)}</span></span></button>`;
   }).join('');
-  return `<div class="lf-page">${lens('blue', 'page', W.head, W.line, `<div class="tiles lf-screens">${tiles}</div>`)}</div>`;
+  return `<div class="lf-page">${lens('blue', GL.page, W.head, W.line, `<div class="tiles lf-screens">${tiles}</div>`)}</div>`;
 }
 
 /** The client column: the revision it draws, the states the screen draws, and the frame its page stands in. @param {any} D @param {any} s */
 function clientHtml(D, s) {
   const W = D.surface.client, inv = invOf(D, s), n = wordsShown(D, s), b = n ? D.bundles[inv.id][n] : null;
   const previewing = s.preview && n && !s.published.includes(n);
-  const chip = !n ? guide('page', W.source, W.sourceAbout, 'lf-rev tone-plain')
-    : previewing ? guide('eye', fill(W.preview, { n }), W.previewAbout, 'lf-rev tone-amber')
-      : guide('verified', fill(W.live, { n }), `${fill(W.liveAbout, { n })} ${b?.digest ?? ''}`, 'lf-rev tone-ok');
+  const chip = !n ? guide(GL.source, W.source, W.sourceAbout, 'lf-rev tone-plain')
+    : previewing ? guide(GL.preview, fill(W.preview, { n }), W.previewAbout, 'lf-rev tone-amber')
+      : guide(GL.live, fill(W.live, { n }), `${fill(W.liveAbout, { n })} ${b?.digest ?? ''}`, 'lf-rev tone-ok');
   const moments = inv.moments.map((/** @type {any} */ m) => btn(`moment:${m.id}`, `${icon(m.glyph)}<span>${esc(m.title)}</span>`, `seg-b${m.id === s.moment ? ' on' : ''}`, m.about)).join('');
   const f = D.frames[inv.id][s.moment], m = inv.moments.find((/** @type {any} */ x) => x.id === s.moment);
-  return `<section class="lf-client"><header class="lf-client-h">${icon('viewpoint')}<b>${esc(W.head)}</b>${chip}</header><div class="seg lf-moments" role="tablist" aria-label="${esc(W.moments)}">${moments}</div>`
+  return `<section class="lf-client"><header class="lf-client-h">${icon(GL.viewpoint)}<b>${esc(W.head)}</b>${chip}</header><div class="seg lf-moments" role="tablist" aria-label="${esc(W.moments)}">${moments}</div>`
     + `<div class="lf-held" data-t="client:frame" data-frame="${esc(`${f.src}&words=${n}`)}" data-presses="${esc(JSON.stringify(f.presses))}" data-focus="${esc(D.wording[inv.id][n][m.focus])}" aria-label="${esc(W.frame)}"></div></section>`;
 }
 
@@ -281,33 +282,33 @@ function passageRow(D, s, raw) {
   const p = passageOf(D, s, raw.id), W = D.surface.page, inv = invOf(D, s), cands = candsOf(D, s), c = /** @type {any} */ (cands)[p.id], rev = revOf(D, s);
   const now = D.wording[inv.id][s.selected][p.id];
   const facts = p.facts.length ? p.facts.map((/** @type {string} */ id) => { const f = inv.facts.find((/** @type {any} */ x) => x.id === id); return guide(f.glyph, f.says, id, 'icon-only'); }).join('') : `<small class="lf-quiet">${esc(W.noFacts)}</small>`;
-  const what = `<div class="lf-pid"><code>${esc(p.id)}</code><span class="lf-tags">${guide('viewpoint', p.where, `${W.role} ${p.role} · ${W.basis} ${p.basis}`, 'icon-only')}${guide('digest', W.excerpt, `sha256:${p.excerpt}`, `icon-only tone-${p.held ? 'ok' : 'red'}`)}${p.keep ? guide('pin', W.keep, p.keep.join(' · '), 'icon-only') : ''}</span></div>`;
-  const alts = c?.alternatives && refusalsShown(D, s) ? c.alternatives.map((/** @type {any} */ a) => { const chk = D.rules.checks.find((/** @type {any} */ x) => x.id === a.refused.check); return `<span class="lf-alt">${guide('refused', fill(D.surface.dock.refusedBy, { check: chk.label }), a.refused.found, 'icon-only tone-red')}<s>${esc(a.text)}</s></span>`; }).join('') : '';
+  const what = `<div class="lf-pid"><code>${esc(p.id)}</code><span class="lf-tags">${guide(GL.viewpoint, p.where, `${W.role} ${p.role} · ${W.basis} ${p.basis}`, 'icon-only')}${guide(GL.excerpt, W.excerpt, `sha256:${p.excerpt}`, `icon-only tone-${p.held ? 'ok' : 'red'}`)}${p.keep ? guide(GL.keep, W.keep, p.keep.join(' · '), 'icon-only') : ''}</span></div>`;
+  const alts = c?.alternatives && refusalsShown(D, s) ? c.alternatives.map((/** @type {any} */ a) => { const chk = D.rules.checks.find((/** @type {any} */ x) => x.id === a.refused.check); return `<span class="lf-alt">${guide(GL.refusedBy, fill(D.surface.dock.refusedBy, { check: chk.label }), a.refused.found, 'icon-only tone-red')}<s>${esc(a.text)}</s></span>`; }).join('') : '';
   const wording = c ? `<span class="lf-new">${esc(c.text)}</span>${alts}` : (s.proposed || shown(D, s, 'proposals')) && rev.kept.ids.includes(p.id) ? `<span class="lf-quiet">${esc(W.same)}</span>` : `<span>${esc(now)}</span>`;
   const route = c ? routeGuide(D, c.route, '', '', 'icon-only') : (s.proposed || shown(D, s, 'proposals')) ? routeGuide(D, rev.kept.route, '', '', 'icon-only') : '';
   const editing = s.editing === p.id;
-  const edit = !reviewing(D, s) ? btn(`edit:${p.id}`, icon('pencil'), `tb icon-only${editing ? ' on' : ''}`, W.edit) : '';
-  const form = editing ? `<tr class="lf-editrow"><td colspan="5"><label class="lf-edit">${icon('pencil')}<input data-t="input:wording" data-form="wording" value="${esc(s.form.wording ?? '')}" aria-label="${esc(W.wording)}" autocomplete="off"${s.sent ? ' disabled' : ''}></label>${s.sent ? '' : btn('edit:go', `${icon('check')}<span>${esc(W.check)}</span>`, 'act primary')}</td></tr>` : '';
+  const edit = !reviewing(D, s) ? btn(`edit:${p.id}`, icon(GL.pencil), `tb icon-only${editing ? ' on' : ''}`, W.edit) : '';
+  const form = editing ? `<tr class="lf-editrow"><td colspan="5"><label class="lf-edit">${icon(GL.wording)}<input data-t="input:wording" data-form="wording" value="${esc(s.form.wording ?? '')}" aria-label="${esc(W.wording)}" autocomplete="off"${s.sent ? ' disabled' : ''}></label>${s.sent ? '' : btn('edit:go', `${icon(GL.check)}<span>${esc(W.check)}</span>`, 'act primary')}</td></tr>` : '';
   return `<tr data-t="passage:${esc(p.id)}" class="${c ? 'is-changed' : ''}"><td>${what}</td><td><span class="lf-facts">${facts}</span></td><td class="lf-src">${esc(p.text)}</td><td class="lf-word">${wording}</td><td><span class="lf-tags">${route}${edit}</span></td></tr>${form}`;
 }
 
 /** A screen: the client beside its units, the open unit's passages, and the review's actions. @param {any} D @param {any} s */
 function screenWork(D, s) {
   const W = D.surface.page, inv = invOf(D, s), w = workOf(D, s), cands = candsOf(D, s), n = Object.keys(cands).length;
-  const counts = `<div class="tiles lf-counts">${tile('blue', 'rows', W.counts.passages, inv.passages.length, '', W.unitsAbout)}${tile('plain', 'list', W.counts.units, inv.units.length, '', W.unitsAbout)}${n ? tile('violet', 'pencil', W.counts.changed, n, '', revOf(D, s).says) + tile('ok', 'check', W.counts.kept, inv.passages.length - n, '', revOf(D, s).kept.why) : ''}</div>`;
+  const counts = `<div class="tiles lf-counts">${tile('blue', GL.passages, W.counts.passages, inv.passages.length, '', W.unitsAbout)}${tile('plain', GL.units, W.counts.units, inv.units.length, '', W.unitsAbout)}${n ? tile('violet', GL.changed, W.counts.changed, n, '', revOf(D, s).says) + tile('ok', GL.kept, W.counts.kept, inv.passages.length - n, '', revOf(D, s).kept.why) : ''}</div>`;
   const units = inv.units.map((/** @type {any} */ u) => {
     const changed = u.passages.filter((/** @type {any} */ p) => /** @type {any} */ (cands)[p.id]).length;
     return `<button type="button" class="tile lf-unit tone-${changed ? 'violet' : 'plain'}${s.unit === u.id ? ' on' : ''}" data-t="unit:${esc(u.id)}">${icon(u.glyph)}<span class="tile-l">${esc(u.title)}</span><span class="tile-s">${esc(u.passages.length)}${changed ? ` · ${changed} ✎` : ''}</span><span class="pop" role="tooltip"><b>${esc(u.title)}</b><span>${esc(u.question)}</span></span></button>`;
   }).join('');
   const unit = inv.units.find((/** @type {any} */ u) => u.id === s.unit);
-  const table = unit ? lens('plain', unit.glyph, unit.title, unit.question, `<table class="lk-table lf-table"><thead><tr>${W.cols.map((/** @type {string} */ c) => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${unit.passages.map((/** @type {any} */ p) => passageRow(D, s, p)).join('')}</tbody></table>`) : `<p class="ed-note">${icon('info')}<span>${esc(W.pick)}</span></p>`;
+  const table = unit ? lens('plain', unit.glyph, unit.title, unit.question, `<table class="lk-table lf-table"><thead><tr>${W.cols.map((/** @type {string} */ c) => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${unit.passages.map((/** @type {any} */ p) => passageRow(D, s, p)).join('')}</tbody></table>`) : `<p class="ed-note">${icon(GL.pick)}<span>${esc(W.pick)}</span></p>`;
   const acts = [];
-  if (reviewing(D, s)) acts.push(btn('preview', `${icon(s.preview ? 'eye-off' : 'eye')}<span>${esc(s.preview ? W.previewOff : W.preview)}</span>`, `act${s.preview ? ' on' : ''}`));
-  if (reviewing(D, s) && s.preview && !s.approved.includes(w.revision)) acts.push(btn('approve:screen', `${icon('check')}<span>${esc(W.approve)}</span>`, 'act primary'));
-  if (s.approved.includes(w.revision) && reviewing(D, s)) acts.push(`<span class="rp-done">${icon('check-circle')}${esc(W.approved)}</span>`);
-  if (s.approved.includes(w.revision) && !s.published.includes(w.revision)) acts.push(btn('publish', `${icon('publish')}<span>${esc(fill(W.publish, { n: w.revision }))}</span>`, 'act primary'));
-  if (s.published.includes(w.revision)) acts.push(`<span class="rp-done">${icon('verified')}${esc(fill(W.published, { n: w.revision }))}</span>`);
-  return lens('blue', inv.glyph, inv.title, fill(W.line, { passages: inv.passages.length, units: inv.units.length, design: inv.design }), `${counts}<h4 class="lf-h">${icon('list')}<span>${esc(W.units)}</span></h4><div class="tiles lf-units">${units}</div>${table}${acts.length ? `<div class="opts lf-acts">${acts.join('')}</div>` : ''}`);
+  if (reviewing(D, s)) acts.push(btn('preview', `${icon(s.preview ? GL.previewOff : GL.preview)}<span>${esc(s.preview ? W.previewOff : W.preview)}</span>`, `act${s.preview ? ' on' : ''}`));
+  if (reviewing(D, s) && s.preview && !s.approved.includes(w.revision)) acts.push(btn('approve:screen', `${icon(GL.approve)}<span>${esc(W.approve)}</span>`, 'act primary'));
+  if (s.approved.includes(w.revision) && reviewing(D, s)) acts.push(`<span class="rp-done">${icon(GL.approved)}${esc(W.approved)}</span>`);
+  if (s.approved.includes(w.revision) && !s.published.includes(w.revision)) acts.push(btn('publish', `${icon(GL.publish)}<span>${esc(fill(W.publish, { n: w.revision }))}</span>`, 'act primary'));
+  if (s.published.includes(w.revision)) acts.push(`<span class="rp-done">${icon(GL.published)}${esc(fill(W.published, { n: w.revision }))}</span>`);
+  return lens('blue', inv.glyph, inv.title, fill(W.line, { passages: inv.passages.length, units: inv.units.length, design: inv.design }), `${counts}<h4 class="lf-h">${icon(GL.units)}<span>${esc(W.units)}</span></h4><div class="tiles lf-units">${units}</div>${table}${acts.length ? `<div class="opts lf-acts">${acts.join('')}</div>` : ''}`);
 }
 
 /** Publications: the screen's manifest, every revision published and its receipt. @param {any} D @param {any} s */
@@ -316,10 +317,10 @@ function manifestWork(D, s) {
   const rows = cat.revisions.filter((/** @type {any} */ r) => s.published.includes(r.n)).map((/** @type {any} */ r) => {
     const b = D.bundles[inv.id][r.n], rc = D.work[r.scene].receipt;
     const says = fill(W.receiptSays, { passages: inv.passages.length, changed: Object.keys(r.changes).length, moments: rc.moments.length, frontier: rc.calls.frontier, typesafe: rc.calls.typesafe, deployments: rc.deployments });
-    const sel = r.n === s.selected ? `<span class="rp-done">${icon('check-circle')}${esc(W.selected)}</span>` : btn(`select:${r.n}`, `${icon('restoration')}<span>${esc(W.select)}</span>`, 'act', fill(W.selectFull, { n: r.n }));
-    return `<tr class="${r.n === s.selected ? 'is-selected' : ''}"><td><b>${esc(r.n)}</b><br><small>${esc(r.approved.by)} · ${esc(r.approved.at.slice(0, 16).replace('T', ' '))}</small></td><td>${esc(Object.keys(r.changes).length)} · <small>${esc(r.says)}</small></td><td><span class="lf-tags">${guide('digest', b.digest.slice(7, 19) + '…', `${b.digest} · ${b.bytes} B · ${fill(W.stored, { at: b.at })}`, 'icon-only')}${guide('receipt', W.receipt, says, 'icon-only', `receipt:${r.n}`)}</span></td><td>${sel}</td></tr>`;
+    const sel = r.n === s.selected ? `<span class="rp-done">${icon(GL.selected)}${esc(W.selected)}</span>` : btn(`select:${r.n}`, `${icon(GL.select)}<span>${esc(W.select)}</span>`, 'act', fill(W.selectFull, { n: r.n }));
+    return `<tr class="${r.n === s.selected ? 'is-selected' : ''}"><td><b>${esc(r.n)}</b><br><small>${esc(r.approved.by)} · ${esc(r.approved.at.slice(0, 16).replace('T', ' '))}</small></td><td>${esc(Object.keys(r.changes).length)} · <small>${esc(r.says)}</small></td><td><span class="lf-tags">${guide(GL.digest, b.digest.slice(7, 19) + '…', `${b.digest} · ${b.bytes} B · ${fill(W.stored, { at: b.at })}`, 'icon-only')}${guide(GL.receipt, W.receipt, says, 'icon-only', `receipt:${r.n}`)}</span></td><td>${sel}</td></tr>`;
   }).join('');
-  return lens('cyan', 'publish', fill(W.head, { title: inv.title, locale: cat.locale }), W.line, rows ? `<table class="lk-table lf-table"><thead><tr>${W.cols.map((/** @type {string} */ c) => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>` : `<p class="ed-note">${icon('info')}<span>${esc(W.none)}</span></p>`);
+  return lens('cyan', GL.publish, fill(W.head, { title: inv.title, locale: cat.locale }), W.line, rows ? `<table class="lk-table lf-table"><thead><tr>${W.cols.map((/** @type {string} */ c) => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>` : `<p class="ed-note">${icon(GL.none)}<span>${esc(W.none)}</span></p>`);
 }
 
 /** The run: the capability's circuit drawn from its SEJ, lit by its fixture run, and what a clicked part holds. @param {any} D @param {any} s */
@@ -331,11 +332,11 @@ function runHtml(D, s) {
   const sel = s.sel && c.lay.parts.some((/** @type {any} */ x) => x.t === s.sel) ? s.sel : null;
   const related = sel ? new Set([sel, ...c.lay.wires.filter((/** @type {any} */ x) => x.from === sel || x.to === sel).flatMap((/** @type {any} */ x) => [x.from, x.to])]) : new Set();
   const svg = drawCircuit(c.lay, { D: D.cm, c: c.doc, cap, sel, related, lights, lit: false }).replace(/data-t="([^"]+)"/g, (_, t) => `data-t="part:${t}"`);
-  const end = guide(r.classification === 'success' ? 'check-circle' : 'refused', fill(W.outcome, { outcome: r.outcome }), W.holds, `lf-end tone-${r.classification === 'success' ? 'ok' : 'red'}`);
+  const end = guide(r.classification === 'success' ? GL.checkCircle : GL.refused, fill(W.outcome, { outcome: r.outcome }), W.holds, `lf-end tone-${r.classification === 'success' ? 'ok' : 'red'}`);
   // The camera's bar, circuit maintenance's: its controls in order, each its glyph (look.json camera); the browser moves the camera (js/mount.js).
   const bar = `<div class="cam lf-cam">${D.look.camera.controls.map((/** @type {string} */ k) => btn(`cam:${k}`, `${icon(k)}<span class="sr">${esc(W.cam[k])}</span>`, 'tb icon-only', W.cam[k])).join('')}</div>`;
   const canvas = `<div class="lf-canvas" data-drawing="${esc(cap)}" style="--lf-aspect: ${c.lay.w} / ${c.lay.h}; --lf-least: ${D.look.camera.canvas.least}px; --lf-most: ${D.look.camera.canvas.most * 100}vh" role="figure" aria-label="${esc(`${cap} · ${W.canvas}`)}">${svg}</div>`;
-  return lens('violet', 'route', `${W.head} · ${cap}`, fill(W.line, { capability: cap, example: s.run.example }), `<div class="lf-runh">${end}${bar}</div>${canvas}${sel ? revealHtml(D, s, cap, sel) : ''}`, 'lf-run');
+  return lens('violet', GL.route, `${W.head} · ${cap}`, fill(W.line, { capability: cap, example: s.run.example }), `<div class="lf-runh">${end}${bar}</div>${canvas}${sel ? revealHtml(D, s, cap, sel) : ''}`, 'lf-run');
 }
 
 /** The kernel that resolves a provider: its profile's, else the run's through the generic capability invocation. @param {any} D @param {string} id */
@@ -343,8 +344,8 @@ function kernelNote(D, id) {
   const W = D.surface.run, k = kernelOfProvider(D.cm.kernels, id, D.profiles.kernel), p = D.cm.kernels.profiles[id];
   if (!k) return '';
   const word = D.cm.kernels.kernels.find((/** @type {any} */ x) => x.id === k.kernel)?.word ?? k.kernel;
-  return p ? `<p class="rp-proof">${icon('braces')}<span><b>${esc(fill(W.profile, { kernel: word }))}</b> · ${esc(p.runtime)} · ${esc(p.entry.module)}#${esc(p.entry.export)}${p.digest ? ` · ${esc(p.digest.slice(0, 19))}…` : ''}${p.says ? `<br>${esc(p.says)}` : ''}</span></p>`
-    : `<p class="rp-proof">${icon('braces')}<span>${esc(fill(W.generic, { kernel: word }))}</span></p>`;
+  return p ? `<p class="rp-proof">${icon(GL.profile)}<span><b>${esc(fill(W.profile, { kernel: word }))}</b> · ${esc(p.runtime)} · ${esc(p.entry.module)}#${esc(p.entry.export)}${p.digest ? ` · ${esc(p.digest.slice(0, 19))}…` : ''}${p.says ? `<br>${esc(p.says)}` : ''}</span></p>`
+    : `<p class="rp-proof">${icon(GL.generic)}<span>${esc(fill(W.generic, { kernel: word }))}</span></p>`;
 }
 
 /** What a clicked part holds: its expression, the provider it calls with its contracts and its kernel, linked to its piece of the spec. @param {any} D @param {any} s @param {string} cap @param {string} sel */
@@ -355,12 +356,12 @@ function revealHtml(D, s, cap, sel) {
     const step = src.steps.find((/** @type {any} */ x) => x.name === id || `${x.name}-request` === id);
     const r = revealOfDoc(doc, sel);
     body = (step?.when ? `<p class="lf-q">${esc(W.when)}</p>${json(D, step.when)}` : '') + json(D, r?.expression ?? step?.expression ?? null);
-    if (step?.role) body += `<p class="rp-proof">${icon('sparkle')}<span><b>${esc(W.role)}</b> ${esc(modelName(D, step.role.selection))} · ${esc(step.role.instructions ?? '')}</span></p>`;
+    if (step?.role) body += `<p class="rp-proof">${icon(GL.role)}<span><b>${esc(W.role)}</b> ${esc(modelName(D, step.role.selection))} · ${esc(step.role.instructions ?? '')}</span></p>`;
     if (step?.provider) body += kernelNote(D, step.provider);
   } else if (kind === 'provider') {
     const own = (src.providers ?? []).find((/** @type {any} */ p) => p.id === id), capb = D.capabilities[id];
     const request = own?.request ?? (capb ? { type: 'object', properties: Object.fromEntries(capb.given.map((/** @type {any} */ g) => [g.name, g.schema])) } : null), answer = own?.answer ?? capb?.answer ?? null;
-    body = (capb ? `<p class="ed-note">${icon('publish')}<span>${esc(W.capability)}</span></p>` : '') + (request ? `<p class="lf-q">${esc(W.request)}</p>${json(D, request)}` : '') + (answer ? `<p class="lf-q">${esc(W.answer)}</p>${json(D, answer)}` : '') + kernelNote(D, id);
+    body = (capb ? `<p class="ed-note">${icon(GL.capability)}<span>${esc(W.capability)}</span></p>` : '') + (request ? `<p class="lf-q">${esc(W.request)}</p>${json(D, request)}` : '') + (answer ? `<p class="lf-q">${esc(W.answer)}</p>${json(D, answer)}` : '') + kernelNote(D, id);
   } else if (kind === 'kernel') {
     const k = D.cm.kernels.kernels.find((/** @type {any} */ x) => x.id === id);
     const on = [...new Set(src.steps.filter((/** @type {any} */ x) => x.provider).map((/** @type {any} */ x) => x.provider))].filter((p) => kernelOfProvider(D.cm.kernels, p, D.profiles.kernel)?.kernel === id);
@@ -376,7 +377,7 @@ function revealHtml(D, s, cap, sel) {
   }
   const spec = kind === 'kernel' ? null : specOfPart(src.feature ?? null, sel);
   const linked = linkedRevealHtmlOf(spec, `<div class="lf-sejof">${body}</div>`, { D: D.cm, W: D.cm.panels.feature, paint: (/** @type {string} */ l, /** @type {string} */ t) => paint(D, l, t), icon });
-  return `<div class="lf-reveal"><header>${icon('inspect')}<b>${esc(W.reveal)}</b><small>${esc(cap)} · ${esc(sel)}</small><span class="opts">${btn('close', `${icon('x')}<span>${esc(W.close)}</span>`, 'act')}</span></header>${labelled(linked)}</div>`;
+  return `<div class="lf-reveal"><header>${icon(GL.reveal)}<b>${esc(W.reveal)}</b><small>${esc(cap)} · ${esc(sel)}</small><span class="opts">${btn('close', `${icon(GL.close)}<span>${esc(W.close)}</span>`, 'act')}</span></header>${labelled(linked)}</div>`;
 }
 
 /** Every cell of a drawn table carries its column's head (data-h), so a narrow box can stack a row as head and value. @param {string} html */
@@ -392,24 +393,24 @@ function rulesPage(D, s) {
   const W = D.surface.rules;
   const checks = D.rules.checks.map((/** @type {any} */ c) => tile('blue', c.glyph, c.label, '', c.by, c.says, `check:${c.id}`)).join('');
   const routes = D.rules.routes.map((/** @type {any} */ r) => tile(r.model ? 'violet' : 'ok', r.glyph, r.label, '', r.calls, `${r.about}${r.model ? ` · ${modelName(D, r.model)}` : ''}`, `route:${r.id}`)).join('');
-  const qualified = Object.entries(D.rules.qualified).map(([m, fams]) => `<p class="rp-proof">${icon('check-ask')}<span><b>${esc(modelName(D, m))}</b> · ${esc(/** @type {string[]} */ (fams).length ? /** @type {string[]} */ (fams).join(', ') : W.notQualified)}</span></p>`).join('');
+  const qualified = Object.entries(D.rules.qualified).map(([m, fams]) => `<p class="rp-proof">${icon(GL.checkAsk)}<span><b>${esc(modelName(D, m))}</b> · ${esc(/** @type {string[]} */ (fams).length ? /** @type {string[]} */ (fams).join(', ') : W.notQualified)}</span></p>`).join('');
   const drafted = draftedOf(D, s);
   const rules = drafted.map((id) => {
     const r = D.rules.rules.find((/** @type {any} */ x) => x.id === id), kept = s.kept.includes(id), open = s.open?.kind === 'rule' && s.open.id === id;
     const inv = Object.values(D.inventories).find((/** @type {any} */ i) => i.passages.some((/** @type {any} */ p) => r.from.includes(p.id)));
     const fixtures = r.fixtures.map((/** @type {any} */ f, /** @type {number} */ i) => {
       const p = inv.passages.find((/** @type {any} */ x) => x.id === f.passage), got = heldBy(r, p, f.text), ok = got.holds === f.holds && applies(r, p.unit, p.role);
-      return `<li class="rp-item lf-fx${f.holds ? '' : ' must-fail'}" data-t="fixture:${esc(id)}:${i}" tabindex="0"><span class="lf-tags">${guide(got.holds ? 'check-circle' : 'refused', got.holds ? W.holds : W.fails, got.found.length ? got.found.join(', ') : (f.why ?? ''), `icon-only tone-${ok ? (got.holds ? 'ok' : 'red') : 'amber'}`)}${f.heldOut ? guide('fixture', W.heldOut, '', 'icon-only tone-violet') : ''}</span><span class="lf-fxt"><b>${esc(f.text)}</b><small><code>${esc(f.passage)}</code> · ${esc(W.expected)} ${esc(f.holds ? W.holds : W.fails)}${f.why ? ` · ${esc(f.why)}` : ''}</small></span></li>`;
+      return `<li class="rp-item lf-fx${f.holds ? '' : ' must-fail'}" data-t="fixture:${esc(id)}:${i}" tabindex="0"><span class="lf-tags">${guide(got.holds ? GL.holds : GL.fails, got.holds ? W.holds : W.fails, got.found.length ? got.found.join(', ') : (f.why ?? ''), `icon-only tone-${ok ? (got.holds ? 'ok' : 'red') : 'amber'}`)}${f.heldOut ? guide(GL.heldOut, W.heldOut, '', 'icon-only tone-violet') : ''}</span><span class="lf-fxt"><b>${esc(f.text)}</b><small><code>${esc(f.passage)}</code> · ${esc(W.expected)} ${esc(f.holds ? W.holds : W.fails)}${f.why ? ` · ${esc(f.why)}` : ''}</small></span></li>`;
     }).join('');
     const implies = r.implies.map((/** @type {any} */ x) => `<tr><td><code>${esc(x.fact)}</code></td><td>${x.words.map((/** @type {string} */ w) => `<span class="lf-word-tag">${esc(w)}</span>`).join(' ')}</td></tr>`).join('');
-    return `<li class="rp-item lf-rule${open ? ' is-open' : ''}">${btn(`rule:${id}`, `${icon(r.glyph)}<span class="lf-says"><b>${esc(r.title)}</b><small>${esc(r.says)}</small></span><span class="lf-st tone-${kept ? 'ok' : 'amber'}">${icon(kept ? 'check-circle' : 'pencil')}${esc(kept ? W.kept : W.drafted)} · ${esc(fill(W.revision, { n: r.revision }))}</span>`, 'lf-rowb')}`
-      + `<p class="rp-proof">${icon('list')}<span><b>${esc(W.family)}</b> ${esc(r.family)} · ${esc(r.applies.units.join(', '))} · ${esc(r.applies.roles.join(', '))}</span></p>`
-      + `<h4>${icon('meaning')}<span>${esc(W.implies)}</span></h4><table class="lk-table lf-table">${implies}</table>`
-      + `<p class="rp-proof">${icon('link')}<span><b>${esc(W.from)}</b> ${r.from.map((/** @type {string} */ x) => `<code>${esc(x)}</code>`).join(' ')}</span></p>`
-      + `<h4>${icon('fixture')}<span>${esc(W.fixtures)}</span></h4><ol class="rp-list">${fixtures}</ol>`
-      + (kept ? '' : `<span class="opts">${btn(`keep:${id}`, `${icon('check')}<span>${esc(fill(W.keep, { n: r.revision }))}</span>`, 'act primary')}</span>`) + `</li>`;
+    return `<li class="rp-item lf-rule${open ? ' is-open' : ''}">${btn(`rule:${id}`, `${icon(r.glyph)}<span class="lf-says"><b>${esc(r.title)}</b><small>${esc(r.says)}</small></span><span class="lf-st tone-${kept ? 'ok' : 'amber'}">${icon(kept ? GL.checkCircle : GL.drafted)}${esc(kept ? W.kept : W.drafted)} · ${esc(fill(W.revision, { n: r.revision }))}</span>`, 'lf-rowb')}`
+      + `<p class="rp-proof">${icon(GL.family)}<span><b>${esc(W.family)}</b> ${esc(r.family)} · ${esc(r.applies.units.join(', '))} · ${esc(r.applies.roles.join(', '))}</span></p>`
+      + `<h4>${icon(GL.implies)}<span>${esc(W.implies)}</span></h4><table class="lk-table lf-table">${implies}</table>`
+      + `<p class="rp-proof">${icon(GL.from)}<span><b>${esc(W.from)}</b> ${r.from.map((/** @type {string} */ x) => `<code>${esc(x)}</code>`).join(' ')}</span></p>`
+      + `<h4>${icon(GL.fixtures)}<span>${esc(W.fixtures)}</span></h4><ol class="rp-list">${fixtures}</ol>`
+      + (kept ? '' : `<span class="opts">${btn(`keep:${id}`, `${icon(GL.check)}<span>${esc(fill(W.keep, { n: r.revision }))}</span>`, 'act primary')}</span>`) + `</li>`;
   }).join('');
-  return `<div class="lf-page lf-rules">${lens('blue', 'checklist', W.checks, W.checksAbout, `<div class="tiles">${checks}</div>`)}${lens('ok', 'route', W.routes, W.routesAbout, `<div class="tiles">${routes}</div>${qualified}`)}${lens('violet', 'contract', W.rules, W.rulesAbout, rules ? `<ol class="rp-list">${rules}</ol>` : `<p class="ed-note">${icon('info')}<span>${esc(W.none)}</span></p>`)}</div>`;
+  return `<div class="lf-page lf-rules">${lens('blue', GL.checks, W.checks, W.checksAbout, `<div class="tiles">${checks}</div>`)}${lens('ok', GL.routes, W.routes, W.routesAbout, `<div class="tiles">${routes}</div>${qualified}`)}${lens('violet', GL.rules, W.rules, W.rulesAbout, rules ? `<ol class="rp-list">${rules}</ol>` : `<p class="ed-note">${icon(GL.none)}<span>${esc(W.none)}</span></p>`)}</div>`;
 }
 
 /** The page in the stage. @param {any} D @param {any} s */
@@ -426,22 +427,22 @@ function showHtml(D, s, x) {
   const W = D.surface.dock, inv = invOf(D, s), rev = revOf(D, s), w = workOf(D, s);
   if (x.kind === 'counts') {
     const v = { passages: inv.passages.length, units: inv.units.length, pinned: inv.passages.filter((/** @type {any} */ p) => p.held).length, facts: inv.facts.length };
-    return `<div class="tiles lf-dtiles">${Object.entries(W.counts).map(([k, l]) => tile(k === 'pinned' ? 'ok' : 'blue', k === 'pinned' ? 'digest' : k === 'facts' ? 'meaning' : k === 'units' ? 'list' : 'rows', /** @type {string} */ (l), /** @type {any} */ (v)[k], '', W.countsAbout[k], `count:${k}`)).join('')}</div>`;
+    return `<div class="tiles lf-dtiles">${Object.entries(W.counts).map(([k, l]) => tile(k === 'pinned' ? 'ok' : 'blue', k === 'pinned' ? GL.digest : k === 'facts' ? GL.meaning : k === 'units' ? GL.list : GL.rows, /** @type {string} */ (l), /** @type {any} */ (v)[k], '', W.countsAbout[k], `count:${k}`)).join('')}</div>`;
   }
   if (x.kind === 'routes') return `<div class="lf-routes">${Object.entries(x.counts).map(([k, n]) => routeGuide(D, k, ` · ${fill(W.calls, { n })}`, `route:${k}`)).join('')}</div>`;
   if (x.kind === 'proposals') return `<ol class="rp-list">${Object.entries(rev.changes).map(([id, c]) => { const p = passageOf(D, s, id); return `<li class="rp-item lf-prop" data-t="proposal:${esc(id)}" tabindex="0"><code>${esc(id)}</code><span><s>${esc(p.text)}</s></span><span class="lf-new">${esc(/** @type {any} */ (c).text)}</span><small>${esc(/** @type {any} */ (c).why)}</small></li>`; }).join('')}</ol>`;
-  if (x.kind === 'refusals') return `<ol class="rp-list">${Object.entries(rev.changes).filter(([, c]) => /** @type {any} */ (c).alternatives).map(([id, c]) => /** @type {any} */ (c).alternatives.map((/** @type {any} */ a) => { const chk = D.rules.checks.find((/** @type {any} */ k) => k.id === a.refused.check), open = s.open?.kind === 'refusal' && s.open.id === id; return `<li class="rp-item lf-ref${open ? ' is-open' : ''}">${btn(`refusal:${id}`, `${icon('refused')}<span class="lf-says"><s>${esc(a.text)}</s><small><code>${esc(id)}</code> · ${esc(fill(W.refusedBy, { check: chk.label }))}</small></span>`, 'lf-rowb')}${open ? `<p class="ed-note">${icon(chk.glyph)}<span>${esc(a.refused.found)}</span></p><p class="rp-proof">${icon('arrow-up')}<span>${esc(W.sentBack)}</span></p>` : ''}</li>`; }).join('')).join('')}</ol>`;
+  if (x.kind === 'refusals') return `<ol class="rp-list">${Object.entries(rev.changes).filter(([, c]) => /** @type {any} */ (c).alternatives).map(([id, c]) => /** @type {any} */ (c).alternatives.map((/** @type {any} */ a) => { const chk = D.rules.checks.find((/** @type {any} */ k) => k.id === a.refused.check), open = s.open?.kind === 'refusal' && s.open.id === id; return `<li class="rp-item lf-ref${open ? ' is-open' : ''}">${btn(`refusal:${id}`, `${icon(GL.refused)}<span class="lf-says"><s>${esc(a.text)}</s><small><code>${esc(id)}</code> · ${esc(fill(W.refusedBy, { check: chk.label }))}</small></span>`, 'lf-rowb')}${open ? `<p class="ed-note">${icon(chk.glyph)}<span>${esc(a.refused.found)}</span></p><p class="rp-proof">${icon(GL.sentBack)}<span>${esc(W.sentBack)}</span></p>` : ''}</li>`; }).join('')).join('')}</ol>`;
   if (x.kind === 'rule') { const r = D.rules.rules.find((/** @type {any} */ y) => y.id === x.rule); return `<div class="rp-item">${btn(`rule:${r.id}`, `${icon(r.glyph)}<span class="lf-says"><b>${esc(r.title)}</b><small>${esc(r.says)}</small></span>`, 'lf-rowb')}</div>`; }
   if (x.kind === 'fixtures') {
     const r = D.rules.rules.find((/** @type {any} */ y) => y.id === x.rule);
-    return `<ol class="rp-list">${r.fixtures.map((/** @type {any} */ f, /** @type {number} */ i) => { const got = heldBy(r, passageOf(D, s, f.passage), f.text); return `<li class="rp-item lf-fx" data-t="fixture:${esc(r.id)}:${i}" tabindex="0"><span class="lf-tags">${guide(got.holds ? 'check-circle' : 'refused', got.holds ? D.surface.rules.holds : D.surface.rules.fails, got.found.join(', ') || (f.why ?? ''), `icon-only tone-${got.holds ? 'ok' : 'red'}`)}${f.heldOut ? guide('fixture', D.surface.rules.heldOut, '', 'icon-only tone-violet') : ''}</span><span class="lf-fxt"><b>${esc(f.text)}</b><small><code>${esc(f.passage)}</code></small></span></li>`; }).join('')}</ol>`;
+    return `<ol class="rp-list">${r.fixtures.map((/** @type {any} */ f, /** @type {number} */ i) => { const got = heldBy(r, passageOf(D, s, f.passage), f.text); return `<li class="rp-item lf-fx" data-t="fixture:${esc(r.id)}:${i}" tabindex="0"><span class="lf-tags">${guide(got.holds ? GL.holds : GL.fails, got.holds ? D.surface.rules.holds : D.surface.rules.fails, got.found.join(', ') || (f.why ?? ''), `icon-only tone-${got.holds ? 'ok' : 'red'}`)}${f.heldOut ? guide(GL.heldOut, D.surface.rules.heldOut, '', 'icon-only tone-violet') : ''}</span><span class="lf-fxt"><b>${esc(f.text)}</b><small><code>${esc(f.passage)}</code></small></span></li>`; }).join('')}</ol>`;
   }
-  if (x.kind === 'moments') return `<div class="lf-routes">${w.receipt.moments.map((/** @type {string} */ m) => { const M = inv.moments.find((/** @type {any} */ y) => y.id === m); return guide(s.seen.includes(m) ? 'check-circle' : M.glyph, M.title, `${W.seen} · ${M.about}`, `tone-${s.seen.includes(m) ? 'ok' : 'plain'}`, `seen:${m}`); }).join('')}</div>`;
-  if (x.kind === 'need') { const n = D.needs.find((/** @type {any} */ y) => y.id === x.need); return `<span class="chips lf-g"><span class="chip tone-violet" tabindex="0" data-t="need:${esc(n.id)}">${icon('proposal')}<span class="chip-w">${esc(W.need)}: ${esc(n.title)}</span><span class="pop" role="tooltip"><b>${esc(n.title)}</b><span>${esc(n.what)}</span></span></span></span>`; }
-  if (x.kind === 'checks') return `<div class="lf-routes">${D.rules.checks.map((/** @type {any} */ c) => guide('check-circle', c.label, c.says, 'tone-ok', `check:${c.id}`)).join('')}</div>`;
+  if (x.kind === 'moments') return `<div class="lf-routes">${w.receipt.moments.map((/** @type {string} */ m) => { const M = inv.moments.find((/** @type {any} */ y) => y.id === m); return guide(s.seen.includes(m) ? GL.checkCircle : M.glyph, M.title, `${W.seen} · ${M.about}`, `tone-${s.seen.includes(m) ? 'ok' : 'plain'}`, `seen:${m}`); }).join('')}</div>`;
+  if (x.kind === 'need') { const n = D.needs.find((/** @type {any} */ y) => y.id === x.need); return `<span class="chips lf-g"><span class="chip tone-violet" tabindex="0" data-t="need:${esc(n.id)}">${icon(GL.need)}<span class="chip-w">${esc(W.need)}: ${esc(n.title)}</span><span class="pop" role="tooltip"><b>${esc(n.title)}</b><span>${esc(n.what)}</span></span></span></span>`; }
+  if (x.kind === 'checks') return `<div class="lf-routes">${D.rules.checks.map((/** @type {any} */ c) => guide(GL.checkCircle, c.label, c.says, 'tone-ok', `check:${c.id}`)).join('')}</div>`;
   if (x.kind === 'tally') {
     const v = { publications: s.published.length, selections: s.selects.length, calls: w.receipt.calls.frontier + w.receipt.calls.typesafe, deployments: w.receipt.deployments };
-    return `<div class="tiles lf-dtiles">${Object.entries(W.tally).map(([k, l]) => tile(k === 'selections' || k === 'publications' ? 'blue' : 'ok', k === 'selections' ? 'restoration' : k === 'publications' ? 'publish' : k === 'calls' ? 'sparkle' : 'assembly', /** @type {string} */ (l), /** @type {any} */ (v)[k], '', W.tallyAbout[k], `tally:${k}`)).join('')}</div>`;
+    return `<div class="tiles lf-dtiles">${Object.entries(W.tally).map(([k, l]) => tile(k === 'selections' || k === 'publications' ? 'blue' : 'ok', k === 'selections' ? GL.restoration : k === 'publications' ? GL.publish : k === 'calls' ? GL.sparkle : GL.assembly, /** @type {string} */ (l), /** @type {any} */ (v)[k], '', W.tallyAbout[k], `tally:${k}`)).join('')}</div>`;
   }
   return '';
 }
@@ -449,17 +450,17 @@ function showHtml(D, s, x) {
 /** @param {any} D @param {any} s */
 function dock(D, s) {
   const W = D.surface.dock, w = workOf(D, s);
-  const head = `<header>${icon('sparkle')}<div><b>${esc(W.title)}</b><small>${esc(W.mode)}</small></div>${btn('agent', icon('x'), 'tb icon-only', D.shell.dock.label)}</header>`;
-  if (!s.asked) return `<aside class="ag-dock lf-dock" aria-label="${esc(D.shell.dock.label)}">${head}<p class="ed-note">${icon('info')}<span>${esc(W.about)}</span></p><textarea class="lf-ask" data-t="input:ask" data-form="ask" rows="3" placeholder="${esc(W.ask)}">${esc(s.form.ask ?? '')}</textarea><span class="opts">${btn('ask:go', `${icon('arrow-up')}<span>${esc(W.send)}</span>`, 'act primary')}</span></aside>`;
+  const head = `<header>${icon(GL.sparkle)}<div><b>${esc(W.title)}</b><small>${esc(W.mode)}</small></div>${btn('agent', icon(GL.close), 'tb icon-only', D.shell.dock.label)}</header>`;
+  if (!s.asked) return `<aside class="ag-dock lf-dock" aria-label="${esc(D.shell.dock.label)}">${head}<p class="ed-note">${icon(GL.info)}<span>${esc(W.about)}</span></p><textarea class="lf-ask" data-t="input:ask" data-form="ask" rows="3" placeholder="${esc(W.ask)}">${esc(s.form.ask ?? '')}</textarea><span class="opts">${btn('ask:go', `${icon(GL.send)}<span>${esc(W.send)}</span>`, 'act primary')}</span></aside>`;
   const asked = s.sent ? fill(W.edited, { passage: s.editing, text: s.form.wording ?? '' }) : s.form.ask ?? w.ask ?? '';
   const turns = takenOf(D, s).map((/** @type {any} */ t) => {
     const r = t.run ? D.runs[`${t.run.capability}#${t.run.example}`] : null;
-    const ran = r ? `<p class="rp-proof">${icon('route')}<span>${esc(fill(W.run, { capability: t.run.capability, example: t.run.example }))} · <b class="tone-${r.classification === 'success' ? 'ok' : 'red'} lf-out">${esc(r.outcome)}</b></span></p>` : '';
+    const ran = r ? `<p class="rp-proof">${icon(GL.run)}<span>${esc(fill(W.run, { capability: t.run.capability, example: t.run.example }))} · <b class="tone-${r.classification === 'success' ? 'ok' : 'red'} lf-out">${esc(r.outcome)}</b></span></p>` : '';
     return `<li class="rp-item lf-turn"><div class="lf-row">${icon(t.glyph)}<span>${esc(t.says)}</span></div>${ran}${(t.shows ?? []).map((/** @type {any} */ x) => showHtml(D, s, x)).join('')}</li>`;
   }).join('');
   const rc = w.receipt;
-  const closing = s.done ? `<p class="ag-clean lf-done">${icon('check-circle')}<span><b>${esc(W.closed)}</b> ${esc(fill(W.summary, { revision: w.revision, screen: invOf(D, s).title, moments: rc.moments.length, frontier: rc.calls.frontier, typesafe: rc.calls.typesafe, deployments: rc.deployments }))}</span></p>`
-    : complete(D, s) ? `<span class="opts">${btn('done', `${icon('check-circle')}<span>${esc(W.done)}</span>`, 'act primary')}</span>` : '';
+  const closing = s.done ? `<p class="ag-clean lf-done">${icon(GL.closed)}<span><b>${esc(W.closed)}</b> ${esc(fill(W.summary, { revision: w.revision, screen: invOf(D, s).title, moments: rc.moments.length, frontier: rc.calls.frontier, typesafe: rc.calls.typesafe, deployments: rc.deployments }))}</span></p>`
+    : complete(D, s) ? `<span class="opts">${btn('done', `${icon(GL.done)}<span>${esc(W.done)}</span>`, 'act primary')}</span>` : '';
   return `<aside class="ag-dock lf-dock" aria-label="${esc(D.shell.dock.label)}">${head}<div class="rp-item lf-you"><small>${esc(W.you)}</small><span>${esc(asked)}</span></div><ol class="rp-list">${turns}</ol>${closing}</aside>`;
 }
 

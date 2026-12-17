@@ -2,7 +2,8 @@
 /**
  * A design's glyphs are data: its code names roles of its data/glyphs.json, never glyphs (js/glyph-guard.js, data/glyph-forms.json).
  * A design's check calls glyphCheck(its folder) and fails on any finding. Reads the design's code (js/, the scripts whose output a page
- * draws, and the pages' own scripts), its data/glyphs.json, and the app's sprite (src/views/workbench/icons.js).
+ * draws, and the pages' own scripts), its data/glyphs.json, the shared forms with its own (data/glyph-forms.json, its helpers that take a
+ * glyph), and the app's sprite (src/views/workbench/icons.js).
  *
  *   import { glyphCheck } from '../../circuit-maintenance/scripts/glyph-check.mjs';
  *   const found = await glyphCheck(DESIGN);   // DESIGN: the design's folder → findings, each a line
@@ -21,7 +22,17 @@ const ROOT = path.resolve(DESIGNS, '..');
 /** Scripts that draw nothing a page shows: the checks, the server, the walks. */
 const UNDRAWN = /^(check|serve|look|walk|shot|publish|glyph-)/;
 
-export const forms = () => JSON.parse(fs.readFileSync(path.join(HERE, '../data/glyph-forms.json'), 'utf8'));
+const SHARED = path.resolve(HERE, '../data/glyph-forms.json');
+/** Where a glyph goes: the shared forms, with a design's own helpers (its data/glyph-forms.json) over them by name. @param {string} [design] */
+export function forms(design) {
+  const shared = JSON.parse(fs.readFileSync(SHARED, 'utf8'));
+  const p = design ? path.resolve(design, 'data/glyph-forms.json') : SHARED;
+  if (p === SHARED || !fs.existsSync(p)) return shared;
+  const own = JSON.parse(fs.readFileSync(p, 'utf8'));
+  const calls = new Map(shared.calls.map((/** @type {any} */ c) => [c.call, c]));
+  for (const c of own.calls) calls.set(c.call, c);
+  return { ...shared, calls: [...calls.values()], members: [...new Set([...shared.members, ...own.members])], meanings: { ...shared.meanings, ...own.meanings }, generic: [...shared.generic, ...(own.generic ?? [])] };
+}
 
 /** The app's sprite: every glyph it holds. */
 export async function sprite() {
@@ -56,9 +67,10 @@ function held(contract, doc, name) {
 
 /** @param {string} design the design's folder */
 export async function glyphCheck(design) {
-  const roles = rolesOf(design), F = forms();
+  const roles = rolesOf(design), F = forms(design), read = (/** @type {string} */ p) => JSON.parse(fs.readFileSync(p, 'utf8'));
   const own = fs.existsSync(path.join(design, 'data/glyphs.json')) ? held('glyphs.draft.schema.json', roles, 'data/glyphs.json') : [];
-  return [...held('glyph-forms.draft.schema.json', F, 'circuit-maintenance/data/glyph-forms.json'), ...own, ...glyphFindings({ files: codeOf(design), sprite: await sprite(), roles, forms: F })];
+  const ownForms = path.resolve(design, 'data/glyph-forms.json') !== SHARED && fs.existsSync(path.join(design, 'data/glyph-forms.json')) ? held('glyph-forms.draft.schema.json', read(path.join(design, 'data/glyph-forms.json')), 'data/glyph-forms.json') : [];
+  return [...held('glyph-forms.draft.schema.json', read(SHARED), 'circuit-maintenance/data/glyph-forms.json'), ...own, ...ownForms, ...glyphFindings({ files: codeOf(design), sprite: await sprite(), roles, forms: F })];
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

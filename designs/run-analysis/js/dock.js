@@ -15,6 +15,7 @@ import { stripOfSources, stripHtmlOf } from '../../circuit-maintenance/js/sej-st
 import { paintOf } from '../../coding-agent/js/syntax.js';
 import { esc, icon, btn } from './ui.js';
 import { activeOf, worldOf } from './app.js';
+import GL from '../data/glyphs.json' with { type: 'json' };
 
 const bases = new WeakMap(), worlds = new WeakMap(), plans = new WeakMap();
 /** Every circuit the design draws that has a kept spec, as its SEJ source with its spec, read whole. @param {any} D */
@@ -45,7 +46,7 @@ export function dockOf(S, D) {
   if (!R?.open) return '';
   const h = drawOf(S, D), w = repairWorldOf(S, D), key = capOf(S, D);
   const strip = R.last ? `<section class="sej-strip" data-t="rp-strip" aria-label="${esc(D.cm.strip.title)}"><h2>${esc(D.cm.strip.title)}</h2>${stripHtmlOf(stripOfSources(R.last.before, R.last.after, { D: h.D }), { D: h.D, W: D.cm.strip, paint: h.paint })}</section>` : '';
-  if (R.estate) return `<aside class="ag-dock rp-dock is-estate" aria-label="${esc(h.W.estate)}"><header>${icon('sparkle')}<div><b>${esc(h.W.panel)}</b><small>${esc(h.W.ask)}</small></div>${btn('rp-close', { repair: { open: false } }, icon('x'), 'tb icon-only')}</header>${dock.estateHtmlOf(dock.estateViewOf(w, optsOf(S, D)), h)}${strip}</aside>`;
+  if (R.estate) return `<aside class="ag-dock rp-dock is-estate" aria-label="${esc(h.W.estate)}"><header>${icon(GL.sparkle)}<div><b>${esc(h.W.panel)}</b><small>${esc(h.W.ask)}</small></div>${btn('rp-close', { repair: { open: false } }, icon(GL.close), 'tb icon-only')}</header>${dock.estateHtmlOf(dock.estateViewOf(w, optsOf(S, D)), h)}${strip}</aside>`;
   const html = dock.dockHtmlOf(key && w[key] ? dock.dockViewOf(w, key, optsOf(S, D)) : null, h);
   return strip ? html.replace(/<\/aside>$/, `${strip}</aside>`) : html;
 }

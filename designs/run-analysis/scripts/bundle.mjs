@@ -11,6 +11,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import GL from '../data/glyphs.json' with { type: 'json' };
 
 export const DESIGN = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const ROOT = path.resolve(DESIGN, '../..');
@@ -71,7 +72,7 @@ export function bundle() {
   D.cm.art = artOf({ kernels: D.cm.kernels });
   D.repairs = cmJson('data/repairs.json');
   D.cm.repair = cmSurface.agent.repair;
-  D.cm.rules = Object.fromEntries(cmJson('data/checks.json').rules.filter((/** @type {any} */ r) => r.test?.spec).map((/** @type {any} */ r) => [r.test.spec, { short: r.short, glyph: cmKinds.kinds[r.kind]?.glyph ?? 'wand' }]));
+  D.cm.rules = Object.fromEntries(cmJson('data/checks.json').rules.filter((/** @type {any} */ r) => r.test?.spec).map((/** @type {any} */ r) => [r.test.spec, { short: r.short, glyph: cmKinds.kinds[r.kind]?.glyph ?? GL.wand }]));
   // A fixture run is resolved through a kernel as a real run is (data/kernels.json, by reference: the kernels the host keeps and each provider's
   // profile); the kernel words are circuit maintenance's panels.fixture where it keeps them, else this design's newrun.fixtureKernel.
   // Each capability's feature spec, where circuit maintenance keeps it (data/features): of every circuit the fixture's runs walk or a scene starts

@@ -17,6 +17,7 @@ import { PROGRAM_KINDS, programFacts, programNode, specView, runsOf, fixturesHtm
 import { REPO_KINDS, repoFacts, repoNode } from './repo.js';
 import { REUSE_KINDS, reuseFacts, reuseNode } from './reuse.js';
 import { codeOf, inlineOf, lineOf, paintOf } from './syntax.js';
+import GL from '../data/glyphs.json' with { type: 'json' };
 
 /**
  * What a step did to a capability's SEJ, drawn by circuit maintenance's shared strip (js/sej-strip.js), the only strip: each strip view it is
@@ -55,7 +56,7 @@ const pWith = (D, s, v, key) => { const [a, b] = fill(s, { ...v, [key]: '\u0000'
 /** @param {string[]} items */
 const ul = (items, cls = '') => `<ul class="ca-ul${cls ? ` ${cls}` : ''}">${items.map((x) => `<li>${x}</li>`).join('')}</ul>`;
 /** A link out to another destination, which the conversation keeps its place for. @param {string} t @param {any} away @param {string} word */
-const out = (t, away, word) => `<button type="button" class="wb-btn wb-btn-ghost wb-btn-sm ca-out" data-t="${esc(t)}" data-cmd="${esc(JSON.stringify({ away }))}">${icon('external')}<span>${esc(word)}</span></button>`;
+const out = (t, away, word) => `<button type="button" class="wb-btn wb-btn-ghost wb-btn-sm ca-out" data-t="${esc(t)}" data-cmd="${esc(JSON.stringify({ away }))}">${icon(GL.external)}<span>${esc(word)}</span></button>`;
 /** A relation, its node made only when it opens. @param {string} id @param {string} word @param {() => any} node */
 const rel = (id, word, node) => ({ id, word, node });
 
@@ -135,11 +136,11 @@ function traceList(D, s, n, ex) {
 /** The examples' table at a revision. @param {any} D @param {any[]} rows */
 function exampleTable(D, rows) {
   const W = D.surface.inspect.examples;
-  return `<table class="ca-table"><thead><tr><th>${esc(W.example)}</th><th>${esc(W.expected)}</th><th>${esc(W.observed)}</th><th></th></tr></thead><tbody>${rows.map((r) => `<tr class="${r.ok ? '' : 'is-bad'}"><td>${esc(r.ex.label)}</td><td>${esc(r.expected)}</td><td>${esc(r.observed)}</td><td>${icon(r.ok ? 'check' : 'x')}</td></tr>`).join('')}</tbody></table>`;
+  return `<table class="ca-table"><thead><tr><th>${esc(W.example)}</th><th>${esc(W.expected)}</th><th>${esc(W.observed)}</th><th></th></tr></thead><tbody>${rows.map((r) => `<tr class="${r.ok ? '' : 'is-bad'}"><td>${esc(r.ex.label)}</td><td>${esc(r.expected)}</td><td>${esc(r.observed)}</td><td>${icon(r.ok ? GL.check : GL.close)}</td></tr>`).join('')}</tbody></table>`;
 }
 
 /** An outcome as the subject declares it: its glyph and the Workbench result's tone. @param {any} s @param {string} outcome */
-const outcomeLook = (s, outcome) => s.outcomes.find((/** @type {any} */ o) => o.id === outcome) ?? { glyph: 'question', tone: 'off' };
+const outcomeLook = (s, outcome) => s.outcomes.find((/** @type {any} */ o) => o.id === outcome) ?? { glyph: GL.question, tone: 'off' };
 /** The Workbench result's class for an outcome's tone. @param {any} s @param {string} outcome */
 const tone = (s, outcome) => { const t = outcomeLook(s, outcome).tone; return t === 'ok' ? '' : ` is-${t}`; };
 

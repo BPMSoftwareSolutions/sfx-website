@@ -13,6 +13,7 @@ import { esc, icon, fill } from './inspect.js';
 import { codeOf, sourceOf } from './syntax.js';
 import { programNode, liveAt, codeView, sejSheet } from './program.js';
 import { groupSvg, pinsOf, bindingsOf, triggerWords } from './group.js';
+import GL from '../data/glyphs.json' with { type: 'json' };
 
 /** The kinds this module answers for. */
 export const REPO_KINDS = new Set(['repo', 'entries', 'coverage', 'group', 'rule', 'checks']);
@@ -85,8 +86,8 @@ function checksTable(ctx, R, n) {
   const W = ctx.D.surface.repo.checks;
   return `<table class="ca-table"><thead><tr><th>${esc(W.circuit)}</th><th>${esc(W.revision)}</th><th>${esc(W.examples)}</th><th>${esc(W.tests)}</th><th></th></tr></thead><tbody>${checksOf(ctx.D, R, n).map((x) => {
     const ok = x.same === x.rows.length;
-    const tests = x.tests.map((t) => `${icon(t.same ? 'check' : 'x')} <code>${esc(String(t.x.test).split('#')[1])}</code>`).join('<br>');
-    return `<tr class="${ok ? '' : 'is-bad'}"><td><b>${esc(x.P.built.cap)}</b></td><td>r${x.n}</td><td>${esc(fill(W.same, { same: x.same, of: x.rows.length }))}</td><td>${tests || '—'}</td><td>${icon(ok ? 'check' : 'x')}</td></tr>`;
+    const tests = x.tests.map((t) => `${icon(t.same ? GL.check : GL.close)} <code>${esc(String(t.x.test).split('#')[1])}</code>`).join('<br>');
+    return `<tr class="${ok ? '' : 'is-bad'}"><td><b>${esc(x.P.built.cap)}</b></td><td>r${x.n}</td><td>${esc(fill(W.same, { same: x.same, of: x.rows.length }))}</td><td>${tests || '—'}</td><td>${icon(ok ? GL.check : GL.close)}</td></tr>`;
   }).join('')}</tbody></table>`;
 }
 

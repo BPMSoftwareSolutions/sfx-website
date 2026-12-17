@@ -16,6 +16,7 @@ import { codeOf, sourceOf, languageOf } from './syntax.js';
 import { repoOf } from './repo.js';
 import { pinsOf } from './group.js';
 import { replacedOf } from './replace.js';
+import GL from '../data/glyphs.json' with { type: 'json' };
 
 /** The kinds this module answers for. */
 export const REUSE_KINDS = new Set(['graph', 'members', 'replace', 'tests', 'proposal']);
@@ -143,7 +144,7 @@ export function reuseNode(o, ctx) {
         const says = [counts || W.graph.noMembers, x.imports.length ? fill(W.graph.imports, { list: x.imports.map((/** @type {string} */ u) => u.split('/').pop()).join(', ') }) : W.graph.importsNone, x.importedBy.length ? fill(W.graph.importedBy, { list: x.importedBy.map((/** @type {string} */ u) => u.split('/').pop()).join(', ') }) : ''].filter(Boolean).join(' ');
         // The tile is a link to what its module does: the relation below, opened where the line is.
         const go = ctx.key && x.file ? ` data-t="mod:${esc(`${ctx.key}/m-${unitOf(R, x.file).split('/').pop()}`)}" data-cmd="${esc(JSON.stringify({ open: `${ctx.key}/m-${unitOf(R, x.file).split('/').pop()}` }))}" role="button"` : '';
-        return `<div class="ca-mod v-${esc(best?.id ?? '')}" tabindex="0"${go}>${icon(best?.glyph ?? 'file', 'wb-i-sm')}<b>${esc(inside(R, x.file).split('/').pop())}</b><span class="ca-ticks" aria-hidden="true">${x.members.map(tick).join('')}</span><span class="ca-guide-pop" role="tooltip"><b>${esc(fill(W.graph.tile, { file: inside(R, x.file), n: x.members.length }))}</b>${esc(says)}</span></div>`;
+        return `<div class="ca-mod v-${esc(best?.id ?? '')}" tabindex="0"${go}>${icon(best?.glyph ?? GL.file, 'wb-i-sm')}<b>${esc(inside(R, x.file).split('/').pop())}</b><span class="ca-ticks" aria-hidden="true">${x.members.map(tick).join('')}</span><span class="ca-guide-pop" role="tooltip"><b>${esc(fill(W.graph.tile, { file: inside(R, x.file), n: x.members.length }))}</b>${esc(says)}</span></div>`;
       };
       const head = (/** @type {number} */ d) => (d === 0 ? W.graph.start : d === 1 ? W.graph.direct : fill(W.graph.deeper, { n: d }));
       const others = Object.keys(R.files).filter((x) => !g.depth.has(unitOf(R, x)) && !r.tests.includes(x));
@@ -190,7 +191,7 @@ export function reuseNode(o, ctx) {
     case 'replace': {
       const x = replacementOf(D, R), pins = pinsAt(D, R), F = Object.values(D.profiles).find((/** @type {any} */ y) => y.replace && y.applies.extensions.some((/** @type {string} */ e) => R.start.endsWith(e)));
       const capOf = (/** @type {string} */ pid) => D.programs[pid].built.cap;
-      const changes = x.changes.map((c) => `<div class="ca-change"><p class="ca-change-h">${icon('file', 'wb-i-xs')} <code>${esc(inside(R, c.file))}</code> <span class="ca-quiet">${esc(fill(W.replace.at, { line: c.line }))}</span> · <code>${esc(nameOf(c.member))}</code> ${icon('arrow-right', 'wb-i-xs')} ${icon(T.verdicts.capability.glyph, 'wb-i-xs')} <b>${esc(capOf(c.program))}</b> <span class="ca-quiet">r${pins[c.program].revision}</span></p><div class="ca-ba"><div><b>${esc(W.replace.was)}</b>${file(c.file, R.files[c.file], [c.line, c.line + c.before.split('\n').length - 1])}</div><div><b>${esc(W.replace.now)}</b>${codeOf(D, c.after, languageOf(D, c.file) ?? 'json')}</div></div></div>`).join('');
+      const changes = x.changes.map((c) => `<div class="ca-change"><p class="ca-change-h">${icon(GL.file, 'wb-i-xs')} <code>${esc(inside(R, c.file))}</code> <span class="ca-quiet">${esc(fill(W.replace.at, { line: c.line }))}</span> · <code>${esc(nameOf(c.member))}</code> ${icon(GL.arrowRight, 'wb-i-xs')} ${icon(T.verdicts.capability.glyph, 'wb-i-xs')} <b>${esc(capOf(c.program))}</b> <span class="ca-quiet">r${pins[c.program].revision}</span></p><div class="ca-ba"><div><b>${esc(W.replace.was)}</b>${file(c.file, R.files[c.file], [c.line, c.line + c.before.split('\n').length - 1])}</div><div><b>${esc(W.replace.now)}</b>${codeOf(D, c.after, languageOf(D, c.file) ?? 'json')}</div></div></div>`).join('');
       const pinsFile = `${R.root}/${R.replace.pins}`, runner = `${R.root}/${R.replace.runner}`;
       return {
         body: `${kv([[W.replace.changed, fill(W.replace.changedValue, f)], [W.replace.pinned, { html: Object.entries(pins).map(([pid, v]) => `${icon(T.verdicts.capability.glyph, 'wb-i-xs')} <b>${esc(capOf(pid))}</b> r${v.revision}`).join(' · ') }], [W.replace.runs, fill(W.replace.runsValue, f)]])}${changes}`,
@@ -207,7 +208,7 @@ export function reuseNode(o, ctx) {
       const t = R.tests;
       if (!t) return null;
       const pins = pinsAt(D, R);
-      const mark = (/** @type {any} */ x) => (x ? `${icon(x.ok ? 'check' : 'x', 'wb-i-xs')} ${esc(x.ok ? W.tests.passed : W.tests.failed)}` : '—');
+      const mark = (/** @type {any} */ x) => (x ? `${icon(x.ok ? GL.passed : GL.close, 'wb-i-xs')} ${esc(x.ok ? W.tests.passed : W.tests.failed)}` : '—');
       const rows = t.code.map((/** @type {any} */ c) => `<tr class="${c.ok && t.replaced.find((/** @type {any} */ y) => y.name === c.name)?.ok ? '' : 'is-bad'}"><td>${esc(c.name)}</td><td>${mark(c)}</td><td>${mark(t.replaced.find((/** @type {any} */ y) => y.name === c.name))}</td></tr>`).join('');
       return {
         body: `${p(fill(W.tests.lede, f))}${t.current ? '' : p(W.tests.stale, 'ca-warn')}<table class="ca-table"><thead><tr><th>${esc(W.tests.test)}</th><th>${esc(W.tests.onCode)}</th><th>${esc(W.tests.onReplaced)}</th></tr></thead><tbody>${rows}</tbody></table>`,

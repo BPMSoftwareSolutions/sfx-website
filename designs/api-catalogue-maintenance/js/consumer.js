@@ -24,6 +24,7 @@ import { fill, sqlStep } from './sql.js';
 import { sha256 } from './sha256.js';
 import { declBehind, declNext, declOf, declStatus, declsBehind } from './declare.js';
 import { declareEditorOf, declareCommit, declareStep, findingsHtmlOf, runBlockOf, specHtmlOf, specLinkOf, specOf, specsNaming } from './declare-draw.js';
+import GL from '../data/glyphs.json' with { type: 'json' };
 
 /** An authored make stands authored. @param {any} S @param {any} m */
 const a0 = (S, m) => !!S.authored[m.id];
@@ -245,7 +246,7 @@ function needIcon(S, D, C, n) {
 /** A make's fixtures, each with the beat of the consumer's scenes it comes from, its input in colour and the outcome it ends at. @param {any} D @param {any} C @param {any} m */
 function fixturesOf(D, C, m) {
   const W = D.surface.consumer.editor;
-  return `<div class="fld cn-fx"><span>${esc(W.fixtures)}</span><ol class="cn-fixtures">${m.fixtures.map((/** @type {any} */ f) => `<li><a class="cn-from" href="${esc(hrefOf(C, f.from))}" target="_blank" rel="noopener" data-t="from:${esc(f.from)}">${icon('external')}<span>${esc(fill(W.from, { at: f.from }))}</span></a>${inlineOf(D, f.input)}<b class="cn-out">${icon('arrow-right')}<span>${esc(f.outcome)}</span></b></li>`).join('')}</ol></div>`;
+  return `<div class="fld cn-fx"><span>${esc(W.fixtures)}</span><ol class="cn-fixtures">${m.fixtures.map((/** @type {any} */ f) => `<li><a class="cn-from" href="${esc(hrefOf(C, f.from))}" target="_blank" rel="noopener" data-t="from:${esc(f.from)}">${icon(GL.from)}<span>${esc(fill(W.from, { at: f.from }))}</span></a>${inlineOf(D, f.input)}<b class="cn-out">${icon(GL.arrowRight)}<span>${esc(f.outcome)}</span></b></li>`).join('')}</ol></div>`;
 }
 
 /** The lens beneath a consumer's canvas: the consumer, a use case, or a need with its make, and the editor open. @param {any} S @param {any} D */
@@ -284,7 +285,7 @@ export function consumerLensOf(S, D) {
     if (m.kind === 'foundation') {
       const K = C.contracts[m.contract];
       tiles.push(tile('need-contract', { ...T.contract, glyph: K.glyph, value: K.word, pop: K.about }));
-      if (K.kernels) tiles.push(rowTile('need-kernels', { ...T.kernels, sub: T.kernels.sub, items: D.catalogue.host.kernels.map((/** @type {string} */ k) => { const Lg = D.scale.languages[k] ?? { word: k }; return { id: k, pic: picHtml(D, Lg.art, 'braces'), word: Lg.word, pop: T.kernels.sub, go: { sel: S.sel } }; }) }));
+      if (K.kernels) tiles.push(rowTile('need-kernels', { ...T.kernels, sub: T.kernels.sub, items: D.catalogue.host.kernels.map((/** @type {string} */ k) => { const Lg = D.scale.languages[k] ?? { word: k }; return { id: k, pic: picHtml(D, Lg.art, GL.braces), word: Lg.word, pop: T.kernels.sub, go: { sel: S.sel } }; }) }));
       else tiles.push(tile('need-kernels', { ...T.kernels, value: T.kernels.none, sub: T.kernels.noneSub }));
     }
     if (m.kind === 'sql') { const k = madeOf(S, D, m); tiles.push(tile('need-objects', { ...T.objects, value: fill(T.objects.value, { n: m.objects.length }), sub: fill(T.objects.sub, { made: k, n: m.objects.length }), tone: k === m.objects.length ? 'ok' : 'plain', pop: m.objects.join('\n') })); }
@@ -336,7 +337,7 @@ export function consumerLensOf(S, D) {
       tiles.push(tile(`cn-lane-${l.id}`, { word: l.word, glyph: l.glyph, value: fill(T.lane.value, { served, n: list.length }), sub: fill(T.lane.sub, { staged: by('staged') + by('published'), open: by('open') }), tone: served === list.length ? 'ok' : 'plain', pop: l.about, go: first ? { sel: `need:${first.id}` } : undefined }));
     }
     // Repair across the estate, over the capabilities its needs are made of.
-    tiles.push(tile('cn-repairs', { word: D.engine.surface.agent.repair.estate, glyph: 'sparkle', value: D.surface.consumer.repairs, go: { repair: { estate: true } } }));
+    tiles.push(tile('cn-repairs', { word: D.engine.surface.agent.repair.estate, glyph: GL.repairs, value: D.surface.consumer.repairs, go: { repair: { estate: true } } }));
     tiles.push(tile('cn-design', { ...T.design, value: fill(T.design.value, C.design), sub: T.design.sub, pop: C.about }));
     tiles.push(tile('cn-active', { ...T.active, value: active.id, sub: active.digest, go: { show: `gen:${active.id}` } }));
     tiles.push(rowTile('cn-row', { word: W.cases.word, glyph: W.cases.glyph, items: C.cases.map((/** @type {any} */ x) => { const f = caseFacts(S, D, C, x.id); return { id: x.id, pic: icon(f.ready ? W.ready.glyph : W.waiting.glyph, f.ready ? 'tone-ok' : 'tone-warn'), word: x.title, pop: fill(W.met, f), tone: f.ready ? 'ok' : 'warn', go: { sel: `case:${x.id}` } }; }), sub: C.every.about }));
@@ -346,23 +347,23 @@ export function consumerLensOf(S, D) {
 }
 
 /** The editor's foot. @param {any} D @param {string} word @param {boolean} off */
-const foot = (D, word, off) => `<div class="ed-foot">${btn('cancel', { cancel: true }, `<span>${esc(D.surface.editors.cancel)}</span>`, 'act ghost')}${btn('ok', { commit: true }, `${icon('check')}<span>${esc(word)}</span>`, 'act primary', off)}</div>`;
+const foot = (D, word, off) => `<div class="ed-foot">${btn('cancel', { cancel: true }, `<span>${esc(D.surface.editors.cancel)}</span>`, 'act ghost')}${btn('ok', { commit: true }, `${icon(GL.check)}<span>${esc(word)}</span>`, 'act primary', off)}</div>`;
 
 /** The editor open on a consumer's need: the New command editor filled from its make, with its fixtures; a foundation; or an authoring. @param {any} S @param {any} D @param {any} C */
 function consumerEditorOf(S, D, C) {
   if (S.editor.declare) return declareEditorOf(S, D);
   const W = D.surface.consumer.editor, m = makeOf(C, S.editor.make);
   if (!m) return editorOf(S, D);
-  if (m.kind === 'command') return editorOf(S, D, { input: m.fixtures[0]?.input }).replace('<div class="ed-foot">', `${fixturesOf(D, C, m)}<p class="ed-note">${icon('info')}${esc(fill(W.made, { n: m.fixtures.length }))}</p><div class="ed-foot">`);
+  if (m.kind === 'command') return editorOf(S, D, { input: m.fixtures[0]?.input }).replace('<div class="ed-foot">', `${fixturesOf(D, C, m)}<p class="ed-note">${icon(GL.made)}${esc(fill(W.made, { n: m.fixtures.length }))}</p><div class="ed-foot">`);
   if (m.kind === 'foundation') {
     const F = W.foundation, K = C.contracts[m.contract], n = S.E.commands.filter(live).length;
-    const kernels = K.kernels ? D.catalogue.host.kernels.map((/** @type {string} */ k) => { const Lg = D.scale.languages[k] ?? { word: k }; return `<span class="cn-k" title="${esc(Lg.word)}">${picHtml(D, Lg.art, 'braces')}</span>`; }).join('') : '';
+    const kernels = K.kernels ? D.catalogue.host.kernels.map((/** @type {string} */ k) => { const Lg = D.scale.languages[k] ?? { word: k }; return `<span class="cn-k" title="${esc(Lg.word)}">${picHtml(D, Lg.art, GL.braces)}</span>`; }).join('') : '';
     return `<div class="editor" data-editor="foundation"><h3>${icon(K.glyph)}${esc(fill(F.title, { word: m.word, contract: K.word }))}</h3><p class="ed-note">${esc(m.about)}</p><p class="ed-note">${esc(F.note)}</p><div class="fld"><span>${esc(F.addition)}</span>${codeOf(D, m.addition)}</div>`
-      + `<div class="fld"><span>${esc(F.proves)}</span><ul class="cn-proves"><li>${icon('check-circle', 'tone-ok')}<span>${esc(fill(F.compiles, { n }))}</span></li><li>${icon(K.kernels ? 'check-circle' : 'loop', 'tone-ok')}<span>${esc(K.kernels ? F.kernels : F.turn)}</span>${kernels}</li></ul></div>`
-      + `${fixturesOf(D, C, m)}<p class="ed-note">${icon('info')}${esc(F.simulated)}</p>${foot(D, F.ok, false)}</div>`;
+      + `<div class="fld"><span>${esc(F.proves)}</span><ul class="cn-proves"><li>${icon(GL.compiles, 'tone-ok')}<span>${esc(fill(F.compiles, { n }))}</span></li><li>${icon(K.kernels ? GL.kernels : GL.loop, 'tone-ok')}<span>${esc(K.kernels ? F.kernels : F.turn)}</span>${kernels}</li></ul></div>`
+      + `${fixturesOf(D, C, m)}<p class="ed-note">${icon(GL.simulated)}${esc(F.simulated)}</p>${foot(D, F.ok, false)}</div>`;
   }
   const A = W.author;
-  return `<div class="editor" data-editor="author"><h3>${icon('compose')}${esc(fill(A.title, m))}</h3><p class="ed-note">${esc(m.about)}</p><p class="ed-note">${esc(A.note)}</p>${specHtmlOf(D, m.source?.feature)}<div class="fld"><span>${esc(A.declaration)}</span>${codeOf(D, wholeOf(m))}</div>${declarationSejOf(D, m)}${foot(D, A.ok, false)}</div>`;
+  return `<div class="editor" data-editor="author"><h3>${icon(GL.compose)}${esc(fill(A.title, m))}</h3><p class="ed-note">${esc(m.about)}</p><p class="ed-note">${esc(A.note)}</p>${specHtmlOf(D, m.source?.feature)}<div class="fld"><span>${esc(A.declaration)}</span>${codeOf(D, wholeOf(m))}</div>${declarationSejOf(D, m)}${foot(D, A.ok, false)}</div>`;
 }
 
 /** The declaration an authored make hands author-capability, whole: its SEJ read from its source (data/sej), where it is kept once. @param {any} m */

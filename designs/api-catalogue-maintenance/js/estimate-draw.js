@@ -17,6 +17,7 @@ import { artWord, picHtml, picSvg, rowTile } from './art.js';
 import { estimateOf, estimateStart, estOf, stagesSet } from './bill.js';
 import { inForce, tierOf, tiersOf, wordOf } from './gcp.js';
 import { capOf } from './model.js';
+import GL from '../data/glyphs.json' with { type: 'json' };
 
 /** The surface's words filled, a counted word in its form for the count. @param {any} s @param {any} v */
 const fill = (s, v) => fillWords(String(s).replace(/\{(\w+)\|([^|}]*)\|([^}]*)\}/g, (m, k, one, many) => (v?.[k] == null ? m : Number(v[k]) === 1 ? one : many)), v);
@@ -97,7 +98,7 @@ export function drawEstimate(S, D) {
       ['peak', T.peak.word, E.hours > 0 ? fill(T.peak.value, { h: E.hours }) : T.peak.none, E.hours > 0 && X.now.phase ? fill(T.peak.sub, { load: X.now.phase.word, met: peakMet, n: Object.keys(X.now.phase.classes).length }) : T.peak.noneSub, ''],
     ];
     parts.forEach(([id, word, big, sub, cls], j) => {
-      const x = x0 + j * (w + L.gap), pic = id === 'now' ? picSvg(D, D.kinds.areas[cloudId(D)].art, 'cloud', x + 12, top + 12, 22) : glyph(T[id].glyph, x + 14, top + 14, 20, 'chip-g');
+      const x = x0 + j * (w + L.gap), pic = id === 'now' ? picSvg(D, D.kinds.areas[cloudId(D)].art, GL.cloud, x + 12, top + 12, 22) : glyph(T[id].glyph, x + 14, top + 14, 20, 'chip-g');
       body.push(link(`tot:${id}`, `chip es-tot${cls}`, `${word}: ${big}`, `${chipBox(x, top, w, L.totH)}${pic}<text class="chip-name" x="${x + 46}" y="${top + 30}">${esc(word)}</text><text class="ac-big es-big" x="${x + 14}" y="${top + 68}">${esc(big)}</text><text class="chip-n" x="${x + 14}" y="${top + 94}">${esc(cut(sub, w - 28, 11.5))}</text>`, { sel: null }));
     });
     rows.push({ id: 'month', word: W.rows.month.word, glyph: W.rows.month.glyph, top, h: L.totH, n: basisWord(D, E.basis) });
@@ -146,8 +147,8 @@ export function drawEstimate(S, D) {
         const d = (b?.on ? b.month : 0) - (a?.on ? a.month : 0);
         const bar = (/** @type {any} */ v, /** @type {string} */ cls, /** @type {number} */ by, /** @type {string} */ label) => `<text class="es-lab" x="${x + 12}" y="${by + 8}">${esc(label)}</text>${v?.on ? `<rect class="es-bar ${cls}" x="${x + bx}" y="${by}" width="${Math.max(2, (bw * v.month) / most)}" height="${L.barH}" rx="${L.barH / 2}"/><text class="es-amt" x="${x + w - 12}" y="${by + 8}" text-anchor="end">${esc(usd(v.month))}</text>` : `<text class="es-amt none" x="${x + w - 12}" y="${by + 8}" text-anchor="end">${esc(W.none)}</text>`}`;
         const delta = `<text class="es-delta d-${way(d)}" x="${x + w - 12}" y="${ly + 26}" text-anchor="end">${esc(Math.round(d) === 0 ? '' : signed(d))}</text>`;
-        const assumed = l.terms.some((/** @type {any} */ x) => x.price.assumed && !x.price.read) ? glyph('info', x + w - 30, ly + 74, 13, 'chip-g es-assumed') : '';
-        return link(`line:${id}`, 'chip es-line', `${l.word}: ${a?.on ? usd(a.month) : W.none} → ${b?.on ? usd(b.month) : W.none}`, `${chipBox(x, ly, w, L.lineH)}${picSvg(D, l.art, l.glyph ?? 'receipt', x + 10, ly + 10, 20)}<text class="chip-name" x="${x + 38}" y="${ly + 25}">${esc(cut(l.word, w - 110, 13))}</text>${delta}${bar(a, 'now', ly + 40, W.today)}${bar(b, 'est', ly + 58, W.estimated)}<text class="chip-n" x="${x + 12}" y="${ly + 86}">${esc(cut(usageOf(D, b?.on ? b : a), w - 44, 11))}</text>${assumed}`);
+        const assumed = l.terms.some((/** @type {any} */ x) => x.price.assumed && !x.price.read) ? glyph(GL.info, x + w - 30, ly + 74, 13, 'chip-g es-assumed') : '';
+        return link(`line:${id}`, 'chip es-line', `${l.word}: ${a?.on ? usd(a.month) : W.none} → ${b?.on ? usd(b.month) : W.none}`, `${chipBox(x, ly, w, L.lineH)}${picSvg(D, l.art, l.glyph ?? GL.receipt, x + 10, ly + 10, 20)}<text class="chip-name" x="${x + 38}" y="${ly + 25}">${esc(cut(l.word, w - 110, 13))}</text>${delta}${bar(a, 'now', ly + 40, W.today)}${bar(b, 'est', ly + 58, W.estimated)}<text class="chip-n" x="${x + 12}" y="${ly + 86}">${esc(cut(usageOf(D, b?.on ? b : a), w - 44, 11))}</text>${assumed}`);
       });
       ta += sa; tb += sb;
       // The card first, its lines over it: a link each, none inside another.
@@ -166,7 +167,7 @@ export function drawEstimate(S, D) {
     X.loads.forEach((/** @type {any} */ p, /** @type {number} */ j) => {
       const x = x0 + j * (w + L.gap), m = Object.keys(p.now.classes).length, chosen = E.hours > 0 && E.load === p.id;
       const row = (/** @type {any} */ q, /** @type {string} */ label, /** @type {number} */ ry) => `<text class="es-lab" x="${x + 12}" y="${ry}">${esc(label)}</text><text class="chip-n" x="${x + 84}" y="${ry}">${esc(cut(fill(W.load.line, { pods: q.pods, hour: usd2(q.hour), met: metOf(q), n: m }), w - 96, 11.5))}</text>`;
-      body.push(link(`load:${p.id}`, `chip es-load${chosen ? ' chosen' : ''}`, p.word, `${chipBox(x, top, w, L.loadH)}${glyph(p.glyph, x + 12, top + 12, 18, 'chip-g')}<text class="chip-name" x="${x + 38}" y="${top + 27}">${esc(p.word)}</text>${chosen ? glyph('check-circle', x + w - 28, top + 12, 16, 'chip-g tone-ok') : ''}${row(p.now, W.today, top + 56)}${row(p.est, W.estimated, top + 80)}`, { est: { load: p.id, hours: E.hours > 0 ? E.hours : D.scale.bill.peaks.choices.find((/** @type {number} */ h) => h > 0) } }));
+      body.push(link(`load:${p.id}`, `chip es-load${chosen ? ' chosen' : ''}`, p.word, `${chipBox(x, top, w, L.loadH)}${glyph(p.glyph, x + 12, top + 12, 18, 'chip-g')}<text class="chip-name" x="${x + 38}" y="${top + 27}">${esc(p.word)}</text>${chosen ? glyph(GL.checkCircle, x + w - 28, top + 12, 16, 'chip-g tone-ok') : ''}${row(p.now, W.today, top + 56)}${row(p.est, W.estimated, top + 80)}`, { est: { load: p.id, hours: E.hours > 0 ? E.hours : D.scale.bill.peaks.choices.find((/** @type {number} */ h) => h > 0) } }));
     });
     rows.push({ id: 'loads', word: W.rows.loads.word, glyph: W.rows.loads.glyph, top, h: L.loadH, n: fill(W.rows.loads.n, { cost: X.cost.word }) });
     y = top + L.loadH + L.rowGap;
@@ -195,15 +196,15 @@ const choose = (name, opts, now) => `<div class="opts" role="radiogroup">${opts.
  */
 function controlsOf(S, D, E, only = null) {
   const W = D.surface.estimate, C = W.ctl, peaks = D.scale.bill.peaks.choices, stages = stagesSet(D), staged = S.X.staged.filter((/** @type {any} */ c) => c.area === 'gcp').length;
-  const basis = [{ value: 'now', word: W.basis.now, glyph: 'cloud' }, { value: 'staged', word: fill(W.basis.stagedN, { n: staged }), glyph: 'proposal', off: !staged }, ...stages.map((/** @type {any} */ st) => ({ value: `stage:${st.n}`, word: fill(W.basis.short, st), glyph: st.glyph }))];
-  const costs = [{ value: null, word: C.costStages, glyph: 'stages' }, ...D.scale.load.costs.map((/** @type {any} */ c) => ({ value: c.id, word: c.word, glyph: c.kind === 'measured' ? 'measure' : 'target' }))];
+  const basis = [{ value: 'now', word: W.basis.now, glyph: GL.stagedN }, { value: 'staged', word: fill(W.basis.stagedN, { n: staged }), glyph: GL.basis, off: !staged }, ...stages.map((/** @type {any} */ st) => ({ value: `stage:${st.n}`, word: fill(W.basis.short, st), glyph: st.glyph }))];
+  const costs = [{ value: null, word: C.costStages, glyph: GL.stages }, ...D.scale.load.costs.map((/** @type {any} */ c) => ({ value: c.id, word: c.word, glyph: c.kind === 'measured' ? GL.measure : GL.target }))];
   /** @type {[string, string, string][]} */
   const all = [
     ['basis', C.basis, choose('basis', basis, E.basis)],
     ['load', C.load, choose('load', D.scale.load.loads.map((/** @type {any} */ l) => ({ value: l.id, word: l.word, glyph: l.glyph })), E.load)],
-    ['hours', C.hours, choose('hours', peaks.map((/** @type {number} */ h) => ({ value: h, word: h ? fill(C.hoursWord, { n: h }) : C.hoursNone, glyph: h ? 'clock' : 'minus' })), E.hours)],
+    ['hours', C.hours, choose('hours', peaks.map((/** @type {number} */ h) => ({ value: h, word: h ? fill(C.hoursWord, { n: h }) : C.hoursNone, glyph: h ? GL.hours : GL.remove })), E.hours)],
     ['cost', C.cost, choose('cost', costs, E.cost)],
-    ['commit', C.commit, choose('commit', D.scale.bill.commitments.map((/** @type {any} */ c) => ({ value: c.id, word: c.off ? `${c.word} · ${fill(C.off, { n: Math.round(c.off * 100) })}` : c.word, glyph: c.off ? 'lock' : 'minus' })), E.commit)],
+    ['commit', C.commit, choose('commit', D.scale.bill.commitments.map((/** @type {any} */ c) => ({ value: c.id, word: c.off ? `${c.word} · ${fill(C.off, { n: Math.round(c.off * 100) })}` : c.word, glyph: c.off ? GL.commit : GL.remove })), E.commit)],
   ];
   return `<div class="editor eg-editor gp-editor es-ctl" data-editor="estimate" data-inline>${all.filter(([id]) => !only || only.includes(id)).map(([, word, inner]) => `<div class="fld"><span>${esc(word)}</span>${inner}</div>`).join('')}</div>`;
 }
@@ -214,10 +215,10 @@ function controlsOf(S, D, E, only = null) {
  */
 function whatOf(S, D, X, tier, only = null, titled = false) {
   const t = tierOf(D, tier), v = X.Q[tier], W = D.surface.estimate.line;
-  const rows = t.settings.filter((/** @type {any} */ s) => inForce(s, v) && (!only || only.includes(s.id))).map((/** @type {any} */ s) => `<div class="fld gp-fld${v[s.id] !== X.P[tier][s.id] ? ' changed' : ''}"><span>${esc(s.word)}<small>${esc(`${s.object} · ${s.field}`)}</small></span><div class="opts" role="radiogroup">${s.choices.map((/** @type {any} */ c) => btn(`what:${tier}:${s.id}:${c.value}`, { est: { what: [tier, s.id, c.value] } }, `${c.art ? picHtml(D, c.art, 'sliders') : ''}<span>${esc(c.word)}</span>`, `opt${v[s.id] === c.value ? ' on' : ''}`)).join('')}</div></div>`);
+  const rows = t.settings.filter((/** @type {any} */ s) => inForce(s, v) && (!only || only.includes(s.id))).map((/** @type {any} */ s) => `<div class="fld gp-fld${v[s.id] !== X.P[tier][s.id] ? ' changed' : ''}"><span>${esc(s.word)}<small>${esc(`${s.object} · ${s.field}`)}</small></span><div class="opts" role="radiogroup">${s.choices.map((/** @type {any} */ c) => btn(`what:${tier}:${s.id}:${c.value}`, { est: { what: [tier, s.id, c.value] } }, `${c.art ? picHtml(D, c.art, GL.sliders) : ''}<span>${esc(c.word)}</span>`, `opt${v[s.id] === c.value ? ' on' : ''}`)).join('')}</div></div>`);
   if (!rows.length) return '';
   if (titled) return `<h4 class="es-what-t">${picHtml(D, t.art, t.glyph)}<span>${esc(t.word)}</span></h4>${rows.join('')}`;
-  return `<div class="editor eg-editor gp-editor es-what" data-editor="estimate-what" data-inline><h3>${icon('sliders')}${esc(W.what)}</h3><p class="ed-note">${icon('info')}${esc(W.whatNote)}</p>${rows.join('')}</div>`;
+  return `<div class="editor eg-editor gp-editor es-what" data-editor="estimate-what" data-inline><h3>${icon(GL.what)}${esc(W.what)}</h3><p class="ed-note">${icon(GL.info)}${esc(W.whatNote)}</p>${rows.join('')}</div>`;
 }
 
 /** The lens's tone for a tier: the worst finding the estimate puts on it. @param {any} X @param {string} tier */
@@ -241,10 +242,10 @@ function sourceOf(D, l) {
 function pricedTile(D, l) {
   const W = D.surface.estimate.line, P = W.priced, xs = l.terms ?? [];
   const read = xs.filter((/** @type {any} */ x) => x.price.read), assumed = xs.filter((/** @type {any} */ x) => x.price.assumed && !x.price.read);
-  if (xs.length && read.length === xs.length) return tile('l-priced', { word: P.word, glyph: 'download', value: P.read, sub: [...new Set(read.map((/** @type {any} */ x) => `${x.price.sku.service} · ${x.price.sku.word}`))].join('; '), tone: 'ok', pop: read.map((/** @type {any} */ x) => fill(W.read, { service: x.price.sku.service, sku: x.price.sku.word, capability: D.scale.bill.reads.capability })).join('\n') });
-  if (assumed.length) return tile('l-priced', { word: P.word, glyph: 'info', value: P.assumed, sub: fill(P.assumedSub, { capability: D.scale.bill.reads.capability }), tone: 'warn', pop: W.assumed });
+  if (xs.length && read.length === xs.length) return tile('l-priced', { word: P.word, glyph: GL.read, value: P.read, sub: [...new Set(read.map((/** @type {any} */ x) => `${x.price.sku.service} · ${x.price.sku.word}`))].join('; '), tone: 'ok', pop: read.map((/** @type {any} */ x) => fill(W.read, { service: x.price.sku.service, sku: x.price.sku.word, capability: D.scale.bill.reads.capability })).join('\n') });
+  if (assumed.length) return tile('l-priced', { word: P.word, glyph: GL.assumed, value: P.assumed, sub: fill(P.assumedSub, { capability: D.scale.bill.reads.capability }), tone: 'warn', pop: W.assumed });
   const from = [...new Set(xs.map((/** @type {any} */ x) => x.price.from).filter(Boolean))];
-  return tile('l-priced', { word: P.word, glyph: 'receipt', value: P.from, sub: from.join(', '), pop: from.map((s) => fill(W.from, { from: s })).join('\n') });
+  return tile('l-priced', { word: P.word, glyph: GL.receipt, value: P.from, sub: from.join(', '), pop: from.map((s) => fill(W.from, { from: s })).join('\n') });
 }
 
 /** A term as a tile: what it is paid for, at its price, and where the price comes from. @param {any} D @param {string} t @param {any} x */
@@ -252,7 +253,7 @@ function termTile(D, t, x) {
   const W = D.surface.estimate.line;
   const src = x.price.read ? fill(W.read, { service: x.price.sku.service, sku: x.price.sku.word, capability: D.scale.bill.reads.capability }) : x.price.from ? fill(W.from, { from: x.price.from }) : W.assumed;
   const assumed = x.price.assumed && !x.price.read;
-  return tile(t, { word: x.word, glyph: assumed ? 'info' : x.price.read ? 'download' : 'receipt', value: x.amount >= 100 ? usd(x.amount) : usd2(x.amount), sub: fill(D.surface.estimate.term, { qty: qty(x.qty), price: price(x.price.value), unit: x.price.unit }), tone: assumed ? 'warn' : 'plain', pop: `${x.price.word}\n${price(x.price.value)} per ${x.price.unit}${x.by.map((/** @type {any} */ b) => `\n× ${b.share}: ${b.word}${b.from ? ` (${b.from})` : ''}`).join('')}\n\n${src}${x.off ? `\n\n${fill(W.off, { n: Math.round(x.off * 100) })}` : ''}` });
+  return tile(t, { word: x.word, glyph: assumed ? GL.term : x.price.read ? GL.download : GL.receipt, value: x.amount >= 100 ? usd(x.amount) : usd2(x.amount), sub: fill(D.surface.estimate.term, { qty: qty(x.qty), price: price(x.price.value), unit: x.price.unit }), tone: assumed ? 'warn' : 'plain', pop: `${x.price.word}\n${price(x.price.value)} per ${x.price.unit}${x.by.map((/** @type {any} */ b) => `\n× ${b.share}: ${b.word}${b.from ? ` (${b.from})` : ''}`).join('')}\n\n${src}${x.off ? `\n\n${fill(W.off, { n: Math.round(x.off * 100) })}` : ''}` });
 }
 
 /** The estimate's lens: its choices and what changes; or a line's terms; or a tier's lines; each with the tier's settings. @param {any} S @param {any} D */
@@ -267,18 +268,18 @@ export function estimateLensOf(S, D) {
     const Sw = W.scaling, e = X.scaled.est[key], n0 = X.scaled.now[key], other = X.scaled.est[key === 'up' ? 'down' : 'up'];
     const total = (/** @type {any[]} */ ps) => ps.reduce((a, p) => a + p.n, 0);
     head = headOf({ glyph: Sw[key].glyph, title: Sw[key].word, sub: key === 'up' ? fill(Sw.up.sub, { load: e.phase?.word ?? '' }) : Sw.down.sub, tone: 'blue', chips: X.found.filter((/** @type {any} */ r) => D.scale.bill.scaling.some((/** @type {any} */ s) => r.on.includes(s.tier))).map((/** @type {any} */ r) => foundChip(D, r)) });
-    tiles.push(tile('s-hour', { word: Sw.hour, glyph: 'clock', value: fill(W.perHour, { n: usd2(e.hour) }), sub: fill(Sw.today, { n: total(n0.pods), hour: usd2(n0.hour) }) }));
+    tiles.push(tile('s-hour', { word: Sw.hour, glyph: GL.perHour, value: fill(W.perHour, { n: usd2(e.hour) }), sub: fill(Sw.today, { n: total(n0.pods), hour: usd2(n0.hour) }) }));
     tiles.push(tile('s-other', { word: Sw[key === 'up' ? 'down' : 'up'].word, glyph: Sw[key === 'up' ? 'down' : 'up'].glyph, value: fill(W.perHour, { n: usd2(other.hour) }), sub: fill(Sw.pods, { n: total(other.pods) }), go: { sel: `scale:${key === 'up' ? 'down' : 'up'}` } }));
-    tiles.push(tile('s-month', { word: Sw.month, glyph: 'receipt', value: fill(W.month, { n: usd(X.est.month) }), sub: fill(Sw.blend, { h: X.E.hours }) }));
-    tiles.push(rowTile('s-pods', { word: Sw.tiers, glyph: 'cube', sub: fill(Sw.pods, { n: total(e.pods) }), items: e.pods.map((/** @type {any} */ p) => { const tr = tierOf(D, p.tier), o = other.pods.find((/** @type {any} */ x) => x.tier === p.tier)?.n ?? 0; return { id: p.tier, pic: picHtml(D, tr.art, tr.glyph), n: p.n, word: tr.word, pop: fill(Sw.tierPop, { down: key === 'up' ? o : p.n, up: key === 'up' ? p.n : o }), go: { sel: `tier:${p.tier}` } }; }) }));
+    tiles.push(tile('s-month', { word: Sw.month, glyph: GL.month, value: fill(W.month, { n: usd(X.est.month) }), sub: fill(Sw.blend, { h: X.E.hours }) }));
+    tiles.push(rowTile('s-pods', { word: Sw.tiers, glyph: GL.pods, sub: fill(Sw.pods, { n: total(e.pods) }), items: e.pods.map((/** @type {any} */ p) => { const tr = tierOf(D, p.tier), o = other.pods.find((/** @type {any} */ x) => x.tier === p.tier)?.n ?? 0; return { id: p.tier, pic: picHtml(D, tr.art, tr.glyph), n: p.n, word: tr.word, pop: fill(Sw.tierPop, { down: key === 'up' ? o : p.n, up: key === 'up' ? p.n : o }), go: { sel: `tier:${p.tier}` } }; }) }));
     const parts = D.scale.bill.scaling.map((/** @type {any} */ s) => whatOf(S, D, X, s.tier, s.settings, true)).filter(Boolean);
-    below = controlsOf(S, D, X.E, ['load', 'hours', 'cost', 'commit']) + (parts.length ? `<div class="editor eg-editor gp-editor es-what" data-editor="estimate-scaling" data-inline><h3>${icon('sliders')}${esc(Sw.what)}</h3><p class="ed-note">${icon('info')}${esc(W.line.whatNote)}</p>${parts.join('')}</div>` : '');
+    below = controlsOf(S, D, X.E, ['load', 'hours', 'cost', 'commit']) + (parts.length ? `<div class="editor eg-editor gp-editor es-what" data-editor="estimate-scaling" data-inline><h3>${icon(GL.what)}${esc(Sw.what)}</h3><p class="ed-note">${icon(GL.info)}${esc(W.line.whatNote)}</p>${parts.join('')}</div>` : '');
     for (const s of D.scale.bill.scaling) if (changedOf(s.tier)) acts.push(btn(`act:stage:${s.tier}`, { estStage: s.tier }, `${icon(W.actions.stage.glyph)}<span>${esc(fill(W.actions.stageTier.word, { tier: tierOf(D, s.tier).word }))}</span>`, 'act'));
   } else if (kind === 'line' && key) {
     const { a, b } = lineOf(X, key), l = b?.on ? b : a, t = tierOf(D, l.tier);
-    head = headOf({ glyph: l.glyph ?? 'receipt', pic: picHtml(D, l.art, l.glyph ?? 'receipt', 'medal-img'), title: l.word, sub: fill(W.line.sub, { tier: t.word, now: a?.on ? usd(a.month) : W.none, est: b?.on ? usd(b.month) : W.none }), tone: foundTone(X, l.tier), chips: X.found.filter((/** @type {any} */ r) => r.on.includes(l.tier)).map((/** @type {any} */ r) => foundChip(D, r)) });
-    tiles.push(tile('l-now', { word: W.today, glyph: 'cloud', value: a?.on ? fill(W.month, { n: usd(a.month) }) : W.line.notNow, sub: usageOf(D, a), go: undefined }));
-    tiles.push(tile('l-est', { word: W.estimated, glyph: 'receipt', value: b?.on ? fill(W.month, { n: usd(b.month) }) : W.line.notEst, sub: usageOf(D, b), tone: way((b?.on ? b.month : 0) - (a?.on ? a.month : 0)) === 'up' ? 'warn' : way((b?.on ? b.month : 0) - (a?.on ? a.month : 0)) === 'down' ? 'ok' : 'plain' }));
+    head = headOf({ glyph: l.glyph ?? GL.receipt, pic: picHtml(D, l.art, l.glyph ?? GL.receipt, 'medal-img'), title: l.word, sub: fill(W.line.sub, { tier: t.word, now: a?.on ? usd(a.month) : W.none, est: b?.on ? usd(b.month) : W.none }), tone: foundTone(X, l.tier), chips: X.found.filter((/** @type {any} */ r) => r.on.includes(l.tier)).map((/** @type {any} */ r) => foundChip(D, r)) });
+    tiles.push(tile('l-now', { word: W.today, glyph: GL.cloud, value: a?.on ? fill(W.month, { n: usd(a.month) }) : W.line.notNow, sub: usageOf(D, a), go: undefined }));
+    tiles.push(tile('l-est', { word: W.estimated, glyph: GL.month, value: b?.on ? fill(W.month, { n: usd(b.month) }) : W.line.notEst, sub: usageOf(D, b), tone: way((b?.on ? b.month : 0) - (a?.on ? a.month : 0)) === 'up' ? 'warn' : way((b?.on ? b.month : 0) - (a?.on ? a.month : 0)) === 'down' ? 'ok' : 'plain' }));
     (l.terms ?? []).forEach((/** @type {any} */ x, /** @type {number} */ j) => tiles.push(termTile(D, `l-term-${j}`, x)));
     tiles.push(pricedTile(D, l));
     below = whatOf(S, D, X, l.tier);
@@ -289,15 +290,15 @@ export function estimateLensOf(S, D) {
     const sa = ls.reduce((s, { a }) => s + (a?.on ? a.month : 0), 0), sb = ls.reduce((s, { b }) => s + (b?.on ? b.month : 0), 0);
     head = headOf({ glyph: t.glyph, pic: picHtml(D, t.art, t.glyph, 'medal-img'), title: t.word, sub: fill(W.line.sub, { tier: t.word, now: usd(sa), est: usd(sb) }), tone: foundTone(X, key), chips: X.found.filter((/** @type {any} */ r) => r.on.includes(key)).map((/** @type {any} */ r) => foundChip(D, r)) });
     // Each line its own tile, today's cost beside the estimate's, saying where its prices come from; then the tier's difference.
-    for (const { a, b } of ls) { const l = b?.on ? b : a, d = (b?.on ? b.month : 0) - (a?.on ? a.month : 0); tiles.push(tile(`t-line-${l.id}`, { word: l.word, glyph: l.glyph ?? 'receipt', pic: picHtml(D, l.art, l.glyph ?? 'receipt'), value: a?.on && b?.on ? fill(W.line.side.both, { now: usd(a.month), est: usd(b.month) }) : a?.on ? fill(W.line.side.now, { n: usd(a.month) }) : fill(W.line.side.est, { n: usd(b.month) }), sub: `${sourceOf(D, l)} · ${usageOf(D, l)}`, tone: way(d) === 'up' ? 'warn' : way(d) === 'down' ? 'ok' : 'plain', go: { sel: `line:${l.id}` } })); }
+    for (const { a, b } of ls) { const l = b?.on ? b : a, d = (b?.on ? b.month : 0) - (a?.on ? a.month : 0); tiles.push(tile(`t-line-${l.id}`, { word: l.word, glyph: l.glyph ?? GL.both, pic: picHtml(D, l.art, l.glyph ?? GL.receipt), value: a?.on && b?.on ? fill(W.line.side.both, { now: usd(a.month), est: usd(b.month) }) : a?.on ? fill(W.line.side.now, { n: usd(a.month) }) : fill(W.line.side.est, { n: usd(b.month) }), sub: `${sourceOf(D, l)} · ${usageOf(D, l)}`, tone: way(d) === 'up' ? 'warn' : way(d) === 'down' ? 'ok' : 'plain', go: { sel: `line:${l.id}` } })); }
     tiles.push(tile('t-diff', { word: T.diff.word, glyph: T.diff.glyph, value: signed(sb - sa), sub: Math.round(sb - sa) === 0 ? W.tot.diff.same : fill(W.tot.diff[way(sb - sa)], { pct: Math.abs(sa ? Math.round(((sb - sa) / sa) * 100) : 100) }), tone: way(sb - sa) === 'up' ? 'warn' : way(sb - sa) === 'down' ? 'ok' : 'plain' }));
-    for (const c of X.changed.filter((/** @type {any} */ x) => x.tier === key)) tiles.push(tile(`t-ch-${c.setting.id}`, { word: c.setting.word, glyph: 'sliders', pic: picHtml(D, c.setting.choices.find((/** @type {any} */ o) => o.value === c.now)?.art ?? c.setting.art, 'sliders'), value: wordOf(c.setting, c.now), sub: fill(W.was, { was: wordOf(c.setting, c.was) }), tone: 'warn' }));
+    for (const c of X.changed.filter((/** @type {any} */ x) => x.tier === key)) tiles.push(tile(`t-ch-${c.setting.id}`, { word: c.setting.word, glyph: GL.sliders, pic: picHtml(D, c.setting.choices.find((/** @type {any} */ o) => o.value === c.now)?.art ?? c.setting.art, GL.sliders), value: wordOf(c.setting, c.now), sub: fill(W.was, { was: wordOf(c.setting, c.was) }), tone: 'warn' }));
     below = whatOf(S, D, X, key);
     if (changedOf(key)) acts.push(act(D, 'stage', { estStage: key }, { primary: true }));
   } else {
     head = headOf({ glyph: A.glyph, pic: picHtml(D, A.art, A.glyph, 'medal-img'), title: A.word, sub: A.about, tone: 'blue' });
     below = controlsOf(S, D, E);
-    tiles.push(tile('e-now', { word: T.now.word, glyph: T.now.glyph, pic: picHtml(D, D.kinds.areas[cloudId(D)].art, 'cloud'), value: fill(W.month, { n: usd(X.now.month) }), sub: E.hours > 0 && X.now.phase ? fill(W.when.peak, { h: E.hours, load: X.now.phase.word }) : W.when.rest }));
+    tiles.push(tile('e-now', { word: T.now.word, glyph: T.now.glyph, pic: picHtml(D, D.kinds.areas[cloudId(D)].art, GL.cloud), value: fill(W.month, { n: usd(X.now.month) }), sub: E.hours > 0 && X.now.phase ? fill(W.when.peak, { h: E.hours, load: X.now.phase.word }) : W.when.rest }));
     tiles.push(tile('e-est', { word: T.est.word, glyph: T.est.glyph, value: fill(W.month, { n: usd(X.est.month) }), sub: fill(W.tot.est.sub, { basis: basisWord(D, E.basis), n: X.changed.length }) }));
     tiles.push(tile('e-diff', { word: T.diff.word, glyph: T.diff.glyph, value: signed(diff), sub: Math.round(diff) === 0 ? W.tot.diff.same : fill(W.tot.diff[way(diff)], { pct: Math.abs(X.now.month ? Math.round((diff / X.now.month) * 100) : 0) }), tone: way(diff) === 'up' ? 'warn' : way(diff) === 'down' ? 'ok' : 'plain' }));
     if (X.est.phase) tiles.push(tile('e-peak', { word: T.peak.word, glyph: T.peak.glyph, value: fill(T.peak.value, { now: metOf(X.now.phase), est: metOf(X.est.phase), n: Object.keys(X.est.phase.classes).length }), sub: fill(T.peak.sub, { now: X.now.phase.pods, est: X.est.phase.pods, load: X.est.phase.word }), tone: metOf(X.est.phase) === Object.keys(X.est.phase.classes).length ? 'ok' : 'warn', go: { sel: null } }));
@@ -327,11 +328,11 @@ export function estimatePopupOf(S, D, t) {
   const W = D.surface.estimate, Pw = W.popup, X = estimateOf(S, D), { kind, key } = partOf(t);
   /** @type {[string, string][]} */
   const rows = [];
-  let title = key ?? '', pic = icon('receipt'), open = Pw.open;
+  let title = key ?? '', pic = icon(GL.receipt), open = Pw.open;
   const terms = (/** @type {any} */ l) => (l?.on ? l.terms.map((/** @type {any} */ x) => `${x.word}: ${usd2(x.amount)}`).join('\n') : W.none);
   if (kind === 'line' && key) {
     const { a, b } = lineOf(X, key), l = b?.on ? b : a;
-    title = l.word; pic = picHtml(D, l.art, l.glyph ?? 'receipt');
+    title = l.word; pic = picHtml(D, l.art, l.glyph ?? GL.receipt);
     rows.push([W.today, `${a?.on ? fill(W.month, { n: usd(a.month) }) : W.none}\n${terms(a)}`], [W.estimated, `${b?.on ? fill(W.month, { n: usd(b.month) }) : W.none}\n${terms(b)}`]);
     const assumed = l.terms.filter((/** @type {any} */ x) => x.price.assumed && !x.price.read), read = l.terms.filter((/** @type {any} */ x) => x.price.read);
     rows.push([Pw.priced, read.length === l.terms.length ? fill(W.line.read, { service: [...new Set(read.map((/** @type {any} */ x) => x.price.sku.service))].join(', '), sku: read.map((/** @type {any} */ x) => x.price.sku.word).join('; '), capability: D.scale.bill.reads.capability }) : assumed.length ? W.line.assumed : fill(W.line.from, { from: [...new Set(l.terms.map((/** @type {any} */ x) => x.price.from).filter(Boolean))].join(', ') })]);
