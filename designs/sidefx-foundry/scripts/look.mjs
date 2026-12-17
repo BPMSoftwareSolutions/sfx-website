@@ -8,8 +8,10 @@
  *     [--beats 4,9]     only these beats of a beats-<scene> look (counted from 1)
  *     [--width 1440] [--height 900]
  *     [--probe '<expression>']   printed after each shot, evaluated in the page (a layout measured, a value read)
- *     [--press 'cam:zoom-in,drag|.fy-canvas|-120|0,…']   after each beat's shot, each step with the browser's own mouse, a shot after
- *                       each: a target (data-t) pressed at its middle, or drag|<selector>|dx|dy (pressed, moved held, released)
+ *     [--press 'cam:zoom-in,drag|.fy-canvas|-120|0,key|ctrl+s,type|x,…']   after each beat's shot, each step with the browser's own mouse
+ *                       and keyboard, a shot after each: a target (data-t) pressed at its middle, drag|<selector>|dx|dy (pressed, moved
+ *                       held, released), key|<chord> (ctrl, shift, alt and meta held while the key goes down and up, where the focus is)
+ *                       or type|<text> (typed where the focus is)
  *     [--bleed]         after each shot, every run of words that leaves the box that holds it (the nearest ancestor with a border or a
  *                       background): spilling over its edge, or cut by it with no ellipsis; and whether the circuit stands whole in its
  *                       canvas (its viewBox holds the whole drawing) with no scroll; and a column or panel pushed sideways by what it holds. Words a
@@ -43,7 +45,7 @@ const themes = themeArg === 'both' ? ['dark', 'light'] : [themeArg];
 const scenes = JSON.parse(fs.readFileSync(path.join(DESIGN, 'data/uses.json'), 'utf8')).uses.map((/** @type {any} */ u) => u.scene).filter(Boolean);
 const beatsOf = (/** @type {string} */ id) => JSON.parse(fs.readFileSync(path.join(DESIGN, `data/scenes/${id}.json`), 'utf8')).chapters.flatMap((/** @type {any} */ c) => c.beats);
 
-/** @typedef {{ evaluate: (s: string) => Promise<any>, until: (s: string, ms?: number) => Promise<any>, sleep: (ms: number) => Promise<void>, goto: (u: string) => Promise<void>, mouse: (k: string, x: number, y: number) => Promise<void>, screenshot: (f: string) => Promise<void>, errors: string[], close: () => Promise<void>, base: string, theme: string }} Page */
+/** @typedef {{ evaluate: (s: string) => Promise<any>, until: (s: string, ms?: number) => Promise<any>, sleep: (ms: number) => Promise<void>, goto: (u: string) => Promise<void>, mouse: (k: string, x: number, y: number) => Promise<void>, key: (kind: string, key: string, modifiers?: number) => Promise<void>, type: (text: string) => Promise<void>, screenshot: (f: string) => Promise<void>, errors: string[], close: () => Promise<void>, base: string, theme: string }} Page */
 
 const SEEN = `JSON.stringify({
   view: document.querySelector('.viewbar .seg .seg-b.on[data-t^="view:"]')?.getAttribute('data-t') ?? '',
@@ -120,8 +122,14 @@ const BLEED = `JSON.stringify((() => {
 })())`;
 const ready = `!!document.querySelector('#fy .viewbar') || !!document.querySelector('#review h1')`;
 
-/** A step with the browser's own mouse: a target pressed at its middle, or a drag by dx, dy. @param {Page} page @param {string} step */
+/** A step with the browser's own mouse and keyboard: a target pressed at its middle, a drag by dx, dy, a chord, or text typed. @param {Page} page @param {string} step */
 async function act(page, step) {
+  if (step.startsWith('key|')) {
+    const parts = step.slice(4).split('+'), key = /** @type {string} */ (parts.pop()), mods = parts.reduce((m, p) => m | ({ alt: 1, ctrl: 2, meta: 4, shift: 8 })[/** @type {'alt'} */ (p.toLowerCase())], 0);
+    await page.key('keyDown', key, mods); await page.key('keyUp', key, mods);
+    return;
+  }
+  if (step.startsWith('type|')) { await page.type(step.slice(5)); return; }
   const [kind, sel, dx, dy] = step.startsWith('drag|') ? step.split('|') : ['press', `[data-t="${step}"]`, '0', '0'];
   const at = await page.evaluate(`(() => { const e = document.querySelector(${JSON.stringify(sel)}); if (!e) return null; e.scrollIntoView({ block: 'nearest' }); const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })()`);
   if (!at) { console.log(`  ${step}: nothing to press`); return; }
