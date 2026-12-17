@@ -21,6 +21,13 @@
       "as": "block"
     },
     {
+      "box": ".fy-tree",
+      "holds": "frame",
+      "about": "The repository tree beside the page: its width is its splitter's, and paths scroll inside it.",
+      "as": "panel",
+      "variable": "--fy-tree"
+    },
+    {
       "box": ".fy-evidence",
       "holds": "frame",
       "about": "The sidebar's evidence: the SEJ behind what is pressed, its height its splitter's, the agent's turns below it.",

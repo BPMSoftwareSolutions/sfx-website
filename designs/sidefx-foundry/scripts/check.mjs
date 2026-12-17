@@ -50,6 +50,38 @@ for (const [id, w] of Object.entries(D.writings)) {
 // ---------------------------------------------------------------- every file accounted for
 ok(D.measures.placed === D.measures.files, `placed ${D.measures.placed} of ${D.measures.files}`);
 ok(D.repository.areas.reduce((a, /** @type {any} */ x) => a + x.count, 0) === D.repository.files, 'every file in exactly one area');
+{
+  const tree = D.repository.tree, leaves = /** @type {any[]} */ ([]);
+  /** @param {any[]} nodes @param {string} parent */
+  const walk = (nodes, parent = '') => {
+    let filesStarted = false;
+    /** @type {Record<string, string>} */ const prior = {};
+    for (const x of nodes) {
+      ok(x.path === (parent ? `${parent}/${x.name}` : x.name), `${x.path}: its tree path agrees with its parent and name`);
+      if (x.kind === 'file') { filesStarted = true; leaves.push(x); }
+      else { ok(!filesStarted, `${x.path}: a folder follows files in folders-first order`); walk(x.children, x.path); }
+      if (prior[x.kind]) ok(prior[x.kind].localeCompare(x.name, 'en', { sensitivity: 'base' }) <= 0, `${x.path}: same-kind siblings follow the declared case-insensitive order`);
+      prior[x.kind] = x.name;
+    }
+  };
+  walk(tree.nodes);
+  leaves.sort((a, b) => a.at - b.at);
+  assert.deepEqual(leaves.map((x) => x.path), D.repository.paths, 'the tree holds every listed file once and in its indexed source order'); n++;
+  ok(tree.files === D.repository.files && tree.source.pointer === '/files' && tree.source.commit === D.repository.commit && tree.source.taken === D.repository.taken && tree.source.by === D.repository.by, 'the explorer tree cites the exact repository inventory and commit');
+  ok(leaves.every((x, i) => x.at === i && x.path.split('/').at(-1) === x.name), 'every tree leaf retains its exact inventory index and filename');
+  const folders = [...new Set(D.repository.paths.flatMap((/** @type {string} */ p) => p.split('/').slice(0, -1).map((/** @type {string[]} */ _, i, xs) => xs.slice(0, i + 1).join('/'))))];
+  const fullTree = { ...initial(D, 'connect'), read: true, view: 'repository', tree: true, dock: true, open: folders };
+  const fullHtml = shellHtml(D, fullTree), shown = [...fullHtml.matchAll(/data-t="file:([^"]+)"/g)].map((m) => m[1]);
+  assert.deepEqual(shown.slice().sort(), D.repository.paths.slice().sort(), 'the opened explorer draws every file path exactly once'); n++;
+  ok(fullHtml.includes('role="tree"') && /role="treeitem"[^>]*aria-level="1"/.test(fullHtml), 'the explorer exposes a hierarchical, keyboard-addressable tree');
+  const opened = apply(D, { ...initial(D, 'connect'), read: true, view: 'estate', tree: false }, `open:${D.repository.id}`);
+  ok(opened.tree && shellHtml(D, opened).includes('class="fy-tree"'), 'opening a repository shows its explorer even if it was hidden before');
+  const unretained = D.repository.paths.find((/** @type {string} */ p) => !D.repository.kept.some((/** @type {any} */ k) => k.path === p));
+  const unretainedAt = D.repository.paths.indexOf(unretained), unretainedHtml = shellHtml(D, apply(D, fullTree, `file:${unretained}`));
+  ok(unretainedHtml.includes(`data/repos/${D.repository.id}.json /files/${unretainedAt}`) && unretainedHtml.includes(D.surface.explorer.inventoryOnly), 'an inventory-only file shows its exact source pointer and says its content was not retained');
+  const retainedHtml = shellHtml(D, apply(D, fullTree, `file:${D.code.file}`));
+  ok(retainedHtml.includes(D.code.digest) && retainedHtml.includes(`data/repos/${D.repository.id}.json /files/${D.repository.paths.indexOf(D.code.file)}`), 'a retained file shows its digest beside its exact inventory pointer');
+}
 
 // ---------------------------------------------------------------- faithful modules, and the rule the differences taught
 for (const w of Object.values(D.writings)) for (const k of D.cases.cases) {

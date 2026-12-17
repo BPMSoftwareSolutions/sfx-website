@@ -25,6 +25,7 @@ import { canonical } from '../../circuit-maintenance/js/declaration.js';
 import { cmDrawing } from '../../coding-agent/scripts/programs.mjs';
 import { writeMethod, writeModules, kebab } from '../js/writer.js';
 import { methodOf, typeOf } from '../js/java.js';
+import { fileTreeOf } from '../js/file-tree.js';
 
 export const DESIGN = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const DESIGNS = path.resolve(DESIGN, '..');
@@ -281,6 +282,11 @@ export function bundle() {
     id: repo.id, commit: repo.commit, taken: repo.taken, by: repo.by, capability: repo.capability, files: repo.files.length,
     // The listing as git gave it, each path at its index (the explorer's tree), and the files whose content was read and kept by digest.
     paths: repo.files, kept: repo.copied,
+    tree: {
+      source: { record: `data/repos/${repo.id}.json`, pointer: '/files', commit: repo.commit, taken: repo.taken, by: repo.by },
+      files: repo.files.length,
+      nodes: fileTreeOf(repo.files, surface.explorer.behavior.order),
+    },
     areas: areas.map((/** @type {any} */ a, /** @type {number} */ at) => ({ id: a.id, at, word: a.word, glyph: a.glyph, match: a.match, becomes: a.becomes, count: a.files.length, files: a.files })),
     ways, entries,
     operations: repo.operations, depends: subject.depends,
@@ -288,6 +294,7 @@ export function bundle() {
     calls: repo.operations.map((/** @type {any} */ o) => o.op).filter((/** @type {string} */ op) => writings[/** @type {string} */ (roles.first)].sources[writings[/** @type {string} */ (roles.first)].root].steps.some((/** @type {any} */ st) => String(st.provider).endsWith(`.${op}`))),
     language: org.repositories.find((/** @type {any} */ r) => r.name === repo.id)?.language ?? null,
   };
+  hold(ajv, 'file-tree', repository.tree, `data/repos/${repo.id}.json /files`);
 
   // ---------------------------------------------------------------- the measures
 

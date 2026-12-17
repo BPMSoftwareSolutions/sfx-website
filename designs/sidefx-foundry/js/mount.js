@@ -68,9 +68,36 @@ app.addEventListener('input', (ev) => {
   if (el.dataset.live) render();
 });
 document.addEventListener('keydown', (ev) => {
-  const tag = /** @type {HTMLElement} */ (ev.target).tagName;
+  const target = /** @type {HTMLElement} */ (ev.target), tag = target.tagName;
   if (ev.key === 'Escape' && document.body.classList.contains('fy-expanded')) { cam.command('expand'); return; }
   if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+  const row = /** @type {HTMLElement | null} */ (target.closest('.fy-tree [role="treeitem"][data-tree-path]'));
+  if (row) {
+    const keys = D.surface.explorer.behavior.keys, rows = [...app.querySelectorAll('.fy-tree [role="treeitem"][data-tree-path]')];
+    const focus = (/** @type {Element | null} */ node, /** @type {string} */ action) => {
+      if (!node) return;
+      ev.preventDefault();
+      if (!action) return;
+      if (hooks.guard && !hooks.guard(action)) return;
+      dispatch(action);
+      [...app.querySelectorAll('.fy-tree [role="treeitem"][data-tree-path]')].find((x) => x.getAttribute('data-tree-path') === node.getAttribute('data-tree-path'))?.focus();
+    };
+    const i = rows.indexOf(row), path = row.getAttribute('data-tree-path') ?? '', parent = row.getAttribute('data-tree-parent') ?? '';
+    if (ev.key === keys.next) { focus(rows[i + 1] ?? null, rows[i + 1] ? `tree-focus:${rows[i + 1].getAttribute('data-t')}` : ''); return; }
+    if (ev.key === keys.previous) { focus(rows[i - 1] ?? null, rows[i - 1] ? `tree-focus:${rows[i - 1].getAttribute('data-t')}` : ''); return; }
+    if (ev.key === keys.expand && row.getAttribute('data-tree-kind') === 'dir') {
+      if (row.getAttribute('aria-expanded') !== 'true') focus(row, row.dataset.t ?? '');
+      else { const child = rows.find((x) => x.getAttribute('data-tree-parent') === path); focus(child ?? null, child ? `tree-focus:${child.getAttribute('data-t')}` : ''); }
+      return;
+    }
+    if (ev.key === keys.collapse) {
+      if (row.getAttribute('data-tree-kind') === 'dir' && row.getAttribute('aria-expanded') === 'true') focus(row, row.dataset.t ?? '');
+      else if (parent) { const ancestor = rows.find((x) => x.getAttribute('data-tree-path') === parent); focus(ancestor ?? null, ancestor ? `tree-focus:${ancestor.getAttribute('data-t')}` : ''); }
+      else return;
+      return;
+    }
+    if (ev.key === keys.activate || ev.key === keys.space) { ev.preventDefault(); const action = row.getAttribute('data-t') ?? ''; if (!hooks.guard || hooks.guard(action)) dispatch(action); return; }
+  }
   if (player?.key(ev)) return;
   if (ev.key === 'Escape') player?.leave();
 });

@@ -181,9 +181,42 @@
           ]
         },
         {
+          "id": "source",
+          "say": "You follow the implementation's path in the same tree. Its exact file record and retained digest accompany the code and circuit when you open the inspection.",
+          "do": [
+            {
+              "click": "tree:collapse"
+            },
+            {
+              "click": "dir:src"
+            },
+            {
+              "click": "dir:src/main"
+            },
+            {
+              "click": "dir:src/main/java"
+            },
+            {
+              "click": "dir:src/main/java/com/sidefx/consumer"
+            },
+            {
+              "click": "dir:src/main/java/com/sidefx/consumer/workbench"
+            },
+            {
+              "click": "file:src/main/java/com/sidefx/consumer/workbench/WorkbenchService.java"
+            },
+            {
+              "click": "open-file:src/main/java/com/sidefx/consumer/workbench/WorkbenchService.java"
+            }
+          ]
+        },
+        {
           "id": "group",
           "say": "You press its tests. Every file the rule puts in that area is listed, and they're the evidence the cases will come from.",
           "do": [
+            {
+              "click": "view:repository"
+            },
             {
               "click": "area:tests"
             },

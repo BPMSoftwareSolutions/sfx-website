@@ -148,7 +148,7 @@ The page's state is the design's `js/view.js`: `initial`, `begin` (the agent's t
 
 ### 12. No frozen panels
 
-The page declares its panels in `data/look.json` `panels`: the dock, which is the sidebar (`--fy-dock`, edge `left`), the sidebar's evidence above the agent's turns (`--fy-ev`, edge `bottom`) and the circuit (`--fy-circ`, edge `bottom`); the original code takes the rest beneath the circuit. No region's share is written as a number: every frame of `foundry.css` is declared in the foundry's `data/fit.json` as a panel, sized by its variable, or a block. Each is resized by the one splitter, hidden and brought back, and keeps its size. The player's panel is the design's own and is not taken. Every drawing stands on a canvas the camera fits; none scrolls.
+The page declares its panels in `data/look.json` `panels`: the dock, which is the sidebar (`--fy-dock`, edge `left`), the explorer (`--fy-tree`, edge `left`, decision 16), the sidebar's evidence above the agent's turns (`--fy-ev`, edge `bottom`) and the circuit (`--fy-circ`, edge `bottom`); the original code takes the rest beneath the circuit. No region's share is written as a number: every frame of `foundry.css` is declared in the foundry's `data/fit.json` as a panel, sized by its variable, or a block. Each is resized by the one splitter, hidden and brought back, and keeps its size. The player's panel is the design's own and is not taken. Every drawing stands on a canvas the camera fits; none scrolls.
 
 **Reason:** the owner, 2026-12-11: “the UI should never have frozen panels or frozen sidebars that the user can't resize.”
 
@@ -211,9 +211,23 @@ live-circuit/circuit/
 
 The design's player, review page, `scripts/` and screenshots are not served. The shell's words are `navigation.json`'s, and the design's `shell`, `player` and `panels` words are its own pages'.
 
+### 16. The repository's explorer, on the right, as VS Code draws it
+
+Once a repository is read, its explorer stands on the right, between the work and the sidebar, on every view: every path the listing holds (`data/repos/<id>.json` `files`, as git listed them), in a tree as VS Code draws one. Folders come first, then files, each sorted by name. A chain of folders holding one folder and no file is one row (VS Code's compact folders), pressed as its last folder, with indent guides. Each file wears the glyph of the area the accounting's first matching rule puts it in. It also wears the marks of what the reading did with it, each from the data (`surface.json` `explorer.marks`): the file whose method is converted, a file kept by digest, the tests the cases come from, and how many Host operations and ways in it holds; a folder holding a marked file wears a dot. The file the page is about stands highlighted, as VS Code's open editor does, with its folders opened. What is pressed anywhere else lights the files it is drawn from (an operation's, an area's, a way in's, a test's), opening their folders while they number at most `look.json` `explorer.reveal`. The head holds Reveal (when a lit file's folder is closed), Collapse every folder (when one is open) and Hide; under it the repository and its commit (`look.json` `explorer.commit` characters), and a filter by name or path that draws as it is typed; the foot, the count shown of the count listed and what listed them, when. The explorer is a panel (`explorer`, `--fy-tree`, edge `left`): resized by the splitter, hidden by the top bar's Explorer or its own close, and brought back, its size kept. A file pressed shows in the sidebar its record at its pointer (`data/repos/<id>.json /files/<i>`: its area, the Host operations and ways in it holds, and, for a kept file, where it is kept, its digest and its lines), the area's rule, and the process that listed it (`read-source-repository`, with what took it and when); a kept file's content follows, in colour. A folder pressed opens or closes, and shows what the listing holds under it, by area. Nothing in the explorer is typed: every row is a path of the listing, and every mark a fact of the data.
+
+**Reason:** the owner, 2026-12-16: “when we open a repository, a side panel on the right should contain a tree view of the repository just like VS Code. The engineer needs to be comfortable in the platform just like using VS Code as a code editor so that there is always a clear connection to the files in the repository. That's how we keep the UI/UX and data we're retrieving honest, while at the same time enabling adoption and diffusion for engineers.”
+
 ## Everything the design draws
 
 Build every item, in both apps and both themes. Each is in the design's data and its `js/view.js`.
+
+**The explorer** (decision 16), on every view once a repository is read:
+
+- The head: the title, Reveal, Collapse every folder and Hide; the top bar's Explorer toggle beside the agent's.
+- The repository and its commit, pressed for its record; the filter by name or path, drawing as it is typed, and its empty state.
+- The tree: every path of the listing, folders first, compact folders, indent guides, each file its area's glyph and its marks, a folder's dot, the open file highlighted, the lit files, the selected row.
+- The foot: the count shown of the count listed, and what listed them, when.
+- A file pressed: its record, its area's rule, the process, and a kept file's content in colour; a folder pressed: what it holds, by area.
 
 **Estate:**
 
@@ -261,7 +275,7 @@ Build every item, in both apps and both themes. Each is in the design's data and
 
 The owner, 2026-12-12: “There needs to be a clear mapping in the documentation that captures all design scenes and screens, and how they need to be integrated in sfx-platform with complete traceability and validation in a data-driven approach (JSON schema and contracts) so that when the sfx-platform agent is done with a specific integration plan, it can validate that all scenes and screens are covered (leveraging screenshots, logs, contracts, css, etc.).”
 
-This plan's coverage map names every scene of the foundry design, with every chapter, beat and hook, the screens they end on, the captures each screen needs (both apps and both themes at 1600 × 1000, and each scene's last screen at a phone's width), the page's <!--fact:panels-->three<!--/fact--> panels, the contracts and the stylesheet taken from the design, each by id and digest, and the kernel every provider must stand under. It is generated from the design's data, so its counts are the design's: <!--fact:beats-->42<!--/fact--> beats and <!--fact:captures-->50<!--/fact--> captures. sfx-website's [`docs/integration/`](integration/README.md) holds its contracts, the verifier and a worked example of the ledger.
+This plan's coverage map names every scene of the foundry design, with every chapter, beat and hook, the screens they end on, the captures each screen needs (both apps and both themes at 1600 × 1000, and each scene's last screen at a phone's width), the page's <!--fact:panels-->four<!--/fact--> panels, the contracts and the stylesheet taken from the design, each by id and digest, and the kernel every provider must stand under. It is generated from the design's data, so its counts are the design's: <!--fact:beats-->43<!--/fact--> beats and <!--fact:captures-->50<!--/fact--> captures. sfx-website's [`docs/integration/`](integration/README.md) holds its contracts, the verifier and a worked example of the ledger.
 
 1. **Adopt the map** with the design, as `docs/coverage/foundry.json`.
 2. **Write the evidence as each step lands,** with `SFX_COVERAGE=foundry`:
@@ -273,18 +287,18 @@ This plan's coverage map names every scene of the foundry design, with every cha
 
 <!-- coverage:begin: written by docs/integration/scripts/coverage.mjs from docs/integration/plans/foundry.json and the designs' data. Do not edit it by hand: run the tool. -->
 
-**The map:** [`docs/integration/coverage/foundry.json`](integration/coverage/foundry.json), held to [its contract](integration/contracts/coverage.draft.schema.json). Map digest `sha256:7445990bce85dca62facea2737579304cd42a2a6047bd292fdcc64ac183ef2af`. Every count here is the map's, read from the designs' data; where other prose in this plan gives a different number, the map is right.
+**The map:** [`docs/integration/coverage/foundry.json`](integration/coverage/foundry.json), held to [its contract](integration/contracts/coverage.draft.schema.json). Map digest `sha256:57787b55612b017baea16dce3af74b58547c8bf7224c28e4ac2a487b1bb62d37`. Every count here is the map's, read from the designs' data; where other prose in this plan gives a different number, the map is right.
 
 | Design | Plays on | Replayed by | Scenes | Screens | Beats | With SEJ edits | The agent's | Hooks |
 |---|---|---|---|---|---|---|---|---|
-| `sidefx-foundry` | SideFX Foundry, a place of the one shell (`/circuit/estate-foundry`) | `live-circuit/circuit/estate-foundry/scenes.test.mjs` | 3 | 11 | 42 | 4 | 5 | 44 |
-| **All** | | | 3 | 11 | 42 | 4 | 5 | 44 |
+| `sidefx-foundry` | SideFX Foundry, a place of the one shell (`/circuit/estate-foundry`) | `live-circuit/circuit/estate-foundry/scenes.test.mjs` | 3 | 11 | 43 | 4 | 5 | 49 |
+| **All** | | | 3 | 11 | 43 | 4 | 5 | 49 |
 
 **Every scene, and the screens it ends its chapters on, in order.** A scene's screen is reached by replaying the scene through that chapter's last beat.
 
 | Scene | Screens (chapters) | Beats | With SEJ edits | The agent's |
 |---|---|---|---|---|
-| `sidefx-foundry/connect`: Connect the organization, and account for every repository | `empty` · `accounted` · `start` | 12 | 0 | 2 |
+| `sidefx-foundry/connect`: Connect the organization, and account for every repository | `empty` · `accounted` · `start` | 13 | 0 | 2 |
 | `sidefx-foundry/reconstruct`: Reconstruct the approval: from its ways in to its modules | `ways` · `read` · `selection` · `modules` | 16 | 3 | 1 |
 | `sidefx-foundry/replace`: Prove the modules against the original, and replace it | `cases` · `run` · `rule` · `replace` | 14 | 1 | 2 |
 
@@ -292,7 +306,7 @@ This plan's coverage map names every scene of the foundry design, with every cha
 
 | Surface | Address | Drawn by | Look | Panels (variable) | Screens |
 |---|---|---|---|---|---|
-| SideFX Foundry, a place of the one shell | `/circuit/estate-foundry` | `live-circuit/circuit/estate-foundry.html` | `live-circuit/circuit/estate-foundry/foundry.css` | `dock` (`--fy-dock`) · `evidence` (`--fy-ev`) · `circuit` (`--fy-circ`) | 11 |
+| SideFX Foundry, a place of the one shell | `/circuit/estate-foundry` | `live-circuit/circuit/estate-foundry.html` | `live-circuit/circuit/estate-foundry/foundry.css` | `dock` (`--fy-dock`) · `explorer` (`--fy-tree`) · `evidence` (`--fy-ev`) · `circuit` (`--fy-circ`) | 11 |
 
 **The captures.** every screen: the web app and the desktop app, Dark and Light, 1600 × 1000. each scene's last screen: the web app, Dark and Light, 390 × 844. 50 captures in all.
 

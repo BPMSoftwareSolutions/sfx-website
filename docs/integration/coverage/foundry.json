@@ -14,7 +14,7 @@
     {
       "id": "sidefx-foundry",
       "scenes": 3,
-      "digest": "sha256:cb217835d0db28f3004e6bfc2a5a94942e0f56eef55f167961ebeb205a7ec445"
+      "digest": "sha256:a3391685b41962587fb58399c850fa1839bc8db00d334c5fc3e5612c0c9d594c"
     }
   ],
   "surfaces": [
@@ -35,6 +35,15 @@
           "min": 300,
           "max": 900,
           "size": 360
+        },
+        {
+          "id": "explorer",
+          "selector": "#fy .fy-tree",
+          "edge": "left",
+          "variable": "--fy-tree",
+          "min": 200,
+          "max": 720,
+          "size": 300
         },
         {
           "id": "evidence",
@@ -65,7 +74,7 @@
       "title": "Connect the organization, and account for every repository",
       "surface": "estate-foundry",
       "replay": "live-circuit/circuit/estate-foundry/scenes.test.mjs",
-      "digest": "sha256:9e083f39cddb8e01f88830eb25a5fbee631f8071fcfa004f4361d66c7692d86b",
+      "digest": "sha256:189c1cc4a76133ab7ba305f920eaf16eb49fe4fde778c656c35fdc8fd5cd80ab",
       "chapters": [
         {
           "id": "empty",
@@ -166,6 +175,18 @@
               "hooks": [
                 "repo:sfx-springboot",
                 "open:sfx-springboot"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "sidefx-foundry/connect/start/files",
+              "hooks": [
+                "dir:src",
+                "dir:src/test",
+                "dir:src/test/java/com/sidefx/consumer",
+                "dir:src/test/java/com/sidefx/consumer/workbench",
+                "file:src/test/java/com/sidefx/consumer/workbench/ConsumerPersistenceTest.java"
               ],
               "keys": [],
               "sej": 0
@@ -1129,12 +1150,12 @@
       {
         "design": "sidefx-foundry",
         "name": "surface",
-        "digest": "sha256:e2cd8e13fdc287930fee60355e56cfeb412e02f1729f8697ca48f839d3ca3eb1"
+        "digest": "sha256:bf6831aec01ea2489cbf437293bc34554383ea0a076f94a396c9520684081f65"
       },
       {
         "design": "sidefx-foundry",
         "name": "look",
-        "digest": "sha256:7c777361f2e74558ff8b94ff20ca43648d596e12c28cb3aa2ed26e4444f62c5d"
+        "digest": "sha256:a2b6ca312f0f06244d127d6fa174ad038ce9d66c823a54b0871aa970f6dcdf60"
       },
       {
         "design": "sidefx-foundry",
@@ -1161,7 +1182,7 @@
       {
         "design": "sidefx-foundry",
         "name": "styles/foundry.css",
-        "digest": "sha256:64c11e58fb3349dd55b037d006bf4af06a569232c948d385089f5c87a14bba4b"
+        "digest": "sha256:8f18aeb048bfeae565681420d9853a37a07dcb7de9cf1d8f4f61fbc1d3c251b2"
       }
     ]
   },
@@ -1233,13 +1254,13 @@
   "totals": {
     "scenes": 3,
     "chapters": 11,
-    "beats": 42,
+    "beats": 43,
     "sej": 4,
     "agent": 5,
-    "hooks": 44,
+    "hooks": 49,
     "screens": 11,
     "captures": 50,
-    "panels": 3,
+    "panels": 4,
     "contracts": 14,
     "styles": 1,
     "kernels": 50

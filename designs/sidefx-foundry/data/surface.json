@@ -535,6 +535,25 @@
     "count": "{n} of {all} files",
     "listed": "Listed by {by} on {taken}",
     "none": "No path holds {q}",
+    "source": "{record} {pointer}",
+    "inventoryOnly": "Only this path was included in the inventory. Its file contents were not retained in this design.",
+    "retainedUnavailable": "The repository record says this content was retained, but this design has no line copy to display.",
+    "open": "Open code, circuit, and SEJ",
+    "behavior": {
+      "folderActivation": "toggle-and-inspect",
+      "fileActivation": "select-source-record",
+      "selection": "single",
+      "order": "folders-first-case-insensitive",
+      "filter": "case-insensitive-path-substring",
+      "keys": {
+        "next": "ArrowDown",
+        "previous": "ArrowUp",
+        "collapse": "ArrowLeft",
+        "expand": "ArrowRight",
+        "activate": "Enter",
+        "space": " "
+      }
+    },
     "marks": {
       "converted": {
         "letter": "C",
