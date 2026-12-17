@@ -44,7 +44,8 @@ if (what === 'org') {
     }))
     // Named ones by name; the private ones after them, by language and size, so the order never says which is which.
     .sort((/** @type {any} */ a, /** @type {any} */ b) => (Number(!a.name) - Number(!b.name)) || (a.name ?? '').localeCompare(b.name ?? '') || String(a.language).localeCompare(String(b.language)) || a.kb - b.kb);
-  write('data/org.json', { $schema: '../contracts/org.draft.schema.json', id: org, provider: 'github', taken: today, by: 'gh repo list', repositories });
+  // The process the listing stands for in the product (the catalogue's capability), and the command that took it here.
+  write('data/org.json', { $schema: '../contracts/org.draft.schema.json', id: org, provider: 'github', capability: 'list-source-repositories', taken: today, by: 'gh repo list', repositories });
   console.log(`data/org.json: ${repositories.length} repositories, ${repositories.filter((/** @type {any} */ r) => r.name).length} named`);
 } else if (what === 'repo') {
   const [checkout, id, ...files] = rest;
@@ -89,7 +90,7 @@ if (what === 'org') {
   }
   write(`data/repos/${id}.json`, {
     $schema: '../../contracts/repo.draft.schema.json',
-    id, commit, taken: today, by: 'git ls-files',
+    id, commit, capability: 'read-source-repository', taken: today, by: 'git ls-files',
     files: listed,
     copied,
     types,

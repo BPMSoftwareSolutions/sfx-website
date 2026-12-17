@@ -13,7 +13,8 @@
     "copied",
     "types",
     "operations",
-    "sites"
+    "sites",
+    "capability"
   ],
   "properties": {
     "$schema": {
@@ -174,6 +175,11 @@
           }
         }
       }
+    },
+    "capability": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "description": "The process this record stands for in the product: the catalogue's capability whose run gives it (its run's id and output are the evidence there)."
     }
   }
 }

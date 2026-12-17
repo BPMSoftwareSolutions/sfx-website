@@ -35,7 +35,7 @@ export function initial(D, id) {
     connected: !!st.connected, granting: false, discovered: !!st.discovered, read: !!st.read,
     writing: st.writing ?? D.roles.first, source: D.writings[D.roles.first].root, sel: /** @type {string | null} */ (null), line: /** @type {number | null} */ (null),
     proposed: !!st.proposed, decisions: /** @type {Record<string, string>} */ ({ ...(st.decisions ?? {}) }), ran: /** @type {string[]} */ ([...(st.ran ?? [])]),
-    kase: /** @type {string | null} */ (null), tie: /** @type {string | null} */ (null), learned: !!st.learned, authorized: false, replaced: false, pick: /** @type {string | null} */ (null), quiet: false,
+    kase: /** @type {string | null} */ (null), tie: /** @type {string | null} */ (null), learned: !!st.learned, authorized: false, replaced: false, pick: /** @type {string | null} */ (null), quiet: false, focus: /** @type {string | null} */ (null),
   };
 }
 
@@ -70,29 +70,31 @@ export function apply(D, s, t) {
   switch (kind) {
     case 'agent': return { ...s, dock: !s.dock };
     case 'ask': return { ...s, said: [...s.said, { you: true, says: s.form.ask ?? '' }], form: { ...s.form, ask: '' } };
-    case 'view': return { quiet: false, ...s, view: id, sel: null, line: null, tie: null, pick: null, dock: id === 'inspect' ? true : s.dock };
+    case 'view': return { focus: null, quiet: false, ...s, view: id, sel: null, line: null, tie: null, pick: null, dock: id === 'inspect' ? true : s.dock };
     case 'connect': return { ...s, granting: !s.granting };
     case 'grant': return { ...s, granting: false, connected: true };
-    case 'repo': return id === D.repository.id && s.read ? { ...s, view: 'repository', sel: null } : s;
-    case 'chip': return { quiet: false, ...s, view: 'inspect', source: D.writings[D.roles.first].root, writing: s.view === 'repository' ? D.roles.first : s.writing, sel: null, line: null, pick: null, dock: true };
+    // Everything drawn is selectable: pressed, the sidebar shows the record it is drawn from and the process that produced it.
+    case 'repo': case 'lane': case 'measure': case 'dep': case 'area': case 'op': case 'credit': case 'test': case 'pin': case 'guide': return { ...s, focus: s.focus === t ? null : t, dock: true, quiet: false };
+    case 'open': return { ...s, view: 'repository', sel: null, pick: null, focus: null, quiet: false };
+    case 'chip': return { focus: null, quiet: false, ...s, view: 'inspect', source: D.writings[D.roles.first].root, writing: s.view === 'repository' ? D.roles.first : s.writing, sel: null, line: null, pick: null, dock: true };
     // A chip is a circuit: pressed, the sidebar shows its source, whole.
-    case 'module': case 'way': return { quiet: false, ...s, pick: s.pick === id ? null : id, dock: true };
+    case 'module': case 'way': return { focus: null, quiet: false, ...s, pick: s.pick === id ? null : id, dock: true };
     case 'source': return { ...s, source: id, sel: null, line: null };
     case 'writing': { const w = D.writings[id]; return { ...s, writing: id, source: w.sources[s.source] ? s.source : w.root, sel: null, line: null }; }
-    case 'line': { const n = Number(id), parts = partsOfLine(D, s, n); return { quiet: false, ...s, line: n, sel: parts[0] ?? null, dock: true }; }
+    case 'line': { const n = Number(id); if (s.line === n) return { ...s, focus: null, line: null, sel: null }; const parts = partsOfLine(D, s, n); return { ...s, focus: null, line: n, sel: parts[0] ?? null, dock: true, quiet: false }; }
     // Any part of a circuit pressed: the sidebar shows the SEJ behind it.
-    case 'part': return { quiet: false, ...s, sel: s.sel === id ? null : id, line: null, dock: true };
+    case 'part': return { focus: null, quiet: false, ...s, sel: s.sel === id ? null : id, line: null, dock: true };
     // Close dismisses what the sidebar shows: the part or chip pressed, else the case, else the source's overview.
-    case 'close': return s.sel || s.line || s.pick ? { ...s, sel: null, line: null, pick: null } : s.kase && s.view === 'verify' ? { ...s, kase: null, tie: null } : { ...s, quiet: true };
+    case 'close': return s.focus ? { ...s, focus: null } : s.sel || s.line || s.pick ? { ...s, sel: null, line: null, pick: null } : s.kase && s.view === 'verify' ? { ...s, kase: null, tie: null } : { ...s, quiet: true };
     case 'propose': return { ...s, proposed: true, view: 'modules', writing: reached(D, { ...s, proposed: true }) };
     case 'accept': { const x = { ...s, decisions: { ...s.decisions, [id]: 'accepted' } }; return { ...x, writing: reached(D, x) }; }
     case 'decline': return { ...s, decisions: { ...s.decisions, [id]: 'declined' } };
-    case 'run': return { quiet: false, ...s, view: 'verify', ran: s.ran.includes(s.writing) ? s.ran : [...s.ran, s.writing], kase: s.kase ?? firstDiffer(D, s.writing) ?? D.cases.cases[0].id, tie: null, sel: null, dock: true };
-    case 'case': return { quiet: false, ...s, kase: id, tie: null, sel: null, dock: true };
-    case 'tie': return { quiet: false, ...s, tie: s.tie === id ? null : id, dock: true };
+    case 'run': return { focus: null, quiet: false, ...s, view: 'verify', ran: s.ran.includes(s.writing) ? s.ran : [...s.ran, s.writing], kase: s.kase ?? firstDiffer(D, s.writing) ?? D.cases.cases[0].id, tie: null, sel: null, dock: true };
+    case 'case': return s.kase === id ? { ...s, focus: null, kase: null, tie: null, sel: null } : { ...s, focus: null, quiet: false, kase: id, tie: null, sel: null, dock: true };
+    case 'tie': return { focus: null, quiet: false, ...s, tie: s.tie === id ? null : id, dock: true };
     case 'learn': { const x = { ...s, learned: true }; const w = reached(D, x); return { ...x, writing: w, ran: x.ran.includes(w) ? x.ran : [...x.ran, w], tie: null }; }
     case 'authorize': return { ...s, authorized: true, replaced: true };
-    case 'cam': case 'theme': case 'lane': case 'measure': case 'dep': case 'area': case 'op': case 'credit': case 'pin': case 'test': case 'said': return s;
+    case 'cam': case 'theme': return s;
     default: throw new Error(`no target ${t}`);
   }
 }
@@ -157,8 +159,10 @@ export function targets(D, s) {
   for (const m of D.surface.measures) out.add(`measure:${m.id}`);
   if (s.view === 'estate') {
     if (!s.connected) { out.add('connect'); if (s.granting) out.add('grant'); }
-    if (s.discovered) { for (const l of D.org.lanes) out.add(`lane:${l.language ?? 'none'}`); out.add(`repo:${D.repository.id}`); out.add(`dep:${D.repository.depends.repository}`); }
+    if (s.discovered) { for (const l of D.org.lanes) { out.add(`lane:${l.language ?? 'none'}`); for (const r of l.repositories) out.add(`repo:${r.name ?? `@${r.at}`}`); } out.add(`dep:${D.repository.depends.repository}`); for (const g of ['private', 'profiles']) out.add(`guide:${g}`); }
+    if (s.focus === `repo:${D.repository.id}` && s.read) out.add(`open:${D.repository.id}`);
   }
+  if (s.view !== 'estate' && s.focus) out.add('close');
   if (s.view === 'repository') { out.add('close'); for (const a of D.repository.areas) out.add(`area:${a.id}`); for (const w of D.repository.ways) out.add(`way:${w.id}`); out.add(`chip:${D.writings[D.roles.first].root}`); for (const o of D.repository.operations) out.add(`op:${o.op}`); out.add(`dep:${D.repository.depends.repository}`); }
   if (s.view === 'inspect') {
     const w = wOf(D, s);
@@ -326,14 +330,14 @@ function estatePage(D, s) {
     heads.push({ row, lang, lane });
     lane.repositories.forEach((/** @type {any} */ r, /** @type {number} */ i) => {
       const me = r.name === D.repository.id;
-      items.push({ id: r.name ?? `${lang}-${i}`, t: r.name ? `repo:${r.name}` : `lane:${lang}`, col: 1 + (i % L.cols), row: row + Math.floor(i / L.cols), title: r.name ?? W.private, sub: `${fill(W.kb, { kb: n(r.kb) })} · ${r.pushed}${r.archived ? ` · ${W.archived}` : ''}`, glyph: r.name ? (me && s.read ? D.surface.glyphs.group : reads ? D.surface.glyphs.repository : D.surface.glyphs.unread) : D.surface.glyphs.private, tone: me && s.read ? 'green' : reads ? 'info' : 'gold', on: me, mark: me && s.read ? W.reconstructed : '' });
+      items.push({ id: r.name ?? `${lang}-${i}`, t: `repo:${r.name ?? `@${r.at}`}`, on: s.focus === `repo:${r.name ?? `@${r.at}`}` || me, col: 1 + (i % L.cols), row: row + Math.floor(i / L.cols), title: r.name ?? W.private, sub: `${fill(W.kb, { kb: n(r.kb) })} · ${r.pushed}${r.archived ? ` · ${W.archived}` : ''}`, glyph: r.name ? (me && s.read ? D.surface.glyphs.group : reads ? D.surface.glyphs.repository : D.surface.glyphs.unread) : D.surface.glyphs.private, tone: me && s.read ? 'green' : reads ? 'info' : 'gold', mark: me && s.read ? W.reconstructed : '' });
     });
     row += Math.ceil(lane.repositories.length / L.cols);
   }
-  for (const h of heads) items.push({ id: `lane-${h.lang}`, t: `lane:${h.lang}`, col: 0, row: h.row, title: `${h.lane.language ?? W.noLanguage} · ${h.lane.repositories.length}`, sub: h.lane.reads ? fill(W.reads, { profiles: h.lane.reads.join(', ') }) : W.noProfile, glyph: h.lane.reads ? D.surface.glyphs.code : D.surface.glyphs.noProfile, tone: h.lane.reads ? 'green' : 'gold' });
+  for (const h of heads) items.push({ id: `lane-${h.lang}`, t: `lane:${h.lang}`, on: s.focus === `lane:${h.lang}`, col: 0, row: h.row, title: `${h.lane.language ?? W.noLanguage} · ${h.lane.repositories.length}`, sub: h.lane.reads ? fill(W.reads, { profiles: h.lane.reads.join(', ') }) : W.noProfile, glyph: h.lane.reads ? D.surface.glyphs.code : D.surface.glyphs.noProfile, tone: h.lane.reads ? 'green' : 'gold' });
   const b = board(D, items, s.read ? [{ from: D.repository.id, to: D.repository.depends.repository, tone: 'success', label: fill(W.depends, { n: D.measures.operations }) }] : [], { title: fill(W.title, { org: D.org.id }), look: L.board });
   const line = fill(W.line, { n: D.measures.repositories, named: D.measures.named, private: D.measures.repositories - D.measures.named, taken: D.org.taken });
-  return `<div class="fy-page">${measuresOf(D, s)}${lens('info', D.surface.glyphs.estate, fill(W.title, { org: D.org.id }), line, `<div class="fy-runh">${guide(D.surface.glyphs.private, W.privacy.title, W.privacy.about)}${guide(D.surface.glyphs.code, W.profiles.title, W.profiles.about)}${guide(D.surface.glyphs.connect, W.dep.title, W.dep.about, '', 'dep:sfx-api')}${camBar(D)}</div>${canvas('estate', b.w, b.h, b.svg, line)}`, 'fy-run')}</div>`;
+  return `<div class="fy-page">${measuresOf(D, s)}${lens('info', D.surface.glyphs.estate, fill(W.title, { org: D.org.id }), line, `<div class="fy-runh">${guide(D.surface.glyphs.private, W.privacy.title, W.privacy.about, s.focus === 'guide:private' ? 'on' : '', 'guide:private')}${guide(D.surface.glyphs.code, W.profiles.title, W.profiles.about, s.focus === 'guide:profiles' ? 'on' : '', 'guide:profiles')}${guide(D.surface.glyphs.connect, W.dep.title, W.dep.about, '', 'dep:sfx-api')}${camBar(D)}</div>${canvas('estate', b.w, b.h, b.svg, line)}`, 'fy-run')}</div>`;
 }
 
 // ------------------------------------------------------------------ Repository
@@ -341,7 +345,7 @@ function estatePage(D, s) {
 /** @param {any} D @param {any} s */
 function repositoryPage(D, s) {
   const W = D.surface.repository, R = D.repository;
-  const areas = `<div class="tiles fy-areas fy-compact">${R.areas.map((/** @type {any} */ a) => tile(a.count ? 'info' : 'gold', a.glyph, a.word, n(a.count), a.becomes, `${a.becomes}. ${fill(W.areaAbout, { n: n(a.count) })} ${a.sample.join(', ')}${a.count > a.sample.length ? ' …' : ''}`, `area:${a.id}`)).join('')}</div>`;
+  const areas = `<div class="tiles fy-areas fy-compact">${R.areas.map((/** @type {any} */ a) => tile(a.count ? 'info' : 'gold', a.glyph, a.word, n(a.count), a.becomes, `${a.becomes}. ${fill(W.areaAbout, { n: n(a.count) })}`, `area:${a.id}`)).join('')}</div>`;
   const items = [
     ...R.ways.map((/** @type {any} */ w, /** @type {number} */ i) => ({ id: w.id, t: `way:${w.id}`, on: s.pick === w.id, col: 0, row: i, title: fill(W.way, { file: w.file.split('/').pop() }), sub: `${w.file.split('/').slice(-2).join('/')}:${w.line}`, glyph: w.area === 'desktop' ? D.surface.glyphs.desktop : D.surface.glyphs.estate, circuit: ['entry', w.id], tone: 'info' })),
     { id: D.writings[D.roles.first].root, t: `chip:${D.writings[D.roles.first].root}`, col: 1, row: 0, w: 2, h: R.ways.length, title: fill(W.shared, { member: D.code.method.name }), sub: fill(W.sharedSub, { n: R.ways.length, lines: D.code.method.end - D.code.method.line + 1 }), glyph: D.surface.glyphs.group, circuit: [s.writing, D.writings[s.writing].root], tone: 'green', mark: W.open },
@@ -400,8 +404,70 @@ const block = (D, head, v, from = '') => `<div class="fy-ev"><p class="fy-q">${e
 /** The original lines a form was written from, in colour. @param {any} D @param {number[]} lines */
 const linesOf = (D, lines) => lines.length ? `<pre class="sej-out fy-orig">${lines.map((l) => `<span class="fy-ln">${l}</span> ${lineOf(D, D.subject.language, D.code.lines[l - 1] ?? '')}`).join('\n')}</pre>` : '';
 
+/**
+ * The evidence of an element pressed anywhere on the screens (a repository, a lane, a measure, the dependency, an area, an operation, a
+ * tally, a test, a pin, a guide): the record it is drawn from at its exact pointer, the process that produced it, and what it is computed
+ * from. Nothing in it is typed: every block is data, or worked out from data, with where it is read from.
+ * @param {any} D @param {any} s
+ */
+function focusEvidence(D, s) {
+  const E = D.surface.evidence, GL = D.surface.glyphs, R = D.repository, [kind, ...rest] = String(s.focus).split(':'), key = rest.join(':');
+  const head = (/** @type {string} */ g, /** @type {string} */ title, /** @type {string} */ sub) => `<header class="fy-ev-h">${icon(g)}<b>${esc(title)}</b>${btn('close', icon(GL.close), 'tb icon-only', D.surface.inspect.close)}<small>${esc(sub)}</small></header>`;
+  const process = (/** @type {any} */ x, /** @type {string} */ from) => block(D, E.process, { capability: x.capability, provider: x.provider ?? D.org.provider, by: x.by, taken: x.taken }, from);
+  const repos = D.org.lanes.flatMap((/** @type {any} */ l) => l.repositories);
+  const out = [];
+  let title = key, sub = '', g = GL.code;
+  if (kind === 'repo') {
+    const r = repos.find((/** @type {any} */ x) => (x.name ?? `@${x.at}`) === key);
+    const { at, ...record } = r;
+    const lane = D.org.lanes.find((/** @type {any} */ l) => l.repositories.includes(r));
+    title = r.name ?? D.surface.estate.private; sub = `data/org.json /repositories/${at}`; g = r.name ? GL.repository : GL.private;
+    out.push(block(D, E.record, record, sub), process(D.org, 'data/org.json'));
+    out.push(block(D, E.readBy, lane.profiles.map((/** @type {any} */ p) => ({ id: p.id, word: p.word, from: `data/rules.json /profiles/${p.at}` }))));
+    if (r.name === R.id && s.read) out.push(block(D, E.read, { commit: R.commit, files: R.files, ways: R.ways.length, operations: R.operations.length }, `data/repos/${R.id}.json`), process(R, `data/repos/${R.id}.json`), `<span class="opts">${btn(`open:${R.id}`, `${icon(GL.repository)}<span>${esc(E.open)}</span>`, 'act primary')}</span>`);
+  } else if (kind === 'lane') {
+    const l = D.org.lanes.find((/** @type {any} */ x) => (x.language ?? 'none') === key);
+    title = `${l.language ?? D.surface.estate.noLanguage} · ${l.repositories.length}`; sub = 'data/org.json /repositories/*/language'; g = l.reads ? GL.code : GL.noProfile;
+    out.push(block(D, E.lane, { language: l.language, repositories: l.repositories.length, named: l.repositories.filter((/** @type {any} */ r) => r.name).map((/** @type {any} */ r) => r.name), private: l.repositories.filter((/** @type {any} */ r) => !r.name).length, at: l.repositories.map((/** @type {any} */ r) => r.at) }, sub));
+    out.push(block(D, E.readBy, l.profiles.map((/** @type {any} */ p) => { const { at, ...x } = p; return { ...x, from: `data/rules.json /profiles/${at}` }; })), process(D.org, 'data/org.json'));
+  } else if (kind === 'guide') {
+    g = key === 'private' ? GL.private : GL.code; title = key === 'private' ? D.surface.estate.privacy.title : D.surface.estate.profiles.title;
+    if (key === 'private') { sub = 'data/org.json /repositories'; out.push(block(D, E.record, { repositories: repos.length, private: repos.filter((/** @type {any} */ r) => r.private).length, privateNamed: repos.filter((/** @type {any} */ r) => r.private && r.name).map((/** @type {any} */ r) => r.name), unnamed: repos.filter((/** @type {any} */ r) => !r.name).length }, sub), process(D.org, 'data/org.json')); }
+    else { sub = 'data/rules.json /profiles'; out.push(block(D, E.record, D.rules.profiles, sub)); }
+  } else if (kind === 'measure') {
+    const m = D.surface.measures.find((/** @type {any} */ x) => x.id === key);
+    title = m.label; g = m.glyph; sub = m.from.join(' · ');
+    out.push(block(D, E.counted, D.measures.evidence[key] ?? []), block(D, E.computedFrom, m.from));
+  } else if (kind === 'dep') {
+    title = key; g = GL.dependency; sub = 'data/subject.json /depends';
+    out.push(block(D, E.depends, D.subject.depends, sub), block(D, E.calls, R.calls), block(D, E.operation, Object.fromEntries(R.operations.map((/** @type {any} */ o) => [o.op, o.files])), `data/repos/${R.id}.json /operations`), process(R, `data/repos/${R.id}.json`));
+  } else if (kind === 'area') {
+    const a = R.areas.find((/** @type {any} */ x) => x.id === key);
+    title = `${a.word} · ${n(a.count)}`; g = a.glyph; sub = `data/accounting.json /areas/${a.at}`;
+    out.push(block(D, E.rule, { id: a.id, match: a.match, becomes: a.becomes }, sub), block(D, E.files, a.files, `data/repos/${R.id}.json /files`), process(R, `data/repos/${R.id}.json`));
+  } else if (kind === 'op') {
+    const i = R.operations.findIndex((/** @type {any} */ o) => o.op === key);
+    title = key; g = GL.dependency; sub = `data/repos/${R.id}.json /operations/${i}`;
+    out.push(block(D, E.operation, R.operations[i], sub), block(D, E.calledBy, Object.fromEntries(Object.values(D.writings).map((/** @type {any} */ w) => [w.id, Object.entries(w.sources).flatMap(([sid, src]) => /** @type {any} */ (src).steps.filter((/** @type {any} */ st) => String(st.provider).endsWith(`.${key}`)).map((/** @type {any} */ st) => `${sid} /steps/${st.name}`))]))));
+  } else if (kind === 'credit') {
+    const w = wOf(D, s);
+    title = D.surface.inspect.marks.rule; g = GL.rule; sub = `${writingLabel(D, w.id)} · ${srcOf(D, s)}`;
+    out.push(block(D, E.forms, { forms: w.forms, holes: w.holes }));
+  } else if (kind === 'test') {
+    const ks = D.cases.cases.filter((/** @type {any} */ k) => k.from.test === key);
+    title = key; g = GL.test; sub = 'data/cases.json /cases/*/from/test';
+    out.push(block(D, E.test, ks.map((/** @type {any} */ k) => ({ case: k.id, lines: k.from.lines, original: k.original })), sub));
+    for (const k of ks) { const ls = []; for (let l = k.from.lines[0]; l <= k.from.lines[1]; l++) ls.push(l); out.push(`<pre class="sej-out fy-orig">${ls.map((l) => `<span class="fy-ln">${l}</span> ${lineOf(D, D.subject.language, D.code.test.lines[l - 1] ?? '')}`).join('\n')}</pre>`); }
+  } else if (kind === 'pin') {
+    title = key; g = GL.pin; sub = D.replacement.pins.path;
+    out.push(block(D, E.pin, D.replacement.pins.doc[key] ?? null, sub));
+  }
+  return `<section class="fy-evidence" aria-label="${esc(E.aria)}">${head(g, title, sub)}${out.join('')}</section>`;
+}
+
 /** @param {any} D @param {any} s */
 function evidenceHtml(D, s) {
+  if (s.focus && !s.quiet) return focusEvidence(D, s);
   const I = s.quiet ? null : inspectedOf(D, s);
   if (!I) return '';
   const W = D.surface.inspect, E = D.surface.evidence;
@@ -604,7 +670,7 @@ function replacedHtml(D) {
 function dock(D, s) {
   const W = D.surface.dock;
   const head = `<header>${icon(D.surface.glyphs.agent)}<div><b>${esc(W.title)}</b><small>${esc(W.mode)}</small></div>${btn('agent', icon(D.surface.glyphs.close), 'tb icon-only', D.shell.dock.label)}</header>`;
-  const turns = s.said.map((/** @type {any} */ t, /** @type {number} */ i) => t.you ? `<li class="rp-item fy-you"><small>${esc(W.you)}</small><span>${esc(t.says)}</span></li>` : `<li class="rp-item fy-turn" data-t="said:${i}"><div class="fy-row">${icon(t.glyph)}<b>${esc(t.says)}</b></div>${(t.evidence ?? []).map((/** @type {any} */ e) => turnEvidence(D, e)).join('')}</li>`).join('');
+  const turns = s.said.map((/** @type {any} */ t, /** @type {number} */ i) => t.you ? `<li class="rp-item fy-you"><small>${esc(W.you)}</small><span>${esc(t.says)}</span></li>` : `<li class="rp-item fy-turn"><div class="fy-row">${icon(t.glyph)}<b>${esc(t.says)}</b></div>${(t.evidence ?? []).map((/** @type {any} */ e) => turnEvidence(D, e)).join('')}</li>`).join('');
   const ask = `<textarea class="fy-ask" data-t="input:ask" data-form="ask" rows="3" placeholder="${esc(W.ask)}">${esc(s.form.ask ?? '')}</textarea><span class="opts">${btn('ask:go', `${icon(D.surface.glyphs.send)}<span>${esc(W.send)}</span>`, 'act primary')}</span>`;
   const ev = evidenceHtml(D, s);
   return `<aside class="ag-dock fy-dock${ev ? ' has-evidence' : ''}" aria-label="${esc(D.shell.dock.label)}">${head}${ev}<div class="fy-talk">${s.said.length || ev ? '' : `<p class="ed-note">${icon(D.surface.glyphs.note)}<span>${esc(W.about)}</span></p>`}<ol class="rp-list">${turns}</ol>${ask}</div></aside>`;

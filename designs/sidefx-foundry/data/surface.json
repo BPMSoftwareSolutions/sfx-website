@@ -106,49 +106,82 @@
       "id": "source",
       "label": "Source coverage",
       "glyph": "folders",
-      "about": "How much has been accounted for. On the estate: the repositories reconstructed, of every repository the organization lists. On a repository: the files placed in an area by the accounting rules, of every file git lists."
+      "about": "How much has been accounted for. On the estate: the repositories reconstructed, of every repository the organization lists. On a repository: the files placed in an area by the accounting rules, of every file git lists.",
+      "from": [
+        "data/org.json /repositories",
+        "data/repos/{repo}.json /files",
+        "data/accounting.json /areas"
+      ]
     },
     {
       "id": "behavior",
       "label": "Behavioral coverage",
       "glyph": "target",
-      "about": "The outcomes of the reconstructed circuits that a case has reached on the original and on the circuit, and held. Before the cases run, the outcomes the repository's own tests already reach."
+      "about": "The outcomes of the reconstructed circuits that a case has reached on the original and on the circuit, and held. Before the cases run, the outcomes the repository's own tests already reach.",
+      "from": [
+        "data/cases.json /cases",
+        "the bundle's runs of every case on every writing"
+      ]
     },
     {
       "id": "decisions",
       "label": "Decision extraction",
       "glyph": "statement",
-      "about": "The decisions the code makes (each guard that throws and each value a catch decides) that are now explicit SEJ, of the decisions the reading found."
+      "about": "The decisions the code makes (each guard that throws and each value a catch decides) that are now explicit SEJ, of the decisions the reading found.",
+      "from": [
+        "data/model.json /methods/{method}/throws",
+        "the writing's value steps"
+      ]
     },
     {
       "id": "authority",
       "label": "Authority coverage",
       "glyph": "key",
-      "about": "The effects (each row written and each admission sent) that run only once the approver's identity has been confirmed in the same run, of every effect the circuit has."
+      "about": "The effects (each row written and each admission sent) that run only once the approver's identity has been confirmed in the same run, of every effect the circuit has.",
+      "from": [
+        "data/subject.json /measures/effects",
+        "data/subject.json /measures/identity"
+      ]
     },
     {
       "id": "duplication",
       "label": "Capability duplication",
       "glyph": "copy",
-      "about": "How many places write the same responsibility: {duplicated} stands at {sitesBefore} sites until the merge writes it once. The member {shared}() is already shared by the methods its popup lists."
+      "about": "How many places write the same responsibility: {duplicated} stands at {sitesBefore} sites until the merge writes it once. The member {shared}() is already shared by the methods its popup lists.",
+      "from": [
+        "data/subject.json /measures/duplicated",
+        "data/subject.json /measures/shared"
+      ]
     },
     {
       "id": "dependency",
       "label": "Dependency exposure",
       "glyph": "plug",
-      "about": "The Host operations the repository calls on {depends}, each a provider the reconstructed circuits depend on, with the files that call it."
+      "about": "The Host operations the repository calls on {depends}, each a provider the reconstructed circuits depend on, with the files that call it.",
+      "from": [
+        "data/repos/{repo}.json /operations",
+        "data/subject.json /depends"
+      ]
     },
     {
       "id": "semantics",
       "label": "Unresolved semantics",
       "glyph": "sparkle",
-      "about": "The forms the model read because no rule writes them yet, and the nodes no rule or model wrote (holes). Each one parity confirms becomes a rule."
+      "about": "The forms the model read because no rule writes them yet, and the nodes no rule or model wrote (holes). Each one parity confirms becomes a rule.",
+      "from": [
+        "data/model.json /methods/{method}/holes",
+        "the writing's credits"
+      ]
     },
     {
       "id": "retirement",
       "label": "Retirement readiness",
       "glyph": "release",
-      "about": "The cases the proposed composition holds on, of every case. When every case holds, the original's body can be replaced by a call of the composition, pinned by digest."
+      "about": "The cases the proposed composition holds on, of every case. When every case holds, the original's body can be replaced by a call of the composition, pinned by digest.",
+      "from": [
+        "data/cases.json /cases",
+        "the replacement's pins"
+      ]
     }
   ],
   "measure": {
@@ -466,7 +499,25 @@
         "label": "{member} · {case}",
         "from": "{writing}"
       }
-    }
+    },
+    "record": "The record it is drawn from",
+    "process": "The process that produced it",
+    "readBy": "The reading profiles that read its language",
+    "read": "The repository as read",
+    "lane": "The lane, worked out from the listing",
+    "value": "Its value",
+    "counted": "What it counts, item by item",
+    "computedFrom": "What it is computed from",
+    "depends": "What it depends on",
+    "calls": "The operations the method calls on it",
+    "rule": "The rule that places files here",
+    "files": "Every file it places",
+    "operation": "The operation, as read",
+    "calledBy": "The steps that call it, in every writing",
+    "forms": "Every form of the writing, by who wrote it",
+    "test": "The test, and the cases its assertions became",
+    "pin": "The pin, as written beside the code",
+    "open": "Open the repository"
   },
   "glyphs": {
     "agent": "sparkle",

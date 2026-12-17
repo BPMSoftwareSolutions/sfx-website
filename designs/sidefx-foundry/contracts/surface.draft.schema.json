@@ -93,7 +93,8 @@
           "id",
           "label",
           "glyph",
-          "about"
+          "about",
+          "from"
         ],
         "properties": {
           "id": {
@@ -120,6 +121,15 @@
           "about": {
             "type": "string",
             "minLength": 1
+          },
+          "from": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "Where the measure is computed from: the data it reads, by file and pointer."
           }
         }
       }

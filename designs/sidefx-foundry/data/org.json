@@ -2,7 +2,8 @@
   "$schema": "../contracts/org.draft.schema.json",
   "id": "BPMSoftwareSolutions",
   "provider": "github",
-  "taken": "2026-12-16",
+  "capability": "list-source-repositories",
+  "taken": "2026-12-17",
   "by": "gh repo list",
   "repositories": [
     {
@@ -491,7 +492,7 @@
       "name": "sfx-platform",
       "private": false,
       "language": "JavaScript",
-      "kb": 168442,
+      "kb": 170413,
       "pushed": "2026-12-16"
     },
     {
@@ -512,8 +513,8 @@
       "name": "sfx-website",
       "private": false,
       "language": "JavaScript",
-      "kb": 456421,
-      "pushed": "2026-12-16"
+      "kb": 456602,
+      "pushed": "2026-12-17"
     },
     {
       "name": "sidefx-cli",

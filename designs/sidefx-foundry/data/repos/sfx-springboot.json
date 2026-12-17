@@ -2,7 +2,8 @@
   "$schema": "../../contracts/repo.draft.schema.json",
   "id": "sfx-springboot",
   "commit": "8f0f340",
-  "taken": "2026-12-16",
+  "capability": "read-source-repository",
+  "taken": "2026-12-17",
   "by": "git ls-files",
   "files": [
     ".dockerignore",

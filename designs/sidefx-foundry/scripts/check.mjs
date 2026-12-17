@@ -95,11 +95,12 @@ for (const [id, scene] of Object.entries(D.scenes)) {
       if (a.click) s = apply(D, s, a.click); else if (a.type) s = typeIn(s, a.type, a.text);
     }
     // Every button the screen draws does something when pressed: a control that changes nothing is a defect, never a style.
-    // (A button drawn as what is selected now, its class on, is the one tab pressing changes nothing on.)
-    for (const m of shellHtml(D, s).matchAll(/<button type="button" class="([^"]*)" data-t="([^"]+)"/g)) {
+    // Every element the screen draws for pressing (a button, a chip, a tile, a guide, a line, a part) does something when pressed: what is
+    // displayed is selectable, and pressed shows its data. (The tab already open is the one press allowed to change nothing; a field takes typing.)
+    for (const m of shellHtml(D, s).matchAll(/<(button|g|div|span|li)\b[^>]*?data-t="([^"]+)"[^>]*>/g)) {
       const t = m[2];
-      if (t === 'theme' || t.startsWith('cam:') || /(^| )on( |$)/.test(m[1]) || !targets(D, s).has(t)) continue;
-      ok(JSON.stringify({ ...apply(D, s, t), at: 0 }) !== JSON.stringify({ ...s, at: 0 }), `${id} beat ${k + 1} (${b.id}): the button ${t} changes nothing when pressed`);
+      if (t === 'theme' || t.startsWith('cam:') || t.startsWith('input:') || /class="[^"]*\bseg-b on\b/.test(m[0]) || !targets(D, s).has(t)) continue;
+      ok(JSON.stringify({ ...apply(D, s, t), at: 0 }) !== JSON.stringify({ ...s, at: 0 }), `${id} beat ${k + 1} (${b.id}): ${t} changes nothing when pressed`);
     }
     // A beat that lands a writing draws exactly that writing, the writer's: the scene holds no SEJ of its own.
     if (b.write) { for (const w of b.write) ok(!!D.writings[w], `${id} ${b.id}: no writing ${w}`); ok(s.writing === b.write.at(-1), `${id} ${b.id}: draws ${s.writing}, not the writing it lands (${b.write.at(-1)})`); }

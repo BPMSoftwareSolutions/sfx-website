@@ -263,7 +263,8 @@ export function bundle() {
   // A language is read by rule where a profile reads it (data/rules.json profiles, each with the language it reads).
   const readsOf = (/** @type {string | null} */ language) => { const ps = rules.profiles.filter((/** @type {any} */ p) => p.language === language).map((/** @type {any} */ p) => p.word); return ps.length ? ps : null; };
   const lanes = [...new Set(org.repositories.map((/** @type {any} */ r) => r.language ?? null))]
-    .map((language) => ({ language, repositories: org.repositories.filter((/** @type {any} */ r) => (r.language ?? null) === language), reads: readsOf(language) }))
+    // Each repository keeps its place in the listing (at), so a selection shows the very record it is drawn from.
+    .map((language) => ({ language, repositories: org.repositories.map((/** @type {any} */ r, /** @type {number} */ at) => ({ ...r, at })).filter((/** @type {any} */ r) => (r.language ?? null) === language), reads: readsOf(language), profiles: rules.profiles.map((/** @type {any} */ p, /** @type {number} */ at) => ({ ...p, at })).filter((/** @type {any} */ p) => p.language === language) }))
     .sort((a, b) => b.repositories.length - a.repositories.length || String(a.language).localeCompare(String(b.language)));
   const areas = accounting.areas.map((/** @type {any} */ a) => ({ ...a, files: /** @type {string[]} */ ([]) }));
   for (const f of repo.files) { const a = areas.find((/** @type {any} */ x) => new RegExp(x.match).test(f)); if (!a) throw new Error(`${f} is placed nowhere`); a.files.push(f); }
@@ -277,8 +278,8 @@ export function bundle() {
     entries[wy.id] = { doc: circuitDocOfSej(src, { derives: cm.sej.derives, namespace: 'sidefx:foundry' }), source: src, names: { [step]: fill(surface.repository.handsTo, { member: M.name }) } };
   }
   const repository = {
-    id: repo.id, commit: repo.commit, taken: repo.taken, files: repo.files.length,
-    areas: areas.map((/** @type {any} */ a) => ({ id: a.id, word: a.word, glyph: a.glyph, becomes: a.becomes, count: a.files.length, sample: a.files.slice(0, 6) })),
+    id: repo.id, commit: repo.commit, taken: repo.taken, by: repo.by, capability: repo.capability, files: repo.files.length,
+    areas: areas.map((/** @type {any} */ a, /** @type {number} */ at) => ({ id: a.id, at, word: a.word, glyph: a.glyph, match: a.match, becomes: a.becomes, count: a.files.length, files: a.files })),
     ways, entries,
     operations: repo.operations, depends: subject.depends,
     // The operations the method itself calls on what it depends on: its providers named for one.
@@ -375,7 +376,7 @@ export function bundle() {
   // is its data, never a change to the words. Other {placeholders} are the screens' to fill as they draw.
   const names = { method: M.name, repo: repo.id, depends: subject.depends.repository, org: org.id, type: T.name, testFile: path.basename(subject.code.tests, path.extname(subject.code.tests)), duplicated: subject.measures.duplicated, shared: subject.measures.shared, shared_by: measures.loadShared.join(', '), learned: facts.learned, operationCount: repo.operations.length, sitesBefore: measures.identitySites.before, modules: facts.modules };
   const named = (/** @type {any} */ x) => typeof x === 'string' ? x.replace(/\{(\w+)\}/g, (m, k) => (k in names ? String(/** @type {any} */ (names)[k]) : m)) : Array.isArray(x) ? x.map(named) : x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).map(([k, v]) => [k, named(v)])) : x;
-  return { subject, roles, facts, surface: named(surface), look, uses: uses.uses, needs: needs.needs, org: { id: org.id, taken: org.taken, lanes }, repository, code, rules, model: mm, cases, boundary, writings, circuits, runs, parity, measures, replacement, scenes, shell, cm, languages };
+  return { subject, roles, facts, surface: named(surface), look, uses: uses.uses, needs: needs.needs, org: { id: org.id, taken: org.taken, by: org.by, provider: org.provider, capability: org.capability, lanes }, repository, code, rules, model: mm, cases, boundary, writings, circuits, runs, parity, measures, replacement, scenes, shell, cm, languages };
 }
 
 const n = (/** @type {number} */ v) => v.toLocaleString('en-US');

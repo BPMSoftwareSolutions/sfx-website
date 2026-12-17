@@ -14,7 +14,7 @@
     {
       "id": "sidefx-foundry",
       "scenes": 3,
-      "digest": "sha256:29400e76646dffba95f7742bfbf438775c21024d8b1c2c9b22d26c611dfac81c"
+      "digest": "sha256:cb217835d0db28f3004e6bfc2a5a94942e0f56eef55f167961ebeb205a7ec445"
     }
   ],
   "surfaces": [
@@ -65,7 +65,7 @@
       "title": "Connect the organization, and account for every repository",
       "surface": "estate-foundry",
       "replay": "live-circuit/circuit/estate-foundry/scenes.test.mjs",
-      "digest": "sha256:fec4c3b297fde69b4f5c759c78a5be729268e2fa5c0f997abe6a9fd2b404f12f",
+      "digest": "sha256:9e083f39cddb8e01f88830eb25a5fbee631f8071fcfa004f4361d66c7692d86b",
       "chapters": [
         {
           "id": "empty",
@@ -165,7 +165,7 @@
               "id": "sidefx-foundry/connect/start/open",
               "hooks": [
                 "repo:sfx-springboot",
-                "area:tests"
+                "open:sfx-springboot"
               ],
               "keys": [],
               "sej": 0
@@ -173,6 +173,7 @@
             {
               "id": "sidefx-foundry/connect/start/group",
               "hooks": [
+                "area:tests",
                 "chip:approve"
               ],
               "keys": [],
@@ -367,7 +368,7 @@
       "title": "Prove the modules against the original, and replace it",
       "surface": "estate-foundry",
       "replay": "live-circuit/circuit/estate-foundry/scenes.test.mjs",
-      "digest": "sha256:6a96937b97c813f0e5a38e4783b3d940ffbaa45772d8456ea7b7f40b8d5daf1f",
+      "digest": "sha256:33caae92c63a520bb67e7717216d566a61d093bf716e2574a0976b0aab1c484f",
       "chapters": [
         {
           "id": "cases",
@@ -1088,12 +1089,12 @@
       {
         "design": "sidefx-foundry",
         "name": "org",
-        "digest": "sha256:e350618fa5354a3ed108893413385e3e56064ad21f5561b541c6872889c93ca9"
+        "digest": "sha256:01047a7181a01fc4104916bcc014115fa497b732b0761b91cd65d7dd5eb6a3da"
       },
       {
         "design": "sidefx-foundry",
         "name": "repo",
-        "digest": "sha256:e1b7a2cafdbc5cb16209a5cc829c23cd97ab43d923c0cfb0b20b4c9c56f1a742"
+        "digest": "sha256:b33e78eb915b7a1965686f353fc4592042026e6393f4f278df68c803c8de7708"
       },
       {
         "design": "sidefx-foundry",
@@ -1128,7 +1129,7 @@
       {
         "design": "sidefx-foundry",
         "name": "surface",
-        "digest": "sha256:92ea687222d461b122ba2b59bfdab8dd514bd1ddc42cf17b733c3d4af868d6d4"
+        "digest": "sha256:98870e1b2e1c5695711dd37a3d0c13ce0c6999e17541513c286fb3d93e9b14a0"
       },
       {
         "design": "sidefx-foundry",
@@ -1235,7 +1236,7 @@
     "beats": 42,
     "sej": 4,
     "agent": 5,
-    "hooks": 43,
+    "hooks": 44,
     "screens": 11,
     "captures": 50,
     "panels": 3,

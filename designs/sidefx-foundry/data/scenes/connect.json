@@ -75,19 +75,19 @@
         },
         {
           "id": "lanes",
-          "say": "Java and JavaScript have reading profiles, so they're read by rule. A lane with no profile yet is still listed and placed. It waits for someone to contribute one.",
+          "say": "Java and JavaScript have reading profiles, so they're read by rule. You press the Java lane, and the sidebar shows it, worked out from the listing.",
           "do": [
             {
-              "hover": "lane:Java"
+              "click": "lane:Java"
             }
           ]
         },
         {
           "id": "source",
-          "say": "The measures start here. Source coverage counts the repositories reconstructed, and so far that's none.",
+          "say": "Source coverage counts the repositories reconstructed. You press it, and the sidebar shows each item counted and the data behind them.",
           "do": [
             {
-              "hover": "measure:source"
+              "click": "measure:source"
             }
           ]
         }
@@ -140,29 +140,32 @@
         },
         {
           "id": "depends",
-          "say": "The repository is marked reconstructed now. Its arrow to sfx-api stands for the twelve Host operations it depends on.",
+          "say": "The repository is marked reconstructed now. You press its dependency, and every Host operation it calls stands in the sidebar with the files that call it.",
           "do": [
             {
-              "hover": "dep:sfx-api"
+              "click": "dep:sfx-api"
             }
           ]
         },
         {
           "id": "open",
-          "say": "You open the repository. Every file has one area, and the tests are the evidence the cases will come from.",
+          "say": "You press the repository. Its record from the listing and its reading stand in the sidebar, and you open it from there.",
           "do": [
             {
               "click": "repo:sfx-springboot"
             },
             {
-              "hover": "area:tests"
+              "click": "open:sfx-springboot"
             }
           ]
         },
         {
           "id": "group",
-          "say": "Each way in is a circuit of its own. All four hand the same request to approve, and approve asks sfx-api to admit the run.",
+          "say": "You press its tests. Every file the rule puts in that area is listed, and they're the evidence the cases will come from.",
           "do": [
+            {
+              "click": "area:tests"
+            },
             {
               "hover": "chip:approve"
             }
@@ -173,7 +176,7 @@
           "say": "Source coverage now reads every file placed, and approve is ready to read.",
           "do": [
             {
-              "hover": "measure:source"
+              "click": "measure:source"
             }
           ]
         }

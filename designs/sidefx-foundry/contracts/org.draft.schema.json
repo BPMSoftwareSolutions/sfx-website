@@ -9,7 +9,8 @@
     "provider",
     "taken",
     "by",
-    "repositories"
+    "repositories",
+    "capability"
   ],
   "properties": {
     "$schema": {
@@ -76,6 +77,11 @@
         },
         "description": "A private repository carries no name unless the owner names it in public already."
       }
+    },
+    "capability": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "description": "The process this record stands for in the product: the catalogue's capability whose run gives it (its run's id and output are the evidence there)."
     }
   }
 }
