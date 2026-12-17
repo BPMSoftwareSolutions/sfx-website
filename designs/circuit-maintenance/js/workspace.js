@@ -17,6 +17,7 @@
  *                                                            holds for it; the last test run's cases
  *   terminalOf(D, X, s) · outputOf(D, X, s)                  each task's command, folder, environment and output; the working copy's own log
  *   statusOf(D, X, s) · modesOf(D, X, s)                     the status line; the editor's views of the selection, each with whether its need is met
+ *   transformable(D, X, s, path)                             whether a file has a selection the page can transform (X.transforms)
  *   diffOf(a, b)                                             two texts, line by line: { kind: same | add | del, a?, b?, text }
  *   argsOf(D, X, s) · launchesOf(D, X, s) · pageOf(D, X, s) Run: the operation and its arguments as they stand, every launch done (each the
  *                                                            recorded launch its arguments play, or none recorded), the consumer's page as it
@@ -141,6 +142,8 @@ export function statusOf(D, X, s) {
   };
   return X.status.map((/** @type {any} */ x) => ({ id: x.id, glyph: v[x.id].glyph ?? x.glyph, value: v[x.id].value, tone: v[x.id].tone ?? '', target: `${X.targets.status}:${x.id}` }));
 }
+/** Whether a file holds a selection the page can transform: the files X.transforms names in the page's data. @param {any} D @param {any} X @param {string} path */
+export const transformable = (D, X, path) => [at(D, X.transforms)].flat().includes(path);
 /** The editor's views of the selection, each with whether its need is met. @param {any} D @param {any} X @param {any} s */
 export function modesOf(D, X, s) {
   const W = stateOf(X, s), held = artifactOf(D, X, s).why === 'held';
@@ -239,6 +242,10 @@ export function pressOf(D, X, s, t) {
   if (kind === T.attach) { const e = P.environment.find((/** @type {any} */ x) => x.id === key); return e && !W.attached.includes(key) ? { ...set({ ...making(W, false), attached: [...W.attached, key], rev: W.rev + 1 }), select: t } : e ? { state: {}, select: s.focus === t ? null : t } : null; }
   if (kind === T.target) return X.run.targets.some((/** @type {any} */ x) => x.id === key) ? set({ ...W, target: key }) : null;
   if (kind === T.change) return P.repository.files.includes(key) ? set({ ...opening(W, key), diff: W.diff === key && W.file === key ? null : key, mode: X.editor.first }) : null;
+  // Transform to SEJ: the file's selection written by rule, its circuit and its SEJ standing beside its source from then on.
+  if (kind === T.transform) return transformable(D, X, key) && !W.transformed?.[key] ? set({ ...opening(W, key), transformed: { ...(W.transformed ?? {}), [key]: true }, mode: X.editor.modes.find((/** @type {any} */ m) => m.needs === 'transformed')?.id ?? W.mode }) : null;
+  // A part of the circuit pressed: its SEJ, its lines and its values on the run in the sidebar; pressed again, it lets go.
+  if (kind === T.part) return { ...set({ ...W, part: W.part === key ? null : key }), select: W.part === key ? null : t };
   if (kind === T.launch) {
     // Run runs what the build that holds supplies; on a working revision with none, it builds first, as an IDE's Run does.
     if (artifactOf(D, X, s).why !== 'held') {
@@ -251,7 +258,7 @@ export function pressOf(D, X, s, t) {
     if (!a) return null;
     const L = launchFor(P, a.op.id, a.args, A.run.id);
     // A launch's record open in the sidebar follows the newest launch.
-    const next = { ...set({ ...W, mode: 'preview', host: 'running', launched: [...(W.launched ?? []), { launch: L?.id ?? null, op: a.op.id, args: a.args, build: A.run.id, rev: W.rev }] }) };
+    const next = { ...set({ ...W, mode: 'preview', host: 'running', launched: [...(W.launched ?? []), { launch: L?.id ?? null, op: a.op.id, args: a.args, build: A.run.id, rev: W.rev, target: W.target ?? X.run.first }] }) };
     return String(s.focus ?? '').startsWith(`${T.launched}:`) ? { ...next, select: `${T.launched}:${(W.launched ?? []).length}` } : next;
   }
   if (kind === T.host) {
@@ -281,6 +288,7 @@ export function targetsOf(D, X, s) {
   for (const x of X.run.targets) out.add(`${T.target}:${x.id}`);
   for (const d of doneOf(D, X, s)) out.add(`${T.ran}:${d.i}`);
   for (const p of C.changed) out.add(`${T.change}:${p}`);
+  if (W.file && transformable(D, X, W.file) && !W.transformed?.[W.file]) out.add(`${T.transform}:${W.file}`);
   const P2 = projectOf(D, X), a = argsOf(D, X, s);
   if (P2.consumer && a) {
     out.add(T.launch);

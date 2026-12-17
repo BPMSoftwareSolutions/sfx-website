@@ -1,0 +1,132 @@
+{
+  "$schema": "../../contracts/transform.draft.schema.json",
+  "about": "translate() selected in tiny-svg-editor's src/index.ts and transformed to SEJ by the TypeScript and page profiles at the rules' last revision, its page providers on the frontend kernel in the page. It runs on the cases of the original's own launches: each provider answers what the page held when the original ran (the element a selector finds, the transform it had), and what it returns and writes is compared with what the page observed. Bound to Node, the step that composes the new transform calls compose-transform on the Node kernel over HTTP, as the pilot's connected run did; its fixtures are the receipt's own answer, a missing target that calls nothing, and two planted to prove the comparison catches a wrong answer and a lost connection.",
+  "project": "tiny-svg-editor",
+  "file": "src/index.ts",
+  "language": "TypeScript",
+  "profiles": [
+    "typescript",
+    "dom"
+  ],
+  "revision": 2,
+  "model": "data/models/tiny-svg-editor.json",
+  "select": [
+    "translate"
+  ],
+  "kernels": {
+    "dom": "node-page"
+  },
+  "kernel": "node-page",
+  "cases": [
+    {
+      "id": "first-move",
+      "function": "translate",
+      "launch": "move-48-22",
+      "answers": {
+        "9": {
+          "tag": "rect",
+          "id": "r"
+        },
+        "34": null,
+        "36": {}
+      }
+    },
+    {
+      "id": "further-down",
+      "function": "translate",
+      "launch": "move-48-60",
+      "answers": {
+        "9": {
+          "tag": "rect",
+          "id": "r"
+        },
+        "34": null,
+        "36": {}
+      }
+    },
+    {
+      "id": "first-move-on-node",
+      "function": "translate",
+      "launch": "move-48-22",
+      "binding": "node",
+      "answers": {
+        "9": {
+          "tag": "rect",
+          "id": "r"
+        },
+        "34": null,
+        "35": "translate(48, 22)",
+        "36": {}
+      },
+      "says": "Node answers what the pilot's receipt recorded for this input: translate(48, 22)."
+    },
+    {
+      "id": "missing-on-node",
+      "function": "translate",
+      "launch": "missing-10-10",
+      "binding": "node",
+      "answers": {
+        "9": null
+      },
+      "says": "The page holds no element for the target, so nothing reaches Node."
+    },
+    {
+      "id": "altered-on-node",
+      "function": "translate",
+      "launch": "move-48-22",
+      "binding": "node",
+      "planted": true,
+      "answers": {
+        "9": {
+          "tag": "rect",
+          "id": "r"
+        },
+        "34": null,
+        "35": "translate(48,22)",
+        "36": {}
+      },
+      "says": "Planted: Node answers a valid text with a wrong value, the space after the comma gone."
+    },
+    {
+      "id": "dropped-on-node",
+      "function": "translate",
+      "launch": "move-48-22",
+      "binding": "node",
+      "planted": true,
+      "answers": {
+        "9": {
+          "tag": "rect",
+          "id": "r"
+        },
+        "34": null,
+        "36": {}
+      },
+      "says": "Planted: the connection drops, and Node never answers."
+    }
+  ],
+  "observe": {
+    "result": {
+      "MOVED": true,
+      "NOT_FOUND": false
+    },
+    "writes": "page.write-attribute",
+    "name": "name",
+    "value": "value"
+  },
+  "bindings": [
+    {
+      "id": "page"
+    },
+    {
+      "id": "node",
+      "step": "next",
+      "provider": "compose-transform",
+      "kernel": "node",
+      "via": "http",
+      "runs": {
+        "module": "scenario-driven-architecture/languages/typescript/runtimes/node",
+        "export": "compose-transform"
+      }
+    }
+  ]
+}

@@ -195,12 +195,13 @@
           "names": {
             "type": "object",
             "propertyNames": {
-              "pattern": "^[0-9]+$"
+              "pattern": "^[0-9]+(:[a-z][a-zA-Z0-9]*)?$"
             },
             "additionalProperties": {
               "type": "string",
               "minLength": 1
-            }
+            },
+            "description": "Each step's name, by the line it was written from; a value kept as a step on a line that also makes a call is named by line:name."
           },
           "story": {
             "type": "object",
@@ -225,6 +226,38 @@
               }
             },
             "description": "The spec's story, as the model writes it."
+          },
+          "ends": {
+            "type": "object",
+            "description": "Where a function ends by returning: each return's line, the outcome it ends at and its classification (a language whose functions answer by what they return).",
+            "propertyNames": {
+              "pattern": "^[0-9]+$"
+            },
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "outcome",
+                "classification",
+                "says"
+              ],
+              "properties": {
+                "outcome": {
+                  "type": "string",
+                  "pattern": "^[A-Z][A-Z_]*$"
+                },
+                "classification": {
+                  "enum": [
+                    "success",
+                    "failure"
+                  ]
+                },
+                "says": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
           }
         }
       }

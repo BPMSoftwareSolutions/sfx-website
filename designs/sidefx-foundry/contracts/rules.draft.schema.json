@@ -137,15 +137,25 @@
               "try",
               "catch-named",
               "catch-every",
-              "return"
+              "return",
+              "keep",
+              "end"
             ]
           },
           "provider": {},
           "request": {
-            "enum": [
-              "sql",
-              "named",
-              "none"
+            "anyOf": [
+              {
+                "enum": [
+                  "sql",
+                  "named",
+                  "none"
+                ]
+              },
+              {
+                "type": "object",
+                "description": "An SEJ template over the call's parts ({\"$\": \"object\"}, {\"$\": \"args.0\"}): the request as the rule shapes it."
+              }
             ]
           },
           "answers": {
@@ -155,6 +165,14 @@
               "value",
               "text"
             ]
+          },
+          "answer": {
+            "type": "object",
+            "description": "The JSON Schema of what the provider answers, where the rule knows it (an element or nothing, text or nothing)."
+          },
+          "branches": {
+            "type": "boolean",
+            "description": "A choice whose branches are each written under their condition, so an effect inside one runs only on its branch."
           }
         }
       }
@@ -208,15 +226,25 @@
               "try",
               "catch-named",
               "catch-every",
-              "return"
+              "return",
+              "keep",
+              "end"
             ]
           },
           "provider": {},
           "request": {
-            "enum": [
-              "sql",
-              "named",
-              "none"
+            "anyOf": [
+              {
+                "enum": [
+                  "sql",
+                  "named",
+                  "none"
+                ]
+              },
+              {
+                "type": "object",
+                "description": "An SEJ template over the call's parts ({\"$\": \"object\"}, {\"$\": \"args.0\"}): the request as the rule shapes it."
+              }
             ]
           },
           "answers": {
@@ -245,6 +273,14 @@
                 "minLength": 1
               }
             }
+          },
+          "answer": {
+            "type": "object",
+            "description": "The JSON Schema of what the provider answers, where the rule knows it (an element or nothing, text or nothing)."
+          },
+          "branches": {
+            "type": "boolean",
+            "description": "A choice whose branches are each written under their condition, so an effect inside one runs only on its branch."
           }
         }
       }
@@ -296,15 +332,25 @@
               "try",
               "catch-named",
               "catch-every",
-              "return"
+              "return",
+              "keep",
+              "end"
             ]
           },
           "provider": {},
           "request": {
-            "enum": [
-              "sql",
-              "named",
-              "none"
+            "anyOf": [
+              {
+                "enum": [
+                  "sql",
+                  "named",
+                  "none"
+                ]
+              },
+              {
+                "type": "object",
+                "description": "An SEJ template over the call's parts ({\"$\": \"object\"}, {\"$\": \"args.0\"}): the request as the rule shapes it."
+              }
             ]
           },
           "answers": {
@@ -314,6 +360,14 @@
               "value",
               "text"
             ]
+          },
+          "answer": {
+            "type": "object",
+            "description": "The JSON Schema of what the provider answers, where the rule knows it (an element or nothing, text or nothing)."
+          },
+          "branches": {
+            "type": "boolean",
+            "description": "A choice whose branches are each written under their condition, so an effect inside one runs only on its branch."
           }
         }
       }

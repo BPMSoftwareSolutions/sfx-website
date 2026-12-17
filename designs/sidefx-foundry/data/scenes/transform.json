@@ -1,0 +1,81 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "transform",
+  "use": "work-transform",
+  "title": "Transform translate to SEJ, inspect it, and compare it with the original",
+  "about": "With the original running, translate() in src/index.ts is transformed to SEJ by rule: the TypeScript read with its types blanked in place, written by the TypeScript and page profiles at the rules' last revision, every form credited, nothing left to the model and no hole. Its circuit stands beside its source, its page providers under the frontend kernel (Node · page). Pressing the step that composes the new transform shows line 35, the expression the rules wrote, what it read on the run (an empty transform, 48 and 22) and the value it hands to the write on line 36. Run as Compare, the original and the circuit each run on the same arguments in a page of their own, and agree on what they return, what they change and the element they leave. The circuit's runs are the kernel's, on the cases of the original's own launches.",
+  "start": {
+    "view": "work",
+    "connected": true,
+    "discovered": true,
+    "work": {
+      "tabs": ["src/index.ts"], "file": "src/index.ts", "made": true, "installed": true, "attached": ["workspace-tsconfig"],
+      "ran": [{ "run": "build-configured", "rev": 1 }], "rev": 1, "panel": "terminal", "mode": "source", "host": "running", "fresh": 0,
+      "launched": [ { "launch": "move-48-22", "op": "translate", "args": { "target": "#r", "x": 48, "y": 22 }, "build": "build-configured", "rev": 1, "target": "original" } ]
+    }
+  },
+  "chapters": [
+    {
+      "id": "transform",
+      "title": "Write it as SEJ, by rule",
+      "beats": [
+        {
+          "id": "select",
+          "say": "In the source, you choose to transform translate. The rules write it from its syntax tree, and its circuit stands beside the code.",
+          "do": [
+            { "click": "transform:src/index.ts" }
+          ]
+        },
+        {
+          "id": "sej",
+          "say": "Its expressions are what the rules wrote, from what the function's given to the outcome it ends at. Every form names its rule, and nothing's left to the model.",
+          "do": [
+            { "click": "mode:sej" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "inspect",
+      "title": "Inspect it",
+      "beats": [
+        {
+          "id": "compose",
+          "say": "Back on the circuit, you press the step that composes the new transform. The sidebar shows line 35, the expression written for it, and what it read on this run.",
+          "do": [
+            { "click": "mode:circuit" },
+            { "click": "wpart:operation:next" }
+          ]
+        },
+        {
+          "id": "write",
+          "say": "The write on line 36 reads that value. Its request carries the element and the new transform, sent to the page's provider on the frontend kernel.",
+          "do": [
+            { "click": "wpart:operation:set-attribute" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "compare",
+      "title": "Run it beside the original",
+      "beats": [
+        {
+          "id": "both",
+          "say": "You run it as Compare, and the original and the circuit each run on 48 and 22 in a page of their own. Both return true, change the same attribute and leave the same shape.",
+          "do": [
+            { "click": "target:compare" },
+            { "click": "mode:preview" },
+            { "type": "input:run:x", "text": "48" },
+            { "type": "input:run:y", "text": "22" },
+            { "click": "launch" }
+          ]
+        }
+      ]
+    }
+  ],
+  "ends": {
+    "view": "work",
+    "work": { "target": "compare", "mode": "preview", "transformed": { "src/index.ts": true } }
+  }
+}

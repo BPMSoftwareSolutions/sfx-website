@@ -1,11 +1,13 @@
 // @ts-check
 /**
- * Java written as SEJ, by rule. The tree is js/java.js's; what each node becomes is data/rules.json's, at a revision; what no rule writes is
+ * Code written as SEJ, by rule. The tree is a reader's (js/java.js's for Java, js/typescript.js's for TypeScript, the same shape); what each
+ * node becomes is data/rules.json's, at a revision, from the profiles the language reads by; what no rule writes is
  * the model's reading (data/model.json, keyed by line), credited to it. The writer names no construct, no class and no method: it carries out
  * the rules' directives (a call written as a step, a guard as a failure outcome, a try's catches as the values the rest reads) and keeps,
  * for every form, the rule, its revision and the lines it read.
  *
- *   writeMethod(text, name, o)    o: { rules, revision, model, id? } → { source, credits, steps, plain, holes, lines }
+ *   writeMethod(text, name, o)    o: { rules, revision, model, id?, reader?, profiles? } → { source, credits, steps, plain, holes, lines }
+ *                                 (reader: the language's { typeOf, methodOf }, Java's by default; profiles: the rule profiles it reads by)
  *   writeModules(text, name, o)   o: { …, boundary } → the method at a module boundary: each module a scenario circuit of its own, written
  *                                 from its lines by the same rules, the method a composition that runs them in order (extract method:
  *                                 a module is given what it reads from before it and hands back what is read after it)
@@ -33,11 +35,13 @@ const fits = (re, v) => re === undefined || (v !== undefined && new RegExp(re).t
 
 /**
  * @param {string} text @param {string} name
- * @param {{ rules: any, revision: number, model: any, types?: Record<string, any>, id?: string, range?: [number, number], given?: string[], exports?: string[], continues?: any, merges?: any[], handsBack?: string }} o
+ * @param {{ rules: any, revision: number, model: any, types?: Record<string, any>, id?: string, range?: [number, number], given?: string[], exports?: string[], continues?: any, merges?: any[], handsBack?: string, reader?: { typeOf: (t: string) => any, methodOf: (t: string, n: string) => any }, profiles?: string[] }} o
  */
 export function writeMethod(text, name, o) {
-  const T = typeOf(text), M = methodOf(text, name), mm = o.model.methods[name] ?? {};
-  const at = (/** @type {any[]} */ list) => list.filter((r) => (r.since ?? 1) <= o.revision);
+  const reader = o.reader ?? { typeOf, methodOf };
+  const T = reader.typeOf(text), M = reader.methodOf(text, name), mm = o.model.methods[name] ?? {};
+  // The rules at the revision, from the profiles the language reads by (all of them where none are named).
+  const at = (/** @type {any[]} */ list) => list.filter((r) => (r.since ?? 1) <= o.revision && (!o.profiles || o.profiles.includes(r.profile)));
   const R = { expressions: at(o.rules.expressions), calls: at(o.rules.calls), statements: at(o.rules.statements) };
   const fields = new Map(T.fields.map((f) => [f.name, f.type]));
   const members = new Set(T.methods.map((m) => m.name));
@@ -107,18 +111,42 @@ export function writeMethod(text, name, o) {
         if (m.arg0 === 'string' && !(n.args[0]?.type === 'Literal' && n.args[0].kind === 'string')) continue;
       }
       if (n.type === 'Member' && (!fits(m.property, n.property) || (m.object && kindOf(n.object) !== m.object))) continue;
-      const out = fill(r.sej, n);
+      // A choice whose branches are each written under their condition, so an effect inside one runs only on its branch.
+      if (r.branches && n.type === 'Cond') {
+        const test = expr(n.test), was = live;
+        live = and(was, test); const then = expr(n.then);
+        live = and(was, not(test)); const other = expr(n.else);
+        live = was;
+        count(r);
+        return { op: 'if', when: test, then, else: other };
+      }
+      const out = fill(r.sej, n, new Map());
       count(r);
       return out;
     }
     holes.push({ line: n.line, node: n.type, text: text.slice(n.s, n.e) });
     return lit(null);
   }
-  /** A template over a node's parts. @param {any} t @param {any} n @returns {any} */
-  function fill(t, n) {
-    if (Array.isArray(t)) return t.map((x) => fill(x, n));
+  /** A template over a node's parts, each part written once however often the template reads it. @param {any} t @param {any} n @param {Map<any, any>} [memo] @returns {any} */
+  function fill(t, n, memo = new Map()) {
+    if (Array.isArray(t)) return t.map((x) => fill(x, n, memo));
     if (!t || typeof t !== 'object') return t;
     if ('$nothing' in t) return NOTHING;
+    // A function of the same module the code calls: run in place, its parameters given what the call hands it.
+    if ('$inline' in t) {
+      const c = callOf(n), F = reader.methodOf(text, c.method), saved = env;
+      env = new Map(env);
+      F.params.forEach((/** @type {any} */ p, /** @type {number} */ i) => env.set(p.name, n.args[i] ? expr(n.args[i]) : lit(null)));
+      const v = F.expr ? expr(F.expr) : (holes.push({ line: n.line, node: 'Call', text: text.slice(n.s, n.e) }), lit(null));
+      env = saved;
+      return v;
+    }
+    // A template literal: its text with each part named by what it reads, the parts the values a format fills in.
+    if ('$format' in t) {
+      /** @type {Record<string, any>} */ const values = {};
+      const names = n.parts.map((/** @type {any} */ x, /** @type {number} */ i) => { let k = x.type === 'Name' ? x.name : `v${i}`; while (k in values) k = `${k}${i}`; values[k] = expr(x); return k; });
+      return { op: 'format', template: n.quasis.map((/** @type {string} */ q, /** @type {number} */ i) => q + (i < names.length ? `{${names[i]}}` : '')).join(''), values };
+    }
     if ('$env' in t) { const v = env.get(n.name); if (v === undefined) { holes.push({ line: n.line, node: 'Name', text: n.name }); return lit(null); } return v; }
     if ('$extend' in t) {
       const base = part(n, t.$extend, true), w = fill(t.with, n);
@@ -126,17 +154,21 @@ export function writeMethod(text, name, o) {
       const extend = (/** @type {any} */ e) => e?.op === 'path' && !e.from ? path(`${e.path}.${w}`) : e?.op === 'if' ? { ...e, then: extend(e.then), else: extend(e.else) } : e?.op === 'literal' && e.value === null ? e : (holes.push({ line: n.line, node: 'Member', text: text.slice(n.s, n.e) }), lit(null));
       return extend(base);
     }
-    if ('$' in t) return part(n, t.$, !['value', 'property', 'method'].includes(t.$) && !t.$.endsWith('.value'));
-    return Object.fromEntries(Object.entries(t).map(([k, v]) => [k, fill(v, n)]));
+    if ('$' in t) return part(n, t.$, !['value', 'property', 'method'].includes(t.$) && !t.$.endsWith('.value'), memo);
+    return Object.fromEntries(Object.entries(t).map(([k, v]) => [k, fill(v, n, memo)]));
   }
-  /** A part of a node: written as SEJ, or its raw value. @param {any} n @param {string} key @param {boolean} written */
-  function part(n, key, written) {
+  /** A part of a node: written as SEJ (once per fill), or its raw value. @param {any} n @param {string} key @param {boolean} written @param {Map<any, any>} [memo] */
+  function part(n, key, written, memo) {
     if (key === 'method') return callOf(n).method;
-    if (key === 'object') { const o2 = n.type === 'Call' ? n.callee.object : n.object; return written ? expr(o2) : o2; }
     const keys = key.split('.');
     let x = n;
-    for (const k of keys) x = x?.[/^\d+$/.test(k) ? Number(k) : k];
-    return written ? expr(x) : x;
+    if (key === 'object') x = n.type === 'Call' ? n.callee.object : n.object;
+    else for (const k of keys) x = x?.[/^\d+$/.test(k) ? Number(k) : k];
+    if (!written) return x;
+    if (memo?.has(x)) return memo.get(x);
+    const v = expr(x);
+    memo?.set(x, v);
+    return v;
   }
 
   // ---------------------------------------------------------------- calls
@@ -180,6 +212,7 @@ export function writeMethod(text, name, o) {
       }
       request = sqlOf(base.args[0].value, ps);
     } else if (r.request === 'none') request = { op: 'object', fields: {} };
+    else if (r.request && typeof r.request === 'object') request = fill(r.request, n, new Map());
     else {
       // Each argument named as the callee names what it takes: a member by its own declaration, a collaborator by its type's, as the
       // repository declares it (o.types); otherwise by what the argument reads.
@@ -197,7 +230,7 @@ export function writeMethod(text, name, o) {
     const step = /** @type {any} */ (merged ? { name: nm, runs: merged.id, expression: { op: 'object', fields: {} } } : { name: nm, provider: prov, expression: request });
     if (live) step.when = live;
     steps.push(step);
-    credits[`operation:${nm}`] = { rule: r.id, profile: r.profile, since: r.since ?? 1, lines: [n.line, n.end], ...(inTransaction ? { transaction: 'own' } : {}), ...(answersOk ? { ok: true } : {}), answers: r.answers ?? 'value', ...(merged ? { merge: merged.id, site: line } : {}) };
+    credits[`operation:${nm}`] = { rule: r.id, profile: r.profile, since: r.since ?? 1, lines: [n.line, n.end], ...(inTransaction ? { transaction: 'own' } : {}), ...(answersOk ? { ok: true } : {}), answers: r.answers ?? 'value', ...(r.answer ? { answer: r.answer } : {}), ...(merged ? { merge: merged.id, site: line } : {}) };
     count(r);
     if (tryCalls) { tryCalls.push({ name: nm, line, declared }); live = and(live, held(nm)); }
     else if (declared) { addOutcome(declared.outcome, and(live, failed(nm)), 'failure', [line], { by: 'model', what: 'declared', line }); live = and(live, held(nm)); }
@@ -218,6 +251,7 @@ export function writeMethod(text, name, o) {
   /** A call reached through accessors (load(…).interaction()). @param {any} x */
   const baseOfAccessors = (x) => { let y = x; while (y.type === 'Call' && y.callee.type === 'Member' && y.args.length === 0 && !effectRule(y)) y = y.callee.object; return y; };
   const isThrow = (/** @type {any} */ s) => s?.type === 'Throw' || (s?.type === 'Block' && s.body.length === 1 && s.body[0].type === 'Throw');
+  const isReturn = (/** @type {any} */ s) => s?.type === 'Return' || (s?.type === 'Block' && s.body.length === 1 && s.body[0].type === 'Return');
 
   /** @param {any} s */
   function ruleOf(s) {
@@ -227,7 +261,7 @@ export function writeMethod(text, name, o) {
       if (s.type === 'Local' && m.init && m.init !== shape(s.init)) continue;
       if (s.type === 'Expr' && m.expr && m.expr !== shape(s.expr)) continue;
       if (s.type === 'Expr' && m.fieldType) { const c = s.expr.type === 'Call' ? callOf(s.expr) : null; if (!c || c.kind !== 'collaborator' || !fits(m.fieldType, fields.get(c.object.name)) || !fits(m.method, c.method)) continue; }
-      if (s.type === 'If' && ((m.then === 'throw' && !isThrow(s.then)) || (m.else === 'none' && s.else))) continue;
+      if (s.type === 'If' && ((m.then === 'throw' && !isThrow(s.then)) || (m.then === 'return' && !isReturn(s.then)) || (m.else === 'none' && s.else))) continue;
       if (s.type === 'Return' && m.arg && m.arg !== shape(s.arg)) continue;
       return r;
     }
@@ -246,6 +280,22 @@ export function writeMethod(text, name, o) {
     const d = r.writes;
     if (d === 'call') { const n = s.type === 'Local' ? s.init : s.expr; const x = s.type === 'Local' && effectRule(n) ? path(call(n, s.name).name) : expr(n); if (s.type === 'Local') env.set(s.name, x); }
     else if (d === 'alias') env.set(s.name, expr(s.init));
+    else if (d === 'keep') {
+      // A local given a value is a step of its own, named for the local, so what it works out can be pressed, run and compared.
+      const x = expr(s.init), nm = nameOf(s.name);
+      steps.push({ name: nm, expression: x, ...(live ? { when: live } : {}) });
+      credits[`operation:${nm}`] = { rule: r.id, profile: r.profile, since: r.since ?? 1, lines: [s.line, s.end], value: s.name };
+      env.set(s.name, path(nm));
+    }
+    else if (d === 'end') {
+      // A return ends the function at the outcome the model names for its line; a guard that returns does so where its condition holds,
+      // and what follows runs only where it doesn't.
+      const ret = s.type === 'Return' ? s : s.then.type === 'Return' ? s.then : s.then.body[0], named = mm.ends?.[String(ret.line)];
+      if (!named) throw new Error(`no outcome named for the return at line ${ret.line}`);
+      const cond = s.type === 'If' ? expr(s.test) : null;
+      addOutcome(named.outcome, and(live, cond), named.classification, [ret.line], { rule: r.id, profile: r.profile, since: r.since ?? 1, lines: [s.line, s.end] });
+      if (cond) live = and(live, not(cond));
+    }
     else if (d === 'declare') env.set(s.name, lit(null));
     else if (d === 'assign') env.set(s.expr.target.name, expr(s.expr.value));
     else if (d === 'fail') {

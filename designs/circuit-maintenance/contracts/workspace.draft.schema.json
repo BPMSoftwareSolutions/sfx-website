@@ -5,22 +5,23 @@
   "description": "The UX and UI of working in a repository, as an engineer works in an IDE: the repository opened as a read-only snapshot, a working copy made the first time an action needs one, an editor whose views of one selection are its source, its circuit, its SEJ and its running preview, a panel under it with the terminal, the problems, the output and the tests, the project's own tasks run with the exact command, folder, environment and dependencies they ran with, only a successful build of the working revision supplying what runs, and a status line that says what will run and where. A document of this contract is a design's (its data/workspace.json); circuit maintenance's js/workspace.js is the one engine that reads it, and names no repository, file, task, tool or glyph: they are the document's and the project's. The project itself ($defs/project) is the page's data: the repository as the provider gave it, its kept files by digest, the working copy's record, the toolchain, the tasks and every run as it was recorded.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["about", "project", "state", "form", "targets", "copies", "status", "editor", "panel", "tasks", "run", "keys", "record", "look"],
+  "required": ["about", "project", "state", "form", "targets", "copies", "status", "editor", "panel", "tasks", "run", "keys", "record", "look", "transforms"],
   "properties": {
     "$schema": { "type": "string" },
     "about": { "type": "string", "minLength": 1 },
     "project": { "type": "string", "pattern": "^[a-zA-Z][\\w]*(\\.[a-zA-Z][\\w]*)*$", "description": "Where the page's data holds the project, a dotted path (the project held to $defs/project)." },
     "state": { "$ref": "#/$defs/word", "description": "The page's state member the workspace keeps its own state in: absent until the repository is opened for work." },
+    "transforms": { "type": "string", "pattern": "^[a-zA-Z][\\w]*(\\.[a-zA-Z][\\w]*)*$", "description": "Where the page's data names the files that hold a selection it can transform to SEJ, a dotted path." },
     "form": { "type": "string", "pattern": "\\{path\\}", "description": "The name of a file's editor field in the page's form, {path} its path: what is typed into it is the file's draft until it is saved." },
     "targets": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["open", "tab", "close", "mode", "panel", "task", "problem", "save", "attach", "status", "target", "ran", "change", "launch", "host", "arg", "launched"],
-      "description": "The press targets the workspace draws, each <name>:<key>: open:<repository>, tab:<path>, close:<path>, mode:<mode>, panel:<tab>, task:<task>, problem:<index>, save (the open file), attach:<environment>, status:<item>, target:<run target>, ran:<index of a run done>, change:<path> (its diff against the commit), launch (Run: the original launched in its consumer with the arguments as they stand), host:<stop | restart> (the consumer's page), arg:<input>:<value> (an argument chosen from its choices), launched:<index of a launch done> (its record).",
+      "required": ["open", "tab", "close", "mode", "panel", "task", "problem", "save", "attach", "status", "target", "ran", "change", "launch", "host", "arg", "launched", "transform", "part"],
+      "description": "The press targets the workspace draws, each <name>:<key>: open:<repository>, tab:<path>, close:<path>, mode:<mode>, panel:<tab>, task:<task>, problem:<index>, save (the open file), attach:<environment>, status:<item>, target:<run target>, ran:<index of a run done>, change:<path> (its diff against the commit), launch (Run: the original launched in its consumer with the arguments as they stand), host:<stop | restart> (the consumer's page), arg:<input>:<value> (an argument chosen from its choices), launched:<index of a launch done> (its record), transform:<path> (the file's selection written as SEJ), part:<part> (a part of its circuit, pressed for its SEJ).",
       "properties": {
         "open": { "$ref": "#/$defs/word" }, "tab": { "$ref": "#/$defs/word" }, "close": { "$ref": "#/$defs/word" }, "mode": { "$ref": "#/$defs/word" },
         "panel": { "$ref": "#/$defs/word" }, "task": { "$ref": "#/$defs/word" }, "problem": { "$ref": "#/$defs/word" }, "save": { "$ref": "#/$defs/word" },
-        "attach": { "$ref": "#/$defs/word" }, "status": { "$ref": "#/$defs/word" }, "target": { "$ref": "#/$defs/word" }, "ran": { "$ref": "#/$defs/word" }, "change": { "$ref": "#/$defs/word" }, "launch": { "$ref": "#/$defs/word" }, "host": { "$ref": "#/$defs/word" }, "arg": { "$ref": "#/$defs/word" }, "launched": { "$ref": "#/$defs/word" }
+        "attach": { "$ref": "#/$defs/word" }, "status": { "$ref": "#/$defs/word" }, "target": { "$ref": "#/$defs/word" }, "ran": { "$ref": "#/$defs/word" }, "change": { "$ref": "#/$defs/word" }, "launch": { "$ref": "#/$defs/word" }, "host": { "$ref": "#/$defs/word" }, "arg": { "$ref": "#/$defs/word" }, "launched": { "$ref": "#/$defs/word" }, "transform": { "$ref": "#/$defs/word" }, "part": { "$ref": "#/$defs/word" }
       }
     },
     "copies": {

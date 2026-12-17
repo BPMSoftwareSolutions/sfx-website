@@ -21,10 +21,12 @@ import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import Ajv2020 from 'ajv/dist/2020.js';
 import { circuitDocOfSej, fixtureRunOf } from '../../circuit-maintenance/js/from-sej.js';
+import { evaluate } from '../../circuit-maintenance/js/sej.js';
 import { canonical } from '../../circuit-maintenance/js/declaration.js';
 import { cmDrawing } from '../../coding-agent/scripts/programs.mjs';
 import { writeMethod, writeModules, kebab } from '../js/writer.js';
 import { methodOf, typeOf } from '../js/java.js';
+import * as TypeScript from '../js/typescript.js';
 
 export const DESIGN = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const DESIGNS = path.resolve(DESIGN, '..');
@@ -135,7 +137,7 @@ function providersOf(w) {
     if (!st.provider) continue;
     const c = w.credits[id][`operation:${st.name}`] ?? {};
     const fields = Object.keys(st.expression?.fields ?? {});
-    const answer = c.ok ? { type: 'object', required: ['ok'], properties: { ok: { type: 'boolean' }, failure: { type: 'string' } } } : c.answers === 'count' ? { type: 'integer', minimum: 0 } : c.answers === 'text' ? { type: 'string' } : { type: 'object' };
+    const answer = c.answer ? c.answer : c.ok ? { type: 'object', required: ['ok'], properties: { ok: { type: 'boolean' }, failure: { type: 'string' } } } : c.answers === 'count' ? { type: 'integer', minimum: 0 } : c.answers === 'text' ? { type: 'string' } : { type: 'object' };
     if (!out.has(st.provider)) out.set(st.provider, { id: st.provider, request: { type: 'object', required: fields }, answer });
   }
   return out;
@@ -246,6 +248,9 @@ export function bundle() {
       circuits[w.id][id] = { doc: circuitDocOfSej(full, { derives: cm.sej.derives, namespace: 'sidefx:foundry' }), feature, names: Object.fromEntries(src.steps.map((/** @type {any} */ s) => [s.name, nameOf(s.name)])) };
     }
   }
+
+  // ---------------------------------------------------------------- the workspace's selection, transformed, and run beside the original
+  workspace.data.transform = transformOf(ajv, cm, workspace.data.project, rules, surface);
 
   // ---------------------------------------------------------------- every case on every writing, beside the original
 
@@ -391,6 +396,104 @@ export function bundle() {
 }
 
 const n = (/** @type {number} */ v) => v.toLocaleString('en-US');
+
+/**
+ * The selection the workspace transforms (data/transforms, contract transform): each function written as SEJ by the writer, by the
+ * language's reader and reading profiles at the rules' revision, the model's share its own document; each provider under the kernel its
+ * profile names (the frontend kernel, Node · page, standing among circuit maintenance's kernels); each source drawn as a circuit with its
+ * feature spec; and every case run through the kernel, each provider answering what the page held, observed as the original's launch was
+ * (what it returns, each attribute written in order, the element after) and compared with it.
+ * @param {any} ajv @param {any} cm @param {any} P the project @param {any} rules @param {any} surface
+ */
+function transformOf(ajv, cm, P, rules, surface) {
+  const [file] = dir('data/transforms');
+  const T = mine(`data/transforms/${file}`);
+  hold(ajv, 'transform', T, `data/transforms/${file}`);
+  const model = mine(T.model);
+  hold(ajv, 'model', model, T.model);
+  const text = P.repository.kept.find((/** @type {any} */ k) => k.path === T.file).text;
+  // The frontend kernel stands among the kernels, as the frontend kernel's own list has it.
+  const fk = read('frontend-kernel/data/kernels.json');
+  cm.kernels = { ...cm.kernels, kernels: [...cm.kernels.kernels, ...fk.kernels.filter((/** @type {any} */ k) => !cm.kernels.kernels.some((/** @type {any} */ x) => x.id === k.id))] };
+  /** @type {Record<string, any>} */ const sources = {}, credits = {}, writ = {};
+  for (const fn of T.select) {
+    const x = writeMethod(text, fn, { rules, revision: T.revision, model, reader: TypeScript, profiles: T.profiles, id: kebab(fn) });
+    sources[x.source.id] = x.source; credits[x.source.id] = x.credits; writ[x.source.id] = { fn, forms: x.forms, holes: x.holes, lines: x.lines, span: x.span };
+  }
+  // Each binding that sends a step elsewhere: the step calls a capability on that kernel with what its expression reads, and the
+  // capability's own source is that expression, run there.
+  const first = T.bindings[0].id;
+  /** @type {Record<string, any>} */ const bound = {};
+  for (const b of T.bindings.filter((/** @type {any} */ x) => x.step)) for (const [id, src] of Object.entries({ ...sources })) {
+    const st = src.steps.find((/** @type {any} */ x) => x.name === b.step);
+    if (!st) continue;
+    const reads = [...new Set(JSON.stringify(st.expression).match(/"path":"[^"]+"/g)?.map((x) => x.slice(8, -1).split('.')[0]) ?? [])];
+    const key = `${id}-on-${b.id}`;
+    sources[key] = { ...src, id: key, steps: src.steps.map((/** @type {any} */ x) => (x === st ? { name: st.name, provider: b.provider, expression: { op: 'object', fields: Object.fromEntries(reads.map((r) => [r, { op: 'path', path: r }])) }, ...(st.when ? { when: st.when } : {}) } : x)) };
+    credits[key] = { ...credits[id], [`operation:${st.name}`]: { ...credits[id][`operation:${st.name}`], bound: b.id, answer: { type: 'string' } } };
+    writ[key] = { ...writ[id], binding: b.id };
+    bound[b.provider] = { binding: b, source: { id: b.provider, revision: T.revision, intent: st.name, given: reads.map((r) => ({ name: r, type: 'object', schema: {} })), steps: [{ name: st.name, expression: st.expression }], outcomes: [{ id: 'ANSWERED', classification: 'success', when: { op: 'literal', value: true } }] } };
+  }
+  const w = { sources, credits }, provs = providersOf(w);
+  /** @type {Record<string, any>} */ const profiles = {};
+  for (const [id, src] of Object.entries(sources)) {
+    src.providers = [...new Set(src.steps.filter((/** @type {any} */ s) => s.provider).map((/** @type {any} */ s) => s.provider))].map((p) => provs.get(p));
+    hold(ajv, SEJ, src, `transform ${id}`);
+    for (const st of src.steps.filter((/** @type {any} */ s) => s.provider)) {
+      const c = credits[id][`operation:${st.name}`], B = bound[st.provider]?.binding;
+      if (B) { profiles[st.provider] = { kernel: B.kernel, runtime: cm.kernels.kernels.find((/** @type {any} */ k) => k.id === B.kernel)?.runtime ?? B.kernel, entry: B.runs, says: `${B.via}: ${st.name}` }; continue; }
+      const r = rules.calls.find((/** @type {any} */ x) => x.id === c.rule), kernel = r.kernel ?? T.kernels[r.profile] ?? T.kernel;
+      profiles[st.provider] = { kernel, runtime: cm.kernels.kernels.find((/** @type {any} */ k) => k.id === kernel)?.runtime ?? kernel, entry: { module: r.runs.module, export: fill(r.runs.export, { method: st.provider.split('.').pop() }) }, says: r.says };
+    }
+  }
+  cm.kernels = { ...cm.kernels, profiles: { ...cm.kernels.profiles, ...profiles } };
+  // Each source as the engine draws it: every step named as the model names its line (a value kept on a call's line, by line:name).
+  /** @type {Record<string, any>} */ const circuits = {};
+  for (const [id, src] of Object.entries(sources)) {
+    const mm = model.methods[writ[id].fn];
+    const nameOf = (/** @type {string} */ step) => { const c = credits[id][`operation:${step}`] ?? {}; return (c.value ? mm.names[`${c.lines?.[0]}:${c.value}`] : null) ?? mm.names[String(c.lines?.[0])] ?? step; };
+    const feature = {
+      id, title: mm.purpose, status: 'proposed-for-review', story: mm.story, purpose: mm.purpose,
+      input: { contract: `${id}-request.v1`, fields: src.given.map((/** @type {any} */ g) => ({ name: g.name, type: g.type })) },
+      event: { id: `${id}-requested`, responsibility: mm.purpose },
+      outcomes: src.outcomes.map((/** @type {any} */ x) => ({ id: x.id, classification: x.classification, says: mm.returns.outcomes[x.id]?.says ?? x.id })),
+      providers: src.steps.filter((/** @type {any} */ s) => s.provider).map((/** @type {any} */ s) => ({ id: s.provider, step: s.name, says: nameOf(s.name) })),
+      scenarios: [], levels: [],
+    };
+    hold(ajv, SPEC, feature, `transform ${id} feature`);
+    circuits[id] = { doc: circuitDocOfSej({ ...src, feature }, { derives: cm.sej.derives, namespace: 'sidefx:foundry' }), feature, names: Object.fromEntries(src.steps.map((/** @type {any} */ s) => [s.name, nameOf(s.name)])), source: src };
+  }
+  // Every case through the kernel, each provider answering what the page held when the original ran, beside what the original did.
+  const C = P.consumer, O = T.observe;
+  /** @type {Record<string, any>} */ const runs = {};
+  for (const k of T.cases) {
+    const binding = k.binding ?? first, id = binding === first ? kebab(k.function) : `${kebab(k.function)}-on-${binding}`, src = sources[id], L = P.launches.find((/** @type {any} */ l) => l.id === k.launch);
+    if (!L) throw new Error(`case ${k.id}: no launch ${k.launch}`);
+    /** @type {Record<string, any>} */ const answers = {};
+    for (const st of src.steps.filter((/** @type {any} */ s) => s.provider)) { const line = String(credits[id][`operation:${st.name}`].lines[0]); if (line in k.answers) answers[st.name] = k.answers[line]; }
+    const run = fixtureRunOf(src, { label: k.id, given: L.args, answers, expect: null }, { world: sources, kernels: cm.kernels, kernel: T.kernel });
+    // A call no fixture answers leaves the run unverified: never a pass, and only a fixture planted to drop the answer may.
+    if (run.caught) {
+      if (!k.planted) throw new Error(`transform case ${k.id} was caught at ${run.caught.step} (${run.caught.side}): ${JSON.stringify(run.caught.errors).slice(0, 200)}`);
+      runs[k.id] = { function: k.function, source: id, binding, launch: k.launch, given: L.args, planted: !!k.planted, says: k.says ?? null, lit: litOf(w, id, run), unverified: { step: run.caught.step, side: run.caught.side }, observed: null, original: { result: L.observed.result, changes: L.observed.changes, attributes: L.observed.attributes }, differences: [] };
+      continue;
+    }
+    // A bound capability's answer is what its own expression computes for the request it was sent, unless the fixture plants it otherwise.
+    for (const st of run.steps.filter((/** @type {any} */ x) => x.kind === 'call' && !x.skipped && bound[x.provider])) {
+      const want = evaluate(bound[st.provider].source.steps[0].expression, { input: st.calls[0].request, ...st.calls[0].request }), got = st.calls[0].answer;
+      if (!k.planted && JSON.stringify(want) !== JSON.stringify(got)) throw new Error(`transform case ${k.id}: ${st.provider} answered ${JSON.stringify(got)}, and its expression gives ${JSON.stringify(want)}`);
+    }
+    const writes = run.steps.filter((/** @type {any} */ s) => s.kind === 'call' && !s.skipped && s.provider === O.writes).map((/** @type {any} */ s) => s.calls[0].request);
+    const attrs = new Map(C.page.element.attributes);
+    for (const x of writes) attrs.set(x[O.name], String(x[O.value]));
+    const observed = { result: O.result[run.outcome], changes: writes.map((/** @type {any} */ x) => x[O.name]), attributes: [...attrs] };
+    const original = { result: L.observed.result, changes: L.observed.changes, attributes: L.observed.attributes };
+    const differences = /** @type {const} */ (['result', 'changes', 'attributes']).filter((m) => JSON.stringify(observed[m]) !== JSON.stringify(original[m])).map((m) => ({ member: m, original: original[m], circuit: observed[m] }));
+    const calls = run.steps.filter((/** @type {any} */ x) => x.kind === 'call' && !x.skipped && bound[x.provider]).map((/** @type {any} */ x) => ({ provider: x.provider, request: x.calls[0].request, answer: x.calls[0].answer }));
+    runs[k.id] = { function: k.function, source: id, binding, launch: k.launch, given: L.args, planted: !!k.planted, says: k.says ?? null, lit: litOf(w, id, run), observed, original, differences, calls };
+  }
+  return { doc: T, model, sources, credits, writ, circuits, runs, bound: Object.fromEntries(Object.entries(bound).map(([k, v]) => [k, v.source])), lines: text.split('\n') };
+}
 
 /**
  * The workspace, held whole: its document to circuit maintenance's workspace contract, its project to the contract's project with every

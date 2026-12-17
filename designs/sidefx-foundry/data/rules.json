@@ -30,6 +30,20 @@
       "language": "JavaScript",
       "from": "coding-agent/data/profiles/javascript.json",
       "about": "JavaScript, as the coding agent reads it and the frontend kernel writes it by rule (its data/mechanics.json)."
+    },
+    {
+      "id": "typescript",
+      "word": "TypeScript",
+      "glyph": "braces",
+      "language": "TypeScript",
+      "about": "TypeScript read as JavaScript with its types blanked in place (js/typescript.js), its statements and expressions written by these rules. Added by the foundry for tiny-svg-editor."
+    },
+    {
+      "id": "dom",
+      "word": "The page",
+      "glyph": "layout",
+      "language": "TypeScript",
+      "about": "A page's own elements and their attributes, found, read and written through the page's providers, which run on the frontend kernel in the page (Node · page)."
     }
   ],
   "revisions": [
@@ -325,6 +339,245 @@
           "$": "else"
         }
       }
+    },
+    {
+      "id": "ts-literal",
+      "profile": "typescript",
+      "since": 1,
+      "plain": true,
+      "match": {
+        "node": "Literal"
+      },
+      "says": "A literal is itself.",
+      "sej": {
+        "op": "literal",
+        "value": {
+          "$": "value"
+        }
+      }
+    },
+    {
+      "id": "ts-name",
+      "profile": "typescript",
+      "since": 1,
+      "plain": true,
+      "match": {
+        "node": "Name"
+      },
+      "says": "A name is what it was given or last assigned.",
+      "sej": {
+        "$env": "name"
+      }
+    },
+    {
+      "id": "ts-not",
+      "profile": "typescript",
+      "since": 1,
+      "match": {
+        "node": "Unary",
+        "op": "!"
+      },
+      "says": "Not: false where it holds, true where it doesn't.",
+      "sej": {
+        "op": "if",
+        "when": {
+          "$": "arg"
+        },
+        "then": false,
+        "else": true
+      }
+    },
+    {
+      "id": "ts-type-of",
+      "profile": "typescript",
+      "since": 1,
+      "match": {
+        "node": "Unary",
+        "op": "typeof"
+      },
+      "says": "The kind of a value, as text: string, number, object and so on.",
+      "sej": {
+        "op": "type",
+        "value": {
+          "$": "arg"
+        }
+      }
+    },
+    {
+      "id": "ts-strict-equals",
+      "profile": "typescript",
+      "since": 1,
+      "match": {
+        "node": "Binary",
+        "op": "==="
+      },
+      "says": "Two values the same.",
+      "sej": {
+        "op": "equals",
+        "left": {
+          "$": "left"
+        },
+        "right": {
+          "$": "right"
+        }
+      }
+    },
+    {
+      "id": "ts-strict-differs",
+      "profile": "typescript",
+      "since": 1,
+      "match": {
+        "node": "Binary",
+        "op": "!=="
+      },
+      "says": "Two values that differ.",
+      "sej": {
+        "op": "if",
+        "when": {
+          "op": "equals",
+          "left": {
+            "$": "left"
+          },
+          "right": {
+            "$": "right"
+          }
+        },
+        "then": false,
+        "else": true
+      }
+    },
+    {
+      "id": "ts-nullish",
+      "profile": "typescript",
+      "since": 1,
+      "match": {
+        "node": "Logical",
+        "op": "??"
+      },
+      "says": "A value, or another where it is nothing.",
+      "sej": {
+        "op": "if",
+        "when": {
+          "op": "equals",
+          "left": {
+            "$": "left"
+          },
+          "right": {
+            "op": "literal",
+            "value": null
+          }
+        },
+        "then": {
+          "$": "right"
+        },
+        "else": {
+          "$": "left"
+        }
+      }
+    },
+    {
+      "id": "ts-or",
+      "profile": "typescript",
+      "since": 1,
+      "match": {
+        "node": "Logical",
+        "op": "||"
+      },
+      "says": "Either holds: the right side only where the left doesn't.",
+      "sej": {
+        "op": "if",
+        "when": {
+          "$": "left"
+        },
+        "then": true,
+        "else": {
+          "$": "right"
+        }
+      }
+    },
+    {
+      "id": "ts-and",
+      "profile": "typescript",
+      "since": 1,
+      "match": {
+        "node": "Logical",
+        "op": "&&"
+      },
+      "says": "Both hold: the right side only where the left does.",
+      "sej": {
+        "op": "if",
+        "when": {
+          "$": "left"
+        },
+        "then": {
+          "$": "right"
+        },
+        "else": false
+      }
+    },
+    {
+      "id": "ts-conditional",
+      "profile": "typescript",
+      "since": 1,
+      "branches": true,
+      "match": {
+        "node": "Cond"
+      },
+      "says": "One value or another, by a condition, each branch written under its condition.",
+      "sej": {
+        "op": "if",
+        "when": {
+          "$": "test"
+        },
+        "then": {
+          "$": "then"
+        },
+        "else": {
+          "$": "else"
+        }
+      }
+    },
+    {
+      "id": "ts-trim",
+      "profile": "typescript",
+      "since": 1,
+      "match": {
+        "node": "Call",
+        "method": "^trim$",
+        "args": 0
+      },
+      "says": "Text without the spaces at either end.",
+      "sej": {
+        "op": "trim",
+        "value": {
+          "$": "object"
+        }
+      }
+    },
+    {
+      "id": "ts-template",
+      "profile": "typescript",
+      "since": 1,
+      "match": {
+        "node": "Template"
+      },
+      "says": "A template literal: its text, each part filled in from the value it reads.",
+      "sej": {
+        "$format": true
+      }
+    },
+    {
+      "id": "ts-helper",
+      "profile": "typescript",
+      "since": 1,
+      "match": {
+        "node": "Call",
+        "object": "self"
+      },
+      "says": "A function of the same module: run in place, its parameters given what the call hands it.",
+      "sej": {
+        "$inline": true
+      }
     }
   ],
   "calls": [
@@ -443,6 +696,103 @@
         "export": "now"
       },
       "answers": "text"
+    },
+    {
+      "id": "dom-query",
+      "profile": "dom",
+      "since": 1,
+      "match": {
+        "object": "value",
+        "type": "^document$",
+        "method": "^querySelector$"
+      },
+      "says": "The page asked for the element a selector finds: the page's provider, answering the element or nothing.",
+      "provider": "page.query",
+      "request": {
+        "op": "object",
+        "fields": {
+          "selector": {
+            "$": "args.0"
+          }
+        }
+      },
+      "answer": {
+        "type": [
+          "object",
+          "null"
+        ]
+      },
+      "kernel": "node-page",
+      "runs": {
+        "module": "kernels/node-page/hosts/page.mjs",
+        "export": "{method}"
+      }
+    },
+    {
+      "id": "dom-read-attribute",
+      "profile": "dom",
+      "since": 1,
+      "match": {
+        "object": "value",
+        "method": "^getAttribute$"
+      },
+      "says": "An element's attribute read: the page's provider, answering its text or nothing.",
+      "provider": "page.read-attribute",
+      "request": {
+        "op": "object",
+        "fields": {
+          "element": {
+            "$": "object"
+          },
+          "name": {
+            "$": "args.0"
+          }
+        }
+      },
+      "answer": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "kernel": "node-page",
+      "runs": {
+        "module": "kernels/node-page/hosts/page.mjs",
+        "export": "{method}"
+      }
+    },
+    {
+      "id": "dom-write-attribute",
+      "profile": "dom",
+      "since": 1,
+      "match": {
+        "object": "value",
+        "method": "^setAttribute$"
+      },
+      "says": "An element's attribute written: the page's provider.",
+      "provider": "page.write-attribute",
+      "request": {
+        "op": "object",
+        "fields": {
+          "element": {
+            "$": "object"
+          },
+          "name": {
+            "$": "args.0"
+          },
+          "value": {
+            "$": "args.1"
+          }
+        }
+      },
+      "answer": {
+        "type": "object"
+      },
+      "kernel": "node-page",
+      "runs": {
+        "module": "kernels/node-page/hosts/page.mjs",
+        "export": "{method}"
+      }
     }
   ],
   "statements": [
@@ -571,6 +921,62 @@
       },
       "says": "A return of what a call answers: the call is a step, and the method ends at the outcomes its result is told apart by.",
       "writes": "return"
+    },
+    {
+      "id": "ts-local-call",
+      "profile": "typescript",
+      "since": 1,
+      "match": {
+        "node": "Local",
+        "init": "effect"
+      },
+      "says": "A const given what a call answers: the call is a step, named for the const.",
+      "writes": "call"
+    },
+    {
+      "id": "ts-local-value",
+      "profile": "typescript",
+      "since": 1,
+      "match": {
+        "node": "Local",
+        "init": "value"
+      },
+      "says": "A const given a value: a step of its own, named for the const, so what it works out can be pressed, run and compared.",
+      "writes": "keep"
+    },
+    {
+      "id": "ts-guard-return",
+      "profile": "typescript",
+      "since": 1,
+      "match": {
+        "node": "If",
+        "then": "return",
+        "else": "none"
+      },
+      "says": "A condition that returns ends the function at the outcome its return names, and what follows runs only where it doesn't hold.",
+      "writes": "end"
+    },
+    {
+      "id": "ts-check-call",
+      "profile": "typescript",
+      "since": 1,
+      "match": {
+        "node": "Expr",
+        "expr": "effect"
+      },
+      "says": "A call whose answer goes unused: a step of its own.",
+      "writes": "call"
+    },
+    {
+      "id": "ts-return",
+      "profile": "typescript",
+      "since": 1,
+      "match": {
+        "node": "Return",
+        "arg": "value"
+      },
+      "says": "A return ends the function at the outcome its value names.",
+      "writes": "end"
     }
   ],
   "replace": {

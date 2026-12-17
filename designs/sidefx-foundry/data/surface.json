@@ -792,6 +792,37 @@
         "glyph": "play",
         "label": "A launch of the original, as the page observed it"
       }
+    },
+    "transform": {
+      "go": "Transform to SEJ",
+      "goAbout": "Write {file}'s selection as SEJ, by rule from its syntax tree, and stand its circuit beside its source",
+      "from": "{file} · {fn}() · lines {from}–{to} · rules at revision {revision}",
+      "forms": {
+        "rules": "{n} by rule",
+        "rulesAbout": "Forms a reading rule wrote, each credited to its rule, its profile, its revision and the lines it read",
+        "plain": "{n} read plainly",
+        "plainAbout": "Names and literals, read as they are",
+        "model": "{n} by the model",
+        "modelAbout": "Forms the model read where no rule writes yet",
+        "holes": "{n} holes",
+        "holesAbout": "Code no rule reads yet, listed for the model with where it stands"
+      },
+      "onRun": "On the run of {launch}",
+      "onRunAbout": "The circuit is lit by its run on the case of this launch of the original, through its kernel, each provider answering what the page held",
+      "sej": "The SEJ the rules wrote for {fn}(), at revision {revision}",
+      "rule": "The rule that wrote it",
+      "values": "On the run of {launch}",
+      "readers": "The steps that read it"
+    },
+    "compare": {
+      "none": "The design keeps the circuit's runs on the cases it measured, and these arguments aren't one of them. In the app, the circuit runs for real.",
+      "result": "What it returns",
+      "changes": "What it changes",
+      "attributes": "The element after",
+      "same": "Same",
+      "differs": "Differs",
+      "original": "The original:",
+      "circuit": "The circuit:"
     }
   }
 }

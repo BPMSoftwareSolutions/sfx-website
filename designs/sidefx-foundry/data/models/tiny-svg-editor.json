@@ -1,0 +1,37 @@
+{
+  "$schema": "../../contracts/model.draft.schema.json",
+  "about": "The model's share of reading tiny-svg-editor's src/index.ts, keyed by line, so it follows its code into any writing: each outcome a return ends at, the inputs' types, the purpose and story, and each step's name. Everything else is the rules' (data/rules.json, the TypeScript and page profiles).",
+  "simulated": true,
+  "methods": {
+    "translate": {
+      "purpose": "Move an SVG element by an offset, keeping any transform it already has.",
+      "story": { "as": "an engineer moving a shape on a page", "want": "to move it by x and y", "soThat": "it moves from where it is, and any transform it had stays" },
+      "inputs": {
+        "target": { "type": "string", "schema": { "type": ["string", "object"] } },
+        "x": { "type": "number", "schema": { "type": "number" } },
+        "y": { "type": "number", "schema": { "type": "number" } }
+      },
+      "throws": {},
+      "fails": {},
+      "returns": {
+        "by": "value",
+        "outcomes": {
+          "NOT_FOUND": { "classification": "failure", "says": "No element on the page is the target, so nothing moves, and it answers false." },
+          "MOVED": { "classification": "success", "says": "The element's transform ends with the translate, and it answers true." }
+        }
+      },
+      "ends": {
+        "33": { "outcome": "NOT_FOUND", "classification": "failure", "says": "No element on the page is the target, so nothing moves, and it answers false." },
+        "37": { "outcome": "MOVED", "classification": "success", "says": "The element's transform ends with the translate, and it answers true." }
+      },
+      "names": {
+        "9": "Find the target on the page",
+        "32:el": "The element to move",
+        "34": "Read its transform",
+        "34:prev": "Its transform, or none as empty",
+        "35:next": "Compose the new transform",
+        "36": "Write the new transform"
+      }
+    }
+  }
+}

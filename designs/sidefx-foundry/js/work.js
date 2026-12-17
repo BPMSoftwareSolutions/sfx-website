@@ -8,13 +8,15 @@
  *   workPage(D, s, h)          the page: the task bar, the editor's tabs and views, the panel under it, the status line
  *   workRecord(D, s, t)        what a workspace press shows in the sidebar, or null when it isn't the workspace's
  *   workEvidence(D, e, h)      an agent's evidence about the project, or null
+ *   workPart(D, s, t, h)       a part of the transformed circuit pressed: its SEJ, its lines and its values on the run, or null
+ *   workParts(D, s, h)         every part of the transformed circuit the page draws, as press targets
  *   h: the view's small parts { esc, btn, icon, guide, json, paint, line, edit, languageOf }
  */
 import { fill } from '../../circuit-maintenance/js/model.js';
-import { argsOf, artifactOf, copyOf, diffOf, doneOf, fieldOf, launchesOf, modesOf, outputOf, pageOf, problemsOf, projectOf, recordOf, stateOf, statusOf, terminalOf, testsOf, textOf } from '../../circuit-maintenance/js/workspace.js';
+import { argsOf, artifactOf, copyOf, diffOf, doneOf, fieldOf, launchesOf, modesOf, outputOf, pageOf, problemsOf, projectOf, recordOf, stateOf, statusOf, terminalOf, testsOf, textOf, transformable } from '../../circuit-maintenance/js/workspace.js';
 import GL from '../data/glyphs.json' with { type: 'json' };
 
-/** @typedef {{ esc: (v: any) => string, btn: (t: string, inner: string, cls?: string, label?: string) => string, icon: (g: string) => string, guide: (g: string, title: string, about?: string, cls?: string, t?: string, extra?: string) => string, json: (D: any, v: any) => string, paint: (D: any, language: string, text: string) => string, line: (D: any, language: string, text: string) => string, lines: (D: any, language: string, text: string) => string[], edit: (D: any, language: string, text: string, attrs?: string) => string, languageOf: (D: any, path: string) => string }} Parts */
+/** @typedef {{ circuit: (D: any, id: string, o: any) => { c: any, svg: string }, laid: (D: any, id: string) => any, lights: (D: any, c: any, cap: string, lit: any) => any, canvas: (id: string, w: number, h: number, svg: string, label: string, focus?: string) => string, camBar: (D: any) => string, block: (D: any, label: string, v: any, from?: string) => string, esc: (v: any) => string, btn: (t: string, inner: string, cls?: string, label?: string) => string, icon: (g: string) => string, guide: (g: string, title: string, about?: string, cls?: string, t?: string, extra?: string) => string, json: (D: any, v: any) => string, paint: (D: any, language: string, text: string) => string, line: (D: any, language: string, text: string) => string, lines: (D: any, language: string, text: string) => string[], edit: (D: any, language: string, text: string, attrs?: string) => string, languageOf: (D: any, path: string) => string }} Parts */
 
 /** A word of the work page's, filled. @param {any} D @param {string} k @param {Record<string, any>} [v] */
 const w = (D, k, v = {}) => fill(String(k.split('.').reduce((x, p) => x?.[p], D.surface.work) ?? k), v);
@@ -35,8 +37,9 @@ export function workPage(D, s, h) {
   // Run, beside what it runs: the build that holds launched in its consumer (building first when none holds).
   const run = projectOf(D, X).consumer ? h.btn(T.launch, `${h.icon(GL.run)}<span>${h.esc(w(D, 'run.run'))}</span>`, 'act', w(D, 'run.runAbout')) : '';
   const targets = `${run}<div class="seg fy-wtargets" role="tablist" aria-label="${h.esc(w(D, 'run.label'))}">${X.run.targets.map((/** @type {any} */ x) => h.btn(`${T.target}:${x.id}`, `${h.icon(GL[x.glyph])}<span>${h.esc(w(D, `targets.${x.id}`))}</span>`, `seg-b${W.target === x.id ? ' on' : ''}`, w(D, `targets.${x.id}About`))).join('')}</div>`;
+  const tf = W.file && transformable(D, X, W.file) && !W.transformed?.[W.file] ? h.btn(`${T.transform}:${W.file}`, `${h.icon(GL.circuit)}<span>${h.esc(w(D, 'transform.go'))}</span>`, 'act', w(D, 'transform.goAbout', { file: W.file })) : '';
   const save = W.file && C.unsaved.includes(W.file) ? h.btn(T.save, `${h.icon(GL.save)}<span>${h.esc(w(D, 'editor.save'))}</span>`, 'act primary', w(D, 'editor.saveAbout')) : '';
-  const bar = `<div class="fy-wbar">${tasks}${targets}${save}</div>`;
+  const bar = `<div class="fy-wbar">${tasks}${tf}${targets}${save}</div>`;
   return `<div class="fy-page fy-work">${bar}<div class="fy-wmain">${editor(D, s, h)}${panel(D, s, h)}</div>${status(D, s, h)}</div>`;
 }
 
@@ -56,6 +59,8 @@ function editorBody(D, s, h) {
   if (!W.file) return `<div class="empty fy-empty">${h.icon(GL.explorer)}<p>${h.esc(w(D, 'editor.none'))}</p></div>`;
   if (!M.ready) return need(D, s, h, M);
   if (M.id === 'preview') return preview(D, s, h);
+  if (M.id === 'circuit') return circuitView(D, s, h);
+  if (M.id === 'sej') return sejView(D, s, h);
   const lang = h.languageOf(D, W.file);
   // A changed file pressed in the status line or the changes: its diff against the commit, the way git shows it.
   if (W.diff === W.file) {
@@ -73,9 +78,79 @@ function need(D, s, h, M) {
   const X = D.workspace.doc, P = projectOf(D, X), A = artifactOf(D, X, s);
   const why = M.needs === 'artifact' ? A.why : M.needs;
   const build = P.tasks.find((/** @type {any} */ k) => k.kind === X.tasks.artifact.task);
-  const act = M.needs === 'artifact' ? h.btn(`${X.targets.task}:${build.id}`, `${h.icon(GL.build)}<span>${h.esc(w(D, 'tasks.build'))}</span>`, 'act primary', w(D, 'tasks.buildAbout', { command: build.command, runs: build.runs })) : '';
+  const W = stateOf(X, s);
+  const act = M.needs === 'artifact' ? h.btn(`${X.targets.task}:${build.id}`, `${h.icon(GL.build)}<span>${h.esc(w(D, 'tasks.build'))}</span>`, 'act primary', w(D, 'tasks.buildAbout', { command: build.command, runs: build.runs }))
+    : M.needs === 'transformed' && W.file && transformable(D, X, W.file) ? h.btn(`${X.targets.transform}:${W.file}`, `${h.icon(GL.circuit)}<span>${h.esc(w(D, 'transform.go'))}</span>`, 'act primary', w(D, 'transform.goAbout', { file: W.file })) : '';
   return `<div class="empty fy-empty">${h.icon(GL[M.glyph])}<p><b>${h.esc(w(D, `needs.${why}.title`))}</b> ${h.esc(w(D, `needs.${why}.line`))}</p>${act ? `<span class="opts">${act}</span>` : ''}</div>`;
 }
+/** The transformed selection's source, by its id, and the run it shows: the case the last launch played, else the first. @param {any} D @param {any} s */
+function shown(D, s) {
+  const TF = D.workspace.transform, id = Object.keys(TF.sources)[0], last = launchesOf(D, D.workspace.doc, s).at(-1);
+  const run = Object.values(TF.runs).find((/** @type {any} */ r) => r.source === id && r.launch === last?.launch) ?? Object.values(TF.runs).find((/** @type {any} */ r) => r.source === id) ?? null;
+  return { TF, id, src: TF.sources[id], cr: TF.credits[id], writ: TF.writ[id], run };
+}
+/** What the rules, the plain reads and the model wrote of a source, and what none did: its forms, counted. @param {any} D @param {any} writ @param {Parts} h */
+const tally = (D, writ, h) => {
+  const f = writ.forms, rules = Object.entries(f).filter(([k]) => k !== 'plain' && k !== 'model').reduce((n, [, v]) => n + Number(v), 0);
+  return [['rules', GL.rule, rules], ['plain', GL.code, f.plain ?? 0], ['model', GL.agent, f.model ?? 0], ['holes', GL.noProfile, writ.holes.length]].map(([k, g, n]) => h.guide(/** @type {string} */ (g), w(D, `transform.forms.${k}`, { n }), w(D, `transform.forms.${k}About`), k === 'holes' && n ? 'tone-red' : 'tone-green')).join('');
+};
+/** The circuit the selection was written as, drawn by the shared engine, lit by the run shown, its parts pressable. @param {any} D @param {any} s @param {Parts} h */
+function circuitView(D, s, h) {
+  const X = D.workspace.doc, W = stateOf(X, s), { TF, id, writ, run } = shown(D, s), c = h.laid(D, id);
+  const lights = run ? h.lights(D, c, id, run.lit) : new Map();
+  const related = W.part ? new Set([W.part, ...c.lay.wires.filter((/** @type {any} */ x) => x.from === W.part || x.to === W.part).flatMap((/** @type {any} */ x) => [x.from, x.to])]) : new Set();
+  const { svg } = h.circuit(D, id, { lights, sel: W.part, related, prefix: X.targets.part });
+  const head = `<div class="fy-wcirc-h">${h.icon(GL.circuit)}<b>${h.esc(TF.model.methods[writ.fn].purpose)}</b><small>${h.esc(w(D, 'transform.from', { file: TF.doc.file, fn: writ.fn, from: writ.span[0], to: writ.span[1], revision: TF.doc.revision }))}</small>${tally(D, writ, h)}${run ? h.guide(GL.run, w(D, 'transform.onRun', { launch: run.launch }), w(D, 'transform.onRunAbout')) : ''}${h.camBar(D)}</div>`;
+  return `<div class="fy-wcirc">${head}${h.canvas(`${X.targets.part}-${id}`, c.lay.w, c.lay.h, svg, TF.model.methods[writ.fn].purpose, W.part ?? '')}</div>`;
+}
+/** The SEJ the rules wrote, whole, in colour. @param {any} D @param {any} s @param {Parts} h */
+function sejView(D, s, h) {
+  const { TF, src, writ } = shown(D, s);
+  return `<div class="fy-wsej"><p class="fy-q">${h.icon(GL.sej)} ${h.esc(w(D, 'transform.sej', { fn: writ.fn, revision: TF.doc.revision }))} <code>${h.esc(TF.doc.file)}</code></p><div class="fy-wcirc-h">${tally(D, writ, h)}</div>${h.json(D, src)}</div>`;
+}
+
+/** Every part of the transformed circuit the page draws, as press targets: on Work, while the circuit is on. @param {any} D @param {any} s @param {Parts} h */
+export function workParts(D, s, h) {
+  const X = D.workspace.doc, W = stateOf(X, s);
+  if (!W || W.mode !== 'circuit' || !W.transformed?.[W.file] || !D.workspace.transform) return [];
+  return h.laid(D, Object.keys(D.workspace.transform.sources)[0]).lay.parts.map((/** @type {any} */ p) => `${X.targets.part}:${p.t}`);
+}
+
+/**
+ * A part of the transformed circuit pressed: the SEJ behind it, the rule that wrote it with the lines it read, what it read and answered
+ * on the run shown, and the steps that read it. Null when the press isn't a part of it.
+ * @param {any} D @param {any} s @param {string} t @param {Parts} h
+ */
+export function workPart(D, s, t, h) {
+  const X = D.workspace.doc, i = t.indexOf(':');
+  if (!D.workspace?.transform || t.slice(0, i) !== X.targets.part) return null;
+  const key = t.slice(i + 1), { TF, src, cr, run, writ } = shown(D, s), j = key.indexOf(':'), kind = key.slice(0, j), name = key.slice(j + 1);
+  const step = kind === 'operation' ? src.steps.find((/** @type {any} */ x) => x.name === name) : null, oc = kind === 'variant' ? src.outcomes.find((/** @type {any} */ x) => x.id === name) : null;
+  const credit = step ? cr[`operation:${name}`] : oc ? cr[`outcome:${name}`] : null;
+  const E = D.surface.evidence, names = TF.circuits[Object.keys(TF.sources)[0]].names;
+  const title = step ? names[name] ?? name : oc ? oc.id : key, out = [];
+  // First what a person checks: the lines it was written from, what it read and gave on the run, and the steps that read it; then the
+  // rule that wrote it and its SEJ, whole.
+  if (credit) {
+    const [a, b] = credit.lines;
+    out.push(`<div class="fy-ev"><p class="fy-q">${h.esc(E.lines)} <code>${h.esc(TF.doc.file)}</code></p><pre class="sej-out fy-evlines">${TF.lines.slice(a - 1, b).map((/** @type {string} */ l, /** @type {number} */ k) => `<i>${a + k}</i>${h.line(D, h.languageOf(D, TF.doc.file), l)}`).join('\n')}</pre></div>`);
+  }
+  if (step && run) {
+    const reads = [...new Set(JSON.stringify(step.expression).match(/"path":"[^"]+"/g)?.map((x) => x.slice(8, -1).split('.')[0]) ?? [])];
+    const valueOf = (/** @type {string} */ n) => { const st = run.lit.steps.find((/** @type {any} */ x) => x.op === n); return st ? ('value' in st ? st.value : st.answer ?? null) : run.given[n] ?? null; };
+    const me = run.lit.steps.find((/** @type {any} */ x) => x.op === name);
+    out.push(h.block(D, w(D, 'transform.values', { launch: run.launch }), { reads: Object.fromEntries(reads.map((n) => [n, valueOf(n)])), ...(me?.request ? { request: me.request } : {}), [me?.result === 'skip' ? 'skipped' : step.provider ? 'answered' : 'value']: me ? ('value' in me ? me.value : me.answer ?? null) : null }));
+    const readers = src.steps.filter((/** @type {any} */ x) => x !== step && JSON.stringify(x.expression).includes(`"path":"${name}"`)).map((/** @type {any} */ x) => ({ step: x.name, line: cr[`operation:${x.name}`]?.lines?.[0] }));
+    if (readers.length) out.push(h.block(D, w(D, 'transform.readers'), readers));
+  }
+  if (credit) {
+    const rule = [...D.rules.statements, ...D.rules.calls, ...D.rules.expressions].find((/** @type {any} */ r) => r.id === credit.rule);
+    out.push(h.block(D, w(D, 'transform.rule'), { rule: credit.rule, profile: credit.profile, since: credit.since, says: rule?.says ?? null, lines: credit.lines }, 'data/rules.json'));
+  }
+  if (step || oc) out.push(h.block(D, E.sej, step ?? oc, `${TF.doc.file} · ${writ.fn}()`));
+  return { glyph: GL.circuit, title, sub: `${writ.fn}() · ${key}`, html: out.join('') };
+}
+
 /**
  * What the build that holds supplies to run, running: for a library, its consumer's page with its host (Stop, Restart), the call Run makes
  * with its arguments, the page as it renders now, and what the last launch observed; else the files the build wrote, by digest.
@@ -91,8 +166,21 @@ function preview(D, s, h) {
       : i.kind === 'target' ? `<span class="fy-arg"><span>${h.esc(i.name)}</span><span class="seg">${C.targets.map((/** @type {any} */ x) => h.btn(`${T.arg}:${i.name}:${x.id}`, `<code>${h.esc(x.id)}</code>`, `seg-b${a.args[i.name] === x.id ? ' on' : ''}`, w(D, x.finds ? 'run.finds' : 'run.findsNone', { target: x.id }))).join('')}</span></span>`
       : `<span class="fy-arg"><span>${h.esc(i.name)}</span><code>${h.esc(JSON.stringify(a.args[i.name]))}</code></span>`;
     const call = `<div class="fy-callbar"><code class="fy-op">${h.esc(a.op.export)}(</code>${a.op.inputs.map(input).join('<code>,</code>')}<code>)</code></div>`;
-    const svg = `<svg class="fy-pagev" viewBox="${h.esc(pg.viewBox)}" role="img" aria-label="${h.esc(w(D, 'run.pageLabel', { page: C.id }))}">${[...pg.marks, pg.element].map((/** @type {any} */ m) => `<${m.tag} ${m.attributes.map((/** @type {string[]} */ [k, v]) => `${h.esc(k)}="${h.esc(v)}"`).join(' ')}/>`).join('')}</svg>`;
+    /** The page as it renders with its element's attributes as given. @param {string[][]} attrs @param {string} label */
+    const pageSvg = (attrs, label) => `<svg class="fy-pagev" viewBox="${h.esc(pg.viewBox)}" role="img" aria-label="${h.esc(label)}">${[...pg.marks, { tag: pg.element.tag, attributes: attrs }].map((/** @type {any} */ m) => `<${m.tag} ${m.attributes.map((/** @type {string[]} */ [k, v]) => `${h.esc(k)}="${h.esc(v)}"`).join(' ')}/>`).join('')}</svg>`;
+    const svg = pageSvg(pg.element.attributes, w(D, 'run.pageLabel', { page: C.id }));
     const L = pg.last;
+    // Circuit and Compare: the transformed selection's run on this launch's case, beside the original's, each in a page of its own.
+    const ran = L ? L.target ?? X.run.first : null;
+    const tr = L?.launch && ran !== X.run.first && D.workspace.transform ? Object.values(D.workspace.transform.runs).find((/** @type {any} */ r) => r.launch === L.launch.id) ?? null : null;
+    if (L && ran !== X.run.first) {
+      if (!stateOf(X, s).transformed?.[D.workspace.transform?.doc.file]) return `<div class="fy-wrun">${host}${call}${need(D, s, h, X.editor.modes.find((/** @type {any} */ m) => m.needs === 'transformed'))}</div>`;
+      if (!tr) return `<div class="fy-wrun">${host}${call}<p class="ed-note">${h.icon(GL.note)}<span>${h.esc(w(D, 'compare.none'))}</span></p></div>`;
+      const frame = (/** @type {string} */ which, /** @type {string[][]} */ attrs) => `<figure class="fy-cframe"><figcaption>${h.icon(GL[which === 'original' ? 'original' : 'circuit'])}<span>${h.esc(w(D, `targets.${which}`))}</span></figcaption><div class="fy-pageframe" style="--fy-page: ${h.esc(C.page.background)}">${pageSvg(attrs, w(D, `targets.${which}`))}</div></figure>`;
+      const frames = ran === 'compare' ? `${frame('original', tr.original.attributes)}${frame('circuit', tr.observed.attributes)}` : frame('circuit', tr.observed.attributes);
+      const verdict = ran === 'compare' ? `<div class="fy-verdict">${['result', 'changes', 'attributes'].map((m) => { const d = tr.differences.find((/** @type {any} */ x) => x.member === m); return h.guide(d ? GL.differs : GL.same, `${w(D, `compare.${m}`)} · ${w(D, d ? 'compare.differs' : 'compare.same')}`, `${w(D, 'compare.original')} ${JSON.stringify(tr.original[m])}. ${w(D, 'compare.circuit')} ${JSON.stringify(tr.observed[m])}.`, d ? 'tone-red' : 'tone-green'); }).join('')}</div>` : '';
+      return `<div class="fy-wrun fy-wcmp">${host}${call}<div class="fy-cframes">${frames}</div>${verdict}</div>`;
+    }
     const seen = !L ? `<p class="ed-note">${h.icon(GL.note)}<span>${h.esc(w(D, 'run.none'))}</span></p>`
       : !L.launch ? `<p class="ed-note">${h.icon(GL.note)}<span>${h.esc(w(D, 'run.notRecorded'))}</span></p>`
       : `<div class="fy-seen">${h.btn(`${T.launched}:${L.i}`, `${h.icon(GL.done)}<span>${h.esc(w(D, 'run.returned'))}</span><code>${h.esc(JSON.stringify(L.launch.observed.result))}</code>`, 'fy-link', w(D, 'run.record'))}<span class="fy-sk">${h.esc(w(D, 'run.changed'))}</span><code>${h.esc(L.launch.observed.changes.join(', ') || '—')}</code><span class="fy-sk">${h.esc(w(D, 'run.after'))}</span><code>${L.launch.observed.attributes.map((/** @type {string[]} */ [k, v]) => `${h.esc(k)}="${h.esc(v)}"`).join(' ')}</code><span class="fy-sk">${h.esc(w(D, 'run.logs'))}</span><span>${h.esc(L.launch.observed.logs.join(' ') || w(D, 'run.noLogs'))}</span></div>`;

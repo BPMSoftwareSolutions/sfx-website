@@ -23,7 +23,7 @@ import { paintOf, lineOf, linesOf as paintedLines, inlineOf, editOf } from '../.
 import { namedLayout } from '../../frontend-kernel/js/meaning.js';
 import { pressOf, recordOf, shownOf, targetsOf, viewOf } from '../../circuit-maintenance/js/explorer.js';
 import { copyOf as workCopy, fieldOf as workField, opened as workOpened, pressOf as workPress, problemsOf as workProblems, projectOf as workProject, stateOf as workState, targetsOf as workTargets } from '../../circuit-maintenance/js/workspace.js';
-import { workEvidence, workPage, workRecord } from './work.js';
+import { workEvidence, workPage, workPart, workParts, workRecord } from './work.js';
 import GL from '../data/glyphs.json' with { type: 'json' };
 
 export const esc = (/** @type {any} */ v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -215,6 +215,7 @@ export function targets(D, s) {
     for (const x of workTargets(D, D.workspace.doc, s)) out.add(x);
     const W = workState(D.workspace.doc, s);
     if (W?.file) out.add(`input:${workField(D.workspace.doc, W.file)}`);
+    for (const t of workParts(D, s, parts)) out.add(t);
   }
 
   if (s.view === 'repository') { out.add('close'); for (const a of D.repository.areas) out.add(`area:${a.id}`); for (const w of D.repository.ways) out.add(`way:${w.id}`); out.add(`chip:${D.writings[D.roles.first].root}`); for (const o of D.repository.operations) out.add(`op:${o.op}`); out.add(`dep:${D.repository.depends.repository}`); }
@@ -282,16 +283,19 @@ function tieOver(D, kind, T, whole) {
   return out.join('');
 }
 
+/** The workspace's transformed selection, as laid() reads it beside the writings. */
+export const WORKSPACE = 'workspace';
 /** A circuit laid out once per writing and source. @type {Map<string, any>} */
 const cache = new Map();
 /** @param {any} D @param {string} wid @param {string} id */
 export function laid(D, wid, id) {
   const k = `${wid}/${id}`;
   if (!cache.has(k)) {
-    const c = wid === 'entry' ? D.repository.entries[id] : D.circuits[wid][id];
-    const src = wid === 'entry' ? c.source : D.writings[wid].sources[id];
+    // A way in, the workspace's transformed selection, or a writing's source.
+    const c = wid === 'entry' ? D.repository.entries[id] : wid === WORKSPACE ? D.workspace.transform.circuits[id] : D.circuits[wid][id];
+    const src = wid === 'entry' || wid === WORKSPACE ? c.source : D.writings[wid].sources[id];
     // Every step drawn by the name its interpretation gives it (the frontend kernel's namedLayout), its SEJ identifier kept for tracing.
-    const lay = layoutCircuit(c.doc, [], D.cm.look.layout, { edit: false, kernels: D.cm.kernels, kernel: D.subject.kernel });
+    const lay = layoutCircuit(c.doc, [], D.cm.look.layout, { edit: false, kernels: D.cm.kernels, kernel: wid === WORKSPACE ? D.workspace.transform.doc.kernel : D.subject.kernel });
     const named = c.names ? namedLayout({ cm: D.cm, meaning: { words: D.surface.inspect.meaning } }, src, lay, { labels: c.names }) : lay;
     cache.set(k, { doc: c.doc, names: c.names ?? {}, feature: c.feature ?? null, lay: named });
   }
@@ -303,7 +307,7 @@ const lightsFor = (D, c, cap, lit) => (lit ? lightsOf({ circuits: { [cap]: c.doc
 function circuitSvg(D, wid, id, o = {}) {
   const c = laid(D, wid, id);
   const svg = drawCircuit(c.lay, { D: D.cm, c: c.doc, cap: id, sel: o.sel ?? null, related: o.related ?? new Set(), lights: o.lights ?? new Map(), lit: false, mini: !!o.mini });
-  return { c, svg: o.mini ? svg.replace(/ data-t="[^"]*"/g, '') : svg.replace(/data-t="([^"]+)"/g, (_, t) => `data-t="part:${t}"`) };
+  return { c, svg: o.mini ? svg.replace(/ data-t="[^"]*"/g, '') : svg.replace(/data-t="([^"]+)"/g, (_, t) => `data-t="${o.prefix ?? 'part'}:${t}"`) };
 }
 
 /**
@@ -507,6 +511,9 @@ function focusEvidence(D, s) {
   const repos = D.org.lanes.flatMap((/** @type {any} */ l) => l.repositories);
   const out = [];
   let title = key, sub = '', g = GL.code;
+  // A part of the workspace's circuit pressed: its SEJ, the lines it was written from, and its values on the run.
+  const wp = workPart(D, s, String(s.focus), parts);
+  if (wp) return `<section class="fy-evidence" aria-label="${esc(E.aria)}">${head(wp.glyph, wp.title, wp.sub)}${wp.html}</section>`;
   // A part of the workspace pressed: the record the engine reads it from, whole, at its pointer.
   const wr = workRecord(D, s, String(s.focus));
   if (wr) return `<section class="fy-evidence" aria-label="${esc(E.aria)}">${head(wr.glyph, wr.title, wr.label)}${block(D, E.record, wr.members, wr.pointer)}</section>`;
@@ -817,7 +824,9 @@ function turnEvidence(D, e) {
 // ------------------------------------------------------------------ the explorer: the repository's files, on the right, as VS Code draws its tree
 
 /** The view's small parts, for the work page (js/work.js), which draws with them. */
-const parts = { esc, btn, icon, guide: (/** @type {any[]} */ ...a) => guide(...a), json: (/** @type {any} */ D, /** @type {any} */ v) => json(D, v), paint: paintOf, line: lineOf, lines: paintedLines, edit: editOf, languageOf: (/** @type {any} */ D, /** @type {string} */ p) => languageOf(D, p) };
+const parts = { esc, btn, icon, guide: (/** @type {any[]} */ ...a) => guide(...a), json: (/** @type {any} */ D, /** @type {any} */ v) => json(D, v), paint: paintOf, line: lineOf, lines: paintedLines, edit: editOf, languageOf: (/** @type {any} */ D, /** @type {string} */ p) => languageOf(D, p),
+  circuit: (/** @type {any} */ D, /** @type {string} */ id, /** @type {any} */ o) => circuitSvg(D, WORKSPACE, id, o), laid: (/** @type {any} */ D, /** @type {string} */ id) => laid(D, WORKSPACE, id), lights: (/** @type {any} */ D, /** @type {any} */ c, /** @type {string} */ cap, /** @type {any} */ lit) => lightsFor(D, c, cap, lit),
+  canvas: (/** @type {string} */ id, /** @type {number} */ w, /** @type {number} */ h, /** @type {string} */ svg, /** @type {string} */ label, focus = '') => canvas(id, w, h, svg, label, focus), camBar: (/** @type {any} */ D) => camBar(D), block: (/** @type {any} */ D, /** @type {string} */ label, /** @type {any} */ v, /** @type {string} */ from = '') => block(D, label, v, from) };
 /** The language a file reads in, by its extension, as the app's language profiles give it. @param {any} D @param {string} p */
 const languageOf = (D, p) => Object.entries(D.languages).find(([, L]) => (/** @type {any} */ (L).extensions ?? []).some((/** @type {string} */ x) => p.endsWith(x)))?.[0] ?? D.subject.language;
 

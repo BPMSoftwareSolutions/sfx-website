@@ -63,6 +63,12 @@
       "holds": "frame",
       "about": "Run's preview, filling the editor: the host and the call above, the page beside what the launch observed; it scrolls in its own box when the editor is shorter than it.",
       "as": "block"
+    },
+    {
+      "box": ".fy-wcirc",
+      "holds": "frame",
+      "about": "A transformed selection's circuit, filling the editor: its head above, the canvas the camera fits it to below; it scrolls in its own box when the editor is shorter than its head and the canvas's least height.",
+      "as": "block"
     }
   ]
 }

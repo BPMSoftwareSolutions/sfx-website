@@ -468,7 +468,7 @@
     },
     "work": {
       "type": "object",
-      "description": "Working in a repository: every word the work page (js/work.js, from circuit maintenance's workspace engine) and the estate's Work in it say. Each group holds the words of one part: the empty page, the two working copies, the tasks, what Run runs, the editor and its four views, what a view needs before it can show, the panel and its four tabs, the terminal, the problems, the output, the tests, the status line, and the records a press shows.",
+      "description": "Working in a repository: every word the work page (js/work.js, from circuit maintenance's workspace engine) and the estate's Work in it say. Each group holds the words of one part: the empty page, the two working copies, the tasks, what Run runs, the editor and its four views, what a view needs before it can show, the panel and its four tabs, the terminal, the problems, the output, the tests, the status line, and the records a press shows. And the words of a selection transformed to SEJ: Transform to SEJ, where it was written from, its forms counted, the run it is lit by, and what a part pressed shows.",
       "additionalProperties": false,
       "required": [
         "open",
@@ -487,7 +487,9 @@
         "output",
         "tests",
         "status",
-        "records"
+        "records",
+        "transform",
+        "compare"
       ],
       "properties": {
         "open": {
@@ -539,6 +541,12 @@
           "$ref": "#/$defs/words"
         },
         "records": {
+          "$ref": "#/$defs/words"
+        },
+        "transform": {
+          "$ref": "#/$defs/words"
+        },
+        "compare": {
           "$ref": "#/$defs/words"
         }
       }

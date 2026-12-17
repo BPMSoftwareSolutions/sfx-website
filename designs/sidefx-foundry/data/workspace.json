@@ -3,8 +3,9 @@
   "about": "Working in a repository, in the foundry: the repository opened as the provider's snapshot, a working copy made the first time an action needs one, the editor's four views of one selection, the panel under it, the project's own tasks with their exact command, and a status line that says what will run and where. Circuit maintenance's js/workspace.js draws and plays it from this document, and the design's check holds it to its contract.",
   "project": "workspace.project",
   "state": "work",
+  "transforms": "workspace.transform.doc.file",
   "form": "edit:{path}",
-  "targets": { "open": "work", "tab": "tab", "close": "untab", "mode": "mode", "panel": "panel", "task": "task", "problem": "problem", "save": "save", "attach": "attach", "status": "status", "target": "target", "ran": "ran", "change": "change", "launch": "launch", "host": "host", "arg": "arg", "launched": "launched" },
+  "targets": { "open": "work", "tab": "tab", "close": "untab", "mode": "mode", "panel": "panel", "task": "task", "problem": "problem", "save": "save", "attach": "attach", "status": "status", "target": "target", "ran": "ran", "change": "change", "launch": "launch", "host": "host", "arg": "arg", "launched": "launched", "transform": "transform", "part": "wpart" },
   "copies": { "remote": { "glyph": "remote" }, "worktree": { "glyph": "worktree" }, "needs": ["edit", "save", "task", "attach"] },
   "status": [
     { "id": "copy", "glyph": "worktree" },
