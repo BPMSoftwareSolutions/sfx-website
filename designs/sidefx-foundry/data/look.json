@@ -74,6 +74,15 @@
       "size": 360
     },
     {
+      "id": "explorer",
+      "selector": "#fy .fy-tree",
+      "edge": "left",
+      "variable": "--fy-tree",
+      "min": 200,
+      "max": 720,
+      "size": 300
+    },
+    {
       "id": "evidence",
       "selector": "#fy .fy-evidence",
       "edge": "bottom",
@@ -100,5 +109,9 @@
       "max": 600,
       "size": 140
     }
-  ]
+  ],
+  "explorer": {
+    "commit": 7,
+    "reveal": 12
+  }
 }

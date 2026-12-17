@@ -160,6 +160,27 @@
           ]
         },
         {
+          "id": "files",
+          "say": "It opens with its explorer on the right, every file as the listing holds it. You open the tests and press the one the cases will come from, and its record and its content stand in the sidebar.",
+          "do": [
+            {
+              "click": "dir:src"
+            },
+            {
+              "click": "dir:src/test"
+            },
+            {
+              "click": "dir:src/test/java/com/sidefx/consumer"
+            },
+            {
+              "click": "dir:src/test/java/com/sidefx/consumer/workbench"
+            },
+            {
+              "click": "file:src/test/java/com/sidefx/consumer/workbench/ConsumerPersistenceTest.java"
+            }
+          ]
+        },
+        {
           "id": "group",
           "say": "You press its tests. Every file the rule puts in that area is listed, and they're the evidence the cases will come from.",
           "do": [

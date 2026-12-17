@@ -436,7 +436,8 @@
       "dock": "agent's dock",
       "circuit": "circuit",
       "player": "scene player",
-      "evidence": "sidebar's evidence"
+      "evidence": "sidebar's evidence",
+      "explorer": "explorer"
     }
   },
   "evidence": {
@@ -517,6 +518,52 @@
     "forms": "Every form of the writing, by who wrote it",
     "test": "The test, and the cases its assertions became",
     "pin": "The pin, as written beside the code",
-    "open": "Open the repository"
+    "open": "Open the repository",
+    "file": "The file, as the listing holds it",
+    "content": "Its content, as it was read and kept",
+    "folder": "The folder, as the listing holds it"
+  },
+  "explorer": {
+    "title": "Explorer",
+    "label": "The repository's files, as its listing holds them",
+    "show": "Explorer",
+    "showAbout": "Show or hide the repository's files, on the right",
+    "hide": "Hide the explorer",
+    "collapse": "Collapse every folder",
+    "reveal": "Reveal what's open in the explorer",
+    "filter": "Filter files by name or path",
+    "count": "{n} of {all} files",
+    "listed": "Listed by {by} on {taken}",
+    "none": "No path holds {q}",
+    "marks": {
+      "converted": {
+        "letter": "C",
+        "word": "Converted",
+        "about": "The method the scenes convert is in this file: its lines became the circuit",
+        "tone": "violet"
+      },
+      "kept": {
+        "letter": "K",
+        "word": "Kept",
+        "about": "Its content was read and kept by digest",
+        "tone": "green"
+      },
+      "test": {
+        "letter": "T",
+        "word": "Cases",
+        "about": "The tests the cases come from",
+        "tone": "blue"
+      },
+      "calls": {
+        "word": "{n} Host operations",
+        "about": "It calls the Host: each operation is read from its code",
+        "tone": "gold"
+      },
+      "ways": {
+        "word": "{n} ways in",
+        "about": "It reaches the method the scenes convert",
+        "tone": "info"
+      }
+    }
   }
 }

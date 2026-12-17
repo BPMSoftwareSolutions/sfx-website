@@ -279,6 +279,8 @@ export function bundle() {
   }
   const repository = {
     id: repo.id, commit: repo.commit, taken: repo.taken, by: repo.by, capability: repo.capability, files: repo.files.length,
+    // The listing as git gave it, each path at its index (the explorer's tree), and the files whose content was read and kept by digest.
+    paths: repo.files, kept: repo.copied,
     areas: areas.map((/** @type {any} */ a, /** @type {number} */ at) => ({ id: a.id, at, word: a.word, glyph: a.glyph, match: a.match, becomes: a.becomes, count: a.files.length, files: a.files })),
     ways, entries,
     operations: repo.operations, depends: subject.depends,

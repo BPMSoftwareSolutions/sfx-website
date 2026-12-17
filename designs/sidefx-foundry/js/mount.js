@@ -64,6 +64,8 @@ app.addEventListener('click', (ev) => {
 app.addEventListener('input', (ev) => {
   const el = /** @type {HTMLInputElement} */ (ev.target);
   if (el.dataset.form) S = typeIn(S, `input:${el.dataset.form}`, el.value);
+  // A field that draws as it is typed (the explorer's filter) redraws the page; the others keep what is typed until it is sent.
+  if (el.dataset.live) render();
 });
 document.addEventListener('keydown', (ev) => {
   const tag = /** @type {HTMLElement} */ (ev.target).tagName;

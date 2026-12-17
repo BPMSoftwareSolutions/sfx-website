@@ -214,3 +214,33 @@ body.fy-expanded .fy-over .fy-canvas { flex: 1 1 auto; aspect-ratio: auto; max-h
 .fy-evidence { grid-auto-rows: max-content; }
 .fy-ev-spec .lk-table { display: block; max-width: 100%; overflow-x: auto; }
 .fy-evidence .fy-orig { max-height: none; }
+
+/* The explorer: the repository's files on the right, as VS Code draws its tree, between the work and the dock; its width its splitter's. */
+.stage.fy-stage.has-tree { grid-template-columns: minmax(0, 1fr) var(--fy-tree, 300px); }
+.stage.fy-stage.has-tree.has-dock { grid-template-columns: minmax(0, 1fr) var(--fy-tree, 300px) var(--fy-dock, 360px); }
+.fy-stage.has-tree > .fy-dock { grid-column: 3; }
+.fy-tree { grid-column: 2; grid-row: 1 / -1; position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0; border-left: 1px solid var(--line); background: var(--bg2); }
+.fy-tree-h { display: flex; align-items: center; gap: 2px; padding: 8px 8px 4px 12px; }
+.fy-tree-h b { flex: 1 1 auto; min-width: 0; font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--ink3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fy-troot { display: flex; align-items: center; gap: 6px; margin: 0 6px; padding: 4px 6px; border: 0; border-radius: 6px; background: transparent; color: var(--ink); font: inherit; text-align: left; cursor: pointer; white-space: nowrap; }
+.fy-troot b { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 12.5px; text-transform: uppercase; letter-spacing: .04em; }
+.fy-troot small { flex: none; margin-left: auto; color: var(--ink3); font-family: var(--mono); }
+.fy-troot:hover, .fy-troot.on { background: color-mix(in srgb, var(--accent) 16%, transparent); }
+.fy-tfind { display: flex; align-items: center; gap: 6px; margin: 6px 10px; padding: 3px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--ink3); }
+.fy-tfind:focus-within { border-color: var(--accent); }
+.fy-tfind input { flex: 1 1 auto; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--ink); font: inherit; font-size: 12.5px; }
+.fy-tlist { flex: 1 1 auto; min-height: 0; overflow: auto; margin: 0; padding: 0 0 10px; list-style: none; font-size: 13px; }
+.fy-tb { position: relative; display: flex; align-items: center; gap: 5px; width: 100%; padding: 2px 8px 2px calc(8px + var(--d) * 12px); border: 0; background: transparent; color: var(--ink2); font: inherit; text-align: left; white-space: nowrap; cursor: pointer; }
+/* Indent guides, one for each folder a row stands in. */
+.fy-tb::before { content: ""; position: absolute; top: 0; bottom: 0; left: 14px; width: calc(var(--d) * 12px); background: repeating-linear-gradient(to right, var(--line) 0 1px, transparent 1px 12px); pointer-events: none; }
+.fy-tb:hover { background: color-mix(in srgb, var(--ink) 6%, transparent); color: var(--ink); }
+.fy-tb .ic { flex: none; }
+.k-file > .fy-tb { padding-left: calc(25px + var(--d) * 12px); }
+.fy-tn { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.fy-tmk { flex: none; margin-left: 4px; color: var(--tone); font: 700 11px/1 var(--mono); font-style: normal; }
+.fy-tdot { flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--ink3); }
+.fy-trow.is-lit > .fy-tb { color: var(--ink); background: color-mix(in srgb, var(--gold) 12%, transparent); }
+.fy-trow.is-lit .fy-tn { font-weight: 600; }
+.fy-trow.is-editor > .fy-tb { color: var(--ink); background: color-mix(in srgb, var(--accent) 18%, transparent); }
+.fy-trow.on > .fy-tb { color: var(--ink); background: color-mix(in srgb, var(--accent) 28%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 70%, transparent); }
+.fy-tree-f { padding: 6px 12px; border-top: 1px solid var(--line); color: var(--ink3); font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

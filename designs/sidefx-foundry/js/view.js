@@ -36,6 +36,7 @@ export function initial(D, id) {
     connected: !!st.connected, granting: false, discovered: !!st.discovered, read: !!st.read,
     writing: st.writing ?? D.roles.first, source: D.writings[D.roles.first].root, sel: /** @type {string | null} */ (null), line: /** @type {number | null} */ (null),
     proposed: !!st.proposed, decisions: /** @type {Record<string, string>} */ ({ ...(st.decisions ?? {}) }), ran: /** @type {string[]} */ ([...(st.ran ?? [])]),
+    tree: st.tree ?? true, open: /** @type {string[]} */ ([]), shut: /** @type {string[]} */ ([]),
     kase: /** @type {string | null} */ (null), tie: /** @type {string | null} */ (null), learned: !!st.learned, authorized: false, replaced: false, pick: /** @type {string | null} */ (null), quiet: false, focus: /** @type {string | null} */ (null),
   };
 }
@@ -75,7 +76,11 @@ export function apply(D, s, t) {
     case 'connect': return { ...s, granting: !s.granting };
     case 'grant': return { ...s, granting: false, connected: true };
     // Everything drawn is selectable: pressed, the sidebar shows the record it is drawn from and the process that produced it.
-    case 'repo': case 'lane': case 'measure': case 'dep': case 'area': case 'op': case 'credit': case 'test': case 'pin': case 'guide': return { ...s, focus: s.focus === t ? null : t, dock: true, quiet: false };
+    case 'repo': case 'lane': case 'measure': case 'dep': case 'area': case 'op': case 'credit': case 'test': case 'pin': case 'guide': case 'file': return { ...s, focus: s.focus === t ? null : t, dock: true, quiet: false };
+    // The explorer: shown or hidden, a folder opened or closed (and its record shown), every folder closed, or what is lit revealed.
+    case 'explorer': return { ...s, tree: !s.tree };
+    case 'dir': { const open = isOpen(s, activeOf(D, s), id); return { ...s, open: open ? s.open.filter((/** @type {string} */ p) => p !== id) : [...s.open, id], shut: open ? [...s.shut, id] : s.shut.filter((/** @type {string} */ p) => p !== id), focus: t, dock: true, quiet: false }; }
+    case 'tree': { const A = activeOf(D, s); return id === 'collapse' ? { ...s, open: [], shut: [...new Set([...s.shut, ...A.reveal])] } : { ...s, shut: s.shut.filter((/** @type {string} */ p) => !A.reveal.has(p)) }; }
     case 'open': return { ...s, view: 'repository', sel: null, pick: null, focus: null, quiet: false };
     case 'chip': return { focus: null, quiet: false, ...s, view: 'inspect', source: D.writings[D.roles.first].root, writing: s.view === 'repository' ? D.roles.first : s.writing, sel: null, line: null, pick: null, dock: true };
     // A chip is a circuit: pressed, the sidebar shows its source, whole.
@@ -163,7 +168,11 @@ export function targets(D, s) {
     if (s.discovered) { for (const l of D.org.lanes) { out.add(`lane:${l.language ?? 'none'}`); for (const r of l.repositories) out.add(`repo:${r.name ?? `@${r.at}`}`); } out.add(`dep:${D.repository.depends.repository}`); for (const g of ['private', 'profiles']) out.add(`guide:${g}`); }
     if (s.focus === `repo:${D.repository.id}` && s.read) out.add(`open:${D.repository.id}`);
   }
-  if (s.view !== 'estate' && s.focus) out.add('close');
+  if (s.focus) out.add('close');
+  if (s.read) {
+    out.add('explorer');
+    if (s.tree) { const R = D.repository; out.add('tree:collapse'); out.add('tree:reveal'); out.add('input:tree'); out.add(`repo:${R.id}`); for (const p of R.paths) { out.add(`file:${p}`); for (const f of foldersOf(p)) out.add(`dir:${f}`); } }
+  }
   if (s.view === 'repository') { out.add('close'); for (const a of D.repository.areas) out.add(`area:${a.id}`); for (const w of D.repository.ways) out.add(`way:${w.id}`); out.add(`chip:${D.writings[D.roles.first].root}`); for (const o of D.repository.operations) out.add(`op:${o.op}`); out.add(`dep:${D.repository.depends.repository}`); }
   if (s.view === 'inspect') {
     const w = wOf(D, s);
@@ -303,6 +312,7 @@ function top(D, s) {
   return `<header class="top"><span class="brand">${icon(B.brand.glyph)}<b>${esc(B.brand.label)}</b><span>${esc(D.surface.shell.client)}</span></span>`
     + `<nav class="crumbs" aria-label="${esc(D.shell.trail.label)}">${crumbs.join(`<i class="sep">${icon(GL.trail)}</i>`)}</nav>`
     + `<div class="top-acts">${guide(B.environment.glyph, B.environment.label, B.environment.about)}`
+    + (s.read ? btn('explorer', `${icon(GL.explorer)}<span>${esc(D.surface.explorer.show)}</span>`, `tb${s.tree ? ' on' : ''}`, D.surface.explorer.showAbout) : '')
     + btn('agent', `${icon(B.agent.glyph)}<span>${esc(B.agent.label)}</span>`, `tb${s.dock ? ' on' : ''}`, B.agent.about)
     + btn('theme', `${icon(B.theme.glyph)}<span class="sr">${esc(B.theme.label)}</span>`, 'tb icon-only', B.theme.label) + `</div></header>`;
 }
@@ -459,6 +469,21 @@ function focusEvidence(D, s) {
     title = key; g = GL.test; sub = 'data/cases.json /cases/*/from/test';
     out.push(block(D, E.test, ks.map((/** @type {any} */ k) => ({ case: k.id, lines: k.from.lines, original: k.original })), sub));
     for (const k of ks) { const ls = []; for (let l = k.from.lines[0]; l <= k.from.lines[1]; l++) ls.push(l); out.push(`<pre class="sej-out fy-orig">${ls.map((l) => `<span class="fy-ln">${l}</span> ${lineOf(D, D.subject.language, D.code.test.lines[l - 1] ?? '')}`).join('\n')}</pre>`); }
+  } else if (kind === 'file') {
+    // A file of the explorer: its place in the listing, the area its path puts it in, what the reading found in it, and, when its content
+    // was read and kept, the content itself, in colour.
+    const i = R.paths.indexOf(key), a = areaOf(D, key), k = R.kept.find((/** @type {any} */ x) => x.path === key);
+    title = baseOf(key); g = a.glyph; sub = `data/repos/${R.id}.json /files/${i}`;
+    out.push(block(D, E.file, { path: key, area: a.id, operations: R.operations.filter((/** @type {any} */ o) => o.files.includes(key)).map((/** @type {any} */ o) => o.op), waysIn: R.ways.filter((/** @type {any} */ w) => w.file === key).map((/** @type {any} */ w) => ({ way: w.id, line: w.line, member: w.member })), ...(k ? { kept: { at: k.kept, digest: k.digest, lines: k.lines } } : {}) }, sub));
+    out.push(block(D, E.rule, { id: a.id, match: a.match, becomes: a.becomes }, `data/accounting.json /areas/${a.at}`), process(R, `data/repos/${R.id}.json`));
+    const lines = treeOf(D).kept.find((/** @type {any} */ x) => x.file === key)?.lines;
+    if (lines) out.push(`<div class="fy-ev"><p class="fy-q">${esc(E.content)} <code>${esc(k?.kept ?? key)}</code></p><pre class="sej-out fy-orig">${lines.map((/** @type {string} */ l, /** @type {number} */ j) => `<span class="fy-ln">${j + 1}</span> ${lineOf(D, languageOf(D, key), l)}`).join('\n')}</pre></div>`);
+  } else if (kind === 'dir') {
+    // A folder of the explorer: what the listing holds under it, by the area each file stands in.
+    const files = R.paths.filter((/** @type {string} */ p) => p.startsWith(`${key}/`));
+    title = baseOf(key); g = GL.folder; sub = `data/repos/${R.id}.json /files`;
+    const byArea = files.reduce((/** @type {Record<string, number>} */ m, /** @type {string} */ p) => { const id = areaOf(D, p).id; m[id] = (m[id] ?? 0) + 1; return m; }, {});
+    out.push(block(D, E.folder, { path: key, files: files.length, folders: new Set(files.map((/** @type {string} */ p) => p.slice(key.length + 1)).filter((/** @type {string} */ r) => r.includes('/')).map((/** @type {string} */ r) => r.split('/')[0])).size, byArea }, sub), process(R, `data/repos/${R.id}.json`));
   } else if (kind === 'pin') {
     title = key; g = GL.pin; sub = D.replacement.pins.path;
     out.push(block(D, E.pin, D.replacement.pins.doc[key] ?? null, sub));
@@ -696,6 +721,107 @@ function turnEvidence(D, e) {
   return `<div class="fy-ev"><p class="fy-q">${icon(K.glyph)} ${esc(fill(K.label, e))} <code>${esc(fill(K.from, e))}</code></p>${json(D, v)}</div>`;
 }
 
+// ------------------------------------------------------------------ the explorer: the repository's files, on the right, as VS Code draws its tree
+
+/** @type {WeakMap<any, any>} */
+const trees = new WeakMap();
+/**
+ * The repository's tree, as its listing gives it (data/repos/<id>.json files): folders first, then files, each by name as VS Code sorts
+ * them; a chain of folders holding one folder and no file is one row (VS Code's compact folders), named by the chain and pressed as its
+ * last folder. Each file stands in the area the accounting's first matching rule gives it, whose glyph it wears.
+ * @param {any} D
+ */
+function treeOf(D) {
+  if (trees.has(D)) return trees.get(D);
+  const root = { name: '', path: '', dirs: new Map(), files: /** @type {string[]} */ ([]) };
+  for (const p of D.repository.paths) {
+    const parts = p.split('/');
+    let n = root;
+    parts.slice(0, -1).forEach((/** @type {string} */ part, /** @type {number} */ i) => { if (!n.dirs.has(part)) n.dirs.set(part, { name: part, path: parts.slice(0, i + 1).join('/'), dirs: new Map(), files: [] }); n = n.dirs.get(part); });
+    n.files.push(p);
+  }
+  const by = (/** @type {string} */ a, /** @type {string} */ b) => a.localeCompare(b, 'en', { sensitivity: 'base' });
+  /** @param {any} n @returns {any} */
+  const sorted = (n) => ({ name: n.name, path: n.path, files: [...n.files].sort((a, b) => by(baseOf(a), baseOf(b))), dirs: [...n.dirs.values()].sort((a, b) => by(a.name, b.name)).map((d) => { let x = d, name = d.name; while (!x.files.length && x.dirs.size === 1) { x = [...x.dirs.values()][0]; name += `/${x.name}`; } return { ...sorted(x), name }; }) });
+  const R = D.repository, marks = new Map(), add = (/** @type {string} */ p, /** @type {any} */ m) => marks.set(p, [...(marks.get(p) ?? []), m]);
+  // What the reading did with each file, as the data says: the file converted, the files kept by digest, the tests the cases come from,
+  // and how many Host operations and ways in each file holds.
+  const kept = [D.code, D.code.test];
+  add(D.code.file, { id: 'converted' });
+  add(D.code.test.file, { id: 'test' });
+  for (const k of R.kept) if (!kept.some((x) => x.file === k.path)) add(k.path, { id: 'kept' });
+  const tally = (/** @type {string[]} */ xs) => xs.reduce((m, p) => m.set(p, (m.get(p) ?? 0) + 1), new Map());
+  for (const [p, n] of tally(R.operations.flatMap((/** @type {any} */ o) => o.files))) add(p, { id: 'calls', n });
+  for (const [p, n] of tally(R.ways.map((/** @type {any} */ w) => w.file))) add(p, { id: 'ways', n });
+  const t = { tree: sorted(root), areas: R.areas.map((/** @type {any} */ a) => ({ a, re: new RegExp(a.match) })), marks, under: new Set([...marks.keys()].flatMap(foldersOf)), kept };
+  trees.set(D, t);
+  return t;
+}
+/** @param {string} p */
+const baseOf = (p) => p.slice(p.lastIndexOf('/') + 1);
+/** The folders a path stands in, outermost first. @param {string} p */
+const foldersOf = (p) => { const out = []; for (let i = p.indexOf('/'); i >= 0; i = p.indexOf('/', i + 1)) out.push(p.slice(0, i)); return out; };
+/** The area a file stands in: the first rule its path matches. @param {any} D @param {string} p */
+const areaOf = (D, p) => treeOf(D).areas.find((/** @type {any} */ x) => x.re.test(p)).a;
+/** The language a file reads in, by its extension, as the app's language profiles give it. @param {any} D @param {string} p */
+const languageOf = (D, p) => Object.entries(D.languages).find(([, L]) => (/** @type {any} */ (L).extensions ?? []).some((/** @type {string} */ x) => p.endsWith(x)))?.[0] ?? D.subject.language;
+
+/**
+ * What the explorer lights: the file the page is about (VS Code's open editor), and the files what is pressed is drawn from (a file, an
+ * operation's files, an area's, a way in's, a test's). Their folders open by themselves while the selection is small enough to read.
+ * @param {any} D @param {any} s
+ */
+function activeOf(D, s) {
+  const R = D.repository, [k, ...r] = String(s.focus ?? '').split(':'), key = r.join(':');
+  const fromTest = s.view === 'verify' && !!D.cases.cases.find((/** @type {any} */ x) => x.id === s.kase)?.from.test;
+  const editor = ['inspect', 'modules', 'verify'].includes(s.view) ? (fromTest ? D.code.test.file : D.code.file) : null;
+  /** @type {string[]} */ let lit = [];
+  if (k === 'file') lit = [key];
+  else if (k === 'op') lit = R.operations.find((/** @type {any} */ o) => o.op === key)?.files ?? [];
+  else if (k === 'area') lit = R.areas.find((/** @type {any} */ a) => a.id === key)?.files ?? [];
+  else if (k === 'test') lit = [D.code.test.file];
+  const way = s.pick ? R.ways.find((/** @type {any} */ w) => w.id === s.pick) : null;
+  if (way) lit = [...lit, way.file];
+  const shown = [...(editor ? [editor] : []), ...(lit.length <= D.look.explorer.reveal ? lit : [])];
+  return { editor, lit: new Set(lit), reveal: new Set(shown.flatMap(foldersOf)) };
+}
+/** Whether a folder is open: opened by the person, or holding what is lit and not closed by the person. @param {any} s @param {any} A @param {string} p */
+const isOpen = (s, A, p) => s.open.includes(p) || (A.reveal.has(p) && !s.shut.includes(p));
+
+/** @param {any} D @param {any} s @param {any} node @param {number} depth @param {any} x */
+function treeRows(D, s, node, depth, x) {
+  const W = D.surface.explorer, out = /** @type {string[]} */ ([]);
+  for (const d of node.dirs) {
+    if (x.q && !x.dirs.has(d.path)) continue;
+    const open = x.q ? true : isOpen(s, x.A, d.path), t = `dir:${d.path}`;
+    out.push(`<li class="fy-trow k-dir${s.focus === t ? ' on' : ''}" style="--d:${depth}" role="treeitem" aria-expanded="${open}">${btn(t, `${icon(open ? GL.expanded : GL.collapsed)}${icon(GL.folder)}<span class="fy-tn">${esc(d.name)}</span>${x.T.under.has(d.path) ? '<i class="fy-tdot"></i>' : ''}`, 'fy-tb', d.path)}</li>`);
+    if (open) out.push(...treeRows(D, s, d, depth + 1, x));
+  }
+  for (const f of node.files) {
+    if (x.q && !x.match.has(f)) continue;
+    const t = `file:${f}`, a = areaOf(D, f), marks = x.T.marks.get(f) ?? [];
+    const words = marks.map((/** @type {any} */ m) => fill(W.marks[m.id].word, m));
+    const mk = marks.map((/** @type {any} */ m) => `<i class="fy-tmk tone-${W.marks[m.id].tone}">${esc(W.marks[m.id].letter ?? m.n)}</i>`).join('');
+    out.push(`<li class="fy-trow k-file${s.focus === t ? ' on' : ''}${x.A.lit.has(f) ? ' is-lit' : ''}${x.A.editor === f ? ' is-editor' : ''}" style="--d:${depth}" role="treeitem">${btn(t, `${icon(a.glyph)}<span class="fy-tn">${esc(baseOf(f))}</span>${mk}`, 'fy-tb', [f, a.word, ...words].join(' · '))}</li>`);
+  }
+  return out;
+}
+
+/** The explorer: every file the listing holds, as VS Code draws its tree, beside the work and pressed for its record. @param {any} D @param {any} s */
+function explorer(D, s) {
+  const W = D.surface.explorer, R = D.repository, T = treeOf(D), A = activeOf(D, s);
+  const q = String(s.form.tree ?? '').trim().toLowerCase();
+  const match = new Set(q ? R.paths.filter((/** @type {string} */ p) => p.toLowerCase().includes(q)) : []);
+  const rows = treeRows(D, s, T.tree, 0, { q, match, dirs: new Set([...match].flatMap(foldersOf)), A, T });
+  const openAny = s.open.length > 0 || [...A.reveal].some((p) => !s.shut.includes(p)), hidden = [...A.reveal].some((p) => s.shut.includes(p));
+  const tools = `${hidden ? btn('tree:reveal', icon(GL.reveal), 'tb icon-only', W.reveal) : ''}${openAny ? btn('tree:collapse', icon(GL.collapseAll), 'tb icon-only', W.collapse) : ''}${btn('explorer', icon(GL.close), 'tb icon-only', W.hide)}`;
+  const root = btn(`repo:${R.id}`, `${icon(GL.repository)}<b>${esc(R.id)}</b><small>${esc(R.commit.slice(0, D.look.explorer.commit))}</small>`, `fy-troot${s.focus === `repo:${R.id}` ? ' on' : ''}`, fill(D.surface.repository.title, { repo: R.id, commit: R.commit }));
+  const find = `<label class="fy-tfind">${icon(GL.filter)}<input data-t="input:tree" data-form="tree" data-live="1" value="${esc(s.form.tree ?? '')}" placeholder="${esc(W.filter)}" aria-label="${esc(W.filter)}"></label>`;
+  const list = rows.length ? `<ul class="fy-tlist" role="tree" aria-label="${esc(W.label)}">${rows.join('')}</ul>` : `<p class="ed-note">${icon(GL.note)}<span>${esc(fill(W.none, { q: s.form.tree }))}</span></p>`;
+  const count = fill(W.count, { n: n(q ? match.size : R.files), all: n(R.files) }), listed = fill(W.listed, { by: R.by, taken: R.taken });
+  return `<aside class="fy-tree" aria-label="${esc(W.label)}"><header class="fy-tree-h"><b>${esc(W.title)}</b>${tools}</header>${root}${find}${list}<footer class="fy-tree-f" title="${esc(`${count} · ${listed}`)}">${esc(count)} · ${esc(listed)}</footer></aside>`;
+}
+
 /** @param {any} D @param {any} s */
 function page(D, s) {
   if (s.view === 'repository') return s.read ? repositoryPage(D, s) : lens('info', GL.repository, D.surface.repository.none, D.surface.repository.noneLine, '', 'fy-page');
@@ -707,5 +833,6 @@ function page(D, s) {
 
 /** The whole page. @param {any} D @param {any} s */
 export function shellHtml(D, s) {
-  return `<div id="fy" class="app fy-app">${top(D, s)}${viewbar(D, s)}<main class="stage fy-stage${s.dock ? ' has-dock' : ''}">${page(D, s)}${s.dock ? dock(D, s) : ''}</main></div>`;
+  const tree = s.read && s.tree;
+  return `<div id="fy" class="app fy-app">${top(D, s)}${viewbar(D, s)}<main class="stage fy-stage${tree ? ' has-tree' : ''}${s.dock ? ' has-dock' : ''}">${page(D, s)}${tree ? explorer(D, s) : ''}${s.dock ? dock(D, s) : ''}</main></div>`;
 }
