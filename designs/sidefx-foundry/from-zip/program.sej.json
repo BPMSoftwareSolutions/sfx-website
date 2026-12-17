@@ -1,0 +1,715 @@
+{
+  "app": {
+    "state": {},
+    "ports": {
+      "setAttrs": {
+        "source": "setAttrs",
+        "given": {
+          "op": "path",
+          "path": "",
+          "from": "event"
+        },
+        "draws": false
+      },
+      "translate": {
+        "source": "translate",
+        "given": {
+          "op": "path",
+          "path": "",
+          "from": "event"
+        },
+        "draws": false
+      }
+    }
+  },
+  "local": {
+    "setAttrs": {
+      "steps": [
+        {
+          "name": "found",
+          "expression": {
+            "op": "object",
+            "fields": {
+              "target": {
+                "op": "path",
+                "path": "target",
+                "from": "input"
+              }
+            }
+          },
+          "provider": "resolve",
+          "line": 18,
+          "rule": "resolveTarget"
+        },
+        {
+          "name": "written",
+          "expression": {
+            "op": "object",
+            "fields": {
+              "key": {
+                "op": "path",
+                "path": "0",
+                "from": "entry"
+              },
+              "value": {
+                "op": "join",
+                "value": {
+                  "op": "array",
+                  "items": [
+                    {
+                      "op": "path",
+                      "path": "1",
+                      "from": "entry"
+                    }
+                  ]
+                },
+                "separator": ""
+              }
+            }
+          },
+          "provider": "write",
+          "when": {
+            "op": "path",
+            "path": "found",
+            "from": "input"
+          },
+          "each": {
+            "op": "path",
+            "path": "attrs",
+            "from": "input"
+          },
+          "as": "entry",
+          "limit": 9007199254740991,
+          "line": 20,
+          "rule": "eachEntry"
+        },
+        {
+          "name": "result",
+          "expression": {
+            "op": "if",
+            "when": {
+              "op": "path",
+              "path": "found",
+              "from": "input"
+            },
+            "then": {
+              "op": "literal",
+              "value": true
+            },
+            "else": {
+              "op": "literal",
+              "value": false
+            }
+          },
+          "successLine": 21,
+          "line": 19,
+          "rule": "return"
+        }
+      ],
+      "outcomes": [
+        {
+          "id": "UPDATED",
+          "when": {
+            "op": "equals",
+            "left": {
+              "op": "path",
+              "path": "result",
+              "from": "input"
+            },
+            "right": {
+              "op": "literal",
+              "value": true
+            }
+          }
+        },
+        {
+          "id": "MISSING",
+          "when": {
+            "op": "equals",
+            "left": {
+              "op": "path",
+              "path": "result",
+              "from": "input"
+            },
+            "right": {
+              "op": "literal",
+              "value": false
+            }
+          }
+        }
+      ]
+    },
+    "translate": {
+      "steps": [
+        {
+          "name": "found",
+          "expression": {
+            "op": "object",
+            "fields": {
+              "target": {
+                "op": "path",
+                "path": "target",
+                "from": "input"
+              }
+            }
+          },
+          "provider": "resolve",
+          "line": 32,
+          "rule": "resolveTarget"
+        },
+        {
+          "name": "raw",
+          "expression": {
+            "op": "object",
+            "fields": {
+              "key": {
+                "op": "literal",
+                "value": "transform"
+              }
+            }
+          },
+          "provider": "read",
+          "when": {
+            "op": "path",
+            "path": "found",
+            "from": "input"
+          },
+          "line": 34,
+          "rule": "readAttribute"
+        },
+        {
+          "name": "prev",
+          "expression": {
+            "op": "if",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "raw",
+                "from": "input"
+              },
+              "right": {
+                "op": "literal",
+                "value": null
+              }
+            },
+            "then": {
+              "op": "literal",
+              "value": ""
+            },
+            "else": {
+              "op": "path",
+              "path": "raw",
+              "from": "input"
+            }
+          },
+          "line": 34,
+          "rule": "nullish"
+        },
+        {
+          "name": "condition",
+          "expression": {
+            "op": "trim",
+            "value": {
+              "op": "path",
+              "path": "prev",
+              "from": "input"
+            }
+          },
+          "line": 35,
+          "rule": "condition"
+        },
+        {
+          "name": "next",
+          "expression": {
+            "op": "if",
+            "when": {
+              "op": "path",
+              "path": "found",
+              "from": "input"
+            },
+            "then": {
+              "op": "if",
+              "when": {
+                "op": "path",
+                "path": "condition",
+                "from": "input"
+              },
+              "then": {
+                "op": "join",
+                "value": {
+                  "op": "array",
+                  "items": [
+                    {
+                      "op": "literal",
+                      "value": ""
+                    },
+                    {
+                      "op": "path",
+                      "path": "prev",
+                      "from": "input"
+                    },
+                    {
+                      "op": "literal",
+                      "value": " translate("
+                    },
+                    {
+                      "op": "path",
+                      "path": "x",
+                      "from": "input"
+                    },
+                    {
+                      "op": "literal",
+                      "value": ", "
+                    },
+                    {
+                      "op": "path",
+                      "path": "y",
+                      "from": "input"
+                    },
+                    {
+                      "op": "literal",
+                      "value": ")"
+                    }
+                  ]
+                },
+                "separator": ""
+              },
+              "else": {
+                "op": "join",
+                "value": {
+                  "op": "array",
+                  "items": [
+                    {
+                      "op": "literal",
+                      "value": "translate("
+                    },
+                    {
+                      "op": "path",
+                      "path": "x",
+                      "from": "input"
+                    },
+                    {
+                      "op": "literal",
+                      "value": ", "
+                    },
+                    {
+                      "op": "path",
+                      "path": "y",
+                      "from": "input"
+                    },
+                    {
+                      "op": "literal",
+                      "value": ")"
+                    }
+                  ]
+                },
+                "separator": ""
+              }
+            },
+            "else": {
+              "op": "literal",
+              "value": null
+            }
+          },
+          "line": 35,
+          "rule": "template"
+        },
+        {
+          "name": "written",
+          "expression": {
+            "op": "object",
+            "fields": {
+              "key": {
+                "op": "literal",
+                "value": "transform"
+              },
+              "value": {
+                "op": "path",
+                "path": "next",
+                "from": "input"
+              }
+            }
+          },
+          "provider": "write",
+          "when": {
+            "op": "path",
+            "path": "found",
+            "from": "input"
+          },
+          "line": 36,
+          "rule": "writeAttribute"
+        },
+        {
+          "name": "result",
+          "expression": {
+            "op": "if",
+            "when": {
+              "op": "path",
+              "path": "found",
+              "from": "input"
+            },
+            "then": {
+              "op": "literal",
+              "value": true
+            },
+            "else": {
+              "op": "literal",
+              "value": false
+            }
+          },
+          "successLine": 37,
+          "line": 33,
+          "rule": "return"
+        }
+      ],
+      "outcomes": [
+        {
+          "id": "UPDATED",
+          "when": {
+            "op": "equals",
+            "left": {
+              "op": "path",
+              "path": "result",
+              "from": "input"
+            },
+            "right": {
+              "op": "literal",
+              "value": true
+            }
+          }
+        },
+        {
+          "id": "MISSING",
+          "when": {
+            "op": "equals",
+            "left": {
+              "op": "path",
+              "path": "result",
+              "from": "input"
+            },
+            "right": {
+              "op": "literal",
+              "value": false
+            }
+          }
+        }
+      ]
+    }
+  },
+  "remote": {
+    "setAttrs": {
+      "steps": [
+        {
+          "name": "found",
+          "expression": {
+            "op": "object",
+            "fields": {
+              "target": {
+                "op": "path",
+                "path": "target",
+                "from": "input"
+              }
+            }
+          },
+          "provider": "resolve",
+          "line": 18,
+          "rule": "resolveTarget"
+        },
+        {
+          "name": "written",
+          "expression": {
+            "op": "object",
+            "fields": {
+              "key": {
+                "op": "path",
+                "path": "0",
+                "from": "entry"
+              },
+              "value": {
+                "op": "join",
+                "value": {
+                  "op": "array",
+                  "items": [
+                    {
+                      "op": "path",
+                      "path": "1",
+                      "from": "entry"
+                    }
+                  ]
+                },
+                "separator": ""
+              }
+            }
+          },
+          "provider": "write",
+          "when": {
+            "op": "path",
+            "path": "found",
+            "from": "input"
+          },
+          "each": {
+            "op": "path",
+            "path": "attrs",
+            "from": "input"
+          },
+          "as": "entry",
+          "limit": 9007199254740991,
+          "line": 20,
+          "rule": "eachEntry"
+        },
+        {
+          "name": "result",
+          "expression": {
+            "op": "if",
+            "when": {
+              "op": "path",
+              "path": "found",
+              "from": "input"
+            },
+            "then": {
+              "op": "literal",
+              "value": true
+            },
+            "else": {
+              "op": "literal",
+              "value": false
+            }
+          },
+          "successLine": 21,
+          "line": 19,
+          "rule": "return"
+        }
+      ],
+      "outcomes": [
+        {
+          "id": "UPDATED",
+          "when": {
+            "op": "equals",
+            "left": {
+              "op": "path",
+              "path": "result",
+              "from": "input"
+            },
+            "right": {
+              "op": "literal",
+              "value": true
+            }
+          }
+        },
+        {
+          "id": "MISSING",
+          "when": {
+            "op": "equals",
+            "left": {
+              "op": "path",
+              "path": "result",
+              "from": "input"
+            },
+            "right": {
+              "op": "literal",
+              "value": false
+            }
+          }
+        }
+      ]
+    },
+    "translate": {
+      "steps": [
+        {
+          "name": "found",
+          "expression": {
+            "op": "object",
+            "fields": {
+              "target": {
+                "op": "path",
+                "path": "target",
+                "from": "input"
+              }
+            }
+          },
+          "provider": "resolve",
+          "line": 32,
+          "rule": "resolveTarget"
+        },
+        {
+          "name": "raw",
+          "expression": {
+            "op": "object",
+            "fields": {
+              "key": {
+                "op": "literal",
+                "value": "transform"
+              }
+            }
+          },
+          "provider": "read",
+          "when": {
+            "op": "path",
+            "path": "found",
+            "from": "input"
+          },
+          "line": 34,
+          "rule": "readAttribute"
+        },
+        {
+          "name": "prev",
+          "expression": {
+            "op": "if",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "raw",
+                "from": "input"
+              },
+              "right": {
+                "op": "literal",
+                "value": null
+              }
+            },
+            "then": {
+              "op": "literal",
+              "value": ""
+            },
+            "else": {
+              "op": "path",
+              "path": "raw",
+              "from": "input"
+            }
+          },
+          "line": 34,
+          "rule": "nullish"
+        },
+        {
+          "name": "condition",
+          "expression": {
+            "op": "trim",
+            "value": {
+              "op": "path",
+              "path": "prev",
+              "from": "input"
+            }
+          },
+          "line": 35,
+          "rule": "condition"
+        },
+        {
+          "name": "next",
+          "expression": {
+            "op": "object",
+            "fields": {
+              "prev": {
+                "op": "path",
+                "path": "prev",
+                "from": "input"
+              },
+              "condition": {
+                "op": "path",
+                "path": "condition",
+                "from": "input"
+              },
+              "x": {
+                "op": "path",
+                "path": "x",
+                "from": "input"
+              },
+              "y": {
+                "op": "path",
+                "path": "y",
+                "from": "input"
+              }
+            }
+          },
+          "line": 35,
+          "rule": "template",
+          "provider": "compute",
+          "when": {
+            "op": "path",
+            "path": "found",
+            "from": "input"
+          }
+        },
+        {
+          "name": "written",
+          "expression": {
+            "op": "object",
+            "fields": {
+              "key": {
+                "op": "literal",
+                "value": "transform"
+              },
+              "value": {
+                "op": "path",
+                "path": "next",
+                "from": "input"
+              }
+            }
+          },
+          "provider": "write",
+          "when": {
+            "op": "path",
+            "path": "found",
+            "from": "input"
+          },
+          "line": 36,
+          "rule": "writeAttribute"
+        },
+        {
+          "name": "result",
+          "expression": {
+            "op": "if",
+            "when": {
+              "op": "path",
+              "path": "found",
+              "from": "input"
+            },
+            "then": {
+              "op": "literal",
+              "value": true
+            },
+            "else": {
+              "op": "literal",
+              "value": false
+            }
+          },
+          "successLine": 37,
+          "line": 33,
+          "rule": "return"
+        }
+      ],
+      "outcomes": [
+        {
+          "id": "UPDATED",
+          "when": {
+            "op": "equals",
+            "left": {
+              "op": "path",
+              "path": "result",
+              "from": "input"
+            },
+            "right": {
+              "op": "literal",
+              "value": true
+            }
+          }
+        },
+        {
+          "id": "MISSING",
+          "when": {
+            "op": "equals",
+            "left": {
+              "op": "path",
+              "path": "result",
+              "from": "input"
+            },
+            "right": {
+              "op": "literal",
+              "value": false
+            }
+          }
+        }
+      ]
+    }
+  }
+}

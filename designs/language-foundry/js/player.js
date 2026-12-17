@@ -182,9 +182,12 @@ export function mount(lc, start) {
         const el = /** @type {HTMLInputElement} */ (await find(a.type, t));
         await moveTo(el, t);
         ripple();
+        // Typed after an anchor the field holds (after), or onto its end (append), the caret put there first; else the field takes the text.
+        const was = el.value, cut = a.after != null ? was.indexOf(a.after) + String(a.after).length : a.append ? was.length : 0;
+        const head = a.after != null || a.append ? was.slice(0, cut) : '', tail = a.after != null ? was.slice(cut) : '';
         const n = Math.max(1, Math.ceil(a.text.length / 4));
-        for (let i = 1; i <= n; i++) { el.value = a.text.slice(0, Math.ceil((a.text.length * i) / n)); await sleep(P.click / 4 / speed(), t); }
-        await lc.type(a.type, a.text);
+        for (let i = 1; i <= n; i++) { const typed = a.text.slice(0, Math.ceil((a.text.length * i) / n)); el.value = head + typed + tail; el.setSelectionRange?.(head.length + typed.length, head.length + typed.length); el.dispatchEvent(new Event('input', { bubbles: true })); await sleep(P.click / 4 / speed(), t); }
+        await lc.type(a.type, a.text, a);
         await sleep(P.gap / speed(), t);
         continue;
       }

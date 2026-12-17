@@ -1,0 +1,15 @@
+{
+  "acceptedSource": "sha256:eb56798122534f4c78c3ec5b8e8787cad39275f68b954020f28caa2936512539",
+  "operation": "compose-transform",
+  "arguments": ["prev","condition","x","y"],
+  "labels": {
+    "resolveTarget": "Resolve target",
+    "readAttribute": "Read attribute",
+    "nullish": "Default missing value",
+    "condition": "Trim for the condition",
+    "template": "Compose transform",
+    "eachEntry": "Write attributes in order",
+    "writeAttribute": "Write transform",
+    "return": "Return result"
+  }
+}

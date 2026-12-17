@@ -1,0 +1,2088 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SideFX Foundry · tiny-svg-editor</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,sans-serif;background:#f5f7fa;color:#19293e}main,header>div{max-width:1160px;margin:auto;padding:0 22px}header{background:#132339;color:#fcfcff}header>div,.row,.tools,#tabs{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header>div{height:54px}header b{font-size:17px;letter-spacing:-.5px}header span{color:#b7c5d1;font:13px monospace}.mark{background:#70e3c7;width:16px;height:16px;transform:rotate(45deg);box-shadow:inset 0 0 0 4px #70e3c7,inset 0 0 0 6px #132339}header a{color:#83e6d1;font:13px monospace;margin-left:auto}.row{justify-content:space-between}h1{font-size:27px;letter-spacing:-1px;line-height:1.15;margin:23px 0 5px}p{margin:0 0 14px;color:#52637a}button,input,select{font:inherit;color:inherit;border:1px solid #c8d2de;background:white;border-radius:6px;padding:8px 11px;min-height:36px}button,select{cursor:pointer}button:hover:not(:disabled){border-color:#138478;color:#097769}button:disabled,input:disabled{opacity:.55}label{display:grid;gap:4px;font-size:12px;color:#52637a}select,input{font-size:14px;color:#132339}input{width:78px}.tools{align-items:end;gap:9px;margin-bottom:15px}.tools button{font-weight:600}#run{background:#096c60;color:#fff;border-color:#096c60}#state{font-size:15px;font-weight:650}.good,#count{color:#067360}.bad,#error{color:#b03429}.pair,.lower{display:grid;gap:14px;grid-template-columns:1fr 1fr}.lower{grid-template-columns:34% minmax(0,1fr);margin-top:14px}article{background:white;border:1px solid #d9e0e9;border-radius:10px;overflow:hidden;min-width:0}h2,.row.cap{font-size:14px;margin:0;padding:12px 15px;font-weight:650}small,i,#receipt,output{font:12px/1.5 ui-monospace,monospace;color:#596c83}output{display:block;padding:9px 14px;overflow-wrap:anywhere}.canvas{background-color:#f8fafc;background-image:radial-gradient(#ccd6e1 0.8px,transparent 1px);background-size:15px 15px;border-block:1px solid #e4eaf0}.canvas svg{display:block;height:161px;width:100%}#steps{padding:0 10px 6px}#steps button{display:flex;align-items:center;width:100%;gap:10px;border:1px solid transparent;text-align:left;font-size:13px;padding:7px 9px}#steps i{margin-left:auto;font-size:11px}#steps button.active{background:#e8f7f3;border-color:#9dd7c9;color:#095d50}#receipt{padding:6px 16px 14px}.code{background:#132339;border-color:#132339}#tabs{gap:0;border-bottom:1px solid #344458}#tabs button{font-size:13px;border:none;background:transparent;border-radius:0;border-bottom:2px solid transparent;color:#b8c9dc}#tabs button.active,#tabs button:hover{color:#83e6d1;border-color:#83e6d1}pre{height:286px;margin:0;overflow:auto;color:#e2effd;font:12px/19px monospace;padding:12px 16px;tab-size:2}#results{display:flex;flex-wrap:wrap;gap:5px;margin:9px 0 24px}#results button{font-size:12px;padding:4px 9px;min-height:28px}.end{margin-top:14px}#save{padding:5px 10px;font-size:13px;min-height:30px}#detail{font-size:12px;margin:0}#error{overflow-wrap:anywhere}footer{padding:0 0 20px;font-size:12px;color:#596c83} @media(max-width:750px){.lower{grid-template-columns:1fr}header>div,main{padding:0 12px}header span{display:none}.canvas svg{height:125px}.pair{gap:7px}.cap small{display:none}.row.cap{font-size:12px;padding:9px}output{font-size:11px;padding:7px}.tools{gap:6px}h1{font-size:23px}#tabs button{font-size:12px;padding:7px}label:first-child{width:100%}}
+</style></head><body>
+<header><div><div class="mark"></div><b>SideFX Foundry</b><span>/ tiny-svg-editor</span><a href="https://github.com/BPMSoftwareSolutions/tiny-svg-editor/tree/fe49bb40c12d551e304fd48560f25be55365f81c" target="_blank" rel="noopener">fe49bb4 ↗</a></div></header>
+<main><div class="row"><h1>Compare the original and the circuit</h1><div id="state" aria-live="polite">Loading</div></div>
+<p>Run the compiled TypeScript and generated SEJ on separate SVGs. Compare return values, ordered writes and final attributes.</p>
+<div class="tools"><label>Example<select id="case"></select></label><label>X offset<input type="number" step="any" id="x"></label><label>Y offset<input type="number" step="any" id="y"></label><label>Execution<select id="mode"><option value="local">Browser</option><option value="remote">Browser + Node</option></select></label><button id="run">Run both</button><button id="suite">Run all 12</button></div>
+<p hidden id="error" role="alert"></p>
+<div class="pair"><article><div class="row cap">Original <small>dist/index.js</small></div><div class="canvas" id="a"></div><output id="aout"></output></article>
+<article><div class="row cap">Circuit <small>SideFX · node-page</small></div><div class="canvas" id="b"></div><output id="bout"></output></article></div>
+<div class="lower"><article><div class="row cap">Executed steps <small id="method"></small></div><div id="steps"></div><div id="receipt"></div></article>
+<article class="code"><nav id="tabs"><button data-tab="step">Selected step</button><button data-tab="source">TypeScript</button><button data-tab="program">SEJ</button><button data-tab="trace">Full trace</button></nav><pre id="inspector"></pre></article></div>
+<div class="row end"><b id="count"></b><p id="detail">Node computes the transform. SVG access stays in the browser.</p><button id="save">Export evidence</button></div><div id="results"></div>
+<footer>Local engineering proof · BPMSoftwareSolutions/tiny-svg-editor · Source-specific mapping · No estate access or repository writes</footer></main>
+<script>"use strict";
+(() => {
+  // runtime/kernel.mjs
+  var K256 = new Uint32Array([
+    1116352408,
+    1899447441,
+    3049323471,
+    3921009573,
+    961987163,
+    1508970993,
+    2453635748,
+    2870763221,
+    3624381080,
+    310598401,
+    607225278,
+    1426881987,
+    1925078388,
+    2162078206,
+    2614888103,
+    3248222580,
+    3835390401,
+    4022224774,
+    264347078,
+    604807628,
+    770255983,
+    1249150122,
+    1555081692,
+    1996064986,
+    2554220882,
+    2821834349,
+    2952996808,
+    3210313671,
+    3336571891,
+    3584528711,
+    113926993,
+    338241895,
+    666307205,
+    773529912,
+    1294757372,
+    1396182291,
+    1695183700,
+    1986661051,
+    2177026350,
+    2456956037,
+    2730485921,
+    2820302411,
+    3259730800,
+    3345764771,
+    3516065817,
+    3600352804,
+    4094571909,
+    275423344,
+    430227734,
+    506948616,
+    659060556,
+    883997877,
+    958139571,
+    1322822218,
+    1537002063,
+    1747873779,
+    1955562222,
+    2024104815,
+    2227730452,
+    2361852424,
+    2428436474,
+    2756734187,
+    3204031479,
+    3329325298
+  ]);
+  function sha256(text2) {
+    const bytes = new TextEncoder().encode(text2);
+    const n = bytes.length + 9 + 63 >> 6 << 6;
+    const m = new Uint8Array(n);
+    m.set(bytes);
+    m[bytes.length] = 128;
+    const bits = bytes.length * 8;
+    const dv = new DataView(m.buffer);
+    dv.setUint32(n - 8, Math.floor(bits / 4294967296));
+    dv.setUint32(n - 4, bits >>> 0);
+    const h = new Uint32Array([1779033703, 3144134277, 1013904242, 2773480762, 1359893119, 2600822924, 528734635, 1541459225]);
+    const w = new Uint32Array(64);
+    const r = (x, k) => x >>> k | x << 32 - k;
+    for (let o = 0; o < n; o += 64) {
+      for (let i = 0; i < 16; i += 1) w[i] = dv.getUint32(o + i * 4);
+      for (let i = 16; i < 64; i += 1) {
+        const s0 = r(w[i - 15], 7) ^ r(w[i - 15], 18) ^ w[i - 15] >>> 3;
+        const s1 = r(w[i - 2], 17) ^ r(w[i - 2], 19) ^ w[i - 2] >>> 10;
+        w[i] = w[i - 16] + s0 + w[i - 7] + s1 >>> 0;
+      }
+      let [a, b, c, d, e, f, g, hh] = h;
+      for (let i = 0; i < 64; i += 1) {
+        const t1 = hh + (r(e, 6) ^ r(e, 11) ^ r(e, 25)) + (e & f ^ ~e & g) + K256[i] + w[i] >>> 0;
+        const t2 = (r(a, 2) ^ r(a, 13) ^ r(a, 22)) + (a & b ^ a & c ^ b & c) >>> 0;
+        hh = g;
+        g = f;
+        f = e;
+        e = d + t1 >>> 0;
+        d = c;
+        c = b;
+        b = a;
+        a = t1 + t2 >>> 0;
+      }
+      h[0] += a;
+      h[1] += b;
+      h[2] += c;
+      h[3] += d;
+      h[4] += e;
+      h[5] += f;
+      h[6] += g;
+      h[7] += hh;
+    }
+    return `sha256:${[...h].map((x) => x.toString(16).padStart(8, "0")).join("")}`;
+  }
+  function refused(code) {
+    const e = (
+      /** @type {Error & {code?: string}} */
+      new Error(code)
+    );
+    e.code = code;
+    throw e;
+  }
+  var isPrimitive = (v) => v === null || typeof v === "string" || typeof v === "number" || typeof v === "boolean";
+  var isObject = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
+  var valueAt = (source, path = "") => String(path ?? "").split(".").filter(Boolean).reduce((v, s) => v?.[s], source) ?? null;
+  function truthy(v) {
+    if (v === null || v === void 0 || v === false) return false;
+    if (typeof v === "number") return v !== 0 && !Number.isNaN(v);
+    if (v === "") return false;
+    if (Array.isArray(v)) return v.length > 0;
+    if (typeof v === "object") return Object.keys(v).length > 0;
+    return true;
+  }
+  var canonicalize = (v) => Array.isArray(v) ? v.map(canonicalize) : !v || typeof v !== "object" ? v : Object.fromEntries(Object.keys(v).sort().map((k) => [k, canonicalize(v[k])]));
+  var canonicalJson = (v) => Array.isArray(v) ? `[${v.map(canonicalJson).join(",")}]` : v !== null && typeof v === "object" ? `{${Object.keys(v).sort().map((k) => `${JSON.stringify(k)}:${canonicalJson(v[k])}`).join(",")}}` : JSON.stringify(v);
+  var MIN = BigInt(Number.MIN_SAFE_INTEGER);
+  var MAX = BigInt(Number.MAX_SAFE_INTEGER);
+  var intOf = (v) => {
+    if (typeof v !== "number" || !Number.isFinite(v) || !Number.isInteger(v)) refused("OPERAND_NOT_INTEGER");
+    if (!Number.isSafeInteger(v)) refused("OPERAND_NOT_SAFE_INTEGER");
+    return BigInt(v);
+  };
+  var intResult = (v) => {
+    if (v < MIN || v > MAX) refused("INTEGER_OVERFLOW");
+    return Number(v);
+  };
+  function arithmetic(l, r, op) {
+    const a = intOf(l), b = intOf(r);
+    if (op === "add") return intResult(a + b);
+    if (op === "subtract") return intResult(a - b);
+    if (op === "multiply") return intResult(a * b);
+    if (b === 0n) refused(op === "divide" ? "DIVISION_BY_ZERO" : "MODULO_BY_ZERO");
+    return intResult(op === "divide" ? a / b : a % b);
+  }
+  var PROTO = /* @__PURE__ */ new Set(["__proto__", "prototype", "constructor"]);
+  function bindPath(carrier, path, value) {
+    if (typeof path !== "string") refused("OPERAND_NOT_TEXT");
+    const segs = path.split(".");
+    if (path === "" || segs.some((s) => s === "")) refused("PATH_NOT_DECLARED");
+    if (segs.some((s) => PROTO.has(s))) refused("PROTOTYPE_SEGMENT_REJECTED");
+    const out = structuredClone(carrier);
+    let cur = out;
+    for (const s of segs.slice(0, -1)) {
+      if (!isObject(cur[s])) cur[s] = {};
+      cur = cur[s];
+    }
+    cur[segs[segs.length - 1]] = structuredClone(value);
+    return out;
+  }
+  function decodeBase64(text2) {
+    const bin = atob(String(text2));
+    return new TextDecoder().decode(Uint8Array.from(bin, (c) => c.charCodeAt(0)));
+  }
+  function closure(value) {
+    const valid = !!value && typeof value === "object" && !Array.isArray(value);
+    const g = valid ? value : {};
+    const nodesIn = Array.isArray(g.nodeIds) ? g.nodeIds : [], edgesIn = Array.isArray(g.edges) ? g.edges : [];
+    const rootsIn = Array.isArray(g.rootNodeIds) ? g.rootNodeIds : [], termsIn = Array.isArray(g.terminalNodeIds) ? g.terminalNodeIds : [];
+    const findings = [];
+    const seen = /* @__PURE__ */ new Set();
+    const add = (code, subjectId) => {
+      const k = `${code}\0${subjectId}`;
+      if (!seen.has(k)) {
+        seen.add(k);
+        findings.push({ code, subjectId });
+      }
+    };
+    const lex = (a, b) => a < b ? -1 : a > b ? 1 : 0;
+    if (!valid) add("GRAPH_INPUT_INVALID", "input");
+    if (!Array.isArray(g.nodeIds)) add("GRAPH_NODE_IDS_REQUIRED", "nodeIds");
+    if (!Array.isArray(g.edges)) add("GRAPH_EDGES_REQUIRED", "edges");
+    if (!Array.isArray(g.rootNodeIds)) add("GRAPH_ROOT_NODE_IDS_REQUIRED", "rootNodeIds");
+    if (!Array.isArray(g.terminalNodeIds)) add("GRAPH_TERMINAL_NODE_IDS_REQUIRED", "terminalNodeIds");
+    const counts = /* @__PURE__ */ new Map();
+    for (const n of nodesIn) {
+      if (typeof n !== "string" || !n.length) {
+        add("GRAPH_NODE_ID_INVALID", String(n));
+        continue;
+      }
+      counts.set(n, (counts.get(n) ?? 0) + 1);
+    }
+    for (const [n, c] of counts) if (c > 1) add("GRAPH_NODE_ID_DUPLICATE", n);
+    const nodeIds = [...counts.keys()].sort(lex), nodeSet = new Set(nodeIds);
+    const edgeCounts = /* @__PURE__ */ new Map();
+    const edges = [];
+    for (const e of edgesIn) {
+      if (!e || typeof e !== "object" || Array.isArray(e) || typeof e.edgeId !== "string" || !e.edgeId.length || typeof e.from !== "string" || !e.from.length || typeof e.to !== "string" || !e.to.length) {
+        add("GRAPH_EDGE_INVALID", String(e?.edgeId ?? ""));
+        continue;
+      }
+      edgeCounts.set(e.edgeId, (edgeCounts.get(e.edgeId) ?? 0) + 1);
+      edges.push({ edgeId: e.edgeId, from: e.from, to: e.to });
+    }
+    for (const [id, c] of edgeCounts) if (c > 1) add("GRAPH_EDGE_ID_DUPLICATE", id);
+    edges.sort((a, b) => lex(a.edgeId, b.edgeId) || lex(a.from, b.from) || lex(a.to, b.to));
+    for (const e of edges) {
+      if (!nodeSet.has(e.from)) add("GRAPH_EDGE_SOURCE_UNRESOLVED", e.edgeId);
+      if (!nodeSet.has(e.to)) add("GRAPH_EDGE_TARGET_UNRESOLVED", e.edgeId);
+    }
+    const norm = (vs, bad, badId) => {
+      for (const n of vs) if (typeof n !== "string" || !n.length) add(badId, String(n));
+      const out = [...new Set(vs.filter((n) => typeof n === "string" && n.length))].sort(lex);
+      for (const n of out) if (!nodeSet.has(n)) add(bad, n);
+      return out.filter((n) => nodeSet.has(n));
+    };
+    const rootNodeIds = norm(rootsIn, "GRAPH_ROOT_NODE_UNRESOLVED", "GRAPH_ROOT_NODE_ID_INVALID");
+    const terminalNodeIds = norm(termsIn, "GRAPH_TERMINAL_NODE_UNRESOLVED", "GRAPH_TERMINAL_NODE_ID_INVALID");
+    const termSet = new Set(terminalNodeIds);
+    findings.sort((a, b) => lex(a.code, b.code) || lex(a.subjectId, b.subjectId));
+    if (findings.length) return { disposition: "REJECTED", nodeIds, edgeIds: [...new Set(edges.map((e) => e.edgeId))].sort(lex), rootNodeIds, terminalNodeIds, reachableNodeIds: [], unreachableNodeIds: nodeIds, traversalNodeIds: [], traversalEdgeIds: [], reachablePairs: [], terminalReachability: [], cycleComponents: [], cycleEdgeIds: [], fixedPointPasses: 0, findings };
+    const adj = new Map(nodeIds.map((n) => [n, []]));
+    for (const e of edges) adj.get(e.from).push(e);
+    for (const out of adj.values()) out.sort((a, b) => lex(a.to, b.to) || lex(a.edgeId, b.edgeId));
+    const from = (start) => {
+      const reached = /* @__PURE__ */ new Set([start]);
+      let frontier2 = [start], passes = 0;
+      while (frontier2.length) {
+        const next = /* @__PURE__ */ new Set();
+        for (const n of frontier2.sort(lex)) for (
+          const e of
+          /** @type {any[]} */
+          adj.get(n)
+        ) if (!reached.has(e.to)) {
+          reached.add(e.to);
+          next.add(e.to);
+        }
+        frontier2 = [...next];
+        passes += 1;
+      }
+      return { reached: [...reached].sort(lex), passes };
+    };
+    const closures = new Map(nodeIds.map((n) => [n, from(n)]));
+    const reach = (n) => (
+      /** @type {{reached: string[], passes: number}} */
+      closures.get(n)
+    );
+    const reachablePairs = nodeIds.flatMap((f) => reach(f).reached.map((t) => ({ from: f, to: t })));
+    const reachableSet = new Set(rootNodeIds.flatMap((r) => reach(r).reached));
+    const reachableNodeIds = [...reachableSet].sort(lex);
+    const unreachableNodeIds = nodeIds.filter((n) => !reachableSet.has(n));
+    const traversalNodeIds = [];
+    const traversalEdgeIds = [];
+    const tn = /* @__PURE__ */ new Set(), te = /* @__PURE__ */ new Set();
+    let frontier = [...rootNodeIds];
+    while (frontier.length) {
+      const n = (
+        /** @type {string} */
+        frontier.shift()
+      );
+      if (tn.has(n)) continue;
+      tn.add(n);
+      traversalNodeIds.push(n);
+      for (
+        const e of
+        /** @type {any[]} */
+        adj.get(n)
+      ) {
+        if (!te.has(e.edgeId)) {
+          te.add(e.edgeId);
+          traversalEdgeIds.push(e.edgeId);
+        }
+        if (!tn.has(e.to)) frontier.push(e.to);
+      }
+      frontier.sort(lex);
+    }
+    const terminalReachability = nodeIds.map((n) => ({ nodeId: n, terminalNodeIds: reach(n).reached.filter((r) => termSet.has(r)) }));
+    const assigned = /* @__PURE__ */ new Set();
+    const cycleComponents = [];
+    for (const n of nodeIds) {
+      if (assigned.has(n)) continue;
+      const mutual = nodeIds.filter((c) => reach(n).reached.includes(c) && reach(c).reached.includes(n));
+      const self = edges.some((e) => e.from === n && e.to === n);
+      if (mutual.length > 1 || self) {
+        for (const m of mutual) assigned.add(m);
+        cycleComponents.push(mutual);
+      }
+    }
+    cycleComponents.sort((a, b) => lex(a.join("\0"), b.join("\0")));
+    const byNode = new Map(cycleComponents.flatMap((c, i) => c.map((n) => [n, i])));
+    const cycleEdgeIds = edges.filter((e) => byNode.has(e.from) && byNode.get(e.from) === byNode.get(e.to)).map((e) => e.edgeId).sort(lex);
+    return { disposition: "CLOSED", nodeIds, edgeIds: edges.map((e) => e.edgeId), rootNodeIds, terminalNodeIds, reachableNodeIds, unreachableNodeIds, traversalNodeIds, traversalEdgeIds, reachablePairs, terminalReachability, cycleComponents, cycleEdgeIds, fixedPointPasses: Math.max(0, ...[...closures.values()].map((c) => c.passes)), findings: [] };
+  }
+  var declared = /* @__PURE__ */ new Map();
+  function declare(ops) {
+    for (const [op, f] of Object.entries(ops)) if (!declared.has(op)) declared.set(op, f);
+  }
+  function evaluate(x, scope, named = {}) {
+    try {
+      return evaluateNode(x, scope, named);
+    } catch (e) {
+      if (e && typeof e === "object" && /** @type {any} */
+      e.code && !/** @type {any} */
+      e.node) e.node = x;
+      throw e;
+    }
+  }
+  function evaluateNode(x, scope, named) {
+    if (x === null || typeof x !== "object" || Array.isArray(x)) return x;
+    const ev = (v, next = scope) => evaluate(v, next, named);
+    const each = (item, i) => ({ ...scope, [x.as]: item, [`${x.as}Index`]: i });
+    switch (x.op) {
+      case "document-select":
+        return refused("SEJ_PROGRAM_REQUIRED");
+      case "call": {
+        const t = named[x.target];
+        if (!t) return refused("SEJ_PROGRAM_REQUIRED");
+        return evaluate(t.expression, { input: ev(x.value) }, named);
+      }
+      case "refuse":
+        return refused(x.code);
+      case "type": {
+        const v = ev(x.value);
+        return v === null ? "null" : Array.isArray(v) ? "array" : typeof v;
+      }
+      case "lookup": {
+        let v = ev(x.value);
+        const p = ev(x.path);
+        if (typeof p !== "string") refused("OPERAND_NOT_TEXT");
+        if (!p) return v;
+        for (const part of p.split(".")) {
+          if (!isObject(v) || !Object.hasOwn(v, part)) return null;
+          v = v[part];
+        }
+        return v;
+      }
+      case "bind-path": {
+        const carrier = scope[x.from ?? "input"] ?? null;
+        if (!isObject(carrier)) refused("OPERAND_NOT_OBJECT");
+        return bindPath(carrier, x.path, ev(x.value));
+      }
+      case "object-entries": {
+        const v = ev(x.value);
+        if (!isObject(v)) refused("OPERAND_NOT_OBJECT");
+        return Object.keys(v).sort().map((key) => ({ key, value: v[key] }));
+      }
+      case "object-from-entries": {
+        const es = ev(x.value), keys = /* @__PURE__ */ new Set();
+        if (!Array.isArray(es)) refused("OPERAND_NOT_ARRAY");
+        for (const e of es) {
+          if (!isObject(e) || typeof e.key !== "string" || !Object.hasOwn(e, "value")) refused("OPERAND_NOT_ENTRY");
+          if (keys.has(e.key)) refused("DUPLICATE_OBJECT_KEY");
+          keys.add(e.key);
+        }
+        return Object.fromEntries(es.map((e) => [e.key, e.value]));
+      }
+      case "structural-equals":
+        return canonicalJson(ev(x.left)) === canonicalJson(ev(x.right));
+      case "json-canonical":
+        return canonicalJson(ev(x.value));
+      case "matches": {
+        const v = ev(x.value);
+        if (typeof v !== "string") refused("OPERAND_NOT_TEXT");
+        const m = new RegExp(x.pattern, "u").exec(v);
+        return m !== null && m.index === 0 && m[0].length === v.length;
+      }
+      case "literal":
+        return structuredClone(x.value);
+      case "path":
+        return valueAt(scope[x.from ?? "input"], x.path);
+      case "object":
+        return Object.fromEntries(Object.entries(x.fields).map(([k, v]) => [k, ev(v) ?? null]));
+      case "array":
+        return x.items.map((i) => ev(i) ?? null);
+      case "merge": {
+        const vs = x.values.map((v) => ev(v));
+        for (const v of vs) if (v !== null && !isObject(v)) refused("OPERAND_NOT_OBJECT");
+        return Object.assign({}, ...vs);
+      }
+      case "map":
+        return ev(x.from).map((item, i) => ev(x.value, each(item, i)));
+      case "flat-map":
+        return ev(x.from).flatMap((item, i) => ev(x.value, each(item, i)));
+      case "filter":
+        return ev(x.from).filter((item, i) => truthy(ev(x.where, each(item, i))));
+      case "find":
+        return ev(x.from).find((item) => truthy(ev(x.where, { ...scope, [x.as]: item }))) ?? null;
+      case "some":
+        return ev(x.from).some((item) => truthy(ev(x.where, { ...scope, [x.as]: item })));
+      case "every":
+        return ev(x.from).every((item) => truthy(ev(x.where, { ...scope, [x.as]: item })));
+      case "includes":
+        return ev(x.in).includes(ev(x.value));
+      case "intersects": {
+        const right = new Set(ev(x.right));
+        return ev(x.left).some((v) => right.has(v));
+      }
+      case "equals": {
+        const l = ev(x.left), r = ev(x.right);
+        if (!isPrimitive(l) || !isPrimitive(r)) refused("OPERAND_NOT_PRIMITIVE");
+        return l === r;
+      }
+      case "length": {
+        const v = ev(x.value);
+        if (typeof v !== "string" && !Array.isArray(v)) refused("OPERAND_NOT_MEASURABLE");
+        return v.length;
+      }
+      case "greater-than": {
+        const l = ev(x.left), r = ev(x.right);
+        if (!(typeof l === "number" && typeof r === "number" || typeof l === "string" && typeof r === "string")) refused("OPERAND_NOT_ORDERED");
+        return l > r;
+      }
+      case "add":
+      case "subtract":
+      case "multiply":
+      case "divide":
+      case "modulo":
+        return arithmetic(ev(x.left), ev(x.right), x.op);
+      case "if":
+        return truthy(ev(x.when)) ? ev(x.then) : ev(x.else);
+      case "unique": {
+        const v = ev(x.value);
+        for (const m of v) if (!isPrimitive(m)) refused("OPERAND_NOT_PRIMITIVE");
+        return [...new Set(v)];
+      }
+      case "object-values": {
+        const v = ev(x.value);
+        if (!isObject(v)) refused("OPERAND_NOT_OBJECT");
+        return Object.keys(v).sort().map((k) => v[k]);
+      }
+      case "join": {
+        const v = ev(x.value);
+        for (const m of v) if (m !== null && m !== void 0 && typeof m === "object") refused("OPERAND_NOT_PRIMITIVE");
+        return v.join(x.separator ?? "");
+      }
+      case "format": {
+        const values = Object.entries(x.values).map(([k, v]) => {
+          const val = ev(v);
+          if (val === null || val === void 0) return [k, "null"];
+          if (typeof val === "boolean") return [k, val ? "true" : "false"];
+          if (typeof val === "number" || typeof val === "string") return [k, String(val)];
+          return refused("OPERAND_NOT_PRIMITIVE");
+        });
+        return values.reduce((text2, [k, v]) => text2.replaceAll(`{${k}}`, v), x.template);
+      }
+      case "trim":
+        return String(ev(x.value)).trim();
+      case "lower-case":
+        return String(ev(x.value)).toLowerCase();
+      case "escape-html":
+        return String(ev(x.value)).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#39;");
+      case "sha256":
+        return sha256(String(ev(x.value))).slice(7);
+      case "base64-decode-utf8":
+        return decodeBase64(ev(x.value));
+      case "json-stringify":
+        return JSON.stringify(ev(x.value));
+      case "canonicalize":
+        return canonicalize(ev(x.value));
+      case "directed-graph-closure":
+        return closure(ev(x.value));
+      case "parse-json": {
+        const v = ev(x.value);
+        if (v === null || typeof v !== "string") refused("OPERAND_NOT_PRIMITIVE");
+        try {
+          return JSON.parse(v);
+        } catch {
+          return refused("VALUE_NOT_PARSABLE");
+        }
+      }
+      case "try-parse-json": {
+        let v = ev(x.value);
+        if (v === null || v === void 0) return { disposition: "NOT_PARSED", value: null };
+        if (x.stripBom === true && typeof v === "string") v = v.replace(/^﻿/, "");
+        try {
+          return { disposition: "PARSED", value: JSON.parse(v) };
+        } catch {
+          return { disposition: "NOT_PARSED", value: null };
+        }
+      }
+      case "let": {
+        let next = { ...scope };
+        for (const [n, v] of Object.entries(x.bindings)) next = { ...next, [n]: ev(v, next) };
+        return ev(x.value, next);
+      }
+      default: {
+        const d = declared.get(x.op);
+        return d ? d(x, ev, scope) : refused(`MISSING_SDA_PLATFORM_CAPABILITY: transformation operation '${x.op}'`);
+      }
+    }
+  }
+  function skippedInvocation(step, scope, named = {}) {
+    if (step.when === void 0 || !step.provider && !step.runs || preview(step.when, scope, named).value === true) return null;
+    return step.runs ? { name: step.name, kind: "scenario", scenario: step.runs, skipped: true } : { name: step.name, kind: "call", provider: step.provider, skipped: true, calls: [] };
+  }
+  function preview(x, scope, named = {}) {
+    try {
+      return { value: evaluate(x, scope, named) };
+    } catch (e) {
+      return { refused: (
+        /** @type {any} */
+        e.code ?? /** @type {Error} */
+        e.message
+      ), node: (
+        /** @type {any} */
+        e.node ?? null
+      ) };
+    }
+  }
+  var TYPES = (
+    /** @type {Record<string, (v: any) => boolean>} */
+    {
+      object: (v) => !!v && typeof v === "object" && !Array.isArray(v),
+      array: (v) => Array.isArray(v),
+      string: (v) => typeof v === "string",
+      number: (v) => typeof v === "number" && Number.isFinite(v),
+      integer: (v) => Number.isInteger(v),
+      boolean: (v) => typeof v === "boolean",
+      null: (v) => v === null
+    }
+  );
+  var pointer = (doc, frag) => frag.replace(/^#?\/?/, "").split("/").filter(Boolean).reduce((a, k) => a == null ? a : a[k.replace(/~1/g, "/").replace(/~0/g, "~")], doc);
+  function validate(schema, value, files = {}) {
+    const errors = [];
+    const apart = (s, v, at2, root) => {
+      const mark = errors.length;
+      walk(s, v, at2, root);
+      return errors.splice(mark);
+    };
+    const walk = (s, v, at2, root) => {
+      if (s === true || s == null) return;
+      if (s === false) {
+        errors.push({ at: at2, message: "is not allowed here" });
+        return;
+      }
+      if (s.$ref) {
+        const [file, frag] = String(s.$ref).split("#");
+        const doc = file ? files[file.split("/").pop() ?? ""] : root;
+        const target = doc ? frag ? pointer(doc, frag) : doc : void 0;
+        if (target === void 0) errors.push({ at: at2, message: `names ${s.$ref}, which no kept schema holds` });
+        else walk(target, v, at2, doc);
+      }
+      if (s.type) {
+        const ts = (
+          /** @type {string[]} */
+          [].concat(s.type)
+        );
+        if (!ts.some((t) => TYPES[t]?.(v))) {
+          errors.push({ at: at2, message: `is not ${ts.join(" or ")}` });
+          return;
+        }
+      }
+      if ("const" in s && JSON.stringify(s.const) !== JSON.stringify(v)) errors.push({ at: at2, message: `is not ${JSON.stringify(s.const)}` });
+      if (s.enum && !s.enum.some((e) => JSON.stringify(e) === JSON.stringify(v))) errors.push({ at: at2, message: `is none of ${s.enum.join(", ")}` });
+      if (typeof v === "string") {
+        if (s.minLength != null && v.length < s.minLength) errors.push({ at: at2, message: `is shorter than ${s.minLength}` });
+        if (s.maxLength != null && v.length > s.maxLength) errors.push({ at: at2, message: `is longer than ${s.maxLength}` });
+        if (s.pattern) {
+          try {
+            if (!new RegExp(s.pattern, "u").test(v)) errors.push({ at: at2, message: `doesn't match ${s.pattern}` });
+          } catch {
+          }
+        }
+      }
+      if (typeof v === "number") {
+        if (s.minimum != null && v < s.minimum) errors.push({ at: at2, message: `is below ${s.minimum}` });
+        if (s.maximum != null && v > s.maximum) errors.push({ at: at2, message: `is above ${s.maximum}` });
+      }
+      if (Array.isArray(v)) {
+        if (s.minItems != null && v.length < s.minItems) errors.push({ at: at2, message: `has fewer than ${s.minItems} items` });
+        if (s.maxItems != null && v.length > s.maxItems) errors.push({ at: at2, message: `has more than ${s.maxItems} items` });
+        if (s.uniqueItems && new Set(v.map((x) => JSON.stringify(x))).size !== v.length) errors.push({ at: at2, message: "holds an item twice" });
+        if (s.items && typeof s.items === "object") v.forEach((x, i) => walk(s.items, x, `${at2}/${i}`, root));
+        if (s.contains && !v.some((x) => apart(s.contains, x, at2, root).length === 0)) errors.push({ at: at2, message: "contains nothing its contains admits" });
+      }
+      if (TYPES.object(v)) {
+        for (const r of s.required ?? []) if (!(r in v)) errors.push({ at: at2, message: `lacks ${r}` });
+        const props = s.properties ?? {};
+        for (const [k, x] of Object.entries(v)) {
+          if (k in props) walk(props[k], x, `${at2}/${k}`, root);
+          else if (s.additionalProperties === false) errors.push({ at: `${at2}/${k}`, message: "is not a member it admits" });
+          else if (s.additionalProperties && typeof s.additionalProperties === "object") walk(s.additionalProperties, x, `${at2}/${k}`, root);
+        }
+        const n = Object.keys(v).length;
+        if (s.minProperties != null && n < s.minProperties) errors.push({ at: at2, message: `has fewer than ${s.minProperties} members` });
+        if (s.maxProperties != null && n > s.maxProperties) errors.push({ at: at2, message: `has more than ${s.maxProperties} members` });
+      }
+      const sub = (x) => apart(x, v, at2, root);
+      for (const x of s.allOf ?? []) walk(x, v, at2, root);
+      if (s.anyOf && !s.anyOf.some((x) => sub(x).length === 0)) errors.push({ at: at2, message: "matches none of its anyOf" });
+      if (s.oneOf && s.oneOf.filter((x) => sub(x).length === 0).length !== 1) errors.push({ at: at2, message: "matches not exactly one of its oneOf" });
+      if (s.not && sub(s.not).length === 0) errors.push({ at: at2, message: "matches what its not refuses" });
+      if (s.if) {
+        const ok = sub(s.if).length === 0;
+        if (ok && s.then) walk(s.then, v, at2, root);
+        if (!ok && s.else) walk(s.else, v, at2, root);
+      }
+    };
+    walk(schema, value, "", schema);
+    return errors;
+  }
+  var programs = {};
+  function refused2(code) {
+    const e = (
+      /** @type {Error & {code?: string}} */
+      new Error(code)
+    );
+    e.code = code;
+    throw e;
+  }
+  var text = (v) => typeof v === "string" ? v : refused2("OPERAND_NOT_TEXT");
+  var number = (v) => typeof v === "number" && Number.isFinite(v) ? v : refused2("OPERAND_NOT_NUMBER");
+  var primitive = (v) => v === null || ["string", "number", "boolean"].includes(typeof v) ? v : refused2("OPERAND_NOT_PRIMITIVE");
+  var list = (v) => Array.isArray(v) ? v : refused2("OPERAND_NOT_LIST");
+  var finite = (v) => Number.isFinite(v) ? v : null;
+  var holds = (when) => ({ op: "if", when, then: { op: "literal", value: true }, else: { op: "literal", value: false } });
+  var compare = (a, b) => a === b ? 0 : a === null ? -1 : b === null ? 1 : typeof a !== typeof b ? typeof a === "number" ? -1 : 1 : a < b ? -1 : a > b ? 1 : 0;
+  var fraction = (f) => (x, ev) => finite(f(number(ev(x.left)), number(ev(x.right))));
+  var OPERATORS = {
+    replace: (x, ev) => {
+      const v = text(ev(x.value)), w = text(ev(x.with));
+      if (x.pattern !== void 0) return v.replace(new RegExp(text(x.pattern), x.all ? "gu" : "u"), () => w);
+      const find = text(ev(x.find));
+      return x.all ? v.replaceAll(find, () => w) : v.replace(find, () => w);
+    },
+    slice: (x, ev) => {
+      const v = ev(x.value);
+      if (typeof v !== "string" && !Array.isArray(v)) refused2("OPERAND_NOT_MEASURABLE");
+      return v.slice(number(ev(x.from)), x.to === void 0 ? void 0 : number(ev(x.to)));
+    },
+    "to-text": (x, ev) => String(primitive(ev(x.value))),
+    "to-number": (x, ev) => finite(Number(primitive(ev(x.value)))),
+    "encode-uri-component": (x, ev) => encodeURIComponent(text(ev(x.value))),
+    "form-encode": (x, ev) => {
+      const v = ev(x.value), without = new Set(x.without === void 0 ? [] : list(ev(x.without)));
+      if (v === null) return "";
+      if (typeof v !== "object" || Array.isArray(v)) refused2("OPERAND_NOT_OBJECT");
+      return new URLSearchParams(Object.entries(v).filter(([k]) => !without.has(k)).map(([k, m]) => [k, String(primitive(m))])).toString();
+    },
+    "matches-all": (x, ev) => [...text(ev(x.value)).matchAll(new RegExp(text(x.pattern), "gu"))].map((m) => ({ match: m[0], groups: m.slice(1).map((g) => g ?? null) })),
+    instant: (x, ev) => {
+      const v = ev(x.value);
+      if (typeof v !== "string") return null;
+      if (x.digits === void 0) {
+        const m = /^(.*?)(?:\.(\d+))?(Z|[+-]\d\d:\d\d)$/.exec(v);
+        return m ? finite(Date.parse(m[1] + m[3]) + Number(`0.${m[2] ?? "0"}`) * 1e3) : null;
+      }
+      if (!v) return null;
+      const n = number(x.digits), [, head, part = "", zone] = /^(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d)(?:\.(\d+))?(Z|[+-]\d\d:\d\d)?$/i.exec(v) ?? [];
+      return finite(head ? Date.parse(`${head}.${(part + "0".repeat(n)).slice(0, n)}${zone ?? "Z"}`) : Date.parse(v));
+    },
+    sort: (x, ev, sc) => {
+      const keyed = list(ev(x.from)).map((item, i) => ({ item, key: primitive(ev(x.by, { ...sc, [x.as]: item, [`${x.as}Index`]: i })) }));
+      const sign = x.descending ? -1 : 1;
+      return keyed.sort((a, b) => sign * compare(a.key, b.key)).map((k) => k.item);
+    },
+    fold: (x, ev, sc) => {
+      let acc = ev(x.initial);
+      list(ev(x.from)).forEach((item, i) => {
+        acc = ev(x.value, { ...sc, [x.as]: item, [`${x.as}Index`]: i, [x.into]: acc });
+      });
+      return acc;
+    },
+    iterate: (x, ev, sc) => {
+      let v = ev(x.initial);
+      while (ev(holds(x.while), { ...sc, [x.as]: v })) v = ev(x.value, { ...sc, [x.as]: v });
+      return v;
+    },
+    "fraction-add": fraction((a, b) => a + b),
+    "fraction-subtract": fraction((a, b) => a - b),
+    "fraction-multiply": fraction((a, b) => a * b),
+    "fraction-divide": (x, ev) => {
+      const r = number(ev(x.right));
+      if (r === 0) refused2("DIVISION_BY_ZERO");
+      return finite(number(ev(x.left)) / r);
+    },
+    fixed: (x, ev) => number(ev(x.value)).toFixed(number(ev(x.digits))),
+    max: fraction((a, b) => Math.max(a, b)),
+    capability: (x, ev) => {
+      const P = programs[x.id], rev = P?.revisions.find((r) => r.n === x.revision);
+      if (!rev) refused2("CAPABILITY_NOT_REACHED");
+      const sc = P.specification.scenarios[0], input = ev(x.value);
+      if (input === null || typeof input !== "object" || Array.isArray(input)) refused2("OPERAND_NOT_OBJECT");
+      const state = { ...input };
+      for (const st of sc.event.steps) {
+        if (st.kind !== "transform") refused2("CAPABILITY_HAS_A_PROVIDER");
+        state[st.name] = evaluate(rev.sej[st.name], { input: state });
+      }
+      const c = sc.then.carries.find((y) => y.name === x.carry);
+      if (!c) refused2("CARRY_NOT_DECLARED");
+      return String(c.path).split(".").filter(Boolean).reduce((v, k) => v && typeof v === "object" ? v[k] ?? null : null, state[c.from] ?? null);
+    }
+  };
+  declare(OPERATORS);
+  function refused3(code) {
+    const e = (
+      /** @type {Error & {code?: string}} */
+      new Error(code)
+    );
+    e.code = code;
+    throw e;
+  }
+  var OPERATORS2 = {
+    // The public representation of a collection is an ordered array of
+    // pairs. No mutable native object survives evaluation of an expression.
+    "query-pairs": (x, ev) => {
+      const value = ev(x.value);
+      if (typeof value !== "string" && (!value || typeof value !== "object")) refused3("OPERAND_NOT_QUERY");
+      if (Array.isArray(value) && value.some((p) => !Array.isArray(p) || p.length !== 2)) refused3("OPERAND_NOT_ENTRY");
+      return Array.from(new URLSearchParams(value).entries());
+    },
+    "query-string": (x, ev) => {
+      const pairs = ev(x.value);
+      if (!Array.isArray(pairs) || pairs.some((p) => !Array.isArray(p) || p.length !== 2)) refused3("OPERAND_NOT_ENTRY");
+      return new URLSearchParams(pairs).toString();
+    },
+    "map-pairs": (x, ev) => {
+      const pairs = ev(x.value);
+      if (!Array.isArray(pairs) || pairs.some((p) => !Array.isArray(p) || p.length !== 2 || p[0] !== null && typeof p[0] === "object")) refused3("OPERAND_NOT_ENTRY");
+      return Array.from(new Map(pairs).entries());
+    },
+    "member-at": (x, ev) => {
+      const obj = ev(x.value), key = ev(x.key);
+      if (typeof key !== "string" && typeof key !== "number") refused3("OPERAND_NOT_KEY");
+      return obj != null && Object.hasOwn(obj, key) ? obj[key] : null;
+    },
+    entries: (x, ev) => {
+      const v = ev(x.value);
+      if (v === null || typeof v !== "object") refused3("OPERAND_NOT_OBJECT");
+      return Object.entries(v).map(([key, value]) => ({ key, value }));
+    },
+    "locale-sort": (x, ev) => {
+      const rows = ev(x.value);
+      if (!Array.isArray(rows)) refused3("OPERAND_NOT_LIST");
+      if (typeof x.key !== "string" || rows.some((row) => !row || !Object.hasOwn(row, x.key) || typeof row[x.key] !== "string"))
+        refused3("OPERAND_NOT_TEXT");
+      return rows.slice().sort((a, b) => a[x.key].localeCompare(b[x.key]));
+    },
+    "json-text": (x, ev) => {
+      const n = ev(x.indent);
+      if (!Number.isInteger(n) || n < 0 || n > 10) refused3("OPERAND_NOT_INDENT");
+      return JSON.stringify(ev(x.value), null, n) ?? "null";
+    }
+  };
+  declare(OPERATORS2);
+  var plain = (v) => v === void 0 ? null : structuredClone(v);
+  function* runSteps(src, given, o) {
+    const named = Object.fromEntries((src.named ?? []).map((t) => [t.id, t]));
+    const input = plain(given ?? {});
+    const steps = [];
+    let caught = null;
+    const contractsOf = o.contractsOf ?? (() => ({ request: null, answer: null }));
+    for (const st of src.steps ?? []) {
+      const skipped = skippedInvocation(st, { input }, named);
+      if (skipped) {
+        steps.push(skipped);
+        input[st.name] = null;
+        continue;
+      }
+      if (st.runs) {
+        const r = st.expression ? preview(st.expression, { input }, named) : { value: { ...input } };
+        const inner = o.world?.[st.runs];
+        if ("refused" in r || !inner) {
+          steps.push({ name: st.name, kind: "scenario", scenario: st.runs, ..."refused" in r ? { refused: r.refused } : { unread: true } });
+          caught = { step: st.name, side: "refused" in r ? "refused" : "unread", errors: [{ at: "", message: "refused" in r ? String(r.refused) : `no source of scenario ${st.runs}` }] };
+          break;
+        }
+        const into = o.enter ? { ...o, ...o.enter(st) } : o;
+        const run2 = yield* runSteps(inner, r.value, into);
+        steps.push({ name: st.name, kind: "scenario", scenario: st.runs, run: run2 });
+        if (run2.caught || run2.outcome === null || into.expect && run2.outcome !== into.expect.outcome) {
+          caught = { step: st.name, side: "scenario", errors: run2.caught?.errors ?? [{ at: "", message: `${st.runs} ended at ${run2.outcome ?? "no outcome"}` }] };
+          break;
+        }
+        input[st.name] = run2.result;
+        continue;
+      }
+      if (!st.provider) {
+        const r = preview(st.expression, { input }, named);
+        steps.push({ name: st.name, kind: "value", ..."refused" in r ? { refused: r.refused } : { value: r.value } });
+        if ("refused" in r) {
+          caught = { step: st.name, side: "refused", errors: [{ at: "", message: String(r.refused) }] };
+          break;
+        }
+        input[st.name] = r.value;
+        continue;
+      }
+      const c = contractsOf(st.provider);
+      const call = function* (scope, item) {
+        const r = preview(st.expression, scope, named);
+        if ("refused" in r) return { ...item !== void 0 ? { item } : {}, refused: r.refused, holds: [] };
+        const holds2 = c.request ? validate(c.request, r.value) : [];
+        const one = { ...item !== void 0 ? { item } : {}, request: r.value, holds: holds2 };
+        if (holds2.length) return one;
+        const got = yield o.resolve(st, r.value, item);
+        if (got.unmocked) return { ...one, unmocked: true };
+        return { ...one, ...got.mocked ? { mocked: true } : {}, answer: got.answer, answerHolds: c.answer ? validate(c.answer, got.answer) : [] };
+      };
+      let calls = [];
+      if (st.each) {
+        const items = preview(st.each, { input }, named);
+        const list2 = Array.isArray(items.value) ? items.value : [];
+        if (list2.length > st.limit) {
+          steps.push({ name: st.name, kind: "call", provider: st.provider, each: true, limit: st.limit, contracts: c, calls: [] });
+          caught = { step: st.name, side: "limit", errors: [{ at: "", message: `${list2.length} > ${st.limit}` }] };
+          break;
+        }
+        for (const item of list2) calls.push(yield* call({ input, [st.as ?? "item"]: item }, item));
+      } else calls = [yield* call({ input }, void 0)];
+      steps.push({ name: st.name, kind: "call", provider: st.provider, ...st.each ? { each: true, limit: st.limit } : {}, contracts: c, calls, resolution: o.resolutionOf?.(st.provider) ?? null });
+      const bad = calls.find((x) => x.refused !== void 0 || x.holds.length || x.unmocked || x.answerHolds?.length);
+      if (bad) {
+        const side = bad.refused !== void 0 ? "refused" : bad.holds.length ? "request" : bad.unmocked ? "unmocked" : "answer";
+        caught = { step: st.name, side, errors: side === "request" ? bad.holds : side === "answer" ? bad.answerHolds : [{ at: "", message: String(bad.refused ?? "") }] };
+        break;
+      }
+      input[st.name] = st.each ? calls.map((x) => x.answer) : calls[0]?.answer;
+    }
+    const outcome = caught ? null : (src.outcomes ?? []).find((x) => preview(x.when, { input }, named).value === true)?.id ?? null;
+    const last2 = steps.filter((x) => !x.skipped).at(-1);
+    return { steps, caught, outcome, result: last2 ? input[last2.name] ?? null : null };
+  }
+  async function finish(steps) {
+    let next = steps.next();
+    while (!next.done) next = steps.next(await next.value);
+    return next.value;
+  }
+  function finishNow(steps) {
+    let next = steps.next();
+    while (!next.done) {
+      if (typeof next.value?.then === "function") throw new Error("Asynchronous provider on a synchronous port");
+      next = steps.next(next.value);
+    }
+    return next.value;
+  }
+  var at = (v, p) => !p ? v : String(p).split(".").reduce((x, k) => x && typeof x === "object" ? x[k] ?? null : null, v);
+  function setAt(s, p, v) {
+    const keys = String(p).split(".");
+    const out = structuredClone(s ?? {});
+    let cur = out;
+    for (const k of keys.slice(0, -1)) {
+      if (!cur[k] || typeof cur[k] !== "object") cur[k] = {};
+      cur = cur[k];
+    }
+    cur[keys[keys.length - 1]] = structuredClone(v);
+    return out;
+  }
+  function createKernel(k) {
+    const { app, sources } = k;
+    let state = structuredClone(app.state ?? {});
+    const queue = [];
+    const listeners = /* @__PURE__ */ new Map();
+    const runs = [];
+    const regions = /* @__PURE__ */ new Map();
+    let busy2 = false;
+    const now = k.now ?? (() => typeof performance !== "undefined" ? performance.now() : Date.now());
+    const contractsOf = (p) => k.contracts?.[p] ?? { request: null, answer: null };
+    const resolutionOf = (p) => {
+      const pr = k.profiles[p];
+      return pr ? { kernel: pr.kernel, profile: pr.profile, entry: pr.entry, digest: pr.digest } : { kernel: null, unresolved: true };
+    };
+    const ctx = { raise: (port, data) => k.synchronous ? raiseSync(port, data) : raise(port, data), region: (id) => regions.get(id) ?? null };
+    const resolve = (st, request) => {
+      const host = k.hosts[st.provider];
+      if (!host || !k.profiles[st.provider]) return { unmocked: true };
+      const answer = host(request, ctx);
+      return typeof answer?.then === "function" ? Promise.resolve(answer).then((value) => ({ answer: value })) : { answer };
+    };
+    const emit = (port, data) => {
+      for (const f of listeners.get(port) ?? []) f(data, port);
+    };
+    function* runOne(why, id, given) {
+      const src = sources[id];
+      if (!src) throw new Error(`the kernel holds no source ${id}`);
+      const t0 = now();
+      const run2 = yield* runSteps(src, given, { resolve, contractsOf, resolutionOf, world: sources });
+      if (k.retainRuns !== false) runs.push({ why, source: id, given, ...run2, ms: now() - t0 });
+      if (run2.caught || run2.outcome === null) emit("fault", { source: id, why, caught: run2.caught, outcome: run2.outcome });
+      return run2;
+    }
+    function* draw() {
+      for (const v of app.views ?? []) {
+        if (!regions.has(v.region)) continue;
+        if (v.when && evaluate(v.when, { state }) !== true) continue;
+        yield* runOne(`view:${v.region}`, v.source, evaluate(v.given, { state }));
+      }
+    }
+    function* handle(ev) {
+      const b = app.ports?.[ev.port];
+      if (!b || b.out) {
+        emit(ev.port, ev.data);
+        return { port: ev.port, out: true };
+      }
+      const run2 = yield* runOne(`port:${ev.port}`, b.source, evaluate(b.given, { state, event: ev.data ?? null }));
+      if (run2.caught || run2.outcome === null) return { port: ev.port, run: run2 };
+      const failed = sources[b.source].outcomes?.find((x) => x.id === run2.outcome)?.classification === "failure";
+      if (failed) {
+        emit("failed", { port: ev.port, outcome: run2.outcome });
+        return { port: ev.port, run: run2, failed: true };
+      }
+      const answer = at(run2.result, b.answer);
+      if (b.commit === "") state = { ...state, ...structuredClone(answer ?? {}) };
+      else if (b.commit) state = setAt(state, b.commit, answer);
+      const raised = b.raises ? at(run2.result, b.raises) ?? [] : [];
+      if (b.draws !== false) yield* draw();
+      return { port: ev.port, run: run2, raised };
+    }
+    function* turn(port, data) {
+      const first = yield* handle({ port, data });
+      const pending = [...first.raised ?? []].reverse();
+      while (pending.length) {
+        const event = pending.pop();
+        const result = yield* handle({ port: event.port, data: event.with ?? null });
+        if (result.raised) for (let i = result.raised.length - 1; i >= 0; --i) pending.push(result.raised[i]);
+      }
+      return first;
+    }
+    function raiseSync(port, data = null) {
+      if (busy2) throw new Error("A kernel turn is in progress");
+      busy2 = true;
+      try {
+        return finishNow(turn(port, data));
+      } finally {
+        busy2 = false;
+        if (queue.length) void drain();
+      }
+    }
+    async function drain() {
+      if (busy2) return;
+      busy2 = true;
+      try {
+        while (queue.length) {
+          const ev = (
+            /** @type {any} */
+            queue.shift()
+          );
+          try {
+            ev.done(await finish(turn(ev.port, ev.data)));
+          } catch (error) {
+            ev.reject(error);
+          }
+        }
+      } finally {
+        busy2 = false;
+      }
+    }
+    function raise(port, data = null) {
+      return new Promise((done, reject) => {
+        queue.push({ port, data, done, reject });
+        void drain();
+      });
+    }
+    return {
+      raise,
+      raiseSync,
+      /** A direct assignment to an existing scalar field is silent, like its original.
+       * @param {string} key @param {string} field @param {any} value */
+      assign(key, field, value) {
+        if (busy2 || !Object.hasOwn(state, key) || !Object.hasOwn(state[key], field) || typeof value !== typeof state[key][field] || !["string", "boolean", "number"].includes(typeof value))
+          throw new Error(`${key}.${field}`);
+        state = { ...state, [key]: { ...state[key], [field]: value } };
+      },
+      /** The region a view draws into, and the first draw. @param {string} id @param {Element} el */
+      async mount(id, el) {
+        regions.set(id, el);
+        await finish(draw());
+      },
+      /** Mount a synchronous view before its first event. @param {string} id @param {Element} el */
+      mountSync(id, el) {
+        regions.set(id, el);
+        finishNow(draw());
+      },
+      /** @param {string} port @param {(data: any, port: string) => void} f */
+      on(port, f) {
+        if (!listeners.has(port)) listeners.set(port, /* @__PURE__ */ new Set());
+        listeners.get(port).add(f);
+        return () => listeners.get(port)?.delete(f);
+      },
+      state: () => state,
+      idle: () => !busy2 && !queue.length,
+      runs
+    };
+  }
+
+  // source/browser.txt
+  var browser_default = '"use strict";\nvar baseline = (() => {\n  var __defProp = Object.defineProperty;\n  var __getOwnPropDesc = Object.getOwnPropertyDescriptor;\n  var __getOwnPropNames = Object.getOwnPropertyNames;\n  var __hasOwnProp = Object.prototype.hasOwnProperty;\n  var __export = (target, all) => {\n    for (var name in all)\n      __defProp(target, name, { get: all[name], enumerable: true });\n  };\n  var __copyProps = (to, from, except, desc) => {\n    if (from && typeof from === "object" || typeof from === "function") {\n      for (let key of __getOwnPropNames(from))\n        if (!__hasOwnProp.call(to, key) && key !== except)\n          __defProp(to, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable });\n    }\n    return to;\n  };\n  var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);\n\n  // source/index.js\n  var source_exports = {};\n  __export(source_exports, {\n    setAttrs: () => setAttrs,\n    translate: () => translate\n  });\n  var sel = (s) => typeof s === "string" ? document.querySelector(s) : s;\n  function setAttrs(target, attrs) {\n    const el = sel(target);\n    if (!el)\n      return false;\n    for (const [k, v] of Object.entries(attrs))\n      el.setAttribute(k, String(v));\n    return true;\n  }\n  function translate(target, x, y) {\n    const el = sel(target);\n    if (!el)\n      return false;\n    const prev = el.getAttribute("transform") ?? "";\n    const next = prev.trim() ? `${prev} translate(${x}, ${y})` : `translate(${x}, ${y})`;\n    el.setAttribute("transform", next);\n    return true;\n  }\n  return __toCommonJS(source_exports);\n})();\n';
+
+  // hosts.mjs
+  function bind(root, element, evidence) {
+    let selected2;
+    return {
+      resolve: ({ target }) => Boolean(selected2 = typeof target === "string" ? root.querySelector(target) : element),
+      read: ({ key }) => selected2.getAttribute(key),
+      write: ({ key, value }) => {
+        selected2.setAttribute(key, value);
+        return true;
+      },
+      compute: async (payload) => {
+        const r = await fetch("/compute", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload), signal: AbortSignal.timeout(3500) });
+        if (!r.ok) throw Error("Node refused this run (" + r.status + ")");
+        const receipt = await r.json();
+        evidence.push(receipt);
+        return receipt.result;
+      }
+    };
+  }
+  var str = { type: "string" };
+  var bool = { type: "boolean" };
+  var num = { type: "number" };
+  var rec = (properties) => ({ type: "object", properties, required: Object.keys(properties), additionalProperties: false });
+  var contracts = {
+    resolve: { request: rec({ target: { type: ["string", "object"] } }), answer: bool },
+    read: { request: rec({ key: str }), answer: { type: ["string", "null"] } },
+    write: { request: rec({ key: str, value: str }), answer: bool },
+    compute: { request: rec({ prev: str, condition: str, x: num, y: num }), answer: str }
+  };
+
+  // program.sej.json
+  var program_sej_default = {
+    app: {
+      state: {},
+      ports: {
+        setAttrs: {
+          source: "setAttrs",
+          given: {
+            op: "path",
+            path: "",
+            from: "event"
+          },
+          draws: false
+        },
+        translate: {
+          source: "translate",
+          given: {
+            op: "path",
+            path: "",
+            from: "event"
+          },
+          draws: false
+        }
+      }
+    },
+    local: {
+      setAttrs: {
+        steps: [
+          {
+            name: "found",
+            expression: {
+              op: "object",
+              fields: {
+                target: {
+                  op: "path",
+                  path: "target",
+                  from: "input"
+                }
+              }
+            },
+            provider: "resolve",
+            line: 18,
+            rule: "resolveTarget"
+          },
+          {
+            name: "written",
+            expression: {
+              op: "object",
+              fields: {
+                key: {
+                  op: "path",
+                  path: "0",
+                  from: "entry"
+                },
+                value: {
+                  op: "join",
+                  value: {
+                    op: "array",
+                    items: [
+                      {
+                        op: "path",
+                        path: "1",
+                        from: "entry"
+                      }
+                    ]
+                  },
+                  separator: ""
+                }
+              }
+            },
+            provider: "write",
+            when: {
+              op: "path",
+              path: "found",
+              from: "input"
+            },
+            each: {
+              op: "path",
+              path: "attrs",
+              from: "input"
+            },
+            as: "entry",
+            limit: 9007199254740991,
+            line: 20,
+            rule: "eachEntry"
+          },
+          {
+            name: "result",
+            expression: {
+              op: "if",
+              when: {
+                op: "path",
+                path: "found",
+                from: "input"
+              },
+              then: {
+                op: "literal",
+                value: true
+              },
+              else: {
+                op: "literal",
+                value: false
+              }
+            },
+            successLine: 21,
+            line: 19,
+            rule: "return"
+          }
+        ],
+        outcomes: [
+          {
+            id: "UPDATED",
+            when: {
+              op: "equals",
+              left: {
+                op: "path",
+                path: "result",
+                from: "input"
+              },
+              right: {
+                op: "literal",
+                value: true
+              }
+            }
+          },
+          {
+            id: "MISSING",
+            when: {
+              op: "equals",
+              left: {
+                op: "path",
+                path: "result",
+                from: "input"
+              },
+              right: {
+                op: "literal",
+                value: false
+              }
+            }
+          }
+        ]
+      },
+      translate: {
+        steps: [
+          {
+            name: "found",
+            expression: {
+              op: "object",
+              fields: {
+                target: {
+                  op: "path",
+                  path: "target",
+                  from: "input"
+                }
+              }
+            },
+            provider: "resolve",
+            line: 32,
+            rule: "resolveTarget"
+          },
+          {
+            name: "raw",
+            expression: {
+              op: "object",
+              fields: {
+                key: {
+                  op: "literal",
+                  value: "transform"
+                }
+              }
+            },
+            provider: "read",
+            when: {
+              op: "path",
+              path: "found",
+              from: "input"
+            },
+            line: 34,
+            rule: "readAttribute"
+          },
+          {
+            name: "prev",
+            expression: {
+              op: "if",
+              when: {
+                op: "equals",
+                left: {
+                  op: "path",
+                  path: "raw",
+                  from: "input"
+                },
+                right: {
+                  op: "literal",
+                  value: null
+                }
+              },
+              then: {
+                op: "literal",
+                value: ""
+              },
+              else: {
+                op: "path",
+                path: "raw",
+                from: "input"
+              }
+            },
+            line: 34,
+            rule: "nullish"
+          },
+          {
+            name: "condition",
+            expression: {
+              op: "trim",
+              value: {
+                op: "path",
+                path: "prev",
+                from: "input"
+              }
+            },
+            line: 35,
+            rule: "condition"
+          },
+          {
+            name: "next",
+            expression: {
+              op: "if",
+              when: {
+                op: "path",
+                path: "found",
+                from: "input"
+              },
+              then: {
+                op: "if",
+                when: {
+                  op: "path",
+                  path: "condition",
+                  from: "input"
+                },
+                then: {
+                  op: "join",
+                  value: {
+                    op: "array",
+                    items: [
+                      {
+                        op: "literal",
+                        value: ""
+                      },
+                      {
+                        op: "path",
+                        path: "prev",
+                        from: "input"
+                      },
+                      {
+                        op: "literal",
+                        value: " translate("
+                      },
+                      {
+                        op: "path",
+                        path: "x",
+                        from: "input"
+                      },
+                      {
+                        op: "literal",
+                        value: ", "
+                      },
+                      {
+                        op: "path",
+                        path: "y",
+                        from: "input"
+                      },
+                      {
+                        op: "literal",
+                        value: ")"
+                      }
+                    ]
+                  },
+                  separator: ""
+                },
+                else: {
+                  op: "join",
+                  value: {
+                    op: "array",
+                    items: [
+                      {
+                        op: "literal",
+                        value: "translate("
+                      },
+                      {
+                        op: "path",
+                        path: "x",
+                        from: "input"
+                      },
+                      {
+                        op: "literal",
+                        value: ", "
+                      },
+                      {
+                        op: "path",
+                        path: "y",
+                        from: "input"
+                      },
+                      {
+                        op: "literal",
+                        value: ")"
+                      }
+                    ]
+                  },
+                  separator: ""
+                }
+              },
+              else: {
+                op: "literal",
+                value: null
+              }
+            },
+            line: 35,
+            rule: "template"
+          },
+          {
+            name: "written",
+            expression: {
+              op: "object",
+              fields: {
+                key: {
+                  op: "literal",
+                  value: "transform"
+                },
+                value: {
+                  op: "path",
+                  path: "next",
+                  from: "input"
+                }
+              }
+            },
+            provider: "write",
+            when: {
+              op: "path",
+              path: "found",
+              from: "input"
+            },
+            line: 36,
+            rule: "writeAttribute"
+          },
+          {
+            name: "result",
+            expression: {
+              op: "if",
+              when: {
+                op: "path",
+                path: "found",
+                from: "input"
+              },
+              then: {
+                op: "literal",
+                value: true
+              },
+              else: {
+                op: "literal",
+                value: false
+              }
+            },
+            successLine: 37,
+            line: 33,
+            rule: "return"
+          }
+        ],
+        outcomes: [
+          {
+            id: "UPDATED",
+            when: {
+              op: "equals",
+              left: {
+                op: "path",
+                path: "result",
+                from: "input"
+              },
+              right: {
+                op: "literal",
+                value: true
+              }
+            }
+          },
+          {
+            id: "MISSING",
+            when: {
+              op: "equals",
+              left: {
+                op: "path",
+                path: "result",
+                from: "input"
+              },
+              right: {
+                op: "literal",
+                value: false
+              }
+            }
+          }
+        ]
+      }
+    },
+    remote: {
+      setAttrs: {
+        steps: [
+          {
+            name: "found",
+            expression: {
+              op: "object",
+              fields: {
+                target: {
+                  op: "path",
+                  path: "target",
+                  from: "input"
+                }
+              }
+            },
+            provider: "resolve",
+            line: 18,
+            rule: "resolveTarget"
+          },
+          {
+            name: "written",
+            expression: {
+              op: "object",
+              fields: {
+                key: {
+                  op: "path",
+                  path: "0",
+                  from: "entry"
+                },
+                value: {
+                  op: "join",
+                  value: {
+                    op: "array",
+                    items: [
+                      {
+                        op: "path",
+                        path: "1",
+                        from: "entry"
+                      }
+                    ]
+                  },
+                  separator: ""
+                }
+              }
+            },
+            provider: "write",
+            when: {
+              op: "path",
+              path: "found",
+              from: "input"
+            },
+            each: {
+              op: "path",
+              path: "attrs",
+              from: "input"
+            },
+            as: "entry",
+            limit: 9007199254740991,
+            line: 20,
+            rule: "eachEntry"
+          },
+          {
+            name: "result",
+            expression: {
+              op: "if",
+              when: {
+                op: "path",
+                path: "found",
+                from: "input"
+              },
+              then: {
+                op: "literal",
+                value: true
+              },
+              else: {
+                op: "literal",
+                value: false
+              }
+            },
+            successLine: 21,
+            line: 19,
+            rule: "return"
+          }
+        ],
+        outcomes: [
+          {
+            id: "UPDATED",
+            when: {
+              op: "equals",
+              left: {
+                op: "path",
+                path: "result",
+                from: "input"
+              },
+              right: {
+                op: "literal",
+                value: true
+              }
+            }
+          },
+          {
+            id: "MISSING",
+            when: {
+              op: "equals",
+              left: {
+                op: "path",
+                path: "result",
+                from: "input"
+              },
+              right: {
+                op: "literal",
+                value: false
+              }
+            }
+          }
+        ]
+      },
+      translate: {
+        steps: [
+          {
+            name: "found",
+            expression: {
+              op: "object",
+              fields: {
+                target: {
+                  op: "path",
+                  path: "target",
+                  from: "input"
+                }
+              }
+            },
+            provider: "resolve",
+            line: 32,
+            rule: "resolveTarget"
+          },
+          {
+            name: "raw",
+            expression: {
+              op: "object",
+              fields: {
+                key: {
+                  op: "literal",
+                  value: "transform"
+                }
+              }
+            },
+            provider: "read",
+            when: {
+              op: "path",
+              path: "found",
+              from: "input"
+            },
+            line: 34,
+            rule: "readAttribute"
+          },
+          {
+            name: "prev",
+            expression: {
+              op: "if",
+              when: {
+                op: "equals",
+                left: {
+                  op: "path",
+                  path: "raw",
+                  from: "input"
+                },
+                right: {
+                  op: "literal",
+                  value: null
+                }
+              },
+              then: {
+                op: "literal",
+                value: ""
+              },
+              else: {
+                op: "path",
+                path: "raw",
+                from: "input"
+              }
+            },
+            line: 34,
+            rule: "nullish"
+          },
+          {
+            name: "condition",
+            expression: {
+              op: "trim",
+              value: {
+                op: "path",
+                path: "prev",
+                from: "input"
+              }
+            },
+            line: 35,
+            rule: "condition"
+          },
+          {
+            name: "next",
+            expression: {
+              op: "object",
+              fields: {
+                prev: {
+                  op: "path",
+                  path: "prev",
+                  from: "input"
+                },
+                condition: {
+                  op: "path",
+                  path: "condition",
+                  from: "input"
+                },
+                x: {
+                  op: "path",
+                  path: "x",
+                  from: "input"
+                },
+                y: {
+                  op: "path",
+                  path: "y",
+                  from: "input"
+                }
+              }
+            },
+            line: 35,
+            rule: "template",
+            provider: "compute",
+            when: {
+              op: "path",
+              path: "found",
+              from: "input"
+            }
+          },
+          {
+            name: "written",
+            expression: {
+              op: "object",
+              fields: {
+                key: {
+                  op: "literal",
+                  value: "transform"
+                },
+                value: {
+                  op: "path",
+                  path: "next",
+                  from: "input"
+                }
+              }
+            },
+            provider: "write",
+            when: {
+              op: "path",
+              path: "found",
+              from: "input"
+            },
+            line: 36,
+            rule: "writeAttribute"
+          },
+          {
+            name: "result",
+            expression: {
+              op: "if",
+              when: {
+                op: "path",
+                path: "found",
+                from: "input"
+              },
+              then: {
+                op: "literal",
+                value: true
+              },
+              else: {
+                op: "literal",
+                value: false
+              }
+            },
+            successLine: 37,
+            line: 33,
+            rule: "return"
+          }
+        ],
+        outcomes: [
+          {
+            id: "UPDATED",
+            when: {
+              op: "equals",
+              left: {
+                op: "path",
+                path: "result",
+                from: "input"
+              },
+              right: {
+                op: "literal",
+                value: true
+              }
+            }
+          },
+          {
+            id: "MISSING",
+            when: {
+              op: "equals",
+              left: {
+                op: "path",
+                path: "result",
+                from: "input"
+              },
+              right: {
+                op: "literal",
+                value: false
+              }
+            }
+          }
+        ]
+      }
+    }
+  };
+
+  // node.sej.json
+  var node_sej_default = {
+    authorityType: "semantic-transformation-authority.v1",
+    transformations: [
+      {
+        id: "compose-transform",
+        expression: {
+          op: "if",
+          when: {
+            op: "path",
+            path: "condition",
+            from: "input"
+          },
+          then: {
+            op: "join",
+            value: {
+              op: "array",
+              items: [
+                {
+                  op: "literal",
+                  value: ""
+                },
+                {
+                  op: "path",
+                  path: "prev",
+                  from: "input"
+                },
+                {
+                  op: "literal",
+                  value: " translate("
+                },
+                {
+                  op: "path",
+                  path: "x",
+                  from: "input"
+                },
+                {
+                  op: "literal",
+                  value: ", "
+                },
+                {
+                  op: "path",
+                  path: "y",
+                  from: "input"
+                },
+                {
+                  op: "literal",
+                  value: ")"
+                }
+              ]
+            },
+            separator: ""
+          },
+          else: {
+            op: "join",
+            value: {
+              op: "array",
+              items: [
+                {
+                  op: "literal",
+                  value: "translate("
+                },
+                {
+                  op: "path",
+                  path: "x",
+                  from: "input"
+                },
+                {
+                  op: "literal",
+                  value: ", "
+                },
+                {
+                  op: "path",
+                  path: "y",
+                  from: "input"
+                },
+                {
+                  op: "literal",
+                  value: ")"
+                }
+              ]
+            },
+            separator: ""
+          }
+        }
+      }
+    ]
+  };
+
+  // cases.json
+  var cases_default = [
+    { title: "First move", x: 48, y: 22 },
+    { title: "Existing translation", prev: "translate(-22, 6)", x: 41, y: -21 },
+    { title: "Preserve scale", prev: "scale(0.8)", x: 31, y: -12, direct: true },
+    { title: "Whitespace only", prev: "   ", x: 0, y: 0 },
+    { title: "Leading spaces", prev: "  translate(5, 7) ", x: 10, y: 10 },
+    { title: "Negative fractions", x: -31.25, y: 14.5, direct: true },
+    { title: "Missing target", x: 10, y: 10, missing: true },
+    { title: "Set attributes", attrs: { fill: "#e77a45", width: 76 }, direct: true },
+    { title: "Boolean and zero", attrs: { fill: "#9374ed", "data-selected": false, "data-count": 0 } },
+    { title: "Empty record", attrs: {} },
+    { title: "Missing attribute target", attrs: { fill: "red" }, missing: true },
+    { title: "Empty transform", prev: "", x: -50, y: -30 }
+  ];
+
+  // source/index.ts.txt
+  var index_ts_default = '/**\n * svg-editor\n * Tiny SVG DOM manipulation helpers for UI\n */\n\nexport type SvgSelector = string | SVGGraphicsElement;\n\nconst sel = (s: SvgSelector) =>\n  typeof s === "string" ? (document.querySelector(s) as SVGGraphicsElement|null) : s;\n\n/**\n * Set multiple attributes on an SVG element\n * @param target - CSS selector or SVG element\n * @param attrs - Object with attribute key-value pairs\n * @returns true if successful, false if element not found\n */\nexport function setAttrs(target: SvgSelector, attrs: Record<string, string|number|boolean>) {\n  const el = sel(target);\n  if (!el) return false;\n  for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, String(v));\n  return true;\n}\n\n/**\n * Apply a translate transform to an SVG element\n * @param target - CSS selector or SVG element\n * @param x - X offset\n * @param y - Y offset\n * @returns true if successful, false if element not found\n */\nexport function translate(target: SvgSelector, x: number, y: number) {\n  const el = sel(target);\n  if (!el) return false;\n  const prev = el.getAttribute("transform") ?? "";\n  const next = prev.trim() ? `${prev} translate(${x}, ${y})` : `translate(${x}, ${y})`;\n  el.setAttribute("transform", next);\n  return true;\n}\n';
+
+  // rules.json
+  var rules_default = {
+    acceptedSource: "sha256:eb56798122534f4c78c3ec5b8e8787cad39275f68b954020f28caa2936512539",
+    operation: "compose-transform",
+    arguments: ["prev", "condition", "x", "y"],
+    labels: {
+      resolveTarget: "Resolve target",
+      readAttribute: "Read attribute",
+      nullish: "Default missing value",
+      condition: "Trim for the condition",
+      template: "Compose transform",
+      eachEntry: "Write attributes in order",
+      writeAttribute: "Write transform",
+      return: "Return result"
+    }
+  };
+
+  // pins.json
+  var pins_default = {
+    "source/index.ts": "sha256:eb56798122534f4c78c3ec5b8e8787cad39275f68b954020f28caa2936512539",
+    "source/index.js": "sha256:168ee74fdda08f0e5739a6f011dce3fb505ddde6ceb22d0c8bb8079c91b4c6b9",
+    "runtime/kernel.mjs": "sha256:a7f398a21b02973e39eb471a45a40100776c14b30ab8443aca425a99ec1f4db0",
+    "runtime/profile.json": "sha256:bd5748e32cbfb6536253ab8e772ec2dabbd0693b957f87ed15425b42c714695f",
+    "program.sej.json": "sha256:7686c254b4f75f14228e446954bc46ee85f1dd893c6c11a4fb54e6ced62c82f4",
+    "node.sej.json": "sha256:c0fc59e1329d73b6f2ed01fc492b83fe2568473b7edef733dd3e7ed2d2888834",
+    "rules.json": "sha256:3c9bb638ab20669f4a69c4b2fe7c24a4bc18e0d6bfa0736078a1206438fcdc1c",
+    "hosts.mjs": "sha256:74f6c8e2ffa10c4fad31f179168874a991a95a9b38c05ea3b14e1ee23539c677",
+    "cases.json": "sha256:8a60094fc2474e15d3d25ac474e8e5c36715d76d1e58adeab160e1f0954d34a2",
+    "app.mjs": "sha256:8c83692699f2d3147dbba6df3062fb6ed874c60c76f68acb3b15d1a051738533",
+    "frame.html": "sha256:8897e63c9eb9294fb36dbcac157a8c11e50603eefaa1de636a0f5ec7b51f244e",
+    "runtime/semantic-transformation-evaluator.mjs": "sha256:faaa95c113320e8f5edd73a52653716ba1bd8f28f92d48e6ee7eff92c249c2fd",
+    "runtime/native-mechanic-primitives.mjs": "sha256:36329d72fa51fc29591433ee00c364eb7a42a54693f1a91c6f547aef3001b580",
+    "runtime/semantic-transformation-program.mjs": "sha256:5d27bd8cf65a41713e35164921f46964c9e8bea5f75d5fc39daeb3ac922cf890"
+  };
+
+  // app.mjs
+  var $ = (id) => document.getElementById(id);
+  var json = (v) => JSON.stringify(v, null, 2);
+  var button = (name, action) => {
+    const e = document.createElement("button");
+    e.textContent = name;
+    e.onclick = action;
+    return e;
+  };
+  var live = location.origin === "http://127.0.0.1:4179";
+  var esc = (v) => String(v).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+  var last;
+  var selected;
+  var tab = "step";
+  var busy = false;
+  var all = [];
+  function fixture(c) {
+    const doc = document.implementation.createHTMLDocument();
+    doc.body.innerHTML = '<svg viewBox="-158 -81 316 162"><path d="M-160 0H160M0-90V90" stroke="#d2dce6" stroke-dasharray="3 3"/><rect x="-28" y="-20" width="56" height="40" rx="7" fill="none" stroke="#9baabc" stroke-dasharray="4 3"/><rect id="r" x="-28" y="-20" width="56" height="40" rx="7" fill="#008676"/></svg>';
+    const el = doc.querySelector("#r");
+    if (c.prev !== void 0) el.setAttribute("transform", c.prev);
+    const changes = [];
+    const observer = new MutationObserver((records) => changes.push(...records.map((r) => r.attributeName)));
+    observer.observe(el, { attributes: true });
+    const finish2 = (result) => {
+      changes.push(...observer.takeRecords().map((r) => r.attributeName));
+      observer.disconnect();
+      return { result, changes, attributes: [...el.attributes].map((a) => [a.name, a.value]) };
+    };
+    return { doc, el, finish: finish2, svg: doc.querySelector("svg") };
+  }
+  async function run(c, remote) {
+    const a = fixture(c), b = fixture(c), op = c.attrs ? "setAttrs" : "translate";
+    const target = c.missing ? "#missing" : "#r";
+    const args = c.attrs ? [c.attrs] : [c.x, c.y];
+    const frame = document.createElement("iframe");
+    frame.hidden = true;
+    document.body.append(frame);
+    let originalResult;
+    try {
+      const doc = frame.contentDocument;
+      doc.body.append(a.svg);
+      const script = doc.createElement("script");
+      script.textContent = browser_default;
+      doc.head.append(script);
+      originalResult = a.finish(frame.contentWindow.baseline[op](c.direct ? a.el : target, ...args));
+      a.svg.remove();
+    } finally {
+      frame.remove();
+    }
+    const receipts = [], hosts = bind(b.doc, b.el, receipts);
+    const profiles = Object.fromEntries(Object.keys(hosts).map((entry) => [entry, { entry, profile: "local-pilot", kernel: "node-page", digest: pins_default["hosts.mjs"] }]));
+    const sources = remote ? program_sej_default.remote : program_sej_default.local;
+    const kernel = createKernel({ app: program_sej_default.app, sources, hosts, profiles, contracts });
+    const input = { target: c.direct ? { ref: "r" } : target, ...c.attrs ? { attrs: Object.entries(c.attrs) } : { x: c.x, y: c.y } };
+    const event = await kernel.raise(op, input);
+    if (event.run.caught || !event.run.outcome) throw Error(json(event.run.caught || event.run));
+    const observed = b.finish(event.run.result);
+    const passed = json(originalResult) === json(observed);
+    return { record: { case: c, op, mode: remote ? "connected" : "browser", passed, original: originalResult, circuit: observed, trace: kernel.runs, receipts }, a: a.svg, b: b.svg, steps: sources[op].steps };
+  }
+  function inspect(i) {
+    selected = i;
+    const { record: r, steps } = last;
+    const def = steps[i], step = r.trace[0].steps[i];
+    $("inspector").textContent = tab === "step" ? json({ source: "src/index.ts#L" + def.line, answer: step.calls?.map((c) => c.answer) ?? step.value, declaration: def, execution: step, ...def.provider === "compute" ? { node: node_sej_default, receipts: r.receipts } : {} }) : tab === "source" ? index_ts_default.split("\n").map((line, n) => (def.line === n + 1 ? "\u25B8" : " ") + String(n + 1).padStart(2) + "  " + line).join("\n") : tab === "program" ? json({ source: (r.mode === "connected" ? program_sej_default.remote : program_sej_default.local)[r.op], ...r.mode === "connected" ? { node: node_sej_default } : {} }) : json(r);
+    $("inspector").scrollTop = tab === "source" ? Math.max(0, (def.line - 5) * 19) : 0;
+    for (const el of $("steps").children) el.classList.toggle("active", +el.dataset.step === i);
+    for (const el of $("tabs").children) el.classList.toggle("active", el.dataset.tab === tab);
+  }
+  function show(l) {
+    last = l;
+    const { record: r, steps } = l;
+    for (const [id, node, obs] of [["a", l.a, r.original], ["b", l.b, r.circuit]]) {
+      $(id).replaceChildren(node.cloneNode(true));
+      $(id).querySelector("#r").removeAttribute("id");
+      $(id + "out").textContent = String(obs.result) + "  \xB7  " + (obs.changes.length ? obs.changes.map((k) => k + "=" + node.querySelector("rect#r").getAttribute(k)).join("  ") : "no writes");
+    }
+    $("state").textContent = r.passed ? "Match" : "Difference";
+    $("state").className = r.passed ? "good" : "bad";
+    $("method").textContent = r.op + "()";
+    $("steps").replaceChildren(...steps.map((s, i) => {
+      const t = r.trace[0].steps[i], btn = button("", () => {
+        tab = "step";
+        inspect(i);
+      });
+      btn.dataset.step = i;
+      btn.innerHTML = "<small>" + String(i + 1).padStart(2, "0") + "</small><span>" + esc(rules_default.labels[s.rule]) + "</span><i>" + (t.skipped ? "Skipped" : s.provider === "compute" ? "HTTP \xB7 Node" : s.provider ? "DOM" : "SEJ") + "</i>";
+      return btn;
+    }));
+    $("receipt").textContent = r.receipts.length ? "Node receipt  " + r.receipts[0].id.slice(0, 8) : "Browser only \xB7 no HTTP call";
+    inspect(Math.max(0, steps.findIndex((s) => s.rule === "template" || s.rule === "eachEntry")));
+  }
+  function loadCase(i) {
+    const c = cases_default[i];
+    $("case").value = i;
+    for (const v of ["x", "y"]) {
+      $(v).value = c[v] ?? 0;
+      $(v).disabled = !!c.attrs;
+    }
+  }
+  async function play(suite = false) {
+    if (busy) return;
+    busy = true;
+    $("state").textContent = "Running\u2026";
+    $("state").className = "";
+    $("case").disabled = $("mode").disabled = $("run").disabled = $("suite").disabled = $("save").disabled = true;
+    $("error").hidden = true;
+    const connected = $("mode").value === "remote";
+    $("x").disabled = $("y").disabled = true;
+    const c = { ...cases_default[+$("case").value] };
+    if (!c.attrs) {
+      c.x = $("x").valueAsNumber;
+      c.y = $("y").valueAsNumber;
+    }
+    try {
+      if (!suite && !c.attrs && ![c.x, c.y].every(Number.isFinite)) throw Error("Enter both offsets.");
+      const list2 = suite ? cases_default : [c];
+      all = [];
+      $("results").replaceChildren();
+      for (const item of list2) {
+        const l = await run(item, connected);
+        all.push(l);
+        const idx = all.length - 1;
+        const el = button((l.record.passed ? "\u2713 " : "\xD7 ") + item.title, () => {
+          if (suite) loadCase(idx);
+          show(l);
+        });
+        if (!l.record.passed) el.className = "bad";
+        $("results").append(el);
+      }
+      show(all.find((l) => !l.record.passed) || all[0]);
+      if (suite) {
+        loadCase(all.indexOf(last));
+        $("count").textContent = all.filter((l) => l.record.passed).length + " / " + list2.length + " matched";
+      } else $("count").textContent = "Single run";
+      $("save").disabled = false;
+    } catch (e) {
+      $("error").hidden = false;
+      $("error").textContent = "Run stopped. " + e.message;
+      for (const id of ["a", "b", "aout", "bout", "steps", "inspector", "receipt", "count", "results"]) $(id).replaceChildren();
+      $("state").textContent = "Unverified";
+      $("state").className = "bad";
+      last = null;
+      all = [];
+    } finally {
+      $("x").disabled = $("y").disabled = !!cases_default[+$("case").value].attrs;
+      busy = false;
+      $("case").disabled = $("mode").disabled = $("run").disabled = $("suite").disabled = false;
+    }
+  }
+  for (const [i, c] of cases_default.entries()) $("case").add(new Option(c.title, i));
+  $("mode").value = live ? "remote" : "local";
+  if (!live) {
+    $("mode").options[1].disabled = true;
+    $("detail").textContent = "Offline edition \xB7 open the Node package to connect the backend.";
+  }
+  $("case").onchange = () => {
+    loadCase(+$("case").value);
+    play();
+  };
+  $("mode").onchange = () => play();
+  $("run").onclick = () => play();
+  $("suite").onclick = () => play(true);
+  $("save").onclick = () => {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([json({ pins: pins_default, runs: all.map((l) => l.record) })], { type: "application/json" }));
+    a.download = "foundry-evidence.json";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1e3);
+  };
+  for (const el of $("tabs").children) el.onclick = () => {
+    if (last) {
+      tab = el.dataset.tab;
+      inspect(selected);
+    }
+  };
+  for (const k of ["x", "y"]) $(k).oninput = () => {
+    $("state").textContent = "Inputs changed \xB7 run again";
+    $("state").className = "";
+    $("save").disabled = true;
+    for (const id of ["a", "b", "aout", "bout", "steps", "inspector", "receipt", "count", "results"]) $(id).replaceChildren();
+    last = null;
+  };
+  loadCase(0);
+  play();
+})();
+</script></body></html>

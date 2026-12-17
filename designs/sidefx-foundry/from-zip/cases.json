@@ -1,0 +1,14 @@
+[
+ {"title":"First move","x":48,"y":22},
+ {"title":"Existing translation","prev":"translate(-22, 6)","x":41,"y":-21},
+ {"title":"Preserve scale","prev":"scale(0.8)","x":31,"y":-12,"direct":true},
+ {"title":"Whitespace only","prev":"   ","x":0,"y":0},
+ {"title":"Leading spaces","prev":"  translate(5, 7) ","x":10,"y":10},
+ {"title":"Negative fractions","x":-31.25,"y":14.5,"direct":true},
+ {"title":"Missing target","x":10,"y":10,"missing":true},
+ {"title":"Set attributes","attrs":{"fill":"#e77a45","width":76},"direct":true},
+ {"title":"Boolean and zero","attrs":{"fill":"#9374ed","data-selected":false,"data-count":0}},
+ {"title":"Empty record","attrs":{}},
+ {"title":"Missing attribute target","attrs":{"fill":"red"},"missing":true},
+ {"title":"Empty transform","prev":"","x":-50,"y":-30}
+]

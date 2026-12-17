@@ -1,0 +1,48 @@
+{
+  "name": "tiny-svg-editor",
+  "version": "0.1.0",
+  "description": "Tiny SVG DOM manipulation helpers for UI",
+  "keywords": [
+    "svg",
+    "dom",
+    "ui"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint": "eslint .",
+    "prepack": "npm run build",
+    "release": "npm version patch && git push --follow-tags"
+  },
+  "devDependencies": {
+    "@types/jsdom": "^27.0.0",
+    "eslint": "^9.0.0",
+    "jsdom": "^27.0.0",
+    "typescript": "^5.6.0",
+    "vitest": "^2.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/BPMSoftwareSolutions/tiny-svg-editor.git"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org"
+  }
+}

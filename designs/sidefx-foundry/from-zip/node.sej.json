@@ -1,0 +1,87 @@
+{
+  "authorityType": "semantic-transformation-authority.v1",
+  "transformations": [
+    {
+      "id": "compose-transform",
+      "expression": {
+        "op": "if",
+        "when": {
+          "op": "path",
+          "path": "condition",
+          "from": "input"
+        },
+        "then": {
+          "op": "join",
+          "value": {
+            "op": "array",
+            "items": [
+              {
+                "op": "literal",
+                "value": ""
+              },
+              {
+                "op": "path",
+                "path": "prev",
+                "from": "input"
+              },
+              {
+                "op": "literal",
+                "value": " translate("
+              },
+              {
+                "op": "path",
+                "path": "x",
+                "from": "input"
+              },
+              {
+                "op": "literal",
+                "value": ", "
+              },
+              {
+                "op": "path",
+                "path": "y",
+                "from": "input"
+              },
+              {
+                "op": "literal",
+                "value": ")"
+              }
+            ]
+          },
+          "separator": ""
+        },
+        "else": {
+          "op": "join",
+          "value": {
+            "op": "array",
+            "items": [
+              {
+                "op": "literal",
+                "value": "translate("
+              },
+              {
+                "op": "path",
+                "path": "x",
+                "from": "input"
+              },
+              {
+                "op": "literal",
+                "value": ", "
+              },
+              {
+                "op": "path",
+                "path": "y",
+                "from": "input"
+              },
+              {
+                "op": "literal",
+                "value": ")"
+              }
+            ]
+          },
+          "separator": ""
+        }
+      }
+    }
+  ]
+}

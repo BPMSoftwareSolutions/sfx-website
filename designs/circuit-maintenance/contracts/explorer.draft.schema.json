@@ -103,13 +103,13 @@
             "type": "object",
             "additionalProperties": false,
             "required": ["id", "letter", "tone", "files"],
-            "properties": { "id": { "$ref": "#/$defs/word" }, "letter": { "type": "string", "pattern": "^[A-Z]$" }, "tone": { "$ref": "#/$defs/tone" }, "files": { "$ref": "#/$defs/selector" } }
+            "properties": { "id": { "$ref": "#/$defs/word" }, "letter": { "type": "string", "pattern": "^[A-Z]$" }, "tone": { "$ref": "#/$defs/tone" }, "files": { "$ref": "#/$defs/selector" }, "of": { "enum": ["state"], "description": "The selector reads the page's state, not its data: what a working copy changed, what a build found." } }
           },
           {
             "type": "object",
             "additionalProperties": false,
             "required": ["id", "tone", "count"],
-            "properties": { "id": { "$ref": "#/$defs/word" }, "tone": { "$ref": "#/$defs/tone" }, "count": { "$ref": "#/$defs/selector" } }
+            "properties": { "id": { "$ref": "#/$defs/word" }, "tone": { "$ref": "#/$defs/tone" }, "count": { "$ref": "#/$defs/selector" }, "of": { "enum": ["state"], "description": "The selector reads the page's state, not its data: what a working copy changed, what a build found." } }
           }
         ]
       }
@@ -150,7 +150,8 @@
             "description": "Holds when the selector gives something for the state member's value.",
             "properties": { "member": { "$ref": "#/$defs/word" }, "through": { "$ref": "#/$defs/selector" } }
           },
-          "file": { "$ref": "#/$defs/selector" }
+          "file": { "$ref": "#/$defs/selector" },
+          "of": { "enum": ["state"], "description": "The open file is the page's state's (a workspace's editor), read by the selector over the state." }
         }
       }
     },
@@ -161,12 +162,12 @@
       "properties": { "most": { "type": "integer", "minimum": 1, "description": "The folders of lit files open by themselves while the lit files number at most this; the open file's always do." } }
     },
     "press": {
-      "description": "What a press of a row does, in order: toggle (a folder opens or closes), select (its record is in the sidebar; a selected file pressed again lets go).",
+      "description": "What a press of a row does, in order: toggle (a folder opens or closes), select (its record is in the sidebar; a selected file pressed again lets go), open (the file opens in the page's editor).",
       "type": "object",
       "additionalProperties": false,
       "required": ["file", "folder"],
       "properties": {
-        "file": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "enum": ["select"] } },
+        "file": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "enum": ["select", "open"] } },
         "folder": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "enum": ["toggle", "select"] } }
       }
     },

@@ -1,0 +1,3225 @@
+{
+  "pins": {
+    "source/index.ts": "sha256:eb56798122534f4c78c3ec5b8e8787cad39275f68b954020f28caa2936512539",
+    "source/index.js": "sha256:168ee74fdda08f0e5739a6f011dce3fb505ddde6ceb22d0c8bb8079c91b4c6b9",
+    "runtime/kernel.mjs": "sha256:a7f398a21b02973e39eb471a45a40100776c14b30ab8443aca425a99ec1f4db0",
+    "runtime/profile.json": "sha256:bd5748e32cbfb6536253ab8e772ec2dabbd0693b957f87ed15425b42c714695f",
+    "program.sej.json": "sha256:7686c254b4f75f14228e446954bc46ee85f1dd893c6c11a4fb54e6ced62c82f4",
+    "node.sej.json": "sha256:c0fc59e1329d73b6f2ed01fc492b83fe2568473b7edef733dd3e7ed2d2888834",
+    "rules.json": "sha256:3c9bb638ab20669f4a69c4b2fe7c24a4bc18e0d6bfa0736078a1206438fcdc1c",
+    "hosts.mjs": "sha256:74f6c8e2ffa10c4fad31f179168874a991a95a9b38c05ea3b14e1ee23539c677",
+    "cases.json": "sha256:8a60094fc2474e15d3d25ac474e8e5c36715d76d1e58adeab160e1f0954d34a2",
+    "app.mjs": "sha256:8c83692699f2d3147dbba6df3062fb6ed874c60c76f68acb3b15d1a051738533",
+    "frame.html": "sha256:8897e63c9eb9294fb36dbcac157a8c11e50603eefaa1de636a0f5ec7b51f244e",
+    "runtime/semantic-transformation-evaluator.mjs": "sha256:faaa95c113320e8f5edd73a52653716ba1bd8f28f92d48e6ee7eff92c249c2fd",
+    "runtime/native-mechanic-primitives.mjs": "sha256:36329d72fa51fc29591433ee00c364eb7a42a54693f1a91c6f547aef3001b580",
+    "runtime/semantic-transformation-program.mjs": "sha256:5d27bd8cf65a41713e35164921f46964c9e8bea5f75d5fc39daeb3ac922cf890"
+  },
+  "runs": [
+    {
+      "case": {
+        "title": "First move",
+        "x": 48,
+        "y": 22
+      },
+      "op": "translate",
+      "mode": "connected",
+      "passed": true,
+      "original": {
+        "result": true,
+        "changes": [
+          "transform"
+        ],
+        "attributes": [
+          [
+            "id",
+            "r"
+          ],
+          [
+            "x",
+            "-28"
+          ],
+          [
+            "y",
+            "-20"
+          ],
+          [
+            "width",
+            "56"
+          ],
+          [
+            "height",
+            "40"
+          ],
+          [
+            "rx",
+            "7"
+          ],
+          [
+            "fill",
+            "#008676"
+          ],
+          [
+            "transform",
+            "translate(48, 22)"
+          ]
+        ]
+      },
+      "circuit": {
+        "result": true,
+        "changes": [
+          "transform"
+        ],
+        "attributes": [
+          [
+            "id",
+            "r"
+          ],
+          [
+            "x",
+            "-28"
+          ],
+          [
+            "y",
+            "-20"
+          ],
+          [
+            "width",
+            "56"
+          ],
+          [
+            "height",
+            "40"
+          ],
+          [
+            "rx",
+            "7"
+          ],
+          [
+            "fill",
+            "#008676"
+          ],
+          [
+            "transform",
+            "translate(48, 22)"
+          ]
+        ]
+      },
+      "trace": [
+        {
+          "why": "port:translate",
+          "source": "translate",
+          "given": {
+            "target": "#r",
+            "x": 48,
+            "y": 22
+          },
+          "steps": [
+            {
+              "name": "found",
+              "kind": "call",
+              "provider": "resolve",
+              "contracts": {
+                "request": {
+                  "type": "object",
+                  "properties": {
+                    "target": {
+                      "type": [
+                        "string",
+                        "object"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "target"
+                  ],
+                  "additionalProperties": false
+                },
+                "answer": {
+                  "type": "boolean"
+                }
+              },
+              "calls": [
+                {
+                  "request": {
+                    "target": "#r"
+                  },
+                  "holds": [],
+                  "answer": true,
+                  "answerHolds": []
+                }
+              ],
+              "resolution": {
+                "kernel": "node-page",
+                "profile": "local-pilot",
+                "entry": "resolve",
+                "digest": "sha256:74f6c8e2ffa10c4fad31f179168874a991a95a9b38c05ea3b14e1ee23539c677"
+              }
+            },
+            {
+              "name": "raw",
+              "kind": "call",
+              "provider": "read",
+              "contracts": {
+                "request": {
+                  "type": "object",
+                  "properties": {
+                    "key": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "key"
+                  ],
+                  "additionalProperties": false
+                },
+                "answer": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "calls": [
+                {
+                  "request": {
+                    "key": "transform"
+                  },
+                  "holds": [],
+                  "answer": null,
+                  "answerHolds": []
+                }
+              ],
+              "resolution": {
+                "kernel": "node-page",
+                "profile": "local-pilot",
+                "entry": "read",
+                "digest": "sha256:74f6c8e2ffa10c4fad31f179168874a991a95a9b38c05ea3b14e1ee23539c677"
+              }
+            },
+            {
+              "name": "prev",
+              "kind": "value",
+              "value": ""
+            },
+            {
+              "name": "condition",
+              "kind": "value",
+              "value": ""
+            },
+            {
+              "name": "next",
+              "kind": "call",
+              "provider": "compute",
+              "contracts": {
+                "request": {
+                  "type": "object",
+                  "properties": {
+                    "prev": {
+                      "type": "string"
+                    },
+                    "condition": {
+                      "type": "string"
+                    },
+                    "x": {
+                      "type": "number"
+                    },
+                    "y": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "prev",
+                    "condition",
+                    "x",
+                    "y"
+                  ],
+                  "additionalProperties": false
+                },
+                "answer": {
+                  "type": "string"
+                }
+              },
+              "calls": [
+                {
+                  "request": {
+                    "prev": "",
+                    "condition": "",
+                    "x": 48,
+                    "y": 22
+                  },
+                  "holds": [],
+                  "answer": "translate(48, 22)",
+                  "answerHolds": []
+                }
+              ],
+              "resolution": {
+                "kernel": "node-page",
+                "profile": "local-pilot",
+                "entry": "compute",
+                "digest": "sha256:74f6c8e2ffa10c4fad31f179168874a991a95a9b38c05ea3b14e1ee23539c677"
+              }
+            },
+            {
+              "name": "written",
+              "kind": "call",
+              "provider": "write",
+              "contracts": {
+                "request": {
+                  "type": "object",
+                  "properties": {
+                    "key": {
+                      "type": "string"
+                    },
+                    "value": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "key",
+                    "value"
+                  ],
+                  "additionalProperties": false
+                },
+                "answer": {
+                  "type": "boolean"
+                }
+              },
+              "calls": [
+                {
+                  "request": {
+                    "key": "transform",
+                    "value": "translate(48, 22)"
+                  },
+                  "holds": [],
+                  "answer": true,
+                  "answerHolds": []
+                }
+              ],
+              "resolution": {
+                "kernel": "node-page",
+                "profile": "local-pilot",
+                "entry": "write",
+                "digest": "sha256:74f6c8e2ffa10c4fad31f179168874a991a95a9b38c05ea3b14e1ee23539c677"
+              }
+            },
+            {
+              "name": "result",
+              "kind": "value",
+              "value": true
+            }
+          ],
+          "caught": null,
+          "outcome": "UPDATED",
+          "result": true,
+          "ms": 5.599999999976717
+        }
+      ],
+      "receipts": [
+        {
+          "id": "c65d120f-8c88-431e-b06b-5942c0585033",
+          "operation": "compose-transform",
+          "authority": "sha256:c0fc59e1329d73b6f2ed01fc492b83fe2568473b7edef733dd3e7ed2d2888834",
+          "profile": "sha256:bd5748e32cbfb6536253ab8e772ec2dabbd0693b957f87ed15425b42c714695f",
+          "input": {
+            "prev": "",
+            "condition": "",
+            "x": 48,
+            "y": 22
+          },
+          "result": "translate(48, 22)"
+        }
+      ]
+    },
+    {
+      "case": {
+        "title": "Existing translation",
+        "prev": "translate(-22, 6)",
+        "x": 41,
+        "y": -21
+      },
+      "op": "translate",
+      "mode": "connected",
+      "passed": true,
+      "original": {
+        "result": true,
+        "changes": [
+          "transform"
+        ],
+        "attributes": [
+          [
+            "id",
+            "r"
+          ],
+          [
+            "x",
+            "-28"
+          ],
+          [
+            "y",
+            "-20"
+          ],
+          [
+            "width",
+            "56"
+          ],
+          [
+            "height",
+            "40"
+          ],
+          [
+            "rx",
+            "7"
+          ],
+          [
+            "fill",
+            "#008676"
+          ],
+          [
+            "transform",
+            "translate(-22, 6) translate(41, -21)"
+          ]
+        ]
+      },
+      "circuit": {
+        "result": true,
+        "changes": [
+          "transform"
+        ],
+        "attributes": [
+          [
+            "id",
+            "r"
+          ],
+          [
+            "x",
+            "-28"
+          ],
+          [
+            "y",
+            "-20"
+          ],
+          [
+            "width",
+            "56"
+          ],
+          [
+            "height",
+            "40"
+          ],
+          [
+            "rx",
+            "7"
+          ],
+          [
+            "fill",
+            "#008676"
+          ],
+          [
+            "transform",
+            "translate(-22, 6) translate(41, -21)"
+          ]
+        ]
+      },
+      "trace": [
+        {
+          "why": "port:translate",
+          "source": "translate",
+          "given": {
+            "target": "#r",
+            "x": 41,
+            "y": -21
+          },
+          "steps": [
+            {
+              "name": "found",
+              "kind": "call",
+              "provider": "resolve",
+              "contracts": {
+                "request": {
+                  "type": "object",
+                  "properties": {
+                    "target": {
+                      "type": [
+                        "string",
+                        "object"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "target"
+                  ],
+                  "additionalProperties": false
+                },
+                "answer": {
+                  "type": "boolean"
+                }
+              },
+              "calls": [
+                {
+                  "request": {
+                    "target": "#r"
+                  },
+                  "holds": [],
+                  "answer": true,
+                  "answerHolds": []
+                }
+              ],
+              "resolution": {
+                "kernel": "node-page",
+                "profile": "local-pilot",
+                "entry": "resolve",
+                "digest": "sha256:74f6c8e2ffa10c4fad31f179168874a991a95a9b38c05ea3b14e1ee23539c677"
+              }
+            },
+            {
+              "name": "raw",
+              "kind": "call",
+              "provider": "read",
+              "contracts": {
+                "request": {
+                  "type": "object",
+                  "properties": {
+                    "key": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "key"
+                  ],
+                  "additionalProperties": false
+                },
+                "answer": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "calls": [
+                {
+                  "request": {
+                    "key": "transform"
+                  },
+                  "holds": [],
+                  "answer": "translate(-22, 6)",
+                  "answerHolds": []
+                }
+              ],
+              "resolution": {
+                "kernel": "node-page",
+                "profile": "local-pilot",
+                "entry": "read",
+                "digest": "sha256:74f6c8e2ffa10c4fad31f179168874a991a95a9b38c05ea3b14e1ee23539c677"
+              }
+            },
+            {
+              "name": "prev",
+              "kind": "value",
+              "value": "translate(-22, 6)"
+            },
+            {
+              "name": "condition",
+              "kind": "value",
+              "value": "translate(-22, 6)"
+            },
+            {
+              "name": "next",
+              "kind": "call",
+              "provider": "compute",
+              "contracts": {
+                "request": {
+                  "type": "object",
+                  "properties": {
+                    "prev": {
+                      "type": "string"
+                    },
+                    "condition": {
+                      "type": "string"
+                    },
+                    "x": {
+                      "type": "number"
+                    },
+                    "y": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "prev",
+                    "condition",
+                    "x",
+                    "y"
+                  ],
+                  "additionalProperties": false
+                },
+                "answer": {
+                  "type": "string"
+                }
+              },
+              "calls": [
+                {
+                  "request": {
+                    "prev": "translate(-22, 6)",
+                    "condition": "translate(-22, 6)",
+                    "x": 41,
+                    "y": -21
+                  },
+                  "holds": [],
+                  "answer": "translate(-22, 6) translate(41, -21)",
+                  "answerHolds": []
+                }
+              ],
+              "resolution": {
+                "kernel": "node-page",
+                "profile": "local-pilot",
+                "entry": "compute",
+                "digest": "sha256:74f6c8e2ffa10c4fad31f179168874a991a95a9b38c05ea3b14e1ee23539c677"
+              }
+            },
+            {
+              "name": "written",
+              "kind": "call",
+              "provider": "write",
+              "contracts": {
+                "request": {
+                  "type": "object",
+                  "properties": {
+                    "key": {
+                      "type": "string"
+                    },
+                    "value": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "key",
+                    "value"
+                  ],
+                  "additionalProperties": false
+                },
+                "answer": {
+                  "type": "boolean"
+                }
+              },
+              "calls": [
+                {
+                  "request": {
+                    "key": "transform",
+                    "value": "translate(-22, 6) translate(41, -21)"
+                  },
+                  "holds": [],
+                  "answer": true,
+                  "answerHolds": []
+                }
+              ],
+              "resolution": {
+                "kernel": "node-page",
+                "profile": "local-pilot",
+                "entry": "write",
+                "digest": "sha256:74f6c8e2ffa10c4fad31f179168874a991a95a9b38c05ea3b14e1ee23539c677"
+              }
+            },
+            {
+              "name": "result",
+              "kind": "value",
+              "value": true
+            }
+          ],
+          "caught": null,
+          "outcome": "UPDATED",
+          "result": true,
+          "ms": 3.599999999976717
+        }
+      ],
+      "receipts": [
+        {
+          "id": "a25b838d-3142-4b77-8ad7-adad1e9dbeb2",
+          "operation": "compose-transform",
+          "authority": "sha256:c0fc59e1329d73b6f2ed01fc492b83fe2568473b7edef733dd3e7ed2d2888834",
+          "profile": "sha256:bd5748e32cbfb6536253ab8e772ec2dabbd0693b957f87ed15425b42c714695f",
+          "input": {
+            "prev": "translate(-22, 6)",
+            "condition": "translate(-22, 6)",
+            "x": 41,
+            "y": -21
+          },
+          "result": "translate(-22, 6) translate(41, -21)"
+        }
+      ]
+    },
+    {
+      "case": {
+        "title": "Preserve scale",
+        "prev": "scale(0.8)",
+        "x": 31,
+        "y": -12,
+        "direct": true
+      },
+      "op": "translate",
+      "mode": "connected",
+      "passed": true,
+      "original": {
+        "result": true,
+        "changes": [
+          "transform"
+        ],
+        "attributes": [
+          [
+            "id",
+            "r"
+          ],
+          [
+            "x",
+            "-28"
+          ],
+          [
+            "y",
+            "-20"
+          ],
+          [
+            "width",
+            "56"
+          ],
+          [
+            "height",
+            "40"
+          ],
+          [
+            "rx",
+            "7"
+          ],
+          [
+            "fill",
+            "#008676"
+          ],
+          [
+            "transform",
+            "scale(0.8) translate(31, -12)"
+          ]
+        ]
+      },
+      "circuit": {
+        "result": true,
+        "changes": [
+          "transform"
+        ],
+        "attributes": [
+          [
+            "id",
+            "r"
+          ],
+          [
+            "x",
+            "-28"
+          ],
+          [
+            "y",
+            "-20"
+          ],
+          [
+            "width",
+            "56"
+          ],
+          [
+            "height",
+            "40"
+          ],
+          [
+            "rx",
+            "7"
+          ],
+          [
+            "fill",
+            "#008676"
+          ],
+          [
+            "transform",
+            "scale(0.8) translate(31, -12)"
+          ]
+        ]
+      },
+      "trace": [
+        {
+          "why": "port:translate",
+          "source": "translate",
+          "given": {
+            "target": {
+              "ref": "r"
+            },
+            "x": 31,
+            "y": -12
+          },
+          "steps": [
+            {
+              "name": "found",
+              "kind": "call",
+              "provider": "resolve",
+              "contracts": {
+                "request": {
+                  "type": "object",
+                  "properties": {
+                    "target": {
+                      "type": [
+                        "string",
+                        "object"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "target"
+                  ],
+                  "additionalProperties": false
+                },
+                "answer": {
+                  "type": "boolean"
+                }
+              },
+              "calls": [
+                {
+                  "request": {
+                    "target": {
+                      "ref": "r"
+                    }
+                  },
+                  "holds": [],
+                  "answer": true,
+                  "answerHolds": []
+                }
+              ],
+              "resolution": {
+                "kernel": "node-page",
+                "profile": "local-pilot",
+                "entry": "resolve",
+                "digest": "sha256:74f6c8e2ffa10c4fad31f179168874a991a95a9b38c05ea3b14e1ee23539c677"
+              }
+            },
+            {
+              "name": "raw",
+              "kind": "call",
+              "provider": "read",
+              "contracts": {
+                "request": {
+                  "type": "object",
+                  "properties": {
+                    "key": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "key"
+                  ],
+                  "additionalProperties": false
+                },
+                "answer": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "calls": [
+                {
+                  "request": {
+                    "key": "transform"
+                  },
+                  "holds": [],
+                  "answer": "scale(0.8)",
+                  "answerHolds": []
+                }
+              ],
+              "resolution": {
+                "kernel": "node-page",
+                "profile": "local-pilot",
+                "entry": "read",
+                "digest": "sha256:74f6c8e2ffa10c4fad31f179168874a991a95a9b38c05ea3b14e1ee23539c677"
+              }
+            },
+            {
+              "name": "prev",
+              "kind": "value",
+              "value": "scale(0.8)"
+            },
+            {
+              "name": "condition",
+              "kind": "value",
+              "value": "scale(0.8)"
+            },
+            {
+              "name": "next",
+              "kind": "call",
+              "provider": "compute",
+              "contracts": {
+                "request": {
+                  "type": "object",
+                  "properties": {
+                    "prev": {
+                      "type": "string"
+                    },
+                    "condition": {
+                      "type": "string"
+                    },
+                    "x": {
+                      "type": "number"
+                    },
+                    "y": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "prev",
+                    "condition",
+                    "x",
+                    "y"
+                  ],
+                  "additionalProperties": false
+                },
+                "answer": {
+                  "type": "string"
+                }
+              },
+              "calls": [
+                {
+                  "request": {
+                    "prev": "scale(0.8)",
+                    "condition": "scale(0.8)",
+                    "x": 31,
+                    "y": -12
+                  },
+                  "holds": [],
+                  "answer": "scale(0.8) translate(31, -12)",
+                  "answerHolds": []
+                }
+              ],
+              "resolution": {
+                "kernel": "node-page",
+                "profile": "local-pilot",
+                "entry": "compute",
+                "digest": "sha256:74f6c8e2ffa10c4fad31f179168874a991a95a9b38c05ea3b14e1ee23539c677"
+              }
+            },
+            {
+              "name": "written",
+              "kind": "call",
+              "provider": "write",
+              "contracts": {
+                "request": {
+                  "type": "object",
+                  "properties": {
+                    "key": {
+                      "type": "string"
+                    },
+                    "value": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "key",
+                    "value"
+                  ],
+                  "additionalProperties": false
+                },
+                "answer": {
+                  "type": "boolean"
+                }
+              },
+              "calls": [
+                {
+                  "request": {
+                    "key": "transform",
+                    "value": "scale(0.8) translate(31, -12)"
+                  },
+                  "holds": [],
+                  "answer": true,
+                  "answerHolds": []
+                }
+              ],
+              "resolution": {
+                "kernel": "node-page",
+                "profile": "local-pilot",
+                "entry": "write",
+                "digest": "sha256:74f6c8e2ffa10c4fad31f179168874a991a95a9b38c05ea3b14e1ee23539c677"
+              }
+            },
+            {
+              "name": "result",
+              "kind": "value",
+              "value": true
+            }
+          ],
+          "caught": null,
+          "outcome": "UPDATED",
+          "result": true,
+          "ms": 3.1000000000931323
+        }
+      ],
+      "receipts": [
+        {
+          "id": "aa000d00-a1fc-4dab-8514-2ffb3ecdefee",
+          "operation": "compose-transform",
+          "authority": "sha256:c0fc59e1329d73b6f2ed01fc492b83fe2568473b7edef733dd3e7ed2d2888834",
+          "profile": "sha256:bd5748e32cbfb6536253ab8e772ec2dabbd0693b957f87ed15425b42c714695f",
+          "input": {
+            "prev": "scale(0.8)",
+            "condition": "scale(0.8)",
+            "x": 31,
+            "y": -12
+          },
+          "result": "scale(0.8) translate(31, -12)"
+        }
+      ]
+    },
+    {
+      "case": {
+        "title": "Whitespace only",
+        "prev": "   ",
+        "x": 0,
+        "y": 0
+      },
+      "op": "translate",
+      "mode": "connected",
+      "passed": true,
+      "original": {
+        "result": true,
+        "changes": [
+          "transform"
+        ],
+        "attributes": [
+          [
+            "id",
+            "r"
+          ],
+          [
+            "x",
+            "-28"
+          ],
+          [
+            "y",
+            "-20"
+          ],
+          [
+            "width",
+            "56"
+          ],
+          [
+            "height",
+            "40"
+          ],
+          [
+            "rx",
+            "7"
+          ],
+          [
+            "fill",
+            "#008676"
+          ],
+          [
+            "transform",
+            "translate(0, 0)"
+          ]
+        ]
+      },
+      "circuit": {
+        "result": true,
+        "changes": [
+          "transform"
+        ],
+        "attributes": [
+          [
+            "id",
+            "r"
+          ],
+          [
+            "x",
+            "-28"
+          ],
+          [
+            "y",
+            "-20"
+          ],
+          [
+            "width",
+            "56"
+          ],
+          [
+            "height",
+            "40"
+          ],
+          [
+            "rx",
+            "7"
+          ],
+          [
+            "fill",
+            "#008676"
+          ],
+          [
+            "transform",
+            "translate(0, 0)"
+          ]
+        ]
+      },
+      "trace": [
+        {
+          "why": "port:translate",
+          "source": "translate",
+          "given": {
+            "target": "#r",
+            "x": 0,
+            "y": 0
+          },
+          "steps": [
+            {
+              "name": "found",
+              "kind": "call",
+              "provider": "resolve",
+              "contracts": {
+                "request": {
+                  "type": "object",
+                  "properties": {
+                    "target": {
+                      "type": [
+                        "string",
+                        "object"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "target"
+                  ],
+                  "additionalProperties": false
+                },
+                "answer": {
+                  "type": "boolean"
+                }
+              },
+              "calls": [
+                {
+                  "request": {
+                    "target": "#r"
+                  },
+                  "holds": [],
+                  "answer": true,
+                  "answerHolds": []
+                }
+              ],
+              "resolution": {
+                "kernel": "node-page",
+                "profile": "local-pilot",
+                "entry": "resolve",
+                "digest": "sha256:74f6c8e2ffa10c4fad31f179168874a991a95a9b38c05ea3b14e1ee23539c677"
+              }
+            },
+            {
+              "name": "raw",
+              "kind": "call",
+              "provider": "read",
+              "contracts": {
+                "request": {
+                  "type": "object",
+                  "properties": {
+                    "key": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "key"
+                  ],
+                  "additionalProperties": false
+                },
+                "answer": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "calls": [
+                {
+                  "request": {
+                    "key": "transform"
+                  },
+                  "holds": [],
+                  "answer": "   ",
+                  "answerHolds": []
+                }
+              ],
+              "resolution": {
+                "kernel": "node-page",
+                "profile": "local-pilot",
+                "entry": "read",
+                "digest": "sha256:74f6c8e2ffa10c4fad31f179168874a991a95a9b38c05ea3b14e1ee23539c677"
+              }
+            },
+            {
+              "name": "prev",
+              "kind": "value",
+              "value": "   "
+            },
+            {
+              "name": "condition",
+              "kind": "value",
+              "value": ""
+            },
+            {
+              "name": "next",
+              "kind": "call",
+              "provider": "compute",
+              "contracts": {
+                "request": {
+                  "type": "object",
+                  "properties": {
+                    "prev": {
+                      "type": "string"
+                    },
+                    "condition": {
+                      "type": "string"
+                    },
+                    "x": {
+                      "type": "number"
+                    },
+                    "y": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "prev",
+                    "condition",
+                    "x",
+                    "y"
+                  ],
+                  "additionalProperties": false
+                },
+                "answer": {
+                  "type": "string"
+                }
+              },
+              "calls": [
+                {
+                  "request": {
+                    "prev": "   ",
+                    "condition": "",
+                    "x": 0,
+                    "y": 0
+                  },
+                  "holds": [],
+                  "answer": "translate(0, 0)",
+                  "answerHolds": []
+                }
+              ],
+              "resolution": {
+                "kernel": "node-page",
+                "profile": "local-pilot",
+                "entry": "compute",
+                "digest": "sha256:74f6c8e2ffa10c4fad31f179168874a991a95a9b38c05ea3b14e1ee23539c677"
+              }
+            },
+            {
+              "name": "written",
+              "kind": "call",
+              "provider": "write",
+              "contracts": {
+                "request": {
+                  "type": "object",
+                  "properties": {
+                    "key": {
+                      "type": "string"
+                    },
+                    "value": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "key",
+                    "value"
+                  ],
+                  "additionalProperties": false
+                },
+                "answer": {
+                  "type": "boolean"
+                }
+              },
+              "calls": [
+                {
+                  "request": {
+                    "key": "transform",
+                    "value": "translate(0, 0)"
+                  },
+                  "holds": [],
+                  "answer": true,
+                  "answerHolds": []
+                }
+              ],
+              "resolution": {
+                "kernel": "node-page",
+                "profile": "local-pilot",
+                "entry": "write",
+                "digest": "sha256:74f6c8e2ffa10c4fad31f179168874a991a95a9b38c05ea3b14e1ee23539c677"
+              }
+            },
+            {
+              "name": "result",
+              "kind": "value",
+              "value": true
+            }
+          ],
+          "caught": null,
+          "outcome": "UPDATED",
+          "result": true,
+          "ms": 3.199999999953434
+        }
+      ],
+      "receipts": [
+        {
+          "id": "6ff677b3-eb14-4e45-9c5c-30d1b3a30502",
+          "operation": "compose-transform",
+          "authority": "sha256:c0fc59e1329d73b6f2ed01fc492b83fe2568473b7edef733dd3e7ed2d2888834",
+          "profile": "sha256:bd5748e32cbfb6536253ab8e772ec2dabbd0693b957f87ed15425b42c714695f",
+          "input": {
+            "prev": "   ",
+            "condition": "",
+            "x": 0,
+            "y": 0
+          },
+          "result": "translate(0, 0)"
+        }
+      ]
+    },
+    {
+      "case": {
+        "title": "Leading spaces",
+        "prev": "  translate(5, 7) ",
+        "x": 10,
+        "y": 10
+      },
+      "op": "translate",
+      "mode": "connected",
+      "passed": true,
+      "original": {
+        "result": true,
+        "changes": [
+          "transform"
+        ],
+        "attributes": [
+          [
+            "id",
+            "r"
+          ],
+          [
+            "x",
+            "-28"
+          ],
+          [
+            "y",
+            "-20"
+          ],
+          [
+            "width",
+            "56"
+          ],
+          [
+            "height",
+            "40"
+          ],
+          [
+            "rx",
+            "7"
+          ],
+          [
+            "fill",
+            "#008676"
+          ],
+          [
+            "transform",
+            "  translate(5, 7)  translate(10, 10)"
+          ]
+        ]
+      },
+      "circuit": {
+        "result": true,
+        "changes": [
+          "transform"
+        ],
+        "attributes": [
+          [
+            "id",
+            "r"
+          ],
+          [
+            "x",
+            "-28"
+          ],
+          [
+            "y",
+            "-20"
+          ],
+          [
+            "width",
+            "56"
+          ],
+          [
+            "height",
+            "40"
+          ],
+          [
+            "rx",
+            "7"
+          ],
+          [
+            "fill",
+            "#008676"
+          ],
+          [
+            "transform",
+            "  translate(5, 7)  translate(10, 10)"
+          ]
+        ]
+      },
+      "trace": [
+        {
+          "why": "port:translate",
+          "source": "translate",
+          "given": {
+            "target": "#r",
+            "x": 10,
+            "y": 10
+          },
+          "steps": [
+            {
+              "name": "found",
+              "kind": "call",
+              "provider": "resolve",
+              "contracts": {
+                "request": {
+                  "type": "object",
+                  "properties": {
+                    "target": {
+                      "type": [
+                        "string",
+                        "object"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "target"
+                  ],
+                  "additionalProperties": false
+                },
+                "answer": {
+                  "type": "boolean"
+                }
+              },
+              "calls": [
+                {
+                  "request": {
+                    "target": "#r"
+                  },
+                  "holds": [],
+                  "answer": true,
+                  "answerHolds": []
+                }
+              ],
+              "resolution": {
+                "kernel": "node-page",
+                "profile": "local-pilot",
+                "entry": "resolve",
+                "digest": "sha256:74f6c8e2ffa10c4fad31f179168874a991a95a9b38c05ea3b14e1ee23539c677"
+              }
+            },
+            {
+              "name": "raw",
+              "kind": "call",
+              "provider": "read",
+              "contracts": {
+                "request": {
+                  "type": "object",
+                  "properties": {
+                    "key": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "key"
+                  ],
+                  "additionalProperties": false
+                },
+                "answer": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "calls": [
+                {
+                  "request": {
+                    "key": "transform"
+                  },
+                  "holds": [],
+                  "answer": "  translate(5, 7) ",
+                  "answerHolds": []
+                }
+              ],
+              "resolution": {
+                "kernel": "node-page",
+                "profile": "local-pilot",
+                "entry": "read",
+                "digest": "sha256:74f6c8e2ffa10c4fad31f179168874a991a95a9b38c05ea3b14e1ee23539c677"
+              }
+            },
+            {
+              "name": "prev",
+              "kind": "value",
+              "value": "  translate(5, 7) "
+            },
+            {
+              "name": "condition",
+              "kind": "value",
+              "value": "translate(5, 7)"
+            },
+            {
+              "name": "next",
+              "kind": "call",
+              "provider": "compute",
+              "contracts": {
+                "request": {
+                  "type": "object",
+                  "properties": {
+                    "prev": {
+                      "type": "string"
+                    },
+                    "condition": {
+                      "type": "string"
+                    },
+                    "x": {
+                      "type": "number"
+                    },
+                    "y": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "prev",
+                    "condition",
+                    "x",
+                    "y"
+                  ],
+                  "additionalProperties": false
+                },
+                "answer": {
+                  "type": "string"
+                }
+              },
+              "calls": [
+                {
+                  "request": {
+                    "prev": "  translate(5, 7) ",
+                    "condition": "translate(5, 7)",
+                    "x": 10,
+                    "y": 10
+                  },
+                  "holds": [],
+                  "answer": "  translate(5, 7)  translate(10, 10)",
+                  "answerHolds": []
+                }
+              ],
+              "resolution": {
+                "kernel": "node-page",
+                "profile": "local-pilot",
+                "entry": "compute",
+                "digest": "sha256:74f6c8e2ffa10c4fad31f179168874a991a95a9b38c05ea3b14e1ee23539c677"
+              }
+            },
+            {
+              "name": "written",
+              "kind": "call",
+              "provider": "write",
+              "contracts": {
+                "request": {
+                  "type": "object",
+                  "properties": {
+                    "key": {
+                      "type": "string"
+                    },
+                    "value": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "key",
+                    "value"
+                  ],
+                  "additionalProperties": false
+                },
+                "answer": {
+                  "type": "boolean"
+                }
+              },
+              "calls": [
+                {
+                  "request": {
+                    "key": "transform",
+                    "value": "  translate(5, 7)  translate(10, 10)"
+                  },
+                  "holds": [],
+                  "answer": true,
+                  "answerHolds": []
+                }
+              ],
+              "resolution": {
+                "kernel": "node-page",
+                "profile": "local-pilot",
+                "entry": "write",
+                "digest": "sha256:74f6c8e2ffa10c4fad31f179168874a991a95a9b38c05ea3b14e1ee23539c677"
+              }
+            },
+            {
+              "name": "result",
+              "kind": "value",
+              "value": true
+            }
+          ],
+          "caught": null,
+          "outcome": "UPDATED",
+          "result": true,
+          "ms": 3.800000000046566
+        }
+      ],
+      "receipts": [
+        {
+          "id": "01443674-0187-4009-9b22-c644967c84e1",
+          "operation": "compose-transform",
+          "authority": "sha256:c0fc59e1329d73b6f2ed01fc492b83fe2568473b7edef733dd3e7ed2d2888834",
+          "profile": "sha256:bd5748e32cbfb6536253ab8e772ec2dabbd0693b957f87ed15425b42c714695f",
+          "input": {
+            "prev": "  translate(5, 7) ",
+            "condition": "translate(5, 7)",
+            "x": 10,
+            "y": 10
+          },
+          "result": "  translate(5, 7)  translate(10, 10)"
+        }
+      ]
+    },
+    {
+      "case": {
+        "title": "Negative fractions",
+        "x": -31.25,
+        "y": 14.5,
+        "direct": true
+      },
+      "op": "translate",
+      "mode": "connected",
+      "passed": true,
+      "original": {
+        "result": true,
+        "changes": [
+          "transform"
+        ],
+        "attributes": [
+          [
+            "id",
+            "r"
+          ],
+          [
+            "x",
+            "-28"
+          ],
+          [
+            "y",
+            "-20"
+          ],
+          [
+            "width",
+            "56"
+          ],
+          [
+            "height",
+            "40"
+          ],
+          [
+            "rx",
+            "7"
+          ],
+          [
+            "fill",
+            "#008676"
+          ],
+          [
+            "transform",
+            "translate(-31.25, 14.5)"
+          ]
+        ]
+      },
+      "circuit": {
+        "result": true,
+        "changes": [
+          "transform"
+        ],
+        "attributes": [
+          [
+            "id",
+            "r"
+          ],
+          [
+            "x",
+            "-28"
+          ],
+          [
+            "y",
+            "-20"
+          ],
+          [
+            "width",
+            "56"
+          ],
+          [
+            "height",
+            "40"
+          ],
+          [
+            "rx",
+            "7"
+          ],
+          [
+            "fill",
+            "#008676"
+          ],
+          [
+            "transform",
+            "translate(-31.25, 14.5)"
+          ]
+        ]
+      },
+      "trace": [
+        {
+          "why": "port:translate",
+          "source": "translate",
+          "given": {
+            "target": {
+              "ref": "r"
+            },
+            "x": -31.25,
+            "y": 14.5
+          },
+          "steps": [
+            {
+              "name": "found",
+              "kind": "call",
+              "provider": "resolve",
+              "contracts": {
+                "request": {
+                  "type": "object",
+                  "properties": {
+                    "target": {
+                      "type": [
+                        "string",
+                        "object"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "target"
+                  ],
+                  "additionalProperties": false
+                },
+                "answer": {
+                  "type": "boolean"
+                }
+              },
+              "calls": [
+                {
+                  "request": {
+                    "target": {
+                      "ref": "r"
+                    }
+                  },
+                  "holds": [],
+                  "answer": true,
+                  "answerHolds": []
+                }
+              ],
+              "resolution": {
+                "kernel": "node-page",
+                "profile": "local-pilot",
+                "entry": "resolve",
+                "digest": "sha256:74f6c8e2ffa10c4fad31f179168874a991a95a9b38c05ea3b14e1ee23539c677"
+              }
+            },
+            {
+              "name": "raw",
+              "kind": "call",
+              "provider": "read",
+              "contracts": {
+                "request": {
+                  "type": "object",
+                  "properties": {
+                    "key": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "key"
+                  ],
+                  "additionalProperties": false
+                },
+                "answer": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "calls": [
+                {
+                  "request": {
+                    "key": "transform"
+                  },
+                  "holds": [],
+                  "answer": null,
+                  "answerHolds": []
+                }
+              ],
+              "resolution": {
+                "kernel": "node-page",
+                "profile": "local-pilot",
+                "entry": "read",
+                "digest": "sha256:74f6c8e2ffa10c4fad31f179168874a991a95a9b38c05ea3b14e1ee23539c677"
+              }
+            },
+            {
+              "name": "prev",
+              "kind": "value",
+              "value": ""
+            },
+            {
+              "name": "condition",
+              "kind": "value",
+              "value": ""
+            },
+            {
+              "name": "next",
+              "kind": "call",
+              "provider": "compute",
+              "contracts": {
+                "request": {
+                  "type": "object",
+                  "properties": {
+                    "prev": {
+                      "type": "string"
+                    },
+                    "condition": {
+                      "type": "string"
+                    },
+                    "x": {
+                      "type": "number"
+                    },
+                    "y": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "prev",
+                    "condition",
+                    "x",
+                    "y"
+                  ],
+                  "additionalProperties": false
+                },
+                "answer": {
+                  "type": "string"
+                }
+              },
+              "calls": [
+                {
+                  "request": {
+                    "prev": "",
+                    "condition": "",
+                    "x": -31.25,
+                    "y": 14.5
+                  },
+                  "holds": [],
+                  "answer": "translate(-31.25, 14.5)",
+                  "answerHolds": []
+                }
+              ],
+              "resolution": {
+                "kernel": "node-page",
+                "profile": "local-pilot",
+                "entry": "compute",
+                "digest": "sha256:74f6c8e2ffa10c4fad31f179168874a991a95a9b38c05ea3b14e1ee23539c677"
+              }
+            },
+            {
+              "name": "written",
+              "kind": "call",
+              "provider": "write",
+              "contracts": {
+                "request": {
+                  "type": "object",
+                  "properties": {
+                    "key": {
+                      "type": "string"
+                    },
+                    "value": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "key",
+                    "value"
+                  ],
+                  "additionalProperties": false
+                },
+                "answer": {
+                  "type": "boolean"
+                }
+              },
+              "calls": [
+                {
+                  "request": {
+                    "key": "transform",
+                    "value": "translate(-31.25, 14.5)"
+                  },
+                  "holds": [],
+                  "answer": true,
+                  "answerHolds": []
+                }
+              ],
+              "resolution": {
+                "kernel": "node-page",
+                "profile": "local-pilot",
+                "entry": "write",
+                "digest": "sha256:74f6c8e2ffa10c4fad31f179168874a991a95a9b38c05ea3b14e1ee23539c677"
+              }
+            },
+            {
+              "name": "result",
+              "kind": "value",
+              "value": true
+            }
+          ],
+          "caught": null,
+          "outcome": "UPDATED",
+          "result": true,
+          "ms": 3.3999999999068677
+        }
+      ],
+      "receipts": [
+        {
+          "id": "fb9eb482-c83b-4415-b3b1-34d242c4a8a3",
+          "operation": "compose-transform",
+          "authority": "sha256:c0fc59e1329d73b6f2ed01fc492b83fe2568473b7edef733dd3e7ed2d2888834",
+          "profile": "sha256:bd5748e32cbfb6536253ab8e772ec2dabbd0693b957f87ed15425b42c714695f",
+          "input": {
+            "prev": "",
+            "condition": "",
+            "x": -31.25,
+            "y": 14.5
+          },
+          "result": "translate(-31.25, 14.5)"
+        }
+      ]
+    },
+    {
+      "case": {
+        "title": "Missing target",
+        "x": 10,
+        "y": 10,
+        "missing": true
+      },
+      "op": "translate",
+      "mode": "connected",
+      "passed": true,
+      "original": {
+        "result": false,
+        "changes": [],
+        "attributes": [
+          [
+            "id",
+            "r"
+          ],
+          [
+            "x",
+            "-28"
+          ],
+          [
+            "y",
+            "-20"
+          ],
+          [
+            "width",
+            "56"
+          ],
+          [
+            "height",
+            "40"
+          ],
+          [
+            "rx",
+            "7"
+          ],
+          [
+            "fill",
+            "#008676"
+          ]
+        ]
+      },
+      "circuit": {
+        "result": false,
+        "changes": [],
+        "attributes": [
+          [
+            "id",
+            "r"
+          ],
+          [
+            "x",
+            "-28"
+          ],
+          [
+            "y",
+            "-20"
+          ],
+          [
+            "width",
+            "56"
+          ],
+          [
+            "height",
+            "40"
+          ],
+          [
+            "rx",
+            "7"
+          ],
+          [
+            "fill",
+            "#008676"
+          ]
+        ]
+      },
+      "trace": [
+        {
+          "why": "port:translate",
+          "source": "translate",
+          "given": {
+            "target": "#missing",
+            "x": 10,
+            "y": 10
+          },
+          "steps": [
+            {
+              "name": "found",
+              "kind": "call",
+              "provider": "resolve",
+              "contracts": {
+                "request": {
+                  "type": "object",
+                  "properties": {
+                    "target": {
+                      "type": [
+                        "string",
+                        "object"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "target"
+                  ],
+                  "additionalProperties": false
+                },
+                "answer": {
+                  "type": "boolean"
+                }
+              },
+              "calls": [
+                {
+                  "request": {
+                    "target": "#missing"
+                  },
+                  "holds": [],
+                  "answer": false,
+                  "answerHolds": []
+                }
+              ],
+              "resolution": {
+                "kernel": "node-page",
+                "profile": "local-pilot",
+                "entry": "resolve",
+                "digest": "sha256:74f6c8e2ffa10c4fad31f179168874a991a95a9b38c05ea3b14e1ee23539c677"
+              }
+            },
+            {
+              "name": "raw",
+              "kind": "call",
+              "provider": "read",
+              "skipped": true,
+              "calls": []
+            },
+            {
+              "name": "prev",
+              "kind": "value",
+              "value": ""
+            },
+            {
+              "name": "condition",
+              "kind": "value",
+              "value": ""
+            },
+            {
+              "name": "next",
+              "kind": "call",
+              "provider": "compute",
+              "skipped": true,
+              "calls": []
+            },
+            {
+              "name": "written",
+              "kind": "call",
+              "provider": "write",
+              "skipped": true,
+              "calls": []
+            },
+            {
+              "name": "result",
+              "kind": "value",
+              "value": false
+            }
+          ],
+          "caught": null,
+          "outcome": "MISSING",
+          "result": false,
+          "ms": 0.09999999997671694
+        }
+      ],
+      "receipts": []
+    },
+    {
+      "case": {
+        "title": "Set attributes",
+        "attrs": {
+          "fill": "#e77a45",
+          "width": 76
+        },
+        "direct": true
+      },
+      "op": "setAttrs",
+      "mode": "connected",
+      "passed": true,
+      "original": {
+        "result": true,
+        "changes": [
+          "fill",
+          "width"
+        ],
+        "attributes": [
+          [
+            "id",
+            "r"
+          ],
+          [
+            "x",
+            "-28"
+          ],
+          [
+            "y",
+            "-20"
+          ],
+          [
+            "width",
+            "76"
+          ],
+          [
+            "height",
+            "40"
+          ],
+          [
+            "rx",
+            "7"
+          ],
+          [
+            "fill",
+            "#e77a45"
+          ]
+        ]
+      },
+      "circuit": {
+        "result": true,
+        "changes": [
+          "fill",
+          "width"
+        ],
+        "attributes": [
+          [
+            "id",
+            "r"
+          ],
+          [
+            "x",
+            "-28"
+          ],
+          [
+            "y",
+            "-20"
+          ],
+          [
+            "width",
+            "76"
+          ],
+          [
+            "height",
+            "40"
+          ],
+          [
+            "rx",
+            "7"
+          ],
+          [
+            "fill",
+            "#e77a45"
+          ]
+        ]
+      },
+      "trace": [
+        {
+          "why": "port:setAttrs",
+          "source": "setAttrs",
+          "given": {
+            "target": {
+              "ref": "r"
+            },
+            "attrs": [
+              [
+                "fill",
+                "#e77a45"
+              ],
+              [
+                "width",
+                76
+              ]
+            ]
+          },
+          "steps": [
+            {
+              "name": "found",
+              "kind": "call",
+              "provider": "resolve",
+              "contracts": {
+                "request": {
+                  "type": "object",
+                  "properties": {
+                    "target": {
+                      "type": [
+                        "string",
+                        "object"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "target"
+                  ],
+                  "additionalProperties": false
+                },
+                "answer": {
+                  "type": "boolean"
+                }
+              },
+              "calls": [
+                {
+                  "request": {
+                    "target": {
+                      "ref": "r"
+                    }
+                  },
+                  "holds": [],
+                  "answer": true,
+                  "answerHolds": []
+                }
+              ],
+              "resolution": {
+                "kernel": "node-page",
+                "profile": "local-pilot",
+                "entry": "resolve",
+                "digest": "sha256:74f6c8e2ffa10c4fad31f179168874a991a95a9b38c05ea3b14e1ee23539c677"
+              }
+            },
+            {
+              "name": "written",
+              "kind": "call",
+              "provider": "write",
+              "each": true,
+              "limit": 9007199254740991,
+              "contracts": {
+                "request": {
+                  "type": "object",
+                  "properties": {
+                    "key": {
+                      "type": "string"
+                    },
+                    "value": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "key",
+                    "value"
+                  ],
+                  "additionalProperties": false
+                },
+                "answer": {
+                  "type": "boolean"
+                }
+              },
+              "calls": [
+                {
+                  "item": [
+                    "fill",
+                    "#e77a45"
+                  ],
+                  "request": {
+                    "key": "fill",
+                    "value": "#e77a45"
+                  },
+                  "holds": [],
+                  "answer": true,
+                  "answerHolds": []
+                },
+                {
+                  "item": [
+                    "width",
+                    76
+                  ],
+                  "request": {
+                    "key": "width",
+                    "value": "76"
+                  },
+                  "holds": [],
+                  "answer": true,
+                  "answerHolds": []
+                }
+              ],
+              "resolution": {
+                "kernel": "node-page",
+                "profile": "local-pilot",
+                "entry": "write",
+                "digest": "sha256:74f6c8e2ffa10c4fad31f179168874a991a95a9b38c05ea3b14e1ee23539c677"
+              }
+            },
+            {
+              "name": "result",
+              "kind": "value",
+              "value": true
+            }
+          ],
+          "caught": null,
+          "outcome": "UPDATED",
+          "result": true,
+          "ms": 0.40000000002328306
+        }
+      ],
+      "receipts": []
+    },
+    {
+      "case": {
+        "title": "Boolean and zero",
+        "attrs": {
+          "fill": "#9374ed",
+          "data-selected": false,
+          "data-count": 0
+        }
+      },
+      "op": "setAttrs",
+      "mode": "connected",
+      "passed": true,
+      "original": {
+        "result": true,
+        "changes": [
+          "fill",
+          "data-selected",
+          "data-count"
+        ],
+        "attributes": [
+          [
+            "id",
+            "r"
+          ],
+          [
+            "x",
+            "-28"
+          ],
+          [
+            "y",
+            "-20"
+          ],
+          [
+            "width",
+            "56"
+          ],
+          [
+            "height",
+            "40"
+          ],
+          [
+            "rx",
+            "7"
+          ],
+          [
+            "fill",
+            "#9374ed"
+          ],
+          [
+            "data-selected",
+            "false"
+          ],
+          [
+            "data-count",
+            "0"
+          ]
+        ]
+      },
+      "circuit": {
+        "result": true,
+        "changes": [
+          "fill",
+          "data-selected",
+          "data-count"
+        ],
+        "attributes": [
+          [
+            "id",
+            "r"
+          ],
+          [
+            "x",
+            "-28"
+          ],
+          [
+            "y",
+            "-20"
+          ],
+          [
+            "width",
+            "56"
+          ],
+          [
+            "height",
+            "40"
+          ],
+          [
+            "rx",
+            "7"
+          ],
+          [
+            "fill",
+            "#9374ed"
+          ],
+          [
+            "data-selected",
+            "false"
+          ],
+          [
+            "data-count",
+            "0"
+          ]
+        ]
+      },
+      "trace": [
+        {
+          "why": "port:setAttrs",
+          "source": "setAttrs",
+          "given": {
+            "target": "#r",
+            "attrs": [
+              [
+                "fill",
+                "#9374ed"
+              ],
+              [
+                "data-selected",
+                false
+              ],
+              [
+                "data-count",
+                0
+              ]
+            ]
+          },
+          "steps": [
+            {
+              "name": "found",
+              "kind": "call",
+              "provider": "resolve",
+              "contracts": {
+                "request": {
+                  "type": "object",
+                  "properties": {
+                    "target": {
+                      "type": [
+                        "string",
+                        "object"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "target"
+                  ],
+                  "additionalProperties": false
+                },
+                "answer": {
+                  "type": "boolean"
+                }
+              },
+              "calls": [
+                {
+                  "request": {
+                    "target": "#r"
+                  },
+                  "holds": [],
+                  "answer": true,
+                  "answerHolds": []
+                }
+              ],
+              "resolution": {
+                "kernel": "node-page",
+                "profile": "local-pilot",
+                "entry": "resolve",
+                "digest": "sha256:74f6c8e2ffa10c4fad31f179168874a991a95a9b38c05ea3b14e1ee23539c677"
+              }
+            },
+            {
+              "name": "written",
+              "kind": "call",
+              "provider": "write",
+              "each": true,
+              "limit": 9007199254740991,
+              "contracts": {
+                "request": {
+                  "type": "object",
+                  "properties": {
+                    "key": {
+                      "type": "string"
+                    },
+                    "value": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "key",
+                    "value"
+                  ],
+                  "additionalProperties": false
+                },
+                "answer": {
+                  "type": "boolean"
+                }
+              },
+              "calls": [
+                {
+                  "item": [
+                    "fill",
+                    "#9374ed"
+                  ],
+                  "request": {
+                    "key": "fill",
+                    "value": "#9374ed"
+                  },
+                  "holds": [],
+                  "answer": true,
+                  "answerHolds": []
+                },
+                {
+                  "item": [
+                    "data-selected",
+                    false
+                  ],
+                  "request": {
+                    "key": "data-selected",
+                    "value": "false"
+                  },
+                  "holds": [],
+                  "answer": true,
+                  "answerHolds": []
+                },
+                {
+                  "item": [
+                    "data-count",
+                    0
+                  ],
+                  "request": {
+                    "key": "data-count",
+                    "value": "0"
+                  },
+                  "holds": [],
+                  "answer": true,
+                  "answerHolds": []
+                }
+              ],
+              "resolution": {
+                "kernel": "node-page",
+                "profile": "local-pilot",
+                "entry": "write",
+                "digest": "sha256:74f6c8e2ffa10c4fad31f179168874a991a95a9b38c05ea3b14e1ee23539c677"
+              }
+            },
+            {
+              "name": "result",
+              "kind": "value",
+              "value": true
+            }
+          ],
+          "caught": null,
+          "outcome": "UPDATED",
+          "result": true,
+          "ms": 0.09999999997671694
+        }
+      ],
+      "receipts": []
+    },
+    {
+      "case": {
+        "title": "Empty record",
+        "attrs": {}
+      },
+      "op": "setAttrs",
+      "mode": "connected",
+      "passed": true,
+      "original": {
+        "result": true,
+        "changes": [],
+        "attributes": [
+          [
+            "id",
+            "r"
+          ],
+          [
+            "x",
+            "-28"
+          ],
+          [
+            "y",
+            "-20"
+          ],
+          [
+            "width",
+            "56"
+          ],
+          [
+            "height",
+            "40"
+          ],
+          [
+            "rx",
+            "7"
+          ],
+          [
+            "fill",
+            "#008676"
+          ]
+        ]
+      },
+      "circuit": {
+        "result": true,
+        "changes": [],
+        "attributes": [
+          [
+            "id",
+            "r"
+          ],
+          [
+            "x",
+            "-28"
+          ],
+          [
+            "y",
+            "-20"
+          ],
+          [
+            "width",
+            "56"
+          ],
+          [
+            "height",
+            "40"
+          ],
+          [
+            "rx",
+            "7"
+          ],
+          [
+            "fill",
+            "#008676"
+          ]
+        ]
+      },
+      "trace": [
+        {
+          "why": "port:setAttrs",
+          "source": "setAttrs",
+          "given": {
+            "target": "#r",
+            "attrs": []
+          },
+          "steps": [
+            {
+              "name": "found",
+              "kind": "call",
+              "provider": "resolve",
+              "contracts": {
+                "request": {
+                  "type": "object",
+                  "properties": {
+                    "target": {
+                      "type": [
+                        "string",
+                        "object"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "target"
+                  ],
+                  "additionalProperties": false
+                },
+                "answer": {
+                  "type": "boolean"
+                }
+              },
+              "calls": [
+                {
+                  "request": {
+                    "target": "#r"
+                  },
+                  "holds": [],
+                  "answer": true,
+                  "answerHolds": []
+                }
+              ],
+              "resolution": {
+                "kernel": "node-page",
+                "profile": "local-pilot",
+                "entry": "resolve",
+                "digest": "sha256:74f6c8e2ffa10c4fad31f179168874a991a95a9b38c05ea3b14e1ee23539c677"
+              }
+            },
+            {
+              "name": "written",
+              "kind": "call",
+              "provider": "write",
+              "each": true,
+              "limit": 9007199254740991,
+              "contracts": {
+                "request": {
+                  "type": "object",
+                  "properties": {
+                    "key": {
+                      "type": "string"
+                    },
+                    "value": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "key",
+                    "value"
+                  ],
+                  "additionalProperties": false
+                },
+                "answer": {
+                  "type": "boolean"
+                }
+              },
+              "calls": [],
+              "resolution": {
+                "kernel": "node-page",
+                "profile": "local-pilot",
+                "entry": "write",
+                "digest": "sha256:74f6c8e2ffa10c4fad31f179168874a991a95a9b38c05ea3b14e1ee23539c677"
+              }
+            },
+            {
+              "name": "result",
+              "kind": "value",
+              "value": true
+            }
+          ],
+          "caught": null,
+          "outcome": "UPDATED",
+          "result": true,
+          "ms": 0
+        }
+      ],
+      "receipts": []
+    },
+    {
+      "case": {
+        "title": "Missing attribute target",
+        "attrs": {
+          "fill": "red"
+        },
+        "missing": true
+      },
+      "op": "setAttrs",
+      "mode": "connected",
+      "passed": true,
+      "original": {
+        "result": false,
+        "changes": [],
+        "attributes": [
+          [
+            "id",
+            "r"
+          ],
+          [
+            "x",
+            "-28"
+          ],
+          [
+            "y",
+            "-20"
+          ],
+          [
+            "width",
+            "56"
+          ],
+          [
+            "height",
+            "40"
+          ],
+          [
+            "rx",
+            "7"
+          ],
+          [
+            "fill",
+            "#008676"
+          ]
+        ]
+      },
+      "circuit": {
+        "result": false,
+        "changes": [],
+        "attributes": [
+          [
+            "id",
+            "r"
+          ],
+          [
+            "x",
+            "-28"
+          ],
+          [
+            "y",
+            "-20"
+          ],
+          [
+            "width",
+            "56"
+          ],
+          [
+            "height",
+            "40"
+          ],
+          [
+            "rx",
+            "7"
+          ],
+          [
+            "fill",
+            "#008676"
+          ]
+        ]
+      },
+      "trace": [
+        {
+          "why": "port:setAttrs",
+          "source": "setAttrs",
+          "given": {
+            "target": "#missing",
+            "attrs": [
+              [
+                "fill",
+                "red"
+              ]
+            ]
+          },
+          "steps": [
+            {
+              "name": "found",
+              "kind": "call",
+              "provider": "resolve",
+              "contracts": {
+                "request": {
+                  "type": "object",
+                  "properties": {
+                    "target": {
+                      "type": [
+                        "string",
+                        "object"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "target"
+                  ],
+                  "additionalProperties": false
+                },
+                "answer": {
+                  "type": "boolean"
+                }
+              },
+              "calls": [
+                {
+                  "request": {
+                    "target": "#missing"
+                  },
+                  "holds": [],
+                  "answer": false,
+                  "answerHolds": []
+                }
+              ],
+              "resolution": {
+                "kernel": "node-page",
+                "profile": "local-pilot",
+                "entry": "resolve",
+                "digest": "sha256:74f6c8e2ffa10c4fad31f179168874a991a95a9b38c05ea3b14e1ee23539c677"
+              }
+            },
+            {
+              "name": "written",
+              "kind": "call",
+              "provider": "write",
+              "skipped": true,
+              "calls": []
+            },
+            {
+              "name": "result",
+              "kind": "value",
+              "value": false
+            }
+          ],
+          "caught": null,
+          "outcome": "MISSING",
+          "result": false,
+          "ms": 0
+        }
+      ],
+      "receipts": []
+    },
+    {
+      "case": {
+        "title": "Empty transform",
+        "prev": "",
+        "x": -50,
+        "y": -30
+      },
+      "op": "translate",
+      "mode": "connected",
+      "passed": true,
+      "original": {
+        "result": true,
+        "changes": [
+          "transform"
+        ],
+        "attributes": [
+          [
+            "id",
+            "r"
+          ],
+          [
+            "x",
+            "-28"
+          ],
+          [
+            "y",
+            "-20"
+          ],
+          [
+            "width",
+            "56"
+          ],
+          [
+            "height",
+            "40"
+          ],
+          [
+            "rx",
+            "7"
+          ],
+          [
+            "fill",
+            "#008676"
+          ],
+          [
+            "transform",
+            "translate(-50, -30)"
+          ]
+        ]
+      },
+      "circuit": {
+        "result": true,
+        "changes": [
+          "transform"
+        ],
+        "attributes": [
+          [
+            "id",
+            "r"
+          ],
+          [
+            "x",
+            "-28"
+          ],
+          [
+            "y",
+            "-20"
+          ],
+          [
+            "width",
+            "56"
+          ],
+          [
+            "height",
+            "40"
+          ],
+          [
+            "rx",
+            "7"
+          ],
+          [
+            "fill",
+            "#008676"
+          ],
+          [
+            "transform",
+            "translate(-50, -30)"
+          ]
+        ]
+      },
+      "trace": [
+        {
+          "why": "port:translate",
+          "source": "translate",
+          "given": {
+            "target": "#r",
+            "x": -50,
+            "y": -30
+          },
+          "steps": [
+            {
+              "name": "found",
+              "kind": "call",
+              "provider": "resolve",
+              "contracts": {
+                "request": {
+                  "type": "object",
+                  "properties": {
+                    "target": {
+                      "type": [
+                        "string",
+                        "object"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "target"
+                  ],
+                  "additionalProperties": false
+                },
+                "answer": {
+                  "type": "boolean"
+                }
+              },
+              "calls": [
+                {
+                  "request": {
+                    "target": "#r"
+                  },
+                  "holds": [],
+                  "answer": true,
+                  "answerHolds": []
+                }
+              ],
+              "resolution": {
+                "kernel": "node-page",
+                "profile": "local-pilot",
+                "entry": "resolve",
+                "digest": "sha256:74f6c8e2ffa10c4fad31f179168874a991a95a9b38c05ea3b14e1ee23539c677"
+              }
+            },
+            {
+              "name": "raw",
+              "kind": "call",
+              "provider": "read",
+              "contracts": {
+                "request": {
+                  "type": "object",
+                  "properties": {
+                    "key": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "key"
+                  ],
+                  "additionalProperties": false
+                },
+                "answer": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "calls": [
+                {
+                  "request": {
+                    "key": "transform"
+                  },
+                  "holds": [],
+                  "answer": "",
+                  "answerHolds": []
+                }
+              ],
+              "resolution": {
+                "kernel": "node-page",
+                "profile": "local-pilot",
+                "entry": "read",
+                "digest": "sha256:74f6c8e2ffa10c4fad31f179168874a991a95a9b38c05ea3b14e1ee23539c677"
+              }
+            },
+            {
+              "name": "prev",
+              "kind": "value",
+              "value": ""
+            },
+            {
+              "name": "condition",
+              "kind": "value",
+              "value": ""
+            },
+            {
+              "name": "next",
+              "kind": "call",
+              "provider": "compute",
+              "contracts": {
+                "request": {
+                  "type": "object",
+                  "properties": {
+                    "prev": {
+                      "type": "string"
+                    },
+                    "condition": {
+                      "type": "string"
+                    },
+                    "x": {
+                      "type": "number"
+                    },
+                    "y": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "prev",
+                    "condition",
+                    "x",
+                    "y"
+                  ],
+                  "additionalProperties": false
+                },
+                "answer": {
+                  "type": "string"
+                }
+              },
+              "calls": [
+                {
+                  "request": {
+                    "prev": "",
+                    "condition": "",
+                    "x": -50,
+                    "y": -30
+                  },
+                  "holds": [],
+                  "answer": "translate(-50, -30)",
+                  "answerHolds": []
+                }
+              ],
+              "resolution": {
+                "kernel": "node-page",
+                "profile": "local-pilot",
+                "entry": "compute",
+                "digest": "sha256:74f6c8e2ffa10c4fad31f179168874a991a95a9b38c05ea3b14e1ee23539c677"
+              }
+            },
+            {
+              "name": "written",
+              "kind": "call",
+              "provider": "write",
+              "contracts": {
+                "request": {
+                  "type": "object",
+                  "properties": {
+                    "key": {
+                      "type": "string"
+                    },
+                    "value": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "key",
+                    "value"
+                  ],
+                  "additionalProperties": false
+                },
+                "answer": {
+                  "type": "boolean"
+                }
+              },
+              "calls": [
+                {
+                  "request": {
+                    "key": "transform",
+                    "value": "translate(-50, -30)"
+                  },
+                  "holds": [],
+                  "answer": true,
+                  "answerHolds": []
+                }
+              ],
+              "resolution": {
+                "kernel": "node-page",
+                "profile": "local-pilot",
+                "entry": "write",
+                "digest": "sha256:74f6c8e2ffa10c4fad31f179168874a991a95a9b38c05ea3b14e1ee23539c677"
+              }
+            },
+            {
+              "name": "result",
+              "kind": "value",
+              "value": true
+            }
+          ],
+          "caught": null,
+          "outcome": "UPDATED",
+          "result": true,
+          "ms": 4.099999999976717
+        }
+      ],
+      "receipts": [
+        {
+          "id": "e9c4b25f-ddc3-40ca-983a-4ec245a12eb1",
+          "operation": "compose-transform",
+          "authority": "sha256:c0fc59e1329d73b6f2ed01fc492b83fe2568473b7edef733dd3e7ed2d2888834",
+          "profile": "sha256:bd5748e32cbfb6536253ab8e772ec2dabbd0693b957f87ed15425b42c714695f",
+          "input": {
+            "prev": "",
+            "condition": "",
+            "x": -50,
+            "y": -30
+          },
+          "result": "translate(-50, -30)"
+        }
+      ]
+    }
+  ]
+}

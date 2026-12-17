@@ -3,7 +3,8 @@
  * A repository's explorer, as VS Code draws its tree, from its contract (contracts/explorer.draft.schema.json): the one engine every
  * design and sfx-platform draw it with. It names no repository, file, view, mark or glyph: what it shows, how it orders, compacts, filters,
  * marks and lights its rows, what a press and each key does, and what a press shows, are the explorer document's (X), and every reach
- * into the page's data (D) is a selector. Pure: a page draws the row models it gives with its own parts, and applies the state it gives.
+ * into the page's data (D) is a selector; a mark or the open file the document says is the state's (of: state) reads the page's state the
+ * same way, so what a working copy changed or a build found marks the rows it names. Pure: a page draws the row models it gives with its own parts, and applies the state it gives.
  *
  *   select(D, sel, key)          a selector over the page's data, for a key → a list
  *   explorerOf(D, X)             the tree, each file's area and marks, the folders holding a mark (kept for the page's data)
@@ -11,7 +12,8 @@
  *   shownOf(X, s)                whether the panel stands: the page has a listing and the person hasn't hidden it
  *   viewOf(D, X, s, roles)       what the panel draws: the head's tools, the listing's root, the filter, the row models, the counts
  *   targetsOf(D, X, s)           every target the panel draws
- *   pressOf(D, X, s, t)          a press of the panel's target → { state, select } (select: the target whose record shows, or null), else null
+ *   pressOf(D, X, s, t)          a press of the panel's target → { state, select, open } (select: the target whose record shows, or
+ *                                null; open: the file the page's editor opens), else null
  *   keyOf(X, rows, at, key)      a key on row at → { move: index } | { press: target } | null
  *   chordOf(X, ev)               whether a key event is the chord that shows or hides the panel
  *   recordOf(D, X, t)            what a row's press shows: its title, glyph, pointer, members, content, and the listing's record
@@ -84,6 +86,7 @@ export function explorerOf(D, X) {
   const marks = new Map();
   const lettered = new Set();
   for (const m of X.marks) {
+    if (m.of === 'state') continue;
     if (m.letter) {
       for (const p of select(D, m.files)) if (!lettered.has(p)) { lettered.add(p); marks.set(p, [...(marks.get(p) ?? []), { id: m.id, text: m.letter, tone: m.tone }]); }
     } else {
@@ -113,7 +116,7 @@ export function activeOf(D, X, s) {
     if (L.on.state && s[L.on.state] != null) lit.push(...select(D, L.files, s[L.on.state]));
   }
   const E = X.editor.find((/** @type {any} */ e) => e.views.includes(s.view) && (!e.state || select(D, e.state.through, s[e.state.member]).some(Boolean)));
-  const editor = E ? select(D, E.file)[0] ?? null : null;
+  const editor = E ? select(E.of === 'state' ? s : D, E.file)[0] ?? null : null;
   const shown = [...(editor ? [editor] : []), ...(lit.length <= X.reveal.most ? lit : [])];
   return { editor, lit: new Set(lit), reveal: new Set(shown.flatMap(foldersOf)) };
 }
@@ -133,7 +136,7 @@ const matches = (X, q, p) => { const v = X.filter.on === 'name' ? baseOf(p) : p,
  * @param {any} D @param {any} X @param {any} s @param {Record<string, string>} roles the design's data/glyphs.json
  */
 export function viewOf(D, X, s, roles) {
-  const E = explorerOf(D, X), A = activeOf(D, X, s), T = X.targets, q = queryOf(X, s);
+  const E = explorerOf(D, X), A = activeOf(D, X, s), T = X.targets, q = queryOf(X, s), S = stateMarks(X, s), under = new Set([...E.under, ...(X.dot ? [...S.keys()].flatMap(foldersOf) : [])]);
   const match = new Set(q ? E.paths.filter((p) => matches(X, q, p)) : []), within = new Set([...match].flatMap(foldersOf));
   /** @type {any[]} */ const rows = [];
   /** @param {any} node @param {number} depth */
@@ -142,11 +145,11 @@ export function viewOf(D, X, s, roles) {
       if (k.kind === 'folder') {
         if (q && !within.has(k.path)) continue;
         const open = q ? true : isOpen(s, A, k.path), target = `${T.folder}:${k.path}`;
-        rows.push({ kind: 'folder', target, path: k.path, name: k.name, depth, glyph: roles[X.row.folder], twistie: roles[open ? X.row.open : X.row.closed], marks: [], dot: E.under.has(k.path), states: { selected: s.focus === target, lit: false, editor: false, open }, title: [k.path] });
+        rows.push({ kind: 'folder', target, path: k.path, name: k.name, depth, glyph: roles[X.row.folder], twistie: roles[open ? X.row.open : X.row.closed], marks: [], dot: under.has(k.path), states: { selected: s.focus === target, lit: false, editor: false, open }, title: [k.path] });
         if (open) walk(k, depth + 1);
       } else {
         if (q && !match.has(k.path)) continue;
-        const target = `${T.file}:${k.path}`, area = E.areaOf(k.path), marks = E.marks.get(k.path) ?? [];
+        const target = `${T.file}:${k.path}`, area = E.areaOf(k.path), marks = ordered(X, [...(S.get(k.path) ?? []), ...(E.marks.get(k.path) ?? [])]);
         const title = X.row.title.flatMap((/** @type {string} */ part) => (part === 'path' ? [k.path] : part === 'word' ? listOf(area?.[X.row.word]) : marks.map((m) => m.id)));
         rows.push({ kind: 'file', target, path: k.path, name: k.name, depth, glyph: area?.[X.row.glyph] ?? roles[X.row.folder], twistie: null, word: area?.[X.row.word] ?? '', marks, dot: false, states: { selected: s.focus === target, lit: A.lit.has(k.path), editor: A.editor === k.path, open: false }, title });
       }
@@ -157,6 +160,25 @@ export function viewOf(D, X, s, roles) {
   const tools = X.tools.filter((/** @type {any} */ t) => (t.does === 'reveal' ? closedLit : t.does === 'collapse' ? anyOpen : true)).map((/** @type {any} */ t) => ({ id: t.id, does: t.does, glyph: roles[t.glyph], target: t.does === 'hide' ? T.toggle : `${T.tool}:${t.id}` }));
   const of = select(D, X.source.of)[0] ?? {};
   return { rows, tools, root: { target: `${T.root}:${of.id}`, id: of.id, commit: String(of.commit ?? '').slice(0, X.look.commit), selected: s.focus === `${T.root}:${of.id}` }, filter: { target: `input:${T.filter}`, form: T.filter, value: s.form?.[T.filter] ?? '', query: q }, count: q ? match.size : E.paths.length, all: E.paths.length, of };
+}
+
+/** The marks the state gives (of: state), by file: a letter mark for each file its selector gives, a count mark for each it gives more than none of. @param {any} X @param {any} s */
+function stateMarks(X, s) {
+  /** @type {Map<string, { id: string, text: string, tone: string }[]>} */ const out = new Map();
+  const put = (/** @type {string} */ p, /** @type {any} */ m) => out.set(p, [...(out.get(p) ?? []), m]);
+  for (const m of X.marks.filter((/** @type {any} */ x) => x.of === 'state')) {
+    if (m.letter) { for (const p of new Set(select(s, m.files))) put(p, { id: m.id, text: m.letter, tone: m.tone }); continue; }
+    /** @type {Map<string, number>} */ const n = new Map();
+    for (const p of select(s, m.count)) n.set(p, (n.get(p) ?? 0) + 1);
+    for (const [p, k] of n) put(p, { id: m.id, text: String(k), tone: m.tone });
+  }
+  return out;
+}
+/** A file's marks in the document's order, one letter at most (the first that holds). @param {any} X @param {{ id: string, text: string, tone: string }[]} ms */
+function ordered(X, ms) {
+  const out = X.marks.flatMap((/** @type {any} */ m) => ms.filter((x) => x.id === m.id).slice(0, 1));
+  const letter = out.find((x) => X.marks.find((/** @type {any} */ m) => m.id === x.id)?.letter);
+  return out.filter((x) => !X.marks.find((/** @type {any} */ m) => m.id === x.id)?.letter || x === letter);
 }
 
 /** Every target the panel draws. @param {any} D @param {any} X @param {any} s */
@@ -176,7 +198,7 @@ export function targetsOf(D, X, s) {
  * A press of the panel's target: the panel shown or hidden, a tool, a folder opened or closed, a row selected. → { state, select }, where
  * select is the target whose record the page shows (null lets go; absent, the page's selection stays), or null when it isn't the panel's.
  * @param {any} D @param {any} X @param {any} s @param {string} t
- * @returns {{ state: Record<string, any>, select?: string | null } | null}
+ * @returns {{ state: Record<string, any>, select?: string | null, open?: string } | null}
  */
 export function pressOf(D, X, s, t) {
   const T = X.targets, i = t.indexOf(':'), kind = i < 0 ? t : t.slice(0, i), id = i < 0 ? '' : t.slice(i + 1);
@@ -193,7 +215,9 @@ export function pressOf(D, X, s, t) {
     const was = isOpen(s, A, id), state = X.press.folder.includes('toggle') ? { open: was ? open.filter((/** @type {string} */ p) => p !== id) : [...open, id], shut: was ? [...shut, id] : shut.filter((/** @type {string} */ p) => p !== id) } : {};
     return X.press.folder.includes('select') ? { state, select: t } : { state };
   }
-  if (kind === T.file || t === `${T.root}:${select(D, X.source.of)[0]?.id}`) return { state: {}, select: s.focus === t ? null : t };
+  // A file opens in the page's editor where the document says so (open), and its record shows where it says select.
+  if (kind === T.file) return { state: {}, ...(X.press.file.includes('open') ? { open: id } : {}), ...(X.press.file.includes('select') ? { select: s.focus === t ? null : t } : {}) };
+  if (t === `${T.root}:${select(D, X.source.of)[0]?.id}`) return { state: {}, select: s.focus === t ? null : t };
   return null;
 }
 
@@ -269,8 +293,8 @@ export function explorerFindings(D, X, o) {
   walk(E.tree);
   for (const p of E.paths) { if (seen.get(p) !== 1) found.push(`${p}: stands ${seen.get(p) ?? 0} times in the tree`); if (!E.areaOf(p)) found.push(`${p}: no area holds it`); }
   if (seen.size !== listed.size) found.push(`the tree holds ${seen.size} files, the listing ${listed.size}`);
-  for (const m of X.marks) for (const p of select(D, m.letter ? m.files : m.count)) if (!listed.has(p)) found.push(`mark ${m.id}: ${p} is no file of the listing`);
-  for (const e of X.editor) for (const p of select(D, e.file)) if (!listed.has(p)) found.push(`the open file on ${e.views.join(', ')}: ${p} is no file of the listing`);
+  for (const m of X.marks.filter((/** @type {any} */ x) => x.of !== 'state')) for (const p of select(D, m.letter ? m.files : m.count)) if (!listed.has(p)) found.push(`mark ${m.id}: ${p} is no file of the listing`);
+  for (const e of X.editor.filter((/** @type {any} */ x) => x.of !== 'state')) for (const p of select(D, e.file)) if (!listed.has(p)) found.push(`the open file on ${e.views.join(', ')}: ${p} is no file of the listing`);
   for (const L of X.lights) if (L.files.key == null && L.files.path) for (const p of select(D, L.files)) if (!listed.has(p)) found.push(`a light on ${JSON.stringify(L.on)}: ${p} is no file of the listing`);
   for (const c of select(D, X.record.content.list ? { list: X.record.content.list } : X.record.content)) { const p = at(c, X.record.content.match ?? 'file'); if (p && !listed.has(p)) found.push(`kept content: ${p} is no file of the listing`); }
   for (const p of E.paths) if (!recordOf(D, X, `${X.targets.file}:${p}`)?.pointer.includes(String(E.paths.indexOf(p)))) found.push(`${p}: its record has no pointer to its place in the listing`);

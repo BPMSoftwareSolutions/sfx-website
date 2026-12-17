@@ -1,0 +1,202 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/designs/circuit-maintenance/workspace.draft.json",
+  "title": "An engineering workspace: working in a repository",
+  "description": "The UX and UI of working in a repository, as an engineer works in an IDE: the repository opened as a read-only snapshot, a working copy made the first time an action needs one, an editor whose views of one selection are its source, its circuit, its SEJ and its running preview, a panel under it with the terminal, the problems, the output and the tests, the project's own tasks run with the exact command, folder, environment and dependencies they ran with, only a successful build of the working revision supplying what runs, and a status line that says what will run and where. A document of this contract is a design's (its data/workspace.json); circuit maintenance's js/workspace.js is the one engine that reads it, and names no repository, file, task, tool or glyph: they are the document's and the project's. The project itself ($defs/project) is the page's data: the repository as the provider gave it, its kept files by digest, the working copy's record, the toolchain, the tasks and every run as it was recorded.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["about", "project", "state", "form", "targets", "copies", "status", "editor", "panel", "tasks", "run", "keys", "record", "look"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "about": { "type": "string", "minLength": 1 },
+    "project": { "type": "string", "pattern": "^[a-zA-Z][\\w]*(\\.[a-zA-Z][\\w]*)*$", "description": "Where the page's data holds the project, a dotted path (the project held to $defs/project)." },
+    "state": { "$ref": "#/$defs/word", "description": "The page's state member the workspace keeps its own state in: absent until the repository is opened for work." },
+    "form": { "type": "string", "pattern": "\\{path\\}", "description": "The name of a file's editor field in the page's form, {path} its path: what is typed into it is the file's draft until it is saved." },
+    "targets": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["open", "tab", "close", "mode", "panel", "task", "problem", "save", "attach", "status", "target", "ran", "change"],
+      "description": "The press targets the workspace draws, each <name>:<key>: open:<repository>, tab:<path>, close:<path>, mode:<mode>, panel:<tab>, task:<task>, problem:<index>, save (the open file), attach:<environment>, status:<item>, target:<run target>, ran:<index of a run done>, change:<path> (its diff against the commit).",
+      "properties": {
+        "open": { "$ref": "#/$defs/word" }, "tab": { "$ref": "#/$defs/word" }, "close": { "$ref": "#/$defs/word" }, "mode": { "$ref": "#/$defs/word" },
+        "panel": { "$ref": "#/$defs/word" }, "task": { "$ref": "#/$defs/word" }, "problem": { "$ref": "#/$defs/word" }, "save": { "$ref": "#/$defs/word" },
+        "attach": { "$ref": "#/$defs/word" }, "status": { "$ref": "#/$defs/word" }, "target": { "$ref": "#/$defs/word" }, "ran": { "$ref": "#/$defs/word" }, "change": { "$ref": "#/$defs/word" }
+      }
+    },
+    "copies": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["remote", "worktree", "needs"],
+      "description": "The two working copies. Remote: the commit read from the provider, read only, with nothing installed, built, checked out or run. Worktree: a working tree of that commit, made once, the first time an action needs one, and reused; never moved by the branch moving upstream.",
+      "properties": {
+        "remote": { "$ref": "#/$defs/glyphed" },
+        "worktree": { "$ref": "#/$defs/glyphed" },
+        "needs": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "enum": ["edit", "save", "task", "attach"] }, "description": "The actions that make the working tree the first time." }
+      }
+    },
+    "status": {
+      "type": "array",
+      "minItems": 1,
+      "description": "The status line, in order: what will run and where. copy (remote or the working tree), branch, commit (short), changes (unsaved and changed files), location (where tasks run), artifact (what a run would run), target (what Run runs).",
+      "items": { "type": "object", "additionalProperties": false, "required": ["id", "glyph"], "properties": { "id": { "enum": ["copy", "branch", "commit", "changes", "location", "artifact", "target"] }, "glyph": { "$ref": "#/$defs/role" } } }
+    },
+    "editor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["modes", "first", "diff"],
+      "properties": {
+        "modes": {
+          "type": "array",
+          "minItems": 1,
+          "description": "The editor's views of one selection, in order, each with what it needs before it can show it: nothing, a transformed selection, or a runnable artifact. A mode whose need isn't met shows what would meet it.",
+          "items": { "type": "object", "additionalProperties": false, "required": ["id", "glyph", "needs"], "properties": { "id": { "enum": ["source", "circuit", "sej", "preview"] }, "glyph": { "$ref": "#/$defs/role" }, "needs": { "enum": ["nothing", "transformed", "artifact"] } } }
+        },
+        "first": { "enum": ["source", "circuit", "sej", "preview"] },
+        "diff": { "$ref": "#/$defs/glyphed", "description": "A changed file, against the commit: its diff in place of its text." }
+      }
+    },
+    "panel": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "tabs", "first"],
+      "properties": {
+        "id": { "$ref": "#/$defs/word", "description": "The panel the page's look declares (its splitter resizes it, hides it and keeps its size)." },
+        "tabs": { "type": "array", "minItems": 1, "items": { "type": "object", "additionalProperties": false, "required": ["id", "glyph"], "properties": { "id": { "enum": ["terminal", "problems", "output", "tests"] }, "glyph": { "$ref": "#/$defs/role" } } } },
+        "first": { "enum": ["terminal", "problems", "output", "tests"] },
+        "shows": { "type": "object", "additionalProperties": false, "description": "The tab a task's run opens, by the task's kind and whether it held.", "properties": { "held": { "enum": ["terminal", "problems", "output", "tests"] }, "failed": { "enum": ["terminal", "problems", "output", "tests"] } } }
+      }
+    },
+    "tasks": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kinds", "artifact"],
+      "properties": {
+        "kinds": { "type": "array", "minItems": 1, "items": { "type": "object", "additionalProperties": false, "required": ["id", "glyph"], "properties": { "id": { "enum": ["build", "test"] }, "glyph": { "$ref": "#/$defs/role" } } } },
+        "artifact": { "type": "object", "additionalProperties": false, "required": ["task", "exit"], "description": "What supplies the runnable artifact: a run of this task kind that exited so, on the working revision as it stands. A failed run may emit files; they are never what runs.", "properties": { "task": { "enum": ["build"] }, "exit": { "type": "integer" } } }
+      }
+    },
+    "run": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["targets", "first"],
+      "properties": {
+        "targets": { "type": "array", "minItems": 1, "items": { "type": "object", "additionalProperties": false, "required": ["id", "glyph"], "properties": { "id": { "enum": ["original", "circuit", "compare"] }, "glyph": { "$ref": "#/$defs/role" } } } },
+        "first": { "enum": ["original", "circuit", "compare"] }
+      }
+    },
+    "keys": {
+      "type": "array",
+      "description": "The workspace's keys, each a chord and what it presses.",
+      "items": { "type": "object", "additionalProperties": false, "required": ["chord", "press"], "properties": { "chord": { "$ref": "#/$defs/chord" }, "press": { "enum": ["save", "build", "test", "panel"] } } }
+    },
+    "record": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["project"],
+      "description": "Where a pressed part's record is read, for the sidebar: the project's document, {id} the project's.",
+      "properties": { "project": { "type": "string", "minLength": 1 } }
+    },
+    "look": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["commit"],
+      "properties": { "commit": { "type": "integer", "minimum": 4, "maximum": 40, "description": "How many characters of a commit the status line shows." } }
+    }
+  },
+  "$defs": {
+    "word": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+    "role": { "type": "string", "pattern": "^[a-zA-Z][a-zA-Z0-9]*$", "description": "A glyph role of the design's data/glyphs.json." },
+    "glyphed": { "type": "object", "additionalProperties": false, "required": ["glyph"], "properties": { "glyph": { "$ref": "#/$defs/role" } } },
+    "chord": { "type": "object", "additionalProperties": false, "required": ["key"], "properties": { "key": { "type": "string", "minLength": 1 }, "ctrl": { "type": "boolean" }, "shift": { "type": "boolean" } } },
+    "line": { "type": "string" },
+    "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "project": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["about", "id", "repository", "areas", "manifest", "worktree", "dependencies", "toolchain", "tasks", "environment", "runs"],
+      "description": "A project as the workspace works on it: every fact recorded, never typed. Paths outside the working copy read <workspace>.",
+      "properties": {
+        "$schema": { "type": "string" },
+        "about": { "type": "string", "minLength": 1 },
+        "id": { "$ref": "#/$defs/word" },
+        "repository": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "org", "provider", "capability", "private", "language", "ref", "commit", "message", "author", "committed", "taken", "by", "files", "kept"],
+          "description": "The repository at the commit its ref resolved to, as the read-only provider gave it: every tracked path, and each file's content kept by digest.",
+          "properties": {
+            "id": { "type": "string", "minLength": 1 }, "org": { "type": "string", "minLength": 1 }, "provider": { "type": "string", "minLength": 1 }, "capability": { "$ref": "#/$defs/word" },
+            "private": { "type": "boolean" }, "language": { "type": "string", "minLength": 1 }, "ref": { "type": "string", "minLength": 1 },
+            "commit": { "type": "string", "pattern": "^[0-9a-f]{40}$" }, "message": { "type": "string" }, "author": { "type": "string" }, "committed": { "type": "string", "format": "date-time" },
+            "taken": { "type": "string", "format": "date" }, "by": { "type": "string", "minLength": 1 },
+            "files": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "minLength": 1 } },
+            "kept": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["path", "kept", "digest"], "properties": { "path": { "type": "string" }, "kept": { "type": "string" }, "digest": { "$ref": "#/$defs/digest" } } } }
+          }
+        },
+        "areas": {
+          "type": "array",
+          "minItems": 1,
+          "description": "Where every tracked file is placed, as the explorer draws it: the first area whose pattern its path matches, with that area's glyph and word.",
+          "items": { "type": "object", "additionalProperties": false, "required": ["id", "word", "glyph", "match"], "properties": { "id": { "$ref": "#/$defs/word" }, "word": { "type": "string", "minLength": 1 }, "glyph": { "$ref": "#/$defs/role" }, "match": { "type": "string", "minLength": 1 } } }
+        },
+        "manifest": { "type": "string", "minLength": 1, "description": "The file that declares the project's tasks and toolchain." },
+        "worktree": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["folder", "location", "commands", "output", "from"],
+          "description": "How the working tree is made: once, at the resolved commit, never the branch's head.",
+          "properties": { "folder": { "type": "string" }, "location": { "enum": ["local", "cloud"] }, "commands": { "type": "array", "minItems": 1, "items": { "type": "string" } }, "output": { "type": "array", "items": { "$ref": "#/$defs/line" } }, "from": { "type": "string", "minLength": 1 } }
+        },
+        "dependencies": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["command", "lock", "output", "untracked", "from"],
+          "description": "How the dependencies were resolved before the first task, and the lock they were resolved to.",
+          "properties": {
+            "command": { "type": "string" },
+            "lock": { "type": "object", "additionalProperties": false, "required": ["path", "tracked", "digest", "entries", "resolved"], "properties": { "path": { "type": "string" }, "tracked": { "type": "boolean" }, "digest": { "$ref": "#/$defs/digest" }, "entries": { "type": "integer", "minimum": 0 }, "resolved": { "type": "string" } } },
+            "output": { "type": "array", "items": { "$ref": "#/$defs/line" } },
+            "untracked": { "type": "array", "items": { "type": "string" }, "description": "What resolving leaves in the working tree that git doesn't track." },
+            "from": { "type": "string", "minLength": 1 }
+          }
+        },
+        "toolchain": { "type": "array", "minItems": 1, "items": { "type": "object", "additionalProperties": false, "required": ["id", "version", "from"], "properties": { "id": { "type": "string" }, "version": { "type": "string" }, "from": { "type": "string" } } } },
+        "tasks": { "type": "array", "minItems": 1, "items": { "type": "object", "additionalProperties": false, "required": ["id", "kind", "script", "runs", "command"], "properties": { "id": { "$ref": "#/$defs/word" }, "kind": { "enum": ["build", "test"] }, "script": { "type": "string" }, "runs": { "type": "string" }, "command": { "type": "string" } } } },
+        "environment": {
+          "type": "array",
+          "description": "What the workspace supplies outside the tracked source: a file the project names but doesn't hold, with its text and digest. Attaching one changes the effective configuration, never the repository.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "path", "named", "text", "digest", "from"],
+            "properties": {
+              "id": { "$ref": "#/$defs/word" }, "path": { "type": "string" },
+              "named": { "type": "object", "additionalProperties": false, "required": ["file", "line", "as"], "properties": { "file": { "type": "string" }, "line": { "type": "integer", "minimum": 1 }, "as": { "type": "string" } } },
+              "text": { "type": "string" }, "digest": { "$ref": "#/$defs/digest" }, "from": { "type": "string", "minLength": 1 }
+            }
+          }
+        },
+        "runs": {
+          "type": "array",
+          "minItems": 1,
+          "description": "Every run a press of a task can play: the run of that task whose environment is what is attached.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "task", "with", "exit", "output", "diagnostics", "emitted", "from"],
+            "properties": {
+              "id": { "$ref": "#/$defs/word" }, "task": { "$ref": "#/$defs/word" },
+              "with": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/word" } },
+              "exit": { "type": "integer" },
+              "output": { "type": "array", "items": { "$ref": "#/$defs/line" } },
+              "diagnostics": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["code", "severity", "says", "file", "line", "reported"], "properties": { "code": { "type": "string" }, "severity": { "enum": ["error", "warning"] }, "says": { "type": "string" }, "file": { "type": "string" }, "line": { "type": "integer", "minimum": 1 }, "column": { "type": "integer", "minimum": 1 }, "reported": { "type": "boolean", "description": "Whether the tool printed the position; else the workspace placed it where the file names what the diagnostic is about." } } } },
+              "emitted": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["path", "digest", "bytes"], "properties": { "path": { "type": "string" }, "digest": { "$ref": "#/$defs/digest" }, "bytes": { "type": "integer", "minimum": 0 }, "kept": { "type": "string" } } } },
+              "tests": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["file", "name", "line", "passed"], "properties": { "file": { "type": "string" }, "name": { "type": "string" }, "line": { "type": "integer", "minimum": 1 }, "passed": { "type": "boolean" } } } },
+              "from": { "type": "string", "minLength": 1 }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -4,7 +4,8 @@
  * styles/circuit.css) from the bundle alone, and the state each beat leaves. Every circuit is circuit maintenance's drawing of an SEJ source
  * the writer wrote (layoutCircuit, drawCircuit), lit by a run of the shared engine (lightsOf). Every word is data/surface.json's.
  *
- * Five views, narrow and deep: Estate (the organization, a chip for every repository), Repository (its files accounted for and its ways in,
+ * Six views, narrow and deep: Estate (the organization, a chip for every repository), Work (a repository opened to work in, as an engineer
+ * works in an IDE: js/work.js, from circuit maintenance's workspace engine), Repository (its files accounted for and its ways in,
  * each a circuit, bound to the capability they share), Inspect (the original, the circuit and the SEJ as one selection), Modules (the
  * responsibilities as circuits, the proposals tied on them) and Verify (the cases over the circuit, original against circuit, tie by tie).
  *
@@ -18,9 +19,11 @@ import { lightsOf } from '../../circuit-maintenance/js/lights.js';
 import { preview as sejPreview } from '../../circuit-maintenance/js/sej.js';
 import { revealOfDoc, linkedRevealHtmlOf, stripOfSources, stripHtmlOf } from '../../circuit-maintenance/js/sej-strip.js';
 import { specOfPart } from '../../circuit-maintenance/js/feature.js';
-import { paintOf, lineOf, inlineOf } from '../../coding-agent/js/syntax.js';
+import { paintOf, lineOf, inlineOf, editOf } from '../../coding-agent/js/syntax.js';
 import { namedLayout } from '../../frontend-kernel/js/meaning.js';
 import { pressOf, recordOf, shownOf, targetsOf, viewOf } from '../../circuit-maintenance/js/explorer.js';
+import { copyOf as workCopy, fieldOf as workField, opened as workOpened, pressOf as workPress, problemsOf as workProblems, projectOf as workProject, stateOf as workState, targetsOf as workTargets } from '../../circuit-maintenance/js/workspace.js';
+import { workEvidence, workPage, workRecord } from './work.js';
 import GL from '../data/glyphs.json' with { type: 'json' };
 
 export const esc = (/** @type {any} */ v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -38,6 +41,7 @@ export function initial(D, id) {
     writing: st.writing ?? D.roles.first, source: D.writings[D.roles.first].root, sel: /** @type {string | null} */ (null), line: /** @type {number | null} */ (null),
     proposed: !!st.proposed, decisions: /** @type {Record<string, string>} */ ({ ...(st.decisions ?? {}) }), ran: /** @type {string[]} */ ([...(st.ran ?? [])]),
     [D.explorer.panel.shown]: st[D.explorer.panel.shown] ?? true, open: /** @type {string[]} */ ([]), shut: /** @type {string[]} */ ([]),
+    [D.workspace.doc.state]: st.work ? { ...workOpened(D.workspace.doc, workProject(D, D.workspace.doc)), ...st.work } : null,
     kase: /** @type {string | null} */ (null), tie: /** @type {string | null} */ (null), learned: !!st.learned, authorized: false, replaced: false, pick: /** @type {string | null} */ (null), quiet: false, focus: /** @type {string | null} */ (null),
   };
 }
@@ -69,9 +73,18 @@ function reached(D, s) {
 
 /** The state after a target is pressed. @param {any} D @param {any} s @param {string} t */
 export function apply(D, s, t) {
-  // The explorer's presses are its engine's, from its document: what changes, and whose record the sidebar shows.
-  const ex = pressOf(D, D.explorer, s, t);
-  if (ex) return { ...s, ...ex.state, ...(ex.select === undefined ? {} : { focus: ex.select, dock: ex.select ? true : s.dock, quiet: false }) };
+  // The workspace's presses are its engine's, from its document (circuit maintenance's js/workspace.js): what changes, and whose record
+  // the sidebar shows. Opening a repository to work in takes the page to Work.
+  const WX = D.workspace.doc, ws = workPress(D, WX, s, t);
+  if (ws) return { ...s, ...ws.state, ...(ws.select === undefined ? {} : { focus: ws.select, dock: ws.select ? true : s.dock, quiet: false }), ...(t.startsWith(`${WX.targets.open}:`) ? { view: 'work', focus: null } : {}) };
+  // The explorer's presses are its engine's, from its document: what changes, whose record the sidebar shows, and the file the editor opens.
+  const ex = pressOf(D, exDoc(D, s), exState(D, s), t);
+  if (ex) {
+    let x = { ...s, ...ex.state, ...(ex.select === undefined ? {} : { focus: ex.select, dock: ex.select ? true : s.dock, quiet: false }) };
+    const o = ex.open ? workPress(D, WX, x, `${WX.targets.tab}:${ex.open}`) : null;
+    if (o) x = { ...x, ...o.state };
+    return x;
+  }
   const [kind, ...rest] = t.split(':'), id = rest.join(':');
   switch (kind) {
     case 'agent': return { ...s, dock: !s.dock };
@@ -106,6 +119,31 @@ export function apply(D, s, t) {
 }
 /** @param {any} s @param {string} t @param {string} text */
 export const typeIn = (s, t, text) => ({ ...s, form: { ...s.form, [t.replace(/^input:/, '')]: text } });
+/**
+ * What a beat types leaves in its field: the text itself, else added to what the field holds (append), else put in after the first place the
+ * field holds the anchor (after), as a person puts the caret there and types. A file's field holds the file as the editor has it.
+ * @param {any} D @param {any} s @param {any} a
+ */
+export function typedOf(D, s, a) {
+  const name = String(a.type).replace(/^input:/, ''), WX = D.workspace.doc, W = workState(WX, s);
+  const file = W ? workProject(D, WX).repository.files.find((/** @type {string} */ p) => workField(WX, p) === name) : null;
+  const was = String(s.form[name] ?? (file ? (W.saved[file] ?? workProject(D, WX).repository.kept.find((/** @type {any} */ k) => k.path === file).text) : ''));
+  if (a.after != null) { const i = was.indexOf(a.after); if (i < 0) throw new Error(`${a.type}: the field holds no ${a.after}`); return was.slice(0, i + a.after.length) + a.text + was.slice(i + a.after.length); }
+  return a.append ? was + a.text : a.text;
+}
+/** Whether Work in it stands for a repository's record: the foundry holds its project, and it isn't the one open on Work. @param {any} D @param {any} s @param {string} focus */
+const workable = (D, s, focus) => { const WX = D.workspace.doc, id = workProject(D, WX).repository.id; return s.focus === focus && focus === `repo:${id}` && !(s.view === 'work' && workState(WX, s)?.repo === id); };
+/** The explorer's document on this view: the working copy's on Work, else the reading's. @param {any} D @param {any} s */
+export const exDoc = (D, s) => (s.view === 'work' ? D.workspace.explorer : D.explorer);
+/**
+ * The state the explorer reads on this view: on Work, the workspace's with what the working copy changed and what the last build found,
+ * by file, so the rows it names are marked. @param {any} D @param {any} s
+ */
+export function exState(D, s) {
+  const WX = D.workspace.doc, W = workState(WX, s);
+  if (s.view !== 'work' || !W) return s;
+  return { ...s, [WX.state]: { ...W, changed: workCopy(D, WX, s).changed, problems: workProblems(D, WX, s).map((d) => d.file) } };
+}
 /** The first case a writing differs on. @param {any} D @param {string} w */
 const firstDiffer = (D, w) => D.parity[w]?.differ[0] ?? null;
 
@@ -119,7 +157,7 @@ export function seek(D, id, k) {
       if (!t) continue;
       if (!targets(D, s).has(t)) { const v = viaOf(D, s, t); if (v) s = apply(D, s, v); }
       if (a.click) s = apply(D, s, a.click);
-      else if (a.type) s = typeIn(s, a.type, a.text);
+      else if (a.type) s = typeIn(s, a.type, typedOf(D, s, a));
     }
   }
   return { ...s, at: k };
@@ -169,7 +207,15 @@ export function targets(D, s) {
     if (s.focus === `repo:${D.repository.id}` && s.read) out.add(`open:${D.repository.id}`);
   }
   if (s.focus) out.add('close');
-  for (const x of targetsOf(D, D.explorer, s)) out.add(x);
+  for (const x of targetsOf(D, exDoc(D, s), exState(D, s))) out.add(x);
+  // A repository the foundry holds a project for can be opened to work in, from its record in the sidebar.
+  const WP = workProject(D, D.workspace.doc);
+  if (workable(D, s, `repo:${WP.repository.id}`)) out.add(`${D.workspace.doc.targets.open}:${WP.repository.id}`);
+  if (s.view === 'work') {
+    for (const x of workTargets(D, D.workspace.doc, s)) out.add(x);
+    const W = workState(D.workspace.doc, s);
+    if (W?.file) out.add(`input:${workField(D.workspace.doc, W.file)}`);
+  }
 
   if (s.view === 'repository') { out.add('close'); for (const a of D.repository.areas) out.add(`area:${a.id}`); for (const w of D.repository.ways) out.add(`way:${w.id}`); out.add(`chip:${D.writings[D.roles.first].root}`); for (const o of D.repository.operations) out.add(`op:${o.op}`); out.add(`dep:${D.repository.depends.repository}`); }
   if (s.view === 'inspect') {
@@ -338,12 +384,14 @@ function measuresOf(D, s) {
 function top(D, s) {
   const B = Object.fromEntries(D.shell.bar.map((/** @type {any} */ b) => [b.id, b])), p = place(D), v = D.surface.views.find((/** @type {any} */ x) => x.id === s.view);
   const crumbs = [`<span class="crumb">${icon(p.glyph)}<span>${esc(p.label)}</span></span>`, `<span class="crumb">${icon(GL.estate)}<span>${esc(D.org.id)}</span></span>`];
-  if (s.view !== 'estate') crumbs.push(btn('view:repository', `${icon(GL.repository)}<span>${esc(D.repository.id)}</span>`, 'crumb'));
+  const WW = workState(D.workspace.doc, s);
+  if (s.view === 'work' && WW) crumbs.push(`<span class="crumb">${icon(GL.repository)}<span>${esc(WW.repo)}</span></span>`);
+  else if (s.view !== 'estate' && s.view !== 'work') crumbs.push(btn('view:repository', `${icon(GL.repository)}<span>${esc(D.repository.id)}</span>`, 'crumb'));
   crumbs.push(`<span class="crumb here">${icon(v.glyph)}<span>${esc(v.label)}</span></span>`);
   return `<header class="top"><span class="brand">${icon(B.brand.glyph)}<b>${esc(B.brand.label)}</b><span>${esc(D.surface.shell.client)}</span></span>`
     + `<nav class="crumbs" aria-label="${esc(D.shell.trail.label)}">${crumbs.join(`<i class="sep">${icon(GL.trail)}</i>`)}</nav>`
     + `<div class="top-acts">${guide(B.environment.glyph, B.environment.label, B.environment.about)}`
-    + (s[D.explorer.panel.when] ? btn(D.explorer.targets.toggle, `${icon(GL.explorer)}<span>${esc(D.surface.explorer.show)}</span>`, `tb${s[D.explorer.panel.shown] ? ' on' : ''}`, D.surface.explorer.showAbout) : '')
+    + (s[exDoc(D, s).panel.when] ? btn(exDoc(D, s).targets.toggle, `${icon(GL.explorer)}<span>${esc(D.surface.explorer.show)}</span>`, `tb${s[exDoc(D, s).panel.shown] ? ' on' : ''}`, D.surface.explorer.showAbout) : '')
     + btn('agent', `${icon(B.agent.glyph)}<span>${esc(B.agent.label)}</span>`, `tb${s.dock ? ' on' : ''}`, B.agent.about)
     + btn('theme', `${icon(B.theme.glyph)}<span class="sr">${esc(B.theme.label)}</span>`, 'tb icon-only', B.theme.label) + `</div></header>`;
 }
@@ -459,6 +507,9 @@ function focusEvidence(D, s) {
   const repos = D.org.lanes.flatMap((/** @type {any} */ l) => l.repositories);
   const out = [];
   let title = key, sub = '', g = GL.code;
+  // A part of the workspace pressed: the record the engine reads it from, whole, at its pointer.
+  const wr = workRecord(D, s, String(s.focus));
+  if (wr) return `<section class="fy-evidence" aria-label="${esc(E.aria)}">${head(wr.glyph, wr.label, wr.title)}${block(D, E.record, wr.members, wr.pointer)}</section>`;
   if (kind === 'repo') {
     const r = repos.find((/** @type {any} */ x) => (x.name ?? `@${x.at}`) === key);
     const { at, ...record } = r;
@@ -466,6 +517,8 @@ function focusEvidence(D, s) {
     title = r.name ?? D.surface.estate.private; sub = `data/org.json /repositories/${at}`; g = r.name ? GL.repository : GL.private;
     out.push(block(D, E.record, record, sub), process(D.org, 'data/org.json'));
     out.push(block(D, E.readBy, lane.profiles.map((/** @type {any} */ p) => ({ id: p.id, word: p.word, from: `data/rules.json /profiles/${p.at}` }))));
+    const WP = workProject(D, D.workspace.doc);
+    if (workable(D, s, `repo:${r.name}`)) out.push(block(D, E.work, { ref: WP.repository.ref, commit: WP.repository.commit, files: WP.repository.files.length, tasks: WP.tasks.map((/** @type {any} */ x) => x.command) }, `data/projects/${WP.id}.json`), `<span class="opts">${btn(`${D.workspace.doc.targets.open}:${WP.repository.id}`, `${icon(GL.work)}<span>${esc(D.surface.work.open)}</span>`, 'act primary', D.surface.work.openAbout)}</span>`);
     if (r.name === R.id && s.read) out.push(block(D, E.read, { commit: R.commit, files: R.files, ways: R.ways.length, operations: R.operations.length }, `data/repos/${R.id}.json`), process(R, `data/repos/${R.id}.json`), `<span class="opts">${btn(`open:${R.id}`, `${icon(GL.repository)}<span>${esc(E.open)}</span>`, 'act primary')}</span>`);
   } else if (kind === 'lane') {
     const l = D.org.lanes.find((/** @type {any} */ x) => (x.language ?? 'none') === key);
@@ -500,12 +553,13 @@ function focusEvidence(D, s) {
     title = key; g = GL.test; sub = 'data/cases.json /cases/*/from/test';
     out.push(block(D, E.test, ks.map((/** @type {any} */ k) => ({ case: k.id, lines: k.from.lines, original: k.original })), sub));
     for (const k of ks) { const ls = []; for (let l = k.from.lines[0]; l <= k.from.lines[1]; l++) ls.push(l); out.push(`<pre class="sej-out fy-orig">${ls.map((l) => `<span class="fy-ln">${l}</span> ${lineOf(D, D.subject.language, D.code.test.lines[l - 1] ?? '')}`).join('\n')}</pre>`); }
-  } else if (kind === D.explorer.targets.file || kind === D.explorer.targets.folder) {
-    // A row of the explorer: the record its press shows, from the explorer's document (circuit maintenance's explorer engine).
-    const x = /** @type {any} */ (recordOf(D, D.explorer, String(s.focus)));
+  } else if (kind === exDoc(D, s).targets.file || kind === exDoc(D, s).targets.folder) {
+    // A row of the explorer: the record its press shows, from the explorer's document on this view (circuit maintenance's explorer engine).
+    const x = /** @type {any} */ (recordOf(D, exDoc(D, s), String(s.focus)));
     title = x.title; g = x.glyph ?? GL.folder; sub = x.pointer;
     out.push(block(D, x.kind === 'file' ? E.file : E.folder, x.members, x.pointer));
-    const area = x.kind === 'file' ? R.areas.find((/** @type {any} */ a) => a.id === x.members.area) : null;
+    if (s.view === 'work') { const P = workProject(D, D.workspace.doc), a = x.kind === 'file' ? P.areas.find((/** @type {any} */ y) => y.id === x.members.area) : null; if (a) out.push(block(D, E.rule, a, `data/projects/${P.id}.json /areas/${P.areas.indexOf(a)}`)); }
+    const area = x.kind === 'file' && s.view !== 'work' ? R.areas.find((/** @type {any} */ a) => a.id === x.members.area) : null;
     if (area) out.push(block(D, E.rule, { id: area.id, match: area.match, becomes: area.becomes }, `data/accounting.json /areas/${area.at}`));
     out.push(process(x.of, x.listing));
     if (x.content.length) out.push(`<div class="fy-ev"><p class="fy-q">${esc(E.content)} <code>${esc(x.members.kept?.at ?? key)}</code></p><pre class="sej-out fy-orig">${x.content.map((/** @type {string} */ l, /** @type {number} */ j) => `<span class="fy-ln">${j + 1}</span> ${lineOf(D, languageOf(D, key), l)}`).join('\n')}</pre></div>`);
@@ -744,6 +798,8 @@ function dock(D, s) {
  * @param {any} D @param {any} e { kind, … }
  */
 function turnEvidence(D, e) {
+  const we = workEvidence(D, e, parts);
+  if (we) return we;
   const K = D.surface.evidence.kinds[e.kind];
   /** @type {any} */ let v = null;
   if (e.kind === 'lanes') v = Object.fromEntries(D.org.lanes.map((/** @type {any} */ l) => [l.language ?? 'none', l.reads ? { repositories: l.repositories.length, readBy: l.reads } : l.repositories.length]));
@@ -760,6 +816,8 @@ function turnEvidence(D, e) {
 
 // ------------------------------------------------------------------ the explorer: the repository's files, on the right, as VS Code draws its tree
 
+/** The view's small parts, for the work page (js/work.js), which draws with them. */
+const parts = { esc, btn, icon, guide: (/** @type {any[]} */ ...a) => guide(...a), json: (/** @type {any} */ D, /** @type {any} */ v) => json(D, v), paint: paintOf, line: lineOf, edit: editOf, languageOf: (/** @type {any} */ D, /** @type {string} */ p) => languageOf(D, p) };
 /** The language a file reads in, by its extension, as the app's language profiles give it. @param {any} D @param {string} p */
 const languageOf = (D, p) => Object.entries(D.languages).find(([, L]) => (/** @type {any} */ (L).extensions ?? []).some((/** @type {string} */ x) => p.endsWith(x)))?.[0] ?? D.subject.language;
 
@@ -769,7 +827,7 @@ const languageOf = (D, p) => Object.entries(D.languages).find(([, L]) => (/** @t
  * @param {any} D @param {any} s
  */
 function explorer(D, s) {
-  const X = D.explorer, W = D.surface.explorer, V = viewOf(D, X, s, GL), C = X.row.states;
+  const X = exDoc(D, s), W = D.surface.explorer, V = viewOf(D, X, exState(D, s), GL), C = X.row.states;
   const part = (/** @type {any} */ r) => (/** @type {Record<string, () => string>} */ ({
     twistie: () => (r.twistie ? icon(r.twistie) : ''),
     glyph: () => icon(r.glyph),
@@ -792,6 +850,7 @@ function explorer(D, s) {
 
 /** @param {any} D @param {any} s */
 function page(D, s) {
+  if (s.view === 'work') return workPage(D, s, parts);
   if (s.view === 'repository') return s.read ? repositoryPage(D, s) : lens('info', GL.repository, D.surface.repository.none, D.surface.repository.noneLine, '', 'fy-page');
   if (s.view === 'inspect') return s.read ? inspectPage(D, s) : lens('info', GL.inspect, D.surface.inspect.none, D.surface.inspect.noneLine, '', 'fy-page');
   if (s.view === 'modules') return s.read ? modulesPage(D, s) : lens('info', GL.modules, D.surface.modules.title, D.surface.inspect.noneLine, '', 'fy-page');
@@ -801,6 +860,6 @@ function page(D, s) {
 
 /** The whole page. @param {any} D @param {any} s */
 export function shellHtml(D, s) {
-  const tree = shownOf(D.explorer, s);
+  const tree = shownOf(exDoc(D, s), s);
   return `<div id="fy" class="app fy-app">${top(D, s)}${viewbar(D, s)}<main class="stage fy-stage${tree ? ' has-tree' : ''}${s.dock ? ' has-dock' : ''}">${page(D, s)}${tree ? explorer(D, s) : ''}${s.dock ? dock(D, s) : ''}</main></div>`;
 }

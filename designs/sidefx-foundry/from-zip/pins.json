@@ -1,0 +1,16 @@
+{
+  "source/index.ts": "sha256:eb56798122534f4c78c3ec5b8e8787cad39275f68b954020f28caa2936512539",
+  "source/index.js": "sha256:168ee74fdda08f0e5739a6f011dce3fb505ddde6ceb22d0c8bb8079c91b4c6b9",
+  "runtime/kernel.mjs": "sha256:a7f398a21b02973e39eb471a45a40100776c14b30ab8443aca425a99ec1f4db0",
+  "runtime/profile.json": "sha256:bd5748e32cbfb6536253ab8e772ec2dabbd0693b957f87ed15425b42c714695f",
+  "program.sej.json": "sha256:7686c254b4f75f14228e446954bc46ee85f1dd893c6c11a4fb54e6ced62c82f4",
+  "node.sej.json": "sha256:c0fc59e1329d73b6f2ed01fc492b83fe2568473b7edef733dd3e7ed2d2888834",
+  "rules.json": "sha256:3c9bb638ab20669f4a69c4b2fe7c24a4bc18e0d6bfa0736078a1206438fcdc1c",
+  "hosts.mjs": "sha256:74f6c8e2ffa10c4fad31f179168874a991a95a9b38c05ea3b14e1ee23539c677",
+  "cases.json": "sha256:8a60094fc2474e15d3d25ac474e8e5c36715d76d1e58adeab160e1f0954d34a2",
+  "app.mjs": "sha256:8c83692699f2d3147dbba6df3062fb6ed874c60c76f68acb3b15d1a051738533",
+  "frame.html": "sha256:8897e63c9eb9294fb36dbcac157a8c11e50603eefaa1de636a0f5ec7b51f244e",
+  "runtime/semantic-transformation-evaluator.mjs": "sha256:faaa95c113320e8f5edd73a52653716ba1bd8f28f92d48e6ee7eff92c249c2fd",
+  "runtime/native-mechanic-primitives.mjs": "sha256:36329d72fa51fc29591433ee00c364eb7a42a54693f1a91c6f547aef3001b580",
+  "runtime/semantic-transformation-program.mjs": "sha256:5d27bd8cf65a41713e35164921f46964c9e8bea5f75d5fc39daeb3ac922cf890"
+}

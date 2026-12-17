@@ -1,0 +1,159 @@
+{
+  "$schema": "../../../circuit-maintenance/contracts/workspace.draft.schema.json#/$defs/project",
+  "about": "The first pilot of working in a repository, its record whole: the repository as the read-only provider gave it, the working copy made for it, the toolchain the manifest declares, each task, and every run the scenes play, each with the output it printed, its diagnostics, its exit and what it emitted. Every run is recorded evidence: measured on 2026-12-17 in a working copy of the pinned commit, where the pilot's receipts (17 December 2026, the brief seriously-sidefx-is-an-engineering-environment.md) agree, and never typed. Paths outside the working copy read <workspace>.",
+  "id": "tiny-svg-editor",
+  "repository": {
+    "id": "tiny-svg-editor",
+    "org": "BPMSoftwareSolutions",
+    "provider": "github",
+    "capability": "read-source-repository",
+    "private": false,
+    "language": "TypeScript",
+    "ref": "main",
+    "commit": "fe49bb40c12d551e304fd48560f25be55365f81c",
+    "message": "chore: initial import from packages/svg-editor",
+    "author": "github-actions[bot]",
+    "committed": "2025-10-04T14:39:29Z",
+    "taken": "2026-12-17",
+    "by": "git ls-files at the pinned commit",
+    "files": [".github/workflows/release.yml", "README.md", "package.json", "src/index.ts", "test/index.test.ts", "tsconfig.build.json", "vitest.config.ts"],
+    "kept": [
+      { "path": ".github/workflows/release.yml", "kept": "data/code/tiny-svg-editor/.github/workflows/release.yml", "digest": "sha256:a26f006a32e5c8744f8c028ef016e5e5ede14f49433e36e9803a8b59704110cb" },
+      { "path": "README.md", "kept": "data/code/tiny-svg-editor/README.md", "digest": "sha256:812228e916b2e4d87b6873970b7df6a5c0355054ab6f093c31766e58893dbc8a" },
+      { "path": "package.json", "kept": "data/code/tiny-svg-editor/package.json", "digest": "sha256:4220f5a8e2d6fb80cb590c621f720ec29eecb86f4df7b7ce973b4bb425e20e88" },
+      { "path": "src/index.ts", "kept": "data/code/tiny-svg-editor/src/index.ts", "digest": "sha256:eb56798122534f4c78c3ec5b8e8787cad39275f68b954020f28caa2936512539" },
+      { "path": "test/index.test.ts", "kept": "data/code/tiny-svg-editor/test/index.test.ts", "digest": "sha256:855cec1e8ba1a0a3bd198063ff44bf17613f977925c70ffbe05cdad583bf6215" },
+      { "path": "tsconfig.build.json", "kept": "data/code/tiny-svg-editor/tsconfig.build.json", "digest": "sha256:f5412f300ca9b620a6773edbede9cf027d95d2a722ea9395552c8f12d0019ca9" },
+      { "path": "vitest.config.ts", "kept": "data/code/tiny-svg-editor/vitest.config.ts", "digest": "sha256:fb1eb8d4146abff384bf9f7d3d505a78fc41374a7b8b91ec6a191456eed9e3b4" }
+    ]
+  },
+  "areas": [
+    { "id": "source", "word": "Source", "glyph": "code", "match": "^src/" },
+    { "id": "tests", "word": "Tests", "glyph": "test", "match": "^test/" },
+    { "id": "automation", "word": "Automation", "glyph": "automation", "match": "^\\.github/" },
+    { "id": "docs", "word": "Documentation", "glyph": "docs", "match": "\\.md$" },
+    { "id": "build", "word": "Build and configuration", "glyph": "config", "match": "^[^/]+\\.(json|ts)$" }
+  ],
+  "manifest": "package.json",
+  "worktree": {
+    "folder": "<workspace>/work/tiny-svg-editor",
+    "location": "local",
+    "commands": [
+      "git clone --no-checkout --config core.autocrlf=false https://github.com/BPMSoftwareSolutions/tiny-svg-editor.git <workspace>/work/tiny-svg-editor",
+      "git checkout --detach fe49bb40c12d551e304fd48560f25be55365f81c"
+    ],
+    "output": [
+      "Cloning into '<workspace>/work/tiny-svg-editor'...",
+      "HEAD is now at fe49bb4 chore: initial import from packages/svg-editor"
+    ],
+    "from": "the pilot's receipt rebuild.log, and measured 2026-12-17"
+  },
+  "dependencies": {
+    "command": "npm ci --ignore-scripts --no-audit --no-fund",
+    "lock": { "path": "package-lock.json", "tracked": false, "digest": "sha256:df6e3d63706dc2fb4fe24ab8d2f264e80c1d5f8de5744d3195ba46d42056d84e", "entries": 222, "resolved": "from package.json's ranges, the repository keeping no lock of its own" },
+    "output": [
+      "npm warn deprecated eslint@9.39.5: This version is no longer supported. Please see https://eslint.org/version-support for other options.",
+      "",
+      "added 174 packages in 2s"
+    ],
+    "untracked": ["node_modules/", "package-lock.json"],
+    "from": "the pilot's receipt rebuild.log, the lock measured 2026-12-17"
+  },
+  "toolchain": [
+    { "id": "node", "version": "20.19.0", "from": "the workspace's host" },
+    { "id": "npm", "version": "10.2.5", "from": "the workspace's host" },
+    { "id": "typescript", "version": "5.9.3", "from": "package-lock.json, resolving ^5.6.0" },
+    { "id": "vitest", "version": "2.1.9", "from": "package-lock.json, resolving ^2.0.0" },
+    { "id": "jsdom", "version": "27.4.0", "from": "package-lock.json, resolving ^27.0.0" }
+  ],
+  "tasks": [
+    { "id": "build", "kind": "build", "script": "build", "runs": "tsc -p tsconfig.build.json", "command": "npm run build" },
+    { "id": "test", "kind": "test", "script": "test", "runs": "vitest run", "command": "npm test" }
+  ],
+  "environment": [
+    {
+      "id": "workspace-tsconfig",
+      "path": "<workspace>/tsconfig.json",
+      "named": { "file": "tsconfig.build.json", "line": 2, "as": "../../tsconfig.json" },
+      "text": "{\"compilerOptions\":{\"target\":\"ES2022\",\"module\":\"ESNext\",\"moduleResolution\":\"Bundler\",\"strict\":true,\"skipLibCheck\":true,\"noEmitOnError\":true}}",
+      "digest": "sha256:40fe6afffcc7ad790bd847ff3f865e950cdbaae60cd38f2ff91cc60fe77cd992",
+      "from": "the pilot's source/base.json"
+    }
+  ],
+  "runs": [
+    {
+      "id": "build-clean",
+      "task": "build",
+      "with": [],
+      "exit": 2,
+      "output": [
+        "",
+        "> tiny-svg-editor@0.1.0 build",
+        "> tsc -p tsconfig.build.json",
+        "",
+        "error TS5083: Cannot read file '<workspace>/tsconfig.json'."
+      ],
+      "diagnostics": [
+        { "code": "TS5083", "severity": "error", "says": "Cannot read file '<workspace>/tsconfig.json'.", "file": "tsconfig.build.json", "line": 2, "reported": false }
+      ],
+      "emitted": [
+        { "path": "dist/index.d.ts", "digest": "sha256:55eb44bdc2182c028626cf4f8b7cf26970002b337e0e0f1b640387cd5cdf9e78", "bytes": 781 },
+        { "path": "dist/index.d.ts.map", "digest": "sha256:1e67d80f75c8b775b1c84571be3cb1f99859eb99e18b87704f2be4f4a821d411", "bytes": 383 },
+        { "path": "dist/index.js", "digest": "sha256:a52a0dd893067662ea049d380fc761b31d347705b3a00128f52f743e2ea7457a", "bytes": 1427, "kept": "data/builds/tiny-svg-editor/build-clean/dist/index.js" },
+        { "path": "dist/index.js.map", "digest": "sha256:204d02c4a66a45c84f23217625f1f426a7578654eefa4d7338c0c3028dc2a3db", "bytes": 1095 }
+      ],
+      "from": "measured 2026-12-17; the pilot's receipt first-build.log prints the same error"
+    },
+    {
+      "id": "build-configured",
+      "task": "build",
+      "with": ["workspace-tsconfig"],
+      "exit": 0,
+      "output": [
+        "",
+        "> tiny-svg-editor@0.1.0 build",
+        "> tsc -p tsconfig.build.json",
+        ""
+      ],
+      "diagnostics": [],
+      "emitted": [
+        { "path": "dist/index.d.ts", "digest": "sha256:55eb44bdc2182c028626cf4f8b7cf26970002b337e0e0f1b640387cd5cdf9e78", "bytes": 781 },
+        { "path": "dist/index.d.ts.map", "digest": "sha256:1e67d80f75c8b775b1c84571be3cb1f99859eb99e18b87704f2be4f4a821d411", "bytes": 383 },
+        { "path": "dist/index.js", "digest": "sha256:168ee74fdda08f0e5739a6f011dce3fb505ddde6ceb22d0c8bb8079c91b4c6b9", "bytes": 1115, "kept": "data/builds/tiny-svg-editor/build-configured/dist/index.js" },
+        { "path": "dist/index.js.map", "digest": "sha256:48c1ec37780dfe1b29685065ecc5940643467eceb6a376b5e087463444621e07", "bytes": 1003 }
+      ],
+      "from": "measured 2026-12-17; dist/index.js is the digest the pilot pinned (pins.json)"
+    },
+    {
+      "id": "test",
+      "task": "test",
+      "with": [],
+      "exit": 0,
+      "output": [
+        "",
+        "> tiny-svg-editor@0.1.0 test",
+        "> vitest run",
+        "",
+        "",
+        " RUN  v2.1.9 <workspace>/work/tiny-svg-editor",
+        "",
+        " ✓ test/index.test.ts (4 tests) 19ms",
+        "",
+        " Test Files  1 passed (1)",
+        "      Tests  4 passed (4)",
+        "   Start at  09:28:09",
+        "   Duration  1.55s (transform 76ms, setup 0ms, collect 38ms, tests 19ms, environment 872ms, prepare 228ms)",
+        ""
+      ],
+      "diagnostics": [],
+      "emitted": [],
+      "tests": [
+        { "file": "test/index.test.ts", "name": "sets attributes", "line": 13, "passed": true },
+        { "file": "test/index.test.ts", "name": "applies a translate", "line": 19, "passed": true },
+        { "file": "test/index.test.ts", "name": "returns false for non-existent elements", "line": 24, "passed": true },
+        { "file": "test/index.test.ts", "name": "handles multiple transforms", "line": 29, "passed": true }
+      ],
+      "from": "measured 2026-12-17; the pilot's receipts first-test.log and test.log pass the same four"
+    }
+  ]
+}

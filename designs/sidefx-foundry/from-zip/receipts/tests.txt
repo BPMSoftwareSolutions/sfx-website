@@ -1,0 +1,30 @@
+connected Match 
+12 / 12 matched  ✓ First move
+✓ Existing translation
+✓ Preserve scale
+✓ Whitespace only
+✓ Leading spaces
+✓ Negative fractions
+✓ Missing target
+✓ Set attributes
+✓ Boolean and zero
+✓ Empty record
+✓ Missing attribute target
+✓ Empty transform
+12 7
+Altered response: Difference
+Forced disconnect: Unverified Run stopped. Failed to fetch
+offline Match 
+12 / 12 matched  ✓ First move
+✓ Existing translation
+✓ Preserve scale
+✓ Whitespace only
+✓ Leading spaces
+✓ Negative fractions
+✓ Missing target
+✓ Set attributes
+✓ Boolean and zero
+✓ Empty record
+✓ Missing attribute target
+✓ Empty transform
+12 0

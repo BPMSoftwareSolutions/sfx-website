@@ -40,7 +40,7 @@ export function validator() {
   const ajv = new Ajv2020({ allErrors: true, strict: false });
   ajv.addFormat('date', /^\d{4}-\d{2}-\d{2}$/);
   ajv.addFormat('uuid', /^[0-9a-f-]{36}$/);
-  for (const f of ['sej-source', 'feature-spec', 'panels', 'explorer'].map((n) => 'circuit-maintenance/contracts/' + n + '.draft.schema.json')) ajv.addSchema(read(f));
+  for (const f of ['sej-source', 'feature-spec', 'panels', 'explorer', 'workspace'].map((n) => 'circuit-maintenance/contracts/' + n + '.draft.schema.json')) ajv.addSchema(read(f));
   for (const f of dir('contracts')) ajv.addSchema(mine('contracts/' + f));
   return ajv;
 }
@@ -147,6 +147,10 @@ export function bundle() {
   // The explorer's document: its UX and UI, held to circuit maintenance's contract, which its one engine (js/explorer.js) draws from.
   const explorer = mine('data/explorer.json');
   hold(ajv, 'https://www.sidefx.io/designs/circuit-maintenance/explorer.draft.json', explorer, 'data/explorer.json');
+  // Working in a repository: the workspace's document (circuit maintenance's workspace contract, drawn and played by its one engine,
+  // js/workspace.js), the project it works on (the contract's project: every file kept by digest, every run as it was recorded) and the
+  // explorer of its working copy, under the same explorer contract.
+  const workspace = workspaceOf(ajv);
   hold(ajv, 'subject', subject, 'data/subject.json');
   const roles = rolesOf(subject.writings);
   const org = mine('data/org.json'), repo = mine(`data/repos/${subject.repo}.json`), accounting = mine('data/accounting.json');
@@ -381,9 +385,40 @@ export function bundle() {
   // is its data, never a change to the words. Other {placeholders} are the screens' to fill as they draw.
   const names = { method: M.name, repo: repo.id, depends: subject.depends.repository, org: org.id, type: T.name, testFile: path.basename(subject.code.tests, path.extname(subject.code.tests)), duplicated: subject.measures.duplicated, shared: subject.measures.shared, shared_by: measures.loadShared.join(', '), learned: facts.learned, operationCount: repo.operations.length, sitesBefore: measures.identitySites.before, modules: facts.modules };
   const named = (/** @type {any} */ x) => typeof x === 'string' ? x.replace(/\{(\w+)\}/g, (m, k) => (k in names ? String(/** @type {any} */ (names)[k]) : m)) : Array.isArray(x) ? x.map(named) : x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).map(([k, v]) => [k, named(v)])) : x;
-  return { subject, roles, facts, surface: named(surface), look, uses: uses.uses, needs: needs.needs, org: { id: org.id, taken: org.taken, by: org.by, provider: org.provider, capability: org.capability, lanes }, repository, explorer, code, rules, model: mm, cases, boundary, writings, circuits, runs, parity, measures, replacement, scenes, shell, cm, languages };
+  return { subject, roles, facts: { ...facts, ...workspace.facts }, surface: named(surface), look, uses: uses.uses, needs: needs.needs, workspace: workspace.data, org: { id: org.id, taken: org.taken, by: org.by, provider: org.provider, capability: org.capability, lanes }, repository, explorer, code, rules, model: mm, cases, boundary, writings, circuits, runs, parity, measures, replacement, scenes, shell, cm, languages };
 }
 
 const n = (/** @type {number} */ v) => v.toLocaleString('en-US');
+
+/**
+ * The workspace, held whole: its document to circuit maintenance's workspace contract, its project to the contract's project with every
+ * kept file read and its digest checked (each a text the editor opens and its lines the explorer's record shows), what each build emitted
+ * that is kept, read the same way, and the working copy's explorer to the explorer contract. The facts a scene's words may name are worked
+ * out here, from the project, never typed.
+ * @param {any} ajv
+ */
+function workspaceOf(ajv) {
+  const WS = 'https://www.sidefx.io/designs/circuit-maintenance/workspace.draft.json';
+  const doc = mine('data/workspace.json'), explorer = mine('data/explorer-work.json');
+  hold(ajv, WS, doc, 'data/workspace.json');
+  hold(ajv, 'https://www.sidefx.io/designs/circuit-maintenance/explorer.draft.json', explorer, 'data/explorer-work.json');
+  const [projectFile] = dir('data/projects');
+  const project = mine(`data/projects/${projectFile}`);
+  hold(ajv, `${WS}#/$defs/project`, project, `data/projects/${projectFile}`);
+  const text = (/** @type {string} */ kept, /** @type {string} */ digest) => { const b = fs.readFileSync(path.join(DESIGN, kept)); if (sha(b) !== digest) throw new Error(`${kept} is not the file taken (${digest})`); return b.toString('utf8'); };
+  for (const k of project.repository.kept) { k.text = text(k.kept, k.digest); k.lines = k.text.split('\n'); }
+  /** @type {Record<string, string>} */ const emitted = {};
+  for (const r of project.runs) for (const e of r.emitted) if (e.kept) emitted[e.kept] = text(e.kept, e.digest);
+  const build = project.runs.filter((/** @type {any} */ r) => project.tasks.find((/** @type {any} */ t) => t.id === r.task)?.kind === doc.tasks.artifact.task);
+  const failed = build.find((/** @type {any} */ r) => r.exit !== doc.tasks.artifact.exit), held = build.find((/** @type {any} */ r) => r.exit === doc.tasks.artifact.exit);
+  const tests = project.runs.find((/** @type {any} */ r) => r.tests)?.tests ?? [];
+  const env = project.environment[0];
+  const facts = {
+    wsRepo: project.repository.id, wsFiles: project.repository.files.length, wsCommit: project.repository.commit.slice(0, doc.look.commit), wsRef: project.repository.ref,
+    wsFailedExit: failed?.exit ?? '', wsError: failed?.diagnostics[0]?.code ?? '', wsEmitted: failed?.emitted.length ?? 0, wsTests: tests.length, wsPassed: tests.filter((/** @type {any} */ t) => t.passed).length,
+    wsHeldExit: held?.exit ?? '', wsNamed: env?.named.as ?? '', wsNamedFile: env?.named.file ?? '', wsNamedLine: env?.named.line ?? '', wsEnvPath: env?.path ?? '',
+  };
+  return { data: { doc, explorer, project, emitted }, facts };
+}
 /** @param {string} s @param {Record<string, any>} v */
 function fill(s, v) { return String(s).replace(/\{(\w+)\}/g, (_, k) => String(v[k] ?? '')); }

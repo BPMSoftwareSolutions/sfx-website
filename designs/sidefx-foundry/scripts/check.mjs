@@ -26,7 +26,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { bundle, DESIGN, DESIGNS } from './bundle.mjs';
-import { beatsOf, begin, apply, initial, targets, typeIn, viaOf, shellHtml } from '../js/view.js';
+import { beatsOf, begin, apply, initial, targets, typeIn, typedOf, viaOf, shellHtml } from '../js/view.js';
 import { measure, said } from '../../../scripts/video/speech.mjs';
 
 const ROOT = path.resolve(DESIGNS, '..');
@@ -93,7 +93,7 @@ for (const [id, scene] of Object.entries(D.scenes)) {
       if (!targets(D, s).has(t)) { const v = viaOf(D, s, t); if (v) s = apply(D, s, v); }
       ok(targets(D, s).has(t), `${id} beat ${k + 1} (${b.id}): ${t} is not on the screen`);
       ok(shellHtml(D, s).includes(`data-t="${t}"`), `${id} beat ${k + 1} (${b.id}): ${t} is not drawn`);
-      if (a.click) s = apply(D, s, a.click); else if (a.type) s = typeIn(s, a.type, a.text);
+      if (a.click) s = apply(D, s, a.click); else if (a.type) s = typeIn(s, a.type, typedOf(D, s, a));
     }
     // Every button the screen draws does something when pressed: a control that changes nothing is a defect, never a style.
     // Every element the screen draws for pressing (a button, a chip, a tile, a guide, a line, a part) does something when pressed: what is

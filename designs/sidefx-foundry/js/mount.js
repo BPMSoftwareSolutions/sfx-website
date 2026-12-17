@@ -11,8 +11,9 @@ import { morph } from '../../circuit-maintenance/js/morph.js';
 import { resizable } from '../../circuit-maintenance/js/splitter.js';
 import { mount as mountPlayer } from '../../language-foundry/js/player.js';
 import { camera } from './camera.js';
-import { apply, begin, beatsOf, seek, shellHtml, targets, typeIn, viaOf } from './view.js';
+import { apply, begin, beatsOf, exDoc, exState, seek, shellHtml, targets, typeIn, typedOf, viaOf } from './view.js';
 import { chordOf, keyOf, viewOf } from '../../circuit-maintenance/js/explorer.js';
+import { keyOf as workKey } from '../../circuit-maintenance/js/workspace.js';
 
 const q = new URLSearchParams(location.search);
 const root = document.documentElement;
@@ -84,11 +85,13 @@ document.addEventListener('keydown', (ev) => {
   if (ev.key === 'Escape' && document.body.classList.contains('fy-expanded')) { cam.command('expand'); return; }
   // The explorer's keys, as its document names them (circuit maintenance's explorer engine): its chord shows or hides it from anywhere,
   // and on a row with the keyboard's focus a key moves to another row or presses one, the focus kept on the row it lands on.
-  const X = D.explorer;
+  const X = exDoc(D, S);
   if (chordOf(X, ev) && targets(D, S).has(X.targets.toggle)) { ev.preventDefault(); dispatch(X.targets.toggle); return; }
+  // The workspace's keys, as its document names them (circuit maintenance's workspace engine): save, build, the panel; in the editor too.
+  if (S.view === 'work') { const k = workKey(D, D.workspace.doc, ev); if (k && targets(D, S).has(k)) { ev.preventDefault(); dispatch(k); return; } }
   const on = /** @type {HTMLElement} */ (ev.target).closest?.('.fy-tlist [data-t]');
   if (on) {
-    const rows = viewOf(D, X, S, {}).rows, k = keyOf(X, rows, rows.findIndex((/** @type {any} */ r) => r.target === on.getAttribute('data-t')), ev.key);
+    const rows = viewOf(D, X, exState(D, S), {}).rows, k = keyOf(X, rows, rows.findIndex((/** @type {any} */ r) => r.target === on.getAttribute('data-t')), ev.key);
     if (k) {
       ev.preventDefault();
       const t = 'press' in k ? k.press : rows[k.move].target;
@@ -119,7 +122,7 @@ player = mountPlayer({
   covered: () => false,
   begin: (/** @type {number} */ k) => { S = begin(D, S, k); render(); },
   dispatch,
-  type: (/** @type {string} */ t, /** @type {string} */ text) => { S = typeIn(S, t, text); render(); },
+  type: (/** @type {string} */ t, /** @type {string} */ text, /** @type {any} */ a) => { S = typeIn(S, t, a ? typedOf(D, S, a) : text); render(); },
   setState: (/** @type {number} */ k) => { S = seek(D, sceneId, k); render(); history.replaceState(null, '', address()); },
   left: () => { player = null; history.replaceState(null, '', address()); },
 }, { at: S.at, play: q.get('play') !== '0', guided: q.get('guided') === '1' });
