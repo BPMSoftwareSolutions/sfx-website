@@ -489,7 +489,9 @@
         "status",
         "records",
         "transform",
-        "compare"
+        "compare",
+        "bindings",
+        "fixtures"
       ],
       "properties": {
         "open": {
@@ -547,6 +549,12 @@
           "$ref": "#/$defs/words"
         },
         "compare": {
+          "$ref": "#/$defs/words"
+        },
+        "bindings": {
+          "$ref": "#/$defs/words"
+        },
+        "fixtures": {
           "$ref": "#/$defs/words"
         }
       }

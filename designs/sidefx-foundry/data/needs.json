@@ -79,6 +79,45 @@
       ]
     },
     {
+      "id": "typescript-reading",
+      "title": "TypeScript read by rule: its types blanked in place so every line and column holds, parsed into its syntax tree, and written as SEJ by the TypeScript and page reading profiles as data with revisions, every form credited to its rule and the lines it read, a node no rule writes a hole listed for the model",
+      "for": "API capability catalogue",
+      "beats": [
+        "transform#transform/select",
+        "transform#transform/sej",
+        "transform#inspect/compose"
+      ]
+    },
+    {
+      "id": "page-providers",
+      "title": "The page's providers on the frontend kernel (Node · page): find the element a selector finds, read an attribute, write one, each with its contract, so a library's page effects run as a circuit's providers",
+      "for": "kernels",
+      "beats": [
+        "transform#inspect/write",
+        "transform#compare/both"
+      ]
+    },
+    {
+      "id": "circuit-parity",
+      "title": "A transformed circuit run on the cases of the original's own launches through its kernels, each provider answering what the page held, and compared with the original on what it returns, each attribute it changes in order and the element after; a call no fixture answers is unverified, never a pass",
+      "for": "API capability catalogue",
+      "beats": [
+        "transform#compare/both",
+        "defect#plant/planted",
+        "unverified#drop/drop"
+      ]
+    },
+    {
+      "id": "bound-capability",
+      "title": "A step of a circuit bound to a capability on another kernel (its own expression, run there) and called over HTTP, each call kept with its request, its answer and the receipt the kernel gives",
+      "for": "API capability catalogue",
+      "beats": [
+        "boundary#bind/bind",
+        "boundary#bind/request",
+        "boundary#missing/missing"
+      ]
+    },
+    {
       "id": "file-accounting",
       "title": "Every file of a repository placed in one area by accounting rules kept as data, the counts on the repository's page",
       "for": "API capability catalogue",

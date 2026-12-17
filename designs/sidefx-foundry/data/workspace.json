@@ -4,8 +4,10 @@
   "project": "workspace.project",
   "state": "work",
   "transforms": "workspace.transform.doc.file",
+  "bindings": "workspace.transform.doc.bindings",
+  "fixtures": "workspace.transform.fixtures",
   "form": "edit:{path}",
-  "targets": { "open": "work", "tab": "tab", "close": "untab", "mode": "mode", "panel": "panel", "task": "task", "problem": "problem", "save": "save", "attach": "attach", "status": "status", "target": "target", "ran": "ran", "change": "change", "launch": "launch", "host": "host", "arg": "arg", "launched": "launched", "transform": "transform", "part": "wpart" },
+  "targets": { "open": "work", "tab": "tab", "close": "untab", "mode": "mode", "panel": "panel", "task": "task", "problem": "problem", "save": "save", "attach": "attach", "status": "status", "target": "target", "ran": "ran", "change": "change", "launch": "launch", "host": "host", "arg": "arg", "launched": "launched", "transform": "transform", "part": "wpart", "bind": "bind", "fixture": "fixture" },
   "copies": { "remote": { "glyph": "remote" }, "worktree": { "glyph": "worktree" }, "needs": ["edit", "save", "task", "attach"] },
   "status": [
     { "id": "copy", "glyph": "worktree" },

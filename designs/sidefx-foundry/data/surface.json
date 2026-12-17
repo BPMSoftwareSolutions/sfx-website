@@ -822,7 +822,24 @@
       "same": "Same",
       "differs": "Differs",
       "original": "The original:",
-      "circuit": "The circuit:"
+      "circuit": "The circuit:",
+      "unverified": "Unverified",
+      "unverifiedAt": "No answer at {step}, so the run stopped there and proves nothing",
+      "noCalls": "Nothing left the page: no call reached {kernel}",
+      "noAnswer": "The call to {kernel} was sent, and no answer came back",
+      "before": "Run before this"
+    },
+    "bindings": {
+      "label": "Where the circuit's work runs",
+      "page": "In the page",
+      "pageAbout": "Every step runs in the page, on the frontend kernel",
+      "node": "On Node",
+      "nodeAbout": "The step that composes the new transform calls compose-transform on the Node kernel over HTTP, as the pilot's connected run did"
+    },
+    "fixtures": {
+      "title": "The circuit's fixtures",
+      "planted": "planted",
+      "about": "Run it as Compare: the original and the circuit on the same case"
     }
   }
 }

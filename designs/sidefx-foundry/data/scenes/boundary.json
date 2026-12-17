@@ -1,0 +1,102 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "boundary",
+  "use": "work-boundary",
+  "title": "Cross the boundary: the circuit's compose step on Node",
+  "about": "The transformed translate() bound to Node: the step that composes the new transform calls compose-transform on the Node kernel, as the pilot's connected run did, and the kernel stands over it in the circuit. Its first fixture, run as Compare, sends one request (an empty transform, 48 and 22) whose answer becomes the shape's transform, the original and the circuit agreeing; with a target the page doesn't hold, the circuit ends without a call leaving the page. Node's answer is the pilot's receipt for the same input, and what the capability's own expression computes.",
+  "start": {
+    "view": "work",
+    "connected": true,
+    "discovered": true,
+    "work": {
+      "tabs": [
+        "src/index.ts"
+      ],
+      "file": "src/index.ts",
+      "made": true,
+      "installed": true,
+      "attached": [
+        "workspace-tsconfig"
+      ],
+      "ran": [
+        {
+          "run": "build-configured",
+          "rev": 1
+        }
+      ],
+      "rev": 1,
+      "panel": "tests",
+      "mode": "circuit",
+      "host": "running",
+      "fresh": 0,
+      "transformed": {
+        "src/index.ts": true
+      },
+      "launched": [
+        {
+          "launch": "move-48-22",
+          "op": "translate",
+          "args": {
+            "target": "#r",
+            "x": 48,
+            "y": 22
+          },
+          "build": "build-configured",
+          "rev": 1,
+          "target": "original"
+        }
+      ]
+    }
+  },
+  "chapters": [
+    {
+      "id": "bind",
+      "title": "Send the compose step to Node",
+      "beats": [
+        {
+          "id": "bind",
+          "say": "You switch the circuit to run on Node. The step that composes the new transform now calls a capability on the Node kernel, and the kernel stands over it.",
+          "do": [
+            {
+              "click": "bind:node"
+            },
+            {
+              "hover": "wpart:provider:compose-transform"
+            }
+          ]
+        },
+        {
+          "id": "request",
+          "say": "You run its first fixture as Compare. One request reaches Node with the empty transform and both offsets, and its answer becomes the shape's transform.",
+          "do": [
+            {
+              "click": "fixture:first-move-on-node"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "missing",
+      "title": "A target the page doesn't hold",
+      "beats": [
+        {
+          "id": "missing",
+          "say": "With a target the page doesn't hold, the circuit ends before it composes anything, and no call leaves the page.",
+          "do": [
+            {
+              "click": "fixture:missing-on-node"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "ends": {
+    "view": "work",
+    "work": {
+      "binding": "node",
+      "fixture": "missing-on-node"
+    }
+  }
+}

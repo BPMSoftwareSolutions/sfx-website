@@ -1,0 +1,103 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "defect",
+  "use": "work-defect",
+  "title": "Find a defect: a wrong answer from Node",
+  "about": "With the compose step on Node, a planted fixture has Node answer a valid text with the wrong value (the space after the comma gone). Run as Compare, the original and the circuit both return true and change the same attribute, and the element after differs: the comparison names it. On the circuit, the write sent exactly what Node answered, so the defect is the answer. Run on Node's real answer, the fixture holds again.",
+  "start": {
+    "view": "work",
+    "connected": true,
+    "discovered": true,
+    "work": {
+      "tabs": [
+        "src/index.ts"
+      ],
+      "file": "src/index.ts",
+      "made": true,
+      "installed": true,
+      "attached": [
+        "workspace-tsconfig"
+      ],
+      "ran": [
+        {
+          "run": "build-configured",
+          "rev": 1
+        }
+      ],
+      "rev": 1,
+      "panel": "tests",
+      "mode": "circuit",
+      "host": "running",
+      "fresh": 0,
+      "transformed": {
+        "src/index.ts": true
+      },
+      "launched": [
+        {
+          "launch": "move-48-22",
+          "op": "translate",
+          "args": {
+            "target": "#r",
+            "x": 48,
+            "y": 22
+          },
+          "build": "build-configured",
+          "rev": 1,
+          "target": "original"
+        }
+      ],
+      "binding": "node"
+    }
+  },
+  "chapters": [
+    {
+      "id": "plant",
+      "title": "Plant a wrong answer",
+      "beats": [
+        {
+          "id": "planted",
+          "say": "A fixture plants a wrong answer from Node, a valid text with its space gone. You run it as Compare.",
+          "do": [
+            {
+              "click": "fixture:altered-on-node"
+            }
+          ]
+        },
+        {
+          "id": "write",
+          "say": "On the circuit, the write sent exactly what Node answered. Both functions returned true, and the shape was still left with a different transform.",
+          "do": [
+            {
+              "click": "mode:circuit"
+            },
+            {
+              "click": "wpart:operation:set-attribute"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "holds",
+      "title": "Run it on the real answer",
+      "beats": [
+        {
+          "id": "real",
+          "say": "Run on the answer Node really gives, the same fixture holds, and the original and the circuit agree again.",
+          "do": [
+            {
+              "click": "fixture:first-move-on-node"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "ends": {
+    "view": "work",
+    "work": {
+      "binding": "node",
+      "fixture": "first-move-on-node"
+    }
+  }
+}

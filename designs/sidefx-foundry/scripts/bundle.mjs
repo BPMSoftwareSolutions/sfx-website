@@ -492,7 +492,7 @@ function transformOf(ajv, cm, P, rules, surface) {
     const calls = run.steps.filter((/** @type {any} */ x) => x.kind === 'call' && !x.skipped && bound[x.provider]).map((/** @type {any} */ x) => ({ provider: x.provider, request: x.calls[0].request, answer: x.calls[0].answer }));
     runs[k.id] = { function: k.function, source: id, binding, launch: k.launch, given: L.args, planted: !!k.planted, says: k.says ?? null, lit: litOf(w, id, run), observed, original, differences, calls };
   }
-  return { doc: T, model, sources, credits, writ, circuits, runs, bound: Object.fromEntries(Object.entries(bound).map(([k, v]) => [k, v.source])), lines: text.split('\n') };
+  return { doc: T, model, sources, credits, writ, circuits, runs, fixtures: T.cases.map((/** @type {any} */ k) => k.id), bound: Object.fromEntries(Object.entries(bound).map(([k, v]) => [k, v.source])), lines: text.split('\n') };
 }
 
 /**

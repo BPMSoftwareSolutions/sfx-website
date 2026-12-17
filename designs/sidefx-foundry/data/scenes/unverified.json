@@ -1,0 +1,115 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "unverified",
+  "use": "work-unverified",
+  "title": "Lose the backend: unverified, never same",
+  "about": "With the compose step on Node, its first fixture holds. A planted fixture drops the connection: Node never answers, the run stops at that step, and Compare says unverified, never same, the circuit's page left blank. The verified run stays as history, bound to its own fixture, and with the connection back the fixture runs again and holds.",
+  "start": {
+    "view": "work",
+    "connected": true,
+    "discovered": true,
+    "work": {
+      "tabs": [
+        "src/index.ts"
+      ],
+      "file": "src/index.ts",
+      "made": true,
+      "installed": true,
+      "attached": [
+        "workspace-tsconfig"
+      ],
+      "ran": [
+        {
+          "run": "build-configured",
+          "rev": 1
+        }
+      ],
+      "rev": 1,
+      "panel": "tests",
+      "mode": "circuit",
+      "host": "running",
+      "fresh": 0,
+      "transformed": {
+        "src/index.ts": true
+      },
+      "launched": [
+        {
+          "launch": "move-48-22",
+          "op": "translate",
+          "args": {
+            "target": "#r",
+            "x": 48,
+            "y": 22
+          },
+          "build": "build-configured",
+          "rev": 1,
+          "target": "original"
+        }
+      ],
+      "binding": "node"
+    }
+  },
+  "chapters": [
+    {
+      "id": "held",
+      "title": "Verified on Node",
+      "beats": [
+        {
+          "id": "held",
+          "say": "On Node, the first fixture holds. The original and the circuit agree, and one request reached Node.",
+          "do": [
+            {
+              "click": "fixture:first-move-on-node"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "drop",
+      "title": "The connection drops",
+      "beats": [
+        {
+          "id": "drop",
+          "say": "A planted fixture drops the connection, and Node never answers. The run stops at that step, and Compare says unverified, never same.",
+          "do": [
+            {
+              "click": "fixture:dropped-on-node"
+            }
+          ]
+        },
+        {
+          "id": "history",
+          "say": "The run that held stays below as history, bound to its own fixture. The current one claims nothing.",
+          "do": [
+            {
+              "hover": "fixture:first-move-on-node"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "back",
+      "title": "The connection back",
+      "beats": [
+        {
+          "id": "back",
+          "say": "With the connection back, the fixture runs again and holds.",
+          "do": [
+            {
+              "click": "fixture:first-move-on-node"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "ends": {
+    "view": "work",
+    "work": {
+      "binding": "node",
+      "fixture": "first-move-on-node"
+    }
+  }
+}

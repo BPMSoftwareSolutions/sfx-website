@@ -363,3 +363,9 @@ body.fy-expanded .fy-over .fy-canvas { flex: 1 1 auto; aspect-ratio: auto; max-h
 .fy-cframe { margin: 0; min-height: 0; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 4px; }
 .fy-cframe > figcaption { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--ink2); }
 .fy-verdict { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; }
+.fy-calls { grid-column: 1 / -1; display: grid; gap: 4px; font-size: 12.5px; }
+.fy-calls > p { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.fy-calls code { font: 12px var(--mono, ui-monospace, monospace); overflow-wrap: anywhere; }
+.fy-hist { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; font-size: 12px; color: var(--ink2); }
+.fy-pageframe.is-blank { display: grid; place-items: center; padding: 10px; }
+.fy-tests .fy-link.on span { font-weight: 700; }

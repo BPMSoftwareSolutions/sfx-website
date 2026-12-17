@@ -10723,7 +10723,7 @@
       {
         "design": "circuit-maintenance",
         "name": "workspace",
-        "digest": "sha256:761296d9d6d01bce3cc5f975e3a1a0733062bcebae4a9a49bd2d6f83719ce87d"
+        "digest": "sha256:1a31d785f43398b50ba5949ac16338631a442207bc512debd31d95986a23f6e1"
       }
     ],
     "styles": [

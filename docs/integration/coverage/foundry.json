@@ -13,8 +13,8 @@
   "designs": [
     {
       "id": "sidefx-foundry",
-      "scenes": 8,
-      "digest": "sha256:1cbbe2c9a1e20cb960c0864cb1e7aca3aa60f67480c5ddf3c9a9922ee923fa20"
+      "scenes": 11,
+      "digest": "sha256:a0025399c8f7dddc2f119ffadaa2b98cf1af86d16218f57c0ce1495a98b499d1"
     }
   ],
   "surfaces": [
@@ -73,10 +73,59 @@
           "size": 380
         }
       ],
-      "screens": 23
+      "screens": 30
     }
   ],
   "scenes": [
+    {
+      "id": "sidefx-foundry/boundary",
+      "design": "sidefx-foundry",
+      "title": "Cross the boundary: the circuit's compose step on Node",
+      "surface": "estate-foundry",
+      "replay": "live-circuit/circuit/estate-foundry/scenes.test.mjs",
+      "digest": "sha256:f99d984fc2e4560db7acf611499a03c072d1c3ff729fd1d1add90b76e63ec9f7",
+      "chapters": [
+        {
+          "id": "bind",
+          "title": "Send the compose step to Node",
+          "screen": "sidefx-foundry/boundary/bind",
+          "beats": [
+            {
+              "id": "sidefx-foundry/boundary/bind/bind",
+              "hooks": [
+                "bind:node",
+                "wpart:provider:compose-transform"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "sidefx-foundry/boundary/bind/request",
+              "hooks": [
+                "fixture:first-move-on-node"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "missing",
+          "title": "A target the page doesn't hold",
+          "screen": "sidefx-foundry/boundary/missing",
+          "beats": [
+            {
+              "id": "sidefx-foundry/boundary/missing/missing",
+              "hooks": [
+                "fixture:missing-on-node"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        }
+      ]
+    },
     {
       "id": "sidefx-foundry/build",
       "design": "sidefx-foundry",
@@ -332,6 +381,55 @@
               "id": "sidefx-foundry/connect/start/end",
               "hooks": [
                 "measure:source"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sidefx-foundry/defect",
+      "design": "sidefx-foundry",
+      "title": "Find a defect: a wrong answer from Node",
+      "surface": "estate-foundry",
+      "replay": "live-circuit/circuit/estate-foundry/scenes.test.mjs",
+      "digest": "sha256:cce5505fb497013f2521fadd81130def6f02861fd02ffdb1cfc8c52e8cec73c1",
+      "chapters": [
+        {
+          "id": "plant",
+          "title": "Plant a wrong answer",
+          "screen": "sidefx-foundry/defect/plant",
+          "beats": [
+            {
+              "id": "sidefx-foundry/defect/plant/planted",
+              "hooks": [
+                "fixture:altered-on-node"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "sidefx-foundry/defect/plant/write",
+              "hooks": [
+                "mode:circuit",
+                "wpart:operation:set-attribute"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "holds",
+          "title": "Run it on the real answer",
+          "screen": "sidefx-foundry/defect/holds",
+          "beats": [
+            {
+              "id": "sidefx-foundry/defect/holds/real",
+              "hooks": [
+                "fixture:first-move-on-node"
               ],
               "keys": [],
               "sej": 0
@@ -897,7 +995,7 @@
       "title": "Transform translate to SEJ, inspect it, and compare it with the original",
       "surface": "estate-foundry",
       "replay": "live-circuit/circuit/estate-foundry/scenes.test.mjs",
-      "digest": "sha256:dcbaceccdadc45b488655ed3743f760d0aea4da6556176fb18db18cbc366a0e2",
+      "digest": "sha256:80a678c3d14a2e8b59f11ae4390df58ebf6f1abaac105529db992e57d31e2b3e",
       "chapters": [
         {
           "id": "transform",
@@ -955,7 +1053,73 @@
               "id": "sidefx-foundry/transform/compare/both",
               "hooks": [
                 "target:compare",
+                "mode:preview",
+                "input:run:x",
+                "input:run:y",
                 "launch"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sidefx-foundry/unverified",
+      "design": "sidefx-foundry",
+      "title": "Lose the backend: unverified, never same",
+      "surface": "estate-foundry",
+      "replay": "live-circuit/circuit/estate-foundry/scenes.test.mjs",
+      "digest": "sha256:2b1cb77e73115b623aa87f3073c6a68613d7d48d4ee2a53407cc494e57d9a45b",
+      "chapters": [
+        {
+          "id": "held",
+          "title": "Verified on Node",
+          "screen": "sidefx-foundry/unverified/held",
+          "beats": [
+            {
+              "id": "sidefx-foundry/unverified/held/held",
+              "hooks": [
+                "fixture:first-move-on-node"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "drop",
+          "title": "The connection drops",
+          "screen": "sidefx-foundry/unverified/drop",
+          "beats": [
+            {
+              "id": "sidefx-foundry/unverified/drop/drop",
+              "hooks": [
+                "fixture:dropped-on-node"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "sidefx-foundry/unverified/drop/history",
+              "hooks": [
+                "fixture:first-move-on-node"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "back",
+          "title": "The connection back",
+          "screen": "sidefx-foundry/unverified/back",
+          "beats": [
+            {
+              "id": "sidefx-foundry/unverified/back/back",
+              "hooks": [
+                "fixture:first-move-on-node"
               ],
               "keys": [],
               "sej": 0
@@ -966,6 +1130,36 @@
     }
   ],
   "screens": [
+    {
+      "id": "sidefx-foundry/boundary/bind",
+      "design": "sidefx-foundry",
+      "title": "Cross the boundary: the circuit's compose step on Node: Send the compose step to Node",
+      "surface": "estate-foundry",
+      "scene": "sidefx-foundry/boundary",
+      "beat": "sidefx-foundry/boundary/bind/request",
+      "captures": [
+        "sidefx-foundry/boundary/bind@web-dark-1600",
+        "sidefx-foundry/boundary/bind@web-light-1600",
+        "sidefx-foundry/boundary/bind@desktop-dark-1600",
+        "sidefx-foundry/boundary/bind@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "sidefx-foundry/boundary/missing",
+      "design": "sidefx-foundry",
+      "title": "Cross the boundary: the circuit's compose step on Node: A target the page doesn't hold",
+      "surface": "estate-foundry",
+      "scene": "sidefx-foundry/boundary",
+      "beat": "sidefx-foundry/boundary/missing/missing",
+      "captures": [
+        "sidefx-foundry/boundary/missing@web-dark-1600",
+        "sidefx-foundry/boundary/missing@web-light-1600",
+        "sidefx-foundry/boundary/missing@desktop-dark-1600",
+        "sidefx-foundry/boundary/missing@desktop-light-1600",
+        "sidefx-foundry/boundary/missing@web-dark-390",
+        "sidefx-foundry/boundary/missing@web-light-390"
+      ]
+    },
     {
       "id": "sidefx-foundry/build/fails",
       "design": "sidefx-foundry",
@@ -1052,6 +1246,36 @@
         "sidefx-foundry/connect/start@desktop-light-1600",
         "sidefx-foundry/connect/start@web-dark-390",
         "sidefx-foundry/connect/start@web-light-390"
+      ]
+    },
+    {
+      "id": "sidefx-foundry/defect/plant",
+      "design": "sidefx-foundry",
+      "title": "Find a defect: a wrong answer from Node: Plant a wrong answer",
+      "surface": "estate-foundry",
+      "scene": "sidefx-foundry/defect",
+      "beat": "sidefx-foundry/defect/plant/write",
+      "captures": [
+        "sidefx-foundry/defect/plant@web-dark-1600",
+        "sidefx-foundry/defect/plant@web-light-1600",
+        "sidefx-foundry/defect/plant@desktop-dark-1600",
+        "sidefx-foundry/defect/plant@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "sidefx-foundry/defect/holds",
+      "design": "sidefx-foundry",
+      "title": "Find a defect: a wrong answer from Node: Run it on the real answer",
+      "surface": "estate-foundry",
+      "scene": "sidefx-foundry/defect",
+      "beat": "sidefx-foundry/defect/holds/real",
+      "captures": [
+        "sidefx-foundry/defect/holds@web-dark-1600",
+        "sidefx-foundry/defect/holds@web-light-1600",
+        "sidefx-foundry/defect/holds@desktop-dark-1600",
+        "sidefx-foundry/defect/holds@desktop-light-1600",
+        "sidefx-foundry/defect/holds@web-dark-390",
+        "sidefx-foundry/defect/holds@web-light-390"
       ]
     },
     {
@@ -1303,9 +1527,117 @@
         "sidefx-foundry/transform/compare@web-dark-390",
         "sidefx-foundry/transform/compare@web-light-390"
       ]
+    },
+    {
+      "id": "sidefx-foundry/unverified/held",
+      "design": "sidefx-foundry",
+      "title": "Lose the backend: unverified, never same: Verified on Node",
+      "surface": "estate-foundry",
+      "scene": "sidefx-foundry/unverified",
+      "beat": "sidefx-foundry/unverified/held/held",
+      "captures": [
+        "sidefx-foundry/unverified/held@web-dark-1600",
+        "sidefx-foundry/unverified/held@web-light-1600",
+        "sidefx-foundry/unverified/held@desktop-dark-1600",
+        "sidefx-foundry/unverified/held@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "sidefx-foundry/unverified/drop",
+      "design": "sidefx-foundry",
+      "title": "Lose the backend: unverified, never same: The connection drops",
+      "surface": "estate-foundry",
+      "scene": "sidefx-foundry/unverified",
+      "beat": "sidefx-foundry/unverified/drop/history",
+      "captures": [
+        "sidefx-foundry/unverified/drop@web-dark-1600",
+        "sidefx-foundry/unverified/drop@web-light-1600",
+        "sidefx-foundry/unverified/drop@desktop-dark-1600",
+        "sidefx-foundry/unverified/drop@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "sidefx-foundry/unverified/back",
+      "design": "sidefx-foundry",
+      "title": "Lose the backend: unverified, never same: The connection back",
+      "surface": "estate-foundry",
+      "scene": "sidefx-foundry/unverified",
+      "beat": "sidefx-foundry/unverified/back/back",
+      "captures": [
+        "sidefx-foundry/unverified/back@web-dark-1600",
+        "sidefx-foundry/unverified/back@web-light-1600",
+        "sidefx-foundry/unverified/back@desktop-dark-1600",
+        "sidefx-foundry/unverified/back@desktop-light-1600",
+        "sidefx-foundry/unverified/back@web-dark-390",
+        "sidefx-foundry/unverified/back@web-light-390"
+      ]
     }
   ],
   "captures": [
+    {
+      "id": "sidefx-foundry/boundary/bind@web-dark-1600",
+      "screen": "sidefx-foundry/boundary/bind",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-foundry/boundary/bind@web-light-1600",
+      "screen": "sidefx-foundry/boundary/bind",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-foundry/boundary/bind@desktop-dark-1600",
+      "screen": "sidefx-foundry/boundary/bind",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-foundry/boundary/bind@desktop-light-1600",
+      "screen": "sidefx-foundry/boundary/bind",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-foundry/boundary/missing@web-dark-1600",
+      "screen": "sidefx-foundry/boundary/missing",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-foundry/boundary/missing@web-light-1600",
+      "screen": "sidefx-foundry/boundary/missing",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-foundry/boundary/missing@desktop-dark-1600",
+      "screen": "sidefx-foundry/boundary/missing",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-foundry/boundary/missing@desktop-light-1600",
+      "screen": "sidefx-foundry/boundary/missing",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
     {
       "id": "sidefx-foundry/build/fails@web-dark-1600",
       "screen": "sidefx-foundry/build/fails",
@@ -1493,6 +1825,70 @@
     {
       "id": "sidefx-foundry/connect/start@desktop-light-1600",
       "screen": "sidefx-foundry/connect/start",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-foundry/defect/plant@web-dark-1600",
+      "screen": "sidefx-foundry/defect/plant",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-foundry/defect/plant@web-light-1600",
+      "screen": "sidefx-foundry/defect/plant",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-foundry/defect/plant@desktop-dark-1600",
+      "screen": "sidefx-foundry/defect/plant",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-foundry/defect/plant@desktop-light-1600",
+      "screen": "sidefx-foundry/defect/plant",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-foundry/defect/holds@web-dark-1600",
+      "screen": "sidefx-foundry/defect/holds",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-foundry/defect/holds@web-light-1600",
+      "screen": "sidefx-foundry/defect/holds",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-foundry/defect/holds@desktop-dark-1600",
+      "screen": "sidefx-foundry/defect/holds",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-foundry/defect/holds@desktop-light-1600",
+      "screen": "sidefx-foundry/defect/holds",
       "client": "desktop",
       "theme": "light",
       "width": 1600,
@@ -2043,6 +2439,118 @@
       "height": 1000
     },
     {
+      "id": "sidefx-foundry/unverified/held@web-dark-1600",
+      "screen": "sidefx-foundry/unverified/held",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-foundry/unverified/held@web-light-1600",
+      "screen": "sidefx-foundry/unverified/held",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-foundry/unverified/held@desktop-dark-1600",
+      "screen": "sidefx-foundry/unverified/held",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-foundry/unverified/held@desktop-light-1600",
+      "screen": "sidefx-foundry/unverified/held",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-foundry/unverified/drop@web-dark-1600",
+      "screen": "sidefx-foundry/unverified/drop",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-foundry/unverified/drop@web-light-1600",
+      "screen": "sidefx-foundry/unverified/drop",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-foundry/unverified/drop@desktop-dark-1600",
+      "screen": "sidefx-foundry/unverified/drop",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-foundry/unverified/drop@desktop-light-1600",
+      "screen": "sidefx-foundry/unverified/drop",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-foundry/unverified/back@web-dark-1600",
+      "screen": "sidefx-foundry/unverified/back",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-foundry/unverified/back@web-light-1600",
+      "screen": "sidefx-foundry/unverified/back",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-foundry/unverified/back@desktop-dark-1600",
+      "screen": "sidefx-foundry/unverified/back",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-foundry/unverified/back@desktop-light-1600",
+      "screen": "sidefx-foundry/unverified/back",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "sidefx-foundry/boundary/missing@web-dark-390",
+      "screen": "sidefx-foundry/boundary/missing",
+      "client": "web",
+      "theme": "dark",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "sidefx-foundry/boundary/missing@web-light-390",
+      "screen": "sidefx-foundry/boundary/missing",
+      "client": "web",
+      "theme": "light",
+      "width": 390,
+      "height": 844
+    },
+    {
       "id": "sidefx-foundry/build/repaired@web-dark-390",
       "screen": "sidefx-foundry/build/repaired",
       "client": "web",
@@ -2069,6 +2577,22 @@
     {
       "id": "sidefx-foundry/connect/start@web-light-390",
       "screen": "sidefx-foundry/connect/start",
+      "client": "web",
+      "theme": "light",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "sidefx-foundry/defect/holds@web-dark-390",
+      "screen": "sidefx-foundry/defect/holds",
+      "client": "web",
+      "theme": "dark",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "sidefx-foundry/defect/holds@web-light-390",
+      "screen": "sidefx-foundry/defect/holds",
       "client": "web",
       "theme": "light",
       "width": 390,
@@ -2169,6 +2693,22 @@
       "theme": "light",
       "width": 390,
       "height": 844
+    },
+    {
+      "id": "sidefx-foundry/unverified/back@web-dark-390",
+      "screen": "sidefx-foundry/unverified/back",
+      "client": "web",
+      "theme": "dark",
+      "width": 390,
+      "height": 844
+    },
+    {
+      "id": "sidefx-foundry/unverified/back@web-light-390",
+      "screen": "sidefx-foundry/unverified/back",
+      "client": "web",
+      "theme": "light",
+      "width": 390,
+      "height": 844
     }
   ],
   "adopted": {
@@ -2216,7 +2756,7 @@
       {
         "design": "sidefx-foundry",
         "name": "surface",
-        "digest": "sha256:ab111dd7c45ce95a5ca7eb6fad06939db18c1250be813c404583ced34c7a30fe"
+        "digest": "sha256:9cbb7a031ae189acd10243fae3ef92e76137cc0a588a8430741f378f1473cfc4"
       },
       {
         "design": "sidefx-foundry",
@@ -2248,7 +2788,7 @@
       {
         "design": "sidefx-foundry",
         "name": "styles/foundry.css",
-        "digest": "sha256:96e49ee82c860b84035eb60cc88ac021c9dad415b62a635d3380c48321fe1eb4"
+        "digest": "sha256:9347c6a6db76eb4b5d5f309d73f41f12db96e6cfb93445e53877da77cf7069aa"
       }
     ]
   },
@@ -2318,17 +2858,17 @@
     ]
   },
   "totals": {
-    "scenes": 8,
-    "chapters": 23,
-    "beats": 74,
+    "scenes": 11,
+    "chapters": 30,
+    "beats": 84,
     "sej": 4,
     "agent": 6,
-    "hooks": 84,
-    "screens": 23,
-    "captures": 108,
+    "hooks": 90,
+    "screens": 30,
+    "captures": 142,
     "panels": 5,
     "contracts": 14,
     "styles": 1,
-    "kernels": 108
+    "kernels": 142
   }
 }

@@ -244,6 +244,9 @@ export function pressOf(D, X, s, t) {
   if (kind === T.change) return P.repository.files.includes(key) ? set({ ...opening(W, key), diff: W.diff === key && W.file === key ? null : key, mode: X.editor.first }) : null;
   // Transform to SEJ: the file's selection written by rule, its circuit and its SEJ standing beside its source from then on.
   if (kind === T.transform) return transformable(D, X, key) && !W.transformed?.[key] ? set({ ...opening(W, key), transformed: { ...(W.transformed ?? {}), [key]: true }, mode: X.editor.modes.find((/** @type {any} */ m) => m.needs === 'transformed')?.id ?? W.mode }) : null;
+  // Where the circuit's work runs (X.bindings names the page's choices), and a fixture run as Compare, kept in the order run.
+  if (kind === T.bind) return [at(D, X.bindings)].flat().map((/** @type {any} */ b) => b.id ?? b).includes(key) && (W.binding ?? [at(D, X.bindings)].flat()[0]?.id) !== key ? set({ ...W, binding: key, fixture: null }) : null;
+  if (kind === T.fixture) return [at(D, X.fixtures)].flat().includes(key) ? set({ ...W, fixture: key, target: 'compare', mode: 'preview', checked: [...(W.checked ?? []), key] }) : null;
   // A part of the circuit pressed: its SEJ, its lines and its values on the run in the sidebar; pressed again, it lets go.
   if (kind === T.part) return { ...set({ ...W, part: W.part === key ? null : key }), select: W.part === key ? null : t };
   if (kind === T.launch) {
@@ -258,7 +261,7 @@ export function pressOf(D, X, s, t) {
     if (!a) return null;
     const L = launchFor(P, a.op.id, a.args, A.run.id);
     // A launch's record open in the sidebar follows the newest launch.
-    const next = { ...set({ ...W, mode: 'preview', host: 'running', launched: [...(W.launched ?? []), { launch: L?.id ?? null, op: a.op.id, args: a.args, build: A.run.id, rev: W.rev, target: W.target ?? X.run.first }] }) };
+    const next = { ...set({ ...W, fixture: null, mode: 'preview', host: 'running', launched: [...(W.launched ?? []), { launch: L?.id ?? null, op: a.op.id, args: a.args, build: A.run.id, rev: W.rev, target: W.target ?? X.run.first }] }) };
     return String(s.focus ?? '').startsWith(`${T.launched}:`) ? { ...next, select: `${T.launched}:${(W.launched ?? []).length}` } : next;
   }
   if (kind === T.host) {
@@ -289,6 +292,11 @@ export function targetsOf(D, X, s) {
   for (const d of doneOf(D, X, s)) out.add(`${T.ran}:${d.i}`);
   for (const p of C.changed) out.add(`${T.change}:${p}`);
   if (W.file && transformable(D, X, W.file) && !W.transformed?.[W.file]) out.add(`${T.transform}:${W.file}`);
+  if (W.file && W.transformed?.[W.file]) {
+    const bs = [at(D, X.bindings)].flat().map((/** @type {any} */ b) => b.id ?? b), on = W.binding ?? bs[0];
+    for (const b of bs) if (b !== on) out.add(`${T.bind}:${b}`);
+    for (const f of [at(D, X.fixtures)].flat()) out.add(`${T.fixture}:${f}`);
+  }
   const P2 = projectOf(D, X), a = argsOf(D, X, s);
   if (P2.consumer && a) {
     out.add(T.launch);

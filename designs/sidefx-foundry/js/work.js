@@ -85,10 +85,15 @@ function need(D, s, h, M) {
 }
 /** The transformed selection's source, by its id, and the run it shows: the case the last launch played, else the first. @param {any} D @param {any} s */
 function shown(D, s) {
-  const TF = D.workspace.transform, id = Object.keys(TF.sources)[0], last = launchesOf(D, D.workspace.doc, s).at(-1);
-  const run = Object.values(TF.runs).find((/** @type {any} */ r) => r.source === id && r.launch === last?.launch) ?? Object.values(TF.runs).find((/** @type {any} */ r) => r.source === id) ?? null;
-  return { TF, id, src: TF.sources[id], cr: TF.credits[id], writ: TF.writ[id], run };
+  const TF = D.workspace.transform, W = stateOf(D.workspace.doc, s), first = TF.doc.bindings[0].id, binding = W?.binding ?? first;
+  // The circuit where its work runs now: the selection as written, or the source its binding sends a step elsewhere in.
+  const base = Object.keys(TF.circuits).find((k) => !TF.writ[k].binding), id = binding === first ? base : Object.keys(TF.circuits).find((k) => TF.writ[k].binding === binding) ?? base;
+  const last = launchesOf(D, D.workspace.doc, s).at(-1);
+  const run = (W?.fixture ? TF.runs[W.fixture] : null) ?? Object.values(TF.runs).find((/** @type {any} */ r) => r.source === id && r.launch === last?.launch) ?? Object.values(TF.runs).find((/** @type {any} */ r) => r.source === id) ?? null;
+  return { TF, id, src: TF.sources[id], cr: TF.credits[id], writ: TF.writ[id], run, binding };
 }
+/** Where the circuit's work runs, as a choice: each binding the transform declares. @param {any} D @param {any} s @param {Parts} h */
+const bindings = (D, s, h) => { const X = D.workspace.doc, { TF, binding } = shown(D, s); return `<div class="seg fy-wbind" role="tablist" aria-label="${h.esc(w(D, 'bindings.label'))}">${TF.doc.bindings.map((/** @type {any} */ b) => h.btn(`${X.targets.bind}:${b.id}`, `${h.icon(b.kernel ? GL.kernel : GL.preview)}<span>${h.esc(w(D, `bindings.${b.id}`))}</span>`, `seg-b${binding === b.id ? ' on' : ''}`, w(D, `bindings.${b.id}About`))).join('')}</div>`; };
 /** What the rules, the plain reads and the model wrote of a source, and what none did: its forms, counted. @param {any} D @param {any} writ @param {Parts} h */
 const tally = (D, writ, h) => {
   const f = writ.forms, rules = Object.entries(f).filter(([k]) => k !== 'plain' && k !== 'model').reduce((n, [, v]) => n + Number(v), 0);
@@ -100,7 +105,7 @@ function circuitView(D, s, h) {
   const lights = run ? h.lights(D, c, id, run.lit) : new Map();
   const related = W.part ? new Set([W.part, ...c.lay.wires.filter((/** @type {any} */ x) => x.from === W.part || x.to === W.part).flatMap((/** @type {any} */ x) => [x.from, x.to])]) : new Set();
   const { svg } = h.circuit(D, id, { lights, sel: W.part, related, prefix: X.targets.part });
-  const head = `<div class="fy-wcirc-h">${h.icon(GL.circuit)}<b>${h.esc(TF.model.methods[writ.fn].purpose)}</b><small>${h.esc(w(D, 'transform.from', { file: TF.doc.file, fn: writ.fn, from: writ.span[0], to: writ.span[1], revision: TF.doc.revision }))}</small>${tally(D, writ, h)}${run ? h.guide(GL.run, w(D, 'transform.onRun', { launch: run.launch }), w(D, 'transform.onRunAbout')) : ''}${h.camBar(D)}</div>`;
+  const head = `<div class="fy-wcirc-h">${h.icon(GL.circuit)}<b>${h.esc(TF.model.methods[writ.fn].purpose)}</b><small>${h.esc(w(D, 'transform.from', { file: TF.doc.file, fn: writ.fn, from: writ.span[0], to: writ.span[1], revision: TF.doc.revision }))}</small>${tally(D, writ, h)}${bindings(D, s, h)}${run ? h.guide(GL.run, w(D, 'transform.onRun', { launch: W.fixture ?? run.launch }), w(D, 'transform.onRunAbout')) : ''}${h.camBar(D)}</div>`;
   return `<div class="fy-wcirc">${head}${h.canvas(`${X.targets.part}-${id}`, c.lay.w, c.lay.h, svg, TF.model.methods[writ.fn].purpose, W.part ?? '')}</div>`;
 }
 /** The SEJ the rules wrote, whole, in colour. @param {any} D @param {any} s @param {Parts} h */
@@ -109,11 +114,33 @@ function sejView(D, s, h) {
   return `<div class="fy-wsej"><p class="fy-q">${h.icon(GL.sej)} ${h.esc(w(D, 'transform.sej', { fn: writ.fn, revision: TF.doc.revision }))} <code>${h.esc(TF.doc.file)}</code></p><div class="fy-wcirc-h">${tally(D, writ, h)}</div>${h.json(D, src)}</div>`;
 }
 
+/** A run's verdict beside the original: the same, differing, or unverified (a call left unanswered). @param {any} r */
+const verdictOf = (r) => (r.unverified ? 'unverified' : r.differences.length ? 'differs' : 'same');
+/**
+ * Compare: the original's page and the circuit's, each in a page of its own; a verdict on what each returned, changed and left; what reached
+ * another kernel (or that nothing left the page); an unverified run as unverified, its page left blank; and the fixtures run before it, as history.
+ * @param {any} D @param {any} s @param {Parts} h @param {any} tr @param {string} host @param {(a: string[][], l: string) => string} pageSvg @param {any} C @param {string} [call]
+ */
+function compareHtml(D, s, h, tr, host, pageSvg, C, call = '') {
+  const X = D.workspace.doc, W = stateOf(X, s), TF = D.workspace.transform, v = verdictOf(tr);
+  const frame = (/** @type {string} */ which, /** @type {string[][] | null} */ attrs) => `<figure class="fy-cframe"><figcaption>${h.icon(GL[which === 'original' ? 'original' : 'circuit'])}<span>${h.esc(w(D, `targets.${which}`))}</span></figcaption><div class="fy-pageframe${attrs ? '' : ' is-blank'}" style="--fy-page: ${h.esc(C.page.background)}">${attrs ? pageSvg(attrs, w(D, `targets.${which}`)) : `<p class="ed-note">${h.icon(GL.waiting)}<span>${h.esc(w(D, 'compare.unverifiedAt', { step: tr.unverified.step }))}</span></p>`}</div></figure>`;
+  const verdict = tr.unverified
+    ? h.guide(GL.waiting, `${w(D, 'compare.unverified')} · ${tr.unverified.step}`, w(D, 'compare.unverifiedAt', { step: tr.unverified.step }), 'tone-gold')
+    : ['result', 'changes', 'attributes'].map((m) => { const d = tr.differences.find((/** @type {any} */ x) => x.member === m); return h.guide(d ? GL.differs : GL.same, `${w(D, `compare.${m}`)} · ${w(D, d ? 'compare.differs' : 'compare.same')}`, `${w(D, 'compare.original')} ${JSON.stringify(tr.original[m])}. ${w(D, 'compare.circuit')} ${JSON.stringify(tr.observed[m])}.`, d ? 'tone-red' : 'tone-green'); }).join('');
+  // What left the page: each call a bound capability answered, with its request and answer, or that none did.
+  const B = TF.doc.bindings.find((/** @type {any} */ b) => b.id === tr.binding);
+  const calls = B?.kernel ? `<div class="fy-calls">${(tr.calls ?? []).length ? tr.calls.map((/** @type {any} */ c) => `<p>${h.icon(GL.kernel)}<b>${h.esc(c.provider)}</b><code>${h.esc(JSON.stringify(c.request))}</code><span>→</span><code>${h.esc(JSON.stringify(c.answer))}</code></p>`).join('') : `<p>${h.icon(GL.kernel)}<span>${h.esc(w(D, tr.unverified ? 'compare.noAnswer' : 'compare.noCalls', { kernel: D.cm.kernels.kernels.find((/** @type {any} */ k) => k.id === B.kernel)?.word ?? B.kernel }))}</span></p>`}</div>` : '';
+  const before = (W.checked ?? []).slice(0, -1).filter((/** @type {string} */ id) => id !== W.fixture);
+  const history = W.fixture && before.length ? `<div class="fy-hist"><small>${h.esc(w(D, 'compare.before'))}</small>${before.map((/** @type {string} */ id) => h.btn(`${X.targets.fixture}:${id}`, `${h.icon(verdictOf(TF.runs[id]) === 'same' ? GL.same : GL.differs)}<span>${h.esc(id)} · ${h.esc(w(D, `compare.${verdictOf(TF.runs[id])}`))}</span>`, 'fy-link')).join('')}</div>` : '';
+  const title = W.fixture ? `<p class="fy-q">${h.icon(GL.test)} <b>${h.esc(W.fixture)}</b> ${h.esc(tr.says ?? '')}</p>` : '';
+  return `<div class="fy-wrun fy-wcmp">${host}${title || call}<div class="fy-cframes">${frame('original', tr.original.attributes)}${frame('circuit', tr.observed?.attributes ?? null)}</div><div class="fy-verdict">${verdict}</div>${calls}${history}</div>`;
+}
+
 /** Every part of the transformed circuit the page draws, as press targets: on Work, while the circuit is on. @param {any} D @param {any} s @param {Parts} h */
 export function workParts(D, s, h) {
   const X = D.workspace.doc, W = stateOf(X, s);
   if (!W || W.mode !== 'circuit' || !W.transformed?.[W.file] || !D.workspace.transform) return [];
-  return h.laid(D, Object.keys(D.workspace.transform.sources)[0]).lay.parts.map((/** @type {any} */ p) => `${X.targets.part}:${p.t}`);
+  return h.laid(D, shown(D, s).id).lay.parts.map((/** @type {any} */ p) => `${X.targets.part}:${p.t}`);
 }
 
 /**
@@ -127,7 +154,7 @@ export function workPart(D, s, t, h) {
   const key = t.slice(i + 1), { TF, src, cr, run, writ } = shown(D, s), j = key.indexOf(':'), kind = key.slice(0, j), name = key.slice(j + 1);
   const step = kind === 'operation' ? src.steps.find((/** @type {any} */ x) => x.name === name) : null, oc = kind === 'variant' ? src.outcomes.find((/** @type {any} */ x) => x.id === name) : null;
   const credit = step ? cr[`operation:${name}`] : oc ? cr[`outcome:${name}`] : null;
-  const E = D.surface.evidence, names = TF.circuits[Object.keys(TF.sources)[0]].names;
+  const E = D.surface.evidence, names = TF.circuits[shown(D, s).id].names;
   const title = step ? names[name] ?? name : oc ? oc.id : key, out = [];
   // First what a person checks: the lines it was written from, what it read and gave on the run, and the steps that read it; then the
   // rule that wrote it and its SEJ, whole.
@@ -172,12 +199,15 @@ function preview(D, s, h) {
     const L = pg.last;
     // Circuit and Compare: the transformed selection's run on this launch's case, beside the original's, each in a page of its own.
     const ran = L ? L.target ?? X.run.first : null;
-    const tr = L?.launch && ran !== X.run.first && D.workspace.transform ? Object.values(D.workspace.transform.runs).find((/** @type {any} */ r) => r.launch === L.launch.id) ?? null : null;
+    const Wn = stateOf(X, s), sh = D.workspace.transform ? shown(D, s) : null;
+    const tr = Wn.fixture && sh ? sh.run : L?.launch && ran !== X.run.first && sh ? Object.values(D.workspace.transform.runs).find((/** @type {any} */ r) => r.launch === L.launch.id && r.binding === sh.binding) ?? null : null;
+    if (Wn.fixture && tr) return compareHtml(D, s, h, tr, host, pageSvg, C);
     if (L && ran !== X.run.first) {
       if (!stateOf(X, s).transformed?.[D.workspace.transform?.doc.file]) return `<div class="fy-wrun">${host}${call}${need(D, s, h, X.editor.modes.find((/** @type {any} */ m) => m.needs === 'transformed'))}</div>`;
       if (!tr) return `<div class="fy-wrun">${host}${call}<p class="ed-note">${h.icon(GL.note)}<span>${h.esc(w(D, 'compare.none'))}</span></p></div>`;
       const frame = (/** @type {string} */ which, /** @type {string[][]} */ attrs) => `<figure class="fy-cframe"><figcaption>${h.icon(GL[which === 'original' ? 'original' : 'circuit'])}<span>${h.esc(w(D, `targets.${which}`))}</span></figcaption><div class="fy-pageframe" style="--fy-page: ${h.esc(C.page.background)}">${pageSvg(attrs, w(D, `targets.${which}`))}</div></figure>`;
       const frames = ran === 'compare' ? `${frame('original', tr.original.attributes)}${frame('circuit', tr.observed.attributes)}` : frame('circuit', tr.observed.attributes);
+      if (ran === 'compare') return compareHtml(D, s, h, tr, host, pageSvg, C, call);
       const verdict = ran === 'compare' ? `<div class="fy-verdict">${['result', 'changes', 'attributes'].map((m) => { const d = tr.differences.find((/** @type {any} */ x) => x.member === m); return h.guide(d ? GL.differs : GL.same, `${w(D, `compare.${m}`)} · ${w(D, d ? 'compare.differs' : 'compare.same')}`, `${w(D, 'compare.original')} ${JSON.stringify(tr.original[m])}. ${w(D, 'compare.circuit')} ${JSON.stringify(tr.observed[m])}.`, d ? 'tone-red' : 'tone-green'); }).join('')}</div>` : '';
       return `<div class="fy-wrun fy-wcmp">${host}${call}<div class="fy-cframes">${frames}</div>${verdict}</div>`;
     }
@@ -222,10 +252,12 @@ function output(D, s, h) {
 }
 /** The last test run's cases. @param {any} D @param {any} s @param {Parts} h */
 function testsHtml(D, s, h) {
-  const X = D.workspace.doc, t = testsOf(D, X, s);
-  if (!t) return none(D, 'tests', h);
+  const X = D.workspace.doc, t = testsOf(D, X, s), W = stateOf(X, s), TF = D.workspace.transform;
+  // A transformed selection's fixtures, each run as Compare when pressed: what it is, where it runs, and its verdict.
+  const fx = TF && W.transformed?.[TF.doc.file] ? `<p class="fy-tsum">${h.icon(GL.circuit)}<span>${h.esc(w(D, 'fixtures.title'))}</span></p><ol class="fy-tests">${TF.fixtures.map((/** @type {string} */ id) => { const r = TF.runs[id], v = verdictOf(r); return `<li class="${v === 'same' ? 'ok' : 'bad'}">${h.btn(`${X.targets.fixture}:${id}`, `${h.icon(v === 'same' ? GL.same : GL.differs)}<span>${h.esc(id)}</span><small>${h.esc(w(D, `bindings.${r.binding}`))}${r.planted ? ` · ${h.esc(w(D, 'fixtures.planted'))}` : ''} · ${h.esc(w(D, `compare.${v}`))}</small>`, `fy-link${W.fixture === id ? ' on' : ''}`, r.says ?? w(D, 'fixtures.about'))}</li>`; }).join('')}</ol>` : '';
+  if (!t) return fx || none(D, 'tests', h);
   const passed = t.cases.filter((/** @type {any} */ c) => c.passed).length;
-  return `<p class="fy-tsum">${h.btn(`${X.targets.ran}:${t.done.i}`, `${h.icon(passed === t.cases.length ? GL.done : GL.failed)}<span>${h.esc(w(D, 'tests.summary', { passed, n: t.cases.length }))}</span>`, 'fy-link', w(D, 'terminal.record'))}</p><ol class="fy-tests">${t.cases.map((/** @type {any} */ c) => `<li class="${c.passed ? 'ok' : 'bad'}">${h.icon(c.passed ? GL.done : GL.failed)}<span>${h.esc(c.name)}</span><small>${h.esc(c.file)}:${c.line}</small></li>`).join('')}</ol>`;
+  return `<p class="fy-tsum">${h.btn(`${X.targets.ran}:${t.done.i}`, `${h.icon(passed === t.cases.length ? GL.done : GL.failed)}<span>${h.esc(w(D, 'tests.summary', { passed, n: t.cases.length }))}</span>`, 'fy-link', w(D, 'terminal.record'))}</p><ol class="fy-tests">${t.cases.map((/** @type {any} */ c) => `<li class="${c.passed ? 'ok' : 'bad'}">${h.icon(c.passed ? GL.done : GL.failed)}<span>${h.esc(c.name)}</span><small>${h.esc(c.file)}:${c.line}</small></li>`).join('')}</ol>${fx}`;
 }
 
 /** The status line: what will run and where. @param {any} D @param {any} s @param {Parts} h */
