@@ -17,6 +17,11 @@
       "box": ".lens.fy-fill",
       "holds": "frame",
       "about": "A lens that fills the stage: its board takes what is left of it."
+    },
+    {
+      "box": ".fy-evidence",
+      "holds": "frame",
+      "about": "The sidebar's evidence: the SEJ behind what is pressed, scrolling inside its share of the sidebar."
     }
   ]
 }

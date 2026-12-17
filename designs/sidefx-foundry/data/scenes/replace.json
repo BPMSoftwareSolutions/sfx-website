@@ -27,18 +27,13 @@
           "say": "The agent turns every assertion the tests make about approve into a case. Then it adds one for each branch no test reaches.",
           "agent": {
             "glyph": "flask",
-            "says": "{cases} cases: {testCases} from the assertions of {tests} tests in ConsumerPersistenceTest, and {generated} for the branches no test reaches. The tests reach {byTests} of the {outcomes} outcomes; the cases reach all of them.",
+            "says": "{cases} cases: {testCases} from {tests} tests, {generated} from branches no test reaches.",
             "set": {
               "view": "verify"
             },
-            "shows": [
+            "evidence": [
               {
-                "glyph": "flask",
-                "title": "{testCases} from tests"
-              },
-              {
-                "glyph": "route",
-                "title": "{generated} from branches"
+                "kind": "cases"
               }
             ]
           },
@@ -117,12 +112,24 @@
           "say": "No rule covered that catch, so the model had read it as covering the Host call only. In the code, it covers every call in the try.",
           "agent": {
             "glyph": "learning",
-            "says": "The catch at line 110 takes the failure of every call in its try: the session check, the Host call and the contract check. I read it as the Host call's only. I propose {learned}, proved by {firstDiffer}, so every Java file is read this way by rule.",
-            "shows": [
+            "says": "{firstDiffer} differs where its catch decides the final status; {learned} proposed.",
+            "evidence": [
               {
-                "glyph": "contract",
-                "title": "{learned}",
-                "about": "java profile, revision 2"
+                "kind": "tie",
+                "writing": "r1-b3",
+                "case": "answer-breaks-contract",
+                "member": "ends"
+              },
+              {
+                "kind": "catch",
+                "from": "r1-b3",
+                "to": "r2-b3",
+                "source": "submit-approved-request",
+                "step": "final-status"
+              },
+              {
+                "kind": "rule",
+                "id": "catch-unchecked"
               }
             ]
           },
@@ -159,6 +166,15 @@
             },
             {
               "hover": "measure:semantics"
+            }
+          ]
+        },
+        {
+          "id": "handed",
+          "say": "You press the submission on the circuit. The sidebar shows what it handed back on this run, uncertain and unconfirmed, with no run id.",
+          "do": [
+            {
+              "click": "part:operation:submit-approved-request"
             }
           ]
         }

@@ -83,15 +83,6 @@
       "size": 380
     },
     {
-      "id": "code",
-      "selector": "#fy .fy-code",
-      "edge": "right",
-      "variable": "--fy-code",
-      "min": 280,
-      "max": 1400,
-      "size": 620
-    },
-    {
       "id": "player",
       "selector": ".player",
       "edge": "top",

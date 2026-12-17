@@ -183,31 +183,55 @@
                     "set": {
                       "type": "object"
                     },
-                    "shows": {
+                    "evidence": {
                       "type": "array",
+                      "description": "What the turn rests on, each block computed from the data by its kind and drawn with where it is read from: never prose.",
                       "items": {
                         "type": "object",
-                        "additionalProperties": false,
                         "required": [
-                          "glyph",
-                          "title"
+                          "kind"
                         ],
                         "properties": {
-                          "glyph": {
-                            "type": "string",
-                            "pattern": "^[a-z][a-z0-9-]*$",
-                            "description": "A glyph of the app's sprite (src/views/workbench/icons.js)."
+                          "kind": {
+                            "enum": [
+                              "lanes",
+                              "ways",
+                              "operations",
+                              "boundary",
+                              "cases",
+                              "sej-change",
+                              "catch",
+                              "rule",
+                              "tie"
+                            ]
                           },
-                          "title": {
-                            "type": "string",
-                            "minLength": 1
-                          },
-                          "about": {
+                          "writing": {
                             "type": "string"
                           },
-                          "tone": {
-                            "type": "string",
-                            "minLength": 1
+                          "source": {
+                            "type": "string"
+                          },
+                          "step": {
+                            "type": "string"
+                          },
+                          "from": {
+                            "type": "string"
+                          },
+                          "to": {
+                            "type": "string"
+                          },
+                          "id": {
+                            "type": "string"
+                          },
+                          "case": {
+                            "type": "string"
+                          },
+                          "member": {
+                            "enum": [
+                              "ends",
+                              "admissions",
+                              "rows"
+                            ]
                           }
                         }
                       }

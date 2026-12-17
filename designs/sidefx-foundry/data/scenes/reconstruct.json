@@ -47,7 +47,7 @@
       "beats": [
         {
           "id": "three",
-          "say": "The original's on the left, the circuit's in the middle, and its expressions go on the right. Each line is marked by what wrote the part it became.",
+          "say": "The circuit's on top, and the original's under it. Press any part, and the sidebar shows the expression behind it.",
           "do": [
             {
               "hover": "credit:rules"
@@ -74,7 +74,7 @@
         },
         {
           "id": "status",
-          "say": "You press final status. Its line lights, and so do the catch clauses that decide it, with the model's reading of the second one.",
+          "say": "You press final status. The sidebar shows its expression, the catches that decide it, and the lines it was written from.",
           "do": [
             {
               "click": "part:operation:final-status"
@@ -89,7 +89,7 @@
       "beats": [
         {
           "id": "admitted",
-          "say": "You press the step that asks the Host to admit the run. That line lights, and the request names the bearer by a vault reference.",
+          "say": "You press the step that asks the Host to admit the run. The sidebar shows its request, and the bearer is only a vault reference.",
           "do": [
             {
               "click": "part:operation:admitted"
@@ -107,7 +107,7 @@
         },
         {
           "id": "conflict",
-          "say": "You press the conflict outcome. It lights both places the code throws it, with its piece of the spec beside its expression.",
+          "say": "You press the conflict outcome. The sidebar shows the condition that selects it, and both lines where the code throws it.",
           "do": [
             {
               "click": "part:variant:CONFLICT"
@@ -141,12 +141,11 @@
           "say": "The agent writes each responsibility from its own lines. Each one becomes a circuit of its own, and approve becomes the composition that runs them in order.",
           "agent": {
             "glyph": "blocks",
-            "says": "Six modules, each written by the same rules from its own lines: identity, the reviewed request, declaration currency, the claim, the submission, and keeping the outcome. Each is given what it reads from before it and hands back what's read after it.",
-            "shows": [
+            "says": "Wrote {modules} modules from approve()'s own lines: rules r1, boundary 2.",
+            "evidence": [
               {
-                "glyph": "blocks",
-                "title": "{modules} modules",
-                "about": "Written by the writer at the module boundary, revision 2. Not a line of the Java has changed."
+                "kind": "boundary",
+                "writing": "r1-b2"
               }
             ]
           },
@@ -161,7 +160,7 @@
         },
         {
           "id": "claim",
-          "say": "You open the claim. It checks the session and marks the request as submitting before any network call, so two approvals can never both send.",
+          "say": "When you press the claim, the sidebar shows its whole source, from what it's given to what it hands back.",
           "do": [
             {
               "click": "module:claim-submission"

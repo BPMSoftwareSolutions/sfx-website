@@ -108,11 +108,11 @@ function observedOf(run) {
 function litOf(w, id, run) {
   const src = w.sources[id], oc = src.outcomes.find((/** @type {any} */ x) => x.id === run.outcome);
   return {
-    source: id, kernel: run.kernel, outcome: { id: run.outcome, classification: oc?.classification ?? 'unmatched' },
+    source: id, kernel: run.kernel, given: run.given, outcome: { id: run.outcome, classification: oc?.classification ?? 'unmatched' },
     steps: run.steps.map((/** @type {any} */ s) => {
       const call = s.calls?.[0], answer = call?.answer ?? (s.kind === 'scenario' ? s.run?.result : s.value);
       const result = s.skipped ? 'skip' : answer && typeof answer === 'object' && answer.ok === false ? 'fail' : 'ok';
-      return { op: s.name, result, ...(call ? { request: call.request, answer: call.answer } : {}), ...(s.kind === 'value' ? { value: s.value } : {}), ...(s.run ? { inner: litOf(w, s.scenario, s.run) } : {}) };
+      return { op: s.name, result, ...(call ? { request: call.request, answer: call.answer } : {}), ...(s.kind === 'value' ? { value: s.value } : {}), ...(s.run ? { inner: litOf(w, s.scenario, s.run), result: s.run.result } : {}) };
     }),
   };
 }
@@ -319,6 +319,19 @@ export function bundle() {
     after: [...notes, R.member.replace('{head}', head).replace('{capability}', final.root).replace('{params}', M.params.map((p) => R.param.replaceAll('{name}', p.name)).join(R.separator)).replace('{returns}', ret)].join('\n'),
     import: R.import, pins: { path: R.pins, doc: { [final.root]: pin, modules: Object.fromEntries(Object.keys(final.sources).filter((k) => k !== final.root).map((k) => [k, sha(canonical(final.sources[k]))])) } },
     tests: [...new Set(cases.cases.filter((/** @type {any} */ k) => k.from.test).map((/** @type {any} */ k) => k.from.test))],
+  };
+
+  // What each measure counts, item by item: its popup shows these, never only words about them.
+  const effectSteps = (/** @type {any} */ w) => w.sources[w.root].steps.filter((/** @type {any} */ s) => ['jdbc.update', 'host.admitRun'].includes(s.provider));
+  measures.evidence = {
+    source: areas.map((/** @type {any} */ a) => `${a.id} ${a.files.length}`),
+    behavior: parity['r2-b3'].outcomes.map((/** @type {string} */ o) => `${o} ← ${cases.cases.filter((/** @type {any} */ k) => k.original.ends === o).map((/** @type {any} */ k) => k.id).join(', ')}`),
+    decisions: [...Object.entries(mm.throws).map(([l, x]) => `line ${l} → ${/** @type {any} */ (x).outcome}`), ...read2.sources[read2.root].steps.filter((/** @type {any} */ s) => !s.provider && !s.runs).map((/** @type {any} */ s) => `${s.name} (value)`)],
+    authority: effectSteps(read2).map((/** @type {any} */ s) => `${s.name} ${s.provider} ← when ${idSteps.filter((n) => JSON.stringify(s.when ?? null).includes(`"${n}.ok"`)).join(', ')}`),
+    duplication: [...read2.sources[read2.root].steps.filter((/** @type {any} */ s) => s.provider === 'identity.current').map((/** @type {any} */ s) => `${s.name} line ${read2.credits[read2.root][`operation:${s.name}`].lines[0]}`), `load() ← ${measures.loadShared.join(', ')}`],
+    dependency: repo.operations.map((/** @type {any} */ o) => `${o.op} ← ${o.files.length} file${o.files.length === 1 ? '' : 's'}`),
+    semantics: Object.entries(read1.credits[read1.root]).flatMap(([k, c]) => [c, ...(c.catches ?? [])].filter((x) => x?.by === 'model' && x.what === 'read').map((x) => `${k} ← line ${x.line}`)),
+    retirement: [`r2-b3 holds ${parity['r2-b3'].held} of ${parity['r2-b3'].cases}`, `pinned ${pin.digest.slice(0, 19)}…`],
   };
 
   // Code in colour, the app's language profiles (rule 6).

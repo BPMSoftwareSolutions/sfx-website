@@ -36,7 +36,7 @@ SideFX Foundry, a place of the one shell, beside the coding agent. It turns an o
 
 1. **Estate.** The organization's repositories, each a chip, in lanes by language. Each lane names the reading profiles it has. The measures of the modernization dashboard sit above the board. A repository that has been read holds its reconstruction, with an arrow to each repository it depends on.
 2. **Repository.** Every file placed in one area. Each way in is a circuit of its own, bound by reference to the capability the ways in share, with an arrow to the repository that serves each Host operation it calls.
-3. **Inspect.** The circuit whole across the top, the original code and the SEJ side by side beneath it, as one selection. A line finds its part, a part finds its lines, and every form says who wrote it.
+3. **Inspect.** The circuit whole across the top, the original code beneath it, and the SEJ of whatever is pressed in the sidebar, as one selection. A line finds its part, a part finds its lines, and every form says who wrote it.
 4. **Modules.** The method's responsibilities as circuits of their own, composed in order. Each proposal is tied on the parts it concerns and decided there. The structure is counted before and after.
 5. **Verify.** Every case over the circuit, what the original did beside what the circuit did, tie by tie. The rule a difference teaches, and the replacement once every case holds.
 
@@ -148,7 +148,7 @@ The page's state is the design's `js/view.js`: `initial`, `begin` (the agent's t
 
 ### 12. No frozen panels
 
-The page declares its panels in `data/look.json` `panels`: the dock (`--fy-dock`, edge `left`), the circuit (`--fy-circ`, edge `bottom`) and the original code (`--fy-code`, edge `right`). Each is resized by the one splitter, hidden and brought back, and keeps its size. The player's panel is the design's own and is not taken. Every drawing stands on a canvas the camera fits; none scrolls.
+The page declares its panels in `data/look.json` `panels`: the dock, which is the sidebar (`--fy-dock`, edge `left`), and the circuit (`--fy-circ`, edge `bottom`); the original code takes the rest beneath the circuit. Each is resized by the one splitter, hidden and brought back, and keeps its size. The player's panel is the design's own and is not taken. Every drawing stands on a canvas the camera fits; none scrolls.
 
 **Reason:** the owner, 2026-12-11: “the UI should never have frozen panels or frozen sidebars that the user can't resize.”
 
@@ -163,6 +163,12 @@ Every provider a Java repository's circuit draws is profiled onto the Java kerne
 Every step is drawn by the name its interpretation gives it, with the frontend kernel's `namedLayout`, and its SEJ identifier kept for tracing. A circuit too wide to read whole opens on what is selected, or on the page of steps the run reached (the camera's `framing`), and Fit gives the whole back. A selection made by the person frames that part and the parts it touches. Once the person moves the camera, it stays theirs until Fit.
 
 **Reason:** the owner, 2026-12-16: “Make sure the design establishes coherent circuits as mandatory.”
+
+### 15. The sidebar is the evidence of what is pressed
+
+Pressing any component of a circuit, on any view, shows the SEJ behind it in the sidebar: a step's `when` and expression, an outcome's `when`, a provider's contract and profile, a kernel and what it runs, a field's schema, and a chip's whole source. Each is shown as the data, in colour, with where it is read from, beside the values it took on the case pressed (every `when` evaluated by the kernels' own evaluator over the run's answers), the rule's data that wrote it and the original lines it was written from. Every descriptive word in the sidebar is drawn from observable data: the agent's turns are a headline filled from the data's facts and the evidence blocks they rest on (`agent.evidence` in each scene), never prose; each measure's popup lists the items it counts.
+
+**Reason:** the owner, 2026-12-16: “this is an engineering tool and therefore we are doing inspections on the circuit which is driven by semantic executable JSON (SEJ). Hence, SEJ needs to be displayed as the evidence of what's in the circuit. If we need to see descriptive text then that text needs to come from some observable data/evidence. We're making the engineer smarter, not lazier.” And: “When I click on any of the circuit components, I should definitely be observing it's SEJ behind it.”
 
 ## Step 1: the governing documents, in sfx-platform
 
@@ -226,7 +232,7 @@ Build every item, in both apps and both themes. Each is in the design's data and
 
 - The circuit across the top: its head, the writings (each revision of the rules crossed with each revision of the boundary), the sources of the writing (the method, or each module and the merge), the camera's controls, and the circuit itself with every step named by its interpretation.
 - The original beneath it: every line with its number, its mark (written by a rule, read plainly, read by the model, runs nothing) and its code in colour, lit by the selection; the tally of forms by rule, read plainly, by the model and the holes, each a guide.
-- The SEJ beside it: with nothing selected, the purpose, the classified values and the source's shape; with a part selected, its name, its piece of the spec linked to its SEJ, its credit (rule, profile, revision, lines, its catches), its `when` and expression in colour, and the kernel and profile that run its provider.
+- Every part of the circuit and every line of the original, pressed, opens its SEJ in the sidebar (decision 15).
 
 **Modules:**
 
@@ -245,7 +251,9 @@ Build every item, in both apps and both themes. Each is in the design's data and
 - While cases differ: the rule proposed with Learn. Once learned: the shared SEJ strip of what the rule changed.
 - Once every case holds: Authorize the replacement; then the replacement, before beside after, the pins, the tests that pass and each pin as a guide.
 
-**The dock:** the person's words, each of the agent's turns with what it shows as guides, the question box and Send.
+**The sidebar (decision 15):** above, the evidence of what is pressed: a part's SEJ with where it is read from, its values on the case's run, each outcome's `when` on that run, the kernel and contract of its provider, the rule's data that wrote it (match and template), the original lines it came from in colour, and its piece of the spec; a chip's whole SEJ source with its lines, what it is given and what it hands back; a case's given, what each step answered and what the original did. Below, the person's words and each of the agent's turns: a one-line headline filled from the data's facts, and the evidence it rests on as blocks of data in colour, each naming where it is read from. The question box and Send.
+
+**The measures' popups:** each lists the items it counts (`measures.evidence`), beside what it reveals.
 
 **The shell:** the place in the rail, the trail, and the measures on every view.
 
@@ -253,7 +261,7 @@ Build every item, in both apps and both themes. Each is in the design's data and
 
 The owner, 2026-12-12: “There needs to be a clear mapping in the documentation that captures all design scenes and screens, and how they need to be integrated in sfx-platform with complete traceability and validation in a data-driven approach (JSON schema and contracts) so that when the sfx-platform agent is done with a specific integration plan, it can validate that all scenes and screens are covered (leveraging screenshots, logs, contracts, css, etc.).”
 
-This plan's coverage map names every scene of the foundry design, with every chapter, beat and hook, the screens they end on, the captures each screen needs (both apps and both themes at 1600 × 1000, and each scene's last screen at a phone's width), the page's <!--fact:panels-->three<!--/fact--> panels, the contracts and the stylesheet taken from the design, each by id and digest, and the kernel every provider must stand under. It is generated from the design's data, so its counts are the design's: <!--fact:beats-->41<!--/fact--> beats and <!--fact:captures-->50<!--/fact--> captures. sfx-website's [`docs/integration/`](integration/README.md) holds its contracts, the verifier and a worked example of the ledger.
+This plan's coverage map names every scene of the foundry design, with every chapter, beat and hook, the screens they end on, the captures each screen needs (both apps and both themes at 1600 × 1000, and each scene's last screen at a phone's width), the page's <!--fact:panels-->two<!--/fact--> panels, the contracts and the stylesheet taken from the design, each by id and digest, and the kernel every provider must stand under. It is generated from the design's data, so its counts are the design's: <!--fact:beats-->42<!--/fact--> beats and <!--fact:captures-->50<!--/fact--> captures. sfx-website's [`docs/integration/`](integration/README.md) holds its contracts, the verifier and a worked example of the ledger.
 
 1. **Adopt the map** with the design, as `docs/coverage/foundry.json`.
 2. **Write the evidence as each step lands,** with `SFX_COVERAGE=foundry`:
@@ -265,12 +273,12 @@ This plan's coverage map names every scene of the foundry design, with every cha
 
 <!-- coverage:begin: written by docs/integration/scripts/coverage.mjs from docs/integration/plans/foundry.json and the designs' data. Do not edit it by hand: run the tool. -->
 
-**The map:** [`docs/integration/coverage/foundry.json`](integration/coverage/foundry.json), held to [its contract](integration/contracts/coverage.draft.schema.json). Map digest `sha256:a3aa6c695cf26ba1b4d7cd4875c388bfabca5b73544ff6e98c48e1629a2ef68a`. Every count here is the map's, read from the designs' data; where other prose in this plan gives a different number, the map is right.
+**The map:** [`docs/integration/coverage/foundry.json`](integration/coverage/foundry.json), held to [its contract](integration/contracts/coverage.draft.schema.json). Map digest `sha256:6500316c2c6cffac857de881de97f286df4291c746817db992805dac5df50517`. Every count here is the map's, read from the designs' data; where other prose in this plan gives a different number, the map is right.
 
 | Design | Plays on | Replayed by | Scenes | Screens | Beats | With SEJ edits | The agent's | Hooks |
 |---|---|---|---|---|---|---|---|---|
-| `sidefx-foundry` | SideFX Foundry, a place of the one shell (`/circuit/estate-foundry`) | `live-circuit/circuit/estate-foundry/scenes.test.mjs` | 3 | 11 | 41 | 4 | 5 | 42 |
-| **All** | | | 3 | 11 | 41 | 4 | 5 | 42 |
+| `sidefx-foundry` | SideFX Foundry, a place of the one shell (`/circuit/estate-foundry`) | `live-circuit/circuit/estate-foundry/scenes.test.mjs` | 3 | 11 | 42 | 4 | 5 | 43 |
+| **All** | | | 3 | 11 | 42 | 4 | 5 | 43 |
 
 **Every scene, and the screens it ends its chapters on, in order.** A scene's screen is reached by replaying the scene through that chapter's last beat.
 
@@ -278,13 +286,13 @@ This plan's coverage map names every scene of the foundry design, with every cha
 |---|---|---|---|---|
 | `sidefx-foundry/connect`: Connect the organization, and account for every repository | `empty` · `accounted` · `start` | 12 | 0 | 2 |
 | `sidefx-foundry/reconstruct`: Reconstruct the approval: from its ways in to its modules | `ways` · `read` · `selection` · `modules` | 16 | 3 | 1 |
-| `sidefx-foundry/replace`: Prove the modules against the original, and replace it | `cases` · `run` · `rule` · `replace` | 13 | 1 | 2 |
+| `sidefx-foundry/replace`: Prove the modules against the original, and replace it | `cases` · `run` · `rule` · `replace` | 14 | 1 | 2 |
 
 **The surfaces, and the panels each declares.** Every panel is drawn with its handle and sized by its variable alone.
 
 | Surface | Address | Drawn by | Look | Panels (variable) | Screens |
 |---|---|---|---|---|---|
-| SideFX Foundry, a place of the one shell | `/circuit/estate-foundry` | `live-circuit/circuit/estate-foundry.html` | `live-circuit/circuit/estate-foundry/foundry.css` | `dock` (`--fy-dock`) · `circuit` (`--fy-circ`) · `code` (`--fy-code`) | 11 |
+| SideFX Foundry, a place of the one shell | `/circuit/estate-foundry` | `live-circuit/circuit/estate-foundry.html` | `live-circuit/circuit/estate-foundry/foundry.css` | `dock` (`--fy-dock`) · `circuit` (`--fy-circ`) | 11 |
 
 **The captures.** every screen: the web app and the desktop app, Dark and Light, 1600 × 1000. each scene's last screen: the web app, Dark and Light, 390 × 844. 50 captures in all.
 

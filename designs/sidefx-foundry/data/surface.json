@@ -5,32 +5,151 @@
   "shell": {
     "from": "sfx-platform-web-desktop-application-parity/data/navigation/navigation.json",
     "about": "The one shell, as the parity design keeps it, with the places sfx-platform has added from their integration plans, and SideFX Foundry beside the coding agent, in the rail's order as the platform draws it.",
-    "rail": ["explorer", "run-analysis", "agent", "estate-foundry", "maintenance", "api-catalogue", "foundry", "projects", "providers", "build", "services", "workspace"],
+    "rail": [
+      "explorer",
+      "run-analysis",
+      "agent",
+      "estate-foundry",
+      "maintenance",
+      "api-catalogue",
+      "foundry",
+      "projects",
+      "providers",
+      "build",
+      "services",
+      "workspace"
+    ],
     "added": [
-      { "id": "run-analysis", "label": "Run analysis", "glyph": "inspect", "group": "main", "address": "/circuit/run-analysis", "title": "Run analysis", "about": "Every run the platform kept, read the way an engineer reads a database.", "plan": "docs/run-analysis-integration.md#1-a-place-of-the-one-shell" },
-      { "id": "agent", "label": "Coding agent", "glyph": "chat", "group": "main", "address": "/circuit/agent", "title": "Coding agent", "about": "The conversation with the coding agent: its program, a repository read, code turned into capabilities.", "plan": "docs/coding-agent-integration.md#10-destinations-and-the-way-back" },
-      { "id": "estate-foundry", "label": "SideFX Foundry", "glyph": "hexagons", "group": "main", "address": "/circuit/estate-foundry", "title": "SideFX Foundry", "about": "Where an organization's repositories become a capability estate: every file accounted for, every behavior a circuit, every circuit proved against the code it came from before the code is replaced.", "plan": "docs/foundry-integration.md#1-a-place-of-the-one-shell" },
-      { "id": "foundry", "label": "Language foundry", "glyph": "pilcrow", "group": "main", "address": "/circuit/foundry", "title": "Language foundry", "about": "The words every screen says, read at their content ids, reworded where they don't read plainly, held to what they mean, reviewed by screen and published as revisions the client reads without a build.", "plan": "designs/language-foundry/README.md" }
+      {
+        "id": "run-analysis",
+        "label": "Run analysis",
+        "glyph": "inspect",
+        "group": "main",
+        "address": "/circuit/run-analysis",
+        "title": "Run analysis",
+        "about": "Every run the platform kept, read the way an engineer reads a database.",
+        "plan": "docs/run-analysis-integration.md#1-a-place-of-the-one-shell"
+      },
+      {
+        "id": "agent",
+        "label": "Coding agent",
+        "glyph": "chat",
+        "group": "main",
+        "address": "/circuit/agent",
+        "title": "Coding agent",
+        "about": "The conversation with the coding agent: its program, a repository read, code turned into capabilities.",
+        "plan": "docs/coding-agent-integration.md#10-destinations-and-the-way-back"
+      },
+      {
+        "id": "estate-foundry",
+        "label": "SideFX Foundry",
+        "glyph": "hexagons",
+        "group": "main",
+        "address": "/circuit/estate-foundry",
+        "title": "SideFX Foundry",
+        "about": "Where an organization's repositories become a capability estate: every file accounted for, every behavior a circuit, every circuit proved against the code it came from before the code is replaced.",
+        "plan": "docs/foundry-integration.md#1-a-place-of-the-one-shell"
+      },
+      {
+        "id": "foundry",
+        "label": "Language foundry",
+        "glyph": "pilcrow",
+        "group": "main",
+        "address": "/circuit/foundry",
+        "title": "Language foundry",
+        "about": "The words every screen says, read at their content ids, reworded where they don't read plainly, held to what they mean, reviewed by screen and published as revisions the client reads without a build.",
+        "plan": "designs/language-foundry/README.md"
+      }
     ],
     "client": "Desktop · 0.9"
   },
   "views": [
-    { "id": "estate", "label": "Estate", "glyph": "globe", "about": "The organization: a chip for every repository, in lanes by language, each lane with the reading profiles it has, and what the reconstructed ones depend on." },
-    { "id": "repository", "label": "Repository", "glyph": "folder", "about": "One repository: every file placed in an area, its ways in, each a circuit, and the capability they share." },
-    { "id": "inspect", "label": "Inspect", "glyph": "inspect", "about": "The original code, its circuit and its SEJ as one selection: a line finds its part, a part finds its lines, and every form says who wrote it." },
-    { "id": "modules", "label": "Modules", "glyph": "blocks", "about": "The responsibilities as circuits of their own, composed in order, with each proposal tied on the parts it concerns." },
-    { "id": "verify", "label": "Verify", "glyph": "verified", "about": "Every case over the circuit: what the original did beside what the circuit did, tie by tie, until every case holds and the code can be replaced." }
+    {
+      "id": "estate",
+      "label": "Estate",
+      "glyph": "globe",
+      "about": "The organization: a chip for every repository, in lanes by language, each lane with the reading profiles it has, and what the reconstructed ones depend on."
+    },
+    {
+      "id": "repository",
+      "label": "Repository",
+      "glyph": "folder",
+      "about": "One repository: every file placed in an area, its ways in, each a circuit, and the capability they share."
+    },
+    {
+      "id": "inspect",
+      "label": "Inspect",
+      "glyph": "inspect",
+      "about": "The original code, its circuit and its SEJ as one selection: a line finds its part, a part finds its lines, and every form says who wrote it."
+    },
+    {
+      "id": "modules",
+      "label": "Modules",
+      "glyph": "blocks",
+      "about": "The responsibilities as circuits of their own, composed in order, with each proposal tied on the parts it concerns."
+    },
+    {
+      "id": "verify",
+      "label": "Verify",
+      "glyph": "verified",
+      "about": "Every case over the circuit: what the original did beside what the circuit did, tie by tie, until every case holds and the code can be replaced."
+    }
   ],
-  "camera": { "zoom-out": "Zoom out", "zoom-in": "Zoom in", "fit": "Fit", "expand": "Expand" },
+  "camera": {
+    "zoom-out": "Zoom out",
+    "zoom-in": "Zoom in",
+    "fit": "Fit",
+    "expand": "Expand"
+  },
   "measures": [
-    { "id": "source", "label": "Source coverage", "glyph": "folders", "about": "How much has been accounted for. On the estate: the repositories reconstructed, of every repository the organization lists. On a repository: the files placed in an area by the accounting rules, of every file git lists." },
-    { "id": "behavior", "label": "Behavioral coverage", "glyph": "target", "about": "The outcomes of the reconstructed circuits that a case has reached on the original and on the circuit, and held. Before the cases run, the outcomes the repository's own tests already reach." },
-    { "id": "decisions", "label": "Decision extraction", "glyph": "statement", "about": "The decisions the code makes (each guard that throws and each value a catch decides) that are now explicit SEJ, of the decisions the reading found." },
-    { "id": "authority", "label": "Authority coverage", "glyph": "key", "about": "The effects (each row written and each admission sent) that run only once the approver's identity has been confirmed in the same run, of every effect the circuit has." },
-    { "id": "duplication", "label": "Capability duplication", "glyph": "copy", "about": "How many places write the same responsibility: identity.current() stands at three sites until the merge writes it once. The member load() is already shared by the methods named." },
-    { "id": "dependency", "label": "Dependency exposure", "glyph": "plug", "about": "The Host operations the repository calls on sfx-api, each a provider the reconstructed circuits depend on, with the files that call it." },
-    { "id": "semantics", "label": "Unresolved semantics", "glyph": "sparkle", "about": "The forms the model read because no rule writes them yet, and the nodes no rule or model wrote (holes). Each one parity confirms becomes a rule." },
-    { "id": "retirement", "label": "Retirement readiness", "glyph": "release", "about": "The cases the proposed composition holds on, of every case. When every case holds, the original's body can be replaced by a call of the composition, pinned by digest." }
+    {
+      "id": "source",
+      "label": "Source coverage",
+      "glyph": "folders",
+      "about": "How much has been accounted for. On the estate: the repositories reconstructed, of every repository the organization lists. On a repository: the files placed in an area by the accounting rules, of every file git lists."
+    },
+    {
+      "id": "behavior",
+      "label": "Behavioral coverage",
+      "glyph": "target",
+      "about": "The outcomes of the reconstructed circuits that a case has reached on the original and on the circuit, and held. Before the cases run, the outcomes the repository's own tests already reach."
+    },
+    {
+      "id": "decisions",
+      "label": "Decision extraction",
+      "glyph": "statement",
+      "about": "The decisions the code makes (each guard that throws and each value a catch decides) that are now explicit SEJ, of the decisions the reading found."
+    },
+    {
+      "id": "authority",
+      "label": "Authority coverage",
+      "glyph": "key",
+      "about": "The effects (each row written and each admission sent) that run only once the approver's identity has been confirmed in the same run, of every effect the circuit has."
+    },
+    {
+      "id": "duplication",
+      "label": "Capability duplication",
+      "glyph": "copy",
+      "about": "How many places write the same responsibility: identity.current() stands at three sites until the merge writes it once. The member load() is already shared by the methods named."
+    },
+    {
+      "id": "dependency",
+      "label": "Dependency exposure",
+      "glyph": "plug",
+      "about": "The Host operations the repository calls on sfx-api, each a provider the reconstructed circuits depend on, with the files that call it."
+    },
+    {
+      "id": "semantics",
+      "label": "Unresolved semantics",
+      "glyph": "sparkle",
+      "about": "The forms the model read because no rule writes them yet, and the nodes no rule or model wrote (holes). Each one parity confirms becomes a rule."
+    },
+    {
+      "id": "retirement",
+      "label": "Retirement readiness",
+      "glyph": "release",
+      "about": "The cases the proposed composition holds on, of every case. When every case holds, the original's body can be replaced by a call of the composition, pinned by digest."
+    }
   ],
   "measure": {
     "reposRead": "{n} have a reading profile",
@@ -70,9 +189,18 @@
       "note": "The token stays in your vault. The foundry reads through it, and nothing a model sees holds its value.",
       "grant": "Grant read access"
     },
-    "privacy": { "title": "Private repositories", "about": "This design is published with the website, so a private repository is drawn by its language and size, never its name. sfx-springboot is named because the foundry's intent names it. In the app, every repository your grant can read is named." },
-    "profiles": { "title": "Reading profiles", "about": "A lane is read by rule where the foundry has a profile for its language: Java and Spring Boot (and Jackson), and JavaScript. A lane with no profile yet is listed and placed, and waits for one: the community contributes profiles as data, each proved on examples." },
-    "dep": { "title": "Depends on sfx-api", "about": "sfx-springboot calls twelve Host operations, each served by sfx-api. The arrow is drawn once the repository is read." }
+    "privacy": {
+      "title": "Private repositories",
+      "about": "This design is published with the website, so a private repository is drawn by its language and size, never its name. sfx-springboot is named because the foundry's intent names it. In the app, every repository your grant can read is named."
+    },
+    "profiles": {
+      "title": "Reading profiles",
+      "about": "A lane is read by rule where the foundry has a profile for its language: Java and Spring Boot (and Jackson), and JavaScript. A lane with no profile yet is listed and placed, and waits for one: the community contributes profiles as data, each proved on examples."
+    },
+    "dep": {
+      "title": "Depends on sfx-api",
+      "about": "sfx-springboot calls twelve Host operations, each served by sfx-api. The arrow is drawn once the repository is read."
+    }
   },
   "repository": {
     "none": "No repository read yet",
@@ -91,15 +219,26 @@
     "opAbout": "Called from {n} files ({files}), served by {repo}. Each is a provider the reconstructed circuits bind, on the Java kernel through the generic capability invocation.",
     "entry": "A way in from {file}: it hands its request to approve().",
     "handsTo": "Approve the request: {member}()",
-    "depends": { "repository": "sfx-api" }
+    "depends": {
+      "repository": "sfx-api"
+    }
   },
   "inspect": {
     "title": "Approve a staged request",
-    "story": { "as": "an approver", "want": "to approve a request I reviewed, exactly once", "soThat": "the run admitted is the one I reviewed, and nothing is ever sent twice" },
+    "story": {
+      "as": "an approver",
+      "want": "to approve a request I reviewed, exactly once",
+      "soThat": "the run admitted is the one I reviewed, and nothing is ever sent twice"
+    },
     "none": "Nothing to inspect yet",
     "noneLine": "Read a repository first: its circuits open here.",
     "codeLine": "lines {from} to {to} · {digest}… · {repo}",
-    "marks": { "rule": "Written by a rule", "plain": "Read plainly", "model": "Read by the model", "none": "Runs nothing" },
+    "marks": {
+      "rule": "Written by a rule",
+      "plain": "Read plainly",
+      "model": "Read by the model",
+      "none": "Runs nothing"
+    },
     "byRule": "{n} forms by rule",
     "byRuleAbout": "Each written by a rule of the java, spring or jackson profile, named with its revision and the lines it read. Press a line or a part to see which.",
     "plain": "{n} read plainly",
@@ -126,9 +265,16 @@
     "since": "since r{n}",
     "lines": "lines {from}–{to}",
     "transaction": "in a transaction of its own",
-    "classified": { "pii": "personal data", "secret": "secret" },
-    "meaning": { "unresolved": "Interpretation pending", "request": "its request" },
-    "handsBack": "Hand back the outcome and what follows reads"
+    "classified": {
+      "pii": "personal data",
+      "secret": "secret"
+    },
+    "meaning": {
+      "unresolved": "Interpretation pending",
+      "request": "its request"
+    },
+    "handsBack": "Hand back the outcome and what follows reads",
+    "ruleData": "The rule that wrote it"
   },
   "writings": {
     "r1-b1": "approve() as written, read with the rules at revision 1: the model read the unchecked catch.",
@@ -158,7 +304,10 @@
     "sitesL": "Session checks written",
     "sitesSub": "identity.current(), written",
     "sitesAbout": "How many times the session check is written. The merge writes it once.",
-    "kinds": { "merge": "Merge", "split": "Split" },
+    "kinds": {
+      "merge": "Merge",
+      "split": "Split"
+    },
     "accept": "Accept",
     "decline": "Decline",
     "accepted": "Accepted",
@@ -194,7 +343,11 @@
     "kernel": "Java kernel",
     "kernelAbout": "Every case runs through the Java kernel, each provider resolved by its profile, only its answer mocked from the case.",
     "tie": "Tie {n}: {member} · {kase}",
-    "members": { "ends": "where it ends", "admissions": "admissions sent", "rows": "rows written" },
+    "members": {
+      "ends": "where it ends",
+      "admissions": "admissions sent",
+      "rows": "rows written"
+    },
     "original": "The original, in isolation · lines {lines}",
     "circuit": "The circuit · {writing}",
     "same": "Holds",
@@ -252,6 +405,72 @@
   "panels": {
     "handle": "Drag, or use the arrow keys, to resize the {panel}; double-click or Enter hides it and brings it back",
     "collapsed": "Hidden: double-click or Enter brings it back",
-    "names": { "dock": "agent's dock", "circuit": "circuit", "code": "original code", "player": "scene player" }
+    "names": {
+      "dock": "agent's dock",
+      "circuit": "circuit",
+      "player": "scene player"
+    }
+  },
+  "evidence": {
+    "aria": "The SEJ behind what is pressed, and its evidence",
+    "entry": "a way in",
+    "boundary": "Its lines, what it is given and what it hands back",
+    "source": "Its SEJ source, whole",
+    "shape": "The source's shape",
+    "given": "The case's given",
+    "path": "What each step answered on this run",
+    "skipped": "not called: its when was false",
+    "outcomes": "Each outcome's when on this run (it ended at {outcome})",
+    "original": "What the original did",
+    "sej": "Its SEJ",
+    "onRun": "On the run of {kase}",
+    "lines": "The lines it was written from",
+    "kinds": {
+      "lanes": {
+        "glyph": "globe",
+        "label": "The organization's lanes",
+        "from": "data/org.json /repositories by language"
+      },
+      "ways": {
+        "glyph": "connect",
+        "label": "The ways in to approve()",
+        "from": "data/repos/sfx-springboot.json /sites"
+      },
+      "operations": {
+        "glyph": "plug",
+        "label": "The Host operations it calls, by the files that call them",
+        "from": "data/repos/sfx-springboot.json /operations"
+      },
+      "boundary": {
+        "glyph": "blocks",
+        "label": "The modules the writer wrote",
+        "from": "{writing} · data/boundary.json"
+      },
+      "cases": {
+        "glyph": "flask",
+        "label": "The cases, by where each comes from",
+        "from": "data/cases.json /cases"
+      },
+      "sej-change": {
+        "glyph": "braces",
+        "label": "{source} › {step}, before and after",
+        "from": "{from} → {to}"
+      },
+      "catch": {
+        "glyph": "contract",
+        "label": "What decides {step}: its catches",
+        "from": "{from} → {to}"
+      },
+      "rule": {
+        "glyph": "contract",
+        "label": "The rule {id}",
+        "from": "data/rules.json"
+      },
+      "tie": {
+        "glyph": "difference",
+        "label": "{member} · {case}",
+        "from": "{writing}"
+      }
+    }
   }
 }

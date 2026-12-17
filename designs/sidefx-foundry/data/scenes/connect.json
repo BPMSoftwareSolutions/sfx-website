@@ -54,15 +54,13 @@
           "say": "The agent lists the organization. Every repository becomes a chip, in lanes by language.",
           "agent": {
             "glyph": "globe",
-            "says": "I listed {org}: {repositories} repositories. {named} are named here; the other {unnamed} are private and kept by language and size only, since this page is public.",
+            "says": "Listed {org}: {repositories} repositories, in lanes by language.",
             "set": {
               "discovered": true
             },
-            "shows": [
+            "evidence": [
               {
-                "glyph": "folders",
-                "title": "{repositories} repositories",
-                "about": "Every repository the organization lists, read through the vault's reference."
+                "kind": "lanes"
               }
             ]
           },
@@ -118,20 +116,16 @@
           "say": "The agent reads sfx-springboot. Every file gets placed, and four ways in turn out to reach the same method, approve.",
           "agent": {
             "glyph": "folder",
-            "says": "I read {repo} at {commit}. All {files} files are placed in an area. {ways} ways in reach WorkbenchService.approve(): the web route and three desktop screens. It calls {operations} Host operations, all served by sfx-api.",
+            "says": "Read {repo} at {commit}: {files} files placed, {ways} ways in to approve(), {operations} Host operations.",
             "set": {
               "read": true
             },
-            "shows": [
+            "evidence": [
               {
-                "glyph": "cluster",
-                "title": "{ways} ways in, 1 shared capability",
-                "about": "WorkbenchController, DesktopWorkbench, NativeCapabilities and RecordActions all call approve()."
+                "kind": "ways"
               },
               {
-                "glyph": "plug",
-                "title": "{operations} Host operations",
-                "about": "Each a provider on sfx-api."
+                "kind": "operations"
               }
             ]
           },

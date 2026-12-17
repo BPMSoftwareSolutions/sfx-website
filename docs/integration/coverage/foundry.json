@@ -14,7 +14,7 @@
     {
       "id": "sidefx-foundry",
       "scenes": 3,
-      "digest": "sha256:5f4fd744dbc759f35d93305571defae068503b208105b6613b4a89ef308f8467"
+      "digest": "sha256:29400e76646dffba95f7742bfbf438775c21024d8b1c2c9b22d26c611dfac81c"
     }
   ],
   "surfaces": [
@@ -44,15 +44,6 @@
           "min": 220,
           "max": 1100,
           "size": 380
-        },
-        {
-          "id": "code",
-          "selector": "#fy .fy-code",
-          "edge": "right",
-          "variable": "--fy-code",
-          "min": 280,
-          "max": 1400,
-          "size": 620
         }
       ],
       "screens": 11
@@ -65,7 +56,7 @@
       "title": "Connect the organization, and account for every repository",
       "surface": "estate-foundry",
       "replay": "live-circuit/circuit/estate-foundry/scenes.test.mjs",
-      "digest": "sha256:4d0f47a82eea838d4e36be1c2575ed79ba6a7230ba382f816a075559ee1b0b08",
+      "digest": "sha256:fec4c3b297fde69b4f5c759c78a5be729268e2fa5c0f997abe6a9fd2b404f12f",
       "chapters": [
         {
           "id": "empty",
@@ -196,7 +187,7 @@
       "title": "Reconstruct the approval: from its ways in to its modules",
       "surface": "estate-foundry",
       "replay": "live-circuit/circuit/estate-foundry/scenes.test.mjs",
-      "digest": "sha256:2ce9f284d01e42db977c5c6a44acb75906848eb18862ba719c302b6881e8fd57",
+      "digest": "sha256:e60a165488506da3a7ceddb4e4c256882bad54659f65ed04a2f772644eb58a70",
       "chapters": [
         {
           "id": "ways",
@@ -367,7 +358,7 @@
       "title": "Prove the modules against the original, and replace it",
       "surface": "estate-foundry",
       "replay": "live-circuit/circuit/estate-foundry/scenes.test.mjs",
-      "digest": "sha256:0ec56b21b49c294d1782f7d7e4bdcbb0bb18bb1ef7c89816496721476fb8727a",
+      "digest": "sha256:6a96937b97c813f0e5a38e4783b3d940ffbaa45772d8456ea7b7f40b8d5daf1f",
       "chapters": [
         {
           "id": "cases",
@@ -461,6 +452,14 @@
                 "case:answer-breaks-contract",
                 "tie:ends",
                 "measure:semantics"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "sidefx-foundry/replace/rule/handed",
+              "hooks": [
+                "part:operation:submit-approved-request"
               ],
               "keys": [],
               "sej": 0
@@ -648,7 +647,7 @@
       "title": "Prove the modules against the original, and replace it: The rule, learned",
       "surface": "estate-foundry",
       "scene": "sidefx-foundry/replace",
-      "beat": "sidefx-foundry/replace/rule/holds",
+      "beat": "sidefx-foundry/replace/rule/handed",
       "captures": [
         "sidefx-foundry/replace/rule@web-dark-1600",
         "sidefx-foundry/replace/rule@web-light-1600",
@@ -1115,7 +1114,7 @@
       {
         "design": "sidefx-foundry",
         "name": "scene",
-        "digest": "sha256:ee8a465e588e0baaca77c94243625ad05a018cdd73ed16e811a8e3a27035c98d"
+        "digest": "sha256:9b6988967826e2d0afd341cc53751a6321c5625bc51fd5c2c6b566533f709b31"
       },
       {
         "design": "sidefx-foundry",
@@ -1147,7 +1146,7 @@
       {
         "design": "sidefx-foundry",
         "name": "styles/foundry.css",
-        "digest": "sha256:7f5c61802c9dda56a1e6acc41be47c84d859f4ca49d87408ebb128fbfb99d1d4"
+        "digest": "sha256:70ed108e2b4094a8d11b7df8c2dd487ff68562caeb42cc4d1b8aacfe1fb9dfa9"
       }
     ]
   },
@@ -1219,13 +1218,13 @@
   "totals": {
     "scenes": 3,
     "chapters": 11,
-    "beats": 41,
+    "beats": 42,
     "sej": 4,
     "agent": 5,
-    "hooks": 42,
+    "hooks": 43,
     "screens": 11,
     "captures": 50,
-    "panels": 3,
+    "panels": 2,
     "contracts": 13,
     "styles": 1,
     "kernels": 50
