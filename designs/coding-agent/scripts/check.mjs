@@ -98,8 +98,10 @@ const validators = new Map();
     const doc = JSON.parse(fs.readFileSync(file, 'utf8'));
     if (!doc.$schema) { found.push(`${rel(file)}: names no $schema`); continue; }
     const n = path.basename(doc.$schema).replace('.draft.schema.json', '');
-    const v = validators.get(n);
-    if (!v || path.resolve(path.dirname(file), doc.$schema) !== path.join(CONTRACTS, `${n}.draft.schema.json`)) { found.push(`${rel(file)}: its $schema ${doc.$schema} is not a contract here`); continue; }
+    // Its own contracts, or circuit maintenance's glyph contracts, which data/glyphs.json names.
+    const shared = path.resolve(path.dirname(file), doc.$schema) === path.join(ROOT, `designs/circuit-maintenance/contracts/${n}.draft.schema.json`) && ['glyphs', 'glyph-forms'].includes(n);
+    const v = shared ? ajv.getSchema(`https://www.sidefx.io/designs/circuit-maintenance/${n}.draft.json`) : validators.get(n);
+    if (!v || (!shared && path.resolve(path.dirname(file), doc.$schema) !== path.join(CONTRACTS, `${n}.draft.schema.json`))) { found.push(`${rel(file)}: its $schema ${doc.$schema} is not a contract here`); continue; }
     if (!v(doc)) for (const e of v.errors ?? []) found.push(`${rel(file)}${e.instancePath}: ${e.message}`);
   }
   report(`every one of the ${files.length} data files holds its contract`, found);

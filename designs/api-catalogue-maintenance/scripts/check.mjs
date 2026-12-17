@@ -88,6 +88,8 @@ const validators = new Map();
     try { validators.set(path.join(CONTRACTS, f), ajv.compile(s)); } catch (e) { found.push(`${f}: ${/** @type {Error} */ (e).message}`); }
   }
   report(`the ${validators.size} draft contracts compile under their own $id`, found);
+  // Circuit maintenance's glyph contracts, which data/glyphs.json and data/glyph-forms.json name.
+  for (const c of ['glyphs', 'glyph-forms']) validators.set(path.join(ENGINE, `contracts/${c}.draft.schema.json`), ajv.getSchema(`https://www.sidefx.io/designs/circuit-maintenance/${c}.draft.json`));
 }
 {
   const found = [];

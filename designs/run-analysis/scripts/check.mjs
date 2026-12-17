@@ -70,6 +70,8 @@ if (on('contracts') || on('data') || on('agent')) {
     try { const v = ajv.getSchema(s.$id); if (!v) throw new Error('not compiled'); validators.set(path.join(CONTRACTS, f), v); } catch (e) { found.push(`${f}: ${/** @type {Error} */ (e).message}`); }
   }
   report(`the ${validators.size} draft contracts compile under their own $id`, found);
+  // Circuit maintenance's glyph contracts, which data/glyphs.json and data/glyph-forms.json name.
+  for (const c of ['glyphs', 'glyph-forms']) validators.set(path.join(ROOT, `designs/circuit-maintenance/contracts/${c}.draft.schema.json`), ajv.getSchema(`https://www.sidefx.io/designs/circuit-maintenance/${c}.draft.json`));
 }
 if (on('data')) {
   const found = [];
