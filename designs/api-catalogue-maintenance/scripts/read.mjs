@@ -2,7 +2,7 @@
 /**
  * Reads the API's capability catalogue from sfx-api and lays it out as the view data the API catalogue maintenance screens draw: data/catalogue.json
  * (the serving host, its catalogue store, the governed lane, the platform capabilities the image installs, every generation the record names
- * with its publish, activation and rollback runs, each command of the active catalogue with its route, callers, contracts, fixtures and the
+ * with its publish, activation and rollback runs, each capability of the active catalogue with its route, callers, contracts, fixtures and the
  * document it is published as, the image's own bootstrap capabilities that no catalogue may name, and the evolution proof), and one circuit per
  * command and per catalogue operator in data/circuits/<id>.json, under the circuit maintenance design's own circuit contract, so its engine
  * draws them as it draws every circuit.
@@ -316,7 +316,7 @@ const host = (() => {
 
 const catalogue = {
   $schema: '../contracts/catalogue.draft.schema.json',
-  about: 'The API\'s capability catalogue as sfx-api keeps it, read by scripts/read.mjs: the serving host and its catalogue store, the governed lane, the platform capabilities the image installs, every generation its record names with the runs that published, activated and rolled it back, each command of the active catalogue with its route, callers, contracts, fixtures and the document it is published as, the bootstrap the image keeps, and the evolution proof. Every count and word is sfx-api\'s; a document is named by its file and digest.',
+  about: 'The API\'s capability catalogue as sfx-api keeps it, read by scripts/read.mjs: the serving host and its catalogue store, the governed lane, the platform capabilities the image installs, every generation its record names with the runs that published, activated and rolled it back, each capability of the active catalogue with its route, callers, contracts, fixtures and the document it is published as, the bootstrap the image keeps, and the evolution proof. Every count and word is sfx-api\'s; a document is named by its file and digest.',
   source: { file: SELF, repo: 'sfx-api', commit, at, record: 'deploy/gke/README.md' },
   host: { ...host, store: { bucket: settings.hostCatalog.bucket, pointer: settings.hostCatalog.pointer, refreshSeconds: settings.hostCatalog.refreshSeconds, staleSeconds: settings.hostCatalog.staleSeconds, documents: 'documents/sha256/<hex>.json', publisher: settings.hostCatalog.publisherCredentialReference }, routes: { image: imageRoutes, catalogue: commands.filter((/** @type {any} */ c) => c.route).length } },
   circuits: OPERATORS,

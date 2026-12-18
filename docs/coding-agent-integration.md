@@ -71,7 +71,7 @@ At `f310649` it has, in both apps:
   - The three reads, through `clients/api/workspace.mjs`.
   - Every run admitted on the person's word through `POST /sfx/v1/runs`.
   - A message drawn at once as the person's turn.
-  - A command that is not published drawn as *Not available yet*, with what follows.
+  - A capability that is not published drawn as *Not available yet*, with what follows.
 - **The run's circuit in the conversation** (`workbench/js/run-circuits.js`). This is sfx-platform's own addition beyond the design: the run a turn was worked in, drawn in place on its circuits.
 - **Code into a circuit.**
   - A file that starts a turn is sent as `read-code-into-circuit`, after `keep-agent-attachment`.
@@ -79,7 +79,7 @@ At `f310649` it has, in both apps:
   - Every program level is drawn by `agent/js/program.js`, the circuit by Maintenance's engine, and never faded.
 - **Code in colour.** Seven profiles (Java, Gherkin, JSON, JavaScript, Python, C#, sej-decisions), drawn by the app's lexer and palette.
 - **On staging:**
-  - All nine conversation commands are served, since catalogue generation 27.
+  - All nine conversation capabilities are served, since catalogue generation 27.
   - `read-code-into-circuit` derives its reading from the parse, since generation 34. It parses JavaScript and TypeScript with `parse-node-syntax`, and Python with `parse-python-syntax`.
   - C# and Java are refused `AGENT_CODE_MAPPINGS_NOT_DECLARED`.
   - `run-code-on-examples` is not built.
@@ -115,7 +115,8 @@ At `f310649` it has, in both apps:
 | Security | A secret read by the code becomes a credential named by reference; every fixture level says its values are synthetic and a classified field reaches a model only redacted; no scene ends with a classified input reaching a model | Not recorded in sfx-platform's record of the page | 24 |
 | Panels | The dock, the rail, the conversations and the conversation resizable, hidden and brought back, their sizes kept | Not built | 22 |
 | The scenes as tests | All 14 scenes, 282 beats, each held to the facts the design pins, with each beat's SEJ edits | The four code scenes, and no scene replayed against the page's step | Tests |
-| The backend | 32 needs of the coding agent's own and 6 shared with circuit maintenance, each made one way | 9 commands and `read-code-into-circuit` served | 13, 14 |
+| The backend | 32 needs of the coding agent's own and 6 shared with circuit maintenance, each made one way | 9 capabilities and `read-code-into-circuit` served | 13, 14 |
+| Capability, query and command (2026-12-18) | Each need the catalogue serves is named a capability and carries its `operation` (intent · mode · history · result: the three conversation reads synchronous queries, `follow-agent-conversations` a stream, the ten others command · asynchronous · durable · retrieval), drawn after its route on the review page; the words say capability, as [the record](capability-vocabulary-2026-12-18.md) decides | Needs named as commands | 13 |
 
 ## What you must not do
 
@@ -280,7 +281,7 @@ The composer takes a zip. The design's `composer.accept` and `localSub` are take
 A message that starts a turn with a zip is sent as `read-repository-into-circuits`:
 
 - **When:** after `keep-agent-attachment`, as a code file is sent through `read-code-into-circuit` today.
-- **In `commands.json`:** the command, `kind: run`, `reads: [".zip"]`, and its `why`: “The file was kept, and nothing was read into circuits.”
+- **In `commands.json`:** the capability, `kind: run`, `reads: [".zip"]`, and its `why`: “The file was kept, and nothing was read into circuits.”
 - **The request:** `{conversationId, messageId, text, file: {name, digest}}`. It names the kept zip by its digest, and its bytes go nowhere but `keep-agent-attachment`. In the same generation, `read-code-into-circuit` takes a file by its digest too.
 
 **Its output is `agent-repository.v1`.** For its fields, the worked examples are the design's `data/repos/*.json` and the readings `js/reading.js` answers for them. It holds:
@@ -379,7 +380,7 @@ A line about a parity, a check or the tests names that run, as `object.ran`. The
 
 **Where the code runs.**
 
-- Both commands answer from the capability `run-in-sandbox`, which the catalogue design names.
+- Both catalogue capabilities answer from the capability `run-in-sandbox`, which the catalogue design names.
 - It runs a person's code on Google Cloud, in the GKE Autopilot cluster the migration stands ([the GCP plan](../designs/gcp-cluster/README.md)), as one GKE Sandbox (gVisor) Pod per request.
 - A NetworkPolicy denies the Pod all egress.
 - Every call the code makes outside itself is answered by the example's given answer, through a stub in the Pod.
@@ -423,7 +424,7 @@ A line that names a destination opens that place at what the line names, and the
 
 - Run Analysis is not a place of sfx-platform yet. [Its own integration plan](run-analysis-integration.md) brings it in, at `/circuit/run-analysis`.
 - Until that place is served, a claim line opens onto its object in the conversation, three levels down, as the page draws it today.
-- Its destination link is drawn as not available yet, in the page's words, the way an unpublished command is.
+- Its destination link is drawn as not available yet, in the page's words, the way an unpublished capability is.
 - Once the place is served, the link opens it at `run` and `claim`, with `back`, as above.
 
 **Reason:** in sfx-platform every place is a page of the one shell, and the page already keeps its screen per device. So a link and a back crumb give the design's “opens at the place and hands back” without drawing one place inside another.
@@ -463,8 +464,8 @@ The every-use-case needs (every conversation relies on them):
 
 | Need | Made as | Stands today |
 |---|---|---|
-| `list-conversations`, `read-conversation`, `follow-conversations` | Commands `list-agent-conversations`, `read-agent-conversation`, `follow-agent-conversations` | Served (generation 27) |
-| `send-message` | Command `send-agent-message` | Served |
+| `list-conversations`, `read-conversation`, `follow-conversations` | Capabilities `list-agent-conversations`, `read-agent-conversation`, `follow-agent-conversations` | Served (generation 27) |
+| `send-message` | Capability `send-agent-message` | Served |
 | `conversation-store` | SQL, identity database | Served |
 | `agent-turns` | Foundation `checkpoints` (OV3's turn) | Not built |
 
@@ -472,19 +473,19 @@ The needs particular use cases rely on:
 
 | Need | Made as | Stands today | Shown in |
 |---|---|---|---|
-| `withdraw-message`, `stop-turn`, `resume-turn` | Commands `withdraw-agent-message`, `stop-agent-turn`, `resume-agent-turn` | Served; nothing acts on them until `agent-turns` | Resilience |
-| `arrange-conversation` | Command `arrange-agent-conversation` | Served; drawn once decision 4 is built | Repository, project |
-| `keep-attachment` | Command `keep-agent-attachment` | Served | Dividend, and every scene that attaches a file |
+| `withdraw-message`, `stop-turn`, `resume-turn` | Capabilities `withdraw-agent-message`, `stop-agent-turn`, `resume-agent-turn` | Served; nothing acts on them until `agent-turns` | Resilience |
+| `arrange-conversation` | Capability `arrange-agent-conversation` | Served; drawn once decision 4 is built | Repository, project |
+| `keep-attachment` | Capability `keep-agent-attachment` | Served | Dividend, and every scene that attaches a file |
 | `pinned-lines` | Foundation `pins` | Not recorded | Pickup |
 | `destination-at` | The page (decision 10) | Maintenance at a run | Blocked, dividend |
-| `kernel-evidence` | Command `verify` | Not recorded | Pickup |
-| `read-code` | Command `read-code-into-circuit` | Served for JavaScript, TypeScript and Python. C# and Java wait on `reading-profiles` | Node, Python, C#, Java |
-| `run-code` | Command `run-code-on-examples` | Not built | Node, Python, C#, Java |
+| `kernel-evidence` | Capability `verify` | Not recorded | Pickup |
+| `read-code` | Capability `read-code-into-circuit` | Served for JavaScript, TypeScript and Python. C# and Java wait on `reading-profiles` | Node, Python, C#, Java |
+| `run-code` | Capability `run-code-on-examples` | Not built | Node, Python, C#, Java |
 | `code-decimals` | Foundation `decimals` | Not recorded | Python |
 | `live-run` | Foundation `told-as-it-lands` | Not built | the four code scenes |
 | `code-colour` | The page (decision 11) | Seven profiles | every scene |
-| `read-repository` | Command `read-repository-into-circuits` | Not built | Repository, reuse |
-| `run-application` | Command `run-application-on-examples` | Not built | Repository, reuse |
+| `read-repository` | Capability `read-repository-into-circuits` | Not built | Repository, reuse |
+| `run-application` | Capability `run-application-on-examples` | Not built | Repository, reuse |
 | `reading-profiles` | Foundation `profiles`: the mapping authorities, by revision. Node and Python declared; C#, Java and Spring Boot to declare | Partly | Repository, reuse, C#, Java |
 | `nested-circuit` | Foundation `pinned-group` | Not built | Repository |
 | `sql-database-writer` | Authored by `author-capability` | Not built | Repository |
@@ -495,8 +496,8 @@ The needs particular use cases rely on:
 | `pure-capability` | Foundation `no-provider` | Not built | Reuse |
 | `sej-text-time-order` | Foundation `text-time-order` | Not built | Reuse |
 | `in-process-capability` | Foundation `in-process` | Not built | Reuse |
-| `source-change` | Command `propose-repository-change` | Not built | Reuse |
-| Shared: `author-capability`, `read-declaration`, `search-catalogue`, `verify` | Commands | Not recorded | Dividend, pickup, the code scenes |
+| `source-change` | Capability `propose-repository-change` | Not built | Reuse |
+| Shared: `author-capability`, `read-declaration`, `search-catalogue`, `verify` | Capabilities | Not recorded | Dividend, pickup, the code scenes |
 | Shared: `store-declaration` | SQL, estate database | Not recorded | Dividend, the code scenes |
 | Shared: `decimal-arithmetic` | Foundation `decimals` | Not recorded | Python |
 
@@ -506,7 +507,7 @@ The needs particular use cases rely on:
 
 **How each kind of need is made:**
 
-- **A command:** built in sfx-api's catalogue, as `read-code-into-circuit` was, then published and activated from the API catalogue page.
+- **A capability:** built in sfx-api's catalogue, as `read-code-into-circuit` was, then published and activated from the API catalogue page.
 - **A foundation:** an addition to a contract the catalogue publishes. It is carried in its generation's manifest by digest, and every kernel answers its fixtures when the generation is activated.
 - **SQL:** run from the API catalogue's SQL view, batch by batch.
 - **An authored capability:** written whole by `author-capability`, and stored by the estate against its digest.
@@ -1001,7 +1002,7 @@ All of these are driven by the contracts, the data and the kept evidence. None t
    - every new document holds its contract;
    - every v1 program still holds v2, and every kept program's `revisions[].source` holds `sej/contracts/sej-source.schema.json`;
    - `look.json` `panels` and `shell/data/panels.json` hold `sej/contracts/panels.schema.json`; every declared panel's selector matches an element the page's or the shell's view draws, and no stylesheet gives that element a fixed size along its dragged edge that ignores its variable;
-   - every new command is in `commands.json`, and the zip is sent by digest;
+   - every new capability is in `commands.json`, and the zip is sent by digest;
    - the list's projects, the conversation menu and the project page are drawn from the list's answer;
    - YAML, XML and SQL give back their text exactly, in colour.
 2. **`repository.test.mjs` and `reuse.test.mjs`**, over `docs/coding-agent/design/scenes.json.gz`, as `program.test.mjs` is over the code scenes:
@@ -1017,7 +1018,7 @@ All of these are driven by the contracts, the data and the kept evidence. None t
 
    It fails when any `agent/js/*.js` module holds one of them as a string literal.
 5. **`scenes.test.mjs`.** This is what the coding agent's record lists as not yet built.
-   - It replays each of the design's 14 scenes the way `api-catalogue/scenes.test.mjs` replays the catalogue's. The person's clicks, keys and typing go through the page's own `step`, each one held to the screen the state before it draws. The turns and lines the design's simulation answers arrive through the page's own `apply`, as stream events, when the scene's clock reaches them. Where a scene sends, the replay takes the design's simulated answer, and the page admits the command instead (`agent.test.mjs`).
+   - It replays each of the design's 14 scenes the way `api-catalogue/scenes.test.mjs` replays the catalogue's. The person's clicks, keys and typing go through the page's own `step`, each one held to the screen the state before it draws. The turns and lines the design's simulation answers arrive through the page's own `apply`, as stream events, when the scene's clock reaches them. Where a scene sends, the replay takes the design's simulated answer, and the page admits the capability instead (`agent.test.mjs`).
    - At every step, it holds the page's view to the facts the design pins there: turns, entries, open lines, the live line, latest, queued, the draft, the link, away, working and the revisions.
    - It plays each scene with its details open and with them closed.
    - A beat by the agent (`"by": "repair"`) is played as the person's are, through the page's `step`, its clicks being the dock's own commands; the replay marks it as the agent's.
@@ -1081,7 +1082,7 @@ The Consumers view's tests are the API catalogue plan's.
    1. the conversation's turn: `checkpoints`, `pins`, `told-as-it-lands`, `verify` and `read-declaration`;
    2. authoring: `store-declaration`, `author-capability`, `search-catalogue` and `sql-database-writer`;
    3. code: `decimals`, `read-code-into-circuit` by digest, `run-in-sandbox` and `run-code-on-examples`, and C#'s and Java's mapping authorities;
-   4. the repository: the five circuit foundations, `text-time-order`, the Spring Boot authority, `in-process`, the three repository commands and `project-store`.
+   4. the repository: the five circuit foundations, `text-time-order`, the Spring Boot authority, `in-process`, the three repository capabilities and `project-store`.
 
    Each is published and activated from the API catalogue page, with its fixtures. As each one is served, its row in decision 13 is updated in the request, and the live verification it unlocks is run at once.
 6. **Destinations** (decision 10): Maintenance at a beat, and back.

@@ -28,7 +28,7 @@
  *     own plan, ends with no finding standing and stage 4's exit holding, and its load test at the proposed cost needs fewer Pods at 10K users
  *     than at today's;
  *   - every consumer (data/consumers) holds its contract and resolves: each of its needs (its own and those it shares with circuit maintenance) has
- *     exactly one make, each beat a need is seen at is one of the consumer's scenes, each command's target is an estate capability or one the
+ *     exactly one make, each beat a need is seen at is one of the consumer's scenes, each catalogue capability's target is an estate capability or one the
  *     catalogue needs, each fixture's outcome is one of its template's, each file a fixture reads matches its sha256, each foundation names a
  *     contract, each SQL make creates the objects it says, and an authored make comes after makes that exist;
  *   - a scene that makes a consumer's needs ends with them served: its commands active with their fixtures, its foundations in the active
@@ -38,7 +38,7 @@
  *     that builds or updates a circuit (data/flow.json builds) carries its SEJ edits (sej-edit): they apply to the world the scene has at that
  *     beat (its sejWorld with every earlier beat's edits), each changes something, the shared strip (js/sej-strip.js) draws what it did under
  *     the beat's work, what the beat types or pastes is exactly its edits' expressions, the circuit the editor draws is circuitDocOfSej of the
- *     scene's own world at that beat, and a declare scene's edits end at each capability's source with it bound into its command's call step;
+ *     scene's own world at that beat, and a declare scene's edits end at each capability's source with it bound into its catalogue capability's call step;
  *   - data/catalogue.json and data/circuits are what scripts/read.mjs reads from sfx-api now (read.mjs --check), and data/platform.json is what
  *     scripts/platform-read.mjs reads (platform-read.mjs --check).
  */
@@ -56,7 +56,7 @@ const { iconNames } = await import(pathToFileURL(path.join(ROOT, 'src/views/work
 const { beatsOf, act, targetIn, startOf, worldAt, stripAt } = await import(pathToFileURL(path.join(DESIGN, 'js/scene.js')).href);
 const { consumerOf, caseFacts, statusOf } = await import(pathToFileURL(path.join(DESIGN, 'js/consumer.js')).href);
 const { initial, view } = await import(pathToFileURL(path.join(DESIGN, 'js/app.js')).href);
-const { activeOf, commandOf, findingsOf, genOf, newCommandOf, verifyOf } = await import(pathToFileURL(path.join(DESIGN, 'js/model.js')).href);
+const { activeOf, commandOf, findingsOf, genOf, newCommandOf, operationWord, verifyOf } = await import(pathToFileURL(path.join(DESIGN, 'js/model.js')).href);
 const { objectOf, fileOf, revisionsOf, sourceOf } = await import(pathToFileURL(path.join(DESIGN, 'js/engineering.js')).href);
 const { secretsOf } = await import(pathToFileURL(path.join(DESIGN, 'js/vault.js')).href);
 const { tabOf, scriptOf, spanOf, uiOf } = await import(pathToFileURL(path.join(DESIGN, 'js/sql.js')).href);
@@ -140,7 +140,7 @@ const K = D.kinds;
     const { source } = newCommandOf(D, { template: t.id, id: 'a-new-command', target: D.estate[0], domain: Object.keys(K.domains)[0], method: K.methods[0], path: '/a/new/command', callers: ['user'] });
     if (!vs(source)) for (const e of vs.errors ?? []) found.push(`template ${t.id}'s source${e.instancePath}: ${e.message}`);
   }
-  report(`a new command's circuit, from each of the ${K.templates.length} templates, holds the circuit contract, and its source holds the sej-source contract once filled`, found);
+  report(`a new capability's circuit, from each of the ${K.templates.length} templates, holds the circuit contract, and its source holds the sej-source contract once filled`, found);
 }
 
 // ------------------------------------------------------------------ glyphs
@@ -204,7 +204,7 @@ const K = D.kinds;
 {
   const found = [];
   const C = D.catalogue, caps = D.circuits;
-  for (const c of C.commands) if (!caps[c.id]) found.push(`command ${c.id}: no circuit`);
+  for (const c of C.commands) if (!caps[c.id]) found.push(`capability ${c.id}: no circuit`);
   for (const id of Object.values(C.circuits)) if (!caps[id]) found.push(`the catalogue's circuit ${id}: no circuit`);
   for (const id of Object.keys(caps)) if (!C.commands.some((/** @type {any} */ c) => c.id === id) && !Object.values(C.circuits).includes(id)) found.push(`circuit ${id}: neither a command nor one of the catalogue's circuits`);
   for (const c of Object.values(caps)) for (const o of c.operations) {
@@ -228,7 +228,17 @@ const K = D.kinds;
   for (const x of T.screens) if (!beat(x.scene, x.after)) found.push(`story screen ${x.title}: ${x.scene} has no beat ${x.after}`);
   for (const p of T.parts) for (const [s, b] of p.beats) if (!beat(s, b)) found.push(`story part ${p.word}: ${s} has no beat ${b}`);
   for (const s of Object.values(D.scenes)) { const ids = beatsOf(s).map((/** @type {any} */ b) => b.id); for (const id of ids) if (ids.indexOf(id) !== ids.lastIndexOf(id)) found.push(`scene ${s.id}: two beats are ${id}`); }
-  report('every command, circuit, generation, check and story reference resolves', found);
+  report('every capability, circuit, generation, check and story reference resolves', found);
+}
+
+// Every route drawn shows its operation (the product contract, 2026-12-18): each method a route here uses has an operation kind, a
+// capability with no route of its own has one, and the words fill whole for every route the catalogue, its bootstrap and a consumer draw.
+{
+  const found = [], O = K.operations;
+  const routes = [...D.catalogue.commands.map((/** @type {any} */ c) => c.route), ...D.catalogue.bootstrap.flatMap((/** @type {any} */ b) => b.routes), ...Object.values(D.consumers).flatMap((/** @type {any} */ c) => c.makes.filter((/** @type {any} */ m) => m.path).map((/** @type {any} */ m) => ({ method: m.method, path: m.path, result: m.result }))), null];
+  for (const m of K.methods) if (!O.kinds[O.byMethod[m]]) found.push(`method ${m} has no operation kind`);
+  for (const r of routes) { const w = operationWord(D, r); if (/[{}]|undefined/.test(w)) found.push(`${r ? `${r.method} ${r.path}` : 'a run'}: ${w}`); }
+  report(`every route drawn shows its operation: ${Object.keys(O.kinds).length} kinds, ${routes.length} routes and runs`, found);
 }
 
 // ------------------------------------------------------------------ consumers
@@ -285,7 +295,7 @@ const K = D.kinds;
       }
     }
   }
-  report('the SEJ of every command and declaration a consumer makes selects the outcome its fixture expects, on the kernels\' evaluator', found);
+  report('the SEJ of every capability and declaration a consumer makes selects the outcome its fixture expects, on the kernels\' evaluator', found);
 }
 
 // ------------------------------------------------------------------ the circuit a declaration's expressions resolve into
@@ -341,13 +351,13 @@ const createdBy = (source) => {
   for (const C of /** @type {any[]} */ (Object.values(D.consumers))) for (const dec of C.declarations ?? []) {
     const m = C.makes.find((/** @type {any} */ x) => x.id === dec.command && x.kind === 'command');
     const w = (/** @type {string} */ s) => found.push(`${dec.id}: ${s}`);
-    if (!m) { w(`its command ${dec.command} is not a command the consumer makes`); continue; }
+    if (!m) { w(`its catalogue capability ${dec.command} is not one the consumer makes`); continue; }
     // The circuit it resolves into is its expressions' circuit document, and holds the circuit contract.
     { const doc = docOf(D.flow, dec); if (!vc(doc)) for (const e of vc.errors ?? []) w(`its circuit document${e.instancePath}: ${e.message}`); }
     if (dec.providerOf) {
       // A provider of another's call step: authored first, bound by that declaration into its step.
       const tgt = C.declarations.find((/** @type {any} */ x) => x.id === dec.providerOf.declaration), at = tgt?.source.steps.find((/** @type {any} */ s) => s.name === dec.providerOf.step);
-      if (!tgt || tgt.command !== dec.command) w(`it is the provider of ${dec.providerOf.declaration}, which is not a declaration behind ${dec.command}`);
+      if (!tgt || tgt.command !== dec.command) w(`it is the provider of ${dec.providerOf.declaration}, which is not a declaration ${dec.command} calls`);
       else if (!at || at.provider !== dec.id) w(`${dec.providerOf.declaration}'s step ${dec.providerOf.step} does not call it`);
       else if (C.declarations.indexOf(tgt) < C.declarations.indexOf(dec)) w(`it is authored after ${tgt.id}, which binds it`);
       if (dec.run || dec.bind) w('a provider of a call step has no run and no bind of its own');
@@ -362,7 +372,7 @@ const createdBy = (source) => {
       const p = C.declarations.find((/** @type {any} */ x) => x.id === s.provider);
       if (p && p.command === dec.command && (p.providerOf?.declaration !== dec.id || p.providerOf?.step !== s.name)) w(`${s.provider} is declared, but not as the provider of its step ${s.name}`);
     }
-    if (C.declarations.filter((/** @type {any} */ x) => x.command === dec.command && !x.providerOf).length !== 1) w('more than one capability behind its command is the one the command calls');
+    if (C.declarations.filter((/** @type {any} */ x) => x.command === dec.command && !x.providerOf).length !== 1) w('more than one capability is the one its catalogue capability calls');
     if (dec.declaration.id !== dec.id) w(`its declaration is named ${dec.declaration.id}`);
     if (!D.needed.includes(dec.id)) w('no capability list names it as what the backend must add');
     if (!dec.source.steps.some((/** @type {any} */ s) => s.name === dec.returns)) w(`${dec.returns} is not one of its steps`);
@@ -385,7 +395,7 @@ const createdBy = (source) => {
     const pinned = JSON.parse(JSON.stringify(E.circuits[m.id], (k, v) => (k === '_state' || k === '_edits' ? undefined : v)));
     if (!vc(pinned)) for (const e of vc.errors ?? []) w(`its pinned circuit${e.instancePath}: ${e.message}`);
     const held = commandRun(D, circuit, dec, false), done = commandRun(D, pinned, dec, true);
-    if (!held.holds || held.at !== dec.bind.step) w(`before it is declared the command does not hold at ${dec.bind.step} (it holds at ${held.at})`);
+    if (!held.holds || held.at !== dec.bind.step) w(`before it is declared the catalogue capability does not hold at ${dec.bind.step} (it holds at ${held.at})`);
     if (done.holds || done.selected !== dec.run.outcome) w(`once declared the command ends at ${done.selected ?? 'no outcome'}, not ${dec.run.outcome}`);
   }
   // The circuit its editor draws once every expression is written is the circuit its expressions resolve into, drawn by the circuit engine.
@@ -417,7 +427,7 @@ const createdBy = (source) => {
       if (!dec.source.steps.some((/** @type {any} */ s) => made.parts.includes(`provider:${s.provider}`) || !s.provider)) found.push(`${dec.id}: a provider is bound in no slot of its circuit`);
     }
   }
-  report('every capability a consumer declares behind a command holds: its checks, its fixtures on the kernels\' evaluator, its pin on the command\'s circuit, and the command holding before it and ending at its outcome after', found);
+  report('every capability a consumer declares for a catalogue capability to call holds: its checks, its fixtures on the kernels\' evaluator, its pin on the catalogue capability\'s circuit, and the catalogue capability holding before it and ending at its outcome after', found);
 }
 
 // Every capability a consumer authors and every command template carries its feature spec, each scenario names the fixtures that prove it,
@@ -430,7 +440,7 @@ const createdBy = (source) => {
     for (const b of beatsOf(sc)) for (const e of b.sej ?? []) { first[e.source] ??= e; if (e.create && !e.create.feature) bad.push(`${sc.id} ${b.id}: creates ${e.source} with no feature spec`); }
     for (const d of decls) if (first[d.id] && !sc.sejWorld?.[d.id] && !first[d.id].feature && !first[d.id].create) bad.push(`${sc.id}: ${d.id} begins from no spec`);
   }
-  report('every capability authored and every command template carries its feature spec, each scenario names its fixtures, and every one a scene creates or authors begins from its spec', bad);
+  report('every capability authored and every capability template carries its feature spec, each scenario names its fixtures, and every one a scene creates or authors begins from its spec', bad);
 }
 
 // Security (js/vault.js): a secret value a scene types is nowhere once it is sealed (not in the state, the SEJ world, a strip, the agent's
@@ -543,7 +553,7 @@ function publishingHolds(id, scene, beats, after, S) {
         if (j.state === 'misses' && v === 'reachable') bad.push(`${where}: ${x.operation} misses ${o.id}, which its evidence says is reachable (${j.checks.filter((/** @type {any} */ c) => c.state === 'misses').map((/** @type {any} */ c) => `${c.value} ${c.v} past ${c.max}`).join(', ')})`);
         if (j.state === 'holds' && v === 'not-reachable') bad.push(`${where}: ${x.operation} holds ${o.id}, which its evidence says is not reachable`);
       }
-      if (x.status === 'ACTIVATED' && x.findings.some((/** @type {any} */ f) => PB.genAt(P, x.generation)?.changes.some((/** @type {any} */ c) => c.capability === f.capability))) bad.push(`${where}: a command it changed did not end as it expects`);
+      if (x.status === 'ACTIVATED' && x.findings.some((/** @type {any} */ f) => PB.genAt(P, x.generation)?.changes.some((/** @type {any} */ c) => c.capability === f.capability))) bad.push(`${where}: a capability it changed did not end as it expects`);
     }
   };
   // The board never draws a state its objective's verdict rules out: it misses nothing reachable, and holds no run objective that is not
@@ -714,7 +724,7 @@ const seePanels = (/** @type {string} */ html) => { for (const p of D.look.panel
     }
     if (!found.length) { const m = bad.exec(view(S, D)); if (m) found.push(`the last screen draws ${m[0]}`); }
     report(`scene ${id}: all ${beats.length} beats play, every target drawn and enabled, ${screens} screens clean`, found);
-    if (!found.length) report(`scene ${id}: every command it adds and every capability it authors shows its SEJ, in colour, where it does it`, sejFound);
+    if (!found.length) report(`scene ${id}: every capability it adds or authors shows its SEJ, in colour, where it does it`, sejFound);
     if (found.length) continue;
     // Every step that builds or updates a circuit shows its SEJ transformation, as data: each beat whose action writes SEJ (data/flow.json builds)
     // carries its edits, they apply to the world before it, each changes what it says it does and is drawn under its work by the shared strip,
@@ -766,7 +776,7 @@ const seePanels = (/** @type {string} */ html) => { for (const p of D.look.panel
         for (const x of dec ? specFindingsOf(D, dec, src) : []) if (D.engine.sej.feature.rules[x.rule].level === 'block') bad.push(`it ends with ${k}'s finding ${x.rule} at ${x.at}`);
       }
       if (scene.covers.includes('declare')) {
-        // The scene's SEJ ends as each capability it authors is kept (data/sej), and each one its command calls is bound into the command's call step.
+        // The scene's SEJ ends as each capability it authors is kept (data/sej), and each one its catalogue capability calls is bound into that capability's call step.
         const end = worldAt(scene, beats.length), sorted = (/** @type {any} */ x) => JSON.stringify(x, (_k, v) => (v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort(([p], [q]) => (p < q ? -1 : 1))) : v));
         for (const dec of Object.values(D.consumers).flatMap((/** @type {any} */ c) => c.declarations ?? []).filter((/** @type {any} */ d) => end[d.id])) {
           if (sorted(end[dec.id]) !== sorted(dec.source)) bad.push(`its edits leave ${dec.id} other than its source, ${dec.declaration.sej.source}`);
@@ -837,7 +847,7 @@ const seePanels = (/** @type {string} */ html) => { for (const p of D.look.panel
         }
         report(`scene ${id}: each expression is typed or pasted then resolved into the circuit, one at a time, and each capability arrives as a provider through its port as bindAsProvider gives it`, bad);
       }
-      report(`scene ${id}: the command holds before its capability is declared, then the capability is served, its command pinned to its digest and run to its outcome, with nothing left staged`, [
+      report(`scene ${id}: the catalogue capability holds before the capability it calls is declared, then that capability is served, the catalogue capability pinned to its digest and run to its outcome, with nothing left staged`, [
         ...(decs.length ? [] : ['it declares nothing']),
         ...decs.filter((/** @type {any} */ d) => d.providerOf).flatMap((/** @type {any} */ d) => (declStatus(states.at(-1), d.id) === 'served' ? [] : [`${d.id} ends ${declStatus(states.at(-1), d.id)}, not served`])),
         ...decs.filter((/** @type {any} */ d) => !d.providerOf).flatMap((/** @type {any} */ d) => {
@@ -870,7 +880,7 @@ const seePanels = (/** @type {string} */ html) => { for (const p of D.look.panel
       const done = after.activated, served = genOf(done, done.pointer);
       const refusing = findingsOf(S.E, D).filter((/** @type {any} */ f) => f.rule.refuses);
       const publish = targetIn(view(S, D), 'top:publish');
-      report('scene retire: its activated catalogue no longer names the retired command, and its last change set cannot be published', [
+      report('scene retire: its activated catalogue no longer names the retired capability, and its last change set cannot be published', [
         ...(served && !served.commands.includes(retired) ? [] : [`the active catalogue still names ${retired}`]),
         ...(refusing.length ? [] : ['no refusing finding stands at its end']),
         ...(publish?.disabled ? [] : ['Publish is not disabled at its end']),
@@ -923,8 +933,8 @@ const seePanels = (/** @type {string} */ html) => { for (const p of D.look.panel
       /** A line on the bill with a price that is assumed and not read. @param {any} X */
       const unread = (X) => [...X.now.lines, ...X.est.lines].filter((/** @type {any} */ l) => l.on && l.terms.some((/** @type {any} */ x) => x.price.assumed && !x.price.read));
       const X0 = estimateOf(after.disk, D), X1 = estimateOf(S, D);
-      report('scene real-prices: the estimate assumes until both commands are activated with their fixtures, then reads every Google price, and puts Azure SQL as billed beside Cloud SQL read from Google', [
-        ...(!X0.read && unread(X0).length ? [] : ['before the commands, the estimate marks nothing as assumed']),
+      report('scene real-prices: the estimate assumes until both capabilities are activated with their fixtures, then reads every Google price, and puts Azure SQL as billed beside Cloud SQL read from Google', [
+        ...(!X0.read && unread(X0).length ? [] : ['before the capabilities, the estimate marks nothing as assumed']),
         ...cmds.filter((c) => !activeOf(S)?.commands.includes(c)).map((c) => `${c} is not in the active catalogue`),
         ...cmds.filter((c) => !S.E.commands.find((/** @type {any} */ x) => x.id === c)?.fixtures.length).map((c) => `${c} has no fixture`),
         ...(X1.read ? [] : ['the estimate does not read prices once estimate-gcp-cost is served']),

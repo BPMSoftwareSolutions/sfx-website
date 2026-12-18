@@ -1,8 +1,8 @@
 # How to maintain the API catalogue in sfx-platform
 
-**Integration plan for the coding agent · December 12, revised December 13 and December 17, 2026**
+**Integration plan for the coding agent · December 12, revised December 13, December 17 and December 18, 2026**
 
-When a command appears in the catalogue, can the person who needs it actually use it? The page must show which generation is active, what the command depends on and what happened when the consumer tried it. Someone reviewing a change needs to see the evidence before deciding to publish, activate or roll it back.
+When a capability appears in the catalogue, can the person who needs it actually use it? The page must show which generation is active, what the capability depends on and what happened when the consumer tried it. Someone reviewing a change needs to see the evidence before deciding to publish, activate or roll it back.
 
 | If you want to know… | Start here | Compare |
 | --- | --- | --- |
@@ -55,7 +55,7 @@ Both clients open the API catalogue at `/circuit/api-catalogue`. Maintenance's e
 
 | Design revision | What it brought | Adopted in | Scenes it replays |
 |---|---|---|---|
-| `5a9a315e` | The catalogue: its circuits, generations, commands and host; the lens and its editors; the change set; Publish, Activate and Roll back | `72b3802` | catalogue, retire |
+| `5a9a315e` | The catalogue: its circuits, generations, capabilities and host; the lens and its editors; the change set; Publish, Activate and Roll back | `72b3802` | catalogue, retire |
 | `ed0ac6b0` | The Engineering row and its six areas, with their editors, steps and change set | `980079c` | engineering |
 | `8580dfd1` | The SQL view, one click from the top bar | `17e040b` | sql |
 | `d78f9548` | SQL, the way SSMS works it | `4b634c1` | ssms |
@@ -67,21 +67,21 @@ sfx-platform also built these of its own, and they stay:
 - *Declare the steps*, with which `execute-estate-sql` was declared from the page (`f0a2df1`);
 - *Revise its steps* (`a4c58f8`);
 - following a run's stream after it ends early (`d07a4e6`);
-- the commands a command invokes, across languages (`996c59e`).
+- the capabilities a capability invokes, across languages (`996c59e`).
 
 The following work builds on that baseline. The first nine items cover the catalogue and Lifecycle designs. The tenth connects the catalogue to the frontend reader. The eleventh publishes any number of capabilities, judged by the capability catalogue contract.
 
 1. **The estimate**, one level under Google Cloud. It shows what the platform costs today beside what a configuration you build would cost, line by line. Beside it are the platform **scaled down** (at rest) and **scaled up** (at the peak).
-2. **Google's own prices.** Two commands, `read-gcp-sku-prices` and `estimate-gcp-cost`, are developed from New command. Once they are served, the estimate reads every Google price from the Cloud Billing Catalog, and puts Azure SQL today beside Cloud SQL tomorrow.
+2. **Google's own prices.** Two capabilities, `read-gcp-sku-prices` and `estimate-gcp-cost`, are developed from New capability. Once they are served, the estimate reads every Google price from the Cloud Billing Catalog, and puts Azure SQL today beside Cloud SQL tomorrow.
 3. **Consumers.** A view of each product that runs on the catalogue. For the coding agent, that is its 13 use cases on top and its 38 needs underneath. A need is made one of five ways:
-   - a command;
+   - a capability;
    - a foundation, whose behavior is verified through the declarations that provide it,
    - a store, made in SQL;
    - a capability authored by author-capability;
    - the coding agent's own screens.
 4. **Code and JSON in colour**, wherever the catalogue shows a fixture, an addition or a declaration, and the Gherkin of every feature spec.
-5. **The hard parts, authored spec first.** The capabilities behind six catalogue commands, and OV3's selection and fulfillment, are each authored in the page. Each starts from its canonical feature spec, pasted as Gherkin, which scaffolds its first SEJ. Each expression is then pasted or typed and resolved into the circuit the engine draws. Each capability runs its fixtures virtually, every provider mocked, and is bound as the provider of its command's call step, through its port into that step's slot (decisions 10 and 12).
-6. **A feature spec for everything the page shows.** Every command and capability carries its canonical feature spec. New command writes one from its template. Every step that changes SEJ shows what it did to the spec and the telemetry. Every circuit reveals a clicked part's spec beside its SEJ. Every lens, the change set and the editors raise where a spec and its SEJ disagree. The spec audit holds every beat of every scene to the spec of what it touches (decision 11).
+5. **The hard parts, authored spec first.** The capabilities that six catalogue capabilities call, and OV3's selection and fulfillment, are each authored in the page. Each starts from its canonical feature spec, pasted as Gherkin, which scaffolds its first SEJ. Each expression is then pasted or typed and resolved into the circuit the engine draws. Each capability runs its fixtures virtually, every provider mocked, and is bound as the provider of the catalogue capability's call step, through its port into that step's slot (decisions 10 and 12).
+6. **A feature spec for everything the page shows.** Every catalogue capability and estate capability carries its canonical feature spec. New capability writes one from its template. Every step that changes SEJ shows what it did to the spec and the telemetry. Every circuit reveals a clicked part's spec beside its SEJ. Every lens, the change set and the editors raise where a spec and its SEJ disagree. The spec audit holds every beat of every scene to the spec of what it touches (decision 11).
 7. **The Lifecycle view**, beside Consumers. One request followed through the thirteen stages of a capability's life, drawn as a scenario circuit: the seven readiness states, the nine foundational capabilities as lanes, and nineteen use cases (decision 14).
 8. **Security, a place of its own.** The Credentials area becomes **Security**, a tab of the view bar: the vault, where a person adds, grants, rotates and revokes the platform's secrets and reads who used each one. Everything a model or an agent can read holds a secret's reference, never its value (decision 15).
 9. **Classified data.** A field that holds personal or health information says so in its schema, in the spec, the SEJ and the contract. A model step that reads it as written is a blocking finding, and the repair agent redacts it for a person to approve (decision 16).
@@ -90,7 +90,7 @@ The following work builds on that baseline. The first nine items cover the catal
 
 11. **Publishing any number of capabilities.** The Publishing tab publishes one capability or any number, never the whole catalogue: it reads an index by digest, verifies only what a change touches, and judges every figure by the catalogue contract's objectives (decision 18).
 
-Every panel must resize. **Agent** opens the repair dock on every view. **Repair across the estate** appears on Consumers and the catalogue's commands (decision 13). Every fixture runs through a kernel (decisions 10 and 12).
+Every panel must resize. **Agent** opens the repair dock on every view. **Repair across the estate** appears on Consumers and the catalogue's capabilities (decision 13). Every fixture runs through a kernel (decisions 10 and 12).
 
 The design's scenes go from 6 to 35: estimate, scaled-up, scaled-down, real-prices, agent-conversations, agent-authoring, agent-code, agent-repository, declare-compose, declare-sandbox, declare-kernel-evidence, declare-groups, declare-application, declare-parity, declare-selection, vault, vault-agent and pii, then the eleven publishing scenes, publish-open to publish-reach (decision 18). From agent-conversations to declare-selection, each starts where the one before ends. vault and vault-agent each start where declare-selection ends, and pii starts where vault ends. The Lifecycle view adds its own 19 scenes (decision 14).
 
@@ -100,7 +100,7 @@ Everything the API catalogue does today stays, and behaves as it does now, in bo
 
 - the catalogue's canvas, lens, editors and change set;
 - Publish, Activate and Roll back; Read again stays, and reads the store again without admitting a run (decision 18);
-- New command, *Declare the steps* and *Revise its steps*;
+- New capability, *Declare the steps* and *Revise its steps*;
 - the Engineering row and its areas, the Credentials area included: it becomes Security (decision 15), and storing a value stays `store-credential`, as it is today;
 - the SQL view, every key and window of it, with its own splitters;
 - Google Cloud and OpenTofu;
@@ -112,7 +112,7 @@ Every departure from the design that `docs/maintenance/README.md` records stands
 
 - reads replace the design's files;
 - runs admitted on the person's word replace the design's simulation, which stays for the scene replays only;
-- `data/commands.json` is the one table of commands;
+- `data/commands.json` is the one table of capabilities;
 - Declarations links to Maintenance, and frames nothing.
 
 This plan adds the departures in decision 9, and no others.
@@ -171,24 +171,24 @@ Adopt the designs at the sfx-website commit that adds this revision of the plan,
 | Design (sfx-website) | sfx-platform | What changes |
 |---|---|---|
 | `js/bill.js` | `api-catalogue/js/bill.js`, new | The bill for any configuration, a tier's month, and the estimate: today beside the configuration made, scaled down and scaled up |
-| `js/estimate-draw.js` | `api-catalogue/js/estimate-draw.js`, new | The estimate's canvas, lens, popups and commands |
+| `js/estimate-draw.js` | `api-catalogue/js/estimate-draw.js`, new | The estimate's canvas, lens, popups and capabilities |
 | `js/consumer.js` | `api-catalogue/js/consumer.js`, new | A consumer's use cases and needs, whether each can run, its canvas, lens, popups and editors, each need's spec link and findings, and "Repair across the estate" on the consumer's lens (`cn-repairs`) |
 | `js/gcp.js` | merged | `monthOf` moves to `bill.js`. `podsIn` and `loadTestOn` take any configuration. Prices are read from `scale.json` `bill.prices` |
 | `js/gcp-draw.js` | merged | **Estimate the cost** on Google Cloud's lens. The month tiles open the estimate. A capability's status comes from `capOf`, and its spec link is drawn |
-| `js/model.js` | merged | `capOf`; foundations in a generation; `foundationOf`; a new command's fixtures from its make; `addCommand` keeps the new command's source, with its spec |
+| `js/model.js` | merged | `capOf`; foundations in a generation; `foundationOf`; a new capability's fixtures from its make; `addCommand` keeps the new capability's source, with its spec |
 | `js/dock.js` | `api-catalogue/js/dock.js`, new | The page's adapter over the shared dock: its world, the capability the screen is on, and each approved repair landed through the page's own edit paths (decision 13) |
 | `js/vault.js` | `api-catalogue/js/vault.js`, new | Security: the vault's canvas, lens, editors and step, the credential findings and their rebinding, what a model is handed, and the classified data (decisions 15 and 16) |
-| `js/lens.js` | merged | Put **Repair across the estate** on the overview (`ov-repairs`). Link the generation's foundations to their evidence and Changes to their declarations. Count each declaration once. Start the command lens with its spec description and derive its input tile from the spec's tool. Show the spec link, full spec on the circuit and findings. Include the spec link and findings on each change set row. |
+| `js/lens.js` | merged | Put **Repair across the estate** on the overview (`ov-repairs`). Link the generation's foundations to their evidence and Changes to their declarations. Count each declaration once. Start the capability lens with its spec description and derive its input tile from the spec's tool. Show the spec link, full spec on the circuit and findings. Include the spec link and findings on each change set row. |
 | `js/canvas.js` | merged | The Consumers row, before Engineering |
 | `js/publishing.js` | `api-catalogue/js/publishing.js`, new | Publishing (decision 18): staging per person against a basis, the request and its key, publish, the activation plan, activate, roll back and its checks, the reads it opens on, each run's state from its receipt or its admission, every run's cost, every figure judged by the contract's objectives, and what each objective can reach (`reachOf`, `foundOf`) |
-| `js/publishing-draw.js` | `api-catalogue/js/publishing-draw.js`, new | Publishing drawn: its canvas (generations, staged, commands), its lens (what is sent, a generation and its plan, a run and its receipt, a command), the board of ties, the cost strip and the wait before admission, the service levels board with each objective's verdict and what every publisher operation pays, an objective's reach, the people, a pointer move across the kernels, its popups and its step |
+| `js/publishing-draw.js` | `api-catalogue/js/publishing-draw.js`, new | Publishing drawn: its canvas (generations, staged, capabilities), its lens (what is sent, a generation and its plan, a run and its receipt, a capability), the board of ties, the cost strip and the wait before admission, the service levels board with each objective's verdict and what every publisher operation pays, an objective's reach, the people, a pointer move across the kernels, its popups and its step |
 | `js/app.js` | merged | The Publishing view; the Consumers, Security and Lifecycle views, their crumbs and view-bar tabs; **Agent** on the top bar, between SQL and New, and the dock on every view, SQL's included; the estimate area; `found`, `authored` and `sources` in the state; every popup ends with the spec line of the capability it names |
 | `js/areas.js` | merged | The OpenTofu area is the area within Google Cloud whose kind is `files`; the Security area (kind `vault`) is drawn by `vault.js`, its chip counting the secrets the vault holds |
 | `js/sql.js` | merged | `{ draft }` opens a new query tab with a script, on its database |
 | `js/scene.js` | merged | `startOf`: a scene with `start.after` starts where that scene ends; `worldAt` and `stripAt` from the shared engine |
 | `js/prototype.js` | `js/page.js`, merged | The camera's drawing key for a consumer; the address (decisions 5 and 14); `resizable` after every redraw (decision 13) |
-| `js/declare.js`, `js/declare-draw.js` | `api-catalogue/js/declare.js`, `declare-draw.js`, new | Authoring a capability behind a command, read from `flow.json`: its tabs, its panels, what is pasted or typed, Resolve, the fixtures, the checks before Stage, the bind (decision 12); where a capability's spec is kept and the specs that name a provider (`specOf`, `specsNaming`), drawn with the engine (decision 11) |
-| `js/sej-view.js` | `api-catalogue/js/sej-view.js`, new | The SEJ panel of a command or declaration, and a command worked out on its fixture, drawn with the engine (decision 10) |
+| `js/declare.js`, `js/declare-draw.js` | `api-catalogue/js/declare.js`, `declare-draw.js`, new | Authoring a capability a catalogue capability calls, read from `flow.json`: its tabs, its panels, what is pasted or typed, Resolve, the fixtures, the checks before Stage, the bind (decision 12); where a capability's spec is kept and the specs that name a provider (`specOf`, `specsNaming`), drawn with the engine (decision 11) |
+| `js/sej-view.js` | `api-catalogue/js/sej-view.js`, new | The SEJ panel of a capability or declaration, and a capability worked out on its fixture, drawn with the engine (decision 10) |
 | capability foundation's `js/view.js`, `js/fold.js` | `api-catalogue/js/lifecycle.js`, `lifecycle-fold.js`, new | The Lifecycle view's state and what it draws (`viewOf`), its fixture runs through a kernel (`fixtureOf`), its dock's world and steps, and the circuit's responsive placement (decision 14) |
 | capability foundation's `js/mount.js` | `api-catalogue/js/lifecycle-draw.js`, new | The Lifecycle view drawn in the page: its canvas, lens, dialogs, popups, **Agent** in its bar and the dock (decision 14) |
 | `styles/catalogue.css`, the frontend kernel's `styles/frontend.css` and capability foundation's `styles/lifecycle.css` | `api-catalogue.css`, merged | Scope the estimate, consumers, reader review, authoring editor, vault and Lifecycle to their respective surfaces. Size each panel by its variable (decision 13). |
@@ -204,12 +204,12 @@ The design's `player.js`, `review.js`, `look.mjs`, `hands.mjs`, `walk.mjs`, its 
 | `data/scale.json` | The design's, whole. Its `prices` move under `bill.prices`, each with its value, unit, source and SKU. `bill` holds the 16 lines, the 20 prices, the peaks, the commitments, how the price read is made (`reads`) and what scales each tier (`scaling`) |
 | `data/kinds.json` | The design's domains `cloud`, `agent`, `authoring` and `code`; the area `estimate` (within `gcp`, kind `estimate`); the area `credentials` as the design has it: word *Security*, glyph `lock`, kind `vault`, and its seven capabilities (`store-credential`, `read-credential-non-disclosure`, `list-credential-references`, `grant-credential`, `rotate-credential`, `revoke-credential`, `read-credential-uses`, each with its status and what it does); the capabilities `estimate-gcp-cost` and `read-gcp-sku-prices`; `languages` (decision 8); each template as its SEJ source with its feature spec (`templates[].source`, `source.feature`) |
 | `data/look.json` | The design's `estimate` and `consumer` sizes, and its 14 `panels`, the dock's `agent` among them (decision 13) |
-| `data/publishing.json` | New: the delivery and memory limits with the runs that set them, the contract's ten objectives each with what it can reach (sfx-platform's feasibility record, its verdict computed), the reads the page makes, the people and who is an operator, what was measured (the activation the kernel cost is fitted to, the publisher's floor, the click before one admission, a warm request, the host's cost per byte and the shell), the commands that share state, the authority outcomes, what admits a run, and the publisher's exception (decision 18) |
+| `data/publishing.json` | New: the delivery and memory limits with the runs that set them, the contract's ten objectives each with what it can reach (sfx-platform's feasibility record, its verdict computed), the reads the page makes, the people and who is an operator, what was measured (the activation the kernel cost is fitted to, the publisher's floor, the click before one admission, a warm request, the host's cost per byte and the shell), the capabilities that share state, the authority outcomes, what admits a run, and the publisher's exception (decision 18) |
 | `data/surface.json` | The design's `publishing` words; the design's `estimate`, `consumer`, `feature`, `fixture`, `strip`, `panels` and `security` words; `top.agent`, `consumer.repairs` and `lens.repairs`; `viewbar.consumer`, `viewbar.vault` and their hints; `catalogue.rows.consumers`. Also the one status decision 5 adds, `unread`, and the Lifecycle's tab and crumb (decision 14) |
 | `data/consumers/coding-agent.json` | New: the consumer, resolved whole, with its declarations (decisions 5 and 12) |
 | `data/art.json` and `art/` | `mark-google-cloud-nat`, the one picture the bill names that the platform lacks. Its file is taken as the bundle resolves it, and its SHA-256 recorded, as the other 24 were |
 | `data/commands.json` | `read-gcp-sku-prices` (decision 4). `author-capability` and `store-declaration` are already in it, unchanged |
-| `data/features/*.feature` | New: the canonical feature spec of each of the 31 circuits the catalogue serves (its 28 commands and the three capabilities that change it), and of the vault's seven capabilities, beside `data/commands.json`, as Gherkin (decisions 11 and 15) |
+| `data/features/*.feature` | New: the canonical feature spec of each of the 31 circuits the catalogue serves (its 28 catalogue capabilities and the three that change it), and of the vault's seven capabilities, beside `data/commands.json`, as Gherkin (decisions 11 and 15) |
 | `data/security.json` | New: the vault's canonical spec in sfx-api (`canonical`), its capabilities, the providers a secret may be granted to, the reference pattern, how the host puts a value in place at the exchange (`exchange`), the vault's refusal (`refusal`), the order of the agent's and the person's turns (`agent.turns`), and the needs classified data puts on the backend (`classified.needs`) (decisions 15 and 16) |
 | `data/sej/*.json` | New: the SEJ source of each capability the hard parts author, and of `sql-database-writer`, kept once each, its spec in its `feature` (decision 12) |
 | `data/flow.json` | New: the authoring flow the editor reads: its five tabs and their panels, what each writes, the actions that write SEJ (`builds`), the fixture lights, the outline's glyphs, the findings' levels and what Stage waits for |
@@ -224,7 +224,7 @@ The contracts change with the data:
 - **A spec, an SEJ source and an SEJ edit** are held to the shared engine's `feature-spec`, `sej-source` and `sej-edit` contracts, by `$ref` from `registry.json`. The page keeps no copy of them. A field's class (`x-classification`, `x-redact`, `x-redact-classes`) and an optional input (`required: false`) are those contracts' members: the page holds its classified fields by them and adds no rule of its own (decision 16).
 - **`contracts/security.schema.json`** is the design's `security.draft.schema.json`, without the members decision 9 leaves in the tests.
 - **`contracts/spec-audit.schema.json`** is the design's `spec-audit.draft.schema.json`: what the spec audit test computes (decision 11).
-- **`engineering.schema.json`** gains `read-gcp-sku-prices`'s request and answer, `read-gcp-sku-prices-request.v1` and `read-gcp-sku-prices-result.v1`. These are the names the design's *Answer from an estate capability* template gives every command.
+- **`engineering.schema.json`** gains `read-gcp-sku-prices`'s request and answer, `read-gcp-sku-prices-request.v1` and `read-gcp-sku-prices-result.v1`. These are the names the design's *Answer from an estate capability* template gives every catalogue capability.
 - **The Lifecycle's contracts** (decision 14).
 - **`contracts/change-request.schema.json`, `receipt.schema.json` and `plan.schema.json`** are the design's `change-request`, `receipt` and `plan` drafts: `host-catalog-change.v2`, `host-catalog-receipt.v2` and `host-catalog-activation-plan.v1` (decision 18). `publishing.schema.json` is its `publishing` draft.
 
@@ -240,7 +240,7 @@ A description that names a design script or folder names the platform's module i
 - the month tile on Google Cloud's overview and on a tier's lens;
 - its crumb.
 
-**What it reads.** It reads `read-gcp-platform`, which Google Cloud already reads, and nothing more until decision 4. Today's configuration is that read's answer. Until it answers 200, the estimate is drawn as that read's absence, exactly as Google Cloud is: its command, its code and why.
+**What it reads.** It reads `read-gcp-platform`, which Google Cloud already reads, and nothing more until decision 4. Today's configuration is that read's answer. Until it answers 200, the estimate is drawn as that read's absence, exactly as Google Cloud is: its capability, its code and why.
 
 **What it computes.** `bill.js` prices both configurations in the page, from `scale.json` `bill` and its load model:
 
@@ -276,9 +276,9 @@ The person chooses the peak, its hours a day, a request's cost and a committed u
 - A price with a `sku` takes that SKU's price from the answer, and says it was read from the Cloud Billing Catalog, naming the service and the SKU.
 - A price whose SKU the answer lacks stays as the bill declares it, and says the read didn't carry it.
 - A price with no `sku` (Azure SQL as Azure billed it) stays as the bill declares it.
-- A read that answers no 200 leaves every price as the bill declares it. The read note says why: the command, its code and why.
+- A read that answers no 200 leaves every price as the bill declares it. The read note says why: the capability, its code and why.
 
-**`estimate-gcp-cost` itself** is never called by the page (decision 3). It stays the catalogue's command, served for any other caller. On the estimate it is drawn with its status, like every capability the area lists.
+**`estimate-gcp-cost` itself** is never called by the page (decision 3). It stays the catalogue's capability, served for any other caller. On the estimate it is drawn with its status, like every capability the area lists.
 
 **Reason:** this is the design's rule, `bill.reads`, as data. The price read is a GET, so it is a read, with no admission. The platform's practice holds too: a read that has not answered is drawn as its absence, never guessed.
 
@@ -293,7 +293,7 @@ The person chooses the peak, its hours a day, a request's cost and a committed u
 
 - **`cases`:** each of the coding agent's 13 use cases, with its short name, title, chapters and steps;
 - **`needs`:** each of its 38 needs, with its word, glyph, what it is, where it is needed, and the steps it is seen at. That covers its own needs and the six it shares with Maintenance;
-- **`declarations`:** the nine capabilities the hard parts author behind its commands, each naming its SEJ source in `data/sej/` (decision 12).
+- **`declarations`:** the nine capabilities the hard parts author for its catalogue capabilities to call, each naming its SEJ source in `data/sej/` (decision 12).
 
 Take all three from the bundle at adoption. The document is then the platform's own and names no sfx-website path. Its `design` member, which says where in sfx-website those were read, is replaced by `place`, the id of the shell's navigation place the consumer is: `agent` for the coding agent.
 
@@ -307,30 +307,30 @@ Take all three from the bundle at adoption. The document is then the platform's 
 | `authored` | The estate's catalogue (`GET /sfx/v1/circuits`) lists the declaration's id | — | — | Otherwise |
 | `own` | Always: the coding agent draws it on its own screens | — | — | — |
 
-The `unread` status covers a need whose read has not answered: the inventory for a store, the circuits list for an authored capability, or the active catalogue for a command or foundation. It is drawn *Not read yet*, with the read's command and why, and it counts as not served. It is `surface.json` `consumer.status.unread`: the word is the platform's own “Not read yet”, the glyph `eye-off` (in the console's sprite), the tone `plain`, and its `about` says which read has not answered.
+The `unread` status covers a need whose read has not answered: the inventory for a store, the circuits list for an authored capability, or the active catalogue for a capability or foundation. It is drawn *Not read yet*, with the read's capability and why, and it counts as not served. It is `surface.json` `consumer.status.unread`: the word is the platform's own “Not read yet”, the glyph `eye-off` (in the console's sprite), the tone `plain`, and its `about` says which read has not answered.
 
 A use case can run when every need it relies on is served or own. It relies on two sets of needs: those its own steps show (`seen`), and the consumer's `every` needs.
 
 **A need's spec.** A need's lens links what it makes to its feature spec, and lists where that spec and its SEJ disagree (decision 11):
 
-- a command make: the spec its source carries, from its template or as it was staged;
+- a capability make: the spec its source carries, from its template or as it was staged;
 - an authored make: the spec in its SEJ source;
 - a store: a link to the spec of each capability whose spec names it as a provider (`specsNaming`);
 - a foundation and the coding agent's own screens: no spec, since neither is a capability.
 
-**What a served command proves.** The catalogue has listed `read-code-into-circuit` since generation 28. That answers whether the command exists. The Frontend kernel consumer needs the rule-based reading and writing at specific revisions. Open the [reader review](#how-to-verify-the-reader) to see whether those results are available. The consumer data defines the requirement. A command name alone cannot satisfy it.
+**What a served capability proves.** The catalogue has listed `read-code-into-circuit` since generation 28. That answers whether the capability exists. The Frontend kernel consumer needs the rule-based reading and writing at specific revisions. Open the [reader review](#how-to-verify-the-reader) to see whether those results are available. The consumer data defines the requirement. A capability name alone cannot satisfy it.
 
 ### 6. Making a need
 
 Every action is the design's. It is offered only while its need is *To make*.
 
-**A command: Make it.** It opens New command on the consumer's view, already filled in from the make:
+**A capability: Make it.** It opens New capability on the consumer's view, already filled in from the make:
 
 - its template;
 - its id, target, domain, method, path and callers;
 - its fixtures.
 
-New command shows the spec its template writes for it beside the SEJ the template creates, both changing with what is typed (decision 11). The design's two templates are the platform's (`answer-from-capability`, `author-declaration`), unchanged. The person can change any field. **Stage** puts the command in the change set with its fixtures and its source, spec included, and the toast says so. From there it is published and activated as every command is.
+New capability shows the spec its template writes for it beside the SEJ the template creates, both changing with what is typed (decision 11). The design's two templates are the platform's (`answer-from-capability`, `author-declaration`), unchanged. The person can change any field. **Stage** puts the capability in the change set with its fixtures and its source, spec included, and the toast says so. From there it is published and activated as every capability is.
 
 **Make a foundation available.** Choose **Make it** to see the proposed contract addition in color and inspect the fixtures. **Stage** keeps the draft (`found`) in `sessionStorage['sfx.api-catalogue.changes']`. Follow decision 7 to identify and publish the declarations that supply the behavior.
 
@@ -342,17 +342,17 @@ New command shows the spec its template writes for it beside the SEJ the templat
 - **The answer is folded in.** It is one of the template's variants (`AUTHORED`, `UNCHANGED`, `INCOMPLETE`, `STALE_DIGEST`), with the digest the estate stored. The toast says it, in the design's words.
 - **Then the page reads the estate's catalogue again**, and the need is served once the catalogue lists the capability.
 
-While `author-capability` is not served, the action is *Not available yet*, with what it calls for, as the page says it for every unpublished command.
+While `author-capability` is not served, the action is *Not available yet*, with what it calls for, as the page says it for every unpublished capability.
 
-**Reason:** each action is the page's existing path for that kind of change. New command, the change set and Publish handle a command. SQL and F5 handle a store. A host capability's admission handles authoring. So nothing new reaches the API, and the person's word admits every run.
+**Reason:** each action is the page's existing path for that kind of change. New capability, the change set and Publish handle a capability. SQL and F5 handle a store. A host capability's admission handles authoring. So nothing new reaches the API, and the person's word admits every run.
 
 ### 7. Foundations in a generation
 
-A foundation describes behavior a consumer relies on. To check it, open the need and follow it to the active commands and their fixtures. Compare the observed answers in the activation receipt with the required results. Show the declaration, generation, digest, kernel and supporting result beside each comparison. A missing observation leaves that part unverified.
+A foundation describes behavior a consumer relies on. To check it, open the need and follow it to the active capabilities and their fixtures. Compare the observed answers in the activation receipt with the required results. Show the declaration, generation, digest, kernel and supporting result beside each comparison. A missing observation leaves that part unverified.
 
 The original design groups additions under `foundations` in its example manifest. Keep that representation in the saved replay. For a live generation, a missing `foundations` entry tells you nothing about whether the behavior works. Use the active declarations and observations whether or not that entry exists. The frontend reader ([How to verify the reader](#how-to-verify-the-reader)) shows why this distinction matters.
 
-**What the person can do.** Inspect each proposed addition and its tests in Changes. Stage the commands, reads, fixtures or revised steps that provide it. Publish those declarations through the existing catalogue operation. A draft with no publishable declarations stays in Changes with an explanation. Compare the publication receipt with the submitted change, then check the active generation and the observed results after activation.
+**What the person can do.** Inspect each proposed addition and its tests in Changes. Stage the capabilities, reads, fixtures or revised steps that provide it. Publish those declarations through the existing catalogue operation. A draft with no publishable declarations stays in Changes with an explanation. Compare the publication receipt with the submitted change, then check the active generation and the observed results after activation.
 
 **Where the evidence comes from.** The existing publisher `publish-host-capabilities` and verifier `verify-capability-evolution` provide the records the page can read (`host-of.js`). Declare additional reads in the catalogue when a comparison needs more evidence. The API host, publisher, verifier and runtime kernel remain unchanged. The dated request in step 1 explains the original proposal.
 
@@ -377,7 +377,7 @@ Both take their profiles from `agent/data/languages.json`: JSON, and Gherkin. Wh
 
 | The design | The platform | Why |
 |---|---|---|
-| Each price assumed until the commands are activated, then marked as read | Google's prices read through `read-gcp-sku-prices` when the active generation serves `estimate-gcp-cost`, each price from the answer (decision 4) | Ship nothing synthetic: a price is read or said to be assumed |
+| Each price assumed until the capabilities are activated, then marked as read | Google's prices read through `read-gcp-sku-prices` when the active generation serves `estimate-gcp-cost`, each price from the answer (decision 4) | Ship nothing synthetic: a price is read or said to be assumed |
 | Today's configuration from `data/platform.json` | `read-gcp-platform`'s answer; the estimate drawn as its absence until it answers | What a client shows is the API's projection |
 | The consumer's use cases and needs read from two other designs | Resolved whole into the platform's consumer document at adoption | No repository owns anything; the platform reads nothing of sfx-website |
 | **Open in the coding agent** opens the coding agent's design at the step | It opens the consumer's `place` at its address in the shell's navigation: `/circuit/agent` for the coding agent | The design's prototype is sfx-website's; the coding agent is the platform's own place |
@@ -385,11 +385,11 @@ Both take their profiles from `agent/data/languages.json`: JSON, and Gherkin. Wh
 | A status from the design's state | From the reads in decision 5, with `unread` for a read that has not answered | Unknown stays unknown |
 | The design lists a foundation in its generation manifest | Follow the declarations and compare their active fixture observations (decision 7) | A separate manifest entry cannot establish the behavior |
 | An authored capability stored by the simulation | `author-capability` admitted, its answer folded in, and the estate's catalogue read again | Ship nothing synthetic |
-| A hard part's gap is the scene's own world: the command's call step bound to nothing that runs yet | The gap is read: the command's circuit as `GET /sfx/v1/circuits` answers it, its call step's target not in the estate's catalogue | What a client shows is the API's projection |
-| A command's spec read from `data/features`, projected by the design's reader | The same specs, kept in `data/features/` beside `data/commands.json`, and each new command's spec staged and published with it (decision 11) | `data/commands.json` is already the platform's one table of commands |
+| A hard part's gap is the scene's own world: the capability's call step bound to nothing that runs yet | The gap is read: the capability's circuit as `GET /sfx/v1/circuits` answers it, its call step's target not in the estate's catalogue | What a client shows is the API's projection |
+| A capability's spec read from `data/features`, projected by the design's reader | The same specs, kept in `data/features/` beside `data/commands.json`, and each new capability's spec staged and published with it (decision 11) | `data/commands.json` is already the platform's one table of capabilities |
 | The Lifecycle's runs, receipts and standings simulated | Standings from the reads the page makes; a run read or admitted on the person's word; the scenes in the tests (decision 14) | Ship nothing synthetic |
 | The Lifecycle mounted by its own design's page, with its own player | A view of the API catalogue page; the scene player stays with the scene replays in the tests | One page, one engine |
-| A Lifecycle use case opens a sibling design's beat framed | It opens that sibling's place in the shell's navigation: the coding agent's `/circuit/agent`, the API catalogue's own command or need, Maintenance, Run Analysis | No URL to sfx-website |
+| A Lifecycle use case opens a sibling design's beat framed | It opens that sibling's place in the shell's navigation: the coding agent's `/circuit/agent`, the API catalogue's own capability or need, Maintenance, Run Analysis | No URL to sfx-website |
 | The vault's secrets, versions, grants and uses kept in `security.json` `secrets`, and every vault action simulated | References from `list-credential-references` once served, else the references the Credentials area lists today; each version and date from `read-credential-non-disclosure`; uses from `read-credential-uses` once served, else *Not read yet*; each action admitted on the person's word, *Not available yet* while its capability is not served (decision 15) | Ship nothing synthetic: what a client shows is the API's projection |
 | The agent's turns in the vault played for `derive-circuit-group` and `vault:model-provider` (`security.json` `agent.capability`, `step`, `field`, `reference`, `prompt`) | The turns' order (`agent.turns`) is the platform's; the capability, step and reference come from the credential finding the person asks about, and the prompt is written from it. The design's example stays in the tests | No capability or reference is named in code or data the page serves |
 | Classified data drawn on one capability, `triage-support-ticket`, classified by `security.json` `classified` (`source`, `classes`, `redact`, `synthetic`) | Every capability the page holds whose source has an input; the person sets each field's class, and the classes are authored as SEJ edits. The design's capability, its classes and its synthetic fixtures stay in the tests (decision 16) | Ship nothing synthetic |
@@ -401,7 +401,7 @@ Both take their profiles from `agent/data/languages.json`: JSON, and Gherkin. Wh
 
 | From | What the page uses it for |
 |---|---|
-| `js/from-sej.js` (shared decisions 2 and 5) | `circuitDocOfSej` for every circuit drawn from a source (a template, a new command, a declaration, the Lifecycle); `applySejEdits` for a scene's and an authoring's world, the vault's rebindings and the dock's repairs; `bindAsProvider` for the bind; `scaffoldSej` for a spec's first SEJ; `fixtureRunOf` for every fixture run, always given `sej/data/kernels.json` (`{kernels}`), so every run names its kernel and every call its resolution |
+| `js/from-sej.js` (shared decisions 2 and 5) | `circuitDocOfSej` for every circuit drawn from a source (a template, a new capability, a declaration, the Lifecycle); `applySejEdits` for a scene's and an authoring's world, the vault's rebindings and the dock's repairs; `bindAsProvider` for the bind; `scaffoldSej` for a spec's first SEJ; `fixtureRunOf` for every fixture run, always given `sej/data/kernels.json` (`{kernels}`), so every run names its kernel and every call its resolution |
 | `data/kernels.json` (shared decisions 5 and 11) | The kernels and provider profiles every fixture run is resolved through, and the kernels every circuit stands over its providers (decision 17) |
 | `js/kernels.js` (shared decision 11) | `kernelOfProvider` and `kernelsOf`: which kernel runs each provider of every circuit the page draws (decision 17) |
 | `js/operators.js` (shared decision 8) | `redact`, which the redact repair writes and every preview and fixture run evaluates. The page declares no operator of its own |
@@ -416,14 +416,14 @@ Both take their profiles from `agent/data/languages.json`: JSON, and Gherkin. Wh
 **What is the page's own,** and draws nothing of SEJ or spec itself:
 
 - `declare.js` and `declare-draw.js`: the authoring flow, read from `flow.json` (decision 12), and where a capability's spec is kept (decision 11). Their `specHtmlOf`, `revealHtmlOf`, `findingsHtmlOf` and `specLinkOf` hand the engine's output the page's words and the painter, and add nothing to it.
-- `sej-view.js`: the SEJ panel under a command or declaration, and a command worked out on its fixture (`programOfCircuit`, `trialOfCircuit`, `worked`). Every expression and every outcome's selection in it is evaluated by `sej.js` `preview`. Its own truthiness rule is removed, so nothing but the engine evaluates SEJ. Its strip, `stripsOf`, is `stripOfWorld` drawn by `stripHtmlOf`, with one addition of the page's: for a source that carries a spec, a step that leaves the spec or the telemetry as it was says so (`surface.json` `strip.specSame`, `strip.telemetrySame`), so every step shows both.
+- `sej-view.js`: the SEJ panel under a capability or declaration, and a capability worked out on its fixture (`programOfCircuit`, `trialOfCircuit`, `worked`). Every expression and every outcome's selection in it is evaluated by `sej.js` `preview`. Its own truthiness rule is removed, so nothing but the engine evaluates SEJ. Its strip, `stripsOf`, is `stripOfWorld` drawn by `stripHtmlOf`, with one addition of the page's: for a source that carries a spec, a step that leaves the spec or the telemetry as it was says so (`surface.json` `strip.specSame`, `strip.telemetrySame`), so every step shows both.
 - `lifecycle.js`: the Lifecycle's state and view, built on the same imports (decision 14).
 - `dock.js`: the dock's adapter, and nothing else of the dock (decision 13).
 - `vault.js`: Security, the credential findings and their rebinding, and the classified data (decisions 15 and 16). Its findings on a capability's classes are the engine's `classified-to-model`; it raises only the vault's own four (decision 15).
 
 **What leaves the plan.** The previous revision of this plan created `live-circuit/circuit/sej/` itself. That is now the shared plan's, built once before this one. This page builds no file of it, and its tests hold no engine function; `sej/sej.test.mjs` does.
 
-**A circuit read from sfx-api** is drawn as read, with its spec from `data/features/` (decision 11). Retiring a command drops its source (`drop`), and the strip says it left whole.
+**A circuit read from sfx-api** is drawn as read, with its spec from `data/features/` (decision 11). Retiring a capability drops its source (`drop`), and the strip says it left whole.
 
 **Reason:** the owner, 2026-12-10: “SEJ+kernels is the magic behind the whole architecture. Everything is an effect of that architecture”. And: “the better we implement this stuff in a data-driven way instead of having bespoke code files, the better sfx-platform will be able to integrate the design.” One engine, from contracts, is what lets every page agree on what a capability's SEJ and spec are. A copy in this page would drift from it.
 
@@ -431,66 +431,66 @@ Both take their profiles from `agent/data/languages.json`: JSON, and Gherkin. Wh
 
 **Where each spec is kept.** `specOf` finds a capability's spec in this order:
 
-1. the source of a command added in this tab (the state's `sources`), or of a declaration (`data/sej/<id>.json` `feature`);
-2. for a command make not yet added, the spec its template writes from the make's id and target;
-3. `data/features/<id>.feature`, for a circuit the catalogue serves: the 31 specs the design keeps, one for each of its 28 commands and its own three circuits, and the seven of the vault's capabilities, taken whole at adoption. Each is read with `featureOfGherkin`.
+1. the source of a capability added in this tab (the state's `sources`), or of a declaration (`data/sej/<id>.json` `feature`);
+2. for a capability make not yet added, the spec its template writes from the make's id and target;
+3. `data/features/<id>.feature`, for a circuit the catalogue serves: the 31 specs the design keeps, one for each of its 28 catalogue capabilities and its own three circuits, and the seven of the vault's capabilities, taken whole at adoption. Each is read with `featureOfGherkin`.
 
-When a command is published, its spec is written to `data/features/<id>.feature` with the change, as the command is written to `data/commands.json`. A capability or command that keeps no spec is a finding wherever it is shown.
+When a capability is published, its spec is written to `data/features/<id>.feature` with the change, as the capability is written to `data/commands.json`. A catalogue capability or estate capability that keeps no spec is a finding wherever it is shown.
 
-**New command writes a spec.** Each template's source carries its feature spec (`kinds.json` `templates[].source.feature`). New command shows that spec, filled from what is typed, in colour beside the SEJ the template creates, with its findings. Stage keeps it with the command's source.
+**New capability writes a spec.** Each template's source carries its feature spec (`kinds.json` `templates[].source.feature`). New capability shows that spec, filled from what is typed, in colour beside the SEJ the template creates, with its findings. Stage keeps it with the capability's source.
 
 **Where a spec is drawn:**
 
-- **The spec in full,** in colour and in its structure, its outline beside it: on a command's circuit, in New command, in the author editor, and on the authoring editor's spec tab.
-- **A spec link** (`specLinkOf`: the tool the capability is offered as, its name and description, its inputs on hover, opening its circuit): on a command's lens away from its circuit, a need's lens, an editor open on a command, each change set row, each command a generation adds or revises, and each capability on Google Cloud.
+- **The spec in full,** in colour and in its structure, its outline beside it: on a capability's circuit, in New capability, in the author editor, and on the authoring editor's spec tab.
+- **A spec link** (`specLinkOf`: the tool the capability is offered as, its name and description, its inputs on hover, opening its circuit): on a capability's lens away from its circuit, a need's lens, an editor open on a capability, each change set row, each catalogue capability a generation adds or revises, and each capability on Google Cloud.
 - **A popup line** (`specPopOf`): every popup of a part that names a capability ends with the tool it is offered as.
-- **A command's lens** heads with its spec's description, and its input tile lists the spec's inputs.
+- **A capability's lens** heads with its spec's description, and its input tile lists the spec's inputs.
 - **A clicked part** of any circuit: its piece of the spec beside its SEJ, linked (`revealHtmlOf`, from `specOfPart` and `revealOfDoc`).
 
-**Findings.** Where a spec and its SEJ disagree, `findingsHtmlOf` draws `featureFindingsOf`, each at its level (`data/sej.json` `feature.rules`, glyph from `flow.json` `findingLevels`) in `surface.json` `feature.rules`' words. They stand on a command's lens, a need's lens, New command, the authoring editor's checks tab and each change set row. A finding at the block level keeps Stage disabled, as the page's other blocks do (shared decision 6).
+**Findings.** Where a spec and its SEJ disagree, `findingsHtmlOf` draws `featureFindingsOf`, each at its level (`data/sej.json` `feature.rules`, glyph from `flow.json` `findingLevels`) in `surface.json` `feature.rules`' words. They stand on a capability's lens, a need's lens, New capability, the authoring editor's checks tab and each change set row. A finding at the block level keeps Stage disabled, as the page's other blocks do (shared decision 6).
 
 **The spec audit.** Every beat of every scene is one of four kinds, read from what it does and the screen it leaves:
 
-- **a**, it changes a capability, command or circuit: its strip shows, for every source it changes, the SEJ before and after, the spec lines it changes or that the spec is unchanged, and the telemetry or that it is unchanged;
+- **a**, it changes an estate capability, a catalogue capability or a circuit: its strip shows, for every source it changes, the SEJ before and after, the spec lines it changes or that the spec is unchanged, and the telemetry or that it is unchanged;
 - **b**, it opens or inspects one: the screen reaches its spec (a part as its spec beside its SEJ, a circuit as its whole spec, anything else as a link);
 - **c**, it changes what is offered or read about one elsewhere (the change set, a generation, a need, Google Cloud's capabilities, a store a capability reads): each one it names links to its spec;
 - **d**, it touches no capability (SQL, the estimate, settings, a secret's value).
 
 The design's 476 beats are 104 of a, 104 of b, 93 of c and 175 of d, with no shortfall. `spec.test.mjs` computes the audit with the page's own step and holds it (Tests, 4).
 
-**Reason:** the owner, 2026-12-11: “Every capability gets its own spec, and every internal provider is essentially a capability, which gets speced as well.” And: “Validation issues between the feature write-up and the SEJ needs to be surfaced in circuits, ontology, and anywhere a capability/circuit is inspected.” The commands are already the platform's own data (`data/commands.json`), so their specs are kept beside them.
+**Reason:** the owner, 2026-12-11: “Every capability gets its own spec, and every internal provider is essentially a capability, which gets speced as well.” And: “Validation issues between the feature write-up and the SEJ needs to be surfaced in circuits, ontology, and anywhere a capability/circuit is inspected.” The capabilities are already the platform's own data (`data/commands.json`), so their specs are kept beside them.
 
-### 12. Authoring a capability behind a command, spec first
+### 12. Authoring a capability a catalogue capability calls, spec first
 
-**A new command** starts from its template's SEJ source (`kinds.json` `templates[].source`), with its id and target filled from what is typed. Its circuit is what `circuitDocOfSej` resolves that source into. New command shows what each field typed did to the SEJ and the spec, with the strip.
+**A new capability** starts from its template's SEJ source (`kinds.json` `templates[].source`), with its id and target filled from what is typed. Its circuit is what `circuitDocOfSej` resolves that source into. New capability shows what each field typed did to the SEJ and the spec, with the strip.
 
-**Authoring a capability behind a command** follows `flow.json`, a tab at a time, a panel registry keyed by the names the flow gives:
+**Authoring a capability a catalogue capability calls** follows `flow.json`, a tab at a time, a panel registry keyed by the names the flow gives:
 
 1. **Its spec** (`feature`). The capability's canonical feature spec, pasted as Gherkin into a field in colour and kept in its structure, the outline beside it. **Resolve into the circuit** reads it with `featureOfGherkin`: it must be the spec the capability is written with. Resolving it scaffolds the first SEJ (the `feature` edit), the fixtures it comes with join it (`example` edits), and the circuit appears with the calls its providers take and the outcomes still to write. A clicked part shows its piece of the spec beside its SEJ.
 2. **Its expressions** (`write`). Each provider contract, step and outcome the spec's scaffold does not already hold is pasted or typed as JSON into a field in colour. **Resolve into the circuit** takes it only if it is the next one the capability is written with (`flow.json` `expression.match`: canonical). The circuit beside the editor is `circuitDocOfSej` of what is resolved so far, the parts the last one created lit (`flow.json` `lit`) and brought into view. A fixture can be picked to preview each expression on.
 3. **Its fixtures** (`fixtures`). Each fixture runs virtually by `fixtureRunOf`, resolved through a kernel as a real run is (shared decision 5), and is drawn by `fixtureHtmlOf` with the kernel that resolved the run and each call's resolution; the circuit is lit along the picked fixture's run, its kernels included (`flow.json` `fixtureLights`: a held request or answer lit as holding, a caught one as breaking at its port, its provider left dark, and an outcome other than the one expected lit as breaking). A fixture the declaration marks as pasted (`pasted`) is pasted here and resolved like an expression. A pasted fixture that calls for a repair (the declaration's `repairs`) runs red when it is pasted; the parts it names are then written, each step as it was first written and now as it is kept, each outcome's selection for the first time, every change shown as SEJ before and after, and the fixture is run again and holds.
 4. **Its checks** (`checks`). Every operator is one of the kernels', every provider exists, every contract and selection holds, every fixture ends at its outcome, the digest is minted over the canonical JSON, and the spec's findings.
-5. **The bind** (`bind`). `bindAsProvider` draws the capability arriving in the command's call step through its port, before and after side by side, and the command's circuit is pinned to its digest. A capability that is the provider of another's step (`providerOf`) is authored first, and bound in that step the same way.
+5. **The bind** (`bind`). `bindAsProvider` draws the capability arriving in the catalogue capability's call step through its port, before and after side by side, and the catalogue capability's circuit is pinned to its digest. A capability that is the provider of another's step (`providerOf`) is authored first, and bound in that step the same way.
 
 Stage waits for everything `flow.json` `stage` names: everything written, the providers staged, the checks and bind tabs seen, the checks holding.
 
 **The strip** heads the lens under each step that changes the SEJ: each change at its pointer, before and after, what it put on the circuit, every changed expression worked out on the examples, and the spec and telemetry it changed or that they are unchanged.
 
-**The hard parts' scenes are the deterministic guide.** Each of the seven `declare-` scenes authors the capabilities behind one command, by this flow, in this page. Each begins with its spec pasted, and its strip-carrying beats are the spec, each expression, each pasted fixture and the bind:
+**The hard parts' scenes are the deterministic guide.** Each of the seven `declare-` scenes authors the capabilities one catalogue capability calls, by this flow, in this page. Each begins with its spec pasted, and its strip-carrying beats are the spec, each expression, each pasted fixture and the bind:
 
-| Scene | Command | What it authors | Beats | With SEJ edits |
+| Scene | Catalogue capability | What it authors | Beats | With SEJ edits |
 |---|---|---|---|---|
 | declare-compose | `author-capability` | `compose-declaration`: compiles the SEJ against the kernels' operators, composes the declaration whole, mints its digest and checks every outcome has a selection | 26 | 10 |
 | declare-sandbox | `run-code-on-examples` | `run-in-sandbox`: runs supplied code on its examples through the kernels' language port, with no network, and keeps what each returned or raised; a digest pasted with its prefix runs red until the run step is guarded and it ends `INVALID_REQUEST`, and the port's declared failure runs red until `PORT_FAILED` is selected | 33 | 16 |
 | declare-kernel-evidence | `verify` | `compare-kernel-evidence`: runs a declared scenario on each language's kernel and compares the evidence | 20 | 5 |
 | declare-groups | `read-repository-into-circuits` | `derive-circuit-group`: derives the capabilities, dependencies and circuit groups of a repository | 22 | 7 |
 | declare-application | `run-application-on-examples` | `verify-application-behavior`: verifies an application's behavior across its interconnected capabilities | 24 | 9 |
-| declare-parity | `propose-repository-change` | `show-behavioral-parity`: parity only when every test ends alike on the code as it was and as replaced, bound into the command's call step; the command hands the person the change, written into the repository the code came from with its tests passing. No pull request, branch or review step: the owner, 2026-12-11, “A pull request process has not been introduced as a desired design element by me.” | 24 | 9 |
+| declare-parity | `propose-repository-change` | `show-behavioral-parity`: parity only when every test ends alike on the code as it was and as replaced, bound into the capability's call step; the capability hands the person the change, written into the repository the code came from with its tests passing. No pull request, branch or review step: the owner, 2026-12-11, “A pull request process has not been introduced as a desired design element by me.” | 24 | 9 |
 | declare-selection | `send-message`, OV3's turn | `establish-fulfillment`, then `select-capability-for-objective`: fulfillment checks every obligation every turn, and the selection binds it as the provider of its close step, then chooses what answers the first unmet obligation; an objective with no obligations runs red until the close step is guarded and it ends `INVALID_REQUEST` | 43 | 19 |
 
 Each beat's edits are its data (`sej`), and the page's step makes exactly them: `authoring.test.mjs` holds it.
 
-**Every kept fixture runs through a kernel.** That covers every fixture of every SEJ source in `data/sej/`, every fixture a consumer's command or declaration keeps, every fixture run a scene draws, the vault's run of a capability that uses a secret and the classified data's fixtures. None is run any other way.
+**Every kept fixture runs through a kernel.** That covers every fixture of every SEJ source in `data/sej/`, every fixture a consumer's capability or declaration keeps, every fixture run a scene draws, the vault's run of a capability that uses a secret and the classified data's fixtures. None is run any other way.
 
 **A fixture is a real execution, and holds only at its declared outcome.** A fixture runs the capability through a kernel exactly as a real run is resolved; only each provider's answer is mocked, and each mocked answer holds its provider's contract. Every fixture says the declared outcome it ends at (`expect: { outcome }`, circuit maintenance's sej-source contract; nothing else may be expected). It holds only when the run reaches that outcome (`fixtureRunOf` `holds`). A run caught at a contract (a request or mocked answer off its contract, an unmocked call, a refused expression, a list over its limit) reaches no outcome, so it fails, and the page draws and counts it as failing everywhere: the fixtures tab, the fixture circuit, the checks, the Lifecycle. Testing takes no refusal as a pass. A case that must fail is a failure outcome the capability declares and its SEJ selects, either a `when` guard that never makes a call with a request that wouldn't hold, or a selection over the provider's own declared failure answer: `run-in-sandbox` ends `INVALID_REQUEST` on a digest it can't hold the file by and `PORT_FAILED` on the port's declared failure, and `select-capability-for-objective` ends `INVALID_REQUEST` on an objective with no obligations. The same holds for every estate database capability tested on its fixtures.
 
@@ -504,15 +504,15 @@ Each beat's edits are its data (`sej`), and the page's step makes exactly them: 
 
 **Where it is.** **Agent** (the sparkle, `surface.json` `top.agent`) stands on the top bar between SQL and New, on every view, SQL's included, and toggles the dock. The dock is drawn by the shared module (`sej/js/dock.js`, shared decision 6) at the right of the stage, as the panel `agent` (`.stage > .ag-dock`, `--dock-w`, dragged by its left edge, 240 to 900 pixels, first 340). SQL's full screen, the person's own choice, hides it with every other bar.
 
-**What it opens on,** the capability the screen is on (`focusOf`): the one open in the authoring editor, else the capability selected (a command, a capability that uses a secret, or a capability under classified data), else the open circuit, else the command or declaration that makes a selected need, else the one the person or the agent last went to. It lists that capability's findings, each with its repair, its proof, the strip before and after, and words drafted where only a person can give them.
+**What it opens on,** the capability the screen is on (`focusOf`): the one open in the authoring editor, else the capability selected (a catalogue capability, a capability that uses a secret, or a capability under classified data), else the open circuit, else the capability or declaration that makes a selected need, else the one the person or the agent last went to. It lists that capability's findings, each with its repair, its proof, the strip before and after, and words drafted where only a person can give them.
 
 **Repair across the estate** stands as a tile in two places, each opening the estate's panel below the canvas (`estateHtmlOf`): on the consumer's lens (`cn-repairs`) and on the catalogue's overview lens (`ov-repairs`). Both read the same world. A rule whose findings are all repaired keeps its row (`rp-done:<rule>`).
 
 **The page's adapter, `js/dock.js`, and nothing else of the dock:**
 
-- **Its world (`worldOf`):** every capability a consumer declares, as its source with the vault's rebindings applied (`usedSourceOf`); every make's source, a command make written by its template when it keeps none (`newCommandOf`); every command added in this tab (the state's `sources`); and the capability the classified data shows (decision 16). Each carries its spec.
+- **Its world (`worldOf`):** every capability a consumer declares, as its source with the vault's rebindings applied (`usedSourceOf`); every make's source, a capability make written by its template when it keeps none (`newCommandOf`); every capability added in this tab (the state's `sources`); and the capability the classified data shows (decision 16). Each carries its spec.
 - **What it gives the module:** the recipes, `stable` and `learned` from `sej/data/repairs.json`, plus what the person settled in this tab; every kept spec (`specs`); the words of `agent.repair` in the engine's surface; and the person's state. It draws with the agent's colour renderer (`paintOf`), so JSON in the dock is in colour.
-- **Its handler (`repairStep`):** `open`, `estate`, `visit` and `inspect`, `start`, `approve`, `approveRule`, `auto`, `pilot` and `pause`. Each repair is worked out on the capability as the repairs before it left it, then landed through the page's own paths: a declaration's edits and the classified capability's are kept in the state with the vault's (`V.edits`, `V.pii`), a command's are applied to its source. Every approval is kept as a learned example.
+- **Its handler (`repairStep`):** `open`, `estate`, `visit` and `inspect`, `start`, `approve`, `approveRule`, `auto`, `pilot` and `pause`. Each repair is worked out on the capability as the repairs before it left it, then landed through the page's own paths: a declaration's edits and the classified capability's are kept in the state with the vault's (`V.edits`, `V.pii`), a capability's are applied to its source. Every approval is kept as a learned example.
 
 What the person approves is authored through `author-capability`, as every authoring is.
 
@@ -557,8 +557,8 @@ The use cases' runs (`data/runs/`), scenes and pinned screens stay in the tests.
 
 **What it reads.** Nothing the page does not read already:
 
-- a provider's standing: an estate capability is *served* when `GET /sfx/v1/circuits` lists it at its digest; a catalogue command when the active generation names it; otherwise its standing is the one `lifecycle.json` records (*approved, not built* or *the backend must add*), with its need;
-- an estate capability's spec and source: from its declaration, through `read-declaration` once that command is served (one read, by digest, when its chip is opened), else from `features/`; until either answers, the spec tile is *Not read yet*, with that command;
+- a provider's standing: an estate capability is *served* when `GET /sfx/v1/circuits` lists it at its digest; a catalogue capability when the active generation names it; otherwise its standing is the one `lifecycle.json` records (*approved, not built* or *the backend must add*), with its need;
+- an estate capability's spec and source: from its declaration, through `read-declaration` once that capability is served (one read, by digest, when its chip is opened), else from `features/`; until either answers, the spec tile is *Not read yet*, with that capability;
 - a run: `run=<runId>` reads that run's output through the run output read the page already uses, and follows its stream while it runs (`d07a4e6`). A run's shape is the design's run contract.
 
 **What it draws:**
@@ -700,16 +700,16 @@ Beside the turns, **What the model can see** (`modelSeesOf`): its prompt, then i
 Every circuit the page draws stands, above each provider, the runtime kernel that runs it, wired to it, as the shared plan's [decision 11](sej-engine-integration.md#11-every-circuit-stands-its-runtime-kernels-over-its-providers) draws it: in a row of its own above the providers, each kernel with its language's mark, *Runtime kernel*, its word, its runtime and how many providers it runs, and each provider with its kernel's mark in its corner. No circuit on the page is drawn without them.
 
 - **Where.**
-  - *Its circuit*: every command's circuit, lit by its last try (the design's `circuitOf`).
+  - *Its circuit*: every capability's circuit, lit by its last try (the design's `circuitOf`).
   - A declaration's editor: the circuit its spec scaffolds, the circuit each expression resolves into, tab by tab (`engineSvg`, `circuitPanel`), and the bind's before and after.
   - A fixture's circuit, lit along the picked fixture's run: each kernel stands over the providers whose calls it resolved, and lights as that run's `resolution` names it.
    - The reader review (*How to verify the reader*) draws the reader, its child, the inspection and activation from their SEJ. Show the profile the selected call resolved and the kernel that handled it.
   - The Lifecycle (decision 14): its blueprint, full and folded. The folded placement keeps the chain: the selected provider's kernel stands above it, wired to it, the step's wire to its port beside it. And each lane's chips, and the estate view's chips, each holding its own blueprint.
-- **Which kernel.** `kernelOfProvider(kernels, provider, run)` for each provider. The run's kernel is the one the command's fixture runs are resolved through: the kernel its providers' profiles name, else the first in `kernels.json` (Node). The catalogue's own capabilities and the estate's have no provider profiles today, so their providers stand under Node; a language named on a fixture (`scale.json` `languages`) is that kernel's mark.
-- **A run.** As a command's try or a Lifecycle run plays, the dot goes from each provider into its kernel and back; the kernel lights busy, then done, and stays lit. The Lifecycle's route goes operation, port, provider, kernel, provider, port, operation.
+- **Which kernel.** `kernelOfProvider(kernels, provider, run)` for each provider. The run's kernel is the one the catalogue capability's fixture runs are resolved through: the kernel its providers' profiles name, else the first in `kernels.json` (Node). The catalogue's own capabilities and the estate's have no provider profiles today, so their providers stand under Node; a language named on a fixture (`scale.json` `languages`) is that kernel's mark.
+- **A run.** As a capability's try or a Lifecycle run plays, the dot goes from each provider into its kernel and back; the kernel lights busy, then done, and stays lit. The Lifecycle's route goes operation, port, provider, kernel, provider, port, operation.
 - **The marks.** Each kernel's mark is its `art` in `kernels.json`, resolved from the infographic layer's retained marks as the page resolves `scale.json`'s; the design's bundle hands the circuit engine those marks (`D.engine.art`).
 
-**What the design holds.** Every circuit the page draws, every command's and every SEJ source's in `data/sej/`, stands each provider under exactly the kernel `kernelOfProvider` names, its mark drawn: 41 circuits and 153 providers (`scripts/check.mjs`). The Lifecycle's check holds the same for every one of its circuits, the route through each provider's kernel, and its folded placements at both widths.
+**What the design holds.** Every circuit the page draws, every capability's and every SEJ source's in `data/sej/`, stands each provider under exactly the kernel `kernelOfProvider` names, its mark drawn: 41 circuits and 153 providers (`scripts/check.mjs`). The Lifecycle's check holds the same for every one of its circuits, the route through each provider's kernel, and its folded placements at both widths.
 
 **Proved** by the plan's coverage map ([Coverage](#coverage-every-scene-and-screen-traced-and-proved)): every capture of a screen on a surface that draws circuits records each provider the drawing has, the kernel it is wired to, how that kernel runs it and its wires to a kernel, and the verifier holds every one to this rule. The plan is not complete while a provider stands under no kernel, under another kernel than the rule gives it, or under more than one.
 
@@ -721,8 +721,8 @@ The **Publishing** tab (`?view=publish`) publishes one capability, two, three or
 
 - **What it reads.** `publishing.json` `reads` lists every read and when it is made. Opening the tab makes four:
   - the pointer;
-  - the active generation's index: each command by its document's digest, its route, its callers and what it calls, and its fixtures by digest, each with the outcome it expects and what it proves;
-  - every command's outline, by its document's digest, asked for at once; an outline the client keeps is never read again, so a new generation reads only its changed documents' outlines;
+  - the active generation's index: each capability by its document's digest, its route, its callers and what it calls, and its fixtures by digest, each with the outcome it expects and what it proves;
+  - every capability's outline, by its document's digest, asked for at once; an outline the client keeps is never read again, so a new generation reads only its changed documents' outlines;
   - the receipts the publisher's runs left.
 
   A document, a fixture or an observation is read when it is opened, and never otherwise. **Read again** reads the four again and admits no run. The index's fixtures carry `outcome` and `proves` in the design's `contracts/publishing` `index`. Where sfx-platform's pinned index schema lacks them, sfx-platform's index gains them. The design's `data/active.json`, `runs.json` and `staged.json` are what its readers took from the store on 2026-12-17: the tests' evidence only (*What you must not do* 7).
@@ -733,10 +733,10 @@ The **Publishing** tab (`?view=publish`) publishes one capability, two, three or
 - **What activation verifies** is the design's `planOf`, taken whole:
   - the reasons, in order: changed, new fixtures, route moved, calls a changed one, shares state, unknown dependency, another image (`revision`), another authority, incomplete evidence;
   - reuse naming the run, revision and image it came from;
-  - the commands proven by no success, counted apart;
+  - the capabilities proven by no success, counted apart;
   - the refusals `CALLER_BROKEN`, `SHARED_BROKEN` and `NO_SUCCESS_PROOF`, made before anything runs.
 
-  The board draws every tie on one screen, numbered, its expected end lit on the command's circuit, last time's or the activation's observation beside it. Roll back checks, among the rest, that the earlier generation's evidence ran in the image the cluster serves (`revisions`).
+  The board draws every tie on one screen, numbered, its expected end lit on the capability's circuit, last time's or the activation's observation beside it. Roll back checks, among the rest, that the earlier generation's evidence ran in the image the cluster serves (`revisions`).
 - **One judge.** `publishing.json` `objectives` are the contract's ten service levels, `CAT-SLO-DISCOVER` to `CAT-SLO-UNBLOCKED`, each with what it observes (`of`, `where`), what qualifies an observation (`within`), its checks and its quantile. They replace `budgets`. `judgeOf` decides every figure the page draws, in one of four states: holds, misses, not verified (nothing read shows it, or it is outside the objective), not available yet (what it needs is not published). Nothing else in the page judges a figure.
   - **The cost strip** (`costOf`): a run's time is judged by its operation's objective, its largest delivery's kernel time and what it held by `CAT-SLO-HEADROOM`. A run outside its objective says so (`cost-scope`). Beside the time, `cost-before` draws what passed between the click and the run's admission: the person waits through it, and the receipt doesn't count it. The page measures it from its own click. Every judged figure is a button to its objective's reach. The store's own runs are judged by what their v1 receipts show (`storeCostOf`), and the one whose click was measured (`publishing.json` `measured.click`) draws its wait before admission.
   - **The service levels board** (`serviceBoardOf`) on the overview judges every objective over what the page observed since it opened (`observationsOf`: its reads, its opening, its runs and each pointer move), with the four states above it.
@@ -748,20 +748,33 @@ The **Publishing** tab (`?view=publish`) publishes one capability, two, three or
 
   The page draws the reach in three places:
   - **The board.** Each tile names its verdict beside its state, under a legend of the four verdicts (`verdict:<id>`).
-  - **The findings row** (`found-floor`, `found-before`, `found-request`, from `foundOf`), beneath the board, shows what every publisher operation pays. Read again's floor and the wait before admission are buttons to their runs.
+  - **The findings row** (`found-floor`, `found-before`, `found-request`, from `foundOf`), beneath the board, shows what every publisher operation pays. The floor today's Read again run measured and the wait before admission are buttons to their runs.
   - **The reach lens** (`slo:<objective>`) opens when a tile is pressed. It shows a bar for each check (`reach-bar:<value>`, sized by `look.json` `publishing` `reach*`): the best is a band, the target a dashed line, and what the page observed a dot. Beside the bar it shows what the person sees, whether it is acceptable (proposed), each option with its owner's icon (`option-<n>`), and each figure behind the verdict with where it is retained (`evidence-<n>`). A run is a button to its lens. The words are `surface.json` `publishing.reach`.
 - **The figures the design simulates with.** The design admits no run, and its times follow what was measured (`publishing.json` `measured`):
-  - every publisher run starts from Read again's floor (`measured.floor`, a run in `runs.json`: 25.2 s with no writes);
+  - every publisher run starts from the floor today's Read again run measured (`measured.floor`, a run in `runs.json`: 25.2 s with no writes);
   - a read or a request through the API host costs a warm request (`measured.request`) and the host's cost per byte, the slope between two measured answers (`measured.answers`);
   - a page first draws after the shell (`measured.shell`), with the pointer and the index read two at a time, and its history fills in after;
   - a kernel's read from the store costs `simulate.storeMs`, the same assumption `CAT-SLO-COLD`'s evidence names.
 
   The page draws the receipts' own times. The design's check holds that no simulated run, and no state of the board, contradicts the verdict. A run never misses a reachable objective or holds a run objective that is not reachable.
 - **What sfx-platform's tests follow.** CAT-SIGNALS reads the targets from `objectives`, never `budgets`. Its receipts hold to `receipt`, so each carries `changes`: without it a publication's time is not verified, as the judge says. CAT-PAGES holds each page to the reads above. CAT-PLAN holds the `revision` reason. Its feasibility test computes each verdict from the record, as `reachOf` does, and the page draws that verdict on the board and the reach lens.
-- **The targets** are the contract's: 1 s for the index or one document, 5 s for a page, 10 s for a roll back, 15 s for every kernel to answer, 1 s added to a first request, half the delivery limit, 2 KiB a command. Publish's 20 s and Activate's 60 s are the adopted design's. sfx-platform proposed them and the owner confirms them; each is a number in `objectives`, and a change to one changes `publishing.json` alone. With the evidence, sfx-platform proposes resetting Discover and Open to 1.5 s, Page to its first draw, Publish to about 45 s and Roll back to about 30 s (each objective's `acceptable`). Until the owner decides, the targets stay as they are and the verdicts say what they can reach.
+- **The targets** are the contract's: 1 s for the index or one document, 5 s for a page, 10 s for a roll back, 15 s for every kernel to answer, 1 s added to a first request, half the delivery limit, 2 KiB a capability. Publish's 20 s and Activate's 60 s are the adopted design's. sfx-platform proposed them and the owner confirms them; each is a number in `objectives`, and a change to one changes `publishing.json` alone. With the evidence, sfx-platform proposes resetting Discover and Open to 1.5 s, Page to its first draw, Publish to about 45 s and Roll back to about 30 s (each objective's `acceptable`). Until the owner decides, the targets stay as they are and the verdicts say what they can reach.
 - **The publisher's exception.** `publish-host-capabilities` stays in the image. What its exception must cover is `publishing.json` `exception`, and it is made where the publisher is kept. Until the active publisher answers `host-catalog-change.v2`, the page draws each need on the message of the step it holds back, never as a refusal. One change per request goes on publishing as it does today.
 
-**Reason:** the owner's words above. A publication that grows with the catalogue is what failed on staging: a whole-catalogue form passed the kernel's delivery limit, and a single-command change still took minutes because everything was sent and verified again. The catalogue contract is one judge for the store, the page and the ledger, so the page judges by it and by nothing of its own.
+**Reason:** the owner's words above. A publication that grows with the catalogue is what failed on staging: a whole-catalogue form passed the kernel's delivery limit, and a single-capability change still took minutes because everything was sent and verified again. The catalogue contract is one judge for the store, the page and the ledger, so the page judges by it and by nothing of its own.
+
+### 19. Capability, query and command
+
+**2026-12-18, asked by sfx-platform** (its `docs/request-capability-vocabulary-design-2026-12-18.md`, which read the design at sfx-website `bcf2ad57`): say capability, query and command as the product contract does. The design's answer, recorded in [capability-vocabulary-2026-12-18.md](capability-vocabulary-2026-12-18.md):
+
+- **The words.** Every entry the catalogue serves is a capability; where the estate's capabilities share the screen it is the *catalogue capability*, and what it calls is *the capability it calls*. *Command* is an operation's intent, and the interface's own actions (the SQL view's messages, keys and menus, the dock's commands) keep the word. Take every word from the design's `data/surface.json`, `data/kinds.json` and scenes at this revision.
+- **New capability.** The top bar's button, its editor (*A new capability*), its field and its Add.
+- **Every route shows its operation.** `kinds.json` `operations` gives the product contract's three operations and their four characteristics; `model.js` `operationOf` and `operationWord` read a route's by its method (`byMethod`), and a capability with no route of its own as a run (`none`). Draw them as the sub of the capability's *Operation* tile, in its popup, under a draft's and an active capability's route in Publishing (`d-route`, `c-route`), and in a consumer's how line. A record whose route streams says `result: stream`. Take the characteristics from the capability catalogue contract's `operations` where it gives them.
+- **Read again reads.** It re-reads the pointer, the index, the outlines the page lacks and the receipts as synchronous queries and admits no run, replacing today's Read again run of the publisher's `read` operation. That run (`f7c50fdd`) stays the measured floor, named as today's Read again run. The page draws no action for the publisher's read.
+- **What keeps its name.** Every identifier: `commands`, `command`, `"kind": "command"`, `"shape": "command"`, `bytesPerCommand`, the `cmd:` and `command:` targets, routes, capability IDs and file names.
+- **The publisher's exception** gains `operations`: the index declares each route's operation with its four characteristics.
+
+**Reason:** the product contract governs the words, and the design draws them from its data, so the page says what the contract says without a word of its own.
 
 ### How to verify the reader
 
@@ -825,7 +838,7 @@ The `activate` scene runs `activate-catalogue-change` with simulated responses. 
 2. Verify the child first. Compare the stored definitions, activate the child in generation 58 and check that ordinary reads still work. When resuming, compare the active child with the reviewed definition and rebuild the parent against that generation.
 3. Stage `read-declaration` and `read-code-into-circuit` together. Validate all input and expected answer pairs before accepting any of the import. A stale pair rejects the import before publication.
 4. Check the digest returned by **Publish**. The example has published 59 while 58 remains active. After **Activate**, compare the activation receipt with a fresh read of the active generation and digest.
-5. Match each observation once by command and fixture position in that generation. Compare the complete input and answer digests for 18 other files, two pilot defaults, three navigation writings and two clock writings. Both defaults must equal the corresponding revision 3 writing. Keep the first mismatch visible by file, revision and step. Require all 25 matches, the run identity, `ACTIVATED` and no failures before relying on the result.
+5. Match each observation once by capability and fixture position in that generation. Compare the complete input and answer digests for 18 other files, two pilot defaults, three navigation writings and two clock writings. Both defaults must equal the corresponding revision 3 writing. Keep the first mismatch visible by file, revision and step. Require all 25 matches, the run identity, `ACTIVATED` and no failures before relying on the result.
 
 In the mismatch fixture, the simulated operation rolls back to 58 and shows whether that recovery matched. Preserve the failed comparison alongside the recovery. For a live change the person decides whether to use **Roll back**. Confirm the resulting generation and receipt. A successful recovery leaves the original candidate unverified.
 
@@ -837,24 +850,24 @@ In sfx-platform, only `docs/sla/` governs. The shared plan's step 1 comes first.
 
    > Under Google Cloud, Estimate compares today's cost with a proposed configuration, line by line, at rest and at peak. Changing a choice admits no run. Once the active catalogue serves `estimate-gcp-cost`, the page reads Google's prices through `read-gcp-sku-prices`.
    >
-   > Consumers shows each product's use cases and needs. Establish their status from active declarations, fixture observations, database inventories and the estate's catalogue. Create a command through New command. Verify a foundation through the declarations that supply it. Open a store script in SQL and run it with F5. The person's Author it action admits `author-capability`.
+   > Consumers shows each product's use cases and needs. Establish their status from active declarations, fixture observations, database inventories and the estate's catalogue. Create a capability through New capability. Verify a foundation through the declarations that supply it. Open a store script in SQL and run it with F5. The person's Author it action admits `author-capability`.
    >
-   > Each command and capability carries its canonical feature spec. For a capability behind a command, derive the initial SEJ from that spec. Resolve expressions into the circuit, run fixtures through a kernel with mocked provider data and bind the capability through the port to the command's call step. Selecting a part reveals its spec and SEJ. Show disagreements in the lens and change set.
+   > Each catalogue capability and estate capability carries its canonical feature spec. For a capability a catalogue capability calls, derive the initial SEJ from that spec. Resolve expressions into the circuit, run fixtures through a kernel with mocked provider data and bind the capability through the port to the catalogue capability's call step. Selecting a part reveals its spec and SEJ. Show disagreements in the lens and change set.
    >
    > Lifecycle follows one request through thirteen stages. Show readiness only from receipts and provider status from reads. In Security, a person adds, grants, rotates and revokes secrets and checks who used them. Only the person enters the value in the masked field. After sealing, keep only its reference. Declare personal and health information in the schema and redact classified values before any model step.
    >
-   > Every view offers the repair agent's dock. Consumers and the catalogue's commands offer Repair across the estate. Use `live-circuit/circuit/sej/` for all circuits, strips, reveals, fixture runs, findings and repairs. Resolve every fixture run through a kernel.
+   > Every view offers the repair agent's dock. Consumers and the catalogue's capabilities offer Repair across the estate. Use `live-circuit/circuit/sej/` for all circuits, strips, reveals, fixture runs, findings and repairs. Resolve every fixture run through a kernel.
 
-   In acceptance, cover the catalogue's 35 scenes, the reader's four and Lifecycle's 19. Require `api-catalogue/security.test.mjs` to verify that a model or agent cannot read secret values and no classified input reaches a model unredacted. Use `api-catalogue/consumer.test.mjs` for the consumer contract and every command the coding agent calls. Check each circuit against `circuitDocOfSej` of its source and each writing step against its edits (`api-catalogue/authoring.test.mjs`). Check each beat's link to the relevant spec (`api-catalogue/spec.test.mjs`). Use `api-catalogue/read-by-rule.test.mjs` to verify the reader comparisons.
+   In acceptance, cover the catalogue's 35 scenes, the reader's four and Lifecycle's 19. Require `api-catalogue/security.test.mjs` to verify that a model or agent cannot read secret values and no classified input reaches a model unredacted. Use `api-catalogue/consumer.test.mjs` for the consumer contract and every capability the coding agent calls. Check each circuit against `circuitDocOfSej` of its source and each writing step against its edits (`api-catalogue/authoring.test.mjs`). Check each beat's link to the relevant spec (`api-catalogue/spec.test.mjs`). Use `api-catalogue/read-by-rule.test.mjs` to verify the reader comparisons.
 2. **`AGENTS.md`.** In the bullet on Maintenance and the API catalogue, change “in the API catalogue, Publish, Activate, Roll back and Read again” to “in the API catalogue, Publish, Activate, Roll back, Author it, the Lifecycle's Run it, and Security's Seal, Rotate, Grant, Revoke and Run it”. Add to it: “A secret's value is the person's: only its reference is held by anything a model or an agent reads.”
 3. **`docs/implementation-skills/maintenance/README.md`:**
    - **The address table:** add `consumer` (a consumer's view), `area=estimate`, `area=credentials` with `sel=cred:`, `use:` and `cls:`, and `view=lifecycle` with `run`.
-   - **The change set:** it also holds staged foundations, `found`, and each added command's source with its spec.
+   - **The change set:** it also holds staged foundations, `found`, and each added capability's source with its spec.
    - **Boundary 2:** add *Author it* (decision 6), the declarations that supply a foundation (decision 7), the Lifecycle's *Run it* (decision 14), and Security's *Seal*, *Rotate*, *Grant*, *Revoke* and *Run it* (decision 15).
    - **The reads table:** add four rows:
      - the estimate's: `read-gcp-platform`, then `read-gcp-sku-prices` once `bill.reads.capability` is served;
      - the consumers': the active catalogue, the inventories and `GET /sfx/v1/circuits`, already read;
-     - for a foundation, the active command definitions and the matching fixture observations in the activation receipt,
+     - for a foundation, the active capability definitions and the matching fixture observations in the activation receipt,
      - the Lifecycle's: the circuits list and the active catalogue, already read; `read-declaration` per chip opened, once served; a run's output;
      - Security's: `list-credential-references` and `read-credential-uses` once served; `read-credential-non-disclosure` per secret.
    - **Tests.** List the catalogue, Lifecycle and reader replays in the coverage map, together with `consumer.test.mjs`, `authoring.test.mjs`, `spec.test.mjs`, `lifecycle.test.mjs`, `read-by-rule.test.mjs` and `security.test.mjs`.
@@ -890,7 +903,7 @@ live-circuit/circuit/
       security.json                 new: the vault's data (decisions 15, 16)
       lifecycle/                    new: lifecycle.json uses.json needs.json kinds.json surface.json look.json sources.json circuits/ features/ (decision 14)
       scale.json                    the design's, with bill
-      kinds.json  look.json  surface.json  art.json  commands.json   merged
+      kinds.json  look.json  surface.json  art.json  capabilities.json   merged
     art/mark-google-cloud-nat.png   new
     js/
       bill.js  estimate-draw.js  consumer.js                          new
@@ -940,10 +953,10 @@ Build every item. Each is in the designs' data and modules, and their READMEs de
 **The catalogue**
 
 - The **Consumers** row, with each consumer's chip and its two lines.
-- In the generation lens, link each foundation to the need, the declarations that provide it and the results that establish its status. Link each added or revised command to its spec.
-- In Changes, group foundation drafts by need. Count the underlying declarations once when publishing. Each command row carries its spec link and findings.
-- **A command's lens:** headed by its spec's description; its input tile from its spec; its spec link, or on its circuit its whole spec; its findings.
-- **New command:** the spec its template writes, beside the SEJ, with its findings.
+- In the generation lens, link each foundation to the need, the declarations that provide it and the results that establish its status. Link each added or revised capability to its spec.
+- In Changes, group foundation drafts by need. Count the underlying declarations once when publishing. Each capability row carries its spec link and findings.
+- **A capability's lens:** headed by its spec's description; its input tile from its spec; its spec link, or on its circuit its whole spec; its findings.
+- **New capability:** the spec its template writes, beside the SEJ, with its findings.
 
 **Frontend kernel in Consumers** (`?consumer=frontend-kernel&sel=need:read-by-rule`)
 
@@ -955,7 +968,7 @@ Build every item. Each is in the designs' data and modules, and their READMEs de
 
 - **The canvas:**
   - the use cases on top, each a chip with its steps, its needs-served bar and whether it can run;
-  - then a lane for each way a need is made (Commands, Foundations, Stores, Authored, Its own screens), each need a chip with its status.
+  - then a lane for each way a need is made (Capabilities, Foundations, Stores, Authored, Its own screens), each need a chip with its status.
 
   Selecting a use case lights the needs it relies on. Selecting a need lights the use cases that rely on it.
 - **The lens, on the consumer:**
@@ -970,16 +983,16 @@ Build every item. Each is in the designs' data and modules, and their READMEs de
   - the fixtures and the addition or declaration below, in colour;
   - its spec link and findings, or for a store the specs that name it (decision 5);
   - its actions: **Make it**, **Author it**, **Open it** or **Open its generation**, and **Open in the coding agent**.
-- **The editors:** New command filled in from the make, the foundation's editor, and the author editor with its spec.
+- **The editors:** New capability filled in from the make, the foundation's editor, and the author editor with its spec.
 - **A popup on every chip and icon,** from the data, ending with the spec line of the capability it names.
 
-**The hard parts** (on a command's need: **Run it on its fixture**, then **Author the capability**)
+**The hard parts** (on a capability's need: **Run it on its fixture**, then **Author the capability**)
 
-- **The gap:** the command's circuit held at the step that calls a capability the catalogue doesn't declare.
+- **The gap:** the catalogue capability's circuit held at the step that calls a capability the catalogue doesn't declare.
 - **The editor, a tab at a time from `flow.json`:** its spec, pasted as Gherkin in colour with its outline, resolved into the scaffolded circuit; its expressions, each pasted or typed into a field in colour with **Resolve into the circuit** beside the circuit it creates, the parts the last one created lit and scrolled into view; its fixtures, run virtually, the circuit lit along the picked one; its checks and findings; the bind.
 - **The strip** at the head of the lens under every step that changes the SEJ: each change before and after at its pointer, what it put on the circuit, each changed expression worked out on the examples, and the spec and telemetry it changed or that they are unchanged.
-- **The bind:** the capability arriving in the call step's slot through its port, before and after side by side, the command pinned to its digest.
-- **Land it:** Stage, Publish, Activate, then the command run again to a real outcome.
+- **The bind:** the capability arriving in the call step's slot through its port, before and after side by side, the catalogue capability pinned to its digest.
+- **Land it:** Stage, Publish, Activate, then the capability run again to a real outcome.
 - **Click any part** of any circuit to open its spec beside its SEJ in colour, linked, with its preview.
 - **The kernels on every circuit:** above each provider, the runtime kernel that runs it, wired to it, with its language's mark, lit as a try or a fixture run passes it (decision 17).
 - **A language or kernel** named on a fixture, drawn with its own mark from `scale.json` `languages`.
@@ -1002,15 +1015,15 @@ Build every item. Each is in the designs' data and modules, and their READMEs de
 
 **Publishing** (`?view=publish`, decision 18)
 
-- **The canvas:** the generations by digest with the pointer on the active one, each candidate, refused or rolled-back generation drawn as it is; the staged row (the drafts and what the person has staged, each ticked to go together or left to wait); the active index, each command a chip holding its own scenario circuit, its route and its fixtures.
+- **The canvas:** the generations by digest with the pointer on the active one, each candidate, refused or rolled-back generation drawn as it is; the staged row (the drafts and what the person has staged, each ticked to go together or left to wait); the active index, each capability a chip holding its own scenario circuit, its route and its fixtures.
 - **What is sent:** every change, its size, what goes by digest and what whole, against the whole-catalogue form, and **Publish {n} of {m}**.
-- **A generation:** what it follows, its publish run, the fixtures verified fresh and reused, the commands counted apart, the route table, its evidence and its refusals; its board of ties; **Activate** or **Roll back to {n}** with the checks it makes first.
+- **A generation:** what it follows, its publish run, the fixtures verified fresh and reused, the capabilities counted apart, the route table, its evidence and its refusals; its board of ties; **Activate** or **Roll back to {n}** with the checks it makes first.
 - **A run:** its receipt in colour, its writes by digest and its cost strip, each figure judged and pressed to its objective's reach, with the wait before admission beside its time; a run with no receipt, drawn from its admission, writing or settled; **Read again**, which reads the store again.
 - **The overview:** the service levels board, every objective judged over what the page observed and named by what it can reach, the four states and the four verdicts above it, and what every publisher operation pays beneath it; for a reader, that the person may not publish.
 - **An objective's reach:** its target, what the page observed and its best on one bar for each check; what the person sees at that best and whether it is acceptable (proposed); the options not yet taken, each with its owner; every figure behind its verdict, with where it is retained.
 - **The people:** who is publishing, each person a tile, an operator or a reader.
 - **A pointer move:** each kernel's logo and when it answered from the active generation, and a first request's added time, each judged.
-- **A command:** its document read once, its route (typed, and staged as a route change), its fixtures and the documents the store keeps for it, each a revision to stage; **Retire it**.
+- **A capability:** its document read once, its route with its operation (typed, and staged as a route change), its fixtures and the documents the store keeps for it, each a revision to stage; **Retire it**.
 
 **Everywhere**
 
@@ -1036,7 +1049,7 @@ The [coverage map](integration/coverage/api-catalogue-maintenance.json) covers t
 
 <!-- coverage:begin: written by docs/integration/scripts/coverage.mjs from docs/integration/plans/api-catalogue-maintenance.json and the designs' data. Do not edit it by hand: run the tool. -->
 
-**The map:** [`docs/integration/coverage/api-catalogue-maintenance.json`](integration/coverage/api-catalogue-maintenance.json), held to [its contract](integration/contracts/coverage.draft.schema.json). Map digest `sha256:978a072d61a3899a4f42f55f251f9a6d1a4e539afb0f8a15cc33dceb631c4c64`. Every count here is the map's, read from the designs' data; where other prose in this plan gives a different number, the map is right.
+**The map:** [`docs/integration/coverage/api-catalogue-maintenance.json`](integration/coverage/api-catalogue-maintenance.json), held to [its contract](integration/contracts/coverage.draft.schema.json). Map digest `sha256:9c372dac5cdbacafba17f92e322ccd727ca450e0db1c2a1d352bbf8176820526`. Every count here is the map's, read from the designs' data; where other prose in this plan gives a different number, the map is right.
 
 | Design | Plays on | Replayed by | Scenes | Screens | Beats | With SEJ edits | The agent's | Hooks |
 |---|---|---|---|---|---|---|---|---|
@@ -1051,15 +1064,15 @@ The [coverage map](integration/coverage/api-catalogue-maintenance.json) covers t
 |---|---|---|---|---|
 | `api-catalogue-maintenance/agent-authoring`: Make what the coding agent authors with: the estate's one store, author-capability, search, and a writer (starts where `agent-conversations` ends) | `store` · `authoring` · `publish` · `writer` · `ready` | 14 | 3 | 0 |
 | `api-catalogue-maintenance/agent-code`: Make what turning code into a circuit needs: decimal arithmetic, reading the code, running it on its examples (starts where `agent-authoring` ends) | `decimals` · `code` · `publish` · `ready` | 10 | 2 | 0 |
-| `api-catalogue-maintenance/agent-conversations`: Make what the coding agent's conversations need: their store, nine commands, OV3's turn, read and verify | `needs` · `store` · `commands` · `turn` · `reads` · `publish` · `ready` | 27 | 11 | 0 |
+| `api-catalogue-maintenance/agent-conversations`: Make what the coding agent's conversations need: their store, nine capabilities, OV3's turn, read and verify | `needs` · `store` · `commands` · `turn` · `reads` · `publish` · `ready` | 27 | 11 | 0 |
 | `api-catalogue-maintenance/agent-repository`: Make what whole repositories need: five circuit additions, SEJ for text and time, profiles, runtime, projects (starts where `agent-code` ends) | `circuit` · `language` · `commands` · `projects` · `publish` · `ready` | 20 | 3 | 0 |
-| `api-catalogue-maintenance/catalogue`: Keep the API's catalogue: a fixture, a new command, publish, activate, roll back | `catalogue` · `history` · `command` · `new` · `publish` | 19 | 1 | 0 |
-| `api-catalogue-maintenance/declare-application`: Author the check that holds a service against its circuits, so the command can verify a whole application (starts where `declare-groups` ends) | `gap` · `contract` · `expressions` · `try` · `check` · `land` · `served` | 24 | 9 | 0 |
-| `api-catalogue-maintenance/declare-compose`: Author the capability behind author-capability, so the command can compose a declaration whole (starts where `agent-repository` ends) | `gap` · `contract` · `expressions` · `try` · `check` · `land` · `served` | 26 | 10 | 0 |
+| `api-catalogue-maintenance/catalogue`: Keep the API's catalogue: a fixture, a new capability, publish, activate, roll back | `catalogue` · `history` · `command` · `new` · `publish` | 19 | 1 | 0 |
+| `api-catalogue-maintenance/declare-application`: Author the check that holds a service against its circuits, so the catalogue capability can verify a whole application (starts where `declare-groups` ends) | `gap` · `contract` · `expressions` · `try` · `check` · `land` · `served` | 24 | 9 | 0 |
+| `api-catalogue-maintenance/declare-compose`: Author the capability author-capability calls, so it can compose a declaration whole (starts where `agent-repository` ends) | `gap` · `contract` · `expressions` · `try` · `check` · `land` · `served` | 26 | 10 | 0 |
 | `api-catalogue-maintenance/declare-groups`: Author the grouping behind reading a repository, so shared code is declared once (starts where `declare-kernel-evidence` ends) | `gap` · `contract` · `expressions` · `try` · `check` · `land` · `served` | 22 | 7 | 0 |
 | `api-catalogue-maintenance/declare-kernel-evidence`: Author the comparison behind verify, so the kernels’ evidence stands side by side (starts where `declare-sandbox` ends) | `gap` · `contract` · `expressions` · `try` · `check` · `land` · `served` | 20 | 5 | 0 |
-| `api-catalogue-maintenance/declare-parity`: Author the proof of parity, so the command hands over a change that is proven first (starts where `declare-application` ends) | `gap` · `proof` · `land` · `served` | 24 | 9 | 0 |
-| `api-catalogue-maintenance/declare-sandbox`: Author the sandbox behind run code on examples, so the command can safely evaluate supplied code (starts where `declare-compose` ends) | `gap` · `contract` · `expressions` · `try` · `check` · `land` · `served` | 33 | 16 | 0 |
+| `api-catalogue-maintenance/declare-parity`: Author the proof of parity, so the catalogue capability hands over a change that is proven first (starts where `declare-application` ends) | `gap` · `proof` · `land` · `served` | 24 | 9 | 0 |
+| `api-catalogue-maintenance/declare-sandbox`: Author the sandbox behind run code on examples, so the catalogue capability can safely evaluate supplied code (starts where `declare-compose` ends) | `gap` · `contract` · `expressions` · `try` · `check` · `land` · `served` | 33 | 16 | 0 |
 | `api-catalogue-maintenance/declare-selection`: Author the agent's selection and its fulfillment, so its turn answers the lease question and stops (starts where `declare-parity` ends) | `gap` · `fulfil` · `select` · `land` · `served` | 43 | 19 | 0 |
 | `api-catalogue-maintenance/engineering`: Infrastructure planned and applied, a credential stored, the identity database, the declarations, a release | `infrastructure` · `credentials` · `identity` · `declarations` · `releases` | 23 | 0 | 0 |
 | `api-catalogue-maintenance/estimate`: Google Cloud today, beside the configuration you make, priced line by line | `today` · `stages` · `databases` · `stage-it` | 21 | 0 | 0 |
@@ -1076,7 +1089,7 @@ The [coverage map](integration/coverage/api-catalogue-maintenance.json) covers t
 | `api-catalogue-maintenance/publish-two-people`: Two people on one active generation: the second sees what moved, then rebases or is refused with what conflicts | `both` · `moved` · `conflict` | 16 | 0 | 0 |
 | `api-catalogue-maintenance/publish-verify`: What activation verifies, and why: the change, callers, shared state, a moved route, unknowns, authority, empty answers (starts where `publish-one` ends) | `stage` · `plan` · `settle` | 20 | 0 | 0 |
 | `api-catalogue-maintenance/real-prices`: Google’s real prices, read through the catalogue, and SQL Server on Azure today beside Cloud SQL tomorrow | `assumed` · `reader` · `estimator` · `publish` · `real` · `databases` | 20 | 2 | 0 |
-| `api-catalogue-maintenance/retire`: Retire a command, and a route the image keeps refused before it is published | `retire` · `refused` | 9 | 1 | 0 |
+| `api-catalogue-maintenance/retire`: Retire a capability, and a route the image keeps refused before it is published | `retire` · `refused` | 9 | 1 | 0 |
 | `api-catalogue-maintenance/scale`: The platform measured, made stateless, made elastic, and measured again | `today` · `measure` · `stage-4` · `stage-5` · `again` | 31 | 0 | 0 |
 | `api-catalogue-maintenance/scaled-down`: The platform scaled down between peaks, how far it can go, and what each step saves | `floor` · `too-far` · `smaller` | 8 | 0 | 0 |
 | `api-catalogue-maintenance/scaled-up`: The platform scaled up, beside it scaled down, and what each costs an hour | `today` · `elastic` · `loads` | 8 | 0 | 0 |
@@ -1133,9 +1146,9 @@ All of these are driven by the contracts, the designs' bundles and the retained 
      - the estimate starts as today and stages its own values;
      - today scales neither way, and stage 5 scales up past its floor;
      - each step down costs less an hour, the workers reach zero, and too far down raises a finding that its repair clears;
-     - the estimate assumes its prices until both price commands are activated with their fixtures, then reads every Google price.
+     - the estimate assumes its prices until both price capabilities are activated with their fixtures, then reads every Google price.
    - **The four agent scenes:**
-     - active commands have their fixtures, foundations have supporting declarations and matching results, stores are installed and the requested capability is stored,
+     - active capabilities have their fixtures, foundations have supporting declarations and matching results, stores are installed and the requested capability is stored,
      - nothing is left staged;
      - more use cases can run than at the scene's start;
      - after the last scene, every use case can run.
@@ -1148,12 +1161,12 @@ All of these are driven by the contracts, the designs' bundles and the retained 
    - every step a need is seen at is one of its use cases' steps;
    - every `every` need and shared need resolves;
    - every lane has a make;
-   - every command make's target is one of the estate's capability IDs (the 862 the engineering test reads) or a command the catalogue names;
+   - every capability make's target is one of the estate's capability IDs (the 862 the engineering test reads) or a catalogue capability the catalogue names;
    - every fixture's outcome is one of its template's variants;
    - every foundation names a contract the document declares;
    - every store's script creates the objects it names, read with `sql-text.js`;
    - every authored make's `after` names makes;
-   - every command in `agent/data/commands.json` is a command make of the coding agent's document, so the coding agent's own table and the catalogue's view of it can't disagree.
+   - every capability in `agent/data/commands.json` is a capability make of the coding agent's document, so the coding agent's own table and the catalogue's view of it can't disagree.
 
    It also holds the statuses (decision 5) against retained evidence: the active catalogue read the publication test keeps, and an inventory and circuits list answered and unanswered.
 3. **`authoring.test.mjs`**, new, holds decision 12 from the contracts and the scenes' data:
@@ -1164,8 +1177,8 @@ All of these are driven by the contracts, the designs' bundles and the retained 
    - what a beat pastes or types is exactly its edits' spec or expressions;
    - at every beat the circuit drawn is the one resolved so far;
    - every bind beat draws what `bindAsProvider` gives;
-   - each declare scene ends at each capability's source, bound into its command's call step, and the command ends at its outcome;
-   - every fixture of every SEJ source, and of every command and declaration a consumer makes, ends as its `expect` says when `fixtureRunOf` runs it with `sej/data/kernels.json`, the run naming its kernel and every call that is not skipped its resolution, and each run is drawn by `fixtureHtmlOf`;
+   - each declare scene ends at each capability's source, bound into its catalogue capability's call step, and the catalogue capability ends at its outcome;
+   - every fixture of every SEJ source, and of every capability and declaration a consumer makes, ends as its `expect` says when `fixtureRunOf` runs it with `sej/data/kernels.json`, the run naming its kernel and every call that is not skipped its resolution, and each run is drawn by `fixtureHtmlOf`;
    - every input a source says `required: false` is left out of what its provider's request contract and its tool's `inputSchema` require.
 4. **`spec.test.mjs`**, new, computes the spec audit (decision 11) over every beat of the 35 scenes with the page's own step, holds it to `spec-audit.schema.json`, and finds no shortfall.
 5. **`lifecycle.test.mjs`**, new, holds decision 14:
@@ -1211,19 +1224,19 @@ All of these are driven by the contracts, the designs' bundles and the retained 
 4. **The specs, the dock and the panels** (decisions 11 and 13), with `spec.test.mjs` on the scenes the platform already replays.
 
    **This is the first thing the owner sees from this plan.** Open `/circuit/api-catalogue` in both clients against staging. Tell the owner as soon as it can be seen, with that address, and carry on. Your walk, reads only:
-   - open a command: its lens heads with its spec's description, and its spec link opens its circuit with the whole spec in colour;
+   - open a capability: its lens heads with its spec's description, and its spec link opens its circuit with the whole spec in colour;
    - click a step of its circuit: its piece of the spec opens beside its SEJ;
    - drag the lens's edge: it resizes and keeps its size over a reload;
-   - press **Agent** on the top bar: the dock opens on the command with its findings, each repair and its proof, and its edge drags;
+   - press **Agent** on the top bar: the dock opens on the capability with its findings, each repair and its proof, and its edge drags;
    - on the catalogue's overview, open **Repair across the estate**: each rule's counts and a card per pattern.
 5. **Consumers** (decisions 5, 6 and 8), with `consumer.test.mjs` and the agent scenes' replays. Your walk, reads only:
    - open `?consumer=coding-agent`, select a use case and a need;
    - open a need's lens, its fixtures in colour, its spec link and findings;
-   - press **Make it** on a command, and see New command filled in with its spec, then cancel;
+   - press **Make it** on a capability, and see New capability filled in with its spec, then cancel;
    - press **Make it** on a store, and see its script in a new query tab, without F5.
 
    In **Consumers → Frontend kernel**, open `read-by-rule` (*How to verify the reader*). Replay the four saved scenes with test 8. Check the source of the inspection verdict, the clock's zero example and the first mismatch on the request and activation circuits. Compare with published records where available. An unavailable read stays visible with the decision it prevents.
-6. **The hard parts** (decisions 10 and 12): New command from its source, then the authoring editor, with `authoring.test.mjs` and the seven declare scenes' replays. Your walk, in the web app on staging and in the desktop app:
+6. **The hard parts** (decisions 10 and 12): New capability from its source, then the authoring editor, with `authoring.test.mjs` and the seven declare scenes' replays. Your walk, in the web app on staging and in the desktop app:
    - press **Author the capability** on a need, paste the spec from the declare-compose scene and resolve it: the circuit is scaffolded, and the strip shows the SEJ, spec and telemetry;
    - paste its first expression and resolve it: the circuit grows by what it created;
    - open the fixtures tab: each fixture runs, every provider mocked, each run naming its kernel and each call its resolution; then cancel.
@@ -1238,7 +1251,7 @@ All of these are driven by the contracts, the designs' bundles and the retained 
     - open **Add a secret**, type into the masked field, see nothing echo it, then cancel: the field is empty and nothing holds what was typed;
     - open a capability that uses a secret: the exchange shows the reference and the masked header;
     - open a capability under classified data, classify one field in the tab only, see `classified-to-model` raised, press **Ask the repair agent** and see the redact repair with its proof; then leave without approving.
-11. **Publishing** (decision 18), with the nine publishing scenes' replays. Your walk, reads only: open the **Publishing** tab: the pointer, the generations and the index; open a command, and see its document read once; stage a draft and open **What is sent**, its size against the whole form; then drop it.
+11. **Publishing** (decision 18), with the nine publishing scenes' replays. Your walk, reads only: open the **Publishing** tab: the pointer, the generations and the index; open a capability, and see its document read once; stage a draft and open **What is sent**, its size against the whole form; then drop it.
 12. **Record the evidence.** Add the results to the dated record in step 1, item 5. Identify any live check that still needs a published read or the owner's action.
 13. **The owner's local proof,** then one push, on the owner's word. Everything in this plan and the shared plan is delivered together in that push.
 
@@ -1265,13 +1278,13 @@ After step 11, use the desktop app or local web gateway against the real catalog
 
 | Task | What to do | What to compare |
 | --- | --- | --- |
-| 1. Read a spec | Open a served command and select a circuit part. | The visible spec, its linked SEJ and the findings those two produce. |
-| 2. Check the coding agent | Open the consumer and select a use case. | Each command's status against the active generation and the needs required to run that case. |
+| 1. Read a spec | Open a served capability and select a circuit part. | The visible spec, its linked SEJ and the findings those two produce. |
+| 2. Check the coding agent | Open the consumer and select a use case. | Each capability's status against the active generation and the needs required to run that case. |
 | 3. Make a store | Choose **Make it** for a store and run its script with **F5**. | The objects in Object Explorer against those requested, then the need's *Served* status. |
-| 4. Make a command | Open **Make it** on an outstanding command. Publish and activate the reviewed change. | The active command, its retained spec and the use cases it completes. |
+| 4. Make a capability | Open **Make it** on an outstanding capability. Publish and activate the reviewed change. | The active capability, its retained spec and the use cases it completes. |
 | 5. Author a capability | Once `author-capability` and `store-declaration` are served, choose **Author it**. | The `author-capability` answer against the declaration listed in the estate's catalogue. |
 | 6. Author `compose-declaration` | With the same prerequisites, follow `declare-compose` from its need. Start with the spec, run its fixtures in the page, bind, publish and activate. | The listing in the estate and the outcomes of `author-capability`'s fixtures. |
-| 7. Check the estimate | Develop `read-gcp-sku-prices` and `estimate-gcp-cost` from **New command** as in `real-prices`. Publish and activate. | Once `read-gcp-platform` answers, compare each line with its Google price and SKU. |
+| 7. Check the estimate | Develop `read-gcp-sku-prices` and `estimate-gcp-cost` from **New capability** as in `real-prices`. Publish and activate. | Once `read-gcp-platform` answers, compare each line with its Google price and SKU. |
 | 8. Follow a lease | Check provider status against the reads. Once `capability-lifecycle` is served, choose **Run it** on the lease and open **Agent** on a chip. | Each readiness change against its receipt, then the dock's repairs and proofs against the selected spec and SEJ. |
 | 9. Use the vault | The owner seals a disposable secret under a new reference. When served, exercise `rotate-credential`, `grant-credential`, `revoke-credential` and `read-credential-uses`. | Compare the reference, version and dates with the `store-credential` receipt and records of use. Verify that the value is absent from screens, addresses, storage and logs. |
 | 10. Verify a repair | Approve one repair the dock proved on a stored capability, then read the capability again. | The `author-capability` receipt, revised declaration and disappearance of the specific finding. |
@@ -1305,12 +1318,12 @@ Every item below holds:
 | Checking activation | Match the consumer's 25 pairs once per candidate generation. Reuse that receipt for files on the same verified revision. | Cases for that shared revision |
 | The consumer canvas | One chip a use case and one a need: 51 for the coding agent | The consumer's own needs |
 | The estimate | One read of `read-gcp-platform`, shared with Google Cloud; one of `read-gcp-sku-prices` once `estimate-gcp-cost` is served; no run per choice | Nothing: the bill is 16 lines and 20 prices in `scale.json`, about 74 KB with the rest of the strategy |
-| Making a command or providing a foundation | No live change until the person chooses Publish. Publish and Activate admit one run each. | Declarations in the change set |
+| Making a capability or providing a foundation | No live change until the person chooses Publish. Publish and Activate admit one run each. | Declarations in the change set |
 | Making a store | One run of `execute-estate-sql` per F5, as today | What the script holds |
 | Authoring | One run of `author-capability`, then one read of the circuits list | Nothing |
 | Code in colour | Drawn in the page by the agent's lexer; no read | The value drawn |
-| The specs | About 100 KB for the 50 the design keeps, as Gherkin; read once with the page; a spec link or popup line computed from what is held | The commands and capabilities the catalogue serves |
-| The SEJ sources and the flow | About 194 KB for the ten sources, 2.5 KB for the flow | The capabilities authored behind commands |
+| The specs | About 100 KB for the 50 the design keeps, as Gherkin; read once with the page; a spec link or popup line computed from what is held | The capabilities the catalogue serves |
+| The SEJ sources and the flow | About 194 KB for the ten sources, 2.5 KB for the flow | The capabilities authored for catalogue capabilities to call |
 | Resolving a spec or an expression | `featureOfGherkin`, `circuitDocOfSej` and the strip in the page, on each Resolve; no read, no run | The capability's expressions |
 | Running its fixtures | `fixtureRunOf` in the page, every provider mocked, each resolved through a kernel from `kernels.json`, already loaded with the engine; no read, no run | Its fixtures and their calls |
 | Revealing a part's spec and SEJ | Read from the circuit and the spec already held; no read | Nothing |
@@ -1318,10 +1331,10 @@ Every item below holds:
 | Panels | One `resizable` pass after each redraw; sizes kept in the browser | The panels declared: 14, and 8 on the Lifecycle |
 | The dock | Its world built in the page from the sources the page already holds; a repair plan computed over it when "Repair across the estate" opens; no read and no run until the person approves, then one `author-capability` run per capability repaired | The capabilities the page holds |
 | Security | `security.json`, about 7 KB; one read of the references (`list-credential-references` once served), one `read-credential-non-disclosure` per secret opened, one `read-credential-uses` per secret once served; one run per Seal, Rotate, Grant, Revoke or Run it, on the person's word | The secrets the vault holds, never their values |
-| Opening Publishing | Four reads, no run: the pointer, the active index (about 0.4 KB a command), every outline the client does not keep, the receipts; a document only when it is opened | The commands, never their documents; the outlines only with the documents that changed |
+| Opening Publishing | Four reads, no run: the pointer, the active index (about 0.4 KB a capability), every outline the client does not keep, the receipts; a document only when it is opened | The capabilities, never their documents; the outlines only with the documents that changed |
 | Publish | One run. It sends the request and only the bodies the store lacks, in one kernel delivery | The change |
 | Activate | One run: a delivery per fresh fixture, and reused evidence read from the generation it follows | The fixtures the change touches |
 | Roll back | One run: its checks read by digest; no fixture runs | Nothing |
-| Read again | The four reads again, no run; no outline the client keeps | The commands |
+| Read again | The four reads again, no run; no outline the client keeps | The capabilities |
 | Classified data | Classes are members of the schemas the sources already carry; the finding and the redact repair computed in the page; one `author-capability` run when the person authors them | The capability's inputs |
 | The Lifecycle | No new read for the canvas: its standings come from the circuits list and the active catalogue. About 100 KB of data (lifecycle, use cases, needs) and 157 KB of circuits. One `read-declaration` per chip opened, once served; one run output read per run shown; one `capability-lifecycle` run per **Run it** | The lanes' providers, never the 862 capabilities |

@@ -170,7 +170,7 @@ sfx-platform has no place for runs analysis, investigations or claims. What it h
    - its catalog read (`data/identity/objects.json`).
 
    They are test evidence under `docs/run-analysis/design/` (Tests). The fork's fixture (`data/forks.json`) is not among them: it is a fixture, synthetic by rule, and the page serves it (decision 12).
-4. **No SQL policy in the browser.** The page composes no SQL to read with. A listing's SQL is the catalogue command's, and comes back with its answer (decision 5). The page never filters, bounds or rewrites what the person types.
+4. **No SQL policy in the browser.** The page composes no SQL to read with. A listing's SQL is the catalogue capability's, and comes back with its answer (decision 5). The page never filters, bounds or rewrites what the person types.
 5. **No hidden limits.** The design's rule stands: no mandatory date, implicit owner predicate, hidden `TOP`, sampling, maximum history, fixed comparison count or export ceiling. A page size is a page, and the count is the whole population's.
 6. **Invent no reads.**
    - No sfx-api operation.

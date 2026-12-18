@@ -153,7 +153,7 @@ const commands = active.capabilities.map((/** @type {any} */ e) => {
 
 const out = {
   $schema: '../contracts/active.draft.schema.json',
-  about: 'The active API catalogue as its store on staging keeps it, read by scripts/active-read.mjs: the pointer and its version, the generations back to the first the light publication form was measured on, each with what changed, and every command of the active generation as an index (its document and each fixture by digest and size, its route, callers and calls, and its outline). Nothing here is a document: each is named by its digest where the store keeps it.',
+  about: 'The active API catalogue as its store on staging keeps it, read by scripts/active-read.mjs: the pointer and its version, the generations back to the first the light publication form was measured on, each with what changed, and every capability of the active generation as an index (its document and each fixture by digest and size, its route, callers and calls, and its outline). Nothing here is a document: each is named by its digest where the store keeps it.',
   source: { file: SELF, store: `gs://${BUCKET}`, pointer: 'active.json', read },
   pointer: { digest: activeDigest, version: String(pointerMeta.generation), bytes: Buffer.byteLength(pointerText, 'utf8') },
   whole: { manifest: chain[chain.length - 1].bytes, documents },

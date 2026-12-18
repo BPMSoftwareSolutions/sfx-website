@@ -113,7 +113,7 @@ const carried = forms.commands.filter((/** @type {any} */ c) => twinOf(c.id)).ma
 
 const out = {
   $schema: '../contracts/staged.draft.schema.json',
-  about: 'The commands staged to publish, as the change form that wrote them holds them (scripts/staged-read.mjs): each document whole, named by the digest of its compact JSON and its size, apart from its fixtures, with its route and its outline; and for each command that has a twin, a fixture of its own carried beside its document, its twin\'s recorded answers moved onto it. Nothing here is published: a publication sends what a person picks of it.',
+  about: 'The capabilities staged to publish, as the change form that wrote them holds them (scripts/staged-read.mjs): each document whole, named by the digest of its compact JSON and its size, apart from its fixtures, with its route and its outline; and for each capability that has a twin, a fixture of its own carried beside its document, its twin\'s recorded answers moved onto it. Nothing here is published: a publication sends what a person picks of it.',
   source: { file: SELF, form: path.basename(file), read: READ },
   drafts,
   carried,

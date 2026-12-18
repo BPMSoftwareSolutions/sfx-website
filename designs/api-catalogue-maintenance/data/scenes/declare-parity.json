@@ -947,7 +947,7 @@
         },
         {
           "id": "bind",
-          "say": "Now the catalogue capability's call step names this capability, so it arrives in that step's slot through its port, drawn before and after, and the catalogue capability is pinned to the digest.",
+          "say": "Now the call step names this capability, so it arrives in that step's slot through its port, drawn before and after, and the catalogue capability is pinned to the digest.",
           "do": [
             {
               "click": "decl:tab:bind"

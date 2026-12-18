@@ -2511,7 +2511,7 @@
         },
         {
           "id": "bind",
-          "say": "Now the expression of the catalogue capability's call step names the new capability as its provider. So it arrives in that step's slot through its port, drawn before and after, and the catalogue capability is pinned to its digest.",
+          "say": "Now the call step's expression names the new capability as its provider. So it arrives in that step's slot through its port, drawn before and after, and the catalogue capability is pinned to its digest.",
           "do": [
             {
               "click": "decl:tab:bind"
