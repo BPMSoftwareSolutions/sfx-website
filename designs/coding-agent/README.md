@@ -203,29 +203,31 @@ Everything here starts from what the screens let a person do. None of it is deci
 ### Decided
 
 - **Conversations live in the identity database.** A conversation belongs to the person who has it, so it is kept with the person. Every device and every app draws the same conversation from there: a reload, a phone, or a conversation left working in the background.
-- **The API capability catalogue manages them.** Everything the app does with a conversation is a catalogue command.
-  - A command that only reads answers by its route, so looking never admits a run ([AGENTS.md rule 2](../../AGENTS.md)).
-  - A command that changes something is admitted through `POST /runs`.
+- **The API capability catalogue manages them.** Everything the app does with a conversation is a catalogue capability.
+  - One that only reads is a synchronous query on its route, so looking never admits a run ([AGENTS.md rule 2](../../AGENTS.md)).
+  - One that changes something is a command, admitted as a run through `POST /runs`.
   - The engineering process stays on the catalogue's stable surface ([the foundation](../../docs/authoring-flight-foundation.md#the-api-capability-catalogue-authors-the-estate-only-stores)), and the app never calls an estate capability to manage a conversation.
 - **The app keeps nothing of a conversation.** Neither sfx-platform's apps nor the website's content store keep one. The Workbench's conversations, today in the content store's `workbench` collection (`workbench/conversation` v10), move to the identity database when the Workbench builds this design. The browser keeps only what belongs to its own screen, per device: which lines are open, the scroll anchor, the composer's draft and the captions choice.
 - **A line references its run's evidence, never copies it** ([composition by reference](../../docs/composition-by-reference.md)). What a line says comes from the run that did the work, and the conversation names that run.
 - **It moves with the migration.** The identity database moves to Cloud SQL with everything else ([the GCP plan](../gcp-cluster/README.md)), and conversations go with it.
 
-### The commands the app calls
+### The capabilities the app calls
 
-| Command | Called | What the screen gets |
-|---|---|---|
-| `list-agent-conversations` | `GET /conversations` | The sidebar: every one of the person's conversations, with title, project, pin, archive, and whether its work is going on |
-| `read-agent-conversation` | `GET /conversations/{conversationId}` | One conversation as the screen draws it. That is every turn; every line of each turn, with the object it pins; each finish; and the messages waiting: a steer not yet taken, a stop requested, the queue |
-| `follow-agent-conversations` | `GET /conversations/events` | One live stream for the screen. It carries every occurrence of the open conversation as it happens, and each change to the person's other conversations, so the sidebar stays current |
-| `send-agent-message` | `POST /runs` | The composer's Send and Queue: a new turn (and a new conversation, for the first message), a steer, or a queued follow-up |
-| `withdraw-agent-message` | `POST /runs` | A queued message taken back before it starts |
-| `stop-agent-turn` | `POST /runs` | The working turn stopped at its next checkpoint |
-| `resume-agent-turn` | `POST /runs` | The stopped turn carried on from where it stopped |
-| `arrange-agent-conversation` | `POST /runs` | Rename, pin, archive or restore, and move to a project |
-| `keep-agent-attachment` | `POST /runs` | A file kept once as the person's, named by its SHA-256 |
+| Capability | Operation | Intent · mode · history · result | What the screen gets |
+|---|---|---|---|
+| `list-agent-conversations` | `GET /conversations` | query · synchronous · transient · response | The sidebar: every one of the person's conversations, with title, project, pin, archive, and whether its work is going on |
+| `read-agent-conversation` | `GET /conversations/{conversationId}` | query · synchronous · transient · response | One conversation as the screen draws it. That is every turn; every line of each turn, with the object it pins; each finish; and the messages waiting: a steer not yet taken, a stop requested, the queue |
+| `follow-agent-conversations` | `GET /conversations/events` | query · synchronous · transient · stream | One live stream for the screen. It carries every occurrence of the open conversation as it happens, and each change to the person's other conversations, so the sidebar stays current |
+| `send-agent-message` | `POST /runs` | command · asynchronous · durable · retrieval | The composer's Send and Queue: a new turn (and a new conversation, for the first message), a steer, or a queued follow-up |
+| `withdraw-agent-message` | `POST /runs` | command · asynchronous · durable · retrieval | A queued message taken back before it starts |
+| `stop-agent-turn` | `POST /runs` | command · asynchronous · durable · retrieval | The working turn stopped at its next checkpoint |
+| `resume-agent-turn` | `POST /runs` | command · asynchronous · durable · retrieval | The stopped turn carried on from where it stopped |
+| `arrange-agent-conversation` | `POST /runs` | command · asynchronous · durable · retrieval | Rename, pin, archive or restore, and move to a project |
+| `keep-agent-attachment` | `POST /runs` | command · asynchronous · durable · retrieval | A file kept once as the person's, named by its SHA-256 |
 
-Each command is published in the API capability catalogue with its fixtures and activated when they pass, the way the [catalogue maintenance design](../api-catalogue-maintenance/README.md) shows. What each one sends and answers is what the screens draw. The catalogue authors those contracts from this design's view data, and no existing contract is a reason to answer less.
+Each capability is published in the API capability catalogue with its fixtures and activated when they pass, the way the [catalogue maintenance design](../api-catalogue-maintenance/README.md) shows. What each one sends and answers is what the screens draw. The catalogue authors those contracts from this design's view data, and no existing contract is a reason to answer less.
+
+The runs that read or run code (`read-code-into-circuit`, `read-repository-into-circuits`, `run-code-on-examples`, `run-application-on-examples`) change no domain state; submitting each is still a command, so each is command · asynchronous · durable · retrieval.
 
 ### What happens, from the screen's side
 
@@ -240,8 +242,8 @@ Each command is published in the API capability catalogue with its fixtures and 
 
 ### Who builds what
 
-- **The backend team:** the identity database keeping conversations, the catalogue's commands, and OV3 working the way the turn shows. That means taking a steer or a stop at its next checkpoint, resuming from one, saying what it does as it goes, pinning each object it names, and working when nobody watches. How each is built is theirs.
-- **The app:** only screens. It calls the commands above, follows the stream, draws every state named here, and keeps nothing but its own screen's state. In this website, the routes enter its sfx-api policy through the boundary's change control once the catalogue activates them ([the boundary](../../docs/sfx-api-foundation-boundary.md#limits-and-change-control)).
+- **The backend team:** the identity database keeping conversations, the catalogue's capabilities, and OV3 working the way the turn shows. That means taking a steer or a stop at its next checkpoint, resuming from one, saying what it does as it goes, pinning each object it names, and working when nobody watches. How each is built is theirs.
+- **The app:** only screens. It calls the capabilities above, follows the stream, draws every state named here, and keeps nothing but its own screen's state. In this website, the routes enter its sfx-api policy through the boundary's change control once the catalogue activates them ([the boundary](../../docs/sfx-api-foundation-boundary.md#limits-and-change-control)).
 
 ### What there is today, for the backend team
 
@@ -250,7 +252,7 @@ This is context, never a constraint:
 - **The conversation package.** The identity database already has one, installed on 2026-11-07. It has conversation, thread and turn tables and one procedure, `conversation.manage`, with 11 actions. `scripts/conversation-read.mjs` reads its shape from the catalog views (no rows) into [data/identity/conversation.json](data/identity/conversation.json).
 - **The estate's `manage-conversation`.** The estate declares this capability, which reaches the same procedure.
 
-The backend team extends, replaces or retires either to meet the commands above. Nothing here asks the screens to fit what exists.
+The backend team extends, replaces or retires either to meet the capabilities above. Nothing here asks the screens to fit what exists.
 
 ### What it costs, from the screen's side
 

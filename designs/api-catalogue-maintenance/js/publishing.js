@@ -12,7 +12,7 @@
  * page shows is judged by the capability catalogue contract's objectives (publishing.json `objectives`) by one rule (judgeOf): holds,
  * misses, not verified or not available yet (CAT-SIGNALS), and what each objective can reach is computed from its feasibility (reachOf:
  * reachable, narrow, not reachable, unverified). The design admits no run: each is simulated from data/publishing.json's measured figures
- * (every publisher run from Read again's floor, every read and request at a warm request and the host's cost per byte, the click before
+ * (every publisher run from the floor today's Read again run measured, every read and request at a warm request and the host's cost per byte, the click before
  * admission) and named by the digest of what ran. Pure: it names nothing its data holds.
  */
 import { sha256 } from './sha256.js';
@@ -263,7 +263,7 @@ export function ratesOf(D) {
   const n = D.runs.runs.find((/** @type {any} */ r) => r.run === M.run).receipt.generation;
   const bytes = indexAt(D, n).reduce((a, e) => a + e.fixtures.reduce((/** @type {number} */ b, /** @type {any} */ f) => b + f.bytes, 0), 0);
   const delivery = M.selections.ms / M.selections.deliveries;
-  // Every publisher operation pays what Read again took, writing nothing; a read or a request through the API host pays a warm request and
+  // Every publisher operation pays what today's Read again run took, writing nothing; a read or a request through the API host pays a warm request and
   // the host's cost per byte, the slope between two answers it measured.
   const [a, b] = X.answers;
   return { delivery, perByte: (M.fixtures.ms - M.fixtures.deliveries * delivery) / bytes, fitted: { generation: n, bytes, deliveries: M.fixtures.deliveries, ms: M.fixtures.ms }, floorMs: runMsOf(D, X.floor.run), requestMs: X.request.ms, hostPerByte: (b.ms - a.ms) / (b.bytes - a.bytes), shellMs: X.shell.ms, ...Z };

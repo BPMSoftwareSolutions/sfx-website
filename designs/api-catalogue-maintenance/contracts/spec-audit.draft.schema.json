@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://www.sidefx.io/designs/api-catalogue-maintenance/spec-audit.draft.json",
   "title": "The spec audit (data/spec-audit.json)",
-  "description": "Every beat of every scene held to the feature spec it touches, as scripts/spec-audit.mjs writes it: what kind of beat it is (a changes a capability, command or circuit; b opens or inspects one; c changes what is offered or read about one elsewhere; d touches none), the capabilities it names, and every way it falls short of reaching their specs.",
+  "description": "Every beat of every scene held to the feature spec it touches, as scripts/spec-audit.mjs writes it: what kind of beat it is (a changes a capability or circuit; b opens or inspects one; c changes what is offered or read about one elsewhere; d touches none), the capabilities it names, and every way it falls short of reaching their specs.",
   "type": "object",
   "additionalProperties": false,
   "required": ["$schema", "about", "beats"],

@@ -1,6 +1,6 @@
 {
  "$schema": "../contracts/active.draft.schema.json",
- "about": "The active API catalogue as its store on staging keeps it, read by scripts/active-read.mjs: the pointer and its version, the generations back to the first the light publication form was measured on, each with what changed, and every command of the active generation as an index (its document and each fixture by digest and size, its route, callers and calls, and its outline). Nothing here is a document: each is named by its digest where the store keeps it.",
+ "about": "The active API catalogue as its store on staging keeps it, read by scripts/active-read.mjs: the pointer and its version, the generations back to the first the light publication form was measured on, each with what changed, and every capability of the active generation as an index (its document and each fixture by digest and size, its route, callers and calls, and its outline). Nothing here is a document: each is named by its digest where the store keeps it.",
  "source": {
   "file": "designs/api-catalogue-maintenance/scripts/active-read.mjs",
   "store": "gs://sidefx-514513-sfx-api-staging-catalog",

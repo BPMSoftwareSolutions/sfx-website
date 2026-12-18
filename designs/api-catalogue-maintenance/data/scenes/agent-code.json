@@ -3,7 +3,7 @@
   "id": "agent-code",
   "short": "Agent: code",
   "title": "Make what turning code into a circuit needs: decimal arithmetic, reading the code, running it on its examples",
-  "about": "Picks up where authoring ends. An attached file in Node, Python, C# or Java becomes its circuit. That needs SEJ to keep decimal figures the way the code does, an addition every kernel answers alike. It needs a command that reads the code into its circuit, and a command that runs the code on its examples in a sandbox, a capability the backend must add. All of it is published and activated, and the four language use cases can run.",
+  "about": "Picks up where authoring ends. An attached file in Node, Python, C# or Java becomes its circuit. That needs SEJ to keep decimal figures the way the code does, an addition every kernel answers alike. It needs a capability that reads the code into its circuit, and a capability that runs the code on its examples in a sandbox, a capability the backend must add. All of it is published and activated, and the four language use cases can run.",
   "covers": [
     "consumer",
     "foundation",
@@ -60,7 +60,7 @@
       "beats": [
         {
           "id": "read",
-          "say": "The command that reads an attached file into its circuit is added. Its expressions are written first, and the circuit is drawn from them. It has a fixture for each language, each naming its file by its digest.",
+          "say": "The capability that reads an attached file into its circuit is added. Its expressions are written first, and the circuit is drawn from them. It has a fixture for each language, each naming its file by its digest.",
           "do": [
             {
               "click": "need:read-code"
@@ -201,7 +201,7 @@
                   "levels": []
                 }
               },
-              "note": "Adding the command writes its source from its template, and its circuit is what that source creates."
+              "note": "Adding the capability writes its source from its template, and its circuit is what that source creates."
             }
           ]
         },
@@ -354,7 +354,7 @@
                   "levels": []
                 }
               },
-              "note": "Adding the command writes its source from its template, and its circuit is what that source creates."
+              "note": "Adding the capability writes its source from its template, and its circuit is what that source creates."
             }
           ]
         }
@@ -366,7 +366,7 @@
       "beats": [
         {
           "id": "changes",
-          "say": "Two commands and one addition to SEJ.",
+          "say": "Two capabilities and one addition to SEJ.",
           "do": [
             {
               "click": "top:changes"

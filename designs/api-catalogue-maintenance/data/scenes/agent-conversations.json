@@ -2,8 +2,8 @@
   "$schema": "../../contracts/scene.draft.schema.json",
   "id": "agent-conversations",
   "short": "Agent: conversations",
-  "title": "Make what the coding agent's conversations need: their store, nine commands, OV3's turn, read and verify",
-  "about": "The coding agent relies on the catalogue for 38 needs across its 13 use cases, and none of them can run yet. This scene makes what every conversation needs. The identity database's conversation store, run whole in SQL. The nine conversation commands, each added from the data with its fixtures from the coding agent's own examples. Three additions to OV3's turn: checkpoints, pinned lines and a run told as it lands. Then read-declaration and verify. All of it is published and activated, and the question, blocked and resilience use cases can run.",
+  "title": "Make what the coding agent's conversations need: their store, nine capabilities, OV3's turn, read and verify",
+  "about": "The coding agent relies on the catalogue for 38 needs across its 13 use cases, and none of them can run yet. This scene makes what every conversation needs. The identity database's conversation store, run whole in SQL. The nine conversation capabilities, each added from the data with its fixtures from the coding agent's own examples. Three additions to OV3's turn: checkpoints, pinned lines and a run told as it lands. Then read-declaration and verify. All of it is published and activated, and the question, blocked and resilience use cases can run.",
   "covers": [
     "consumer",
     "sql",
@@ -33,7 +33,7 @@
         },
         {
           "id": "case",
-          "say": "Open resilience: stop a turn, reconnect, queue a message, work in the background. It relies on nine needs, and each one lights: the conversation commands, the store that keeps conversations, and OV3's checkpoints.",
+          "say": "Open resilience: stop a turn, reconnect, queue a message, work in the background. It relies on nine needs, and each one lights: the conversation capabilities, the store that keeps conversations, and OV3's checkpoints.",
           "do": [
             {
               "click": "case:resilience"
@@ -89,11 +89,11 @@
     },
     {
       "id": "commands",
-      "title": "Nine conversation commands",
+      "title": "Nine conversation capabilities",
       "beats": [
         {
           "id": "list",
-          "say": "list-agent-conversations draws the sidebar. Make it fills in the New command editor from the data: GET /conversations for people signed in, answering from manage-conversation. Its fixture comes from the coding agent's own example. The circuit's SEJ opens beside the fields. It hands the request whole to the call and picks the outcome from what comes back.",
+          "say": "list-agent-conversations draws the sidebar. Make it fills in the New capability editor from the data: GET /conversations for people signed in, answering from manage-conversation. Its fixture comes from the coding agent's own example. The circuit's SEJ opens beside the fields. It hands the request whole to the call and picks the outcome from what comes back.",
           "do": [
             {
               "click": "need:list-conversations"
@@ -105,7 +105,7 @@
         },
         {
           "id": "list-added",
-          "say": "Add the command, and it's staged with its fixture. Its expressions are written first, and the circuit is drawn from them.",
+          "say": "Add the capability, and it's staged with its fixture. Its expressions are written first, and the circuit is drawn from them.",
           "do": [
             {
               "click": "ok"
@@ -240,13 +240,13 @@
                   "levels": []
                 }
               },
-              "note": "Adding the command writes its source from its template, and its circuit is what that source creates."
+              "note": "Adding the capability writes its source from its template, and its circuit is what that source creates."
             }
           ]
         },
         {
           "id": "read",
-          "say": "The read command opens one conversation, every turn and every line with what it pins. Its expressions are written first, and the circuit is drawn from them.",
+          "say": "The read capability opens one conversation, every turn and every line with what it pins. Its expressions are written first, and the circuit is drawn from them.",
           "do": [
             {
               "click": "need:read-conversation"
@@ -387,13 +387,13 @@
                   "levels": []
                 }
               },
-              "note": "Adding the command writes its source from its template, and its circuit is what that source creates."
+              "note": "Adding the capability writes its source from its template, and its circuit is what that source creates."
             }
           ]
         },
         {
           "id": "follow",
-          "say": "The follow command is the live stream, picked up again from the last event seen after the connection drops. Its two fixtures come from resilience and pickup. Its expressions are written first, and the circuit is drawn from them.",
+          "say": "The follow capability is the live stream, picked up again from the last event seen after the connection drops. Its two fixtures come from resilience and pickup. Its expressions are written first, and the circuit is drawn from them.",
           "do": [
             {
               "click": "need:follow-conversations"
@@ -534,13 +534,13 @@
                   "levels": []
                 }
               },
-              "note": "Adding the command writes its source from its template, and its circuit is what that source creates."
+              "note": "Adding the capability writes its source from its template, and its circuit is what that source creates."
             }
           ]
         },
         {
           "id": "send",
-          "say": "The send command is the composer. It has three fixtures, a question sent, a steer taken mid turn and a message queued. Its expressions are written first, and the circuit is drawn from them.",
+          "say": "The send capability is the composer. It has three fixtures, a question sent, a steer taken mid turn and a message queued. Its expressions are written first, and the circuit is drawn from them.",
           "do": [
             {
               "click": "need:send-message"
@@ -681,13 +681,13 @@
                   "levels": []
                 }
               },
-              "note": "Adding the command writes its source from its template, and its circuit is what that source creates."
+              "note": "Adding the capability writes its source from its template, and its circuit is what that source creates."
             }
           ]
         },
         {
           "id": "withdraw",
-          "say": "The withdraw command takes a queued message back. Its expressions are written first, and the circuit is drawn from them.",
+          "say": "The withdraw capability takes a queued message back. Its expressions are written first, and the circuit is drawn from them.",
           "do": [
             {
               "click": "need:withdraw-message"
@@ -828,13 +828,13 @@
                   "levels": []
                 }
               },
-              "note": "Adding the command writes its source from its template, and its circuit is what that source creates."
+              "note": "Adding the capability writes its source from its template, and its circuit is what that source creates."
             }
           ]
         },
         {
           "id": "stop",
-          "say": "The stop command stops the working turn at its next checkpoint. Its expressions are written first, and the circuit is drawn from them.",
+          "say": "The stop capability stops the working turn at its next checkpoint. Its expressions are written first, and the circuit is drawn from them.",
           "do": [
             {
               "click": "need:stop-turn"
@@ -975,13 +975,13 @@
                   "levels": []
                 }
               },
-              "note": "Adding the command writes its source from its template, and its circuit is what that source creates."
+              "note": "Adding the capability writes its source from its template, and its circuit is what that source creates."
             }
           ]
         },
         {
           "id": "resume",
-          "say": "The resume command carries it on from that checkpoint, as the same turn. Its expressions are written first, and the circuit is drawn from them.",
+          "say": "The resume capability carries it on from that checkpoint, as the same turn. Its expressions are written first, and the circuit is drawn from them.",
           "do": [
             {
               "click": "need:resume-turn"
@@ -1122,13 +1122,13 @@
                   "levels": []
                 }
               },
-              "note": "Adding the command writes its source from its template, and its circuit is what that source creates."
+              "note": "Adding the capability writes its source from its template, and its circuit is what that source creates."
             }
           ]
         },
         {
           "id": "arrange",
-          "say": "The arrange command renames a conversation, pins it, archives it or moves it into a project. Every device shows the same. Its expressions are written first, and the circuit is drawn from them.",
+          "say": "The arrange capability renames a conversation, pins it, archives it or moves it into a project. Every device shows the same. Its expressions are written first, and the circuit is drawn from them.",
           "do": [
             {
               "click": "need:arrange-conversation"
@@ -1269,13 +1269,13 @@
                   "levels": []
                 }
               },
-              "note": "Adding the command writes its source from its template, and its circuit is what that source creates."
+              "note": "Adding the capability writes its source from its template, and its circuit is what that source creates."
             }
           ]
         },
         {
           "id": "keep",
-          "say": "The keep command keeps an attached file once, named by its digest. Its expressions are written first, and the circuit is drawn from them.",
+          "say": "The keep capability keeps an attached file once, named by its digest. Its expressions are written first, and the circuit is drawn from them.",
           "do": [
             {
               "click": "need:keep-attachment"
@@ -1416,7 +1416,7 @@
                   "levels": []
                 }
               },
-              "note": "Adding the command writes its source from its template, and its circuit is what that source creates."
+              "note": "Adding the capability writes its source from its template, and its circuit is what that source creates."
             }
           ]
         }
@@ -1440,7 +1440,7 @@
         },
         {
           "id": "checkpoints-staged",
-          "say": "Stage it. It's published with the commands, in the same generation.",
+          "say": "Stage it. It's published with the capabilities, in the same generation.",
           "do": [
             {
               "click": "ok"
@@ -1485,7 +1485,7 @@
       "beats": [
         {
           "id": "read-declaration",
-          "say": "The command that reads a declaration opens it by its digest. That's what a pinned line opens onto, and circuit maintenance needs it too. Its expressions are written first, and the circuit is drawn from them.",
+          "say": "The capability that reads a declaration opens it by its digest. That's what a pinned line opens onto, and circuit maintenance needs it too. Its expressions are written first, and the circuit is drawn from them.",
           "do": [
             {
               "click": "need:read-declaration"
@@ -1626,13 +1626,13 @@
                   "levels": []
                 }
               },
-              "note": "Adding the command writes its source from its template, and its circuit is what that source creates."
+              "note": "Adding the capability writes its source from its template, and its circuit is what that source creates."
             }
           ]
         },
         {
           "id": "verify",
-          "say": "The verify command runs a capability's vectors on every kernel and answers each kernel's own result. It also shows what Java, Node, Python and C sharp each returned. Its expressions are written first, and the circuit is drawn from them.",
+          "say": "The verify capability runs an estate capability’s vectors on every kernel and answers each kernel's own result. It also shows what Java, Node, Python and C sharp each returned. Its expressions are written first, and the circuit is drawn from them.",
           "do": [
             {
               "click": "need:verify"
@@ -1773,7 +1773,7 @@
                   "levels": []
                 }
               },
-              "note": "Adding the command writes its source from its template, and its circuit is what that source creates."
+              "note": "Adding the capability writes its source from its template, and its circuit is what that source creates."
             }
           ]
         }
@@ -1785,7 +1785,7 @@
       "beats": [
         {
           "id": "changes",
-          "say": "The change set: eleven commands, each with its fixtures, and three additions to OV3's turn. Nothing would refuse its activation.",
+          "say": "The change set: eleven capabilities, each with its fixtures, and three additions to OV3's turn. Nothing would refuse its activation.",
           "do": [
             {
               "click": "top:changes"
@@ -1803,7 +1803,7 @@
         },
         {
           "id": "activated",
-          "say": "Activate it. Every command compiles, every fixture ends as it expects, and the three additions hold on their fixtures. The pointer moves to 21.",
+          "say": "Activate it. Every capability compiles, every fixture ends as it expects, and the three additions hold on their fixtures. The pointer moves to 21.",
           "do": [
             {
               "click": "act:activate"

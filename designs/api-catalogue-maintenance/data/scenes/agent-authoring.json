@@ -83,7 +83,7 @@
         },
         {
           "id": "author-added",
-          "say": "Add the authoring command, with its two fixtures. Its expressions are written first, and the circuit is drawn from them. The two requests, the composer, the estate's store and the steps that mint and check the digest all come from those expressions.",
+          "say": "Add the authoring capability, with its two fixtures. Its expressions are written first, and the circuit is drawn from them. The two requests, the composer, the estate's store and the steps that mint and check the digest all come from those expressions.",
           "do": [
             {
               "click": "ok"
@@ -395,13 +395,13 @@
                   "levels": []
                 }
               },
-              "note": "Adding the command writes its source from its template, and its circuit is what that source creates."
+              "note": "Adding the capability writes its source from its template, and its circuit is what that source creates."
             }
           ]
         },
         {
           "id": "search",
-          "say": "The search command weighs what the estate declares for a call. Adding it writes its expressions first, the request handed on whole and the answer it returns, and the circuit is drawn from them. The pickup check finds its inventory reader with it, and the dividend check its history.",
+          "say": "The search capability weighs what the estate declares for a call. Adding it writes its expressions first, the request handed on whole and the answer it returns, and the circuit is drawn from them. The pickup check finds its inventory reader with it, and the dividend check its history.",
           "do": [
             {
               "click": "need:search-catalogue"
@@ -542,7 +542,7 @@
                   "levels": []
                 }
               },
-              "note": "Adding the command writes its source from its template, and its circuit is what that source creates."
+              "note": "Adding the capability writes its source from its template, and its circuit is what that source creates."
             }
           ]
         }
@@ -554,7 +554,7 @@
       "beats": [
         {
           "id": "changes",
-          "say": "Two commands, each with its fixtures.",
+          "say": "Two capabilities, each with its fixtures.",
           "do": [
             {
               "click": "top:changes"
@@ -608,7 +608,7 @@
         },
         {
           "id": "authored",
-          "say": "Author it. The whole declaration is written at once, so every expression lands together and puts the write step, its answer and three outcomes on the circuit. The authoring command ends authored, and the estate stores it as given under its digest.",
+          "say": "Author it. The whole declaration is written at once, so every expression lands together and puts the write step, its answer and three outcomes on the circuit. The authoring capability ends authored, and the estate stores it as given under its digest.",
           "do": [
             {
               "click": "ok"

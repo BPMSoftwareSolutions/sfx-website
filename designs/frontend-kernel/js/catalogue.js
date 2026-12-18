@@ -2,10 +2,10 @@
 /**
  * The read-by-rule review, in the API catalogue's place: Consumers › Frontend kernel › Mechanics detected by rule, and the SEJ written by
  * rule. Pure, as js/view.js is: a state and the data (bundle.json's catalogue, put together by scripts/catalogue.mjs) in, HTML out, in
- * circuit maintenance's lenses, tiles and tables. The active catalogue stands beside the proposed change; the scenario circuit of each command
+ * circuit maintenance's lenses, tiles and tables. The active catalogue stands beside the proposed change; the scenario circuit of each capability
  * is drawn by the shared engine from its SEJ, the Node kernel over every provider and the parser's call through the port its binding names;
  * each question opens its evidence, every comparison as expected, observed, first difference and source; and the review record keeps who
- * checked what, what they did and saw, what they compared it with and what remains open. Nothing here names a command, a provider or a file:
+ * checked what, what they did and saw, what they compared it with and what remains open. Nothing here names a capability, a provider or a file:
  * it is all the data's.
  *
  *   catalogueScreen(D, S) · catalogueTargets(D, S, out) · catalogueApply(D, s, k, id) · catalogueVia(D, S, t) · commandRuns(D)
@@ -53,7 +53,7 @@ export function catalogueApply(D, s, k, id) {
   return false;
 }
 
-/** A command's circuit lit by one of its runs up to a step, as the live circuit lights it. @param {any} src @param {any} doc @param {any} run @param {number} at */
+/** A capability's circuit lit by one of its runs up to a step, as the live circuit lights it. @param {any} src @param {any} doc @param {any} run @param {number} at */
 export function runLights(src, doc, run, at) {
   const m = new Map();
   m.set('given', 'lt-in');
@@ -161,11 +161,11 @@ export function catalogueVia(D, S, t) {
   return null;
 }
 
-// ------------------------------------------------------------------ the circuit, from each command's SEJ
+// ------------------------------------------------------------------ the circuit, from each capability's SEJ
 
 /** @type {Map<string, any>} */
 const drawn = new Map();
-/** A command's circuit, drawn by the shared engine from its SEJ: the Node kernel over every provider, the bound provider's call through its port. @param {any} D @param {string} id */
+/** A capability's circuit, drawn by the shared engine from its SEJ: the Node kernel over every provider, the bound provider's call through its port. @param {any} D @param {string} id */
 export function commandCircuit(D, id) {
   if (drawn.has(id)) return drawn.get(id);
   const C = D.catalogue, src = C.commands[id], B = C.bound;
@@ -181,7 +181,7 @@ export function commandCircuit(D, id) {
 }
 /** @type {any[] | null} */
 let runs = null;
-/** Every command's fixtures, run through the Node kernel with every provider's answer mocked, the parser's call resolved by its profile. @param {any} D */
+/** Every capability's fixtures, run through the Node kernel with every provider's answer mocked, the parser's call resolved by its profile. @param {any} D */
 export function commandRuns(D) {
   if (runs) return runs;
   const C = D.catalogue;
@@ -210,7 +210,7 @@ export function catalogueScreen(D, S) {
   const proposed = `<div class="fk-side is-proposed"><h4>${icon(GL.proposal)}<span>${esc(P.head)}</span><small>${esc(fill(P.line, { ...G.candidate, child: G.child.n }))}</small></h4><ol class="rp-list">${C.order.map((/** @type {string} */ id) => `<li class="rp-item tb-row">${icon(GL.commands)}<span>${esc(fill(P.commands, { id, n: C.commands[id]?.revision ?? '' }))}</span></li>`).join('')}<li class="rp-item tb-row">${icon(GL.declarations)}<span>${esc(fill(P.declarations, { n: C.declarations.length }))}</span></li><li class="rp-item tb-row">${icon(GL.authority)}<span>${esc(fill(P.authority, { mapping: C.mapping.id, n: C.mapping.authority, writing: C.mapping.writing.join(', ') }))}</span></li></ol></div>`;
   const review = lens('violet', GL.review, W.review.head, fill(W.review.line, { need: C.need }), `<p class="ed-note">${icon(GL.reads)}<span>${esc(W.review.reads)}</span></p><div class="fk-two fk-sides">${active}${proposed}</div>`);
 
-  // The scenario circuit, each command's, drawn from its SEJ; a part pressed shows its SEJ and its spec.
+  // The scenario circuit, each capability's, drawn from its SEJ; a part pressed shows its SEJ and its spec.
   const cur = C.order.includes(S.cmd) ? S.cmd : C.order[0];
   const { src, doc, lay } = commandCircuit(D, cur);
   const tabs = C.order.map((/** @type {string} */ id) => btn(`cmd:${id}`, `${icon(GL.route)}<span>${esc(id)}</span>`, `seg-b${cur === id ? ' on' : ''}`)).join('');
@@ -447,7 +447,7 @@ function traceHtml(D, S) {
 
 
 /**
- * A board its fixtures drive, on its command's circuit: the fixtures above it, each a press that runs it there; the circuit lit by the run of
+ * A board its fixtures drive, on its capability's circuit: the fixtures above it, each a press that runs it there; the circuit lit by the run of
  * the one shown, up to the dot's step while it plays; every tie lit as the run reaches it. The head carries what the board adds (acts), and
  * the band what it waits for before any run (idle); a pane beside it holds what the board authors (beside).
  * @param {any} D @param {any} S @param {Board | string} board the board, or the review's question @param {string} tone @param {string} g @param {string} [acts] @param {string} [idle] @param {string} [beside] @param {string} [grid]

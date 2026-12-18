@@ -559,7 +559,7 @@
         },
         {
           "id": "bind",
-          "say": "This capability has no command to pin. It stands ready, drawn here with its own given contract as its port, to arrive as the provider of the selection's close step.",
+          "say": "This capability has no catalogue capability to pin. It stands ready, drawn here with its own given contract as its port, to arrive as the provider of the selection's close step.",
           "do": [
             {
               "click": "decl:tab:bind"
@@ -1542,7 +1542,7 @@
         },
         {
           "id": "bind-sel",
-          "say": "Fulfillment arrived in the close step's slot when that step's expression named it. Now the command's call step names the selection the same way, so it arrives through its port. Each is drawn before and after, and the command is pinned to the digest.",
+          "say": "Fulfillment arrived in the close step's slot when that step's expression named it. Now the catalogue capability's call step names the selection the same way, so it arrives through its port. Each is drawn before and after, and the catalogue capability is pinned to the digest.",
           "do": [
             {
               "click": "decl:tab:bind"
@@ -1555,7 +1555,7 @@
                 "step": "call",
                 "provider": "select-capability-for-objective"
               },
-              "note": "The capability arrives in the command’s call slot through its own request port."
+              "note": "The capability arrives in the catalogue capability’s call slot through its own request port."
             }
           ]
         },
@@ -1570,7 +1570,7 @@
         },
         {
           "id": "reveal",
-          "say": "Open the command's circuit and click its prepare step. The expression that composes its request is revealed in colour, and the call after it still goes to a capability that isn't served.",
+          "say": "Open the catalogue capability's circuit and click its prepare step. The expression that composes its request is revealed in colour, and the call after it still goes to a capability that isn't served.",
           "do": [
             {
               "click": "act:open"
@@ -1588,7 +1588,7 @@
       "beats": [
         {
           "id": "changes",
-          "say": "The change set holds the new capability and the command's revised circuit.",
+          "say": "The change set holds the new capability and the catalogue capability's revised circuit.",
           "do": [
             {
               "click": "top:changes"
@@ -1606,7 +1606,7 @@
         },
         {
           "id": "activated",
-          "say": "Activated. Every fixture of every command passes, the ones of the new capability and the command's own included.",
+          "say": "Activated. Every fixture of every capability passes, the ones of the new capability and the catalogue capability's own included.",
           "do": [
             {
               "click": "act:activate"
@@ -1621,7 +1621,7 @@
       "beats": [
         {
           "id": "again",
-          "say": "Back on the need, run it again on the lease question. The call now reaches the declared capability. The agent picks the passages that answer the difference, cites them, and fulfillment closes the turn. The command ends returned.",
+          "say": "Back on the need, run it again on the lease question. The call now reaches the declared capability. The agent picks the passages that answer the difference, cites them, and fulfillment closes the turn. The catalogue capability ends returned.",
           "do": [
             {
               "click": "view:consumer"

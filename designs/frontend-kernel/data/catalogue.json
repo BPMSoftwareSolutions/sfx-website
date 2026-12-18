@@ -2030,7 +2030,7 @@
       "id": "frontend-parser-v1-port",
       "word": "frontend-parser-v1-port.v1",
       "glyph": "plug",
-      "says": "The port names the operation a command needs, read, and refers to the Node implementation through the program dependency.",
+      "says": "The port names the operation a capability needs, read, and refers to the Node implementation through the program dependency.",
       "expects": "ABSENT",
       "definition": {
         "kind": "PORT",

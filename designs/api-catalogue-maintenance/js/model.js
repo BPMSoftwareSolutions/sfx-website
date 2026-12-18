@@ -8,7 +8,7 @@
  * by its digest; a command is retired by activating a catalogue without it; each answers a receipt. Edits, staging and runs are the circuit
  * maintenance design's own (its js/model.js), so a change here is the same datum as a change there. Pure; nothing here names a command.
  */
-import { apply, estateOf, fillAll, get, live, runOf, settle, stage } from '../../circuit-maintenance/js/model.js';
+import { apply, estateOf, fill, fillAll, get, live, runOf, settle, stage } from '../../circuit-maintenance/js/model.js';
 import { sha256 } from './sha256.js';
 import { circuitDocOfSej } from '../../circuit-maintenance/js/from-sej.js';
 import { commandRun, declOf, digestOf, fixtureRun } from './declare.js';
@@ -19,6 +19,17 @@ export const short = (d) => String(d ?? '').replace(/^sha256:/, '').slice(0, 8);
 export const genId = (n, d) => `${n}@${short(d)}`;
 /** A route as one key: its method and its path. @param {any} r */
 export const routeKey = (r) => (r ? `${r.method} ${r.path}` : null);
+/**
+ * An operation's four characteristics (kinds.json `operations`, the product contract of 2026-12-18): a route's by its method, and a
+ * capability with no route of its own invoked through the admission route as a run. A route that answers as a stream says so on its record.
+ * @param {any} D @param {any} route
+ */
+export function operationOf(D, route) {
+  const O = D.kinds.operations, o = O.kinds[route ? O.byMethod[route.method] : O.none];
+  return route?.result ? { ...o, result: route.result } : o;
+}
+/** The characteristics in words: intent · mode · history · result. @param {any} D @param {any} route */
+export const operationWord = (D, route) => fill(D.surface.catalogue.operation, operationOf(D, route));
 
 // ------------------------------------------------------------------ the catalogue as staged
 

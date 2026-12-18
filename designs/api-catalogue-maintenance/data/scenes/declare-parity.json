@@ -2,8 +2,8 @@
   "$schema": "../../contracts/scene.draft.schema.json",
   "id": "declare-parity",
   "short": "Declare: parity",
-  "title": "Author the proof of parity, so the command hands over a change that is proven first",
-  "about": "The sixth hard part. Propose repository change is served, and what it calls is a capability the catalogue doesn't declare: show behavioral parity, which runs the codebase's own tests through the sandbox on the code as it was and as replaced, and shows parity only when every test ends alike. Run the command on its fixture and it holds. Paste the capability's expressions, and the circuit is resolved from them. Check it, bind it into the command's call step, pin the command by digest, stage, publish and activate. Run the command again and it ends returned: the change is written into the repository the code came from, with its tests passing, and handed to the person. Nothing is opened and nothing waits for a review.",
+  "title": "Author the proof of parity, so the catalogue capability hands over a change that is proven first",
+  "about": "The sixth hard part. Propose repository change is served, and what it calls is a capability the catalogue doesn't declare: show behavioral parity, which runs the codebase's own tests through the sandbox on the code as it was and as replaced, and shows parity only when every test ends alike. Run the catalogue capability on its fixture and it holds. Paste the capability's expressions, and the circuit is resolved from them. Check it, bind it into the catalogue capability's call step, pin the catalogue capability by digest, stage, publish and activate. Run the catalogue capability again and it ends returned: the change is written into the repository the code came from, with its tests passing, and handed to the person. Nothing is opened and nothing waits for a review.",
   "covers": [
     "declare",
     "fixture",
@@ -173,7 +173,7 @@
       "beats": [
         {
           "id": "open",
-          "say": "The proof of parity is the capability the command calls, so author it. The editor opens on its feature spec, because the circuit is scaffolded from it.",
+          "say": "The proof of parity is the capability the catalogue capability calls, so author it. The editor opens on its feature spec, because the circuit is scaffolded from it.",
           "do": [
             {
               "click": "act:declare"
@@ -947,7 +947,7 @@
         },
         {
           "id": "bind",
-          "say": "Now the command's call step names this capability, so it arrives in that step's slot through its port, drawn before and after, and the command is pinned to the digest.",
+          "say": "Now the catalogue capability's call step names this capability, so it arrives in that step's slot through its port, drawn before and after, and the catalogue capability is pinned to the digest.",
           "do": [
             {
               "click": "decl:tab:bind"
@@ -960,7 +960,7 @@
                 "step": "call",
                 "provider": "show-behavioral-parity"
               },
-              "note": "The capability arrives in the command’s call slot through its own request port."
+              "note": "The capability arrives in the catalogue capability’s call slot through its own request port."
             }
           ]
         },
@@ -975,7 +975,7 @@
         },
         {
           "id": "reveal",
-          "say": "Open the command's circuit and click its prepare step. The expression that composes its request is revealed in colour, and the call after it still goes to a capability that isn't served.",
+          "say": "Open the catalogue capability's circuit and click its prepare step. The expression that composes its request is revealed in colour, and the call after it still goes to a capability that isn't served.",
           "do": [
             {
               "click": "act:open"
@@ -993,7 +993,7 @@
       "beats": [
         {
           "id": "changes",
-          "say": "The change set holds the new capability and the command's revised circuit.",
+          "say": "The change set holds the new capability and the catalogue capability's revised circuit.",
           "do": [
             {
               "click": "top:changes"
@@ -1011,7 +1011,7 @@
         },
         {
           "id": "activated",
-          "say": "Activated. Every fixture of every command passes, the ones of the new capability and the command's own included.",
+          "say": "Activated. Every fixture of every capability passes, the ones of the new capability and the catalogue capability's own included.",
           "do": [
             {
               "click": "act:activate"
@@ -1026,7 +1026,7 @@
       "beats": [
         {
           "id": "again",
-          "say": "Back on the need, run it again on the same fixture. The call now reaches the declared capability, and the command ends returned, every one of the six tests ending alike. The change is written into the repository the code came from, and handed to you.",
+          "say": "Back on the need, run it again on the same fixture. The call now reaches the declared capability, and the catalogue capability ends returned, every one of the six tests ending alike. The change is written into the repository the code came from, and handed to you.",
           "do": [
             {
               "click": "view:consumer"
@@ -1053,7 +1053,7 @@
         },
         {
           "id": "served",
-          "say": "The capability is declared and served, and the command runs to a real outcome. The need is met.",
+          "say": "The capability is declared and served, and the catalogue capability runs to a real outcome. The need is met.",
           "do": [
             {
               "click": "view:consumer"

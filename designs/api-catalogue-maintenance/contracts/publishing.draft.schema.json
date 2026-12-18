@@ -2,7 +2,7 @@
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "$id": "https://www.sidefx.io/designs/api-catalogue-maintenance/publishing.draft.json",
  "title": "Publishing any number of capabilities: what the design measures against and simulates with",
- "description": "The publishing scenes' own data (js/publishing.js reads it, and names nothing it holds): who publishes and whether the host binds them as an operator, the limits a run must stay inside, the objectives every figure is judged by (the capability catalogue contract's service levels: each one's measure, what qualifies an observation, its checks and its quantile), the measurements the limits come from (each named by the run it was read from), the simulation's rates (the design admits no run: every run and read it plays is simulated from these), the commands that share state, what the store shows of a run that ended with no receipt, the catalogue reads the page makes, and what the publisher's image-kept exception must cover. The words are surface.json `publishing`, the sizes look.json `publishing`.",
+ "description": "The publishing scenes' own data (js/publishing.js reads it, and names nothing it holds): who publishes and whether the host binds them as an operator, the limits a run must stay inside, the objectives every figure is judged by (the capability catalogue contract's service levels: each one's measure, what qualifies an observation, its checks and its quantile), the measurements the limits come from (each named by the run it was read from), the simulation's rates (the design admits no run: every run and read it plays is simulated from these), the capabilities that share state, what the store shows of a run that ended with no receipt, the catalogue reads the page makes, and what the publisher's image-kept exception must cover. The words are surface.json `publishing`, the sizes look.json `publishing`.",
  "type": "object",
  "additionalProperties": false,
  "required": [
@@ -759,7 +759,7 @@
   },
   "shared": {
    "type": "array",
-   "description": "Commands that share state: a fixture of the reader depends on what the writer keeps, so a change to the writer verifies the reader fresh.",
+   "description": "Capabilities that share state: a fixture of the reader depends on what the writer keeps, so a change to the writer verifies the reader fresh.",
    "items": {
     "type": "object",
     "additionalProperties": false,
@@ -808,7 +808,7 @@
   },
   "revisions": {
    "type": "array",
-   "description": "Revisions the store keeps, offered as drafts while the basis is before their generation: each command's document and fixtures as that generation holds them, by digest.",
+   "description": "Revisions the store keeps, offered as drafts while the basis is before their generation: each capability's document and fixtures as that generation holds them, by digest.",
    "items": {
     "type": "object",
     "additionalProperties": false,
@@ -858,7 +858,7 @@
   "admits": {
    "type": "array",
    "minItems": 1,
-   "description": "The only actions that admit a run of the publisher; everything else, Read again included, reads what is kept.",
+   "description": "The only actions that admit a run of the publisher, each a command; everything else reads what is kept as synchronous queries, Read again included, which replaces today's Read again run of the publisher's read operation.",
    "items": {
     "enum": [
      "publish",
@@ -870,7 +870,7 @@
   "reads": {
    "type": "array",
    "minItems": 1,
-   "description": "The catalogue reads the page makes, each a command the catalogue declares and publishes (not the publisher's exception): what it answers, its route, and whether the page makes it on opening or when the person opens what it answers. The page makes no other read of the catalogue (CAT-PAGES).",
+   "description": "The catalogue reads the page makes, each a capability the catalogue declares and publishes, read as a synchronous query (not the publisher's exception): what it answers, its route, and whether the page makes it on opening or when the person opens what it answers. The page makes no other read of the catalogue (CAT-PAGES).",
    "items": {
     "type": "object",
     "additionalProperties": false,

@@ -140,7 +140,7 @@ Each choice below is made, with its reason. Where this guide says nothing, the d
 
    **Reason:** a place's view is its own address, as Explorer's are, so the shell's switch is a plain link and the trail is the address.
 6. **Nothing of the shell is drawn twice.**
-   - The workbench's top row stays as the page's own toolbar, under the trail row. It keeps its crumbs, which continue the trail from the view, and its actions: New, Capabilities, Clean up, Change set and Run it on Maintenance; New command, Changes and Publish on the API catalogue.
+   - The workbench's top row stays as the page's own toolbar, under the trail row. It keeps its crumbs, which continue the trail from the view, and its actions: New, Capabilities, Clean up, Change set and Run it on Maintenance; New capability, Changes and Publish on the API catalogue.
    - It draws no brand, no theme control, and no switch between In the estate, Ontology review and MCP catalogue. The bar's theme and the trail row's switch are the shell's.
    - A circuit's own views (Scenario circuit blueprint, Around it, Its versions; The catalogue, Its circuit) stay on the page, with its camera controls.
    - Expand lays the canvas over the page's view, under the bar and beside the rail, never over them.
@@ -172,7 +172,7 @@ Each choice below is made, with its reason. Where this guide says nothing, the d
     - Run it: a trial with the staged changes.
     - Submit: one authoring run for the declarations. Each UI/UX contract goes to the API's catalogue by its digest.
     - A call through `call-mcp-tool`.
-    - Publish, Activate it, Roll back and Read again: each a publish-host-capabilities run, as the operator.
+    - Publish, Activate it and Roll back: each a publish-host-capabilities run, as the operator. Read again re-reads the pointer, the index and the receipts as synchronous queries and admits no run; it replaces today's Read again run.
 
     No sfx-api operation is added.
 12. **What sfx-platform does not build.** Some parts the designs name as "the build's" belong to the estate or to sfx-api:

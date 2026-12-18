@@ -1,6 +1,6 @@
 {
  "$schema": "../contracts/catalogue.draft.schema.json",
- "about": "The API's capability catalogue as sfx-api keeps it, read by scripts/read.mjs: the serving host and its catalogue store, the governed lane, the platform capabilities the image installs, every generation its record names with the runs that published, activated and rolled it back, each command of the active catalogue with its route, callers, contracts, fixtures and the document it is published as, the bootstrap the image keeps, and the evolution proof. Every count and word is sfx-api's; a document is named by its file and digest.",
+ "about": "The API's capability catalogue as sfx-api keeps it, read by scripts/read.mjs: the serving host and its catalogue store, the governed lane, the platform capabilities the image installs, every generation its record names with the runs that published, activated and rolled it back, each capability of the active catalogue with its route, callers, contracts, fixtures and the document it is published as, the bootstrap the image keeps, and the evolution proof. Every count and word is sfx-api's; a document is named by its file and digest.",
  "source": {
   "file": "designs/api-catalogue-maintenance/scripts/read.mjs",
   "repo": "sfx-api",

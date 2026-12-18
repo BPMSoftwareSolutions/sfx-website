@@ -19,6 +19,7 @@ import { codeOf } from '../../coding-agent/js/syntax.js';
 import { fill } from './sql.js';
 import { picHtml, rowTile } from './art.js';
 import * as M from './publishing.js';
+import { operationWord } from './model.js';
 
 /** @param {any} v */
 const cmd = (v) => esc(JSON.stringify(v));
@@ -417,7 +418,7 @@ export function publishingLensOf(S, D) {
     const d = M.draftOf(D, key ?? ''), own = M.carriedOf(D, d.id), twin = D.staged.drafts.find((/** @type {any} */ x) => x.of === d.id);
     head = headOf(d.to != null ? T.revision.glyph : W.buttons.stage.glyph, fill(H.draft.title, { id: d.id }), fill(H.draft.sub, { bytes: sizeWord(D, d.bytes) }), 'info');
     tiles.push(tile('d-doc', { ...T.document, value: sizeWord(D, d.bytes), sub: short(d.digest), pop: d.digest }));
-    tiles.push(tile('d-route', { ...T.route, value: d.route ? `${d.route.method} ${d.route.path}` : T.route.none }));
+    tiles.push(tile('d-route', { ...T.route, value: d.route ? `${d.route.method} ${d.route.path}` : T.route.none, sub: operationWord(D, d.route) }));
     tiles.push(tile('d-fixtures', { ...T.fixtures, value: d.fixtures.length ? fill(T.fixtures.value, { success: d.fixtures.filter((/** @type {any} */ f) => f.proves === 'success').length, refusal: d.fixtures.filter((/** @type {any} */ f) => f.proves !== 'success').length }) : T.fixtures.none, sub: d.of ?? undefined }));
     if (twin) tiles.push(tile('d-twin', { ...T.twin, value: twin.id, sub: fill(T.twin.sub, { bytes: sizeWord(D, twin.bytes + twin.fixtures.reduce((/** @type {number} */ a, /** @type {any} */ f) => a + f.bytes, 0)) }), go: { see: `draft:${twin.id}` } }));
     if (own) tiles.push(tile('d-own', { ...T.own, value: sizeWord(D, own.fixtures.reduce((/** @type {number} */ a, /** @type {any} */ f) => a + f.bytes, 0)), tone: 'ok' }));
@@ -510,7 +511,7 @@ export function publishingLensOf(S, D) {
     head = headOf(W.marks.document, fill(H.cmd.title, { id: e.id }), fill(H.cmd.sub, { bytes: sizeWord(D, e.document.bytes) }), 'info');
     const ev = P.ev[P.pointer.generation]?.obs?.[e.id] ?? [];
     tiles.push(tile('c-doc', { ...T.document, value: sizeWord(D, e.document.bytes), sub: short(e.document.digest), pop: e.document.digest }));
-    tiles.push(tile('c-route', { ...T.route, value: e.route ? `${e.route.method} ${e.route.path}` : T.route.none }));
+    tiles.push(tile('c-route', { ...T.route, value: e.route ? `${e.route.method} ${e.route.path}` : T.route.none, sub: operationWord(D, e.route) }));
     tiles.push(tile('c-fixtures', { ...T.fixtures, value: e.fixtures.length ? fill(T.fixtures.value, { success: e.fixtures.filter((/** @type {any} */ f) => f.proves === 'success').length, refusal: e.fixtures.filter((/** @type {any} */ f) => f.proves !== 'success').length }) : T.fixtures.none, sub: ev[0] ? fill(T.fixtures.sub, { run: short(ev[0].run) }) : undefined, tone: e.fixtures.some((/** @type {any} */ f) => f.proves === 'success') ? 'ok' : 'warn', pop: e.fixtures.map((/** @type {any} */ f, /** @type {number} */ i) => `${f.outcome ?? '—'} · ${W.proves[f.proves]} · ${ev[i]?.outcome ?? D.surface.publishing.board.none}`).join('\n') || T.fixtures.none }));
     tiles.push(tile('c-reads', { ...T.reads, value: sizeWord(D, rd.bytes), sub: fill(T.reads.sub, { documents: rd.documents, whole: sizeWord(D, rd.whole) }) }));
     const c = e.outline, lay = layoutCircuit(c, [], D.engine.look.layout, { edit: false, kernels: D.engine.kernels });

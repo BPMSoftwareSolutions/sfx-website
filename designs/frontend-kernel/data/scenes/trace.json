@@ -3,7 +3,7 @@
   "id": "trace",
   "reviews": "read-by-rule",
   "title": "Follow a line of the playback clock, from the code to the rule to the step",
-  "about": "How the API catalogue meets read-by-rule, as you review it. In API catalogue › Consumers › Frontend kernel, the review of mechanics detected by rule and the SEJ written by rule stands the active catalogue beside the proposed change. Its spine is the circuit of read-code-into-circuit and the child it calls, parse-frontend-syntax, drawn from their SEJ. You ask which parser will run, whether it read your bytes, and how line 58 of the playback clock became SEJ, and you check that a frame at zero keeps zero. Simulated: the runs are the commands' fixtures through the Node kernel, and no model is called.",
+  "about": "How the API catalogue meets read-by-rule, as you review it. In API catalogue › Consumers › Frontend kernel, the review of mechanics detected by rule and the SEJ written by rule stands the active catalogue beside the proposed change. Its spine is the circuit of read-code-into-circuit and the child it calls, parse-frontend-syntax, drawn from their SEJ. You ask which parser will run, whether it read your bytes, and how line 58 of the playback clock became SEJ, and you check that a frame at zero keeps zero. Simulated: the runs are the capabilities' fixtures through the Node kernel, and no model is called.",
   "start": { "screen": "catalogue" },
   "chapters": [
     {
@@ -18,7 +18,7 @@
       "id": "circuit",
       "title": "The circuit",
       "beats": [
-        { "id": "spine", "say": "The reader's circuit runs across the top. It measures the bytes, checks the parser and looks up the rules, then calls the child command.", "do": [{ "click": "part:operation:named" }] },
+        { "id": "spine", "say": "The reader's circuit runs across the top. It measures the bytes, checks the parser and looks up the rules, then calls the child capability.", "do": [{ "click": "part:operation:named" }] },
         { "id": "child", "say": "You open the child it calls. Its read step goes through the parser's port to the bound provider, and the Node kernel stands above it.", "do": [{ "click": "cmd:parse-frontend-syntax" }, { "click": "part:provider:frontend-parser-v1" }] }
       ]
     },

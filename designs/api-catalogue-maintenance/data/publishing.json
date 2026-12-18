@@ -1,6 +1,6 @@
 {
  "$schema": "../contracts/publishing.draft.schema.json",
- "about": "What the publishing scenes measure against and simulate with. The limits and measurements are the runs' own, each named by its run: the 195 s kernel delivery limit the whole-catalogue form passed on 2026-12-17 (6,187,278 characters in one delivery, about 200 s), the 8 GiB the API Pod requests and the 9,513,604 KiB a whole activation held, and the phases of generation 79's activation, which the simulation's kernel delivery is fitted to: a delivery's fixed time is its selections' per delivery, and a byte's is what its fixture deliveries took past that over the bytes its fixtures hold (js/publishing.js ratesOf). The failed whole-catalogue delivery is no rate: it took far longer than its bytes would, which is the whole form's own cost. Every publisher operation starts from the floor the store measured: Read again (run f7c50fdd), which wrote nothing, took 25.205 s from admission. A read or a request through the API host costs a warm request's 0.84 s and the host's measured cost per byte (the slope between two answers of 181 KB and 715 KB), and a page first draws after the shell's 1.9 s with its pointer and index read two at a time. The objectives are the capability catalogue contract's service levels (CAT-SLO-*), each with its measure, what qualifies an observation, its target, and its feasibility (sfx-platform's record at 1f5d10a8: the best each can reach with the intended design built on today's host and kernels, what the person sees at that best, the options not yet taken with their owners, and the evidence, each figure linked to the line that retains it or to this design's own record). Every figure a page shows is judged by them into one of four states (CAT-SIGNALS: holds, misses, not verified, not available yet), and every objective's verdict (reachable, narrow, not reachable, unverified) is computed from its best figures and its evidence. The reads are the catalogue reads the page makes, each a command the catalogue declares and publishes. The rest is the simulation's: the design admits no run, so every publication, activation, read and pointer move it plays is worked out from these figures. What it takes for what nothing measures (the store's own read of one object, the conditional pointer write, the receipt, the drawing) is a target the backend is held to, and the store's read is the same assumption the first-request objective names.",
+ "about": "What the publishing scenes measure against and simulate with. The limits and measurements are the runs' own, each named by its run: the 195 s kernel delivery limit the whole-catalogue form passed on 2026-12-17 (6,187,278 characters in one delivery, about 200 s), the 8 GiB the API Pod requests and the 9,513,604 KiB a whole activation held, and the phases of generation 79's activation, which the simulation's kernel delivery is fitted to: a delivery's fixed time is its selections' per delivery, and a byte's is what its fixture deliveries took past that over the bytes its fixtures hold (js/publishing.js ratesOf). The failed whole-catalogue delivery is no rate: it took far longer than its bytes would, which is the whole form's own cost. Every publisher operation starts from the floor the store measured: today's Read again, a run of the publisher's read operation (run f7c50fdd), wrote nothing and took 25.205 s from admission. The design's Read again replaces that run with synchronous queries. A read or a request through the API host costs a warm request's 0.84 s and the host's measured cost per byte (the slope between two answers of 181 KB and 715 KB), and a page first draws after the shell's 1.9 s with its pointer and index read two at a time. The objectives are the capability catalogue contract's service levels (CAT-SLO-*), each with its measure, what qualifies an observation, its target, and its feasibility (sfx-platform's record at 1f5d10a8: the best each can reach with the intended design built on today's host and kernels, what the person sees at that best, the options not yet taken with their owners, and the evidence, each figure linked to the line that retains it or to this design's own record). Every figure a page shows is judged by them into one of four states (CAT-SIGNALS: holds, misses, not verified, not available yet), and every objective's verdict (reachable, narrow, not reachable, unverified) is computed from its best figures and its evidence. The reads are the catalogue reads the page makes, each a capability the catalogue declares and publishes. The rest is the simulation's: the design admits no run, so every publication, activation, read and pointer move it plays is worked out from these figures. What it takes for what nothing measures (the store's own read of one object, the conditional pointer write, the receipt, the drawing) is a target the backend is held to, and the store's read is the same assumption the first-request objective names.",
  "contracts": {
   "request": "host-catalog-change.v2",
   "receipt": "host-catalog-receipt.v2",
@@ -99,8 +99,8 @@
      }
     },
     "from": "From the request to the answer, at the client.",
-    "experience": "The command list appears 1 to 1.5 s after the page opens. At 300 commands, 2 to 3 s.",
-    "acceptable": "Yes. Proposed: 1.5 s p95, reviewed for each further 100 commands; with a device cache, a repeat visit draws at once.",
+    "experience": "The capability list appears 1 to 1.5 s after the page opens. At 300 capabilities, 2 to 3 s.",
+    "acceptable": "Yes. Proposed: 1.5 s p95, reviewed for each further 100 capabilities; with a device cache, a repeat visit draws at once.",
     "options": [
      {
       "option": "Keep the index on the device by its digest; draw it at once and confirm it by the pointer read, shown as checking.",
@@ -108,7 +108,7 @@
       "owner": "SFX platform"
      },
      {
-      "option": "A thin list index of about 150 bytes a command, apart from the plan's fields.",
+      "option": "A thin list index of about 150 bytes a capability, apart from the plan's fields.",
       "gain": "About 12 KB instead of 35 to 50 KB.",
       "owner": "catalogue"
      },
@@ -140,13 +140,13 @@
       "held": "/publishing/measured/answers/1/ms"
      },
      {
-      "claim": "Generation 76 holds 75 commands and 82 cases.",
+      "claim": "Generation 76 holds 75 capabilities and 82 cases.",
       "class": "measured",
       "ref": "docs/run-circuit-performance/incremental-publication.md#L371",
       "quote": "75 commands and 82 cases"
      },
      {
-      "claim": "An index entry with no body holds 450 to 650 bytes (the index schema's fields), 35 to 50 KB for 75 commands, adding 0.2 to 0.45 s at the measured cost per byte.",
+      "claim": "An index entry with no body holds 450 to 650 bytes (the index schema's fields), 35 to 50 KB for 75 capabilities, adding 0.2 to 0.45 s at the measured cost per byte.",
       "class": "inferred"
      }
     ]
@@ -184,11 +184,11 @@
      }
     },
     "from": "From the request to the answer, at the client, for a document of up to 100 KB. One near 1 MiB takes 6 to 10 s.",
-    "experience": "A typical command's circuit appears about 1.5 s after the click. The few largest documents take 6 to 10 s.",
+    "experience": "A typical capability's circuit appears about 1.5 s after the click. The few largest documents take 6 to 10 s.",
     "acceptable": "Yes for typical documents, restated as 1.5 s up to 100 KB. The largest need a smaller first read to be acceptable.",
     "options": [
      {
-      "option": "Read a command's document when the person hovers its row.",
+      "option": "Read a capability's document when the person hovers its row.",
       "gain": "Most opens draw at once.",
       "owner": "SFX platform"
      },
@@ -198,7 +198,7 @@
       "owner": "SFX platform"
      },
      {
-      "option": "An outline of each command by digest in the index, read before the whole document.",
+      "option": "An outline of each capability by digest in the index, read before the whole document.",
       "gain": "The circuit draws in about 1 s whatever the document's size.",
       "owner": "catalogue"
      }
@@ -258,7 +258,7 @@
       "high": 4500
      }
     },
-    "from": "From navigation to the listed commands and the active generation, signed in.",
+    "from": "From navigation to the listed capabilities and the active generation, signed in.",
     "experience": "The catalogue and the active generation are drawn 3 to 4.5 s after navigation. Publishing's history completes at about 10 s, drawn as reading until then.",
     "acceptable": "Yes, with the target set for the first draw and the history drawn as it arrives.",
     "options": [
@@ -353,7 +353,7 @@
      }
     },
     "from": "From admission to the receipt. Before admission, 2 to 3 s for a small request.",
-    "experience": "A new candidate appears 35 to 50 s after Publish. Today one command takes 83 s, and the whole form fails.",
+    "experience": "A new candidate appears 35 to 50 s after Publish. Today one capability takes 83 s, and the whole form fails.",
     "acceptable": "Likely yes for a deliberate action with progress shown. 20 s is not reachable while every operation pays the publisher's 25 s.",
     "options": [
      {
@@ -369,7 +369,7 @@
     ],
     "evidence": [
      {
-      "claim": "Read again, a publisher run that writes nothing, took 25.205 s from admission: the floor of every publisher operation.",
+      "claim": "Today's Read again, a run of the publisher's read operation that writes nothing, took 25.205 s from admission: the floor of every publisher operation.",
       "class": "measured",
       "ref": "docs/run-circuit-performance/incremental-publication.md#L431",
       "quote": "25.205 s from admission",
@@ -382,7 +382,7 @@
       "quote": "answered in 28 s"
      },
      {
-      "claim": "A one-command publish (a 40,475-byte request) took 67.658 s from admission and 83.299 s from the click.",
+      "claim": "A one-capability publish (a 40,475-byte request) took 67.658 s from admission and 83.299 s from the click.",
       "class": "measured",
       "ref": "docs/run-circuit-performance/incremental-publication.md#L440",
       "quote": "Publish took 67.658 s from admission",
@@ -451,13 +451,13 @@
      },
      {
       "option": "Keep language selections as evidence by digest, like fixtures.",
-      "gain": "About 0.45 s for each unchanged command.",
+      "gain": "About 0.45 s for each unchanged capability.",
       "owner": "publisher"
      }
     ],
     "evidence": [
      {
-      "claim": "Read again, a publisher run that writes nothing, took 25.205 s from admission: the floor of every publisher operation.",
+      "claim": "Today's Read again, a run of the publisher's read operation that writes nothing, took 25.205 s from admission: the floor of every publisher operation.",
       "class": "measured",
       "ref": "docs/run-circuit-performance/incremental-publication.md#L431",
       "quote": "25.205 s from admission",
@@ -476,13 +476,13 @@
       "held": "/publishing/measured/activation/fixtures/ms"
      },
      {
-      "claim": "Its receipt, naming every command's observations, took 18,463 ms.",
+      "claim": "Its receipt, naming every capability's observations, took 18,463 ms.",
       "class": "measured",
       "quote": "\"ms\": 18463",
       "held": "/publishing/measured/activation/receipt/ms"
      },
      {
-      "claim": "Four fixture calls that invoke other commands or cross languages took 33.763 s together.",
+      "claim": "Four fixture calls that invoke other capabilities or cross languages took 33.763 s together.",
       "class": "measured",
       "ref": "docs/run-circuit-performance/incremental-publication.md#L359",
       "quote": "33.763 seconds"
@@ -543,14 +543,14 @@
     ],
     "evidence": [
      {
-      "claim": "Read again, a publisher run that writes nothing, took 25.205 s from admission: the floor of every publisher operation.",
+      "claim": "Today's Read again, a run of the publisher's read operation that writes nothing, took 25.205 s from admission: the floor of every publisher operation.",
       "class": "measured",
       "ref": "docs/run-circuit-performance/incremental-publication.md#L431",
       "quote": "25.205 s from admission",
       "run": "f7c50fdd-62c8-e699-5cc4-c7a3f7b7825c"
      },
      {
-      "claim": "Today a rollback verifies every candidate command and fixture.",
+      "claim": "Today a rollback verifies every candidate capability and fixture.",
       "class": "code",
       "ref": "docs/sla/product-contract.md#L201",
       "quote": "publisher still verifies every candidate command and fixture"
@@ -643,8 +643,8 @@
       "high": 700
      }
     },
-    "from": "A command's first request after a pointer move, against the same request warm.",
-    "experience": "The first call of a changed command is about 0.5 s slower. Unchanged commands are not slower at all.",
+    "from": "A capability's first request after a pointer move, against the same request warm.",
+    "experience": "The first call of a changed capability is about 0.5 s slower. Unchanged capabilities are not slower at all.",
     "acceptable": "Yes, once measured.",
     "options": [
      {
@@ -740,7 +740,7 @@
       "quote": "refused after 188.7 s"
      },
      {
-      "claim": "Read again, a publisher run that writes nothing, took 25.205 s from admission: the floor of every publisher operation.",
+      "claim": "Today's Read again, a run of the publisher's read operation that writes nothing, took 25.205 s from admission: the floor of every publisher operation.",
       "class": "measured",
       "ref": "docs/run-circuit-performance/incremental-publication.md#L431",
       "quote": "25.205 s from admission",
@@ -896,7 +896,7 @@
     "path": "/host-catalog/index"
    },
    "when": "open",
-   "answers": "The active index: each command's document and fixtures by digest and size (each fixture with the outcome it expects and what it proves), its route and callers, and what it calls. Never a body."
+   "answers": "The active index: each capability's document and fixtures by digest and size (each fixture with the outcome it expects and what it proves), its route and callers, and what it calls. Never a body."
   },
   {
    "id": "read-outlines",
@@ -926,7 +926,7 @@
     "path": "/host-catalog/documents/{digest}"
    },
    "when": "opened",
-   "answers": "One command's document, by its digest, when the person opens it."
+   "answers": "One capability's document, by its digest, when the person opens it."
   },
   {
    "id": "read-fixture",
@@ -954,7 +954,7 @@
    "id": "change-v2",
    "glyph": "envelope",
    "need": "Publish takes host-catalog-change.v2: any number of changes (add, revise, fixtures, route, retire), each whole, against a basis (generation, digest and the pointer version read).",
-   "why": "One capability, two or six publish as one candidate, and nothing of a command not changed is sent."
+   "why": "One capability, two or six publish as one candidate, and nothing of a capability not changed is sent."
   },
   {
    "id": "idempotent",
@@ -965,13 +965,13 @@
   {
    "id": "index",
    "glyph": "outline",
-   "need": "A generation is an index by digest (each command's document and fixtures by digest and size, each fixture with what it expects and proves, its route and what it calls), written whole per generation and never holding a body; documents and fixtures are written once, by digest, and never again.",
+   "need": "A generation is an index by digest (each capability's document and fixtures by digest and size, each fixture with what it expects and proves, its route and what it calls), written whole per generation and never holding a body; documents and fixtures are written once, by digest, and never again.",
    "why": "What a publication writes grows with the change, never with the catalogue."
   },
   {
    "id": "plan",
    "glyph": "checklist",
-   "need": "Activate runs the activation plan (host-catalog-activation-plan.v1): fresh fixtures for what changed, its callers, readers of state it keeps, a moved route (addressed by it), unknown dependencies, another authority's evidence, evidence under another image and incomplete evidence; the rest reused, naming its run and revision. A retired command's caller or reader refuses the candidate.",
+   "need": "Activate runs the activation plan (host-catalog-activation-plan.v1): fresh fixtures for what changed, its callers, readers of state it keeps, a moved route (addressed by it), unknown dependencies, another authority's evidence, evidence under another image and incomplete evidence; the rest reused, naming its run and revision. A retired capability's caller or reader refuses the candidate.",
    "why": "Activation verifies the change, not the catalogue: under 60 s for ten fixtures or fewer."
   },
   {
@@ -1007,8 +1007,14 @@
   {
    "id": "outline",
    "glyph": "stages",
-   "need": "The publisher writes each command's circuit outline once, by its document's digest, beside the document, so read-outlines answers them without reading a document.",
+   "need": "The publisher writes each capability's circuit outline once, by its document's digest, beside the document, so read-outlines answers them without reading a document.",
    "why": "Each chip draws its own blueprint while the page reads no document nobody opened."
+  },
+  {
+   "id": "operations",
+   "glyph": "route",
+   "need": "Each route the index names declares its operation's four characteristics (intent, execution mode, execution history and result access), as the product contract gives every operation; today a route is a method and a path, so the page works its kind out from the method, and a stream (follow-agent-conversations on GET /conversations/events) is drawn as answering whole.",
+   "why": "Wherever a capability's route is drawn, whether it is a query or a command, synchronous or a run, kept or not, and answered whole, streamed or retrieved is the catalogue's own record, never worked out by the page."
   }
  ]
 }

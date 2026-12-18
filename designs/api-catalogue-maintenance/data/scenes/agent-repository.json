@@ -3,7 +3,7 @@
   "id": "agent-repository",
   "short": "Agent: repositories",
   "title": "Make what whole repositories need: five circuit additions, SEJ for text and time, profiles, runtime, projects",
-  "about": "Picks up where code ends. A whole repository becomes a group of circuits, and existing code is replaced by the capabilities it declares. The circuit specification gains five additions: a step that runs only when asked, steps as one unit, a run on a schedule, a capability with no provider, and a circuit bound by reference. SEJ gains text, time and ordering. The reading profiles learn by revision, and an in-process runtime runs capabilities where the code runs. Three commands read a repository, run it as its own application and propose the change. The identity database keeps projects. All of it is published and activated, and all 13 use cases can run.",
+  "about": "Picks up where code ends. A whole repository becomes a group of circuits, and existing code is replaced by the capabilities it declares. The circuit specification gains five additions: a step that runs only when asked, steps as one unit, a run on a schedule, a capability with no provider, and a circuit bound by reference. SEJ gains text, time and ordering. The reading profiles learn by revision, and an in-process runtime runs capabilities where the code runs. Three capabilities read a repository, run it as its own application and propose the change. The identity database keeps projects. All of it is published and activated, and all 13 use cases can run.",
   "covers": [
     "consumer",
     "foundation",
@@ -41,7 +41,7 @@
         },
         {
           "id": "when-staged",
-          "say": "Stage it. Every command still compiles under it, and each kernel skips the step on the over example.",
+          "say": "Stage it. Every capability still compiles under it, and each kernel skips the step on the over example.",
           "do": [
             {
               "click": "ok"
@@ -167,7 +167,7 @@
       "beats": [
         {
           "id": "read",
-          "say": "The command that reads a whole repository takes the profiles its build names, the warehouse service's zip and the live circuit at its commit. Its expressions are written first, and the circuit is drawn from them.",
+          "say": "The capability that reads a whole repository takes the profiles its build names, the warehouse service's zip and the live circuit at its commit. Its expressions are written first, and the circuit is drawn from them.",
           "do": [
             {
               "click": "need:read-repository"
@@ -308,13 +308,13 @@
                   "levels": []
                 }
               },
-              "note": "Adding the command writes its source from its template, and its circuit is what that source creates."
+              "note": "Adding the capability writes its source from its template, and its circuit is what that source creates."
             }
           ]
         },
         {
           "id": "run",
-          "say": "The command that runs a repository as its own application stands up and seeds its database for each example. Its expressions are written first, and the circuit is drawn from them.",
+          "say": "The capability that runs a repository as its own application stands up and seeds its database for each example. Its expressions are written first, and the circuit is drawn from them.",
           "do": [
             {
               "click": "need:run-application"
@@ -455,13 +455,13 @@
                   "levels": []
                 }
               },
-              "note": "Adding the command writes its source from its template, and its circuit is what that source creates."
+              "note": "Adding the capability writes its source from its template, and its circuit is what that source creates."
             }
           ]
         },
         {
           "id": "propose",
-          "say": "The command that proposes a change shows behavioral parity and hands you the change, written into the repository the code came from with its tests passing. Its expressions are written first, and the circuit is drawn from them.",
+          "say": "The capability that proposes a change shows behavioral parity and hands you the change, written into the repository the code came from with its tests passing. Its expressions are written first, and the circuit is drawn from them.",
           "do": [
             {
               "click": "need:source-change"
@@ -602,7 +602,7 @@
                   "levels": []
                 }
               },
-              "note": "Adding the command writes its source from its template, and its circuit is what that source creates."
+              "note": "Adding the capability writes its source from its template, and its circuit is what that source creates."
             }
           ]
         }
@@ -641,7 +641,7 @@
       "beats": [
         {
           "id": "changes",
-          "say": "Three commands and eight additions: five to the circuit specification, one to SEJ, one to the profiles and one to the runtime.",
+          "say": "Three capabilities and eight additions: five to the circuit specification, one to SEJ, one to the profiles and one to the runtime.",
           "do": [
             {
               "click": "view:consumer"
@@ -662,7 +662,7 @@
         },
         {
           "id": "activated",
-          "say": "Activated. Every command compiles, every fixture holds, and every kernel answers each addition alike.",
+          "say": "Activated. Every capability compiles, every fixture holds, and every kernel answers each addition alike.",
           "do": [
             {
               "click": "act:activate"

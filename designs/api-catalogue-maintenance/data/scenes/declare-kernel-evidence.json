@@ -3,7 +3,7 @@
   "id": "declare-kernel-evidence",
   "short": "Declare: kernel evidence",
   "title": "Author the comparison behind verify, so the kernels’ evidence stands side by side",
-  "about": "The third hard part. Verify is served, and what it calls is a comparison the catalogue doesn’t declare: compare kernel evidence, which runs a capability’s scenarios on each kernel through the estate’s scenario verifier, puts each kernel’s own observation into one shape with its input, outcome, value and runtime, and selects comparable when every outcome agrees. Run the command on its fixture and it holds. Author the capability here, writing each expression and watching the circuit it creates, check it, pin the command to it by digest, stage, publish and activate. Run the command again and it ends returned.",
+  "about": "The third hard part. Verify is served, and what it calls is a comparison the catalogue doesn’t declare: compare kernel evidence, which runs a capability’s scenarios on each kernel through the estate’s scenario verifier, puts each kernel’s own observation into one shape with its input, outcome, value and runtime, and selects comparable when every outcome agrees. Run the catalogue capability on its fixture and it holds. Author the capability here, writing each expression and watching the circuit it creates, check it, pin the catalogue capability to it by digest, stage, publish and activate. Run the catalogue capability again and it ends returned.",
   "covers": [
     "declare",
     "fixture",
@@ -186,7 +186,7 @@
           "do": [
             {
               "paste": "input:spec",
-              "text": "@capability:compare-kernel-evidence @status:proposed-for-review\nFeature: Compare the kernels’ evidence\n  As the verify command\n  I want a capability's scenarios run on every kernel and each kernel's evidence kept in one shape\n  So that I can tell whether the kernels agree\n\n  Run a capability’s scenarios on each kernel, keep each kernel’s observation in one shape with its input, outcome, value and runtime, and select comparable when every kernel’s outcome agrees.\n\n  Background:\n    Given the input compare-kernel-evidence-request.v1\n      | field        | type   | what it is                                        | schema                                                                           |\n      | capabilityId | string | The capability whose scenarios run on each kernel | {\"type\":\"string\",\"pattern\":\"^[a-z][a-z0-9-]*$\"}                                  |\n      | kernels      | array  | The kernels it runs on                            | {\"type\":\"array\",\"minItems\":1,\"items\":{\"enum\":[\"csharp\",\"java\",\"node\",\"python\"]}} |\n    When the scenarios run on each kernel, and each observation is mapped into one shape\n    Then it ends at one of its outcomes in compare-kernel-evidence-result.v1\n      | outcome    | classification | what it means                                                                                              | decided by |\n      | COMPARABLE | success        | Every kernel ended at the same outcome, and each one’s observation is kept in one shape.                   |            |\n      | DIFFERS    | failure        | A kernel ended at another outcome, so the observations are kept side by side and the kernels do not agree. |            |\n    And it calls its providers\n      | step     | provider                 | kind       | takes                 | spec                     | what it is asked for                                                          |\n      | evidence | verify-provider-scenario | capability | capabilityId, kernels | verify-provider-scenario | the capability's scenarios run on each kernel, with what each kernel observed |\n\n  @scenario:comparable @status:proposed-for-review\n  Scenario: Every kernel ends alike\n    Given pickup availability run on C#, Java, Node and Python\n    When each kernel's observation is mapped into one shape\n    Then it ends COMPARABLE\n\n    Examples: the fixtures that prove it\n      | fixture                                 |\n      | Pickup availability on all four kernels |\n\n  @scenario:differs @status:proposed-for-review\n  Scenario: A kernel that ends elsewhere is kept side by side\n    Given the same capability with one kernel ending at another outcome\n    When each kernel's observation is mapped into one shape\n    Then it ends DIFFERS\n\n    Examples: the fixtures that prove it\n      | fixture                                              |\n      | Pickup availability with one kernel ending elsewhere |\n"
+              "text": "@capability:compare-kernel-evidence @status:proposed-for-review\nFeature: Compare the kernels’ evidence\n  As the verify capability\n  I want a capability's scenarios run on every kernel and each kernel's evidence kept in one shape\n  So that I can tell whether the kernels agree\n\n  Run a capability’s scenarios on each kernel, keep each kernel’s observation in one shape with its input, outcome, value and runtime, and select comparable when every kernel’s outcome agrees.\n\n  Background:\n    Given the input compare-kernel-evidence-request.v1\n      | field        | type   | what it is                                        | schema                                                                           |\n      | capabilityId | string | The capability whose scenarios run on each kernel | {\"type\":\"string\",\"pattern\":\"^[a-z][a-z0-9-]*$\"}                                  |\n      | kernels      | array  | The kernels it runs on                            | {\"type\":\"array\",\"minItems\":1,\"items\":{\"enum\":[\"csharp\",\"java\",\"node\",\"python\"]}} |\n    When the scenarios run on each kernel, and each observation is mapped into one shape\n    Then it ends at one of its outcomes in compare-kernel-evidence-result.v1\n      | outcome    | classification | what it means                                                                                              | decided by |\n      | COMPARABLE | success        | Every kernel ended at the same outcome, and each one’s observation is kept in one shape.                   |            |\n      | DIFFERS    | failure        | A kernel ended at another outcome, so the observations are kept side by side and the kernels do not agree. |            |\n    And it calls its providers\n      | step     | provider                 | kind       | takes                 | spec                     | what it is asked for                                                          |\n      | evidence | verify-provider-scenario | capability | capabilityId, kernels | verify-provider-scenario | the capability's scenarios run on each kernel, with what each kernel observed |\n\n  @scenario:comparable @status:proposed-for-review\n  Scenario: Every kernel ends alike\n    Given pickup availability run on C#, Java, Node and Python\n    When each kernel's observation is mapped into one shape\n    Then it ends COMPARABLE\n\n    Examples: the fixtures that prove it\n      | fixture                                 |\n      | Pickup availability on all four kernels |\n\n  @scenario:differs @status:proposed-for-review\n  Scenario: A kernel that ends elsewhere is kept side by side\n    Given the same capability with one kernel ending at another outcome\n    When each kernel's observation is mapped into one shape\n    Then it ends DIFFERS\n\n    Examples: the fixtures that prove it\n      | fixture                                              |\n      | Pickup availability with one kernel ending elsewhere |\n"
             },
             {
               "click": "decl:resolve"
@@ -199,7 +199,7 @@
                 "id": "compare-kernel-evidence",
                 "title": "Compare the kernels’ evidence",
                 "story": {
-                  "as": "the verify command",
+                  "as": "the verify capability",
                   "want": "a capability's scenarios run on every kernel and each kernel's evidence kept in one shape",
                   "soThat": "I can tell whether the kernels agree"
                 },
@@ -805,7 +805,7 @@
     },
     {
       "id": "check",
-      "title": "Check it, then bind the command",
+      "title": "Check it, then bind the capability",
       "beats": [
         {
           "id": "checks",
@@ -818,7 +818,7 @@
         },
         {
           "id": "bind",
-          "say": "Now the expression of the command's call step names the new capability as its provider. So it arrives in that step's slot through its port, drawn before and after, and the command is pinned to its digest.",
+          "say": "Now the expression of the catalogue capability's call step names the new capability as its provider. So it arrives in that step's slot through its port, drawn before and after, and the catalogue capability is pinned to its digest.",
           "do": [
             {
               "click": "decl:tab:bind"
@@ -831,7 +831,7 @@
                 "step": "call",
                 "provider": "compare-kernel-evidence"
               },
-              "note": "The capability arrives in the command’s call slot through its own request port."
+              "note": "The capability arrives in the catalogue capability’s call slot through its own request port."
             }
           ]
         },
@@ -846,7 +846,7 @@
         },
         {
           "id": "reveal",
-          "say": "Open the command's circuit and click its prepare step. The expression that composes its request is revealed in colour, and the call after it still goes to a capability that isn't served.",
+          "say": "Open the catalogue capability's circuit and click its prepare step. The expression that composes its request is revealed in colour, and the call after it still goes to a capability that isn't served.",
           "do": [
             {
               "click": "act:open"
@@ -864,7 +864,7 @@
       "beats": [
         {
           "id": "changes",
-          "say": "The change set holds the new capability and the command’s revised circuit.",
+          "say": "The change set holds the new capability and the catalogue capability’s revised circuit.",
           "do": [
             {
               "click": "top:changes"
@@ -882,7 +882,7 @@
         },
         {
           "id": "activated",
-          "say": "Activated. Every fixture of every command passes, the two of the new capability and the one the command gained included.",
+          "say": "Activated. Every fixture of every capability passes, the two of the new capability and the one the catalogue capability gained included.",
           "do": [
             {
               "click": "act:activate"
@@ -897,7 +897,7 @@
       "beats": [
         {
           "id": "again",
-          "say": "Back on the need, run it again on the same fixture. The call now reaches the declared comparison, and the command ends returned, carrying the four kernels’ observations in one shape.",
+          "say": "Back on the need, run it again on the same fixture. The call now reaches the declared comparison, and the catalogue capability ends returned, carrying the four kernels’ observations in one shape.",
           "do": [
             {
               "click": "view:consumer"

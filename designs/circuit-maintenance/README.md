@@ -224,7 +224,7 @@ A change to the SEJ brings the spec back in step, and the telemetry with it, at 
 - `derives`: the ports, the slots, the step templates a call becomes, the request's suffix and what a request composes.
 - `derives.shapes`: the circuit shapes a source names.
   - With no shape, a call is the request composed on one slot and sent from the next.
-  - `command`: a catalogue command, as the catalogue's templates and the estate's own circuits draw one. A step named `prepare` composes the request with its target, namespace, scenario and input type. The call goes through `generic-capability-invocation` on the platform's port.
+  - `command`: a catalogue capability, as the catalogue's templates and the estate's own circuits draw one. A step named `prepare` composes the request with its target, namespace, scenario and input type. The call goes through `generic-capability-invocation` on the platform's port.
   - `author`: the catalogue's authoring, as its template draws it. Each call's request is composed by a step named for it (`compile` for the composer), carrying its target and namespace.
 - `holders` and `reveals`: where each part's SEJ is held in a declaration, so that clicking any part of a circuit reveals its own expression.
 - `strip`: the words and lines of the strip that shows a step's transformation, among them what it drew (a new input, a new step on its slot, a provider bound through its port onto a slot, a new provider, a new outcome).

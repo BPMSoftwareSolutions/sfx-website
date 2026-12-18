@@ -3,7 +3,7 @@
   "id": "real-prices",
   "short": "Real prices",
   "title": "Google’s real prices, read through the catalogue, and SQL Server on Azure today beside Cloud SQL tomorrow",
-  "about": "The estimate prices seven things at the design’s own assumptions, because nothing can read Google’s prices yet. Two commands are added to the API capability catalogue: read-gcp-sku-prices, which answers from the estate’s http-exchange with the vault-held Google credential, and estimate-gcp-cost, which answers from it and prices the bill. Each gets a route, its callers and a fixture, and the change set is published and activated. Then the estimate reads every Google price, and puts today’s SQL Server on Azure, as Azure billed it, beside tomorrow’s on Cloud SQL for SQL Server, priced from Google’s catalogue: at the strategy’s size, smaller, and with a standby.",
+  "about": "The estimate prices seven things at the design’s own assumptions, because nothing can read Google’s prices yet. Two capabilities are added to the API capability catalogue: read-gcp-sku-prices, which answers from the estate’s http-exchange with the vault-held Google credential, and estimate-gcp-cost, which answers from it and prices the bill. Each gets a route, its callers and a fixture, and the change set is published and activated. Then the estimate reads every Google price, and puts today’s SQL Server on Azure, as Azure billed it, beside tomorrow’s on Cloud SQL for SQL Server, priced from Google’s catalogue: at the strategy’s size, smaller, and with a standby.",
   "covers": [
     "gcp",
     "estimate",
@@ -46,11 +46,11 @@
     },
     {
       "id": "reader",
-      "title": "A command that reads Google’s prices",
+      "title": "A capability that reads Google’s prices",
       "beats": [
         {
           "id": "new",
-          "say": "A new command in the catalogue: read-gcp-sku-prices. It answers from the estate’s http-exchange, which sends one request with a credential released from the host vault: here the Google credential, held in the vault the way OpenTofu’s plans hold theirs.",
+          "say": "A new capability in the catalogue: read-gcp-sku-prices. It answers from the estate’s http-exchange, which sends one request with a credential released from the host vault: here the Google credential, held in the vault the way OpenTofu’s plans hold theirs.",
           "do": [
             {
               "click": "top:new"
@@ -67,7 +67,7 @@
         },
         {
           "id": "route",
-          "say": "It’s a Google Cloud command, on GET /gcp/prices, for people signed in and for machines. Nothing would refuse it. Its feature spec is written as the name is typed, and so is the circuit's SEJ, the change showing before and after.",
+          "say": "It’s a Google Cloud capability, on GET /gcp/prices, for people signed in and for machines. Nothing would refuse it. Its feature spec is written as the name is typed, and so is the circuit's SEJ, the change showing before and after.",
           "do": [
             {
               "click": "opt:domain:cloud"
@@ -218,7 +218,7 @@
                   "levels": []
                 }
               },
-              "note": "Adding the command writes its source from its template, and its circuit is what that source creates."
+              "note": "Adding the capability writes its source from its template, and its circuit is what that source creates."
             }
           ]
         },
@@ -242,11 +242,11 @@
     },
     {
       "id": "estimator",
-      "title": "The estimate’s own command",
+      "title": "The estimate’s own capability",
       "beats": [
         {
           "id": "new-estimate",
-          "say": "Then estimate-gcp-cost. It answers from the command just added: it reads the prices, and prices each line of the bill with them.",
+          "say": "Then estimate-gcp-cost. It answers from the capability just added: it reads the prices, and prices each line of the bill with them.",
           "do": [
             {
               "click": "top:new"
@@ -408,7 +408,7 @@
                   "levels": []
                 }
               },
-              "note": "Adding the command writes its source from its template, and its circuit is what that source creates."
+              "note": "Adding the capability writes its source from its template, and its circuit is what that source creates."
             }
           ]
         },
@@ -436,7 +436,7 @@
       "beats": [
         {
           "id": "changes",
-          "say": "The change set holds both commands and their fixtures. Nothing would refuse its activation.",
+          "say": "The change set holds both capabilities and their fixtures. Nothing would refuse its activation.",
           "do": [
             {
               "click": "top:changes"
@@ -454,7 +454,7 @@
         },
         {
           "id": "activated",
-          "say": "Activate it. Every command compiles, both fixtures end as they expect, and the pointer moves: the host serves both commands.",
+          "say": "Activate it. Every capability compiles, both fixtures end as they expect, and the pointer moves: the host serves both capabilities.",
           "do": [
             {
               "click": "act:activate"

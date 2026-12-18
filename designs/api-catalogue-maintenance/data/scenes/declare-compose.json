@@ -2,8 +2,8 @@
   "$schema": "../../contracts/scene.draft.schema.json",
   "id": "declare-compose",
   "short": "Declare: compose",
-  "title": "Author the capability behind author-capability, so the command can compose a declaration whole",
-  "about": "The first hard part. Publishing and activating author-capability is straightforward, and it's served. What it needs is the capability its compose step calls: compose-declaration, which compiles a capability's expression language against the kernels' operators, validates its contracts, composes the declaration whole, mints its digest and checks that every outcome has a selection. Run the command on its fixture and it holds. Author the capability in these screens, check it, pin the command to it by digest, stage, publish and activate. Run the command again and it ends authored.",
+  "title": "Author the capability author-capability calls, so it can compose a declaration whole",
+  "about": "The first hard part. Publishing and activating author-capability is straightforward, and it's served. What it needs is the capability its compose step calls: compose-declaration, which compiles a capability's expression language against the kernels' operators, validates its contracts, composes the declaration whole, mints its digest and checks that every outcome has a selection. Run the catalogue capability on its fixture and it holds. Author the capability in these screens, check it, pin the catalogue capability to it by digest, stage, publish and activate. Run the catalogue capability again and it ends authored.",
   "covers": [
     "declare",
     "fixture",
@@ -363,7 +363,7 @@
           "do": [
             {
               "paste": "input:spec",
-              "text": "@capability:compose-declaration @status:proposed-for-review\nFeature: Compose a declaration whole\n  As the catalogue's authoring command\n  I want a capability's SEJ compiled and its declaration composed whole\n  So that what the estate stores is complete, and named by its digest\n\n  Compile a capability's SEJ against the kernels' operators, compose its declaration whole, mint its digest over the canonical JSON and check every outcome has a selection.\n\n  Background:\n    Given the input compose-declaration-request.v1\n      | field  | type   | what it is                                                                      | schema                                                                                                                                                                                                                                                                                          |\n      | source | object | The capability's SEJ source: its id, revision, given fields, steps and outcomes | {\"type\":\"object\",\"required\":[\"id\",\"revision\",\"given\",\"steps\",\"outcomes\"],\"properties\":{\"id\":{\"type\":\"string\",\"pattern\":\"^[a-z][a-z0-9-]*$\"},\"revision\":{\"type\":\"integer\",\"minimum\":1},\"given\":{\"type\":\"array\"},\"steps\":{\"type\":\"array\",\"minItems\":1},\"outcomes\":{\"type\":\"array\",\"minItems\":1}}} |\n    When the source is compiled, its operators and selections checked, and the declaration composed with its digest\n    Then it ends at one of its outcomes in compose-declaration-result.v1\n      | outcome      | classification | what it means                                                                                      | decided by |\n      | NOT_COMPILED | failure        | An operator in the SEJ is not one the kernels evaluate.                                            |            |\n      | INCOMPLETE   | failure        | An outcome has no selection, so nothing could ever select it.                                      |            |\n      | COMPOSED     | success        | It compiled and every outcome has a selection: the declaration is composed whole, with its digest. |            |\n    And it calls its providers\n      | step    | provider                                         | kind     | takes  | spec | what it is asked for                                                      |\n      | compile | sda-semantic-execution-graph-compilation-port.v1 | platform | source |      | the source compiled into its execution graph, with every operator it uses |\n\n  @scenario:composed @status:proposed-for-review\n  Scenario: A source with every outcome selected is composed whole\n    Given the capital intensity source, each outcome with its selection\n    When it is compiled and composed\n    Then its declaration carries its digest\n    And it ends COMPOSED\n\n    Examples: the fixtures that prove it\n      | fixture                             |\n      | The capital intensity source, whole |\n\n  @scenario:incomplete @status:proposed-for-review\n  Scenario: An outcome with no selection leaves it incomplete\n    Given the same source with its heavy outcome left unselected\n    When it is compiled and composed\n    Then it ends INCOMPLETE\n\n    Examples: the fixtures that prove it\n      | fixture                                 |\n      | The same source, one outcome unselected |\n\n  @scenario:not-compiled @status:proposed-for-review\n  Scenario: An operator the kernels don't evaluate stops it\n    Given the source written with round, which the kernels don't evaluate\n    When it is compiled\n    Then it ends NOT_COMPILED\n\n    Examples: the fixtures that prove it\n      | fixture                |\n      | The source that rounds |\n"
+              "text": "@capability:compose-declaration @status:proposed-for-review\nFeature: Compose a declaration whole\n  As the catalogue's authoring capability\n  I want a capability's SEJ compiled and its declaration composed whole\n  So that what the estate stores is complete, and named by its digest\n\n  Compile a capability's SEJ against the kernels' operators, compose its declaration whole, mint its digest over the canonical JSON and check every outcome has a selection.\n\n  Background:\n    Given the input compose-declaration-request.v1\n      | field  | type   | what it is                                                                      | schema                                                                                                                                                                                                                                                                                          |\n      | source | object | The capability's SEJ source: its id, revision, given fields, steps and outcomes | {\"type\":\"object\",\"required\":[\"id\",\"revision\",\"given\",\"steps\",\"outcomes\"],\"properties\":{\"id\":{\"type\":\"string\",\"pattern\":\"^[a-z][a-z0-9-]*$\"},\"revision\":{\"type\":\"integer\",\"minimum\":1},\"given\":{\"type\":\"array\"},\"steps\":{\"type\":\"array\",\"minItems\":1},\"outcomes\":{\"type\":\"array\",\"minItems\":1}}} |\n    When the source is compiled, its operators and selections checked, and the declaration composed with its digest\n    Then it ends at one of its outcomes in compose-declaration-result.v1\n      | outcome      | classification | what it means                                                                                      | decided by |\n      | NOT_COMPILED | failure        | An operator in the SEJ is not one the kernels evaluate.                                            |            |\n      | INCOMPLETE   | failure        | An outcome has no selection, so nothing could ever select it.                                      |            |\n      | COMPOSED     | success        | It compiled and every outcome has a selection: the declaration is composed whole, with its digest. |            |\n    And it calls its providers\n      | step    | provider                                         | kind     | takes  | spec | what it is asked for                                                      |\n      | compile | sda-semantic-execution-graph-compilation-port.v1 | platform | source |      | the source compiled into its execution graph, with every operator it uses |\n\n  @scenario:composed @status:proposed-for-review\n  Scenario: A source with every outcome selected is composed whole\n    Given the capital intensity source, each outcome with its selection\n    When it is compiled and composed\n    Then its declaration carries its digest\n    And it ends COMPOSED\n\n    Examples: the fixtures that prove it\n      | fixture                             |\n      | The capital intensity source, whole |\n\n  @scenario:incomplete @status:proposed-for-review\n  Scenario: An outcome with no selection leaves it incomplete\n    Given the same source with its heavy outcome left unselected\n    When it is compiled and composed\n    Then it ends INCOMPLETE\n\n    Examples: the fixtures that prove it\n      | fixture                                 |\n      | The same source, one outcome unselected |\n\n  @scenario:not-compiled @status:proposed-for-review\n  Scenario: An operator the kernels don't evaluate stops it\n    Given the source written with round, which the kernels don't evaluate\n    When it is compiled\n    Then it ends NOT_COMPILED\n\n    Examples: the fixtures that prove it\n      | fixture                |\n      | The source that rounds |\n"
             },
             {
               "click": "decl:resolve"
@@ -376,7 +376,7 @@
                 "id": "compose-declaration",
                 "title": "Compose a declaration whole",
                 "story": {
-                  "as": "the catalogue's authoring command",
+                  "as": "the catalogue's authoring capability",
                   "want": "a capability's SEJ compiled and its declaration composed whole",
                   "soThat": "what the estate stores is complete, and named by its digest"
                 },
@@ -1335,7 +1335,7 @@
     },
     {
       "id": "check",
-      "title": "Check it, then bind the command",
+      "title": "Check it, then bind the capability",
       "beats": [
         {
           "id": "checks",
@@ -1348,7 +1348,7 @@
         },
         {
           "id": "bind",
-          "say": "Now the expression of the command's call step names the new capability as its provider. So it arrives in that step's slot through its port, drawn before and after, and the command is pinned to its digest.",
+          "say": "Now the expression of the catalogue capability's call step names the new capability as its provider. So it arrives in that step's slot through its port, drawn before and after, and the catalogue capability is pinned to its digest.",
           "do": [
             {
               "click": "decl:tab:bind"
@@ -1361,7 +1361,7 @@
                 "step": "compose",
                 "provider": "compose-declaration"
               },
-              "note": "The capability arrives in the command’s call slot through its own request port."
+              "note": "The capability arrives in the catalogue capability’s call slot through its own request port."
             }
           ]
         },
@@ -1376,7 +1376,7 @@
         },
         {
           "id": "reveal",
-          "say": "Open the command's circuit and click its compose step. It holds no expression of its own, so what it's bound with is revealed in colour, the call to the capability that isn't served yet.",
+          "say": "Open the catalogue capability's circuit and click its compose step. It holds no expression of its own, so what it's bound with is revealed in colour, the call to the capability that isn't served yet.",
           "do": [
             {
               "click": "act:open"
@@ -1394,7 +1394,7 @@
       "beats": [
         {
           "id": "changes",
-          "say": "The change set holds the new capability and the command's revised circuit.",
+          "say": "The change set holds the new capability and the catalogue capability's revised circuit.",
           "do": [
             {
               "click": "top:changes"
@@ -1412,7 +1412,7 @@
         },
         {
           "id": "activated",
-          "say": "Activated. Every fixture of every command passes, the three of the new capability and the one the command gained included.",
+          "say": "Activated. Every fixture of every capability passes, the three of the new capability and the one the catalogue capability gained included.",
           "do": [
             {
               "click": "act:activate"
@@ -1427,7 +1427,7 @@
       "beats": [
         {
           "id": "again",
-          "say": "Back on the need, run it again on the same fixture. The compose step now calls the declared capability, and the command ends authored.",
+          "say": "Back on the need, run it again on the same fixture. The compose step now calls the declared capability, and the catalogue capability ends authored.",
           "do": [
             {
               "click": "view:consumer"
@@ -1454,7 +1454,7 @@
         },
         {
           "id": "served",
-          "say": "The capability is declared and served, and the command runs to a real outcome. The need is met.",
+          "say": "The capability is declared and served, and the catalogue capability runs to a real outcome. The need is met.",
           "do": [
             {
               "click": "view:consumer"

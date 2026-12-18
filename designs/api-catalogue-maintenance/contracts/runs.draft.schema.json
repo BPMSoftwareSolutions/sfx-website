@@ -2,7 +2,7 @@
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "$id": "https://www.sidefx.io/designs/api-catalogue-maintenance/runs.draft.json",
  "title": "The publisher's runs, as the run store keeps them",
- "description": "What scripts/runs-read.mjs reads with published GETs, under the owner's session: every run of publish-host-capabilities since a day, each with what its receipt says it did (null when it has none), and the observations of the last two activations, each fixture by command, ordinal and the authority revision it ran under, its outcome named and digested.",
+ "description": "What scripts/runs-read.mjs reads with published GETs, under the owner's session: every run of publish-host-capabilities since a day, each with what its receipt says it did (null when it has none), and the observations of the last two activations, each fixture by capability, ordinal and the authority revision it ran under, its outcome named and digested.",
  "type": "object",
  "additionalProperties": false,
  "required": [

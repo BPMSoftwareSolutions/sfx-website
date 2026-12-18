@@ -3,7 +3,7 @@
   "id": "publish-several",
   "short": "Several at once",
   "title": "Several at once: the Foundry's six, two of them sent first and four kept staged",
-  "about": "The Foundry's three source commands and their three twins, staged as written. The person picks what goes together: the list pair first (list-source-repositories and its twin, the twin's fixture proving the command), published as one candidate while the other four stay staged, then the four as the next. Each request carries only its own documents, and each plan verifies only what its change touches.",
+  "about": "The Foundry's three source capabilities and their three twins, staged as written. The person picks what goes together: the list pair first (list-source-repositories and its twin, the twin's fixture proving the capability), published as one candidate while the other four stay staged, then the four as the next. Each request carries only its own documents, and each plan verifies only what its change touches.",
   "covers": ["stage", "pick", "request", "publish", "plan", "activate", "cost"],
   "start": { "basis": 83 },
   "chapters": [
@@ -11,9 +11,9 @@
       "id": "stage",
       "title": "Stage all six",
       "beats": [
-        { "id": "drafts", "say": "The Foundry wrote six documents: three source commands, each with a twin that proves it with GitHub's answer recorded. Here's the first, list-source-repositories, and its twin is one tile over.", "do": [{ "click": "draft:list-source-repositories" }] },
+        { "id": "drafts", "say": "The Foundry wrote six documents: three source capabilities, each with a twin that proves it with GitHub's answer recorded. Here's the first, list-source-repositories, and its twin is one tile over.", "do": [{ "click": "draft:list-source-repositories" }] },
         { "id": "all", "say": "Stage all six as written. Nothing is sent yet: staging only lines them up against generation 83.", "do": [{ "click": "pub:stageAll" }] },
-        { "id": "request", "say": "If all six went now, the request would carry six documents and three fixtures, and nothing of the other seventy-seven commands.", "do": [{ "hover": "tile:r-request" }] }
+        { "id": "request", "say": "If all six went now, the request would carry six documents and three fixtures, and nothing of the other seventy-seven capabilities.", "do": [{ "hover": "tile:r-request" }] }
       ]
     },
     {

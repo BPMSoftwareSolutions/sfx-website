@@ -3,7 +3,7 @@
  * The read-by-rule review, put together for the pages (data/catalogue.json, contract catalogue.draft): how the API catalogue meets the
  * frontend kernel's need, read-by-rule. Everything it can work out it works out here, from what the design holds, never typed:
  *
- *   - the commands reviewed, as their SEJ (data/commands, circuit maintenance's SEJ source contract), with their fixtures' inputs and
+ *   - the capabilities reviewed, as their SEJ (data/commands, circuit maintenance's SEJ source contract), with their fixtures' inputs and
  *     answers composed by reference ($file, $read, $measured, $verified, $selected, $answer) from the coding agent's copy of the console,
  *     the reading by rule and the writer, so a fixture names the clock's bytes and never copies them;
  *   - the parser's declarations, in order, each definition's references filled ($parser, $file, $folder, $program, $contract, $digest) and
@@ -59,7 +59,7 @@ export function catalogueOf(ajv, o) {
   const member = C.declarations.find((/** @type {any} */ d) => d.id === 'acorn-v1');
   const artifacts = { archive: folderOf(member.definition.artifacts.archive.$folder), member: fileOf(member.definition.artifacts.member.$file) };
 
-  // The commands, as their SEJ; a provider's contract is named by command/provider/request|answer.
+  // The capabilities, as their SEJ; a provider's contract is named by command/provider/request|answer.
   /** @type {Record<string, any>} */
   const raw = Object.fromEntries(C.commands.map((/** @type {string} */ id) => [id, mine(`data/commands/${id}.json`)]));
   const contractOf = (/** @type {string} */ ref) => { const [cmd, prov, side] = ref.split('/'); const p = raw[cmd]?.providers?.find((/** @type {any} */ x) => x.id === prov); if (!p?.[side]) throw new Error(`catalogue: no contract ${ref}`); return { title: p[side].title ?? `${prov}-${side}`, digest: sha256(canonical(p[side])) }; };
@@ -154,8 +154,8 @@ export function catalogueOf(ajv, o) {
   const pick = (/** @type {any} */ o, /** @type {string[]} */ ks) => Object.fromEntries(ks.map((k) => [k, o[k]]));
 
   // Activation, worked out from what the review holds. A generation is what it adds over the one before it, each by kind, id and digest, and
-  // its digest covers that and the one before: 57 is the selection its receipt records; 58 adds the parser's declarations, the child command
-  // and the rules at authority 3, so the child is active before the parent calls it; 59 adds the reader at revision 2, the command revised
+  // its digest covers that and the one before: 57 is the selection its receipt records; 58 adds the parser's declarations, the child capability
+  // and the rules at authority 3, so the child is active before the parent calls it; 59 adds the reader at revision 2, the capability revised
   // with it, and the consumer's 25 cases.
   const G = C.generations, A = C.activation, parent = commands[C.commands[0]], child = commands[C.commands[1]], rules = sha256(canonical(o.mechanics));
   const generationOf = (/** @type {number} */ n, /** @type {string} */ previous, /** @type {any[]} */ adds) => ({ n, previous, adds, digest: sha256(canonical({ n, previous, adds })) });
@@ -186,7 +186,7 @@ export function catalogueOf(ajv, o) {
     { kind: 'COMMAND', id: A.together.id, selects: { mapping: C.mapping.id, authority: C.mapping.authority, digest: rules }, digest: sha256(canonical({ id: A.together.id, selects: { mapping: C.mapping.id, authority: C.mapping.authority, digest: rules } })) },
     { kind: 'CASES', id: C.consumer.id, count: cases.length, digest: sha256(canonical(cases.map((c) => ({ position: c.position, input: c.input, answer: c.answer })))) },
   ]);
-  // The activation run's observation of each case, in the candidate generation, by command and fixture position; each case is paired with its own.
+  // The activation run's observation of each case, in the candidate generation, by capability and fixture position; each case is paired with its own.
   const runOf = (/** @type {any} */ x) => `run-${sha256(canonical(x)).slice(7, 19)}`;
   const observations = cases.map((c) => ({ generation: G.candidate.n, command: parent.id, position: c.position, file: c.file, revision: c.revision, run: runOf({ generation: G.candidate.n, command: parent.id, position: c.position }), input: c.input, answer: c.answer }));
   const pairs = cases.map((c) => { const ob = observations.filter((x) => x.command === parent.id && x.position === c.position); return { ...c, observed: ob[0] ?? null, same: ob.length === 1 && ob[0].generation === G.candidate.n && ob[0].input === c.input && ob[0].answer === c.answer }; });
@@ -196,7 +196,7 @@ export function catalogueOf(ajv, o) {
   const childIn58 = g58.adds.find((/** @type {any} */ x) => x.id === child.id);
   const calls = parent.steps.filter((/** @type {any} */ s) => s.provider);
   const activation = { ...A, generations: [g57, g58, g59], pairs, observations, receipt: receipt59, fresh, calls: calls.map((/** @type {any} */ s) => ({ step: s.name, provider: s.provider, added: s.provider === child.id })) };
-  // What the activation's own command composes its fixtures from, by reference ($activation): the change as reviewed (the generation it was
+  // What the activation's own capability composes its fixtures from, by reference ($activation): the change as reviewed (the generation it was
   // reviewed against, the child's records, the reader's staged revision and the consumer's cases, each with the answer it expects), and each
   // provider's answer as the catalogue gives it. A case read differently is the clock's default request bringing back another case's answer;
   // a fresh read that finds the child's generation is the receipt's generation not found.
@@ -226,7 +226,7 @@ export function catalogueOf(ajv, o) {
 
 
 
-  // Is the provider there: the verification is a capability's run. The catalogue's own command (C.checks), given what the inspection
+  // Is the provider there: the verification is a capability's run. The catalogue's own capability (C.checks), given what the inspection
   // recorded, reads the selection, its receipt and a provider known to be there through their providers, compares them four ways and decides
   // by the review's table; its fixtures' answers are composed by reference from the records read above, never copied. Its ties stand on its
   // circuit: each end is the part that holds the value (the inspection given, the selection, the receipt, the lookup, the comparison, the
@@ -264,7 +264,7 @@ export function catalogueOf(ajv, o) {
   const g = check.examples[0].given[check.given[0].name], facts = valueOf('compare');
   const decided = C.decision.find((/** @type {any} */ d) => (d.reported === '*' || d.reported === g.reported) && Object.entries(d.if).every(([k, v]) => facts[k] === v));
   /**
-   * A verification board, driven by its command's fixtures: every fixture runs through the kernel, and each tie's two expressions are read off
+   * A verification board, driven by its capability's fixtures: every fixture runs through the kernel, and each tie's two expressions are read off
    * that run by the kernels' evaluator (the given, each step's value by its name, each call's request and resolution under calls, and the
    * records the board names); the step a tie waits for is the last step either reads or its ends stand on, and a tie whose step the run never
    * reached waits. The words, ends and order are the board's data; the fixture the board opens on (else the first) gives its values.
@@ -331,7 +331,7 @@ export function catalogueOf(ajv, o) {
   ]);
   const trace = { ...T, file: clock.name, digest: clock.digest, bytes: clock.bytes, code: lines.slice(Math.max(0, T.line - 5), T.line + 3).join('\n'), from: Math.max(1, T.line - 4), text, found: found.map((/** @type {any} */ f) => ({ ...f, template: templateOf(f.rule) })), forms, all, expression: step.expression, evals: tried, rivalText, outer: outer.rule, steps: src.steps.map((/** @type {any} */ s) => s.name), tells: tells?.id ?? null, rules: o.mechanics.writes.revisions.find((/** @type {any} */ r) => r.n === T.revision) };
 
-  // Every verification board is its command's fixtures, every tie read off the run of whichever is shown, from the records the review keeps:
+  // Every verification board is its capability's fixtures, every tie read off the run of whichever is shown, from the records the review keeps:
   // which parser runs, whether it read the file and the parser declared, on the child's own circuit; the inspection on its verification's.
   const kept = {
     decision: C.decision, bound: B, profile, program: { digest: program.digest },

@@ -366,9 +366,9 @@
         "says": "Saved evidence for each mistake the review must reveal: a lookup that always says the same, a missing last page, the wrong profile, the wrong bytes, a reused answer and a copied expectation."
       }
     ],
-    "commandsHead": "The commands, as their SEJ",
+    "commandsHead": "The capabilities, as their SEJ",
     "commandsCols": [
-      "Command",
+      "Capability",
       "Steps",
       "Outcomes",
       "Fixtures through the kernel"
@@ -619,7 +619,7 @@
     },
     "circuit": {
       "head": "The scenario circuit",
-      "about": "Drawn by the shared engine from each command’s SEJ. Press any part to see its SEJ and its piece of the spec. The Node kernel stands over every provider; the parser’s port goes to the bound provider by its profile.",
+      "about": "Drawn by the shared engine from each capability’s SEJ. Press any part to see its SEJ and its piece of the spec. The Node kernel stands over every provider; the parser’s port goes to the bound provider by its profile.",
       "reveal": "Its SEJ and its spec",
       "close": "Close",
       "bound": "Bound through {port} · profile {profile} · {digest}…",

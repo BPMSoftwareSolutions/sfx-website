@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://www.sidefx.io/designs/coding-agent/needs.draft.json",
   "title": "What the build needs from the platform, and where each lands",
-  "description": "What the screens need from the backend, from what the conversation lets a person do, never from what the backend does today; the backend team decides how each is met. Each is a command the API capability catalogue publishes (answered by its route when it only reads, admitted through POST /runs when it changes something) or a change: what the identity database keeps, what OV3 does, or the app's routing. Never an sfx-api operation. A need circuit maintenance already records is named by its ID (shared, or a need's shares) and read there. `seen` names scene#beat; `today` names the app's source that does it today where the design doesn't draw it yet. Draft: the design's, never shipped.",
+  "description": "What the screens need from the backend, from what the conversation lets a person do, never from what the backend does today; the backend team decides how each is met. Each is a capability the API capability catalogue publishes (a synchronous query on its route when it only reads, a command admitted as a run through POST /runs when it changes something) or a change: what the identity database keeps, what OV3 does, or the app's routing. Never an sfx-api operation. A need circuit maintenance already records is named by its ID (shared, or a need's shares) and read there. `seen` names scene#beat; `today` names the app's source that does it today where the design doesn't draw it yet. Draft: the design's, never shipped.",
   "type": "object",
   "additionalProperties": false,
   "required": ["$schema", "about", "needs", "shared"],
@@ -22,6 +22,18 @@
           "command": { "$ref": "#/$defs/id" },
           "where": { "enum": ["catalogue", "identity", "agent", "app"] },
           "via": { "type": "string", "minLength": 1 },
+          "operation": {
+            "type": "object",
+            "description": "How the screen invokes the capability, as the product contract gives every operation its four characteristics.",
+            "additionalProperties": false,
+            "required": ["intent", "mode", "history", "result"],
+            "properties": {
+              "intent": { "enum": ["query", "command"] },
+              "mode": { "enum": ["synchronous", "asynchronous"] },
+              "history": { "enum": ["transient", "durable"] },
+              "result": { "enum": ["response", "stream", "retrieval"] }
+            }
+          },
           "word": { "type": "string", "minLength": 1 },
           "what": { "type": "string", "minLength": 1 },
           "shares": { "$ref": "#/$defs/id" },
@@ -30,8 +42,8 @@
         },
         "anyOf": [{ "required": ["seen"] }, { "required": ["today"] }],
         "if": { "properties": { "kind": { "const": "command" } } },
-        "then": { "required": ["command", "via"], "properties": { "where": { "const": "catalogue" } } },
-        "else": { "not": { "anyOf": [{ "required": ["command"] }, { "required": ["via"] }] } }
+        "then": { "required": ["command", "via", "operation"], "properties": { "where": { "const": "catalogue" } } },
+        "else": { "not": { "anyOf": [{ "required": ["command"] }, { "required": ["via"] }, { "required": ["operation"] }] } }
       }
     },
     "shared": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/id" } }

@@ -1,6 +1,6 @@
 {
  "$schema": "../contracts/runs.draft.schema.json",
- "about": "The publisher runs the run store retains for the owner, read by scripts/runs-read.mjs with published GETs: each run by its ID, when it was admitted and completed, its state, and what its receipt says it did; a run with no receipt as the store keeps it. And the observations of the last two activations read, each fixture by its command, ordinal and authority revision, its outcome named and digested.",
+ "about": "The publisher runs the run store retains for the owner, read by scripts/runs-read.mjs with published GETs: each run by its ID, when it was admitted and completed, its state, and what its receipt says it did; a run with no receipt as the store keeps it. And the observations of the last two activations read, each fixture by its capability, ordinal and authority revision, its outcome named and digested.",
  "source": {
   "file": "designs/api-catalogue-maintenance/scripts/runs-read.mjs",
   "origin": "https://api-staging.sidefx.io/sfx/v1",

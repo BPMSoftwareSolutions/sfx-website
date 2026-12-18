@@ -3,7 +3,7 @@
   "id": "publish-cost",
   "short": "What it costs",
   "title": "What it costs, always in view: the same change as the store made it, and as one capability",
-  "about": "Generation 83 revised one command, parse-frontend-syntax: its publication (01969a2a) took 269 seconds and its activation (bf867706) ran all ninety-six fixtures in 535. Their v1 receipts carry no cost, so what they wrote is not available yet, and an activation of ninety-six fixtures is outside the activation objective. From generation 82, the same revision is sent the new way: the request carries that one document and its seventeen fixtures, the plan runs its seventeen and the few whose evidence calls for it, and each receipt's figures are judged by their objectives beside those two runs. Then a small change, for the scale: cost grows with the change, never with the catalogue.",
+  "about": "Generation 83 revised one capability, parse-frontend-syntax: its publication (01969a2a) took 269 seconds and its activation (bf867706) ran all ninety-six fixtures in 535. Their v1 receipts carry no cost, so what they wrote is not available yet, and an activation of ninety-six fixtures is outside the activation objective. From generation 82, the same revision is sent the new way: the request carries that one document and its seventeen fixtures, the plan runs its seventeen and the few whose evidence calls for it, and each receipt's figures are judged by their objectives beside those two runs. Then a small change, for the scale: cost grows with the change, never with the catalogue.",
   "covers": ["cost", "revise", "request", "publish", "plan", "activate"],
   "start": { "basis": 82 },
   "chapters": [
@@ -11,8 +11,8 @@
       "id": "today",
       "title": "The same change, today",
       "beats": [
-        { "id": "whole-publish", "say": "Generation 83 changed one command, parse-frontend-syntax. Publishing it the whole-catalogue way took four and a half minutes. Its receipt doesn't say what it wrote, so the objective can't judge it yet: not available yet.", "do": [{ "click": "run:01969a2a-7e4b-1f0b-a649-f55487f4f398" }, { "hover": "tile:cost-time" }] },
-        { "id": "whole-activate", "say": "And activating it ran all ninety-six fixtures in the catalogue: almost nine minutes, for one command. That's outside the activation objective, which is for ten fixtures or fewer.", "do": [{ "click": "run:bf867706-1a6b-ed92-76e0-e8269a52e014" }, { "hover": "tile:cost-scope" }] }
+        { "id": "whole-publish", "say": "Generation 83 changed one capability, parse-frontend-syntax. Publishing it the whole-catalogue way took four and a half minutes. Its receipt doesn't say what it wrote, so the objective can't judge it yet: not available yet.", "do": [{ "click": "run:01969a2a-7e4b-1f0b-a649-f55487f4f398" }, { "hover": "tile:cost-time" }] },
+        { "id": "whole-activate", "say": "And activating it ran all ninety-six fixtures in the catalogue: almost nine minutes, for one capability. That's outside the activation objective, which is for ten fixtures or fewer.", "do": [{ "click": "run:bf867706-1a6b-ed92-76e0-e8269a52e014" }, { "hover": "tile:cost-scope" }] }
       ]
     },
     {
@@ -20,7 +20,7 @@
       "title": "Sent as one capability",
       "beats": [
         { "id": "draft", "say": "Here's that same revision, as a draft against generation 82: the document generation 83 holds, and its seventeen fixtures.", "do": [{ "click": "draft:parse-frontend-syntax" }] },
-        { "id": "stage", "say": "Stage it. This change is big: its fixtures are most of the catalogue's bytes. The request carries exactly that, and nothing of the other seventy-six commands.", "do": [{ "click": "pub:stage" }] },
+        { "id": "stage", "say": "Stage it. This change is big: its fixtures are most of the catalogue's bytes. The request carries exactly that, and nothing of the other seventy-six capabilities.", "do": [{ "click": "pub:stage" }] },
         { "id": "publish", "say": "Publish. It's delivered to the kernel once, and it's written by digest.", "do": [{ "click": "pub:publish" }] },
         { "id": "cost", "say": "Here's what it cost: about forty seconds from admission, against four and a half minutes for the same change. It wrote almost five megabytes, more than the publish objective covers, so its time isn't judged by it. Its one delivery is nowhere near the kernel's limit.", "do": [{ "click": "tile:g-publish" }, { "hover": "tile:cost-time" }] },
         { "id": "before", "say": "Before admission, though, about fifty seconds. The request carries that document and its seventeen fixtures, almost five megabytes, through the API host, and the person waits through it. Uploading new bodies by digest before the run is the publisher's option for that.", "do": [{ "hover": "tile:cost-before" }] }
@@ -30,7 +30,7 @@
       "id": "verify",
       "title": "Verified as one capability",
       "beats": [
-        { "id": "plan", "say": "Its plan: the seventeen fixtures of the command that changed, and the few whose evidence or dependencies call for it. The rest is reused from generation 82's activation.", "do": [{ "click": "pub:plan" }, { "click": "tie:4" }] },
+        { "id": "plan", "say": "Its plan: the seventeen fixtures of the capability that changed, and the few whose evidence or dependencies call for it. The rest is reused from generation 82's activation.", "do": [{ "click": "pub:plan" }, { "click": "tie:4" }] },
         { "id": "activate", "say": "Activate.", "do": [{ "click": "pub:activate" }] },
         { "id": "receipt", "say": "A minute and a half, against almost nine minutes. The activation objective is for ten fixtures or fewer, and this one ran more, so its time is outside it: not verified, and never drawn as holding.", "do": [{ "click": "pub:receipt" }, { "hover": "tile:cost-scope" }] },
         { "id": "memory", "say": "It held a few megabytes at once, judged against the eight gigabytes the Pod requests. The whole catalogue's activation held nine, past it.", "do": [{ "hover": "tile:cost-memory" }] }

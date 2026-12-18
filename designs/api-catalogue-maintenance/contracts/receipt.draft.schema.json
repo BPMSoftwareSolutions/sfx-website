@@ -297,7 +297,7 @@
   },
   "findings": {
    "type": "array",
-   "description": "What a fresh run found on a command this change did not touch: shown, never blocking the change.",
+   "description": "What a fresh run found on a capability this change did not touch: shown, never blocking the change.",
    "items": {
     "type": "object",
     "additionalProperties": false,

@@ -178,7 +178,7 @@
         },
         {
           "id": "conflicted",
-          "say": "Publish. Refused: the pointer moved to 85, and 85 added read-source-file, which they change too. That's the conflict, named on the command.",
+          "say": "Publish. Refused: the pointer moved to 85, and 85 added read-source-file, which they change too. That's the conflict, named on the catalogue capability.",
           "do": [
             {
               "click": "pub:publish"

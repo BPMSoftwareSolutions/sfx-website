@@ -2,8 +2,8 @@
   "$schema": "../../contracts/scene.draft.schema.json",
   "id": "declare-sandbox",
   "short": "Declare: sandbox",
-  "title": "Author the sandbox behind run code on examples, so the command can safely evaluate supplied code",
-  "about": "The second hard part. Run code on examples is served, and what it calls is a sandbox the catalogue doesn't declare: run in sandbox, which runs a file in its own language on each example with no network, every outside call answered by the example, and keeps what each example returned or raised under the file's digest and the runtime. Run the command on its fixture and it holds. Author the capability here, check it, pin the command to it by digest, stage, publish and activate. Run the command again and it ends returned.",
+  "title": "Author the sandbox behind run code on examples, so the catalogue capability can safely evaluate supplied code",
+  "about": "The second hard part. Run code on examples is served, and what it calls is a sandbox the catalogue doesn't declare: run in sandbox, which runs a file in its own language on each example with no network, every outside call answered by the example, and keeps what each example returned or raised under the file's digest and the runtime. Run the catalogue capability on its fixture and it holds. Author the capability here, check it, pin the catalogue capability to it by digest, stage, publish and activate. Run the catalogue capability again and it ends returned.",
   "covers": [
     "declare",
     "fixture",
@@ -2498,7 +2498,7 @@
     },
     {
       "id": "check",
-      "title": "Check it, then bind the command",
+      "title": "Check it, then bind the capability",
       "beats": [
         {
           "id": "checks",
@@ -2511,7 +2511,7 @@
         },
         {
           "id": "bind",
-          "say": "Now the expression of the command's call step names the new capability as its provider. So it arrives in that step's slot through its port, drawn before and after, and the command is pinned to its digest.",
+          "say": "Now the expression of the catalogue capability's call step names the new capability as its provider. So it arrives in that step's slot through its port, drawn before and after, and the catalogue capability is pinned to its digest.",
           "do": [
             {
               "click": "decl:tab:bind"
@@ -2524,7 +2524,7 @@
                 "step": "call",
                 "provider": "run-in-sandbox"
               },
-              "note": "The capability arrives in the command’s call slot through its own request port."
+              "note": "The capability arrives in the catalogue capability’s call slot through its own request port."
             }
           ]
         },
@@ -2539,7 +2539,7 @@
         },
         {
           "id": "reveal",
-          "say": "Open the command's circuit and click its prepare step. The expression that composes its request is revealed in colour, and the call after it still goes to a capability that isn't served.",
+          "say": "Open the catalogue capability's circuit and click its prepare step. The expression that composes its request is revealed in colour, and the call after it still goes to a capability that isn't served.",
           "do": [
             {
               "click": "act:open"
@@ -2557,7 +2557,7 @@
       "beats": [
         {
           "id": "changes",
-          "say": "The change set holds the new capability and the command's revised circuit.",
+          "say": "The change set holds the new capability and the catalogue capability's revised circuit.",
           "do": [
             {
               "click": "top:changes"
@@ -2575,7 +2575,7 @@
         },
         {
           "id": "activated",
-          "say": "Activated. Every fixture of every command passes, the two of the new capability and the one the command gained included.",
+          "say": "Activated. Every fixture of every capability passes, the two of the new capability and the one the catalogue capability gained included.",
           "do": [
             {
               "click": "act:activate"
@@ -2590,7 +2590,7 @@
       "beats": [
         {
           "id": "again",
-          "say": "Back on the need, run it again on the same fixture. The call now reaches the declared sandbox, and the command ends returned, carrying seven examples that returned and one that raised.",
+          "say": "Back on the need, run it again on the same fixture. The call now reaches the declared sandbox, and the catalogue capability ends returned, carrying seven examples that returned and one that raised.",
           "do": [
             {
               "click": "view:consumer"
@@ -2617,7 +2617,7 @@
         },
         {
           "id": "served",
-          "say": "The sandbox is declared and served, and the command runs to a real outcome. The need is met.",
+          "say": "The sandbox is declared and served, and the catalogue capability runs to a real outcome. The need is met.",
           "do": [
             {
               "click": "view:consumer"

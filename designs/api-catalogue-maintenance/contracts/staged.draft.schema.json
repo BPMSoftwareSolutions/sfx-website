@@ -1,8 +1,8 @@
 {
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "$id": "https://www.sidefx.io/designs/api-catalogue-maintenance/staged.draft.json",
- "title": "The commands staged to publish",
- "description": "What scripts/staged-read.mjs reads from the change form the tool that wrote them left: each document whole (its fixtures apart, as the catalogue keeps a command's fixtures beside its document), named by the digest of its compact JSON and its size, its route and its outline; and, for each command that has a twin, a fixture of its own carried beside its document, the twin's recorded answers mocked at the command's own ports.",
+ "title": "The capabilities staged to publish",
+ "description": "What scripts/staged-read.mjs reads from the change form the tool that wrote them left: each document whole (its fixtures apart, as the catalogue keeps a capability's fixtures beside its document), named by the digest of its compact JSON and its size, its route and its outline; and, for each capability that has a twin, a fixture of its own carried beside its document, the twin's recorded answers mocked at the capability's own ports.",
  "type": "object",
  "additionalProperties": false,
  "required": [
@@ -74,7 +74,7 @@
         "type": "null"
        }
       ],
-      "description": "The command a twin proves, or null."
+      "description": "The capability a twin proves, or null."
      },
      "document": {
       "type": "object",

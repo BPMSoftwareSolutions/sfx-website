@@ -48,7 +48,7 @@ SELECT ea.execution_authority_id AS authority, n.namespace_id AS ns, eav.definit
   JOIN model.execution_authority ea ON ea.execution_authority_pk = eav.execution_authority_pk JOIN model.identity_namespace n ON n.namespace_pk = ea.namespace_pk
   WHERE eo.operation_kind = N'invoke-port' AND opi.execution_operation_pk IS NULL ORDER BY ea.execution_authority_id, eo.ordinal;`);
 
-// The catalogue's capabilities the estate declares too: the catalogue's kept commands (designs/api-catalogue-maintenance/data/catalogue.json,
+// The catalogue's capabilities the estate declares too: the catalogue's kept capabilities (designs/api-catalogue-maintenance/data/catalogue.json,
 // read as a file), looked up in the estate by name.
 const commands = JSON.parse(fs.readFileSync(path.join(DESIGN, '../api-catalogue-maintenance/data/catalogue.json'), 'utf8')).commands.map((/** @type {any} */ c) => c.id);
 const [both] = await read(`SET NOCOUNT ON; ${DECL} ${CUR} SELECT capability_id AS id FROM cur WHERE capability_id IN (${commands.map((/** @type {string} */ c) => `N'${c.replace(/'/g, "''")}'`).join(', ')}) ORDER BY capability_id;`);

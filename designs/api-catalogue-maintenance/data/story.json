@@ -2,7 +2,7 @@
   "$schema": "../contracts/story.draft.schema.json",
   "about": "The review page's words and what it shows: the scenes in order, the screens each passes through (drawn from the scene's own replay, never pictures), what you maintain and where, and what is sfx-api's and what is the design's.",
   "title": "API catalogue maintenance",
-  "lede": "Keeping the API's capability catalogue, and everything else the platform runs on, from sfx-platform. The catalogue: what it serves, every generation and the pointer, each command down to its circuit, and the publisher's lifecycle. Then the engineering: the estate's SQL and the identity database's, the infrastructure, the credentials, the declarations and the releases, every change made on this screen with its preflight, its apply and its record.",
+  "lede": "Keeping the API's capability catalogue, and everything else the platform runs on, from sfx-platform. The catalogue: what it serves, every generation and the pointer, each capability down to its circuit, and the publisher's lifecycle. Then the engineering: the estate's SQL and the identity database's, the infrastructure, the credentials, the declarations and the releases, every change made on this screen with its preflight, its apply and its record.",
   "how": [
     {
       "glyph": "stages",
@@ -12,8 +12,8 @@
       "glyph": "timeline",
       "text": "Every generation in the order it was published, the pointer on the active one, each rollback drawn back to where it returned."
     },
-    { "glyph": "route", "text": "Each command by domain, a chip with its route, its callers and its own blueprint; open one to its circuit and try it." },
-    { "glyph": "publish", "text": "Stage a fixture, a route or a new command; publish the change set as a candidate; activate it, or roll back." },
+    { "glyph": "route", "text": "Each capability by domain, a chip with its route, its callers and its own blueprint; open one to its circuit and try it." },
+    { "glyph": "publish", "text": "Stage a fixture, a route or a new capability; publish the change set as a candidate; activate it, or roll back." },
     {
       "glyph": "assembly",
       "text": "Below the catalogue, the engineering: open an area to change a stored procedure whole, plan infrastructure, store a credential, open a declaration or release sfx-api. Each change is checked here, preflighted, staged and applied on its own, and what the backend must add is drawn on the step that needs it."
@@ -77,7 +77,7 @@
       "scene": "catalogue",
       "after": "overview",
       "title": "The catalogue",
-      "note": "Its circuits, its generations with the pointer, its commands by domain and the host, the catalogue's tiles beneath."
+      "note": "Its circuits, its generations with the pointer, its capabilities by domain and the host, the catalogue's tiles beneath."
     },
     {
       "scene": "catalogue",
@@ -88,20 +88,20 @@
     {
       "scene": "catalogue",
       "after": "try",
-      "title": "A command's circuit, tried",
+      "title": "A capability's circuit, tried",
       "note": "list-ontology-reviews down to its circuit, the run lit through it."
     },
     {
       "scene": "catalogue",
       "after": "shadow",
-      "title": "A new command, its refusal shown before it is staged",
+      "title": "A new capability, its refusal shown before it is staged",
       "note": "POST /runs is the image's own: the editor names the refusal its activation would meet."
     },
     {
       "scene": "catalogue",
       "after": "activated",
       "title": "Activated",
-      "note": "Generation 21 active: every command compiled, both fixtures held, the pointer moved."
+      "note": "Generation 21 active: every capability compiled, both fixtures held, the pointer moved."
     },
     { "scene": "catalogue", "after": "rolled-back", "title": "Rolled back", "note": "The pointer back on 20, the rollback drawn from 21." },
     {
@@ -253,14 +253,14 @@
     {
       "scene": "real-prices",
       "after": "route",
-      "title": "A command that reads Google’s prices",
+      "title": "A capability that reads Google’s prices",
       "note": "read-gcp-sku-prices answering from the estate’s http-exchange, on GET /gcp/prices, with nothing that would refuse it."
     },
     {
       "scene": "real-prices",
       "after": "activated",
-      "title": "Both commands served",
-      "note": "The generation that adds read-gcp-sku-prices and estimate-gcp-cost, activated: every command compiled, both fixtures held, the pointer moved."
+      "title": "Both capabilities served",
+      "note": "The generation that adds read-gcp-sku-prices and estimate-gcp-cost, activated: every capability compiled, both fixtures held, the pointer moved."
     },
     {
       "scene": "real-prices",
@@ -283,8 +283,8 @@
     {
       "scene": "agent-conversations",
       "after": "list",
-      "title": "A command made from a need",
-      "note": "The New command editor filled from the data, with the fixture from the coding agent’s own example in colour and the beat it comes from."
+      "title": "A capability made from a need",
+      "note": "The New capability editor filled from the data, with the fixture from the coding agent’s own example in colour and the beat it comes from."
     },
     {
       "scene": "agent-conversations",
@@ -319,7 +319,7 @@
     {
       "scene": "declare-compose",
       "after": "gap",
-      "title": "A command that holds",
+      "title": "A capability that holds",
       "note": "author-capability run on its fixture holds at its compose step: the capability it calls isn't declared."
     },
     {
@@ -331,19 +331,19 @@
     {
       "scene": "declare-compose",
       "after": "bind",
-      "title": "The command pinned by digest",
-      "note": "The command's circuit before and after, at each pointer that changed, with the expression worked out again on the fixture."
+      "title": "The capability pinned by digest",
+      "note": "The capability's circuit before and after, at each pointer that changed, with the expression worked out again on the fixture."
     },
     {
       "scene": "declare-compose",
       "after": "served",
-      "title": "The command run again",
+      "title": "The capability run again",
       "note": "author-capability on the same fixture, now ending authored through the declared capability."
     },
     {
       "scene": "declare-sandbox",
       "after": "gap",
-      "title": "A command that holds",
+      "title": "A capability that holds",
       "note": "run-code-on-examples run on its fixture holds at its call step: the sandbox it calls isn't declared."
     },
     {
@@ -355,13 +355,13 @@
     {
       "scene": "declare-sandbox",
       "after": "served",
-      "title": "The command run again",
+      "title": "The capability run again",
       "note": "run-code-on-examples on the triage ticket file, ending returned with seven examples returned and one raised."
     },
     {
       "scene": "declare-kernel-evidence",
       "after": "gap",
-      "title": "A command that holds",
+      "title": "A capability that holds",
       "note": "verify run on its fixture holds at its call step: the comparison it calls isn’t declared."
     },
     {
@@ -373,13 +373,13 @@
     {
       "scene": "declare-kernel-evidence",
       "after": "served",
-      "title": "The command run again",
+      "title": "The capability run again",
       "note": "verify on the pickup availability capability, ending returned with the four kernels’ observations in one shape."
     },
     {
       "scene": "declare-groups",
       "after": "gap",
-      "title": "A command that holds",
+      "title": "A capability that holds",
       "note": "read-repository-into-circuits run on the warehouse service holds at its call step: the derivation it calls isn’t declared."
     },
     {
@@ -391,13 +391,13 @@
     {
       "scene": "declare-groups",
       "after": "served",
-      "title": "The command run again",
+      "title": "The capability run again",
       "note": "read-repository-into-circuits on the warehouse service, ending returned with four circuits and the pricing declared once."
     },
     {
       "scene": "declare-application",
       "after": "gap",
-      "title": "A command that holds",
+      "title": "A capability that holds",
       "note": "run-application-on-examples run on its fixture holds at its call step: the check it calls isn’t declared."
     },
     {
@@ -409,13 +409,13 @@
     {
       "scene": "declare-application",
       "after": "served",
-      "title": "The command run again",
+      "title": "The capability run again",
       "note": "run-application-on-examples on the warehouse service, ending returned with all eight orders the same from the service and the circuits."
     },
     {
       "scene": "declare-parity",
       "after": "gap",
-      "title": "A command that holds",
+      "title": "A capability that holds",
       "note": "propose-repository-change run on its fixture holds at its call step: the parity check it calls isn’t declared."
     },
     {
@@ -427,7 +427,7 @@
     {
       "scene": "declare-parity",
       "after": "served",
-      "title": "The command run again",
+      "title": "The capability run again",
       "note": "propose-repository-change on the live circuit viewer, ending returned with all six tests alike and the change written into the repository the code came from."
     },
     {
@@ -458,7 +458,7 @@
       "scene": "publish-one",
       "after": "plan",
       "title": "Its plan, on one board",
-      "note": "Generation 84: what runs fresh and why, what is reused and from which run, each tie numbered and drawn on its command's circuit."
+      "note": "Generation 84: what runs fresh and why, what is reused and from which run, each tie numbered and drawn on its capability's circuit."
     },
     {
       "scene": "publish-one",
@@ -488,7 +488,7 @@
       "scene": "publish-verify",
       "after": "caller",
       "title": "A caller of what is retired",
-      "note": "Generation 85's board: the caller of the retired command verified fresh, and the candidate refused before anything moves."
+      "note": "Generation 85's board: the caller of the retired capability verified fresh, and the candidate refused before anything moves."
     },
     {
       "scene": "publish-verify",
@@ -518,7 +518,7 @@
       "scene": "publish-two-people",
       "after": "which",
       "title": "A conflict, named",
-      "note": "Your teammate's change to a command generation 85 changed: Rebase waits, both changes still staged, the conflict named on the command."
+      "note": "Your teammate's change to a capability generation 85 changed: Rebase waits, both changes still staged, the conflict named on the capability."
     },
     {
       "scene": "publish-failed",
@@ -578,20 +578,20 @@
       "scene": "publish-reach",
       "after": "why",
       "title": "The publisher's floor",
-      "note": "Publish is not reachable at twenty seconds: Read again wrote nothing and took twenty-five from admission, the store's own run, with the line of sfx-platform's record that holds it."
+      "note": "Publish is not reachable at twenty seconds: today's Read again run wrote nothing and took twenty-five from admission, the store's own run, with the line of sfx-platform's record that holds it."
     },
     {
       "scene": "publish-reach",
       "after": "judged",
       "title": "A publication, against what it can reach",
-      "note": "One command published in twenty-six and a half seconds from admission, a second before it: it misses twenty, as the evidence says Publish must through the publisher."
+      "note": "One capability published in twenty-six and a half seconds from admission, a second before it: it misses twenty, as the evidence says Publish must through the publisher."
     }
   ],
   "parts": [
     {
       "glyph": "fixture",
       "word": "A fixture",
-      "does": "Add one to a command: an input and the outcome it ends at. Activation runs every fixture under the candidate.",
+      "does": "Add one to a capability: an input and the outcome it ends at. Activation runs every fixture under the candidate.",
       "beats": [
         ["catalogue", "fixture"],
         ["catalogue", "its-fixture"]
@@ -601,7 +601,7 @@
     {
       "glyph": "route",
       "word": "A route and its callers",
-      "does": "Set the method and path the host answers a command at, and who may call it.",
+      "does": "Set the method and path the host answers a capability at, and who may call it.",
       "beats": [
         ["catalogue", "route"],
         ["retire", "route"],
@@ -611,8 +611,8 @@
     },
     {
       "glyph": "plus",
-      "word": "A new command",
-      "does": "Answer from an estate capability, as the ontology commands do; what would refuse it is shown before it is staged.",
+      "word": "A new capability",
+      "does": "Answer from an estate capability, as the catalogue’s ontology capabilities do; what would refuse it is shown before it is staged.",
       "beats": [
         ["catalogue", "new"],
         ["catalogue", "shadow"],
@@ -622,7 +622,7 @@
     },
     {
       "glyph": "archive",
-      "word": "Retiring a command",
+      "word": "Retiring a capability",
       "does": "Publish and activate a catalogue without it; a later call is refused with CAPABILITY_NOT_DECLARED.",
       "beats": [
         ["retire", "retire"],
@@ -643,7 +643,7 @@
     },
     {
       "glyph": "play",
-      "word": "A command's circuit",
+      "word": "A capability's circuit",
       "does": "Open it, try it, and see each step it takes lit.",
       "beats": [
         ["catalogue", "circuit"],
@@ -831,7 +831,7 @@
       "glyph": "download",
       "word": "Real prices",
       "tone": "green",
-      "does": "Develop the catalogue capabilities that read Google’s prices: a command that answers from the estate’s http-exchange, one that prices the bill with it, their fixtures, then publish and activate. The estimate then reads every Google price, and puts SQL Server on Azure today beside Cloud SQL tomorrow.",
+      "does": "Develop the catalogue capabilities that read Google’s prices: a capability that answers from the estate’s http-exchange, one that prices the bill with it, their fixtures, then publish and activate. The estimate then reads every Google price, and puts SQL Server on Azure today beside Cloud SQL tomorrow.",
       "beats": [
         ["real-prices", "new"],
         ["real-prices", "fixture"],
@@ -855,7 +855,7 @@
       "glyph": "wand",
       "word": "A need, made",
       "tone": "green",
-      "does": "Make it: a command added with its fixtures, a foundation staged, a store opened in SQL whole. Published and activated with the rest.",
+      "does": "Make it: a capability added with its fixtures, a foundation staged, a store opened in SQL whole. Published and activated with the rest.",
       "beats": [
         ["agent-conversations", "list"],
         ["agent-conversations", "script"],
@@ -867,7 +867,7 @@
       "glyph": "basis",
       "word": "A foundation",
       "tone": "green",
-      "does": "An addition to a contract the catalogue publishes, with its fixtures. Activation runs them on every kernel, and every command still has to compile.",
+      "does": "An addition to a contract the catalogue publishes, with its fixtures. Activation runs them on every kernel, and every capability still has to compile.",
       "beats": [
         ["agent-conversations", "checkpoints"],
         ["agent-code", "addition"],
@@ -879,7 +879,7 @@
       "glyph": "compose",
       "word": "A capability authored",
       "tone": "blue",
-      "does": "Author a declaration through the catalogue’s own authoring command; the estate stores it as given, under its digest.",
+      "does": "Author a declaration through the catalogue’s own authoring capability; the estate stores it as given, under its digest.",
       "beats": [
         ["agent-authoring", "writer"],
         ["agent-authoring", "authoring"],
@@ -888,9 +888,9 @@
     },
     {
       "glyph": "wand",
-      "word": "A command's capability, declared",
+      "word": "The capability it calls, declared",
       "tone": "green",
-      "does": "The capability a command calls, begun from its feature spec in the editor, its circuit scaffolded from the spec and its expressions written, previewed on fixtures and checked before anything is staged, then the command pinned to it by digest, published, activated and run again.",
+      "does": "The estate capability it calls, begun from its feature spec in the editor, its circuit scaffolded from the spec and its expressions written, previewed on fixtures and checked before anything is staged, then the catalogue capability pinned to it by digest, published, activated and run again.",
       "beats": [
         ["declare-compose", "gap"],
         ["declare-compose", "open"],
@@ -1009,7 +1009,7 @@
   "real": [
     {
       "glyph": "database",
-      "text": "The catalogue is sfx-api's as its repository keeps it (scripts/read.mjs reads it, read only): each command's document, route, callers and contracts, named by its file and digest; the bootstrap the image keeps; the host's settings; and the record of staging, from which every generation, run and rollback is read."
+      "text": "The catalogue is sfx-api's as its repository keeps it (scripts/read.mjs reads it, read only): each capability's document, route, callers and contracts, named by its file and digest; the bootstrap the image keeps; the host's settings; and the record of staging, from which every generation, run and rollback is read."
     },
     {
       "glyph": "cloud",
@@ -1021,7 +1021,7 @@
     },
     {
       "glyph": "connect",
-      "text": "A command's circuit is drawn by the circuit maintenance design's own engine and stylesheet, from its own circuit contract: one drawing for every circuit."
+      "text": "A capability's circuit is drawn by the circuit maintenance design's own engine and stylesheet, from its own circuit contract: one drawing for every circuit."
     },
     {
       "glyph": "database",
@@ -1041,7 +1041,7 @@
     },
     {
       "glyph": "chat",
-      "text": "A consumer’s use cases and needs are its own design’s, read where it keeps them (designs/coding-agent: its scenes, its story and its needs.json), with the needs it shares read from circuit maintenance. How each need is made here is data/consumers. The commands, stores, foundations and authoring it makes are the design’s simulation: what the backend builds is up to the backend team, and sfx-api’s own catalog folder is its reference."
+      "text": "A consumer’s use cases and needs are its own design’s, read where it keeps them (designs/coding-agent: its scenes, its story and its needs.json), with the needs it shares read from circuit maintenance. How each need is made here is data/consumers. The capabilities, stores, foundations and authoring it makes are the design’s simulation: what the backend builds is up to the backend team, and sfx-api’s own catalog folder is its reference."
     }
   ]
 }

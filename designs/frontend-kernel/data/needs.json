@@ -180,7 +180,7 @@
       "id": "activation-receipt",
       "where": "api-catalogue",
       "title": "Publish and activate as two acts, with a receipt that pairs every case",
-      "what": "Publish stores the reviewed documents and the candidate digest and leaves the active generation as it was; Activate returns a receipt naming the run, the active digest and the generation, with ACTIVATED and its failures, which a fresh read of the active generation confirms. Each case is paired with a distinct observation by generation, command, fixture position, file and revision, a missing result marked apart from a mismatch, and Roll back returns to the generation before.",
+      "what": "Publish stores the reviewed documents and the candidate digest and leaves the active generation as it was; Activate returns a receipt naming the run, the active digest and the generation, with ACTIVATED and its failures, which a fresh read of the active generation confirms. Each case is paired with a distinct observation by generation, capability, fixture position, file and revision, a missing result marked apart from a mismatch, and Roll back returns to the generation before.",
       "beats": [
         "activate#publish",
         "activate#activate",

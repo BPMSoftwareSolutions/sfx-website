@@ -2,7 +2,7 @@
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "$id": "https://www.sidefx.io/designs/api-catalogue-maintenance/active.draft.json",
  "title": "The active catalogue, as its store keeps it",
- "description": "What scripts/active-read.mjs reads from the catalogue store on staging, read only: the pointer and its object version, the generations back from the active one, each with what changed (and each changed command as it would be sent alone), and every command of the active generation as an index: its document and fixtures by digest and size, its route, callers, the catalogue commands it calls and its outline (its circuit, every binding left to the document). The publishing scenes open on this: the page reads the pointer and the index, and a document only when it is opened.",
+ "description": "What scripts/active-read.mjs reads from the catalogue store on staging, read only: the pointer and its object version, the generations back from the active one, each with what changed (and each changed capability as it would be sent alone), and every capability of the active generation as an index: its document and fixtures by digest and size, its route, callers, the catalogue capabilities it calls and its outline (its circuit, every binding left to the document). The publishing scenes open on this: the page reads the pointer and the index, and a document only when it is opened.",
  "type": "object",
  "additionalProperties": false,
  "required": [

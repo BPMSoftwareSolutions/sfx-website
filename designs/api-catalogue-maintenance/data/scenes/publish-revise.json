@@ -22,7 +22,7 @@
       "id": "retire",
       "title": "A retirement",
       "beats": [
-        { "id": "twin", "say": "The twin, read-source-file-fixture, is now redundant: the command proves itself. Open it.", "do": [{ "click": "pc:read-source-file-fixture" }] },
+        { "id": "twin", "say": "The twin, read-source-file-fixture, is now redundant: the capability proves itself. Open it.", "do": [{ "click": "pc:read-source-file-fixture" }] },
         { "id": "retire", "say": "Retire it. A retirement sends its name and nothing else.", "do": [{ "click": "pub:retire" }] },
         { "id": "published", "say": "Publish. Generation 87 is the catalogue without it: the index is written again, and no document.", "do": [{ "click": "pub:publish" }] },
         { "id": "verified", "say": "Nothing calls the twin and nothing reads what it keeps. So only the usual few run fresh, and the rest of the catalogue is reused. A retirement never forces the whole catalogue.", "do": [{ "hover": "tile:g-fresh" }] },
