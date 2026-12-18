@@ -63,6 +63,7 @@ const { tabOf, scriptOf, spanOf, uiOf } = await import(pathToFileURL(path.join(D
 const { findingsAll, stageMet } = await import(pathToFileURL(path.join(DESIGN, 'js/gcp.js')).href);
 const { estimateOf } = await import(pathToFileURL(path.join(DESIGN, 'js/bill.js')).href);
 const PB = await import(pathToFileURL(path.join(DESIGN, 'js/publishing.js')).href);
+const { costOf } = await import(pathToFileURL(path.join(DESIGN, 'js/publishing-draw.js')).href);
 
 let failed = 0;
 /** @param {string} what @param {string[]} findings */
@@ -500,12 +501,13 @@ const holds = (n, v, where) => { const c = contractOf(n); return c(v) ? [] : (c.
 
 /**
  * A publishing scene: every request a screen shows, every plan it opens and every receipt it leaves holds its contract (the change request,
- * the activation plan, the receipt); every receipt keeps its budget and the kernel's limit (a publication in 20 s, an activation of 10 fixtures
- * or fewer in 60 s, no delivery near the limit), its request carries only what it changes, and each scene ends where it says.
+ * the activation plan, the receipt); every run it plays misses none of the objectives that judge it (publishing.json `objectives`, by
+ * js/publishing.js judgeOf: a publication in 20 s, an activation of 10 fixtures or fewer in 60 s, a roll back in 10 s, no delivery past half
+ * the kernel's limit, nothing held past the Pod's request), its request carries only what it changes, and each scene ends where it says.
  * @param {string} id @param {any} scene @param {any[]} beats @param {Record<string, any>} after @param {any} S
  */
 function publishingHolds(id, scene, beats, after, S) {
-  const bad = [], B = D.publishing.budgets, L = D.publishing.limits;
+  const bad = [], L = D.publishing.limits;
   // Replayed again, each screen's request, open plan and new receipts held to their contracts.
   let T = startOf(D, scene);
   /** @type {Set<string>} */ const seen = new Set();
@@ -535,8 +537,10 @@ function publishingHolds(id, scene, beats, after, S) {
       if (!x) continue;
       bad.push(...holds('receipt', x, `${where} receipt ${x.operation}`));
       if (x.cost && x.cost.kernelMs >= L.delivery.ms) bad.push(`${where}: a delivery took ${x.cost.kernelMs} ms, past the kernel's limit`);
-      if (x.status === 'PUBLISHED' && x.cost.ms > B.publish.ms) bad.push(`${where}: publishing took ${x.cost.ms} ms, over its budget`);
-      if (x.status === 'ACTIVATED' && x.fixtures.fresh <= B.activate.fixtures && x.cost.ms > B.activate.ms) bad.push(`${where}: activating ${x.fixtures.fresh} fixtures took ${x.cost.ms} ms, over its budget`);
+      for (const o of D.publishing.objectives.filter((/** @type {any} */ y) => y.of === 'run' && y.where.includes(x.operation))) {
+        const j = PB.judgeOf(o, { values: PB.receiptValues(x) });
+        if (j.state === 'misses') bad.push(`${where}: ${x.operation} misses ${o.id} (${j.checks.filter((/** @type {any} */ c) => c.state === 'misses').map((/** @type {any} */ c) => `${c.value} ${c.v} past ${c.max}`).join(', ')})`);
+      }
       if (x.status === 'ACTIVATED' && x.findings.some((/** @type {any} */ f) => PB.genAt(P, x.generation)?.changes.some((/** @type {any} */ c) => c.capability === f.capability))) bad.push(`${where}: a command it changed did not end as it expects`);
     }
   };
@@ -547,9 +551,15 @@ function publishingHolds(id, scene, beats, after, S) {
   // Every scene ends complete: nothing staged, no candidate waiting, no run open.
   if (P.staged.length) end.push(`it ends with ${P.staged.length} changes staged`);
   if (P.gens.some((/** @type {any} */ g) => g.state === 'candidate')) end.push('it ends with a candidate not activated');
-  if (PB.openRunsOf(P, D).some((/** @type {any} */ r) => !r.store)) end.push('it ends with a run of its own left open');
+  if (PB.unansweredOf(P, D).some((/** @type {any} */ r) => !r.store && PB.writingOf(P, D, r))) end.push('it ends with a run of its own that may still be writing');
   const E = /** @type {Record<string, () => string[]>} */ ({
-    'publish-open': () => [...(PB.readsOf(P, D).documents === 2 ? [] : [`${PB.readsOf(P, D).documents} documents read, not the 2 opened`]), ...(P.reads.filter((/** @type {any} */ r) => r.what === 'index').length === 2 ? [] : ['the index was not read on opening and on Read again alone'])],
+    'publish-open': () => [
+      ...(PB.readsOf(P, D).documents === 2 ? [] : [`${PB.readsOf(P, D).documents} documents read, not the 2 opened`]),
+      ...(P.reads.filter((/** @type {any} */ r) => r.what === 'index').length === 2 ? [] : ['the index was not read on opening and on Read again alone']),
+      ...(P.reads.filter((/** @type {any} */ r) => r.what === 'outlines').length === 1 ? [] : ['the outlines were read again though the page held them']),
+      ...(P.runs.length ? ['Read again admitted a run'] : []),
+      ...(!D.publishing.people.find((/** @type {any} */ p) => p.id === P.person)?.operator && !['pub:retire', 'input:pub-route', 'pub:stage', 'pub:publish'].some((t) => targetIn(view(S, D), t)) ? [] : ['it does not end on a reader offered nothing that changes the catalogue']),
+    ],
     'publish-one': () => (P.pointer.generation === 84 && PB.genAt(P, 84).changes.length === 1 ? [] : ['generation 84 is not active with one change']),
     'publish-several': () => (PB.genAt(P, 84)?.changes.length === 2 && PB.genAt(P, 85)?.changes.length === 4 && P.pointer.generation === 85 ? [] : ['the six did not go as two of six, then four']),
     'publish-verify': () => {
@@ -562,18 +572,51 @@ function publishingHolds(id, scene, beats, after, S) {
       const w = (/** @type {number} */ n) => rs.find((/** @type {any} */ r) => r.operation === 'publish' && r.generation === n);
       return [...(PB.genAt(P, 86)?.changes[0]?.action === 'fixtures' ? [] : ['86 is not a fixture-only change']), ...(PB.genAt(P, 87)?.changes[0]?.action === 'retire' && !w(87).writes.some((/** @type {any} */ x) => x.object === 'document') ? [] : ['87 is not a retirement that writes no document']), ...(PB.genAt(P, 88)?.changes[0]?.action === 'revise' && w(88).writes.filter((/** @type {any} */ x) => x.object !== 'manifest').every((/** @type {any} */ x) => x.status === 'found') ? [] : ['88 is not a revision found by digest'])];
     },
-    'publish-two-people': () => [...(st('REFUSED').filter((/** @type {any} */ r) => r.refusals.some((/** @type {any} */ f) => f.code === 'POINTER_MOVED')).length === 2 ? [] : ['the pointer did not move under each person once']), ...(after.which?.P.moved?.conflicts.length === 1 ? [] : ['the conflict was not named']), ...(P.pointer.generation === 86 && !P.staged.length ? [] : ['it does not end on 86 with nothing staged'])],
+    'publish-two-people': () => [...(st('REFUSED').filter((/** @type {any} */ r) => r.refusals.some((/** @type {any} */ f) => f.code === 'HOST_CATALOG_CHANGED')).length === 2 ? [] : ['the pointer did not move under each person once']), ...(after.which?.P.moved?.conflicts.length === 1 ? [] : ['the conflict was not named']), ...(P.pointer.generation === 86 && !P.staged.length ? [] : ['it does not end on 86 with nothing staged'])],
     'publish-failed': () => {
       const lost = P.runs.find((/** @type {any} */ r) => r.lost), again = lost && PB.answeredBy(P, D, lost);
-      return [...(D.runs.runs.filter((/** @type {any} */ r) => !r.receipt).every((/** @type {any} */ r) => P.closed.includes(r.run)) ? [] : ['a store run with no receipt is still open']), ...(again?.receipt.status === 'ALREADY_PUBLISHED' && again.receipt.candidate === PB.genAt(P, lost.lost.generation)?.digest ? [] : ['the retry did not answer the lost run with its candidate']), ...(st('REFUSED').some((/** @type {any} */ r) => r.refusals.some((/** @type {any} */ f) => f.code === 'NO_SUCCESS_PROOF')) ? [] : ['the unproven document was not refused'])];
+      const S0 = startOf(D, scene), blocked = PB.serviceOf(D, PB.observationsOf(P)).find((/** @type {any} */ x) => x.o.of === 'blocked');
+      return [...(D.runs.runs.filter((/** @type {any} */ r) => !r.receipt).every((/** @type {any} */ r) => !PB.writingOf(S0.P, D, r)) ? [] : ['a store run with no receipt may still be writing as it opens']), ...(P.runs.every((/** @type {any} */ r) => r.receipt?.operation !== 'read') ? [] : ['Read again admitted a run']), ...(blocked?.state === 'holds' ? [] : ['something is blocked']), ...(again?.receipt.status === 'ALREADY_PUBLISHED' && again.receipt.candidate === PB.genAt(P, lost.lost.generation)?.digest ? [] : ['the retry did not answer the lost run with its candidate']), ...(st('REFUSED').some((/** @type {any} */ r) => r.refusals.some((/** @type {any} */ f) => f.code === 'NO_SUCCESS_PROOF')) ? [] : ['the unproven document was not refused'])];
     },
     'publish-rollback': () => [...(st('ROLLED_BACK').length === 2 && st('ROLLED_BACK').every((/** @type {any} */ r) => r.checks.every((/** @type {any} */ c) => c.ok) && r.fixtures.fresh === 0) ? [] : ['the roll backs did not check first and verify nothing again']), ...(P.pointer.generation === 84 ? [] : ['it does not end on 84'])],
+    'publish-release': () => {
+      const plan = PB.planOf({ ...after.why.P }, D, 84), act84 = rs.find((/** @type {any} */ r) => r.operation === 'activate' && r.generation === 84 && r.status === 'ACTIVATED');
+      const o = PB.objectiveOf(D, 'activate', 'ms'), back = st('REFUSED').find((/** @type {any} */ r) => r.operation === 'rollback'), next = rs.find((/** @type {any} */ r) => r.operation === 'activate' && r.generation === 85 && r.status === 'ACTIVATED');
+      return [
+        ...(plan.reused.length === 0 && plan.fresh.some((/** @type {any} */ f) => f.why === 'revision') && plan.evidence.image === P.serving.image ? [] : ["generation 84's plan reuses evidence from the image before"]),
+        ...(act84 && PB.judgeOf(o, { values: PB.receiptValues(act84) }).scope?.outside ? [] : ["84's activation is not outside the activation objective"]),
+        ...(back?.refusals.some((/** @type {any} */ f) => f.code === 'NOT_KEPT' && f.because.includes('revisions')) ? [] : ['rolling back across the release was not refused by its image']),
+        ...(next && PB.judgeOf(o, { values: PB.receiptValues(next) }).state === 'holds' ? [] : ["85's activation does not hold the activation objective"]),
+        ...(P.pointer.generation === 85 ? [] : ['it does not end on 85']),
+      ];
+    },
     'publish-cost': () => {
       const same = PB.sameChangeOf(P, D, 83), pub = rs.find((/** @type {any} */ r) => r.operation === 'publish' && r.generation === 83), act = rs.find((/** @type {any} */ r) => r.operation === 'activate' && r.generation === 83);
       return [...(same && pub && act && pub.cost.ms < same.publish.ms && act.cost.ms < same.activate.ms ? [] : ['the revision did not cost less than the same change did whole']), ...(P.pointer.generation === 84 ? [] : ['it does not end on 84'])];
     },
   });
-  report(`scene ${id}: every request, plan and receipt holds its contract, each run keeps its budget and the kernel's limit, and it ends complete where it says`, [...bad.slice(0, 12), ...end, ...(E[id]?.() ?? [])]);
+  report(`scene ${id}: every request, plan and receipt holds its contract, each run misses none of its objectives, and it ends complete where it says`, [...bad.slice(0, 12), ...end, ...(E[id]?.() ?? [])]);
+}
+
+{
+  // CAT-SIGNALS: every figure the cost strip judges is drawn in its state's tone at its objective's target and missing one past it, by the
+  // same rule as the ledger (js/publishing.js judgeOf); the headroom objective's targets are half the kernel's delivery limit and the Pod's
+  // request; and the board's four states are the words' four.
+  const tileOf = { ms: 'cost-time', kernelMs: 'cost-kernel', memoryBytes: 'cost-memory' }, G = D.surface.publishing.signals.states, missed = [];
+  const toneOf = (/** @type {string} */ html, /** @type {string} */ id) => html.match(new RegExp(`tile tone-([a-z]+)"[^>]*data-t="tile:${id}"`))?.[1];
+  for (const o of D.publishing.objectives.filter((/** @type {any} */ y) => y.of === 'run')) for (const op of o.where) for (const c of o.checks) for (const [v, want] of [[c.max, 'holds'], [c.max + 1, 'misses']]) {
+    const value = /** @type {keyof typeof tileOf} */ (c.value), field = { ms: 'ms', kernelMs: 'kernelMs', memoryBytes: 'memory' }[value];
+    const receipt = { operation: op, generation: null, changes: [], writes: [], fixtures: { fresh: 1, passed: 1, reused: 0, apart: 0 }, cost: { sent: 1, written: 0, read: 0, ms: 1, memory: 1, deliveries: 1, largest: 1, kernelMs: 1, [field]: v } };
+    const tone = toneOf(costOf({}, D, receipt), tileOf[value]);
+    if (tone !== G[want].tone) missed.push(`${o.id} ${op} ${c.value} ${v}: drawn ${tone}, ${want} is ${G[want].tone}`);
+  }
+  const H = D.publishing.objectives.find((/** @type {any} */ y) => y.checks.some((/** @type {any} */ c) => c.value === 'kernelMs')), max = (/** @type {string} */ v) => H?.checks.find((/** @type {any} */ c) => c.value === v)?.max;
+  report('publishing: every figure the cost strip judges holds at its objective\'s target and misses past it, and headroom is half the delivery limit and the Pod\'s request', [
+    ...missed,
+    ...(max('kernelMs') === D.publishing.limits.delivery.ms / 2 ? [] : [`kernel time's target ${max('kernelMs')} is not half the ${D.publishing.limits.delivery.ms} ms limit`]),
+    ...(max('memoryBytes') === D.publishing.limits.memory.request ? [] : [`memory's target ${max('memoryBytes')} is not the Pod's request`]),
+    ...(Object.keys(G).join() === 'holds,misses,unverified,unavailable' ? [] : ['the words do not name the contract\'s four states']),
+  ]);
 }
 
 {

@@ -68,7 +68,8 @@
     "publish-two-people",
     "publish-failed",
     "publish-rollback",
-    "publish-cost"
+    "publish-cost",
+    "publish-release"
   ],
   "screens": [
     {
@@ -462,7 +463,7 @@
       "scene": "publish-one",
       "after": "receipt",
       "title": "What it cost",
-      "note": "The activation's receipt: its time, what it read, held and delivered, against the whole-catalogue form and the budgets."
+      "note": "The activation's receipt: its time, what it read, held and delivered, each judged by its objective, against the whole-catalogue form."
     },
     {
       "scene": "publish-open",
@@ -534,7 +535,7 @@
       "scene": "publish-rollback",
       "after": "checks",
       "title": "Checked before the pointer moves",
-      "note": "Generation 83: it reads back by its digest, its documents, fixtures and evidence are kept, its authority is the same."
+      "note": "Generation 83: it reads back by its digest, its documents, fixtures and evidence are kept, its evidence ran in the image that serves now, its authority is the same."
     },
     {
       "scene": "publish-cost",
@@ -543,10 +544,28 @@
       "note": "parse-frontend-syntax's revision published from generation 82: its size, time, memory and kernel time against the 269 seconds the store took for the same change."
     },
     {
+      "scene": "publish-open",
+      "after": "board",
+      "title": "Judged by the contract",
+      "note": "The service levels board: each objective of the capability catalogue contract over what the page observed, in its state (holds, misses, not verified, not available yet), its figure beside its target."
+    },
+    {
+      "scene": "publish-one",
+      "after": "kernels",
+      "title": "Every kernel answers from it",
+      "note": "Generation 84 active: each kernel's logo with when it answered from 84 after the pointer moved, judged against fifteen seconds, and a first request against one second more."
+    },
+    {
+      "scene": "publish-release",
+      "after": "why",
+      "title": "Another image",
+      "note": "A release later, generation 84's plan runs every fixture fresh: each one's last evidence ran in the image before."
+    },
+    {
       "scene": "publish-cost",
       "after": "memory",
       "title": "Verified as one capability",
-      "note": "Its activation against the 535 seconds and ninety-six fixtures the store's took: the budget's scope beside the time, the memory held against the whole catalogue's nine gigabytes."
+      "note": "Its activation against the 535 seconds and ninety-six fixtures the store's took: outside the activation objective's scope beside the time, the memory held judged against the Pod's request and the whole catalogue's nine gigabytes."
     }
   ],
   "parts": [
@@ -914,7 +933,7 @@
     {
       "glyph": "stopwatch",
       "word": "What it costs",
-      "does": "See every publication's and activation's size, time, memory and kernel time against the budgets and the whole-catalogue form.",
+      "does": "See every publication's and activation's size, time, memory and kernel time, each judged by the contract's objective, against the whole-catalogue form.",
       "beats": [
         ["publish-one", "receipt"],
         ["publish-cost", "cost"],
@@ -925,7 +944,7 @@
     {
       "glyph": "signal-off",
       "word": "A run with no receipt",
-      "does": "Close it by its evidence with Read again, or answer it by sending the same request again.",
+      "does": "It blocks nothing: see what the store shows of it, settled past the delivery limit, or answer it by sending the same request again.",
       "beats": [
         ["publish-failed", "evidence"],
         ["publish-failed", "read"],
@@ -943,6 +962,27 @@
         ["publish-two-people", "rebase"]
       ],
       "tone": "amber"
+    },
+    {
+      "glyph": "gauge",
+      "word": "Service levels",
+      "does": "Read every objective of the capability catalogue contract over what the page observed, judged by its own rule: holds, misses, not verified or not available yet. A new release runs its evidence fresh once.",
+      "beats": [
+        ["publish-open", "board"],
+        ["publish-one", "kernels"],
+        ["publish-release", "why"]
+      ],
+      "tone": "green"
+    },
+    {
+      "glyph": "shield",
+      "word": "Who publishes",
+      "does": "Only an operator stages, publishes, activates or rolls back; anyone else reads everything and is offered nothing that changes it.",
+      "beats": [
+        ["publish-open", "reader"],
+        ["publish-two-people", "teammate"]
+      ],
+      "tone": "blue"
     }
   ],
   "real": [
@@ -952,7 +992,7 @@
     },
     {
       "glyph": "cloud",
-      "text": "The catalogue store itself (the bucket and its pointer) is not read here: the generations drawn are the ones the record says were published to it. In the build, publish, activate, roll back and read are publish-host-capabilities, admitted through POST /runs as the operator, and the catalogue drawn is its read's output (GET /runs/{runId}/output). Opening the screens admits nothing."
+      "text": "The catalogue store itself (the bucket and its pointer) is not read here: the generations drawn are the ones the record says were published to it. In the build, publish, activate and roll back are publish-host-capabilities, admitted through POST /runs as the operator; the page reads the pointer, the index, the outlines and the receipts through the catalogue's own reads (publishing.json reads), and a document, a fixture or evidence only when it is opened. Opening the screens, and Read again, admit nothing."
     },
     {
       "glyph": "flask",

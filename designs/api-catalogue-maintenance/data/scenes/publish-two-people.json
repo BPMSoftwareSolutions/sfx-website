@@ -40,6 +40,9 @@
               "click": "top:person"
             },
             {
+              "click": "tile:person-teammate"
+            },
+            {
               "click": "draft:list-source-repositories"
             },
             {
@@ -92,6 +95,9 @@
           "do": [
             {
               "click": "top:person"
+            },
+            {
+              "click": "tile:person-you"
             },
             {
               "click": "tile:o-staged"
@@ -155,6 +161,9 @@
           "do": [
             {
               "click": "top:person"
+            },
+            {
+              "click": "tile:person-teammate"
             },
             {
               "click": "draft:read-source-repository"

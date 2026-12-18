@@ -3,8 +3,8 @@
   "id": "publish-failed",
   "short": "A failed publication",
   "title": "A failed publication: a kernel limit, a lost connection and a refused document, none of them blocking anyone",
-  "about": "Today's two whole-catalogue publications passed the kernel's 195-second delivery limit and ended with no receipt, as two earlier runs did; Read again closes all four by their evidence. Then a publication loses its connection after writing its document, its fixture and its index: its change stays staged, nothing waits on it, and the retry sends the same request, which answers the candidate the lost run made. Last, a document sent without anything that proves it succeeds is refused at activation, kept by its digest, and sent again with its twin.",
-  "covers": ["lost", "reads", "retry", "publish", "refusal", "activate"],
+  "about": "Today's two whole-catalogue publications passed the kernel's 195-second delivery limit and ended with no receipt, as two earlier runs did. The store shows they are settled, their delivery misses the headroom objective, and none of them ever blocked anything: Read again only reads. Then a publication loses its connection after writing its document, its fixture and its index: its change stays staged, nothing waits on it, and the retry sends the same request, which answers the candidate the lost run made. Next, a document sent without anything that proves it succeeds is refused at activation, kept by its digest, and sent again with its twin. The board ends with nothing blocked, and Publish not verified: the lost run left no time to judge.",
+  "covers": ["lost", "reads", "retry", "publish", "refusal", "activate", "service"],
   "start": { "basis": 83, "faults": [{ "on": "publish", "kind": "connection", "after": 3 }] },
   "chapters": [
     {
@@ -12,8 +12,9 @@
       "title": "Past the kernel's limit",
       "beats": [
         { "id": "lost", "say": "Two whole-catalogue publications today ran past the kernel's delivery limit. Six million characters went in one delivery, and the runs ended with no receipt.", "do": [{ "click": "run:799cb6b9-131b-e4ef-19c0-4a8d338c2f15" }] },
-        { "id": "evidence", "say": "Its evidence says it's over: it was admitted longer ago than the limit, it answered nothing, every generation was published by a run that did answer, and the pointer is where the last receipt left it.", "do": [{ "hover": "tile:lost-no-generation" }] },
-        { "id": "read", "say": "Read again. It reads the pointer and the index, nothing else, and closes all four runs with no receipt by that evidence.", "do": [{ "click": "pub:read" }] }
+        { "id": "evidence", "say": "The store shows what it left: it was admitted longer ago than the limit, it answered nothing, every generation was published by a run that did answer, and the pointer is where the last receipt left it. It's settled, and it never blocked anything.", "do": [{ "hover": "tile:lost-no-generation" }] },
+        { "id": "kernel", "say": "Its one delivery took two hundred seconds, against a target of half the kernel's limit. That misses: the whole form doesn't fit in a delivery.", "do": [{ "hover": "tile:cost-kernel" }] },
+        { "id": "read", "say": "Read again reads the pointer and the index, and nothing else. There's nothing to close: a run with no receipt blocks no one.", "do": [{ "click": "pub:read" }] }
       ]
     },
     {
@@ -24,7 +25,7 @@
         { "id": "publish", "say": "Publish, and the connection is lost. The run wrote its document, its fixture and its index, then its answer never came back. The page waits out the delivery limit, and no longer.", "do": [{ "click": "pub:publish" }] },
         { "id": "nothing", "say": "Nothing waits on it. Your change is still staged, and anyone else can stage, publish and activate as before.", "do": [{ "hover": "tile:lost-blocks" }] },
         { "id": "retry", "say": "Publish again. It's the same request with the same key, so it answers with the candidate the lost run made: generation 84, the same digest, and nothing written twice.", "do": [{ "click": "pub:publish" }] },
-        { "id": "activate", "say": "Activate generation 84. The lost run is answered by the retry, so nothing is left open.", "do": [{ "click": "pub:activate" }] }
+        { "id": "activate", "say": "Activate generation 84. The retry's receipt answers the lost run.", "do": [{ "click": "pub:activate" }] }
       ]
     },
     {
@@ -35,7 +36,8 @@
         { "id": "plan", "say": "Its plan refuses it: it changed, and nothing in this candidate proves it succeeds.", "do": [{ "hover": "tile:g-ref-list-source-repositories" }] },
         { "id": "refused", "say": "Activate is refused, and nothing moved. The candidate is kept by its digest, refused, and it blocks no one.", "do": [{ "click": "pub:activate" }] },
         { "id": "pair", "say": "Send it again with its twin, whose fixture proves it.", "do": [{ "click": "draft:list-source-repositories" }, { "click": "pub:stage" }, { "click": "draft:list-source-repositories-fixture" }, { "click": "pub:stage" }, { "click": "pub:publish" }] },
-        { "id": "done", "say": "Activate generation 86. Three failures, none of them blocking anyone, each closed by evidence or by a retry. End of the scene.", "do": [{ "click": "pub:activate" }, { "click": "pub:receipt" }] }
+        { "id": "done", "say": "Activate generation 86. Three failures, and none of them blocked anyone.", "do": [{ "click": "pub:activate" }, { "click": "pub:receipt" }] },
+        { "id": "board", "say": "On the board, nothing is blocked. Publish stays not verified, because the lost run left no time to judge. End of the scene.", "do": [{ "click": "pub:close" }, { "hover": "tile:slo-CAT-SLO-UNBLOCKED" }, { "hover": "tile:slo-CAT-SLO-PUBLISH" }] }
       ]
     }
   ]

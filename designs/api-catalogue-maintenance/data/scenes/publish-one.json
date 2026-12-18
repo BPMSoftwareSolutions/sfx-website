@@ -3,8 +3,8 @@
   "id": "publish-one",
   "short": "Publish one",
   "title": "Publish one capability: its document, its fixture and its route, nothing else",
-  "about": "read-source-file, one of the Foundry's source commands, staged with its own fixture (its twin's recorded answers mocked at its own ports), published as one candidate on generation 83 and activated. The request carries that one document, its fixture and its route; the plan runs its fixture and the few whose evidence or dependencies call for it, and reuses the rest from generation 83's activation; the receipt names every write and what it cost, against the whole-catalogue form.",
-  "covers": ["stage", "request", "publish", "plan", "evidence", "activate", "cost", "fixture", "route"],
+  "about": "read-source-file, one of the Foundry's source commands, staged with its own fixture (its twin's recorded answers mocked at its own ports), published as one candidate on generation 83 and activated. The request carries that one document, its fixture and its route; the plan runs its fixture and the few whose evidence or dependencies call for it, and reuses the rest from generation 83's activation; every kernel answers from the new generation, each first request reading only the document that changed; the receipt names every write and what it cost, each figure judged by its objective, against the whole-catalogue form.",
+  "covers": ["stage", "request", "publish", "plan", "evidence", "activate", "cost", "fixture", "route", "propagate"],
   "start": { "basis": 83 },
   "chapters": [
     {
@@ -30,7 +30,9 @@
         { "id": "plan", "say": "Its plan, on one board. read-source-file's fixture runs fresh. So do two whose last answer was empty, and two that invoke a target named only at run time. Everything else is reused from generation 83's activation.", "do": [{ "click": "tie:5" }] },
         { "id": "reused", "say": "A reused fixture shows where its evidence came from: the run, and the revision it ran under.", "do": [{ "click": "tie:6" }] },
         { "id": "activate", "say": "Activate. Five fixtures run, the pointer moves by a conditional write, and generation 84 is active.", "do": [{ "click": "pub:activate" }] },
-        { "id": "receipt", "say": "The receipt: a few seconds, against the nine minutes the last whole activation took. The two empty answers still answer nothing; that's theirs to fix, and it never blocks this change.", "do": [{ "click": "pub:receipt" }] }
+        { "id": "kernels", "say": "Generation 84 is active. Each kernel reads the pointer on its ten-second refresh, then the index, and they're all answering from 84 in about ten seconds. That's inside the fifteen the contract allows.", "do": [{ "hover": "tile:prop-kernels" }] },
+        { "id": "first", "say": "A first request of read-source-file after the move reads only its own document: about a hundred and fifty milliseconds more.", "do": [{ "hover": "tile:prop-CAT-SLO-COLD" }] },
+        { "id": "receipt", "say": "The receipt: a few seconds, judged against the activation's sixty, and its largest delivery against half the kernel's limit. Both hold. The two empty answers still answer nothing. That's theirs to fix, and it never blocks this change. End of the scene.", "do": [{ "click": "pub:receipt" }] }
       ]
     }
   ]

@@ -26,6 +26,9 @@
           "do": [
             {
               "click": "top:person"
+            },
+            {
+              "click": "tile:person-teammate"
             }
           ]
         },

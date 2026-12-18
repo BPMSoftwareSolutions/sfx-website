@@ -67,14 +67,15 @@
           "authored",
           "declare",
           "vault",
-          "classified", "index", "pick", "request", "evidence", "rebase", "conflict", "lost", "retry", "cost", "revise", "reads", "refusal"]
+          "classified", "index", "pick", "request", "evidence", "rebase", "conflict", "lost", "retry", "cost", "revise", "reads", "refusal",
+          "service", "authority", "release", "propagate"]
       }
     },
     "start": {
       "type": "object",
       "additionalProperties": false,
       "required": [],
-      "description": "Where the scene starts: on the catalogue (empty), on a command's circuit (cap), in an engineering area (area), on a consumer (consumer), with a part selected (sel), where another scene ends (after), or framed in another page's shell.",
+      "description": "Where the scene starts: on the catalogue (empty), on a command's circuit (cap), in an engineering area (area), on a consumer (consumer), with a part selected (sel), on the catalogue's store at a generation (basis), on a release (release), where another scene ends (after), or framed in another page's shell.",
       "properties": {
         "area": { "enum": ["sql", "identity", "infrastructure", "credentials", "declarations", "releases", "gcp", "estimate"] },
         "cap": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "maxLength": 80 },
@@ -83,6 +84,7 @@
         "consumer": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "maxLength": 80, "description": "On a consumer of the catalogue (data/consumers)." },
         "after": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "maxLength": 80, "description": "Where another scene ends (its ID): scenes that build on each other chain, each starting from the last one’s end." },
         "basis": { "type": "integer", "minimum": 1, "description": "A publishing scene: the generation of the catalogue as its store keeps it (data/active.json) the scene starts on, the pointer as it stood then; the publishing view opens on it." },
+        "release": { "type": "boolean", "description": "A publishing scene: the cluster serves the next image revision (catalogue.json host's revision plus one), so evidence observed in the image before runs fresh (the plan's revision reason)." },
         "faults": { "type": "array", "description": "What the simulated publisher meets: the next run of the kind named loses its connection after so many writes.", "items": { "type": "object", "additionalProperties": false, "required": ["on", "kind"], "properties": { "on": { "enum": ["publish", "activate"] }, "kind": { "enum": ["connection"] }, "after": { "type": "integer", "minimum": 0 } } } }
       }
     },

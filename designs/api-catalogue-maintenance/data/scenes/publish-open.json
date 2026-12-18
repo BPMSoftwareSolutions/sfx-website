@@ -2,17 +2,17 @@
   "$schema": "../../contracts/scene.draft.schema.json",
   "id": "publish-open",
   "short": "Opening it",
-  "title": "Opening the catalogue: the pointer and the index, and a document only when it is opened",
-  "about": "The publishing view opens on two reads: the pointer and generation 83's index, each command's entry and outline and nothing of its document. Hovering a command shows what the index holds. A document is read when it is opened, once: parse-frontend-syntax's, then read-api-content-library's, and opening the first again reads nothing. Read again re-reads the pointer and the index, no more.",
-  "covers": ["index", "reads", "cost"],
+  "title": "Opening the catalogue: four reads, a document only when it is opened, and every figure judged by the contract",
+  "about": "The publishing view opens on four reads: the pointer, generation 83's index (each command's entry and nothing of its document), every command's outline, asked for at once, and the receipts of the publisher's runs. Hovering a command shows what the index holds. A document is read when it is opened, once. The service levels board judges what the page observed by the capability catalogue contract's own rule, in four states: the page and the index hold, and nothing published yet is not verified. Read again re-reads the pointer and the index, reads no outline it holds and admits no run. Last, a reader: they see everything and are offered nothing that changes it.",
+  "covers": ["index", "reads", "cost", "service", "authority"],
   "start": { "basis": 83 },
   "chapters": [
     {
       "id": "open",
-      "title": "Two reads",
+      "title": "Four reads",
       "beats": [
-        { "id": "reads", "say": "The page opened on two reads: the pointer, and generation 83's index. That's every command with its route, its fixtures and its outline, and none of their documents.", "do": [{ "hover": "tile:o-reads" }] },
-        { "id": "hover", "say": "Hover a command: everything in its popup comes from the index. Nothing more was read.", "do": [{ "hover": "pc:read-api-content-library" }] }
+        { "id": "reads", "say": "The page opened on four reads: the pointer, generation 83's index, every command's outline, asked for at once, and the publisher's receipts. The index holds each command's route and fixtures, and none of their documents.", "do": [{ "hover": "tile:o-reads" }] },
+        { "id": "hover", "say": "Hover a command. Its popup comes from the index, and its chip draws from its outline. Nothing more was read.", "do": [{ "hover": "pc:read-api-content-library" }] }
       ]
     },
     {
@@ -25,11 +25,30 @@
       ]
     },
     {
+      "id": "service",
+      "title": "Judged by the contract",
+      "beats": [
+        { "id": "board", "say": "Back on the overview, the service levels board judges what this page saw by the contract's own rule. The page drew in about a second, well inside its five.", "do": [{ "click": "pub:close" }, { "hover": "tile:slo-CAT-SLO-PAGE" }] },
+        { "id": "discover", "say": "The index was read on its own in a hundred and fifty milliseconds, at about four hundred bytes a command. That holds.", "do": [{ "hover": "tile:slo-CAT-SLO-DISCOVER" }] },
+        { "id": "publish", "say": "Nothing's been published yet, so Publish is not verified. Nothing is drawn as holding until something shows it.", "do": [{ "hover": "tile:slo-CAT-SLO-PUBLISH" }] },
+        { "id": "states", "say": "Every figure is in one of four states: holds, misses, not verified, or not available yet, which means what it needs isn't published.", "do": [{ "hover": "sig:unavailable" }] }
+      ]
+    },
+    {
       "id": "again",
       "title": "Read again",
       "beats": [
-        { "id": "read", "say": "Read again re-reads the pointer and the index, and closes any run with no receipt by its evidence. Nothing else is read.", "do": [{ "click": "pub:close" }, { "click": "pub:read" }] },
-        { "id": "total", "say": "Everything the page has read, against almost six megabytes for the whole-catalogue form. End of the scene.", "do": [{ "click": "pub:close" }, { "hover": "tile:o-reads" }] }
+        { "id": "read", "say": "Read again reads the pointer, the index and the receipts again. It already holds every outline, so it reads none, and it admits no run.", "do": [{ "click": "pub:read" }] },
+        { "id": "total", "say": "Everything the page has read, against almost six megabytes for the whole-catalogue form.", "do": [{ "hover": "tile:o-reads" }] }
+      ]
+    },
+    {
+      "id": "reader",
+      "title": "A reader",
+      "beats": [
+        { "id": "people", "say": "Who's publishing? Only an operator publishes, activates or rolls back.", "do": [{ "click": "top:person" }] },
+        { "id": "reader", "say": "Switch to a reader. The page shows everything it showed you, and offers nothing that changes it.", "do": [{ "click": "tile:person-reader" }, { "hover": "tile:not-yours" }] },
+        { "id": "command", "say": "Open a command. Its document and its circuit are there, with no route to type and nothing to retire. End of the scene.", "do": [{ "click": "pc:parse-frontend-syntax" }] }
       ]
     }
   ]

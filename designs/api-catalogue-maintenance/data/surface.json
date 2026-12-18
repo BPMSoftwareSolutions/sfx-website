@@ -1943,7 +1943,7 @@
     "aria": "The catalogue as its store keeps it: its generations and the pointer, what is staged, its commands and the publisher's runs",
     "crumb": "Publishing",
     "person": "Publishing as {who}",
-    "switchTo": "Switch to {who}",
+    "switchTo": "Choose who is publishing",
     "rows": {
       "generations": {
         "word": "Generations",
@@ -1963,7 +1963,7 @@
       "runs": {
         "word": "The publisher's runs",
         "glyph": "history",
-        "n": "{n} · {open} with no receipt"
+        "n": "{n} · {open} with no receipt, blocking nothing"
       }
     },
     "drafts": "Drafts to stage",
@@ -2055,17 +2055,23 @@
         "tone": "amber",
         "say": "An invocation of it names its target only at run time, so it may call what changed."
       },
-      "incomplete": {
-        "word": "Incomplete evidence",
-        "glyph": "alert",
-        "tone": "red",
-        "say": "Its last answer was missing, empty, not passed, or other than it expects."
+      "revision": {
+        "word": "Another image",
+        "glyph": "layers",
+        "tone": "amber",
+        "say": "Its last evidence ran in image {because}, and the cluster serves another now."
       },
       "authority": {
         "word": "Another authority",
         "glyph": "shield",
         "tone": "red",
         "say": "Its answer depends on who runs it, and its last evidence ran under {because}."
+      },
+      "incomplete": {
+        "word": "Incomplete evidence",
+        "glyph": "alert",
+        "tone": "red",
+        "say": "Its last answer was missing, empty, not passed, or other than it expects."
       },
       "reused": {
         "word": "Reused",
@@ -2088,7 +2094,7 @@
       "none": "proves nothing"
     },
     "refusals": {
-      "POINTER_MOVED": "The pointer moved: generation {because} is active now. Rebase onto it; nothing you staged is lost.",
+      "HOST_CATALOG_CHANGED": "The pointer moved: generation {because} is active now. Rebase onto it; nothing you staged is lost.",
       "CONFLICT": "{capability} changed in generation {because} too. Drop yours or keep it staged; nothing is lost.",
       "NO_SUCCESS_PROOF": "{capability} changed and nothing proves it succeeds: stage it with its own fixture, or with its twin.",
       "CALLER_BROKEN": "{capability} calls {because}, which this candidate retires.",
@@ -2130,13 +2136,18 @@
         "tone": "red"
       },
       "LOST": {
-        "word": "No receipt",
+        "word": "No receipt, settled",
         "glyph": "signal-off",
-        "tone": "red"
+        "tone": "plain"
       },
-      "CLOSED": {
-        "word": "Closed by evidence",
-        "glyph": "verified",
+      "WRITING": {
+        "word": "May still be writing",
+        "glyph": "hourglass",
+        "tone": "info"
+      },
+      "ANSWERED": {
+        "word": "Answered by a retry",
+        "glyph": "replay",
         "tone": "plain"
       }
     },
@@ -2166,22 +2177,23 @@
       "time": {
         "word": "Time",
         "glyph": "stopwatch",
-        "sub": "budget {budget} · the whole form took {whole} ({run})",
-        "same": "budget {budget} · the same change took {whole} ({run}) as a whole catalogue"
+        "sub": "target {target} · the whole form took {whole} ({run})",
+        "same": "target {target} · the same change took {whole} ({run}) as a whole catalogue",
+        "none": "target {target} · {objective}"
       },
       "memory": {
         "word": "Held at once",
         "glyph": "gauge",
-        "sub": "of the {request} the API Pod requests · the whole form held {peak} ({run})"
+        "sub": "target {target}, what the API Pod requests · the whole form held {peak} ({run})"
       },
       "kernel": {
         "word": "Largest delivery",
         "glyph": "bolt",
-        "sub": "{n} deliveries · limit {limit} · the whole form's took {whole} and failed"
+        "sub": "{n} deliveries · target {target}, half the {limit} limit · the whole form's took {whole} and failed",
+        "none": "No delivery"
       },
-      "within": "within its budget",
-      "over": "over its budget",
-      "simulated": "Simulated from the measured rates (data/publishing.json): the design admits no run."
+      "simulated": "Simulated from the measured rates (data/publishing.json): the design admits no run.",
+      "store": "Measured by the store's run, admitted {admitted}. Its v1 receipt carries no cost: what it wrote, its kernel time and what it held are not available yet (host-catalog-receipt.v2)."
     },
     "tiles": {
       "pointer": {
@@ -2202,12 +2214,6 @@
         "value": "{picked} of {n} picked",
         "none": "Nothing staged"
       },
-      "budgets": {
-        "word": "Budgets",
-        "glyph": "stopwatch",
-        "value": "Publish {publish} · activate {activate}",
-        "sub": "activation for {fixtures} fixtures or fewer"
-      },
       "limit": {
         "word": "Delivery limit",
         "glyph": "bolt",
@@ -2218,7 +2224,8 @@
         "word": "With no receipt",
         "glyph": "signal-off",
         "value": "{n} runs",
-        "sub": "Read again closes each by its evidence",
+        "sub": "blocking nothing: each settled past the delivery limit",
+        "writing": "{n} may still be writing, blocking nothing",
         "none": "None"
       },
       "document": {
@@ -2338,7 +2345,7 @@
         "glyph": "checklist"
       },
       "lost": {
-        "word": "Closed by",
+        "word": "The store shows",
         "glyph": "verified"
       },
       "revision": {
@@ -2363,23 +2370,63 @@
         "word": "Blocks",
         "glyph": "parallel",
         "value": "Nothing",
-        "sub": "others stage, publish and activate as before"
+        "sub": "nothing waits on a receipt: others stage, publish and activate as before"
       },
       "before": {
         "word": "Checked before the pointer moves",
         "glyph": "checklist"
       },
       "scope": {
-        "word": "Budget",
+        "word": "Outside its scope",
         "glyph": "stopwatch",
-        "value": "{budget}",
-        "sub": "for {fixtures} fixtures or fewer: this one ran {n}"
+        "value": "{value} {v}",
+        "sub": "{objective} holds for {max} or fewer: not verified"
+      },
+      "image": {
+        "word": "The image that serves",
+        "glyph": "layers",
+        "value": "Revision {revision}",
+        "sub": "{digest}",
+        "release": "A new release: evidence from the image before runs fresh"
+      },
+      "notYours": {
+        "word": "Reads only",
+        "glyph": "lock",
+        "value": "Publishing is an operator's",
+        "sub": "{who} sees every generation, plan and receipt, and changes nothing"
+      },
+      "person": {
+        "operator": {
+          "value": "Operator",
+          "sub": "publishes, activates and rolls back"
+        },
+        "reader": {
+          "value": "Reads only",
+          "sub": "sees everything, changes nothing"
+        },
+        "now": "at the screen"
+      },
+      "propagate": {
+        "word": "Every kernel answers from it",
+        "glyph": "network",
+        "sub": "each kernel reads the pointer on its {refresh} refresh, then the index",
+        "pop": "Answers from generation {n} {ms} after the pointer moved. A first request of a command it changed waits {added} more."
+      },
+      "answer": {
+        "word": "The last kernel",
+        "glyph": "network"
+      },
+      "first": {
+        "word": "A first request",
+        "glyph": "clock",
+        "sub": "reads only {n} changed documents"
       }
     },
     "checks": {
       "reads-back": "It reads back by its digest",
       "documents-kept": "Every document and fixture it names is kept",
       "evidence-kept": "Its activation's evidence is kept",
+      "revisions": "Its evidence ran in the image that serves now",
       "authority": "Its authority is the same"
     },
     "lost": {
@@ -2391,7 +2438,7 @@
     "heads": {
       "overview": {
         "title": "Publishing",
-        "sub": "The pointer and the index are all the page read to open. A command's document is read when it is opened."
+        "sub": "The pointer, the index and the outlines are all the page read to open. A command's document is read when it is opened."
       },
       "draft": {
         "title": "{id}",
@@ -2424,6 +2471,10 @@
       "cmd": {
         "title": "{id}",
         "sub": "Its document read: {bytes}"
+      },
+      "people": {
+        "title": "Who is publishing",
+        "sub": "Only an operator publishes, activates or rolls back. Anyone else reads."
       }
     },
     "buttons": {
@@ -2531,14 +2582,111 @@
       "activated": "Generation {n} is active.",
       "rolledBack": "Rolled back to generation {n}: nothing verified again.",
       "refused": "Refused: {code}. Nothing moved, nothing staged is lost.",
-      "lost": "No receipt: the connection was lost. Read again to see what it left.",
-      "read": "Read again: {closed} runs closed by their evidence.",
+      "lost": "No receipt: the connection was lost. Nothing waits on it, and your change is still staged.",
+      "read": "Read again: {bytes} read, {outlines} outlines new. Nothing was admitted.",
       "rebased": "Rebased onto generation {n}.",
-      "retried": "Answered: generation {n}, the candidate the lost run made."
+      "retried": "Answered: generation {n}, the candidate the lost run made.",
+      "person": "Publishing as {who}."
     },
     "kept": "Its documents the store keeps",
     "routeField": "Its route: a method, then its path",
     "held": "{bytes} of it is named here by digest: the store does not keep it yet, so the request sends it whole.",
-    "found": "{bytes} of it is named by digest only: the store keeps it already, so nothing of it is sent again."
+    "found": "{bytes} of it is named by digest only: the store keeps it already, so nothing of it is sent again.",
+    "signals": {
+      "title": "Four states",
+      "states": {
+        "holds": {
+          "word": "Holds",
+          "glyph": "check-circle",
+          "tone": "ok",
+          "means": "What was read meets its objective's target."
+        },
+        "misses": {
+          "word": "Misses",
+          "glyph": "alert",
+          "tone": "warn",
+          "means": "What was read misses its target: the figure is drawn beside it."
+        },
+        "unverified": {
+          "word": "Not verified",
+          "glyph": "uncertain",
+          "tone": "plain",
+          "means": "Nothing read yet shows it, or what was read is outside the objective. Never drawn as holding."
+        },
+        "unavailable": {
+          "word": "Not available yet",
+          "glyph": "hourglass",
+          "tone": "plain",
+          "means": "What it needs is not published yet. Never drawn as a failure."
+        }
+      },
+      "outside": "outside its scope: {value} {v}, it holds for {max} or fewer",
+      "unknown": "{value} not shown by what was read"
+    },
+    "service": {
+      "glyph": "gauge",
+      "title": "Service levels",
+      "sub": "Each objective of the capability catalogue contract, judged by its own rule over what this page observed since it opened",
+      "target": "target {target}",
+      "none": "Nothing observed yet",
+      "seen": "{n} observed · {outside} outside its scope · {open} not judged yet",
+      "whole": "The whole form today, from the store's runs: {state}{figure}",
+      "needs": "Requirements: {list}",
+      "le": "≤ {max}"
+    },
+    "values": {
+      "ms": "Time",
+      "kernelMs": "Kernel time",
+      "addedMs": "Added",
+      "bytes": "Document",
+      "bytesPerCommand": "A command in the index",
+      "writtenBytes": "Written",
+      "memoryBytes": "Held at once",
+      "changes": "Changes",
+      "freshFixtures": "Fresh fixtures",
+      "blockers": "Blocked"
+    },
+    "objectives": {
+      "CAT-SLO-DISCOVER": {
+        "word": "Discover",
+        "says": "The active index is read alone, in {ms} or less, at {bytesPerCommand} or less a command."
+      },
+      "CAT-SLO-OPEN": {
+        "word": "Open a document",
+        "says": "One command's document of {bytes} or less is read by its digest in {ms} or less."
+      },
+      "CAT-SLO-PAGE": {
+        "word": "Open the page",
+        "says": "The page lists the active commands within {ms} of being opened."
+      },
+      "CAT-SLO-PUBLISH": {
+        "word": "Publish",
+        "says": "A change of {changes} commands or fewer, writing {writtenBytes} or less, is published in {ms} or less."
+      },
+      "CAT-SLO-ACTIVATE": {
+        "word": "Activate",
+        "says": "An activation whose plan runs {freshFixtures} fresh fixtures or fewer takes {ms} or less."
+      },
+      "CAT-SLO-ROLLBACK": {
+        "word": "Roll back",
+        "says": "Rolling back to a generation whose evidence holds takes {ms} or less."
+      },
+      "CAT-SLO-PROPAGATE": {
+        "word": "Every kernel",
+        "says": "Every kernel answers from the new generation within {ms} of the pointer moving."
+      },
+      "CAT-SLO-COLD": {
+        "word": "First request",
+        "says": "A command's first request after the pointer moves waits {addedMs} or less more."
+      },
+      "CAT-SLO-HEADROOM": {
+        "word": "Headroom",
+        "says": "A catalogue delivery takes {kernelMs} or less, half the kernel's limit, and the Pod holds {memoryBytes} or less, what it requests."
+      },
+      "CAT-SLO-UNBLOCKED": {
+        "word": "Nothing blocked",
+        "says": "Failed or abandoned runs block {blockers} operations of anyone else."
+      }
+    }
   }
 }

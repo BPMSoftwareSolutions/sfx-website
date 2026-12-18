@@ -1,6 +1,6 @@
 {
  "$schema": "../contracts/publishing.draft.schema.json",
- "about": "What the publishing scenes measure against and simulate with. The limits and measurements are the runs' own, each named by its run: the 195 s kernel delivery limit the whole-catalogue form passed on 2026-12-17 (6,187,278 characters in one delivery, about 200 s), the 8 GiB the API Pod requests and the 9,513,604 KiB a whole activation held, and the phases of generation 79's activation, the one measurement the simulation's kernel delivery is fitted to: a delivery's fixed time is its selections' per delivery, and a byte's is what its fixture deliveries took past that over the bytes its fixtures hold (js/publishing.js ratesOf). The failed whole-catalogue delivery is no rate: it took far longer than its bytes would, which is the whole form's own cost. The budgets are the request's. The rest is the simulation's: the design admits no run, so every publication and activation it plays is worked out from these rates, and each target it takes is a need the backend is held to.",
+ "about": "What the publishing scenes measure against and simulate with. The limits and measurements are the runs' own, each named by its run: the 195 s kernel delivery limit the whole-catalogue form passed on 2026-12-17 (6,187,278 characters in one delivery, about 200 s), the 8 GiB the API Pod requests and the 9,513,604 KiB a whole activation held, and the phases of generation 79's activation, the one measurement the simulation's kernel delivery is fitted to: a delivery's fixed time is its selections' per delivery, and a byte's is what its fixture deliveries took past that over the bytes its fixtures hold (js/publishing.js ratesOf). The failed whole-catalogue delivery is no rate: it took far longer than its bytes would, which is the whole form's own cost. The objectives are the capability catalogue contract's service levels (CAT-SLO-*), each with its measure, what qualifies an observation and its target, and every figure a page shows is judged by them into one of four states (CAT-SIGNALS: holds, misses, not verified, not available yet). The reads are the catalogue reads the page makes, each a command the catalogue declares and publishes. The rest is the simulation's: the design admits no run, so every publication, activation, read and pointer move it plays is worked out from these rates, and each target it takes is a need the backend is held to.",
  "contracts": {
   "request": "host-catalog-change.v2",
   "receipt": "host-catalog-receipt.v2",
@@ -10,12 +10,20 @@
   {
    "id": "you",
    "word": "You",
-   "glyph": "user"
+   "glyph": "user",
+   "operator": true
   },
   {
    "id": "teammate",
    "word": "Your teammate",
-   "glyph": "delegated"
+   "glyph": "delegated",
+   "operator": true
+  },
+  {
+   "id": "reader",
+   "word": "A reader",
+   "glyph": "eye",
+   "operator": false
   }
  ],
  "limits": {
@@ -38,15 +46,237 @@
    }
   }
  },
- "budgets": {
-  "publish": {
-   "ms": 20000
-  },
-  "activate": {
-   "ms": 60000,
-   "fixtures": 10
-  }
+ "values": {
+  "ms": "time",
+  "kernelMs": "time",
+  "addedMs": "time",
+  "bytes": "size",
+  "bytesPerCommand": "size",
+  "writtenBytes": "size",
+  "memoryBytes": "size",
+  "changes": "count",
+  "freshFixtures": "count",
+  "blockers": "count"
  },
+ "objectives": [
+  {
+   "id": "CAT-SLO-DISCOVER",
+   "glyph": "outline",
+   "requirements": [
+    "CAT-DISCOVER"
+   ],
+   "of": "read",
+   "where": [
+    "index"
+   ],
+   "within": [],
+   "checks": [
+    {
+     "value": "ms",
+     "max": 1000
+    },
+    {
+     "value": "bytesPerCommand",
+     "max": 2048
+    }
+   ],
+   "quantile": 0.95
+  },
+  {
+   "id": "CAT-SLO-OPEN",
+   "glyph": "digest",
+   "requirements": [
+    "CAT-DISCOVER"
+   ],
+   "of": "read",
+   "where": [
+    "document"
+   ],
+   "within": [
+    {
+     "value": "bytes",
+     "max": 1048576
+    }
+   ],
+   "checks": [
+    {
+     "value": "ms",
+     "max": 1000
+    }
+   ],
+   "quantile": 0.95
+  },
+  {
+   "id": "CAT-SLO-PAGE",
+   "glyph": "list",
+   "requirements": [
+    "CAT-PAGES",
+    "CAT-DISCOVER"
+   ],
+   "of": "page",
+   "where": [],
+   "within": [],
+   "checks": [
+    {
+     "value": "ms",
+     "max": 5000
+    }
+   ],
+   "quantile": 0.95
+  },
+  {
+   "id": "CAT-SLO-PUBLISH",
+   "glyph": "publish",
+   "requirements": [
+    "CAT-CHANGE",
+    "CAT-PROPORTIONAL",
+    "CAT-BOUNDED"
+   ],
+   "of": "run",
+   "where": [
+    "publish"
+   ],
+   "within": [
+    {
+     "value": "changes",
+     "max": 10
+    },
+    {
+     "value": "writtenBytes",
+     "max": 2097152
+    }
+   ],
+   "checks": [
+    {
+     "value": "ms",
+     "max": 20000
+    }
+   ],
+   "quantile": 0.95
+  },
+  {
+   "id": "CAT-SLO-ACTIVATE",
+   "glyph": "check-circle",
+   "requirements": [
+    "CAT-PLAN",
+    "CAT-ACTIVATE",
+    "CAT-BOUNDED"
+   ],
+   "of": "run",
+   "where": [
+    "activate"
+   ],
+   "within": [
+    {
+     "value": "freshFixtures",
+     "max": 10
+    }
+   ],
+   "checks": [
+    {
+     "value": "ms",
+     "max": 60000
+    }
+   ],
+   "quantile": 0.95
+  },
+  {
+   "id": "CAT-SLO-ROLLBACK",
+   "glyph": "undo",
+   "requirements": [
+    "CAT-ROLLBACK"
+   ],
+   "of": "run",
+   "where": [
+    "rollback"
+   ],
+   "within": [],
+   "checks": [
+    {
+     "value": "ms",
+     "max": 10000
+    }
+   ],
+   "quantile": 0.95
+  },
+  {
+   "id": "CAT-SLO-PROPAGATE",
+   "glyph": "network",
+   "requirements": [
+    "CAT-PROPAGATE",
+    "CAT-LOAD"
+   ],
+   "of": "move",
+   "where": [],
+   "within": [],
+   "checks": [
+    {
+     "value": "ms",
+     "max": 15000
+    }
+   ],
+   "quantile": 1
+  },
+  {
+   "id": "CAT-SLO-COLD",
+   "glyph": "clock",
+   "requirements": [
+    "CAT-LOAD"
+   ],
+   "of": "move",
+   "where": [],
+   "within": [],
+   "checks": [
+    {
+     "value": "addedMs",
+     "max": 1000
+    }
+   ],
+   "quantile": 0.95
+  },
+  {
+   "id": "CAT-SLO-HEADROOM",
+   "glyph": "gauge",
+   "requirements": [
+    "CAT-BOUNDED"
+   ],
+   "of": "run",
+   "where": [
+    "publish",
+    "activate",
+    "rollback"
+   ],
+   "within": [],
+   "checks": [
+    {
+     "value": "kernelMs",
+     "max": 97500
+    },
+    {
+     "value": "memoryBytes",
+     "max": 8589934592
+    }
+   ],
+   "quantile": 1
+  },
+  {
+   "id": "CAT-SLO-UNBLOCKED",
+   "glyph": "signal-off",
+   "requirements": [
+    "CAT-STATE"
+   ],
+   "of": "blocked",
+   "where": [],
+   "within": [],
+   "checks": [
+    {
+     "value": "blockers",
+     "max": 0
+    }
+   ],
+   "quantile": 1
+  }
+ ],
  "measured": {
   "activation": {
    "run": "e8718364-bb5a-ad97-a88e-969ba726f46c",
@@ -70,7 +300,9 @@
   "writeBytesPerSecond": 40000000,
   "readBytesPerSecond": 80000000,
   "pointerMs": 350,
-  "receiptMs": 400
+  "receiptMs": 400,
+  "readMs": 150,
+  "drawMs": 400
  },
  "shared": [
   {
@@ -103,8 +335,79 @@
  "admits": [
   "publish",
   "activate",
-  "rollback",
-  "read"
+  "rollback"
+ ],
+ "reads": [
+  {
+   "id": "read-pointer",
+   "glyph": "pointer",
+   "route": {
+    "method": "GET",
+    "path": "/host-catalog/pointer"
+   },
+   "when": "open",
+   "answers": "The pointer: the active index's digest, its generation and the store's version of it, the one a conditional write must match."
+  },
+  {
+   "id": "read-index",
+   "glyph": "outline",
+   "route": {
+    "method": "GET",
+    "path": "/host-catalog/index"
+   },
+   "when": "open",
+   "answers": "The active index: each command's document and fixtures by digest and size (each fixture with the outcome it expects and what it proves), its route and callers, and what it calls. Never a body."
+  },
+  {
+   "id": "read-outlines",
+   "glyph": "stages",
+   "route": {
+    "method": "GET",
+    "path": "/host-catalog/outlines/{digest}"
+   },
+   "when": "open",
+   "answers": "One document's circuit outline, by the document's digest: the blueprint its chip draws. The page asks for every outline it does not keep yet, all at once, so a new generation reads only its changed documents' outlines."
+  },
+  {
+   "id": "read-receipt",
+   "glyph": "receipt",
+   "route": {
+    "method": "GET",
+    "path": "/host-catalog/receipts"
+   },
+   "when": "open",
+   "answers": "The receipts the publisher's runs left, newest first, each by its run: what the runs' chips draw. A run with no receipt is drawn from its admission alone, and nothing waits on one."
+  },
+  {
+   "id": "read-document",
+   "glyph": "digest",
+   "route": {
+    "method": "GET",
+    "path": "/host-catalog/documents/{digest}"
+   },
+   "when": "opened",
+   "answers": "One command's document, by its digest, when the person opens it."
+  },
+  {
+   "id": "read-fixture",
+   "glyph": "fixture",
+   "route": {
+    "method": "GET",
+    "path": "/host-catalog/fixtures/{digest}"
+   },
+   "when": "opened",
+   "answers": "One fixture, by its digest, when the person opens it."
+  },
+  {
+   "id": "read-evidence",
+   "glyph": "verified",
+   "route": {
+    "method": "GET",
+    "path": "/host-catalog/evidence/{digest}"
+   },
+   "when": "opened",
+   "answers": "What one fixture run observed, by its digest: the documents it ran, the image and kernel it ran under, who it ran as and how it ended."
+  }
  ],
  "exception": [
   {
@@ -122,13 +425,13 @@
   {
    "id": "index",
    "glyph": "outline",
-   "need": "A generation is an index by digest (each command's document, fixtures and route), written whole per generation; documents and fixtures are written once, by digest, and never again.",
+   "need": "A generation is an index by digest (each command's document and fixtures by digest and size, each fixture with what it expects and proves, its route and what it calls), written whole per generation and never holding a body; documents and fixtures are written once, by digest, and never again.",
    "why": "What a publication writes grows with the change, never with the catalogue."
   },
   {
    "id": "plan",
    "glyph": "checklist",
-   "need": "Activate runs the activation plan (host-catalog-activation-plan.v1): fresh fixtures for what changed, its callers, readers of state it keeps, a moved route (addressed by it), unknown dependencies, another authority's evidence and incomplete evidence; the rest reused, naming its run and revision. A retired command's caller or reader refuses the candidate.",
+   "need": "Activate runs the activation plan (host-catalog-activation-plan.v1): fresh fixtures for what changed, its callers, readers of state it keeps, a moved route (addressed by it), unknown dependencies, another authority's evidence, evidence under another image and incomplete evidence; the rest reused, naming its run and revision. A retired command's caller or reader refuses the candidate.",
    "why": "Activation verifies the change, not the catalogue: under 60 s for ten fixtures or fewer."
   },
   {
@@ -140,32 +443,32 @@
   {
    "id": "pointer",
    "glyph": "pointer",
-   "need": "The pointer moves only by a conditional write on the version the plan was made against; a moved pointer refuses with POINTER_MOVED and what moved.",
+   "need": "The pointer moves only by a conditional write on the version the plan was made against; a moved pointer refuses with HOST_CATALOG_CHANGED and what moved.",
    "why": "Two people publishing never overwrite each other, and nothing staged is lost."
   },
   {
    "id": "rollback",
    "glyph": "undo",
-   "need": "Roll back checks the earlier generation reads back by its digest, every document and fixture it names is kept, its activation's evidence is kept and its authority is unchanged, then moves the pointer conditionally.",
+   "need": "Roll back checks the earlier generation reads back by its digest, every document and fixture it names is kept, its activation's evidence is kept, ran under the image that serves now and under the same authority, then moves the pointer conditionally.",
    "why": "A verified generation returns without verifying the catalogue again."
-  },
-  {
-   "id": "read",
-   "glyph": "refresh",
-   "need": "Read again answers the pointer, the index and the runs that ended with no receipt, each closed by its evidence.",
-   "why": "The page opens on the pointer and the list of commands, and reads a document only when it is opened."
   },
   {
    "id": "receipt",
    "glyph": "receipt",
    "need": "Every receipt (host-catalog-receipt.v2) names its writes by digest, the plan it ran, its fixtures fresh, passed, reused and apart, its refusals and its cost: bytes, time, memory, deliveries and the largest delivery's kernel time.",
-   "why": "Cost is always visible, against the whole-catalogue form and the budgets."
+   "why": "Cost is always visible, each figure judged by its objective against the whole-catalogue form."
   },
   {
    "id": "authority",
    "glyph": "shield",
-   "need": "Each observation names who it ran under (the identity the activation ran as) beside the catalogue revision; a fixture whose expected outcome is an authority's answer (publishing.json authority) is verified fresh when its evidence ran under anyone else.",
-   "why": "An operator check observed under one person proves nothing about another, so it is never reused across them."
+   "need": "Each observation names who it ran under and the image it ran in, beside the catalogue revision; a fixture whose expected outcome is an authority's answer (publishing.json authority) is verified fresh when its evidence ran under anyone else, and any fixture whose evidence ran in another image is verified fresh.",
+   "why": "An operator check observed under one person proves nothing about another, and evidence from one image proves nothing about the next, so neither is reused across them."
+  },
+  {
+   "id": "outline",
+   "glyph": "stages",
+   "need": "The publisher writes each command's circuit outline once, by its document's digest, beside the document, so read-outlines answers them without reading a document.",
+   "why": "Each chip draws its own blueprint while the page reads no document nobody opened."
   }
  ]
 }

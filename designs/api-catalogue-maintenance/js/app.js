@@ -28,7 +28,7 @@ import { consumerLensOf, consumerOf, consumerPopupOf, consumerStep, drawConsumer
 import { specOf, specPopOf } from './declare-draw.js';
 import { drawVault, isVault, vaultLensOf, vaultStep } from './vault.js';
 import { repairDockOf, repairsPanelOf, repairStep } from './dock.js';
-import { crumbOf, drawPublishing, nextPerson, publishingLensOf, publishingPopupOf, publishingStep } from './publishing-draw.js';
+import { crumbOf, drawPublishing, publishingLensOf, publishingPopupOf, publishingStep } from './publishing-draw.js';
 import { publishingOf } from './publishing.js';
 import GL from '../data/glyphs.json' with { type: 'json' };
 
@@ -212,7 +212,7 @@ export function view(S, D, strip = '') {
   }
   const refusing = found.some((f) => f.rule.refuses && S.changes.some((/** @type {any} */ ch) => ch.cap === f.key));
   const who = S.view === 'publish' ? D.publishing.people.find((/** @type {any} */ p) => p.id === S.P.person) : null;
-  const person = who ? btn('top:person', { person: nextPerson(S, D).id }, `${icon(who.glyph)}<span>${esc(fill(D.surface.publishing.person, { who: who.word }))}</span><span class="pop" role="tooltip"><b>${esc(fill(D.surface.publishing.switchTo, { who: nextPerson(S, D).word }))}</b></span>`, 'tb on') : '';
+  const person = who ? btn('top:person', { see: 'people' }, `${icon(who.glyph)}<span>${esc(fill(D.surface.publishing.person, { who: who.word }))}</span><span class="pop" role="tooltip"><b>${esc(D.surface.publishing.switchTo)}</b></span>`, `tb${S.P.open === 'people' ? ' on' : ''}`) : '';
   const top = `<header class="top">${S.framed ? '' : `<span class="brand">${icon(GL.brand)}<b>${esc(T.brand)}</b><span>${esc(T.product)}</span></span>`}<nav class="crumbs" aria-label="${esc(T.trail)}">${crumbs.join(`<i class="sep">${icon(GL.onward)}</i>`)}</nav><div class="top-acts">${person}${btn('top:sql', { sql: true }, `${icon(GL.sql)}<span>${esc(T.sql)}</span>`, `tb${S.view === 'sql' ? ' on' : ''}`)}${btn('top:agent', { repair: { open: 'toggle' } }, `${icon(GL.agent)}<span>${esc(T.agent)}</span>`, `tb${S.R?.open ? ' on' : ''}`)}${btn('top:new', { edit: 'new' }, `${icon(GL.add)}<span>${esc(T.new)}</span>`, 'tb')}${btn('top:changes', { panel: 'changes' }, `${icon(GL.changes)}<span>${esc(T.changes)}</span>${S.changes.length + S.found.length + S.decl.length + S.X.staged.length ? `<i class="count">${S.changes.length + S.found.length + S.decl.length + S.X.staged.length}</i>` : ''}`, `tb${S.panel === 'changes' ? ' on' : ''}`)}${btn('top:publish', { act: 'publish' }, `${icon(GL.publish)}<span>${esc(T.publish)}</span>`, 'tb primary', !(S.changes.length + S.found.length + S.decl.length) || refusing)}${S.framed ? '' : btn('top:theme', { theme: true }, `${icon(GL.theme)}<span class="sr">${esc(T.theme)}</span>`, 'tb icon-only')}</div></header>`;
   const cap = cmdKey(S) ?? (S.view === 'circuit' ? S.cap : null);
   // Engineering opens the area open (or the first that is neither SQL nor Google Cloud's); Google Cloud is a tab of its own.

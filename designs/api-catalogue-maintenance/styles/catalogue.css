@@ -724,4 +724,10 @@ body.is-expanded .stage.has-below > .below { display: none; }
 .pb-cost { margin: 10px 0; }
 .pb-cost h3 { display: flex; gap: 8px; align-items: center; margin: 0 0 6px; font-size: 13px; }
 .pb-json { margin-top: 10px; }
+.pb-legend { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; }
+.pb-sig { position: relative; display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px 4px 6px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--tone, var(--line2)) 45%, var(--line)); background: color-mix(in srgb, var(--tone, var(--line2)) 8%, var(--panel)); font-size: 12px; cursor: default; outline: none; }
+.pb-sig > .ic { width: 15px; height: 15px; color: var(--tone, var(--ink2)); }
+.pb-sig > b { font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }
+.pb-sig:hover .pop, .pb-sig:focus-visible .pop, .pb-sig.is-hover .pop { display: grid; }
+.pb-sig:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
 @media (max-width: 900px) { .pb-board { grid-template-columns: minmax(0, 1fr); } }

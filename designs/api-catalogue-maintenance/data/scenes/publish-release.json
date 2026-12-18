@@ -1,0 +1,48 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "publish-release",
+  "short": "A new release",
+  "title": "A new release: evidence from the image before runs fresh, once",
+  "about": "The cluster serves a new release of the API, image revision 18, while generation 83's evidence ran in revision 17. A change published on 83 runs every fixture fresh, for that reason: evidence from one image proves nothing about the next. That activation is outside the activation objective, so its time is not verified, and its headroom holds. Rolling back to 83 is refused: its evidence ran in the image before. The next change reuses everything again, from the activation that ran in revision 18.",
+  "covers": ["release", "stage", "publish", "plan", "evidence", "activate", "cost", "rollback", "refusal", "service"],
+  "start": { "basis": 83, "release": true },
+  "chapters": [
+    {
+      "id": "image",
+      "title": "A new image",
+      "beats": [
+        { "id": "image", "say": "The cluster serves a new release of the API: image revision 18. Every fixture's evidence in generation 83 ran in revision 17.", "do": [{ "hover": "tile:o-image" }] }
+      ]
+    },
+    {
+      "id": "fresh",
+      "title": "Everything runs fresh",
+      "beats": [
+        { "id": "stage", "say": "Stage read-source-file with its own fixture, as before.", "do": [{ "click": "draft:read-source-file" }, { "click": "pub:stageOwn" }] },
+        { "id": "publish", "say": "Publish it. The plan is different this time.", "do": [{ "click": "pub:publish" }] },
+        { "id": "why", "say": "This fixture runs fresh because its last evidence ran in the old image. That's true of every fixture in the catalogue, so they all run once.", "do": [{ "click": "tie:1" }] },
+        { "id": "activate", "say": "Activate. Every fixture runs under revision 18.", "do": [{ "click": "pub:activate" }, { "click": "pub:receipt" }] },
+        { "id": "scope", "say": "That's ninety-seven fixtures, outside the activation objective, so its time isn't judged by it. It's not verified, and never drawn as holding.", "do": [{ "hover": "tile:cost-scope" }] },
+        { "id": "headroom", "say": "Its largest delivery still holds, well inside half the kernel's limit.", "do": [{ "hover": "tile:cost-kernel" }] }
+      ]
+    },
+    {
+      "id": "back",
+      "title": "Back across a release",
+      "beats": [
+        { "id": "open", "say": "Now open generation 83. Rolling back to it is checked first.", "do": [{ "click": "pg:83" }] },
+        { "id": "check", "say": "Its evidence ran in the image before, so that check doesn't hold.", "do": [{ "hover": "tile:gb-revisions" }] },
+        { "id": "refused", "say": "Roll back, and it's refused. Nothing moved: 84 stays active.", "do": [{ "click": "pub:rollback" }] }
+      ]
+    },
+    {
+      "id": "next",
+      "title": "The next change reuses again",
+      "beats": [
+        { "id": "another", "say": "Stage read-source-repository with its own fixture, and publish it.", "do": [{ "click": "draft:read-source-repository" }, { "click": "pub:stageOwn" }, { "click": "pub:publish" }] },
+        { "id": "reused", "say": "This time everything else is reused from 84's activation, all of it observed in revision 18.", "do": [{ "hover": "tile:g-reused" }] },
+        { "id": "done", "say": "Activate. A handful of fixtures, and the activation holds its sixty seconds. End of the scene.", "do": [{ "click": "pub:activate" }, { "click": "pub:receipt" }] }
+      ]
+    }
+  ]
+}

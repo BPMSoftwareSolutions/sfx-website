@@ -4,20 +4,20 @@
  "source": {
   "file": "designs/api-catalogue-maintenance/scripts/read.mjs",
   "repo": "sfx-api",
-  "commit": "556056edb5c2eebf5ccd8bd1c5ffd83a7ddda2ca",
-  "at": "2026-12-10T03:58:36.000Z",
+  "commit": "63f5a3a3a29e19b0ee6e6add7832195cf7636d8d",
+  "at": "2026-12-15T20:37:35.000Z",
   "record": "deploy/gke/README.md"
  },
  "host": {
   "origin": "https://api-staging.sidefx.io/sfx/v1",
   "cluster": "sfx-api-staging",
   "namespace": "sfx-api",
-  "revision": 15,
-  "image": "sha256:dab71d7eb73fb634c8eb097f32570fec94b25ab618c203c4beb5318c4a18def9",
-  "built": "137fc3a",
+  "revision": 17,
+  "image": "sha256:32e2b4a52da24a905c1c88e53256c9affe84e470e75af194cea1573d55336122",
+  "built": "6b50398",
   "files": "sha256:d7f45331390701a7c1f144f7f02d129cdf79dace36cec5f684d5eed6b10a05ad",
   "pin": "sha256-base64:hXKL65Uc4JmIHAWh8+HHvxzqKYPhfscKruHvVslZQ5g=",
-  "acceptance": "7d4ae633-98b7-480e-a84b-7616ca5be8b6",
+  "acceptance": "b3512162-f1a2-436c-b047-7659f25fc8f0",
   "kernels": [
    "csharp",
    "node",
@@ -2073,7 +2073,7 @@
    "routes": [],
    "callers": [],
    "meaning": "Publish immutable host declarations and conditionally activate a verified catalog.",
-   "digest": "sha256:da68694ba526e883477128827ad1d6dd0ef09a1f47d05cb20b7fb549ce4af1d5"
+   "digest": "sha256:160c7d1cfa42443791f3c7ce400b348e0b33e8695ef652f6aefd4cc3bd8fb5a6"
   },
   {
    "id": "read-api-host-configuration",

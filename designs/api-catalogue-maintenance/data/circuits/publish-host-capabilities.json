@@ -5,13 +5,13 @@
  "namespace": "sidefx:capabilities",
  "source": {
   "file": "designs/api-catalogue-maintenance/scripts/read.mjs",
-  "read": "2026-12-10T03:58:36.000Z",
+  "read": "2026-12-15T20:37:35.000Z",
   "model": 0,
-  "definition": "sha256:28e6d8a0ae2da7eba17d1dd863ad176a1a34034776eb491c9a4cce328c0d969c",
+  "definition": "sha256:a2ae1f780a89fcab8a8b51790b7531e391ceb220b26e871969b14e7ecb37d87e",
   "authority": {
    "id": "publish-host-capabilities.v1",
    "version": 0,
-   "digest": "sha256:da68694ba526e883477128827ad1d6dd0ef09a1f47d05cb20b7fb549ce4af1d5"
+   "digest": "sha256:160c7d1cfa42443791f3c7ce400b348e0b33e8695ef652f6aefd4cc3bd8fb5a6"
   }
  },
  "emblem": null,
@@ -223,7 +223,7 @@
    "dispatch": false,
    "language": "plain",
    "binding": "{\"expression\":{\"op\":\"let\",\"bindings\":{\"command\":{\"op\":\"if\",\"when\":{\"op\":\"structural-equals\",\"left\":{\"op\":\"type\",\"value\":{\"op\":\"path\",\"path\":\"command\",\"from\":\"root\"}},\"right\":{\"op\":\"literal\",\"value\":\"string\"}},\"then\":{\"op\":\"lookup\",\"value\":{\"op\":\"try-parse-json\",\"value\":{\"op\":\"path\",\"path\":\"command\",\"from\":\"root\"}},\"path\":{\"op\":\"literal\",\"value\":\"value\"}},\"else\":{\"op\":\"path\",\"path\":\"command\",\"from\":\"root\"}},\"operator…",
-   "digest": "sha256:c08e2c60e3b312f5d29b6db7f818ef8d238bdd61425293ad3a447b1e82b3818f"
+   "digest": "sha256:0b972f34f6f09bbe44879eca0bf46a8c6cac6d0fcdaef08cb19080072b53d473"
   },
   {
    "name": "pointer",
@@ -277,8 +277,8 @@
    "calls": null,
    "dispatch": false,
    "language": "plain",
-   "binding": "{\"expression\":{\"op\":\"let\",\"bindings\":{\"bootstrapCapabilities\":{\"op\":\"literal\",\"value\":[]},\"bootstrapOperations\":{\"op\":\"literal\",\"value\":[]},\"publicOperations\":{\"op\":\"literal\",\"value\":[]},\"candidateManifest\":{\"op\":\"path\",\"path\":\"manifests.0.document\"},\"read\":{\"op\":\"filter\",\"from\":{\"op\":\"path\",\"path\":\"manifests\"},\"as\":\"read\",\"where\":{\"op\":\"path\",\"path\":\"failure\",\"from\":\"read\"}},\"examined\":{\"op\":\"if\",\"when\":{\"op\":\"if\",…",
-   "digest": "sha256:4796d4dde0379240a7177d0ea710f1f526b96b673f39a3e85a83c257c0a25308"
+   "binding": "{\"expression\":{\"op\":\"let\",\"bindings\":{\"bootstrapCapabilities\":{\"op\":\"literal\",\"value\":[]},\"bootstrapOperations\":{\"op\":\"literal\",\"value\":[]},\"publicOperations\":{\"op\":\"literal\",\"value\":[]},\"candidateManifest\":{\"op\":\"path\",\"path\":\"manifests.0.document\"},\"read\":{\"op\":\"filter\",\"from\":{\"op\":\"path\",\"path\":\"manifests\"},\"as\":\"read\",\"where\":{\"op\":\"path\",\"path\":\"failure\",\"from\":\"read\"}},\"delta\":{\"op\":\"if\",\"when\":{\"op\":\"if\",\"wh…",
+   "digest": "sha256:6e2fd415eebe0ac69605510ba46f1fd9a13abcb77178e3246919f607ef185c03"
   },
   {
    "name": "store",
@@ -300,7 +300,7 @@
    "dispatch": false,
    "language": "plain",
    "binding": "{\"expression\":{\"op\":\"let\",\"bindings\":{\"composing\":{\"op\":\"if\",\"when\":{\"op\":\"structural-equals\",\"left\":{\"op\":\"path\",\"path\":\"operation\"},\"right\":{\"op\":\"literal\",\"value\":\"publish\"}},\"then\":{\"op\":\"if\",\"when\":{\"op\":\"structural-equals\",\"left\":{\"op\":\"length\",\"value\":{\"op\":\"path\",\"path\":\"failures\"}},\"right\":{\"op\":\"literal\",\"value\":0}},\"then\":{\"op\":\"literal\",\"value\":true},\"else\":{\"op\":\"literal\",\"value\":false}},\"else\":{\"op\":\"l…",
-   "digest": "sha256:39c2e747b5cea5429db63e1f9f756bac48fd6b8124f2186f2a01189d8d20c1f0"
+   "digest": "sha256:ff827fd4ed3896dff9be25ea997b16e25d5d29d382266cb22cb3b33e805c3c8e"
   },
   {
    "name": "store-candidate",
@@ -332,8 +332,8 @@
    "calls": null,
    "dispatch": false,
    "language": "plain",
-   "binding": "{\"expression\":{\"op\":\"merge\",\"values\":[{\"op\":\"let\",\"bindings\":{\"candidateManifest\":{\"op\":\"path\",\"path\":\"manifests.0.document\"},\"documented\":{\"op\":\"if\",\"when\":{\"op\":\"if\",\"when\":{\"op\":\"structural-equals\",\"left\":{\"op\":\"length\",\"value\":{\"op\":\"path\",\"path\":\"failures\"}},\"right\":{\"op\":\"literal\",\"value\":0}},\"then\":{\"op\":\"literal\",\"value\":false},\"else\":{\"op\":\"literal\",\"value\":true}},\"then\":{\"op\":\"path\",\"path\":\"failures\"},\"els…",
-   "digest": "sha256:18e6f3750eb3d5717f367313aa547f5789006384525d9536206288f4748b2d1a"
+   "binding": "{\"expression\":{\"op\":\"let\",\"bindings\":{\"profiles\":{\"op\":\"if\",\"when\":{\"op\":\"structural-equals\",\"left\":{\"op\":\"length\",\"value\":{\"op\":\"path\",\"path\":\"failures\"}},\"right\":{\"op\":\"literal\",\"value\":0}},\"then\":{\"op\":\"if\",\"when\":{\"op\":\"includes\",\"in\":{\"op\":\"literal\",\"value\":[\"activate\",\"rollback\"]},\"value\":{\"op\":\"path\",\"path\":\"operation\"}},\"then\":{\"op\":\"if\",\"when\":{\"op\":\"some\",\"from\":{\"op\":\"path\",\"path\":\"manifests.0.document.ca…",
+   "digest": "sha256:b9701604a89eb1058f50f64a04e46ad16b726b4c9eb67855211d8038b41db05d"
   },
   {
    "name": "select.select",
@@ -354,8 +354,8 @@
    "calls": null,
    "dispatch": false,
    "language": "plain",
-   "binding": "{\"expression\":{\"op\":\"let\",\"bindings\":{\"carried\":{\"op\":\"path\",\"path\":\"\",\"from\":\"root\"},\"results\":{\"op\":\"path\",\"path\":\"\"},\"selected\":{\"op\":\"if\",\"when\":{\"op\":\"if\",\"when\":{\"op\":\"structural-equals\",\"left\":{\"op\":\"length\",\"value\":{\"op\":\"path\",\"path\":\"failures\",\"from\":\"carried\"}},\"right\":{\"op\":\"literal\",\"value\":0}},\"then\":{\"op\":\"literal\",\"value\":false},\"else\":{\"op\":\"literal\",\"value\":true}},\"then\":{\"op\":\"path\",\"path\":\"failur…",
-   "digest": "sha256:e93fec1572b7829f524f330cde0a5f1b888cdf8f4243a784fcb19468ba90b948"
+   "binding": "{\"expression\":{\"op\":\"let\",\"bindings\":{\"results\":{\"op\":\"if\",\"when\":{\"op\":\"some\",\"from\":{\"op\":\"path\",\"path\":\"selections\",\"from\":\"root\"},\"as\":\"request\",\"where\":{\"op\":\"structural-equals\",\"left\":{\"op\":\"path\",\"path\":\"envelope.request.subject\",\"from\":\"request\"},\"right\":{\"op\":\"literal\",\"value\":\"verify-host-catalog-pair\"}}},\"then\":{\"op\":\"let\",\"bindings\":{\"complete\":{\"op\":\"structural-equals\",\"left\":{\"op\":\"length\",\"value\":{\"op…",
+   "digest": "sha256:f6b75089e09b67e91690c7a6b3cf86aee22cff0705ed4d50a997d82d1ba0a9a6"
   },
   {
    "name": "verify.fixtures",
@@ -376,8 +376,8 @@
    "calls": null,
    "dispatch": false,
    "language": "plain",
-   "binding": "{\"expression\":{\"op\":\"let\",\"bindings\":{\"carried\":{\"op\":\"path\",\"path\":\"\",\"from\":\"root\"},\"results\":{\"op\":\"path\",\"path\":\"\"},\"records\":{\"op\":\"map\",\"from\":{\"op\":\"path\",\"path\":\"fixtureCases\",\"from\":\"carried\"},\"as\":\"case\",\"value\":{\"op\":\"let\",\"bindings\":{\"answer\":{\"op\":\"find\",\"from\":{\"op\":\"path\",\"path\":\"\",\"from\":\"results\"},\"as\":\"result\",\"where\":{\"op\":\"structural-equals\",\"left\":{\"op\":\"path\",\"path\":\"\",\"from\":\"resultIndex\"},\"ri…",
-   "digest": "sha256:94502fa68a5eaceb6d2c1c23779d72123ab0de7e2070a383338860cbaf24190f"
+   "binding": "{\"expression\":{\"op\":\"let\",\"bindings\":{\"results\":{\"op\":\"if\",\"when\":{\"op\":\"some\",\"from\":{\"op\":\"path\",\"path\":\"fixtureRequests\",\"from\":\"root\"},\"as\":\"request\",\"where\":{\"op\":\"structural-equals\",\"left\":{\"op\":\"path\",\"path\":\"envelope.request.subject\",\"from\":\"request\"},\"right\":{\"op\":\"literal\",\"value\":\"verify-host-catalog-pair\"}}},\"then\":{\"op\":\"let\",\"bindings\":{\"complete\":{\"op\":\"structural-equals\",\"left\":{\"op\":\"length\",\"value\"…",
+   "digest": "sha256:7ba6ae35426f8e11298c1e6345fec8cae3a8df2babb092761a6aa7300be8666d"
   },
   {
    "name": "verify.activate",
@@ -398,8 +398,8 @@
    "calls": null,
    "dispatch": false,
    "language": "plain",
-   "binding": "{\"expression\":{\"op\":\"object\",\"fields\":{\"contractId\":{\"op\":\"literal\",\"value\":\"host-catalog-receipt.v1\"},\"runId\":{\"op\":\"path\",\"path\":\"runId\"},\"operatorPrincipalId\":{\"op\":\"path\",\"path\":\"principalId\"},\"operation\":{\"op\":\"path\",\"path\":\"operation\"},\"previousCatalogDigest\":{\"op\":\"path\",\"path\":\"pointer.catalogDigest\"},\"pointerGenerationBefore\":{\"op\":\"path\",\"path\":\"pointer.objectGeneration\"},\"pointerGenerationAfter\":{\"op\":\"if…",
-   "digest": "sha256:88c3517c136d954992435148e02ab9d9fc79c1478c965bdf1628806f0d53415c"
+   "binding": "{\"expression\":{\"op\":\"object\",\"fields\":{\"contractId\":{\"op\":\"literal\",\"value\":\"host-catalog-receipt.v1\"},\"runId\":{\"op\":\"path\",\"path\":\"runId\"},\"operatorPrincipalId\":{\"op\":\"path\",\"path\":\"principalId\"},\"publicationContracts\":{\"op\":\"literal\",\"value\":[\"host-catalog-change.v1\"]},\"change\":{\"op\":\"path\",\"path\":\"change\"},\"operation\":{\"op\":\"path\",\"path\":\"operation\"},\"previousCatalogDigest\":{\"op\":\"path\",\"path\":\"pointer.catalogDig…",
+   "digest": "sha256:be515107e85d32f94325d8e3704c889a1e2dda570c2e37bd5ff813e390a7c69f"
   }
  ],
  "then": {

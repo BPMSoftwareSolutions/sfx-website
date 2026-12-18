@@ -34,7 +34,7 @@ for (const [k, b] of beatsOf(scene).entries()) {
   console.log(`   ${said(S.P)}`);
   for (const r of S.P.runs.slice(runs)) {
     const x = r.receipt;
-    console.log(`   run ${r.run.slice(7, 15)} ${x ? `${x.operation} ${x.status} gen ${x.generation ?? '—'} · ${x.cost ? `${x.cost.ms} ms · sent ${x.cost.sent} B · written ${x.cost.written} B · kernel ${x.cost.kernelMs} ms` : ''}${x.refusals?.length ? ` · ${x.refusals.map((/** @type {any} */ f) => `${f.code}:${f.capability ?? ''}`).join(' ')}` : ''}${x.findings?.length ? ` · findings ${x.findings.map((/** @type {any} */ f) => f.capability).join(' ')}` : ''}${x.closed?.length ? ` · closed ${x.closed.length}` : ''}` : `NO RECEIPT · wrote ${r.lost?.writes.length}`}`);
+    console.log(`   run ${r.run.slice(7, 15)} ${x ? `${x.operation} ${x.status} gen ${x.generation ?? '—'} · ${x.cost ? `${x.cost.ms} ms · sent ${x.cost.sent} B · written ${x.cost.written} B · kernel ${x.cost.kernelMs} ms` : ''}${x.refusals?.length ? ` · ${x.refusals.map((/** @type {any} */ f) => `${f.code}:${f.capability ?? ''}`).join(' ')}` : ''}${x.findings?.length ? ` · findings ${x.findings.map((/** @type {any} */ f) => f.capability).join(' ')}` : ''}` : `NO RECEIPT · wrote ${r.lost?.writes.length}`}`);
   }
   const open = S.P.open ?? '';
   if (open.startsWith('gen:')) {
