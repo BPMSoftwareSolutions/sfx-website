@@ -10,8 +10,10 @@
  * outlines the page does not hold, and admits nothing. A run that ended with no receipt blocks nothing: it may still be writing until the
  * delivery limit has passed, and is settled after it (CAT-STATE). Every receipt (contracts/receipt) carries its cost, and every figure the
  * page shows is judged by the capability catalogue contract's objectives (publishing.json `objectives`) by one rule (judgeOf): holds,
- * misses, not verified or not available yet (CAT-SIGNALS). The design admits no run: each is simulated from data/publishing.json's rates
- * and named by the digest of what ran. Pure: it names nothing its data holds.
+ * misses, not verified or not available yet (CAT-SIGNALS), and what each objective can reach is computed from its feasibility (reachOf:
+ * reachable, narrow, not reachable, unverified). The design admits no run: each is simulated from data/publishing.json's measured figures
+ * (every publisher run from Read again's floor, every read and request at a warm request and the host's cost per byte, the click before
+ * admission) and named by the digest of what ran. Pure: it names nothing its data holds.
  */
 import { sha256 } from './sha256.js';
 
@@ -69,7 +71,11 @@ const indexRead = (index) => sizeOf(index.map((e) => ({ id: e.id, route: e.route
 /** The outlines read-outlines answers for the commands whose document's outline the page does not hold yet. @param {any[]} index @param {Set<string>} held */
 const outlinesRead = (index, held) => { const want = index.filter((e) => e.outline && !held.has(e.document.digest)); return { n: want.length, bytes: want.length ? sizeOf(want.map((e) => e.outline)) : 0, digests: want.map((e) => e.document.digest) }; };
 /** What one read of so many bytes takes: the read's fixed time, then its bytes. @param {any} R @param {number} bytes */
-const readMsOf = (R, bytes) => Math.round(R.readMs + (bytes / R.readBytesPerSecond) * 1000);
+const readMsOf = (R, bytes) => Math.round(R.requestMs + bytes * R.hostPerByte);
+/** What a kernel takes to read so many bytes from the store, inside the cluster: one object's own read and the bytes. @param {any} R @param {number} bytes */
+const storeReadMs = (R, bytes) => Math.round(R.storeMs + bytes * R.hostPerByte);
+/** What passes between the person's click and the run's admission: the request carried through the API host. @param {any} R @param {number} sent */
+export const beforeMsOf = (R, sent) => readMsOf(R, sent);
 
 /**
  * The image the cluster serves: catalogue.json's host, or, when a scene starts on a release, its next revision (a new image, named by the
@@ -82,8 +88,9 @@ export function servingOf(D, start) {
 }
 
 /**
- * The reads Read again or the page's opening makes, each with its time: the pointer, the active index, the outlines the page does not
- * hold yet, all of them asked for at once, and the receipts the publisher's runs left. @param {any} P @param {any} D @param {any[]} index @param {number} n
+ * The reads Read again or the page's opening makes, each with its time, two in flight at a time by rank: the pointer and the active index
+ * first (what the page's first draw waits on), then the outlines the page does not hold yet and the receipts the publisher's runs left.
+ * @param {any} P @param {any} D @param {any[]} index @param {number} n
  */
 function readsAt(P, D, index, n) {
   const R = ratesOf(D), O = outlinesRead(index, P.held), bytes = indexRead(index), receipts = sizeOf(D.runs.runs.map((/** @type {any} */ r) => r.receipt).filter(Boolean));
@@ -93,7 +100,9 @@ function readsAt(P, D, index, n) {
     ...(O.n ? [{ what: 'outlines', key: n, bytes: O.bytes, n: O.n, ms: readMsOf(R, O.bytes) }] : []),
     { what: 'receipts', key: null, bytes: receipts, ms: readMsOf(R, receipts) },
   ];
-  return { reads, held: new Set([...P.held, ...O.digests]), ms: reads.reduce((a, r) => a + r.ms, 0) };
+  const rank = (/** @type {string[]} */ w) => Math.max(0, ...reads.filter((r) => w.includes(r.what)).map((r) => r.ms));
+  const first = rank(['pointer', 'index']), rest = rank(['outlines', 'receipts']);
+  return { reads, held: new Set([...P.held, ...O.digests]), first, ms: first + rest };
 }
 
 /**
@@ -121,12 +130,13 @@ export function publishingOf(D, start = {}) {
   // The store keeps every object of every generation it keeps, by digest.
   const kept = D.active.generations.filter((/** @type {any} */ x) => x.generation <= n).flatMap((/** @type {any} */ x) => indexAt(D, x.generation));
   const clock = Date.parse(act && n !== D.active.generations.at(-1).generation ? act.completed : D.active.source.read);
-  const opened = readsAt({ held: new Set() }, D, index, n);
+  const opened = readsAt({ held: new Set() }, D, index, n), R = ratesOf(D);
   return {
     at: n, pointer: { generation: n, digest: g.digest, version: String(version) }, gens, ev,
     staged: [], base: {}, person: D.publishing.people[0].id, runs: [], faults: [...(start.faults ?? [])],
     clock, open: null, moved: null, tie: null, serving: servingOf(D, start), moves: [],
-    reads: opened.reads, held: opened.held, pages: [{ ms: opened.ms + ratesOf(D).drawMs, reads: opened.reads.length }],
+    // The page first draws after the shell, the pointer and the index; its history fills in as the rest of the reads arrive.
+    reads: opened.reads, held: opened.held, pages: [{ ms: R.shellMs + opened.first + R.drawMs, whole: R.shellMs + opened.ms + R.drawMs, reads: opened.reads.length }],
     store: new Set(kept.flatMap((e) => [e.document.digest, ...e.fixtures.map((/** @type {any} */ f) => f.digest)])),
   };
 }
@@ -249,12 +259,18 @@ export function requestOf(P, D) {
  * @param {any} D
  */
 export function ratesOf(D) {
-  const M = D.publishing.measured.activation, Z = D.publishing.simulate;
+  const X = D.publishing.measured, M = X.activation, Z = D.publishing.simulate;
   const n = D.runs.runs.find((/** @type {any} */ r) => r.run === M.run).receipt.generation;
   const bytes = indexAt(D, n).reduce((a, e) => a + e.fixtures.reduce((/** @type {number} */ b, /** @type {any} */ f) => b + f.bytes, 0), 0);
   const delivery = M.selections.ms / M.selections.deliveries;
-  return { delivery, perByte: (M.fixtures.ms - M.fixtures.deliveries * delivery) / bytes, fitted: { generation: n, bytes, deliveries: M.fixtures.deliveries, ms: M.fixtures.ms }, ...Z };
+  // Every publisher operation pays what Read again took, writing nothing; a read or a request through the API host pays a warm request and
+  // the host's cost per byte, the slope between two answers it measured.
+  const [a, b] = X.answers;
+  return { delivery, perByte: (M.fixtures.ms - M.fixtures.deliveries * delivery) / bytes, fitted: { generation: n, bytes, deliveries: M.fixtures.deliveries, ms: M.fixtures.ms }, floorMs: runMsOf(D, X.floor.run), requestMs: X.request.ms, hostPerByte: (b.ms - a.ms) / (b.bytes - a.bytes), shellMs: X.shell.ms, ...Z };
 }
+
+/** A run the store keeps: its time from admission to completion. @param {any} D @param {string} id */
+export const runMsOf = (D, id) => { const r = D.runs.runs.find((/** @type {any} */ x) => x.run === id); return Date.parse(r.completed) - Date.parse(r.admitted); };
 
 /** What a delivery of so many bytes takes in the kernel. @param {any} R @param {number} bytes */
 const deliveryMs = (R, bytes) => Math.round(R.delivery + bytes * R.perByte);
@@ -318,26 +334,31 @@ export function publishOf(P, D) {
   const R = ratesOf(D), W = D.publishing.contracts;
   const request = requestOf(P, D), sent = sentOf(P, request).bytes;
   const run = dig({ request: request.key, op: 'publish', n: P.runs.length });
+  /** @param {any} entry */
+  const done = (entry) => ranOf(P, R, sent, { run, by: me, ...entry });
   const base = { contract: W.receipt, run, operation: 'publish', generation: null, candidate: null, follows: request.basis.catalog, key: request.key, pointer: { before: P.pointer.version, after: P.pointer.version }, changes: picked.map((/** @type {any} */ x) => ({ capability: x.capability, action: x.action })), writes: [], fixtures: { fresh: 0, passed: 0, reused: 0, apart: 0 }, refusals: [] };
   // Every publication delivers its request to the kernel once, refused or not: that is how the publisher reads it.
-  const cost = (/** @type {any} */ o) => ({ sent, written: 0, read: 0, ms: R.fixedMs + deliveryMs(R, sent) + R.receiptMs, memory: sent, deliveries: 1, largest: sent, kernelMs: deliveryMs(R, sent), ...o });
+  const cost = (/** @type {any} */ o) => ({ sent, written: 0, read: 0, ms: R.floorMs + deliveryMs(R, sent) + R.receiptMs, memory: sent, deliveries: 1, largest: sent, kernelMs: deliveryMs(R, sent), ...o });
   // The basis moved: someone else's generation is active now.
   if (request.basis.generation !== P.pointer.generation) {
     const moved = movedOf(P, D, request.basis.generation);
     const receipt = { ...base, status: 'REFUSED', refusals: [{ code: 'HOST_CATALOG_CHANGED', capability: null, because: String(P.pointer.generation) }], cost: cost({}) };
-    return { P: { ...P, runs: [...P.runs, { run, admitted: P.clock, ms: receipt.cost.ms, receipt, by: me }], clock: P.clock + receipt.cost.ms, moved, open: 'moved' }, receipt };
+    const x = done({ ms: receipt.cost.ms, receipt });
+    return { P: { ...P, runs: [...P.runs, x.run], clock: x.clock, moved, open: 'moved' }, receipt };
   }
   const index = activeIndex(P, D);
   const taken = picked.map((/** @type {any} */ x) => ({ x, e: takenBy(index, x) })).filter((t) => t.e);
   if (taken.length) {
     const receipt = { ...base, status: 'REFUSED', refusals: taken.map((t) => ({ code: 'ROUTE_TAKEN', capability: t.x.capability, because: t.e.id })), cost: cost({}) };
-    return { P: { ...P, runs: [...P.runs, { run, admitted: P.clock, ms: receipt.cost.ms, receipt, by: me }], clock: P.clock + receipt.cost.ms, open: `run:${run}` }, receipt };
+    const x = done({ ms: receipt.cost.ms, receipt });
+    return { P: { ...P, runs: [...P.runs, x.run], clock: x.clock, open: `run:${run}` }, receipt };
   }
   // The same request again: the candidate it made.
   const made = P.gens.find((/** @type {any} */ g) => g.key === request.key);
   if (made) {
     const receipt = { ...base, status: 'ALREADY_PUBLISHED', generation: made.generation, candidate: made.digest, cost: cost({}) };
-    return { P: { ...P, runs: [...P.runs, { run, admitted: P.clock, ms: receipt.cost.ms, receipt, by: me }], clock: P.clock + receipt.cost.ms, staged: P.staged.filter((/** @type {any} */ x) => !(x.person === me && x.picked)), open: `gen:${made.generation}` }, receipt };
+    const x = done({ ms: receipt.cost.ms, receipt });
+    return { P: { ...P, runs: [...P.runs, x.run], clock: x.clock, staged: P.staged.filter((/** @type {any} */ x) => !(x.person === me && x.picked)), open: `gen:${made.generation}` }, receipt };
   }
   const n = Math.max(...P.gens.map((/** @type {any} */ g) => g.generation)) + 1;
   const next = applied(index, picked), manifest = manifestOf(n, request.basis.catalog, next), mtext = JSON.stringify(manifest), digest = dig(mtext);
@@ -354,18 +375,25 @@ export function publishOf(P, D) {
   const store = new Set([...P.store, ...writes.map((w) => w.digest)]);
   // The kernel receives the request once, as the run's input: one delivery of what is sent.
   const written = writes.filter((w) => w.status === 'written').reduce((a, w) => a + w.bytes, 0);
-  const ms = Math.round(R.fixedMs + (written / R.writeBytesPerSecond) * 1000 + deliveryMs(R, sent) + R.receiptMs);
+  const ms = Math.round(R.floorMs + (written / R.writeBytesPerSecond) * 1000 + deliveryMs(R, sent) + R.receiptMs);
   const c0 = cost({ written, ms, memory: sent + sizeOf(manifest), deliveries: 1, largest: sent, kernelMs: deliveryMs(R, sent) });
   const g = { generation: n, digest, follows: request.basis.catalog, state: 'candidate', made: 'design', publish: run, activate: null, changes: base.changes, index: next, key: request.key, by: me, version: null };
   if (fault >= 0) {
     // The connection is lost: the run ends with no receipt, after what it wrote, and the page waits out the delivery limit. What it staged
     // stays staged for the retry; when the index was written, the candidate is in the store and the retry answers it.
-    const wait = D.publishing.limits.delivery.ms, made = cut >= objects.length;
-    return { P: { ...P, gens: made ? [...P.gens, g] : P.gens, faults: P.faults.filter((/** @type {any} */ _f, /** @type {number} */ i) => i !== fault), store, runs: [...P.runs, { run, admitted: P.clock, ms: wait, receipt: null, by: me, lost: { op: 'publish', writes, request: request.key, generation: made ? n : null } }], clock: P.clock + wait, open: `run:${run}` }, receipt: null };
+    const wait = D.publishing.limits.delivery.ms, made = cut >= objects.length, x = done({ ms: wait, receipt: null, lost: { op: 'publish', writes, request: request.key, generation: made ? n : null } });
+    return { P: { ...P, gens: made ? [...P.gens, g] : P.gens, faults: P.faults.filter((/** @type {any} */ _f, /** @type {number} */ i) => i !== fault), store, runs: [...P.runs, x.run], clock: x.clock, open: `run:${run}` }, receipt: null };
   }
-  const receipt = { ...base, status: 'PUBLISHED', generation: n, candidate: digest, writes, cost: c0 };
-  return { P: { ...P, gens: [...P.gens, g], store, runs: [...P.runs, { run, admitted: P.clock, ms, receipt, by: me }], clock: P.clock + ms, staged: P.staged.filter((/** @type {any} */ x) => !(x.person === me && x.picked)), base: mineOf(P).some((/** @type {any} */ x) => !x.picked) ? P.base : without(P.base, me), open: `gen:${n}` }, receipt };
+  const receipt = { ...base, status: 'PUBLISHED', generation: n, candidate: digest, writes, cost: c0 }, x = done({ ms, receipt });
+  return { P: { ...P, gens: [...P.gens, g], store, runs: [...P.runs, x.run], clock: x.clock, staged: P.staged.filter((/** @type {any} */ x) => !(x.person === me && x.picked)), base: mineOf(P).some((/** @type {any} */ x) => !x.picked) ? P.base : without(P.base, me), open: `gen:${n}` }, receipt };
 }
+
+/**
+ * A run the person started: clicked at the clock, admitted once its request crossed the API host, done its time after. The receipt counts
+ * from admission; the person waits through both.
+ * @param {any} P @param {any} R @param {number} sent @param {any} entry
+ */
+const ranOf = (P, R, sent, entry) => { const before = beforeMsOf(R, sent); return { run: { ...entry, clicked: P.clock, before, admitted: P.clock + before }, clock: P.clock + before + entry.ms }; };
 
 /** What moved since a basis: each generation activated after it, what it changed, and which of the person's picked changes touch the same commands. @param {any} P @param {any} D @param {number} from */
 export function movedOf(P, D, from) {
@@ -487,7 +515,7 @@ export function activateOf(P, D, n) {
   const largest = Math.max(0, ...fresh.map(bytesOf));
   const moved = P.pointer.digest !== g.follows;
   const refusals = moved ? [{ code: 'HOST_CATALOG_CHANGED', capability: null, because: `${genAt(P, P.pointer.generation)?.generation}` }] : plan.refusals;
-  const ms = Math.round(R.fixedMs + (read / R.readBytesPerSecond) * 1000 + (refusals.length ? 0 : fresh.reduce((a, t) => a + deliveryMs(R, bytesOf(t)), 0) + R.pointerMs) + R.receiptMs);
+  const ms = Math.round(R.floorMs + storeReadMs(R, read) + (refusals.length ? 0 : fresh.reduce((a, t) => a + deliveryMs(R, bytesOf(t)), 0) + R.pointerMs) + R.receiptMs);
   const cost = { sent: sizeOf({ generation: n, candidate: g.digest }), written: refusals.length ? 0 : D.active.pointer.bytes, read, ms, memory: read + largest, deliveries: refusals.length ? 0 : fresh.length, largest: refusals.length ? 0 : largest, kernelMs: refusals.length || !fresh.length ? 0 : deliveryMs(R, largest) };
   const base = { contract: W.receipt, run, operation: 'activate', generation: n, candidate: g.digest, follows: g.follows, key: g.key, changes: g.changes, plan: plan.digest };
   const after = refusals.length ? P.pointer.version : nextVersion(P, ms);
@@ -496,8 +524,8 @@ export function activateOf(P, D, n) {
   // A refused activation runs nothing: it finds nothing and counts no fixture run.
   const findings = refusals.length ? [] : fresh.map((t, i) => ({ t, o: observed[i] })).filter(({ o }) => !o.passed).map(({ t, o }) => ({ capability: t.capability, because: `${t.expected.outcome ?? ''}>${o.outcome ?? ''}` }));
   const receipt = { ...base, status: refusals.length ? 'REFUSED' : 'ACTIVATED', pointer: { before: P.pointer.version, after }, writes: refusals.length ? [] : [{ object: 'pointer', digest: g.digest, bytes: D.active.pointer.bytes, status: 'written' }], fixtures: refusals.length ? { fresh: 0, passed: 0, reused: 0, apart: plan.apart.length } : { fresh: fresh.length, passed: observed.filter((o) => o.passed).length, reused: ties.length - fresh.length, apart: plan.apart.length }, refusals, findings, cost };
-  const runs = [...P.runs, { run, admitted: P.clock, ms, receipt, by: P.person }];
-  if (refusals.length) return { P: { ...P, runs, clock: P.clock + ms, gens: moved ? P.gens : P.gens.map((/** @type {any} */ x) => (x.generation === n ? { ...x, state: 'refused' } : x)), moved: moved ? movedOf(P, D, P.gens.find((/** @type {any} */ x) => x.digest === g.follows).generation) : P.moved, open: moved ? 'moved' : `gen:${n}` }, receipt };
+  const x = ranOf(P, R, cost.sent, { run, ms, receipt, by: P.person }), runs = [...P.runs, x.run];
+  if (refusals.length) return { P: { ...P, runs, clock: x.clock, gens: moved ? P.gens : P.gens.map((/** @type {any} */ x) => (x.generation === n ? { ...x, state: 'refused' } : x)), moved: moved ? movedOf(P, D, P.gens.find((/** @type {any} */ x) => x.digest === g.follows).generation) : P.moved, open: moved ? 'moved' : `gen:${n}` }, receipt };
   // The evidence this generation leaves: each fresh observation this run's, each reused one with the run and revision it came from.
   /** @type {Record<string, any[]>} */
   const obs = {};
@@ -511,7 +539,7 @@ export function activateOf(P, D, n) {
   const was = P.gens.find((/** @type {any} */ x) => x.digest === g.follows);
   return {
     // Whoever activates keeps staging against what they made active.
-    P: { ...P, runs, clock: P.clock + ms, ev: { ...P.ev, [n]: { run, obs, by: P.person } }, base: P.base[P.person] != null ? { ...P.base, [P.person]: n } : P.base, pointer: { generation: n, digest: g.digest, version: after }, gens: P.gens.map((/** @type {any} */ x) => (x.generation === n ? { ...x, state: 'active', activate: run, version: after } : x.state === 'active' ? { ...x, state: 'kept' } : x)), moves: [...P.moves, moveOf(D, n, index, indexOf(P, D, was.generation), P.clock + ms)], open: `gen:${n}` },
+    P: { ...P, runs, clock: x.clock, ev: { ...P.ev, [n]: { run, obs, by: P.person } }, base: P.base[P.person] != null ? { ...P.base, [P.person]: n } : P.base, pointer: { generation: n, digest: g.digest, version: after }, gens: P.gens.map((/** @type {any} */ x) => (x.generation === n ? { ...x, state: 'active', activate: run, version: after } : x.state === 'active' ? { ...x, state: 'kept' } : x)), moves: [...P.moves, moveOf(D, n, index, indexOf(P, D, was.generation), x.clock)], open: `gen:${n}` },
     receipt,
   };
 }
@@ -526,8 +554,8 @@ function moveOf(D, n, index, before, at) {
   const R = ratesOf(D), H = D.catalogue.host, k = H.kernels.length;
   const was = new Map(before.map((e) => [e.id, e.document.digest]));
   const changed = index.filter((e) => was.get(e.id) !== e.document.digest);
-  const addedMs = changed.length ? Math.max(...changed.map((e) => readMsOf(R, e.document.bytes))) : 0;
-  const answer = readMsOf(R, D.active.pointer.bytes) + readMsOf(R, indexRead(index));
+  const addedMs = changed.length ? Math.max(...changed.map((e) => storeReadMs(R, e.document.bytes))) : 0;
+  const answer = storeReadMs(R, D.active.pointer.bytes) + storeReadMs(R, indexRead(index));
   const kernels = H.kernels.map((/** @type {string} */ id, /** @type {number} */ i) => ({ id, ms: Math.round((H.store.refreshSeconds * 1000 * (i + 1)) / k) + answer, addedMs }));
   return { generation: n, at, kernels, changed: changed.map((e) => e.id), ms: Math.max(...kernels.map((/** @type {any} */ x) => x.ms)), addedMs };
 }
@@ -556,13 +584,13 @@ export function rollbackOf(P, D, n) {
   if (!g || g.state !== 'kept' || !g.activate) return { P, receipt: null };
   const index = indexOf(P, D, n), read = sizeOf(manifestOf(n, g.follows, index));
   const checks = rollbackChecksOf(P, D, n), ok = checks.every((c) => c.ok);
-  const ms = Math.round(R.fixedMs + (read / R.readBytesPerSecond) * 1000 + (ok ? R.pointerMs : 0) + R.receiptMs);
+  const ms = Math.round(R.floorMs + storeReadMs(R, read) + (ok ? R.pointerMs : 0) + R.receiptMs);
   const run = dig({ to: g.digest, op: 'rollback', n: P.runs.length });
   const after = ok ? nextVersion(P, ms) : P.pointer.version;
   const receipt = { contract: D.publishing.contracts.receipt, run, operation: 'rollback', status: ok ? 'ROLLED_BACK' : 'REFUSED', generation: n, candidate: g.digest, follows: P.pointer.digest, key: null, pointer: { before: P.pointer.version, after }, changes: [], writes: ok ? [{ object: 'pointer', digest: g.digest, bytes: D.active.pointer.bytes, status: 'written' }] : [], fixtures: { fresh: 0, passed: 0, reused: 0, apart: 0 }, refusals: ok ? [] : [{ code: 'NOT_KEPT', capability: null, because: checks.filter((c) => !c.ok).map((c) => c.id).join() }], checks, cost: { sent: sizeOf({ generation: n }), written: ok ? D.active.pointer.bytes : 0, read, ms, memory: read, deliveries: 0, largest: 0, kernelMs: 0 } };
-  const runs = [...P.runs, { run, admitted: P.clock, ms, receipt, by: P.person }];
-  if (!ok) return { P: { ...P, runs, clock: P.clock + ms, open: `run:${run}` }, receipt };
-  return { P: { ...P, runs, clock: P.clock + ms, pointer: { generation: n, digest: g.digest, version: after }, gens: P.gens.map((/** @type {any} */ x) => (x.generation === n ? { ...x, state: 'active', back: true } : x.state === 'active' ? { ...x, state: 'kept', left: n } : x)), moves: [...P.moves, moveOf(D, n, index, activeIndex(P, D), P.clock + ms)], open: `gen:${n}` }, receipt };
+  const x = ranOf(P, R, receipt.cost.sent, { run, ms, receipt, by: P.person }), runs = [...P.runs, x.run];
+  if (!ok) return { P: { ...P, runs, clock: x.clock, open: `run:${run}` }, receipt };
+  return { P: { ...P, runs, clock: x.clock, pointer: { generation: n, digest: g.digest, version: after }, gens: P.gens.map((/** @type {any} */ x) => (x.generation === n ? { ...x, state: 'active', back: true } : x.state === 'active' ? { ...x, state: 'kept', left: n } : x)), moves: [...P.moves, moveOf(D, n, index, activeIndex(P, D), x.clock)], open: `gen:${n}` }, receipt };
 }
 
 /** What the store shows of a run with no receipt: each item publishing.json `lost` names, held or not. Nothing waits on any of them. @param {any} P @param {any} D @param {any} r */
@@ -633,6 +661,33 @@ export function judgeOf(o, x) {
   return { id: o.id, state: combine(checks.map((/** @type {any} */ c) => c.state)), scope, checks };
 }
 
+/** The verdict of several: not reachable if any is, else narrow if any is, else reachable. @param {string[]} vs */
+const worst = (vs) => (vs.includes('not-reachable') ? 'not-reachable' : vs.includes('narrow') ? 'narrow' : 'reachable');
+
+/**
+ * What an objective can reach, by the contract's rule over its feasibility (publishing.json objectives[].feasibility): each check's best
+ * against its target (reachable when the best's high is within it, narrow when only its low is, else not reachable), the worst of them, and
+ * unverified while any of its evidence is assumed. The verdict is computed here and nowhere else; the data never writes one.
+ * @param {any} o the objective
+ */
+export function reachOf(o) {
+  const f = o.feasibility;
+  const checks = o.checks.map((/** @type {any} */ c) => { const b = f.best[c.value]; return { value: c.value, max: c.max, low: b.low, high: b.high, verdict: b.high <= c.max ? 'reachable' : b.low <= c.max ? 'narrow' : 'not-reachable' }; });
+  const assumed = f.evidence.filter((/** @type {any} */ e) => e.class === 'assumed');
+  return { id: o.id, verdict: assumed.length ? 'unverified' : worst(checks.map((/** @type {any} */ c) => c.verdict)), checks, assumed };
+}
+
+/**
+ * What the evidence found that every objective of the publisher's runs pays, each from a record this design holds: the floor (the run that
+ * wrote nothing, its time from admission), the wait before admission today (the run whose click was measured: its admission past the
+ * click), and a warm request through the API host.
+ * @param {any} D
+ */
+export function foundOf(D) {
+  const X = D.publishing.measured, r = D.runs.runs.find((/** @type {any} */ x) => x.run === X.click.run);
+  return { floor: { run: X.floor.run, ms: runMsOf(D, X.floor.run) }, before: { run: X.click.run, ms: Date.parse(r.admitted) - Date.parse(X.click.at) }, request: { ms: X.request.ms } };
+}
+
 /** A receipt's observation for its operation's objectives: each value from the receipt field the contract maps it to. @param {any} x */
 export const receiptValues = (x) => ({ ms: x.cost?.ms, kernelMs: x.cost?.kernelMs, memoryBytes: x.cost?.memory, changes: x.changes?.length, writtenBytes: x.cost?.written, freshFixtures: x.fixtures?.fresh });
 
@@ -648,7 +703,9 @@ export function storeObsOf(D, r) {
   const values = { ms: x && r.completed ? Date.parse(r.completed) - Date.parse(r.admitted) : null, changes: x?.change ? 1 : null, freshFixtures: x?.fixtures?.ran ?? null, writtenBytes: null, kernelMs: failed ? L.delivery.failed.ms : null, memoryBytes: peak ? L.memory.peak.bytes : null };
   // A whole-form publication names no change: it sends the catalogue, so what it changed is not on its receipt.
   const cannot = ['writtenBytes', 'kernelMs', 'memoryBytes', ...(x ? ['changes'] : [])].filter((v) => values[v] == null);
-  return { of: 'run', where: x?.operation ?? (failed ? 'publish' : null), run: r.run, values, cannot };
+  // The wait before admission is known only where the click was measured.
+  const C = D.publishing.measured.click, before = C.run === r.run ? Date.parse(r.admitted) - Date.parse(C.at) : null;
+  return { of: 'run', where: x?.operation ?? (failed ? 'publish' : null), run: r.run, values, cannot, before };
 }
 
 /**

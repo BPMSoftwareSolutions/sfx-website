@@ -69,7 +69,8 @@
     "publish-failed",
     "publish-rollback",
     "publish-cost",
-    "publish-release"
+    "publish-release",
+    "publish-reach"
   ],
   "screens": [
     {
@@ -547,7 +548,7 @@
       "scene": "publish-open",
       "after": "board",
       "title": "Judged by the contract",
-      "note": "The service levels board: each objective of the capability catalogue contract over what the page observed, in its state (holds, misses, not verified, not available yet), its figure beside its target."
+      "note": "The service levels board: each objective of the capability catalogue contract over what the page observed, in its state (holds, misses, not verified, not available yet), its figure beside its target and the verdict of what it can reach at best."
     },
     {
       "scene": "publish-one",
@@ -566,6 +567,24 @@
       "after": "memory",
       "title": "Verified as one capability",
       "note": "Its activation against the 535 seconds and ninety-six fixtures the store's took: outside the activation objective's scope beside the time, the memory held judged against the Pod's request and the whole catalogue's nine gigabytes."
+    },
+    {
+      "scene": "publish-reach",
+      "after": "bar",
+      "title": "What Discover can reach",
+      "note": "The index read alone misses its one second, and the evidence says the target is narrow: the best a band, the target a dashed line, what the page read a dot inside the band and past the line, with the options and their owners beneath."
+    },
+    {
+      "scene": "publish-reach",
+      "after": "why",
+      "title": "The publisher's floor",
+      "note": "Publish is not reachable at twenty seconds: Read again wrote nothing and took twenty-five from admission, the store's own run, with the line of sfx-platform's record that holds it."
+    },
+    {
+      "scene": "publish-reach",
+      "after": "judged",
+      "title": "A publication, against what it can reach",
+      "note": "One command published in twenty-six and a half seconds from admission, a second before it: it misses twenty, as the evidence says Publish must through the publisher."
     }
   ],
   "parts": [
@@ -966,11 +985,13 @@
     {
       "glyph": "gauge",
       "word": "Service levels",
-      "does": "Read every objective of the capability catalogue contract over what the page observed, judged by its own rule: holds, misses, not verified or not available yet. A new release runs its evidence fresh once.",
+      "does": "Read every objective of the capability catalogue contract over what the page observed, judged by its own rule: holds, misses, not verified or not available yet. See what each can reach at best, the options not yet taken and the evidence behind its verdict. A new release runs its evidence fresh once.",
       "beats": [
         ["publish-open", "board"],
         ["publish-one", "kernels"],
-        ["publish-release", "why"]
+        ["publish-release", "why"],
+        ["publish-reach", "discover"],
+        ["publish-reach", "why"]
       ],
       "tone": "green"
     },

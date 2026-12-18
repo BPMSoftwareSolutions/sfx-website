@@ -63,7 +63,7 @@ const { tabOf, scriptOf, spanOf, uiOf } = await import(pathToFileURL(path.join(D
 const { findingsAll, stageMet } = await import(pathToFileURL(path.join(DESIGN, 'js/gcp.js')).href);
 const { estimateOf } = await import(pathToFileURL(path.join(DESIGN, 'js/bill.js')).href);
 const PB = await import(pathToFileURL(path.join(DESIGN, 'js/publishing.js')).href);
-const { costOf } = await import(pathToFileURL(path.join(DESIGN, 'js/publishing-draw.js')).href);
+const { costOf, publishingLensOf } = await import(pathToFileURL(path.join(DESIGN, 'js/publishing-draw.js')).href);
 
 let failed = 0;
 /** @param {string} what @param {string[]} findings */
@@ -501,9 +501,10 @@ const holds = (n, v, where) => { const c = contractOf(n); return c(v) ? [] : (c.
 
 /**
  * A publishing scene: every request a screen shows, every plan it opens and every receipt it leaves holds its contract (the change request,
- * the activation plan, the receipt); every run it plays misses none of the objectives that judge it (publishing.json `objectives`, by
- * js/publishing.js judgeOf: a publication in 20 s, an activation of 10 fixtures or fewer in 60 s, a roll back in 10 s, no delivery past half
- * the kernel's limit, nothing held past the Pod's request), its request carries only what it changes, and each scene ends where it says.
+ * the activation plan, the receipt); no run it plays and no state of its service levels board contradicts what the evidence says its
+ * objective can reach (js/publishing.js reachOf): a figure misses only an objective that is not reachable, narrow or unverified, and holds
+ * none that is not reachable (a publication in 20 s and a roll back in 10 s are not, through the publisher's floor); no delivery passes the
+ * kernel's limit; its request carries only what it changes; and each scene ends where it says.
  * @param {string} id @param {any} scene @param {any[]} beats @param {Record<string, any>} after @param {any} S
  */
 function publishingHolds(id, scene, beats, after, S) {
@@ -538,14 +539,26 @@ function publishingHolds(id, scene, beats, after, S) {
       bad.push(...holds('receipt', x, `${where} receipt ${x.operation}`));
       if (x.cost && x.cost.kernelMs >= L.delivery.ms) bad.push(`${where}: a delivery took ${x.cost.kernelMs} ms, past the kernel's limit`);
       for (const o of D.publishing.objectives.filter((/** @type {any} */ y) => y.of === 'run' && y.where.includes(x.operation))) {
-        const j = PB.judgeOf(o, { values: PB.receiptValues(x) });
-        if (j.state === 'misses') bad.push(`${where}: ${x.operation} misses ${o.id} (${j.checks.filter((/** @type {any} */ c) => c.state === 'misses').map((/** @type {any} */ c) => `${c.value} ${c.v} past ${c.max}`).join(', ')})`);
+        const j = PB.judgeOf(o, { values: PB.receiptValues(x) }), v = PB.reachOf(o).verdict;
+        if (j.state === 'misses' && v === 'reachable') bad.push(`${where}: ${x.operation} misses ${o.id}, which its evidence says is reachable (${j.checks.filter((/** @type {any} */ c) => c.state === 'misses').map((/** @type {any} */ c) => `${c.value} ${c.v} past ${c.max}`).join(', ')})`);
+        if (j.state === 'holds' && v === 'not-reachable') bad.push(`${where}: ${x.operation} holds ${o.id}, which its evidence says is not reachable`);
       }
       if (x.status === 'ACTIVATED' && x.findings.some((/** @type {any} */ f) => PB.genAt(P, x.generation)?.changes.some((/** @type {any} */ c) => c.capability === f.capability))) bad.push(`${where}: a command it changed did not end as it expects`);
     }
   };
-  check(T, 'start');
-  for (const [i, b] of beats.entries()) { for (const a of b.do) { T = act(T, a, D); check(T, `beat ${i + 1} (${b.id})`); } }
+  // The board never draws a state its objective's verdict rules out: it misses nothing reachable, and holds no run objective that is not
+  // reachable (every run pays the publisher's floor). A read can hold where the verdict is not reachable: a document far smaller than the
+  // ones the best is stated for reads in a warm request.
+  const board = (/** @type {any} */ s, /** @type {string} */ where) => {
+    if (!s.P) return;
+    for (const b of PB.serviceOf(D, PB.observationsOf(s.P))) {
+      const v = PB.reachOf(b.o).verdict, k = `board:${b.id}:${b.state}`;
+      if (seen.has(k)) continue;
+      if ((b.state === 'holds' && v === 'not-reachable' && b.o.of === 'run') || (b.state === 'misses' && v === 'reachable')) { seen.add(k); bad.push(`${where}: the board draws ${b.id} ${b.state}, which its evidence says is ${v}`); }
+    }
+  };
+  check(T, 'start'); board(T, 'start');
+  for (const [i, b] of beats.entries()) { for (const a of b.do) { T = act(T, a, D); check(T, `beat ${i + 1} (${b.id})`); board(T, `beat ${i + 1} (${b.id})`); } }
   const P = S.P, rs = P.runs.map((/** @type {any} */ r) => r.receipt).filter(Boolean), st = (/** @type {string} */ s) => rs.filter((/** @type {any} */ r) => r.status === s);
   const end = [];
   // Every scene ends complete: nothing staged, no candidate waiting, no run open.
@@ -590,12 +603,24 @@ function publishingHolds(id, scene, beats, after, S) {
         ...(P.pointer.generation === 85 ? [] : ['it does not end on 85']),
       ];
     },
+    'publish-reach': () => {
+      const op = (/** @type {string} */ o) => rs.find((/** @type {any} */ r) => r.operation === o && r.status !== 'REFUSED'), judge = (/** @type {string} */ o) => { const r = op(o); return r ? PB.judgeOf(PB.objectiveOf(D, o, 'ms'), { values: PB.receiptValues(r) }).state : null; };
+      const lensed = new Set(beats.flatMap((/** @type {any} */ b) => b.do.map((/** @type {any} */ a) => a.click)).filter((/** @type {any} */ c) => String(c).startsWith('tile:slo-')).map((/** @type {string} */ c) => c.slice(9)));
+      const wanted = new Set(D.publishing.objectives.map((/** @type {any} */ o) => PB.reachOf(o).verdict));
+      const shown = new Set([...lensed].map((id) => PB.reachOf(D.publishing.objectives.find((/** @type {any} */ o) => o.id === id)).verdict));
+      return [
+        ...[...wanted].filter((v) => !shown.has(v)).map((v) => `no objective whose verdict is ${v} is opened`),
+        ...(judge('publish') === 'misses' && judge('activate') === 'holds' && judge('rollback') === 'misses' ? [] : ['its publication and roll back do not miss and its activation hold, as their evidence says']),
+        ...(P.runs.every((/** @type {any} */ r) => r.before > 0 && r.admitted === r.clicked + r.before) ? [] : ['a run has no wait before admission from its click']),
+        ...(P.pointer.generation === 83 ? [] : ['it does not end on 83']),
+      ];
+    },
     'publish-cost': () => {
       const same = PB.sameChangeOf(P, D, 83), pub = rs.find((/** @type {any} */ r) => r.operation === 'publish' && r.generation === 83), act = rs.find((/** @type {any} */ r) => r.operation === 'activate' && r.generation === 83);
       return [...(same && pub && act && pub.cost.ms < same.publish.ms && act.cost.ms < same.activate.ms ? [] : ['the revision did not cost less than the same change did whole']), ...(P.pointer.generation === 84 ? [] : ['it does not end on 84'])];
     },
   });
-  report(`scene ${id}: every request, plan and receipt holds its contract, each run misses none of its objectives, and it ends complete where it says`, [...bad.slice(0, 12), ...end, ...(E[id]?.() ?? [])]);
+  report(`scene ${id}: every request, plan and receipt holds its contract, no run and no board contradicts what its objective can reach, and it ends complete where it says`, [...bad.slice(0, 12), ...end, ...(E[id]?.() ?? [])]);
 }
 
 {
@@ -617,6 +642,35 @@ function publishingHolds(id, scene, beats, after, S) {
     ...(max('memoryBytes') === D.publishing.limits.memory.request ? [] : [`memory's target ${max('memoryBytes')} is not the Pod's request`]),
     ...(Object.keys(G).join() === 'holds,misses,unverified,unavailable' ? [] : ['the words do not name the contract\'s four states']),
   ]);
+}
+
+{
+  // What each objective can reach (CAT-SIGNALS' feasibility): every value it checks has its best; every figure that is not inferred or
+  // assumed names where it is retained, and what this design holds of it is the figure its quote gives (a pointer into the data, or a run
+  // the store keeps, by its time from admission); the simulation starts every publisher run from the run that wrote nothing, and what it
+  // takes for the store's own read is the assumption the evidence names; and the board draws each objective's verdict in the words' four.
+  const bad = [], Rw = D.surface.publishing.reach;
+  const at = (/** @type {string} */ p) => p.split('/').slice(1).reduce((/** @type {any} */ v, /** @type {string} */ k) => v?.[k], D);
+  const says = (/** @type {number} */ v, /** @type {string} */ text) => [String(v), v.toLocaleString('en-US'), String(v / 1000)].some((w) => text.includes(w));
+  for (const o of D.publishing.objectives) {
+    const f = o.feasibility, values = o.checks.map((/** @type {any} */ c) => c.value);
+    if (Object.keys(f.best).sort().join() !== [...values].sort().join()) bad.push(`${o.id}: its best names ${Object.keys(f.best).join(', ')}, not what it checks (${values.join(', ')})`);
+    for (const [k, b] of Object.entries(f.best)) if (/** @type {any} */ (b).low > /** @type {any} */ (b).high) bad.push(`${o.id}: its best ${k} runs from high to low`);
+    for (const e of f.evidence) {
+      if (e.held) { const v = at(e.held); if (v == null) bad.push(`${o.id}: ${e.held} holds nothing`); else if (e.quote && !says(v, `${e.quote} ${e.claim}`)) bad.push(`${o.id}: ${e.held} holds ${v}, which its quote and claim do not`); }
+      if (e.run) { const r = D.runs.runs.find((/** @type {any} */ x) => x.run === e.run); if (!r) bad.push(`${o.id}: the store keeps no run ${e.run}`); else if (![0, 1].some((d) => e.quote.includes(((PB.runMsOf(D, e.run) + d) / 1000).toFixed(3)))) bad.push(`${o.id}: run ${e.run} took ${PB.runMsOf(D, e.run)} ms, not what its quote says`); }
+      if (!Rw.classes[e.class]) bad.push(`${o.id}: no words for evidence ${e.class}`);
+    }
+    for (const x of f.options) if (!Rw.owners[x.owner]) bad.push(`${o.id}: no words for the owner ${x.owner}`);
+  }
+  const floor = D.runs.runs.find((/** @type {any} */ r) => r.run === D.publishing.measured.floor.run);
+  if (!floor?.receipt || floor.receipt.operation !== 'read' || floor.receipt.writes?.length) bad.push(`the publisher's floor ${D.publishing.measured.floor.run} is not a read that wrote nothing`);
+  if (PB.ratesOf(D).floorMs !== PB.runMsOf(D, D.publishing.measured.floor.run)) bad.push('the simulation does not start a publisher run from its floor');
+  if (!D.publishing.objectives.some((/** @type {any} */ o) => o.feasibility.evidence.some((/** @type {any} */ e) => e.class === 'assumed' && e.held === '/publishing/simulate/storeMs'))) bad.push("the simulation's store read is no assumption the evidence names");
+  if (Object.keys(Rw.verdicts).join() !== 'reachable,narrow,not-reachable,unverified') bad.push('the words do not name the four verdicts');
+  const html = publishingLensOf({ P: PB.publishingOf(D), view: 'publish' }, D);
+  for (const o of D.publishing.objectives) { const m = html.match(new RegExp(`data-t="tile:slo-${o.id}"[\\s\\S]*?</button>`)); if (!m || !m[0].includes(Rw.verdicts[PB.reachOf(o).verdict].word)) bad.push(`the board does not draw ${o.id}'s verdict`); }
+  report(`publishing: what each of the ${D.publishing.objectives.length} objectives can reach is computed from its best and its evidence, every figure this design holds is the one its quote gives, the simulation starts from the measured floor, and the board draws each verdict`, bad);
 }
 
 {

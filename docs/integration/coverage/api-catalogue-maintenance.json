@@ -11,8 +11,8 @@
   "designs": [
     {
       "id": "api-catalogue-maintenance",
-      "scenes": 34,
-      "digest": "sha256:504457c57338c35ecf4b6eea4c2ddd62989e458a889cbd697754cddd637b04a7"
+      "scenes": 35,
+      "digest": "sha256:ac05957b509e718bf12d06b2fd297fb3c36233097d5be76d09f012b2c451e40c"
     },
     {
       "id": "frontend-kernel",
@@ -170,7 +170,7 @@
           "size": 260
         }
       ],
-      "screens": 175
+      "screens": 180
     },
     {
       "id": "lifecycle",
@@ -3878,7 +3878,7 @@
       "title": "What it costs, always in view: the same change as the store made it, and as one capability",
       "surface": "api-catalogue",
       "replay": "live-circuit/circuit/api-catalogue/scenes.test.mjs",
-      "digest": "sha256:aecc793685f8542d3d7df27f75f609ebea84703c116422982b42937e996d4326",
+      "digest": "sha256:f81114e73867837ce07fedda56c525edb34c4d40c67e621f1774137e9d639321",
       "chapters": [
         {
           "id": "today",
@@ -3939,6 +3939,14 @@
               "hooks": [
                 "tile:g-publish",
                 "tile:cost-time"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-cost/send/before",
+              "hooks": [
+                "tile:cost-before"
               ],
               "keys": [],
               "sej": 0
@@ -4180,7 +4188,7 @@
       "title": "Publish one capability: its document, its fixture and its route, nothing else",
       "surface": "api-catalogue",
       "replay": "live-circuit/circuit/api-catalogue/scenes.test.mjs",
-      "digest": "sha256:c8c251266fbc0150871023262556356508fe6748c93e56a2db6d00985997d59d",
+      "digest": "sha256:3bced776c19d9796c7f338cb31461c8b53f0de5280e31c3b533dc3e47af8f384",
       "chapters": [
         {
           "id": "stage",
@@ -4291,7 +4299,7 @@
       "title": "Opening the catalogue: four reads, a document only when it is opened, and every figure judged by the contract",
       "surface": "api-catalogue",
       "replay": "live-circuit/circuit/api-catalogue/scenes.test.mjs",
-      "digest": "sha256:03d604403b1639cb953e3be0a6620b0a7bdafce8aff572966cc0f720316429cb",
+      "digest": "sha256:0910f5291994c6e332fc5ceefc58b3edbbeeb18d72bc8374ff165951cbbbc1b9",
       "chapters": [
         {
           "id": "open",
@@ -4437,6 +4445,258 @@
               "id": "api-catalogue-maintenance/publish-open/reader/command",
               "hooks": [
                 "pc:parse-frontend-syntax"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-reach",
+      "design": "api-catalogue-maintenance",
+      "title": "What each objective can reach: its verdict, what the person sees at best, the options and the evidence behind it",
+      "surface": "api-catalogue",
+      "replay": "live-circuit/circuit/api-catalogue/scenes.test.mjs",
+      "digest": "sha256:59533236469809d97d8dfde6e0bbe2c7e6e4607dfb287d528cfc9fbdff4844c8",
+      "chapters": [
+        {
+          "id": "board",
+          "title": "Two signals for every objective",
+          "screen": "api-catalogue-maintenance/publish-reach/board",
+          "beats": [
+            {
+              "id": "api-catalogue-maintenance/publish-reach/board/board",
+              "hooks": [
+                "tile:slo-CAT-SLO-PAGE"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-reach/board/verdicts",
+              "hooks": [
+                "verdict:narrow"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-reach/board/floor",
+              "hooks": [
+                "tile:found-floor"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-reach/board/before",
+              "hooks": [
+                "tile:found-before"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "narrow",
+          "title": "Narrow, and not reachable",
+          "screen": "api-catalogue-maintenance/publish-reach/narrow",
+          "beats": [
+            {
+              "id": "api-catalogue-maintenance/publish-reach/narrow/discover",
+              "hooks": [
+                "tile:slo-CAT-SLO-DISCOVER"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-reach/narrow/bar",
+              "hooks": [
+                "bar-best:ms"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-reach/narrow/options",
+              "hooks": [
+                "tile:option-1"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-reach/narrow/open",
+              "hooks": [
+                "pub:close",
+                "tile:slo-CAT-SLO-OPEN"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "publisher",
+          "title": "What the publisher's floor rules out",
+          "screen": "api-catalogue-maintenance/publish-reach/publisher",
+          "beats": [
+            {
+              "id": "api-catalogue-maintenance/publish-reach/publisher/publish",
+              "hooks": [
+                "pub:close",
+                "tile:slo-CAT-SLO-PUBLISH"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-reach/publisher/why",
+              "hooks": [
+                "tile:evidence-1"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-reach/publisher/run",
+              "hooks": [
+                "tile:evidence-1"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-reach/publisher/split",
+              "hooks": [
+                "pub:close",
+                "tile:slo-CAT-SLO-PUBLISH",
+                "tile:option-1"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-reach/publisher/rollback",
+              "hooks": [
+                "pub:close",
+                "tile:slo-CAT-SLO-ROLLBACK",
+                "tile:option-1"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-reach/publisher/activate",
+              "hooks": [
+                "pub:close",
+                "tile:slo-CAT-SLO-ACTIVATE",
+                "tile:option-1"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "assumed",
+          "title": "Unverified until measured",
+          "screen": "api-catalogue-maintenance/publish-reach/assumed",
+          "beats": [
+            {
+              "id": "api-catalogue-maintenance/publish-reach/assumed/cold",
+              "hooks": [
+                "pub:close",
+                "tile:slo-CAT-SLO-COLD",
+                "tile:evidence-3"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-reach/assumed/headroom",
+              "hooks": [
+                "pub:close",
+                "tile:slo-CAT-SLO-HEADROOM",
+                "tile:evidence-6"
+              ],
+              "keys": [],
+              "sej": 0
+            }
+          ]
+        },
+        {
+          "id": "runs",
+          "title": "Each run, against what it can reach",
+          "screen": "api-catalogue-maintenance/publish-reach/runs",
+          "beats": [
+            {
+              "id": "api-catalogue-maintenance/publish-reach/runs/publish-one",
+              "hooks": [
+                "pub:close",
+                "draft:read-source-file",
+                "pub:stageOwn",
+                "pub:publish"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-reach/runs/cost",
+              "hooks": [
+                "tile:g-publish",
+                "tile:cost-time"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-reach/runs/click",
+              "hooks": [
+                "tile:cost-before"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-reach/runs/judged",
+              "hooks": [
+                "tile:cost-time"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-reach/runs/activate-run",
+              "hooks": [
+                "pg:84",
+                "pub:activate",
+                "pub:receipt",
+                "tile:cost-time"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-reach/runs/rollback-run",
+              "hooks": [
+                "pg:83",
+                "pub:rollback",
+                "pub:receipt",
+                "tile:cost-time"
+              ],
+              "keys": [],
+              "sej": 0
+            },
+            {
+              "id": "api-catalogue-maintenance/publish-reach/runs/end",
+              "hooks": [
+                "pub:close",
+                "tile:slo-CAT-SLO-ROLLBACK"
               ],
               "keys": [],
               "sej": 0
@@ -4760,7 +5020,7 @@
       "surface": "api-catalogue",
       "replay": "live-circuit/circuit/api-catalogue/scenes.test.mjs",
       "after": "api-catalogue-maintenance/publish-one",
-      "digest": "sha256:b4f8d92ec9b50e02bd322c2c4b3122623759009a070c74b3dd2564783efec7e6",
+      "digest": "sha256:d9a8944ab720543e26939758f47341a8f50b6a81a51cd92cb5427bf097ce8894",
       "chapters": [
         {
           "id": "back",
@@ -11927,7 +12187,7 @@
       "title": "What it costs, always in view: the same change as the store made it, and as one capability: Sent as one capability",
       "surface": "api-catalogue",
       "scene": "api-catalogue-maintenance/publish-cost",
-      "beat": "api-catalogue-maintenance/publish-cost/send/cost",
+      "beat": "api-catalogue-maintenance/publish-cost/send/before",
       "captures": [
         "api-catalogue-maintenance/publish-cost/send@web-dark-1600",
         "api-catalogue-maintenance/publish-cost/send@web-light-1600",
@@ -12115,6 +12375,76 @@
         "api-catalogue-maintenance/publish-open/reader@web-light-1600",
         "api-catalogue-maintenance/publish-open/reader@desktop-dark-1600",
         "api-catalogue-maintenance/publish-open/reader@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-reach/board",
+      "design": "api-catalogue-maintenance",
+      "title": "What each objective can reach: its verdict, what the person sees at best, the options and the evidence behind it: Two signals for every objective",
+      "surface": "api-catalogue",
+      "scene": "api-catalogue-maintenance/publish-reach",
+      "beat": "api-catalogue-maintenance/publish-reach/board/before",
+      "captures": [
+        "api-catalogue-maintenance/publish-reach/board@web-dark-1600",
+        "api-catalogue-maintenance/publish-reach/board@web-light-1600",
+        "api-catalogue-maintenance/publish-reach/board@desktop-dark-1600",
+        "api-catalogue-maintenance/publish-reach/board@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-reach/narrow",
+      "design": "api-catalogue-maintenance",
+      "title": "What each objective can reach: its verdict, what the person sees at best, the options and the evidence behind it: Narrow, and not reachable",
+      "surface": "api-catalogue",
+      "scene": "api-catalogue-maintenance/publish-reach",
+      "beat": "api-catalogue-maintenance/publish-reach/narrow/open",
+      "captures": [
+        "api-catalogue-maintenance/publish-reach/narrow@web-dark-1600",
+        "api-catalogue-maintenance/publish-reach/narrow@web-light-1600",
+        "api-catalogue-maintenance/publish-reach/narrow@desktop-dark-1600",
+        "api-catalogue-maintenance/publish-reach/narrow@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-reach/publisher",
+      "design": "api-catalogue-maintenance",
+      "title": "What each objective can reach: its verdict, what the person sees at best, the options and the evidence behind it: What the publisher's floor rules out",
+      "surface": "api-catalogue",
+      "scene": "api-catalogue-maintenance/publish-reach",
+      "beat": "api-catalogue-maintenance/publish-reach/publisher/activate",
+      "captures": [
+        "api-catalogue-maintenance/publish-reach/publisher@web-dark-1600",
+        "api-catalogue-maintenance/publish-reach/publisher@web-light-1600",
+        "api-catalogue-maintenance/publish-reach/publisher@desktop-dark-1600",
+        "api-catalogue-maintenance/publish-reach/publisher@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-reach/assumed",
+      "design": "api-catalogue-maintenance",
+      "title": "What each objective can reach: its verdict, what the person sees at best, the options and the evidence behind it: Unverified until measured",
+      "surface": "api-catalogue",
+      "scene": "api-catalogue-maintenance/publish-reach",
+      "beat": "api-catalogue-maintenance/publish-reach/assumed/headroom",
+      "captures": [
+        "api-catalogue-maintenance/publish-reach/assumed@web-dark-1600",
+        "api-catalogue-maintenance/publish-reach/assumed@web-light-1600",
+        "api-catalogue-maintenance/publish-reach/assumed@desktop-dark-1600",
+        "api-catalogue-maintenance/publish-reach/assumed@desktop-light-1600"
+      ]
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-reach/runs",
+      "design": "api-catalogue-maintenance",
+      "title": "What each objective can reach: its verdict, what the person sees at best, the options and the evidence behind it: Each run, against what it can reach",
+      "surface": "api-catalogue",
+      "scene": "api-catalogue-maintenance/publish-reach",
+      "beat": "api-catalogue-maintenance/publish-reach/runs/end",
+      "captures": [
+        "api-catalogue-maintenance/publish-reach/runs@web-dark-1600",
+        "api-catalogue-maintenance/publish-reach/runs@web-light-1600",
+        "api-catalogue-maintenance/publish-reach/runs@desktop-dark-1600",
+        "api-catalogue-maintenance/publish-reach/runs@desktop-light-1600"
       ]
     },
     {
@@ -16900,6 +17230,166 @@
       "height": 1000
     },
     {
+      "id": "api-catalogue-maintenance/publish-reach/board@web-dark-1600",
+      "screen": "api-catalogue-maintenance/publish-reach/board",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-reach/board@web-light-1600",
+      "screen": "api-catalogue-maintenance/publish-reach/board",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-reach/board@desktop-dark-1600",
+      "screen": "api-catalogue-maintenance/publish-reach/board",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-reach/board@desktop-light-1600",
+      "screen": "api-catalogue-maintenance/publish-reach/board",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-reach/narrow@web-dark-1600",
+      "screen": "api-catalogue-maintenance/publish-reach/narrow",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-reach/narrow@web-light-1600",
+      "screen": "api-catalogue-maintenance/publish-reach/narrow",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-reach/narrow@desktop-dark-1600",
+      "screen": "api-catalogue-maintenance/publish-reach/narrow",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-reach/narrow@desktop-light-1600",
+      "screen": "api-catalogue-maintenance/publish-reach/narrow",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-reach/publisher@web-dark-1600",
+      "screen": "api-catalogue-maintenance/publish-reach/publisher",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-reach/publisher@web-light-1600",
+      "screen": "api-catalogue-maintenance/publish-reach/publisher",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-reach/publisher@desktop-dark-1600",
+      "screen": "api-catalogue-maintenance/publish-reach/publisher",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-reach/publisher@desktop-light-1600",
+      "screen": "api-catalogue-maintenance/publish-reach/publisher",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-reach/assumed@web-dark-1600",
+      "screen": "api-catalogue-maintenance/publish-reach/assumed",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-reach/assumed@web-light-1600",
+      "screen": "api-catalogue-maintenance/publish-reach/assumed",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-reach/assumed@desktop-dark-1600",
+      "screen": "api-catalogue-maintenance/publish-reach/assumed",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-reach/assumed@desktop-light-1600",
+      "screen": "api-catalogue-maintenance/publish-reach/assumed",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-reach/runs@web-dark-1600",
+      "screen": "api-catalogue-maintenance/publish-reach/runs",
+      "client": "web",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-reach/runs@web-light-1600",
+      "screen": "api-catalogue-maintenance/publish-reach/runs",
+      "client": "web",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-reach/runs@desktop-dark-1600",
+      "screen": "api-catalogue-maintenance/publish-reach/runs",
+      "client": "desktop",
+      "theme": "dark",
+      "width": 1600,
+      "height": 1000
+    },
+    {
+      "id": "api-catalogue-maintenance/publish-reach/runs@desktop-light-1600",
+      "screen": "api-catalogue-maintenance/publish-reach/runs",
+      "client": "desktop",
+      "theme": "light",
+      "width": 1600,
+      "height": 1000
+    },
+    {
       "id": "api-catalogue-maintenance/publish-release/image@web-dark-1600",
       "screen": "api-catalogue-maintenance/publish-release/image",
       "client": "web",
@@ -20978,7 +21468,7 @@
       {
         "design": "api-catalogue-maintenance",
         "name": "look",
-        "digest": "sha256:1878fa4af4e8a820bd5c15d13d47b18ed0fcd5ec7d95613d1b7942ccbd5fea0e"
+        "digest": "sha256:1503cd830adb3e14e44c9096955b3132489e8afc7c7ee80399aa29ff909f22ea"
       },
       {
         "design": "api-catalogue-maintenance",
@@ -20993,7 +21483,7 @@
       {
         "design": "api-catalogue-maintenance",
         "name": "scene",
-        "digest": "sha256:9abb0a432654f96f84b870bf317f71b52a860fcb9f933366e3c0f9d159bf6571"
+        "digest": "sha256:d9870519b7a61a9b6278a59b3ba559324a7525a90f427ebabdea6f4e08606342"
       },
       {
         "design": "api-catalogue-maintenance",
@@ -21003,7 +21493,7 @@
       {
         "design": "api-catalogue-maintenance",
         "name": "publishing",
-        "digest": "sha256:ff973719bbb3b0115baa9da8cadd72ba7a1a36d52f861d5514712e8033a885d6"
+        "digest": "sha256:d636dd62d3aabae78aa37688d2587a1f6b65e50800558b1299e9d9e53956d754"
       },
       {
         "design": "api-catalogue-maintenance",
@@ -21090,7 +21580,7 @@
       {
         "design": "api-catalogue-maintenance",
         "name": "styles/catalogue.css",
-        "digest": "sha256:82c2864653558888e0a687967d6c7ff78220151306ca154520caae4f209db94f"
+        "digest": "sha256:00612f374de91b97513b8ce98c18e8ecfdf5c8c055250a20cbcc79db5b2fe852"
       },
       {
         "design": "frontend-kernel",
@@ -21171,17 +21661,17 @@
     ]
   },
   "totals": {
-    "scenes": 57,
-    "chapters": 214,
-    "beats": 990,
+    "scenes": 58,
+    "chapters": 219,
+    "beats": 1014,
     "sej": 102,
     "agent": 2,
-    "hooks": 555,
-    "screens": 214,
-    "captures": 894,
+    "hooks": 569,
+    "screens": 219,
+    "captures": 914,
     "panels": 23,
     "contracts": 27,
     "styles": 3,
-    "kernels": 894
+    "kernels": 914
   }
 }

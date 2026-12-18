@@ -2192,7 +2192,14 @@
         "sub": "{n} deliveries · target {target}, half the {limit} limit · the whole form's took {whole} and failed",
         "none": "No delivery"
       },
-      "simulated": "Simulated from the measured rates (data/publishing.json): the design admits no run.",
+      "before": {
+        "word": "Before admission",
+        "glyph": "admission",
+        "sub": "the request through the API host · {total} from the click",
+        "pop": "What passes between the click and the run's admission, the request carried through the API host. The person waits through it; the receipt counts from admission."
+      },
+      "reach": "{verdict} at best: {best}. {experience}",
+      "simulated": "Simulated from the measured figures (data/publishing.json): every publisher operation starts from Read again's floor, and the design admits no run.",
       "store": "Measured by the store's run, admitted {admitted}. Its v1 receipt carries no cost: what it wrote, its kernel time and what it held are not available yet (host-catalog-receipt.v2)."
     },
     "tiles": {
@@ -2440,6 +2447,9 @@
         "title": "Publishing",
         "sub": "The pointer, the index and the outlines are all the page read to open. A command's document is read when it is opened."
       },
+      "slo": {
+        "title": "{word} · {verdict}"
+      },
       "draft": {
         "title": "{id}",
         "sub": "A draft: {bytes}, its fixtures apart"
@@ -2632,7 +2642,142 @@
       "seen": "{n} observed · {outside} outside its scope · {open} not judged yet",
       "whole": "The whole form today, from the store's runs: {state}{figure}",
       "needs": "Requirements: {list}",
-      "le": "≤ {max}"
+      "le": "≤ {max}",
+      "board": "{target} · {verdict}"
+    },
+    "reach": {
+      "glyph": "target",
+      "basis": "What each objective can reach with the intended design built on today's API host and kernels: {by}'s record at {commit}, {at}. Each verdict is computed from its best figures against its target. Whether a best is acceptable is proposed; a target changes only on the owner's decision.",
+      "verdicts": {
+        "reachable": {
+          "word": "Reachable",
+          "glyph": "check-circle",
+          "tone": "ok",
+          "means": "Its best reachable figure is within the target."
+        },
+        "narrow": {
+          "word": "Narrow",
+          "glyph": "measure",
+          "tone": "warn",
+          "means": "The target falls inside the best reachable range."
+        },
+        "not-reachable": {
+          "word": "Not reachable",
+          "glyph": "gap",
+          "tone": "danger",
+          "means": "Even its best reachable figure is past the target."
+        },
+        "unverified": {
+          "word": "Unverified",
+          "glyph": "uncertain",
+          "tone": "plain",
+          "means": "Part of its evidence is assumed: nothing retained measures it, and measuring it settles the verdict."
+        }
+      },
+      "classes": {
+        "measured": {
+          "word": "Measured",
+          "glyph": "stopwatch"
+        },
+        "code": {
+          "word": "In the code",
+          "glyph": "braces"
+        },
+        "inferred": {
+          "word": "Inferred",
+          "glyph": "hypothesis"
+        },
+        "assumed": {
+          "word": "Assumed",
+          "glyph": "uncertain"
+        }
+      },
+      "owners": {
+        "SFX platform": {
+          "word": "SFX platform",
+          "glyph": "desktop"
+        },
+        "catalogue": {
+          "word": "Catalogue",
+          "glyph": "catalog"
+        },
+        "publisher": {
+          "word": "Publisher",
+          "glyph": "publish"
+        },
+        "readers": {
+          "word": "Readers",
+          "glyph": "download"
+        },
+        "host configuration": {
+          "word": "Host configuration",
+          "glyph": "sliders"
+        },
+        "image": {
+          "word": "Image",
+          "glyph": "cube"
+        }
+      },
+      "tiles": {
+        "target": {
+          "word": "Target",
+          "glyph": "target",
+          "sub": "p{q} · {from}"
+        },
+        "observed": {
+          "word": "This page",
+          "glyph": "eye",
+          "sub": "{n} observed"
+        },
+        "best": {
+          "word": "Best reachable",
+          "glyph": "trend"
+        },
+        "sees": {
+          "word": "What the person sees",
+          "glyph": "user"
+        },
+        "acceptable": {
+          "word": "Acceptable? (proposed)",
+          "glyph": "check-ask"
+        }
+      },
+      "bar": {
+        "target": "Target {v}",
+        "best": "Best {v}",
+        "observed": "This page {v}",
+        "none": "This page: nothing observed yet",
+        "aria": "{value}: the target, the best reachable range and what this page observed"
+      },
+      "range": "{low}–{high}",
+      "options": "Options not yet taken",
+      "noOptions": "None needed: it is reachable as it stands.",
+      "evidence": "The evidence",
+      "ref": "{by}: {file}, line {line}",
+      "held": "This design's data · {pointer}",
+      "run": "The store's run {run}, {ms} from admission",
+      "unheld": "Nothing retained measures it",
+      "found": {
+        "title": "What every publisher operation pays",
+        "floor": {
+          "word": "The publisher's floor",
+          "glyph": "hourglass",
+          "sub": "Read again wrote nothing and took this from admission ({run})",
+          "pop": "Every Publish, Activate and Roll back pays it before its own work, so these are not reachable through the publisher: {list}."
+        },
+        "before": {
+          "word": "Before admission, today",
+          "glyph": "admission",
+          "sub": "from the click on Activate to admission ({run})",
+          "pop": "Requests carry the whole catalogue today, and the receipt does not count the wait. Measured from the click, Publish, Activate and Roll back would count what the person waits through."
+        },
+        "request": {
+          "word": "A warm request",
+          "glyph": "clock",
+          "sub": "through the API host, p95 · every read pays it",
+          "pop": "Every read the page makes pays it before its bytes, so reading the index alone comes close to Discover's target: {target}."
+        }
+      }
     },
     "values": {
       "ms": "Time",

@@ -31,8 +31,8 @@
         { "id": "reused", "say": "A reused fixture shows where its evidence came from: the run, and the revision it ran under.", "do": [{ "click": "tie:6" }] },
         { "id": "activate", "say": "Activate. Five fixtures run, the pointer moves by a conditional write, and generation 84 is active.", "do": [{ "click": "pub:activate" }] },
         { "id": "kernels", "say": "Generation 84 is active. Each kernel reads the pointer on its ten-second refresh, then the index, and they're all answering from 84 in about ten seconds. That's inside the fifteen the contract allows.", "do": [{ "hover": "tile:prop-kernels" }] },
-        { "id": "first", "say": "A first request of read-source-file after the move reads only its own document: about a hundred and fifty milliseconds more.", "do": [{ "hover": "tile:prop-CAT-SLO-COLD" }] },
-        { "id": "receipt", "say": "The receipt: a few seconds, judged against the activation's sixty, and its largest delivery against half the kernel's limit. Both hold. The two empty answers still answer nothing. That's theirs to fix, and it never blocks this change. End of the scene.", "do": [{ "click": "pub:receipt" }] }
+        { "id": "first", "say": "A first request of read-source-file after the move reads only its own document: about a hundred and thirty milliseconds more.", "do": [{ "hover": "tile:prop-CAT-SLO-COLD" }] },
+        { "id": "receipt", "say": "The receipt: about half a minute, most of it the publisher's own twenty-five seconds, judged against the activation's sixty, and its largest delivery against half the kernel's limit. Both hold. The two empty answers still answer nothing. That's theirs to fix, and it never blocks this change. End of the scene.", "do": [{ "click": "pub:receipt" }] }
       ]
     }
   ]

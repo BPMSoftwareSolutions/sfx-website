@@ -22,7 +22,8 @@
         { "id": "draft", "say": "Here's that same revision, as a draft against generation 82: the document generation 83 holds, and its seventeen fixtures.", "do": [{ "click": "draft:parse-frontend-syntax" }] },
         { "id": "stage", "say": "Stage it. This change is big: its fixtures are most of the catalogue's bytes. The request carries exactly that, and nothing of the other seventy-six commands.", "do": [{ "click": "pub:stage" }] },
         { "id": "publish", "say": "Publish. It's delivered to the kernel once, and it's written by digest.", "do": [{ "click": "pub:publish" }] },
-        { "id": "cost", "say": "Here's what it cost: seconds, which holds the twenty-second target, against four and a half minutes for the same change. Its one delivery is nowhere near the kernel's limit.", "do": [{ "click": "tile:g-publish" }, { "hover": "tile:cost-time" }] }
+        { "id": "cost", "say": "Here's what it cost: about forty seconds from admission, against four and a half minutes for the same change. It wrote almost five megabytes, more than the publish objective covers, so its time isn't judged by it. Its one delivery is nowhere near the kernel's limit.", "do": [{ "click": "tile:g-publish" }, { "hover": "tile:cost-time" }] },
+        { "id": "before", "say": "Before admission, though, about fifty seconds. The request carries that document and its seventeen fixtures, almost five megabytes, through the API host, and the person waits through it. Uploading new bodies by digest before the run is the publisher's option for that.", "do": [{ "hover": "tile:cost-before" }] }
       ]
     },
     {
@@ -31,7 +32,7 @@
       "beats": [
         { "id": "plan", "say": "Its plan: the seventeen fixtures of the command that changed, and the few whose evidence or dependencies call for it. The rest is reused from generation 82's activation.", "do": [{ "click": "pub:plan" }, { "click": "tie:4" }] },
         { "id": "activate", "say": "Activate.", "do": [{ "click": "pub:activate" }] },
-        { "id": "receipt", "say": "Seconds again, against almost nine minutes. The activation objective is for ten fixtures or fewer, and this one ran more, so its time is outside it: not verified, and never drawn as holding.", "do": [{ "click": "pub:receipt" }, { "hover": "tile:cost-scope" }] },
+        { "id": "receipt", "say": "A minute and a half, against almost nine minutes. The activation objective is for ten fixtures or fewer, and this one ran more, so its time is outside it: not verified, and never drawn as holding.", "do": [{ "click": "pub:receipt" }, { "hover": "tile:cost-scope" }] },
         { "id": "memory", "say": "It held a few megabytes at once, judged against the eight gigabytes the Pod requests. The whole catalogue's activation held nine, past it.", "do": [{ "hover": "tile:cost-memory" }] }
       ]
     },

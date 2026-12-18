@@ -3,7 +3,7 @@
   "id": "publish-open",
   "short": "Opening it",
   "title": "Opening the catalogue: four reads, a document only when it is opened, and every figure judged by the contract",
-  "about": "The publishing view opens on four reads: the pointer, generation 83's index (each command's entry and nothing of its document), every command's outline, asked for at once, and the receipts of the publisher's runs. Hovering a command shows what the index holds. A document is read when it is opened, once. The service levels board judges what the page observed by the capability catalogue contract's own rule, in four states: the page and the index hold, and nothing published yet is not verified. Read again re-reads the pointer and the index, reads no outline it holds and admits no run. Last, a reader: they see everything and are offered nothing that changes it.",
+  "about": "The publishing view opens on four reads: the pointer, generation 83's index (each command's entry and nothing of its document), every command's outline, asked for at once, and the receipts of the publisher's runs. Hovering a command shows what the index holds. A document is read when it is opened, once. The service levels board judges what the page observed by the capability catalogue contract's own rule, in four states, beside what each can reach at best: the page holds, the index read misses its one second inside the narrow range its evidence gives, and nothing published yet is not verified. Read again re-reads the pointer and the index, reads no outline it holds and admits no run. Last, a reader: they see everything and are offered nothing that changes it.",
   "covers": ["index", "reads", "cost", "service", "authority"],
   "start": { "basis": 83 },
   "chapters": [
@@ -28,8 +28,8 @@
       "id": "service",
       "title": "Judged by the contract",
       "beats": [
-        { "id": "board", "say": "Back on the overview, the service levels board judges what this page saw by the contract's own rule. The page drew in about a second, well inside its five.", "do": [{ "click": "pub:close" }, { "hover": "tile:slo-CAT-SLO-PAGE" }] },
-        { "id": "discover", "say": "The index was read on its own in a hundred and fifty milliseconds, at about four hundred bytes a command. That holds.", "do": [{ "hover": "tile:slo-CAT-SLO-DISCOVER" }] },
+        { "id": "board", "say": "Back on the overview, the service levels board judges what this page saw by the contract's own rule. The page first drew in about three and a half seconds, inside its five: the shell, then the pointer and the index, two at a time.", "do": [{ "click": "pub:close" }, { "hover": "tile:slo-CAT-SLO-PAGE" }] },
+        { "id": "discover", "say": "The index was read on its own in a little over a second, at about four hundred bytes a command. The size holds, and the time misses its one second. That target is narrow: at best, the evidence says nine tenths of a second to one point four.", "do": [{ "hover": "tile:slo-CAT-SLO-DISCOVER" }] },
         { "id": "publish", "say": "Nothing's been published yet, so Publish is not verified. Nothing is drawn as holding until something shows it.", "do": [{ "hover": "tile:slo-CAT-SLO-PUBLISH" }] },
         { "id": "states", "say": "Every figure is in one of four states: holds, misses, not verified, or not available yet, which means what it needs isn't published.", "do": [{ "hover": "sig:unavailable" }] }
       ]

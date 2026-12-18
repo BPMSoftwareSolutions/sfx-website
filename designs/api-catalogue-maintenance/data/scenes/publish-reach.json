@@ -1,0 +1,64 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "publish-reach",
+  "short": "What it can reach",
+  "title": "What each objective can reach: its verdict, what the person sees at best, the options and the evidence behind it",
+  "about": "Each objective on the board has two signals: how what the page observed is judged, and what it can reach at best on today's host and kernels, a verdict computed from sfx-platform's evidence. Beneath it, what every publisher operation pays: Read again wrote nothing and took 25.2 s from admission, and today an activation waited a minute before admission. Each objective opens on one screen: the target, what the page saw and the best on one bar, what the person sees, whether it is acceptable (proposed), the options not yet taken with their owners, and every figure behind the verdict with where it is retained. Discover is narrow; Open, Publish and Roll back are not reachable; Activate is; First request and Headroom are unverified until measured. Then one command is published, activated and rolled back, each run judged as its evidence says.",
+  "covers": ["service", "reach", "cost", "publish", "activate", "rollback"],
+  "start": { "basis": 83 },
+  "chapters": [
+    {
+      "id": "board",
+      "title": "Two signals for every objective",
+      "beats": [
+        { "id": "board", "say": "The service levels board now gives every objective two signals. First, how what this page saw is judged. Second, what the objective can reach at best, worked out from the evidence against its target. Open the page holds at about three and a half seconds, and it's reachable.", "do": [{ "hover": "tile:slo-CAT-SLO-PAGE" }] },
+        { "id": "verdicts", "say": "There are four verdicts. Reachable, narrow when the target falls inside the best range, not reachable, and unverified when part of the evidence is assumed.", "do": [{ "hover": "verdict:narrow" }] },
+        { "id": "floor", "say": "Beneath the board is what every publisher operation pays. Read again wrote nothing, and it still took twenty-five seconds from admission. Every Publish, Activate and Roll back pays that before doing anything.", "do": [{ "hover": "tile:found-floor" }] },
+        { "id": "before", "say": "And before admission: today, an activation waited a minute between the click and its admission, because the request carries the whole catalogue. The receipt doesn't count that wait, but the person sits through it.", "do": [{ "hover": "tile:found-before" }] }
+      ]
+    },
+    {
+      "id": "narrow",
+      "title": "Narrow, and not reachable",
+      "beats": [
+        { "id": "discover", "say": "Open Discover. This page read the index alone in a little over a second, so it misses its one second. At best, the evidence says nine tenths of a second to one point four. The target sits inside that range, so it's narrow.", "do": [{ "click": "tile:slo-CAT-SLO-DISCOVER" }] },
+        { "id": "bar", "say": "The bar puts it on one line. The band is the best reachable, the dashed line is the target, and the dot is what this page read. The dot is inside the band and just past the line.", "do": [{ "hover": "bar-best:ms" }] },
+        { "id": "options", "say": "Three options nobody has taken yet, each with its owner. Keeping the index on the device by its digest belongs to the platform, and a repeat visit would draw at once.", "do": [{ "hover": "tile:option-1" }] },
+        { "id": "open", "say": "Opening a document is not reachable at one second. A typical one takes about one and a half, and the largest take six to ten.", "do": [{ "click": "pub:close" }, { "click": "tile:slo-CAT-SLO-OPEN" }] }
+      ]
+    },
+    {
+      "id": "publisher",
+      "title": "What the publisher's floor rules out",
+      "beats": [
+        { "id": "publish", "say": "Publish is not reachable. Even at best it takes thirty to forty-five seconds from admission, against a target of twenty.", "do": [{ "click": "pub:close" }, { "click": "tile:slo-CAT-SLO-PUBLISH" }] },
+        { "id": "why", "say": "Here's why. Read again took twenty-five point two seconds and wrote nothing. It's the store's own run, held in this design's data, and sfx-platform keeps the line it was measured on.", "do": [{ "hover": "tile:evidence-1" }] },
+        { "id": "run", "say": "Press it and the run itself opens: a read, twenty-five seconds from admission to completion.", "do": [{ "click": "tile:evidence-1" }] },
+        { "id": "split", "say": "The option that moves Publish the most belongs to the publisher: one small program for each operation, so its floor gets near an ordinary run's seven seconds. Nobody has measured that yet.", "do": [{ "click": "pub:close" }, { "click": "tile:slo-CAT-SLO-PUBLISH" }, { "hover": "tile:option-1" }] },
+        { "id": "rollback", "say": "Roll back is the same. Its best is twenty-seven to thirty-two seconds against ten. A small rollback program kept in the image would bring it to about seven.", "do": [{ "click": "pub:close" }, { "click": "tile:slo-CAT-SLO-ROLLBACK" }, { "hover": "tile:option-1" }] },
+        { "id": "activate", "say": "Activate is reachable: forty-two to fifty-five seconds against sixty. Verifying at publish time would make it about half a minute, and you'd see the verdict before deciding.", "do": [{ "click": "pub:close" }, { "click": "tile:slo-CAT-SLO-ACTIVATE" }, { "hover": "tile:option-1" }] }
+      ]
+    },
+    {
+      "id": "assumed",
+      "title": "Unverified until measured",
+      "beats": [
+        { "id": "cold", "say": "First request is unverified. Its best rests on one store object reading in tens of milliseconds inside the cluster, and nothing retained measures that. Measuring it settles the verdict.", "do": [{ "click": "pub:close" }, { "click": "tile:slo-CAT-SLO-COLD" }, { "hover": "tile:evidence-3" }] },
+        { "id": "headroom", "say": "Headroom too: it assumes the Pod holds under four gigabytes at rest. Measure the Pod's memory at rest, and every objective has a verdict on evidence alone.", "do": [{ "click": "pub:close" }, { "click": "tile:slo-CAT-SLO-HEADROOM" }, { "hover": "tile:evidence-6" }] }
+      ]
+    },
+    {
+      "id": "runs",
+      "title": "Each run, against what it can reach",
+      "beats": [
+        { "id": "publish-one", "say": "Now publish one command: read-source-file with its own fixture.", "do": [{ "click": "pub:close" }, { "click": "draft:read-source-file" }, { "click": "pub:stageOwn" }, { "click": "pub:publish" }] },
+        { "id": "cost", "say": "Its run took about twenty-six and a half seconds from admission, so it misses the twenty-second target. Nearly all of that is the publisher's own twenty-five.", "do": [{ "click": "tile:g-publish" }, { "hover": "tile:cost-time" }] },
+        { "id": "click", "say": "Before admission, a second, since the request carries only that one command. That makes about twenty-seven and a half seconds from the click.", "do": [{ "hover": "tile:cost-before" }] },
+        { "id": "judged", "say": "Press the time and it opens Publish's reach. This page has seen one publication now, and it missed, as the evidence says Publish must through the publisher.", "do": [{ "click": "tile:cost-time" }] },
+        { "id": "activate-run", "say": "Activate it. At about thirty-one seconds, the activation holds its sixty, as the evidence says it can.", "do": [{ "click": "pg:84" }, { "click": "pub:activate" }, { "click": "pub:receipt" }, { "hover": "tile:cost-time" }] },
+        { "id": "rollback-run", "say": "And roll back to 83. The pointer moves without verifying anything again, but the publisher's floor still makes it miss ten seconds.", "do": [{ "click": "pg:83" }, { "click": "pub:rollback" }, { "click": "pub:receipt" }, { "hover": "tile:cost-time" }] },
+        { "id": "end", "say": "Back on the board, every objective has both signals. Publish and Roll back miss, as their evidence says they must through the publisher. Activate and the page hold, as the evidence says they can. End of the scene.", "do": [{ "click": "pub:close" }, { "hover": "tile:slo-CAT-SLO-ROLLBACK" }] }
+      ]
+    }
+  ]
+}

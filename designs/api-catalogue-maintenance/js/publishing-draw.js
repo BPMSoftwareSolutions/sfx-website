@@ -216,14 +216,20 @@ const json = (D, word, v, t) => `<div class="fld pb-json" data-t="${esc(t)}" dat
 
 /**
  * A figure judged: its value and the state its objective's rule gives it, the target beside it, and on hover what the state means and, when
- * the observation is outside the objective or its scope is unknown, why. @param {any} D @param {string} t @param {{ word: string, glyph: string }} words
+ * the observation is outside the objective or its scope is unknown, why, and what the objective can reach at best; pressed, it opens that
+ * objective's reach. @param {any} D @param {string} t @param {{ word: string, glyph: string }} words
  * @param {any} j a judgment (js/publishing.js judgeOf), or null when no objective judges it @param {string} value @param {string} sub @param {string | null} [figure]
  */
 function judged(D, t, words, j, value, sub, figure = null) {
   const W = D.surface.publishing, c = j?.checks.find((/** @type {any} */ x) => x.value === value) ?? null, s = W.signals.states[c?.state ?? 'unverified'];
   const why = j?.scope ? fill(j.scope.outside ? W.signals.outside : W.signals.unknown, { value: W.values[j.scope.value], v: j.scope.v != null ? valueWord(D, j.scope.value, j.scope.v) : '', max: valueWord(D, j.scope.value, j.scope.max) }) : '';
-  return tile(t, { word: words.word, glyph: words.glyph, value: `${figure ?? (c?.v != null ? valueWord(D, value, c.v) : '—')} · ${s.word}`, sub, tone: s.tone, pop: [s.means, why, sub].filter(Boolean).join('\n') });
+  const o = j ? D.publishing.objectives.find((/** @type {any} */ x) => x.id === j.id) : null, reach = o ? reachWord(D, o) : '';
+  return tile(t, { word: words.word, glyph: words.glyph, value: `${figure ?? (c?.v != null ? valueWord(D, value, c.v) : '—')} · ${s.word}`, sub, tone: s.tone, pop: [s.means, why, sub, reach].filter(Boolean).join('\n'), go: o ? { see: `slo:${o.id}` } : undefined });
 }
+/** An objective's best reachable figures, in the words' units. @param {any} D @param {any} o */
+const bestWord = (D, o) => M.reachOf(o).checks.map((/** @type {any} */ c) => (c.low === c.high ? valueWord(D, c.value, c.low) : fill(D.surface.publishing.reach.range, { low: valueWord(D, c.value, c.low), high: valueWord(D, c.value, c.high) }))).join(' · ');
+/** What an objective can reach, as one line: its verdict, its best and what the person sees at it. @param {any} D @param {any} o */
+const reachWord = (D, o) => fill(D.surface.publishing.cost.reach, { verdict: D.surface.publishing.reach.verdicts[M.reachOf(o).verdict].word, best: bestWord(D, o), experience: o.feasibility.experience });
 /** A check's target, in the words' units. @param {any} D @param {any} j @param {string} value */
 const targetOf = (D, j, value) => { const c = j?.checks.find((/** @type {any} */ x) => x.value === value); return c ? fill(D.surface.publishing.service.le, { max: valueWord(D, value, c.max) }) : '—'; };
 /** The tile that says an observation is outside its objective, when it is. @param {any} D @param {any} o @param {any} j */
@@ -240,7 +246,7 @@ function scopeTile(D, o, j) {
  * @param {any} P @param {any} D @param {any} receipt
  */
 export function costOf(P, D, receipt) {
-  const W = D.surface.publishing, C = W.cost, Wh = M.wholeOf(D), L = D.publishing.limits;
+  const W = D.surface.publishing, C = W.cost, Wh = M.wholeOf(D), L = D.publishing.limits, ran = P.runs?.find((/** @type {any} */ r) => r.run === receipt.run);
   const cost = receipt.cost, op = receipt.operation, x = { values: M.receiptValues(receipt) };
   const same = (op === 'publish' || op === 'activate') && receipt.generation ? M.sameChangeOf(P, D, receipt.generation)?.[op] ?? null : null;
   const whole = same ?? (op === 'publish' ? Wh.publish : Wh.activate);
@@ -251,10 +257,14 @@ export function costOf(P, D, receipt) {
   if (cost.read) tiles.push(tile('cost-read', { ...C.read, value: sizeWord(D, cost.read), sub: fill(C.read.sub, { pct: pct(D, cost.read, Wh.bytes), whole: sizeWord(D, Wh.bytes) }) }));
   tiles.push(judged(D, 'cost-time', C.time, jt, 'ms', fill(same ? C.time.same : C.time.sub, { target: targetOf(D, jt, 'ms'), whole: timeWord(D, whole.ms), run: short(whole.run) })));
   tiles.push(scopeTile(D, to, jt));
+  if (ran?.before != null) tiles.push(beforeTile(D, ran.before, receipt.cost.ms));
   tiles.push(judged(D, 'cost-memory', C.memory, jh, 'memoryBytes', fill(C.memory.sub, { target: targetOf(D, jh, 'memoryBytes'), peak: sizeWord(D, L.memory.peak.bytes), run: short(L.memory.peak.run) })));
   tiles.push(judged(D, 'cost-kernel', C.kernel, jh, 'kernelMs', fill(C.kernel.sub, { n: cost.deliveries, target: targetOf(D, jh, 'kernelMs'), limit: timeWord(D, L.delivery.ms), whole: timeWord(D, L.delivery.failed.ms) }), cost.deliveries ? `${timeWord(D, cost.kernelMs)} · ${sizeWord(D, cost.largest)}` : C.kernel.none));
   return `<div class="pb-cost" data-t="cost"><h3>${icon(W.marks.cost)}${esc(C.title)}</h3><div class="tiles">${tiles.join('')}</div><p class="ed-note">${icon(W.marks.note)}${esc(C.simulated)}</p></div>`;
 }
+
+/** The wait before admission, and the click to the end it makes. @param {any} D @param {number} before @param {number} ms */
+const beforeTile = (D, before, ms) => { const C = D.surface.publishing.cost; return tile('cost-before', { ...C.before, value: timeWord(D, before), sub: fill(C.before.sub, { total: timeWord(D, before + ms) }), pop: C.before.pop }); };
 
 /**
  * The same strip for a run the store keeps, from what its v1 receipt and the runs' own measurements show (js/publishing.js storeObsOf):
@@ -268,6 +278,7 @@ export function storeCostOf(D, r) {
   const tiles = [
     judged(D, 'cost-time', C.time, jt, 'ms', fill(W.service.target, { target: targetOf(D, jt, 'ms') })),
     scopeTile(D, to, jt),
+    x.before != null && x.values.ms != null ? beforeTile(D, x.before, x.values.ms) : '',
     judged(D, 'cost-memory', C.memory, jh, 'memoryBytes', fill(W.service.target, { target: targetOf(D, jh, 'memoryBytes') })),
     judged(D, 'cost-kernel', C.kernel, jh, 'kernelMs', fill(W.service.target, { target: targetOf(D, jh, 'kernelMs') })),
   ];
@@ -276,22 +287,87 @@ export function storeCostOf(D, r) {
 
 /**
  * The service levels board: each objective of the contract over what the page observed since it opened (js/publishing.js serviceOf), its
- * state, its figure beside its target, and on hover what it says, how many observations it judged, the whole form's figure from the store's
- * runs where they show it, and the requirements it depends on; above it, the four states and what each means.
+ * state, its figure beside its target and what it can reach (js/publishing.js reachOf), and on hover what it says, how many observations it
+ * judged, the whole form's figure from the store's runs where they show it, what the person sees at its best and the requirements it
+ * depends on; pressed, its reach. Above it, the four states and what each means; beneath it, what every publisher operation pays.
  * @param {any} P @param {any} D
  */
 function serviceBoardOf(P, D) {
-  const W = D.surface.publishing, V = W.service, G = W.signals;
+  const W = D.surface.publishing, V = W.service, G = W.signals, Rw = W.reach;
   const mine = M.serviceOf(D, M.observationsOf(P)), whole = M.serviceOf(D, M.runsOf(P, D).filter((r) => r.store).map((r) => M.storeObsOf(D, r)));
   const figure = (/** @type {any} */ b) => b.checks.filter((/** @type {any} */ c) => c.v != null).map((/** @type {any} */ c) => valueWord(D, c.value, c.v)).join(' · ');
   const says = (/** @type {any} */ o) => fill(W.objectives[o.id].says, Object.fromEntries([...o.within, ...o.checks].map((/** @type {any} */ b) => [b.value, valueWord(D, b.value, b.max)])));
   const legend = Object.entries(G.states).map(([id, s]) => `<span class="pb-sig tone-${s.tone}" tabindex="0" data-t="sig:${id}">${icon(s.glyph, `tone-${s.tone}`)}<b>${esc(s.word)}</b><span class="pop" role="tooltip"><b>${esc(s.word)}</b><span>${esc(s.means)}</span></span></span>`).join('');
   const tiles = mine.map((b, k) => {
     const o = b.o, s = G.states[b.state], h = whole[k], fig = figure(b), hf = figure(h);
-    const pop = [says(o), b.n ? fill(V.seen, { n: b.n, outside: b.outside, open: b.open }) : V.none, h.n ? fill(V.whole, { state: G.states[h.state].word, figure: hf ? ` · ${hf}` : '' }) : '', fill(V.needs, { list: o.requirements.join(', ') })].filter(Boolean).join('\n');
-    return tile(`slo-${o.id}`, { word: W.objectives[o.id].word, glyph: o.glyph, value: fig ? `${s.word} · ${fig}` : s.word, sub: fill(V.target, { target: b.checks.map((/** @type {any} */ c) => fill(V.le, { max: valueWord(D, c.value, c.max) })).join(' · ') }), tone: s.tone, pop });
+    const pop = [says(o), b.n ? fill(V.seen, { n: b.n, outside: b.outside, open: b.open }) : V.none, h.n ? fill(V.whole, { state: G.states[h.state].word, figure: hf ? ` · ${hf}` : '' }) : '', reachWord(D, o), fill(V.needs, { list: o.requirements.join(', ') })].filter(Boolean).join('\n');
+    const target = fill(V.target, { target: b.checks.map((/** @type {any} */ c) => fill(V.le, { max: valueWord(D, c.value, c.max) })).join(' · ') });
+    return tile(`slo-${o.id}`, { word: W.objectives[o.id].word, glyph: o.glyph, value: fig ? `${s.word} · ${fig}` : s.word, sub: fill(V.board, { target, verdict: Rw.verdicts[M.reachOf(o).verdict].word }), tone: s.tone, pop, go: { see: `slo:${o.id}` } });
   });
-  return `<h3 class="pb-h">${icon(V.glyph)}${esc(V.title)}</h3><p class="ed-note">${esc(V.sub)}</p><div class="pb-legend" data-t="legend">${legend}</div><div class="tiles pb-slo" data-t="service">${tiles.join('')}</div>`;
+  const verdicts = Object.entries(Rw.verdicts).map(([id, v]) => `<span class="pb-sig tone-${v.tone}" tabindex="0" data-t="verdict:${id}">${icon(v.glyph, `tone-${v.tone}`)}<b>${esc(v.word)}</b><span class="pop" role="tooltip"><b>${esc(v.word)}</b><span>${esc(v.means)}</span></span></span>`).join('');
+  return `<h3 class="pb-h">${icon(V.glyph)}${esc(V.title)}</h3><p class="ed-note">${esc(V.sub)}</p><div class="pb-legend" data-t="legend">${legend}</div><div class="pb-legend" data-t="verdicts">${verdicts}</div><div class="tiles pb-slo" data-t="service">${tiles.join('')}</div>${foundRowOf(D)}<p class="ed-note">${icon(Rw.glyph)}${esc(basisOf(D))}</p>`;
+}
+
+/** Whose record the reach is, and on what. @param {any} D */
+const basisOf = (D) => fill(D.surface.publishing.reach.basis, D.publishing.feasibility);
+
+/**
+ * What every publisher operation pays, each figure from a record this design holds (js/publishing.js foundOf): the floor, pressed to the run
+ * that wrote nothing; the wait before admission today, pressed to the run whose click was measured; and a warm request through the host.
+ * @param {any} D
+ */
+function foundRowOf(D) {
+  const W = D.surface.publishing, F = W.reach.found, f = M.foundOf(D), O = D.publishing.objectives;
+  const notReachable = O.filter((/** @type {any} */ o) => o.of === 'run' && M.reachOf(o).verdict === 'not-reachable').map((/** @type {any} */ o) => `${W.objectives[o.id].word} ${o.checks.map((/** @type {any} */ c) => fill(W.service.le, { max: valueWord(D, c.value, c.max) })).join(' · ')}`).join(', ');
+  const discover = O.find((/** @type {any} */ o) => o.of === 'read' && o.where.includes('index'));
+  const tiles = [
+    tile('found-floor', { ...F.floor, value: timeWord(D, f.floor.ms), sub: fill(F.floor.sub, { run: short(f.floor.run) }), pop: fill(F.floor.pop, { list: notReachable }), tone: 'warn', go: { see: `run:${f.floor.run}` } }),
+    tile('found-before', { ...F.before, value: timeWord(D, f.before.ms), sub: fill(F.before.sub, { run: short(f.before.run) }), pop: F.before.pop, tone: 'warn', go: { see: `run:${f.before.run}` } }),
+    tile('found-request', { ...F.request, value: timeWord(D, f.request.ms), sub: F.request.sub, pop: fill(F.request.pop, { target: discover ? discover.checks.map((/** @type {any} */ c) => fill(W.service.le, { max: valueWord(D, c.value, c.max) }))[0] : '' }) }),
+  ];
+  return `<h3 class="pb-h">${icon(F.floor.glyph)}${esc(F.title)}</h3><div class="tiles" data-t="found">${tiles.join('')}</div>`;
+}
+
+/**
+ * One objective's reach, on one screen: the target, what this page observed and the best the evidence gives, drawn on one bar for each
+ * check (the best a band, the target a line, what was observed a dot); what the person sees at that best and whether it is acceptable
+ * (proposed); the options not yet taken, each with its owner; and every figure behind the verdict, with where it is retained (a line of
+ * sfx-platform's record, this design's own data, or a run the store keeps, pressed to it).
+ * @param {any} P @param {any} D @param {any} o
+ */
+function reachLensOf(P, D, o) {
+  const W = D.surface.publishing, Rw = W.reach, T = Rw.tiles, f = o.feasibility, r = M.reachOf(o), v = Rw.verdicts[r.verdict];
+  const b = M.serviceOf(D, M.observationsOf(P)).find((x) => x.id === o.id), s = W.signals.states[b.state], L = D.look.publishing;
+  const le = (/** @type {any} */ c) => fill(W.service.le, { max: valueWord(D, c.value, c.max) });
+  const head = headOf(o.glyph, fill(W.heads.slo.title, { word: W.objectives[o.id].word, verdict: v.word }), fill(W.objectives[o.id].says, Object.fromEntries([...o.within, ...o.checks].map((/** @type {any} */ x) => [x.value, valueWord(D, x.value, x.max)]))), v.tone === 'plain' ? 'info' : v.tone);
+  const fig = b.checks.filter((/** @type {any} */ c) => c.v != null).map((/** @type {any} */ c) => valueWord(D, c.value, c.v)).join(' · ');
+  const tiles = [
+    tile('reach-target', { ...T.target, value: o.checks.map(le).join(' · '), sub: fill(T.target.sub, { q: Math.round(o.quantile * 100), from: f.from }), pop: f.from }),
+    tile('reach-observed', { ...T.observed, value: fig ? `${s.word} · ${fig}` : s.word, sub: fill(T.observed.sub, { n: b.n }), tone: s.tone, pop: s.means }),
+    tile('reach-best', { ...T.best, value: bestWord(D, o), sub: v.word, tone: v.tone, pop: `${v.means}\n${r.checks.map((/** @type {any} */ c) => `${W.values[c.value]}: ${Rw.verdicts[c.verdict].word}`).join('\n')}` }),
+    tile('reach-sees', { ...T.sees, value: f.experience, pop: f.experience }),
+    tile('reach-acceptable', { ...T.acceptable, value: f.acceptable, pop: f.acceptable }),
+  ];
+  // One bar for each check: its scale a span past the largest of the target, the best and what was observed.
+  const bars = r.checks.map((/** @type {any} */ c) => {
+    const seen = b.checks.find((/** @type {any} */ x) => x.value === c.value)?.v ?? null, top = Math.max(c.max, c.high, seen ?? 0) * L.reachSpan || 1;
+    const x = (/** @type {number} */ n) => Math.round((n / top) * L.reachW * 10) / 10, mid = L.reachH / 2, cv = Rw.verdicts[c.verdict];
+    const shapes = `<line class="pb-axis" x1="0" y1="${mid}" x2="${L.reachW}" y2="${mid}"/><rect class="pb-band tone-${cv.tone}" x="${x(c.low)}" y="${mid / 2}" width="${Math.max(2, x(c.high) - x(c.low))}" height="${mid}" rx="3"/><line class="pb-tgt" x1="${x(c.max)}" y1="0" x2="${x(c.max)}" y2="${L.reachH}"/>${seen != null ? `<circle class="pb-dot tone-${s.tone}" cx="${x(seen)}" cy="${mid}" r="${L.reachDot / 2}"/>` : ''}`;
+    const chips = [
+      `<span class="pb-sig" tabindex="0" data-t="bar-target:${c.value}">${icon(T.target.glyph)}<b>${esc(fill(Rw.bar.target, { v: le(c) }))}</b><span class="pop" role="tooltip"><b>${esc(T.target.word)}</b><span>${esc(f.from)}</span></span></span>`,
+      `<span class="pb-sig tone-${cv.tone}" tabindex="0" data-t="bar-best:${c.value}">${icon(cv.glyph, `tone-${cv.tone}`)}<b>${esc(fill(Rw.bar.best, { v: c.low === c.high ? valueWord(D, c.value, c.low) : fill(Rw.range, { low: valueWord(D, c.value, c.low), high: valueWord(D, c.value, c.high) }) }))}</b><span class="pop" role="tooltip"><b>${esc(cv.word)}</b><span>${esc(cv.means)}</span></span></span>`,
+      `<span class="pb-sig tone-${s.tone}" tabindex="0" data-t="bar-observed:${c.value}">${icon(T.observed.glyph, `tone-${s.tone}`)}<b>${esc(seen != null ? fill(Rw.bar.observed, { v: valueWord(D, c.value, seen) }) : Rw.bar.none)}</b><span class="pop" role="tooltip"><b>${esc(s.word)}</b><span>${esc(s.means)}</span></span></span>`,
+    ].join('');
+    return `<div class="pb-reach" data-t="reach-bar:${c.value}"><b>${esc(W.values[c.value])}</b><svg viewBox="0 0 ${L.reachW} ${L.reachH}" role="img" aria-label="${esc(fill(Rw.bar.aria, { value: W.values[c.value] }))}">${shapes}</svg><div class="pb-legend">${chips}</div></div>`;
+  }).join('');
+  const options = f.options.length ? f.options.map((/** @type {any} */ x, /** @type {number} */ i) => { const Ow = Rw.owners[x.owner]; return tile(`option-${i + 1}`, { word: Ow.word, glyph: Ow.glyph, value: x.option, sub: x.gain, pop: `${x.option}\n${x.gain}`, tone: 'info' }); }).join('') : `<p class="ed-note">${icon(W.marks.ok)}${esc(Rw.noOptions)}</p>`;
+  const where = (/** @type {any} */ e) => (e.run ? fill(Rw.run, { run: short(e.run), ms: timeWord(D, M.runMsOf(D, e.run)) }) : e.held ? fill(Rw.held, { pointer: e.held }) : e.ref ? fill(Rw.ref, { by: D.publishing.feasibility.by, file: e.ref.split('#L')[0], line: e.ref.split('#L')[1] }) : e.class === 'assumed' ? Rw.unheld : Rw.classes[e.class].word);
+  const evidence = f.evidence.map((/** @type {any} */ e, /** @type {number} */ i) => {
+    const K = Rw.classes[e.class], at = [e.ref ? fill(Rw.ref, { by: D.publishing.feasibility.by, file: e.ref.split('#L')[0], line: e.ref.split('#L')[1] }) : '', e.held ? fill(Rw.held, { pointer: e.held }) : '', e.run ? fill(Rw.run, { run: e.run, ms: timeWord(D, M.runMsOf(D, e.run)) }) : ''].filter(Boolean);
+    return tile(`evidence-${i + 1}`, { word: K.word, glyph: K.glyph, value: e.quote ?? e.claim, sub: where(e), pop: [e.claim, ...at].join('\n'), tone: e.class === 'assumed' ? 'warn' : 'plain', go: e.run ? { see: `run:${e.run}` } : undefined });
+  }).join('');
+  const extra = `${bars}<h3 class="pb-h">${icon(Rw.owners.publisher.glyph)}${esc(Rw.options)}</h3><div class="tiles" data-t="options">${options}</div><h3 class="pb-h">${icon(Rw.classes.measured.glyph)}${esc(Rw.evidence)}</h3><div class="tiles" data-t="evidence">${evidence}</div><p class="ed-note">${icon(Rw.glyph)}${esc(basisOf(D))}</p>`;
+  return { head, tiles, extra };
 }
 
 /** The plan on one board: each tie numbered, expected beside observed, the one pressed drawn on its command's circuit. @param {any} S @param {any} D @param {any} plan */
@@ -447,6 +523,10 @@ export function publishingLensOf(S, D) {
     for (const g of D.active.generations) if (g.generation <= P.at) { const x = M.revisionAt(D, e.id, g.generation); if (x && x.digest !== e.document.digest && !kept.has(x.digest)) kept.set(x.digest, x); }
     if (kept.size) extra += `<h3 class="pb-h">${icon(T.keptDoc.glyph)}${esc(W.kept)}</h3><div class="tiles">${[...kept.values()].map((x) => tile(`kept-${x.to}`, { ...T.keptDoc, word: fill(T.keptDoc.word, { n: x.to }), value: sizeWord(D, x.bytes), sub: fill(T.keptDoc.sub, { fixtures: x.fixtures.length }), pop: x.digest, go: can ? { stage: { revise: e.id, to: x.to } } : undefined })).join('')}</div>`;
     if (can) acts.push(act(D, 'retire', { stage: { retire: e.id } }));
+  } else if (kind === 'slo') {
+    const o = D.publishing.objectives.find((/** @type {any} */ x) => x.id === key);
+    const R = reachLensOf(P, D, o);
+    head = R.head; tiles.push(...R.tiles); extra = R.extra;
   } else if (kind === 'people') {
     // Who is publishing: each person, an operator or not, the one at the screen lit; pressing one publishes as them.
     head = headOf(personOf(D, P.person).glyph, H.people.title, H.people.sub, 'info');
@@ -510,6 +590,7 @@ export function crumbOf(S, D) {
   if (kind === 'request') return H.request.title;
   if (kind === 'moved') return H.moved.title;
   if (kind === 'people') return H.people.title;
+  if (kind === 'slo') return D.surface.publishing.objectives[key ?? '']?.word ?? '';
   return key ?? '';
 }
 

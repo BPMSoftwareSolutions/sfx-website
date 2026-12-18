@@ -15,7 +15,7 @@
         { "id": "checks", "say": "Before the pointer moves, these are checked: it reads back by its digest, every document and fixture it names is still kept, its activation's evidence is kept, and its authority is the same.", "do": [{ "hover": "tile:gb-documents-kept" }] },
         { "id": "image", "say": "And its evidence ran in revision 17, the image that serves now. Evidence from another image wouldn't prove this one.", "do": [{ "hover": "tile:gb-revisions" }] },
         { "id": "rollback", "say": "Roll back to 83. All five hold, so the pointer moves by a conditional write. No fixture runs.", "do": [{ "click": "pub:rollback" }] },
-        { "id": "receipt", "say": "The receipt: one index read, one pointer written, about three seconds. That holds roll back's ten, against the nine minutes 83's own activation took, because nothing is verified again.", "do": [{ "click": "pub:receipt" }, { "hover": "tile:cost-time" }] }
+        { "id": "receipt", "say": "The receipt: one index read, one pointer written, about twenty-six seconds, against the nine minutes 83's own activation took, because nothing is verified again. It still misses roll back's ten: every publisher operation pays its twenty-five-second floor first, so the evidence says ten can't be reached through the publisher.", "do": [{ "click": "pub:receipt" }, { "hover": "tile:cost-time" }] }
       ]
     },
     {

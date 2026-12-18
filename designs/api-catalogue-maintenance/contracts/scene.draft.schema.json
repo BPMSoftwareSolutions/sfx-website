@@ -68,7 +68,7 @@
           "declare",
           "vault",
           "classified", "index", "pick", "request", "evidence", "rebase", "conflict", "lost", "retry", "cost", "revise", "reads", "refusal",
-          "service", "authority", "release", "propagate"]
+          "service", "authority", "release", "propagate", "reach"]
       }
     },
     "start": {
