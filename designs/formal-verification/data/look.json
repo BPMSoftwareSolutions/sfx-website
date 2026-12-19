@@ -99,7 +99,7 @@
    "variable": "--fv-circ",
    "min": 240,
    "max": 1100,
-   "size": 420
+   "size": 520
   },
   {
    "id": "method",

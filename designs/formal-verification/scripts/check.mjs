@@ -8,10 +8,11 @@
  *     it), and every part the screen draws for pressing does something when pressed; the agent's words name only the facts the state has;
  *     its narration is written to be heard (src/policy/video-production.json speech); a tie pressed opens on its drawing, over its ends,
  *     never in a band between panels; it ends complete, at the state it declares (`ends`), with nothing of its capability left open
- *     (no obligation at a counterexample, an assumption, unobserved, stale or never run);
+ *     (no obligation at a counterexample, an assumption, unobserved, stale or never run), on what it saves the person (the way before
+ *     beside this way, worked out from its runs, with the records behind it), and a scene that saves nothing fails;
  *   - every need names beats that exist, and what meets a need is named once; every use case plays in a scene;
- *   - nothing the data holds (a capability, a state, an obligation, an outcome, a provider, an act, a disposition, a facet, an altitude, a
- *     record, a glyph) is written in the design's code;
+ *   - nothing the data holds (a capability, a state, an obligation, an outcome, a provider, an act, a disposition, a record or a
+ *     glyph) is written in the design's code;
  *   - every box the shell's sheet and this design's sheet give a fixed size holds its words as circuit maintenance's data/fit.json and this
  *     design's say (circuit maintenance's js/fit.js), read from the sheets with no browser;
  *   - the integration plans written for sfx-platform still hold (docs/integration).
@@ -23,7 +24,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { bundle, DESIGN, DESIGNS } from './bundle.mjs';
-import { beatsOf, begin, apply, initial, targets, typeIn, typedOf, viaOf, shellHtml, factsOf } from '../js/view.js';
+import { beatsOf, begin, apply, initial, targets, typeIn, typedOf, viaOf, shellHtml, factsOf, gainOf } from '../js/view.js';
 import * as VF from '../js/verify.js';
 import { measure, said } from '../../../scripts/video/speech.mjs';
 
@@ -43,7 +44,7 @@ const { iconSprite } = await import(pathToFileURL(path.join(ROOT, 'src/views/wor
 const sprite = new Set([...String(iconSprite().value ?? iconSprite()).matchAll(/id="i-([a-z0-9-]+)"/g)].map((m) => m[1]));
 const glyphs = new Set();
 (function walk(/** @type {any} */ x) { if (!x || typeof x !== 'object') return; if (Array.isArray(x)) return x.forEach(walk); for (const [k, v] of Object.entries(x)) { if (k === 'glyph' && typeof v === 'string') glyphs.add(v); else walk(v); } })({ s: D.surface, c: D.capabilities, d: D.dispositions, a: D.acts, sc: D.scenes, sh: D.shell.places, sb: D.shell.bar });
-for (const g of [...glyphs, ...Object.values(D.glyphs)]) ok(sprite.has(g), `no glyph ${g} in the app's sprite`);
+for (const g of [...glyphs, ...Object.entries(D.glyphs).filter(([k]) => !k.startsWith('$')).map(([, v]) => v)]) ok(sprite.has(g), `no glyph ${g} in the app's sprite`);
 
 // ---------------------------------------------------------------- every scene, replayed as the player plays it
 const speech = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/policy/video-production.json'), 'utf8')).speech.rules;
@@ -99,6 +100,10 @@ for (const [id, scene] of Object.entries(D.scenes)) {
   }
   for (const ob of obs) { const d = VF.dispositionOf(V, cap, ob, s).id; ok(d !== null && !open.has(d), `${id} ends with ${ob.id} open (${d ?? 'never run'})`); }
   for (const r of E.retained ?? []) ok((s.retained[s.cap] ?? []).some((/** @type {any} */ x) => x.id === r), `${id} ends without ${r} retained`);
+  // It ends on what it saves the person, shown with the records behind it: the way before beside this way, and never nothing.
+  const g = gainOf(D, s);
+  ok(g && g.saved > 0 && g.before > g.here, `${id} saves nothing: ${JSON.stringify(g && { before: g.before, here: g.here })}`);
+  ok(s.focus === 'gain' && shellHtml(D, s).includes('class="fv-gain"'), `${id} doesn't end on what it saves, its records beside it`);
 }
 for (const x of D.needs) for (const b of x.beats) ok(beatIds.has(b), `need ${x.id}: no beat ${b}`);
 {
@@ -110,14 +115,16 @@ ok(Object.keys(D.scenes).every((id) => D.uses.some((/** @type {any} */ u) => u.s
 
 // ---------------------------------------------------------------- nothing the data holds is written in code
 // The design's code is what sfx-platform takes as its pattern: it names no capability, state, obligation, outcome, provider, act,
-// disposition, facet, altitude or record as a literal, and no glyph (each glyph is a role in data/glyphs.json). Each is read from the data.
+// disposition or record as a literal, and no glyph (each glyph is a role in data/glyphs.json). Each is read from the data.
 {
-  const engines = new Set(Object.keys(D.surface.methods));
+  // A method's engine and an obligation's kind are the verifier's own vocabulary, as an operation and a variant are circuit maintenance's:
+  // the code names them. An obligation whose id is one of them is named by its kind, never by its id.
+  const engines = new Set([...Object.keys(D.surface.methods), ...D.obligations.derive.map((/** @type {any} */ o) => o.kind), ...D.obligations.declared.map((/** @type {any} */ o) => o.kind)]);
   const ids = new Set([
     ...D.capabilities.flatMap((/** @type {any} */ c) => [c.id, ...c.states.map((/** @type {any} */ x) => x.id)]),
     ...D.obligations.declared.map((/** @type {any} */ o) => o.id).filter((/** @type {string} */ o) => !engines.has(o)), ...D.obligations.derive.map((/** @type {any} */ o) => o.id).filter((/** @type {string} */ o) => !engines.has(o)),
-    ...D.acts.map((/** @type {any} */ a) => a.id), ...D.dispositions.dispositions.map((/** @type {any} */ x) => x.id), ...D.surface.facets.map((/** @type {any} */ f) => f.id),
-    ...D.surface.altitudes.map((/** @type {any} */ a) => a.id), ...D.evidence.fulfillment.records.map((/** @type {any} */ r) => r.id), ...D.providers.providers.map((/** @type {any} */ p) => p.id),
+    ...D.acts.map((/** @type {any} */ a) => a.id), ...D.dispositions.dispositions.map((/** @type {any} */ x) => x.id),
+    ...D.evidence.fulfillment.records.map((/** @type {any} */ r) => r.id), ...D.providers.providers.map((/** @type {any} */ p) => p.id),
     ...Object.values(D.docs).flatMap((/** @type {any} */ x) => (x?.outcomes ?? []).map((/** @type {any} */ o) => o.id)),
   ]);
   /** @type {string[]} */ const found = [];

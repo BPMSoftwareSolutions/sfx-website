@@ -4,34 +4,128 @@
   "use": "kernels",
   "title": "Show every kernel decides the same",
   "about": "The pickup check, green at its tightened second revision. One fixture is resolved in Node, Python, Java and C#, each at the revision it has pinned, and compared by the catalogue's own comparison of kernel evidence. Java still pins the first revision, so the exact fit comes out short there: a counterexample until its pin moves. Simulated: no model is called and no run is admitted.",
-  "start": { "view": "verify", "cap": "assess-pickup-availability", "st": { "assess-pickup-availability": "r2t" }, "verified": ["assess-pickup-availability"], "pins": { "assess-pickup-availability": { "java": 1 } } },
+  "start": {
+    "view": "verify",
+    "cap": "assess-pickup-availability",
+    "st": {
+      "assess-pickup-availability": "r2t"
+    },
+    "verified": [
+      "assess-pickup-availability"
+    ],
+    "pins": {
+      "assess-pickup-availability": {
+        "java": 1
+      }
+    }
+  },
   "chapters": [
     {
       "id": "observe",
       "title": "Every kernel, one fixture",
       "beats": [
-        { "id": "open", "say": "The pickup check is green at its tightened revision, and every kernel is meant to run it the same way.", "do": [{ "hover": "facet:observed" }] },
-        { "id": "declare", "say": "You ask what each kernel actually observes when it runs the exact fit example.", "do": [{ "click": "act:read-kernels" }] },
-        { "id": "run", "say": "The example runs in Node, Python, Java and C sharp, each at the revision it has pinned, and the catalogue compares them.", "do": [{ "click": "run:kernels" }] },
         {
-          "id": "java", "by": "agent",
-          "say": "Java disagrees. It still resolves the first revision, so the exact fit comes out short there.",
-          "agent": { "glyph": "cube", "says": "The comparison answers {disposition}: one kernel resolves an older revision of the decision.", "evidence": [{ "kind": "pins" }, { "kind": "result" }] },
-          "do": [{ "turn": "agent" }, { "click": "item:java" }]
+          "id": "open",
+          "say": "The pickup check is green at its tightened revision, and every kernel is meant to run it the same way.",
+          "do": [
+            {
+              "hover": "facet:observed"
+            }
+          ]
         },
-        { "id": "tie", "say": "The tie on the circuit puts what was declared beside what Java observed, right on the parts it concerns.", "do": [{ "hover": "tie:kernels" }] }
+        {
+          "id": "declare",
+          "say": "You ask what each kernel actually observes when it runs the exact fit example.",
+          "do": [
+            {
+              "click": "act:read-kernels"
+            }
+          ]
+        },
+        {
+          "id": "run",
+          "say": "The example runs in Node, Python, Java and C sharp. Each runs the revision it has pinned, and the catalogue compares them.",
+          "do": [
+            {
+              "click": "run:kernels"
+            }
+          ]
+        },
+        {
+          "id": "java",
+          "by": "agent",
+          "say": "Java disagrees with the others. It still resolves the first revision, so the exact fit comes out short there.",
+          "agent": {
+            "glyph": "cube",
+            "says": "The comparison answers {disposition}: one kernel resolves an older revision of the decision.",
+            "evidence": [
+              {
+                "kind": "pins"
+              },
+              {
+                "kind": "result"
+              }
+            ]
+          },
+          "do": [
+            {
+              "turn": "agent"
+            },
+            {
+              "click": "item:java"
+            }
+          ]
+        },
+        {
+          "id": "tie",
+          "say": "The tie on the circuit puts what was declared beside what Java observed, right on the parts it concerns.",
+          "do": [
+            {
+              "hover": "tie:kernels"
+            }
+          ]
+        }
       ]
     },
     {
       "id": "pin",
       "title": "The pin moved, and observed again",
       "beats": [
-        { "id": "repin", "say": "You move Java's pin to the revision in force, the same one every other kernel already runs.", "do": [{ "click": "act:repin-java" }] },
-        { "id": "rerun", "say": "The result went stale with the pin, so it runs again, and all four kernels observe the same decision.", "do": [{ "click": "run:kernels" }] }
+        {
+          "id": "repin",
+          "say": "You move Java's pin to the revision in force, the same one every other kernel already runs.",
+          "do": [
+            {
+              "click": "act:repin-java"
+            }
+          ]
+        },
+        {
+          "id": "rerun",
+          "say": "The result went stale with the pin, so it runs again, and all four kernels observe the same decision.",
+          "do": [
+            {
+              "click": "run:kernels"
+            }
+          ]
+        },
+        {
+          "id": "saves",
+          "say": "Here's what that saved you. Each kernel ran the example and the catalogue compared them, so you didn't run and compare them by hand.",
+          "do": [
+            {
+              "click": "gain"
+            }
+          ]
+        }
       ]
     }
   ],
   "ends": {
-    "dispositions": { "kernels": "OBSERVED_CONFORMANT", "covers": "PROVED", "total-decide": "BOUNDED_VERIFIED" }
+    "dispositions": {
+      "kernels": "OBSERVED_CONFORMANT",
+      "covers": "PROVED",
+      "total-decide": "BOUNDED_VERIFIED"
+    }
   }
 }

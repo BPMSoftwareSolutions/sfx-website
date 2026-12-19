@@ -8,14 +8,14 @@
     "expect": { "outcome": "HELD" }
   },
   "records": [
-    { "id": "receipt", "system": "Store inventory", "kind": "Reservation receipt", "at": "2026-12-19T15:42:07Z", "body": { "receipt": "RCPT-417-55821", "reservation": "R-O-88142-1", "order": "O-88142", "store": "417", "sku": "TRAIL-RUNNER-9", "units": 1 } },
+    { "id": "reservation-receipt", "system": "Store inventory", "kind": "Reservation receipt", "at": "2026-12-19T15:42:07Z", "body": { "receipt": "RCPT-417-55821", "reservation": "R-O-88142-1", "order": "O-88142", "store": "417", "sku": "TRAIL-RUNNER-9", "units": 1 } },
     { "id": "movement", "system": "Stock ledger", "kind": "Stock movement", "at": "2026-12-19T15:42:07Z", "body": { "movement": "MV-417-903114", "store": "417", "sku": "TRAIL-RUNNER-9", "from": "unreserved", "to": "reserved", "units": 1, "reference": "R-O-88142-1" } },
     { "id": "scan", "system": "Pickup counter", "kind": "Handover scan", "at": "2026-12-19T17:05:31Z", "body": { "scan": "SC-417-20481", "order": "O-88142", "reservation": "R-O-88142-1", "units": 1, "collected": true } }
   ],
-  "recorded": ["receipt", "movement"],
+  "recorded": ["reservation-receipt", "movement"],
   "ties": [
-    { "id": "reserved-for-order", "record": "receipt", "expected": { "op": "path", "from": "input", "path": "order" }, "observed": { "op": "path", "from": "record", "path": "order" } },
-    { "id": "reservation-named", "record": "receipt", "expected": { "op": "path", "from": "run", "path": "hold.reservation" }, "observed": { "op": "path", "from": "record", "path": "reservation" } },
+    { "id": "reserved-for-order", "record": "reservation-receipt", "expected": { "op": "path", "from": "input", "path": "order" }, "observed": { "op": "path", "from": "record", "path": "order" } },
+    { "id": "reservation-named", "record": "reservation-receipt", "expected": { "op": "path", "from": "run", "path": "hold.reservation" }, "observed": { "op": "path", "from": "record", "path": "reservation" } },
     { "id": "units-moved", "record": "movement", "expected": { "op": "path", "from": "input", "path": "requested" }, "observed": { "op": "path", "from": "record", "path": "units" } },
     { "id": "movement-references", "record": "movement", "expected": { "op": "path", "from": "run", "path": "hold.reservation" }, "observed": { "op": "path", "from": "record", "path": "reference" } },
     { "id": "collected", "record": "scan", "expected": { "op": "object", "fields": { "order": { "op": "path", "from": "input", "path": "order" }, "units": { "op": "path", "from": "input", "path": "requested" } } }, "observed": { "op": "object", "fields": { "order": { "op": "path", "from": "record", "path": "order" }, "units": { "op": "path", "from": "record", "path": "units" } } } }

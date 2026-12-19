@@ -47,11 +47,13 @@ body { overflow: hidden; }
 #fv .lens { grid-template-columns: minmax(0, 1fr); }
 .fv-page > .lens, .fv-page > .tiles, .fv-page > .sej-strip { flex: none; }
 
-/* The facets: compact tiles, the icon, its name and its value; what it says in full is its popup's. */
-.fv-facets { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
-.fv-compact .tile { min-height: 0; padding: 8px 10px; grid-template-columns: 26px minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 8px; }
-.fv-compact .tile > .ic { grid-row: 1 / span 2; width: 26px; height: 26px; padding: 4px; }
-.fv-compact .tile-l { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* The facets: compact tiles in one row, the icon, its name and its value on one line each; what it says in full is its popup's. */
+.fv-facets { display: flex; flex-wrap: wrap; gap: 6px; }
+.fv-facets .tile { flex: 1 1 0; min-width: 140px; }
+.fv-compact .tile { min-height: 0; padding: 6px 8px; grid-template-columns: 22px minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 7px; border-radius: 10px; }
+.fv-compact .tile > .ic { grid-row: 1 / span 2; width: 22px; height: 22px; padding: 3px; border-radius: 7px; }
+.fv-compact .tile-l { font-size: 9.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fv-compact .tile-v { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; overflow-wrap: normal; }
 .fv-compact .tile .pop { width: 300px; }
 
 /* A drawing on its canvas: the camera fits the whole of it, again whenever its box changes size; it never scrolls. */
@@ -69,7 +71,8 @@ body.fv-expanded .fv-over .fv-canvas { flex: 1 1 auto; aspect-ratio: auto; max-h
 .lens.fv-circuit { flex: 0 0 var(--fv-circ, 420px); overflow: hidden; }
 .fv-circuit .fv-canvas { flex: 1 1 auto; aspect-ratio: auto; max-height: none; min-height: 160px; }
 .fv-obs { display: flex; flex-wrap: wrap; gap: 4px; padding: 0 4px 8px; }
-.fv-obs .chip { font-size: 12.5px; }
+.fv-obs .chip { font-size: 12px; padding-top: 2px; padding-bottom: 2px; }
+.fv-obs .chip-w { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 34ch; }
 .fv-states { flex: 0 1 auto; min-width: 0; flex-wrap: wrap; height: auto; }
 .fv-states .seg-b { height: auto; min-height: 28px; font-size: 12px; white-space: normal; text-align: left; }
 
@@ -80,7 +83,7 @@ body.fv-expanded .fv-over .fv-canvas { flex: 1 1 auto; aspect-ratio: auto; max-h
 .fv-methods .seg-b { height: auto; min-height: 28px; font-size: 12.5px; }
 .fv-methods .seg-b.fv-torun { color: var(--ink2); border-style: dashed; }
 .fv-acts { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 4px 0; }
-.fv-acts .act { height: auto; min-height: 32px; white-space: normal; text-align: left; }
+.fv-acts .act { height: auto; min-height: 32px; }
 .fv-ledgerl .fv-canvas { min-height: 200px; }
 
 /* The obligations, numbered on the parts their ties end on (circuit maintenance's drawing), lit by what each stands at. */
@@ -186,7 +189,7 @@ body.fv-expanded .fv-over .fv-canvas { flex: 1 1 auto; aspect-ratio: auto; max-h
 .fv-talk .sej-out { max-height: none; white-space: pre-wrap; overflow-wrap: anywhere; }
 .fv-ev-h { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; }
 .fv-ev-h .ic { width: 16px; height: 16px; color: var(--violet); }
-.fv-ev-h small { color: var(--ink3); overflow-wrap: anywhere; min-width: 0; flex: 1 1 100%; font: 11px var(--mono, ui-monospace, monospace); }
+.fv-ev-h small { color: var(--ink3); overflow-wrap: anywhere; min-width: 0; flex: 1 1 100%; font-size: 11.5px; line-height: 1.4; }
 .fv-ev-h .tb { margin-left: auto; }
 .fv-q { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin: 8px 0 4px; font-size: 12px; color: var(--ink3); }
 .fv-q .ic { width: 14px; height: 14px; }
@@ -198,6 +201,16 @@ body.fv-expanded .fv-over .fv-canvas { flex: 1 1 auto; aspect-ratio: auto; max-h
 .fv-row .ic { width: 16px; height: 16px; flex: none; margin-top: 2px; color: var(--violet); }
 .fv-row b { font-weight: 600; }
 .fv-ask { width: 100%; resize: vertical; border-radius: 9px; border: 1px solid var(--line2); background: var(--panel); color: var(--ink); font: inherit; padding: 8px 10px; }
+
+/* What a scene saves: the way before beside this way, each a bar as long as its count, and what each check was. */
+.fv-gain { display: grid; gap: 8px; padding: 4px 2px; }
+.fv-bar { display: grid; grid-template-columns: 52px minmax(0, 1fr); align-items: center; gap: 4px 10px; font-size: 12.5px; }
+.fv-bar > span { color: var(--ink3); }
+.fv-bar > i { display: block; width: var(--fv-w); height: 12px; border-radius: 6px; background: var(--tone); }
+.fv-bar > b { grid-column: 2; font-weight: 600; overflow-wrap: anywhere; }
+.fv-gainl { list-style: none; margin: 0; padding: 0 2px; display: grid; gap: 4px; font-size: 12.5px; }
+.fv-gainl li { display: flex; align-items: flex-start; gap: 8px; }
+.fv-gainl .ic { width: 14px; height: 14px; flex: none; margin-top: 2px; color: var(--green); }
 
 /* The review page. */
 #review { max-width: 1180px; margin: 0 auto; padding: 24px 24px 80px; overflow: auto; height: 100vh; box-sizing: border-box; }

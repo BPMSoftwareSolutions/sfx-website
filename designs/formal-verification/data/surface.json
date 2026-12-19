@@ -625,5 +625,106 @@
         "from": "the scene's pins"
       }
     }
+  },
+  "gain": {
+    "word": "Saves",
+    "tile": "{n} checks you don't do by hand",
+    "about": "What this scene saved you: every check its runs made, every obligation derived and fixture written for you, and every current run not repeated, beside the presses it took. Pressed, the records behind it.",
+    "before": "Before",
+    "here": "Here",
+    "by": "{n} by hand",
+    "presses": "{n} presses, simulated",
+    "from": "The records behind it",
+    "items": {
+      "bounded": "{n} inputs you don't try by hand",
+      "interleavings": "{n} schedules you don't stage by hand",
+      "fixtures": "{n} examples you don't run by hand",
+      "kernels": "{n} kernel runs you don't compare by hand",
+      "parity": "{n} cases you don't run twice by hand",
+      "trace": "{n} statements you don't compare by hand",
+      "invocations": "{n} readings you don't follow by hand",
+      "reconcile": "{n} record ties you don't reconcile by hand",
+      "decision": "{n} decisions you don't read by hand",
+      "proof": "{n} proofs you don't write by hand"
+    },
+    "derived": "{n} obligations you don't write",
+    "retained": "{n} fixtures you don't write",
+    "spared": "{n} current runs you don't repeat"
+  },
+  "review": {
+    "lede": "Formal verification establishes what a capability does at seven altitudes, from a single expression to the business outcome a run was for. Every obligation a capability carries is derived by rule from its SEJ and its declaration, or declared as a property over a run or a schedule; each is tied on the circuit to the parts it concerns, discharged by a method you run, and stands at what that method may claim. A counterexample becomes a fixture that runs through the kernel and downstream, and stays with the capability once the repair holds.",
+    "counts": "{capabilities} capabilities under verification, {derive} rules that derive obligations and {declared} declared, {scenes} scenes of {beats} steps. Simulated: no model is called and no run is admitted.",
+    "scenes": "The scenes",
+    "scenesHead": [
+      "Scene",
+      "What it shows",
+      "Steps",
+      "The way before",
+      "This way"
+    ],
+    "uses": "Use cases",
+    "usesHead": [
+      "Use case",
+      "From the intent",
+      "Altitudes",
+      "Scene"
+    ],
+    "holds": "What it holds to",
+    "rules": [
+      {
+        "title": "Obligations are derived or declared, never typed.",
+        "says": "Each rule in data/obligations.json derives one kind of obligation from what a circuit is: a contract face for each provider step, each decision total over the answer it reads, exclusive outcomes, the examples. A property is declared over a run or a schedule, with the domains it is explored over."
+      },
+      {
+        "title": "A method claims only what it can.",
+        "says": "A decision or a proof may stand PROVED, a bounded check BOUNDED_VERIFIED, examples FIXTURE_PASSED, what the kernels and the estate observed OBSERVED_CONFORMANT. A provider's answer that isn't constrained makes it ASSUMPTION_REQUIRED, and a record nobody keeps NOT_OBSERVABLE. Each obligation keeps its own; nothing folds them into a score."
+      },
+      {
+        "title": "A result goes stale when what it covers changes.",
+        "says": "Every result keeps the digest of the parts it covers (a step, a provider's contract, the examples, a kernel's pin, the records). An edit that changes them makes it STALE, and only what is stale or new runs again."
+      },
+      {
+        "title": "A counterexample becomes a fixture.",
+        "says": "The point that broke the property is written as a fixture that expects what the obligation requires, run through the kernel, run downstream through what binds the capability, and kept with its examples once the repair holds."
+      },
+      {
+        "title": "Every run resolves through a kernel.",
+        "says": "Each method runs the capability's SEJ through the shared engine with only the providers' answers simulated, from their models over the store, so every run lights the circuit it ran."
+      },
+      {
+        "title": "A verification stands on one screen.",
+        "says": "Each obligation is numbered on the parts of the circuit its tie ends on; pressed, it opens expected beside observed over those parts, and the board of what the method found stands beneath."
+      },
+      {
+        "title": "Every scene ends on what it saves.",
+        "says": "The checks its runs made, the obligations derived and fixtures written for you and the runs it didn't repeat, beside the presses it took, worked out from the runs it kept, the records one press away."
+      }
+    ],
+    "altitudes": "The altitudes and the obligations at each",
+    "altitudesHead": [
+      "Altitude",
+      "What is established there",
+      "Obligations"
+    ],
+    "methods": "The methods and what each may claim",
+    "methodsHead": [
+      "Method",
+      "How it works",
+      "Holds · fails"
+    ],
+    "dispositions": "The dispositions",
+    "dispositionsHead": [
+      "Disposition",
+      "What it means"
+    ],
+    "needs": "What the backend must add",
+    "needsHead": [
+      "Need",
+      "Met by",
+      "For",
+      "Takes the place of",
+      "Beats"
+    ],
+    "foot": "Every count on this page is the bundle's, worked out when the page loads."
   }
 }

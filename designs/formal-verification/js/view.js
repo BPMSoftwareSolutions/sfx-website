@@ -68,6 +68,7 @@ export function initial(D, id) {
     ob: /** @type {string | null} */ (null), method: /** @type {string | null} */ (null), item: /** @type {string | null} */ (null), tie: /** @type {string | null} */ (null),
     sel: /** @type {string | null} */ (null), focus: /** @type {string | null} */ (null), fixture: /** @type {any} */ (null), edit: /** @type {any} */ (null),
     dock: !!st0.dock, said: /** @type {any[]} */ ([]), form: /** @type {Record<string, string>} */ ({}), quiet: false,
+    presses: 0, spared: /** @type {string[]} */ ([]),
   };
   // What the scene starts having verified: every obligation of each capability named, every method of it, at the start state.
   for (const c of st0.verified ?? []) { s = { ...s, derived: [...new Set([...s.derived, c])] }; s = verifyWhere(D, s, [c], () => true); }
@@ -165,6 +166,8 @@ function loopOf(D, s) {
 /** The state after a target is pressed. @param {any} D @param {any} s @param {string} t */
 export function apply(D, s, t) {
   const [kind, ...rest] = t.split(':'), id = rest.join(':');
+  // A press that does the work (runs, derives, verifies, acts, makes or keeps a fixture) is counted: this way's side of what a scene saves.
+  if (WORK.has(kind)) s = { ...s, presses: s.presses + 1 };
   const open = (/** @type {any} */ x) => ({ ...x, quiet: false, dock: true });
   switch (kind) {
     case 'agent': return { ...s, dock: !s.dock };
@@ -182,7 +185,13 @@ export function apply(D, s, t) {
     case 'part': { const x = s.sel === id ? { ...s, sel: null } : open({ ...s, sel: id, focus: null }); return s.fixture?.ran && !s.fixture.revealed && x.sel ? { ...x, fixture: { ...s.fixture, revealed: true } } : x; }
     case 'facet': case 'alt': return s.focus === t ? { ...s, focus: null } : open({ ...s, focus: t });
     case 'close': return s.focus ? { ...s, focus: null } : s.sel ? { ...s, sel: null } : s.item ? { ...s, item: null } : { ...s, quiet: true };
-    case 'verify': return verifyWhere(D, s, s.view === D.surface.views[1].id ? D.capabilities.map((/** @type {any} */ c) => c.id) : [s.cap], (_, d) => d === null || d === D.dispositions.stale);
+    case 'verify': {
+      const caps = s.view === D.surface.views[1].id ? D.capabilities.map((/** @type {any} */ c) => c.id) : [s.cap], stale = (/** @type {any} */ _, /** @type {string | null} */ d) => d === null || d === D.dispositions.stale;
+      // Every current run it leaves as it is, each one not repeated.
+      const spared = caps.flatMap((c) => obsOf(D, s, c).filter((/** @type {any} */ o) => !stale(o, dispOf(D, s, o, c).id)).flatMap((/** @type {any} */ o) => [...new Set(s.ran.filter((/** @type {any} */ r) => r.cap === c && r.ob === o.id).map((/** @type {any} */ r) => r.method))].map((m) => `${c}/${o.id}/${m}`)));
+      return { ...verifyWhere(D, s, caps, stale), spared: [...s.spared, ...spared] };
+    }
+    case 'gain': return s.focus === 'gain' ? { ...s, focus: null } : open({ ...s, focus: 'gain' });
     case 'act': return act(D, s, D.acts.find((/** @type {any} */ a) => a.id === id));
     case 'fixture': {
       if (id === 'run') return { ...s, fixture: { ...s.fixture, ran: true }, method: LOOP, item: null };
@@ -198,6 +207,8 @@ export function apply(D, s, t) {
 }
 /** The loop's own tab on the method lens, beside the methods. */
 const LOOP = 'loop';
+/** The presses that do the work. */
+const WORK = new Set(['run', 'verify', 'derive', 'act', 'fixture', 'downstream', 'retain']);
 /** @param {any} s @param {string} cap @param {string} ob */
 const lastMethod = (s, cap, ob) => [...s.ran].reverse().find((/** @type {any} */ r) => r.cap === cap && r.ob === ob)?.method ?? null;
 /** An act done: the state it moves to (with the SEJ it changed), the obligations it declares, the pins, records or invocations it brings. @param {any} D @param {any} s @param {any} a */
@@ -299,8 +310,9 @@ function tieOver(D, kind, T, whole) {
     return { x: Math.max(0, Math.min(b.x + b.w / 2 - L.w / 2, whole.w - L.w)), y: up >= 0 ? up : Math.max(0, Math.min(b.y + b.h + L.gap, whole.h - L.h)), w: L.w, h: L.h };
   };
   const at = T.ends.map((/** @type {any} */ e) => ({ ...e, call: over(e.box) }));
-  // Two ends whose callouts would stand on one another: the second stands beside the first.
-  if (at.length > 1 && Math.abs(at[0].call.x - at[1].call.x) < L.w && Math.abs(at[0].call.y - at[1].call.y) < L.h) at[1].call = { ...at[1].call, x: Math.min(whole.w - L.w, at[0].call.x + L.w + L.gap) };
+  // Two ends whose callouts would stand on one another: the second stands beside the first, past the drawing's edge where it must (the
+  // camera frames the tie open, callouts and all).
+  if (at.length > 1 && Math.abs(at[0].call.x - at[1].call.x) < L.w + L.gap && Math.abs(at[0].call.y - at[1].call.y) < L.h + L.gap) at[1].call = { ...at[1].call, x: at[0].call.x + L.w + L.gap, y: at[0].call.y };
   const mid = (/** @type {any} */ b) => [b.x + b.w / 2, b.y + b.h / 2];
   const out = [`<g class="fv-tieon tone-${T.tone}" role="group" aria-label="${esc(T.title)}"><title>${esc(T.title)}</title>`];
   for (const e of at) out.push(`<rect class="fv-call-end" x="${e.box.x - 4}" y="${e.box.y - 4}" width="${e.box.w + 8}" height="${e.box.h + 8}" rx="12"/>`);
@@ -452,7 +464,7 @@ function facets(D, s) {
     else if (f.shows === 'found') { const n = mine.filter(({ d }) => f.held.includes(d)).length; v = fill(F.found, { n, kept: (s.retained[s.cap] ?? []).length }); tone = n ? 'red' : 'green'; }
     else if (f.shows === 'providers') { const ps = (src.providers ?? []).length, as = at.filter(({ d }) => d === D.dispositions.claims.assumption.fails).length; v = fill(F.providers, { providers: ps, assumptions: as }); tone = as ? 'amber' : 'green'; }
     return tile(tone, f.glyph, f.label, v, f.about, `facet:${f.id}`, s.focus === `facet:${f.id}`);
-  }).join('')}</div>`;
+  }).join('')}${gainTile(D, s)}</div>`;
 }
 
 /** The circuit lens: the capability's circuit, each obligation numbered on its ends, the one open tied over them. @param {any} D @param {any} s */
@@ -520,7 +532,9 @@ function editStrip(D, s) {
 /** The method lens: the obligation open, its methods as tabs, the board of what the method found, and what that calls for. @param {any} D @param {any} s */
 function methodLens(D, s) {
   const ob = obOf(D, s);
-  if (!ob) return s.derived.includes(s.cap) && obsOf(D, s).length ? `<section class="lens fv-method"><p class="ed-note">${icon(GL.note)}<span>${esc(D.surface.methods.pick)}</span></p></section>` : '';
+  const acts = actsNow(D, s).map((/** @type {any} */ a) => btn(`act:${a.id}`, `${icon(a.glyph)}<span>${esc(a.label)}</span>`, 'act primary', a.about)).join('');
+  // No obligation open: what to press, and what stands beside the circuit as it is (an obligation to declare, an act on it).
+  if (!ob) return s.derived.includes(s.cap) && obsOf(D, s).length ? `<section class="lens fv-method"><p class="ed-note">${icon(GL.note)}<span>${esc(D.surface.methods.pick)}</span></p>${acts ? `<div class="fv-acts">${acts}</div>` : ''}</section>` : '';
   const M = D.surface.methods, d = dispOf(D, s, ob).id, w = wordsOf(D, ob);
   // The methods it declares, each a tab: one not run on what the obligation covers now runs when pressed; one run, opens what it found.
   const options = ob.methods.flatMap((/** @type {string} */ m) => (m === engineOf(m) && ob.explore ? ob.explore.map((/** @type {any} */ e) => `${m}:${e.id}`) : [m]));
@@ -536,7 +550,6 @@ function methodLens(D, s) {
     if (r) body = `<div class="fv-runh">${guide(GL.state, fill(cur ? M.ran : M.stale, { state: VF.stateOf(capOf(D, s.cap), kept.st).label }), M[engineOf(s.method)].about, cur ? '' : 'tone-gold')}${summary(D, s, ob, s.method, r)}${camBar(D)}</div>${boardOf(D, s, ob, s.method, r)}`;
     else body = `<p class="ed-note">${icon(GL.run)}<span>${esc(M.none)}</span></p>`;
   } else body = `<p class="ed-note">${icon(GL.run)}<span>${esc(M.none)}</span></p>`;
-  const acts = actsNow(D, s).map((/** @type {any} */ a) => btn(`act:${a.id}`, `${icon(a.glyph)}<span>${esc(a.label)}</span>`, 'act primary', a.about)).join('');
   const loop = s.fixture && s.fixture.cap === s.cap ? loopStrip(D, s) : '';
   const keep = s.item && !s.fixture && s.method && engineOf(s.method) === 'bounded' && !worldOf(D, s).declaration ? (() => { const it = itemsOf(D, s, ob, /** @type {string} */ (s.method), resultNow(D, s, ob, /** @type {string} */ (s.method))).find((x) => x.key === s.item); return it?.tone === 'red' ? btn('fixture:make', `${icon(GL.fixture)}<span>${esc(D.surface.loop.make)}</span>`, 'act primary') : ''; })() : '';
   return lens(toneOf(D, d), dispo(D, d)?.glyph ?? GL.unknown, w.title, `${d ? `${d} · ` : ''}${w.says}`, `<div class="seg fv-methods">${tabs.join('')}</div>${loop}${body}${acts || keep ? `<div class="fv-acts">${keep}${acts}</div>` : ''}`, 'fv-run fv-method');
@@ -631,7 +644,8 @@ function ledgerPage(D, s) {
   const stale = per.some(({ obs }) => obs.some((/** @type {any} */ x) => x.d === D.dispositions.stale || x.d === null));
   const acts = [stale ? btn('verify:stale', `${icon(GL.stale)}<span>${esc(D.surface.verify.stale)}</span>`, 'act primary', D.surface.verify.staleAbout) : '', ...actsNow(D, s).map((/** @type {any} */ a) => btn(`act:${a.id}`, `${icon(a.glyph)}<span>${esc(a.label)}</span>`, 'act primary', a.about))].join('');
   const n = per.reduce((k, x) => k + x.obs.length, 0);
-  return `<div class="fv-page">${lens('info', GL.ledger, W.title, fill(W.line, { caps: per.length, obligations: n }), `<div class="fv-runh">${camBar(D)}</div>${canvas('ledger', b.w, b.h, b.svg, W.title)}<table class="fv-ledger">${head}${rows}</table>`, 'fv-run fv-ledgerl', acts)}${editStrip(D, { ...s, cap: s.edit?.cap })}</div>`;
+  const gain = gainTile(D, s);
+  return `<div class="fv-page">${gain ? `<div class="tiles fv-facets fv-compact">${gain}</div>` : ''}${lens('info', GL.ledger, W.title, fill(W.line, { caps: per.length, obligations: n }), `<div class="fv-runh">${camBar(D)}</div>${canvas('ledger', b.w, b.h, b.svg, W.title)}<table class="fv-ledger">${head}${rows}</table>`, 'fv-run fv-ledgerl', acts)}${editStrip(D, { ...s, cap: s.edit?.cap })}</div>`;
 }
 
 // ------------------------------------------------------------------ the dock: the agent, and the record behind what is pressed
@@ -664,6 +678,47 @@ function turnEvidence(D, s, e) {
 /** A result, as the sidebar and a turn show it: its counts and first failure, without the runs it went through. @param {any} r */
 const brief = (r) => Object.fromEntries(Object.entries(r).filter(([k]) => !['points', 'schedules', 'runs', 'observations', 'rows', 'ties', 'run', 'store', 'compare', 'example'].includes(k)).map(([k, v]) => [k, k === 'first' && v ? { given: v.given, answers: v.answers, outcome: v.outcome, order: v.order?.map((/** @type {any} */ a) => `${a.instance} ${a.step}${a.lost ? ' (lost)' : ''}`) } : v]));
 
+// ------------------------------------------------------------------ what a scene saves
+
+/** The state a scene starts at, worked out once. @type {WeakMap<any, Map<string, any>>} */
+const starts = new WeakMap();
+/** @param {any} D @param {string} id */
+const startOf = (D, id) => { if (!starts.has(D)) starts.set(D, new Map()); const m = /** @type {Map<string, any>} */ (starts.get(D)); if (!m.has(id)) m.set(id, initial(D, id)); return m.get(id); };
+/** How many items a kept run went through, counted once. @type {WeakMap<any, number>} */
+const counted = new WeakMap();
+/** @param {any} D @param {any} s @param {any} r */
+function itemsIn(D, s, r) {
+  if (!counted.has(r)) {
+    const at = { ...s, cap: r.cap, st: { ...s.st, [r.cap]: r.st } }, ob = VF.obligationsOf(ctx(D), capOf(D, r.cap), at).find((/** @type {any} */ o) => o.id === r.ob);
+    counted.set(r, ob ? itemsOf(D, at, ob, r.method, VF.resultAt(ctx(D), capOf(D, r.cap), ob, r)).length : 0);
+  }
+  return /** @type {number} */ (counted.get(r));
+}
+/**
+ * What a scene has saved the person so far, from the state it started at: every item its runs went through (each a check done by hand
+ * otherwise), every obligation derived and fixture written for them, and every current run a verification left alone, beside the presses
+ * that did the work here. Worked out from the runs it kept, never typed. @param {any} D @param {any} s
+ */
+export function gainOf(D, s) {
+  const base = startOf(D, s.scene), same = (/** @type {any} */ a, /** @type {any} */ b) => a.cap === b.cap && a.ob === b.ob && a.method === b.method && a.digest === b.digest;
+  const runs = s.ran.filter((/** @type {any} */ r) => !base.ran.some((/** @type {any} */ b) => same(b, r))).map((/** @type {any} */ r) => ({ r, n: itemsIn(D, s, r) }));
+  /** @type {Record<string, number>} */ const by = {};
+  for (const { r, n } of runs) by[engineOf(r.method)] = (by[engineOf(r.method)] ?? 0) + n;
+  const derived = s.derived.filter((/** @type {string} */ c) => !base.derived.includes(c)).flatMap((/** @type {string} */ c) => obsOf(D, s, c).filter((/** @type {any} */ o) => !o.capability).map((/** @type {any} */ o) => `${c}/${o.id}`));
+  const retained = Object.entries(s.retained).flatMap(([c, xs]) => /** @type {any[]} */ (xs).filter((x) => !(base.retained[c] ?? []).some((/** @type {any} */ y) => y.id === x.id)).map((x) => `${c}/${x.id}`));
+  const spared = s.spared.filter((/** @type {string} */ x) => !base.spared.includes(x));
+  const before = Object.values(by).reduce((k, n) => k + n, 0) + derived.length + retained.length + spared.length, here = s.presses - base.presses;
+  if (!before) return null;
+  return { by, derived, retained, spared, before, here, saved: before,
+    records: { runs: runs.map(({ r, n }) => ({ capability: r.cap, obligation: r.ob, method: r.method, at: r.st, digest: r.digest, items: n })), derived, retained, spared, presses: here } };
+}
+
+/** The saving, as a tile beside the facets: what it saves, its records one press away. @param {any} D @param {any} s */
+function gainTile(D, s) {
+  const g = gainOf(D, s), G = D.surface.gain;
+  return g ? tile('green', GL.gain, G.word, fill(G.tile, { n: g.saved }), G.about, 'gain', s.focus === 'gain') : '';
+}
+
 /** The record behind what is pressed: a facet, an altitude, a part of the circuit, an item a method went through, or the obligation open. @param {any} D @param {any} s */
 function evidenceHtml(D, s) {
   const E = D.surface.evidence, cap = capOf(D, s.cap), world = worldOf(D, s);
@@ -676,6 +731,14 @@ function evidenceHtml(D, s) {
       : f.shows === 'providers' ? { providers: (src.providers ?? []).map((/** @type {any} */ p) => p.id), boundBy: D.capabilities.filter((/** @type {any} */ c) => c.binds?.[s.cap]).map((/** @type {any} */ c) => c.id), assumptions: obsOf(D, s).filter((/** @type {any} */ o) => dispOf(D, s, o).id === D.dispositions.claims.assumption.fails).map((/** @type {any} */ o) => VF.resultAt(ctx(D), cap, o, lastRun(D, s, o, o.methods[0]) ?? { method: o.methods[0], st: s.st[s.cap], x: VF.extrasOf(s, s.cap) }).assumption) }
       : Object.fromEntries(obsOf(D, s).filter((/** @type {any} */ o) => (!f.methods || o.methods.some((/** @type {string} */ m) => f.methods.includes(engineOf(m)))) && (!f.altitudes || f.altitudes.includes(o.altitude))).map((/** @type {any} */ o) => [o.id, dispOf(D, s, o).id]));
     return wrap(`${head(f.glyph, f.label, f.about)}${block(E.facet, v, `${cap.reads.from}`)}`);
+  }
+  if (s.focus === 'gain') {
+    const g = gainOf(D, s), G = D.surface.gain;
+    if (g) {
+      const bar = (/** @type {string} */ label, /** @type {number} */ n, /** @type {string} */ words, /** @type {string} */ tone) => `<div class="fv-bar tone-${tone}"><span>${esc(label)}</span><i style="--fv-w: ${Math.max(2, Math.round((100 * n) / g.before))}%"></i><b>${esc(words)}</b></div>`;
+      const lines = [...Object.entries(g.by).map(([e, n]) => [GL.run, fill(G.items[e], { n })]), ...[['derived', GL.derive], ['retained', GL.retained], ['spared', GL.stale]].filter(([k]) => /** @type {any} */ (g)[k].length).map(([k, gl]) => [gl, fill(G[k], { n: /** @type {any} */ (g)[k].length })])];
+      return wrap(`${head(GL.gain, G.word, G.about)}<div class="fv-gain">${bar(G.before, g.before, fill(G.by, { n: g.before }), 'amber')}${bar(G.here, g.here, fill(G.presses, { n: g.here }), 'green')}</div><ul class="fv-gainl">${lines.map(([gl, w]) => `<li>${icon(gl)}<span>${esc(w)}</span></li>`).join('')}</ul>${block(G.from, g.records)}`);
+    }
   }
   if (s.focus?.startsWith('alt:')) {
     const a = D.surface.altitudes.find((/** @type {any} */ x) => `alt:${x.id}` === s.focus);

@@ -4,20 +4,69 @@
   "use": "fulfillment",
   "title": "Tie a hold out against the store's records",
   "about": "The pickup hold, verified as a circuit. What a hold's run says happened is tied out against what the store's own systems record: the inventory's reservation receipt, the stock ledger's movement and the pickup counter's handover scan. Until the scan is recorded the tie is not observable, which is neither a pass nor a failure; once it is, the run and the records agree. Simulated: no model is called and no run is admitted.",
-  "start": { "view": "verify", "cap": "hold-pickup-order", "st": { "hold-pickup-order": "h3" }, "verified": ["hold-pickup-order"] },
+  "start": {
+    "view": "verify",
+    "cap": "hold-pickup-order",
+    "st": {
+      "hold-pickup-order": "h3"
+    },
+    "verified": [
+      "hold-pickup-order"
+    ]
+  },
   "chapters": [
     {
       "id": "records",
       "title": "The run against the records",
       "beats": [
-        { "id": "open", "say": "The hold is verified as a circuit. What matters to the store is whether it really held the order.", "do": [{ "hover": "facet:fulfillment" }] },
-        { "id": "declare", "say": "You tie the hold out against the store's own records, field by field.", "do": [{ "click": "act:read-records" }] },
-        { "id": "run", "say": "The receipt and the stock movement match the run. The shelf scan hasn't come in yet.", "do": [{ "click": "run:reconcile" }] },
         {
-          "id": "unseen", "by": "agent",
+          "id": "open",
+          "say": "The hold is verified as a circuit. What matters to the store is whether it really held the order.",
+          "do": [
+            {
+              "hover": "facet:fulfillment"
+            }
+          ]
+        },
+        {
+          "id": "declare",
+          "say": "You tie the hold out against the store's own records, field by field.",
+          "do": [
+            {
+              "click": "act:read-records"
+            }
+          ]
+        },
+        {
+          "id": "run",
+          "say": "The receipt and the stock movement match the run. The shelf scan hasn't come in yet.",
+          "do": [
+            {
+              "click": "run:reconcile"
+            }
+          ]
+        },
+        {
+          "id": "unseen",
+          "by": "agent",
           "say": "Nothing has failed, and nothing is shown yet either. That's a state of its own, and it's never counted as a pass.",
-          "agent": { "glyph": "eye-off", "says": "{held} of {of} ties hold; the rest wait on a record: {disposition}.", "evidence": [{ "kind": "records" }] },
-          "do": [{ "turn": "agent" }, { "click": "item:collected" }]
+          "agent": {
+            "glyph": "eye-off",
+            "says": "{held} of {of} ties hold; the rest wait on a record: {disposition}.",
+            "evidence": [
+              {
+                "kind": "records"
+              }
+            ]
+          },
+          "do": [
+            {
+              "turn": "agent"
+            },
+            {
+              "click": "item:collected"
+            }
+          ]
         }
       ]
     },
@@ -25,12 +74,40 @@
       "id": "scan",
       "title": "The order collected",
       "beats": [
-        { "id": "scan", "say": "The customer collects the order, and the counter's scan is recorded.", "do": [{ "click": "act:scan-arrives" }] },
-        { "id": "rerun", "say": "Every tie runs again, and the store's records say what the run says.", "do": [{ "click": "run:reconcile" }] }
+        {
+          "id": "scan",
+          "say": "The customer collects the order, and the counter's scan is recorded.",
+          "do": [
+            {
+              "click": "act:scan-arrives"
+            }
+          ]
+        },
+        {
+          "id": "rerun",
+          "say": "Every tie runs again, and the store's records say what the run says.",
+          "do": [
+            {
+              "click": "run:reconcile"
+            }
+          ]
+        },
+        {
+          "id": "saves",
+          "say": "Here's what that saved you. The records were reconciled for you, so nobody chased the scan across three systems.",
+          "do": [
+            {
+              "click": "gain"
+            }
+          ]
+        }
       ]
     }
   ],
   "ends": {
-    "dispositions": { "reconcile": "OBSERVED_CONFORMANT", "safety": "BOUNDED_VERIFIED" }
+    "dispositions": {
+      "reconcile": "OBSERVED_CONFORMANT",
+      "safety": "BOUNDED_VERIFIED"
+    }
   }
 }

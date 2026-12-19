@@ -4,41 +4,153 @@
   "use": "equivalence",
   "title": "Show the circuit does what the code did",
   "about": "approve() from the springboot repository, as the foundry writes it into a circuit by rule from its Java source. Every case runs on the original and on the circuit, each in isolation. Two cases differ, and both trace to one catch the model read narrowly; the rule is learned, approve() is written again, and every case holds. The claim stays scoped: passing every case is a fixture result, never a proof. Simulated: no model is called and no run is admitted.",
-  "start": { "view": "verify", "cap": "approve", "st": { "approve": "w1" } },
+  "start": {
+    "view": "verify",
+    "cap": "approve",
+    "st": {
+      "approve": "w1"
+    }
+  },
   "chapters": [
     {
       "id": "cases",
       "title": "Every case, original against circuit",
       "beats": [
-        { "id": "open", "say": "This is approve from the springboot repository, written into a circuit by rule from its Java source.", "do": [{ "hover": "facet:intent" }] },
         {
-          "id": "derive", "by": "agent",
-          "say": "The agent reads what a circuit written from code has to show. It has to do what the code did, and reach every outcome it declares.",
-          "agent": { "glyph": "derive", "press": ["derive"], "says": "{obligations} obligations: the circuit does what the code did on every case, and every outcome is reached.", "evidence": [{ "kind": "obligations" }] },
-          "do": [{ "turn": "agent" }, { "hover": "tie:equivalence" }]
+          "id": "open",
+          "say": "This is approve from the springboot repository, written into a circuit by rule from its Java source.",
+          "do": [
+            {
+              "hover": "facet:intent"
+            }
+          ]
         },
-        { "id": "run", "say": "Every case runs on the original code and on the circuit, each one in isolation with only its providers mocked.", "do": [{ "click": "ob:equivalence" }, { "click": "run:parity" }] },
-        { "id": "differs", "say": "Two cases differ. When the host's answer breaks its contract, the circuit stops where the code kept going.", "do": [{ "click": "item:answer-breaks-contract" }] }
+        {
+          "id": "derive",
+          "by": "agent",
+          "say": "The agent reads what a circuit written from code has to show. It has to do what the code did, and reach every outcome it declares.",
+          "agent": {
+            "glyph": "derive",
+            "press": [
+              "derive"
+            ],
+            "says": "{obligations} obligations: the circuit does what the code did on every case, and every outcome is reached.",
+            "evidence": [
+              {
+                "kind": "obligations"
+              }
+            ]
+          },
+          "do": [
+            {
+              "turn": "agent"
+            },
+            {
+              "hover": "tie:equivalence"
+            }
+          ]
+        },
+        {
+          "id": "run",
+          "say": "Every case runs on the original code and on the circuit, each one in isolation with only its providers mocked.",
+          "do": [
+            {
+              "click": "ob:equivalence"
+            },
+            {
+              "click": "run:parity"
+            }
+          ]
+        },
+        {
+          "id": "differs",
+          "say": "Two of the cases differ here. When the host's answer breaks its contract, the circuit stops where the code kept going.",
+          "do": [
+            {
+              "click": "item:answer-breaks-contract"
+            }
+          ]
+        }
       ]
     },
     {
       "id": "rule",
       "title": "The rule, learned",
       "beats": [
-        { "id": "learn", "say": "Both differences trace to one catch the model read too narrowly. You learn the rule, and approve is written again.", "do": [{ "click": "act:learn-rule" }] },
-        { "id": "rerun", "say": "Every case runs again on the new writing, and every one of them holds.", "do": [{ "click": "run:parity" }] },
         {
-          "id": "scoped", "by": "agent",
-          "say": "Notice what it's allowed to claim. Passing every case is a fixture result, never a proof for inputs no case holds.",
-          "agent": { "glyph": "fixture", "says": "{held} of {of} cases hold: {disposition}. The claim stays scoped to the cases.", "evidence": [{ "kind": "result" }, { "kind": "edit" }] },
-          "do": [{ "turn": "agent" }, { "hover": "tie:equivalence" }]
+          "id": "learn",
+          "say": "Both differences trace to one catch the model read too narrowly. You learn the rule, and approve is written again.",
+          "do": [
+            {
+              "click": "act:learn-rule"
+            }
+          ]
         },
-        { "id": "reached", "say": "And every outcome the circuit declares is reached by at least one of those cases.", "do": [{ "click": "ob:reached" }, { "click": "run:parity" }] }
+        {
+          "id": "rerun",
+          "say": "Every case runs again on the new writing, and every one of them holds.",
+          "do": [
+            {
+              "click": "run:parity"
+            }
+          ]
+        },
+        {
+          "id": "scoped",
+          "by": "agent",
+          "say": "Notice what it's allowed to claim. Passing every case is a fixture result, never a proof for inputs no case holds.",
+          "agent": {
+            "glyph": "fixture",
+            "says": "{held} of {of} cases hold: {disposition}. The claim stays scoped to the cases.",
+            "evidence": [
+              {
+                "kind": "result"
+              },
+              {
+                "kind": "edit"
+              }
+            ]
+          },
+          "do": [
+            {
+              "turn": "agent"
+            },
+            {
+              "hover": "tie:equivalence"
+            }
+          ]
+        },
+        {
+          "id": "reached",
+          "say": "And every outcome the circuit declares is reached by at least one of those cases.",
+          "do": [
+            {
+              "click": "ob:reached"
+            },
+            {
+              "click": "run:parity"
+            }
+          ]
+        },
+        {
+          "id": "saves",
+          "say": "Here's what that saved you. Every case ran on the code and on the circuit, so nobody compared the two by hand.",
+          "do": [
+            {
+              "click": "gain"
+            }
+          ]
+        }
       ]
     }
   ],
   "ends": {
-    "st": { "approve": "w2" },
-    "dispositions": { "equivalence": "FIXTURE_PASSED", "reached": "FIXTURE_PASSED" }
+    "st": {
+      "approve": "w2"
+    },
+    "dispositions": {
+      "equivalence": "FIXTURE_PASSED",
+      "reached": "FIXTURE_PASSED"
+    }
   }
 }

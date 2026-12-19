@@ -280,7 +280,7 @@
       },
       "does": {
         "records": [
-          "receipt",
+          "reservation-receipt",
           "movement",
           "scan"
         ]

@@ -4,47 +4,182 @@
   "use": "concurrency",
   "title": "Explore every interleaving of overlapping holds",
   "about": "The pickup hold, declared as SEJ over the pickup check: it asks whether a store can fill the order, then reserves the units. Two registers hold the last unit at once, and every order of their calls is explored over one store: some orders reserve more than the store has. The hold is repaired by an SEJ edit that reserves only what is still unreserved when it lands, and two and then three registers hold. Simulated: no model is called and no run is admitted.",
-  "start": { "view": "verify", "cap": "hold-pickup-order", "st": { "hold-pickup-order": "h1" } },
+  "start": {
+    "view": "verify",
+    "cap": "hold-pickup-order",
+    "st": {
+      "hold-pickup-order": "h1"
+    }
+  },
   "chapters": [
     {
       "id": "one",
       "title": "One register at a time",
       "beats": [
-        { "id": "open", "say": "The pickup hold checks availability, then reserves the units. Each register runs it for its own order.", "do": [{ "hover": "facet:intent" }] },
         {
-          "id": "derive", "by": "agent",
-          "say": "The agent derives what the hold must be shown to do. Four of those obligations are about holds that overlap in time.",
-          "agent": { "glyph": "derive", "press": ["derive"], "says": "{obligations} obligations: its call's face, its example, and four about holds that overlap.", "evidence": [{ "kind": "obligations" }] },
-          "do": [{ "turn": "agent" }, { "hover": "tie:safety" }]
+          "id": "open",
+          "say": "The pickup hold checks availability, then reserves the units. Each register runs it for its own order.",
+          "do": [
+            {
+              "hover": "facet:intent"
+            }
+          ]
         },
-        { "id": "example", "say": "Its example passes, with one register and nothing else in the way.", "do": [{ "click": "ob:examples" }, { "click": "run:fixtures" }] }
+        {
+          "id": "derive",
+          "by": "agent",
+          "say": "The agent derives what the hold must be shown to do. Four of those obligations are about holds that overlap in time.",
+          "agent": {
+            "glyph": "derive",
+            "press": [
+              "derive"
+            ],
+            "says": "{obligations} obligations: its call's face, its example, and four about holds that overlap.",
+            "evidence": [
+              {
+                "kind": "obligations"
+              }
+            ]
+          },
+          "do": [
+            {
+              "turn": "agent"
+            },
+            {
+              "hover": "tie:safety"
+            }
+          ]
+        },
+        {
+          "id": "example",
+          "say": "Its example passes, with one register and nothing else in the way.",
+          "do": [
+            {
+              "click": "ob:examples"
+            },
+            {
+              "click": "run:fixtures"
+            }
+          ]
+        }
       ]
     },
     {
       "id": "two",
       "title": "Two registers, one free unit",
       "beats": [
-        { "id": "safety", "say": "Then two registers hold the last free unit at the same moment, in every order their calls can interleave.", "do": [{ "click": "ob:safety" }, { "click": "run:interleavings:two" }] },
         {
-          "id": "schedule", "by": "agent",
-          "say": "Some orders reserve more than the store has. Both checks pass before either hold lands.",
-          "agent": { "glyph": "parallel", "says": "{violating} of {of} schedules reserve more than is on hand.", "evidence": [{ "kind": "result" }] },
-          "do": [{ "turn": "agent" }, { "click": "item:2" }]
+          "id": "safety",
+          "say": "Then two registers hold the last free unit at the same moment, in every order their calls can interleave.",
+          "do": [
+            {
+              "click": "ob:safety"
+            },
+            {
+              "click": "run:interleavings:two"
+            }
+          ]
         },
-        { "id": "repair", "say": "You make the hold conditional, so it reserves only units that are still unreserved when it lands.", "do": [{ "click": "act:hold-conditional" }] },
-        { "id": "rerun", "say": "Every interleaving of two registers runs again, and none of them oversells.", "do": [{ "click": "run:interleavings:two" }] },
-        { "id": "three", "say": "Three registers at once, every interleaving of them, and it still holds.", "do": [{ "click": "run:interleavings:three" }] },
         {
-          "id": "rest", "by": "agent",
+          "id": "schedule",
+          "by": "agent",
+          "say": "Some orders reserve more than the store has. Both checks pass before either hold lands.",
+          "agent": {
+            "glyph": "parallel",
+            "says": "{violating} of {of} schedules reserve more than is on hand.",
+            "evidence": [
+              {
+                "kind": "result"
+              }
+            ]
+          },
+          "do": [
+            {
+              "turn": "agent"
+            },
+            {
+              "click": "item:2"
+            }
+          ]
+        },
+        {
+          "id": "repair",
+          "say": "You make the hold conditional, so it reserves only units that are still unreserved when it lands.",
+          "do": [
+            {
+              "click": "act:hold-conditional"
+            }
+          ]
+        },
+        {
+          "id": "rerun",
+          "say": "Every interleaving of two registers runs again, and none of them oversells.",
+          "do": [
+            {
+              "click": "run:interleavings:two"
+            }
+          ]
+        },
+        {
+          "id": "three",
+          "say": "Three registers at once, every interleaving of them, and it still holds.",
+          "do": [
+            {
+              "click": "run:interleavings:three"
+            }
+          ]
+        },
+        {
+          "id": "rest",
+          "by": "agent",
           "say": "The agent runs everything else the edit touched. Uniqueness, atomicity and liveness each hold over every interleaving it explores.",
-          "agent": { "glyph": "verified", "press": ["verify:stale"], "says": "{obligations} obligations, none stale: {BOUNDED_VERIFIED} verified over every interleaving explored, {PROVED} proved, {FIXTURE_PASSED} on its example.", "evidence": [{ "kind": "obligations" }, { "kind": "edit" }] },
-          "do": [{ "turn": "agent" }, { "hover": "facet:observed" }]
+          "agent": {
+            "glyph": "verified",
+            "press": [
+              "verify:stale"
+            ],
+            "says": "{obligations} obligations, none stale: {BOUNDED_VERIFIED} verified over every interleaving explored, {PROVED} proved, {FIXTURE_PASSED} on its example.",
+            "evidence": [
+              {
+                "kind": "obligations"
+              },
+              {
+                "kind": "edit"
+              }
+            ]
+          },
+          "do": [
+            {
+              "turn": "agent"
+            },
+            {
+              "hover": "facet:observed"
+            }
+          ]
+        },
+        {
+          "id": "saves",
+          "say": "Here's what that saved you. Every schedule of the two registers was staged for you, and nobody stages those by hand.",
+          "do": [
+            {
+              "click": "gain"
+            }
+          ]
         }
       ]
     }
   ],
   "ends": {
-    "st": { "hold-pickup-order": "h2" },
-    "dispositions": { "safety": "BOUNDED_VERIFIED", "uniqueness": "BOUNDED_VERIFIED", "atomicity": "BOUNDED_VERIFIED", "liveness": "BOUNDED_VERIFIED", "examples": "FIXTURE_PASSED", "face-hold": "PROVED" }
+    "st": {
+      "hold-pickup-order": "h2"
+    },
+    "dispositions": {
+      "safety": "BOUNDED_VERIFIED",
+      "uniqueness": "BOUNDED_VERIFIED",
+      "atomicity": "BOUNDED_VERIFIED",
+      "liveness": "BOUNDED_VERIFIED",
+      "examples": "FIXTURE_PASSED",
+      "face-hold": "PROVED"
+    }
   }
 }

@@ -27,7 +27,9 @@
     "loop",
     "edit",
     "ledger",
-    "evidence"
+    "evidence",
+    "gain",
+    "review"
   ],
   "$defs": {
     "words": {
@@ -527,6 +529,305 @@
                 "type": "string",
                 "minLength": 1,
                 "maxLength": 200
+              }
+            }
+          }
+        }
+      }
+    },
+    "gain": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "What a scene saves the person, worked out from its runs and what it derived, wrote and spared: the way before beside this way, its records one press away.",
+      "required": [
+        "word",
+        "tile",
+        "about",
+        "before",
+        "here",
+        "by",
+        "presses",
+        "from",
+        "items",
+        "derived",
+        "retained",
+        "spared"
+      ],
+      "properties": {
+        "word": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "tile": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "about": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "before": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "here": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "by": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "presses": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "from": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "derived": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "retained": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "spared": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "items": {
+          "type": "object",
+          "description": "For each method's engine, what each item its run went through saves.",
+          "required": [
+            "decision",
+            "fixtures",
+            "bounded",
+            "proof",
+            "kernels",
+            "interleavings",
+            "trace",
+            "invocations",
+            "reconcile",
+            "parity"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "decision": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "fixtures": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "bounded": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "proof": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "kernels": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "interleavings": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "trace": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "invocations": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "reconcile": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "parity": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            }
+          }
+        }
+      }
+    },
+    "review": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "The review page's words: its sections and their columns, and what the design holds to.",
+      "required": [
+        "lede",
+        "counts",
+        "scenes",
+        "scenesHead",
+        "uses",
+        "usesHead",
+        "holds",
+        "altitudes",
+        "altitudesHead",
+        "methods",
+        "methodsHead",
+        "dispositions",
+        "dispositionsHead",
+        "needs",
+        "needsHead",
+        "foot",
+        "rules"
+      ],
+      "properties": {
+        "lede": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1200
+        },
+        "counts": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1200
+        },
+        "scenes": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1200
+        },
+        "scenesHead": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          }
+        },
+        "uses": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1200
+        },
+        "usesHead": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          }
+        },
+        "holds": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1200
+        },
+        "altitudes": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1200
+        },
+        "altitudesHead": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          }
+        },
+        "methods": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1200
+        },
+        "methodsHead": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          }
+        },
+        "dispositions": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1200
+        },
+        "dispositionsHead": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          }
+        },
+        "needs": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1200
+        },
+        "needsHead": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          }
+        },
+        "foot": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1200
+        },
+        "rules": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "title",
+              "says"
+            ],
+            "properties": {
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1200
+              },
+              "says": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1200
               }
             }
           }

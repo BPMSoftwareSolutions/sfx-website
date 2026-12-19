@@ -138,5 +138,5 @@ function viewData(ajv) {
   const nav = read(surface.shell.from);
   const byId = new Map([...nav.places, ...surface.shell.added].map((/** @type {any} */ p) => [p.id, p]));
   const places = surface.shell.rail.map((/** @type {string} */ id) => { const p = byId.get(id); if (!p) throw new Error(`rail names ${id}, which the shell has no place for`); return p; });
-  return { surface, look, glyphs, acts: acts.acts, uses: uses.uses, needs: needs.needs, scenes, shell: { places, bar: nav.bar, status: nav.status, session: nav.session, trail: nav.trail, dock: nav.dock, rail: nav.rail } };
+  return { surface, look, glyphs, acts: acts.acts, uses: uses.uses, needs: needs.needs, needsAbout: needs.about, scenes, shell: { places, bar: nav.bar, status: nav.status, session: nav.session, trail: nav.trail, dock: nav.dock, rail: nav.rail } };
 }

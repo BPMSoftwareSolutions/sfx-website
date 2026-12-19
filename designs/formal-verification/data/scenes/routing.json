@@ -4,44 +4,198 @@
   "use": "routing",
   "title": "Prove a declaration's routes, and catch what faces can't",
   "about": "The estate's own governed formal verification, as its declaration was taken from the estate's repository and read into scenarios by rule. Every face of every connection matches, every reading reaches its verifier, every admitted route behaves, and nothing cycles. Then the intent's experiment: a copy with the destinations for route coverage and for cycles exchanged still matches every face, while two readings reach the wrong verifier. Only the routes can tell. Simulated: no model is called and no run is admitted.",
-  "start": { "view": "verify", "cap": "governed-formal-verification", "st": { "governed-formal-verification": "g" } },
+  "start": {
+    "view": "verify",
+    "cap": "governed-formal-verification",
+    "st": {
+      "governed-formal-verification": "g"
+    }
+  },
   "chapters": [
     {
       "id": "declared",
       "title": "The declaration, proved",
       "beats": [
-        { "id": "open", "say": "This is governed formal verification as the estate declares it, read into scenarios by rule. One root routes every request to its verifier.", "do": [{ "hover": "facet:intent" }] },
         {
-          "id": "derive", "by": "agent",
-          "say": "The agent reads the obligations declared for it. Each one sits on the parts of the circuit it concerns.",
-          "agent": { "glyph": "derive", "press": ["derive"], "says": "{obligations} obligations declared for it: the connections' faces, its routes, what each route reaches, and cycles.", "evidence": [{ "kind": "obligations" }] },
-          "do": [{ "turn": "agent" }, { "hover": "tie:faces" }]
+          "id": "open",
+          "say": "This is governed formal verification as the estate declares it, read into scenarios by rule. One root routes every request to its verifier.",
+          "do": [
+            {
+              "hover": "facet:intent"
+            }
+          ]
         },
-        { "id": "faces", "say": "You decide every connection's faces. What each scenario hands on is exactly what the next one accepts.", "do": [{ "click": "ob:faces" }, { "click": "run:decision" }] },
-        { "id": "routes", "say": "Then every reading the request contract admits is tried, and each one reaches the verifier that answers it.", "do": [{ "click": "ob:routes" }, { "click": "run:bounded" }] },
-        { "id": "reachable", "say": "Every group and reading the route contract admits either isn't sent there or ends at an outcome.", "do": [{ "click": "ob:reachable" }, { "click": "run:bounded" }] },
-        { "id": "cycles", "say": "No chain of transitions ever leads a scenario back to itself, so nothing can loop.", "do": [{ "click": "ob:cycles" }, { "click": "run:decision" }] }
+        {
+          "id": "derive",
+          "by": "agent",
+          "say": "The agent reads the obligations declared for it. Each one sits on the parts of the circuit it concerns.",
+          "agent": {
+            "glyph": "derive",
+            "press": [
+              "derive"
+            ],
+            "says": "{obligations} obligations declared for it: the connections' faces, its routes, what each route reaches, and cycles.",
+            "evidence": [
+              {
+                "kind": "obligations"
+              }
+            ]
+          },
+          "do": [
+            {
+              "turn": "agent"
+            },
+            {
+              "hover": "tie:faces"
+            }
+          ]
+        },
+        {
+          "id": "faces",
+          "say": "You decide every connection's faces. What each scenario hands on is exactly what the next one accepts.",
+          "do": [
+            {
+              "click": "ob:faces"
+            },
+            {
+              "click": "run:decision"
+            }
+          ]
+        },
+        {
+          "id": "routes",
+          "say": "Then every reading the request contract admits is tried, and each one reaches the verifier that answers it.",
+          "do": [
+            {
+              "click": "ob:routes"
+            },
+            {
+              "click": "run:bounded"
+            }
+          ]
+        },
+        {
+          "id": "reachable",
+          "say": "Every group and reading the route contract admits either isn't sent there or ends at an outcome.",
+          "do": [
+            {
+              "click": "ob:reachable"
+            },
+            {
+              "click": "run:bounded"
+            }
+          ]
+        },
+        {
+          "id": "cycles",
+          "say": "No chain of transitions ever leads a scenario back to itself, so nothing can loop.",
+          "do": [
+            {
+              "click": "ob:cycles"
+            },
+            {
+              "click": "run:decision"
+            }
+          ]
+        }
       ]
     },
     {
       "id": "experiment",
       "title": "Two destinations exchanged",
       "beats": [
-        { "id": "exchange", "say": "Now the experiment from the intent. In a copy, the destinations for route coverage and for cycles are swapped.", "do": [{ "click": "ob:routes" }, { "click": "act:exchange-copy" }] },
         {
-          "id": "faces", "by": "agent",
-          "say": "Every face still matches, because both verifiers take and hand back the same contracts. Faces alone can't see the swap.",
-          "agent": { "glyph": "contract", "press": ["ob:faces", "run:decision"], "says": "Faces in the copy: {disposition}, {held} of {of} connections matching. Nothing at the circuit's joins tells the copy apart.", "evidence": [{ "kind": "result" }, { "kind": "edit" }] },
-          "do": [{ "turn": "agent" }, { "hover": "tie:faces" }]
+          "id": "exchange",
+          "say": "Now the experiment from the intent. In a copy, the destinations for route coverage and for cycles are swapped.",
+          "do": [
+            {
+              "click": "ob:routes"
+            },
+            {
+              "click": "act:exchange-copy"
+            }
+          ]
         },
-        { "id": "routes", "say": "The routes do tell. You run them on the copy, and two readings now reach the wrong verifier.", "do": [{ "click": "ob:routes" }, { "click": "run:bounded" }] },
-        { "id": "point", "say": "Route coverage asked for coverage and got the cycle check instead, and the tie shows both ends of it.", "do": [{ "click": "item:5" }] },
-        { "id": "discard", "say": "You throw the copy away. The declaration as the estate holds it stands again, and every result it had is current.", "do": [{ "click": "act:discard-copy" }] }
+        {
+          "id": "faces",
+          "by": "agent",
+          "say": "Every face still matches, because both verifiers take and hand back the same contracts. Faces alone can't see the swap.",
+          "agent": {
+            "glyph": "contract",
+            "press": [
+              "ob:faces",
+              "run:decision"
+            ],
+            "says": "Faces in the copy: {disposition}, {held} of {of} connections matching. Nothing at the circuit's joins tells the copy apart.",
+            "evidence": [
+              {
+                "kind": "result"
+              },
+              {
+                "kind": "edit"
+              }
+            ]
+          },
+          "do": [
+            {
+              "turn": "agent"
+            },
+            {
+              "hover": "tie:faces"
+            }
+          ]
+        },
+        {
+          "id": "routes",
+          "say": "The routes do tell. You run them on the copy, and two readings now reach the wrong verifier.",
+          "do": [
+            {
+              "click": "ob:routes"
+            },
+            {
+              "click": "run:bounded"
+            }
+          ]
+        },
+        {
+          "id": "point",
+          "say": "Route coverage asked for coverage and got the cycle check instead, and the tie shows both ends of it.",
+          "do": [
+            {
+              "click": "item:5"
+            }
+          ]
+        },
+        {
+          "id": "discard",
+          "say": "You throw the copy away. The declaration as the estate holds it stands again, and every result it had is current.",
+          "do": [
+            {
+              "click": "act:discard-copy"
+            }
+          ]
+        },
+        {
+          "id": "saves",
+          "say": "Here's what that saved you. Every route and every reading was checked for you, so the exchanged copy never needed a review by eye.",
+          "do": [
+            {
+              "click": "gain"
+            }
+          ]
+        }
       ]
     }
   ],
   "ends": {
-    "st": { "governed-formal-verification": "g" },
-    "dispositions": { "faces": "PROVED", "routes": "PROVED", "reachable": "PROVED", "cycles": "PROVED" }
+    "st": {
+      "governed-formal-verification": "g"
+    },
+    "dispositions": {
+      "faces": "PROVED",
+      "routes": "PROVED",
+      "reachable": "PROVED",
+      "cycles": "PROVED"
+    }
   }
 }

@@ -4,18 +4,51 @@
   "use": "obligations",
   "title": "Derive what the pickup check must be shown to do, and discharge it",
   "about": "The coding agent's pickup check at its second revision. Its obligations are derived from its circuit by rule and read where declared; each is discharged by the method that can, and stands at what that method may claim. The decision holds only on an assumption about the stock reader, which is discharged where it belongs: in the reader's own answer contract. Simulated: no model is called and no run is admitted.",
-  "start": { "view": "verify", "cap": "assess-pickup-availability", "st": { "assess-pickup-availability": "r2" } },
+  "start": {
+    "view": "verify",
+    "cap": "assess-pickup-availability",
+    "st": {
+      "assess-pickup-availability": "r2"
+    }
+  },
   "chapters": [
     {
       "id": "derive",
       "title": "Obligations, derived from the circuit",
       "beats": [
-        { "id": "open", "say": "This is the pickup availability check at its second revision, drawn from its own expressions. Nothing about it has been verified yet.", "do": [{ "hover": "facet:intent" }] },
         {
-          "id": "derive", "by": "agent",
+          "id": "open",
+          "say": "This is the pickup availability check at its second revision, drawn from its own expressions. Nothing about it has been verified yet.",
+          "do": [
+            {
+              "hover": "facet:intent"
+            }
+          ]
+        },
+        {
+          "id": "derive",
+          "by": "agent",
           "say": "The agent reads the circuit and derives what it has to be shown to do. Every call gets a face, and every decision has to be total.",
-          "agent": { "glyph": "derive", "press": ["derive"], "says": "{obligations} obligations: {derived} derived from the circuit by rule, {declared} declared for it.", "evidence": [{ "kind": "obligations" }] },
-          "do": [{ "turn": "agent" }, { "hover": "tie:total-decide" }]
+          "agent": {
+            "glyph": "derive",
+            "press": [
+              "derive"
+            ],
+            "says": "{obligations} obligations: {derived} derived from the circuit by rule, {declared} declared for it.",
+            "evidence": [
+              {
+                "kind": "obligations"
+              }
+            ]
+          },
+          "do": [
+            {
+              "turn": "agent"
+            },
+            {
+              "hover": "tie:total-decide"
+            }
+          ]
         }
       ]
     },
@@ -23,35 +56,148 @@
       "id": "decide",
       "title": "Decided, and run on its examples",
       "beats": [
-        { "id": "face", "say": "You open the first obligation and decide it straight from the declaration. The request passes exactly what the stock reader takes, so it's proved.", "do": [{ "click": "ob:face-read-inventory" }, { "click": "run:decision" }] },
-        { "id": "exclusive", "say": "Next come the outcomes. They select on one value, and every value the decision can end at selects exactly one of them.", "do": [{ "click": "ob:exclusive" }, { "click": "run:decision" }] },
-        { "id": "examples", "say": "Its examples run through the Node kernel with only the stock answer mocked, and each one ends where it expects.", "do": [{ "click": "ob:examples" }, { "click": "run:fixtures" }] }
+        {
+          "id": "face",
+          "say": "You open the first obligation and decide it straight from the declaration. The request passes exactly what the stock reader takes, so it's proved.",
+          "do": [
+            {
+              "click": "ob:face-read-inventory"
+            },
+            {
+              "click": "run:decision"
+            }
+          ]
+        },
+        {
+          "id": "exclusive",
+          "say": "Next come the outcomes. They select on one value, and every value the decision can end at selects exactly one of them.",
+          "do": [
+            {
+              "click": "ob:exclusive"
+            },
+            {
+              "click": "run:decision"
+            }
+          ]
+        },
+        {
+          "id": "examples",
+          "say": "Its examples run through the Node kernel with only the stock answer mocked, and each one ends where it expects.",
+          "do": [
+            {
+              "click": "ob:examples"
+            },
+            {
+              "click": "run:fixtures"
+            }
+          ]
+        }
       ]
     },
     {
       "id": "total",
       "title": "Total over what the provider may answer",
       "beats": [
-        { "id": "bounded", "say": "Then you check the decision against every answer the stock reader's contract allows, with each count present or missing.", "do": [{ "click": "ob:total-decide" }, { "click": "run:bounded" }] },
         {
-          "id": "assumption", "by": "agent",
-          "say": "Some answers say the record was found but carry no counts. The decision only holds if the provider promises it won't send those.",
-          "agent": { "glyph": "hypothesis", "says": "{failed} of {of} answers the contract admits leave the decision without an outcome, and {outside} fall outside the contract. It holds only on an assumption about the provider.", "evidence": [{ "kind": "result" }, { "kind": "assumption" }] },
-          "do": [{ "turn": "agent" }, { "hover": "act:tighten-answer" }]
+          "id": "bounded",
+          "say": "Then you check the decision against every answer the stock reader's contract allows, with each count present or missing.",
+          "do": [
+            {
+              "click": "ob:total-decide"
+            },
+            {
+              "click": "run:bounded"
+            }
+          ]
         },
-        { "id": "tighten", "say": "That promise belongs in the provider's own contract, so you tighten its answer there. A found record now has to carry both counts.", "do": [{ "click": "act:tighten-answer" }] },
-        { "id": "stale", "say": "Everything that covered the old contract went stale, so you verify what's stale, along with the properties that haven't run yet.", "do": [{ "click": "verify:stale" }] },
         {
-          "id": "close", "by": "agent",
+          "id": "assumption",
+          "by": "agent",
+          "say": "Some answers say the record was found but carry no counts. The decision only holds if the provider promises it won't send those.",
+          "agent": {
+            "glyph": "hypothesis",
+            "says": "{failed} of {of} answers the contract admits leave the decision without an outcome, and {outside} fall outside the contract. It holds only on an assumption about the provider.",
+            "evidence": [
+              {
+                "kind": "result"
+              },
+              {
+                "kind": "assumption"
+              }
+            ]
+          },
+          "do": [
+            {
+              "turn": "agent"
+            },
+            {
+              "hover": "act:tighten-answer"
+            }
+          ]
+        },
+        {
+          "id": "tighten",
+          "say": "That promise belongs in the provider's own contract, so you tighten its answer there. A found record now has to carry both counts.",
+          "do": [
+            {
+              "click": "act:tighten-answer"
+            }
+          ]
+        },
+        {
+          "id": "stale",
+          "say": "Everything that covered the old contract went stale, so you verify what's stale, along with the properties that haven't run yet.",
+          "do": [
+            {
+              "click": "verify:stale"
+            }
+          ]
+        },
+        {
+          "id": "close",
+          "by": "agent",
           "say": "Each obligation now stands at what its own method could claim. Nothing here gets folded into one score.",
-          "agent": { "glyph": "verified", "says": "{obligations} obligations, each at its own disposition: {PROVED} proved, {BOUNDED_VERIFIED} verified on a bounded domain, {FIXTURE_PASSED} on its fixtures.", "evidence": [{ "kind": "obligations" }] },
-          "do": [{ "turn": "agent" }, { "hover": "facet:proofs" }]
+          "agent": {
+            "glyph": "verified",
+            "says": "{obligations} obligations, each at its own disposition: {PROVED} proved, {BOUNDED_VERIFIED} verified on a bounded domain, {FIXTURE_PASSED} on its fixtures.",
+            "evidence": [
+              {
+                "kind": "obligations"
+              }
+            ]
+          },
+          "do": [
+            {
+              "turn": "agent"
+            },
+            {
+              "hover": "facet:proofs"
+            }
+          ]
+        },
+        {
+          "id": "saves",
+          "say": "That's what this saved you. The obligations were derived for you, and every input the checks tried is one you didn't write.",
+          "do": [
+            {
+              "click": "gain"
+            }
+          ]
         }
       ]
     }
   ],
   "ends": {
-    "st": { "assess-pickup-availability": "r2t" },
-    "dispositions": { "face-read-inventory": "PROVED", "exclusive": "PROVED", "examples": "FIXTURE_PASSED", "total-decide": "BOUNDED_VERIFIED", "covers": "PROVED", "no-oversell": "PROVED" }
+    "st": {
+      "assess-pickup-availability": "r2t"
+    },
+    "dispositions": {
+      "face-read-inventory": "PROVED",
+      "exclusive": "PROVED",
+      "examples": "FIXTURE_PASSED",
+      "total-decide": "BOUNDED_VERIFIED",
+      "covers": "PROVED",
+      "no-oversell": "PROVED"
+    }
   }
 }
