@@ -1,0 +1,37 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "coverage",
+  "use": "coverage",
+  "title": "See every obligation, and verify only what changed",
+  "about": "Every capability under verification on one ledger, each its circuit, every obligation by altitude at its own disposition, never one score. The coding agent's third revision of the pickup check lands: exactly the results that covered its decision go stale, a new obligation arrives with the revision's requirement, and only those run again. Simulated: no model is called and no run is admitted.",
+  "start": { "view": "ledger", "cap": "assess-pickup-availability", "st": { "assess-pickup-availability": "r2t", "hold-pickup-order": "h3", "governed-formal-verification": "g", "approve": "w2" }, "verified": ["assess-pickup-availability", "hold-pickup-order", "governed-formal-verification", "approve"] },
+  "chapters": [
+    {
+      "id": "ledger",
+      "title": "Every capability, every altitude",
+      "beats": [
+        { "id": "open", "say": "The ledger stands every capability under verification beside the others. Each obligation keeps its own disposition.", "do": [{ "hover": "alt:business" }] },
+        { "id": "side", "say": "Proofs, bounded checks, fixtures and observations sit side by side, and none of them is folded into a score.", "do": [{ "hover": "pick:assess-pickup-availability/covers" }] }
+      ]
+    },
+    {
+      "id": "revision",
+      "title": "A revision lands",
+      "beats": [
+        { "id": "land", "say": "The coding agent's third revision lands, and one unit always stays on the shelf now.", "do": [{ "click": "act:land-shelf" }] },
+        {
+          "id": "stale", "by": "agent",
+          "say": "Every result that covered the decision has gone stale, and the new shelf obligation hasn't run.",
+          "agent": { "glyph": "stale", "says": "{stale} results stale and {unrun} not run, across {capabilities} capabilities. Nothing else moved.", "evidence": [{ "kind": "edit" }] },
+          "do": [{ "turn": "agent" }, { "hover": "verify:stale" }]
+        },
+        { "id": "verify", "say": "You verify what changed, and only what changed runs again.", "do": [{ "click": "verify:stale" }] },
+        { "id": "shelf", "say": "The new shelf obligation is proved, and the ledger is current again.", "do": [{ "click": "pick:assess-pickup-availability/shelf" }] }
+      ]
+    }
+  ],
+  "ends": {
+    "st": { "assess-pickup-availability": "r3" },
+    "dispositions": { "shelf": "PROVED", "no-oversell": "PROVED", "total-decide": "BOUNDED_VERIFIED", "examples": "FIXTURE_PASSED" }
+  }
+}

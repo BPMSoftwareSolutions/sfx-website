@@ -1,0 +1,37 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "trace",
+  "use": "trace",
+  "title": "Tie out what the estate executed against what it declares",
+  "about": "Governed formal verification, proved as declared. The estate's own read of what it ran is taken: every statement it recorded executing, by its UTF-16 digest and length, is tied out against the statement the declaration holds, with the reader's authority. One reading has been seen running; the seven others are invoked once in simulation, and each reaches the verifier its contract names. Simulated: no model is called and no run is admitted.",
+  "start": { "view": "verify", "cap": "governed-formal-verification", "st": { "governed-formal-verification": "g" }, "verified": ["governed-formal-verification"] },
+  "chapters": [
+    {
+      "id": "statements",
+      "title": "What the estate ran",
+      "beats": [
+        { "id": "open", "say": "Governed formal verification is proved as declared. The question now is whether the estate runs what it declares.", "do": [{ "hover": "facet:observed" }] },
+        { "id": "declare", "say": "You read what the estate recorded executing. Every statement it ran has a digest of its own.", "do": [{ "click": "act:read-delivery" }] },
+        { "id": "trace", "say": "Each recorded statement is tied out against the one the declaration holds, by its digest and its length.", "do": [{ "click": "run:trace" }] },
+        {
+          "id": "authority", "by": "agent",
+          "say": "Every one matches, and the reader holds no authority to repair anything.",
+          "agent": { "glyph": "digest", "says": "{held} of {of} statements match what is declared: {disposition}.", "evidence": [{ "kind": "delivery" }] },
+          "do": [{ "turn": "agent" }, { "click": "item:governed-formal-verification" }]
+        }
+      ]
+    },
+    {
+      "id": "readings",
+      "title": "Every reading, invoked",
+      "beats": [
+        { "id": "invocations", "say": "Then the invocations. Only one reading has been seen running, so the rest can't be shown yet.", "do": [{ "click": "ob:invocations" }, { "click": "run:invocations" }] },
+        { "id": "invoke", "say": "You invoke each reading that hasn't been seen yet, once, in simulation.", "do": [{ "click": "act:invoke-readings" }] },
+        { "id": "rerun", "say": "Each reading reached the verifier its contract names, every one of them.", "do": [{ "click": "run:invocations" }] }
+      ]
+    }
+  ],
+  "ends": {
+    "dispositions": { "trace": "OBSERVED_CONFORMANT", "invocations": "OBSERVED_CONFORMANT", "routes": "PROVED", "faces": "PROVED" }
+  }
+}

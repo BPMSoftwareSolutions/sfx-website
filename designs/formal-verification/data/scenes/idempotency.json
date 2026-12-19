@@ -1,0 +1,44 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "idempotency",
+  "use": "idempotency",
+  "title": "Hold the provider to what it promises when called again",
+  "about": "The conditional pickup hold, safe however registers interleave. A register that never sees the answer to its hold sends it again: the promise the hold relies on is declared, the provider holds the order twice, and an SEJ edit that passes the order as its idempotency key repairs it. Simulated: no model is called and no run is admitted.",
+  "start": { "view": "verify", "cap": "hold-pickup-order", "st": { "hold-pickup-order": "h2" }, "verified": ["hold-pickup-order"] },
+  "chapters": [
+    {
+      "id": "retry",
+      "title": "A hold sent twice",
+      "beats": [
+        { "id": "open", "say": "The hold is safe however registers interleave. But a register can lose the answer to its hold and send it again.", "do": [{ "hover": "facet:dependencies" }] },
+        { "id": "declare", "say": "You declare what a retried hold has to do. The order is held once, and every hold kept belongs to an order that ends held.", "do": [{ "click": "act:declare-idempotency" }] },
+        { "id": "run", "say": "One register loses its answer and sends the hold again, in every order the calls can take.", "do": [{ "click": "run:interleavings:retry" }] },
+        {
+          "id": "twice", "by": "agent",
+          "say": "The provider holds the order twice, and the shelf loses a unit nobody can collect.",
+          "agent": { "glyph": "replay", "says": "{violating} of {of} schedules hold the same order twice.", "evidence": [{ "kind": "result" }] },
+          "do": [{ "turn": "agent" }, { "click": "item:1" }]
+        }
+      ]
+    },
+    {
+      "id": "key",
+      "title": "The order as its key",
+      "beats": [
+        { "id": "repair", "say": "You send the hold with the order as its key, so the provider answers a repeat with the hold it already made.", "do": [{ "click": "act:hold-idempotent" }] },
+        { "id": "rerun", "say": "The retry runs again, and this time the order is held exactly once.", "do": [{ "click": "run:interleavings:retry" }] },
+        { "id": "two", "say": "Then two registers run, one of them retrying, in every order their calls can take.", "do": [{ "click": "run:interleavings:retry-two" }] },
+        {
+          "id": "rest", "by": "agent",
+          "say": "The agent runs everything the edit touched, and every obligation of the hold still holds.",
+          "agent": { "glyph": "verified", "press": ["verify:stale"], "says": "{obligations} obligations, none stale: {BOUNDED_VERIFIED} verified over every interleaving explored, {PROVED} proved, {FIXTURE_PASSED} on its example.", "evidence": [{ "kind": "obligations" }, { "kind": "edit" }] },
+          "do": [{ "turn": "agent" }, { "hover": "facet:dependencies" }]
+        }
+      ]
+    }
+  ],
+  "ends": {
+    "st": { "hold-pickup-order": "h3" },
+    "dispositions": { "idempotency": "BOUNDED_VERIFIED", "safety": "BOUNDED_VERIFIED", "uniqueness": "BOUNDED_VERIFIED", "atomicity": "BOUNDED_VERIFIED", "liveness": "BOUNDED_VERIFIED" }
+  }
+}

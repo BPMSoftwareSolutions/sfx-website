@@ -1,0 +1,55 @@
+{
+  "$schema": "../../contracts/scene.draft.schema.json",
+  "id": "counterexample",
+  "use": "counterexample",
+  "title": "Keep a counterexample as a fixture, and see it through",
+  "about": "The pickup check as first declared, its stock answer already tightened. A bounded check finds that an exact fit is turned away; the point is kept as a fixture, run through the kernel, its decision revealed, what it does downstream shown, the decision repaired by the coding agent's second revision, verified again, proved, and the fixture retained beside the examples. Simulated: no model is called and no run is admitted.",
+  "start": { "view": "verify", "cap": "assess-pickup-availability", "st": { "assess-pickup-availability": "r1t" }, "derived": ["assess-pickup-availability"] },
+  "chapters": [
+    {
+      "id": "find",
+      "title": "The counterexample",
+      "beats": [
+        { "id": "open", "say": "This is the pickup check as it was first declared. You open the obligation that says stock covering a request makes it available.", "do": [{ "click": "ob:covers" }] },
+        { "id": "run", "say": "Every point of a bounded domain runs through the kernel, with counts up to six units and requests up to four.", "do": [{ "click": "run:bounded" }] },
+        {
+          "id": "found", "by": "agent",
+          "say": "Some points fail, and every one of them is an exact fit. The units left on the shelf are exactly what was asked for.",
+          "agent": { "glyph": "difference", "says": "{failed} of {of} points fail, each an exact fit: the decision answers short where the stock covers the request.", "evidence": [{ "kind": "result" }] },
+          "do": [{ "turn": "agent" }, { "click": "item:5" }]
+        }
+      ]
+    },
+    {
+      "id": "loop",
+      "title": "From the point to a fixture",
+      "beats": [
+        { "id": "fixture", "say": "You keep that point as a fixture. It holds the input, the stock answer it was given, and the outcome the obligation expects.", "do": [{ "click": "fixture:make" }] },
+        { "id": "kernel", "say": "The fixture runs through the Node kernel, and the circuit lights the way it went. It ends short when it should be available.", "do": [{ "click": "fixture:run" }] },
+        { "id": "reveal", "say": "Pressing the decision shows the expression behind it. It's available only when more is left than was asked for, so an exact fit loses.", "do": [{ "click": "part:operation:decide" }] },
+        { "id": "downstream", "say": "Then you look downstream. The pickup hold binds this check, so an order its stock covers would be turned away at the counter.", "do": [{ "click": "downstream" }] }
+      ]
+    },
+    {
+      "id": "repair",
+      "title": "Repaired, verified again, and kept",
+      "beats": [
+        { "id": "repair", "say": "The coding agent's second revision counts an exact fit. You land it, and the edit shows the expression before and after.", "do": [{ "click": "act:exact-fit" }] },
+        { "id": "reverify", "say": "The bounded check went stale with the edit, so you run it again, and every point holds now.", "do": [{ "click": "run:bounded" }] },
+        { "id": "prove", "say": "A prover is asked whether the property can fail over counts of any size, and its receipt says it can't.", "do": [{ "click": "run:proof" }] },
+        { "id": "retain", "say": "Last, you keep the fixture beside the capability's examples, so it runs every time they do.", "do": [{ "click": "method:loop" }, { "click": "retain" }] },
+        {
+          "id": "rest", "by": "agent",
+          "say": "The agent verifies everything the edit touched and everything not run yet. The kept fixture runs with the examples, and all of it holds.",
+          "agent": { "glyph": "verified", "press": ["verify:stale"], "says": "{obligations} obligations, none stale: {PROVED} proved, {BOUNDED_VERIFIED} verified on a bounded domain, {FIXTURE_PASSED} on its fixtures, the kept one among them.", "evidence": [{ "kind": "obligations" }, { "kind": "edit" }] },
+          "do": [{ "turn": "agent" }, { "hover": "facet:counterexamples" }]
+        }
+      ]
+    }
+  ],
+  "ends": {
+    "st": { "assess-pickup-availability": "r2t" },
+    "dispositions": { "covers": "PROVED", "no-oversell": "PROVED", "examples": "FIXTURE_PASSED", "total-decide": "BOUNDED_VERIFIED", "face-read-inventory": "PROVED", "exclusive": "PROVED" },
+    "retained": ["covers-5"]
+  }
+}

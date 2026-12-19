@@ -129,7 +129,8 @@ export function bundle() {
 function viewData(ajv) {
   if (!fs.existsSync(path.join(DESIGN, 'data/surface.json'))) return {};
   const doc = (/** @type {string} */ name, /** @type {string} */ file) => { const x = mine(file); hold(ajv, name, x, file); return x; };
-  const surface = doc('surface', 'data/surface.json'), look = doc('look', 'data/look.json'), uses = doc('uses', 'data/uses.json'), needs = doc('needs', 'data/needs.json');
+  const surface = doc('surface', 'data/surface.json'), look = doc('look', 'data/look.json'), uses = doc('uses', 'data/uses.json'), needs = doc('needs', 'data/needs.json'), acts = doc('acts', 'data/acts.json');
+  doc('fit', 'data/fit.json');
   const glyphs = mine('data/glyphs.json');
   /** @type {Record<string, any>} */ const scenes = {};
   for (const f of dir('data/scenes')) { const x = mine(`data/scenes/${f}`); hold(ajv, 'scene', x, `data/scenes/${f}`); scenes[x.id] = x; }
@@ -137,5 +138,5 @@ function viewData(ajv) {
   const nav = read(surface.shell.from);
   const byId = new Map([...nav.places, ...surface.shell.added].map((/** @type {any} */ p) => [p.id, p]));
   const places = surface.shell.rail.map((/** @type {string} */ id) => { const p = byId.get(id); if (!p) throw new Error(`rail names ${id}, which the shell has no place for`); return p; });
-  return { surface, look, glyphs, uses: uses.uses, needs: needs.needs, scenes, shell: { places, bar: nav.bar, status: nav.status, session: nav.session, trail: nav.trail, dock: nav.dock, rail: nav.rail } };
+  return { surface, look, glyphs, acts: acts.acts, uses: uses.uses, needs: needs.needs, scenes, shell: { places, bar: nav.bar, status: nav.status, session: nav.session, trail: nav.trail, dock: nav.dock, rail: nav.rail } };
 }

@@ -26,6 +26,14 @@
           "label": "Revision 1 · as first declared"
         },
         {
+          "id": "r1t",
+          "revision": 1,
+          "contracts": {
+            "read-store-inventory": 2
+          },
+          "label": "Revision 1 · stock answer tightened"
+        },
+        {
           "id": "r2",
           "revision": 2,
           "contracts": {

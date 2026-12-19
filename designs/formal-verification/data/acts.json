@@ -8,8 +8,17 @@
       "glyph": "contract",
       "label": "Tighten the stock answer's contract",
       "about": "The assumption belongs to the provider: a found record always carries its counts. Revision 2 of read-store-inventory's answer contract says so, and the decision is total over everything it admits.",
-      "when": { "st": ["r2"], "found": ["ASSUMPTION_REQUIRED"] },
-      "does": { "st": "r2t" }
+      "when": {
+        "st": [
+          "r2"
+        ],
+        "found": [
+          "ASSUMPTION_REQUIRED"
+        ]
+      },
+      "does": {
+        "st": "r2t"
+      }
     },
     {
       "id": "exact-fit",
@@ -17,8 +26,15 @@
       "glyph": "remedy",
       "label": "Land revision 2: an exact fit counts",
       "about": "The coding agent's revision 2 of the decision: stock covers a request when what is unreserved is at least what is requested, an exact fit included.",
-      "when": { "st": ["r1"], "loop": "downstream" },
-      "does": { "st": "r2" }
+      "when": {
+        "st": [
+          "r1t"
+        ],
+        "loop": "downstream"
+      },
+      "does": {
+        "st": "r2t"
+      }
     },
     {
       "id": "exchange-copy",
@@ -26,8 +42,20 @@
       "glyph": "comparison",
       "label": "Try a copy with coverage and cycles exchanged",
       "about": "The experiment the intent describes: in a copy, the destinations for route coverage and for cycles are exchanged. Every face still matches; only the routes can tell.",
-      "when": { "st": ["g"], "ob": ["routes"], "found": ["PROVED"] },
-      "does": { "st": "gx" }
+      "when": {
+        "st": [
+          "g"
+        ],
+        "ob": [
+          "routes"
+        ],
+        "found": [
+          "PROVED"
+        ]
+      },
+      "does": {
+        "st": "gx"
+      }
     },
     {
       "id": "discard-copy",
@@ -35,8 +63,17 @@
       "glyph": "trash",
       "label": "Discard the copy",
       "about": "The copy is thrown away, and the declaration as taken from the estate stands again, with every result it had.",
-      "when": { "st": ["gx"], "found": ["COUNTEREXAMPLE"] },
-      "does": { "st": "g" }
+      "when": {
+        "st": [
+          "gx"
+        ],
+        "found": [
+          "COUNTEREXAMPLE"
+        ]
+      },
+      "does": {
+        "st": "g"
+      }
     },
     {
       "id": "read-kernels",
@@ -44,8 +81,19 @@
       "glyph": "cube",
       "label": "Read what each kernel observes",
       "about": "Declares that every kernel decides the same: one fixture run in Node, Python, Java and C#, each at the revision it has pinned.",
-      "when": { "st": ["r2t"], "undeclared": ["kernels"] },
-      "does": { "declare": ["kernels"] }
+      "when": {
+        "st": [
+          "r2t"
+        ],
+        "undeclared": [
+          "kernels"
+        ]
+      },
+      "does": {
+        "declare": [
+          "kernels"
+        ]
+      }
     },
     {
       "id": "repin-java",
@@ -53,8 +101,18 @@
       "glyph": "pin",
       "label": "Pin Java to the revision in force",
       "about": "The Java kernel still resolves revision 1. Its pin moves to the revision the capability stands at, as every other kernel's has.",
-      "when": { "ob": ["kernels"], "found": ["COUNTEREXAMPLE"], "pinned": true },
-      "does": { "pins": null }
+      "when": {
+        "ob": [
+          "kernels"
+        ],
+        "found": [
+          "COUNTEREXAMPLE"
+        ],
+        "pinned": true
+      },
+      "does": {
+        "pins": null
+      }
     },
     {
       "id": "learn-rule",
@@ -62,8 +120,17 @@
       "glyph": "learning",
       "label": "Learn the rule the differences teach",
       "about": "The two cases that differ trace to one catch the model read narrowly. The rule is learned, approve() is written again by rule, and every case runs again.",
-      "when": { "st": ["w1"], "found": ["COUNTEREXAMPLE"] },
-      "does": { "st": "w2" }
+      "when": {
+        "st": [
+          "w1"
+        ],
+        "found": [
+          "COUNTEREXAMPLE"
+        ]
+      },
+      "does": {
+        "st": "w2"
+      }
     },
     {
       "id": "hold-conditional",
@@ -71,8 +138,22 @@
       "glyph": "lock",
       "label": "Hold only what is unreserved",
       "about": "An SEJ edit to the hold: the reservation is made only on condition the units are still unreserved when it lands, so a check and a hold can no longer be split by another register.",
-      "when": { "st": ["h1"], "ob": ["safety", "uniqueness", "atomicity"], "found": ["COUNTEREXAMPLE"] },
-      "does": { "st": "h2" }
+      "when": {
+        "st": [
+          "h1"
+        ],
+        "ob": [
+          "safety",
+          "uniqueness",
+          "atomicity"
+        ],
+        "found": [
+          "COUNTEREXAMPLE"
+        ]
+      },
+      "does": {
+        "st": "h2"
+      }
     },
     {
       "id": "declare-idempotency",
@@ -80,8 +161,19 @@
       "glyph": "replay",
       "label": "Declare what a retried hold does",
       "about": "Declares the provider's promise the hold relies on: a register that never sees its answer and sends the hold again gets the order held once.",
-      "when": { "st": ["h2"], "undeclared": ["idempotency"] },
-      "does": { "declare": ["idempotency"] }
+      "when": {
+        "st": [
+          "h2"
+        ],
+        "undeclared": [
+          "idempotency"
+        ]
+      },
+      "does": {
+        "declare": [
+          "idempotency"
+        ]
+      }
     },
     {
       "id": "hold-idempotent",
@@ -89,8 +181,20 @@
       "glyph": "key",
       "label": "Send the hold with the order as its key",
       "about": "An SEJ edit to the hold: the order is passed as its idempotency key, so the provider answers a hold it already made with that hold.",
-      "when": { "st": ["h2"], "ob": ["idempotency"], "found": ["COUNTEREXAMPLE"] },
-      "does": { "st": "h3" }
+      "when": {
+        "st": [
+          "h2"
+        ],
+        "ob": [
+          "idempotency"
+        ],
+        "found": [
+          "COUNTEREXAMPLE"
+        ]
+      },
+      "does": {
+        "st": "h3"
+      }
     },
     {
       "id": "read-delivery",
@@ -98,8 +202,21 @@
       "glyph": "digest",
       "label": "Read what the estate executed",
       "about": "Declares the runtime obligations: every statement the estate recorded executing is the one declared, and every reading reaches its verifier when invoked.",
-      "when": { "st": ["g"], "undeclared": ["trace", "invocations"] },
-      "does": { "declare": ["trace", "invocations"] }
+      "when": {
+        "st": [
+          "g"
+        ],
+        "undeclared": [
+          "trace",
+          "invocations"
+        ]
+      },
+      "does": {
+        "declare": [
+          "trace",
+          "invocations"
+        ]
+      }
     },
     {
       "id": "invoke-readings",
@@ -107,8 +224,25 @@
       "glyph": "replay",
       "label": "Invoke the seven readings not seen yet",
       "about": "Each reading the estate hasn't been seen running is invoked once in simulation, its evidence read the way the real one's was.",
-      "when": { "ob": ["invocations"], "found": ["NOT_OBSERVABLE"] },
-      "does": { "invoked": ["contract-satisfiability", "expression-semantics", "expression-totality", "route-variant-coverage", "reachability-cycles", "contract-face-compatibility", "witnesses"] }
+      "when": {
+        "ob": [
+          "invocations"
+        ],
+        "found": [
+          "NOT_OBSERVABLE"
+        ]
+      },
+      "does": {
+        "invoked": [
+          "contract-satisfiability",
+          "expression-semantics",
+          "expression-totality",
+          "route-variant-coverage",
+          "reachability-cycles",
+          "contract-face-compatibility",
+          "witnesses"
+        ]
+      }
     },
     {
       "id": "read-records",
@@ -116,8 +250,19 @@
       "glyph": "reconcile",
       "label": "Tie the hold out against the store's records",
       "about": "Declares the business obligation: what a hold's run says happened is what the store's own records say.",
-      "when": { "st": ["h3"], "undeclared": ["reconcile"] },
-      "does": { "declare": ["reconcile"] }
+      "when": {
+        "st": [
+          "h3"
+        ],
+        "undeclared": [
+          "reconcile"
+        ]
+      },
+      "does": {
+        "declare": [
+          "reconcile"
+        ]
+      }
     },
     {
       "id": "scan-arrives",
@@ -125,8 +270,21 @@
       "glyph": "receipt",
       "label": "The shelf scan arrives",
       "about": "The store's shelf scan for the order is recorded, beside the receipt and the stock movement already kept.",
-      "when": { "ob": ["reconcile"], "found": ["NOT_OBSERVABLE"] },
-      "does": { "records": ["receipt", "movement", "scan"] }
+      "when": {
+        "ob": [
+          "reconcile"
+        ],
+        "found": [
+          "NOT_OBSERVABLE"
+        ]
+      },
+      "does": {
+        "records": [
+          "receipt",
+          "movement",
+          "scan"
+        ]
+      }
     },
     {
       "id": "land-shelf",
@@ -134,8 +292,15 @@
       "glyph": "revision",
       "label": "Land revision 3: keep one on the shelf",
       "about": "The coding agent's revision 3: a store keeps one unit on the shelf, so a request is available only when a unit is left after it.",
-      "when": { "st": ["r2t"], "ledger": true },
-      "does": { "st": "r3" }
+      "when": {
+        "st": [
+          "r2t"
+        ],
+        "ledger": true
+      },
+      "does": {
+        "st": "r3"
+      }
     }
   ]
 }
