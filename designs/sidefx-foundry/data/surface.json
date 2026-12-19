@@ -224,7 +224,7 @@
       "cancel": "Cancel"
     },
     "vault": {
-      "ref": "vault://github/bpmsoftwaresolutions",
+      "ref": "vault:github-bpmsoftwaresolutions",
       "about": "A read-only installation token for the organization, kept in the security vault. You add, grant, rotate and revoke it there; the agent and every model see this reference only, and the host puts the value in place when the foundry calls GitHub.",
       "note": "The token stays in your vault. The foundry reads through it, and nothing a model sees holds its value.",
       "grant": "Grant read access"

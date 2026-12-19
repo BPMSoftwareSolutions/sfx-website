@@ -22464,6 +22464,16 @@
         "digest": "sha256:d07ed4406a18e3c77c128a14cc655fcd72d1427baf8f9af44d4ed2cd6873ff0d"
       },
       {
+        "design": "api-catalogue-maintenance",
+        "name": "readiness",
+        "digest": "sha256:0155ac478ffeb04bd6301554571989fce5669738e17aa604800dc5e9d152629a"
+      },
+      {
+        "design": "api-catalogue-maintenance",
+        "name": "readiness-objective",
+        "digest": "sha256:da6b0f722bf9784ac331d4002649c91b2fcbb6dadb371125738b8be919a8fe20"
+      },
+      {
         "design": "frontend-kernel",
         "name": "catalogue",
         "digest": "sha256:4650eb8858a589ab04165ba52ed151fcaa39aa89a0c9d135bd252175a0341118"
@@ -22623,7 +22633,7 @@
     "screens": 231,
     "captures": 962,
     "panels": 24,
-    "contracts": 27,
+    "contracts": 29,
     "styles": 3,
     "kernels": 962
   }

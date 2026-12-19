@@ -232,7 +232,8 @@ export function referencesOf(docFile, doc, plan, root) {
 /**
  * A plan's needs table, held to the design's needs (plan `needs`): under the heading it names, the first table's first column lists, in
  * code or as written, exactly the needs of the design whose scenes this plan owns reach, by the scene each need names (a scene, or
- * `scene#beat`). A row that names no need (the build's own, in words) is the plan's and is not held.
+ * `scene#beat`). A row that names no need (the build's own, in words) is the plan's and is not held. Where the
+ * plan says what meets a need (`needs.by`), the column it names holds, in code, exactly the ids the design gives that need.
  * @param {string} doc the plan's text @param {any} plan @param {any} map its coverage map @param {string} root
  */
 export function needsOf(doc, plan, map, root) {
@@ -243,8 +244,14 @@ export function needsOf(doc, plan, map, root) {
   if (h < 0) return [`${where}: no heading ${N.heading} holds its needs`];
   let i = h + 1;
   while (i < lines.length && !lines[i].startsWith('|') && !/^#{2,4}\s/.test(lines[i])) i++;
-  const listed = [];
-  for (let k = i + 2; k < lines.length && lines[k].startsWith('|'); k++) listed.push(...lines[k].split('|')[1].split(/,|\band\b/).map(x => x.replace(/`/g, '').trim()).filter(x => /^[A-Za-z0-9][A-Za-z0-9-]*$/.test(x)));
+  const listed = [], cells = (/** @type {string} */ l) => l.split('|').slice(1, -1).map(x => x.trim()), column = N.by ? cells(lines[i] ?? '').indexOf(N.by.column) : -1;
+  if (N.by && column < 0) return [`${where}: ${N.heading} has no column ${N.by.column}`];
+  /** @type {Map<string, string[]>} */ const met = new Map();
+  for (let k = i + 2; k < lines.length && lines[k].startsWith('|'); k++) {
+    const row = cells(lines[k]), ids = row[0].split(/,|\band\b/).map(x => x.replace(/`/g, '').trim()).filter(x => /^[A-Za-z0-9][A-Za-z0-9-]*$/.test(x));
+    listed.push(...ids);
+    if (N.by) for (const id of ids) met.set(id, [...(row[column] ?? '').matchAll(/`([^`]+)`/g)].map(m => m[1]));
+  }
   const owned = new Set(map.scenes.map((/** @type {any} */ s) => s.id).filter((/** @type {string} */ id) => id.startsWith(`${N.design}/`)).map((/** @type {string} */ id) => id.slice(N.design.length + 1)));
   const all = at(JSON.parse(fs.readFileSync(path.join(root, 'designs', N.design, N.file), 'utf8')), N.pointer);
   const scenesOf = (/** @type {any} */ need) => { let v; try { v = at(need, N.scenes); } catch { v = []; } return (Array.isArray(v) ? v : [v]).filter(x => typeof x === 'string').map(x => x.split('#')[0]); };
@@ -252,5 +259,9 @@ export function needsOf(doc, plan, map, root) {
   return [
     ...reached.filter((/** @type {string} */ id) => !listed.includes(id)).map((/** @type {string} */ id) => `${where}: ${N.heading} lists no row for ${id}, a need its scenes reach`),
     ...listed.filter(id => !reached.includes(id)).map(id => `${where}: ${N.heading} lists ${id}, which is no need its scenes reach`),
+    ...(N.by ? all.filter((/** @type {any} */ n) => met.has(n.id)).flatMap((/** @type {any} */ n) => {
+      const want = at(n, N.by.pointer), got = /** @type {string[]} */ (met.get(n.id));
+      return want.length === got.length && want.every((/** @type {string} */ w) => got.includes(w)) ? [] : [`${where}: ${N.heading} says ${n.id} is met by ${got.join(', ') || 'nothing'}, not ${want.join(', ') || 'nothing'}`];
+    }) : []),
   ];
 }

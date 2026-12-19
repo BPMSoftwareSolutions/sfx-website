@@ -2,10 +2,10 @@
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "$id": "https://www.sidefx.io/designs/api-catalogue-maintenance/readiness.draft.json",
  "title": "Prepublication verification of a consumer's design",
- "description": "What the readiness view (js/readiness.js, js/readiness-draw.js) verifies, against what, before anything is published: the capability the process is (verify-feature-readiness, its SEJ in data/sej, drawn as the view's spine); the consumer design whose scenes are the objective, read where that design keeps them; the generation the composition starts from (data/ready-store.json and data/ready-runs.json, read from the store by scripts/active-read.mjs and scripts/runs-read.mjs); where each of the consumer's needs lands; the change set; the kernel profiles it adds; the drafted defects and verification gaps the stages find, each as its drafted form only, the repair restoring what data/sej or the scene's file keeps; the real integrations the activation exercises; and the four classes of what varied between attempts. Each scene's acceptance is a file of its own (contracts/readiness-objective.draft.schema.json).",
+ "description": "What the readiness view (js/readiness.js, js/readiness-draw.js) verifies, against what, before anything is published: the capability the process is (verify-feature-readiness, its SEJ in data/sej, drawn as the view's spine); the consumer design whose scenes are the objective, read where that design keeps them; the generation the composition starts from (data/ready-store.json and data/ready-runs.json, read from the store by scripts/active-read.mjs and scripts/runs-read.mjs); the layer each of the consumer's needs lands on; the change set; the kernel profiles it adds; the drafted defects and verification gaps the stages find, each as its drafted form only, the repair restoring what data/sej or the scene's file keeps; the real integrations the activation exercises; and the four classes of what varied between attempts. Each scene's acceptance is a file of its own (contracts/readiness-objective.draft.schema.json).",
  "type": "object",
  "additionalProperties": false,
- "required": ["$schema", "about", "capability", "objective", "basis", "layers", "needs", "changeSet", "kernels", "defects", "gaps", "integrations", "publication", "classes"],
+ "required": ["$schema", "about", "capability", "objective", "basis", "layers", "changeSet", "kernels", "defects", "gaps", "integrations", "publication", "classes"],
  "$defs": {
   "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "maxLength": 80 },
   "expression": { "type": "object", "required": ["op"], "properties": { "op": { "type": "string" } }, "description": "An SEJ expression (circuit maintenance's sej-source contract holds its forms)." }
@@ -23,12 +23,11 @@
     "design": { "type": "string", "pattern": "^designs/[a-z0-9-]+$" },
     "scenes": { "type": "string", "pattern": "^data/[a-z0-9/-]+$", "description": "Where the design keeps its scenes, under its folder." },
     "order": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/id" } },
-    "needs": { "type": "string", "pattern": "^data/[a-z0-9/-]+\\.json$", "description": "Where the design keeps what it needs of the backend, each by its layer." }
+    "needs": { "type": "string", "pattern": "^data/[a-z0-9/-]+\\.json$", "description": "Where the design keeps what it needs of the backend, each by its layer and by what meets it (by): the one place a need is tied to a capability, provider or kernel profile." }
    }
   },
   "basis": { "type": "integer", "minimum": 1, "description": "The generation of the catalogue the composition starts from, as data/ready-store.json keeps it." },
   "layers": { "type": "object", "description": "Each layer a need names, mapped to the graph's column it stands in.", "additionalProperties": { "enum": ["catalogue", "kernel", "host", "consumer"] } },
-  "needs": { "type": "object", "description": "Each of the consumer's needs, by its id, mapped to the capabilities that meet it (none for a need that is the consumer's own).", "propertyNames": { "$ref": "#/$defs/id" }, "additionalProperties": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/id" } } },
   "changeSet": {
    "type": "object",
    "additionalProperties": false,

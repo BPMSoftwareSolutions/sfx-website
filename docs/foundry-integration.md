@@ -66,7 +66,7 @@ SideFX Foundry is a place of the shell at `/circuit/estate-foundry`, in the rail
 
 ### 2. GitHub is a source provider, through the vault
 
-Connecting an organization asks the person for a read-only installation token, kept in the security vault (`vault://github/<organization>`). The person adds, grants, rotates and revokes it there. The foundry, the agent and every model see only the reference; the host puts the value in place when the foundry calls GitHub. Listing the organization and reading a repository at a commit are capabilities of the API catalogue (`list-source-repositories`, `read-source-repository`), admitted through `POST /runs`. The listing keeps each repository's name, language, size, last push, and whether it is private, archived or a fork. What the design keeps is the organization's listing as `gh repo list` gave it on <!--fact:taken-->2026-12-17<!--/fact--> (<!--fact:repositories-->157<!--/fact--> repositories). In the app every repository the grant reads is named; the design, published with the public website, names a private one only where the intent names it.
+Connecting an organization asks the person for a read-only installation token, kept in the security vault (`vault:github-<organization>`, the form Security's `reference.pattern` holds). The person adds, grants, rotates and revokes it there. The foundry, the agent and every model see only the reference; the host puts the value in place when the foundry calls GitHub. Listing the organization and reading a repository at a commit are capabilities of the API catalogue (`list-source-repositories`, `read-source-repository`), admitted through `POST /runs`. The listing keeps each repository's name, language, size, last push, and whether it is private, archived or a fork. What the design keeps is the organization's listing as `gh repo list` gave it on <!--fact:taken-->2026-12-17<!--/fact--> (<!--fact:repositories-->157<!--/fact--> repositories). In the app every repository the grant reads is named; the design, published with the public website, names a private one only where the intent names it.
 
 **Reason:** the owner: “Secrets are the person's, never a model's.” And the intent: “GitHub becomes another provider of source material to an existing transformation process.”
 
@@ -104,40 +104,57 @@ The cases are `data/cases.json` (<!--fact:cases-->17<!--/fact--> for `approve()`
 
 ### 8. Where each need lands
 
-Each need is the backend's, with the beats that rely on it (the design's `data/needs.json`, <!--fact:needs-->28<!--/fact--> needs). Write them into `docs/request-foundry-backends-2026-12-16.md` (step 1), and the API catalogue's consumer `api-catalogue/data/consumers/foundry.json`.
+Each need is the backend's, with the beats that rely on it and what meets it (the design's `data/needs.json`, <!--fact:needs-->28<!--/fact--> needs). Write them into `docs/request-foundry-backends-2026-12-16.md` (step 1), and the API catalogue's consumer `api-catalogue/data/consumers/foundry.json`.
 
-| Need | Served by | What it is |
+**The names are settled.** *Met by* is each need's `by`: the id a capability, page provider or kernel profile is declared, published, bound and asked for under, everywhere. The coverage gate holds this table to it. Choose no other name, and ask the owner for none.
+
+| Need | Met by | Served by | What it is |
+|---|---|---|---|
+| `foundry-place` | The place's own page | sfx-platform | The SideFX Foundry place in the one shell, with its six views |
+| `github-source` | `list-source-repositories`, `read-source-repository`, `read-source-file` | sfx-api | GitHub as a provider of source: an organization's listing and a repository's files at a commit, through an installation token kept in the vault |
+| `working-copy` | `make-working-copy` | API capability catalogue | A workspace provider that owns the working tree: the resolved commit made into a working tree once, the first time an action needs one, never moved by its branch upstream |
+| `dependency-lock` | `lock-dependencies` | API capability catalogue | Dependencies resolved before the first task, install scripts off, to a lock recorded by digest when the repository keeps none |
+| `task-run` | `run-project-task` | API capability catalogue | A process provider that owns a task's lifecycle: its exact command, folder, environment and lock, bounded output, diagnostics by file and line, its exit and what it emitted by digest; scripts kept apart from credentials, the source grant never a grant to execute |
+| `environment-file` | `attach-environment-file` | API capability catalogue | A file a project names but doesn't hold, supplied outside the tracked source with its text and digest, part of every later run's identity |
+| `run-identity` | `keep-run-identity` | API capability catalogue | A run's identity kept with what it observed, earlier evidence reused only while its inputs still agree |
+| `consumer-launch` | The place's own page | sfx-platform | A library launched in its consumer page, a fresh isolated page every launch with Stop and Restart, what the page observes kept with the launch's identity |
+| `typescript-reading` | `read-code-into-circuit`, `parse-frontend-syntax` | API capability catalogue | TypeScript read by rule, its types blanked in place, written as SEJ by the TypeScript and page profiles, every form credited |
+| `page-providers` | `page-find`, `page-read-attribute`, `page-write-attribute` | kernels | The page's providers on the frontend kernel: find an element, read an attribute, write one, each with its contract |
+| `circuit-parity` | `compare-circuit-parity` | API capability catalogue | A transformed circuit run on the original's own launches and compared with it; an unanswered call unverified, never a pass |
+| `bound-capability` | `invoke-bound-capability` | API capability catalogue | A step bound to a capability on another kernel, called over HTTP, each call kept with its request, answer and receipt |
+| `file-accounting` | `account-repository-files` | API capability catalogue | Every file of a repository placed in one area by accounting rules kept as data |
+| `java-syntax` | `parse-java-syntax` | API capability catalogue | Java read into its syntax tree in the reading |
+| `java-rules` | `read-java-into-sej` | API capability catalogue | Java, Spring Boot and Jackson rules with revisions; the SEJ written by rule, every form credited with the lines it read |
+| `model-reading` | `name-source-reading` | API capability catalogue | The model's share kept by line |
+| `collaborator-signatures` | `read-collaborator-signatures` | API capability catalogue | Each collaborator's declaration read from the repository, so a request is named as the collaborator names what it takes |
+| `ways-in` | `find-ways-in` | API capability catalogue | A repository's ways in found by rule, each written as a circuit that binds the capability it reaches by reference |
+| `java-kernel-profiles` | `java-provider-call` | kernels | Every provider a Java repository calls profiled onto the Java kernel, a Host operation through the generic capability invocation |
+| `pii-classification` | `classify-personal-data` | API capability catalogue | Classified values marked in the spec, the SEJ and the contracts, redacted before any model reads the circuit |
+| `module-boundary` | `write-module-boundary` | API capability catalogue | A module boundary with revisions, each module written by the writer, a merge written once and run at each site |
+| `proposal-ties` | `tie-module-proposals` | API capability catalogue | A proposal kept with its decision and the ties that decided it |
+| `cases-from-tests` | `derive-cases-from-tests` | API capability catalogue | Cases from a repository's own tests, each assertion a case, and a case for every branch no test reaches |
+| `run-original` | `run-original-program` | kernels | The original run as its own application in isolation, every provider answered from the case, observed on where it ends, the effects it sends and the rows it writes |
+| `parity` | `compare-original-and-circuit` | API capability catalogue | Original and circuit compared case by case, each difference tied on the part it concerns |
+| `rule-ratchet` | `learn-reading-rule` | API capability catalogue | A rule learned from a difference, kept with the case that proved it, every writing written again |
+| `measures` | `measure-modernization` | API capability catalogue | The modernization measures, worked out from the estate, the writings and the runs |
+| `replacement` | `commit-replacement` | sfx-api | The replacement written by the profile's templates, committed to the repository on the person's word, its tests run again |
+
+**The names this replaces.** Until 2026-12-19 this table gave each need's layer and no name, so sfx-platform's consumer document proposed its own. Six differ. Take the design's, in `foundry.json`, in the request and wherever a screen or a test names one:
+
+| sfx-platform's proposal | The name | What to do |
 |---|---|---|
-| `foundry-place` | sfx-platform | The SideFX Foundry place in the one shell, with its six views |
-| `github-source` | sfx-api | GitHub as a provider of source: an organization's listing and a repository's files at a commit, through an installation token kept in the vault |
-| `working-copy` | API capability catalogue | A workspace provider that owns the working tree: the resolved commit made into a working tree once, the first time an action needs one, never moved by its branch upstream |
-| `dependency-lock` | API capability catalogue | Dependencies resolved before the first task, install scripts off, to a lock recorded by digest when the repository keeps none |
-| `task-run` | API capability catalogue | A process provider that owns a task's lifecycle: its exact command, folder, environment and lock, bounded output, diagnostics by file and line, its exit and what it emitted by digest; scripts kept apart from credentials, the source grant never a grant to execute |
-| `environment-file` | API capability catalogue | A file a project names but doesn't hold, supplied outside the tracked source with its text and digest, part of every later run's identity |
-| `run-identity` | API capability catalogue | A run's identity kept with what it observed, earlier evidence reused only while its inputs still agree |
-| `consumer-launch` | sfx-platform | A library launched in its consumer page, a fresh isolated page every launch with Stop and Restart, what the page observes kept with the launch's identity |
-| `typescript-reading` | API capability catalogue | TypeScript read by rule, its types blanked in place, written as SEJ by the TypeScript and page profiles, every form credited |
-| `page-providers` | kernels | The page's providers on the frontend kernel: find an element, read an attribute, write one, each with its contract |
-| `circuit-parity` | API capability catalogue | A transformed circuit run on the original's own launches and compared with it; an unanswered call unverified, never a pass |
-| `bound-capability` | API capability catalogue | A step bound to a capability on another kernel, called over HTTP, each call kept with its request, answer and receipt |
-| `file-accounting` | API capability catalogue | Every file of a repository placed in one area by accounting rules kept as data |
-| `java-syntax` | API capability catalogue | Java read into its syntax tree in the reading |
-| `java-rules` | API capability catalogue | Java, Spring Boot and Jackson rules with revisions; the SEJ written by rule, every form credited with the lines it read |
-| `model-reading` | API capability catalogue | The model's share kept by line |
-| `collaborator-signatures` | API capability catalogue | Each collaborator's declaration read from the repository, so a request is named as the collaborator names what it takes |
-| `ways-in` | API capability catalogue | A repository's ways in found by rule, each written as a circuit that binds the capability it reaches by reference |
-| `java-kernel-profiles` | kernels | Every provider a Java repository calls profiled onto the Java kernel, a Host operation through the generic capability invocation |
-| `pii-classification` | API capability catalogue | Classified values marked in the spec, the SEJ and the contracts, redacted before any model reads the circuit |
-| `module-boundary` | API capability catalogue | A module boundary with revisions, each module written by the writer, a merge written once and run at each site |
-| `proposal-ties` | API capability catalogue | A proposal kept with its decision and the ties that decided it |
-| `cases-from-tests` | API capability catalogue | Cases from a repository's own tests, each assertion a case, and a case for every branch no test reaches |
-| `run-original` | kernels | The original run as its own application in isolation, every provider answered from the case, observed on where it ends, the effects it sends and the rows it writes |
-| `parity` | API capability catalogue | Original and circuit compared case by case, each difference tied on the part it concerns |
-| `rule-ratchet` | API capability catalogue | A rule learned from a difference, kept with the case that proved it, every writing written again |
-| `measures` | API capability catalogue | The modernization measures, worked out from the estate, the writings and the runs |
-| `replacement` | sfx-api | The replacement written by the profile's templates, committed to the repository on the person's word, its tests run again |
+| `open-working-copy` | `make-working-copy` | Rename |
+| `run-workspace-task` | `run-project-task` | Rename |
+| `transform-workspace-source` | `read-code-into-circuit`, with `parse-frontend-syntax` | Declare nothing: generation 93 already serves both. Bind them |
+| `read-java-method` | `parse-java-syntax`, then `read-java-into-sej` | Two capabilities: the first answers the syntax tree, the second writes the SEJ from it by rule |
+| `compare-method-behavior` | `compare-original-and-circuit` | Rename |
+| `prepare-repository-replacement` | `commit-replacement` | The need is the replacement committed on the person's word. Its first three steps prepare the change, so preparing is no capability of its own |
 
-**Reason:** the owner, 2026-12-07: “The backend serves the frontend.” Every need is the screens', never a limit on them.
+- **Nothing published is renamed.** No generation from 83 to 93 holds any of the six.
+- **One need, one make.** `foundry.json` makes each need with what *Met by* names. A need it makes today as a foundation of another capability (the environment file under the working copy, say, or the Java rules under the method reader) gets its own. `file-accounting` is `account-repository-files`, which takes the listing `read-source-repository` answers.
+- **sfx-platform's four further needs.** `source-file-text` is part of `github-source` (`read-source-file`), so it goes. `github-public`, `public-file-accounting` and `public-file-text` read a public repository without a grant. They are sfx-platform's own, generation 93 serves them under the names they have, and they stay.
+
+**Reason:** the owner, 2026-12-07: “The backend serves the frontend.” Every need is the screens', never a limit on them. And, 2026-12-17: “that's the whole point of having a design, is that the design binds the integration by its contracts”. The design's names are the ones its readiness scenes run, each with an SEJ source whose examples hold.
 
 ### 9. The replacement keeps the method's head, and pins the composition
 
@@ -346,7 +363,7 @@ This plan's coverage map names every scene of the foundry design, with every cha
 
 <!-- coverage:begin: written by docs/integration/scripts/coverage.mjs from docs/integration/plans/foundry.json and the designs' data. Do not edit it by hand: run the tool. -->
 
-**The map:** [`docs/integration/coverage/foundry.json`](integration/coverage/foundry.json), held to [its contract](integration/contracts/coverage.draft.schema.json). Map digest `sha256:f08dd2dc6e4f41de0b6a18d1258db1a785d896bec189d1047dae5ac58ba36a93`. Every count here is the map's, read from the designs' data; where other prose in this plan gives a different number, the map is right.
+**The map:** [`docs/integration/coverage/foundry.json`](integration/coverage/foundry.json), held to [its contract](integration/contracts/coverage.draft.schema.json). Map digest `sha256:eb656e29800e1b12c221909c67e89e65a82ff3d916ee4f9b39d9922ab748a47e`. Every count here is the map's, read from the designs' data; where other prose in this plan gives a different number, the map is right.
 
 | Design | Plays on | Replayed by | Scenes | Screens | Beats | With SEJ edits | The agent's | Hooks |
 |---|---|---|---|---|---|---|---|---|

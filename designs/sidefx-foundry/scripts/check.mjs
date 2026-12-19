@@ -120,6 +120,11 @@ for (const [id, scene] of Object.entries(D.scenes)) {
   ok(Object.keys(scene.ends ?? {}).length > 0, `${id} declares where it ends`);
 }
 for (const x of D.needs) for (const b of x.beats) ok(beatIds.has(b), `need ${x.id}: no beat ${b}`);
+// What meets a need is named once: one name, one need.
+{
+  /** @type {Map<string, string>} */ const met = new Map();
+  for (const x of D.needs) for (const c of x.by) { ok(!met.has(c), `${c} meets ${met.get(c)} and ${x.id}`); met.set(c, x.id); }
+}
 for (const u of D.uses) if (u.scene) ok(!!D.scenes[u.scene], `use ${u.id}: no scene ${u.scene}`);
 
 // ---------------------------------------------------------------- nothing the data holds is written in code

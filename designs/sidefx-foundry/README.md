@@ -75,7 +75,7 @@ The intent's modernization dashboard, each measure worked out by the bundle from
 
 ## What the backend must add
 
-From [data/needs.json](data/needs.json), each with the beats that rely on it: the place; GitHub as a source provider through the vault; file accounting; Java's syntax tree in the reading; the Java, Spring Boot and Jackson rules with revisions, the SEJ written by rule and credited; the model's share kept by line; collaborator signatures; ways in as circuits; every provider profiled onto the Java kernel; classified values; the module boundary and the merge; proposals with their ties; cases from tests and branches; the original run in isolation; parity tied on the circuit; the rule ratchet; the measures; and the replacement committed on the person's word.
+From [data/needs.json](data/needs.json), each with the beats that rely on it and what meets it (`by`): the capability, page provider or kernel profile, by the id it is declared, published and bound under. These are the names for every design and plan that meets a need, and the check holds that each meets one need. The needs: the place; GitHub as a source provider through the vault; file accounting; Java's syntax tree in the reading; the Java, Spring Boot and Jackson rules with revisions, the SEJ written by rule and credited; the model's share kept by line; collaborator signatures; ways in as circuits; every provider profiled onto the Java kernel; classified values; the module boundary and the merge; proposals with their ties; cases from tests and branches; the original run in isolation; parity tied on the circuit; the rule ratchet; the measures; and the replacement committed on the person's word.
 
 ## Cost
 

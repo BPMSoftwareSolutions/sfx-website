@@ -44,7 +44,7 @@ const html = [
   `<h2>The measures</h2>`,
   table(['Measure', 'What it reveals'], D.surface.measures.map((/** @type {any} */ m) => row([`${icon(m.glyph)} ${esc(m.label)}`, esc(m.about)]))),
   `<h2>What the backend must add</h2>`,
-  table(['Need', 'For', 'Beats'], D.needs.map((/** @type {any} */ x) => row([esc(x.title), esc(x.for), esc(x.beats.join(', '))]))),
+  table(['Need', 'Met by', 'For', 'Beats'], D.needs.map((/** @type {any} */ x) => row([esc(x.title), x.by.map((/** @type {string} */ c) => `<code>${esc(c)}</code>`).join('<br>'), esc(x.for), esc(x.beats.join(', '))]))),
   `<p class="lede">${esc(fill('Simulated: {cases} cases, no model called, no run admitted. Taken from {org} on {taken} and {repo} at {commit}.', { ...F, taken: D.org.taken }))}</p>`,
 ];
 /** @type {HTMLElement} */ (document.getElementById('review')).innerHTML = html.join('');

@@ -66,7 +66,11 @@
     "file": "data/needs.json",
     "pointer": "/needs",
     "scenes": "/beats",
-    "heading": "8. Where each need lands"
+    "heading": "8. Where each need lands",
+    "by": {
+      "pointer": "/by",
+      "column": "Met by"
+    }
   },
   "captures": [
     {

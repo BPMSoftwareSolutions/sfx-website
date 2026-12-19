@@ -78,7 +78,7 @@ export function bundle() {
 /**
  * Prepublication verification (data/readiness.json): the consumer's scenes read where its design keeps them, in the order it names, each with
  * its acceptance (data/readiness/<scene>.json), the value of every record its expectations read (a pointer into a file the consumer's design
- * keeps, read there, never copied) and what took it (the file's capability, date and means); the consumer's needs; every SEJ source (data/sej); and the store and the publisher's runs read at the basis
+ * keeps, read there, never copied) and what took it (the file's capability, date and means); the consumer's needs, each with what meets it as its design names it; every SEJ source (data/sej); and the store and the publisher's runs read at the basis
  * (data/ready-store.json, data/ready-runs.json). @param {any} D
  */
 function readiness(D) {
@@ -94,6 +94,7 @@ function readiness(D) {
       taken: Object.fromEntries(Object.entries(o.records).map(([k, r]) => { const f = file(/** @type {any} */ (r).file), x = f.repository && typeof f.repository === 'object' ? f.repository : f; return [k, { capability: x.capability ?? null, taken: x.taken ?? null, by: x.by ?? null }]; })) };
   });
   R.consumerNeeds = at(O.needs).needs;
+  R.needs = Object.fromEntries(R.consumerNeeds.map((/** @type {any} */ n) => [n.id, n.by]));
   D.readiness = R;
   D.readySej = folder('data/sej');
   D.readyStore = readJson('data/ready-store.json');

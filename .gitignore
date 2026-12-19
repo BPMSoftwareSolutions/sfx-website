@@ -10,6 +10,9 @@ node_modules/
 # Root only: scripts/data/ is source code and must stay tracked.
 /data/
 
+obj/
+/debug
+
 # Azure Developer CLI environments
 .azure/
 

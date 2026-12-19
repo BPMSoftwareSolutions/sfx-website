@@ -32,7 +32,7 @@
       "scenes": "all",
       "surface": "api-catalogue",
       "replay": "live-circuit/circuit/api-catalogue/scenes.test.mjs",
-      "contracts": ["consumer", "flow", "security", "spec-audit", "kinds", "look", "surface", "scale", "scene", "engineering", "publishing", "change-request", "receipt", "plan"],
+      "contracts": ["consumer", "flow", "security", "spec-audit", "kinds", "look", "surface", "scale", "scene", "engineering", "publishing", "change-request", "receipt", "plan", "readiness", "readiness-objective"],
       "styles": ["styles/catalogue.css"]
     },
     {
@@ -52,6 +52,13 @@
       "styles": ["styles/lifecycle.css"]
     }
   ],
+  "facts": {
+    "scenes": { "design": "api-catalogue-maintenance", "folder": "data/scenes", "count": "", "form": "digits" },
+    "publish-scenes": { "design": "api-catalogue-maintenance", "folder": "data/scenes", "count": "", "match": "publish-*", "form": "word" },
+    "ready-scenes": { "design": "api-catalogue-maintenance", "folder": "data/scenes", "count": "", "match": "ready-*", "form": "word" },
+    "exception": { "design": "api-catalogue-maintenance", "file": "data/publishing.json", "count": "/exception", "form": "digits" },
+    "proposed": { "design": "api-catalogue-maintenance", "file": "data/readiness.json", "count": "/changeSet/proposed", "form": "digits" }
+  },
   "captures": [
     { "screens": "all", "clients": ["web", "desktop"], "themes": ["dark", "light"], "width": 1600, "height": 1000 },
     { "screens": "last", "designs": ["capability-foundation"], "clients": ["web"], "themes": ["dark", "light"], "width": 390, "height": 844 }
