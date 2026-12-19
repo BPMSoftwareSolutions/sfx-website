@@ -107,6 +107,7 @@
     "names": {
       "dock": "agent's dock",
       "evidence": "sidebar's evidence",
+      "circuit": "capability's circuit",
       "method": "method's board",
       "player": "scene player"
     }

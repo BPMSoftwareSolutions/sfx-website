@@ -76,13 +76,13 @@ export function initial(D, id) {
 
 /** The facts an agent's words are filled from: the capability, its state, its obligations, and what the open method found. @param {any} D @param {any} s */
 export function factsOf(D, s) {
-  const cap = capOf(D, s.cap), obs = obsOf(D, s), ob = obOf(D, s), r = ob && s.method ? resultNow(D, s, ob, s.method) : null;
+  const cap = capOf(D, s.cap), obs = obsOf(D, s), ob = obOf(D, s), r = ob && s.method && s.method !== LOOP ? resultNow(D, s, ob, s.method) : null;
   const disp = ob ? dispOf(D, s, ob).id : null, counts = /** @type {Record<string, number>} */ (Object.fromEntries(D.dispositions.dispositions.map((/** @type {any} */ x) => [x.id, 0])));
   for (const o of obs) { const d = dispOf(D, s, o).id; if (d) counts[d] = (counts[d] ?? 0) + 1; }
   const all = D.capabilities.flatMap((/** @type {any} */ c) => obsOf(D, s, c.id).map((/** @type {any} */ o) => dispOf(D, s, o, c.id).id));
   return {
     capability: cap.title, state: stOf(D, s).label, kernel: cap.kernel, obligations: obs.length, derived: obs.filter((/** @type {any} */ o) => !o.capability).length, declared: obs.filter((/** @type {any} */ o) => o.capability).length,
-    obligation: ob ? wordsOf(D, ob).title : null, disposition: disp, method: s.method ? D.surface.methods[engineOf(s.method)].label : null,
+    obligation: ob ? wordsOf(D, ob).title : null, disposition: disp, method: s.method === LOOP ? D.surface.loop.title : s.method ? D.surface.methods[engineOf(s.method)].label : null,
     ...(r ? Object.fromEntries(['held', 'of', 'failed', 'outside', 'violating', 'instances', 'observed', 'real', 'sent', 'behaving', 'serial'].filter((k) => r[k] != null).map((k) => [k, r[k]])) : {}),
     ...counts, stale: all.filter((d) => d === D.dispositions.stale).length, unrun: all.filter((d) => d === null).length, capabilities: D.capabilities.length,
     fixture: s.fixture?.id ?? null, expects: s.fixture?.fx.expect.outcome ?? null,
@@ -257,6 +257,8 @@ const toneOf = (/** @type {any} */ D, /** @type {string | null} */ d) => dispo(D
 const camBar = (/** @type {any} */ D) => `<div class="cam fv-cam">${D.look.camera.controls.map((/** @type {string} */ k) => btn(`cam:${k}`, `${icon(k)}<span class="sr">${esc(D.surface.camera[k])}</span>`, 'tb icon-only', D.surface.camera[k])).join('')}</div>`;
 /** A canvas the camera fits a drawing to. @param {string} id @param {number} w @param {number} h @param {string} svg @param {string} label */
 const canvas = (id, w, h, svg, label, focus = '') => `<div class="fv-canvas" data-drawing="${esc(id)}" data-focus="${esc(focus)}" style="--fv-aspect: ${Math.round(w)} / ${Math.round(h)}" role="figure" aria-label="${esc(label)}">${svg}</div>`;
+/** A value in colour, inline: nothing at all reads as null. @param {any} D @param {any} v */
+const inline = (D, v) => inlineOf(D, v === undefined ? null : v);
 const paint = (/** @type {any} */ D) => (/** @type {string} */ l, /** @type {string} */ x) => paintOf(D, D.languages[l] ? l : 'json', x);
 
 // ------------------------------------------------------------------ circuits
@@ -342,7 +344,7 @@ function board(D, items, arrows, title) {
       const lc = laid(D, c.circuit.world, c.circuit.id), svg = circuitSvg(D, c.circuit.world, c.circuit.id, { mini: true, lights: lightsFor(D, c.circuit.world, c.circuit.id, c.circuit.run) });
       out.push(`<svg x="${c.x + C.inset}" y="${c.y + C.head}" width="${c.w - C.inset * 2}" height="${c.h - C.head - C.foot}" viewBox="0 0 ${lc.lay.w} ${lc.lay.h}" preserveAspectRatio="xMidYMid meet">${svg.replace(/^<svg[^>]*>/, '<g>').replace(/<\/svg>$/, '</g>')}</svg>`);
     } else if (c.value !== undefined) {
-      out.push(`<foreignObject x="${c.x + C.inset}" y="${c.y + C.head}" width="${c.w - C.inset * 2}" height="${c.h - C.head - C.foot}"><div xmlns="http://www.w3.org/1999/xhtml" class="fv-chipv">${inlineOf(D, c.value)}</div></foreignObject>`);
+      out.push(`<foreignObject x="${c.x + C.inset}" y="${c.y + C.head}" width="${c.w - C.inset * 2}" height="${c.h - C.head - C.foot}"><div xmlns="http://www.w3.org/1999/xhtml" class="fv-chipv">${inline(D, c.value)}</div></foreignObject>`);
     }
     if (c.sub) out.push(`<text class="chip-end" x="${c.x + 14}" y="${c.y + c.h - 12}">${esc(cut(c.sub, c.w - 28, 12))}</text>`);
     out.push('</g>');
@@ -486,7 +488,7 @@ function circuitLens(D, s) {
     const [a, b] = (to.ends ?? ['given', 'then']).map((/** @type {string} */ e) => partAt(c.lay, e));
     const head = esc(fill(W.tieTitle, { n, title: wordsOf(D, to).title }));
     const verdict = { glyph: dispo(D, d)?.glyph ?? GL.unknown, word: d ?? W.notRun };
-    open = tieOver(D, 'part', { title: head, tone: toneOf(D, d), n, verdict, ends: [{ box: a, head, rows: [[words.expected, inlineOf(D, expected)]] }, { box: b ?? a, head: esc(lt ? lt.label : held ?? W.observed), rows: [[words.observed, inlineOf(D, observed)]] }] }, { w: c.lay.w, h: c.lay.h });
+    open = tieOver(D, 'part', { title: head, tone: toneOf(D, d), n, verdict, ends: [{ box: a, head, rows: [[words.expected, inline(D, expected)]] }, { box: b ?? a, head: esc(lt ? lt.label : held ?? W.observed), rows: [[words.observed, inline(D, observed)]] }] }, { w: c.lay.w, h: c.lay.h });
   }
   svg = svg.replace(/<\/svg>\s*$/, `${badges.join('')}${open}</svg>`);
 
@@ -576,7 +578,7 @@ function boardOf(D, s, ob, m, r) {
   }
   if ((e === 'decision' && (ob.kind === 'faces' || ob.kind === 'cycles')) || e === 'trace') { const t = fill(B.scenarios, { of: Object.keys(world.sources).length, transitions: world.transitions.length }); return draw(scenarioBoard(D, s, world, items, t), t); }
   // A decision or a proof: what was decided, in colour.
-  return `<div class="fv-card">${items.map((x) => `<div class="fv-card-i tone-${x.tone}${s.item === x.key ? ' on' : ''}" data-t="item:${esc(x.key)}" tabindex="0"><b>${icon(x.tone === 'green' ? GL.ok : x.tone === 'red' ? GL.differs : GL.unknown)}<span>${esc(x.label)}</span></b>${inlineOf(D, x.observed)}</div>`).join('')}${e === 'proof' || ob.kind === 'face' ? `<div class="fv-card-x"><small>${esc(B.card)}</small>${json(D, e === 'proof' ? { query: r.query, receipt: r.receipt } : { contract: r.contract, missing: r.missing, wrong: r.wrong })}</div>` : ''}</div>`;
+  return `<div class="fv-card">${items.map((x) => `<div class="fv-card-i tone-${x.tone}${s.item === x.key ? ' on' : ''}" data-t="item:${esc(x.key)}" tabindex="0"><b>${icon(x.tone === 'green' ? GL.ok : x.tone === 'red' ? GL.differs : GL.unknown)}<span>${esc(x.label)}</span></b>${inline(D, x.observed)}</div>`).join('')}${e === 'proof' || ob.kind === 'face' ? `<div class="fv-card-x"><small>${esc(B.card)}</small>${json(D, e === 'proof' ? { query: r.query, receipt: r.receipt } : { contract: r.contract, missing: r.missing, wrong: r.wrong })}</div>` : ''}</div>`;
 }
 
 /** A declaration's scenarios as chips, each holding its own circuit, an arrow for each transition, each chip lit by what its row found. @param {any} D @param {any} s @param {any} world @param {any[]} items @param {string} title */
